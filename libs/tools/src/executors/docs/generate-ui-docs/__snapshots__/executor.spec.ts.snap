@@ -7944,6 +7944,152 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnPopoverTrigger]",
       },
     },
+    "helm": {
+      "HlmPopover": {
+        "exportAs": "hlmPopover",
+        "inputs": [
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[hlmPopover],hlm-popover",
+      },
+      "HlmPopoverClose": {
+        "exportAs": "hlmPopoverClose",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverClose]",
+      },
+      "HlmPopoverContent": {
+        "exportAs": "hlmPopoverContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverContent],hlm-popover-content",
+      },
+      "HlmPopoverDescription": {
+        "exportAs": "hlmPopoverDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverDescription]",
+      },
+      "HlmPopoverHeader": {
+        "exportAs": "hlmPopoverHeader",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverHeader],hlm-popover-header",
+      },
+      "HlmPopoverPortal": {
+        "exportAs": "hlmPopoverPortal",
+        "inputs": [
+          {
+            "name": "hlmPopoverPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverPortal]",
+      },
+      "HlmPopoverTitle": {
+        "exportAs": "hlmPopoverTitle",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverTitle]",
+      },
+      "HlmPopoverTrigger": {
+        "exportAs": "hlmPopoverTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverTrigger]",
+      },
+    },
   },
   "progress": {
     "brain": {
