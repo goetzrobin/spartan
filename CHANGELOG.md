@@ -1,3 +1,9 @@
+## <small>1.11.1-beta.1 (2026-11-30)</small>
+
+- fix(input-otp): expose field accessibility on the focused input (#1929) ([2fd7860](https://github.com/spartan-ng/spartan/commit/2fd7860)), closes [#1929](https://github.com/spartan-ng/spartan/issues/1929)
+- docs: rework the docs search command palette (#1907) ([d82ede2](https://github.com/spartan-ng/spartan/commit/d82ede2)), closes [#1907](https://github.com/spartan-ng/spartan/issues/1907)
+- chore(release): backmerge main into beta ([f537612](https://github.com/spartan-ng/spartan/commit/f537612))
+
 ## 1.11.0 (2026-11-27)
 
 - Merge pull request #1923 from spartan-ng/beta ([8ee0570](https://github.com/spartan-ng/spartan/commit/8ee0570)), closes [#1923](https://github.com/spartan-ng/spartan/issues/1923)
