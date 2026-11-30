@@ -1,3 +1,7 @@
+## <small>1.11.1-beta.3 (2026-11-30)</small>
+
+- fix(dialog): preserve the lower dialog when dismissing the top backdrop (#1930) ([4f66505](https://github.com/spartan-ng/spartan/commit/4f66505)), closes [#1930](https://github.com/spartan-ng/spartan/issues/1930)
+
 ## <small>1.11.1-beta.2 (2026-11-30)</small>
 
 - fix: describe checkbox and switch buttons (#1928) ([27f2cc3](https://github.com/spartan-ng/spartan/commit/27f2cc3)), closes [#1928](https://github.com/spartan-ng/spartan/issues/1928) [#1910](https://github.com/spartan-ng/spartan/issues/1910)
