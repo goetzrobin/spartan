@@ -513,7 +513,31 @@ export const routeMeta: RouteMeta = {
 						<li><a class="underline" href="/test/popover/close-on-scroll">popover--close-on-scroll</a></li>
 						<li><a class="underline" href="/test/popover/default">popover--default</a></li>
 						<li><a class="underline" href="/test/popover/near-viewport-edge">popover--near-viewport-edge</a></li>
+						<li><a class="underline" href="/test/popover/non-button-trigger">popover--non-button-trigger</a></li>
 						<li><a class="underline" href="/test/popover/scroll-container">popover--scroll-container</a></li>
+						<li>
+							<a class="underline" href="/test/popover/wide-centered-near-edge">popover--wide-centered-near-edge</a>
+						</li>
+					</ul>
+				</section>
+
+				<section class="space-y-2">
+					<h2 class="text-lg font-semibold">popover-next</h2>
+					<ul class="list-disc space-y-1 pl-6">
+						<li><a class="underline" href="/test/popover-next/cancel-close">popover-next--cancel-close</a></li>
+						<li><a class="underline" href="/test/popover-next/default">popover-next--default</a></li>
+						<li>
+							<a class="underline" href="/test/popover-next/escape-with-tooltip">popover-next--escape-with-tooltip</a>
+						</li>
+						<li><a class="underline" href="/test/popover-next/nested-popover">popover-next--nested-popover</a></li>
+						<li>
+							<a class="underline" href="/test/popover-next/non-button-trigger">popover-next--non-button-trigger</a>
+						</li>
+						<li>
+							<a class="underline" href="/test/popover-next/wide-centered-near-edge">
+								popover-next--wide-centered-near-edge
+							</a>
+						</li>
 					</ul>
 				</section>
 

@@ -166,3 +166,47 @@ export const ScrollContainer: Story = {
     `,
 	}),
 };
+
+/**
+ * Compared with `popover-next--wide-centered-near-edge` (spartan-ng/spartan#1866). Centred
+ * content wider than the room left at the edge should move inward and keep its width.
+ */
+export const WideCenteredNearEdge: Story = {
+	args: {
+		align: 'center',
+		sideOffset: 4,
+	},
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <hlm-popover ${argsToTemplate(args)}>
+      <div class='flex justify-end py-40 pr-2'>
+        <button id='wide-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Pick dates</button>
+      </div>
+      <hlm-popover-content class='w-[560px] max-w-none' *hlmPopoverPortal='let ctx'>
+        <p id='wide-content' class='text-sm'>A range picker is about this wide.</p>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/**
+ * Compared with `popover-next--non-button-trigger` (spartan-ng/spartan#1781). The trigger is a
+ * focusable card, not a button.
+ */
+export const NonButtonTrigger: Story = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <hlm-popover ${argsToTemplate(args)}>
+      <div class='flex justify-center py-40'>
+        <div id='card-trigger' tabindex='0' hlmPopoverTrigger class='rounded-md border p-4'>Ada Lovelace</div>
+      </div>
+      <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
+        <p id='card-content' class='text-sm'>Opened from a card.</p>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
