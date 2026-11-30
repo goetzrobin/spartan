@@ -118,4 +118,26 @@ describe('BrnProgressComponent', () => {
 		expect(indicator?.getAttribute('data-value')).toBe('30');
 		expect(indicator?.getAttribute('data-max')).toBe('100');
 	});
+
+	it('should size the indicator relative to the max', async () => {
+		const { fixture, container } = await render(TestHost, {
+			imports: [BrnProgress, BrnProgressIndicator],
+			componentProperties: { value: 15, max: 20 },
+		});
+		fixture.detectChanges();
+
+		const indicator = container.querySelector('brn-progress-indicator') as HTMLElement;
+		expect(indicator.style.width).toBe('75%');
+	});
+
+	it('should keep the indicator full width while indeterminate', async () => {
+		const { fixture, container } = await render(TestHost, {
+			imports: [BrnProgress, BrnProgressIndicator],
+			componentProperties: { value: null },
+		});
+		fixture.detectChanges();
+
+		const indicator = container.querySelector('brn-progress-indicator') as HTMLElement;
+		expect(indicator.style.width).toBe('100%');
+	});
 });

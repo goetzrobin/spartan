@@ -41,6 +41,25 @@ export class BrnProgress implements OnChanges {
 		return value === null || value === undefined ? undefined : this.getValueLabel()(value, this.max());
 	});
 
+	/**
+	 * The current progress value as a percentage of the max, or `null` when indeterminate.
+	 */
+	public readonly percentage = computed(() => {
+		const value = this.value();
+
+		if (value === null || value === undefined) {
+			return null;
+		}
+
+		const max = this.max();
+
+		if (max <= 0) {
+			return 0;
+		}
+
+		return Math.min(100, Math.max(0, (value / max) * 100));
+	});
+
 	public readonly state = computed(() => {
 		const value = this.value();
 		const max = this.max();

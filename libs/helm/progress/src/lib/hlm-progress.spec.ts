@@ -1,34 +1,36 @@
-import { Directionality } from '@angular/cdk/bidi';
-import { TestBed } from '@angular/core/testing';
 import { render } from '@testing-library/angular';
 import { HlmProgress } from './hlm-progress';
 import { HlmProgressIndicator } from './hlm-progress-indicator';
 
 describe('HlmProgressIndicator', () => {
-	const setup = async (value: number) => {
-		const result = await render(`<hlm-progress [value]="${value}"><hlm-progress-indicator /></hlm-progress>`, {
-			imports: [HlmProgress, HlmProgressIndicator],
-		});
+	const setup = async (value: number | null, max = 100) => {
+		const result = await render(
+			`<hlm-progress [value]="${value}" [max]="${max}"><hlm-progress-indicator /></hlm-progress>`,
+			{
+				imports: [HlmProgress, HlmProgressIndicator],
+			},
+		);
 		result.detectChanges();
 		const indicator = result.container.querySelector('hlm-progress-indicator') as HTMLElement;
 		return { ...result, indicator };
 	};
 
-	it('translates the indicator left by the unfilled remainder in LTR', async () => {
-		const { indicator, detectChanges } = await setup(60);
+	it('fills the indicator relative to the max', async () => {
+		const { indicator } = await setup(15, 20);
 
-		TestBed.inject(Directionality).valueSignal.set('ltr');
-		detectChanges();
-
-		expect(indicator.style.transform).toBe('translateX(-40%)');
+		expect(indicator.style.width).toBe('75%');
 	});
 
-	it('flips the indicator translation in RTL so the bar fills from the inline-start', async () => {
-		const { indicator, detectChanges } = await setup(60);
+	it('fills the indicator relative to the default max', async () => {
+		const { indicator } = await setup(60);
 
-		TestBed.inject(Directionality).valueSignal.set('rtl');
-		detectChanges();
+		expect(indicator.style.width).toBe('60%');
+	});
 
-		expect(indicator.style.transform).toBe('translateX(40%)');
+	it('keeps the indicator full width while indeterminate', async () => {
+		const { indicator } = await setup(null);
+
+		expect(indicator.style.width).toBe('100%');
+		expect(indicator.classList).toContain('animate-indeterminate');
 	});
 });

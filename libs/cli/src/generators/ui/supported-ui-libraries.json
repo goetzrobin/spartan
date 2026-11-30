@@ -380,7 +380,6 @@
 	"progress": {
 		"name": "progress",
 		"peerDependencies": {
-			"@angular/cdk": ">=21.0.0 <23.0.0",
 			"@angular/core": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.1-beta.1"
 		}
