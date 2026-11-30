@@ -47,7 +47,7 @@ function pointerInput(event: PointerEvent): BrnPopoverInput {
 })
 export class BrnPopoverTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
-	public readonly disabled = input(false, { transform: booleanAttribute });
+	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

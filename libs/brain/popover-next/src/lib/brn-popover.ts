@@ -32,6 +32,7 @@ import type {
 } from './model/brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
+import type { BrnAlign, BrnSide } from './positioning/brn-placement';
 import {
 	type BrnPopoverLayer,
 	type BrnPopoverSetting,
@@ -55,14 +56,16 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly open = input<boolean | undefined, unknown>(undefined, {
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
 	});
-	public readonly defaultOpen = input(false, { transform: booleanAttribute });
-	public readonly side = input(undefined, { transform: brnSideInput });
-	public readonly align = input(undefined, { transform: brnAlignInput });
-	public readonly sideOffset = input(undefined, { transform: brnPixels('sideOffset') });
-	public readonly alignOffset = input(undefined, { transform: brnPixels('alignOffset') });
-	public readonly collisionPadding = input(undefined, { transform: brnPositivePixels('collisionPadding') });
+	public readonly defaultOpen = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly side = input<BrnSide | undefined, unknown>(undefined, { transform: brnSideInput });
+	public readonly align = input<BrnAlign | undefined, unknown>(undefined, { transform: brnAlignInput });
+	public readonly sideOffset = input<number | undefined, unknown>(undefined, { transform: brnPixels('sideOffset') });
+	public readonly alignOffset = input<number | undefined, unknown>(undefined, { transform: brnPixels('alignOffset') });
+	public readonly collisionPadding = input<number | undefined, unknown>(undefined, {
+		transform: brnPositivePixels('collisionPadding'),
+	});
 	public readonly modal = input<boolean | 'trap-focus'>(false);
-	public readonly keepMounted = input(false, { transform: booleanAttribute });
+	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly openChange = output<boolean>();
 	public readonly openChangeDetails = output<BrnPopoverChangeDetails>();
