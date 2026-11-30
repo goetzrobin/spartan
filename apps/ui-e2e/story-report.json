@@ -407,7 +407,22 @@
 				"popover--default",
 				"popover--near-viewport-edge",
 				"popover--close-on-scroll",
-				"popover--scroll-container"
+				"popover--scroll-container",
+				"popover--wide-centered-near-edge",
+				"popover--non-button-trigger"
+			],
+			"skipped": []
+		},
+		"popover-next": {
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"title": "popover-next",
+			"pages": [
+				"popover-next--default",
+				"popover-next--escape-with-tooltip",
+				"popover-next--wide-centered-near-edge",
+				"popover-next--non-button-trigger",
+				"popover-next--nested-popover",
+				"popover-next--cancel-close"
 			],
 			"skipped": []
 		},
@@ -614,5 +629,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 67, "pages": 259, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 68, "pages": 267, "skippedStories": 0, "skippedFiles": 0 }
 }
