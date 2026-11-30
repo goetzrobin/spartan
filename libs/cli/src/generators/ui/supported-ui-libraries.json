@@ -498,9 +498,9 @@
 		"name": "switch",
 		"peerDependencies": {
 			"@angular/core": ">=21.0.0 <23.0.0",
+			"@angular/forms": ">=21.0.0 <23.0.0",
 			"@spartan-ng/brain": "1.11.1-beta.1",
 			"@angular/cdk": ">=21.0.0 <23.0.0",
-			"@angular/forms": ">=21.0.0 <23.0.0",
 			"cn": "^0.5.2"
 		}
 	},

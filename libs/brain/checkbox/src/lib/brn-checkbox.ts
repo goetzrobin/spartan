@@ -26,7 +26,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
+import { BrnFieldControl, BrnFieldControlDescribedBy, provideBrnLabelable } from '@spartan-ng/brain/field';
 import { type ChangeFn, type TouchFn } from '@spartan-ng/brain/forms';
 
 export const BRN_CHECKBOX_VALUE_ACCESSOR = {
@@ -42,6 +42,7 @@ const CONTAINER_POST_FIX = '-checkbox';
 @Component({
 	selector: 'brn-checkbox',
 	exportAs: 'brnCheckbox',
+	imports: [BrnFieldControlDescribedBy],
 	providers: [BRN_CHECKBOX_VALUE_ACCESSOR, provideBrnLabelable(BrnCheckbox)],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	hostDirectives: [BrnFieldControl],
@@ -64,6 +65,7 @@ const CONTAINER_POST_FIX = '-checkbox';
 	template: `
 		<button
 			#checkBox
+			brnFieldControlDescribedBy
 			role="checkbox"
 			type="button"
 			[attr.id]="_buttonId()"
@@ -74,7 +76,7 @@ const CONTAINER_POST_FIX = '-checkbox';
 			[attr.aria-invalid]="spartanInvalid() ? 'true' : null"
 			[attr.aria-label]="ariaLabel() || null"
 			[attr.aria-labelledby]="mutableAriaLabelledby() || null"
-			[attr.aria-describedby]="ariaDescribedby() || null"
+			[aria-describedby]="ariaDescribedby()"
 			[attr.data-state]="_dataState()"
 			[attr.data-focus-visible]="_focusVisible()"
 			[attr.data-focus]="_focused()"
@@ -143,9 +145,10 @@ export class BrnCheckbox implements ControlValueAccessor, AfterContentInit, OnDe
 	/**
 	 * Unique identifier for checkbox component.
 	 * When provided, inner button gets ID without '-checkbox' suffix.
-	 * Auto-generates ID if not provided.
+	 * Auto-generates ID when omitted or `null`, so wrappers can forward an optional id.
 	 */
-	public readonly id = input<string | null>(++uniqueIdCounter + '');
+	public readonly id = input<string | null>(null);
+	private readonly _autoId = `brn-checkbox-${++uniqueIdCounter}`;
 
 	/**
 	 * Form control name for checkbox.
@@ -210,7 +213,7 @@ export class BrnCheckbox implements ControlValueAccessor, AfterContentInit, OnDe
 	 */
 	protected readonly _state = computed(() => {
 		const name = this.name();
-		const id = this.id();
+		const id = this.id() ?? this._autoId;
 		return {
 			disabled: signal(this.disabled()),
 			name: name ? name + CONTAINER_POST_FIX : null,
