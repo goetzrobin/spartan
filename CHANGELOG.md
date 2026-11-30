@@ -1,3 +1,12 @@
+## <small>1.11.1-beta.2 (2026-11-30)</small>
+
+- fix: describe checkbox and switch buttons (#1928) ([27f2cc3](https://github.com/spartan-ng/spartan/commit/27f2cc3)), closes [#1928](https://github.com/spartan-ng/spartan/issues/1928) [#1910](https://github.com/spartan-ng/spartan/issues/1910)
+- fix(popover): apply restoreFocus in BrnOverlayService (#1925) ([c1d9603](https://github.com/spartan-ng/spartan/commit/c1d9603)), closes [#1925](https://github.com/spartan-ng/spartan/issues/1925)
+- fix(progress): respect max when filling the indicator (#1933) ([c8984e0](https://github.com/spartan-ng/spartan/commit/c8984e0)), closes [#1933](https://github.com/spartan-ng/spartan/issues/1933)
+- chore: ignore claude as contributor (#1932) ([987bbb0](https://github.com/spartan-ng/spartan/commit/987bbb0)), closes [#1932](https://github.com/spartan-ng/spartan/issues/1932)
+- chore(release): backmerge main into beta ([b87c823](https://github.com/spartan-ng/spartan/commit/b87c823))
+- docs(data-table): scope header checkbox to the current page (#1936) ([ce1fc04](https://github.com/spartan-ng/spartan/commit/ce1fc04)), closes [#1936](https://github.com/spartan-ng/spartan/issues/1936)
+
 ## <small>1.11.1-beta.1 (2026-11-30)</small>
 
 - fix(input-otp): expose field accessibility on the focused input (#1929) ([2fd7860](https://github.com/spartan-ng/spartan/commit/2fd7860)), closes [#1929](https://github.com/spartan-ng/spartan/issues/1929)
