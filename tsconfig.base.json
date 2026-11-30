@@ -124,6 +124,7 @@
 			"@spartan-ng/helm/navigation-menu": ["libs/helm/navigation-menu/src/index.ts"],
 			"@spartan-ng/helm/pagination": ["libs/helm/pagination/src/index.ts"],
 			"@spartan-ng/helm/popover": ["libs/helm/popover/src/index.ts"],
+			"@spartan-ng/helm/popover-next": ["libs/helm/popover-next/src/index.ts"],
 			"@spartan-ng/helm/progress": ["libs/helm/progress/src/index.ts"],
 			"@spartan-ng/helm/questionnaire": ["libs/helm/questionnaire/src/index.ts"],
 			"@spartan-ng/helm/radio-group": ["libs/helm/radio-group/src/index.ts"],
