@@ -189,7 +189,7 @@ export const routeMeta: RouteMeta = {
 			<p class="${hlmP} mb-6">
 				Use the
 				<code class="${hlmCode}">forceInvalid</code>
-				prop to mark the slots as invalid.
+				prop to mark the input and its slots as invalid.
 			</p>
 			<spartan-tabs firstTab="Preview" secondTab="Code">
 				<div spartanCodePreview firstTab>
