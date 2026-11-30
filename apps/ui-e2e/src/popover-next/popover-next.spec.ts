@@ -51,7 +51,9 @@ test.describe('popover-next--default', () => {
 		await gotoStory(page, 'popover-next--default');
 	});
 
-	test('opens from the trigger, is labelled by its title, and returns focus when closed', async ({ page }) => {
+	test('opens from the trigger, is labelled by its title, and returns focus when closed [conformance-18, conformance-20, conformance-21, title-2]', async ({
+		page,
+	}) => {
 		await checkA11y(page, STORY_ROOT, a11yRules);
 		const trigger = page.locator('#edit-profile');
 		await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
@@ -72,7 +74,7 @@ test.describe('popover-next--default', () => {
 		await expect(page.locator('#outside-click-count')).toHaveText('Outside clicks: 1');
 	});
 
-	test('Enter opens it, focus moves inside, Escape closes it', async ({ page }) => {
+	test('Enter opens it, focus moves inside, Escape closes it [ng-6]', async ({ page }) => {
 		await page.locator('#edit-profile').focus();
 		await page.keyboard.press('Enter');
 		await expect(page.getByRole('dialog')).toBeVisible();
@@ -95,7 +97,9 @@ test.describe('popover-next--escape-with-tooltip', () => {
 });
 
 test.describe('popover-next--nested-popover', () => {
-	test('pressing inside the inner popover keeps both open; Escape closes the top one first', async ({ page }) => {
+	test('pressing inside the inner popover keeps both open; Escape closes the top one first [ngp-48, ngp-49]', async ({
+		page,
+	}) => {
 		await gotoStory(page, 'popover-next--nested-popover');
 		await page.locator('#outer-trigger').click();
 		await page.locator('#inner-trigger').click();

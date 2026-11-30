@@ -71,6 +71,10 @@ jobs:
       - uses: ./.github/actions/setup
       - name: ratchet
         run: pnpm ratchet
+      - name: parity
+        run: |
+          node --test 'tools/parity/__tests__/*.test.mjs'
+          pnpm parity popover --check
 
   build:
     needs: [commitlint, format-and-lint]
