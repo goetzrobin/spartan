@@ -114,7 +114,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0);
 	});
 
-	it('opens on a trigger press, in the body, and closes on the second press with focus back on the trigger', async () => {
+	it('opens on a trigger press, in the body, and closes on the second press with focus back on the trigger [conformance-20]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		const content = get('content');
@@ -128,7 +128,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
-	it('moves focus into the popup when it opens', async () => {
+	it('moves focus into the popup when it opens [ng-6]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		expect(get('content').contains(document.activeElement)).toBe(true);
@@ -144,7 +144,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
-	it('keeps the parent open when pressing inside a nested popover (spartan-ng/spartan#1382)', async () => {
+	it('keeps the parent open when pressing inside a nested popover [ngp-48]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		await click(fixture, 'child-trigger');
@@ -154,7 +154,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
-	it('closes only the top popover on Escape', async () => {
+	it('closes only the top popover on Escape [ngp-49]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		await click(fixture, 'child-trigger');
@@ -166,7 +166,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
-	it('closes from the Close part and from ctx.close(), and passes the context', async () => {
+	it('closes from the Close part and from ctx.close(), and passes the context [close-3, conformance-13]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		expect(get('label').textContent).toBe('from context');
@@ -190,7 +190,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
-	it('labels the popup with its title', async () => {
+	it('labels the popup with its title [title-2]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		const title = get('content').querySelector('h2');
@@ -198,7 +198,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
-	it('opens from a non-button trigger with the keyboard (spartan-ng/spartan#1781)', async () => {
+	it('toggles from a non-button trigger with Enter and Space (spartan-ng/spartan#1781) [trigger-20]', async () => {
 		const fixture = await create(BasicHost);
 		const trigger = get('div-trigger');
 		expect([trigger.getAttribute('role'), trigger.getAttribute('tabindex')]).toEqual(['button', '0']);
@@ -206,10 +206,13 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		await settle(fixture);
 		expect(byTestId('div-content')).not.toBeNull();
 		expect(get('div-content').getAttribute('aria-labelledby')).toBe(trigger.id);
+		trigger.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+		await settle(fixture);
+		expect(byTestId('div-content')).toBeNull();
 		fixture.destroy();
 	});
 
-	it('hides the popup when keepMounted is on, and removes it otherwise', async () => {
+	it('hides the popup when keepMounted is on, and removes it otherwise [conformance-31]', async () => {
 		const fixture = await create(BasicHost);
 		fixture.componentInstance.keepMounted.set(true);
 		await click(fixture, 'trigger');

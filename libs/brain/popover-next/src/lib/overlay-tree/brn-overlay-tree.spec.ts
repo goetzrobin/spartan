@@ -60,19 +60,19 @@ describe('BrnOverlayTree', () => {
 			expect(a.outside).toHaveLength(1);
 		});
 
-		it('base-ui root 37-38: closes on the click, not on pointer down', () => {
+		it('closes on the click, not on pointer down [root-37, root-38]', () => {
 			const a = overlay(tree);
 			element().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 			expect(a.outside).toEqual([]);
 		});
 
-		it('base-ui root 70: a press that starts inside and ends outside is not outside', () => {
+		it('a press that starts inside and ends outside is not outside [root-70]', () => {
 			const a = overlay(tree);
 			press(a.popup, element());
 			expect(a.outside).toEqual([]);
 		});
 
-		it('base-ui root 74-76: a press in an overlay opened later is inside; one opened earlier is outside', () => {
+		it('a press in an overlay opened later is inside; one opened earlier is outside [root-74-75, root-76]', () => {
 			const log: string[] = [];
 			const first = overlay(tree, log, 'first');
 			const later = overlay(tree, log, 'later');
@@ -82,7 +82,7 @@ describe('BrnOverlayTree', () => {
 			expect(log).toEqual(['later outside']);
 		});
 
-		it('ng-primitives 15: a press outside a nested pair closes the inner one first', () => {
+		it('a press outside a nested pair closes the inner one first [ngp-15]', () => {
 			const log: string[] = [];
 			overlay(tree, log, 'parent');
 			overlay(tree, log, 'child');
@@ -90,13 +90,13 @@ describe('BrnOverlayTree', () => {
 			expect(log).toEqual(['child outside', 'parent outside']);
 		});
 
-		it('base-ui detached 13: a keyboard click outside, with no pointer down, is outside', () => {
+		it('a keyboard click outside, with no pointer down, is outside [detached-13]', () => {
 			const a = overlay(tree);
 			element('button').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
 			expect(a.outside).toHaveLength(1);
 		});
 
-		it('ng-primitives 13: reports whether the press landed on something focusable', () => {
+		it('reports whether the press landed on something focusable [ngp-13]', () => {
 			const a = overlay(tree);
 			const button = element('button');
 			press(button.appendChild(document.createElement('span')));
@@ -104,7 +104,7 @@ describe('BrnOverlayTree', () => {
 			expect(a.outside.map((p) => p.onFocusable)).toEqual([true, false]);
 		});
 
-		it('base-ui root 39-40, ng-primitives 20: presses inside shadow content count by their real target', () => {
+		it('presses inside shadow content count by their real target [root-39, root-40, ngp-20]', () => {
 			const host = element();
 			const shadow = host.attachShadow({ mode: 'open' });
 			const popup = document.createElement('div');
@@ -131,21 +131,21 @@ describe('BrnOverlayTree', () => {
 			expect(log).toEqual(['later escape', 'first escape']);
 		});
 
-		it('base-ui conformance 2-3: an IME Escape is ignored', () => {
+		it('an IME Escape is ignored [conformance-2-3]', () => {
 			const a = overlay(tree);
 			escape(document.body, { isComposing: true });
 			escape(document.body, { keyCode: 229 });
 			expect(a.escapes).toBe(0);
 		});
 
-		it('base-ui conformance 1: Escape still works after a composition that never ended', () => {
+		it('Escape still works after a composition that never ended [conformance-1]', () => {
 			const a = overlay(tree);
 			document.body.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
 			escape();
 			expect(a.escapes).toBe(1);
 		});
 
-		it('ng-primitives 6-8: a control inside can claim Escape, or decline it', () => {
+		it('a control inside can claim Escape, or decline it [ngp-6, ngp-7, ngp-8]', () => {
 			const a = overlay(tree);
 			const input = element('input', a.popup);
 			let claim = true;
@@ -167,7 +167,7 @@ describe('BrnOverlayTree', () => {
 	});
 
 	describe('listeners', () => {
-		it('angular 26: after the last overlay leaves, presses and keys reach nobody', () => {
+		it('after the last overlay leaves, presses and keys reach nobody [ng-26]', () => {
 			const a = overlay(tree);
 			a.unregister();
 			const b = overlay(tree);

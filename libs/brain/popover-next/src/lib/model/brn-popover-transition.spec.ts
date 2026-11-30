@@ -56,7 +56,7 @@ const openedByT1 = (ctx = context()) => run([press(T1)], ctx).state;
 
 describe('BrnPopover model', () => {
 	describe('base-ui root', () => {
-		it('1-2: a controlled close before the first render finishes waits for the exit, then completes once', () => {
+		it('a controlled close before the first render finishes waits for the exit, then completes once [root-1, root-2]', () => {
 			const ctx = context({ controlled: true });
 			const { state, steps } = run(
 				[{ type: 'open-input', open: false }, { type: 'exit-finished' }],
@@ -68,7 +68,7 @@ describe('BrnPopover model', () => {
 			expect(lastStep(steps).commands).toContainEqual({ type: 'emit-change-complete', open: false });
 		});
 
-		it('3: a controlled open applied then closed at once unmounts and completes', () => {
+		it('a controlled open applied then closed at once unmounts and completes [root-3]', () => {
 			const ctx = context({ controlled: true });
 			const { state, steps } = run(
 				[press(), { type: 'open-input', open: true }, { type: 'open-input', open: false }, { type: 'exit-finished' }],
@@ -81,13 +81,13 @@ describe('BrnPopover model', () => {
 			expect(lastStep(steps).commands).toContainEqual({ type: 'unmount-view' });
 		});
 
-		it('7: closes when the trigger is pressed twice', () => {
+		it('closes when the trigger is pressed twice [root-7]', () => {
 			const { state, steps } = run([press(), press()]);
 			expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
 			expect(lastStep(steps).request).toEqual({ open: false, reason: 'trigger-press', trigger: T1 });
 		});
 
-		it('8: enters the overlay tree on every open and leaves it on every close', () => {
+		it('enters the overlay tree on every open and leaves it on every close [root-8]', () => {
 			const { commands } = run([
 				press(),
 				{ type: 'escape-key' },
@@ -99,13 +99,13 @@ describe('BrnPopover model', () => {
 			expect(commands.filter((type) => type === 'leave-tree')).toHaveLength(2);
 		});
 
-		it('9: a controlled popover reports an open and a close request', () => {
+		it('a controlled popover reports an open and a close request [root-9]', () => {
 			const ctx = context({ controlled: true });
 			const { steps } = run([press(), { type: 'open-input', open: true }, press()], ctx);
 			expect(steps.map((step) => step.request?.open)).toEqual([true, undefined, false]);
 		});
 
-		it('10: a held close keeps the view until a later normal close unmounts it', () => {
+		it('a held close keeps the view until a later normal close unmounts it [root-10]', () => {
 			const { state, steps } = run([
 				press(),
 				press(),
@@ -121,27 +121,27 @@ describe('BrnPopover model', () => {
 			expect(lastStep(steps).commands).toContainEqual({ type: 'unmount-view' });
 		});
 
-		it('16: defaultOpen stays uncontrolled, so a trigger press closes it', () => {
+		it('defaultOpen stays uncontrolled, so a trigger press closes it [root-16]', () => {
 			const ctx = context();
 			const { state } = run([press()], ctx, initialBrnPopoverState(true, ctx));
 			expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
 		});
 
-		it('21: cancelling a close press is the runner dropping the step; the state names the request first', () => {
+		it('cancelling a close press is the runner dropping the step; the state names the request first [root-21]', () => {
 			const opened = openedByT1();
 			const step = nextBrnPopoverState(opened, { type: 'close-press' }, context());
 			expect(step.request).toEqual({ open: false, reason: 'close-press', trigger: T1 });
 			expect(opened).toMatchObject({ kind: 'open', owner: { trigger: T1 } });
 		});
 
-		it('23: with keepMounted, a close press returns focus to the trigger and hides the view', () => {
+		it('with keepMounted, a close press returns focus to the trigger and hides the view [root-23]', () => {
 			const ctx = context({ keepMounted: true });
 			const { steps } = run([press(), { type: 'close-press' }, { type: 'exit-finished' }], ctx);
 			expect(steps[1].commands).toContainEqual({ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' });
 			expect(steps[2].commands).toContainEqual({ type: 'hide-view' });
 		});
 
-		it('24: reopening a kept view shows it before moving focus into it', () => {
+		it('reopening a kept view shows it before moving focus into it [root-24]', () => {
 			const ctx = context({ keepMounted: true });
 			const { steps } = run(
 				[press(), { type: 'focus-guard', guard: 'after-popup' }, { type: 'exit-finished' }, press()],
@@ -153,13 +153,13 @@ describe('BrnPopover model', () => {
 			expect(types).not.toContain('mount-view');
 		});
 
-		it('27, 32, 35: tabbing out after the popup closes it and focuses the element after the trigger', () => {
+		it('tabbing out after the popup closes it and focuses the element after the trigger [root-27, root-32, root-35]', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'focus-guard', guard: 'after-popup' }, context());
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
 			expect(step.commands).toContainEqual({ type: 'focus', target: 'after-trigger', trigger: T1, input: 'mouse' });
 		});
 
-		it('30, 33, 36: Shift+Tab from the popup focuses the trigger and keeps it open; Tab goes back in', () => {
+		it('Shift+Tab from the popup focuses the trigger and keeps it open; Tab goes back in [root-30, root-33, root-36]', () => {
 			const { steps, state } = run([
 				press(),
 				{ type: 'focus-guard', guard: 'before-popup' },
@@ -175,25 +175,25 @@ describe('BrnPopover model', () => {
 			});
 		});
 
-		it('31, 34: Shift+Tab from the trigger closes it and focuses the element before the trigger', () => {
+		it('Shift+Tab from the trigger closes it and focuses the element before the trigger [root-31, root-34]', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'focus-guard', guard: 'before-trigger' }, context());
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
 			expect(step.commands).toContainEqual({ type: 'focus', target: 'before-trigger', trigger: T1, input: 'mouse' });
 		});
 
-		it('41: focus leaving a non-modal popup closes it without moving focus', () => {
+		it('focus leaving a non-modal popup closes it without moving focus [root-41]', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'focus-out' }, context());
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
 			expect(step.commands.some((command) => command.type === 'focus')).toBe(false);
 		});
 
-		it('43: during the exit, a guard after the trigger does not reopen or focus the popup', () => {
+		it('during the exit, a guard after the trigger does not reopen or focus the popup [root-43]', () => {
 			const { steps } = run([press(), { type: 'escape-key' }, { type: 'focus-guard', guard: 'after-trigger' }]);
 			expect(lastStep(steps).state.kind).toBe('closing');
 			expect(lastStep(steps).commands).toEqual([]);
 		});
 
-		it('47, 55: unmount after a held close removes the view and completes once', () => {
+		it('unmount after a held close removes the view and completes once [root-47, root-55]', () => {
 			const { steps } = run([
 				press(),
 				{ type: 'program-close' },
@@ -209,12 +209,12 @@ describe('BrnPopover model', () => {
 			expect(steps[4].commands).toEqual([]);
 		});
 
-		it('48: unmount after the automatic unmount does nothing', () => {
+		it('unmount after the automatic unmount does nothing [root-48]', () => {
 			const { steps } = run([press(), press(), { type: 'exit-finished' }, { type: 'unmount' }]);
 			expect(lastStep(steps).commands).toEqual([]);
 		});
 
-		it('50, 53: unmount while open is ignored and leaves no flag behind', () => {
+		it('unmount while open is ignored and leaves no flag behind [root-50, root-53]', () => {
 			const { steps, state } = run([
 				press(),
 				{ type: 'enter-started' },
@@ -226,7 +226,7 @@ describe('BrnPopover model', () => {
 			expect(state.kind).toBe('closed');
 		});
 
-		it('52: a controlled close with a hold, then unmount', () => {
+		it('a controlled close with a hold, then unmount [root-52]', () => {
 			const ctx = context({ controlled: true });
 			const { steps, state } = run(
 				[{ type: 'program-close' }, { type: 'open-input', open: false }, { type: 'hold' }, { type: 'unmount' }],
@@ -238,7 +238,7 @@ describe('BrnPopover model', () => {
 			expect(state.kind).toBe('closed');
 		});
 
-		it('54: unmount and a reopen, then a normal close completes a second time', () => {
+		it('unmount and a reopen, then a normal close completes a second time [root-54]', () => {
 			const { commands } = run([
 				press(),
 				press(),
@@ -251,12 +251,12 @@ describe('BrnPopover model', () => {
 			expect(commands.filter((type) => type === 'emit-change-complete')).toHaveLength(2);
 		});
 
-		it('56: close() closes with reason imperative-action', () => {
+		it('close() closes with reason imperative-action [root-56]', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'program-close' }, context());
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'imperative-action' });
 		});
 
-		it('57: after a controlled close and unmount, a later open by the parent has no active trigger', () => {
+		it('after a controlled close and unmount, a later open by the parent has no active trigger [root-57]', () => {
 			const ctx = context({ controlled: true });
 			const { state } = run(
 				[
@@ -272,7 +272,7 @@ describe('BrnPopover model', () => {
 			expect(brnPopoverActiveTrigger(state)).toBeNull();
 		});
 
-		it('61: modal without a Close part: tabbing out closes', () => {
+		it('modal without a Close part: tabbing out closes [root-61]', () => {
 			const step = nextBrnPopoverState(
 				openedByT1(context({ modal: true })),
 				{ type: 'focus-guard', guard: 'after-popup' },
@@ -281,13 +281,13 @@ describe('BrnPopover model', () => {
 			expect(step.state.kind).toBe('closing');
 		});
 
-		it('60: modal with a Close part traps focus, so the guard does not close', () => {
+		it('modal with a Close part traps focus, so the guard does not close [root-60]', () => {
 			const ctx = context({ modal: true, closePart: true });
 			const step = nextBrnPopoverState(openedByT1(ctx), { type: 'focus-guard', guard: 'after-popup' }, ctx);
 			expect(step.state.kind).toBe('open');
 		});
 
-		it('69: a popover opened by code returns focus to what was focused before it opened', () => {
+		it('a popover opened by code returns focus to what was focused before it opened [root-69]', () => {
 			const { steps } = run([{ type: 'program-open', trigger: null }, { type: 'close-press' }]);
 			expect(lastStep(steps).commands).toContainEqual({
 				type: 'focus',
@@ -297,7 +297,7 @@ describe('BrnPopover model', () => {
 			});
 		});
 
-		it('77: a hold belongs to its close: a later close without one unmounts', () => {
+		it('a hold belongs to its close: a later close without one unmounts [root-77]', () => {
 			const { state, steps } = run([
 				press(),
 				{ type: 'program-close' },
@@ -310,33 +310,33 @@ describe('BrnPopover model', () => {
 			expect(lastStep(steps).commands).toContainEqual({ type: 'unmount-view' });
 		});
 
-		it('78: destroying a held popover removes the view; the next instance starts open with defaultOpen', () => {
+		it('destroying a held popover removes the view; the next instance starts open with defaultOpen [root-78]', () => {
 			const { state, steps } = run([press(), press(), { type: 'hold' }, { type: 'destroyed' }]);
 			expect(state.kind).toBe('destroyed');
 			expect(lastStep(steps).commands).toContainEqual({ type: 'unmount-view' });
 			expect(initialBrnPopoverState(true, context()).kind).toBe('open');
 		});
 
-		it('79: an outside press reports the active trigger', () => {
+		it('an outside press reports the active trigger [root-79]', () => {
 			const opened = run([press(T2)]).state;
 			const step = nextBrnPopoverState(opened, { type: 'outside-press', onFocusable: false }, context());
 			expect(step.request).toEqual({ open: false, reason: 'outside-press', trigger: T2 });
 		});
 
-		it('80-81: a close without a reason is a dismissal; the next open has no instant', () => {
+		it('a close without a reason is a dismissal; the next open has no instant [root-80, root-81]', () => {
 			const { steps, state } = run([press(), { type: 'program-close' }, { type: 'exit-finished' }, press()]);
 			expect(brnPopoverInstant(steps[1].state)).toBe('dismiss');
 			expect(brnPopoverInstant(steps[2].state)).toBe('dismiss');
 			expect(brnPopoverInstant(state)).toBeNull();
 		});
 
-		it('83: after a controlled open without a trigger, pressing a trigger asks to close', () => {
+		it('after a controlled open without a trigger, pressing a trigger asks to close [root-83]', () => {
 			const ctx = context({ controlled: true });
 			const { steps } = run([{ type: 'open-input', open: true }, press()], ctx);
 			expect(lastStep(steps).request).toEqual({ open: false, reason: 'trigger-press', trigger: null });
 		});
 
-		it('84: an open by code after a trigger closed it returns focus to that trigger when nothing else had focus', () => {
+		it('an open by code after a trigger closed it returns focus to that trigger when nothing else had focus [root-84]', () => {
 			const { steps } = run([
 				press(),
 				press(),
@@ -354,7 +354,7 @@ describe('BrnPopover model', () => {
 	});
 
 	describe('base-ui detached triggers', () => {
-		it('9: pressing another trigger moves the popup and reports the new trigger', () => {
+		it('pressing another trigger moves the popup and reports the new trigger [detached-9]', () => {
 			const { steps, state } = run([press(T1), press(T2)]);
 			expect(state).toMatchObject({ kind: 'open', owner: { trigger: T2 }, switchedFrom: T1 });
 			expect(lastStep(steps).request).toEqual({ open: true, reason: 'trigger-press', trigger: T2 });
@@ -362,7 +362,7 @@ describe('BrnPopover model', () => {
 			expect(nextBrnPopoverState(state, press(T2), context()).state.kind).toBe('closing');
 		});
 
-		it('14: opened by the parent with a triggerId from body focus, focus returns to that trigger', () => {
+		it('opened by the parent with a triggerId from body focus, focus returns to that trigger [detached-14]', () => {
 			const ctx = context({ controlled: true, triggerId: T2 });
 			const { steps } = run(
 				[{ type: 'open-input', open: true }, { type: 'close-press' }, { type: 'open-input', open: false }],
@@ -376,20 +376,20 @@ describe('BrnPopover model', () => {
 			});
 		});
 
-		it('15: removing the owning trigger keeps it open; the close then reports no trigger', () => {
+		it('removing the owning trigger keeps it open; the close then reports no trigger [detached-15]', () => {
 			const { steps, state } = run([press(T1), { type: 'trigger-removed', trigger: T1 }, { type: 'escape-key' }]);
 			expect(steps[1].state.kind).toBe('open');
 			expect(lastStep(steps).request).toEqual({ open: false, reason: 'escape-key', trigger: null });
 			expect(state.kind).toBe('closing');
 		});
 
-		it('16-20: the trigger-change instant shows only while open after a switch', () => {
+		it('the trigger-change instant shows only while open after a switch [detached-16, detached-17, detached-18, detached-19, detached-20]', () => {
 			const { steps } = run([press(T1), press(T2), { type: 'close-press' }, { type: 'exit-finished' }, press(T2)]);
 			expect(brnPopoverInstant(steps[1].state)).toBe('trigger-change');
 			expect(steps.slice(2).map((step) => brnPopoverInstant(step.state))).not.toContain('trigger-change');
 		});
 
-		it('conformance 8-9: the parent moves the open popup with triggerId, and closing keeps that trigger', () => {
+		it('the parent moves the open popup with triggerId, and closing keeps that trigger [detached-conformance-8, detached-conformance-9]', () => {
 			const ctx = context({ controlled: true, triggerId: T1 });
 			const { steps } = run(
 				[
@@ -408,35 +408,35 @@ describe('BrnPopover model', () => {
 	});
 
 	describe('base-ui trigger, close, backdrop, transitions', () => {
-		it('trigger 3: a disabled trigger does not open', () => {
+		it('a disabled trigger does not open [trigger-3]', () => {
 			const { state, steps } = run([press()], context({ disabledTriggers: new Set([T1]) }));
 			expect(state.kind).toBe('closed');
 			expect(steps[0].request).toBeNull();
 		});
 
-		it('trigger 20: keyboard activation opens like a press, with the click instant', () => {
+		it('keyboard activation opens like a press, with the click instant [trigger-20]', () => {
 			const { state } = run([press(T1, 'keyboard')]);
 			expect(state.kind).toBe('open');
 			expect(brnPopoverInstant(state)).toBe('click');
 		});
 
-		it('close 3: the Close part closes', () => {
+		it('the Close part closes [close-3]', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'close-press' }, context());
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'close-press' });
 		});
 
-		it('close 6: with no trigger the close reports none', () => {
+		it('with no trigger the close reports none [close-6]', () => {
 			const ctx = context();
 			const step = nextBrnPopoverState(initialBrnPopoverState(true, ctx), { type: 'close-press' }, ctx);
 			expect(step.request).toEqual({ open: false, reason: 'close-press', trigger: null });
 		});
 
-		it('backdrop 2-3: open from the start has no entry phase', () => {
+		it('open from the start has no entry phase [backdrop-2-3]', () => {
 			const state = initialBrnPopoverState(true, context());
 			expect(state).toMatchObject({ kind: 'open', entering: false });
 		});
 
-		it('transition 1: a kept view opens with one entry phase and is reused', () => {
+		it('a kept view opens with one entry phase and is reused [transition-1]', () => {
 			const ctx = context({ keepMounted: true });
 			const { steps } = run(
 				[press(), { type: 'enter-started' }, { type: 'escape-key' }, { type: 'exit-finished' }, press()],
@@ -456,12 +456,12 @@ describe('BrnPopover model', () => {
 	});
 
 	describe('base-ui popup conformance', () => {
-		it('4: the open input opens it', () => {
+		it('the open input opens it [conformance-4]', () => {
 			const ctx = context({ controlled: true });
 			expect(run([{ type: 'open-input', open: true }], ctx).state.kind).toBe('open');
 		});
 
-		it('5: with open held true, every close request is reported and it stays open', () => {
+		it('with open held true, every close request is reported and it stays open [conformance-5]', () => {
 			const ctx = context({ controlled: true });
 			const { steps, state } = run(
 				[{ type: 'escape-key' }, { type: 'escape-key' }],
@@ -472,7 +472,7 @@ describe('BrnPopover model', () => {
 			expect(state.kind).toBe('open');
 		});
 
-		it('9: changes carry the reason and the trigger', () => {
+		it('changes carry the reason and the trigger [conformance-9]', () => {
 			const { steps } = run([press(), { type: 'escape-key' }]);
 			expect(steps.map((step) => step.request)).toEqual([
 				{ open: true, reason: 'trigger-press', trigger: T1 },
@@ -480,17 +480,17 @@ describe('BrnPopover model', () => {
 			]);
 		});
 
-		it('11-12: close() while closed reports nothing', () => {
+		it('close() while closed reports nothing [conformance-11, conformance-12]', () => {
 			expect(run([{ type: 'program-close' }]).steps[0]).toMatchObject({ request: null, commands: [] });
 		});
 
-		it('15-17: a hold that arrives after the close started still keeps the view', () => {
+		it('a hold that arrives after the close started still keeps the view [conformance-15-17]', () => {
 			const { state, commands } = run([press(), { type: 'escape-key' }, { type: 'hold' }, { type: 'exit-finished' }]);
 			expect(state).toMatchObject({ kind: 'closing', held: true });
 			expect(commands).not.toContain('emit-change-complete');
 		});
 
-		it('24-26: completion on open once entered, and on close once exited', () => {
+		it('completion on open once entered, and on close once exited [conformance-24, conformance-25, conformance-26]', () => {
 			const { steps } = run([press(), { type: 'enter-finished' }, press(), { type: 'exit-finished' }]);
 			expect(steps[1].commands).toEqual([{ type: 'emit-change-complete', open: true }]);
 			expect(steps[3].commands).toContainEqual({ type: 'emit-change-complete', open: false });
@@ -498,25 +498,25 @@ describe('BrnPopover model', () => {
 	});
 
 	describe('ng-primitives', () => {
-		it('1: without a Title the popover is labelled by its trigger', () => {
+		it('without a Title the popover is labelled by its trigger [ngp-1]', () => {
 			const opened = openedByT1();
 			expect(brnPopoverLabelledBy(opened, null)).toBe(T1);
 			expect(brnPopoverLabelledBy(opened, 'title-1')).toBe('title-1');
 		});
 
-		it('13: an outside press on a focusable control leaves focus there', () => {
+		it('an outside press on a focusable control leaves focus there [ngp-13]', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'outside-press', onFocusable: true }, context());
 			expect(step.commands.some((command) => command.type === 'focus')).toBe(false);
 		});
 
-		it('22: opening by code while open does nothing', () => {
+		it('opening by code while open does nothing [ngp-22]', () => {
 			expect(nextBrnPopoverState(openedByT1(), { type: 'program-open', trigger: null }, context())).toMatchObject({
 				request: null,
 				commands: [],
 			});
 		});
 
-		it('24-25, 35: destroyed while open tears down silently and ignores later events', () => {
+		it('destroyed while open tears down silently and ignores later events [ngp-24, ngp-25, ngp-35]', () => {
 			const { steps } = run([
 				press(),
 				{ type: 'destroyed' },
@@ -535,12 +535,12 @@ describe('BrnPopover model', () => {
 			]);
 		});
 
-		it('42: clearing the content closes with reason none', () => {
+		it('clearing the content closes with reason none [ngp-42]', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'content-removed' }, context());
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'none' });
 		});
 
-		it('60: scroll closes only when scroll behavior is close', () => {
+		it('scroll closes only when scroll behavior is close [ngp-60]', () => {
 			expect(nextBrnPopoverState(openedByT1(), { type: 'scroll' }, context()).state.kind).toBe('open');
 			const ctx = context({ scrollBehavior: 'close' });
 			expect(nextBrnPopoverState(openedByT1(ctx), { type: 'scroll' }, ctx).state).toMatchObject({
@@ -560,7 +560,7 @@ describe('BrnPopover model', () => {
 	});
 
 	describe('trigger ids', () => {
-		it('throws on an empty id or one with whitespace', () => {
+		it('throws on an empty id or one with whitespace [ng-17]', () => {
 			expect(() => toBrnTriggerId('')).toThrow('must be non-empty');
 			expect(() => toBrnTriggerId('user menu')).toThrow('contain no whitespace');
 		});

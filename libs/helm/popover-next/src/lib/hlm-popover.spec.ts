@@ -40,7 +40,7 @@ describe('HlmPopover (popover-next)', () => {
 		expect(popover('plain').api.settings.sideOffset()).toBe(10);
 	});
 
-	it('renders the styled content, labelled and described by its header', async () => {
+	it('renders the styled content, labelled and described by its header [title-2, title-3]', async () => {
 		const fixture = TestBed.createComponent(HelmHost);
 		fixture.detectChanges();
 		document.querySelector<HTMLElement>('[data-testid="trigger"]')?.click();
