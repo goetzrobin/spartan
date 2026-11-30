@@ -1,6 +1,5 @@
 import { InjectionToken, type Provider, inject } from '@angular/core';
-import type { BrnAlign, BrnSide } from '../positioning/brn-placement';
-import type { BrnAlignCollision, BrnSideCollision } from '../positioning/brn-position';
+import type { BrnAlign, BrnAlignCollision, BrnSide, BrnSideCollision } from '../positioning/brn-placement';
 
 export interface BrnPopoverSettings {
 	readonly side: BrnSide;

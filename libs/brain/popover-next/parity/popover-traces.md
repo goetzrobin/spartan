@@ -385,7 +385,7 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 
 ## PopoverPositioner.test.tsx
 
-Positioning is geometry, so these are browser tests against the copied Floating UI code.
+Positioning is geometry, so these are browser tests. Popover-next imports `@floating-ui/dom` for it.
 
 1. `positioner-1` **throws outside the portal** (browser)
 2. `positionerConformanceTests(...)`: shared suite (browser), read separately.
@@ -474,7 +474,7 @@ All 13 are model + browser: the `focus` command carries the input type so the ru
 
 ## Shared suite: positionerConformanceTests (browser, geometry)
 
-Offsets as a number and as a function, the data passed to the function, resting exactly at `collisionPadding`, the default side when it fits, the `collisionAvoidance` default and an explicit value, transform positioning without a Viewport, top/left with one, and switching when the Viewport mounts and unmounts. All browser tests against the copied Floating UI code.
+Offsets as a number and as a function, the data passed to the function, resting exactly at `collisionPadding`, the default side when it fits, the `collisionAvoidance` default and an explicit value, transform positioning without a Viewport, top/left with one, and switching when the Viewport mounts and unmounts. All browser tests against Floating UI.
 
 # ng-primitives popover tests
 

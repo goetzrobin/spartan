@@ -4,6 +4,7 @@
 		"@angular/common": 21,
 		"@angular/core": 21,
 		"@angular/forms": 21,
+		"@floating-ui/dom": 1,
 		"luxon": 3,
 		"rxjs": 6,
 		"tailwindcss": 4,

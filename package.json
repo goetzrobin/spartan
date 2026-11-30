@@ -109,6 +109,7 @@
 		"@commitlint/cli": "^19.5.0",
 		"@commitlint/config-conventional": "^19.5.0",
 		"@eslint/js": "^10.0.1",
+		"@floating-ui/dom": "1.8.0",
 		"@ng-icons/lucide": "^32.5.0",
 		"@ng-icons/remixicon": "^32.5.0",
 		"@ng-icons/tabler-icons": "^32.2.0",
