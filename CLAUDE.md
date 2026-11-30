@@ -33,3 +33,8 @@ See `commitlint.config.cjs` and `CONTRIBUTING.md`.
 - Always populate `.github/PULL_REQUEST_TEMPLATE.md`: tick the checklist, the PR type, the affected
   package(s), and fill "current behavior" / "new behavior" / breaking-change. Create with
   `gh pr create --body-file <filled-template-file>`.
+
+## Reviewing a change
+
+Use the `spartan-review` skill in `.claude/skills/spartan-review/SKILL.md` when asked to review a branch or
+pull request. It lists what lint and the ratchet already catch and the rules they cannot.
