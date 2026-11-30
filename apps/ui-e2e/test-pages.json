@@ -1139,11 +1139,67 @@
 			"args": ["align", "sideOffset"]
 		},
 		{
+			"id": "popover--non-button-trigger",
+			"route": "/test/popover/non-button-trigger",
+			"source": "apps/ui-storybook/stories/popover.stories.ts",
+			"story": "NonButtonTrigger",
+			"args": ["align", "sideOffset"]
+		},
+		{
 			"id": "popover--scroll-container",
 			"route": "/test/popover/scroll-container",
 			"source": "apps/ui-storybook/stories/popover.stories.ts",
 			"story": "ScrollContainer",
 			"args": ["align", "sideOffset"]
+		},
+		{
+			"id": "popover--wide-centered-near-edge",
+			"route": "/test/popover/wide-centered-near-edge",
+			"source": "apps/ui-storybook/stories/popover.stories.ts",
+			"story": "WideCenteredNearEdge",
+			"args": ["align", "sideOffset"]
+		},
+		{
+			"id": "popover-next--cancel-close",
+			"route": "/test/popover-next/cancel-close",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "CancelClose",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--default",
+			"route": "/test/popover-next/default",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "Default",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--escape-with-tooltip",
+			"route": "/test/popover-next/escape-with-tooltip",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "EscapeWithTooltip",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--nested-popover",
+			"route": "/test/popover-next/nested-popover",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "NestedPopover",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--non-button-trigger",
+			"route": "/test/popover-next/non-button-trigger",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "NonButtonTrigger",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--wide-centered-near-edge",
+			"route": "/test/popover-next/wide-centered-near-edge",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "WideCenteredNearEdge",
+			"args": ["side", "align"]
 		},
 		{
 			"id": "progress--complete",

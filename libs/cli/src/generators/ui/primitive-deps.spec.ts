@@ -25,9 +25,11 @@ describe('CLI primitive registry', () => {
 	const root = findWorkspaceRoot(__dirname);
 	const cliPrimitives = Object.keys(primitiveDependencies).sort();
 
-	// every helm library entry point that ships an ng-package.json is an installable UI primitive
+	// every helm library entry point that ships an ng-package.json is an installable UI primitive,
+	// except the *-next rewrites, which the CLI does not install yet
 	const helmPrimitives = readdirSync(join(root, 'libs/helm'))
 		.filter((name) => existsSync(join(root, 'libs/helm', name, 'ng-package.json')))
+		.filter((name) => !name.endsWith('-next'))
 		.sort();
 
 	it('registers exactly the set of installable helm components (no drift)', () => {
