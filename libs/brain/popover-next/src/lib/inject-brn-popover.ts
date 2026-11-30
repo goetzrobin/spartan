@@ -1,0 +1,36 @@
+import { ElementRef, Injector, inject, runInInjectionContext } from '@angular/core';
+import { BrnPopover } from './brn-popover';
+import type { BrnPopoverApi } from './brn-popover-api';
+import type { BrnPopoverOptions, BrnPopoverSetting } from './settings/brn-popover-settings';
+
+export interface InjectBrnPopoverConfig {
+	readonly overridable?: readonly BrnPopoverSetting[];
+	readonly name?: string;
+	readonly injector?: Injector;
+}
+
+function currentInjector(): Injector {
+	try {
+		return inject(Injector);
+	} catch {
+		throw new Error('injectBrnPopover() must be called in a field or constructor, or given { injector }.');
+	}
+}
+
+export function injectBrnPopover(options?: BrnPopoverOptions, config: InjectBrnPopoverConfig = {}): BrnPopoverApi {
+	const injector = config.injector ?? currentInjector();
+	return runInInjectionContext(injector, () => {
+		const popover = inject(BrnPopover);
+		if (options === undefined && config.overridable === undefined) return popover.api;
+		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+		popover.addLayer(
+			{
+				options: options ?? {},
+				overridable: config.overridable === undefined ? 'all' : new Set(config.overridable),
+				name: config.name ?? `a directive on <${element.localName}>`,
+			},
+			element,
+		);
+		return popover.api;
+	});
+}
