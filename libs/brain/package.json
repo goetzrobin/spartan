@@ -15,12 +15,16 @@
 		"@angular/common": ">=21.0.0 <23.0.0",
 		"@angular/core": ">=21.0.0 <23.0.0",
 		"@angular/forms": ">=21.0.0 <23.0.0",
+		"@floating-ui/dom": ">=1.6.0",
 		"luxon": ">=3.0.0",
 		"rxjs": ">=6.6.0",
 		"tailwindcss": ">=4.0.0",
 		"tw-animate-css": ">=1.0.0"
 	},
 	"peerDependenciesMeta": {
+		"@floating-ui/dom": {
+			"optional": true
+		},
 		"luxon": {
 			"optional": true
 		}
