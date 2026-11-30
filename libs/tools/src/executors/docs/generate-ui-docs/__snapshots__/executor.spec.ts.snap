@@ -7805,6 +7805,146 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "popover-next": {
+    "brain": {
+      "BrnPopover": {
+        "exportAs": "brnPopover",
+        "inputs": [
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnPopover],brn-popover",
+      },
+      "BrnPopoverClose": {
+        "exportAs": "brnPopoverClose",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverClose]",
+      },
+      "BrnPopoverContent": {
+        "exportAs": "brnPopoverContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverContent]",
+      },
+      "BrnPopoverDescription": {
+        "exportAs": "brnPopoverDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverDescription]",
+      },
+      "BrnPopoverPortal": {
+        "inputs": [
+          {
+            "name": "brnPopoverPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverPortal]",
+      },
+      "BrnPopoverTitle": {
+        "exportAs": "brnPopoverTitle",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverTitle]",
+      },
+      "BrnPopoverTrigger": {
+        "exportAs": "brnPopoverTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverTrigger]",
+      },
+    },
+  },
   "progress": {
     "brain": {
       "BrnProgress": {
