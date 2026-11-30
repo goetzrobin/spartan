@@ -99,7 +99,7 @@ function layers(): (name: LayerName) => BrnPopover {
 }
 
 describe('BrnPopover settings', () => {
-	it('resolves each layer in order: template, outer, inner, config, default', () => {
+	it('resolves each layer in order: template, outer, inner, config, default [ngp-61]', () => {
 		const popover = layers();
 		const offset = (name: LayerName) => popover(name).api.settings.sideOffset();
 		expect([offset('plain'), offset('ds'), offset('account'), offset('template')]).toEqual([10, 4, 0, 2]);
