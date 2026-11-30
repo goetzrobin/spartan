@@ -26,7 +26,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { BrnFieldControl, provideBrnLabelable } from '@spartan-ng/brain/field';
+import { BrnFieldControl, BrnFieldControlDescribedBy, provideBrnLabelable } from '@spartan-ng/brain/field';
 import type { ChangeFn, TouchFn } from '@spartan-ng/brain/forms';
 
 export const BRN_SWITCH_VALUE_ACCESSOR = {
@@ -44,6 +44,7 @@ let uniqueIdCounter = 0;
 @Component({
 	selector: 'brn-switch',
 	exportAs: 'brnSwitch',
+	imports: [BrnFieldControlDescribedBy],
 	providers: [BRN_SWITCH_VALUE_ACCESSOR, provideBrnLabelable(BrnSwitch)],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	hostDirectives: [BrnFieldControl],
@@ -65,6 +66,7 @@ let uniqueIdCounter = 0;
 	template: `
 		<button
 			#switch
+			brnFieldControlDescribedBy
 			role="switch"
 			type="button"
 			[attr.data-size]="size()"
@@ -76,7 +78,7 @@ let uniqueIdCounter = 0;
 			[attr.aria-required]="required() ? 'true' : null"
 			[attr.aria-label]="ariaLabel() || null"
 			[attr.aria-labelledby]="mutableAriaLabelledby() || null"
-			[attr.aria-describedby]="ariaDescribedby() || null"
+			[aria-describedby]="ariaDescribedby()"
 			[attr.aria-invalid]="_spartanInvalid() ? 'true' : null"
 			[attr.data-dirty]="_dirty?.() ? 'true' : null"
 			[attr.data-touched]="_touched?.() ? 'true' : null"
@@ -119,9 +121,10 @@ export class BrnSwitch implements AfterContentInit, OnDestroy, ControlValueAcces
 	/**
 	 * Unique identifier for switch component.
 	 * When provided, inner button gets ID without '-switch' suffix.
-	 * Auto-generates ID if not provided.
+	 * Auto-generates ID when omitted or `null`, so wrappers can forward an optional id.
 	 */
-	public readonly id = input<string | null>(++uniqueIdCounter + '');
+	public readonly id = input<string | null>(null);
+	private readonly _autoId = `brn-switch-${++uniqueIdCounter}`;
 
 	/**
 	 * Form control name for switch.
@@ -207,7 +210,7 @@ export class BrnSwitch implements AfterContentInit, OnDestroy, ControlValueAcces
 
 	protected readonly _state = computed(() => {
 		const name = this.name();
-		const id = this.id();
+		const id = this.id() ?? this._autoId;
 		return {
 			disabled: signal(this.disabled()),
 			name: name ? name + CONTAINER_POST_FIX : null,
