@@ -5,7 +5,9 @@ export type BrnTriggerId = Brand<string, 'BrnTriggerId'>;
 
 export type BrnPopoverInput = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'hover';
 
-export type BrnHoverTimer = 'hover-open' | 'hover-close';
+export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
+
+export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving' | 'stuck';
 
 export type BrnPopoverReason =
 	| 'trigger-press'
@@ -29,6 +31,7 @@ export type BrnPopoverState =
 			lastReason: BrnPopoverReason | null;
 			lastTrigger: BrnTriggerId | null;
 			kept: boolean;
+			hoverPending: BrnTriggerId | null;
 	  }
 	| {
 			kind: 'open';
@@ -36,6 +39,8 @@ export type BrnPopoverState =
 			closeRequested: { reason: BrnPopoverReason; focus: BrnFocusTarget | 'final' | null } | null;
 			entering: boolean;
 			switchedFrom: BrnTriggerId | null;
+			hover: BrnHoverPhase | null;
+			hoverPending: BrnTriggerId | null;
 	  }
 	| { kind: 'closing'; owner: BrnPopoverOwner; reason: BrnPopoverReason; held: boolean }
 	| { kind: 'destroyed' };
@@ -61,6 +66,8 @@ export type BrnPopoverEvent =
 	| { type: 'exit-finished' }
 	| { type: 'close-parts-changed' }
 	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number }
+	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
+	| { type: 'popup-press' }
 	| { type: 'hover-leave'; closeDelay: number }
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'unmount' }

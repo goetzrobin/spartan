@@ -21,6 +21,7 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter()',
 		'(pointerleave)': 'onPointerLeave($event)',
+		'(pointerdown)': 'onPointerDown()',
 	},
 })
 export class BrnPopoverContent implements OnDestroy {
@@ -38,6 +39,10 @@ export class BrnPopoverContent implements OnDestroy {
 
 	protected onPointerEnter(): void {
 		this._popover.hover.popupEntered();
+	}
+
+	protected onPointerDown(): void {
+		this._popover.send({ type: 'popup-press' });
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {

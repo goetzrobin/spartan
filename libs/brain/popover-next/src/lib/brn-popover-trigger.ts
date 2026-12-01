@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { BrnPopover } from './brn-popover';
 import { BrnPopoverIds } from './brn-popover-ids';
+import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
 import { type BrnPopoverInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 
 function pointerInput(event: PointerEvent): BrnPopoverInput {
@@ -35,17 +36,19 @@ function pointerInput(event: PointerEvent): BrnPopoverInput {
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'dialog',
 		'[attr.aria-expanded]': '_active()',
+		'[attr.data-pressed]': '_status() === "pressed" ? "" : null',
 		'[attr.aria-controls]': '_active() ? _popover.contentId : null',
 		'[attr.data-popup-open]': '_active() ? "" : null',
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[attr.role]': '_native ? null : "button"',
-		'[attr.tabindex]': '_native ? null : disabled() ? -1 : 0',
+		'[attr.tabindex]': '_tabIndex()',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
+		'(pointermove)': 'onPointerMove($event)',
 	},
 })
 export class BrnPopoverTrigger implements OnInit, OnDestroy {
@@ -63,11 +66,17 @@ export class BrnPopoverTrigger implements OnInit, OnDestroy {
 	private _unregister: (() => void) | null = null;
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
-	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
-	protected readonly _active = computed(() => {
-		const id = this._registered();
-		return id !== null && this._popover.triggerIsActive(id);
+	private readonly _ownTabIndex = this._element.getAttribute('tabindex');
+	protected readonly _tabIndex = computed(() => {
+		if (this.disabled() && !this._native) return '-1';
+		return this._ownTabIndex ?? (this._native ? null : '0');
 	});
+	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
+	protected readonly _status = computed(() => {
+		const id = this._registered();
+		return id === null ? 'inactive' : brnPopoverTriggerStatus(this._popover.api.state(), id);
+	});
+	protected readonly _active = computed(() => this._status() !== 'inactive');
 
 	ngOnInit(): void {
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
@@ -93,6 +102,12 @@ export class BrnPopoverTrigger implements OnInit, OnDestroy {
 		this._popover.hover.triggerEntered(trigger, this.delay(), this.closeDelay());
 	}
 
+	protected onPointerMove(event: PointerEvent): void {
+		const trigger = this._registered();
+		if (trigger === null || !this.openOnHover() || event.pointerType !== 'mouse') return;
+		this._popover.hover.triggerMoved(trigger, this.delay());
+	}
+
 	protected onPointerLeave(event: PointerEvent): void {
 		if (!this.openOnHover() || event.pointerType !== 'mouse') return;
 		this._popover.hover.triggerLeft(this._element, event);
@@ -109,7 +124,7 @@ export class BrnPopoverTrigger implements OnInit, OnDestroy {
 	}
 
 	private _tab(event: KeyboardEvent): void {
-		if (!this._active()) return;
+		if (!this._active() || this._status() === 'hovered') return;
 		event.preventDefault();
 		this._popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
 	}
