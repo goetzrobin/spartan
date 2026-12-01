@@ -168,6 +168,7 @@
 	"popover-next--close-on-scroll": 0,
 	"popover-next--default": 0,
 	"popover-next--escape-with-tooltip": 0,
+	"popover-next--hover": 0,
 	"popover-next--near-viewport-edge": 0,
 	"popover-next--nested-popover": 0,
 	"popover-next--non-button-trigger": 0,

@@ -209,3 +209,28 @@ export const ScrollContainer: Story = {
     `,
 	}),
 };
+
+/** `openOnHover` opens after `delay` and closes `closeDelay` after the pointer leaves trigger and popup. */
+export const Hover: Story = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <div class='flex justify-center gap-24 py-40'>
+      <hlm-popover ${argsToTemplate(args)}>
+        <button id='hover-trigger' variant='outline' hlmPopoverTrigger openOnHover hlmBtn>Hover me</button>
+        <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
+          <p class='text-sm'>Opened on hover. <a id='hover-link' href='#hover' class='underline'>A link</a></p>
+        </hlm-popover-content>
+      </hlm-popover>
+      <hlm-popover ${argsToTemplate(args)}>
+        <button id='slow-trigger' variant='outline' hlmPopoverTrigger openOnHover delay='1000' closeDelay='500' hlmBtn>
+          Slow hover
+        </button>
+        <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
+          <p id='slow-content' class='text-sm'>Opens after a second, closes half a second after you leave.</p>
+        </hlm-popover-content>
+      </hlm-popover>
+    </div>
+    `,
+	}),
+};

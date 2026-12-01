@@ -1188,6 +1188,13 @@
 			"args": ["side", "align"]
 		},
 		{
+			"id": "popover-next--hover",
+			"route": "/test/popover-next/hover",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "Hover",
+			"args": ["side", "align"]
+		},
+		{
 			"id": "popover-next--near-viewport-edge",
 			"route": "/test/popover-next/near-viewport-edge",
 			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
