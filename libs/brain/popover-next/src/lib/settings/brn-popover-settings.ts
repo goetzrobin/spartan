@@ -1,6 +1,8 @@
 import { InjectionToken, type Provider, inject } from '@angular/core';
 import type { BrnAlign, BrnAlignCollision, BrnSide, BrnSideCollision } from '../positioning/brn-placement';
 
+export type BrnScrollBehavior = 'reposition' | 'close';
+
 export interface BrnPopoverSettings {
 	readonly side: BrnSide;
 	readonly align: BrnAlign;
@@ -9,6 +11,7 @@ export interface BrnPopoverSettings {
 	readonly collisionPadding: number;
 	readonly sideCollision: BrnSideCollision;
 	readonly alignCollision: BrnAlignCollision;
+	readonly scrollBehavior: BrnScrollBehavior;
 }
 
 export type BrnPopoverSetting = keyof BrnPopoverSettings;
@@ -25,6 +28,7 @@ export const BRN_POPOVER_SETTINGS: readonly BrnPopoverSetting[] = [
 	'collisionPadding',
 	'sideCollision',
 	'alignCollision',
+	'scrollBehavior',
 ];
 
 export const BRN_POPOVER_DEFAULTS: BrnPopoverSettings = {
@@ -35,6 +39,7 @@ export const BRN_POPOVER_DEFAULTS: BrnPopoverSettings = {
 	collisionPadding: 5,
 	sideCollision: 'flip',
 	alignCollision: 'flip',
+	scrollBehavior: 'reposition',
 };
 
 const BRN_POPOVER_CONFIG = new InjectionToken<BrnPopoverSettings>('BrnPopoverConfig', {

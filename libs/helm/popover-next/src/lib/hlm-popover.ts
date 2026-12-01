@@ -18,6 +18,7 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 				'collisionPadding',
 				'modal',
 				'keepMounted',
+				'scrollBehavior',
 			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},

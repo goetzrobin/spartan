@@ -1,4 +1,4 @@
-import { type Injector, afterNextRender } from '@angular/core';
+import { type Injector, NgZone, afterNextRender } from '@angular/core';
 import { brnTabbables } from './brn-popover-tabbables';
 import type {
 	BrnFocusTarget,
@@ -21,6 +21,7 @@ export interface BrnPopoverRunnerHost {
 	unmountView(): void;
 	startPositioning(anchor: HTMLElement | null): void;
 	stopPositioning(): void;
+	closesOnScroll(): boolean;
 	emit(event: BrnPopoverEvent): void;
 	completeChange(open: boolean): void;
 }
@@ -48,6 +49,7 @@ export class BrnPopoverRunner {
 	private _leaveTree: (() => void) | null = null;
 	private _scrollLocked: string | null = null;
 	private _madeInert: Element[] = [];
+	private _unwatchScroll: (() => void) | null = null;
 	private readonly _timers = new Map<BrnHoverTimer, ReturnType<typeof setTimeout>>();
 
 	constructor(private readonly _host: BrnPopoverRunnerHost) {}
@@ -114,10 +116,12 @@ export class BrnPopoverRunner {
 			}
 			case 'start-positioning': {
 				this._host.startPositioning(this._host.triggerElement(command.anchor));
+				this._watchScroll();
 				return;
 			}
 			case 'stop-positioning': {
 				this._host.stopPositioning();
+				this._stopWatchingScroll();
 				return;
 			}
 			case 'enter-tree': {
@@ -168,6 +172,34 @@ export class BrnPopoverRunner {
 			},
 		};
 		this._leaveTree = this._host.tree.register(registration);
+	}
+
+	private _watchScroll(): void {
+		if (this._unwatchScroll !== null || !this._host.closesOnScroll()) return;
+		const document = this._host.document;
+		const view = document.defaultView;
+		if (view === null) return;
+		const onScroll = (event: Event) => {
+			const content = this._host.content();
+			if (content !== null && event.target instanceof Node && content.contains(event.target)) return;
+			this._stopWatchingScroll();
+			this._host.emit({ type: 'scroll' });
+		};
+		let frame = 0;
+		this._host.injector.get(NgZone).runOutsideAngular(() => {
+			frame = view.requestAnimationFrame(() => {
+				document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+			});
+		});
+		this._unwatchScroll = () => {
+			view.cancelAnimationFrame(frame);
+			document.removeEventListener('scroll', onScroll, { capture: true });
+		};
+	}
+
+	private _stopWatchingScroll(): void {
+		this._unwatchScroll?.();
+		this._unwatchScroll = null;
 	}
 
 	private _cancelTimer(timer: BrnHoverTimer): void {
@@ -255,6 +287,7 @@ export class BrnPopoverRunner {
 
 	destroy(): void {
 		this._leave();
+		this._stopWatchingScroll();
 		this._unlockScroll();
 		this._restoreOutside();
 		this._cancelTimer('hover-open');

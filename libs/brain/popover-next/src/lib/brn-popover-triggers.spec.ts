@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -55,7 +56,11 @@ const css = `
 	.panel[data-ending-style] { opacity: 0; }
 `;
 
-describe('BrnPopover with two triggers', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover with two triggers (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	const style = document.createElement('style');
 
 	beforeAll(() => {

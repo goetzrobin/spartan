@@ -39,6 +39,7 @@ import {
 	type BrnPopoverLayer,
 	type BrnPopoverSetting,
 	type BrnPopoverSettings,
+	type BrnScrollBehavior,
 	brnCheckLayer,
 	brnResolveSetting,
 	injectBrnPopoverConfig,
@@ -68,6 +69,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	});
 	public readonly modal = input<boolean | 'trap-focus'>(false);
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
 
 	public readonly openChange = output<boolean>();
 	public readonly openChangeDetails = output<BrnPopoverChangeDetails>();
@@ -105,6 +107,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		collisionPadding: this.collisionPadding,
 		sideCollision: () => undefined,
 		alignCollision: () => undefined,
+		scrollBehavior: this.scrollBehavior,
 	};
 
 	private readonly _settings: BrnPopoverSettingSignals = {
@@ -115,6 +118,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		collisionPadding: this._setting('collisionPadding'),
 		sideCollision: this._setting('sideCollision'),
 		alignCollision: this._setting('alignCollision'),
+		scrollBehavior: this._setting('scrollBehavior'),
 	};
 
 	private readonly _animationHost: BrnAnimationHost = {
@@ -154,6 +158,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		stopPositioning: () => {
 			this._positioning.stop();
 		},
+		closesOnScroll: () => this._settings.scrollBehavior() === 'close',
 		emit: (event) => {
 			this._zone.run(() => {
 				this.send(event);
@@ -272,6 +277,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			modal: this.modal(),
 			closePart: this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),
+			scrollBehavior: this._settings.scrollBehavior(),
 			disabledTriggers: this.parts.disabledTriggers(),
 		};
 	}

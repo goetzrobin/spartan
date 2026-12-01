@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -57,7 +58,11 @@ function reachable(id: string): boolean {
 	return element.closest('[inert]') === null && hit !== null && element.contains(hit);
 }
 
-describe('BrnPopover modal', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover modal (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	async function open(setup: (host: ModalHost) => void = () => undefined): Promise<ComponentFixture<ModalHost>> {
 		const fixture = TestBed.createComponent(ModalHost);
 		setup(fixture.componentInstance);

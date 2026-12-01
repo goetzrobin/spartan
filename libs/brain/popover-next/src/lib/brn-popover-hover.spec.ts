@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -43,7 +44,11 @@ function centre(element: Element): { clientX: number; clientY: number } {
 	return { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
 }
 
-describe('BrnPopover hover', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover hover (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	async function hoverOpen(): Promise<ComponentFixture<HoverHost>> {
 		const fixture = TestBed.createComponent(HoverHost);
 		await settle(fixture);

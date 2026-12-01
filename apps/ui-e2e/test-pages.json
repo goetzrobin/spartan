@@ -1167,6 +1167,13 @@
 			"args": ["side", "align"]
 		},
 		{
+			"id": "popover-next--close-on-scroll",
+			"route": "/test/popover-next/close-on-scroll",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "CloseOnScroll",
+			"args": ["side", "align"]
+		},
+		{
 			"id": "popover-next--default",
 			"route": "/test/popover-next/default",
 			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
@@ -1181,6 +1188,13 @@
 			"args": ["side", "align"]
 		},
 		{
+			"id": "popover-next--near-viewport-edge",
+			"route": "/test/popover-next/near-viewport-edge",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "NearViewportEdge",
+			"args": ["side", "align"]
+		},
+		{
 			"id": "popover-next--nested-popover",
 			"route": "/test/popover-next/nested-popover",
 			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
@@ -1192,6 +1206,13 @@
 			"route": "/test/popover-next/non-button-trigger",
 			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
 			"story": "NonButtonTrigger",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--scroll-container",
+			"route": "/test/popover-next/scroll-container",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "ScrollContainer",
 			"args": ["side", "align"]
 		},
 		{
