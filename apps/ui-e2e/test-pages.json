@@ -1167,6 +1167,27 @@
 			"args": ["side", "align"]
 		},
 		{
+			"id": "popover-next--cancel-close-reactive-form",
+			"route": "/test/popover-next/cancel-close-reactive-form",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "CancelCloseReactiveForm",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--cancel-close-signal-form",
+			"route": "/test/popover-next/cancel-close-signal-form",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "CancelCloseSignalForm",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--cancel-close-template-form",
+			"route": "/test/popover-next/cancel-close-template-form",
+			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"story": "CancelCloseTemplateForm",
+			"args": ["side", "align"]
+		},
+		{
 			"id": "popover-next--close-on-scroll",
 			"route": "/test/popover-next/close-on-scroll",
 			"source": "apps/ui-storybook/stories/popover-next.stories.ts",

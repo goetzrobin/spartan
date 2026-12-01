@@ -423,6 +423,9 @@
 				"popover-next--non-button-trigger",
 				"popover-next--nested-popover",
 				"popover-next--cancel-close",
+				"popover-next--cancel-close-signal-form",
+				"popover-next--cancel-close-reactive-form",
+				"popover-next--cancel-close-template-form",
 				"popover-next--near-viewport-edge",
 				"popover-next--close-on-scroll",
 				"popover-next--scroll-container",
@@ -633,5 +636,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 68, "pages": 271, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 68, "pages": 274, "skippedStories": 0, "skippedFiles": 0 }
 }

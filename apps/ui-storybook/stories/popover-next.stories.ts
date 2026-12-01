@@ -1,3 +1,6 @@
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -5,6 +8,81 @@ import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+
+@Component({
+	selector: 'popover-next-signal-form',
+	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, FormField],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-popover (openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()">
+			<button id="edit-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Edit name</button>
+			<hlm-popover-content class="w-72 gap-3" *hlmPopoverPortal="let ctx">
+				<label hlmLabel for="name">Name</label>
+				<input hlmInput id="name" [formField]="profile.name" />
+				<button id="save" variant="outline" hlmPopoverClose hlmBtn (click)="profile().reset()">Save</button>
+			</hlm-popover-content>
+		</hlm-popover>
+	`,
+})
+class PopoverNextSignalForm {
+	protected readonly profile = form(signal({ name: '' }));
+	protected readonly dirty = () => this.profile().dirty();
+}
+
+@Component({
+	selector: 'popover-next-reactive-form',
+	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-popover (openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()">
+			<button id="edit-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Edit name</button>
+			<hlm-popover-content class="w-72 gap-3" *hlmPopoverPortal="let ctx">
+				<form [formGroup]="profile" class="contents">
+					<label hlmLabel for="name">Name</label>
+					<input hlmInput id="name" formControlName="name" />
+					<button id="save" type="button" variant="outline" hlmPopoverClose hlmBtn (click)="profile.markAsPristine()">
+						Save
+					</button>
+				</form>
+			</hlm-popover-content>
+		</hlm-popover>
+	`,
+})
+class PopoverNextReactiveForm {
+	protected readonly profile = new FormGroup({ name: new FormControl('') });
+	protected readonly dirty = () => this.profile.dirty;
+}
+
+@Component({
+	selector: 'popover-next-template-form',
+	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, FormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-popover (openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()">
+			<button id="edit-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Edit name</button>
+			<hlm-popover-content class="w-72 gap-3" *hlmPopoverPortal="let ctx">
+				<form #profile="ngForm" class="contents">
+					<label hlmLabel for="name">Name</label>
+					<input hlmInput id="name" name="name" ngModel />
+					<button
+						id="save"
+						type="button"
+						variant="outline"
+						hlmPopoverClose
+						hlmBtn
+						(click)="profile.form.markAsPristine()"
+					>
+						Save
+					</button>
+				</form>
+			</hlm-popover-content>
+		</hlm-popover>
+	`,
+})
+class PopoverNextTemplateForm {
+	private readonly _profile = viewChild(NgForm);
+	protected readonly dirty = () => this._profile()?.dirty ?? false;
+}
 
 const meta: Meta<BrnPopover> = {
 	title: 'Popover Next',
@@ -149,6 +227,30 @@ export const CancelClose: Story = {
       </hlm-popover-content>
     </hlm-popover>
     `,
+	}),
+};
+
+/** `CancelClose` with a signal form: `form().dirty()` decides whether a close is cancelled. */
+export const CancelCloseSignalForm: Story = {
+	render: () => ({
+		moduleMetadata: { imports: [PopoverNextSignalForm] },
+		template: `<div class='flex justify-center py-40'><popover-next-signal-form /></div>`,
+	}),
+};
+
+/** `CancelClose` with a reactive form: `FormGroup.dirty` decides. */
+export const CancelCloseReactiveForm: Story = {
+	render: () => ({
+		moduleMetadata: { imports: [PopoverNextReactiveForm] },
+		template: `<div class='flex justify-center py-40'><popover-next-reactive-form /></div>`,
+	}),
+};
+
+/** `CancelClose` with a template-driven form: `NgForm.dirty` decides. */
+export const CancelCloseTemplateForm: Story = {
+	render: () => ({
+		moduleMetadata: { imports: [PopoverNextTemplateForm] },
+		template: `<div class='flex justify-center py-40'><popover-next-template-form /></div>`,
 	}),
 };
 
