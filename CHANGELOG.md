@@ -1,3 +1,10 @@
+## <small>1.11.2-beta.1 (2026-12-01)</small>
+
+- fix(date-picker): add missing numberOfMonths input to date range picker (#1924) ([94b0dec](https://github.com/spartan-ng/spartan/commit/94b0dec)), closes [#1924](https://github.com/spartan-ng/spartan/issues/1924)
+- chore(release): backmerge main into beta ([d74a80e](https://github.com/spartan-ng/spartan/commit/d74a80e))
+- chore(release): backmerge main into beta ([2ed5e3c](https://github.com/spartan-ng/spartan/commit/2ed5e3c))
+- docs: add new contributors to our 300 ([db96b34](https://github.com/spartan-ng/spartan/commit/db96b34))
+
 ## <small>1.11.1 (2026-11-30)</small>
 
 - fix: 1.11.1 (#1937) ([54568b1](https://github.com/spartan-ng/spartan/commit/54568b1)), closes [#1937](https://github.com/spartan-ng/spartan/issues/1937) [#1907](https://github.com/spartan-ng/spartan/issues/1907) [#1929](https://github.com/spartan-ng/spartan/issues/1929)
