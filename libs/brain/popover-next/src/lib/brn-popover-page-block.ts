@@ -1,4 +1,6 @@
-import { type Injector, afterNextRender } from '@angular/core';
+import { type Injector, NgZone, afterNextRender } from '@angular/core';
+import { autoUpdate } from '@floating-ui/dom';
+import { brnCutoutPath } from './brn-popover-cutout';
 import type { BrnPopoverInput } from './model/brn-popover-model';
 
 function topLevel(element: Element, body: HTMLElement): Element {
@@ -7,16 +9,12 @@ function topLevel(element: Element, body: HTMLElement): Element {
 	return own;
 }
 
-function clipAround({ left, top, right, bottom }: DOMRect): string {
-	const hole = `${left}px ${top}px,${left}px ${bottom}px,${right}px ${bottom}px,${right}px ${top}px,${left}px ${top}px`;
-	return `polygon(0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,${hole})`;
-}
-
 export class BrnPageBlock {
 	private _scrollLocked: string | null = null;
 	private _madeInert: Element[] = [];
 	private _backdrop: HTMLElement | null = null;
 	private _lockWanted = false;
+	private _stopFollowing: (() => void) | null = null;
 
 	constructor(
 		private readonly _document: Document,
@@ -67,6 +65,8 @@ export class BrnPageBlock {
 	}
 
 	hideBackdrop(): void {
+		this._stopFollowing?.();
+		this._stopFollowing = null;
 		this._backdrop?.remove();
 		this._backdrop = null;
 	}
@@ -109,7 +109,19 @@ export class BrnPageBlock {
 	private _placeBackdrop(backdrop: HTMLElement, cutout: HTMLElement | null): void {
 		const content = this._content();
 		if (this._backdrop !== backdrop || content === null) return;
-		if (cutout !== null) backdrop.style.clipPath = clipAround(cutout.getBoundingClientRect());
 		topLevel(content, this._document.body).before(backdrop);
+		if (cutout === null) return;
+		const clip = () => {
+			const style = getComputedStyle(cutout);
+			const radii = {
+				topLeft: style.borderTopLeftRadius,
+				topRight: style.borderTopRightRadius,
+				bottomRight: style.borderBottomRightRadius,
+				bottomLeft: style.borderBottomLeftRadius,
+			};
+			const screen = backdrop.getBoundingClientRect();
+			backdrop.style.clipPath = brnCutoutPath(cutout.getBoundingClientRect(), radii, screen.width, screen.height);
+		};
+		this._stopFollowing = this._injector.get(NgZone).runOutsideAngular(() => autoUpdate(cutout, backdrop, clip));
 	}
 }
