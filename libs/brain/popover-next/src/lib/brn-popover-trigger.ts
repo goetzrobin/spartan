@@ -7,6 +7,7 @@ import {
 	computed,
 	inject,
 	input,
+	numberAttribute,
 	signal,
 } from '@angular/core';
 import { BrnPopover } from './brn-popover';
@@ -43,11 +44,16 @@ function pointerInput(event: PointerEvent): BrnPopoverInput {
 		'(pointerdown)': 'onPointerDown($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
+		'(pointerenter)': 'onPointerEnter($event)',
+		'(pointerleave)': 'onPointerLeave($event)',
 	},
 })
 export class BrnPopoverTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly openOnHover = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly delay = input<number, unknown>(300, { transform: numberAttribute });
+	public readonly closeDelay = input<number, unknown>(0, { transform: numberAttribute });
 
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -79,6 +85,17 @@ export class BrnPopoverTrigger implements OnInit, OnDestroy {
 
 	protected onClick(event: MouseEvent): void {
 		this._press(event.detail === 0 ? 'keyboard' : this._lastPointer);
+	}
+
+	protected onPointerEnter(event: PointerEvent): void {
+		const trigger = this._registered();
+		if (trigger === null || !this.openOnHover() || event.pointerType !== 'mouse') return;
+		this._popover.hover.triggerEntered(trigger, this.delay(), this.closeDelay());
+	}
+
+	protected onPointerLeave(event: PointerEvent): void {
+		if (!this.openOnHover() || event.pointerType !== 'mouse') return;
+		this._popover.hover.triggerLeft(this._element, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

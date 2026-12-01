@@ -1,6 +1,6 @@
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
-import { brnTrapsFocus } from './brn-popover-steps';
+import { brnHovering, brnTrapsFocus } from './brn-popover-steps';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 interface World {
@@ -10,6 +10,7 @@ interface World {
 	readonly positioning: boolean;
 	readonly scrollLocked: boolean;
 	readonly outsideInert: boolean;
+	readonly hoverClose: boolean;
 }
 
 interface Node {
@@ -46,6 +47,10 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'enter-finished' },
 	{ type: 'exit-finished' },
 	{ type: 'close-parts-changed' },
+	{ type: 'hover-enter', trigger: toBrnTriggerId('t1'), delay: 300 },
+	{ type: 'hover-leave', closeDelay: 0 },
+	{ type: 'timer-elapsed', timer: 'hover-open', trigger: toBrnTriggerId('t1') },
+	{ type: 'timer-elapsed', timer: 'hover-close', trigger: null },
 	{ type: 'unmount' },
 	{ type: 'content-removed' },
 	{ type: 'destroyed' },
@@ -58,6 +63,7 @@ const closedWorld: World = {
 	positioning: false,
 	scrollLocked: false,
 	outsideInert: false,
+	hoverClose: false,
 };
 
 function apply(world: World, step: BrnPopoverStep): { world: World; problems: string[] } {
@@ -107,6 +113,14 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 				next = { ...next, scrollLocked: true };
 				break;
 			}
+			case 'start-timer': {
+				if (command.timer === 'hover-close') next = { ...next, hoverClose: true };
+				break;
+			}
+			case 'cancel-timer': {
+				if (command.timer === 'hover-close') next = { ...next, hoverClose: false };
+				break;
+			}
 			case 'make-outside-inert': {
 				next = { ...next, outsideInert: true };
 				break;
@@ -153,6 +167,10 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 		(_before, _event, step, after) =>
 			after.scrollLocked && (context.modal !== true || step.state.kind === 'closed' || step.state.kind === 'destroyed')
 				? 'leaves scroll locked'
+				: null,
+		(_before, _event, step, after) =>
+			after.hoverClose && !(step.state.kind === 'open' && brnHovering(step.state.owner))
+				? 'leaves a hover-close timer running after the hover open ended'
 				: null,
 		(_before, _event, step, after) =>
 			after.outsideInert !== (step.state.kind === 'open' && brnTrapsFocus(context))

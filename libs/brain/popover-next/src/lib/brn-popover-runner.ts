@@ -1,6 +1,13 @@
 import { type Injector, afterNextRender } from '@angular/core';
 import { brnTabbables } from './brn-popover-tabbables';
-import type { BrnFocusTarget, BrnPopoverCommand, BrnPopoverInput, BrnTriggerId } from './model/brn-popover-model';
+import type {
+	BrnFocusTarget,
+	BrnHoverTimer,
+	BrnPopoverCommand,
+	BrnPopoverEvent,
+	BrnPopoverInput,
+	BrnTriggerId,
+} from './model/brn-popover-model';
 import type { BrnOverlayRegistration, BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 
 export interface BrnPopoverRunnerHost {
@@ -14,9 +21,7 @@ export interface BrnPopoverRunnerHost {
 	unmountView(): void;
 	startPositioning(anchor: HTMLElement | null): void;
 	stopPositioning(): void;
-	onOutsidePress(onFocusable: boolean): void;
-	onEscape(): void;
-	onFocusOut(): void;
+	emit(event: BrnPopoverEvent): void;
 	completeChange(open: boolean): void;
 }
 
@@ -43,6 +48,7 @@ export class BrnPopoverRunner {
 	private _leaveTree: (() => void) | null = null;
 	private _scrollLocked: string | null = null;
 	private _madeInert: Element[] = [];
+	private readonly _timers = new Map<BrnHoverTimer, ReturnType<typeof setTimeout>>();
 
 	constructor(private readonly _host: BrnPopoverRunnerHost) {}
 
@@ -80,6 +86,22 @@ export class BrnPopoverRunner {
 			}
 			case 'unlock-scroll': {
 				this._unlockScroll();
+				return;
+			}
+			case 'start-timer': {
+				this._cancelTimer(command.timer);
+				const { timer, trigger } = command;
+				this._timers.set(
+					timer,
+					setTimeout(() => {
+						this._timers.delete(timer);
+						this._host.emit({ type: 'timer-elapsed', timer, trigger });
+					}, command.ms),
+				);
+				return;
+			}
+			case 'cancel-timer': {
+				this._cancelTimer(command.timer);
 				return;
 			}
 			case 'make-outside-inert': {
@@ -136,16 +158,21 @@ export class BrnPopoverRunner {
 				return content === null ? this._host.triggerElements() : [content, ...this._host.triggerElements()];
 			},
 			onOutsidePress: (press) => {
-				this._host.onOutsidePress(press.onFocusable);
+				this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
 			},
 			onEscape: () => {
-				this._host.onEscape();
+				this._host.emit({ type: 'escape-key' });
 			},
 			onFocusOut: () => {
-				this._host.onFocusOut();
+				this._host.emit({ type: 'focus-out' });
 			},
 		};
 		this._leaveTree = this._host.tree.register(registration);
+	}
+
+	private _cancelTimer(timer: BrnHoverTimer): void {
+		clearTimeout(this._timers.get(timer));
+		this._timers.delete(timer);
 	}
 
 	private _makeOutsideInert(): void {
@@ -230,5 +257,7 @@ export class BrnPopoverRunner {
 		this._leave();
 		this._unlockScroll();
 		this._restoreOutside();
+		this._cancelTimer('hover-open');
+		this._cancelTimer('hover-close');
 	}
 }
