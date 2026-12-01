@@ -31,7 +31,7 @@ export const routeMeta: RouteMeta = { title: 'Compare: brn', meta: [{ name: 'rob
 					</div>
 				} @else {
 					<div brnPopover [modal]="modal ?? false" [side]="side" [align]="align" [sideOffset]="sideOffset" [keepMounted]="keepMounted">
-						<button data-t="trigger" brnPopoverTrigger [disabled]="disabled">Open</button>
+						<button data-t="trigger" brnPopoverTrigger [disabled]="disabled" [openOnHover]="hover" [delay]="100" [closeDelay]="100">Open</button>
 						@if (twoTriggers) {
 							<button data-t="trigger2" brnPopoverTrigger>Open 2</button>
 						}

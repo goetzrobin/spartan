@@ -8,7 +8,7 @@ const libs: readonly Lib[] = ['brn', 'ui', 'ngp', 'base'];
 const BASE_UI_PATH = '/compare-base/index.html';
 
 const caps: Record<Lib, readonly Cap[]> = {
-	brn: ['title', 'controlled', 'trapFocus', 'twoTriggers', 'arrow'],
+	brn: ['title', 'controlled', 'trapFocus', 'twoTriggers', 'arrow', 'hover'],
 	ui: ['title', 'controlled', 'trapFocus', 'hover', 'arrow', 'twoTriggers'],
 	ngp: ['arrow'],
 	base: ['title', 'controlled', 'trapFocus', 'hover', 'arrow', 'twoTriggers'],
