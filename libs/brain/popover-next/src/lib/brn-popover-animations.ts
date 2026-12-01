@@ -1,4 +1,4 @@
-import { type Injector, type NgZone, afterNextRender } from '@angular/core';
+import { DestroyRef, type Injector, type NgZone, afterNextRender } from '@angular/core';
 import type { BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 
 export interface BrnAnimationHost {
@@ -20,8 +20,9 @@ function afterAnimations(host: BrnAnimationHost, finished: 'enter-finished' | 'e
 	);
 }
 
-function startEnter(host: BrnAnimationHost): void {
+function startEnter(host: BrnAnimationHost, destroyRef: DestroyRef): void {
 	requestAnimationFrame(() => {
+		if (destroyRef.destroyed) return;
 		host.zone.run(() => {
 			host.send({ type: 'enter-started' });
 		});
@@ -40,11 +41,12 @@ export function brnWatchAnimations(host: BrnAnimationHost, before: BrnPopoverSta
 	const opened = before.kind !== 'open' && after.kind === 'open';
 	const closing = before.kind === 'open' && after.kind === 'closing';
 	if (!opened && !closing) return;
+	const destroyRef = host.injector.get(DestroyRef);
 	afterNextRender(
 		{
 			write: () => {
 				if (closing) afterAnimations(host, 'exit-finished');
-				else startEnter(host);
+				else startEnter(host, destroyRef);
 			},
 		},
 		{ injector: host.injector },
