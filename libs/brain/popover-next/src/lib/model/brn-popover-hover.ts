@@ -162,7 +162,7 @@ function stick(state: OpenState, context: BrnPopoverContext, input: BrnPopoverIn
 		{ ...state, hover: 'stuck' },
 		{ type: 'cancel-timer', timer: 'hover-close' },
 		{ type: 'cancel-timer', timer: 'patient-click' },
-		...modalOn(context, input),
+		...modalOn(context, state.owner, input),
 	);
 }
 

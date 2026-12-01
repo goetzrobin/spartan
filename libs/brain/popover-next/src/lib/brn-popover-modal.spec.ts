@@ -113,6 +113,15 @@ describe.each(brnChangeDetectionModes)('BrnPopover modal (%s)', (_mode, provider
 		expect(backdrop()).toBeNull();
 	});
 
+	it('cuts the trigger out of the backdrop, so a press on it toggles the popover closed', async () => {
+		const fixture = await open((host) => host.closePart.set(false));
+		expect(backdrop()).not.toBeNull();
+		expect(reachable('trigger')).toBe(true);
+		await press(fixture, 'trigger');
+		expect(document.querySelector('[data-testid="content"]')).toBeNull();
+		expect(document.activeElement).toBe(get('trigger'));
+	});
+
 	it.each([false, 'trap-focus' as const])('renders no internal backdrop when modal is %s [root-62]', async (modal) => {
 		await open((host) => host.modal.set(modal));
 		expect(get('content')).toBeTruthy();

@@ -7,6 +7,11 @@ function topLevel(element: Element, body: HTMLElement): Element {
 	return own;
 }
 
+function clipAround({ left, top, right, bottom }: DOMRect): string {
+	const hole = `${left}px ${top}px,${left}px ${bottom}px,${right}px ${bottom}px,${right}px ${top}px,${left}px ${top}px`;
+	return `polygon(0% 0%,100% 0%,100% 100%,0% 100%,0% 0%,${hole})`;
+}
+
 export class BrnPageBlock {
 	private _scrollLocked: string | null = null;
 	private _madeInert: Element[] = [];
@@ -42,18 +47,19 @@ export class BrnPageBlock {
 		this._scrollLocked = null;
 	}
 
-	showBackdrop(): void {
+	showBackdrop(cutout: HTMLElement | null): void {
 		if (this._backdrop !== null) return;
 		const backdrop = this._document.createElement('div');
 		backdrop.setAttribute('role', 'presentation');
 		backdrop.setAttribute('data-brn-popover-backdrop', '');
 		backdrop.style.position = 'fixed';
 		backdrop.style.inset = '0';
+		backdrop.style.userSelect = 'none';
 		this._backdrop = backdrop;
 		afterNextRender(
 			{
 				write: () => {
-					this._placeBackdrop(backdrop);
+					this._placeBackdrop(backdrop, cutout);
 				},
 			},
 			{ injector: this._injector },
@@ -100,9 +106,10 @@ export class BrnPageBlock {
 		if (content.getBoundingClientRect().width >= this._document.documentElement.clientWidth) this._lock();
 	}
 
-	private _placeBackdrop(backdrop: HTMLElement): void {
+	private _placeBackdrop(backdrop: HTMLElement, cutout: HTMLElement | null): void {
 		const content = this._content();
 		if (this._backdrop !== backdrop || content === null) return;
+		if (cutout !== null) backdrop.style.clipPath = clipAround(cutout.getBoundingClientRect());
 		topLevel(content, this._document.body).before(backdrop);
 	}
 }

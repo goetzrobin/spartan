@@ -85,7 +85,7 @@ export type BrnPopoverCommand =
 	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; input: BrnPopoverInput | null }
 	| { type: 'lock-scroll'; input: BrnPopoverInput | null }
 	| { type: 'unlock-scroll' }
-	| { type: 'show-backdrop' }
+	| { type: 'show-backdrop'; cutout: BrnTriggerId | null }
 	| { type: 'hide-backdrop' }
 	| { type: 'make-outside-inert' }
 	| { type: 'restore-outside' }

@@ -47,9 +47,15 @@ export function brnModalApplies(state: BrnPopoverState): boolean {
 	return state.kind === 'open' && (state.hover === null || state.hover === 'stuck');
 }
 
-export function modalOn(context: BrnPopoverContext, input: BrnPopoverInput | null): BrnPopoverCommand[] {
+export function modalOn(
+	context: BrnPopoverContext,
+	owner: BrnPopoverOwner,
+	input: BrnPopoverInput | null,
+): BrnPopoverCommand[] {
 	const commands: BrnPopoverCommand[] = [];
-	if (context.modal === true) commands.push({ type: 'lock-scroll', input }, { type: 'show-backdrop' });
+	if (context.modal === true) {
+		commands.push({ type: 'lock-scroll', input }, { type: 'show-backdrop', cutout: ownerTrigger(owner) });
+	}
 	if (brnTrapsFocus(context)) commands.push({ type: 'make-outside-inert' });
 	return commands;
 }
@@ -74,7 +80,7 @@ export function openingCommands(
 	if (brnHovering(owner)) {
 		commands.push({ type: 'start-timer', timer: 'patient-click', ms: BRN_PATIENT_CLICK_MS, trigger: null });
 	} else {
-		commands.push(...modalOn(context, ownerInput(owner)));
+		commands.push(...modalOn(context, owner, ownerInput(owner)));
 		commands.push({ type: 'focus', target: 'popup-initial', trigger: ownerTrigger(owner), input: ownerInput(owner) });
 	}
 	return commands;

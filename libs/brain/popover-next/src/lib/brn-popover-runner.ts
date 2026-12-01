@@ -94,7 +94,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'show-backdrop': {
-				this._page.showBackdrop();
+				this._page.showBackdrop(this._host.triggerElement(command.cutout));
 				return;
 			}
 			case 'hide-backdrop': {
