@@ -33,9 +33,9 @@
 	},
 	"dependencies": {
 		"@algolia/client-search": "^5.65.0",
-		"@analogjs/content": "3.0.0",
-		"@analogjs/router": "3.0.0",
-		"@analogjs/vite-plugin-angular": "3.0.0",
+		"@analogjs/content": "3.0.1",
+		"@analogjs/router": "3.0.1",
+		"@analogjs/vite-plugin-angular": "3.0.1",
 		"@angular/animations": "21.2.26",
 		"@angular/cdk": "21.2.14",
 		"@angular/common": "21.2.26",
@@ -95,9 +95,9 @@
 		"zone.js": "0.16.3"
 	},
 	"devDependencies": {
-		"@analogjs/platform": "3.0.0",
-		"@analogjs/vite-plugin-nitro": "3.0.0",
-		"@analogjs/vitest-angular": "3.0.0",
+		"@analogjs/platform": "3.0.1",
+		"@analogjs/vite-plugin-nitro": "3.0.1",
+		"@analogjs/vitest-angular": "3.0.1",
 		"@angular-devkit/build-angular": "21.2.31",
 		"@angular-devkit/core": "21.2.31",
 		"@angular-devkit/schematics": "21.2.31",
@@ -169,6 +169,7 @@
 		"jsonc-eslint-parser": "^3.3.0",
 		"less": "^4.9.1",
 		"ng-packagr": "21.2.7",
+		"nitro": "3.0.261103-rc",
 		"nx": "22.7.12",
 		"picocolors": "^1.1.1",
 		"playwright": "^1.65.1",
@@ -191,7 +192,7 @@
 		"typescript": "5.9.3",
 		"typescript-eslint": "^8.74.0",
 		"verdaccio": "^6.11.3",
-		"vite": "6.4.6",
+		"vite": "8.3.8",
 		"vite-tsconfig-paths": "6.1.1",
 		"vitest": "^4.1.12"
 	},
