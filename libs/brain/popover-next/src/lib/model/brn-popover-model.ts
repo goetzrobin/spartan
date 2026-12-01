@@ -3,10 +3,13 @@ type Brand<T, Name extends string> = T & { readonly [brand]: Name };
 
 export type BrnTriggerId = Brand<string, 'BrnTriggerId'>;
 
-export type BrnPopoverInput = 'mouse' | 'touch' | 'pen' | 'keyboard';
+export type BrnPopoverInput = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'hover';
+
+export type BrnHoverTimer = 'hover-open' | 'hover-close';
 
 export type BrnPopoverReason =
 	| 'trigger-press'
+	| 'trigger-hover'
 	| 'outside-press'
 	| 'escape-key'
 	| 'close-press'
@@ -57,6 +60,9 @@ export type BrnPopoverEvent =
 	| { type: 'enter-finished' }
 	| { type: 'exit-finished' }
 	| { type: 'close-parts-changed' }
+	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number }
+	| { type: 'hover-leave'; closeDelay: number }
+	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'unmount' }
 	| { type: 'content-removed' }
 	| { type: 'destroyed' };
@@ -78,7 +84,9 @@ export type BrnPopoverCommand =
 	| { type: 'stop-positioning' }
 	| { type: 'enter-tree' }
 	| { type: 'leave-tree' }
-	| { type: 'emit-change-complete'; open: boolean };
+	| { type: 'emit-change-complete'; open: boolean }
+	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
+	| { type: 'cancel-timer'; timer: BrnHoverTimer };
 
 export interface BrnPopoverChange {
 	open: boolean;

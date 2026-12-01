@@ -1,0 +1,110 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { BrnPopoverImports } from '../index';
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover style="display: block; padding: 40px 0 0 150px">
+			<button brnPopoverTrigger openOnHover [delay]="50" [closeDelay]="0" data-testid="trigger">Profile</button>
+			<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 120px; height: 60px">
+				<button data-testid="inside">Follow</button>
+			</div>
+		</div>
+		<button data-testid="away" style="position: fixed; right: 0; bottom: 0">Away</button>
+	`,
+})
+class HoverHost {}
+
+function get(id: string): HTMLElement {
+	const element = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+	if (element === null) throw new Error(`no element with data-testid="${id}"`);
+	return element;
+}
+
+const isOpen = () => document.querySelector('[data-testid="content"]') !== null;
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
+	for (let pass = 0; pass < 3; pass++) {
+		fixture.detectChanges();
+		await fixture.whenStable();
+		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+	}
+}
+
+function pointer(type: string, target: Element, init: PointerEventInit = {}): void {
+	target.dispatchEvent(new PointerEvent(type, { bubbles: type === 'pointermove', pointerType: 'mouse', ...init }));
+}
+
+function centre(element: Element): { clientX: number; clientY: number } {
+	const box = element.getBoundingClientRect();
+	return { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
+}
+
+describe('BrnPopover hover', () => {
+	async function hoverOpen(): Promise<ComponentFixture<HoverHost>> {
+		const fixture = TestBed.createComponent(HoverHost);
+		await settle(fixture);
+		get('away').focus();
+		pointer('pointerenter', get('trigger'));
+		expect(isOpen()).toBe(false);
+		await wait(80);
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
+		return fixture;
+	}
+
+	it('opens after the delay without moving focus', async () => {
+		await hoverOpen();
+		expect(document.activeElement).toBe(get('away'));
+	});
+
+	it('closes when the pointer leaves to somewhere else', async () => {
+		const fixture = await hoverOpen();
+		pointer('pointerleave', get('trigger'), { relatedTarget: get('away') });
+		pointer('pointermove', get('away'), centre(get('away')));
+		await wait(20);
+		await settle(fixture);
+		expect(isOpen()).toBe(false);
+	});
+
+	it('stays open while the pointer crosses the gap into the popup, and closes when it leaves the popup', async () => {
+		const fixture = await hoverOpen();
+		const trigger = get('trigger').getBoundingClientRect();
+		const popup = get('content').getBoundingClientRect();
+		pointer('pointerleave', get('trigger'), { relatedTarget: document.body });
+		pointer('pointermove', document.body, { clientX: trigger.left + 5, clientY: (trigger.bottom + popup.top) / 2 });
+		await wait(20);
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
+		pointer('pointerenter', get('content'));
+		pointer('pointerleave', get('content'), { relatedTarget: get('away') });
+		await wait(20);
+		await settle(fixture);
+		expect(isOpen()).toBe(false);
+	});
+
+	it('does not open when the pointer leaves before the delay', async () => {
+		const fixture = TestBed.createComponent(HoverHost);
+		await settle(fixture);
+		pointer('pointerenter', get('trigger'));
+		pointer('pointerleave', get('trigger'), { relatedTarget: get('away') });
+		await wait(80);
+		await settle(fixture);
+		expect(isOpen()).toBe(false);
+	});
+
+	it('stays open after a press on the hovered trigger, even when the pointer leaves', async () => {
+		const fixture = await hoverOpen();
+		get('trigger').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		get('trigger').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		await settle(fixture);
+		pointer('pointerleave', get('trigger'), { relatedTarget: get('away') });
+		pointer('pointermove', get('away'), centre(get('away')));
+		await wait(20);
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
+	});
+});

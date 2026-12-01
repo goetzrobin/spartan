@@ -18,12 +18,13 @@ import {
 } from '@angular/core';
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnPopoverApi, BrnPopoverChangeDetails, BrnPopoverSettingSignals } from './brn-popover-api';
+import { BrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { brnAlignInput, brnPixels, brnPositivePixels, brnSideInput } from './brn-popover-inputs';
 import { BrnPopoverPositioning } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
-import { brnPopoverMounted } from './model/brn-popover-derived';
+import { brnPopoverActiveTrigger, brnPopoverMounted } from './model/brn-popover-derived';
 import type {
 	BrnPopoverContext,
 	BrnPopoverEvent,
@@ -153,19 +154,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		stopPositioning: () => {
 			this._positioning.stop();
 		},
-		onOutsidePress: (onFocusable) => {
+		emit: (event) => {
 			this._zone.run(() => {
-				this.send({ type: 'outside-press', onFocusable });
-			});
-		},
-		onEscape: () => {
-			this._zone.run(() => {
-				this.send({ type: 'escape-key' });
-			});
-		},
-		onFocusOut: () => {
-			this._zone.run(() => {
-				this.send({ type: 'focus-out' });
+				this.send(event);
 			});
 		},
 		completeChange: (open) => {
@@ -180,6 +171,16 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		return state.kind === 'open' && state.entering;
 	});
 	public readonly endingStyle = computed(() => this._state().kind === 'closing');
+
+	public readonly hover = new BrnHoverGlue({
+		document: inject(DOCUMENT),
+		zone: this._zone,
+		content: () => this.parts.content(),
+		activeTrigger: () => brnPopoverActiveTrigger(this._state()),
+		send: (event) => {
+			this.send(event);
+		},
+	});
 
 	public readonly api: BrnPopoverApi = {
 		state: this._state.asReadonly(),
@@ -221,6 +222,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		this.send({ type: 'destroyed' });
 		this._runner.destroy();
+		this.hover.stop();
 	}
 
 	send(event: BrnPopoverEvent): void {

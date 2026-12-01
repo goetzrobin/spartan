@@ -28,6 +28,10 @@ export function ownerInput(owner: BrnPopoverOwner): BrnPopoverInput | null {
 	return owner.kind === 'trigger' ? owner.input : null;
 }
 
+export function brnHovering(owner: BrnPopoverOwner): owner is Extract<BrnPopoverOwner, { kind: 'trigger' }> {
+	return owner.kind === 'trigger' && owner.input === 'hover';
+}
+
 function locksScroll(context: BrnPopoverContext): boolean {
 	return context.modal === true;
 }
@@ -52,7 +56,9 @@ export function openingCommands(
 	if (brnTrapsFocus(context)) {
 		commands.push({ type: 'make-outside-inert' });
 	}
-	commands.push({ type: 'focus', target: 'popup-initial', trigger: ownerTrigger(owner), input: ownerInput(owner) });
+	if (!brnHovering(owner)) {
+		commands.push({ type: 'focus', target: 'popup-initial', trigger: ownerTrigger(owner), input: ownerInput(owner) });
+	}
 	return commands;
 }
 
