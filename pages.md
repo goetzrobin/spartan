@@ -1,0 +1,27 @@
+# Every page loads
+
+[All checks](README.md)
+
+## ✅ test pages render without errors › popover-next--cancel-close
+
+<img width="480" alt="screenshot" src="48b7fbafe03d6338.png">
+
+## ✅ test pages render without errors › popover-next--default
+
+<img width="480" alt="screenshot" src="0b1ae49038ed8f1c.png">
+
+## ✅ test pages render without errors › popover-next--escape-with-tooltip
+
+<img width="480" alt="screenshot" src="e3bf8576d0d68f4e.png">
+
+## ✅ test pages render without errors › popover-next--nested-popover
+
+<img width="480" alt="screenshot" src="b98372e72597c598.png">
+
+## ✅ test pages render without errors › popover-next--non-button-trigger
+
+<img width="480" alt="screenshot" src="2ec07cc387b099f7.png">
+
+## ✅ test pages render without errors › popover-next--wide-centered-near-edge
+
+<img width="480" alt="screenshot" src="b874346cc6daa3e3.png">
