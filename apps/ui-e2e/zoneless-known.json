@@ -1,0 +1,3 @@
+{
+	"menu/context-menu.spec.ts › context-menu › default › right click on area should open, hover over sub menu should open submenu, and click on open button again should close": "Without zone.js a right click on the area does not open the 1.x context menu."
+}

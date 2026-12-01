@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => {
 	// are for the public site; building them takes several times as long and about 6 GB of memory.
 	const isVerifyBuild = !!process.env['VERIFY_BUILD'];
 	const withTestPages = isVerifyBuild || !!process.env['TEST_PAGES'];
+	// `VERIFY_ZONELESS=1` builds the browser app without zone.js, so the test pages run zoneless.
+	const zoneless = !!process.env['VERIFY_ZONELESS'];
 
 	return {
 		root: __dirname,
@@ -76,9 +78,10 @@ export default defineConfig(({ mode }) => {
 			target: ['es2020'],
 		},
 		resolve: {
-			alias: {
-				'~': path.resolve(__dirname, './src'),
-			},
+			alias: [
+				{ find: '~', replacement: path.resolve(__dirname, './src') },
+				...(zoneless ? [{ find: /^zone\.js$/, replacement: path.resolve(__dirname, 'src/no-zone.ts') }] : []),
+			],
 		},
 		plugins: [
 			tsconfigPaths(),
@@ -226,6 +229,7 @@ export default defineConfig(({ mode }) => {
 		},
 		define: {
 			'import.meta.vitest': mode !== 'production',
+			'import.meta.env.VITE_ZONELESS': JSON.stringify(zoneless),
 		},
 		server: {
 			fs: {

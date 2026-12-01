@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, gotoStory, recordA11y, STORY_ROOT, test } from '../support';
+import { expect, gotoStory, recordA11y, STORY_ROOT, test, ZONELESS } from '../support';
 
 type TestPage = { id: string; route: string };
 
@@ -42,4 +42,10 @@ test.describe('test pages render without errors', () => {
 			expect(errors, `${id} logged errors while rendering`).toEqual([]);
 		});
 	}
+});
+
+test('the build runs with zone.js, or without it when VERIFY_ZONELESS is set', async ({ page }) => {
+	await page.goto('/test');
+	await page.locator(`${STORY_ROOT}[data-test-ready]`).waitFor();
+	expect(await page.evaluate(() => 'Zone' in window)).toBe(!ZONELESS);
 });

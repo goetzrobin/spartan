@@ -1,9 +1,16 @@
 import { test as base, expect, selectors, type Locator, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 export { expect };
 
 export const STORY_ROOT = '#test-root';
+export const ZONELESS = !!process.env['VERIFY_ZONELESS'];
+
+// Tests that fail on the zoneless build, with the reason. They run as `test.fail`, so the list can only shrink.
+const ZONELESS_KNOWN: Record<string, string> = JSON.parse(
+	readFileSync(createRequire(import.meta.url).resolve('../../zoneless-known.json'), 'utf8'),
+);
 
 // Testing Library's ByText matches an element's own text; Playwright's getByText matches its whole text.
 export function byText(scope: Page | Locator, text: string | RegExp): Locator {
@@ -55,7 +62,19 @@ const PLACEHOLDER_IMAGE = Buffer.from(
 	'base64',
 );
 
-export const test = base.extend<{ a11yLog: A11yRecord[]; ownNetworkOnly: void }, { ownTextSelector: void }>({
+export const test = base.extend<
+	{ a11yLog: A11yRecord[]; ownNetworkOnly: void; zonelessKnown: void },
+	{ ownTextSelector: void }
+>({
+	zonelessKnown: [
+		async ({}, use, testInfo) => {
+			const reason = ZONELESS ? ZONELESS_KNOWN[testInfo.titlePath.join(' › ')] : undefined;
+			testInfo.fail(reason !== undefined, reason);
+			await use();
+		},
+		{ auto: true },
+	],
+
 	ownNetworkOnly: [
 		async ({ context, baseURL }, use) => {
 			const own = new URL(baseURL ?? 'http://localhost').host;
