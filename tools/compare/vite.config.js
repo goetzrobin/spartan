@@ -1,2 +1,2 @@
 import react from '@vitejs/plugin-react';
-export default { plugins: [react()], base: '/' };
+export default { plugins: [react()], base: '/compare-base/' };

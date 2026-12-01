@@ -7,10 +7,11 @@ const css = `
 .place-bottom { position: fixed; bottom: 8px; left: 300px; }
 .place-right { position: fixed; top: 300px; right: 8px; }
 .tall { height: 3000px; }
-.panel { position: relative; z-index: 50; width: 240px; padding: 12px; background: white; border: 1px solid #999; transition: opacity 150ms; box-sizing: content-box; }
+.panel { z-index: 50; width: 240px; padding: 12px; background: white; border: 1px solid #999; transition: opacity 150ms; box-sizing: content-box; }
 .panel[data-starting-style], .panel[data-ending-style], .panel[data-enter], .panel[data-exit] { opacity: 0; }
-.inner { position: relative; z-index: 60; width: 160px; padding: 8px; background: #eef; border: 1px solid #99c; }
+.inner { z-index: 60; width: 160px; padding: 8px; background: #eef; border: 1px solid #99c; }
 .arrow { width: 10px; height: 10px; background: #999; }
+.card { position: fixed; top: 8px; right: 8px; }
 `;
 
 const defaults = {
@@ -112,7 +113,7 @@ function App() {
 				</div>
 				<button data-t="outside" onClick={() => setOutside((n) => n + 1)}>Outside</button>
 				<p data-t="counts">outside={outside} changes={changes}</p>
-				<div style={{ marginTop: 40 }}>
+				<div className="card">
 					<Popover.Root>
 						<Popover.Trigger data-t="div-trigger" nativeButton={false} render={<div />}>Card trigger</Popover.Trigger>
 						<Popover.Portal>

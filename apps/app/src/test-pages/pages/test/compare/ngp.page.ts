@@ -14,11 +14,13 @@ export const routeMeta: RouteMeta = { title: 'Compare: ngp', meta: [{ name: 'rob
 		.place-bottom { position: fixed; bottom: 8px; left: 300px; }
 		.place-right { position: fixed; top: 300px; right: 8px; }
 		.tall { height: 3000px; }
-		.panel { position: relative; z-index: 50; width: 240px; padding: 12px; background: white; border: 1px solid #999; transition: opacity 150ms; }
-		.panel[data-starting-style], .panel[data-ending-style], .panel[data-enter], .panel[data-exit] { opacity: 0; }
-		.inner { position: relative; z-index: 60; width: 160px; padding: 8px; background: #eef; border: 1px solid #99c; }
+		.panel { z-index: 50; width: 240px; padding: 12px; background: white; border: 1px solid #999; transition: opacity 150ms; }
+		.panel[data-starting-style], .panel[data-ending-style] { opacity: 0; }
+		.inner { z-index: 60; width: 160px; padding: 8px; background: #eef; border: 1px solid #99c; }
 		.arrow { width: 10px; height: 10px; background: #999; }
-`,
+		.card { position: fixed; top: 8px; right: 8px; }
+
+		[ngpPopover], [ngpPopoverArrow] { position: absolute; }`,
 	template: `
 		<spartan-test-shell>
 		<div [class.tall]="tall" [attr.dir]="dir">
@@ -44,7 +46,7 @@ export const routeMeta: RouteMeta = { title: 'Compare: ngp', meta: [{ name: 'rob
 			</div>
 			<button data-t="outside" (click)="outside = outside + 1">Outside</button>
 			<p data-t="counts">outside={{ outside }} changes={{ changes }}</p>
-			<div style="margin-top: 40px">
+			<div class="card">
 				<div data-t="div-trigger" [ngpPopoverTrigger]="cardTpl">Card trigger</div>
 				<ng-template #cardTpl><div ngpPopover data-t="div-popup" class="panel"><p>Card popup</p><button data-t="div-btn">Ok</button></div></ng-template>
 			</div>
