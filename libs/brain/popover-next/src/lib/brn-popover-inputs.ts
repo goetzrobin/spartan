@@ -1,0 +1,42 @@
+import type { BrnAlign, BrnSide } from './positioning/brn-placement';
+
+const sides: readonly BrnSide[] = ['top', 'right', 'bottom', 'left'];
+const aligns: readonly BrnAlign[] = ['start', 'center', 'end'];
+
+function toNumber(name: string, value: unknown): number | undefined {
+	if (value === undefined || value === null || value === '') return undefined;
+	const number = typeof value === 'number' ? value : Number(value);
+	if (!Number.isFinite(number)) {
+		throw new Error(`BrnPopover: ${name} must be a number of pixels, got "${String(value)}".`);
+	}
+	return number;
+}
+
+export function brnPixels(name: string): (value: unknown) => number | undefined {
+	return (value) => toNumber(name, value);
+}
+
+export function brnPositivePixels(name: string): (value: unknown) => number | undefined {
+	return (value) => {
+		const number = toNumber(name, value);
+		if (number !== undefined && number < 0) {
+			throw new Error(`BrnPopover: ${name} must be 0 or more pixels, got ${number}.`);
+		}
+		return number;
+	};
+}
+
+function isOneOf<Value extends string>(options: readonly Value[], value: unknown): value is Value {
+	return options.some((option) => option === value);
+}
+
+function oneOf<Value extends string>(name: string, options: readonly Value[]): (value: unknown) => Value | undefined {
+	return (value) => {
+		if (value === undefined || value === null || value === '') return undefined;
+		if (isOneOf(options, value)) return value;
+		throw new Error(`BrnPopover: ${name} must be one of ${options.join(', ')}, got "${String(value)}".`);
+	};
+}
+
+export const brnSideInput = oneOf('side', sides);
+export const brnAlignInput = oneOf('align', aligns);

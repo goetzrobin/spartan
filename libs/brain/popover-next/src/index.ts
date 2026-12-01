@@ -1,0 +1,30 @@
+import { BrnPopover } from './lib/brn-popover';
+import { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
+import { BrnPopoverPortal } from './lib/brn-popover-portal';
+import { BrnPopoverTrigger } from './lib/brn-popover-trigger';
+
+export { BrnPopover } from './lib/brn-popover';
+export type { BrnPopoverApi, BrnPopoverChangeDetails, BrnPopoverPortalContext } from './lib/brn-popover-api';
+export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
+export { BrnPopoverPortal } from './lib/brn-popover-portal';
+export { BrnPopoverTrigger } from './lib/brn-popover-trigger';
+export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-popover';
+export type { BrnPopoverReason, BrnPopoverState } from './lib/model/brn-popover-model';
+export type { BrnAlign, BrnPlacement, BrnSide } from './lib/positioning/brn-placement';
+export {
+	BRN_POPOVER_DEFAULTS,
+	provideBrnPopoverConfig,
+	type BrnPopoverOptions,
+	type BrnPopoverSetting,
+	type BrnPopoverSettings,
+} from './lib/settings/brn-popover-settings';
+
+export const BrnPopoverImports = [
+	BrnPopover,
+	BrnPopoverTrigger,
+	BrnPopoverPortal,
+	BrnPopoverContent,
+	BrnPopoverClose,
+	BrnPopoverTitle,
+	BrnPopoverDescription,
+] as const;

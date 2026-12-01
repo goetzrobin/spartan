@@ -1,0 +1,276 @@
+import { DOCUMENT } from '@angular/common';
+import {
+	Directive,
+	ElementRef,
+	Injector,
+	NgZone,
+	type OnChanges,
+	type OnDestroy,
+	type OnInit,
+	type SimpleChanges,
+	afterNextRender,
+	booleanAttribute,
+	computed,
+	inject,
+	input,
+	output,
+	signal,
+} from '@angular/core';
+import type { BrnPopoverApi, BrnPopoverChangeDetails, BrnPopoverSettingSignals } from './brn-popover-api';
+import { BrnPopoverIds } from './brn-popover-ids';
+import { brnAlignInput, brnPixels, brnPositivePixels, brnSideInput } from './brn-popover-inputs';
+import { BrnPopoverPositioning } from './brn-popover-positioning';
+import { BrnPopoverRegistry } from './brn-popover-registry';
+import { BrnPopoverRunner } from './brn-popover-runner';
+import { brnPopoverMounted } from './model/brn-popover-derived';
+import type {
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnPopoverReason,
+	BrnPopoverState,
+	BrnTriggerId,
+} from './model/brn-popover-model';
+import { initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
+import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
+import type { BrnAlign, BrnSide } from './positioning/brn-placement';
+import {
+	type BrnPopoverLayer,
+	type BrnPopoverSetting,
+	type BrnPopoverSettings,
+	brnCheckLayer,
+	brnResolveSetting,
+	injectBrnPopoverConfig,
+} from './settings/brn-popover-settings';
+
+function reasonOf(state: BrnPopoverState): BrnPopoverReason | null {
+	if (state.kind === 'closing') return state.reason;
+	if (state.kind === 'closed') return state.lastReason;
+	return null;
+}
+
+@Directive({
+	selector: '[brnPopover],brn-popover',
+	exportAs: 'brnPopover',
+})
+export class BrnPopover implements OnChanges, OnInit, OnDestroy {
+	public readonly open = input<boolean | undefined, unknown>(undefined, {
+		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+	});
+	public readonly defaultOpen = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly side = input<BrnSide | undefined, unknown>(undefined, { transform: brnSideInput });
+	public readonly align = input<BrnAlign | undefined, unknown>(undefined, { transform: brnAlignInput });
+	public readonly sideOffset = input<number | undefined, unknown>(undefined, { transform: brnPixels('sideOffset') });
+	public readonly alignOffset = input<number | undefined, unknown>(undefined, { transform: brnPixels('alignOffset') });
+	public readonly collisionPadding = input<number | undefined, unknown>(undefined, {
+		transform: brnPositivePixels('collisionPadding'),
+	});
+	public readonly modal = input<boolean | 'trap-focus'>(false);
+	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
+
+	public readonly openChange = output<boolean>();
+	public readonly openChangeDetails = output<BrnPopoverChangeDetails>();
+	public readonly openChangeComplete = output<boolean>();
+
+	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly contentId = inject(BrnPopoverIds).next('content');
+
+	private readonly _injector = inject(Injector);
+	private readonly _zone = inject(NgZone);
+	private readonly _config = injectBrnPopoverConfig();
+	private readonly _layers = signal<readonly BrnPopoverLayer[]>([]);
+	public readonly parts = new BrnPopoverRegistry((trigger) => {
+		this.send({ type: 'trigger-removed', trigger });
+	});
+	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, this._contextFor(false)));
+	private _settled = false;
+
+	private readonly _fromTemplate: { readonly [Key in BrnPopoverSetting]: () => BrnPopoverSettings[Key] | undefined } = {
+		side: this.side,
+		align: this.align,
+		sideOffset: this.sideOffset,
+		alignOffset: this.alignOffset,
+		collisionPadding: this.collisionPadding,
+		sideCollision: () => undefined,
+		alignCollision: () => undefined,
+	};
+
+	private readonly _settings: BrnPopoverSettingSignals = {
+		side: this._setting('side'),
+		align: this._setting('align'),
+		sideOffset: this._setting('sideOffset'),
+		alignOffset: this._setting('alignOffset'),
+		collisionPadding: this._setting('collisionPadding'),
+		sideCollision: this._setting('sideCollision'),
+		alignCollision: this._setting('alignCollision'),
+	};
+
+	private readonly _positioning = new BrnPopoverPositioning(this._injector, this._settings, this.parts.content);
+
+	private readonly _runner = new BrnPopoverRunner({
+		injector: this._injector,
+		document: inject(DOCUMENT),
+		tree: inject(BrnOverlayTree),
+		content: () => this.parts.content(),
+		triggerElement: (trigger) => this.parts.triggerElement(trigger),
+		mountView: () => {
+			this.parts.portal()?.mount(() => {
+				this.api.close();
+			});
+		},
+		unmountView: () => {
+			this.parts.portal()?.unmount();
+		},
+		startPositioning: (anchor) => {
+			this._positioning.start(anchor);
+		},
+		stopPositioning: () => {
+			this._positioning.stop();
+		},
+		onOutsidePress: (onFocusable) => {
+			this._zone.run(() => {
+				this.send({ type: 'outside-press', onFocusable });
+			});
+		},
+		onEscape: () => {
+			this._zone.run(() => {
+				this.send({ type: 'escape-key' });
+			});
+		},
+		completeChange: (open) => {
+			this.openChangeComplete.emit(open);
+		},
+	});
+
+	public readonly mounted = computed(() => brnPopoverMounted(this._state()));
+	public readonly isOpen = computed(() => this._state().kind === 'open');
+
+	public readonly api: BrnPopoverApi = {
+		state: this._state.asReadonly(),
+		isOpen: this.isOpen,
+		reason: computed(() => reasonOf(this._state())),
+		settings: this._settings,
+		placement: this._positioning.placement,
+		open: () => {
+			this.send({ type: 'program-open', trigger: null });
+		},
+		close: () => {
+			this.send({ type: 'program-close' });
+		},
+	};
+
+	ngOnChanges(changes: SimpleChanges): void {
+		if (!(changes['open'] && !changes['open'].firstChange)) {
+			return;
+		}
+
+		const open = this.open();
+		if (open !== undefined) this.send({ type: 'open-input', open });
+	}
+
+	ngOnInit(): void {
+		this._settled = true;
+		if (this.open() !== undefined && this.defaultOpen()) {
+			throw new Error('BrnPopover: use either [open] (controlled) or defaultOpen (uncontrolled), not both.');
+		}
+		if (this.open() === true || this.defaultOpen()) {
+			queueMicrotask(() => {
+				this._zone.run(() => {
+					this.send({ type: 'open-input', open: true });
+				});
+			});
+		}
+	}
+
+	ngOnDestroy(): void {
+		this.send({ type: 'destroyed' });
+		this._runner.destroy();
+	}
+
+	send(event: BrnPopoverEvent): void {
+		const before = this._state();
+		const step = nextBrnPopoverState(before, event, this._context());
+		if (step.request !== null && !this._allowed(step.request.open, step.request.reason, step.request.trigger)) return;
+		this._state.set(step.state);
+		this._runner.run(step.commands);
+		if (step.request !== null) this.openChange.emit(step.request.open);
+		this._watchAnimations(before, step.state);
+	}
+
+	addLayer(layer: BrnPopoverLayer, from: HTMLElement): void {
+		if (from !== this.element || this._settled) {
+			throw new Error(
+				`BrnPopover: ${layer.name} passes settings to injectBrnPopover() but is not a directive on the popover's own element, created with it. Call injectBrnPopover() without settings there.`,
+			);
+		}
+		brnCheckLayer(this._layers(), layer);
+		this._layers.update((layers) => [...layers, layer]);
+	}
+
+	triggerIsActive(id: BrnTriggerId): boolean {
+		const state = this._state();
+		return state.kind === 'open' && state.owner.trigger === id;
+	}
+
+	private _setting<Key extends BrnPopoverSetting>(key: Key) {
+		return computed(() => brnResolveSetting(key, this._config, this._layers(), this._fromTemplate[key]()));
+	}
+
+	private _contextFor(controlled: boolean): BrnPopoverContext {
+		return {
+			controlled,
+			triggerId: null,
+			modal: false,
+			closePart: false,
+			keepMounted: false,
+			scrollBehavior: 'reposition',
+			disabledTriggers: new Set(),
+		};
+	}
+
+	private _context(): BrnPopoverContext {
+		return {
+			...this._contextFor(this.open() !== undefined),
+			modal: this.modal(),
+			closePart: this.parts.hasClosePart(),
+			keepMounted: this.keepMounted(),
+			disabledTriggers: this.parts.disabledTriggers(),
+		};
+	}
+
+	private _allowed(open: boolean, reason: BrnPopoverReason, trigger: BrnTriggerId | null): boolean {
+		let cancelled = false;
+		this.openChangeDetails.emit({
+			open,
+			reason,
+			trigger,
+			cancel: () => {
+				cancelled = true;
+			},
+		});
+		return !cancelled;
+	}
+
+	private _watchAnimations(before: BrnPopoverState, after: BrnPopoverState): void {
+		const opened = before.kind !== 'open' && after.kind === 'open';
+		const closing = before.kind === 'open' && after.kind === 'closing';
+		if (!opened && !closing) return;
+		afterNextRender(
+			{
+				write: () => {
+					if (opened) this.send({ type: 'enter-started' });
+					const content = this.parts.content();
+					const running = content?.getAnimations({ subtree: true }) ?? [];
+					void Promise.all(running.map((animation) => animation.finished)).then(
+						() => {
+							this._zone.run(() => {
+								this.send({ type: opened ? 'enter-finished' : 'exit-finished' });
+							});
+						},
+						() => undefined,
+					);
+				},
+			},
+			{ injector: this._injector },
+		);
+	}
+}
