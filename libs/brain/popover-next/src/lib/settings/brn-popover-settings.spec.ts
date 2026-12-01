@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, Directive, Injector, inject, input } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { BrnPopoverImports } from '../../index';
 import { BrnPopover } from '../brn-popover';
+import { brnChangeDetectionModes } from '../brn-popover-test-modes';
 import { injectBrnPopover } from '../inject-brn-popover';
 import type { BrnSide } from '../positioning/brn-placement';
 import { provideBrnPopoverConfig } from './brn-popover-settings';
@@ -98,7 +99,11 @@ function layers(): (name: LayerName) => BrnPopover {
 	return (name) => fixture.debugElement.query(By.css(`#${name}`)).injector.get(BrnPopover);
 }
 
-describe('BrnPopover settings', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover settings (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('resolves each layer in order: template, outer, inner, config, default [ngp-61]', () => {
 		const popover = layers();
 		const offset = (name: LayerName) => popover(name).api.settings.sideOffset();
@@ -140,6 +145,7 @@ describe('BrnPopover settings', () => {
 	});
 
 	it('throws on an offset that is not a number', () => {
+		TestBed.configureTestingModule({ providers: [{ provide: ComponentFixtureAutoDetect, useValue: false }] });
 		const fixture = TestBed.createComponent(BadInputHost);
 		expect(() => fixture.detectChanges()).toThrow('BrnPopover: sideOffset must be a number of pixels, got "abc".');
 	});

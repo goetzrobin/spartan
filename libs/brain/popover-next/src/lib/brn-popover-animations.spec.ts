@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -64,7 +65,11 @@ const css = `
 	.panel[data-ending-style] .slow-child { color: red; }
 `;
 
-describe('BrnPopover animations', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	const style = document.createElement('style');
 
 	beforeAll(() => {
