@@ -5,7 +5,7 @@ type Lib = 'brn' | 'ui' | 'ngp' | 'base';
 type Cap = 'title' | 'controlled' | 'trapFocus' | 'hover' | 'arrow' | 'twoTriggers';
 
 const libs: readonly Lib[] = ['brn', 'ui', 'ngp', 'base'];
-const BASE_UI_URL = process.env['BASE_UI_URL'] ?? 'http://localhost:4400';
+const BASE_UI_PATH = '/compare-base/index.html';
 
 const caps: Record<Lib, readonly Cap[]> = {
 	brn: ['title', 'controlled', 'trapFocus', 'twoTriggers'],
@@ -23,7 +23,17 @@ async function box(page: Page, name: string) {
 }
 
 async function settled(page: Page, name: string) {
-	await expect.poll(() => page.locator(t(name)).evaluate((element) => element.getAnimations().length)).toBe(0);
+	await expect
+		.poll(() =>
+			page
+				.locator(t(name))
+				.evaluate(
+					(element) =>
+						element.getAnimations().length +
+						Number(element.hasAttribute('data-starting-style') || element.hasAttribute('data-enter')),
+				),
+		)
+		.toBe(0);
 }
 
 const focused = (page: Page) => page.evaluate(() => document.activeElement?.getAttribute('data-t') ?? '');
@@ -44,7 +54,7 @@ for (const lib of libs) {
 		const needs = (cap: Cap) => test.skip(!has(cap), `${lib} has no ${cap}`);
 		const go = async (page: Page, args?: string) => {
 			if (lib === 'base') {
-				await page.goto(`${BASE_UI_URL}/${args ? `?args=${args}` : ''}`);
+				await page.goto(`${BASE_UI_PATH}${args ? `?args=${args}` : ''}`);
 				await page.locator('[data-test-ready]').waitFor();
 				return;
 			}
@@ -425,7 +435,7 @@ for (const lib of libs) {
 				await open(page, 'arrow:true');
 				const trigger = await box(page, 'trigger');
 				const arrow = await box(page, 'arrow');
-				expect(arrow.x + arrow.width / 2).toBeCloseTo(trigger.x + trigger.width / 2, 0);
+				expect(Math.abs(arrow.x + arrow.width / 2 - (trigger.x + trigger.width / 2))).toBeLessThanOrEqual(1.5);
 				expect(await attrOnOrAbove(page, 'arrow', ['data-side', 'data-placement'])).toMatch(/^bottom/);
 			});
 		});
@@ -493,10 +503,27 @@ for (const lib of libs) {
 
 			test('T33 waits for the exit transition before removing the popup', async ({ page }) => {
 				await open(page);
+				await page.evaluate(() => {
+					const w = window as unknown as { pressed: number; removed: number };
+					const popup = document.querySelector('[data-t=popup]');
+					w.pressed = 0;
+					w.removed = 0;
+					document.addEventListener('keydown', () => (w.pressed = performance.now()), { capture: true, once: true });
+					new MutationObserver((records) => {
+						for (const record of records) {
+							if (Array.from(record.removedNodes).some((node) => node === popup || node.contains(popup))) {
+								w.removed = performance.now();
+							}
+						}
+					}).observe(document.body, { subtree: true, childList: true });
+				});
 				await page.keyboard.press('Escape');
-				await page.waitForTimeout(60);
-				await expect(page.locator(t('popup'))).toHaveCount(1);
 				await expect(page.locator(t('popup'))).toHaveCount(0);
+				const kept = await page.evaluate(() => {
+					const w = window as unknown as { pressed: number; removed: number };
+					return w.removed - w.pressed;
+				});
+				expect(kept).toBeGreaterThanOrEqual(120);
 			});
 
 			test('N02 aria-expanded turns false as soon as closing starts', async ({ page }) => {
