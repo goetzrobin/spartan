@@ -10,14 +10,14 @@ export const routeMeta: RouteMeta = { title: 'Compare: brn', meta: [{ name: 'rob
 	selector: 'spartan-compare-brn',
 	imports: [SpartanTestShell, BrnPopoverImports],
 	styles: `
-		.place-center { display: flex; justify-content: center; padding-top: 300px; }
+		.place-center { display: flex; justify-content: center; gap: 200px; padding-top: 300px; }
 		.place-bottom { position: fixed; bottom: 8px; left: 300px; }
 		.place-right { position: fixed; top: 300px; right: 8px; }
-		.place-left { position: fixed; top: 300px; left: 8px; }
 		.tall { height: 3000px; }
 		.panel { position: relative; z-index: 50; width: 240px; padding: 12px; background: white; border: 1px solid #999; transition: opacity 150ms; }
-		.panel[data-starting-style], .panel[data-ending-style] { opacity: 0; }
+		.panel[data-starting-style], .panel[data-ending-style], .panel[data-enter], .panel[data-exit] { opacity: 0; }
 		.inner { position: relative; z-index: 60; width: 160px; padding: 8px; background: #eef; border: 1px solid #99c; }
+		.arrow { width: 10px; height: 10px; background: #999; }
 `,
 	template: `
 		<spartan-test-shell>
@@ -30,16 +30,27 @@ export const routeMeta: RouteMeta = { title: 'Compare: brn', meta: [{ name: 'rob
 					</div>
 				} @else {
 					<div brnPopover [modal]="modal ?? false" [side]="side" [align]="align" [sideOffset]="sideOffset" [keepMounted]="keepMounted">
-						<button data-t="trigger" brnPopoverTrigger>Open</button>
-						<div brnPopoverContent *brnPopoverPortal data-t="popup" class="panel"><h2 data-t="title" brnPopoverTitle>Dimensions</h2>
-						<p data-t="desc" brnPopoverDescription>Set the dimensions.</p>
+						<button data-t="trigger" brnPopoverTrigger [disabled]="disabled">Open</button>
+						@if (twoTriggers) {
+							<button data-t="trigger2" brnPopoverTrigger>Open 2</button>
+						}
+						<div brnPopoverContent *brnPopoverPortal data-t="popup" class="panel">@if (notitle) {
+							<p data-t="desc">Set the dimensions.</p>
+						} @else {
+							<h2 data-t="title" brnPopoverTitle>Dimensions</h2>
+							<p data-t="desc" brnPopoverDescription>Set the dimensions.</p>
+						}
+						@if (autofocus) {
+							<input data-t="auto" autofocus />
+						}
 						<input data-t="first" />
 						<div brnPopover>
 							<button data-t="inner-trigger" brnPopoverTrigger>Inner</button>
 							<div brnPopoverContent *brnPopoverPortal data-t="inner-popup" class="inner"><button data-t="inner-btn">Inner action</button></div>
 						</div>
 						<button data-t="close" brnPopoverClose>Close</button>
-						<button data-t="last">Last</button></div>
+						<button data-t="last">Last</button>
+						</div>
 					</div>
 				}
 			</div>
@@ -65,10 +76,16 @@ export default class CompareTestPage {
 	protected controlled: any = false;
 	protected tall: any = false;
 	protected dir: any = 'ltr';
+	protected disabled: any = false;
+	protected autofocus: any = false;
+	protected notitle: any = false;
+	protected hover: any = false;
+	protected arrow: any = false;
+	protected twoTriggers: any = false;
 	protected outside = 0;
 	protected changes = 0;
 
 	constructor() {
-		applyTestArgs(this, ['side', 'align', 'sideOffset', 'modal', 'place', 'keepMounted', 'controlled', 'tall', 'dir']);
+		applyTestArgs(this, ['side', 'align', 'sideOffset', 'modal', 'place', 'keepMounted', 'controlled', 'tall', 'dir', 'disabled', 'autofocus', 'notitle', 'hover', 'arrow', 'twoTriggers']);
 	}
 }

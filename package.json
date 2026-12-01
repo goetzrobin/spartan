@@ -171,6 +171,7 @@
 		"jsonc-eslint-parser": "^3.3.0",
 		"less": "^4.9.1",
 		"ng-packagr": "21.2.7",
+		"ng-primitives": "0.132.0",
 		"nx": "22.7.12",
 		"picocolors": "^1.1.1",
 		"playwright": "^1.65.1",

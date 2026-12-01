@@ -4,7 +4,7 @@ const require = createRequire('/home/claude/spartan/package.json');
 const babel = require('/home/claude/spartan/node_modules/.pnpm/@babel+core@7.29.13/node_modules/@babel/core');
 const { createEs2015LinkerPlugin } = await import('/home/claude/spartan/node_modules/@angular/compiler-cli/bundles/linker/babel/index.js');
 const dir = process.argv[2]; let n = 0;
-for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) {
+for (const f of fs.readdirSync(dir).filter(f => (f.endsWith('.js') || f.endsWith('.mjs')))) {
   const file = path.join(dir, f); const code = fs.readFileSync(file, 'utf8');
   if (!code.includes('ɵɵngDeclare')) continue;
   const out = babel.transformSync(code, { filename: file, babelrc: false, configFile: false, compact: false, sourceMaps: false,
