@@ -367,6 +367,12 @@ importers:
       '@typescript-eslint/utils':
         specifier: ^8.74.0
         version: 8.74.0(eslint@10.15.0(jiti@2.7.0))(typescript@5.9.3)
+      '@ui-sdk/angular':
+        specifier: 0.1.0-beta.23
+        version: 0.1.0-beta.23(@angular/core@21.2.26(@angular/compiler@21.2.26)(rxjs@7.8.2)(zone.js@0.16.3))(@ui-sdk/core@0.1.0-beta.23)
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.23
+        version: 0.1.0-beta.23
       '@vitest/browser':
         specifier: 4.1.12
         version: 4.1.12(msw@2.14.6(@types/node@22.20.5)(typescript@5.9.3))(vite@6.4.6(@types/node@22.20.5)(jiti@2.7.0)(less@4.9.1)(lightningcss@1.33.0)(sass-embedded@1.89.2)(sass@1.97.3)(stylus@0.64.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)
@@ -5994,6 +6000,15 @@ packages:
   '@typescript-eslint/visitor-keys@8.74.0':
     resolution: {integrity: sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@ui-sdk/angular@0.1.0-beta.23':
+    resolution: {integrity: sha512-CrJzqN/IR2IZ4rUlbY98g3Q32IuBktD9YoK/qZ+Xbd1DLawkfAcYQnPspsgHGh64ozX1F0GUhZ+YLwtt1z/c3g==}
+    peerDependencies:
+      '@angular/core': ^21.0.0 || ^22.0.0
+      '@ui-sdk/core': ^0.1.0-beta.23
+
+  '@ui-sdk/core@0.1.0-beta.23':
+    resolution: {integrity: sha512-lf+hlu/5gijnjXsPL/VtTPTSzzoL18lSt4WJ9jfUg7xdU3QN4WH/AjXs/z6Vdp6+Ctg2gqpliAqidlJkYg8omg==}
 
   '@ungap/structured-clone@1.3.0':
     resolution: {integrity: sha512-WmoN8qaIAo7WTYWbAZuG8PYEhn5fkz7dZrqTBZ7dtt//lL2Gwms1IcnQ5yHqjDfX8Ft5j4YzDM23f87zBfDe9g==}
@@ -20780,6 +20795,13 @@ snapshots:
     dependencies:
       '@typescript-eslint/types': 8.74.0
       eslint-visitor-keys: 5.0.1
+
+  '@ui-sdk/angular@0.1.0-beta.23(@angular/core@21.2.26(@angular/compiler@21.2.26)(rxjs@7.8.2)(zone.js@0.16.3))(@ui-sdk/core@0.1.0-beta.23)':
+    dependencies:
+      '@angular/core': 21.2.26(@angular/compiler@21.2.26)(rxjs@7.8.2)(zone.js@0.16.3)
+      '@ui-sdk/core': 0.1.0-beta.23
+
+  '@ui-sdk/core@0.1.0-beta.23': {}
 
   '@ungap/structured-clone@1.3.0': {}
 

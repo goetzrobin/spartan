@@ -149,6 +149,8 @@
 		"@types/prismjs": "^1.26.6",
 		"@types/semver": "^7.8.0",
 		"@typescript-eslint/utils": "^8.74.0",
+		"@ui-sdk/angular": "0.1.0-beta.23",
+		"@ui-sdk/core": "0.1.0-beta.23",
 		"@vitest/browser": "4.1.12",
 		"@vitest/browser-playwright": "4.1.12",
 		"@vitest/coverage-v8": "^4.1.12",
