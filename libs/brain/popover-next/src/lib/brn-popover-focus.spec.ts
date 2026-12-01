@@ -118,7 +118,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus (%s)', (_mode, provider
 		expect(focused()).toBe('before');
 	});
 
-	it('keeps Tab inside a modal popup with a Close part, in both directions', async () => {
+	it('keeps Tab inside a modal popup with a Close part, in both directions [root-60]', async () => {
 		const fixture = await open((host) => {
 			host.modal.set(true);
 			host.closePart.set(true);

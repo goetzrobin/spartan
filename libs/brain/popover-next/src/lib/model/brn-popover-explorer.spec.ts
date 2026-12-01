@@ -1,7 +1,7 @@
 import { brnFollowsHover } from './brn-popover-hover';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
-import { brnTrapsFocus } from './brn-popover-steps';
+import { brnModalApplies, brnTrapsFocus } from './brn-popover-steps';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 interface World {
@@ -11,6 +11,7 @@ interface World {
 	readonly positioning: boolean;
 	readonly scrollLocked: boolean;
 	readonly outsideInert: boolean;
+	readonly backdrop: boolean;
 	readonly hoverClose: boolean;
 	readonly patientClick: boolean;
 }
@@ -70,6 +71,7 @@ const closedWorld: World = {
 	positioning: false,
 	scrollLocked: false,
 	outsideInert: false,
+	backdrop: false,
 	hoverClose: false,
 	patientClick: false,
 };
@@ -131,6 +133,16 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 				if (command.timer === 'patient-click') next = { ...next, patientClick: false };
 				break;
 			}
+			case 'show-backdrop': {
+				if (next.backdrop) problems.push('shows the backdrop twice');
+				next = { ...next, backdrop: true };
+				break;
+			}
+			case 'hide-backdrop': {
+				if (!next.backdrop) problems.push('hides a backdrop that is not shown');
+				next = { ...next, backdrop: false };
+				break;
+			}
 			case 'make-outside-inert': {
 				next = { ...next, outsideInert: true };
 				break;
@@ -175,8 +187,12 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 				? 'is closed but still in the overlay tree'
 				: null,
 		(_before, _event, step, after) =>
-			after.scrollLocked && (context.modal !== true || step.state.kind === 'closed' || step.state.kind === 'destroyed')
-				? 'leaves scroll locked'
+			after.scrollLocked !== (context.modal === true && brnModalApplies(step.state))
+				? 'locks scroll, or leaves it unlocked, against the modal rule'
+				: null,
+		(_before, _event, step, after) =>
+			after.backdrop !== (context.modal === true && brnModalApplies(step.state))
+				? 'shows the backdrop, or hides it, against the modal rule'
 				: null,
 		(_before, _event, step, after) =>
 			after.hoverClose && !brnFollowsHover(step.state)
@@ -187,7 +203,7 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 				? 'leaves the patient-click timer running after the hover open ended'
 				: null,
 		(_before, _event, step, after) =>
-			after.outsideInert !== (step.state.kind === 'open' && brnTrapsFocus(context))
+			after.outsideInert !== (brnTrapsFocus(context) && brnModalApplies(step.state))
 				? 'leaves the page inert, or open without it, against the focus-trap rule'
 				: null,
 		(before, _event, step) => {

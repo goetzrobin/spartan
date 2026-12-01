@@ -1,4 +1,5 @@
 import { type Injector, NgZone, afterNextRender } from '@angular/core';
+import { BrnPageBlock } from './brn-popover-page-block';
 import { brnTabbables } from './brn-popover-tabbables';
 import type {
 	BrnFocusTarget,
@@ -47,12 +48,14 @@ function popupElement(content: HTMLElement, target: BrnPopupFocusTarget, input: 
 export class BrnPopoverRunner {
 	private _focusBeforeOpen: HTMLElement | null = null;
 	private _leaveTree: (() => void) | null = null;
-	private _scrollLocked: string | null = null;
-	private _madeInert: Element[] = [];
 	private _unwatchScroll: (() => void) | null = null;
 	private readonly _timers = new Map<BrnHoverTimer, ReturnType<typeof setTimeout>>();
 
-	constructor(private readonly _host: BrnPopoverRunnerHost) {}
+	private readonly _page: BrnPageBlock;
+
+	constructor(private readonly _host: BrnPopoverRunnerHost) {
+		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.content());
+	}
 
 	run(commands: readonly BrnPopoverCommand[]): void {
 		for (const command of commands) this._runOne(command);
@@ -83,11 +86,19 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'lock-scroll': {
-				this._lockScroll();
+				this._page.lockScroll(command.input);
 				return;
 			}
 			case 'unlock-scroll': {
-				this._unlockScroll();
+				this._page.unlockScroll();
+				return;
+			}
+			case 'show-backdrop': {
+				this._page.showBackdrop(this._host.triggerElement(command.cutout));
+				return;
+			}
+			case 'hide-backdrop': {
+				this._page.hideBackdrop();
 				return;
 			}
 			case 'start-timer': {
@@ -107,11 +118,11 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'make-outside-inert': {
-				this._makeOutsideInert();
+				this._page.makeOutsideInert();
 				return;
 			}
 			case 'restore-outside': {
-				this._restoreOutside();
+				this._page.restoreOutside();
 				return;
 			}
 			case 'start-positioning': {
@@ -207,34 +218,6 @@ export class BrnPopoverRunner {
 		this._timers.delete(timer);
 	}
 
-	private _makeOutsideInert(): void {
-		const content = this._host.content();
-		const body = this._host.document.body;
-		if (content === null || this._madeInert.length > 0) return;
-		let own: Element = content;
-		while (own.parentElement !== null && own.parentElement !== body) own = own.parentElement;
-		this._madeInert = Array.from(body.children).filter((child) => child !== own && !child.hasAttribute('inert'));
-		for (const child of this._madeInert) child.setAttribute('inert', '');
-	}
-
-	private _restoreOutside(): void {
-		for (const child of this._madeInert) child.removeAttribute('inert');
-		this._madeInert = [];
-	}
-
-	private _lockScroll(): void {
-		if (this._scrollLocked !== null) return;
-		const root = this._host.document.documentElement;
-		this._scrollLocked = root.style.overflow;
-		root.style.overflow = 'hidden';
-	}
-
-	private _unlockScroll(): void {
-		if (this._scrollLocked === null) return;
-		this._host.document.documentElement.style.overflow = this._scrollLocked;
-		this._scrollLocked = null;
-	}
-
 	private _focus(target: BrnFocusTarget, trigger: BrnTriggerId | null, input: BrnPopoverInput | null): void {
 		afterNextRender(
 			{
@@ -288,8 +271,7 @@ export class BrnPopoverRunner {
 	destroy(): void {
 		this._leave();
 		this._stopWatchingScroll();
-		this._unlockScroll();
-		this._restoreOutside();
+		this._page.destroy();
 		for (const timer of this._timers.keys()) this._cancelTimer(timer);
 	}
 }
