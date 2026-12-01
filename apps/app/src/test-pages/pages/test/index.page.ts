@@ -525,6 +525,21 @@ export const routeMeta: RouteMeta = {
 					<h2 class="text-lg font-semibold">popover-next</h2>
 					<ul class="list-disc space-y-1 pl-6">
 						<li><a class="underline" href="/test/popover-next/cancel-close">popover-next--cancel-close</a></li>
+						<li>
+							<a class="underline" href="/test/popover-next/cancel-close-reactive-form">
+								popover-next--cancel-close-reactive-form
+							</a>
+						</li>
+						<li>
+							<a class="underline" href="/test/popover-next/cancel-close-signal-form">
+								popover-next--cancel-close-signal-form
+							</a>
+						</li>
+						<li>
+							<a class="underline" href="/test/popover-next/cancel-close-template-form">
+								popover-next--cancel-close-template-form
+							</a>
+						</li>
 						<li><a class="underline" href="/test/popover-next/close-on-scroll">popover-next--close-on-scroll</a></li>
 						<li><a class="underline" href="/test/popover-next/default">popover-next--default</a></li>
 						<li>
