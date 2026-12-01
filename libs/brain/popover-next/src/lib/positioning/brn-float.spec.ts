@@ -1,6 +1,12 @@
 import { computePosition } from '@floating-ui/dom';
 import { afterEach, describe, expect, it } from 'vitest';
-import { type BrnFloatOptions, brnApplyFloat, brnFloatMiddleware, brnFloatPlacement } from './brn-float';
+import {
+	type BrnFloatOptions,
+	brnApplyFloat,
+	brnFloatMiddleware,
+	brnFloatPlacement,
+	brnFloatPlatform,
+} from './brn-float';
 
 const defaults: BrnFloatOptions = {
 	side: 'bottom',
@@ -35,12 +41,13 @@ function box(rect: Box): HTMLElement {
 async function place(anchorBox: Box, changes: Partial<BrnFloatOptions> = {}, dir = 'ltr'): Promise<HTMLElement> {
 	const options = { ...defaults, ...changes };
 	const anchor = box(anchorBox);
+	anchor.dir = dir;
 	const floating = box({ x: 0, y: 0, width: 100, height: 50 });
-	floating.dir = dir;
 	const result = await computePosition(anchor, floating, {
 		strategy: 'fixed',
 		placement: brnFloatPlacement(options),
 		middleware: brnFloatMiddleware(options),
+		platform: brnFloatPlatform(anchor),
 	});
 	brnApplyFloat(floating, result);
 	return floating;
@@ -63,7 +70,7 @@ describe('brn float', () => {
 		expect([floating.style.left, floating.style.top]).toEqual(['210px', '128px']);
 	});
 
-	it('lines up the end edges for end, and mirrors start in right-to-left layouts', async () => {
+	it('lines up the end edges for end, and mirrors start when the trigger is in right-to-left text', async () => {
 		expect((await place(middle, { align: 'end' })).style.left).toBe('200px');
 		expect((await place({ ...middle, width: 160 }, { align: 'start' }, 'rtl')).style.left).toBe('260px');
 	});
