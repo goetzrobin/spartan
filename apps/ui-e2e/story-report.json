@@ -2,7 +2,7 @@
 	"generatedBy": "tools/verify/story-to-test-pages.mjs",
 	"files": {
 		"accordion": {
-			"source": "apps/ui-storybook/stories/accordion.stories.ts",
+			"source": "apps/ui-stories/stories/accordion.stories.ts",
 			"title": "accordion",
 			"pages": [
 				"accordion--default",
@@ -18,25 +18,31 @@
 			"skipped": []
 		},
 		"alert": {
-			"source": "apps/ui-storybook/stories/alert.stories.ts",
+			"source": "apps/ui-stories/stories/alert.stories.ts",
 			"title": "alert",
 			"pages": ["alert--default", "alert--destructive"],
 			"skipped": []
 		},
 		"alert-dialog": {
-			"source": "apps/ui-storybook/stories/alert-dialog.stories.ts",
+			"source": "apps/ui-stories/stories/alert-dialog.stories.ts",
 			"title": "alert-dialog",
 			"pages": ["alert-dialog--default"],
 			"skipped": []
 		},
 		"aspect-ratio": {
-			"source": "apps/ui-storybook/stories/aspect-ratio.stories.ts",
+			"source": "apps/ui-stories/stories/aspect-ratio.stories.ts",
 			"title": "aspect-ratio",
 			"pages": ["aspect-ratio--default"],
 			"skipped": []
 		},
+		"attachment": {
+			"source": "apps/ui-stories/stories/attachment.stories.ts",
+			"title": "attachment",
+			"pages": ["attachment--default"],
+			"skipped": []
+		},
 		"autocomplete": {
-			"source": "apps/ui-storybook/stories/autocomplete.stories.ts",
+			"source": "apps/ui-stories/stories/autocomplete.stories.ts",
 			"title": "autocomplete",
 			"pages": [
 				"autocomplete--default",
@@ -52,25 +58,31 @@
 			"skipped": []
 		},
 		"avatar": {
-			"source": "apps/ui-storybook/stories/avatar.stories.ts",
+			"source": "apps/ui-stories/stories/avatar.stories.ts",
 			"title": "avatar",
 			"pages": ["avatar--default"],
 			"skipped": []
 		},
 		"badge": {
-			"source": "apps/ui-storybook/stories/badge.stories.ts",
+			"source": "apps/ui-stories/stories/badge.stories.ts",
 			"title": "badge",
 			"pages": ["badge--default", "badge--destructive", "badge--outline", "badge--secondary"],
 			"skipped": []
 		},
 		"breadcrumb": {
-			"source": "apps/ui-storybook/stories/breadcrumb.stories.ts",
+			"source": "apps/ui-stories/stories/breadcrumb.stories.ts",
 			"title": "breadcrumb",
 			"pages": ["breadcrumb--default", "breadcrumb--custom"],
 			"skipped": []
 		},
+		"bubble": {
+			"source": "apps/ui-stories/stories/bubble.stories.ts",
+			"title": "bubble",
+			"pages": ["bubble--demo", "bubble--variants"],
+			"skipped": []
+		},
 		"button": {
-			"source": "apps/ui-storybook/stories/button.stories.ts",
+			"source": "apps/ui-stories/stories/button.stories.ts",
 			"title": "button",
 			"pages": [
 				"button--default",
@@ -83,25 +95,25 @@
 			"skipped": []
 		},
 		"button-group": {
-			"source": "apps/ui-storybook/stories/button-group.stories.ts",
+			"source": "apps/ui-stories/stories/button-group.stories.ts",
 			"title": "button-group",
 			"pages": ["button-group--default", "button-group--split", "button-group--nested", "button-group--with-text"],
 			"skipped": []
 		},
 		"calendar": {
-			"source": "apps/ui-storybook/stories/calendar.stories.ts",
+			"source": "apps/ui-stories/stories/calendar.stories.ts",
 			"title": "calendar",
 			"pages": ["calendar--default"],
 			"skipped": []
 		},
 		"card": {
-			"source": "apps/ui-storybook/stories/card.stories.ts",
+			"source": "apps/ui-stories/stories/card.stories.ts",
 			"title": "card",
 			"pages": ["card--default", "card--transposed"],
 			"skipped": []
 		},
 		"carousel": {
-			"source": "apps/ui-storybook/stories/carousel.stories.ts",
+			"source": "apps/ui-stories/stories/carousel.stories.ts",
 			"title": "carousel",
 			"pages": [
 				"carousel--default",
@@ -113,7 +125,7 @@
 			"skipped": []
 		},
 		"checkbox": {
-			"source": "apps/ui-storybook/stories/checkbox.stories.ts",
+			"source": "apps/ui-stories/stories/checkbox.stories.ts",
 			"title": "checkbox",
 			"pages": [
 				"checkbox--default",
@@ -126,14 +138,30 @@
 			],
 			"skipped": []
 		},
+		"code-block": {
+			"source": "apps/ui-stories/stories/code-block.stories.ts",
+			"title": "code-block",
+			"pages": [
+				"code-block--default",
+				"code-block--basic",
+				"code-block--header",
+				"code-block--line-numbers",
+				"code-block--highlighted-lines",
+				"code-block--diff",
+				"code-block--size",
+				"code-block--destructive",
+				"code-block--actions"
+			],
+			"skipped": []
+		},
 		"collapsible": {
-			"source": "apps/ui-storybook/stories/collapsible.stories.ts",
+			"source": "apps/ui-stories/stories/collapsible.stories.ts",
 			"title": "collapsible",
 			"pages": ["collapsible--default"],
 			"skipped": []
 		},
 		"combobox": {
-			"source": "apps/ui-storybook/stories/combobox.stories.ts",
+			"source": "apps/ui-stories/stories/combobox.stories.ts",
 			"title": "combobox",
 			"pages": [
 				"combobox--default",
@@ -146,7 +174,7 @@
 			"skipped": []
 		},
 		"command": {
-			"source": "apps/ui-storybook/stories/command.stories.ts",
+			"source": "apps/ui-stories/stories/command.stories.ts",
 			"title": "command",
 			"pages": [
 				"command--default",
@@ -158,13 +186,13 @@
 			"skipped": []
 		},
 		"context-menu": {
-			"source": "apps/ui-storybook/stories/context-menu.stories.ts",
+			"source": "apps/ui-stories/stories/context-menu.stories.ts",
 			"title": "context-menu",
 			"pages": ["context-menu--default"],
 			"skipped": []
 		},
 		"date-picker": {
-			"source": "apps/ui-storybook/stories/date-picker.stories.ts",
+			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"title": "date-picker",
 			"pages": [
 				"date-picker--default",
@@ -175,26 +203,26 @@
 			],
 			"skipped": []
 		},
-		"date-picker-jalali": {
-			"source": "apps/ui-storybook/stories/date-picker-jalali.stories.ts",
+		"date-picker-jalali-persian": {
+			"source": "apps/ui-stories/stories/date-picker-jalali-persian.stories.ts",
 			"title": "date-picker-jalali-persian",
 			"pages": ["date-picker-jalali-persian--default"],
 			"skipped": []
 		},
 		"date-picker-multi": {
-			"source": "apps/ui-storybook/stories/date-picker-multi.stories.ts",
+			"source": "apps/ui-stories/stories/date-picker-multi.stories.ts",
 			"title": "date-picker-multi",
 			"pages": ["date-picker-multi--default", "date-picker-multi--input", "date-picker-multi--with-hint-and-error"],
 			"skipped": []
 		},
 		"date-range-picker": {
-			"source": "apps/ui-storybook/stories/date-range-picker.stories.ts",
+			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"title": "date-range-picker",
 			"pages": ["date-range-picker--default", "date-range-picker--input", "date-range-picker--with-hint-and-error"],
 			"skipped": []
 		},
 		"dialog": {
-			"source": "apps/ui-storybook/stories/dialog.stories.ts",
+			"source": "apps/ui-stories/stories/dialog.stories.ts",
 			"title": "dialog",
 			"pages": [
 				"dialog--default",
@@ -207,13 +235,13 @@
 			"skipped": []
 		},
 		"dropdown-menu": {
-			"source": "apps/ui-storybook/stories/dropdown-menu.stories.ts",
+			"source": "apps/ui-stories/stories/dropdown-menu.stories.ts",
 			"title": "dropdown-menu",
 			"pages": ["dropdown-menu--default", "dropdown-menu--stateful", "dropdown-menu--submenu"],
 			"skipped": []
 		},
 		"empty": {
-			"source": "apps/ui-storybook/stories/empty.stories.ts",
+			"source": "apps/ui-stories/stories/empty.stories.ts",
 			"title": "empty",
 			"pages": [
 				"empty--default",
@@ -227,7 +255,7 @@
 			"skipped": []
 		},
 		"field": {
-			"source": "apps/ui-storybook/stories/field.stories.ts",
+			"source": "apps/ui-stories/stories/field.stories.ts",
 			"title": "field",
 			"pages": [
 				"field--default",
@@ -246,36 +274,40 @@
 			],
 			"skipped": []
 		},
-		"hlm-attachment": {
-			"source": "apps/ui-storybook/stories/hlm-attachment.stories.ts",
-			"title": "attachment",
-			"pages": ["attachment--default"],
+		"hover-card": {
+			"source": "apps/ui-stories/stories/hover-card.stories.ts",
+			"title": "hover-card",
+			"pages": ["hover-card--default"],
 			"skipped": []
 		},
-		"hlm-bubble": {
-			"source": "apps/ui-storybook/stories/hlm-bubble.stories.ts",
-			"title": "bubble",
-			"pages": ["bubble--demo", "bubble--variants"],
-			"skipped": []
-		},
-		"hlm-code-block": {
-			"source": "apps/ui-storybook/stories/hlm-code-block.stories.ts",
-			"title": "code-block",
+		"input": {
+			"source": "apps/ui-stories/stories/input.stories.ts",
+			"title": "input",
 			"pages": [
-				"code-block--default",
-				"code-block--basic",
-				"code-block--header",
-				"code-block--line-numbers",
-				"code-block--highlighted-lines",
-				"code-block--diff",
-				"code-block--size",
-				"code-block--destructive",
-				"code-block--actions"
+				"input--default",
+				"input--file",
+				"input--disabled",
+				"input--required",
+				"input--error",
+				"input--with-button",
+				"input--with-hint-and-error"
 			],
 			"skipped": []
 		},
-		"hlm-item": {
-			"source": "apps/ui-storybook/stories/hlm-item.stories.ts",
+		"input-group": {
+			"source": "apps/ui-stories/stories/input-group.stories.ts",
+			"title": "input-group",
+			"pages": ["input-group--default"],
+			"skipped": []
+		},
+		"input-otp": {
+			"source": "apps/ui-stories/stories/input-otp.stories.ts",
+			"title": "input-otp",
+			"pages": ["input-otp--default", "input-otp--masked"],
+			"skipped": []
+		},
+		"item": {
+			"source": "apps/ui-stories/stories/item.stories.ts",
 			"title": "item",
 			"pages": [
 				"item--default",
@@ -291,26 +323,38 @@
 			],
 			"skipped": []
 		},
-		"hlm-kbd": {
-			"source": "apps/ui-storybook/stories/hlm-kbd.stories.ts",
+		"kbd": {
+			"source": "apps/ui-stories/stories/kbd.stories.ts",
 			"title": "kbd",
 			"pages": ["kbd--default"],
 			"skipped": []
 		},
-		"hlm-marker": {
-			"source": "apps/ui-storybook/stories/hlm-marker.stories.ts",
+		"label": {
+			"source": "apps/ui-stories/stories/label.stories.ts",
+			"title": "label",
+			"pages": ["label--default", "label--input-required", "label--custom-id"],
+			"skipped": []
+		},
+		"marker": {
+			"source": "apps/ui-stories/stories/marker.stories.ts",
 			"title": "marker",
 			"pages": ["marker--default"],
 			"skipped": []
 		},
-		"hlm-message": {
-			"source": "apps/ui-storybook/stories/hlm-message.stories.ts",
+		"menubar": {
+			"source": "apps/ui-stories/stories/menubar.stories.ts",
+			"title": "menubar",
+			"pages": ["menubar--default"],
+			"skipped": []
+		},
+		"message": {
+			"source": "apps/ui-stories/stories/message.stories.ts",
 			"title": "message",
 			"pages": ["message--conversation"],
 			"skipped": []
 		},
-		"hlm-message-scroller": {
-			"source": "apps/ui-storybook/stories/hlm-message-scroller.stories.ts",
+		"message-scroller": {
+			"source": "apps/ui-stories/stories/message-scroller.stories.ts",
 			"title": "message-scroller",
 			"pages": [
 				"message-scroller--default",
@@ -320,88 +364,32 @@
 			],
 			"skipped": []
 		},
-		"hlm-native-select": {
-			"source": "apps/ui-storybook/stories/hlm-native-select.stories.ts",
-			"title": "native-select",
-			"pages": ["native-select--default", "native-select--with-hint-and-error"],
-			"skipped": []
-		},
-		"hlm-questionnaire": {
-			"source": "apps/ui-storybook/stories/hlm-questionnaire.stories.ts",
-			"title": "questionnaire",
-			"pages": ["questionnaire--default", "questionnaire--multiple", "questionnaire--freeform"],
-			"skipped": []
-		},
-		"hlm-trace": {
-			"source": "apps/ui-storybook/stories/hlm-trace.stories.ts",
-			"title": "trace",
-			"pages": ["trace--default"],
-			"skipped": []
-		},
-		"hover-card": {
-			"source": "apps/ui-storybook/stories/hover-card.stories.ts",
-			"title": "hover-card",
-			"pages": ["hover-card--default"],
-			"skipped": []
-		},
-		"input": {
-			"source": "apps/ui-storybook/stories/input.stories.ts",
-			"title": "input",
-			"pages": [
-				"input--default",
-				"input--file",
-				"input--disabled",
-				"input--required",
-				"input--error",
-				"input--with-button",
-				"input--with-hint-and-error"
-			],
-			"skipped": []
-		},
-		"input-group": {
-			"source": "apps/ui-storybook/stories/input-group.stories.ts",
-			"title": "input-group",
-			"pages": ["input-group--default"],
-			"skipped": []
-		},
-		"input-otp": {
-			"source": "apps/ui-storybook/stories/input-otp.stories.ts",
-			"title": "input-otp",
-			"pages": ["input-otp--default", "input-otp--masked"],
-			"skipped": []
-		},
-		"label": {
-			"source": "apps/ui-storybook/stories/label.stories.ts",
-			"title": "label",
-			"pages": ["label--default", "label--input-required", "label--custom-id"],
-			"skipped": []
-		},
-		"menubar": {
-			"source": "apps/ui-storybook/stories/menubar.stories.ts",
-			"title": "menubar",
-			"pages": ["menubar--default"],
-			"skipped": []
-		},
 		"month-year-picker": {
-			"source": "apps/ui-storybook/stories/month-year-picker.stories.ts",
+			"source": "apps/ui-stories/stories/month-year-picker.stories.ts",
 			"title": "month-year-picker",
 			"pages": ["month-year-picker--default", "month-year-picker--input"],
 			"skipped": []
 		},
+		"native-select": {
+			"source": "apps/ui-stories/stories/native-select.stories.ts",
+			"title": "native-select",
+			"pages": ["native-select--default", "native-select--with-hint-and-error"],
+			"skipped": []
+		},
 		"navigation-menu": {
-			"source": "apps/ui-storybook/stories/navigation-menu.stories.ts",
+			"source": "apps/ui-stories/stories/navigation-menu.stories.ts",
 			"title": "navigation-menu",
 			"pages": ["navigation-menu--default", "navigation-menu--click-to-open"],
 			"skipped": []
 		},
 		"pagination": {
-			"source": "apps/ui-storybook/stories/pagination.stories.ts",
+			"source": "apps/ui-stories/stories/pagination.stories.ts",
 			"title": "pagination",
 			"pages": ["pagination--default"],
 			"skipped": []
 		},
 		"popover": {
-			"source": "apps/ui-storybook/stories/popover.stories.ts",
+			"source": "apps/ui-stories/stories/popover.stories.ts",
 			"title": "popover",
 			"pages": [
 				"popover--default",
@@ -414,7 +402,7 @@
 			"skipped": []
 		},
 		"popover-next": {
-			"source": "apps/ui-storybook/stories/popover-next.stories.ts",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
 			"title": "popover-next",
 			"pages": [
 				"popover-next--default",
@@ -434,7 +422,7 @@
 			"skipped": []
 		},
 		"progress": {
-			"source": "apps/ui-storybook/stories/progress.stories.ts",
+			"source": "apps/ui-stories/stories/progress.stories.ts",
 			"title": "progress",
 			"pages": [
 				"progress--loading-not-started",
@@ -444,8 +432,14 @@
 			],
 			"skipped": []
 		},
+		"questionnaire": {
+			"source": "apps/ui-stories/stories/questionnaire.stories.ts",
+			"title": "questionnaire",
+			"pages": ["questionnaire--default", "questionnaire--multiple", "questionnaire--freeform"],
+			"skipped": []
+		},
 		"radio-group": {
-			"source": "apps/ui-storybook/stories/radio-group.stories.ts",
+			"source": "apps/ui-stories/stories/radio-group.stories.ts",
 			"title": "radio-group",
 			"pages": [
 				"radio-group--default",
@@ -456,19 +450,19 @@
 			"skipped": []
 		},
 		"resizable": {
-			"source": "apps/ui-storybook/stories/resizable.stories.ts",
+			"source": "apps/ui-stories/stories/resizable.stories.ts",
 			"title": "resizable",
 			"pages": ["resizable--default", "resizable--dynamic-panels"],
 			"skipped": []
 		},
 		"scroll-area": {
-			"source": "apps/ui-storybook/stories/scroll-area.stories.ts",
+			"source": "apps/ui-stories/stories/scroll-area.stories.ts",
 			"title": "scroll-area",
 			"pages": ["scroll-area--default", "scroll-area--vertical"],
 			"skipped": []
 		},
 		"select": {
-			"source": "apps/ui-storybook/stories/select.stories.ts",
+			"source": "apps/ui-stories/stories/select.stories.ts",
 			"title": "select",
 			"pages": [
 				"select--default",
@@ -493,31 +487,31 @@
 			"skipped": []
 		},
 		"separator": {
-			"source": "apps/ui-storybook/stories/separator.stories.ts",
+			"source": "apps/ui-stories/stories/separator.stories.ts",
 			"title": "separator",
 			"pages": ["separator--default"],
 			"skipped": []
 		},
 		"sheet": {
-			"source": "apps/ui-storybook/stories/sheet.stories.ts",
+			"source": "apps/ui-stories/stories/sheet.stories.ts",
 			"title": "sheet",
 			"pages": ["sheet--default"],
 			"skipped": []
 		},
 		"sidebar": {
-			"source": "apps/ui-storybook/stories/sidebar.stories.ts",
+			"source": "apps/ui-stories/stories/sidebar.stories.ts",
 			"title": "sidebar",
 			"pages": ["sidebar--default", "sidebar--right-side"],
 			"skipped": []
 		},
 		"skeleton": {
-			"source": "apps/ui-storybook/stories/skeleton.stories.ts",
+			"source": "apps/ui-stories/stories/skeleton.stories.ts",
 			"title": "skeleton",
 			"pages": ["skeleton--default"],
 			"skipped": []
 		},
 		"slider": {
-			"source": "apps/ui-storybook/stories/slider.stories.ts",
+			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"title": "slider",
 			"pages": [
 				"slider--default",
@@ -542,19 +536,19 @@
 			"skipped": []
 		},
 		"sonner": {
-			"source": "apps/ui-storybook/stories/sonner.stories.ts",
+			"source": "apps/ui-stories/stories/sonner.stories.ts",
 			"title": "sonner",
 			"pages": ["sonner--default"],
 			"skipped": []
 		},
 		"spinner": {
-			"source": "apps/ui-storybook/stories/spinner.stories.ts",
+			"source": "apps/ui-stories/stories/spinner.stories.ts",
 			"title": "spinner",
 			"pages": ["spinner--default"],
 			"skipped": []
 		},
 		"switch": {
-			"source": "apps/ui-storybook/stories/switch.stories.ts",
+			"source": "apps/ui-stories/stories/switch.stories.ts",
 			"title": "switch",
 			"pages": [
 				"switch--default",
@@ -568,13 +562,13 @@
 			"skipped": []
 		},
 		"table": {
-			"source": "apps/ui-storybook/stories/table.stories.ts",
+			"source": "apps/ui-stories/stories/table.stories.ts",
 			"title": "table",
 			"pages": ["table--default"],
 			"skipped": []
 		},
 		"tabs": {
-			"source": "apps/ui-storybook/stories/tabs.stories.ts",
+			"source": "apps/ui-stories/stories/tabs.stories.ts",
 			"title": "tabs",
 			"pages": [
 				"tabs--default",
@@ -587,7 +581,7 @@
 			"skipped": []
 		},
 		"textarea": {
-			"source": "apps/ui-storybook/stories/textarea.stories.ts",
+			"source": "apps/ui-stories/stories/textarea.stories.ts",
 			"title": "textarea",
 			"pages": [
 				"textarea--default",
@@ -600,13 +594,13 @@
 			"skipped": []
 		},
 		"toggle": {
-			"source": "apps/ui-storybook/stories/toggle.stories.ts",
+			"source": "apps/ui-stories/stories/toggle.stories.ts",
 			"title": "toggle",
 			"pages": ["toggle--default", "toggle--with-text"],
 			"skipped": []
 		},
 		"toggle-group": {
-			"source": "apps/ui-storybook/stories/toggle-group.stories.ts",
+			"source": "apps/ui-stories/stories/toggle-group.stories.ts",
 			"title": "toggle-group",
 			"pages": [
 				"toggle-group--default",
@@ -624,13 +618,19 @@
 			"skipped": []
 		},
 		"tooltip": {
-			"source": "apps/ui-storybook/stories/tooltip.stories.ts",
+			"source": "apps/ui-stories/stories/tooltip.stories.ts",
 			"title": "tooltip",
 			"pages": ["tooltip--default", "tooltip--simple", "tooltip--disabled"],
 			"skipped": []
 		},
+		"trace": {
+			"source": "apps/ui-stories/stories/trace.stories.ts",
+			"title": "trace",
+			"pages": ["trace--default"],
+			"skipped": []
+		},
 		"typography": {
-			"source": "apps/ui-storybook/stories/typography.stories.ts",
+			"source": "apps/ui-stories/stories/typography.stories.ts",
 			"title": "typography",
 			"pages": ["typography--default"],
 			"skipped": []

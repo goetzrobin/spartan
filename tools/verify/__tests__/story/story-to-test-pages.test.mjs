@@ -5,23 +5,21 @@ import { buildTestPages } from '../../story-to-test-pages.mjs';
 
 const story = (body, extraMeta = '') => `
 import { HlmButton } from '@spartan-ng/helm/button';
-import { argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import { argsToTemplate, defineStories, type Story } from '../src/story';
 
-const meta: Meta<HlmButton> = {
+export default defineStories<HlmButton>({
 	title: 'Alert Dialog',
 	component: HlmButton,
-	decorators: [moduleMetadata({ imports: [HlmButton] })],
+	imports: [HlmButton],
 	${extraMeta}
-};
-export default meta;
-type Story = StoryObj<HlmButton>;
+});
 ${body}
 `;
 
 const page = (built, name) => built.files.find((file) => file.file.endsWith(`/${name}.page.ts`))?.content;
 
 describe('story ids', () => {
-	it('match the ids Storybook derives from the export name', () => {
+	it('come from the export name in kebab case', () => {
 		assert.equal(storyId('Default'), 'default');
 		assert.equal(storyId('NearViewportEdge'), 'near-viewport-edge');
 		assert.equal(storyId('DynamicComponentWithDefaultOptions'), 'dynamic-component-with-default-options');
@@ -50,7 +48,7 @@ describe('buildTestPages', () => {
 		assert.match(content, /imports: \[SpartanTestShell, HlmButton\]/);
 		assert.match(content, /<spartan-test-shell><button hlmBtn>Go<\/button><\/spartan-test-shell>/);
 		assert.match(content, /export default class AlertDialogDefaultTestPage/);
-		assert.doesNotMatch(content, /@storybook/);
+		assert.doesNotMatch(content, /src\/story/);
 	});
 
 	it('expands argsToTemplate into bindings and exposes the args as overridable fields', () => {
@@ -94,7 +92,7 @@ describe('buildTestPages', () => {
 				class MyCase {}
 				const LABEL = 'hello';
 				export const WithHelper: Story = {
-					decorators: [moduleMetadata({ imports: [MyCase] })],
+					imports: [MyCase],
 					render: () => ({ props: { label: LABEL }, template: '<my-case />' }),
 				};`,
 			),
@@ -107,14 +105,16 @@ describe('buildTestPages', () => {
 		assert.match(content, /imports: \[SpartanTestShell, HlmButton, MyCase\]/);
 	});
 
-	it('reads moduleMetadata returned from render like the decorator', () => {
+	it('adds the imports and providers of the story to those of the file', () => {
 		const built = buildTestPages(
 			'stories/alert-dialog.stories.ts',
 			story(
 				`@Component({ selector: 'my-case', template: 'x' })
 				class MyCase {}
 				export const Inline: Story = {
-					render: () => ({ moduleMetadata: { imports: [MyCase], providers: [provideThing()] }, template: '<my-case />' }),
+					imports: [MyCase],
+					providers: [provideThing()],
+					render: () => ({ template: '<my-case />' }),
 				};`,
 			),
 		);
@@ -286,18 +286,17 @@ describe('buildTestPages', () => {
 		assert.match(built.skipped[0].reasons.join(), /story-skip\.json: binds to an input/);
 	});
 
-	it('puts applicationConfig providers on the route and notes it', () => {
+	it('puts routeProviders on the route', () => {
 		const built = buildTestPages(
 			'stories/alert-dialog.stories.ts',
 			story(
 				`export const Configured: Story = {
-					decorators: [applicationConfig({ providers: [provideThing()] })],
+					routeProviders: [provideThing()],
 					render: () => ({ template: '<b></b>' }),
 				};`,
 			),
 		);
 		assert.match(page(built, 'configured'), /providers: \[provideThing\(\)\],\n\};/);
-		assert.match(built.pages[0].note, /applicationConfig/);
 	});
 
 	it('escapes backticks and interpolation markers that would break the generated template', () => {
@@ -318,12 +317,22 @@ describe('buildTestPages', () => {
 		[
 			'a play function',
 			`export const S: Story = { play: async () => {}, render: () => ({ template: '' }) };`,
-			/play function/,
+			/story key `play` is not supported/,
 		],
 		[
-			'an unknown decorator',
-			`export const S: Story = { decorators: [withTheme()], render: () => ({ template: '' }) };`,
-			/decorator .* is not supported/,
+			'Storybook decorators',
+			`export const S: Story = { decorators: [moduleMetadata({ imports: [A] })], render: () => ({ template: '' }) };`,
+			/story key `decorators` is not supported/,
+		],
+		[
+			'moduleMetadata returned from render',
+			`export const S: Story = { render: () => ({ moduleMetadata: { imports: [A] }, template: '' }) };`,
+			/only props and template/,
+		],
+		[
+			'imports that are not a plain array',
+			`const list = []; export const S: Story = { imports: [...list], render: () => ({ template: '' }) };`,
+			/imports is not a plain array/,
 		],
 		[
 			'a render with logic',
@@ -349,10 +358,17 @@ describe('buildTestPages', () => {
 		});
 	}
 
-	it('skips the whole file when it cannot find the meta or uses relative imports', () => {
+	it('skips the whole file when it has no defineStories default export or uses relative imports', () => {
 		assert.match(
 			buildTestPages('x.stories.ts', `export const A = { render: () => ({ template: '' }) };`).fileReasons.join(),
-			/no meta/,
+			/defineStories/,
+		);
+		assert.match(
+			buildTestPages(
+				'x.stories.ts',
+				`const meta = { title: 'X' }; export default meta; export const A = { render: () => ({ template: '' }) };`,
+			).fileReasons.join(),
+			/default export is not `defineStories/,
 		);
 		const relative = story(`export const A: Story = { render: () => ({ template: '' }) };`).replace(
 			`import { HlmButton }`,

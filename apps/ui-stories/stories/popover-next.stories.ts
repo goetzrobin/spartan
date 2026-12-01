@@ -1,0 +1,326 @@
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
+import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
+import { argsToTemplate, defineStories, type Story } from '../src/story';
+
+@Component({
+	selector: 'popover-next-signal-form',
+	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, FormField],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-popover (openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()">
+			<button id="edit-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Edit name</button>
+			<hlm-popover-content class="w-72 gap-3" *hlmPopoverPortal="let ctx">
+				<label hlmLabel for="name">Name</label>
+				<input hlmInput id="name" [formField]="profile.name" />
+				<button id="save" variant="outline" hlmPopoverClose hlmBtn (click)="profile().reset()">Save</button>
+			</hlm-popover-content>
+		</hlm-popover>
+	`,
+})
+class PopoverNextSignalForm {
+	protected readonly profile = form(signal({ name: '' }));
+	protected readonly dirty = () => this.profile().dirty();
+}
+
+@Component({
+	selector: 'popover-next-reactive-form',
+	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-popover (openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()">
+			<button id="edit-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Edit name</button>
+			<hlm-popover-content class="w-72 gap-3" *hlmPopoverPortal="let ctx">
+				<form [formGroup]="profile" class="contents">
+					<label hlmLabel for="name">Name</label>
+					<input hlmInput id="name" formControlName="name" />
+					<button id="save" type="button" variant="outline" hlmPopoverClose hlmBtn (click)="profile.markAsPristine()">
+						Save
+					</button>
+				</form>
+			</hlm-popover-content>
+		</hlm-popover>
+	`,
+})
+class PopoverNextReactiveForm {
+	protected readonly profile = new FormGroup({ name: new FormControl('') });
+	protected readonly dirty = () => this.profile.dirty;
+}
+
+@Component({
+	selector: 'popover-next-template-form',
+	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, FormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-popover (openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()">
+			<button id="edit-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Edit name</button>
+			<hlm-popover-content class="w-72 gap-3" *hlmPopoverPortal="let ctx">
+				<form #profile="ngForm" class="contents">
+					<label hlmLabel for="name">Name</label>
+					<input hlmInput id="name" name="name" ngModel />
+					<button
+						id="save"
+						type="button"
+						variant="outline"
+						hlmPopoverClose
+						hlmBtn
+						(click)="profile.form.markAsPristine()"
+					>
+						Save
+					</button>
+				</form>
+			</hlm-popover-content>
+		</hlm-popover>
+	`,
+})
+class PopoverNextTemplateForm {
+	private readonly _profile = viewChild(NgForm);
+	protected readonly dirty = () => this._profile()?.dirty ?? false;
+}
+
+export default defineStories<BrnPopover>({
+	title: 'Popover Next',
+	component: BrnPopover,
+	args: {
+		side: 'bottom',
+		align: 'center',
+	},
+	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, HlmTooltip],
+});
+
+export const Default: Story<BrnPopover> = {
+	render: ({ ...args }) => ({
+		props: { ...args, outsideClicks: 0 },
+		template: `
+    <hlm-popover ${argsToTemplate(args)}>
+      <div class='flex flex-col items-center justify-center gap-4 py-80'>
+        <div class='flex items-center gap-4'>
+          <button id='edit-profile' variant='outline' hlmPopoverTrigger hlmBtn>Open Popover</button>
+          <button id='outside-action' variant='outline' hlmBtn (click)='outsideClicks = outsideClicks + 1'>Outside Action</button>
+        </div>
+        <p id='outside-click-count'>Outside clicks: {{ outsideClicks }}</p>
+      </div>
+      <hlm-popover-content class='w-80 gap-4' *hlmPopoverPortal='let ctx'>
+        <hlm-popover-header>
+          <h4 hlmPopoverTitle>Dimensions</h4>
+          <p hlmPopoverDescription>Set the dimensions for the layer.</p>
+        </hlm-popover-header>
+        <div class='grid grid-cols-3 items-center gap-4'>
+          <label hlmLabel for='width'>Width</label>
+          <input hlmInput id='width' [defaultValue]="'100%'" class='col-span-2 h-8' />
+        </div>
+        <button id='popover-close' variant='outline' hlmPopoverClose hlmBtn>Close</button>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/** Escape closes the popover while a tooltip inside it is open. */
+export const EscapeWithTooltip: Story<BrnPopover> = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <hlm-popover ${argsToTemplate(args)}>
+      <div class='flex justify-center py-40'>
+        <button id='tooltip-popover-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Settings</button>
+      </div>
+      <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
+        <button id='tooltip-button' [hlmTooltip]="'Saved automatically'" variant='outline' hlmBtn>Hover me</button>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/** Compared with `popover--wide-centered-near-edge` (spartan-ng/spartan#1866). */
+export const WideCenteredNearEdge: Story<BrnPopover> = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <hlm-popover ${argsToTemplate(args)}>
+      <div class='flex justify-end py-40 pr-2'>
+        <button id='wide-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Pick dates</button>
+      </div>
+      <hlm-popover-content class='w-[560px] max-w-none' *hlmPopoverPortal='let ctx'>
+        <p id='wide-content' class='text-sm'>A range picker is about this wide.</p>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/** Compared with `popover--non-button-trigger` (spartan-ng/spartan#1781). */
+export const NonButtonTrigger: Story<BrnPopover> = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <hlm-popover ${argsToTemplate(args)}>
+      <div class='flex justify-center py-40'>
+        <div id='card-trigger' hlmPopoverTrigger class='rounded-md border p-4'>Ada Lovelace</div>
+      </div>
+      <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
+        <p id='card-content' class='text-sm'>Opened from a card.</p>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/** A popover inside a popover: pressing inside the inner one keeps both open, Escape closes the top one. */
+export const NestedPopover: Story<BrnPopover> = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <hlm-popover ${argsToTemplate(args)}>
+      <div class='flex justify-center py-40'>
+        <button id='outer-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Outer</button>
+      </div>
+      <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
+        <p class='text-sm'>Outer popover</p>
+        <hlm-popover side='right'>
+          <button id='inner-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Inner</button>
+          <hlm-popover-content class='w-48' *hlmPopoverPortal='let inner'>
+            <button id='inner-action' variant='outline' hlmBtn>Inside the inner popover</button>
+          </hlm-popover-content>
+        </hlm-popover>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/**
+ * spartan-ng/spartan#1103 and #703: with unsaved changes, outside presses and Escape are
+ * cancelled; the Save button still closes. 1.x has no way to stop a close.
+ */
+export const CancelClose: Story<BrnPopover> = {
+	render: ({ ...args }) => ({
+		props: { ...args, dirty: false },
+		template: `
+    <hlm-popover ${argsToTemplate(args)} (openChangeDetails)="dirty && !$event.open && $event.reason !== 'close-press' && $event.cancel()">
+      <div class='flex justify-center py-40'>
+        <button id='edit-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Edit name</button>
+      </div>
+      <hlm-popover-content class='w-72 gap-3' *hlmPopoverPortal='let ctx'>
+        <label hlmLabel for='name'>Name</label>
+        <input hlmInput id='name' (input)='dirty = true' />
+        <button id='save' variant='outline' hlmPopoverClose hlmBtn (click)='dirty = false'>Save</button>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/** `CancelClose` with a signal form: `form().dirty()` decides whether a close is cancelled. */
+export const CancelCloseSignalForm: Story<BrnPopover> = {
+	imports: [PopoverNextSignalForm],
+	render: () => ({
+		template: `<div class='flex justify-center py-40'><popover-next-signal-form /></div>`,
+	}),
+};
+
+/** `CancelClose` with a reactive form: `FormGroup.dirty` decides. */
+export const CancelCloseReactiveForm: Story<BrnPopover> = {
+	imports: [PopoverNextReactiveForm],
+	render: () => ({
+		template: `<div class='flex justify-center py-40'><popover-next-reactive-form /></div>`,
+	}),
+};
+
+/** `CancelClose` with a template-driven form: `NgForm.dirty` decides. */
+export const CancelCloseTemplateForm: Story<BrnPopover> = {
+	imports: [PopoverNextTemplateForm],
+	render: () => ({
+		template: `<div class='flex justify-center py-40'><popover-next-template-form /></div>`,
+	}),
+};
+
+/** Compared with `popover--near-viewport-edge`: shifted into the viewport, then follows its trigger. */
+export const NearViewportEdge: Story<BrnPopover> = {
+	args: {
+		align: 'start',
+	},
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <hlm-popover ${argsToTemplate(args)}>
+      <div class='flex justify-end py-[900px]'>
+        <button id='edge-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Edge</button>
+      </div>
+      <hlm-popover-content class='w-80' *hlmPopoverPortal='let ctx'>
+        <p id='edge-content' class='text-sm'>Content wider than its trigger.</p>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/** Compared with `popover--close-on-scroll`: `scrollBehavior='close'` closes it when the page scrolls. */
+export const CloseOnScroll: Story<BrnPopover> = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <hlm-popover ${argsToTemplate(args)} scrollBehavior='close'>
+      <div class='flex justify-center py-[900px]'>
+        <button id='closing-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Closes on scroll</button>
+      </div>
+      <hlm-popover-content class='w-80' *hlmPopoverPortal='let ctx'>
+        <p id='closing-content' class='text-sm'>Dismissed as soon as the page scrolls.</p>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/** Compared with `popover--scroll-container`: follows a trigger inside a container that scrolls on its own. */
+export const ScrollContainer: Story<BrnPopover> = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <div id='scroll-container' class='h-64 w-full overflow-y-auto rounded-md border'>
+      <div class='h-[180px]'></div>
+      <div class='flex justify-center'>
+        <hlm-popover ${argsToTemplate(args)}>
+          <button id='scroll-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Open Popover</button>
+          <hlm-popover-content class='w-80' *hlmPopoverPortal='let ctx'>
+            <p id='scroll-content' class='text-sm'>This panel follows its trigger while the container scrolls.</p>
+          </hlm-popover-content>
+        </hlm-popover>
+      </div>
+      <div class='h-[180px]'></div>
+    </div>
+    `,
+	}),
+};
+
+/** `openOnHover` opens after `delay` and closes `closeDelay` after the pointer leaves trigger and popup. */
+export const Hover: Story<BrnPopover> = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <div class='flex justify-center gap-24 py-40'>
+      <hlm-popover ${argsToTemplate(args)}>
+        <button id='hover-trigger' variant='outline' hlmPopoverTrigger openOnHover hlmBtn>Hover me</button>
+        <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
+          <p class='text-sm'>Opened on hover. <a id='hover-link' href='#hover' class='underline'>A link</a></p>
+        </hlm-popover-content>
+      </hlm-popover>
+      <hlm-popover ${argsToTemplate(args)}>
+        <button id='slow-trigger' variant='outline' hlmPopoverTrigger openOnHover delay='1000' closeDelay='500' hlmBtn>
+          Slow hover
+        </button>
+        <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
+          <p id='slow-content' class='text-sm'>Opens after a second, closes half a second after you leave.</p>
+        </hlm-popover-content>
+      </hlm-popover>
+    </div>
+    `,
+	}),
+};
