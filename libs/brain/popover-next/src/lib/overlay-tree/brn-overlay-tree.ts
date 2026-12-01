@@ -10,6 +10,7 @@ export interface BrnOverlayRegistration {
 	elements: () => readonly Element[];
 	onOutsidePress: (press: BrnOutsidePress) => void;
 	onEscape: () => void;
+	onFocusOut: () => void;
 }
 
 export interface BrnEscapeClaim {
@@ -75,6 +76,16 @@ export class BrnOverlayTree {
 		}
 	};
 
+	private readonly _onFocusIn = (event: FocusEvent) => {
+		const target = event.target;
+		if (this._pressStart !== null || !(target instanceof Element)) {
+			return;
+		}
+		for (const overlay of [...this._stack].reverse()) {
+			if (!this._holds(overlay, target)) overlay.onFocusOut();
+		}
+	};
+
 	register(overlay: BrnOverlayRegistration): () => void {
 		if (this._stack.length === 0) {
 			this._listen();
@@ -101,11 +112,17 @@ export class BrnOverlayTree {
 		}
 	}
 
+	private _holds(overlay: BrnOverlayRegistration, target: Element): boolean {
+		const index = this._stack.indexOf(overlay);
+		return this._stack.slice(index).some((member) => member.elements().some((element) => element.contains(target)));
+	}
+
 	private _listen(): void {
 		this._zone.runOutsideAngular(() => {
 			this._document.addEventListener('pointerdown', this._onPointerDown, true);
 			this._document.addEventListener('click', this._onClick, true);
 			this._document.addEventListener('keydown', this._onKeyDown);
+			this._document.addEventListener('focusin', this._onFocusIn);
 		});
 	}
 
@@ -114,5 +131,6 @@ export class BrnOverlayTree {
 		this._document.removeEventListener('pointerdown', this._onPointerDown, true);
 		this._document.removeEventListener('click', this._onClick, true);
 		this._document.removeEventListener('keydown', this._onKeyDown);
+		this._document.removeEventListener('focusin', this._onFocusIn);
 	}
 }
