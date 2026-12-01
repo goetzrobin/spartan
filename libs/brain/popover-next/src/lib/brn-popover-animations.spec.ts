@@ -120,6 +120,14 @@ describe('BrnPopover animations', () => {
 		expect(content()?.hasAttribute('data-ending-style')).toBe(false);
 	});
 
+	it('does nothing in the frame after opening when the popover was destroyed in between', async () => {
+		const fixture = await create();
+		await pressTrigger(fixture);
+		fixture.destroy();
+		await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+		expect(content()).toBeNull();
+	});
+
 	it('starts the enter transition once on each reopening of a kept-mounted popup [transition-1]', async () => {
 		const fixture = await create();
 		fixture.componentInstance.keepMounted.set(true);
