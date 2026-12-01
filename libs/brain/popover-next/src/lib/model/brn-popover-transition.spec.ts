@@ -453,6 +453,13 @@ describe('BrnPopover model', () => {
 			expect(state).toMatchObject({ kind: 'open', entering: false });
 			expect(commands.filter((type) => type === 'mount-view')).toHaveLength(1);
 		});
+
+		it('reopening from another trigger during the exit moves the popup to it', () => {
+			const { steps } = run([press(T1), { type: 'escape-key' }, press(T2)]);
+			expect(lastStep(steps).commands).toContainEqual({ type: 'start-positioning', anchor: T2 });
+			const same = run([press(T1), { type: 'escape-key' }, press(T1)]);
+			expect(lastStep(same.steps).commands.map((command) => command.type)).not.toContain('start-positioning');
+		});
 	});
 
 	describe('base-ui popup conformance', () => {

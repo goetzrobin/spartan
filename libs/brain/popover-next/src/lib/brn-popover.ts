@@ -121,6 +121,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		tree: inject(BrnOverlayTree),
 		content: () => this.parts.content(),
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
+		triggerElements: () => this.parts.triggerElements(),
 		mountView: () => {
 			this.parts.portal()?.mount(() => {
 				this.api.close();

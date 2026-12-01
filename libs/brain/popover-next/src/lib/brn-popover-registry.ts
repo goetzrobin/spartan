@@ -40,6 +40,10 @@ export class BrnPopoverRegistry {
 		return first?.element ?? null;
 	}
 
+	public triggerElements(): HTMLElement[] {
+		return [...this._triggers().values()].map((entry) => entry.element);
+	}
+
 	public registerTrigger(id: BrnTriggerId, element: HTMLElement, disabled: () => boolean): () => void {
 		if (this._triggers().has(id)) throw new Error(`BrnPopover: two triggers use the id "${id}".`);
 		this._triggers.update((triggers) => new Map(triggers).set(id, { element, disabled }));
