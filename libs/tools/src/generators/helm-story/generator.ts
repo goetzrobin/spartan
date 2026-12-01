@@ -1,4 +1,4 @@
-import { formatFiles, generateFiles, names, type Tree } from '@nx/devkit';
+import { formatFiles, generateFiles, type Tree } from '@nx/devkit';
 import * as path from 'path';
 import type { HelmStoryGeneratorSchema } from './schema';
 
@@ -15,10 +15,11 @@ export async function helmStoryGenerator(tree: Tree, options: HelmStoryGenerator
 		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
 		.join('')}Imports`;
 
-	const storyDir = 'apps/ui-storybook/stories';
+	const storyDir = 'apps/ui-stories/stories';
 
 	generateFiles(tree, path.join(__dirname, 'files'), storyDir, {
-		fileName: names(options.componentName).fileName,
+		// The story format wants the file named after the title's id, which is the entrypoint.
+		fileName: options.entrypoint,
 		componentName: options.componentName,
 		componentImports,
 		importPath: `@spartan-ng/helm/${options.entrypoint}`,

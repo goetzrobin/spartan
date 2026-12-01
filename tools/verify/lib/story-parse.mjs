@@ -1,7 +1,9 @@
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
-const STORYBOOK = /^@storybook\//;
+export const STORY_MODULE = '../src/story';
+const META_KEYS = new Set(['title', 'component', 'args', 'imports', 'providers', 'routeProviders', 'render']);
+const STORY_KEYS = new Set(['args', 'imports', 'providers', 'routeProviders', 'render']);
 
 export function parseStoryFile(fileName, sourceText, options = {}) {
 	const source = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -14,12 +16,11 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 	const helperNames = new Set();
 	const storyNodes = [];
 	let metaNode;
-	let metaName;
 
 	for (const statement of source.statements) {
 		if (ts.isImportDeclaration(statement)) {
 			const module = statement.moduleSpecifier.text;
-			if (STORYBOOK.test(module)) continue;
+			if (module === STORY_MODULE) continue;
 			importStatements.push(statement);
 			const clause = statement.importClause;
 			if (clause?.name) importedNames.set(clause.name.text, statement);
@@ -32,14 +33,14 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 		}
 
 		if (ts.isExportAssignment(statement)) {
-			const expression = unwrap(statement.expression);
-			if (ts.isIdentifier(expression)) metaName = expression.text;
-			else if (ts.isObjectLiteralExpression(expression)) metaNode = expression;
-			else fileReasons.push('default export is neither an identifier nor an object literal');
+			const call = unwrap(statement.expression);
+			const isDefine =
+				ts.isCallExpression(call) && ts.isIdentifier(call.expression) && call.expression.text === 'defineStories';
+			const config = isDefine && call.arguments.length === 1 ? unwrap(call.arguments[0]) : undefined;
+			if (config && ts.isObjectLiteralExpression(config)) metaNode = config;
+			else fileReasons.push('default export is not `defineStories({ ... })`');
 			continue;
 		}
-
-		if (ts.isTypeAliasDeclaration(statement) && /StoryObj|StoryFn/.test(text(statement.type))) continue;
 
 		if (ts.isVariableStatement(statement) && isExported(statement)) {
 			for (const declaration of statement.declarationList.declarations) {
@@ -56,23 +57,8 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 		for (const name of declaredNames(statement)) helperNames.add(name);
 	}
 
-	if (!metaNode && metaName) {
-		const index = helpers.findIndex(
-			(statement) =>
-				ts.isVariableStatement(statement) &&
-				statement.declarationList.declarations.some((d) => ts.isIdentifier(d.name) && d.name.text === metaName),
-		);
-		if (index >= 0) {
-			const declaration = helpers[index].declarationList.declarations.find((d) => d.name.text === metaName);
-			const initializer = declaration.initializer && unwrap(declaration.initializer);
-			if (initializer && ts.isObjectLiteralExpression(initializer)) metaNode = initializer;
-			helpers.splice(index, 1);
-			helperNames.delete(metaName);
-		}
-	}
-
 	if (!metaNode) {
-		fileReasons.push('no meta object found');
+		if (fileReasons.length === 0) fileReasons.push('no `export default defineStories({ ... })` found');
 		return { fileReasons, title: undefined, stories: [], helpers: [], importStatements: [], source };
 	}
 
@@ -81,8 +67,13 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 	if (!title) fileReasons.push('meta.title is not a string literal');
 
 	const metaReasons = [];
-	const metaArgs = readFields(property(metaNode, 'args'), 'meta.args', metaReasons, text);
-	const metaDecorators = readDecorators(property(metaNode, 'decorators'), 'meta', metaReasons, text);
+	for (const member of metaNode.properties) {
+		const key = memberKey(member);
+		if (!key || !META_KEYS.has(key))
+			metaReasons.push(`stories key \`${key ?? text(member).slice(0, 40)}\` is not supported`);
+	}
+	const metaArgs = readFields(property(metaNode, 'args'), 'stories args', metaReasons, text);
+	const metaParts = readParts(metaNode, 'stories', metaReasons, text);
 	const metaRender = property(metaNode, 'render');
 
 	const helpersByName = new Map();
@@ -111,12 +102,13 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 		for (const member of object.properties) {
 			if (!ts.isPropertyAssignment(member) && !ts.isMethodDeclaration(member)) {
 				reasons.push(`story member \`${text(member).slice(0, 40)}\` is not a plain property`);
+			} else if (!STORY_KEYS.has(memberKey(member))) {
+				reasons.push(`story key \`${memberKey(member) ?? text(member.name)}\` is not supported`);
 			}
 		}
-		if (property(object, 'play')) reasons.push('story has a play function');
 
 		const args = mergeFields(metaArgs, readFields(property(object, 'args'), 'args', reasons, text));
-		const decorators = readDecorators(property(object, 'decorators'), 'story', reasons, text);
+		const parts = readParts(object, 'story', reasons, text);
 		const render = readRender(property(object, 'render') ?? metaRender, args, reasons, text);
 		for (const name of [...render.namedArgs, ...render.readArgs]) {
 			if (!args.some((field) => field.key === name)) args.push({ key: name, value: 'undefined', isFunction: false });
@@ -126,9 +118,9 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 			exportName,
 			args,
 			props: render.props,
-			imports: [...metaDecorators.imports, ...decorators.imports, ...render.imports],
-			providers: [...metaDecorators.providers, ...decorators.providers, ...render.providers],
-			routeProviders: [...metaDecorators.routeProviders, ...decorators.routeProviders],
+			imports: [...metaParts.imports, ...parts.imports],
+			providers: [...metaParts.providers, ...parts.providers],
+			routeProviders: [...metaParts.routeProviders, ...parts.routeProviders],
 			template: render.template,
 			setup: render.setup,
 			argsName: render.argsName,
@@ -176,11 +168,14 @@ function declaredNames(statement) {
 	return [];
 }
 
+function memberKey(member) {
+	if (!member.name) return undefined;
+	return ts.isIdentifier(member.name) || ts.isStringLiteralLike(member.name) ? member.name.text : undefined;
+}
+
 function property(object, name) {
 	for (const member of object.properties) {
-		if (!member.name) continue;
-		const key = ts.isIdentifier(member.name) || ts.isStringLiteralLike(member.name) ? member.name.text : undefined;
-		if (key !== name) continue;
+		if (memberKey(member) !== name) continue;
 		if (ts.isPropertyAssignment(member)) return member.initializer;
 		if (ts.isMethodDeclaration(member)) return member;
 	}
@@ -225,35 +220,17 @@ function mergeFields(base, override) {
 	return [...merged.values()];
 }
 
-function readDecorators(node, label, reasons, text) {
+function readParts(object, label, reasons, text) {
 	const result = { imports: [], providers: [], routeProviders: [] };
-	if (!node) return result;
-	const array = unwrap(node);
-	if (!ts.isArrayLiteralExpression(array)) {
-		reasons.push(`${label} decorators is not an array literal`);
-		return result;
-	}
-	for (const element of array.elements) {
-		const call = unwrap(element);
-		const callee = ts.isCallExpression(call) && ts.isIdentifier(call.expression) ? call.expression.text : undefined;
-		const config = callee && call.arguments.length === 1 ? unwrap(call.arguments[0]) : undefined;
-		if ((callee !== 'moduleMetadata' && callee !== 'applicationConfig') || !ts.isObjectLiteralExpression(config)) {
-			reasons.push(`${label} decorator \`${text(element).slice(0, 50)}\` is not supported`);
+	for (const key of Object.keys(result)) {
+		const node = property(object, key);
+		if (!node) continue;
+		const list = unwrap(node);
+		if (!ts.isArrayLiteralExpression(list) || list.elements.some(ts.isSpreadElement)) {
+			reasons.push(`${label} ${key} is not a plain array`);
 			continue;
 		}
-		for (const member of config.properties) {
-			const key = ts.isPropertyAssignment(member) && ts.isIdentifier(member.name) ? member.name.text : undefined;
-			const list = key ? unwrap(member.initializer) : undefined;
-			if (!list || !ts.isArrayLiteralExpression(list) || list.elements.some(ts.isSpreadElement)) {
-				reasons.push(`${label} ${callee} has a member that is not a plain array (\`${text(member).slice(0, 40)}\`)`);
-				continue;
-			}
-			const items = list.elements.map((item) => text(item));
-			if (callee === 'moduleMetadata' && key === 'imports') result.imports.push(...items);
-			else if (callee === 'moduleMetadata' && key === 'providers') result.providers.push(...items);
-			else if (callee === 'applicationConfig' && key === 'providers') result.routeProviders.push(...items);
-			else reasons.push(`${label} ${callee}.${key} is not supported`);
-		}
+		result[key].push(...list.elements.map((item) => text(item)));
 	}
 	return result;
 }
@@ -262,8 +239,6 @@ function readRender(node, args, reasons, text) {
 	const result = {
 		props: [],
 		template: '',
-		imports: [],
-		providers: [],
 		setup: [],
 		argsName: undefined,
 		namedArgs: [],
@@ -322,29 +297,8 @@ function readRender(node, args, reasons, text) {
 
 	for (const member of returned.properties) {
 		const key = member.name && ts.isIdentifier(member.name) ? member.name.text : undefined;
-		if (key !== 'props' && key !== 'template' && key !== 'moduleMetadata') {
-			reasons.push(
-				`render returns \`${key ?? text(member).slice(0, 30)}\`, only props, template and moduleMetadata are supported`,
-			);
-		}
-	}
-
-	const metadata = property(returned, 'moduleMetadata');
-	if (metadata) {
-		const config = unwrap(metadata);
-		if (!ts.isObjectLiteralExpression(config)) {
-			reasons.push('render moduleMetadata is not an object literal');
-		} else {
-			for (const member of config.properties) {
-				const key = ts.isPropertyAssignment(member) && ts.isIdentifier(member.name) ? member.name.text : undefined;
-				const list = key ? unwrap(member.initializer) : undefined;
-				const plain = list && ts.isArrayLiteralExpression(list) && !list.elements.some(ts.isSpreadElement);
-				if ((key !== 'imports' && key !== 'providers') || !plain) {
-					reasons.push(`render moduleMetadata member \`${text(member).slice(0, 40)}\` is not supported`);
-					continue;
-				}
-				result[key].push(...list.elements.map((item) => text(item)));
-			}
+		if (key !== 'props' && key !== 'template') {
+			reasons.push(`render returns \`${key ?? text(member).slice(0, 30)}\`, only props and template are supported`);
 		}
 	}
 

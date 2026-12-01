@@ -4,8 +4,9 @@ Every change to a component should prove itself: the tests for that component ru
 browser against a page in the docs app, and the run leaves behind a video and screenshot of each
 test plus its accessibility results. A reviewer reads that proof.
 
-The tests were Cypress tests run against Storybook. All of them now run here, and Cypress is gone.
-The stories remain as the source of the test pages.
+The tests were Cypress tests run against Storybook. All of them now run here, and Cypress and
+Storybook are gone. The stories in `apps/ui-stories/stories` remain as the source of the test pages,
+in our own format (`apps/ui-stories/README.md`).
 
 ## One command
 
@@ -60,9 +61,13 @@ node tools/verify/story-to-test-pages.mjs tabs       # stories  -> test pages
 pnpm verify tabs
 ```
 
+The tool reads the story files and never runs them. `Story<T>` and `defineStories` in
+`apps/ui-stories/src/story.ts` type them, and the lint rule `@nx/workspace-story-format` keeps each
+file in the shape the tool reads (`pnpm nx lint ui-stories` type checks and lints them).
+
 The tool does not guess. A story it does not fully understand is left out and listed in the report
 with the reason. It needs either a small change to the story so it fits a shape the tool handles,
-or a new shape taught to the tool (`tools/verify/lib/story-parse.mjs`).
+or a new shape taught to the tool (`tools/verify/lib/story-parse.mjs`) and the lint rule.
 
 Do not edit generated test pages. `pnpm verify` fails when they differ from what the tool produces.
 `node tools/verify/story-to-test-pages.mjs --all --check` exits 1 if anything would change.
@@ -75,9 +80,10 @@ Tests are written by hand in `apps/ui-e2e/src/<component>/`.
 ## What the test pages keep the same
 
 - **Story ids.** `export const NearViewportEdge` in a file titled `Popover` is
-  `popover--near-viewport-edge` in Storybook and `/test/popover/near-viewport-edge` here.
+  `popover--near-viewport-edge`, as it was in Storybook, and `/test/popover/near-viewport-edge` here.
 - **Args in the address bar.** `?args=disabled:true;value:apple` works on a test page as it
   did in Storybook.
+- **`argsToTemplate`.** It binds every arg that has a value, as Storybook's did.
 - **Text queries.** Testing Library's `findByText` matches an element's own text. The
   tests use `byText`, which does the same. Playwright's `getByText` matches differently.
 - **Forced clicks.** `forceClick` fires the click events on the element itself, wherever it is.

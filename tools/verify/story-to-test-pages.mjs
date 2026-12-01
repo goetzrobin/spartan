@@ -9,7 +9,7 @@ import { pageClassName, storyId, titleId } from './lib/story-ids.mjs';
 import { exportedHelperText, identifiersIn, parseStoryFile } from './lib/story-parse.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const STORIES_DIR = 'apps/ui-storybook/stories';
+const STORIES_DIR = 'apps/ui-stories/stories';
 const PAGES_DIR = 'apps/app/src/test-pages/pages/test';
 const SHARED_FROM_INDEX = '../../../app/shared/test';
 const SHARED_FROM_PAGE = `../${SHARED_FROM_INDEX}`;
@@ -101,7 +101,7 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 		} else {
 			fields = [
 				...args.map((field) => `\tprotected ${field.key}: any = ${field.value};`),
-				// Storybook does not type-check a story's props against the inputs they are bound to.
+				// The stories do not type-check their props against the inputs they are bound to.
 				...story.props.map((field) => `\tprotected ${field.key}: any = ${field.value};`),
 			];
 			constructor = args.length > 0 ? ['', '\tconstructor() {', `\t\tapplyTestArgs(this, [${argKeys}]);`, '\t}'] : [];
@@ -147,7 +147,6 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 			source: sourcePath,
 			story: story.exportName,
 			args: args.map((field) => field.key),
-			...(story.routeProviders.length > 0 ? { note: 'applicationConfig providers were placed on the route' } : {}),
 		});
 	}
 
@@ -193,7 +192,7 @@ function buildIndexPage(pages) {
 		`\tselector: 'spartan-test-index',`,
 		'\timports: [SpartanTestShell],',
 		`\ttemplate: \`<spartan-test-shell><main class="space-y-6"><h1 class="text-2xl font-bold">Test pages</h1>`,
-		`<p class="text-muted-foreground text-sm">Generated from the Storybook stories. The Playwright suite in apps/ui-e2e runs against these pages.</p>`,
+		`<p class="text-muted-foreground text-sm">Generated from the stories in apps/ui-stories. The Playwright suite in apps/ui-e2e runs against these pages.</p>`,
 		`${sections}</main></spartan-test-shell>\`,`,
 		'})',
 		'export default class TestIndexPage {}',
@@ -288,6 +287,9 @@ async function main() {
 	const report = readJson(REPORT, { generatedBy: SELF, files: {} });
 	const manifest = readJson(MANIFEST, { generatedBy: SELF, pages: [] });
 	const skipLists = readJson(SKIP_LIST, {});
+	const sourceExists = (source) => existsSync(path.join(ROOT, source));
+	manifest.pages = manifest.pages.filter((page) => sourceExists(page.source));
+	report.files = Object.fromEntries(Object.entries(report.files).filter(([, entry]) => sourceExists(entry.source)));
 	const writes = new Map();
 	const removals = [];
 

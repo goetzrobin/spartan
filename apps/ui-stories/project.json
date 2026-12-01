@@ -1,0 +1,22 @@
+{
+	"name": "ui-stories",
+	"$schema": "../../node_modules/nx/schemas/project-schema.json",
+	"sourceRoot": "apps/ui-stories/src",
+	"projectType": "library",
+	"tags": ["type:test", "platform:web", "scope:stories"],
+	"targets": {
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"cache": true,
+			"inputs": ["default", "^production"],
+			"options": {
+				"command": "tsc -p apps/ui-stories/tsconfig.json --noEmit"
+			}
+		},
+		"lint": {
+			"executor": "@nx/eslint:lint",
+			"dependsOn": ["typecheck"],
+			"outputs": ["{options.outputFile}"]
+		}
+	}
+}
