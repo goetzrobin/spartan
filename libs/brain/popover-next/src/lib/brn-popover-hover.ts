@@ -39,6 +39,10 @@ export class BrnHoverGlue {
 		this._bridge(trigger, content);
 	}
 
+	triggerMoved(trigger: BrnTriggerId, delay: number): void {
+		this._host.send({ type: 'hover-move', trigger, delay });
+	}
+
 	popupEntered(): void {
 		this._stopBridge?.();
 		const trigger = this._host.activeTrigger();

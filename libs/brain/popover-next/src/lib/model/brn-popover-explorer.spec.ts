@@ -1,6 +1,7 @@
+import { brnFollowsHover } from './brn-popover-hover';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
-import { brnHovering, brnTrapsFocus } from './brn-popover-steps';
+import { brnTrapsFocus } from './brn-popover-steps';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 interface World {
@@ -11,6 +12,7 @@ interface World {
 	readonly scrollLocked: boolean;
 	readonly outsideInert: boolean;
 	readonly hoverClose: boolean;
+	readonly patientClick: boolean;
 }
 
 interface Node {
@@ -47,10 +49,15 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'enter-finished' },
 	{ type: 'exit-finished' },
 	{ type: 'close-parts-changed' },
-	{ type: 'hover-enter', trigger: toBrnTriggerId('t1'), delay: 300 },
+	{ type: 'hover-enter', trigger: T1, delay: 300 },
+	{ type: 'hover-enter', trigger: T2, delay: 0 },
+	{ type: 'hover-move', trigger: T1, delay: 300 },
 	{ type: 'hover-leave', closeDelay: 0 },
-	{ type: 'timer-elapsed', timer: 'hover-open', trigger: toBrnTriggerId('t1') },
+	{ type: 'popup-press' },
+	{ type: 'timer-elapsed', timer: 'hover-open', trigger: T1 },
+	{ type: 'timer-elapsed', timer: 'hover-open', trigger: T2 },
 	{ type: 'timer-elapsed', timer: 'hover-close', trigger: null },
+	{ type: 'timer-elapsed', timer: 'patient-click', trigger: null },
 	{ type: 'unmount' },
 	{ type: 'content-removed' },
 	{ type: 'destroyed' },
@@ -64,6 +71,7 @@ const closedWorld: World = {
 	scrollLocked: false,
 	outsideInert: false,
 	hoverClose: false,
+	patientClick: false,
 };
 
 function apply(world: World, step: BrnPopoverStep): { world: World; problems: string[] } {
@@ -115,10 +123,12 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 			}
 			case 'start-timer': {
 				if (command.timer === 'hover-close') next = { ...next, hoverClose: true };
+				if (command.timer === 'patient-click') next = { ...next, patientClick: true };
 				break;
 			}
 			case 'cancel-timer': {
 				if (command.timer === 'hover-close') next = { ...next, hoverClose: false };
+				if (command.timer === 'patient-click') next = { ...next, patientClick: false };
 				break;
 			}
 			case 'make-outside-inert': {
@@ -169,8 +179,12 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 				? 'leaves scroll locked'
 				: null,
 		(_before, _event, step, after) =>
-			after.hoverClose && !(step.state.kind === 'open' && brnHovering(step.state.owner))
+			after.hoverClose && !brnFollowsHover(step.state)
 				? 'leaves a hover-close timer running after the hover open ended'
+				: null,
+		(_before, _event, step, after) =>
+			after.patientClick && !brnFollowsHover(step.state)
+				? 'leaves the patient-click timer running after the hover open ended'
 				: null,
 		(_before, _event, step, after) =>
 			after.outsideInert !== (step.state.kind === 'open' && brnTrapsFocus(context))

@@ -7,7 +7,7 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
-import { finishClose, openingCommands, ownerTrigger, programOwner, unchanged } from './brn-popover-steps';
+import { finishClose, openState, openingCommands, ownerTrigger, programOwner, unchanged } from './brn-popover-steps';
 
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 
@@ -22,7 +22,7 @@ function reopen(
 		anchor === ownerTrigger(state.owner) ? [] : [{ type: 'start-positioning', anchor }];
 	commands.push(...openingCommands(owner, null, context));
 	return {
-		state: { kind: 'open', owner, closeRequested: null, entering: false, switchedFrom: null },
+		state: openState(owner, false),
 		commands,
 		request,
 	};
@@ -45,6 +45,12 @@ export function fromClosing(state: ClosingState, event: BrnPopoverEvent, context
 			}
 			const owner: BrnPopoverOwner = { kind: 'trigger', trigger: event.trigger, input: event.input };
 			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: event.trigger };
+			return context.controlled ? { state, commands: [], request } : reopen(state, owner, context, request);
+		}
+		case 'hover-enter': {
+			if (state.reason !== 'trigger-hover' || event.trigger !== ownerTrigger(state.owner)) return unchanged(state);
+			const owner: BrnPopoverOwner = { kind: 'trigger', trigger: event.trigger, input: 'hover' };
+			const request: BrnPopoverChange = { open: true, reason: 'trigger-hover', trigger: event.trigger };
 			return context.controlled ? { state, commands: [], request } : reopen(state, owner, context, request);
 		}
 		case 'program-open': {

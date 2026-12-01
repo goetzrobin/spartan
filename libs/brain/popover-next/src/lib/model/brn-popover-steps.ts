@@ -16,6 +16,8 @@ type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 
 export type BrnCloseFocus = BrnFocusTarget | 'final' | null;
 
+export const BRN_PATIENT_CLICK_MS = 500;
+
 export function unchanged(state: BrnPopoverState): BrnPopoverStep {
 	return { state, commands: [], request: null };
 }
@@ -26,6 +28,11 @@ export function ownerTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
 
 export function ownerInput(owner: BrnPopoverOwner): BrnPopoverInput | null {
 	return owner.kind === 'trigger' ? owner.input : null;
+}
+
+export function openState(owner: BrnPopoverOwner, entering: boolean): OpenState {
+	const hover = brnHovering(owner) ? 'impatient' : null;
+	return { kind: 'open', owner, closeRequested: null, entering, switchedFrom: null, hover, hoverPending: null };
 }
 
 export function brnHovering(owner: BrnPopoverOwner): owner is Extract<BrnPopoverOwner, { kind: 'trigger' }> {
@@ -56,7 +63,9 @@ export function openingCommands(
 	if (brnTrapsFocus(context)) {
 		commands.push({ type: 'make-outside-inert' });
 	}
-	if (!brnHovering(owner)) {
+	if (brnHovering(owner)) {
+		commands.push({ type: 'start-timer', timer: 'patient-click', ms: BRN_PATIENT_CLICK_MS, trigger: null });
+	} else {
 		commands.push({ type: 'focus', target: 'popup-initial', trigger: ownerTrigger(owner), input: ownerInput(owner) });
 	}
 	return commands;
@@ -122,6 +131,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 			lastReason: state.reason,
 			lastTrigger: ownerTrigger(state.owner) ?? (state.owner.kind === 'program' ? state.owner.fallback : null),
 			kept: keep,
+			hoverPending: null,
 		},
 		commands: [
 			{ type: 'stop-positioning' },

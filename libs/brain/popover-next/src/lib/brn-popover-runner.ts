@@ -93,13 +93,13 @@ export class BrnPopoverRunner {
 			case 'start-timer': {
 				this._cancelTimer(command.timer);
 				const { timer, trigger } = command;
-				this._timers.set(
-					timer,
-					setTimeout(() => {
-						this._timers.delete(timer);
-						this._host.emit({ type: 'timer-elapsed', timer, trigger });
-					}, command.ms),
-				);
+				const elapsed = () => {
+					this._timers.delete(timer);
+					this._host.emit({ type: 'timer-elapsed', timer, trigger });
+				};
+				this._host.injector.get(NgZone).runOutsideAngular(() => {
+					this._timers.set(timer, setTimeout(elapsed, command.ms));
+				});
 				return;
 			}
 			case 'cancel-timer': {
@@ -290,7 +290,6 @@ export class BrnPopoverRunner {
 		this._stopWatchingScroll();
 		this._unlockScroll();
 		this._restoreOutside();
-		this._cancelTimer('hover-open');
-		this._cancelTimer('hover-close');
+		for (const timer of this._timers.keys()) this._cancelTimer(timer);
 	}
 }

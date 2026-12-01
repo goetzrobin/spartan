@@ -3,8 +3,16 @@ import { ownerTrigger } from './brn-popover-steps';
 
 export type BrnPopoverInstant = 'click' | 'dismiss' | 'focus' | 'trigger-change';
 
+export type BrnTriggerStatus = 'inactive' | 'hovered' | 'pressed' | 'open';
+
 export function brnPopoverActiveTrigger(state: BrnPopoverState): BrnTriggerId | null {
 	return state.kind === 'open' ? ownerTrigger(state.owner) : null;
+}
+
+export function brnPopoverTriggerStatus(state: BrnPopoverState, trigger: BrnTriggerId): BrnTriggerStatus {
+	if (brnPopoverActiveTrigger(state) !== trigger || state.kind !== 'open') return 'inactive';
+	if (state.hover !== null) return state.hover === 'stuck' ? 'open' : 'hovered';
+	return state.owner.kind === 'trigger' ? 'pressed' : 'open';
 }
 
 export function brnPopoverMounted(state: BrnPopoverState): boolean {

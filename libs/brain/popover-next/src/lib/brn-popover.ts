@@ -250,11 +250,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._layers.update((layers) => [...layers, layer]);
 	}
 
-	triggerIsActive(id: BrnTriggerId): boolean {
-		const state = this._state();
-		return state.kind === 'open' && state.owner.trigger === id;
-	}
-
 	private _setting<Key extends BrnPopoverSetting>(key: Key) {
 		return computed(() => brnResolveSetting(key, this._config, this._layers(), this._fromTemplate[key]()));
 	}
