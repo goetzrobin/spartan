@@ -151,14 +151,17 @@ function guardWhileOpen(
 			};
 		}
 		case 'before-popup': {
-			return {
-				state,
-				commands: [{ type: 'focus', target: 'trigger', trigger: ownerTrigger(state.owner), input: 'keyboard' }],
-				request: null,
-			};
+			const target = trapped ? 'popup-last' : 'trigger';
+			const trigger = trapped ? null : ownerTrigger(state.owner);
+			return { state, commands: [{ type: 'focus', target, trigger, input: 'keyboard' }], request: null };
 		}
 		case 'after-popup': {
-			return trapped ? unchanged(state) : requestClose(state, 'focus-out', 'after-trigger', context);
+			if (!trapped) return requestClose(state, 'focus-out', 'after-trigger', context);
+			return {
+				state,
+				commands: [{ type: 'focus', target: 'popup-first', trigger: null, input: 'keyboard' }],
+				request: null,
+			};
 		}
 		case 'before-trigger': {
 			return requestClose(state, 'focus-out', 'before-trigger', context);

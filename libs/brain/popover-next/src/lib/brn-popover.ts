@@ -136,6 +136,11 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 				this.send({ type: 'escape-key' });
 			});
 		},
+		onFocusOut: () => {
+			this._zone.run(() => {
+				this.send({ type: 'focus-out' });
+			});
+		},
 		completeChange: (open) => {
 			this.openChangeComplete.emit(open);
 		},
