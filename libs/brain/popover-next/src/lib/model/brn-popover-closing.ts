@@ -1,5 +1,6 @@
 import type {
 	BrnPopoverChange,
+	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverOwner,
@@ -10,10 +11,19 @@ import { finishClose, openingCommands, ownerTrigger, programOwner, unchanged } f
 
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 
-function reopen(owner: BrnPopoverOwner, context: BrnPopoverContext, request: BrnPopoverChange | null): BrnPopoverStep {
+function reopen(
+	state: ClosingState,
+	owner: BrnPopoverOwner,
+	context: BrnPopoverContext,
+	request: BrnPopoverChange | null,
+): BrnPopoverStep {
+	const anchor = ownerTrigger(owner);
+	const commands: BrnPopoverCommand[] =
+		anchor === ownerTrigger(state.owner) ? [] : [{ type: 'start-positioning', anchor }];
+	commands.push(...openingCommands(owner, null, context));
 	return {
 		state: { kind: 'open', owner, closeRequested: null, entering: false, switchedFrom: null },
-		commands: openingCommands(owner, null, context),
+		commands,
 		request,
 	};
 }
@@ -35,16 +45,16 @@ export function fromClosing(state: ClosingState, event: BrnPopoverEvent, context
 			}
 			const owner: BrnPopoverOwner = { kind: 'trigger', trigger: event.trigger, input: event.input };
 			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: event.trigger };
-			return context.controlled ? { state, commands: [], request } : reopen(owner, context, request);
+			return context.controlled ? { state, commands: [], request } : reopen(state, owner, context, request);
 		}
 		case 'program-open': {
 			const owner = programOwner(event.trigger, ownerTrigger(state.owner));
 			const request: BrnPopoverChange = { open: true, reason: 'imperative-action', trigger: event.trigger };
-			return context.controlled ? { state, commands: [], request } : reopen(owner, context, request);
+			return context.controlled ? { state, commands: [], request } : reopen(state, owner, context, request);
 		}
 		case 'open-input': {
 			return event.open
-				? reopen(programOwner(context.triggerId, ownerTrigger(state.owner)), context, null)
+				? reopen(state, programOwner(context.triggerId, ownerTrigger(state.owner)), context, null)
 				: unchanged(state);
 		}
 		case 'trigger-id-input': {

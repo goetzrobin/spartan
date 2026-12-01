@@ -9,6 +9,7 @@ export interface BrnPopoverRunnerHost {
 	readonly tree: BrnOverlayTree;
 	content(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
+	triggerElements(): readonly HTMLElement[];
 	mountView(): void;
 	unmountView(): void;
 	startPositioning(anchor: HTMLElement | null): void;
@@ -123,8 +124,7 @@ export class BrnPopoverRunner {
 		const registration: BrnOverlayRegistration = {
 			elements: () => {
 				const content = this._host.content();
-				const trigger = this._host.triggerElement(null);
-				return [content, trigger].filter((element) => element !== null);
+				return content === null ? this._host.triggerElements() : [content, ...this._host.triggerElements()];
 			},
 			onOutsidePress: (press) => {
 				this._host.onOutsidePress(press.onFocusable);
