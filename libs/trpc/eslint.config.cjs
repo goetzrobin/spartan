@@ -9,7 +9,8 @@ module.exports = [
 			'@nx/dependency-checks': [
 				'error',
 				{
-					ignoredFiles: ['{projectRoot}/eslint.config.{js,cjs,mjs}'],
+					// vite.config.ts only configures this lib's own tooling; the published code does not use vite.
+					ignoredFiles: ['{projectRoot}/eslint.config.{js,cjs,mjs}', '{projectRoot}/vite.config.{js,ts,mjs,mts}'],
 					ignoredDependencies: [
 						'@analogjs/vite-plugin-angular',
 						'@analogjs/vitest-angular',

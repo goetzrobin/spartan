@@ -2,21 +2,16 @@
 
 import analog from '@analogjs/platform';
 import angular from '@analogjs/vite-plugin-angular';
-import nitro from '@analogjs/vite-plugin-nitro';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
+import { nitro } from 'nitro/vite';
 import * as path from 'node:path';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { type Plugin, defineConfig, splitVendorChunkPlugin } from 'vite';
+import { type Plugin, defineConfig } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { getPrerenderedRoutes } from './src/utils/prerender-routes';
 
 // https://vitejs.dev/config/
-export default defineConfig(({ command, mode }) => {
-	// In dev the Analog Nitro server builds its public-asset manifest from `output.publicDir`
-	// (default: dist/<app>/analog/public), which `nx serve` never populates - the docs JSON is
-	// generated into src/public (Vite's publicDir) instead. Point Nitro at the same source dir so a
-	// server-side $fetch('/data/..') from our page loaders resolves without a prior production build.
-	const isServe = command === 'serve';
+export default defineConfig(({ mode }) => {
 	// `VERIFY_BUILD=1` builds only what the browser tests need: the production browser bundle,
 	// served as plain files. The server bundle, the prerendered docs pages and the Nitro server
 	// are for the public site; building them takes several times as long and about 6 GB of memory.
@@ -26,6 +21,9 @@ export default defineConfig(({ command, mode }) => {
 	return {
 		root: __dirname,
 		publicDir: 'src/public',
+		// Strip TypeScript from the Nitro server routes. The Angular plugin compiles the app's .ts files;
+		// without this, Analog turns Vite's own TS transform off and Nitro gets raw TS from src/server.
+		oxc: { include: [/\/src\/server\/.*\.ts$/] },
 		optimizeDeps: {
 			include: [
 				'@angular/common',
@@ -46,6 +44,25 @@ export default defineConfig(({ command, mode }) => {
 				'@angular/cdk/collections',
 				'embla-carousel-autoplay',
 				'embla-carousel-angular',
+				'@angular/cdk/clipboard',
+				'@angular/cdk/coercion',
+				'@angular/cdk/keycodes',
+				'@angular/cdk/observers/private',
+				'@angular/cdk/platform',
+				'@angular/cdk/stepper',
+				'@angular/cdk/text-field',
+				'@angular/forms/signals',
+				'@angular/router/testing',
+				'@floating-ui/dom',
+				'@stackblitz/sdk',
+				'@tanstack/angular-charts',
+				'@tanstack/angular-table',
+				'@tanstack/charts',
+				'@tanstack/charts/scales/band',
+				'@tanstack/charts/scales/linear',
+				'@tanstack/charts/scales/point',
+				'@tanstack/charts/tooltip',
+				'zod',
 			],
 		},
 		ssr: {
@@ -84,6 +101,23 @@ export default defineConfig(({ command, mode }) => {
 						throw error;
 					}
 					return null; // No transformation applied
+				},
+			},
+			{
+				// Dev only. For a component without an encapsulation id (ViewEncapsulation.None, e.g. the
+				// docs `Code` component) Angular requests its externalized styles as `<hash>.css?ngcomp&e=2`.
+				// @analogjs/vite-plugin-angular 3.0.x serves only ids that contain `ngcomp=`, so that
+				// stylesheet 404s and the browser logs a MIME type error on every docs page. Add the `=`
+				// before Vite's own middlewares see the request. Remove once Analog matches bare `ngcomp`.
+				name: 'spartan-ngcomp-without-encapsulation-id',
+				apply: 'serve',
+				configureServer(server) {
+					server.middlewares.use((req, _res, next) => {
+						if (req.url?.includes('?ngcomp&')) {
+							req.url = req.url.replace('?ngcomp&', '?ngcomp=&');
+						}
+						next();
+					});
 				},
 			},
 			analog({
@@ -144,24 +178,21 @@ export default defineConfig(({ command, mode }) => {
 				},
 			}),
 			angular(),
-			nitro({
-				logLevel: 4,
-				...(isServe ? { output: { publicDir: path.resolve(__dirname, 'src/public') } } : {}),
-				prerender: {
-					concurrency: 1,
-				},
-				serverAssets: [
-					{
-						baseName: 'data',
-						dir: './src/public/data',
-					},
-				],
-				rollupConfig: {
-					plugins: [],
-				},
-			}),
+			// Analog's own Nitro integration (inside analog()) adds src/server, the public dir, the page
+			// data endpoints and the prerender setup to this Nitro instance. The verify build is the plain
+			// browser bundle in build.outDir, so it leaves Nitro out (Nitro would take over index.html).
+			...(isVerifyBuild
+				? []
+				: [
+						nitro({
+							logLevel: 4,
+							plugins: [path.resolve(__dirname, 'src/server/plugins/dev-public-assets.ts')],
+							prerender: {
+								concurrency: 1,
+							},
+						}),
+					]),
 			nxViteTsPaths(),
-			splitVendorChunkPlugin(),
 			// Bundle analysis is opt-in (ANALYZE=1) so it does not traverse the whole bundle on
 			// every production build.
 			...(process.env.ANALYZE ? [visualizer() as Plugin] : []),

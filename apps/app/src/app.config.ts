@@ -1,7 +1,7 @@
 import { provideFileRouter } from '@analogjs/router';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withFetch } from '@angular/common/http';
-import type { ApplicationConfig } from '@angular/core';
+import { type ApplicationConfig, isDevMode } from '@angular/core';
 import { provideClientHydration } from '@angular/platform-browser';
 import { PreloadAllModules, withInMemoryScrolling, withNavigationErrorHandler, withPreloading } from '@angular/router';
 import { StyleAwareOverlayContainer } from './app/shared/style-aware-overlay-container';
@@ -12,7 +12,8 @@ export const appConfig: ApplicationConfig = {
 		provideFileRouter(
 			withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
 			withNavigationErrorHandler(console.log),
-			withPreloading(PreloadAllModules),
+			// In dev, preloading every route makes Vite transform the whole app on each page load.
+			...(isDevMode() ? [] : [withPreloading(PreloadAllModules)]),
 		),
 		provideClientHydration(),
 		provideTrpcClient(),
