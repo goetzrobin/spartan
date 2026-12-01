@@ -1,5 +1,6 @@
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
+import { brnTrapsFocus } from './brn-popover-steps';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 interface World {
@@ -8,6 +9,7 @@ interface World {
 	readonly inTree: boolean;
 	readonly positioning: boolean;
 	readonly scrollLocked: boolean;
+	readonly outsideInert: boolean;
 }
 
 interface Node {
@@ -43,12 +45,20 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'enter-started' },
 	{ type: 'enter-finished' },
 	{ type: 'exit-finished' },
+	{ type: 'close-parts-changed' },
 	{ type: 'unmount' },
 	{ type: 'content-removed' },
 	{ type: 'destroyed' },
 ];
 
-const closedWorld: World = { mounted: false, shown: false, inTree: false, positioning: false, scrollLocked: false };
+const closedWorld: World = {
+	mounted: false,
+	shown: false,
+	inTree: false,
+	positioning: false,
+	scrollLocked: false,
+	outsideInert: false,
+};
 
 function apply(world: World, step: BrnPopoverStep): { world: World; problems: string[] } {
 	const problems: string[] = [];
@@ -97,6 +107,14 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 				next = { ...next, scrollLocked: true };
 				break;
 			}
+			case 'make-outside-inert': {
+				next = { ...next, outsideInert: true };
+				break;
+			}
+			case 'restore-outside': {
+				next = { ...next, outsideInert: false };
+				break;
+			}
 			case 'unlock-scroll': {
 				if (!next.scrollLocked) problems.push('unlocks scroll that is not locked');
 				next = { ...next, scrollLocked: false };
@@ -135,6 +153,10 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 		(_before, _event, step, after) =>
 			after.scrollLocked && (context.modal !== true || step.state.kind === 'closed' || step.state.kind === 'destroyed')
 				? 'leaves scroll locked'
+				: null,
+		(_before, _event, step, after) =>
+			after.outsideInert !== (step.state.kind === 'open' && brnTrapsFocus(context))
+				? 'leaves the page inert, or open without it, against the focus-trap rule'
 				: null,
 		(before, _event, step) => {
 			if (step.request === null || step.request.open !== (before.state.kind === 'open')) return null;
@@ -191,11 +213,11 @@ function explore(context: BrnPopoverContext, limit = 20_000): { states: number; 
 
 const setups = [false, true].flatMap((controlled) =>
 	[false, true].flatMap((keepMounted) =>
-		[false, true].map((modal): BrnPopoverContext => ({
+		[false, true, 'trap-focus' as const].map((modal): BrnPopoverContext => ({
 			controlled,
 			triggerId: null,
 			modal,
-			closePart: modal,
+			closePart: modal === true,
 			keepMounted,
 			scrollBehavior: 'reposition',
 			disabledTriggers: new Set(),
