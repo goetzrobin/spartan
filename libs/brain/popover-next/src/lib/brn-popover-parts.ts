@@ -16,6 +16,8 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 		'[attr.aria-modal]': '_popover.modal() === true ? "true" : null',
 		'[attr.data-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
+		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
+		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
 		'(keydown)': 'onKeyDown($event)',
 	},
 })

@@ -8,7 +8,6 @@ import {
 	type OnDestroy,
 	type OnInit,
 	type SimpleChanges,
-	afterNextRender,
 	booleanAttribute,
 	computed,
 	inject,
@@ -16,6 +15,7 @@ import {
 	output,
 	signal,
 } from '@angular/core';
+import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnPopoverApi, BrnPopoverChangeDetails, BrnPopoverSettingSignals } from './brn-popover-api';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { brnAlignInput, brnPixels, brnPositivePixels, brnSideInput } from './brn-popover-inputs';
@@ -104,6 +104,15 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		alignCollision: this._setting('alignCollision'),
 	};
 
+	private readonly _animationHost: BrnAnimationHost = {
+		injector: this._injector,
+		zone: this._zone,
+		content: () => this.parts.content(),
+		send: (event) => {
+			this.send(event);
+		},
+	};
+
 	private readonly _positioning = new BrnPopoverPositioning(this._injector, this._settings, this.parts.content);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -148,6 +157,11 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 
 	public readonly mounted = computed(() => brnPopoverMounted(this._state()));
 	public readonly isOpen = computed(() => this._state().kind === 'open');
+	public readonly startingStyle = computed(() => {
+		const state = this._state();
+		return state.kind === 'open' && state.entering;
+	});
+	public readonly endingStyle = computed(() => this._state().kind === 'closing');
 
 	public readonly api: BrnPopoverApi = {
 		state: this._state.asReadonly(),
@@ -198,7 +212,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._state.set(step.state);
 		this._runner.run(step.commands);
 		if (step.request !== null) this.openChange.emit(step.request.open);
-		this._watchAnimations(before, step.state);
+		brnWatchAnimations(this._animationHost, before, step.state);
 	}
 
 	addLayer(layer: BrnPopoverLayer, from: HTMLElement): void {
@@ -253,29 +267,5 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			},
 		});
 		return !cancelled;
-	}
-
-	private _watchAnimations(before: BrnPopoverState, after: BrnPopoverState): void {
-		const opened = before.kind !== 'open' && after.kind === 'open';
-		const closing = before.kind === 'open' && after.kind === 'closing';
-		if (!opened && !closing) return;
-		afterNextRender(
-			{
-				write: () => {
-					if (opened) this.send({ type: 'enter-started' });
-					const content = this.parts.content();
-					const running = content?.getAnimations({ subtree: true }) ?? [];
-					void Promise.all(running.map((animation) => animation.finished)).then(
-						() => {
-							this._zone.run(() => {
-								this.send({ type: opened ? 'enter-finished' : 'exit-finished' });
-							});
-						},
-						() => undefined,
-					);
-				},
-			},
-			{ injector: this._injector },
-		);
 	}
 }
