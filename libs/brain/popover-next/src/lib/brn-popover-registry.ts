@@ -27,7 +27,10 @@ export class BrnPopoverRegistry {
 		() => new Set([...this._triggers()].filter(([, entry]) => entry.disabled()).map(([id]) => id)),
 	);
 
-	constructor(private readonly _onTriggerRemoved: (trigger: BrnTriggerId) => void) {}
+	constructor(
+		private readonly _onTriggerRemoved: (trigger: BrnTriggerId) => void,
+		private readonly _onClosePartsChanged: () => void,
+	) {}
 
 	public portal(): BrnPopoverPortalRef | null {
 		return this._portal;
@@ -88,8 +91,10 @@ export class BrnPopoverRegistry {
 
 	public registerClose(): () => void {
 		this._closeParts.update((count) => count + 1);
+		this._onClosePartsChanged();
 		return () => {
 			this._closeParts.update((count) => count - 1);
+			this._onClosePartsChanged();
 		};
 	}
 }

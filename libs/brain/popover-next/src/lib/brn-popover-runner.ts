@@ -42,6 +42,7 @@ export class BrnPopoverRunner {
 	private _focusBeforeOpen: HTMLElement | null = null;
 	private _leaveTree: (() => void) | null = null;
 	private _scrollLocked: string | null = null;
+	private _madeInert: Element[] = [];
 
 	constructor(private readonly _host: BrnPopoverRunnerHost) {}
 
@@ -79,6 +80,14 @@ export class BrnPopoverRunner {
 			}
 			case 'unlock-scroll': {
 				this._unlockScroll();
+				return;
+			}
+			case 'make-outside-inert': {
+				this._makeOutsideInert();
+				return;
+			}
+			case 'restore-outside': {
+				this._restoreOutside();
 				return;
 			}
 			case 'start-positioning': {
@@ -137,6 +146,21 @@ export class BrnPopoverRunner {
 			},
 		};
 		this._leaveTree = this._host.tree.register(registration);
+	}
+
+	private _makeOutsideInert(): void {
+		const content = this._host.content();
+		const body = this._host.document.body;
+		if (content === null || this._madeInert.length > 0) return;
+		let own: Element = content;
+		while (own.parentElement !== null && own.parentElement !== body) own = own.parentElement;
+		this._madeInert = Array.from(body.children).filter((child) => child !== own && !child.hasAttribute('inert'));
+		for (const child of this._madeInert) child.setAttribute('inert', '');
+	}
+
+	private _restoreOutside(): void {
+		for (const child of this._madeInert) child.removeAttribute('inert');
+		this._madeInert = [];
 	}
 
 	private _lockScroll(): void {
@@ -205,5 +229,6 @@ export class BrnPopoverRunner {
 	destroy(): void {
 		this._leave();
 		this._unlockScroll();
+		this._restoreOutside();
 	}
 }

@@ -9,7 +9,15 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
-import { closeFrom, openingCommands, ownerTrigger, programOwner, requestClose, unchanged } from './brn-popover-steps';
+import {
+	brnTrapsFocus,
+	closeFrom,
+	openingCommands,
+	ownerTrigger,
+	programOwner,
+	requestClose,
+	unchanged,
+} from './brn-popover-steps';
 
 type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -111,6 +119,9 @@ function teardown(context: BrnPopoverContext): BrnPopoverStep {
 	if (context.modal === true) {
 		commands.push({ type: 'unlock-scroll' });
 	}
+	if (brnTrapsFocus(context)) {
+		commands.push({ type: 'restore-outside' });
+	}
 	commands.push({ type: 'stop-positioning' }, { type: 'unmount-view' });
 	return { state: { kind: 'destroyed' }, commands, request: null };
 }
@@ -141,7 +152,7 @@ function guardWhileOpen(
 	guard: Extract<BrnPopoverEvent, { type: 'focus-guard' }>['guard'],
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	const trapped = context.modal === 'trap-focus' || (context.modal === true && context.closePart);
+	const trapped = brnTrapsFocus(context);
 	switch (guard) {
 		case 'after-trigger': {
 			return {
@@ -221,6 +232,10 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 				commands: [{ type: 'start-positioning', anchor: event.trigger }],
 				request: null,
 			};
+		}
+		case 'close-parts-changed': {
+			const command = brnTrapsFocus(context) ? 'make-outside-inert' : 'restore-outside';
+			return { state, commands: [{ type: command }], request: null };
 		}
 		case 'enter-started': {
 			return unchanged({ ...state, entering: false });

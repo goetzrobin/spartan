@@ -32,6 +32,10 @@ function locksScroll(context: BrnPopoverContext): boolean {
 	return context.modal === true;
 }
 
+export function brnTrapsFocus(context: BrnPopoverContext): boolean {
+	return context.modal === 'trap-focus' || (context.modal === true && context.closePart);
+}
+
 export function openingCommands(
 	owner: BrnPopoverOwner,
 	view: 'mount-view' | 'show-view' | null,
@@ -44,6 +48,9 @@ export function openingCommands(
 	commands.push({ type: 'enter-tree' });
 	if (locksScroll(context)) {
 		commands.push({ type: 'lock-scroll' });
+	}
+	if (brnTrapsFocus(context)) {
+		commands.push({ type: 'make-outside-inert' });
 	}
 	commands.push({ type: 'focus', target: 'popup-initial', trigger: ownerTrigger(owner), input: ownerInput(owner) });
 	return commands;
@@ -76,6 +83,9 @@ export function closeFrom(
 	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }];
 	if (locksScroll(context)) {
 		commands.push({ type: 'unlock-scroll' });
+	}
+	if (brnTrapsFocus(context)) {
+		commands.push({ type: 'restore-outside' });
 	}
 	commands.push(...focusCommand(state.owner, focus));
 	return { state: { kind: 'closing', owner: state.owner, reason, held: false }, commands, request };
