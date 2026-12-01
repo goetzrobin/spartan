@@ -1,7 +1,7 @@
 export function pageViolations(tests) {
 	const counts = {};
 	for (const test of tests) {
-		if (test.component !== '_pages') continue;
+		if (test.component !== '_pages' || test.mode === 'zoneless') continue;
 		if (test.status !== 'passed' && test.status !== 'failed') continue;
 		if (!test.a11y || test.a11y.length === 0) continue;
 		const count = test.a11y.reduce((total, check) => total + check.violations.length, 0);

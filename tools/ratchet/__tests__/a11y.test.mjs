@@ -34,6 +34,14 @@ describe('pageViolations', () => {
 		];
 		assert.deepEqual(pageViolations(tests), { 'card--default': 1 });
 	});
+
+	it('counts a page once when it also ran on the zoneless build', () => {
+		const tests = [
+			page('card--default', [violation('region')], { mode: 'zone' }),
+			page('card--default', [violation('region')], { mode: 'zoneless' }),
+		];
+		assert.deepEqual(pageViolations(tests), { 'card--default': 1 });
+	});
 });
 
 describe('compareA11y', () => {

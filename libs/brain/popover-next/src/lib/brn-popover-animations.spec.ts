@@ -128,6 +128,22 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		expect(fixture.componentInstance.completed).toEqual([true, false]);
 	});
 
+	it('still removes the popup when its exit transition is cancelled', async () => {
+		const fixture = await create();
+		await pressTrigger(fixture);
+		await wait(150);
+		await frames(fixture);
+		await pressTrigger(fixture);
+		await frames(fixture, 2);
+		const running = content()?.getAnimations() ?? [];
+		expect(running.length).toBeGreaterThan(0);
+		running.forEach((animation) => animation.cancel());
+		await wait(50);
+		await frames(fixture);
+		expect(content()).toBeNull();
+		expect(fixture.componentInstance.completed).toEqual([true, false]);
+	});
+
 	it('holds the last exit keyframe while closing and restores the fill mode on reopen', async () => {
 		const fixture = await create();
 		await pressTrigger(fixture);

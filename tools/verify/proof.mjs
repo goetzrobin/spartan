@@ -31,8 +31,10 @@ export function readRun(resultsFile) {
 						? JSON.parse(readFileSync(a11yFile.path, 'utf8'))
 						: [];
 				const file = spec.file ?? suite.file ?? '';
+				const mode = test.projectName === 'zoneless' ? 'zoneless' : 'zone';
 				tests.push({
-					key: [file, ...titles, spec.title].join(' › '),
+					key: [file, ...titles, spec.title].join(' › ') + (mode === 'zoneless' ? ' [zoneless]' : ''),
+					mode,
 					component: file.split('/')[0] || 'other',
 					file,
 					path: titles,

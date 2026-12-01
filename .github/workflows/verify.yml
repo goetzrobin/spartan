@@ -58,6 +58,11 @@ jobs:
     needs: affected
     if: ${{ needs.affected.outputs.any == 'true' }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [zone, zoneless]
+    name: build-test-pages (${{ matrix.mode }})
     steps:
       - uses: actions/checkout@v6
       - name: Restore a build of the same sources
@@ -65,18 +70,19 @@ jobs:
         uses: actions/cache@v5
         with:
           path: dist/apps/app/client
-          key: test-app-${{ runner.os }}-${{ hashFiles('libs/**', 'apps/app/**', 'pnpm-lock.yaml', 'package.json', 'tsconfig.base.json', 'nx.json', '.node-version') }}
+          key: test-app-${{ matrix.mode }}-${{ runner.os }}-${{ hashFiles('libs/**', 'apps/app/**', 'pnpm-lock.yaml', 'package.json', 'tsconfig.base.json', 'nx.json', '.node-version') }}
       - uses: ./.github/actions/setup
         if: steps.cache.outputs.cache-hit != 'true'
       - name: Build the test pages
         if: steps.cache.outputs.cache-hit != 'true'
         env:
           VERIFY_BUILD: '1'
+          VERIFY_ZONELESS: ${{ matrix.mode == 'zoneless' && '1' || '' }}
         run: pnpm nx build app --skip-nx-cache
       - name: Upload the build
         uses: actions/upload-artifact@v5
         with:
-          name: test-app
+          name: test-app-${{ matrix.mode }}
           path: dist/apps/app/client
           retention-days: 1
 
@@ -86,11 +92,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        mode: [zone, zoneless]
         shard: ${{ fromJSON(needs.affected.outputs.shards) }}
-    name: test (${{ matrix.shard }}/${{ needs.affected.outputs.total }})
+    name: test (${{ matrix.mode }}, ${{ matrix.shard }}/${{ needs.affected.outputs.total }})
     env:
       COMPONENTS: ${{ needs.affected.outputs.components }}
       PAGES: ${{ needs.affected.outputs.pages }}
+      VERIFY_ZONELESS: ${{ matrix.mode == 'zoneless' && '1' || '' }}
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -105,20 +113,20 @@ jobs:
       - name: Download the build
         uses: actions/download-artifact@v5
         with:
-          name: test-app
+          name: test-app-${{ matrix.mode }}
           path: dist/apps/app/client
       - name: Verify
         run: pnpm verify $COMPONENTS ${PAGES:+--pages $PAGES} --prebuilt -- --shard=${{ matrix.shard }}/${{ needs.affected.outputs.total }}
       - name: Name the results after the shard
         if: ${{ !cancelled() }}
-        run: mv dist/.playwright/ui-e2e/results.json dist/.playwright/ui-e2e/results-${{ matrix.shard }}.json
+        run: mv dist/.playwright/ui-e2e/results.json dist/.playwright/ui-e2e/results-${{ matrix.mode }}-${{ matrix.shard }}.json
       - name: Upload the results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5
         with:
-          name: results-${{ matrix.shard }}
+          name: results-${{ matrix.mode }}-${{ matrix.shard }}
           path: |
-            dist/.playwright/ui-e2e/results-${{ matrix.shard }}.json
+            dist/.playwright/ui-e2e/results-${{ matrix.mode }}-${{ matrix.shard }}.json
             dist/.playwright/ui-e2e/output
           retention-days: 7
 

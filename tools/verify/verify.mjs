@@ -120,6 +120,7 @@ const units = components.map((component) => {
 });
 for (const title of pageOnly) units.push({ dirs: [], titles: [title], pages: pagesOf([title]) });
 const prebuilt = flag('--prebuilt');
+if (flag('--zoneless')) process.env['VERIFY_ZONELESS'] = '1';
 const useBuild = flag('--build') || prebuilt;
 if (useBuild && !prebuilt) {
 	const built = run('Production build of the test pages', 'pnpm', ['nx', 'build', 'app', '--skip-nx-cache'], {

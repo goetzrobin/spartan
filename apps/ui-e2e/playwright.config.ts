@@ -33,7 +33,8 @@ export default defineConfig({
 	},
 	projects: [
 		{
-			name: 'chromium',
+			// The zoneless build runs as its own project, so its results and screenshots are kept apart.
+			name: process.env['VERIFY_ZONELESS'] ? 'zoneless' : 'chromium',
 			use: {
 				...devices['Desktop Chrome'],
 				viewport: { width: 1000, height: 660 },

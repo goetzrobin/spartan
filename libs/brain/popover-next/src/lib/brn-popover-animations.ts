@@ -16,7 +16,9 @@ function afterOwnAnimations(host: BrnAnimationHost, finished: 'enter-finished' |
 				host.send({ type: finished });
 			});
 		},
-		() => undefined,
+		() => {
+			afterOwnAnimations(host, finished);
+		},
 	);
 }
 

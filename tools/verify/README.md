@@ -29,6 +29,14 @@ while the tests run, so a selection of any size runs in one go, and the tests se
 get. Use the dev server while working on a component and the build in CI.
 `pnpm verify --all --prebuilt` does the same with a build already in `dist/apps/app/client`.
 
+Add `--zoneless` to build and test the pages without zone.js. The build then leaves out the
+`zone.js` import and starts the app with `provideZonelessChangeDetection()`, and the tests run as
+the `zoneless` Playwright project, so their results and screenshots stay apart from the zone.js
+run. With `--prebuilt`, the build must have been made with `VERIFY_ZONELESS=1`; a check in
+`_pages` fails otherwise. Tests that are known to fail without zone.js are listed with the reason in
+`apps/ui-e2e/zoneless-known.json` and run as `test.fail`. CI tests both builds. For the dev
+server, use `TEST_PAGES=1 VERIFY_ZONELESS=1 pnpm dev`.
+
 Against the dev server, a large selection runs in groups of at most 60 test pages, each with a fresh dev server, because
 the server keeps every page it has built in memory. The results are joined into one proof. Set
 `VERIFY_MAX_PAGES` to change the group size.
