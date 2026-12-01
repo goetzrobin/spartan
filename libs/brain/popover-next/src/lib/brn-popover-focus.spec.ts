@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -70,7 +71,11 @@ async function tab(fixture: ComponentFixture<unknown>, shiftKey = false): Promis
 	await settle(fixture);
 }
 
-describe('BrnPopover focus', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover focus (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	async function open(setup: (host: FocusHost) => void = () => undefined): Promise<ComponentFixture<FocusHost>> {
 		const fixture = TestBed.createComponent(FocusHost);
 		setup(fixture.componentInstance);

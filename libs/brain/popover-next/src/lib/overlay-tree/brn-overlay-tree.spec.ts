@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { brnChangeDetectionModes } from '../brn-popover-test-modes';
 import { type BrnOutsidePress, BrnOverlayTree } from './brn-overlay-tree';
 
 interface TestOverlay {
@@ -47,7 +48,11 @@ function escape(target: Element = document.body, init: KeyboardEventInit = {}): 
 	target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, ...init }));
 }
 
-describe('BrnOverlayTree', () => {
+describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	let tree: BrnOverlayTree;
 
 	beforeEach(() => {
