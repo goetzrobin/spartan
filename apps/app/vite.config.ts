@@ -160,14 +160,19 @@ export default defineConfig(({ mode }) => {
 			}),
 			angular(),
 			// Analog's own Nitro integration (inside analog()) adds src/server, the public dir, the page
-			// data endpoints and the prerender setup to this Nitro instance.
-			nitro({
-				logLevel: 4,
-				plugins: [path.resolve(__dirname, 'src/server/plugins/dev-public-assets.ts')],
-				prerender: {
-					concurrency: 1,
-				},
-			}),
+			// data endpoints and the prerender setup to this Nitro instance. The verify build is the plain
+			// browser bundle in build.outDir, so it leaves Nitro out (Nitro would take over index.html).
+			...(isVerifyBuild
+				? []
+				: [
+						nitro({
+							logLevel: 4,
+							plugins: [path.resolve(__dirname, 'src/server/plugins/dev-public-assets.ts')],
+							prerender: {
+								concurrency: 1,
+							},
+						}),
+					]),
 			nxViteTsPaths(),
 			// Bundle analysis is opt-in (ANALYZE=1) so it does not traverse the whole bundle on
 			// every production build.
