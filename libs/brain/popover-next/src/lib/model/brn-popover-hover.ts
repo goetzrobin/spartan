@@ -3,12 +3,22 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
+	BrnPopoverInput,
 	BrnPopoverOwner,
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
-import { BRN_PATIENT_CLICK_MS, ownerInput, ownerTrigger, requestClose, unchanged } from './brn-popover-steps';
+import {
+	BRN_PATIENT_CLICK_MS,
+	brnModalApplies,
+	modalOff,
+	modalOn,
+	ownerInput,
+	ownerTrigger,
+	requestClose,
+	unchanged,
+} from './brn-popover-steps';
 
 type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -79,7 +89,11 @@ function switchTo(state: OpenState, trigger: BrnTriggerId, context: BrnPopoverCo
 			hover: 'impatient',
 			hoverPending: null,
 		},
-		commands: [{ type: 'start-positioning', anchor: trigger }, patientTimer],
+		commands: [
+			...(brnModalApplies(state) ? modalOff(context) : []),
+			{ type: 'start-positioning', anchor: trigger },
+			patientTimer,
+		],
 		request,
 	};
 }
@@ -138,21 +152,22 @@ export function hoverWhileOpen(state: OpenState, event: BrnHoverEvent, context: 
 		}
 		case 'popup-press': {
 			if (!brnFollowsHover(state)) return unchanged(state);
-			return step(
-				{ ...state, hover: 'stuck' },
-				{ type: 'cancel-timer', timer: 'hover-close' },
-				{ type: 'cancel-timer', timer: 'patient-click' },
-			);
+			return stick(state, context, null);
 		}
 	}
 }
 
-export function pressHoverOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	if (state.hover === 'patient' || state.hover === 'stuck')
-		return requestClose(state, 'trigger-press', 'final', context);
+function stick(state: OpenState, context: BrnPopoverContext, input: BrnPopoverInput | null): BrnPopoverStep {
 	return step(
 		{ ...state, hover: 'stuck' },
 		{ type: 'cancel-timer', timer: 'hover-close' },
 		{ type: 'cancel-timer', timer: 'patient-click' },
+		...modalOn(context, input),
 	);
+}
+
+export function pressHoverOpen(state: OpenState, context: BrnPopoverContext, input: BrnPopoverInput): BrnPopoverStep {
+	if (state.hover === 'patient' || state.hover === 'stuck')
+		return requestClose(state, 'trigger-press', 'final', context);
+	return stick(state, context, input);
 }

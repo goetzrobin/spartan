@@ -39,12 +39,26 @@ export function brnHovering(owner: BrnPopoverOwner): owner is Extract<BrnPopover
 	return owner.kind === 'trigger' && owner.input === 'hover';
 }
 
-function locksScroll(context: BrnPopoverContext): boolean {
-	return context.modal === true;
-}
-
 export function brnTrapsFocus(context: BrnPopoverContext): boolean {
 	return context.modal === 'trap-focus' || (context.modal === true && context.closePart);
+}
+
+export function brnModalApplies(state: BrnPopoverState): boolean {
+	return state.kind === 'open' && (state.hover === null || state.hover === 'stuck');
+}
+
+export function modalOn(context: BrnPopoverContext, input: BrnPopoverInput | null): BrnPopoverCommand[] {
+	const commands: BrnPopoverCommand[] = [];
+	if (context.modal === true) commands.push({ type: 'lock-scroll', input }, { type: 'show-backdrop' });
+	if (brnTrapsFocus(context)) commands.push({ type: 'make-outside-inert' });
+	return commands;
+}
+
+export function modalOff(context: BrnPopoverContext): BrnPopoverCommand[] {
+	const commands: BrnPopoverCommand[] = [];
+	if (context.modal === true) commands.push({ type: 'unlock-scroll' }, { type: 'hide-backdrop' });
+	if (brnTrapsFocus(context)) commands.push({ type: 'restore-outside' });
+	return commands;
 }
 
 export function openingCommands(
@@ -57,15 +71,10 @@ export function openingCommands(
 		commands.push({ type: view }, { type: 'start-positioning', anchor: ownerTrigger(owner) });
 	}
 	commands.push({ type: 'enter-tree' });
-	if (locksScroll(context)) {
-		commands.push({ type: 'lock-scroll' });
-	}
-	if (brnTrapsFocus(context)) {
-		commands.push({ type: 'make-outside-inert' });
-	}
 	if (brnHovering(owner)) {
 		commands.push({ type: 'start-timer', timer: 'patient-click', ms: BRN_PATIENT_CLICK_MS, trigger: null });
 	} else {
+		commands.push(...modalOn(context, ownerInput(owner)));
 		commands.push({ type: 'focus', target: 'popup-initial', trigger: ownerTrigger(owner), input: ownerInput(owner) });
 	}
 	return commands;
@@ -96,12 +105,7 @@ export function closeFrom(
 	request: BrnPopoverChange | null,
 ): BrnPopoverStep {
 	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }];
-	if (locksScroll(context)) {
-		commands.push({ type: 'unlock-scroll' });
-	}
-	if (brnTrapsFocus(context)) {
-		commands.push({ type: 'restore-outside' });
-	}
+	if (brnModalApplies(state)) commands.push(...modalOff(context));
 	commands.push(...focusCommand(state.owner, focus));
 	return { state: { kind: 'closing', owner: state.owner, reason, held: false }, commands, request };
 }

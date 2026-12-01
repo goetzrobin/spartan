@@ -9,7 +9,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 	template: `
 		<div brnPopover [modal]="modal()">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+			<div brnPopoverContent *brnPopoverPortal data-testid="content" [style.width]="wide() ? '100vw' : '200px'">
 				<input data-testid="first" />
 				<div brnPopover>
 					<button brnPopoverTrigger data-testid="child-trigger">More</button>
@@ -28,6 +28,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 class ModalHost {
 	public readonly modal = signal<boolean | 'trap-focus'>(true);
 	public readonly closePart = signal(true);
+	public readonly wide = signal(false);
 }
 
 function get(id: string): HTMLElement {
@@ -44,9 +45,9 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	}
 }
 
-async function press(fixture: ComponentFixture<unknown>, id: string): Promise<void> {
+async function press(fixture: ComponentFixture<unknown>, id: string, pointerType = 'mouse'): Promise<void> {
 	const element = get(id);
-	element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+	element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType }));
 	element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 	await settle(fixture);
 }
@@ -91,15 +92,55 @@ describe.each(brnChangeDetectionModes)('BrnPopover modal (%s)', (_mode, provider
 		expect(reachable('outside')).toBe(false);
 	});
 
-	it('leaves the page alone when modal has no Close part [close-9]', async () => {
+	it('makes nothing inert when modal has no Close part [close-9]', async () => {
 		await open((host) => host.closePart.set(false));
 		expect(get('content')).toBeTruthy();
-		expect(reachable('outside')).toBe(true);
+		expect(document.querySelector('[inert]')).toBeNull();
+	});
+
+	const backdrop = () => document.querySelector<HTMLElement>('[data-brn-popover-backdrop]');
+
+	it('puts an internal backdrop between the page and the popup when modal is true [root-59]', async () => {
+		const fixture = await open((host) => host.closePart.set(false));
+		expect(backdrop()?.getAttribute('role')).toBe('presentation');
+		expect(reachable('outside')).toBe(false);
+		expect(reachable('first')).toBe(true);
+		const hit = backdrop();
+		hit?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		hit?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		await settle(fixture);
+		expect(document.querySelector('[data-testid="content"]')).toBeNull();
+		expect(backdrop()).toBeNull();
+	});
+
+	it.each([false, 'trap-focus' as const])('renders no internal backdrop when modal is %s [root-62]', async (modal) => {
+		await open((host) => host.modal.set(modal));
+		expect(get('content')).toBeTruthy();
+		expect(backdrop()).toBeNull();
 	});
 
 	it('restores the page when the popover is destroyed while open', async () => {
 		const fixture = await open();
 		fixture.destroy();
 		expect(document.querySelector('[inert]')).toBeNull();
+		expect(document.querySelector('[data-brn-popover-backdrop]')).toBeNull();
 	});
+
+	it.each([
+		{ wide: true, locked: true },
+		{ wide: false, locked: false },
+	])(
+		'a touch open locks scroll only when the popup is as wide as the page: wide $wide [root-65-66, root-67-68]',
+		async ({ wide, locked }) => {
+			const fixture = TestBed.createComponent(ModalHost);
+			fixture.componentInstance.closePart.set(false);
+			fixture.componentInstance.wide.set(wide);
+			await settle(fixture);
+			await press(fixture, 'trigger', 'touch');
+			expect(get('content')).toBeTruthy();
+			expect(document.documentElement.style.overflow === 'hidden').toBe(locked);
+			fixture.destroy();
+			expect(document.documentElement.style.overflow).toBe('');
+		},
+	);
 });
