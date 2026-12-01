@@ -151,3 +151,61 @@ export const CancelClose: Story = {
     `,
 	}),
 };
+
+/** Compared with `popover--near-viewport-edge`: shifted into the viewport, then follows its trigger. */
+export const NearViewportEdge: Story = {
+	args: {
+		align: 'start',
+	},
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <hlm-popover ${argsToTemplate(args)}>
+      <div class='flex justify-end py-[900px]'>
+        <button id='edge-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Edge</button>
+      </div>
+      <hlm-popover-content class='w-80' *hlmPopoverPortal='let ctx'>
+        <p id='edge-content' class='text-sm'>Content wider than its trigger.</p>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/** Compared with `popover--close-on-scroll`: `scrollBehavior='close'` closes it when the page scrolls. */
+export const CloseOnScroll: Story = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <hlm-popover ${argsToTemplate(args)} scrollBehavior='close'>
+      <div class='flex justify-center py-[900px]'>
+        <button id='closing-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Closes on scroll</button>
+      </div>
+      <hlm-popover-content class='w-80' *hlmPopoverPortal='let ctx'>
+        <p id='closing-content' class='text-sm'>Dismissed as soon as the page scrolls.</p>
+      </hlm-popover-content>
+    </hlm-popover>
+    `,
+	}),
+};
+
+/** Compared with `popover--scroll-container`: follows a trigger inside a container that scrolls on its own. */
+export const ScrollContainer: Story = {
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <div id='scroll-container' class='h-64 w-full overflow-y-auto rounded-md border'>
+      <div class='h-[180px]'></div>
+      <div class='flex justify-center'>
+        <hlm-popover ${argsToTemplate(args)}>
+          <button id='scroll-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Open Popover</button>
+          <hlm-popover-content class='w-80' *hlmPopoverPortal='let ctx'>
+            <p id='scroll-content' class='text-sm'>This panel follows its trigger while the container scrolls.</p>
+          </hlm-popover-content>
+        </hlm-popover>
+      </div>
+      <div class='h-[180px]'></div>
+    </div>
+    `,
+	}),
+};

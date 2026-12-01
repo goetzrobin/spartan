@@ -7855,6 +7855,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "scrollBehavior",
+            "required": false,
+            "type": "BrnScrollBehavior | undefined",
+          },
         ],
         "models": [],
         "outputs": [
@@ -8014,6 +8019,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "keepMounted",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "scrollBehavior",
+            "required": false,
+            "type": "BrnScrollBehavior | undefined",
           },
         ],
         "models": [],

@@ -19,6 +19,7 @@ export {
 	type BrnPopoverOptions,
 	type BrnPopoverSetting,
 	type BrnPopoverSettings,
+	type BrnScrollBehavior,
 } from './lib/settings/brn-popover-settings';
 
 export const BrnPopoverImports = [
