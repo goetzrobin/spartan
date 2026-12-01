@@ -2,7 +2,13 @@ import { isPlatformBrowser } from '@angular/common';
 import { type Injector, NgZone, PLATFORM_ID, type Signal, afterRenderEffect, signal } from '@angular/core';
 import { autoUpdate, computePosition } from '@floating-ui/dom';
 import type { BrnPopoverSettingSignals } from './brn-popover-api';
-import { type BrnFloatOptions, brnApplyFloat, brnFloatMiddleware, brnFloatPlacement } from './positioning/brn-float';
+import {
+	type BrnFloatOptions,
+	brnApplyFloat,
+	brnFloatMiddleware,
+	brnFloatPlacement,
+	brnFloatPlatform,
+} from './positioning/brn-float';
 import type { BrnPlacement } from './positioning/brn-placement';
 
 export class BrnPopoverPositioning {
@@ -63,6 +69,7 @@ export class BrnPopoverPositioning {
 				strategy: 'fixed',
 				placement: brnFloatPlacement(options),
 				middleware: brnFloatMiddleware(options),
+				platform: brnFloatPlatform(anchor),
 			}).then((result) => {
 				if (active) this._setPlacement(brnApplyFloat(content, result));
 			});

@@ -3,11 +3,13 @@ import {
 	type Middleware,
 	type MiddlewareState,
 	type Placement,
+	type Platform,
 	type Rect,
 	flip,
 	hide,
 	limitShift,
 	offset,
+	platform,
 	shift,
 	size,
 } from '@floating-ui/dom';
@@ -101,6 +103,10 @@ export function brnFloatMiddleware(options: BrnFloatOptions): Middleware[] {
 		size({ padding, apply: writeSizes(options.sideOffset) }),
 		hide({ padding }),
 	];
+}
+
+export function brnFloatPlatform(anchor: Element): Platform {
+	return { ...platform, isRTL: () => getComputedStyle(anchor).direction === 'rtl' };
 }
 
 function round(value: number, ratio: number): string {
