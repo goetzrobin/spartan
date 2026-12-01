@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 import { provideBrnPopoverConfig } from './settings/brn-popover-settings';
 
 @Component({
@@ -47,7 +48,11 @@ async function scroll(fixture: ComponentFixture<unknown>, element: Element | Win
 	await frames(fixture);
 }
 
-describe('BrnPopover scroll behavior', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover scroll behavior (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	async function openWith(behavior: 'reposition' | 'close' | undefined): Promise<ComponentFixture<ScrollHost>> {
 		const fixture = TestBed.createComponent(ScrollHost);
 		fixture.componentInstance.scrollBehavior.set(behavior);
@@ -90,7 +95,11 @@ describe('BrnPopover scroll behavior', () => {
 	});
 });
 
-describe('BrnPopover scroll behavior from the config', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover scroll behavior from the config (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	beforeEach(() => {
 		TestBed.configureTestingModule({ providers: [provideBrnPopoverConfig({ scrollBehavior: 'close' })] });
 	});

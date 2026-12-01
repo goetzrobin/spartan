@@ -1,14 +1,8 @@
-import {
-	ChangeDetectionStrategy,
-	Component,
-	type EnvironmentProviders,
-	type Provider,
-	provideZonelessChangeDetection,
-	signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -67,10 +61,7 @@ class ControlledHost {
 	public readonly requested: boolean[] = [];
 }
 
-const modes: [string, (Provider | EnvironmentProviders)[]][] = [
-	['zone', []],
-	['zoneless', [provideZonelessChangeDetection()]],
-];
+const modes = brnChangeDetectionModes;
 
 function byTestId(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
