@@ -125,7 +125,12 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		},
 	};
 
-	private readonly _positioning = new BrnPopoverPositioning(this._injector, this._settings, this.parts.content);
+	private readonly _positioning = new BrnPopoverPositioning(
+		this._injector,
+		this._settings,
+		this.parts.content,
+		this.parts.arrow,
+	);
 
 	private readonly _runner = new BrnPopoverRunner({
 		injector: this._injector,

@@ -57,6 +57,22 @@ const width = () => document.documentElement.clientWidth;
 const height = () => document.documentElement.clientHeight;
 const middle = { x: 200, y: 100, width: 100, height: 20 };
 
+async function placeWithArrow(anchorBox: Box): Promise<{ floating: HTMLElement; arrowElement: HTMLElement }> {
+	const anchor = box(anchorBox);
+	const floating = box({ x: 0, y: 0, width: 100, height: 50 });
+	const arrowElement = document.createElement('div');
+	Object.assign(arrowElement.style, { width: '10px', height: '10px' });
+	floating.append(arrowElement);
+	const result = await computePosition(anchor, floating, {
+		strategy: 'fixed',
+		placement: brnFloatPlacement(defaults),
+		middleware: brnFloatMiddleware(defaults, arrowElement),
+		platform: brnFloatPlatform(anchor),
+	});
+	brnApplyFloat(floating, result, arrowElement);
+	return { floating, arrowElement };
+}
+
 describe('brn float', () => {
 	afterEach(() => document.body.replaceChildren());
 
@@ -97,6 +113,19 @@ describe('brn float', () => {
 		expect(floating.style.getPropertyValue('--anchor-width')).toBe('100px');
 		expect(floating.style.getPropertyValue('--transform-origin')).toBe('50px -8px');
 		expect(Number.parseFloat(floating.style.getPropertyValue('--available-height'))).toBe(height() - 120 - 8 - 5);
+	});
+
+	it('points the arrow at the anchor and says which side it is on', async () => {
+		const { arrowElement } = await placeWithArrow(middle);
+		const arrowBox = arrowElement.getBoundingClientRect();
+		expect(arrowBox.left + arrowBox.width / 2).toBe(middle.x + middle.width / 2);
+		expect([arrowElement.style.position, arrowElement.dataset['side']]).toEqual(['absolute', 'bottom']);
+		expect(arrowElement.hasAttribute('data-uncentered')).toBe(false);
+	});
+
+	it('marks the arrow uncentered when the popup shifts too far for it to reach the anchor centre', async () => {
+		const { arrowElement } = await placeWithArrow({ x: 0, y: 100, width: 10, height: 20 });
+		expect(arrowElement.hasAttribute('data-uncentered')).toBe(true);
 	});
 
 	it('marks the popup when its anchor has left the screen', async () => {

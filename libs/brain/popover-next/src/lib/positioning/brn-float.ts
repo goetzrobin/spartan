@@ -5,6 +5,7 @@ import {
 	type Placement,
 	type Platform,
 	type Rect,
+	arrow,
 	flip,
 	hide,
 	limitShift,
@@ -90,7 +91,9 @@ function writeSizes(sideOffset: number) {
 	};
 }
 
-export function brnFloatMiddleware(options: BrnFloatOptions): Middleware[] {
+const ARROW_PADDING = 5;
+
+export function brnFloatMiddleware(options: BrnFloatOptions, arrowElement: HTMLElement | null = null): Middleware[] {
 	const padding = options.collisionPadding;
 	const flipSide = options.sideCollision === 'flip';
 	const flipAlign = options.alignCollision === 'flip';
@@ -100,6 +103,7 @@ export function brnFloatMiddleware(options: BrnFloatOptions): Middleware[] {
 			? [flip({ mainAxis: flipSide, crossAxis: flipAlign ? 'alignment' : false, padding })]
 			: []),
 		...(options.alignCollision === 'none' ? [] : [shift({ padding, limiter: limitShift() })]),
+		...(arrowElement === null ? [] : [arrow({ element: arrowElement, padding: ARROW_PADDING })]),
 		size({ padding, apply: writeSizes(options.sideOffset) }),
 		hide({ padding }),
 	];
@@ -113,7 +117,21 @@ function round(value: number, ratio: number): string {
 	return `${Math.round(value * ratio) / ratio}px`;
 }
 
-export function brnApplyFloat(floating: HTMLElement, result: ComputePositionReturn): BrnPlacement {
+function applyArrow(arrowElement: HTMLElement, result: ComputePositionReturn, placement: BrnPlacement): void {
+	const data = result.middlewareData.arrow;
+	arrowElement.style.position = 'absolute';
+	arrowElement.style.left = data?.x === undefined ? '' : `${data.x}px`;
+	arrowElement.style.top = data?.y === undefined ? '' : `${data.y}px`;
+	arrowElement.dataset['side'] = placement.side;
+	arrowElement.dataset['align'] = placement.align;
+	arrowElement.toggleAttribute('data-uncentered', (data?.centerOffset ?? 0) !== 0);
+}
+
+export function brnApplyFloat(
+	floating: HTMLElement,
+	result: ComputePositionReturn,
+	arrowElement: HTMLElement | null = null,
+): BrnPlacement {
 	const ratio = floating.ownerDocument.defaultView?.devicePixelRatio || 1;
 	const placement = brnPlacementOf(result.placement);
 	floating.style.position = result.strategy;
@@ -122,5 +140,6 @@ export function brnApplyFloat(floating: HTMLElement, result: ComputePositionRetu
 	floating.dataset['side'] = placement.side;
 	floating.dataset['align'] = placement.align;
 	floating.toggleAttribute('data-anchor-hidden', result.middlewareData.hide?.referenceHidden === true);
+	if (arrowElement !== null) applyArrow(arrowElement, result, placement);
 	return placement;
 }

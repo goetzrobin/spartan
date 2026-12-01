@@ -23,6 +23,7 @@ export class BrnPopoverPositioning {
 		injector: Injector,
 		private readonly _settings: BrnPopoverSettingSignals,
 		private readonly _content: Signal<HTMLElement | null>,
+		private readonly _arrow: Signal<HTMLElement | null>,
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
@@ -32,8 +33,9 @@ export class BrnPopoverPositioning {
 					const anchor = this._anchor();
 					const content = this._content();
 					const options = this._options();
+					const arrowElement = this._arrow();
 					if (!this._browser || anchor === null || content === null) return;
-					onCleanup(this._follow(anchor, content, options));
+					onCleanup(this._follow(anchor, content, options, arrowElement));
 				},
 			},
 			{ injector },
@@ -62,16 +64,21 @@ export class BrnPopoverPositioning {
 		};
 	}
 
-	private _follow(anchor: HTMLElement, content: HTMLElement, options: BrnFloatOptions): () => void {
+	private _follow(
+		anchor: HTMLElement,
+		content: HTMLElement,
+		options: BrnFloatOptions,
+		arrowElement: HTMLElement | null,
+	): () => void {
 		let active = true;
 		const update = () => {
 			void computePosition(anchor, content, {
 				strategy: 'fixed',
 				placement: brnFloatPlacement(options),
-				middleware: brnFloatMiddleware(options),
+				middleware: brnFloatMiddleware(options, arrowElement),
 				platform: brnFloatPlatform(anchor),
 			}).then((result) => {
-				if (active) this._setPlacement(brnApplyFloat(content, result));
+				if (active) this._setPlacement(brnApplyFloat(content, result, arrowElement));
 			});
 		};
 		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update));

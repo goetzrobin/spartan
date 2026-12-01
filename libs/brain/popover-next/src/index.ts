@@ -1,10 +1,12 @@
 import { BrnPopover } from './lib/brn-popover';
+import { BrnPopoverArrow } from './lib/brn-popover-arrow';
 import { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
 import { BrnPopoverPortal } from './lib/brn-popover-portal';
 import { BrnPopoverTrigger } from './lib/brn-popover-trigger';
 
 export { BrnPopover } from './lib/brn-popover';
 export type { BrnPopoverApi, BrnPopoverChangeDetails, BrnPopoverPortalContext } from './lib/brn-popover-api';
+export { BrnPopoverArrow } from './lib/brn-popover-arrow';
 export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
 export { BrnPopoverPortal } from './lib/brn-popover-portal';
 export { BrnPopoverTrigger } from './lib/brn-popover-trigger';
@@ -27,4 +29,5 @@ export const BrnPopoverImports = [
 	BrnPopoverClose,
 	BrnPopoverTitle,
 	BrnPopoverDescription,
+	BrnPopoverArrow,
 ] as const;
