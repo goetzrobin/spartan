@@ -425,7 +425,8 @@
 				"popover-next--cancel-close",
 				"popover-next--near-viewport-edge",
 				"popover-next--close-on-scroll",
-				"popover-next--scroll-container"
+				"popover-next--scroll-container",
+				"popover-next--hover"
 			],
 			"skipped": []
 		},
@@ -632,5 +633,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 68, "pages": 270, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 68, "pages": 271, "skippedStories": 0, "skippedFiles": 0 }
 }

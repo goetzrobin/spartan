@@ -4,7 +4,7 @@ import { BrnPopoverTrigger } from '@spartan-ng/brain/popover-next';
 @Directive({
 	selector: '[hlmPopoverTrigger]',
 	exportAs: 'hlmPopoverTrigger',
-	hostDirectives: [{ directive: BrnPopoverTrigger, inputs: ['id', 'disabled'] }],
+	hostDirectives: [{ directive: BrnPopoverTrigger, inputs: ['id', 'disabled', 'openOnHover', 'delay', 'closeDelay'] }],
 	host: { 'data-slot': 'popover-trigger' },
 })
 export class HlmPopoverTrigger {}

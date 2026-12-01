@@ -530,6 +530,7 @@ export const routeMeta: RouteMeta = {
 						<li>
 							<a class="underline" href="/test/popover-next/escape-with-tooltip">popover-next--escape-with-tooltip</a>
 						</li>
+						<li><a class="underline" href="/test/popover-next/hover">popover-next--hover</a></li>
 						<li>
 							<a class="underline" href="/test/popover-next/near-viewport-edge">popover-next--near-viewport-edge</a>
 						</li>
