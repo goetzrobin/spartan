@@ -8,8 +8,8 @@ export interface BrnAnimationHost {
 	send(event: BrnPopoverEvent): void;
 }
 
-function afterAnimations(host: BrnAnimationHost, finished: 'enter-finished' | 'exit-finished'): void {
-	const running = host.content()?.getAnimations({ subtree: true }) ?? [];
+function afterOwnAnimations(host: BrnAnimationHost, finished: 'enter-finished' | 'exit-finished'): void {
+	const running = host.content()?.getAnimations() ?? [];
 	void Promise.all(running.map((animation) => animation.finished)).then(
 		() => {
 			host.zone.run(() => {
@@ -29,12 +29,26 @@ function startEnter(host: BrnAnimationHost, destroyRef: DestroyRef): void {
 		afterNextRender(
 			{
 				read: () => {
-					afterAnimations(host, 'enter-finished');
+					afterOwnAnimations(host, 'enter-finished');
 				},
 			},
 			{ injector: host.injector },
 		);
 	});
+}
+
+const fillModeBeforeExit = new WeakMap<HTMLElement, string>();
+
+function holdExitEndState(content: HTMLElement | null): void {
+	if (content === null || fillModeBeforeExit.has(content)) return;
+	fillModeBeforeExit.set(content, content.style.animationFillMode);
+	content.style.animationFillMode = 'forwards';
+}
+
+function releaseExitEndState(content: HTMLElement | null): void {
+	if (content === null || !fillModeBeforeExit.has(content)) return;
+	content.style.animationFillMode = fillModeBeforeExit.get(content) ?? '';
+	fillModeBeforeExit.delete(content);
 }
 
 export function brnWatchAnimations(host: BrnAnimationHost, before: BrnPopoverState, after: BrnPopoverState): void {
@@ -45,8 +59,13 @@ export function brnWatchAnimations(host: BrnAnimationHost, before: BrnPopoverSta
 	afterNextRender(
 		{
 			write: () => {
-				if (closing) afterAnimations(host, 'exit-finished');
-				else startEnter(host, destroyRef);
+				if (closing) {
+					holdExitEndState(host.content());
+					afterOwnAnimations(host, 'exit-finished');
+				} else {
+					releaseExitEndState(host.content());
+					startEnter(host, destroyRef);
+				}
 			},
 		},
 		{ injector: host.injector },

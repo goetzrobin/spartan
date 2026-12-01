@@ -8,7 +8,10 @@ import { BrnPopoverImports } from '../index';
 	template: `
 		<div brnPopover [keepMounted]="keepMounted()" (openChangeComplete)="completed.push($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal class="panel" data-testid="content">Animated</div>
+			<div brnPopoverContent *brnPopoverPortal class="panel" data-testid="content">
+				Animated
+				<span class="slow-child">Child</span>
+			</div>
 		</div>
 	`,
 })
@@ -57,6 +60,8 @@ function watchStartingStyle(): { seen: () => number; stop: () => void } {
 const css = `
 	.panel { transition: opacity 100ms !important; }
 	.panel[data-starting-style], .panel[data-ending-style] { opacity: 0; }
+	.slow-child { transition: color 400ms !important; }
+	.panel[data-ending-style] .slow-child { color: red; }
 `;
 
 describe('BrnPopover animations', () => {
@@ -104,6 +109,32 @@ describe('BrnPopover animations', () => {
 		await frames(fixture);
 		expect(content()).toBeNull();
 		expect(fixture.componentInstance.completed).toEqual([true, false]);
+	});
+
+	it('removes the popup when its own exit transition ends, without waiting for a longer one in a child', async () => {
+		const fixture = await create();
+		await pressTrigger(fixture);
+		await wait(150);
+		await frames(fixture);
+		await pressTrigger(fixture);
+		await wait(200);
+		await frames(fixture);
+		expect(content()).toBeNull();
+		expect(fixture.componentInstance.completed).toEqual([true, false]);
+	});
+
+	it('holds the last exit keyframe while closing and restores the fill mode on reopen', async () => {
+		const fixture = await create();
+		await pressTrigger(fixture);
+		await wait(150);
+		await frames(fixture);
+		content()?.style.setProperty('animation-fill-mode', 'backwards');
+		await pressTrigger(fixture);
+		await frames(fixture, 1);
+		expect(content()?.style.animationFillMode).toBe('forwards');
+		await pressTrigger(fixture);
+		await frames(fixture);
+		expect(content()?.style.animationFillMode).toBe('backwards');
 	});
 
 	it('keeps the popup open when it is reopened during the exit transition', async () => {

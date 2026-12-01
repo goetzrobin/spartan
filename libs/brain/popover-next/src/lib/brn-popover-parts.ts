@@ -19,6 +19,8 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
 		'(keydown)': 'onKeyDown($event)',
+		'(pointerenter)': 'onPointerEnter()',
+		'(pointerleave)': 'onPointerLeave($event)',
 	},
 })
 export class BrnPopoverContent implements OnDestroy {
@@ -32,6 +34,15 @@ export class BrnPopoverContent implements OnDestroy {
 
 	ngOnDestroy(): void {
 		this._unregister();
+	}
+
+	protected onPointerEnter(): void {
+		this._popover.hover.popupEntered();
+	}
+
+	protected onPointerLeave(event: PointerEvent): void {
+		if (event.pointerType !== 'mouse') return;
+		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

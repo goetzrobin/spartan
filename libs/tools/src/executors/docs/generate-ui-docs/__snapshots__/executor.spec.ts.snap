@@ -7873,6 +7873,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "selector": "[brnPopover],brn-popover",
       },
+      "BrnPopoverArrow": {
+        "exportAs": "brnPopoverArrow",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverArrow]",
+      },
       "BrnPopoverClose": {
         "exportAs": "brnPopoverClose",
         "inputs": [],
@@ -7937,6 +7944,21 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
           },
         ],
         "models": [],

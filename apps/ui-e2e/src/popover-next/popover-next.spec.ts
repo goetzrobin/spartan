@@ -74,6 +74,39 @@ test.describe('popover-next--default', () => {
 		await expect(page.locator('#outside-click-count')).toHaveText('Outside clicks: 1');
 	});
 
+	test('fades out on close without flashing back before it is removed', async ({ page }) => {
+		// Opening with Enter puts focus on the input inside; on close the input's focus styles start
+		// their own, longer transition. Neither that nor the end of the exit animation may bring the
+		// popup back to full opacity before it leaves the DOM.
+		await page.locator('#edit-profile').focus();
+		await page.keyboard.press('Enter');
+		const dialog = page.getByRole('dialog');
+		await expect(page.locator('#width')).toBeFocused();
+		await expect.poll(() => dialog.evaluate((element) => element.getAnimations().length)).toBe(0);
+		await page.evaluate(() => {
+			const samples: number[] = [];
+			(window as unknown as { __closeOpacity: number[] }).__closeOpacity = samples;
+			const sample = () => {
+				const popup = document.querySelector('[role="dialog"]');
+				if (popup === null) return;
+				samples.push(Number(getComputedStyle(popup).opacity));
+				requestAnimationFrame(sample);
+			};
+			requestAnimationFrame(sample);
+		});
+		await page.keyboard.press('Escape');
+		await expect(dialog).toHaveCount(0);
+		const samples = await page.evaluate(() => (window as unknown as { __closeOpacity: number[] }).__closeOpacity);
+		const fading = samples.slice(samples.findIndex((opacity) => opacity < 1));
+		expect(fading.length).toBeGreaterThan(1);
+		for (let frame = 1; frame < fading.length; frame++) {
+			expect(fading[frame], `opacity in frame ${frame} of the exit: ${fading.join(', ')}`).toBeLessThanOrEqual(
+				fading[frame - 1] + 0.01,
+			);
+		}
+		expect(fading.at(-1)).toBeLessThan(0.1);
+	});
+
 	test('Enter opens it, focus moves inside, Escape closes it [ng-6]', async ({ page }) => {
 		await page.locator('#edit-profile').focus();
 		await page.keyboard.press('Enter');
