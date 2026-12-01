@@ -30,7 +30,7 @@ async function settled(page: Page, name: string) {
 				.evaluate(
 					(element) =>
 						element.getAnimations().length +
-						Number(element.hasAttribute('data-starting-style') || element.hasAttribute('data-enter')),
+						Number(element.hasAttribute('data-starting-style')),
 				),
 		)
 		.toBe(0);
