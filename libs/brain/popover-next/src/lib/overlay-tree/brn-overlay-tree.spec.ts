@@ -6,6 +6,7 @@ interface TestOverlay {
 	trigger: HTMLElement;
 	outside: BrnOutsidePress[];
 	escapes: number;
+	focusOuts: number;
 	unregister: () => void;
 }
 
@@ -18,7 +19,7 @@ function element(tag = 'div', parent: Element = document.body): HTMLElement {
 function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay'): TestOverlay {
 	const popup = element();
 	const trigger = element('button');
-	const result: TestOverlay = { popup, trigger, outside: [], escapes: 0, unregister: () => undefined };
+	const result: TestOverlay = { popup, trigger, outside: [], escapes: 0, focusOuts: 0, unregister: () => undefined };
 	result.unregister = tree.register({
 		elements: () => [popup, trigger],
 		onOutsidePress: (press) => {
@@ -28,6 +29,10 @@ function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay'): Te
 		onEscape: () => {
 			result.escapes++;
 			log.push(`${name} escape`);
+		},
+		onFocusOut: () => {
+			result.focusOuts++;
+			log.push(`${name} focus-out`);
 		},
 	});
 	return result;
@@ -48,6 +53,27 @@ describe('BrnOverlayTree', () => {
 	beforeEach(() => {
 		document.body.innerHTML = '';
 		tree = TestBed.inject(BrnOverlayTree);
+	});
+
+	describe('focus leaving', () => {
+		it('tells every overlay that does not hold the newly focused element, the top one first', () => {
+			const log: string[] = [];
+			const parent = overlay(tree, log, 'parent');
+			const child = overlay(tree, log, 'child');
+			element('button', child.popup).focus();
+			element('button', parent.popup).focus();
+			expect(log).toEqual(['child focus-out']);
+			element('button').focus();
+			expect(log).toEqual(['child focus-out', 'child focus-out', 'parent focus-out']);
+		});
+
+		it('ignores focus that moves during a pointer press', () => {
+			const a = overlay(tree);
+			const outside = element('button');
+			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			outside.focus();
+			expect(a.focusOuts).toBe(0);
+		});
 	});
 
 	describe('outside presses', () => {
@@ -111,7 +137,12 @@ describe('BrnOverlayTree', () => {
 			const outsideButton = document.createElement('button');
 			shadow.append(popup, outsideButton);
 			const outside: BrnOutsidePress[] = [];
-			tree.register({ elements: () => [popup], onOutsidePress: (p) => outside.push(p), onEscape: () => undefined });
+			tree.register({
+				elements: () => [popup],
+				onOutsidePress: (p) => outside.push(p),
+				onEscape: () => undefined,
+				onFocusOut: () => undefined,
+			});
 			press(popup);
 			expect(outside).toEqual([]);
 			press(outsideButton);

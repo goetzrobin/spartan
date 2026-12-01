@@ -1,6 +1,7 @@
 import { Directive, ElementRef, type OnDestroy, type OnInit, computed, inject, input } from '@angular/core';
 import { BrnPopover } from './brn-popover';
 import { BrnPopoverIds } from './brn-popover-ids';
+import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 
 @Directive({
@@ -15,13 +16,13 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 		'[attr.aria-modal]': '_popover.modal() === true ? "true" : null',
 		'[attr.data-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
+		'(keydown)': 'onKeyDown($event)',
 	},
 })
 export class BrnPopoverContent implements OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
-	private readonly _unregister = this._popover.parts.registerContent(
-		inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
-	);
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _unregister = this._popover.parts.registerContent(this._element);
 
 	protected readonly _labelledBy = computed(() =>
 		brnPopoverLabelledBy(this._popover.api.state(), this._popover.parts.titleId()),
@@ -29,6 +30,16 @@ export class BrnPopoverContent implements OnDestroy {
 
 	ngOnDestroy(): void {
 		this._unregister();
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.key !== 'Tab') return;
+		const inside = brnTabbables(this._element);
+		const edge = event.shiftKey ? inside[0] : inside.at(-1);
+		const active = this._element.ownerDocument.activeElement;
+		if (active !== this._element && active !== (edge ?? this._element)) return;
+		event.preventDefault();
+		this._popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-popup' : 'after-popup' });
 	}
 }
 

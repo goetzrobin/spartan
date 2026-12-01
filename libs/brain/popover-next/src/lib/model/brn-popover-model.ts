@@ -60,7 +60,8 @@ export type BrnPopoverEvent =
 	| { type: 'content-removed' }
 	| { type: 'destroyed' };
 
-export type BrnFocusTarget = 'popup-initial' | 'trigger' | 'before-open' | 'after-trigger' | 'before-trigger';
+export type BrnFocusTarget =
+	'popup-initial' | 'popup-first' | 'popup-last' | 'trigger' | 'before-open' | 'after-trigger' | 'before-trigger';
 
 export type BrnPopoverCommand =
 	| { type: 'mount-view' }

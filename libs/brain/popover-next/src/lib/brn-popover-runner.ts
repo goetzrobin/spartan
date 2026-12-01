@@ -1,9 +1,7 @@
 import { type Injector, afterNextRender } from '@angular/core';
-import type { BrnFocusTarget, BrnPopoverCommand, BrnTriggerId } from './model/brn-popover-model';
-import type { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
-
-const TABBABLE =
-	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+import { brnTabbables } from './brn-popover-tabbables';
+import type { BrnFocusTarget, BrnPopoverCommand, BrnPopoverInput, BrnTriggerId } from './model/brn-popover-model';
+import type { BrnOverlayRegistration, BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 
 export interface BrnPopoverRunnerHost {
 	readonly injector: Injector;
@@ -17,13 +15,26 @@ export interface BrnPopoverRunnerHost {
 	stopPositioning(): void;
 	onOutsidePress(onFocusable: boolean): void;
 	onEscape(): void;
+	onFocusOut(): void;
 	completeChange(open: boolean): void;
 }
 
-function tabbables(root: ParentNode): HTMLElement[] {
-	return Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter(
-		(element) => !element.closest('[hidden], [inert]'),
-	);
+type BrnPopupFocusTarget = 'popup-initial' | 'popup-first' | 'popup-last';
+
+function popupElement(content: HTMLElement, target: BrnPopupFocusTarget, input: BrnPopoverInput | null): HTMLElement {
+	const inside = brnTabbables(content);
+	switch (target) {
+		case 'popup-first': {
+			return inside[0] ?? content;
+		}
+		case 'popup-last': {
+			return inside.at(-1) ?? content;
+		}
+		case 'popup-initial': {
+			if (input === 'touch') return content;
+			return content.querySelector<HTMLElement>('[autofocus]') ?? inside[0] ?? content;
+		}
+	}
 }
 
 export class BrnPopoverRunner {
@@ -58,7 +69,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'focus': {
-				this._focus(command.target, command.trigger);
+				this._focus(command.target, command.trigger, command.input);
 				return;
 			}
 			case 'lock-scroll': {
@@ -82,8 +93,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'leave-tree': {
-				this._leaveTree?.();
-				this._leaveTree = null;
+				this._leave();
 				return;
 			}
 			case 'emit-change-complete': {
@@ -103,9 +113,14 @@ export class BrnPopoverRunner {
 		if (content !== null) content.hidden = hidden;
 	}
 
+	private _leave(): void {
+		this._leaveTree?.();
+		this._leaveTree = null;
+	}
+
 	private _enterTree(): void {
 		if (this._leaveTree !== null) return;
-		this._leaveTree = this._host.tree.register({
+		const registration: BrnOverlayRegistration = {
 			elements: () => {
 				const content = this._host.content();
 				const trigger = this._host.triggerElement(null);
@@ -117,7 +132,11 @@ export class BrnPopoverRunner {
 			onEscape: () => {
 				this._host.onEscape();
 			},
-		});
+			onFocusOut: () => {
+				this._host.onFocusOut();
+			},
+		};
+		this._leaveTree = this._host.tree.register(registration);
 	}
 
 	private _lockScroll(): void {
@@ -133,25 +152,24 @@ export class BrnPopoverRunner {
 		this._scrollLocked = null;
 	}
 
-	private _focus(target: BrnFocusTarget, trigger: BrnTriggerId | null): void {
+	private _focus(target: BrnFocusTarget, trigger: BrnTriggerId | null, input: BrnPopoverInput | null): void {
 		afterNextRender(
 			{
 				write: () => {
-					this._focusNow(target, trigger);
+					this._focusNow(target, trigger, input);
 				},
 			},
 			{ injector: this._host.injector },
 		);
 	}
 
-	private _focusNow(target: BrnFocusTarget, trigger: BrnTriggerId | null): void {
+	private _focusNow(target: BrnFocusTarget, trigger: BrnTriggerId | null, input: BrnPopoverInput | null): void {
 		const triggerElement = this._host.triggerElement(trigger);
 		switch (target) {
-			case 'popup-initial': {
-				const content = this._host.content();
-				if (content === null) return;
-				const first = content.querySelector<HTMLElement>('[autofocus]') ?? tabbables(content)[0] ?? content;
-				first.focus();
+			case 'popup-initial':
+			case 'popup-first':
+			case 'popup-last': {
+				this._focusPopup(target, input);
 				return;
 			}
 			case 'trigger': {
@@ -170,17 +188,22 @@ export class BrnPopoverRunner {
 		}
 	}
 
+	private _focusPopup(target: BrnPopupFocusTarget, input: BrnPopoverInput | null): void {
+		const content = this._host.content();
+		if (content === null) return;
+		popupElement(content, target, input).focus({ preventScroll: true });
+	}
+
 	private _focusBeside(trigger: HTMLElement | null, step: 1 | -1): void {
 		if (trigger === null) return;
 		const content = this._host.content();
-		const order = tabbables(this._host.document).filter((element) => !content?.contains(element));
+		const order = brnTabbables(this._host.document).filter((element) => !content?.contains(element));
 		const index = order.indexOf(trigger);
 		order[index + step]?.focus();
 	}
 
 	destroy(): void {
-		this._leaveTree?.();
-		this._leaveTree = null;
+		this._leave();
 		this._unlockScroll();
 	}
 }

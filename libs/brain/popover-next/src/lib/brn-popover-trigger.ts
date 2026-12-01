@@ -82,9 +82,19 @@ export class BrnPopoverTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.key === 'Tab') {
+			this._tab(event);
+			return;
+		}
 		if (this._native || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
 		this._press('keyboard');
+	}
+
+	private _tab(event: KeyboardEvent): void {
+		if (!this._active()) return;
+		event.preventDefault();
+		this._popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
 	}
 
 	private _press(input: BrnPopoverInput): void {
