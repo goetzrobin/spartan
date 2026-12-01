@@ -31,10 +31,10 @@ module.exports = [
 		},
 	},
 	{
-		// Test pages are generated from the Storybook stories (tools/verify/story-to-test-pages.mjs)
+		// Test pages are generated from the stories in apps/ui-stories (tools/verify/story-to-test-pages.mjs)
 		// and keep the stories' code as it is: their selectors, their member names (which have to
-		// match the inputs they bind to) and their loosely typed args. Stories were never linted, so
-		// the naming and ordering rules of the docs app do not apply here. Template rules still do.
+		// match the inputs they bind to) and their loosely typed args. The stories turn the same rules
+		// off (apps/ui-stories/eslint.config.cjs), so they do not apply here. Template rules still do.
 		files: ['**/src/test-pages/**/*.ts'],
 		rules: {
 			'@angular-eslint/component-selector': 'off',

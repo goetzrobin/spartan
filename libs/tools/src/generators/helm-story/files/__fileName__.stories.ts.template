@@ -1,21 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/angular';
-import { moduleMetadata } from '@storybook/angular';
-import { <%= componentName %>, <%= componentImports %>} from '<%= importPath %>';
+import { <%= componentName %>, <%= componentImports %> } from '<%= importPath %>';
+import { defineStories, type Story } from '../src/story';
 
-export default {
+export default defineStories<<%= componentName %>>({
 	title: '<%= storyName %>',
 	component: <%= componentName %>,
-	tags: ['autodocs'],
-	decorators: [
-		moduleMetadata({
-			imports: [<%= componentImports %>],
-		}),
-	],
-} as Meta<<%= componentName %>>
+	imports: [<%= componentImports %>],
+});
 
-type Story = StoryObj<<%= componentName %>>;
-
-export const Default: Story = {
+export const Default: Story<<%= componentName %>> = {
 	render: () => ({
 		template: `
 

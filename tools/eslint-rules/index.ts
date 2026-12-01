@@ -8,6 +8,7 @@ import {
 	rule as componentTemplateLast,
 	RULE_NAME as componentTemplateLastName,
 } from './rules/component-directive-key-order';
+import { rule as storyFormat, RULE_NAME as storyFormatName } from './rules/story-format';
 
 /**
  * Import your custom workspace rules at the top of this file.
@@ -38,5 +39,6 @@ module.exports = {
 		[preferRxjsOperatorCompatName]: preferRxjsOperatorCompat,
 		[componentTemplateLastName]: componentTemplateLast,
 		[avoidComponentStylesName]: avoidComponentStyles,
+		[storyFormatName]: storyFormat,
 	},
 };

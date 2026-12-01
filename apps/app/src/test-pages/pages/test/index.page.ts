@@ -17,7 +17,7 @@ export const routeMeta: RouteMeta = {
 			<main class="space-y-6">
 				<h1 class="text-2xl font-bold">Test pages</h1>
 				<p class="text-muted-foreground text-sm">
-					Generated from the Storybook stories. The Playwright suite in apps/ui-e2e runs against these pages.
+					Generated from the stories in apps/ui-stories. The Playwright suite in apps/ui-e2e runs against these pages.
 				</p>
 
 				<section class="space-y-2">
