@@ -8,7 +8,7 @@ export interface BrnAnimationHost {
 	send(event: BrnPopoverEvent): void;
 }
 
-function afterAnimations(host: BrnAnimationHost, finished: 'enter-finished' | 'exit-finished'): void {
+function afterOwnAnimations(host: BrnAnimationHost, finished: 'enter-finished' | 'exit-finished'): void {
 	const running = host.content()?.getAnimations() ?? [];
 	void Promise.all(running.map((animation) => animation.finished)).then(
 		() => {
@@ -29,7 +29,7 @@ function startEnter(host: BrnAnimationHost, destroyRef: DestroyRef): void {
 		afterNextRender(
 			{
 				read: () => {
-					afterAnimations(host, 'enter-finished');
+					afterOwnAnimations(host, 'enter-finished');
 				},
 			},
 			{ injector: host.injector },
@@ -61,7 +61,7 @@ export function brnWatchAnimations(host: BrnAnimationHost, before: BrnPopoverSta
 			write: () => {
 				if (closing) {
 					holdExitEndState(host.content());
-					afterAnimations(host, 'exit-finished');
+					afterOwnAnimations(host, 'exit-finished');
 				} else {
 					releaseExitEndState(host.content());
 					startEnter(host, destroyRef);
