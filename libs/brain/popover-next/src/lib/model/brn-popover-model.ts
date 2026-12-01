@@ -56,6 +56,7 @@ export type BrnPopoverEvent =
 	| { type: 'enter-started' }
 	| { type: 'enter-finished' }
 	| { type: 'exit-finished' }
+	| { type: 'close-parts-changed' }
 	| { type: 'unmount' }
 	| { type: 'content-removed' }
 	| { type: 'destroyed' };
@@ -71,6 +72,8 @@ export type BrnPopoverCommand =
 	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; input: BrnPopoverInput | null }
 	| { type: 'lock-scroll' }
 	| { type: 'unlock-scroll' }
+	| { type: 'make-outside-inert' }
+	| { type: 'restore-outside' }
 	| { type: 'start-positioning'; anchor: BrnTriggerId | null }
 	| { type: 'stop-positioning' }
 	| { type: 'enter-tree' }

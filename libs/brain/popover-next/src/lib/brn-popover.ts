@@ -8,6 +8,7 @@ import {
 	type OnDestroy,
 	type OnInit,
 	type SimpleChanges,
+	afterNextRender,
 	booleanAttribute,
 	computed,
 	inject,
@@ -78,9 +79,23 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _zone = inject(NgZone);
 	private readonly _config = injectBrnPopoverConfig();
 	private readonly _layers = signal<readonly BrnPopoverLayer[]>([]);
-	public readonly parts = new BrnPopoverRegistry((trigger) => {
-		this.send({ type: 'trigger-removed', trigger });
-	});
+	public readonly parts = new BrnPopoverRegistry(
+		(trigger) => {
+			this.send({ type: 'trigger-removed', trigger });
+		},
+		() => {
+			afterNextRender(
+				{
+					write: () => {
+						this._zone.run(() => {
+							this.send({ type: 'close-parts-changed' });
+						});
+					},
+				},
+				{ injector: this._injector },
+			);
+		},
+	);
 	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, this._contextFor(false)));
 	private _settled = false;
 
