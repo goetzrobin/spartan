@@ -20,6 +20,10 @@ folder to make sure your development dependencies are up-to-date:
 pnpm install
 ```
 
+`pnpm install` also points git at the hooks in `.githooks/`: they lint each commit message with
+commitlint (the same check CI runs), keep the CLI templates in sync with helm, and run lint and
+format checks before a push.
+
 ### Running locally
 
 When working on UI primitives you most likely want to work with our storybook. To start storybook
@@ -254,6 +258,8 @@ The subject contains a succinct description of the change:
 
 Just as in the **subject**, use the imperative, present tense: "change" not "changed" nor "changes".
 The body should include the motivation for the change and contrast this with previous behavior.
+Keep issue references such as `#123` or `owner/repo#123` out of the body and put them in the
+**footer**: commitlint reads a body line with an issue reference as the start of the footer.
 
 ### Footer
 

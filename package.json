@@ -15,6 +15,7 @@
 		"generate-snippets": "npx nx generate @spartan-ng/tools:generate-primitive-snippets",
 		"lint": "nx run-many --target=lint --parallel",
 		"pre-manual-release": "pnpm run prepare-manual-release && pnpm run format && nx run tools:lint --fix",
+		"prepare": "git config core.hooksPath .githooks || exit 0",
 		"prepare-manual-release": "nx g @spartan-ng/tools:set-release-version && nx run-many --target=lint --parallel --fix && nx g @spartan-ng/tools:hlm-to-cli-generator",
 		"release": "pnpm run release-ui && pnpm run release-cli && pnpm run release-mcp",
 		"release-cli": "nx run-many --target=release --projects=tag:scope:cli --parallel=1",
