@@ -37,7 +37,7 @@ function pointerInput(event: PointerEvent): BrnPopoverInput {
 		'aria-haspopup': 'dialog',
 		'[attr.aria-expanded]': '_active()',
 		'[attr.data-pressed]': '_status() === "pressed" ? "" : null',
-		'[attr.aria-controls]': '_active() ? _popover.contentId : null',
+		'[attr.aria-controls]': '_active() ? _popover.contentId() : null',
 		'[attr.data-popup-open]': '_active() ? "" : null',
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',

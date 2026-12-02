@@ -13,6 +13,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		keepMounted: false,
 		scrollBehavior: 'reposition',
 		disabledTriggers: new Set(),
+		finalFocus: 'trigger',
 		...overrides,
 	};
 }

@@ -1,5 +1,6 @@
 import { Directive, ElementRef, type OnDestroy, type OnInit, computed, inject, input } from '@angular/core';
 import { BrnPopover } from './brn-popover';
+import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverLabelledBy } from './model/brn-popover-derived';
@@ -10,7 +11,7 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 	host: {
 		role: 'dialog',
 		tabindex: '-1',
-		'[id]': '_popover.contentId',
+		'[id]': '_popover.contentId()',
 		'[attr.aria-labelledby]': '_labelledBy()',
 		'[attr.aria-describedby]': '_popover.parts.descriptionId()',
 		'[attr.aria-modal]': '_popover.modal() === true ? "true" : null',
@@ -27,7 +28,10 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 export class BrnPopoverContent implements OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _unregister = this._popover.parts.registerContent(this._element);
+	public readonly id = input<string | undefined>(undefined);
+	private readonly _unregister = this._popover.parts.registerContent(this._element, this.id);
+	private readonly _release =
+		typeof MutationObserver === 'undefined' ? null : brnKeepFocusInside(this._element, () => this._popover.isOpen());
 
 	protected readonly _labelledBy = computed(() =>
 		brnPopoverLabelledBy(this._popover.api.state(), this._popover.parts.titleId()),
@@ -35,6 +39,7 @@ export class BrnPopoverContent implements OnDestroy {
 
 	ngOnDestroy(): void {
 		this._unregister();
+		this._release?.();
 	}
 
 	protected onPointerEnter(): void {

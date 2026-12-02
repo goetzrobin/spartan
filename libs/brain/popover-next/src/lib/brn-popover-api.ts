@@ -17,6 +17,9 @@ export interface BrnPopoverApi {
 	close(): void;
 }
 
+export type BrnFinalFocus =
+	boolean | HTMLElement | null | ((reason: BrnPopoverReason) => HTMLElement | boolean | null | undefined);
+
 export interface BrnPopoverChangeDetails {
 	readonly open: boolean;
 	readonly reason: BrnPopoverReason;

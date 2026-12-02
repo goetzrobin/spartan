@@ -86,19 +86,26 @@ export function openingCommands(
 	return commands;
 }
 
-function finalFocus(owner: BrnPopoverOwner): BrnPopoverCommand {
+function finalFocus(owner: BrnPopoverOwner, reason: BrnPopoverReason, context: BrnPopoverContext): BrnPopoverCommand[] {
+	if (context.finalFocus === 'none') return [];
+	if (context.finalFocus === 'custom') return [{ type: 'focus-final', reason, trigger: ownerTrigger(owner) }];
 	if (owner.kind === 'trigger') {
-		return { type: 'focus', target: 'trigger', trigger: owner.trigger, input: owner.input };
+		return [{ type: 'focus', target: 'trigger', trigger: owner.trigger, input: owner.input }];
 	}
-	return { type: 'focus', target: 'before-open', trigger: owner.trigger ?? owner.fallback, input: null };
+	return [{ type: 'focus', target: 'before-open', trigger: owner.trigger ?? owner.fallback, input: null }];
 }
 
-function focusCommand(owner: BrnPopoverOwner, focus: BrnCloseFocus): BrnPopoverCommand[] {
+function focusCommand(
+	owner: BrnPopoverOwner,
+	focus: BrnCloseFocus,
+	reason: BrnPopoverReason,
+	context: BrnPopoverContext,
+): BrnPopoverCommand[] {
 	if (focus === null) {
 		return [];
 	}
 	if (focus === 'final') {
-		return [finalFocus(owner)];
+		return finalFocus(owner, reason, context);
 	}
 	return [{ type: 'focus', target: focus, trigger: ownerTrigger(owner), input: ownerInput(owner) }];
 }
@@ -112,7 +119,7 @@ export function closeFrom(
 ): BrnPopoverStep {
 	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }];
 	if (brnModalApplies(state)) commands.push(...modalOff(context));
-	commands.push(...focusCommand(state.owner, focus));
+	commands.push(...focusCommand(state.owner, focus, reason, context));
 	return { state: { kind: 'closing', owner: state.owner, reason, held: false }, commands, request };
 }
 

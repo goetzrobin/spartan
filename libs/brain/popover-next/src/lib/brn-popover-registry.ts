@@ -1,4 +1,4 @@
-import { computed, signal } from '@angular/core';
+import { type Signal, computed, signal } from '@angular/core';
 import type { BrnTriggerId } from './model/brn-popover-model';
 
 export interface BrnPopoverPortalRef {
@@ -14,6 +14,7 @@ interface TriggerEntry {
 export class BrnPopoverRegistry {
 	private readonly _triggers = signal<ReadonlyMap<BrnTriggerId, TriggerEntry>>(new Map());
 	private readonly _content = signal<HTMLElement | null>(null);
+	private readonly _contentId = signal<Signal<string | undefined> | null>(null);
 	private readonly _titleId = signal<string | null>(null);
 	private readonly _descriptionId = signal<string | null>(null);
 	private readonly _closeParts = signal(0);
@@ -21,6 +22,7 @@ export class BrnPopoverRegistry {
 	private _portal: BrnPopoverPortalRef | null = null;
 
 	public readonly content = this._content.asReadonly();
+	public readonly ownContentId = computed(() => this._contentId()?.());
 	public readonly arrow = this._arrow.asReadonly();
 	public readonly titleId = this._titleId.asReadonly();
 	public readonly descriptionId = this._descriptionId.asReadonly();
@@ -69,10 +71,12 @@ export class BrnPopoverRegistry {
 		};
 	}
 
-	public registerContent(element: HTMLElement): () => void {
+	public registerContent(element: HTMLElement, id: Signal<string | undefined>): () => void {
 		this._content.set(element);
+		this._contentId.set(id);
 		return () => {
 			this._content.set(null);
+			this._contentId.set(null);
 		};
 	}
 

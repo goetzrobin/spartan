@@ -1,3 +1,4 @@
+import type { BrnFinalFocus } from './brn-popover-api';
 import type { BrnAlign, BrnSide } from './positioning/brn-placement';
 
 const sides: readonly BrnSide[] = ['top', 'right', 'bottom', 'left'];
@@ -40,3 +41,9 @@ function oneOf<Value extends string>(name: string, options: readonly Value[]): (
 
 export const brnSideInput = oneOf('side', sides);
 export const brnAlignInput = oneOf('align', aligns);
+
+export function brnFinalFocusMode(value: BrnFinalFocus): 'trigger' | 'custom' | 'none' {
+	if (value === true) return 'trigger';
+	if (value === false || value === null) return 'none';
+	return 'custom';
+}

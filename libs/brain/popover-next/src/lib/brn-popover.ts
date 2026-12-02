@@ -17,13 +17,19 @@ import {
 	signal,
 } from '@angular/core';
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
-import type { BrnPopoverApi, BrnPopoverChangeDetails, BrnPopoverSettingSignals } from './brn-popover-api';
+import type {
+	BrnFinalFocus,
+	BrnPopoverApi,
+	BrnPopoverChangeDetails,
+	BrnPopoverSettingSignals,
+} from './brn-popover-api';
 import { BrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
-import { brnAlignInput, brnPixels, brnPositivePixels, brnSideInput } from './brn-popover-inputs';
+import { brnAlignInput, brnFinalFocusMode, brnPixels, brnPositivePixels, brnSideInput } from './brn-popover-inputs';
 import { BrnPopoverPositioning } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
+import { brnDefaultContext } from './model/brn-popover-context';
 import { brnPopoverActiveTrigger, brnPopoverMounted } from './model/brn-popover-derived';
 import type {
 	BrnPopoverContext,
@@ -69,6 +75,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	});
 	public readonly modal = input<boolean | 'trap-focus'>(false);
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly finalFocus = input<BrnFinalFocus>(true);
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
 
 	public readonly openChange = output<boolean>();
@@ -76,7 +83,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly openChangeComplete = output<boolean>();
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	public readonly contentId = inject(BrnPopoverIds).next('content');
+	private readonly _generatedContentId = inject(BrnPopoverIds).next('content');
+	public readonly contentId = computed(() => this.parts.ownContentId() ?? this._generatedContentId);
 
 	private readonly _injector = inject(Injector);
 	private readonly _destroyRef = inject(DestroyRef);
@@ -96,7 +104,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			});
 		},
 	);
-	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, this._contextFor(false)));
+	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, brnDefaultContext(false)));
 	private _settled = false;
 
 	private readonly _fromTemplate: { readonly [Key in BrnPopoverSetting]: () => BrnPopoverSettings[Key] | undefined } = {
@@ -144,6 +152,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		content: () => this.parts.content(),
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
 		triggerElements: () => this.parts.triggerElements(),
+		finalFocus: () => this.finalFocus(),
 		mountView: () => {
 			this.parts.portal()?.mount(() => {
 				this.api.close();
@@ -254,26 +263,15 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		return computed(() => brnResolveSetting(key, this._config, this._layers(), this._fromTemplate[key]()));
 	}
 
-	private _contextFor(controlled: boolean): BrnPopoverContext {
-		return {
-			controlled,
-			triggerId: null,
-			modal: false,
-			closePart: false,
-			keepMounted: false,
-			scrollBehavior: 'reposition',
-			disabledTriggers: new Set(),
-		};
-	}
-
 	private _context(): BrnPopoverContext {
 		return {
-			...this._contextFor(this.open() !== undefined),
+			...brnDefaultContext(this.open() !== undefined),
 			modal: this.modal(),
 			closePart: this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),
 			scrollBehavior: this._settings.scrollBehavior(),
 			disabledTriggers: this.parts.disabledTriggers(),
+			finalFocus: brnFinalFocusMode(this.finalFocus()),
 		};
 	}
 

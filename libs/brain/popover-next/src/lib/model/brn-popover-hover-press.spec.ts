@@ -14,6 +14,7 @@ const context: BrnPopoverContext = {
 	keepMounted: false,
 	scrollBehavior: 'reposition',
 	disabledTriggers: new Set(),
+	finalFocus: 'trigger',
 };
 
 const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({ type: 'hover-enter', trigger, delay });
