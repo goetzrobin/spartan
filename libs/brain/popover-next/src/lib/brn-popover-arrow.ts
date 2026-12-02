@@ -1,5 +1,5 @@
 import { Directive, ElementRef, type OnDestroy, inject } from '@angular/core';
-import { BrnPopover } from './brn-popover';
+import { injectBrnPopoverParent } from './brn-popover-parent';
 
 @Directive({
 	selector: '[brnPopoverArrow]',
@@ -7,7 +7,7 @@ import { BrnPopover } from './brn-popover';
 	host: { 'aria-hidden': 'true' },
 })
 export class BrnPopoverArrow implements OnDestroy {
-	private readonly _unregister = inject(BrnPopover).parts.registerArrow(
+	private readonly _unregister = injectBrnPopoverParent('brnPopoverArrow').parts.registerArrow(
 		inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
 	);
 

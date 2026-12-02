@@ -1,6 +1,6 @@
 import { ElementRef, Injector, inject, runInInjectionContext } from '@angular/core';
-import { BrnPopover } from './brn-popover';
 import type { BrnPopoverApi } from './brn-popover-api';
+import { injectBrnPopoverParent } from './brn-popover-parent';
 import type { BrnPopoverOptions, BrnPopoverSetting } from './settings/brn-popover-settings';
 
 export interface InjectBrnPopoverConfig {
@@ -20,7 +20,7 @@ function currentInjector(): Injector {
 export function injectBrnPopover(options?: BrnPopoverOptions, config: InjectBrnPopoverConfig = {}): BrnPopoverApi {
 	const injector = config.injector ?? currentInjector();
 	return runInInjectionContext(injector, () => {
-		const popover = inject(BrnPopover);
+		const popover = injectBrnPopoverParent('injectBrnPopover()');
 		if (options === undefined && config.overridable === undefined) return popover.api;
 		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 		popover.addLayer(

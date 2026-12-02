@@ -1,17 +1,19 @@
 import {
-	Directive,
-	ElementRef,
-	type OnDestroy,
-	type OnInit,
 	booleanAttribute,
 	computed,
+	Directive,
+	ElementRef,
 	inject,
 	input,
-	numberAttribute,
+	type OnChanges,
+	type OnDestroy,
+	type OnInit,
 	signal,
+	type SimpleChanges,
 } from '@angular/core';
-import { BrnPopover } from './brn-popover';
 import { BrnPopoverIds } from './brn-popover-ids';
+import { brnMilliseconds } from './brn-popover-inputs';
+import { injectBrnPopoverParent } from './brn-popover-parent';
 import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
 import { type BrnPopoverInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 
@@ -51,14 +53,14 @@ function pointerInput(event: PointerEvent): BrnPopoverInput {
 		'(pointermove)': 'onPointerMove($event)',
 	},
 })
-export class BrnPopoverTrigger implements OnInit, OnDestroy {
+export class BrnPopoverTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly openOnHover = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly delay = input<number, unknown>(300, { transform: numberAttribute });
-	public readonly closeDelay = input<number, unknown>(0, { transform: numberAttribute });
+	public readonly delay = input<number, unknown>(300, { transform: brnMilliseconds('delay', 300) });
+	public readonly closeDelay = input<number, unknown>(0, { transform: brnMilliseconds('closeDelay', 0) });
 
-	protected readonly _popover = inject(BrnPopover);
+	protected readonly _popover = injectBrnPopoverParent('brnPopoverTrigger');
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
@@ -77,6 +79,13 @@ export class BrnPopoverTrigger implements OnInit, OnDestroy {
 		return id === null ? 'inactive' : brnPopoverTriggerStatus(this._popover.api.state(), id);
 	});
 	protected readonly _active = computed(() => this._status() !== 'inactive');
+
+	ngOnChanges(changes: SimpleChanges<BrnPopoverTrigger>): void {
+		if (changes.id === undefined || changes.id.firstChange) return;
+		throw new Error(
+			`BrnPopover: a trigger's id cannot change once it is set, got "${String(changes.id.currentValue)}".`,
+		);
+	}
 
 	ngOnInit(): void {
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);

@@ -25,7 +25,14 @@ import type {
 } from './brn-popover-api';
 import { BrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
-import { brnAlignInput, brnFinalFocusMode, brnPixels, brnPositivePixels, brnSideInput } from './brn-popover-inputs';
+import {
+	brnAlignInput,
+	brnFinalFocusMode,
+	brnModalInput,
+	brnPixels,
+	brnPositivePixels,
+	brnSideInput,
+} from './brn-popover-inputs';
 import { BrnPopoverPositioning } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
@@ -73,7 +80,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly collisionPadding = input<number | undefined, unknown>(undefined, {
 		transform: brnPositivePixels('collisionPadding'),
 	});
-	public readonly modal = input<boolean | 'trap-focus'>(false);
+	public readonly modal = input<boolean | 'trap-focus', unknown>(false, { transform: brnModalInput });
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly finalFocus = input<BrnFinalFocus>(true);
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);

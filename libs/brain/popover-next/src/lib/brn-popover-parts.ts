@@ -1,7 +1,7 @@
 import { Directive, ElementRef, type OnDestroy, type OnInit, computed, inject, input } from '@angular/core';
-import { BrnPopover } from './brn-popover';
 import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
+import { injectBrnPopoverParent } from './brn-popover-parent';
 import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 
@@ -26,7 +26,7 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 	},
 })
 export class BrnPopoverContent implements OnDestroy {
-	protected readonly _popover = inject(BrnPopover);
+	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	public readonly id = input<string | undefined>(undefined);
 	private readonly _unregister = this._popover.parts.registerContent(this._element, this.id);
@@ -72,7 +72,7 @@ export class BrnPopoverContent implements OnDestroy {
 	host: { '(click)': 'close()' },
 })
 export class BrnPopoverClose implements OnInit, OnDestroy {
-	private readonly _popover = inject(BrnPopover);
+	private readonly _popover = injectBrnPopoverParent('brnPopoverClose');
 	private _unregister: (() => void) | null = null;
 
 	ngOnInit(): void {
@@ -96,7 +96,7 @@ export class BrnPopoverClose implements OnInit, OnDestroy {
 export class BrnPopoverTitle implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 
-	private readonly _popover = inject(BrnPopover);
+	private readonly _popover = injectBrnPopoverParent('brnPopoverTitle');
 	private readonly _generatedId = inject(BrnPopoverIds).next('title');
 	private _unregister: (() => void) | null = null;
 
@@ -119,7 +119,7 @@ export class BrnPopoverTitle implements OnInit, OnDestroy {
 export class BrnPopoverDescription implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 
-	private readonly _popover = inject(BrnPopover);
+	private readonly _popover = injectBrnPopoverParent('brnPopoverDescription');
 	private readonly _generatedId = inject(BrnPopoverIds).next('description');
 	private _unregister: (() => void) | null = null;
 

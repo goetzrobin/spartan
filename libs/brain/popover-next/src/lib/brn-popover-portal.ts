@@ -9,8 +9,8 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { BrnPopover } from './brn-popover';
 import type { BrnPopoverPortalContext } from './brn-popover-api';
+import { injectBrnPopoverParent } from './brn-popover-parent';
 import type { BrnPopoverPortalRef } from './brn-popover-registry';
 
 @Directive({ selector: '[brnPopoverPortal]' })
@@ -20,7 +20,7 @@ export class BrnPopoverPortal<TContext extends object = object> implements OnIni
 	private readonly _template = inject<TemplateRef<BrnPopoverPortalContext<TContext>>>(TemplateRef);
 	private readonly _container = inject(ViewContainerRef);
 	private readonly _document = inject(DOCUMENT);
-	private readonly _popover = inject(BrnPopover);
+	private readonly _popover = injectBrnPopoverParent('*brnPopoverPortal');
 	private _view: EmbeddedViewRef<BrnPopoverPortalContext<TContext>> | null = null;
 	private _unregister: (() => void) | null = null;
 

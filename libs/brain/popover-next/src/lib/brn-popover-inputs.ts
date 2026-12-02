@@ -39,6 +39,22 @@ function oneOf<Value extends string>(name: string, options: readonly Value[]): (
 	};
 }
 
+export function brnMilliseconds(name: string, fallback: number): (value: unknown) => number {
+	return (value) => {
+		if (value === undefined || value === null || value === '') return fallback;
+		const number = typeof value === 'number' ? value : Number(value);
+		if (!Number.isFinite(number) || number < 0) {
+			throw new Error(`BrnPopover: ${name} must be 0 or more milliseconds, got "${String(value)}".`);
+		}
+		return number;
+	};
+}
+
+export function brnModalInput(value: unknown): boolean | 'trap-focus' {
+	if (value === true || value === false || value === 'trap-focus') return value;
+	throw new Error(`BrnPopover: modal must be one of true, false, trap-focus, got "${String(value)}".`);
+}
+
 export const brnSideInput = oneOf('side', sides);
 export const brnAlignInput = oneOf('align', aligns);
 
