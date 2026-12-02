@@ -102,7 +102,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover payload (%s)', (_mode, provid
 		expect(expanded('grace')).toBe(true);
 	});
 
-	it('handle.open(id) opens with that trigger payload, handle.close() closes [detached-conformance-11]', async () => {
+	it('handle.open(id) opens with that trigger payload, handle.close() closes and keeps the last payload [detached-conformance-11]', async () => {
 		const fixture = await create();
 		const { editor } = fixture.componentInstance;
 		editor.open('grace');
@@ -110,7 +110,8 @@ describe.each(brnChangeDetectionModes)('BrnPopover payload (%s)', (_mode, provid
 		expect(text('name')).toBe('Grace');
 		editor.close();
 		await settle(fixture);
-		expect(editor.payload()).toBeNull();
+		expect(editor.isOpen()).toBe(false);
+		expect(editor.payload()).toBe(fixture.componentInstance.grace);
 	});
 
 	it('defaultTriggerId opens with that trigger payload [detached-conformance-7]', async () => {

@@ -1,4 +1,4 @@
-import { type Signal, computed, isDevMode, signal } from '@angular/core';
+import { type Signal, computed, isDevMode, linkedSignal, signal } from '@angular/core';
 import type { BrnHoverGlue } from './brn-popover-hover';
 import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
 import {
@@ -33,9 +33,14 @@ export class BrnPopoverHandle<Payload = unknown> {
 		return target === null ? null : brnPopoverActiveTrigger(target.api.state());
 	});
 	public readonly triggerId: Signal<string | null> = this._active;
-	public readonly payload = computed(() => {
+	private readonly _activeEntry = computed(() => {
 		const active = this._active();
-		return (active === null ? undefined : this._triggers().get(active)?.payload()) ?? null;
+		const entry = active === null ? undefined : this._triggers().get(active);
+		return entry === undefined ? null : { payload: entry.payload() ?? null };
+	});
+	public readonly payload: Signal<Payload | null> = linkedSignal<{ payload: Payload | null } | null, Payload | null>({
+		source: this._activeEntry,
+		computation: (shown, previous) => (shown === null ? (previous?.value ?? null) : shown.payload),
 	});
 
 	public open(triggerId: string): void {
