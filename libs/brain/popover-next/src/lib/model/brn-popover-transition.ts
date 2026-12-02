@@ -10,6 +10,7 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
+import { brnRenameTrigger } from './brn-popover-rename';
 import {
 	brnModalApplies,
 	brnTrapsFocus,
@@ -41,6 +42,7 @@ export function initialBrnPopoverState(open: boolean, context: BrnPopoverContext
 }
 
 function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPopoverContext): BrnPopoverStep {
+	if (event.type === 'trigger-renamed') return brnRenameTrigger(state, event.from, event.to, context);
 	switch (state.kind) {
 		case 'closed': {
 			return fromClosed(state, event, context);

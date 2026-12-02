@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { BrnPopover, createBrnPopoverHandle } from '@spartan-ng/brain/popover-next';
@@ -93,6 +93,53 @@ export default defineStories<BrnPopover>({
 	},
 	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, HlmTooltip],
 });
+
+const recycledRows = ['Ada', 'Grace', 'Linus', 'Margaret', 'Alan', 'Barbara', 'Dennis', 'Frances'];
+
+@Component({
+	selector: 'popover-next-recycled-rows',
+	imports: [HlmPopoverImports, HlmButton],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div id="rows-viewport" class="h-40 w-56 overflow-auto rounded-md border" (scroll)="follow($event)">
+			<div class="relative" [style.height.px]="rowCount * 40">
+				<div class="absolute inset-x-0 flex flex-col" [style.top.px]="offset() * 40">
+					@for (name of visible(); track $index) {
+						<button
+							hlmPopoverTrigger
+							hlmBtn
+							variant="ghost"
+							class="h-10 justify-start rounded-none"
+							[handle]="rows"
+							[payload]="name"
+							[id]="'row-' + name"
+							[attr.data-slot]="$index"
+						>
+							Edit {{ name }}
+						</button>
+					}
+				</div>
+			</div>
+		</div>
+		<hlm-popover [handle]="rows" [triggerRenamed]="mode()">
+			<hlm-popover-content class="w-56" *hlmPopoverPortal="let ctx; handle: rows">
+				<p id="row-content" class="text-sm">Editing {{ ctx.payload }}</p>
+			</hlm-popover-content>
+		</hlm-popover>
+	`,
+})
+class PopoverNextRecycledRows {
+	public readonly mode = input<'follow' | 'close'>('follow');
+	protected readonly rowCount = recycledRows.length;
+	protected readonly rows = createBrnPopoverHandle<string>();
+	protected readonly offset = signal(0);
+	protected readonly visible = computed(() => recycledRows.slice(this.offset(), this.offset() + 4));
+
+	protected follow(event: Event): void {
+		const top = event.target instanceof HTMLElement ? event.target.scrollTop : 0;
+		this.offset.set(Math.min(Math.floor(top / 40), recycledRows.length - 4));
+	}
+}
 
 export const Default: Story<BrnPopover> = {
 	render: ({ ...args }) => ({
@@ -341,5 +388,25 @@ export const DetachedTriggers: Story<BrnPopover> = {
       </hlm-popover-content>
     </hlm-popover>
     `,
+	}),
+};
+
+/**
+ * Four buttons show a window of eight rows and are reused as you scroll the box, the way a virtual
+ * list reuses them, so each button's id changes. Open a row, then scroll: the popup stays on the
+ * button and shows its new row.
+ */
+export const RecycledRowsFollow: Story<BrnPopover> = {
+	imports: [PopoverNextRecycledRows],
+	render: () => ({
+		template: `<div class='flex justify-center py-20'><popover-next-recycled-rows mode='follow' /></div>`,
+	}),
+};
+
+/** Same rows, but scrolling closes the popup when its button moves to another row. */
+export const RecycledRowsClose: Story<BrnPopover> = {
+	imports: [PopoverNextRecycledRows],
+	render: () => ({
+		template: `<div class='flex justify-center py-20'><popover-next-recycled-rows mode='close' /></div>`,
 	}),
 };

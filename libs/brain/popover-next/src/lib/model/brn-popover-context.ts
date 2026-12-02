@@ -4,6 +4,7 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 	return {
 		controlled,
 		triggerId: null,
+		triggerRenamed: 'follow',
 		modal: false,
 		closePart: false,
 		keepMounted: false,

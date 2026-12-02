@@ -77,6 +77,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
 	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
 	public readonly anchor = input<HTMLElement | null | undefined>(undefined);
+	public readonly triggerRenamed = input<'follow' | 'close'>('follow');
 
 	public readonly openChange = output<boolean>();
 	public readonly openChangeDetails = output<BrnPopoverChangeDetails>();
@@ -268,6 +269,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		return {
 			...brnDefaultContext(this.open() !== undefined),
 			triggerId: this._controlledTrigger(),
+			triggerRenamed: this.triggerRenamed(),
 			modal: this.modal(),
 			closePart: this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),

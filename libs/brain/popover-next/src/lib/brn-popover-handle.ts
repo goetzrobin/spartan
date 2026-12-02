@@ -24,6 +24,8 @@ export interface BrnHandleTrigger<Payload> {
 export class BrnPopoverHandle<Payload = unknown> {
 	private readonly _triggers = signal<ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>>(new Map());
 	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
+	private readonly _renames = new Map<BrnHandleTrigger<Payload>, BrnTriggerId>();
+	private _beforeRenames: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>> | null = null;
 
 	public readonly triggers = this._triggers.asReadonly();
 	public readonly target = computed(() => this._attached().at(-1) ?? null);
@@ -58,16 +60,53 @@ export class BrnPopoverHandle<Payload = unknown> {
 	}
 
 	public registerTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): () => void {
-		if (this._triggers().has(id)) throw new Error(`BrnPopover: two triggers use the id "${id}".`);
 		this._triggers.update((triggers) => new Map(triggers).set(id, trigger));
 		return () => {
-			this._triggers.update((triggers) => {
-				const next = new Map(triggers);
-				next.delete(id);
-				return next;
-			});
-			this.target()?.send({ type: 'trigger-removed', trigger: id });
+			this._unregister(id, trigger);
 		};
+	}
+
+	public renameTrigger(from: BrnTriggerId, to: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): () => void {
+		if (from === to)
+			return () => {
+				this._unregister(to, trigger);
+			};
+		if (this._beforeRenames === null) {
+			this._beforeRenames = this._triggers();
+			queueMicrotask(() => {
+				this._reportRenames();
+			});
+		}
+		this._renames.set(trigger, to);
+		this._triggers.update((triggers) => {
+			const next = new Map(triggers);
+			if (next.get(from) === trigger) next.delete(from);
+			return next.set(to, trigger);
+		});
+		return () => {
+			this._unregister(to, trigger);
+		};
+	}
+
+	private _reportRenames(): void {
+		const active = this._active();
+		const entry = active === null ? undefined : this._beforeRenames?.get(active);
+		const to = entry === undefined ? undefined : this._renames.get(entry);
+		this._beforeRenames = null;
+		this._renames.clear();
+		if (active !== null && to !== undefined && to !== active) {
+			this.target()?.send({ type: 'trigger-renamed', from: active, to });
+		}
+	}
+
+	private _unregister(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): void {
+		if (this._triggers().get(id) !== trigger) return;
+		this._triggers.update((triggers) => {
+			const next = new Map(triggers);
+			next.delete(id);
+			return next;
+		});
+		this.target()?.send({ type: 'trigger-removed', trigger: id });
 	}
 
 	private _targetFor(action: string): BrnHandleTarget | null {

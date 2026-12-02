@@ -56,6 +56,7 @@ export type BrnPopoverEvent =
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
+	| { type: 'trigger-renamed'; from: BrnTriggerId; to: BrnTriggerId }
 	| { type: 'program-open'; trigger: BrnTriggerId | null }
 	| { type: 'program-close' }
 	| { type: 'open-input'; open: boolean }
@@ -107,6 +108,7 @@ export interface BrnPopoverChange {
 export interface BrnPopoverContext {
 	controlled: boolean;
 	triggerId: BrnTriggerId | null;
+	triggerRenamed: 'follow' | 'close';
 	modal: boolean | 'trap-focus';
 	closePart: boolean;
 	keepMounted: boolean;
