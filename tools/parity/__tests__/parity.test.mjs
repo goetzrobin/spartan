@@ -35,6 +35,7 @@ describe('parity scoreboard', () => {
 		assert.equal(layerOf('libs/brain/popover-next/src/lib/model/x.spec.ts'), 'model');
 		assert.equal(layerOf('libs/brain/popover-next/src/lib/overlay-tree/x.spec.ts'), 'tree');
 		assert.equal(layerOf('apps/ui-e2e/src/popover-next/x.spec.ts'), 'browser');
+		assert.equal(layerOf('libs/brain/popover-next/src/lib/x.server.spec.ts'), 'server');
 	});
 
 	it('counts a trace as done only when every layer it needs has a test', () => {

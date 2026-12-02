@@ -69,6 +69,7 @@ module.exports = [
 						'{projectRoot}/eslint.config.{js,cjs,mjs}',
 						'{projectRoot}/vite.config.{ts,mts}',
 						'{projectRoot}/**/test-setup.ts',
+						'{projectRoot}/**/test-setup.server.ts',
 						'{projectRoot}/src/testing/**/*.ts',
 						'{projectRoot}/**/*.spec.ts',
 						'{projectRoot}/**/*.stories.ts',

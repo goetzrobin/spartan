@@ -63,7 +63,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 			throw new Error('BrnPopover: the *brnPopoverPortal template must have one top-level element, the content.');
 		}
 		for (const node of view.rootNodes) {
-			if (node instanceof Node) this._document.body.append(node);
+			if (node instanceof Node) this._document.body.appendChild(node);
 		}
 		view.detectChanges();
 		this._view = view;

@@ -20,22 +20,41 @@ export default defineConfig(({ mode }) => ({
 	},
 	test: {
 		globals: true,
-		setupFiles: ['src/test-setup.ts'],
-		include: ['**/*.spec.ts'],
 		reporters: ['default'],
-		// A few sonner specs assert real-timer toast lifetimes (durations of seconds). Running test
-		// files in parallel browser contexts starves those timers of CPU and skews the windows, so
-		// serialize file execution; the timing specs dominate runtime regardless of parallelism.
-		fileParallelism: false,
-		// Real-browser testing via Playwright/Chromium - jsdom cannot faithfully exercise layout,
-		// focus, pointer events or computed styles that these primitive specs rely on.
-		browser: {
-			enabled: true,
-			headless: true,
-			provider: playwright(),
-			isolate: true,
-			instances: [{ browser: 'chromium' }],
-		},
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: 'browser',
+					setupFiles: ['src/test-setup.ts'],
+					include: ['**/*.spec.ts'],
+					exclude: ['**/node_modules/**', '**/*.server.spec.ts'],
+					// A few sonner specs assert real-timer toast lifetimes (durations of seconds). Running test
+					// files in parallel browser contexts starves those timers of CPU and skews the windows, so
+					// serialize file execution; the timing specs dominate runtime regardless of parallelism.
+					fileParallelism: false,
+					// Real-browser testing via Playwright/Chromium - jsdom cannot faithfully exercise layout,
+					// focus, pointer events or computed styles that these primitive specs rely on.
+					browser: {
+						enabled: true,
+						headless: true,
+						provider: playwright(),
+						isolate: true,
+						instances: [{ browser: 'chromium' }],
+					},
+				},
+			},
+			{
+				extends: true,
+				test: {
+					// Server rendering runs in Node with Angular's own server platform, the way SSR runs in an app.
+					name: 'server',
+					environment: 'node',
+					setupFiles: ['src/test-setup.server.ts'],
+					include: ['**/*.server.spec.ts'],
+				},
+			},
+		],
 	},
 	define: {
 		'import.meta.vitest': mode !== 'production',

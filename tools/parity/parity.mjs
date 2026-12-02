@@ -55,6 +55,7 @@ export function parseTraces(markdown) {
 }
 
 export function layerOf(file) {
+	if (file.endsWith('.server.spec.ts')) return 'server';
 	if (file.includes(`${path.sep}model${path.sep}`) || file.includes('/model/')) return 'model';
 	if (file.includes('overlay-tree')) return 'tree';
 	return 'browser';
@@ -79,7 +80,6 @@ export function collectTags(files, read = (file) => readFileSync(file, 'utf8')) 
 
 function satisfies(required, covered) {
 	if (required === 'unit') return covered.size > 0;
-	if (required === 'server') return false;
 	return covered.has(required);
 }
 
