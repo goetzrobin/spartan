@@ -8,6 +8,7 @@ import * as path from 'node:path';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { type Plugin, defineConfig } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import { docsMarkdown } from './src/utils/docs-markdown/docs-markdown-plugin';
 import { getPrerenderedRoutes } from './src/utils/prerender-routes';
 
 // https://vitejs.dev/config/
@@ -85,6 +86,11 @@ export default defineConfig(({ mode }) => {
 		},
 		plugins: [
 			tsconfigPaths(),
+			docsMarkdown({
+				pagesDir: path.resolve(__dirname, 'src/app/pages'),
+				dataDir: path.resolve(__dirname, 'src/public/data'),
+				siteUrl: 'https://www.spartan.ng',
+			}),
 			{
 				name: 'custom-url-and-date-replacer', // replaced @rollup/plugin-replace given compatibility issues with latest vite
 				transform(code, id) {
