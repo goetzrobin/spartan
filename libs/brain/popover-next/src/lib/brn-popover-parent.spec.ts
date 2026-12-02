@@ -46,8 +46,8 @@ class Children {}
 
 describe('BrnPopover parts outside a popover', () => {
 	it('a trigger without a popover throws a clear error [trigger-2]', () => {
-		expect(() => TestBed.createComponent(LoneTrigger)).toThrow(
-			'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover.',
+		expect(() => TestBed.createComponent(LoneTrigger).detectChanges()).toThrow(
+			'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover, or given a handle.',
 		);
 	});
 

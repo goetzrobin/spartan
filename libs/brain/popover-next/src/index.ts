@@ -7,6 +7,7 @@ import { BrnPopoverTrigger } from './lib/brn-popover-trigger';
 export { BrnPopover } from './lib/brn-popover';
 export type { BrnPopoverApi, BrnPopoverChangeDetails, BrnPopoverPortalContext } from './lib/brn-popover-api';
 export { BrnPopoverArrow } from './lib/brn-popover-arrow';
+export { BrnPopoverHandle, createBrnPopoverHandle } from './lib/brn-popover-handle';
 export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
 export { BrnPopoverPortal } from './lib/brn-popover-portal';
 export { BrnPopoverTrigger } from './lib/brn-popover-trigger';

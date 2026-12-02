@@ -543,6 +543,9 @@ export const routeMeta: RouteMeta = {
 						<li><a class="underline" href="/test/popover-next/close-on-scroll">popover-next--close-on-scroll</a></li>
 						<li><a class="underline" href="/test/popover-next/default">popover-next--default</a></li>
 						<li>
+							<a class="underline" href="/test/popover-next/detached-triggers">popover-next--detached-triggers</a>
+						</li>
+						<li>
 							<a class="underline" href="/test/popover-next/escape-with-tooltip">popover-next--escape-with-tooltip</a>
 						</li>
 						<li><a class="underline" href="/test/popover-next/hover">popover-next--hover</a></li>

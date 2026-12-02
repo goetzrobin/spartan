@@ -44,7 +44,7 @@ export function brnTrapsFocus(context: BrnPopoverContext): boolean {
 }
 
 export function brnModalApplies(state: BrnPopoverState): boolean {
-	return state.kind === 'open' && (state.hover === null || state.hover === 'stuck');
+	return state.kind === 'open' && (state.hover === null || state.hover === 'stuck' || state.hover === 'held');
 }
 
 export function modalOn(

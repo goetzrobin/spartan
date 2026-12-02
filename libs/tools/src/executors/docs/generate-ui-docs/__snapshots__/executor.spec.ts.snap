@@ -7865,6 +7865,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnScrollBehavior | undefined",
           },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
         ],
         "models": [],
         "outputs": [
@@ -7976,6 +7981,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "number",
           },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -8035,6 +8045,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "scrollBehavior",
             "required": false,
             "type": "BrnScrollBehavior | undefined",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
           },
         ],
         "models": [],
@@ -8141,6 +8156,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeDelay",
             "required": false,
             "type": "number",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
           },
         ],
         "models": [],

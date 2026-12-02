@@ -11,7 +11,9 @@ export function brnPopoverActiveTrigger(state: BrnPopoverState): BrnTriggerId | 
 
 export function brnPopoverTriggerStatus(state: BrnPopoverState, trigger: BrnTriggerId): BrnTriggerStatus {
 	if (brnPopoverActiveTrigger(state) !== trigger || state.kind !== 'open') return 'inactive';
-	if (state.hover !== null) return state.hover === 'stuck' ? 'open' : 'hovered';
+	if (state.hover === 'stuck') return 'pressed';
+	if (state.hover === 'held') return 'open';
+	if (state.hover !== null) return 'hovered';
 	return state.owner.kind === 'trigger' ? 'pressed' : 'open';
 }
 

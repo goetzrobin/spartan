@@ -40,6 +40,12 @@ function run(events: BrnPopoverEvent[]): { state: BrnPopoverState; steps: BrnPop
 }
 
 describe('BrnPopover model, presses on a hover trigger', () => {
+	it('a press inside a hover-opened popup keeps it open without marking the trigger pressed', () => {
+		const { state } = run([enter(), openTimer(), { type: 'popup-press' }]);
+		expect(state).toMatchObject({ kind: 'open', hover: 'held' });
+		expect(brnPopoverTriggerStatus(state, T1)).toBe('open');
+	});
+
 	it('a patient click closes, and leaving afterwards changes nothing [trigger-12]', () => {
 		const { state, steps } = run([enter(), openTimer(), patient, press(), leave]);
 		expect(steps[3]?.state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
@@ -76,8 +82,8 @@ describe('BrnPopover model, trigger style hooks', () => {
 		expect(brnPopoverTriggerStatus(run([enter(), openTimer()]).state, T1)).toBe('hovered');
 	});
 
-	it('hover then click with delay 0 keeps it open, not pressed [trigger-10]', () => {
-		expect(brnPopoverTriggerStatus(run([enter(T1, 0), openTimer(), press()]).state, T1)).toBe('open');
+	it('hover then click with delay 0 keeps it open and marks the trigger pressed [trigger-10]', () => {
+		expect(brnPopoverTriggerStatus(run([enter(T1, 0), openTimer(), press()]).state, T1)).toBe('pressed');
 	});
 
 	it('hover then click before the delay opens it pressed [trigger-11]', () => {

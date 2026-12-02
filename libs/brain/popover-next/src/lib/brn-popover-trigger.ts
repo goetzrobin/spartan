@@ -11,9 +11,10 @@ import {
 	signal,
 	type SimpleChanges,
 } from '@angular/core';
+import { BrnPopover } from './brn-popover';
+import type { BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { brnMilliseconds } from './brn-popover-inputs';
-import { injectBrnPopoverParent } from './brn-popover-parent';
 import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
 import { type BrnPopoverInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 
@@ -39,7 +40,7 @@ function pointerInput(event: PointerEvent): BrnPopoverInput {
 		'aria-haspopup': 'dialog',
 		'[attr.aria-expanded]': '_active()',
 		'[attr.data-pressed]': '_status() === "pressed" ? "" : null',
-		'[attr.aria-controls]': '_active() ? _popover.contentId() : null',
+		'[attr.aria-controls]': '_active() ? _controls() : null',
 		'[attr.data-popup-open]': '_active() ? "" : null',
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
@@ -59,8 +60,12 @@ export class BrnPopoverTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly openOnHover = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly delay = input<number, unknown>(300, { transform: brnMilliseconds('delay', 300) });
 	public readonly closeDelay = input<number, unknown>(0, { transform: brnMilliseconds('closeDelay', 0) });
+	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
 
-	protected readonly _popover = injectBrnPopoverParent('brnPopoverTrigger');
+	private readonly _parent = inject(BrnPopover, { optional: true });
+	private readonly _owner = signal<BrnPopoverHandle | null>(null);
+	private readonly _popover = computed(() => this._owner()?.target() ?? null);
+	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
@@ -76,11 +81,15 @@ export class BrnPopoverTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
 	protected readonly _status = computed(() => {
 		const id = this._registered();
-		return id === null ? 'inactive' : brnPopoverTriggerStatus(this._popover.api.state(), id);
+		const popover = this._popover();
+		return id === null || popover === null ? 'inactive' : brnPopoverTriggerStatus(popover.api.state(), id);
 	});
 	protected readonly _active = computed(() => this._status() !== 'inactive');
 
 	ngOnChanges(changes: SimpleChanges<BrnPopoverTrigger>): void {
+		if (changes.handle !== undefined && !changes.handle.firstChange) {
+			throw new Error("BrnPopover: a trigger's handle cannot change once it is set.");
+		}
 		if (changes.id === undefined || changes.id.firstChange) return;
 		throw new Error(
 			`BrnPopover: a trigger's id cannot change once it is set, got "${String(changes.id.currentValue)}".`,
@@ -88,9 +97,16 @@ export class BrnPopoverTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	ngOnInit(): void {
+		const owner = this.handle() ?? this._parent?.owner();
+		if (owner === undefined) {
+			throw new Error(
+				'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover, or given a handle.',
+			);
+		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
+		this._owner.set(owner);
 		this._registered.set(id);
-		this._unregister = this._popover.parts.registerTrigger(id, this._element, () => this.disabled());
+		this._unregister = owner.registerTrigger(id, { element: this._element, disabled: () => this.disabled() });
 	}
 
 	ngOnDestroy(): void {
@@ -108,18 +124,18 @@ export class BrnPopoverTrigger implements OnChanges, OnInit, OnDestroy {
 	protected onPointerEnter(event: PointerEvent): void {
 		const trigger = this._registered();
 		if (trigger === null || !this.openOnHover() || event.pointerType !== 'mouse') return;
-		this._popover.hover.triggerEntered(trigger, this.delay(), this.closeDelay());
+		this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay());
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
 		const trigger = this._registered();
 		if (trigger === null || !this.openOnHover() || event.pointerType !== 'mouse') return;
-		this._popover.hover.triggerMoved(trigger, this.delay());
+		this._popover()?.hover.triggerMoved(trigger, this.delay());
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
 		if (!this.openOnHover() || event.pointerType !== 'mouse') return;
-		this._popover.hover.triggerLeft(this._element, event);
+		this._popover()?.hover.triggerLeft(this._element, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -135,12 +151,12 @@ export class BrnPopoverTrigger implements OnChanges, OnInit, OnDestroy {
 	private _tab(event: KeyboardEvent): void {
 		if (!this._active() || this._status() === 'hovered') return;
 		event.preventDefault();
-		this._popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
+		this._popover()?.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
 	}
 
 	private _press(input: BrnPopoverInput): void {
 		const trigger = this._registered();
 		if (trigger === null || this.disabled()) return;
-		this._popover.send({ type: 'trigger-press', trigger, input });
+		this._popover()?.send({ type: 'trigger-press', trigger, input });
 	}
 }

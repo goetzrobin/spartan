@@ -19,6 +19,7 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 				'modal',
 				'keepMounted',
 				'scrollBehavior',
+				'handle',
 			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
