@@ -269,6 +269,7 @@ const setups = [false, true].flatMap((controlled) =>
 			keepMounted,
 			scrollBehavior: 'reposition',
 			disabledTriggers: new Set(),
+			finalFocus: 'trigger',
 		})),
 	),
 );

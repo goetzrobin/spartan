@@ -83,6 +83,7 @@ export type BrnPopoverCommand =
 	| { type: 'hide-view' }
 	| { type: 'unmount-view' }
 	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; input: BrnPopoverInput | null }
+	| { type: 'focus-final'; reason: BrnPopoverReason; trigger: BrnTriggerId | null }
 	| { type: 'lock-scroll'; input: BrnPopoverInput | null }
 	| { type: 'unlock-scroll' }
 	| { type: 'show-backdrop'; cutout: BrnTriggerId | null }
@@ -111,6 +112,7 @@ export interface BrnPopoverContext {
 	keepMounted: boolean;
 	scrollBehavior: 'reposition' | 'block' | 'close';
 	disabledTriggers: ReadonlySet<BrnTriggerId>;
+	finalFocus: 'trigger' | 'custom' | 'none';
 }
 
 export interface BrnPopoverStep {

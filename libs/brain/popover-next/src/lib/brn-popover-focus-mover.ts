@@ -1,0 +1,109 @@
+import { type Injector, afterNextRender } from '@angular/core';
+import type { BrnFinalFocus } from './brn-popover-api';
+import { brnTabbables } from './brn-popover-tabbables';
+import type { BrnFocusTarget, BrnPopoverInput, BrnPopoverReason, BrnTriggerId } from './model/brn-popover-model';
+
+export interface BrnFocusHost {
+	readonly injector: Injector;
+	readonly document: Document;
+	content(): HTMLElement | null;
+	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
+	finalFocus(): BrnFinalFocus;
+}
+
+type BrnPopupFocusTarget = 'popup-initial' | 'popup-first' | 'popup-last';
+
+function popupElement(content: HTMLElement, target: BrnPopupFocusTarget, input: BrnPopoverInput | null): HTMLElement {
+	const inside = brnTabbables(content);
+	switch (target) {
+		case 'popup-first': {
+			return inside[0] ?? content;
+		}
+		case 'popup-last': {
+			return inside.at(-1) ?? content;
+		}
+		case 'popup-initial': {
+			if (input === 'touch') return content;
+			return content.querySelector<HTMLElement>('[autofocus]') ?? inside[0] ?? content;
+		}
+	}
+}
+
+export class BrnFocusMover {
+	private _beforeOpen: HTMLElement | null = null;
+
+	constructor(private readonly _host: BrnFocusHost) {}
+
+	remember(): void {
+		const active = this._host.document.activeElement;
+		this._beforeOpen = active instanceof HTMLElement ? active : null;
+	}
+
+	move(target: BrnFocusTarget, trigger: BrnTriggerId | null, input: BrnPopoverInput | null): void {
+		afterNextRender(
+			{
+				write: () => {
+					this._focusNow(target, trigger, input);
+				},
+			},
+			{ injector: this._host.injector },
+		);
+	}
+
+	moveFinal(reason: BrnPopoverReason, trigger: BrnTriggerId | null): void {
+		const value = this._host.finalFocus();
+		const target = typeof value === 'function' ? value(reason) : value;
+		if (target === true) {
+			this.move('trigger', trigger, null);
+			return;
+		}
+		if (!(target instanceof HTMLElement)) return;
+		afterNextRender(
+			{
+				write: () => {
+					target.focus();
+				},
+			},
+			{ injector: this._host.injector },
+		);
+	}
+
+	private _focusNow(target: BrnFocusTarget, trigger: BrnTriggerId | null, input: BrnPopoverInput | null): void {
+		const triggerElement = this._host.triggerElement(trigger);
+		switch (target) {
+			case 'popup-initial':
+			case 'popup-first':
+			case 'popup-last': {
+				this._focusPopup(target, input);
+				return;
+			}
+			case 'trigger': {
+				(triggerElement?.isConnected ? triggerElement : this._beforeOpen)?.focus();
+				return;
+			}
+			case 'before-open': {
+				(this._beforeOpen ?? triggerElement)?.focus();
+				return;
+			}
+			case 'after-trigger':
+			case 'before-trigger': {
+				this._focusBeside(triggerElement, target === 'after-trigger' ? 1 : -1);
+				return;
+			}
+		}
+	}
+
+	private _focusPopup(target: BrnPopupFocusTarget, input: BrnPopoverInput | null): void {
+		const content = this._host.content();
+		if (content === null) return;
+		popupElement(content, target, input).focus({ preventScroll: true });
+	}
+
+	private _focusBeside(trigger: HTMLElement | null, step: 1 | -1): void {
+		if (trigger === null) return;
+		const content = this._host.content();
+		const order = brnTabbables(this._host.document).filter((element) => !content?.contains(element));
+		const index = order.indexOf(trigger);
+		order[index + step]?.focus();
+	}
+}
