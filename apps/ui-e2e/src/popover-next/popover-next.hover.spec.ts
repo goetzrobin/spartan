@@ -55,9 +55,10 @@ test.describe('popover-next--hover', () => {
 
 	test('a click on the trigger keeps it open after the pointer leaves', async ({ page }) => {
 		const trigger = page.locator('#hover-trigger');
+		const { x, y } = await centre(trigger);
 		await hover(page, trigger);
 		await page.clock.runFor(350);
-		await trigger.click();
+		await page.mouse.click(x, y);
 		await page.mouse.move(5, 5, { steps: 4 });
 		await page.clock.runFor(500);
 		await expect(page.getByRole('dialog')).toBeVisible();
