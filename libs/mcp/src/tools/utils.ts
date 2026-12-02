@@ -288,7 +288,7 @@ function cleanCode(raw: string): string {
 /**
  * Generate an ID from code content for deduplication.
  */
-function generateCodeId(code: string): string {
+export function generateCodeId(code: string): string {
 	const hash = crypto.createHash('sha256').update(code).digest('hex').slice(0, 12);
 	return `${hash}-${code.length}`;
 }
