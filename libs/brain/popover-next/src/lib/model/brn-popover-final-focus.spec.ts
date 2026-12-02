@@ -64,4 +64,11 @@ describe('BrnPopover model, focus after close', () => {
 		const steps = run([press, { type: 'outside-press', onFocusable: false }]);
 		expect(focusOf(steps[1])).toEqual([{ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' }]);
 	});
+	it('keeps a trap-focus popup open on a press inside, and an outside press still closes it [root-46]', () => {
+		const trap = { ...brnDefaultContext(false), modal: 'trap-focus' as const };
+		const steps = run([press, { type: 'popup-press' }, { type: 'outside-press', onFocusable: false }], trap);
+		expect(steps[1]?.state.kind).toBe('open');
+		expect(steps[1]?.request).toBeNull();
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'outside-press', trigger: T1 });
+	});
 });
