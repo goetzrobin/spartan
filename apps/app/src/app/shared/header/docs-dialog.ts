@@ -92,8 +92,21 @@ const COPY_FEEDBACK_MS = 1500;
 	template: `
 		<button
 			hlmBtn
+			type="button"
+			size="icon-sm"
+			variant="ghost"
+			class="md:hidden"
+			aria-label="Search documentation"
+			aria-haspopup="dialog"
+			(click)="_open()"
+		>
+			<ng-icon name="lucideSearch" aria-hidden="true" />
+		</button>
+
+		<button
+			hlmBtn
 			variant="outline"
-			class="bg-input/30 border-input/30 text-muted-foreground hover:bg-input/50 hover:text-muted-foreground relative h-8 w-full justify-start gap-2 pl-2.5 font-normal shadow-none active:translate-y-px sm:pr-12 md:w-48 lg:w-60 xl:w-64"
+			class="bg-input/30 border-input/30 text-muted-foreground hover:bg-input/50 hover:text-muted-foreground relative hidden h-8 w-full justify-start gap-2 pl-2.5 font-normal shadow-none active:translate-y-px sm:pr-12 md:inline-flex md:w-48 lg:w-60 xl:w-64"
 			(click)="_open()"
 		>
 			<ng-icon name="lucideSearch" class="shrink-0 opacity-50" />
