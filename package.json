@@ -133,6 +133,7 @@
 		"@swc/core": "1.16.22",
 		"@tailwindcss/cli": "^4.3.5",
 		"@tailwindcss/postcss": "^4.3.5",
+		"@tanstack/angular-virtual": "6.1.17",
 		"@testing-library/angular": "^19.6.0",
 		"@testing-library/jest-dom": "^7.0.1",
 		"@testing-library/user-event": "^14.6.13",

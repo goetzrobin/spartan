@@ -1262,6 +1262,27 @@
 			"args": ["side", "align"]
 		},
 		{
+			"id": "popover-next--tanstack-keyed-by-position-close",
+			"route": "/test/popover-next/tanstack-keyed-by-position-close",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "TanstackKeyedByPositionClose",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--tanstack-keyed-by-position-follow",
+			"route": "/test/popover-next/tanstack-keyed-by-position-follow",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "TanstackKeyedByPositionFollow",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--tanstack-keyed-by-user",
+			"route": "/test/popover-next/tanstack-keyed-by-user",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "TanstackKeyedByUser",
+			"args": ["side", "align"]
+		},
+		{
 			"id": "popover-next--wide-centered-near-edge",
 			"route": "/test/popover-next/wide-centered-near-edge",
 			"source": "apps/ui-stories/stories/popover-next.stories.ts",
