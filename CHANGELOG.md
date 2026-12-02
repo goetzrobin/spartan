@@ -1,3 +1,7 @@
+## <small>1.11.2-beta.2 (2026-12-02)</small>
+
+- fix(select): keep Space in an open type-ahead search (#1849) ([5aeed95](https://github.com/spartan-ng/spartan/commit/5aeed95)), closes [#1849](https://github.com/spartan-ng/spartan/issues/1849) [#1766](https://github.com/spartan-ng/spartan/issues/1766)
+
 ## <small>1.11.2-beta.1 (2026-12-01)</small>
 
 - fix(date-picker): add missing numberOfMonths input to date range picker (#1924) ([94b0dec](https://github.com/spartan-ng/spartan/commit/94b0dec)), closes [#1924](https://github.com/spartan-ng/spartan/issues/1924)
