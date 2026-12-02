@@ -34,12 +34,13 @@ import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
 import { brnPopoverActiveTrigger, brnPopoverMounted } from './model/brn-popover-derived';
-import type {
-	BrnPopoverContext,
-	BrnPopoverEvent,
-	BrnPopoverReason,
-	BrnPopoverState,
-	BrnTriggerId,
+import {
+	type BrnPopoverContext,
+	type BrnPopoverEvent,
+	type BrnPopoverReason,
+	type BrnPopoverState,
+	type BrnTriggerId,
+	toBrnTriggerId,
 } from './model/brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
@@ -67,6 +68,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
 	});
 	public readonly defaultOpen = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly triggerId = input<string | null | undefined>(undefined);
+	public readonly defaultTriggerId = input<string | undefined>(undefined);
 	public readonly side = input<BrnSide | undefined, unknown>(undefined, { transform: brnSideInput });
 	public readonly align = input<BrnAlign | undefined, unknown>(undefined, { transform: brnAlignInput });
 	public readonly sideOffset = input<number | undefined, unknown>(undefined, { transform: brnPixels('sideOffset') });
@@ -109,6 +112,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	);
 	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, brnDefaultContext(false)));
 	private _settled = false;
+	private _initialTrigger: string | undefined = undefined;
 
 	private readonly _settings = brnSettingSignals(this._config, this._layers, {
 		side: this.side,
@@ -206,9 +210,13 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
 			throw new Error("BrnPopover: a popover's handle cannot change once it is set.");
 		}
-		if (changes.open === undefined || changes.open.firstChange) return;
 		const open = this.open();
-		if (open !== undefined) this.send({ type: 'open-input', open });
+		if (changes.open !== undefined && !changes.open.firstChange && open !== undefined) {
+			this.send({ type: 'open-input', open });
+		}
+		if (changes.triggerId !== undefined && !changes.triggerId.firstChange) {
+			this.send({ type: 'trigger-id-input', trigger: this._controlledTrigger() });
+		}
 	}
 
 	ngOnInit(): void {
@@ -222,7 +230,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		if (this.open() === true || this.defaultOpen()) {
 			queueMicrotask(() => {
 				this._zone.run(() => {
+					this._initialTrigger = this.defaultTriggerId();
 					this.send({ type: 'open-input', open: true });
+					this._initialTrigger = undefined;
 				});
 			});
 		}
@@ -258,6 +268,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private _context(): BrnPopoverContext {
 		return {
 			...brnDefaultContext(this.open() !== undefined),
+			triggerId: this._controlledTrigger(),
 			modal: this.modal(),
 			closePart: this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),
@@ -265,6 +276,11 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			disabledTriggers: this.parts.disabledTriggers(),
 			finalFocus: brnFinalFocusMode(this.finalFocus()),
 		};
+	}
+
+	private _controlledTrigger(): BrnTriggerId | null {
+		const id = this.triggerId() ?? this._initialTrigger;
+		return id === undefined ? null : toBrnTriggerId(id);
 	}
 
 	private _allowed(open: boolean, reason: BrnPopoverReason, trigger: BrnTriggerId | null): boolean {

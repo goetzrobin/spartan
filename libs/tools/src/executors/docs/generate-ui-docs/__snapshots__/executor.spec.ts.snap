@@ -7821,6 +7821,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
             "name": "side",
             "required": false,
             "type": "BrnSide | undefined",
@@ -7935,6 +7945,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "TContext | undefined",
           },
+          {
+            "name": "brnPopoverPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -7984,7 +7999,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "handle",
             "required": false,
-            "type": "BrnPopoverHandle | undefined",
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
           },
         ],
         "models": [],
@@ -8051,6 +8071,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnPopoverHandle | undefined",
           },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
         ],
         "models": [],
         "outputs": [
@@ -8111,6 +8141,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "TContext | undefined",
           },
+          {
+            "name": "hlmPopoverPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -8160,7 +8195,12 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "handle",
             "required": false,
-            "type": "BrnPopoverHandle | undefined",
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
           },
         ],
         "models": [],

@@ -90,4 +90,30 @@ describe('BrnPopover model, several triggers', () => {
 		expect(brnPopoverActiveTrigger(steps[0].state)).toBe(T2);
 		expect(steps[1].state.kind).toBe('closing');
 	});
+	it('a controlled triggerId marks that trigger active when the parent opens it [detached-conformance-6]', () => {
+		const context = { ...brnDefaultContext(true), triggerId: T2 };
+		const { state } = run([{ type: 'open-input', open: true }], context);
+		expect(brnPopoverActiveTrigger(state)).toBe(T2);
+		expect(brnPopoverTriggerStatus(state, T1)).toBe('inactive');
+	});
+
+	it('a default trigger id opens it on that trigger [detached-conformance-7]', () => {
+		const context = { ...brnDefaultContext(false), triggerId: T3 };
+		expect(brnPopoverActiveTrigger(initialBrnPopoverState(true, context))).toBe(T3);
+		const { state } = run([{ type: 'open-input', open: true }], context);
+		expect(brnPopoverActiveTrigger(state)).toBe(T3);
+	});
+
+	it('switching triggers changes the active trigger the payload is read from [detached-conformance-2]', () => {
+		const { steps } = run([press(T1), press(T2)]);
+		expect(brnPopoverActiveTrigger(steps[0].state)).toBe(T1);
+		expect(brnPopoverActiveTrigger(steps[1].state)).toBe(T2);
+		expect(steps[1].state.kind).toBe('open');
+	});
+
+	it('after a switch, the focus guards follow the new trigger and the close reports it [detached-23]', () => {
+		const { steps } = run([press(T1), press(T2), { type: 'focus-guard', guard: 'before-trigger' }]);
+		expect(brnPopoverTriggerStatus(steps[1].state, T1)).toBe('inactive');
+		expect(steps[2].request).toMatchObject({ open: false, trigger: T2 });
+	});
 });
