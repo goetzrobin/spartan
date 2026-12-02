@@ -525,6 +525,18 @@ describe('BrnPopover model', () => {
 			});
 		});
 
+		it('kept content still closing is reused on reopen, not inserted twice [ngp-31]', () => {
+			const ctx = context({ keepMounted: true });
+			const { steps } = run([press(T1), { type: 'escape-key' }, press(T1)], ctx);
+			expect(steps[1].state.kind).toBe('closing');
+			expect(steps[2].state.kind).toBe('open');
+			const views = steps[2].commands.filter(
+				(command) => command.type === 'mount-view' || command.type === 'show-view',
+			);
+			expect(views.length).toBeLessThanOrEqual(1);
+			expect(steps[2].commands.some((command) => command.type === 'mount-view')).toBe(false);
+		});
+
 		it('destroyed while open tears down silently and ignores later events [ngp-24, ngp-25, ngp-35]', () => {
 			const { steps } = run([
 				press(),

@@ -99,7 +99,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover handle and detached triggers 
 		expect(handle.triggerId()).toBeNull();
 	});
 
-	it('throws when opened with an id no trigger uses [detached-conformance-12]', async () => {
+	it('throws when opened with an id no trigger uses [detached-conformance-12, ng-20]', async () => {
 		const fixture = await create();
 		expect(() => fixture.componentInstance.handle.open('nope')).toThrow('BrnPopover: no trigger uses the id "nope".');
 	});
