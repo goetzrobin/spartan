@@ -91,6 +91,25 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(a.outside).toHaveLength(1);
 		});
 
+		it('reads the inside elements on every press, so a newly bound anchor counts as inside [ngp-39]', () => {
+			const popup = element();
+			const anchor = element();
+			let elements = [popup];
+			const outside: BrnOutsidePress[] = [];
+			const unregister = tree.register({
+				elements: () => elements,
+				onOutsidePress: (pressed) => outside.push(pressed),
+				onEscape: () => undefined,
+				onFocusOut: () => undefined,
+			});
+			press(anchor);
+			expect(outside).toHaveLength(1);
+			elements = [popup, anchor];
+			press(anchor);
+			expect(outside).toHaveLength(1);
+			unregister();
+		});
+
 		it('closes on the click, not on pointer down [root-37, root-38]', () => {
 			const a = overlay(tree);
 			element().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));

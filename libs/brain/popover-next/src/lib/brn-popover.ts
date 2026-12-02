@@ -33,7 +33,7 @@ import { BrnPopoverPositioning } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
-import { brnPopoverActiveTrigger, brnPopoverMounted } from './model/brn-popover-derived';
+import { brnPopoverActiveTrigger, brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived';
 import {
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
@@ -52,12 +52,6 @@ import {
 	brnCheckLayer,
 	injectBrnPopoverConfig,
 } from './settings/brn-popover-settings';
-
-function reasonOf(state: BrnPopoverState): BrnPopoverReason | null {
-	if (state.kind === 'closing') return state.reason;
-	if (state.kind === 'closed') return state.lastReason;
-	return null;
-}
 
 @Directive({
 	selector: '[brnPopover],brn-popover',
@@ -82,6 +76,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly finalFocus = input<BrnFinalFocus>(true);
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
 	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
+	public readonly anchor = input<HTMLElement | null | undefined>(undefined);
 
 	public readonly openChange = output<boolean>();
 	public readonly openChangeDetails = output<BrnPopoverChangeDetails>();
@@ -139,6 +134,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._settings,
 		this.parts.content,
 		this.parts.arrow,
+		this.anchor,
 	);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -147,7 +143,10 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		tree: inject(BrnOverlayTree),
 		content: () => this.parts.content(),
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
-		triggerElements: () => this.parts.triggerElements(),
+		triggerElements: () => {
+			const anchor = this.anchor();
+			return anchor ? [...this.parts.triggerElements(), anchor] : this.parts.triggerElements();
+		},
 		finalFocus: () => this.finalFocus(),
 		mountView: () => {
 			this.parts.portal()?.mount(() => {
@@ -195,7 +194,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly api: BrnPopoverApi = {
 		state: this._state.asReadonly(),
 		isOpen: this.isOpen,
-		reason: computed(() => reasonOf(this._state())),
+		reason: computed(() => brnPopoverReason(this._state())),
 		settings: this._settings,
 		placement: this._positioning.placement,
 		open: () => {
