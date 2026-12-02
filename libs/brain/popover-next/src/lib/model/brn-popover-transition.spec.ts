@@ -122,8 +122,9 @@ describe('BrnPopover model', () => {
 			expect(lastStep(steps).commands).toContainEqual({ type: 'unmount-view' });
 		});
 
-		it('defaultOpen stays uncontrolled, so a trigger press closes it [root-16]', () => {
+		it('defaultOpen opens and stays uncontrolled, so a trigger press closes it [root-16, conformance-6]', () => {
 			const ctx = context();
+			expect(initialBrnPopoverState(true, ctx).kind).toBe('open');
 			const { state } = run([press()], ctx, initialBrnPopoverState(true, ctx));
 			expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
 		});
