@@ -1,4 +1,5 @@
 import { type Signal, computed, signal } from '@angular/core';
+import type { BrnPopoverHandle } from './brn-popover-handle';
 import type { BrnTriggerId } from './model/brn-popover-model';
 
 export interface BrnPopoverPortalRef {
@@ -6,13 +7,7 @@ export interface BrnPopoverPortalRef {
 	unmount(): void;
 }
 
-interface TriggerEntry {
-	readonly element: HTMLElement;
-	readonly disabled: () => boolean;
-}
-
 export class BrnPopoverRegistry {
-	private readonly _triggers = signal<ReadonlyMap<BrnTriggerId, TriggerEntry>>(new Map());
 	private readonly _content = signal<HTMLElement | null>(null);
 	private readonly _contentId = signal<Signal<string | undefined> | null>(null);
 	private readonly _titleId = signal<string | null>(null);
@@ -28,11 +23,11 @@ export class BrnPopoverRegistry {
 	public readonly descriptionId = this._descriptionId.asReadonly();
 	public readonly hasClosePart = computed(() => this._closeParts() > 0);
 	public readonly disabledTriggers = computed(
-		() => new Set([...this._triggers()].filter(([, entry]) => entry.disabled()).map(([id]) => id)),
+		() => new Set([...this._handle().triggers()].filter(([, entry]) => entry.disabled()).map(([id]) => id)),
 	);
 
 	constructor(
-		private readonly _onTriggerRemoved: (trigger: BrnTriggerId) => void,
+		private readonly _handle: () => BrnPopoverHandle,
 		private readonly _onClosePartsChanged: () => void,
 	) {}
 
@@ -41,27 +36,14 @@ export class BrnPopoverRegistry {
 	}
 
 	public triggerElement(trigger: BrnTriggerId | null): HTMLElement | null {
-		const triggers = this._triggers();
+		const triggers = this._handle().triggers();
 		if (trigger !== null) return triggers.get(trigger)?.element ?? null;
 		const [first] = triggers.values();
 		return first?.element ?? null;
 	}
 
 	public triggerElements(): HTMLElement[] {
-		return [...this._triggers().values()].map((entry) => entry.element);
-	}
-
-	public registerTrigger(id: BrnTriggerId, element: HTMLElement, disabled: () => boolean): () => void {
-		if (this._triggers().has(id)) throw new Error(`BrnPopover: two triggers use the id "${id}".`);
-		this._triggers.update((triggers) => new Map(triggers).set(id, { element, disabled }));
-		return () => {
-			this._triggers.update((triggers) => {
-				const next = new Map(triggers);
-				next.delete(id);
-				return next;
-			});
-			this._onTriggerRemoved(id);
-		};
+		return [...this._handle().triggers().values()].map((entry) => entry.element);
 	}
 
 	public registerArrow(element: HTMLElement): () => void {

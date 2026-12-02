@@ -170,6 +170,7 @@
 	"popover-next--cancel-close-template-form": 0,
 	"popover-next--close-on-scroll": 0,
 	"popover-next--default": 0,
+	"popover-next--detached-triggers": 0,
 	"popover-next--escape-with-tooltip": 0,
 	"popover-next--hover": 0,
 	"popover-next--near-viewport-edge": 0,

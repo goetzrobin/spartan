@@ -1199,6 +1199,13 @@
 			"args": ["side", "align"]
 		},
 		{
+			"id": "popover-next--detached-triggers",
+			"route": "/test/popover-next/detached-triggers",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "DetachedTriggers",
+			"args": ["side", "align"]
+		},
+		{
 			"id": "popover-next--escape-with-tooltip",
 			"route": "/test/popover-next/escape-with-tooltip",
 			"source": "apps/ui-stories/stories/popover-next.stories.ts",

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, createBrnPopoverHandle } from '@spartan-ng/brain/popover-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
@@ -321,6 +321,25 @@ export const Hover: Story<BrnPopover> = {
         </hlm-popover-content>
       </hlm-popover>
     </div>
+    `,
+	}),
+};
+
+/** Triggers outside the popover share it through a handle; the popup opens next to whichever was pressed. */
+export const DetachedTriggers: Story<BrnPopover> = {
+	render: ({ ...args }) => ({
+		props: { ...args, toolbar: createBrnPopoverHandle() },
+		template: `
+    <div class='flex justify-center gap-6 py-40'>
+      <button id='detached-bold' variant='outline' hlmPopoverTrigger [handle]='toolbar' hlmBtn>Bold</button>
+      <button id='detached-italic' variant='outline' hlmPopoverTrigger [handle]='toolbar' hlmBtn>Italic</button>
+      <button id='detached-link' variant='outline' hlmPopoverTrigger [handle]='toolbar' hlmBtn>Link</button>
+    </div>
+    <hlm-popover ${argsToTemplate(args)} [handle]='toolbar'>
+      <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
+        <p id='detached-content' class='text-sm'>One popover, three triggers.</p>
+      </hlm-popover-content>
+    </hlm-popover>
     `,
 	}),
 };

@@ -17,12 +17,8 @@ import {
 	signal,
 } from '@angular/core';
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
-import type {
-	BrnFinalFocus,
-	BrnPopoverApi,
-	BrnPopoverChangeDetails,
-	BrnPopoverSettingSignals,
-} from './brn-popover-api';
+import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
+import { BrnPopoverHandle } from './brn-popover-handle';
 import { BrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
 import {
@@ -48,13 +44,11 @@ import type {
 import { initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import type { BrnAlign, BrnSide } from './positioning/brn-placement';
+import { brnSettingSignals } from './settings/brn-popover-setting-signals';
 import {
 	type BrnPopoverLayer,
-	type BrnPopoverSetting,
-	type BrnPopoverSettings,
 	type BrnScrollBehavior,
 	brnCheckLayer,
-	brnResolveSetting,
 	injectBrnPopoverConfig,
 } from './settings/brn-popover-settings';
 
@@ -84,6 +78,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly finalFocus = input<BrnFinalFocus>(true);
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
+	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
 
 	public readonly openChange = output<boolean>();
 	public readonly openChangeDetails = output<BrnPopoverChangeDetails>();
@@ -98,10 +93,11 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _zone = inject(NgZone);
 	private readonly _config = injectBrnPopoverConfig();
 	private readonly _layers = signal<readonly BrnPopoverLayer[]>([]);
+	private readonly _handle = signal(new BrnPopoverHandle());
+	public readonly owner = this._handle.asReadonly();
+	private _detach: (() => void) | null = null;
 	public readonly parts = new BrnPopoverRegistry(
-		(trigger) => {
-			this.send({ type: 'trigger-removed', trigger });
-		},
+		() => this._handle(),
 		() => {
 			queueMicrotask(() => {
 				if (this._destroyRef.destroyed) return;
@@ -114,7 +110,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, brnDefaultContext(false)));
 	private _settled = false;
 
-	private readonly _fromTemplate: { readonly [Key in BrnPopoverSetting]: () => BrnPopoverSettings[Key] | undefined } = {
+	private readonly _settings = brnSettingSignals(this._config, this._layers, {
 		side: this.side,
 		align: this.align,
 		sideOffset: this.sideOffset,
@@ -123,18 +119,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		sideCollision: () => undefined,
 		alignCollision: () => undefined,
 		scrollBehavior: this.scrollBehavior,
-	};
-
-	private readonly _settings: BrnPopoverSettingSignals = {
-		side: this._setting('side'),
-		align: this._setting('align'),
-		sideOffset: this._setting('sideOffset'),
-		alignOffset: this._setting('alignOffset'),
-		collisionPadding: this._setting('collisionPadding'),
-		sideCollision: this._setting('sideCollision'),
-		alignCollision: this._setting('alignCollision'),
-		scrollBehavior: this._setting('scrollBehavior'),
-	};
+	});
 
 	private readonly _animationHost: BrnAnimationHost = {
 		injector: this._injector,
@@ -217,17 +202,20 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		},
 	};
 
-	ngOnChanges(changes: SimpleChanges): void {
-		if (!(changes['open'] && !changes['open'].firstChange)) {
-			return;
+	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
+		if (changes.handle !== undefined && !changes.handle.firstChange) {
+			throw new Error("BrnPopover: a popover's handle cannot change once it is set.");
 		}
-
+		if (changes.open === undefined || changes.open.firstChange) return;
 		const open = this.open();
 		if (open !== undefined) this.send({ type: 'open-input', open });
 	}
 
 	ngOnInit(): void {
 		this._settled = true;
+		const handle = this.handle();
+		if (handle !== undefined) this._handle.set(handle);
+		this._detach = this._handle().attach(this);
 		if (this.open() !== undefined && this.defaultOpen()) {
 			throw new Error('BrnPopover: use either [open] (controlled) or defaultOpen (uncontrolled), not both.');
 		}
@@ -241,6 +229,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
+		this._detach?.();
 		this.send({ type: 'destroyed' });
 		this._runner.destroy();
 		this.hover.stop();
@@ -264,10 +253,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		}
 		brnCheckLayer(this._layers(), layer);
 		this._layers.update((layers) => [...layers, layer]);
-	}
-
-	private _setting<Key extends BrnPopoverSetting>(key: Key) {
-		return computed(() => brnResolveSetting(key, this._config, this._layers(), this._fromTemplate[key]()));
 	}
 
 	private _context(): BrnPopoverContext {
