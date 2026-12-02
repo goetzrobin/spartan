@@ -1,0 +1,4 @@
+zerops:
+  - setup: preview
+    run:
+      base: static
