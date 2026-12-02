@@ -27,6 +27,6 @@ export interface BrnPopoverChangeDetails {
 	cancel(): void;
 }
 
-export interface BrnPopoverPortalContext<TContext extends object> {
-	readonly $implicit: TContext & { readonly close: (result?: unknown) => void };
+export interface BrnPopoverPortalContext<TContext extends object, TPayload = unknown> {
+	readonly $implicit: TContext & { readonly close: (result?: unknown) => void; readonly payload: TPayload | null };
 }

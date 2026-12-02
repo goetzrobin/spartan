@@ -15,21 +15,27 @@ export interface BrnHandleTarget {
 	send(event: BrnPopoverEvent): void;
 }
 
-export interface BrnHandleTrigger {
+export interface BrnHandleTrigger<Payload> {
 	readonly element: HTMLElement;
 	readonly disabled: () => boolean;
+	readonly payload: () => Payload | undefined;
 }
 
-export class BrnPopoverHandle {
-	private readonly _triggers = signal<ReadonlyMap<BrnTriggerId, BrnHandleTrigger>>(new Map());
+export class BrnPopoverHandle<Payload = unknown> {
+	private readonly _triggers = signal<ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>>(new Map());
 	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
 
 	public readonly triggers = this._triggers.asReadonly();
 	public readonly target = computed(() => this._attached().at(-1) ?? null);
 	public readonly isOpen = computed(() => this.target()?.api.state().kind === 'open');
-	public readonly triggerId: Signal<string | null> = computed(() => {
+	private readonly _active = computed(() => {
 		const target = this.target();
 		return target === null ? null : brnPopoverActiveTrigger(target.api.state());
+	});
+	public readonly triggerId: Signal<string | null> = this._active;
+	public readonly payload = computed(() => {
+		const active = this._active();
+		return (active === null ? undefined : this._triggers().get(active)?.payload()) ?? null;
 	});
 
 	public open(triggerId: string): void {
@@ -51,7 +57,7 @@ export class BrnPopoverHandle {
 		};
 	}
 
-	public registerTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger): () => void {
+	public registerTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): () => void {
 		if (this._triggers().has(id)) throw new Error(`BrnPopover: two triggers use the id "${id}".`);
 		this._triggers.update((triggers) => new Map(triggers).set(id, trigger));
 		return () => {
@@ -73,6 +79,6 @@ export class BrnPopoverHandle {
 	}
 }
 
-export function createBrnPopoverHandle(): BrnPopoverHandle {
-	return new BrnPopoverHandle();
+export function createBrnPopoverHandle<Payload = unknown>(): BrnPopoverHandle<Payload> {
+	return new BrnPopoverHandle<Payload>();
 }

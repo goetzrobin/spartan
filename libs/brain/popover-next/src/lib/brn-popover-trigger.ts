@@ -54,16 +54,17 @@ function pointerInput(event: PointerEvent): BrnPopoverInput {
 		'(pointermove)': 'onPointerMove($event)',
 	},
 })
-export class BrnPopoverTrigger implements OnChanges, OnInit, OnDestroy {
+export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly openOnHover = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly delay = input<number, unknown>(300, { transform: brnMilliseconds('delay', 300) });
 	public readonly closeDelay = input<number, unknown>(0, { transform: brnMilliseconds('closeDelay', 0) });
-	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
+	public readonly handle = input<BrnPopoverHandle<Payload> | undefined>(undefined);
+	public readonly payload = input<Payload | undefined>(undefined);
 
 	private readonly _parent = inject(BrnPopover, { optional: true });
-	private readonly _owner = signal<BrnPopoverHandle | null>(null);
+	private readonly _owner = signal<BrnPopoverHandle<Payload> | BrnPopoverHandle | null>(null);
 	private readonly _popover = computed(() => this._owner()?.target() ?? null);
 	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -86,7 +87,7 @@ export class BrnPopoverTrigger implements OnChanges, OnInit, OnDestroy {
 	});
 	protected readonly _active = computed(() => this._status() !== 'inactive');
 
-	ngOnChanges(changes: SimpleChanges<BrnPopoverTrigger>): void {
+	ngOnChanges(changes: SimpleChanges<BrnPopoverTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
 			throw new Error("BrnPopover: a trigger's handle cannot change once it is set.");
 		}
@@ -106,7 +107,11 @@ export class BrnPopoverTrigger implements OnChanges, OnInit, OnDestroy {
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
 		this._owner.set(owner);
 		this._registered.set(id);
-		this._unregister = owner.registerTrigger(id, { element: this._element, disabled: () => this.disabled() });
+		this._unregister = owner.registerTrigger(id, {
+			element: this._element,
+			disabled: () => this.disabled(),
+			payload: () => this.payload(),
+		});
 	}
 
 	ngOnDestroy(): void {

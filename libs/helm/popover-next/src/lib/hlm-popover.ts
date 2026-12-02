@@ -20,6 +20,8 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 				'keepMounted',
 				'scrollBehavior',
 				'handle',
+				'triggerId',
+				'defaultTriggerId',
 			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},

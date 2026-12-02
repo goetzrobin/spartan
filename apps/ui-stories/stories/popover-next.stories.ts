@@ -325,19 +325,19 @@ export const Hover: Story<BrnPopover> = {
 	}),
 };
 
-/** Triggers outside the popover share it through a handle; the popup opens next to whichever was pressed. */
+/** Triggers outside the popover share it through a handle; the popup opens next to whichever was pressed and shows its payload. */
 export const DetachedTriggers: Story<BrnPopover> = {
 	render: ({ ...args }) => ({
 		props: { ...args, toolbar: createBrnPopoverHandle() },
 		template: `
     <div class='flex justify-center gap-6 py-40'>
-      <button id='detached-bold' variant='outline' hlmPopoverTrigger [handle]='toolbar' hlmBtn>Bold</button>
-      <button id='detached-italic' variant='outline' hlmPopoverTrigger [handle]='toolbar' hlmBtn>Italic</button>
-      <button id='detached-link' variant='outline' hlmPopoverTrigger [handle]='toolbar' hlmBtn>Link</button>
+      <button id='detached-bold' variant='outline' hlmPopoverTrigger [handle]='toolbar' payload='Bold' hlmBtn>Bold</button>
+      <button id='detached-italic' variant='outline' hlmPopoverTrigger [handle]='toolbar' payload='Italic' hlmBtn>Italic</button>
+      <button id='detached-link' variant='outline' hlmPopoverTrigger [handle]='toolbar' payload='Link' hlmBtn>Link</button>
     </div>
     <hlm-popover ${argsToTemplate(args)} [handle]='toolbar'>
-      <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
-        <p id='detached-content' class='text-sm'>One popover, three triggers.</p>
+      <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx; handle: toolbar'>
+        <p id='detached-content' class='text-sm'>{{ ctx.payload }} settings. One popover, three triggers.</p>
       </hlm-popover-content>
     </hlm-popover>
     `,
