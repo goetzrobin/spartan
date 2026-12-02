@@ -2,43 +2,14 @@ import { KeyValuePipe } from '@angular/common';
 import { Component, computed, input, signal } from '@angular/core';
 import { BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger } from '@spartan-ng/brain/tabs';
 import { Code } from '../code/code';
-
-const cliPackageInstallationCommands = {
-	pnpm: 'pnpm add -D @spartan-ng/cli',
-	npm: 'npm install -D @spartan-ng/cli',
-	yarn: 'yarn add -D @spartan-ng/cli',
-	bun: 'bun add --dev @spartan-ng/cli',
-} as const;
-
-type PackageKey = keyof typeof cliPackageInstallationCommands;
-
-const brnPackageInstallationCommands = {
-	pnpm: 'pnpm add @spartan-ng/brain',
-	npm: 'npm install @spartan-ng/brain',
-	yarn: 'yarn add @spartan-ng/brain',
-	bun: 'bun add @spartan-ng/brain',
-} as const;
-
-const brnUpdatePackageInstallationCommands = {
-	pnpm: 'pnpm add @spartan-ng/brain@latest @spartan-ng/cli@latest',
-	npm: 'npm install @spartan-ng/brain@latest @spartan-ng/cli@latest',
-	yarn: 'yarn add @spartan-ng/brain@latest @spartan-ng/cli@latest',
-	bun: 'bun add @spartan-ng/brain@latest @spartan-ng/cli@latest',
-} as const;
-
-const angularCdkPackageInstallationCommands = {
-	pnpm: 'pnpm add @angular/cdk',
-	npm: 'npm install @angular/cdk',
-	yarn: 'yarn add @angular/cdk',
-	bun: 'bun add @angular/cdk',
-} as const;
+import { type InstallPackage, type PackageManager, packageInstallCommands } from './package-install-commands';
 
 const tabBtn =
 	'inline-flex items-center justify-center whitespace-nowrap py-1 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background relative h-9 rounded-none border-b-2 border-b-transparent bg-transparent px-4 pb-3 pt-2 font-semibold text-muted-foreground shadow-none transition-none data-[state=active]:border-b-primary data-[state=active]:text-foreground data-[state=active]:shadow-none';
 const tabContent =
 	'mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 relative rounded-md border border-border';
 
-const globalValue = signal<PackageKey>('pnpm');
+const globalValue = signal<PackageManager>('pnpm');
 
 @Component({
 	selector: 'spartan-package-installer-tab',
@@ -64,31 +35,18 @@ const globalValue = signal<PackageKey>('pnpm');
 })
 export class PackageInstallerTabs {
 	public readonly value = globalValue;
-	public readonly package = input<'cli' | 'brn' | 'cdk' | 'brn-update'>('cli');
+	public readonly package = input<InstallPackage>('cli');
 	public readonly installCommand = computed(() => {
 		const activeTab = this.value();
 		return this.cliInstallationCommands()[activeTab] ?? '';
 	});
 	public readonly language = input<'ts' | 'sh' | 'js'>('sh');
 
-	public cliInstallationCommands = computed(() => {
-		switch (this.package()) {
-			case 'cli':
-				return cliPackageInstallationCommands;
-			case 'brn':
-				return brnPackageInstallationCommands;
-			case 'brn-update':
-				return brnUpdatePackageInstallationCommands;
-			case 'cdk':
-				return angularCdkPackageInstallationCommands;
-			default:
-				return cliPackageInstallationCommands;
-		}
-	});
+	public cliInstallationCommands = computed(() => packageInstallCommands[this.package()]);
 
 	public collationComparator = () => 0;
 
 	protected onTabActivated(value: string) {
-		this.value.set(value as PackageKey);
+		this.value.set(value as PackageManager);
 	}
 }

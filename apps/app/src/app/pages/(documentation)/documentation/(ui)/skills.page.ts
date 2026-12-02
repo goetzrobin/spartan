@@ -100,6 +100,18 @@ export const routeMeta: RouteMeta = {
 				styles file, and the lists of installed and available components.
 			</p>
 
+			<spartan-section-sub-heading id="markdown-docs">Docs as markdown</spartan-section-sub-heading>
+			<p class="${hlmP}">
+				Every docs page is also served as markdown: add
+				<code class="${hlmCode}">.md</code>
+				to its URL, for example
+				<code class="${hlmCode}">/components/popover.md</code>
+				. Examples come as their full source instead of a live preview, and the API tables come from the same data as
+				the page. An index of all pages is at
+				<code class="${hlmCode}">/llms.txt</code>
+				.
+			</p>
+
 			<spartan-page-bottom-nav>
 				<spartan-page-bottom-nav-link href="/components" label="Components" />
 				<spartan-page-bottom-nav-link direction="previous" href="mcp" label="MCP Server" />
