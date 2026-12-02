@@ -8,6 +8,7 @@ import {
 	ViewContainerRef,
 	inject,
 	input,
+	isDevMode,
 } from '@angular/core';
 import type { BrnPopoverPortalContext } from './brn-popover-api';
 import type { BrnPopoverHandle } from './brn-popover-handle';
@@ -57,6 +58,10 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		const view = this._container.createEmbeddedView(this._template, {
 			$implicit: Object.assign(payload, this.context(), { close }),
 		});
+		if (isDevMode() && view.rootNodes.filter((node) => node instanceof Element).length > 1) {
+			view.destroy();
+			throw new Error('BrnPopover: the *brnPopoverPortal template must have one top-level element, the content.');
+		}
 		for (const node of view.rootNodes) {
 			if (node instanceof Node) this._document.body.append(node);
 		}
