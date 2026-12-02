@@ -113,7 +113,7 @@ describe('BrnPopover model, hover', () => {
 			leave,
 			closeTimer,
 		]);
-		expect(steps[4]?.state).toMatchObject({ kind: 'open', hover: 'stuck' });
+		expect(steps[4]?.state).toMatchObject({ kind: 'open', hover: 'held' });
 		expect(steps[8]?.state).toMatchObject({ kind: 'open', hover: 'impatient' });
 		expect(state.kind).toBe('closing');
 	});

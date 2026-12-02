@@ -7,7 +7,7 @@ export type BrnPopoverInput = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'hover';
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
 
-export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving' | 'stuck';
+export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving' | 'stuck' | 'held';
 
 export type BrnPopoverReason =
 	| 'trigger-press'

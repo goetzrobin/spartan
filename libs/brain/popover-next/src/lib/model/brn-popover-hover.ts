@@ -39,7 +39,7 @@ function step(state: BrnPopoverState, ...commands: BrnPopoverCommand[]): BrnPopo
 }
 
 export function brnFollowsHover(state: BrnPopoverState): boolean {
-	return state.kind === 'open' && state.hover !== null && state.hover !== 'stuck';
+	return state.kind === 'open' && state.hover !== null && state.hover !== 'stuck' && state.hover !== 'held';
 }
 
 export function hoverWhileClosed(
@@ -152,14 +152,19 @@ export function hoverWhileOpen(state: OpenState, event: BrnHoverEvent, context: 
 		}
 		case 'popup-press': {
 			if (!brnFollowsHover(state)) return unchanged(state);
-			return stick(state, context, null);
+			return stick(state, context, null, 'held');
 		}
 	}
 }
 
-function stick(state: OpenState, context: BrnPopoverContext, input: BrnPopoverInput | null): BrnPopoverStep {
+function stick(
+	state: OpenState,
+	context: BrnPopoverContext,
+	input: BrnPopoverInput | null,
+	hover: 'stuck' | 'held',
+): BrnPopoverStep {
 	return step(
-		{ ...state, hover: 'stuck' },
+		{ ...state, hover },
 		{ type: 'cancel-timer', timer: 'hover-close' },
 		{ type: 'cancel-timer', timer: 'patient-click' },
 		...modalOn(context, state.owner, input),
@@ -167,7 +172,7 @@ function stick(state: OpenState, context: BrnPopoverContext, input: BrnPopoverIn
 }
 
 export function pressHoverOpen(state: OpenState, context: BrnPopoverContext, input: BrnPopoverInput): BrnPopoverStep {
-	if (state.hover === 'patient' || state.hover === 'stuck')
+	if (state.hover === 'patient' || state.hover === 'stuck' || state.hover === 'held')
 		return requestClose(state, 'trigger-press', 'final', context);
-	return stick(state, context, input);
+	return stick(state, context, input, 'stuck');
 }
