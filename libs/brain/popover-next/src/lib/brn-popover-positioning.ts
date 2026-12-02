@@ -24,13 +24,14 @@ export class BrnPopoverPositioning {
 		private readonly _settings: BrnPopoverSettingSignals,
 		private readonly _content: Signal<HTMLElement | null>,
 		private readonly _arrow: Signal<HTMLElement | null>,
+		private readonly _customAnchor: Signal<HTMLElement | null | undefined>,
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
 		afterRenderEffect(
 			{
 				write: (onCleanup) => {
-					const anchor = this._anchor();
+					const anchor = this._anchor() === null ? null : (this._customAnchor() ?? this._anchor());
 					const content = this._content();
 					const options = this._options();
 					const arrowElement = this._arrow();

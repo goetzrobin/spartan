@@ -71,3 +71,9 @@ export function brnPopoverInstant(state: BrnPopoverState): BrnPopoverInstant | n
 export function brnPopoverLabelledBy(state: BrnPopoverState, titleId: string | null): string | null {
 	return titleId ?? brnPopoverActiveTrigger(state);
 }
+
+export function brnPopoverReason(state: BrnPopoverState): BrnPopoverReason | null {
+	if (state.kind === 'closing') return state.reason;
+	if (state.kind === 'closed') return state.lastReason;
+	return null;
+}

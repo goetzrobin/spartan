@@ -22,6 +22,7 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 				'handle',
 				'triggerId',
 				'defaultTriggerId',
+				'anchor',
 			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
