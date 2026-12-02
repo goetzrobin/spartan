@@ -2,6 +2,35 @@ import { logger } from '@nx/devkit';
 import pc from 'picocolors';
 import { type HealthcheckReport, HealthcheckSeverity, HealthcheckStatus } from '../healthchecks';
 
+export interface HealthcheckJson {
+	readonly name: string;
+	readonly status: 'success' | 'failure' | 'skipped';
+	readonly issues: readonly { readonly details: string; readonly severity: 'error' | 'warning' }[];
+	readonly reason?: string;
+	readonly fixable: boolean;
+	readonly fixed: boolean;
+}
+
+const statusNames = {
+	[HealthcheckStatus.Success]: 'success',
+	[HealthcheckStatus.Failure]: 'failure',
+	[HealthcheckStatus.Skipped]: 'skipped',
+} as const;
+
+export function jsonReport(reports: readonly HealthcheckReport[], fixed: ReadonlySet<string>): HealthcheckJson[] {
+	return reports.map((report) => ({
+		name: report.name,
+		status: statusNames[report.status],
+		issues: (report.issues ?? []).map((issue) => ({
+			details: issue.details,
+			severity: issue.severity === HealthcheckSeverity.Error ? 'error' : 'warning',
+		})),
+		...(report.reason === undefined ? {} : { reason: report.reason }),
+		fixable: report.fixable,
+		fixed: fixed.has(report.name),
+	}));
+}
+
 export function printReport(report: HealthcheckReport): void {
 	logger.log(`${getStatus(report.status)} ${report.name}`);
 

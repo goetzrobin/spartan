@@ -1,4 +1,4 @@
-import { readJson, type Tree, writeJson } from '@nx/devkit';
+import { logger, readJson, type Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { prompt } from 'enquirer';
 import { healthcheckGenerator } from './generator';
@@ -512,6 +512,51 @@ describe('healthcheck generator prompt', () => {
 
 		await healthcheckGenerator(tree, { skipFormat: true });
 
+		expect(tree.read('libs/my-lib/src/index.ts', 'utf-8')).toContain('@spartan-ng/brain/checkbox');
+	});
+});
+
+describe('healthcheck generator, JSON mode for agents', () => {
+	const legacy = "import { BrnCheckbox } from '@spartan-ng/ui-checkbox-brain';\n";
+
+	function workspace(): Tree {
+		const tree = createTreeWithEmptyWorkspace();
+		writeJson(tree, 'components.json', { componentsPath: 'libs/ui', importAlias: '@spartan-ng/helm' });
+		writeJson(tree, 'package.json', { dependencies: { '@spartan-ng/brain': '9.9.9' }, devDependencies: {} });
+		tree.write('libs/my-lib/src/index.ts', legacy);
+		return tree;
+	}
+
+	async function run(tree: Tree, autoFix: boolean) {
+		const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+		const log = vi.spyOn(logger, 'log').mockImplementation(() => undefined);
+		await healthcheckGenerator(tree, { skipFormat: true, json: true, autoFix });
+		const printed = info.mock.calls.map(([message]) => String(message)).at(-1) ?? '[]';
+		const lines = log.mock.calls.length;
+		info.mockRestore();
+		log.mockRestore();
+		return {
+			report: JSON.parse(printed) as { name: string; status: string; fixable: boolean; fixed: boolean }[],
+			lines,
+		};
+	}
+
+	it('prints one JSON report, never prompts and changes nothing without autoFix', async () => {
+		vi.mocked(prompt).mockClear();
+		const tree = workspace();
+		const { report, lines } = await run(tree, false);
+		const brain = report.find((entry) => entry.name.toLowerCase().includes('brain imports'));
+		expect(brain).toMatchObject({ status: 'failure', fixable: true, fixed: false });
+		expect(report.every((entry) => ['success', 'failure', 'skipped'].includes(entry.status))).toBe(true);
+		expect(prompt).not.toHaveBeenCalled();
+		expect(lines).toBe(0);
+		expect(tree.read('libs/my-lib/src/index.ts', 'utf-8')).toBe(legacy);
+	});
+
+	it('reports which checks it fixed with autoFix', async () => {
+		const tree = workspace();
+		const { report } = await run(tree, true);
+		expect(report.find((entry) => entry.name.toLowerCase().includes('brain imports'))).toMatchObject({ fixed: true });
 		expect(tree.read('libs/my-lib/src/index.ts', 'utf-8')).toContain('@spartan-ng/brain/checkbox');
 	});
 });

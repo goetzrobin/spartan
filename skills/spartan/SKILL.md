@@ -161,8 +161,9 @@ Read the rule file before doing the related work:
    composition rules.
 6. **Register icons.** Any `<ng-icon>` you use must be passed to `provideIcons(...)` (see
    `rules/icons.md`).
-7. **Verify.** After bigger changes or upgrades, run `@spartan-ng/cli:healthcheck` to catch
-   deprecated patterns and fix imports.
+7. **Verify.** After bigger changes or upgrades, run `@spartan-ng/cli:healthcheck --json` to catch
+   deprecated patterns, then `--json --autoFix` to fix them. See "Running a migration as an agent"
+   in `cli.md` for what to do with the rest.
 8. **Theme/customize.** Edit the copied Helm files and the CSS variables; do not fork Brain.
 
 ## Quick reference
