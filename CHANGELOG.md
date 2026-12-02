@@ -1,3 +1,21 @@
+## <small>1.11.2-beta.3 (2026-12-02)</small>
+
+- fix(select): keep highlighted item clear of the sticky scroll buttons (#1869) ([f9ddff9](https://github.com/spartan-ng/spartan/commit/f9ddff9)), closes [#1869](https://github.com/spartan-ng/spartan/issues/1869) [#1868](https://github.com/spartan-ng/spartan/issues/1868) [#1868](https://github.com/spartan-ng/spartan/issues/1868)
+- docs: add a mobile search button (#1938) ([0d36f3f](https://github.com/spartan-ng/spartan/commit/0d36f3f)), closes [#1938](https://github.com/spartan-ng/spartan/issues/1938)
+- docs: add typeset (#1917) ([d10d575](https://github.com/spartan-ng/spartan/commit/d10d575)), closes [#1917](https://github.com/spartan-ng/spartan/issues/1917)
+- chore(release): backmerge main into beta ([a7d7584](https://github.com/spartan-ng/spartan/commit/a7d7584))
+
+## <small>1.11.2-beta.2 (2026-12-02)</small>
+
+- fix(select): keep Space in an open type-ahead search (#1849) ([5aeed95](https://github.com/spartan-ng/spartan/commit/5aeed95)), closes [#1849](https://github.com/spartan-ng/spartan/issues/1849) [#1766](https://github.com/spartan-ng/spartan/issues/1766)
+
+## <small>1.11.2-beta.1 (2026-12-01)</small>
+
+- fix(date-picker): add missing numberOfMonths input to date range picker (#1924) ([94b0dec](https://github.com/spartan-ng/spartan/commit/94b0dec)), closes [#1924](https://github.com/spartan-ng/spartan/issues/1924)
+- chore(release): backmerge main into beta ([d74a80e](https://github.com/spartan-ng/spartan/commit/d74a80e))
+- chore(release): backmerge main into beta ([2ed5e3c](https://github.com/spartan-ng/spartan/commit/2ed5e3c))
+- docs: add new contributors to our 300 ([db96b34](https://github.com/spartan-ng/spartan/commit/db96b34))
+
 ## <small>1.11.1 (2026-11-30)</small>
 
 - fix: 1.11.1 (#1937) ([54568b1](https://github.com/spartan-ng/spartan/commit/54568b1)), closes [#1937](https://github.com/spartan-ng/spartan/issues/1937) [#1907](https://github.com/spartan-ng/spartan/issues/1907) [#1929](https://github.com/spartan-ng/spartan/issues/1929)

@@ -77,8 +77,8 @@ import { HeaderMobileNav } from './header-mobile-nav';
 					<a spartanNavLink="/stack">Stack</a>
 				</div>
 
-				<div class="ml-auto flex items-center gap-2 md:flex-1 md:justify-end">
-					<spartan-docs-dialog class="hidden w-full flex-1 md:flex md:w-auto md:flex-none" />
+				<div class="ml-auto flex items-center gap-1 sm:gap-2 md:flex-1 md:justify-end">
+					<spartan-docs-dialog class="flex" />
 					<hlm-separator orientation="vertical" class="!h-4 !self-center" />
 					<a
 						href="https://discord.gg/EqHnxQ4uQr"
