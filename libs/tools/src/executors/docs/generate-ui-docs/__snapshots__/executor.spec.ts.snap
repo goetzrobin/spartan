@@ -7880,6 +7880,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnPopoverHandle | undefined",
           },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "HTMLElement | null | undefined",
+          },
         ],
         "models": [],
         "outputs": [
@@ -8080,6 +8085,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultTriggerId",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "HTMLElement | null | undefined",
           },
         ],
         "models": [],
