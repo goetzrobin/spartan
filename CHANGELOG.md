@@ -1,3 +1,9 @@
+## <small>1.11.2 (2026-12-02)</small>
+
+- fix: 1.11.2 (#1945) ([b6b23da](https://github.com/spartan-ng/spartan/commit/b6b23da)), closes [#1945](https://github.com/spartan-ng/spartan/issues/1945) [#1924](https://github.com/spartan-ng/spartan/issues/1924)
+- docs: add new contributors to our 300 ([db96b34](https://github.com/spartan-ng/spartan/commit/db96b34))
+- docs: add typeset (#1917) ([d10d575](https://github.com/spartan-ng/spartan/commit/d10d575)), closes [#1917](https://github.com/spartan-ng/spartan/issues/1917)
+
 ## <small>1.11.2-beta.3 (2026-12-02)</small>
 
 - fix(select): keep highlighted item clear of the sticky scroll buttons (#1869) ([f9ddff9](https://github.com/spartan-ng/spartan/commit/f9ddff9)), closes [#1869](https://github.com/spartan-ng/spartan/issues/1869) [#1868](https://github.com/spartan-ng/spartan/issues/1868) [#1868](https://github.com/spartan-ng/spartan/issues/1868)
