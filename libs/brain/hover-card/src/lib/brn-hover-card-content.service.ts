@@ -170,7 +170,7 @@ const POSITION_MAP: Record<'top' | 'bottom' | 'left' | 'right', ConnectedPositio
 };
 
 @Injectable()
-export class BrnHoverCardContentService {
+export class BrnHoverCardContentService implements OnDestroy {
 	private readonly _overlay = inject(Overlay);
 	private readonly _zone = inject(NgZone);
 	private readonly _psBuilder = inject(OverlayPositionBuilder);
@@ -242,6 +242,7 @@ export class BrnHoverCardContentService {
 			this._positionChangesObservables$.next(this._positionStrategy.positionChanges);
 		}
 		this._config = { ...this._config, direction: this._directionality.valueSignal() };
+		this._overlayRef?.dispose();
 		this._overlayRef = this._overlay.create(this._config);
 	}
 
@@ -276,6 +277,13 @@ export class BrnHoverCardContentService {
 		this._destroyed$.next();
 		this._destroyed$.complete();
 		this._destroyed$ = new Subject<void>();
+	}
+
+	public ngOnDestroy() {
+		this._destroyed$.next();
+		this._destroyed$.complete();
+		this._overlayRef?.dispose();
+		this._overlayRef = undefined;
 	}
 }
 
