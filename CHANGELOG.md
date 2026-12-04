@@ -1,3 +1,7 @@
+## <small>1.11.3-beta.2 (2026-12-04)</small>
+
+- fix(hover-card): lazy overlay and flicker-free close (#1952) ([1e8083e](https://github.com/spartan-ng/spartan/commit/1e8083e)), closes [#1952](https://github.com/spartan-ng/spartan/issues/1952)
+
 ## <small>1.11.3-beta.1 (2026-12-03)</small>
 
 - fix(date-picker): add missing numberOfMonths input to date range picker (#1924) ([94b0dec](https://github.com/spartan-ng/spartan/commit/94b0dec)), closes [#1924](https://github.com/spartan-ng/spartan/issues/1924)
