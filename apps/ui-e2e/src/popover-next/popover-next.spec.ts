@@ -78,32 +78,42 @@ test.describe('popover-next--default', () => {
 		// Opening with Enter puts focus on the input inside; on close the input's focus styles start
 		// their own, longer transition. Neither that nor the end of the exit animation may bring the
 		// popup back to full opacity before it leaves the DOM.
-		await page.locator('#edit-profile').focus();
-		await page.keyboard.press('Enter');
 		const dialog = page.getByRole('dialog');
-		await expect(page.locator('#width')).toBeFocused();
-		await expect.poll(() => dialog.evaluate((element) => element.getAnimations().length)).toBe(0);
-		await page.evaluate(() => {
-			const samples: number[] = [];
-			(window as unknown as { __closeOpacity: number[] }).__closeOpacity = samples;
-			const sample = () => {
-				const popup = document.querySelector('[role="dialog"]');
-				if (popup === null) return;
-				samples.push(Number(getComputedStyle(popup).opacity));
+		const closeAndSampleFade = async (): Promise<number[]> => {
+			await page.locator('#edit-profile').focus();
+			await page.keyboard.press('Enter');
+			await expect(page.locator('#width')).toBeFocused();
+			await expect.poll(() => dialog.evaluate((element) => element.getAnimations().length)).toBe(0);
+			await page.evaluate(() => {
+				const samples: number[] = [];
+				(window as unknown as { __closeOpacity: number[] }).__closeOpacity = samples;
+				const sample = () => {
+					const popup = document.querySelector('[role="dialog"]');
+					if (popup === null) return;
+					samples.push(Number(getComputedStyle(popup).opacity));
+					requestAnimationFrame(sample);
+				};
 				requestAnimationFrame(sample);
-			};
-			requestAnimationFrame(sample);
-		});
-		await page.keyboard.press('Escape');
-		await expect(dialog).toHaveCount(0);
-		const samples = await page.evaluate(() => (window as unknown as { __closeOpacity: number[] }).__closeOpacity);
-		const fading = samples.slice(samples.findIndex((opacity) => opacity < 1));
-		expect(fading.length).toBeGreaterThan(1);
-		for (let frame = 1; frame < fading.length; frame++) {
-			expect(fading[frame], `opacity in frame ${frame} of the exit: ${fading.join(', ')}`).toBeLessThanOrEqual(
-				fading[frame - 1] + 0.01,
-			);
+			});
+			await page.keyboard.press('Escape');
+			await expect(dialog).toHaveCount(0);
+			const samples = await page.evaluate(() => (window as unknown as { __closeOpacity: number[] }).__closeOpacity);
+			const firstFaded = samples.findIndex((opacity) => opacity < 1);
+			return firstFaded === -1 ? [] : samples.slice(firstFaded);
+		};
+		// A busy runner can deliver no frame for the whole 100 ms exit, so a close that was not
+		// seen fading to the end is tried again. A flash back fails in whichever close shows it.
+		const sawWholeFade = (fading: number[]) => fading.length > 1 && (fading.at(-1) ?? 1) < 0.1;
+		let fading: number[] = [];
+		for (let attempt = 0; attempt < 5 && !sawWholeFade(fading); attempt++) {
+			fading = await closeAndSampleFade();
+			for (let frame = 1; frame < fading.length; frame++) {
+				expect(fading[frame], `opacity in frame ${frame} of the exit: ${fading.join(', ')}`).toBeLessThanOrEqual(
+					fading[frame - 1] + 0.01,
+				);
+			}
 		}
+		expect(fading.length, `frames seen in the exit: ${fading.join(', ')}`).toBeGreaterThan(1);
 		expect(fading.at(-1)).toBeLessThan(0.1);
 	});
 
