@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, type ElementRef, input, signal, viewChild } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	computed,
+	type ElementRef,
+	input,
+	linkedSignal,
+	signal,
+	viewChild,
+} from '@angular/core';
 import { FormControl, FormGroup, FormsModule, NgForm, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { BrnPopover, createBrnPopoverHandle } from '@spartan-ng/brain/popover-next';
@@ -108,16 +117,39 @@ const tanstackFeatures = tableFeatures({
 	sortFns: { alphanumeric: sortFn_alphanumeric, basic: sortFn_basic },
 });
 const tanstackColumns = createColumnHelper<typeof tanstackFeatures, TanstackUser>();
+type TanstackLayout = 'user' | 'position-follow' | 'position-close';
+const tanstackLayouts: readonly { readonly value: TanstackLayout; readonly label: string }[] = [
+	{ value: 'user', label: 'Keyed by user' },
+	{ value: 'position-follow', label: 'Position, follow' },
+	{ value: 'position-close', label: 'Position, close' },
+];
 
 @Component({
 	selector: 'popover-next-tanstack-users',
 	imports: [HlmPopoverImports, HlmButton],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div class="flex w-80 flex-col gap-2">
-			<div class="flex gap-2">
+		<div class="flex w-96 flex-col gap-2">
+			<div class="flex gap-1" role="group" aria-label="Row keys">
+				@for (option of layouts; track option.value) {
+					<button
+						[id]="'tanstack-layout-' + option.value"
+						hlmBtn
+						size="sm"
+						[variant]="layout() === option.value ? 'default' : 'outline'"
+						[attr.aria-pressed]="layout() === option.value"
+						(click)="layout.set(option.value)"
+					>
+						{{ option.label }}
+					</button>
+				}
+			</div>
+			<div class="flex flex-wrap gap-2">
 				<button id="tanstack-add" hlmBtn size="sm" variant="outline" (click)="signUpSoon()">
 					{{ pending() ? 'Signing up...' : 'Sign someone up in 3s' }}
+				</button>
+				<button id="tanstack-delete-top" hlmBtn size="sm" variant="outline" (click)="deleteTopSoon()">
+					{{ deletingTop() ? 'Deleting...' : 'Delete top row in 3s' }}
 				</button>
 				<button id="tanstack-sort" hlmBtn size="sm" variant="outline" (click)="toggleSort()">
 					Sort by {{ sorting()[0].id === 'joined' ? 'name' : 'newest' }}
@@ -149,11 +181,14 @@ const tanstackColumns = createColumnHelper<typeof tanstackFeatures, TanstackUser
 				</div>
 			</div>
 		</div>
-		<hlm-popover [handle]="actions" [triggerRenamed]="mode()">
-			<hlm-popover-content class="w-56" *hlmPopoverPortal="let ctx; handle: actions">
+		<hlm-popover [handle]="actions" [triggerRenamed]="layout() === 'position-close' ? 'close' : 'follow'">
+			<hlm-popover-content class="w-56 gap-2" *hlmPopoverPortal="let ctx; handle: actions">
 				@if (ctx.payload; as user) {
 					<button id="tanstack-delete" hlmBtn size="sm" variant="destructive" (click)="remove(user)">
 						Delete {{ user.name }}
+					</button>
+					<button id="tanstack-delete-later" hlmBtn size="sm" variant="outline" (click)="removeSoon(user)">
+						Delete {{ user.name }} in 3s
 					</button>
 				}
 			</hlm-popover-content>
@@ -163,6 +198,11 @@ const tanstackColumns = createColumnHelper<typeof tanstackFeatures, TanstackUser
 class PopoverNextTanstackUsers {
 	public readonly mode = input<'follow' | 'close'>('follow');
 	public readonly keyBy = input<'index' | 'id'>('index');
+	protected readonly layouts = tanstackLayouts;
+	protected readonly layout = linkedSignal<TanstackLayout>(() => {
+		if (this.keyBy() === 'id') return 'user';
+		return this.mode() === 'close' ? 'position-close' : 'position-follow';
+	});
 	protected readonly actions = createBrnPopoverHandle<TanstackUser>();
 	protected readonly users = signal<TanstackUser[]>(
 		tanstackNames.map((name, index) => ({ id: name.toLowerCase(), name, joined: index })),
@@ -184,9 +224,10 @@ class PopoverNextTanstackUsers {
 		scrollElement: this._scroll(),
 		count: this.rows().length,
 		estimateSize: () => 40,
-		getItemKey: this.keyBy() === 'id' ? (index: number) => this.rows()[index].id : (index: number) => index,
+		getItemKey: this.layout() === 'user' ? (index: number) => this.rows()[index].id : (index: number) => index,
 	}));
 	protected readonly pending = signal(false);
+	protected readonly deletingTop = signal(false);
 	private _signups = 0;
 
 	protected signUpSoon(): void {
@@ -209,6 +250,19 @@ class PopoverNextTanstackUsers {
 
 	protected remove(user: TanstackUser): void {
 		this.users.update((users) => users.filter((candidate) => candidate.id !== user.id));
+	}
+
+	protected removeSoon(user: TanstackUser): void {
+		setTimeout(() => this.remove(user), 3000);
+	}
+
+	protected deleteTopSoon(): void {
+		this.deletingTop.set(true);
+		setTimeout(() => {
+			this.deletingTop.set(false);
+			const top = this.rows()[0]?.original;
+			if (top !== undefined) this.remove(top);
+		}, 3000);
 	}
 }
 
@@ -521,8 +575,8 @@ export const DetachedTriggers: Story<BrnPopover> = {
 
 /**
  * Four buttons show a window of eight rows and are reused as you scroll the box, the way a virtual
- * list reuses them, so each button's id changes. Open a row, then scroll: the popup stays on the
- * button and shows its new row.
+ * list reuses them, so each button's id changes. Open a row, then scroll: the popup stays with its
+ * row. It hides while the row is out of view and comes back when you scroll back.
  */
 export const RecycledRowsFollow: Story<BrnPopover> = {
 	imports: [PopoverNextRecycledRows],
@@ -542,7 +596,10 @@ export const RecycledRowsClose: Story<BrnPopover> = {
 /**
  * A real TanStack Table with TanStack Virtual. Rows are keyed by position, the virtualizer's
  * default. Press "Sign someone up in 3s", then open the actions on the top row. When the new user
- * arrives they take the top row, and the open menu now offers to delete them instead.
+ * arrives they take the top row's button, and the open menu moves down with its user.
+ *
+ * The buttons on top switch between the three ways to key rows. "Delete top row in 3s" removes the
+ * row at the top, and "Delete ... in 3s" in the menu removes the menu's own user while it is open.
  */
 export const TanstackKeyedByPositionFollow: Story<BrnPopover> = {
 	imports: [PopoverNextTanstackUsers],
