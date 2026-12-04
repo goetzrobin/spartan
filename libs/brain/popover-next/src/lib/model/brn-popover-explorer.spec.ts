@@ -270,6 +270,7 @@ const setups = [false, true].flatMap((controlled) =>
 			scrollBehavior: 'reposition',
 			disabledTriggers: new Set(),
 			finalFocus: 'trigger',
+			triggerRenamed: 'follow',
 		})),
 	),
 );

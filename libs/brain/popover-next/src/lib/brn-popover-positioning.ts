@@ -2,6 +2,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { type Injector, NgZone, PLATFORM_ID, type Signal, afterRenderEffect, signal } from '@angular/core';
 import { autoUpdate, computePosition } from '@floating-ui/dom';
 import type { BrnPopoverSettingSignals } from './brn-popover-api';
+import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
+import type { BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
 import {
 	type BrnFloatOptions,
 	brnApplyFloat,
@@ -11,8 +13,15 @@ import {
 } from './positioning/brn-float';
 import type { BrnPlacement } from './positioning/brn-placement';
 
+export interface BrnPositioningParts {
+	readonly content: Signal<HTMLElement | null>;
+	readonly arrow: Signal<HTMLElement | null>;
+	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
+}
+
 export class BrnPopoverPositioning {
-	private readonly _anchor = signal<HTMLElement | null>(null);
+	private readonly _started = signal(false);
+	private _shownFor: BrnTriggerId | null | undefined = undefined;
 	private readonly _placement = signal<BrnPlacement | null>(null);
 	private readonly _browser: boolean;
 	private readonly _zone: NgZone;
@@ -22,33 +31,37 @@ export class BrnPopoverPositioning {
 	constructor(
 		injector: Injector,
 		private readonly _settings: BrnPopoverSettingSignals,
-		private readonly _content: Signal<HTMLElement | null>,
-		private readonly _arrow: Signal<HTMLElement | null>,
+		private readonly _parts: BrnPositioningParts,
 		private readonly _customAnchor: Signal<HTMLElement | null | undefined>,
+		private readonly _state: Signal<BrnPopoverState>,
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
 		afterRenderEffect(
 			{
 				write: (onCleanup) => {
-					const anchor = this._anchor() === null ? null : (this._customAnchor() ?? this._anchor());
-					const content = this._content();
+					const started = this._started();
+					const trigger = brnPopoverAnchorTrigger(this._state());
+					const anchor = started ? (this._customAnchor() ?? this._parts.triggerElement(trigger)) : null;
+					const content = this._parts.content();
+					if (started && anchor === null) content?.toggleAttribute('data-anchor-hidden', true);
 					const options = this._options();
-					const arrowElement = this._arrow();
+					const arrowElement = this._parts.arrow();
 					if (!this._browser || anchor === null || content === null) return;
-					onCleanup(this._follow(anchor, content, options, arrowElement));
+					onCleanup(this._follow(anchor, content, options, arrowElement, trigger));
 				},
 			},
 			{ injector },
 		);
 	}
 
-	start(anchor: HTMLElement | null): void {
-		this._anchor.set(anchor);
+	start(): void {
+		this._started.set(true);
 	}
 
 	stop(): void {
-		this._anchor.set(null);
+		this._started.set(false);
+		this._shownFor = undefined;
 		this._placement.set(null);
 	}
 
@@ -70,6 +83,7 @@ export class BrnPopoverPositioning {
 		content: HTMLElement,
 		options: BrnFloatOptions,
 		arrowElement: HTMLElement | null,
+		trigger: BrnTriggerId | null,
 	): () => void {
 		let active = true;
 		const update = () => {
@@ -79,7 +93,16 @@ export class BrnPopoverPositioning {
 				middleware: brnFloatMiddleware(options, arrowElement),
 				platform: brnFloatPlatform(anchor),
 			}).then((result) => {
-				if (active) this._setPlacement(brnApplyFloat(content, result, arrowElement));
+				if (!active) return;
+				if (!anchor.isConnected) {
+					content.toggleAttribute('data-anchor-hidden', true);
+					return;
+				}
+				const revealing = content.hasAttribute('data-anchor-hidden');
+				this._setPlacement(brnApplyFloat(content, result, arrowElement));
+				if (content.hasAttribute('data-anchor-hidden')) return;
+				if (revealing && this._shownFor !== undefined && this._shownFor !== trigger) replayEnterAnimation(content);
+				this._shownFor = trigger;
 			});
 		};
 		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update));
@@ -96,4 +119,12 @@ export class BrnPopoverPositioning {
 			this._placement.set(placement);
 		});
 	}
+}
+
+function replayEnterAnimation(content: HTMLElement): void {
+	const name = content.style.getPropertyValue('animation-name');
+	const priority = content.style.getPropertyPriority('animation-name');
+	content.style.setProperty('animation-name', 'none', 'important');
+	void content.offsetWidth;
+	content.style.setProperty('animation-name', name, priority);
 }

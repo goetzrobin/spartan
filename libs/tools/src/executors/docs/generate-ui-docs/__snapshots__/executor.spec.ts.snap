@@ -7885,6 +7885,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "HTMLElement | null | undefined",
           },
+          {
+            "name": "triggerRenamed",
+            "required": false,
+            "type": "'follow' | 'close'",
+          },
         ],
         "models": [],
         "outputs": [
@@ -8090,6 +8095,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "anchor",
             "required": false,
             "type": "HTMLElement | null | undefined",
+          },
+          {
+            "name": "triggerRenamed",
+            "required": false,
+            "type": "'follow' | 'close'",
           },
         ],
         "models": [],

@@ -43,13 +43,13 @@ describe.each(brnChangeDetectionModes)('BrnPopover keeps consumer attributes (%s
 		expect(document.getElementById('bound-trigger')?.textContent).toBe('B');
 	});
 
-	it('throws when a bound trigger id changes, instead of showing a stale id', async () => {
+	it('follows a bound trigger id when it changes', async () => {
 		const fixture = TestBed.createComponent(AttrsHost);
 		await settle(fixture);
 		fixture.componentInstance.boundId.set('renamed');
-		expect(() => fixture.detectChanges()).toThrow(
-			`BrnPopover: a trigger's id cannot change once it is set, got "renamed".`,
-		);
+		await settle(fixture);
+		expect(document.getElementById('renamed')?.textContent).toBe('B');
+		expect(document.getElementById('bound-trigger')).toBeNull();
 	});
 
 	it('never overrides a static or bound aria-label, or a bound aria-labelledby [ngp-3-5]', async () => {

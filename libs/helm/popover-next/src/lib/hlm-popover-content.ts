@@ -10,6 +10,9 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmPopoverContent {
 	constructor() {
-		classes(() => 'spartan-popover-content relative z-50 flex w-72 origin-(--transform-origin) flex-col outline-none');
+		classes(
+			() =>
+				'spartan-popover-content relative z-50 flex w-72 origin-(--transform-origin) flex-col outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		);
 	}
 }

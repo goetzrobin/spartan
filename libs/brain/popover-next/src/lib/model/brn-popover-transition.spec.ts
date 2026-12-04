@@ -28,6 +28,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		scrollBehavior: 'reposition',
 		disabledTriggers: new Set(),
 		finalFocus: 'trigger',
+		triggerRenamed: 'follow',
 		...overrides,
 	};
 }
@@ -383,6 +384,17 @@ describe('BrnPopover model', () => {
 			expect(steps[1].state.kind).toBe('open');
 			expect(lastStep(steps).request).toEqual({ open: false, reason: 'escape-key', trigger: null });
 			expect(state.kind).toBe('closing');
+		});
+
+		it('after the owning trigger is removed, one press on another trigger moves the popup there', () => {
+			const { steps, state } = run([press(T1), { type: 'trigger-removed', trigger: T1 }, press(T2)]);
+			expect(lastStep(steps).request).toEqual({ open: true, reason: 'trigger-press', trigger: T2 });
+			expect(state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T2 } });
+		});
+
+		it('after the owning trigger is removed, a press on a new element with its id closes the popup', () => {
+			const { steps } = run([press(T1), { type: 'trigger-removed', trigger: T1 }, press(T1)]);
+			expect(lastStep(steps).request).toEqual({ open: false, reason: 'trigger-press', trigger: null });
 		});
 
 		it('the trigger-change instant shows only while open after a switch [detached-16, detached-17, detached-18, detached-19, detached-20]', () => {

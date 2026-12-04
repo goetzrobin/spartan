@@ -556,7 +556,28 @@ export const routeMeta: RouteMeta = {
 						<li>
 							<a class="underline" href="/test/popover-next/non-button-trigger">popover-next--non-button-trigger</a>
 						</li>
+						<li>
+							<a class="underline" href="/test/popover-next/recycled-rows-close">popover-next--recycled-rows-close</a>
+						</li>
+						<li>
+							<a class="underline" href="/test/popover-next/recycled-rows-follow">popover-next--recycled-rows-follow</a>
+						</li>
 						<li><a class="underline" href="/test/popover-next/scroll-container">popover-next--scroll-container</a></li>
+						<li>
+							<a class="underline" href="/test/popover-next/tanstack-keyed-by-position-close">
+								popover-next--tanstack-keyed-by-position-close
+							</a>
+						</li>
+						<li>
+							<a class="underline" href="/test/popover-next/tanstack-keyed-by-position-follow">
+								popover-next--tanstack-keyed-by-position-follow
+							</a>
+						</li>
+						<li>
+							<a class="underline" href="/test/popover-next/tanstack-keyed-by-user">
+								popover-next--tanstack-keyed-by-user
+							</a>
+						</li>
 						<li>
 							<a class="underline" href="/test/popover-next/wide-centered-near-edge">
 								popover-next--wide-centered-near-edge

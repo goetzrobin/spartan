@@ -22,7 +22,13 @@ export type BrnPopoverReason =
 
 export type BrnPopoverOwner =
 	| { kind: 'trigger'; trigger: BrnTriggerId; input: BrnPopoverInput }
-	| { kind: 'program'; trigger: BrnTriggerId | null; fallback: BrnTriggerId | null };
+	| {
+			kind: 'program';
+			trigger: BrnTriggerId | null;
+			fallback: BrnTriggerId | null;
+			/** The owning trigger was removed. The popup stays anchored to a new element with this id. */
+			removed: BrnTriggerId | null;
+	  };
 
 export type BrnPopoverState =
 	| {
@@ -56,6 +62,8 @@ export type BrnPopoverEvent =
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
+	| { type: 'trigger-renamed'; from: BrnTriggerId; to: BrnTriggerId }
+	| { type: 'trigger-recycled'; trigger: BrnTriggerId; kept: boolean }
 	| { type: 'program-open'; trigger: BrnTriggerId | null }
 	| { type: 'program-close' }
 	| { type: 'open-input'; open: boolean }
@@ -107,6 +115,7 @@ export interface BrnPopoverChange {
 export interface BrnPopoverContext {
 	controlled: boolean;
 	triggerId: BrnTriggerId | null;
+	triggerRenamed: 'follow' | 'close';
 	modal: boolean | 'trap-focus';
 	closePart: boolean;
 	keepMounted: boolean;

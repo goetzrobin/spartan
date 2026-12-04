@@ -1241,10 +1241,45 @@
 			"args": ["side", "align"]
 		},
 		{
+			"id": "popover-next--recycled-rows-close",
+			"route": "/test/popover-next/recycled-rows-close",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "RecycledRowsClose",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--recycled-rows-follow",
+			"route": "/test/popover-next/recycled-rows-follow",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "RecycledRowsFollow",
+			"args": ["side", "align"]
+		},
+		{
 			"id": "popover-next--scroll-container",
 			"route": "/test/popover-next/scroll-container",
 			"source": "apps/ui-stories/stories/popover-next.stories.ts",
 			"story": "ScrollContainer",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--tanstack-keyed-by-position-close",
+			"route": "/test/popover-next/tanstack-keyed-by-position-close",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "TanstackKeyedByPositionClose",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--tanstack-keyed-by-position-follow",
+			"route": "/test/popover-next/tanstack-keyed-by-position-follow",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "TanstackKeyedByPositionFollow",
+			"args": ["side", "align"]
+		},
+		{
+			"id": "popover-next--tanstack-keyed-by-user",
+			"route": "/test/popover-next/tanstack-keyed-by-user",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "TanstackKeyedByUser",
 			"args": ["side", "align"]
 		},
 		{

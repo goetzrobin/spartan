@@ -10,7 +10,9 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
+import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import {
+	anchorTrigger,
 	brnModalApplies,
 	brnTrapsFocus,
 	closeFrom,
@@ -41,6 +43,8 @@ export function initialBrnPopoverState(open: boolean, context: BrnPopoverContext
 }
 
 function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPopoverContext): BrnPopoverStep {
+	if (event.type === 'trigger-renamed') return brnRenameTrigger(state, event.from, event.to, context);
+	if (event.type === 'trigger-recycled') return brnRecycleTrigger(state, event.trigger, event.kept, context);
 	switch (state.kind) {
 		case 'closed': {
 			return fromClosed(state, event, context);
@@ -160,7 +164,8 @@ function pressWhileOpen(
 	if (current === trigger && state.hover !== null) {
 		return pressHoverOpen(state, context, input);
 	}
-	if (current === trigger || current === null) {
+	const anchor = anchorTrigger(state.owner);
+	if (anchor === trigger || anchor === null) {
 		return requestClose(state, 'trigger-press', 'final', context);
 	}
 	const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger };
@@ -248,7 +253,7 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 			if (ownerTrigger(state.owner) !== event.trigger) {
 				return unchanged(state);
 			}
-			return unchanged({ ...state, owner: programOwner(null, null) });
+			return unchanged({ ...state, owner: programOwner(null, null, event.trigger) });
 		}
 		case 'trigger-id-input': {
 			const current = ownerTrigger(state.owner);

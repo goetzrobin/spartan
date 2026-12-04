@@ -418,7 +418,12 @@
 				"popover-next--close-on-scroll",
 				"popover-next--scroll-container",
 				"popover-next--hover",
-				"popover-next--detached-triggers"
+				"popover-next--detached-triggers",
+				"popover-next--recycled-rows-follow",
+				"popover-next--recycled-rows-close",
+				"popover-next--tanstack-keyed-by-position-follow",
+				"popover-next--tanstack-keyed-by-position-close",
+				"popover-next--tanstack-keyed-by-user"
 			],
 			"skipped": []
 		},
@@ -637,5 +642,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 68, "pages": 275, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 68, "pages": 280, "skippedStories": 0, "skippedFiles": 0 }
 }

@@ -72,6 +72,11 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _lastPointer: BrnPopoverInput = 'mouse';
 	private _unregister: (() => void) | null = null;
+	private readonly _entry = {
+		element: this._element,
+		disabled: () => this.disabled(),
+		payload: () => this.payload(),
+	};
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
 	private readonly _ownTabIndex = this._element.getAttribute('tabindex');
@@ -91,10 +96,12 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
 			throw new Error("BrnPopover: a trigger's handle cannot change once it is set.");
 		}
-		if (changes.id === undefined || changes.id.firstChange) return;
-		throw new Error(
-			`BrnPopover: a trigger's id cannot change once it is set, got "${String(changes.id.currentValue)}".`,
-		);
+		const from = this._registered();
+		const owner = this._owner();
+		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
+		const to = toBrnTriggerId(this.id() ?? this._generatedId);
+		this._unregister = owner.renameTrigger(from, to, this._entry);
+		this._registered.set(to);
 	}
 
 	ngOnInit(): void {
@@ -107,11 +114,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
 		this._owner.set(owner);
 		this._registered.set(id);
-		this._unregister = owner.registerTrigger(id, {
-			element: this._element,
-			disabled: () => this.disabled(),
-			payload: () => this.payload(),
-		});
+		this._unregister = owner.registerTrigger(id, this._entry);
 	}
 
 	ngOnDestroy(): void {

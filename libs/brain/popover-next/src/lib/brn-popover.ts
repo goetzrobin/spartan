@@ -77,6 +77,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
 	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
 	public readonly anchor = input<HTMLElement | null | undefined>(undefined);
+	public readonly triggerRenamed = input<'follow' | 'close'>('follow');
 
 	public readonly openChange = output<boolean>();
 	public readonly openChangeDetails = output<BrnPopoverChangeDetails>();
@@ -132,9 +133,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _positioning = new BrnPopoverPositioning(
 		this._injector,
 		this._settings,
-		this.parts.content,
-		this.parts.arrow,
+		this.parts,
 		this.anchor,
+		this._state,
 	);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -156,8 +157,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		unmountView: () => {
 			this.parts.portal()?.unmount();
 		},
-		startPositioning: (anchor) => {
-			this._positioning.start(anchor);
+		startPositioning: () => {
+			this._positioning.start();
 		},
 		stopPositioning: () => {
 			this._positioning.stop();
@@ -268,6 +269,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		return {
 			...brnDefaultContext(this.open() !== undefined),
 			triggerId: this._controlledTrigger(),
+			triggerRenamed: this.triggerRenamed(),
 			modal: this.modal(),
 			closePart: this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),

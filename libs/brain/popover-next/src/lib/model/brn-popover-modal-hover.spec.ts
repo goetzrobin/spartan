@@ -13,6 +13,7 @@ const modal: BrnPopoverContext = {
 	scrollBehavior: 'reposition',
 	disabledTriggers: new Set(),
 	finalFocus: 'trigger',
+	triggerRenamed: 'follow',
 };
 
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 100 };
