@@ -127,6 +127,10 @@ function applyArrow(arrowElement: HTMLElement, result: ComputePositionReturn, pl
 	arrowElement.toggleAttribute('data-uncentered', (data?.centerOffset ?? 0) !== 0);
 }
 
+function commitPositionWhileHidden(floating: HTMLElement): void {
+	void floating.offsetWidth;
+}
+
 export function brnApplyFloat(
 	floating: HTMLElement,
 	result: ComputePositionReturn,
@@ -139,7 +143,9 @@ export function brnApplyFloat(
 	floating.style.top = round(result.y, ratio);
 	floating.dataset['side'] = placement.side;
 	floating.dataset['align'] = placement.align;
-	floating.toggleAttribute('data-anchor-hidden', result.middlewareData.hide?.referenceHidden === true);
+	const hidden = result.middlewareData.hide?.referenceHidden === true;
+	if (!hidden && floating.hasAttribute('data-anchor-hidden')) commitPositionWhileHidden(floating);
+	floating.toggleAttribute('data-anchor-hidden', hidden);
 	if (arrowElement !== null) applyArrow(arrowElement, result, placement);
 	return placement;
 }

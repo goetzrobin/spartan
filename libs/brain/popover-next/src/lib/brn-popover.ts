@@ -133,9 +133,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _positioning = new BrnPopoverPositioning(
 		this._injector,
 		this._settings,
-		this.parts.content,
-		this.parts.arrow,
+		this.parts,
 		this.anchor,
+		this._state,
 	);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -157,8 +157,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		unmountView: () => {
 			this.parts.portal()?.unmount();
 		},
-		startPositioning: (anchor) => {
-			this._positioning.start(anchor);
+		startPositioning: () => {
+			this._positioning.start();
 		},
 		stopPositioning: () => {
 			this._positioning.stop();

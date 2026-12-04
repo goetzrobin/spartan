@@ -9,6 +9,7 @@ const B = toBrnTriggerId('edit-b');
 const C = toBrnTriggerId('edit-c');
 const press = (trigger = A): BrnPopoverEvent => ({ type: 'trigger-press', trigger, input: 'mouse' });
 const rename = (from = A, to = B): BrnPopoverEvent => ({ type: 'trigger-renamed', from, to });
+const recycle = (kept: boolean, trigger = A): BrnPopoverEvent => ({ type: 'trigger-recycled', trigger, kept });
 
 function run(events: BrnPopoverEvent[], context: BrnPopoverContext = brnDefaultContext(false)) {
 	let state: BrnPopoverState = initialBrnPopoverState(false, context);
@@ -55,5 +56,29 @@ describe('BrnPopover model, a trigger whose id changes', () => {
 		]);
 		const close = steps.at(-1)?.commands ?? [];
 		expect(close).toContainEqual(expect.objectContaining({ type: 'focus', trigger: B }));
+	});
+
+	it('follow: when the open row moves to another reused element, the popup keeps its id', () => {
+		const { state, steps } = run([press(), recycle(true), { type: 'escape-key' }]);
+		expect(steps[1]?.commands).toEqual([]);
+		expect(brnPopoverActiveTrigger(steps[1]?.state ?? state)).toBe(A);
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'escape-key', trigger: A });
+	});
+
+	it('follow: when the open row leaves the reused elements, the popup acts as if its trigger was removed', () => {
+		const { steps } = run([press(), recycle(false), { type: 'escape-key' }]);
+		expect(steps[1]?.state).toMatchObject({ kind: 'open', owner: { kind: 'program', trigger: null, removed: A } });
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'escape-key', trigger: null });
+	});
+
+	it.each([true, false])('close: the popup closes when its element is reused (id kept: %s)', (kept) => {
+		const context = { ...brnDefaultContext(false), triggerRenamed: 'close' as const };
+		const { steps } = run([press(), recycle(kept)], context);
+		expect(steps[1]?.state.kind).toBe('closing');
+	});
+
+	it('recycling another trigger leaves the popup alone', () => {
+		const { steps } = run([press(), recycle(false, B)]);
+		expect(steps[1]?.state).toMatchObject({ kind: 'open', owner: { trigger: A } });
 	});
 });

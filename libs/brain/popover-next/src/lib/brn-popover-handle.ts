@@ -1,6 +1,6 @@
 import { type Signal, computed, isDevMode, signal } from '@angular/core';
 import type { BrnHoverGlue } from './brn-popover-hover';
-import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
+import { brnPopoverActiveTrigger, brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import {
 	type BrnPopoverEvent,
 	type BrnPopoverState,
@@ -26,6 +26,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
 	private readonly _renames = new Map<BrnHandleTrigger<Payload>, BrnTriggerId>();
 	private _beforeRenames: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>> | null = null;
+	private _removals = 0;
 
 	public readonly triggers = this._triggers.asReadonly();
 	public readonly target = computed(() => this._attached().at(-1) ?? null);
@@ -36,7 +37,8 @@ export class BrnPopoverHandle<Payload = unknown> {
 	});
 	public readonly triggerId: Signal<string | null> = this._active;
 	public readonly payload = computed(() => {
-		const active = this._active();
+		const target = this.target();
+		const active = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
 		return (active === null ? undefined : this._triggers().get(active)?.payload()) ?? null;
 	});
 
@@ -71,12 +73,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 			return () => {
 				this._unregister(to, trigger);
 			};
-		if (this._beforeRenames === null) {
-			this._beforeRenames = this._triggers();
-			queueMicrotask(() => {
-				this._reportRenames();
-			});
-		}
+		this._startBatch();
 		this._renames.set(trigger, to);
 		this._triggers.update((triggers) => {
 			const next = new Map(triggers);
@@ -88,19 +85,40 @@ export class BrnPopoverHandle<Payload = unknown> {
 		};
 	}
 
+	private _startBatch(): void {
+		if (this._beforeRenames !== null) return;
+		this._beforeRenames = this._triggers();
+		queueMicrotask(() => {
+			this._reportRenames();
+		});
+	}
+
+	/**
+	 * One element changing its id is a rename. Many changing at once is a list reusing elements:
+	 * the popup then stays with its row's id, wherever that id is now.
+	 */
 	private _reportRenames(): void {
 		const active = this._active();
 		const entry = active === null ? undefined : this._beforeRenames?.get(active);
 		const to = entry === undefined ? undefined : this._renames.get(entry);
+		const changes = this._renames.size + this._removals;
 		this._beforeRenames = null;
 		this._renames.clear();
-		if (active !== null && to !== undefined && to !== active) {
+		this._removals = 0;
+		if (active === null || to === undefined || to === active) return;
+		if (this._triggers().has(active)) {
+			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: true });
+		} else if (changes === 1) {
 			this.target()?.send({ type: 'trigger-renamed', from: active, to });
+		} else {
+			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: false });
 		}
 	}
 
 	private _unregister(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): void {
 		if (this._triggers().get(id) !== trigger) return;
+		this._startBatch();
+		this._removals++;
 		this._triggers.update((triggers) => {
 			const next = new Map(triggers);
 			next.delete(id);

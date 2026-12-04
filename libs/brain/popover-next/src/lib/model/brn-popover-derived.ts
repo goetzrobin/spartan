@@ -1,9 +1,14 @@
 import type { BrnPopoverReason, BrnPopoverState, BrnTriggerId } from './brn-popover-model';
-import { ownerTrigger } from './brn-popover-steps';
+import { anchorTrigger, ownerTrigger } from './brn-popover-steps';
 
 export type BrnPopoverInstant = 'click' | 'dismiss' | 'focus' | 'trigger-change';
 
 export type BrnTriggerStatus = 'inactive' | 'hovered' | 'pressed' | 'open';
+
+/** The trigger the popup is anchored to while it is open or closing. */
+export function brnPopoverAnchorTrigger(state: BrnPopoverState): BrnTriggerId | null {
+	return state.kind === 'open' || state.kind === 'closing' ? anchorTrigger(state.owner) : null;
+}
 
 export function brnPopoverActiveTrigger(state: BrnPopoverState): BrnTriggerId | null {
 	return state.kind === 'open' ? ownerTrigger(state.owner) : null;

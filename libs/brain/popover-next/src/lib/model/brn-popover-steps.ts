@@ -159,6 +159,15 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 	};
 }
 
-export function programOwner(trigger: BrnTriggerId | null, fallback: BrnTriggerId | null): BrnPopoverOwner {
-	return { kind: 'program', trigger, fallback };
+export function programOwner(
+	trigger: BrnTriggerId | null,
+	fallback: BrnTriggerId | null,
+	removed: BrnTriggerId | null = null,
+): BrnPopoverOwner {
+	return { kind: 'program', trigger, fallback, removed };
+}
+
+/** The trigger the popup is anchored to: the owner, or the owner that was removed. */
+export function anchorTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
+	return owner.trigger ?? (owner.kind === 'program' ? owner.removed : null);
 }

@@ -5,7 +5,7 @@ import type {
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
-import { ownerTrigger, requestClose, unchanged } from './brn-popover-steps';
+import { ownerTrigger, programOwner, requestClose, unchanged } from './brn-popover-steps';
 
 function renamed(id: BrnTriggerId | null, from: BrnTriggerId, to: BrnTriggerId): BrnTriggerId | null {
 	return id === from ? to : id;
@@ -13,7 +13,12 @@ function renamed(id: BrnTriggerId | null, from: BrnTriggerId, to: BrnTriggerId):
 
 function renameOwner(owner: BrnPopoverOwner, from: BrnTriggerId, to: BrnTriggerId): BrnPopoverOwner {
 	if (owner.kind === 'trigger') return owner.trigger === from ? { ...owner, trigger: to } : owner;
-	return { ...owner, trigger: renamed(owner.trigger, from, to), fallback: renamed(owner.fallback, from, to) };
+	return {
+		...owner,
+		trigger: renamed(owner.trigger, from, to),
+		fallback: renamed(owner.fallback, from, to),
+		removed: renamed(owner.removed, from, to),
+	};
 }
 
 export function brnRenameTrigger(
@@ -49,4 +54,16 @@ export function brnRenameTrigger(
 			return unchanged(state);
 		}
 	}
+}
+
+/** A reused element now shows another row: keep the row's id if it is still there, else act as removed. */
+export function brnRecycleTrigger(
+	state: BrnPopoverState,
+	trigger: BrnTriggerId,
+	kept: boolean,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	if (state.kind !== 'open' || ownerTrigger(state.owner) !== trigger) return unchanged(state);
+	if (context.triggerRenamed === 'close') return requestClose(state, 'none', 'final', context);
+	return unchanged(kept ? state : { ...state, owner: programOwner(null, null, trigger) });
 }

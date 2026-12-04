@@ -50,6 +50,15 @@
 	"menu-translucent-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
+	"popover-content": {
+		"onlyInHelm": [
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"data-anchor-hidden:**:transition-none"
+		],
+		"onlyInShadcn": [],
+		"reason": "Hides the popup at once while its trigger is clipped or removed. shadcn has no such state."
+	},
 	"popover-content-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},

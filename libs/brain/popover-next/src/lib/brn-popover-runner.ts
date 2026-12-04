@@ -15,7 +15,7 @@ export interface BrnPopoverRunnerHost {
 	finalFocus(): BrnFinalFocus;
 	mountView(): void;
 	unmountView(): void;
-	startPositioning(anchor: HTMLElement | null): void;
+	startPositioning(): void;
 	stopPositioning(): void;
 	closesOnScroll(): boolean;
 	emit(event: BrnPopoverEvent): void;
@@ -108,7 +108,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'start-positioning': {
-				this._host.startPositioning(this._host.triggerElement(command.anchor));
+				this._host.startPositioning();
 				this._watchScroll();
 				return;
 			}

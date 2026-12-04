@@ -30,7 +30,9 @@ class HostDirectivePanel {}
 	template: `
 		<div style="padding: 80px 40px">
 			<div brnPopover [keepMounted]="keepMounted()">
-				<button brnPopoverTrigger id="trigger" [style.width.px]="width()" style="display: block">Open</button>
+				@if (showTrigger()) {
+					<button brnPopoverTrigger id="trigger" [style.width.px]="width()" style="display: block">Open</button>
+				}
 				@switch (kind()) {
 					@case ('child') {
 						<brn-test-child-panel *brnPopoverPortal />
@@ -50,6 +52,7 @@ class PlacementHost {
 	public readonly kind = signal<'plain' | 'child' | 'host'>('plain');
 	public readonly keepMounted = signal(false);
 	public readonly width = signal(80);
+	public readonly showTrigger = signal(true);
 }
 
 const content = () => document.querySelector<HTMLElement>('[data-testid="content"]');
@@ -118,6 +121,29 @@ describe.each(brnChangeDetectionModes)('BrnPopover placement of different conten
 		expect(content()?.style.getPropertyValue('--anchor-width')).toBe('80px');
 		fixture.componentInstance.width.set(160);
 		await settle(fixture);
+		expect(content()?.style.getPropertyValue('--anchor-width')).toBe('160px');
+	});
+
+	it('keeps the popup where it was and flags it when its open trigger is removed', async () => {
+		const fixture = await open();
+		const top = content()?.getBoundingClientRect().top;
+		fixture.componentInstance.showTrigger.set(false);
+		await settle(fixture);
+		window.dispatchEvent(new Event('resize'));
+		await settle(fixture);
+		expect(content()?.hasAttribute('data-anchor-hidden')).toBe(true);
+		expect(content()?.getBoundingClientRect().top).toBe(top);
+	});
+
+	it('attaches to a new trigger element with the same id, as a virtual list renders it', async () => {
+		const fixture = await open();
+		fixture.componentInstance.showTrigger.set(false);
+		await settle(fixture);
+		fixture.componentInstance.width.set(160);
+		fixture.componentInstance.showTrigger.set(true);
+		await settle(fixture);
+		expect(content()?.hasAttribute('data-anchor-hidden')).toBe(false);
+		expect(placedBelowTrigger()).toBe(true);
 		expect(content()?.style.getPropertyValue('--anchor-width')).toBe('160px');
 	});
 
