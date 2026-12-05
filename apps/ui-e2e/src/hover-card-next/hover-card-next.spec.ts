@@ -50,6 +50,8 @@ test.describe('hover-card-next', () => {
 });
 
 test.describe('hover-card-next placement', () => {
+	// The card is placed on whole pixels and the link is not, so allow one pixel.
+	const near = (actual: number, expected: number) => expect(Math.abs(actual - expected)).toBeLessThanOrEqual(1);
 	const boxes = async (page: import('@playwright/test').Page, name: string) => {
 		const card = page.locator(`#${name}-card`);
 		await page.locator(`#${name}-link`).hover();
@@ -64,29 +66,29 @@ test.describe('hover-card-next placement', () => {
 	test('keeps the gap it was given', async ({ page }) => {
 		await gotoStory(page, 'hover-card-next--gap');
 		const { link, card } = await boxes(page, 'gap');
-		expect(card.y - (link.y + link.height)).toBeCloseTo(16, 0);
+		near(card.y - (link.y + link.height), 16);
 	});
 
 	test('opens on each side of its link', async ({ page }) => {
 		await gotoStory(page, 'hover-card-next--sides');
 		const top = await boxes(page, 'top');
-		expect(top.link.y - (top.card.y + top.card.height)).toBeCloseTo(8, 0);
+		near(top.link.y - (top.card.y + top.card.height), 8);
 		const right = await boxes(page, 'right');
-		expect(right.card.x - (right.link.x + right.link.width)).toBeCloseTo(8, 0);
+		near(right.card.x - (right.link.x + right.link.width), 8);
 		const bottom = await boxes(page, 'bottom');
-		expect(bottom.card.y - (bottom.link.y + bottom.link.height)).toBeCloseTo(8, 0);
+		near(bottom.card.y - (bottom.link.y + bottom.link.height), 8);
 		const left = await boxes(page, 'left');
-		expect(left.link.x - (left.card.x + left.card.width)).toBeCloseTo(8, 0);
+		near(left.link.x - (left.card.x + left.card.width), 8);
 	});
 
 	test('lines up with the start, the center or the end of its link', async ({ page }) => {
 		await gotoStory(page, 'hover-card-next--alignment');
 		const start = await boxes(page, 'start');
-		expect(start.card.x).toBeCloseTo(start.link.x, 0);
+		near(start.card.x, start.link.x);
 		const center = await boxes(page, 'center');
-		expect(center.card.x + center.card.width / 2).toBeCloseTo(center.link.x + center.link.width / 2, 0);
+		near(center.card.x + center.card.width / 2, center.link.x + center.link.width / 2);
 		const end = await boxes(page, 'end');
-		expect(end.card.x + end.card.width).toBeCloseTo(end.link.x + end.link.width, 0);
+		near(end.card.x + end.card.width, end.link.x + end.link.width);
 	});
 
 	test('opens at once with no delay and waits when the delay is long', async ({ page }) => {
