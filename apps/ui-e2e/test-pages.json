@@ -681,6 +681,13 @@
 			"args": []
 		},
 		{
+			"id": "dialog-next--default",
+			"route": "/test/dialog-next/default",
+			"source": "apps/ui-stories/stories/dialog-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
 			"id": "dropdown-menu--default",
 			"route": "/test/dropdown-menu/default",
 			"source": "apps/ui-stories/stories/dropdown-menu.stories.ts",
@@ -845,6 +852,13 @@
 			"id": "hover-card--default",
 			"route": "/test/hover-card/default",
 			"source": "apps/ui-stories/stories/hover-card.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "hover-card-next--default",
+			"route": "/test/hover-card-next/default",
+			"source": "apps/ui-stories/stories/hover-card-next.stories.ts",
 			"story": "Default",
 			"args": []
 		},
@@ -2197,6 +2211,13 @@
 			"route": "/test/tooltip/simple",
 			"source": "apps/ui-stories/stories/tooltip.stories.ts",
 			"story": "Simple",
+			"args": []
+		},
+		{
+			"id": "tooltip-next--default",
+			"route": "/test/tooltip-next/default",
+			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
+			"story": "Default",
 			"args": []
 		},
 		{
