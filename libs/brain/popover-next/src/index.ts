@@ -33,3 +33,7 @@ export const BrnPopoverImports = [
 	BrnPopoverDescription,
 	BrnPopoverArrow,
 ] as const;
+
+export { BrnPopoverIds } from './lib/brn-popover-ids';
+export { brnMilliseconds } from './lib/brn-popover-inputs';
+export { toBrnTriggerId, type BrnTriggerId } from './lib/model/brn-popover-model';

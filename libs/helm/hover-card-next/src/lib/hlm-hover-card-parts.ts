@@ -1,0 +1,42 @@
+import { Directive } from '@angular/core';
+import { BrnHoverCardContent, BrnHoverCardTrigger } from '@spartan-ng/brain/hover-card-next';
+import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { classes } from '@spartan-ng/helm/utils';
+
+@Directive({
+	selector: '[hlmHoverCardTrigger]',
+	exportAs: 'hlmHoverCardTrigger',
+	hostDirectives: [{ directive: BrnHoverCardTrigger, inputs: ['id', 'delay', 'closeDelay', 'handle', 'payload'] }],
+	host: { 'data-slot': 'hover-card-trigger' },
+})
+export class HlmHoverCardTrigger {}
+
+@Directive({
+	selector: '[hlmHoverCardPortal]',
+	exportAs: 'hlmHoverCardPortal',
+	hostDirectives: [
+		{
+			directive: BrnPopoverPortal,
+			inputs: [
+				'brnPopoverPortalContext: hlmHoverCardPortalContext',
+				'brnPopoverPortalHandle: hlmHoverCardPortalHandle',
+			],
+		},
+	],
+})
+export class HlmHoverCardPortal {}
+
+@Directive({
+	selector: '[hlmHoverCardContent],hlm-hover-card-content',
+	exportAs: 'hlmHoverCardContent',
+	hostDirectives: [{ directive: BrnHoverCardContent, inputs: ['id'] }],
+	host: { 'data-slot': 'hover-card-content' },
+})
+export class HlmHoverCardContent {
+	constructor() {
+		classes(
+			() =>
+				'spartan-hover-card-content z-50 block origin-(--transform-origin) outline-hidden data-anchor-hidden:invisible data-anchor-hidden:transition-none',
+		);
+	}
+}
