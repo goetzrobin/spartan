@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
-const map = JSON.parse(read('libs/brain/popover-next/migration/popover-1x.json'));
+const map = JSON.parse(read('libs/cli/src/generators/healthcheck/migrations/popover-1x.json'));
 const api = (name) => JSON.parse(read(`apps/app/src/public/data/ui-api/${name}.json`))[name];
 const old = api('popover');
 const next = api('popover-next');

@@ -6,8 +6,10 @@ new popover: each input, output, method, exported name, selector and data attrib
 Each row says how the change gets made:
 
 - `nothing`: the code works unchanged.
-- `script`: a mechanical rewrite. No codemod exists yet; these rows are the list one has to cover.
-- `agent`: needs a decision or a rewrite. The row's `step` says what to do.
+- `script`: a mechanical rewrite. The `Popover 2.0` health check makes it where the code is unambiguous
+  and reports it otherwise.
+- `agent`: needs a decision or a rewrite. The row's `step` says what to do, and the health check prints
+  it next to the file and line.
 
 `to` is `null` when 2.0 has no direct counterpart. `lib` says whether a row applies to brain, helm
 or both; `aliases` and `toAliases` hold the helm spelling where it differs.
@@ -21,3 +23,6 @@ row, or when a row points at a name 2.0 does not have. It reads the API data in
 
     pnpm nx run app:generate-ui-docs
     node --test 'tools/migration/__tests__/*.test.mjs'
+
+The health check in `../healthchecks/popover-2.ts` reads this file. Its spec fails when a `script` or
+`agent` row has no detection, so a new row needs one.

@@ -32,6 +32,7 @@ import { scrollAreaHealthcheck } from './healthchecks/hlm-scroll-area';
 import { selectHealthcheck } from './healthchecks/hlm-select';
 import { moduleImportsHealthcheck } from './healthchecks/module-imports';
 import { namingConventionHealthcheck } from './healthchecks/naming-conventions';
+import { popover2Healthcheck } from './healthchecks/popover-2';
 import { scaffoldIntegrityHealthcheck } from './healthchecks/scaffold-integrity';
 import { sonnerHealthcheck } from './healthchecks/sonner';
 import { versionHealthcheck } from './healthchecks/version';
@@ -75,6 +76,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		brnInputOtpMaxLengthRename,
 		inputOtpHealthcheck,
 		cnHealthcheck,
+		popover2Healthcheck,
 		scaffoldIntegrityHealthcheck,
 	];
 
