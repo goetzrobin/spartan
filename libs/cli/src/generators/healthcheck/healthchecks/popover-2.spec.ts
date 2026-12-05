@@ -175,8 +175,12 @@ describe('popover 2.0 healthcheck', () => {
 		expect(rowsFound(`import { BrnPopoverConfig } from './mine'; const x: BrnPopoverConfig = {};`)).toEqual([]);
 	});
 
-	it("skips the user's own copy of the helm popover", async () => {
+	it('skips the helm components the CLI generated', async () => {
 		tree.write('libs/ui/popover/src/lib/hlm-popover.ts', `// <brn-popover offsetX="4"></brn-popover>`);
+		tree.write(
+			'libs/ui/select/src/lib/hlm-select.ts',
+			`import { provideBrnPopoverDefaultOptions } from '@spartan-ng/brain/popover';`,
+		);
 
 		expect((await run()).status).toBe(HealthcheckStatus.Success);
 	});

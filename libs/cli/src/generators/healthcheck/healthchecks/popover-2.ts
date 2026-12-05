@@ -253,9 +253,9 @@ function applyEdits(text: string, findings: PopoverFinding[]): string {
 	return edits.reduce((result, edit) => result.slice(0, edit.start) + edit.text + result.slice(edit.end), text);
 }
 
-/** The user's own copy of the 1.x helm popover is replaced by the CLI, not migrated in place. */
+/** Files named `hlm-*` are the helm components the CLI generated. The CLI replaces them; nobody migrates them by hand. */
 function isMigratable(file: string): boolean {
-	return (file.endsWith('.ts') || file.endsWith('.html')) && !basename(file).startsWith('hlm-popover');
+	return (file.endsWith('.ts') || file.endsWith('.html')) && !basename(file).startsWith('hlm-');
 }
 
 /** The new popover ships with 2.0, so there is nothing to migrate to before that. */
