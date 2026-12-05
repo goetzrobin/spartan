@@ -74,6 +74,7 @@ jobs:
       - name: parity
         run: |
           node --test 'tools/parity/__tests__/*.test.mjs'
+          pnpm nx run tools:generate-ui-docs
           node --test 'tools/migration/__tests__/*.test.mjs'
           pnpm parity popover --check
 

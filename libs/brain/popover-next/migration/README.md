@@ -17,6 +17,7 @@ The target entry points are `popover-next` for now. They change when the new pop
 
 `tools/migration/__tests__/popover-1x.test.mjs` fails when a 1.x input, output or export has no
 row, or when a row points at a name 2.0 does not have. It reads the API data in
-`apps/app/src/public/data/ui-api`, so run it after that data is regenerated:
+`apps/app/src/public/data/ui-api`, which is generated and not checked in, so generate it first:
 
+    pnpm nx run tools:generate-ui-docs
     node --test 'tools/migration/__tests__/*.test.mjs'
