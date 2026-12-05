@@ -234,6 +234,12 @@
 			],
 			"skipped": []
 		},
+		"dialog-next": {
+			"source": "apps/ui-stories/stories/dialog-next.stories.ts",
+			"title": "dialog-next",
+			"pages": ["dialog-next--default"],
+			"skipped": []
+		},
 		"dropdown-menu": {
 			"source": "apps/ui-stories/stories/dropdown-menu.stories.ts",
 			"title": "dropdown-menu",
@@ -278,6 +284,12 @@
 			"source": "apps/ui-stories/stories/hover-card.stories.ts",
 			"title": "hover-card",
 			"pages": ["hover-card--default"],
+			"skipped": []
+		},
+		"hover-card-next": {
+			"source": "apps/ui-stories/stories/hover-card-next.stories.ts",
+			"title": "hover-card-next",
+			"pages": ["hover-card-next--default"],
 			"skipped": []
 		},
 		"input": {
@@ -629,6 +641,12 @@
 			"pages": ["tooltip--default", "tooltip--simple", "tooltip--disabled"],
 			"skipped": []
 		},
+		"tooltip-next": {
+			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
+			"title": "tooltip-next",
+			"pages": ["tooltip-next--default"],
+			"skipped": []
+		},
 		"trace": {
 			"source": "apps/ui-stories/stories/trace.stories.ts",
 			"title": "trace",
@@ -642,5 +660,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 68, "pages": 280, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 71, "pages": 283, "skippedStories": 0, "skippedFiles": 0 }
 }

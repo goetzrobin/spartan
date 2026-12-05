@@ -332,6 +332,13 @@ export const routeMeta: RouteMeta = {
 				</section>
 
 				<section class="space-y-2">
+					<h2 class="text-lg font-semibold">dialog-next</h2>
+					<ul class="list-disc space-y-1 pl-6">
+						<li><a class="underline" href="/test/dialog-next/default">dialog-next--default</a></li>
+					</ul>
+				</section>
+
+				<section class="space-y-2">
 					<h2 class="text-lg font-semibold">dropdown-menu</h2>
 					<ul class="list-disc space-y-1 pl-6">
 						<li><a class="underline" href="/test/dropdown-menu/default">dropdown-menu--default</a></li>
@@ -376,6 +383,13 @@ export const routeMeta: RouteMeta = {
 					<h2 class="text-lg font-semibold">hover-card</h2>
 					<ul class="list-disc space-y-1 pl-6">
 						<li><a class="underline" href="/test/hover-card/default">hover-card--default</a></li>
+					</ul>
+				</section>
+
+				<section class="space-y-2">
+					<h2 class="text-lg font-semibold">hover-card-next</h2>
+					<ul class="list-disc space-y-1 pl-6">
+						<li><a class="underline" href="/test/hover-card-next/default">hover-card-next--default</a></li>
 					</ul>
 				</section>
 
@@ -853,6 +867,13 @@ export const routeMeta: RouteMeta = {
 						<li><a class="underline" href="/test/tooltip/default">tooltip--default</a></li>
 						<li><a class="underline" href="/test/tooltip/disabled">tooltip--disabled</a></li>
 						<li><a class="underline" href="/test/tooltip/simple">tooltip--simple</a></li>
+					</ul>
+				</section>
+
+				<section class="space-y-2">
+					<h2 class="text-lg font-semibold">tooltip-next</h2>
+					<ul class="list-disc space-y-1 pl-6">
+						<li><a class="underline" href="/test/tooltip-next/default">tooltip-next--default</a></li>
 					</ul>
 				</section>
 
