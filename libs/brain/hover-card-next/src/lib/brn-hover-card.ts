@@ -1,0 +1,32 @@
+import { Directive, inject } from '@angular/core';
+import { BrnPopover } from '@spartan-ng/brain/popover-next';
+
+@Directive({
+	selector: '[brnHoverCard],brn-hover-card',
+	exportAs: 'brnHoverCard',
+	hostDirectives: [
+		{
+			directive: BrnPopover,
+			inputs: [
+				'open',
+				'defaultOpen',
+				'triggerId',
+				'defaultTriggerId',
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'keepMounted',
+				'handle',
+				'anchor',
+			],
+			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
+		},
+	],
+})
+export class BrnHoverCard {
+	private readonly _popover = inject(BrnPopover);
+	public readonly api = this._popover.api;
+	public readonly isOpen = this._popover.isOpen;
+}

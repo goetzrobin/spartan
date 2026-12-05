@@ -1,0 +1,121 @@
+import {
+	computed,
+	Directive,
+	ElementRef,
+	inject,
+	input,
+	type OnChanges,
+	type OnDestroy,
+	type OnInit,
+	signal,
+	type SimpleChanges,
+} from '@angular/core';
+import {
+	brnMilliseconds,
+	BrnPopover,
+	type BrnPopoverHandle,
+	BrnPopoverIds,
+	type BrnTriggerId,
+	toBrnTriggerId,
+} from '@spartan-ng/brain/popover-next';
+
+@Directive({
+	selector: '[brnHoverCardTrigger]',
+	exportAs: 'brnHoverCardTrigger',
+	host: {
+		'[id]': 'triggerId()',
+		'[attr.data-popup-open]': '_active() ? "" : null',
+		'(pointerenter)': 'onPointerEnter($event)',
+		'(pointermove)': 'onPointerMove($event)',
+		'(pointerleave)': 'onPointerLeave($event)',
+		'(focus)': 'onFocus()',
+		'(blur)': 'onBlur($event)',
+	},
+})
+export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit, OnDestroy {
+	public readonly id = input<string | undefined>(undefined);
+	public readonly delay = input<number, unknown>(600, { transform: brnMilliseconds('delay', 600) });
+	public readonly closeDelay = input<number, unknown>(300, { transform: brnMilliseconds('closeDelay', 300) });
+	public readonly handle = input<BrnPopoverHandle<Payload> | undefined>(undefined);
+	public readonly payload = input<Payload | undefined>(undefined);
+
+	private readonly _parent = inject(BrnPopover, { optional: true });
+	private readonly _owner = signal<BrnPopoverHandle<Payload> | BrnPopoverHandle | null>(null);
+	private readonly _popover = computed(() => this._owner()?.target() ?? null);
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
+	private readonly _registered = signal<BrnTriggerId | null>(null);
+	private _unregister: (() => void) | null = null;
+	private readonly _entry = {
+		element: this._element,
+		disabled: () => false,
+		payload: () => this.payload(),
+	};
+
+	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
+	protected readonly _active = computed(() => {
+		const state = this._popover()?.api.state();
+		return state?.kind === 'open' && state.owner.trigger === this._registered();
+	});
+
+	ngOnChanges(changes: SimpleChanges<BrnHoverCardTrigger<Payload>>): void {
+		if (changes.handle !== undefined && !changes.handle.firstChange) {
+			throw new Error("BrnHoverCard: a trigger's handle cannot change once it is set.");
+		}
+		const from = this._registered();
+		const owner = this._owner();
+		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
+		const to = toBrnTriggerId(this.id() ?? this._generatedId);
+		this._unregister = owner.renameTrigger(from, to, this._entry);
+		this._registered.set(to);
+	}
+
+	ngOnInit(): void {
+		const owner = this.handle() ?? this._parent?.owner();
+		if (owner === undefined) {
+			throw new Error(
+				'BrnHoverCard: brnHoverCardTrigger must be placed inside an element with brnHoverCard, or given a handle.',
+			);
+		}
+		const id = toBrnTriggerId(this.id() ?? this._generatedId);
+		this._owner.set(owner);
+		this._registered.set(id);
+		this._unregister = owner.registerTrigger(id, this._entry);
+	}
+
+	ngOnDestroy(): void {
+		if (this._active()) this._popover()?.send({ type: 'hover-leave', closeDelay: 0 });
+		this._unregister?.();
+	}
+
+	protected onPointerEnter(event: PointerEvent): void {
+		if (event.pointerType === 'mouse') this._enter();
+	}
+
+	protected onPointerMove(event: PointerEvent): void {
+		const trigger = this._registered();
+		if (trigger === null || event.pointerType !== 'mouse') return;
+		this._popover()?.hover.triggerMoved(trigger, this.delay());
+	}
+
+	protected onPointerLeave(event: PointerEvent): void {
+		if (event.pointerType === 'mouse') this._popover()?.hover.triggerLeft(this._element, event);
+	}
+
+	protected onFocus(): void {
+		if (this._element.matches(':focus-visible')) this._enter();
+	}
+
+	protected onBlur(event: FocusEvent): void {
+		const popover = this._popover();
+		if (popover === null) return;
+		const content = this._element.ownerDocument.getElementById(popover.contentId());
+		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
+		popover.send({ type: 'hover-leave', closeDelay: this.closeDelay() });
+	}
+
+	private _enter(): void {
+		const trigger = this._registered();
+		if (trigger !== null) this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay());
+	}
+}

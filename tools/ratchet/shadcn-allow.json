@@ -44,6 +44,11 @@
 	"hover-card-content-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
+	"hover-card-content": {
+		"onlyInHelm": ["block", "data-anchor-hidden:invisible", "data-anchor-hidden:transition-none"],
+		"onlyInShadcn": [],
+		"reason": "The content can be a custom element, which is inline by default. Hides the card at once while its trigger is clipped or removed; shadcn has no such state."
+	},
 	"label-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
