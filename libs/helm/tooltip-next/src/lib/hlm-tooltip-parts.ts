@@ -1,0 +1,59 @@
+import { Directive } from '@angular/core';
+import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnTooltipArrow, BrnTooltipContent, BrnTooltipTrigger } from '@spartan-ng/brain/tooltip-next';
+import { classes } from '@spartan-ng/helm/utils';
+
+@Directive({
+	selector: '[hlmTooltipTrigger]',
+	exportAs: 'hlmTooltipTrigger',
+	hostDirectives: [
+		{
+			directive: BrnTooltipTrigger,
+			inputs: ['id', 'disabled', 'delay', 'closeDelay', 'closeOnClick', 'handle', 'payload'],
+		},
+	],
+	host: { 'data-slot': 'tooltip-trigger' },
+})
+export class HlmTooltipTrigger {}
+
+@Directive({
+	selector: '[hlmTooltipPortal]',
+	exportAs: 'hlmTooltipPortal',
+	hostDirectives: [
+		{
+			directive: BrnPopoverPortal,
+			inputs: ['brnPopoverPortalContext: hlmTooltipPortalContext', 'brnPopoverPortalHandle: hlmTooltipPortalHandle'],
+		},
+	],
+})
+export class HlmTooltipPortal {}
+
+@Directive({
+	selector: '[hlmTooltipContent],hlm-tooltip-content',
+	exportAs: 'hlmTooltipContent',
+	hostDirectives: [{ directive: BrnTooltipContent, inputs: ['id'] }],
+	host: { 'data-slot': 'tooltip-content' },
+})
+export class HlmTooltipContent {
+	constructor() {
+		classes(
+			() =>
+				'spartan-tooltip-content bg-foreground text-background z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 has-data-[slot=kbd]:pr-1.5 data-anchor-hidden:invisible data-anchor-hidden:transition-none **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
+		);
+	}
+}
+
+@Directive({
+	selector: '[hlmTooltipArrow],hlm-tooltip-arrow',
+	exportAs: 'hlmTooltipArrow',
+	hostDirectives: [BrnTooltipArrow],
+	host: { 'data-slot': 'tooltip-arrow' },
+})
+export class HlmTooltipArrow {
+	constructor() {
+		classes(
+			() =>
+				'spartan-tooltip-arrow bg-foreground fill-foreground z-50 block data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5',
+		);
+	}
+}
