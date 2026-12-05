@@ -19,5 +19,5 @@ The target entry points are `popover-next` for now. They change when the new pop
 row, or when a row points at a name 2.0 does not have. It reads the API data in
 `apps/app/src/public/data/ui-api`, which is generated and not checked in, so generate it first:
 
-    pnpm nx run tools:generate-ui-docs
+    pnpm nx run app:generate-ui-docs
     node --test 'tools/migration/__tests__/*.test.mjs'
