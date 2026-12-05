@@ -334,7 +334,9 @@ export const routeMeta: RouteMeta = {
 				<section class="space-y-2">
 					<h2 class="text-lg font-semibold">dialog-next</h2>
 					<ul class="list-disc space-y-1 pl-6">
+						<li><a class="underline" href="/test/dialog-next/context-menu">dialog-next--context-menu</a></li>
 						<li><a class="underline" href="/test/dialog-next/default">dialog-next--default</a></li>
+						<li><a class="underline" href="/test/dialog-next/nested-dialog">dialog-next--nested-dialog</a></li>
 					</ul>
 				</section>
 

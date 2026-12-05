@@ -140,6 +140,23 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(log).toEqual(['child outside', 'parent outside']);
 		});
 
+		it('a press on the backdrop of the inner overlay does not reach the outer one', () => {
+			const log: string[] = [];
+			const none = () => undefined;
+			const backdrop = element();
+			overlay(tree, log, 'parent');
+			tree.register({
+				elements: () => [],
+				backdrop: () => backdrop,
+				onOutsidePress: () => log.push('child outside'),
+				onEscape: none,
+				onFocusOut: none,
+			});
+			overlay(tree, log, 'grandchild');
+			press(backdrop);
+			expect(log).toEqual(['grandchild outside', 'child outside']);
+		});
+
 		it('a keyboard click outside, with no pointer down, is outside [detached-13]', () => {
 			const a = overlay(tree);
 			element('button').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));

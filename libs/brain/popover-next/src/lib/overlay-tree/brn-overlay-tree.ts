@@ -8,6 +8,7 @@ export interface BrnOutsidePress {
 
 export interface BrnOverlayRegistration {
 	elements: () => readonly Element[];
+	backdrop?: () => Element | null;
 	onOutsidePress: (press: BrnOutsidePress) => void;
 	onEscape: () => void;
 	onFocusOut: () => void;
@@ -51,7 +52,9 @@ export class BrnOverlayTree {
 			target: path[0] ?? null,
 			onFocusable: path.some((node) => node.matches(FOCUSABLE)),
 		};
+		const owner = this._stack.findIndex((overlay) => press.target !== null && overlay.backdrop?.() === press.target);
 		const outside = this._stack.filter((_, index) => {
+			if (index < owner) return false;
 			const family = this._stack.slice(index);
 			const inFamily = (nodes: readonly Element[]) => family.some((member) => contains(member, nodes));
 			return !inFamily(path) && !(start && inFamily(start));

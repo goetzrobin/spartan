@@ -149,6 +149,7 @@ export class BrnPopoverRunner {
 				const content = this._host.content();
 				return content === null ? this._host.triggerElements() : [content, ...this._host.triggerElements()];
 			},
+			backdrop: () => this._page.backdrop,
 			onOutsidePress: (press) => {
 				this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
 			},

@@ -23,6 +23,10 @@ export class BrnPageBlock {
 		private readonly _content: () => HTMLElement | null,
 	) {}
 
+	public get backdrop(): HTMLElement | null {
+		return this._backdrop;
+	}
+
 	lockScroll(input: BrnPopoverInput | null): void {
 		this._lockWanted = true;
 		if (input !== 'touch') {

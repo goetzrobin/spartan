@@ -62,3 +62,85 @@ test.describe('dialog-next', () => {
 		await expect(trigger).toBeFocused();
 	});
 });
+
+test.describe('dialog-next nested', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'dialog-next--nested-dialog');
+		await page.locator('#open-first').click();
+		await page.locator('#open-nested').click();
+		await expect(page.getByRole('dialog', { name: 'Nested dialog' })).toBeVisible();
+	});
+
+	test('opens over the first dialog, takes focus and puts the first dialog out of reach', async ({ page }) => {
+		const nested = page.getByRole('dialog', { name: 'Nested dialog' });
+		await expect(nested).toHaveAttribute('aria-modal', 'true');
+		await expect(page.locator('#close-nested')).toBeFocused();
+		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(2);
+		expect(await page.locator('#first-dialog').evaluate((element) => element.closest('[inert]') !== null)).toBe(true);
+		for (let presses = 0; presses < 4; presses++) {
+			await page.keyboard.press('Tab');
+			expect(await nested.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+		}
+		await checkA11y(page, undefined, a11yRules);
+	});
+
+	test('Escape closes the nested dialog first, then the first one', async ({ page }) => {
+		await page.keyboard.press('Escape');
+		await expect(page.locator('#nested-dialog')).toHaveCount(0);
+		await expect(page.locator('#first-dialog')).toBeVisible();
+		await expect(page.locator('#open-nested')).toBeFocused();
+
+		await page.keyboard.press('Escape');
+		await expect(page.locator('#first-dialog')).toHaveCount(0);
+		await expect(page.locator('#open-first')).toBeFocused();
+	});
+
+	test('a press on the backdrop closes one dialog at a time', async ({ page }) => {
+		await page.mouse.click(10, 10);
+		await expect(page.locator('#nested-dialog')).toHaveCount(0);
+		await expect(page.locator('#first-dialog')).toBeVisible();
+		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(1);
+
+		await page.mouse.click(10, 10);
+		await expect(page.locator('#first-dialog')).toHaveCount(0);
+		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(0);
+	});
+
+	test('its close button leaves the first dialog open and usable', async ({ page }) => {
+		await page.locator('#close-nested').click();
+		await expect(page.locator('#nested-dialog')).toHaveCount(0);
+		await expect(page.locator('#first-dialog')).toBeVisible();
+		expect(await page.locator('#first-dialog').evaluate((element) => element.closest('[inert]') !== null)).toBe(false);
+		await page.locator('#open-nested').click();
+		await expect(page.locator('#nested-dialog')).toBeVisible();
+	});
+});
+
+test.describe('dialog-next from a context menu', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'dialog-next--context-menu');
+	});
+
+	test('a menu item opens the dialog, and the dialog outlives the menu', async ({ page }) => {
+		await checkA11y(page, undefined, a11yRules);
+		await page.locator('#context-area').click({ button: 'right' });
+		await expect(page.getByRole('menu')).toBeVisible();
+		await page.locator('#print-item').click();
+
+		const dialog = page.getByRole('dialog', { name: 'Print this page' });
+		await expect(dialog).toBeVisible();
+		await expect(page.getByRole('menu')).toHaveCount(0);
+		await expect(dialog).toContainText('Are you sure you want to print this page?');
+		expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+		await expect.poll(() => dialog.evaluate((element) => element.getAnimations().length)).toBe(0);
+		await checkA11y(page, undefined, a11yRules);
+
+		await page.locator('#print-cancel').click();
+		await expect(dialog).toHaveCount(0);
+		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(0);
+
+		await page.locator('#context-area').click({ button: 'right' });
+		await page.locator('#print-item').click();
+		await expect(dialog).toBeVisible();
+	});
+});

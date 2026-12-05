@@ -681,10 +681,24 @@
 			"args": []
 		},
 		{
+			"id": "dialog-next--context-menu",
+			"route": "/test/dialog-next/context-menu",
+			"source": "apps/ui-stories/stories/dialog-next.stories.ts",
+			"story": "ContextMenu",
+			"args": []
+		},
+		{
 			"id": "dialog-next--default",
 			"route": "/test/dialog-next/default",
 			"source": "apps/ui-stories/stories/dialog-next.stories.ts",
 			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "dialog-next--nested-dialog",
+			"route": "/test/dialog-next/nested-dialog",
+			"source": "apps/ui-stories/stories/dialog-next.stories.ts",
+			"story": "NestedDialog",
 			"args": []
 		},
 		{
