@@ -856,10 +856,38 @@
 			"args": []
 		},
 		{
+			"id": "hover-card-next--alignment",
+			"route": "/test/hover-card-next/alignment",
+			"source": "apps/ui-stories/stories/hover-card-next.stories.ts",
+			"story": "Alignment",
+			"args": []
+		},
+		{
 			"id": "hover-card-next--default",
 			"route": "/test/hover-card-next/default",
 			"source": "apps/ui-stories/stories/hover-card-next.stories.ts",
 			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "hover-card-next--delays",
+			"route": "/test/hover-card-next/delays",
+			"source": "apps/ui-stories/stories/hover-card-next.stories.ts",
+			"story": "Delays",
+			"args": []
+		},
+		{
+			"id": "hover-card-next--gap",
+			"route": "/test/hover-card-next/gap",
+			"source": "apps/ui-stories/stories/hover-card-next.stories.ts",
+			"story": "Gap",
+			"args": []
+		},
+		{
+			"id": "hover-card-next--sides",
+			"route": "/test/hover-card-next/sides",
+			"source": "apps/ui-stories/stories/hover-card-next.stories.ts",
+			"story": "Sides",
 			"args": []
 		},
 		{

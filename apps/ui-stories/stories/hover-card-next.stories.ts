@@ -25,3 +25,81 @@ export const Default: Story<BrnHoverCard> = {
     `,
 	}),
 };
+
+const card = (id: string, text: string) => `
+        <hlm-hover-card-content id='${id}' class='w-56' *hlmHoverCardPortal>
+          <h4 class='text-sm font-semibold'>&#64;spartan</h4>
+          <p class='text-muted-foreground text-xs'>${text}</p>
+        </hlm-hover-card-content>`;
+const link = (id: string, label: string, inputs = '') =>
+	`<a id='${id}' href='#spartan' class='text-sm font-medium underline underline-offset-4' hlmHoverCardTrigger ${inputs}>${label}</a>`;
+
+/** The card sits 16px from the link instead of the default 4px. */
+export const Gap: Story<BrnHoverCard> = {
+	render: () => ({
+		template: `
+    <div class='flex justify-center py-40'>
+      <hlm-hover-card [sideOffset]='16'>
+        ${link('gap-link', '16px gap')}
+        ${card('gap-card', 'sideOffset is 16.')}
+      </hlm-hover-card>
+    </div>
+    `,
+	}),
+};
+
+/** One card on each side of its link. */
+export const Sides: Story<BrnHoverCard> = {
+	render: () => ({
+		template: `
+    <div class='grid grid-cols-2 place-items-center gap-x-[28rem] gap-y-56 px-72 py-48'>
+      ${['right', 'left', 'top', 'bottom']
+				.map(
+					(side) => `
+      <hlm-hover-card side='${side}' [sideOffset]='8'>
+        ${link(`${side}-link`, side)}
+        ${card(`${side}-card`, `side is ${side}.`)}
+      </hlm-hover-card>`,
+				)
+				.join('')}
+    </div>
+    `,
+	}),
+};
+
+/** The card lines up with the start, the center or the end of its link. */
+export const Alignment: Story<BrnHoverCard> = {
+	render: () => ({
+		template: `
+    <div class='flex justify-center gap-72 py-32'>
+      ${['start', 'center', 'end']
+				.map(
+					(align) => `
+      <hlm-hover-card side='bottom' align='${align}' [alignOffset]='0'>
+        ${link(`${align}-link`, `align ${align}`)}
+        ${card(`${align}-card`, `align is ${align}.`)}
+      </hlm-hover-card>`,
+				)
+				.join('')}
+    </div>
+    `,
+	}),
+};
+
+/** The first link opens and closes its card at once; the second waits a second each way. */
+export const Delays: Story<BrnHoverCard> = {
+	render: () => ({
+		template: `
+    <div class='flex justify-center gap-40 py-40'>
+      <hlm-hover-card>
+        ${link('instant-link', 'No delay', `[delay]='0' [closeDelay]='0'`)}
+        ${card('instant-card', 'delay and closeDelay are 0.')}
+      </hlm-hover-card>
+      <hlm-hover-card>
+        ${link('slow-link', 'One second', `[delay]='1000' [closeDelay]='1000'`)}
+        ${card('slow-card', 'delay and closeDelay are 1000.')}
+      </hlm-hover-card>
+    </div>
+    `,
+	}),
+};

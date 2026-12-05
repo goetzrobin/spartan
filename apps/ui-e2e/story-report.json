@@ -289,7 +289,13 @@
 		"hover-card-next": {
 			"source": "apps/ui-stories/stories/hover-card-next.stories.ts",
 			"title": "hover-card-next",
-			"pages": ["hover-card-next--default"],
+			"pages": [
+				"hover-card-next--default",
+				"hover-card-next--gap",
+				"hover-card-next--sides",
+				"hover-card-next--alignment",
+				"hover-card-next--delays"
+			],
 			"skipped": []
 		},
 		"input": {
@@ -660,5 +666,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 71, "pages": 283, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 71, "pages": 287, "skippedStories": 0, "skippedFiles": 0 }
 }

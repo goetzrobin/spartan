@@ -48,3 +48,57 @@ test.describe('hover-card-next', () => {
 		await expect(link).toHaveAttribute('href', '#spartan');
 	});
 });
+
+test.describe('hover-card-next placement', () => {
+	const boxes = async (page: import('@playwright/test').Page, name: string) => {
+		const card = page.locator(`#${name}-card`);
+		await page.locator(`#${name}-link`).hover();
+		await expect(card).toBeVisible();
+		await expect(card).not.toHaveAttribute('data-starting-style');
+		const link = await page.locator(`#${name}-link`).boundingBox();
+		const box = await card.boundingBox();
+		if (!link || !box) throw new Error(`No box for ${name}`);
+		return { link, card: box };
+	};
+
+	test('keeps the gap it was given', async ({ page }) => {
+		await gotoStory(page, 'hover-card-next--gap');
+		const { link, card } = await boxes(page, 'gap');
+		expect(card.y - (link.y + link.height)).toBeCloseTo(16, 0);
+	});
+
+	test('opens on each side of its link', async ({ page }) => {
+		await gotoStory(page, 'hover-card-next--sides');
+		const top = await boxes(page, 'top');
+		expect(top.link.y - (top.card.y + top.card.height)).toBeCloseTo(8, 0);
+		const right = await boxes(page, 'right');
+		expect(right.card.x - (right.link.x + right.link.width)).toBeCloseTo(8, 0);
+		const bottom = await boxes(page, 'bottom');
+		expect(bottom.card.y - (bottom.link.y + bottom.link.height)).toBeCloseTo(8, 0);
+		const left = await boxes(page, 'left');
+		expect(left.link.x - (left.card.x + left.card.width)).toBeCloseTo(8, 0);
+	});
+
+	test('lines up with the start, the center or the end of its link', async ({ page }) => {
+		await gotoStory(page, 'hover-card-next--alignment');
+		const start = await boxes(page, 'start');
+		expect(start.card.x).toBeCloseTo(start.link.x, 0);
+		const center = await boxes(page, 'center');
+		expect(center.card.x + center.card.width / 2).toBeCloseTo(center.link.x + center.link.width / 2, 0);
+		const end = await boxes(page, 'end');
+		expect(end.card.x + end.card.width).toBeCloseTo(end.link.x + end.link.width, 0);
+	});
+
+	test('opens at once with no delay and waits when the delay is long', async ({ page }) => {
+		await gotoStory(page, 'hover-card-next--delays');
+		await page.locator('#slow-link').hover();
+		await page.waitForTimeout(500);
+		await expect(page.locator('#slow-card')).toHaveCount(0);
+		await expect(page.locator('#slow-card')).toBeVisible();
+
+		await page.locator('#instant-link').hover();
+		await expect(page.locator('#instant-card')).toBeVisible({ timeout: 300 });
+		await page.mouse.move(5, 5);
+		await expect(page.locator('#instant-card')).toHaveCount(0, { timeout: 500 });
+	});
+});
