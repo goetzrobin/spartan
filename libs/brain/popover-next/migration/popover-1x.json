@@ -1,0 +1,402 @@
+{
+	"component": "popover",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/popover",
+		"helm": "@spartan-ng/helm/popover"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/popover-next",
+		"helm": "@spartan-ng/helm/popover-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step."
+	},
+	"rows": [
+		{
+			"id": "root-align",
+			"kind": "input",
+			"lib": "both",
+			"from": "align",
+			"to": "align",
+			"by": "nothing",
+			"note": "Same name and the same values: start, center, end."
+		},
+		{
+			"id": "root-side-offset",
+			"kind": "input",
+			"lib": "both",
+			"from": "sideOffset",
+			"to": "sideOffset",
+			"by": "nothing",
+			"note": "Same name, still pixels."
+		},
+		{
+			"id": "root-offset-x",
+			"kind": "input",
+			"lib": "both",
+			"from": "offsetX",
+			"to": "alignOffset",
+			"by": "script",
+			"note": "Renamed. Both shift the popup along the trigger's edge, in pixels."
+		},
+		{
+			"id": "root-state",
+			"kind": "input",
+			"lib": "both",
+			"from": "state",
+			"to": "open",
+			"by": "script",
+			"note": "`state` took 'open' or 'closed'; `open` takes a boolean. Setting `open` makes the parent the only writer, so pair it with `openChange`.",
+			"step": "A literal becomes a boolean: state=\"open\" becomes [open]=\"true\". For a bound expression, change what the expression returns to a boolean, and write the new value back in (openChange)."
+		},
+		{
+			"id": "root-aria-modal",
+			"kind": "input",
+			"lib": "both",
+			"from": "aria-modal",
+			"to": "modal",
+			"by": "agent",
+			"note": "`aria-modal` only set the attribute. `modal` also makes the rest of the page inert, locks scrolling and adds a backdrop.",
+			"step": "If the popover should block the page, use [modal]=\"true\". If it only needs focus kept inside, use modal=\"trap-focus\". Otherwise remove the binding."
+		},
+		{
+			"id": "root-has-backdrop",
+			"kind": "input",
+			"lib": "brain",
+			"from": "hasBackdrop",
+			"to": "modal",
+			"by": "agent",
+			"note": "There is no separate backdrop option. A modal popover has an internal backdrop.",
+			"step": "Use [modal]=\"true\" if the backdrop was there to block the page. Remove the binding if it was decoration, and style your own element instead."
+		},
+		{
+			"id": "root-scroll-strategy",
+			"kind": "input",
+			"lib": "both",
+			"from": "scrollStrategy",
+			"to": "scrollBehavior",
+			"by": "agent",
+			"note": "The values 'reposition' and 'close' carry over. A CDK ScrollStrategy object or null has no equivalent.",
+			"step": "For 'reposition' or 'close', rename the input to scrollBehavior. For a CDK strategy object or null, remove it and pick 'reposition' (the default) or 'close'. To block page scrolling, use [modal]=\"true\"."
+		},
+		{
+			"id": "root-close-on-outside",
+			"kind": "input",
+			"lib": "both",
+			"from": "closeOnOutsidePointerEvents",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. An outside press is a close request that the app can cancel.",
+			"step": "Listen to (openChangeDetails) and call cancel() when details.open is false and details.reason is 'outside-press'."
+		},
+		{
+			"id": "root-disable-close",
+			"kind": "input",
+			"lib": "brain",
+			"from": "disableClose",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. Every close is a request that the app can cancel.",
+			"step": "Listen to (openChangeDetails) and call cancel() when details.open is false, for the reasons that should not close it: 'outside-press', 'escape-key', or all of them."
+		},
+		{
+			"id": "root-attach-to",
+			"kind": "input",
+			"lib": "both",
+			"from": "attachTo",
+			"to": "anchor",
+			"by": "agent",
+			"note": "`anchor` takes an HTMLElement or null. 1.x also accepted an ElementRef and other CDK origins.",
+			"step": "Pass the element itself: for an ElementRef use its nativeElement. A CDK origin that is not an element has no equivalent."
+		},
+		{
+			"id": "root-attach-positions",
+			"kind": "input",
+			"lib": "brain",
+			"from": "attachPositions",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. Placement is side, align, sideOffset, alignOffset and collisionPadding; flipping and shifting are automatic.",
+			"step": "Translate the first CDK position: originY 'bottom' with overlayY 'top' is side=\"bottom\", and so on; originX and overlayX give align; offsetY gives sideOffset and offsetX gives alignOffset. Drop the fallback positions."
+		},
+		{
+			"id": "root-position-strategy",
+			"kind": "input",
+			"lib": "brain",
+			"from": "positionStrategy",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. The popover positions itself with Floating UI; a CDK PositionStrategy cannot be passed in.",
+			"step": "Remove it and express the placement with side, align and the offsets. For a custom reference element use [anchor]."
+		},
+		{
+			"id": "root-auto-focus",
+			"kind": "input",
+			"lib": "both",
+			"from": "autoFocus",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. On open, focus goes to the element with the `autofocus` attribute, else the first tabbable element, else the popup. A touch open focuses the popup.",
+			"step": "For autoFocus=\"false\" there is no switch. If focus must stay on the trigger, open the popover on hover, or raise it as a gap."
+		},
+		{
+			"id": "root-role",
+			"kind": "input",
+			"lib": "brain",
+			"from": "role",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. The content always has role=\"dialog\".",
+			"step": "Remove the binding. If another role is needed, raise it as a gap."
+		},
+		{
+			"id": "root-id",
+			"kind": "input",
+			"lib": "brain",
+			"from": "id",
+			"to": "id",
+			"by": "agent",
+			"note": "The id moved from the root to the content part.",
+			"step": "Put the id on the element with brnPopoverContent or hlmPopoverContent."
+		},
+		{
+			"id": "root-state-changed",
+			"kind": "output",
+			"lib": "both",
+			"from": "stateChanged",
+			"to": "openChange",
+			"by": "script",
+			"note": "Emits a boolean, not 'open' or 'closed'.",
+			"step": "Rename the output and update the handler: $event === 'open' becomes $event."
+		},
+		{
+			"id": "root-closed",
+			"kind": "output",
+			"lib": "both",
+			"from": "closed",
+			"to": "openChangeComplete",
+			"by": "agent",
+			"note": "`closed` emitted the result passed to close(result). There is no close result in 2.0; `openChangeComplete` emits false once the exit animation has finished.",
+			"step": "Use (openChangeComplete) and act when the value is false. Keep what used to be the result in your own state before you call close()."
+		},
+		{
+			"id": "api-open",
+			"kind": "method",
+			"lib": "both",
+			"from": "open()",
+			"to": "api.open()",
+			"by": "script",
+			"note": "On a #ref=\"brnPopover\" reference `open` is now an input and the methods live on `api`: ref.api.open(). On a #ref=\"hlmPopover\" reference it is ref.popover.open()."
+		},
+		{
+			"id": "api-close",
+			"kind": "method",
+			"lib": "both",
+			"from": "close(result?)",
+			"to": "api.close()",
+			"by": "agent",
+			"note": "The methods live on `api`, and close() takes no result.",
+			"step": "Call ref.api.close() (brain) or ref.popover.close() (helm). If a result was passed, keep it in your own state first; see root-closed."
+		},
+		{
+			"id": "api-toggle",
+			"kind": "method",
+			"lib": "both",
+			"from": "toggle()",
+			"to": null,
+			"by": "agent",
+			"note": "Removed.",
+			"step": "Brain: ref.isOpen() ? ref.api.close() : ref.api.open(). Helm: ref.popover.isOpen() ? ref.popover.close() : ref.popover.open()."
+		},
+		{
+			"id": "trigger-selector",
+			"kind": "selector",
+			"lib": "both",
+			"from": "button[brnPopoverTrigger]",
+			"to": "[brnPopoverTrigger]",
+			"by": "nothing",
+			"note": "The trigger now works on any element. A non-button gets role=\"button\" and keyboard support."
+		},
+		{
+			"id": "trigger-for",
+			"kind": "input",
+			"lib": "both",
+			"from": "brnPopoverTriggerFor",
+			"to": "handle",
+			"by": "agent",
+			"note": "Removed, with its selector. A trigger outside the popover connects through a handle. Helm name: hlmPopoverTriggerFor.",
+			"step": "Create a handle with createBrnPopoverHandle() in the component, then bind [handle] on the trigger and on the popover (or `handle:` on the portal).",
+			"aliases": ["hlmPopoverTriggerFor"]
+		},
+		{
+			"id": "trigger-overlay-for",
+			"kind": "input",
+			"lib": "brain",
+			"from": "brnOverlayTriggerFor",
+			"to": "handle",
+			"by": "agent",
+			"note": "Removed with BrnOverlay.",
+			"step": "Same as trigger-for."
+		},
+		{
+			"id": "trigger-type",
+			"kind": "input",
+			"lib": "both",
+			"from": "type",
+			"to": null,
+			"by": "script",
+			"note": "Removed as an input. Use the native attribute.",
+			"step": "A static type=\"submit\" keeps working as a plain attribute. Change [type]=\"x\" to [attr.type]=\"x\"."
+		},
+		{
+			"id": "trigger-id",
+			"kind": "input",
+			"lib": "both",
+			"from": "id",
+			"to": "id",
+			"by": "nothing",
+			"note": "Same name. In 2.0 the id also names the trigger for [triggerId] and for handles."
+		},
+		{
+			"id": "content-structural",
+			"kind": "template",
+			"lib": "brain",
+			"from": "*brnPopoverContent=\"let ctx\"",
+			"to": "*brnPopoverPortal=\"let ctx\" with brnPopoverContent",
+			"by": "script",
+			"note": "The structural directive is now the portal. The element it sits on also needs the brnPopoverContent attribute.",
+			"step": "Rename *brnPopoverContent to *brnPopoverPortal and add the brnPopoverContent attribute to the same element."
+		},
+		{
+			"id": "content-context",
+			"kind": "input",
+			"lib": "both",
+			"from": "context",
+			"to": "brnPopoverPortalContext",
+			"by": "script",
+			"note": "Renamed, on the portal. Helm name: hlmPopoverPortalContext. In the star form it is `context:`.",
+			"step": "[context]=\"x\" on the template becomes [brnPopoverPortalContext]=\"x\", or *brnPopoverPortal=\"let ctx; context: x\".",
+			"toAliases": ["hlmPopoverPortalContext"]
+		},
+		{
+			"id": "content-class",
+			"kind": "input",
+			"lib": "both",
+			"from": "class",
+			"to": null,
+			"by": "nothing",
+			"note": "Removed as an input. A plain class attribute or a [class] binding on the content element does the same, so templates keep working."
+		},
+		{
+			"id": "ctx-close",
+			"kind": "template",
+			"lib": "both",
+			"from": "ctx.close(result?)",
+			"to": "ctx.close()",
+			"by": "agent",
+			"note": "Still closes the popover. A result passed to it is ignored.",
+			"step": "If a result was passed, see root-closed."
+		},
+		{
+			"id": "attr-data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"open\" | \"closed\"",
+			"to": "data-open / data-closed",
+			"by": "script",
+			"note": "The content and the trigger no longer carry data-state. The content has data-open or data-closed, the trigger has data-popup-open while its popover is open. Animations use data-starting-style and data-ending-style.",
+			"step": "In classes on the content, change data-[state=open]: to data-open: and data-[state=closed]: to data-closed:. On the trigger, data-[state=open]: becomes data-popup-open:."
+		},
+		{
+			"id": "sym-align-type",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnPopoverAlign",
+			"to": "BrnAlign",
+			"by": "script",
+			"note": "Renamed type with the same values."
+		},
+		{
+			"id": "sym-config-type",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnPopoverConfig",
+			"to": "BrnPopoverSettings",
+			"by": "script",
+			"note": "Renamed type. It has the 1.x keys with offsetX renamed to alignOffset, plus the new settings."
+		},
+		{
+			"id": "sym-provide-config",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "provideBrnPopoverConfig",
+			"to": "provideBrnPopoverConfig",
+			"by": "script",
+			"note": "Same function name. The key offsetX is now alignOffset, and more settings are accepted."
+		},
+		{
+			"id": "sym-inject-config",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "injectBrnPopoverConfig",
+			"to": null,
+			"by": "agent",
+			"note": "No longer exported.",
+			"step": "Read the values from the popover: inject it with injectBrnPopover() and use api.settings."
+		},
+		{
+			"id": "sym-default-options",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "provideBrnPopoverDefaultOptions",
+			"to": null,
+			"by": "agent",
+			"note": "Removed with BrnOverlay's options object.",
+			"step": "Move each option to its 2.0 form using the row for the input of the same name. Placement defaults go to provideBrnPopoverConfig."
+		},
+		{
+			"id": "sym-inject-default-options",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "injectBrnPopoverDefaultOptions",
+			"to": null,
+			"by": "agent",
+			"note": "Removed.",
+			"step": "Same as sym-default-options."
+		},
+		{
+			"id": "sym-overlay-defaults",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BRN_POPOVER_OVERLAY_DEFAULT_OPTIONS",
+			"to": "BRN_POPOVER_DEFAULTS",
+			"by": "agent",
+			"note": "The new constant holds placement and scroll settings only.",
+			"step": "Same as sym-default-options."
+		},
+		{
+			"id": "sym-dialog-defaults",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BRN_POPOVER_DIALOG_DEFAULT_OPTIONS",
+			"to": "BRN_POPOVER_DEFAULTS",
+			"by": "agent",
+			"note": "Already deprecated in 1.x.",
+			"step": "Same as sym-default-options."
+		},
+		{
+			"id": "sym-imports",
+			"kind": "symbol",
+			"lib": "both",
+			"from": "BrnPopoverImports",
+			"to": "BrnPopoverImports",
+			"by": "nothing",
+			"note": "Same names. The lists now also hold the Close, Title, Description and Arrow parts.",
+			"aliases": ["HlmPopoverImports"]
+		}
+	]
+}
