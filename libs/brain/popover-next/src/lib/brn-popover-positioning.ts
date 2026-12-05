@@ -1,5 +1,13 @@
 import { isPlatformBrowser } from '@angular/common';
-import { type Injector, NgZone, PLATFORM_ID, type Signal, afterRenderEffect, signal } from '@angular/core';
+import {
+	InjectionToken,
+	type Injector,
+	NgZone,
+	PLATFORM_ID,
+	type Signal,
+	afterRenderEffect,
+	signal,
+} from '@angular/core';
 import { autoUpdate, computePosition } from '@floating-ui/dom';
 import type { BrnPopoverSettingSignals } from './brn-popover-api';
 import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
@@ -19,6 +27,12 @@ export interface BrnPositioningParts {
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 }
 
+export interface BrnPopoverSurface {
+	readonly backdropClass: string;
+}
+
+export const BRN_POPOVER_SURFACE = new InjectionToken<BrnPopoverSurface>('BrnPopoverSurface');
+
 export class BrnPopoverPositioning {
 	private readonly _started = signal(false);
 	private _shownFor: BrnTriggerId | null | undefined = undefined;
@@ -37,6 +51,7 @@ export class BrnPopoverPositioning {
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
+		const surface = injector.get(BRN_POPOVER_SURFACE, null) !== null;
 		afterRenderEffect(
 			{
 				write: (onCleanup) => {
@@ -44,6 +59,7 @@ export class BrnPopoverPositioning {
 					const trigger = brnPopoverAnchorTrigger(this._state());
 					const anchor = started ? (this._customAnchor() ?? this._parts.triggerElement(trigger)) : null;
 					const content = this._parts.content();
+					if (surface) return;
 					if (started && anchor === null) content?.toggleAttribute('data-anchor-hidden', true);
 					const options = this._options();
 					const arrowElement = this._parts.arrow();

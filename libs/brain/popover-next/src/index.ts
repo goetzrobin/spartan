@@ -36,4 +36,5 @@ export const BrnPopoverImports = [
 
 export { BrnPopoverIds } from './lib/brn-popover-ids';
 export { brnMilliseconds } from './lib/brn-popover-inputs';
+export { BRN_POPOVER_SURFACE, type BrnPopoverSurface } from './lib/brn-popover-positioning';
 export { toBrnTriggerId, type BrnTriggerId } from './lib/model/brn-popover-model';

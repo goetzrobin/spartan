@@ -29,7 +29,7 @@ import {
 	brnPositivePixels,
 	brnSideInput,
 } from './brn-popover-inputs';
-import { BrnPopoverPositioning } from './brn-popover-positioning';
+import { BRN_POPOVER_SURFACE, BrnPopoverPositioning } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
@@ -58,6 +58,7 @@ import {
 	exportAs: 'brnPopover',
 })
 export class BrnPopover implements OnChanges, OnInit, OnDestroy {
+	private readonly _surface = inject(BRN_POPOVER_SURFACE, { optional: true });
 	public readonly open = input<boolean | undefined, unknown>(undefined, {
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
 	});
@@ -71,7 +72,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly collisionPadding = input<number | undefined, unknown>(undefined, {
 		transform: brnPositivePixels('collisionPadding'),
 	});
-	public readonly modal = input<boolean | 'trap-focus', unknown>(false, { transform: brnModalInput });
+	public readonly modal = input<boolean | 'trap-focus', unknown>(this._surface !== null, { transform: brnModalInput });
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly finalFocus = input<BrnFinalFocus>(true);
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
@@ -271,7 +272,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			triggerId: this._controlledTrigger(),
 			triggerRenamed: this.triggerRenamed(),
 			modal: this.modal(),
-			closePart: this.parts.hasClosePart(),
+			closePart: this._surface !== null || this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),
 			scrollBehavior: this._settings.scrollBehavior(),
 			disabledTriggers: this.parts.disabledTriggers(),
