@@ -108,5 +108,15 @@
 	},
 	"tooltip-content-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"tooltip-arrow": {
+		"onlyInHelm": ["block"],
+		"onlyInShadcn": [],
+		"reason": "The arrow can be a custom element, which is inline by default and would ignore its size."
+	},
+	"tooltip-content": {
+		"onlyInHelm": ["data-anchor-hidden:invisible", "data-anchor-hidden:transition-none"],
+		"onlyInShadcn": [],
+		"reason": "Hides the tooltip at once while its trigger is clipped or removed. shadcn has no such state."
 	}
 }
