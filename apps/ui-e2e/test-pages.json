@@ -695,6 +695,13 @@
 			"args": []
 		},
 		{
+			"id": "dialog-next--dynamic-component",
+			"route": "/test/dialog-next/dynamic-component",
+			"source": "apps/ui-stories/stories/dialog-next.stories.ts",
+			"story": "DynamicComponent",
+			"args": []
+		},
+		{
 			"id": "dialog-next--nested-dialog",
 			"route": "/test/dialog-next/nested-dialog",
 			"source": "apps/ui-stories/stories/dialog-next.stories.ts",

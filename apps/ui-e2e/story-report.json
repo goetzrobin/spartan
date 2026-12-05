@@ -237,7 +237,12 @@
 		"dialog-next": {
 			"source": "apps/ui-stories/stories/dialog-next.stories.ts",
 			"title": "dialog-next",
-			"pages": ["dialog-next--default", "dialog-next--nested-dialog", "dialog-next--context-menu"],
+			"pages": [
+				"dialog-next--default",
+				"dialog-next--nested-dialog",
+				"dialog-next--context-menu",
+				"dialog-next--dynamic-component"
+			],
 			"skipped": []
 		},
 		"dropdown-menu": {
@@ -666,5 +671,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 71, "pages": 289, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 71, "pages": 290, "skippedStories": 0, "skippedFiles": 0 }
 }

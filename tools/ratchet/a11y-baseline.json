@@ -98,6 +98,7 @@
 	"dialog--nested-dynamic-component": 0,
 	"dialog-next--context-menu": 0,
 	"dialog-next--default": 0,
+	"dialog-next--dynamic-component": 0,
 	"dialog-next--nested-dialog": 0,
 	"dropdown-menu--default": 0,
 	"dropdown-menu--stateful": 0,

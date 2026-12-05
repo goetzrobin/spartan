@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
-import { type BrnDialog, createBrnDialogHandle } from '@spartan-ng/brain/dialog-next';
+import { Component, inject, signal } from '@angular/core';
+import { type BrnDialog, createBrnDialogHandle, injectBrnDialogContext } from '@spartan-ng/brain/dialog-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmContextMenuImports } from '@spartan-ng/helm/context-menu';
-import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog-next';
+import { HlmDialog, HlmDialogImports, HlmDialogService } from '@spartan-ng/helm/dialog-next';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
@@ -118,5 +118,85 @@ export const ContextMenu: Story<BrnDialog> = {
 	imports: [DialogNextContextMenuStory],
 	render: () => ({
 		template: `<div class='flex justify-center py-40'><dialog-next-context-menu-story /></div>`,
+	}),
+};
+
+interface StoryUser {
+	name: string;
+	email: string;
+}
+
+@Component({
+	selector: 'dialog-next-select-user',
+	imports: [HlmDialogImports, HlmButton],
+	host: { class: 'flex flex-col gap-4' },
+	template: `
+		<hlm-dialog-header>
+			<h3 hlmDialogTitle>Select user</h3>
+			<p hlmDialogDescription>Click a user to select them.</p>
+		</hlm-dialog-header>
+		<div class="grid gap-2">
+			@for (user of context.users; track user.email) {
+				<button variant="outline" class="justify-between" hlmBtn (click)="context.close(user)">
+					<span>{{ user.name }}</span>
+					<span class="text-muted-foreground">{{ user.email }}</span>
+				</button>
+			}
+		</div>
+		<hlm-dialog-footer>
+			<button id="confirm-first" variant="ghost" hlmBtn (click)="confirmFirst()">Confirm the first user</button>
+		</hlm-dialog-footer>
+	`,
+})
+class DialogNextSelectUser {
+	private readonly _dialogs = inject(HlmDialogService);
+	protected readonly context = injectBrnDialogContext<{ users: StoryUser[] }>();
+
+	protected confirmFirst(): void {
+		this._dialogs.open(DialogNextSelectUser, {
+			context: { users: this.context.users.slice(0, 1) },
+			contentClass: 'sm:max-w-sm',
+		});
+	}
+}
+
+@Component({
+	selector: 'dialog-next-service-story',
+	imports: [HlmButton],
+	template: `
+		<div class="flex flex-col items-center gap-4">
+			<div class="flex gap-2">
+				<button id="select-user" hlmBtn (click)="open()">Select user</button>
+				<button id="select-team" variant="outline" hlmBtn (click)="open(false)">Select team (no close button)</button>
+			</div>
+			<p id="selected" class="text-sm">Selected: {{ selected() }}</p>
+		</div>
+	`,
+})
+class DialogNextServiceStory {
+	private readonly _dialogs = inject(HlmDialogService);
+	protected readonly selected = signal('nobody');
+
+	protected open(showCloseButton = true): void {
+		const users: StoryUser[] = [
+			{ name: 'Helena Chambers', email: 'helena@example.com' },
+			{ name: 'Josie Crane', email: 'josie@example.com' },
+			{ name: 'Lou Hartman', email: 'lou@example.com' },
+		];
+		this._dialogs
+			.open<StoryUser, { users: StoryUser[] }>(DialogNextSelectUser, {
+				context: { users },
+				contentClass: 'sm:max-w-lg',
+				showCloseButton,
+			})
+			.closed$.subscribe((user) => this.selected.set(user?.name ?? 'nobody'));
+	}
+}
+
+/** A component opened in a dialog from code. The dialog hands back the user that was picked. */
+export const DynamicComponent: Story<BrnDialog> = {
+	imports: [DialogNextServiceStory],
+	render: () => ({
+		template: `<div class='flex justify-center py-40'><dialog-next-service-story /></div>`,
 	}),
 };

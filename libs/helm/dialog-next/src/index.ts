@@ -11,6 +11,7 @@ import {
 export * from './lib/hlm-dialog';
 export * from './lib/hlm-dialog-content';
 export * from './lib/hlm-dialog-parts';
+export * from './lib/hlm-dialog.service';
 
 export const HlmDialogImports = [
 	HlmDialog,

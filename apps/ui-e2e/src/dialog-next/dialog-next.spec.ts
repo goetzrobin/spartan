@@ -144,3 +144,61 @@ test.describe('dialog-next from a context menu', () => {
 		await expect(dialog).toBeVisible();
 	});
 });
+
+test.describe('dialog-next opened from code', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'dialog-next--dynamic-component');
+	});
+
+	test('opens the component, closes from the close button and the backdrop, and gives focus back', async ({ page }) => {
+		const opener = page.locator('#select-user');
+		const dialog = page.getByRole('dialog', { name: 'Select user' });
+
+		await opener.click();
+		await expect(dialog).toBeVisible();
+		await expect(dialog).toHaveAttribute('aria-modal', 'true');
+		await expect(page.locator('dialog-next-select-user')).toHaveCount(1);
+		await expect.poll(() => dialog.evaluate((element) => element.getAnimations().length)).toBe(0);
+		await checkA11y(page, undefined, a11yRules);
+
+		await dialog.getByRole('button', { name: 'Close' }).click();
+		await expect(dialog).toHaveCount(0);
+		await expect(page.locator('[data-brn-dialog-host]')).toHaveCount(0);
+		await expect(opener).toBeFocused();
+
+		await opener.click();
+		await expect(dialog).toBeVisible();
+		await page.mouse.click(10, 10);
+		await expect(dialog).toHaveCount(0);
+		await expect(opener).toBeFocused();
+		await expect(page.locator('#selected')).toHaveText('Selected: nobody');
+	});
+
+	test('hands the picked user back to the code that opened it', async ({ page }) => {
+		await page.locator('#select-user').click();
+		await page.getByRole('button', { name: /Josie Crane/ }).click();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(page.locator('#selected')).toHaveText('Selected: Josie Crane');
+	});
+
+	test('can leave the close button out', async ({ page }) => {
+		await page.locator('#select-team').click();
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toBeVisible();
+		await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCount(0);
+	});
+
+	test('a dialog opened from inside another one closes first', async ({ page }) => {
+		await page.locator('#select-user').click();
+		await page.locator('#confirm-first').click();
+		await expect(page.getByRole('dialog')).toHaveCount(2);
+
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog')).toHaveCount(1);
+		await expect(page.locator('#confirm-first')).toBeFocused();
+
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(page.locator('#select-user')).toBeFocused();
+	});
+});

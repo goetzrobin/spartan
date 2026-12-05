@@ -23,6 +23,22 @@ export {
 	provideBrnDialogBackdrop,
 } from './lib/brn-dialog';
 
+export {
+	BRN_DIALOG_CONTEXT,
+	BrnDialogRef,
+	injectBrnDialogContext,
+	injectBrnDialogRef,
+	type BrnDialogContext,
+} from './lib/brn-dialog-ref';
+export {
+	BRN_DIALOG_HOST_DATA,
+	BrnDialogHost,
+	BrnDialogOutlet,
+	BrnDialogService,
+	type BrnDialogHostData,
+	type BrnDialogServiceOptions,
+} from './lib/brn-dialog.service';
+
 export const BrnDialogImports = [
 	BrnDialog,
 	BrnDialogTrigger,
