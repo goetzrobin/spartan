@@ -1,6 +1,7 @@
 import { type Injector, NgZone, afterNextRender } from '@angular/core';
 import { autoUpdate } from '@floating-ui/dom';
 import { brnCutoutPath } from './brn-popover-cutout';
+import { BRN_POPOVER_SURFACE } from './brn-popover-positioning';
 import type { BrnPopoverInput } from './model/brn-popover-model';
 
 function topLevel(element: Element, body: HTMLElement): Element {
@@ -53,11 +54,16 @@ export class BrnPageBlock {
 		backdrop.style.position = 'fixed';
 		backdrop.style.inset = '0';
 		backdrop.style.userSelect = 'none';
+		const surface = this._injector.get(BRN_POPOVER_SURFACE, null);
+		if (surface !== null) {
+			backdrop.className = surface.backdropClass;
+			backdrop.setAttribute('data-open', '');
+		}
 		this._backdrop = backdrop;
 		afterNextRender(
 			{
 				write: () => {
-					this._placeBackdrop(backdrop, cutout);
+					this._placeBackdrop(backdrop, surface === null ? cutout : null);
 				},
 			},
 			{ injector: this._injector },
@@ -67,8 +73,19 @@ export class BrnPageBlock {
 	hideBackdrop(): void {
 		this._stopFollowing?.();
 		this._stopFollowing = null;
-		this._backdrop?.remove();
+		const backdrop = this._backdrop;
 		this._backdrop = null;
+		if (backdrop === null) return;
+		if (!backdrop.hasAttribute('data-open')) {
+			backdrop.remove();
+			return;
+		}
+		backdrop.removeAttribute('data-open');
+		backdrop.setAttribute('data-closed', '');
+		const exits = backdrop.getAnimations().map((animation) => animation.finished);
+		void Promise.allSettled(exits).then(() => {
+			backdrop.remove();
+		});
 	}
 
 	makeOutsideInert(): void {
