@@ -8,6 +8,7 @@ import * as path from 'node:path';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { type Plugin, defineConfig } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import { docsMarkdown } from './src/utils/docs-markdown/docs-markdown-plugin';
 import { getPrerenderedRoutes } from './src/utils/prerender-routes';
 
 // https://vitejs.dev/config/
@@ -85,6 +86,11 @@ export default defineConfig(({ mode }) => {
 		},
 		plugins: [
 			tsconfigPaths(),
+			docsMarkdown({
+				pagesDir: path.resolve(__dirname, 'src/app/pages'),
+				dataDir: path.resolve(__dirname, 'src/public/data'),
+				siteUrl: 'https://www.spartan.ng',
+			}),
 			{
 				name: 'custom-url-and-date-replacer', // replaced @rollup/plugin-replace given compatibility issues with latest vite
 				transform(code, id) {
@@ -104,6 +110,23 @@ export default defineConfig(({ mode }) => {
 						throw error;
 					}
 					return null; // No transformation applied
+				},
+			},
+			{
+				// index.html preloads the Geist files by their path in node_modules, which the dev server
+				// serves. The build gives each font a hashed name, so point the preloads at those files.
+				name: 'spartan-font-preload',
+				apply: 'build',
+				transformIndexHtml: {
+					order: 'post',
+					handler(html, context) {
+						const files = Object.keys(context.bundle ?? {});
+						return html.replace(/\/node_modules\/@fontsource\/[^"]*\/([^"/]+)\.woff2/g, (source, name) => {
+							const built = files.find((file) => path.basename(file).startsWith(`${name}-`) && file.endsWith('.woff2'));
+							if (!built) throw new Error(`index.html preloads ${source}, which the stylesheet does not use`);
+							return `/${built}`;
+						});
+					},
 				},
 			},
 			{
@@ -147,6 +170,7 @@ export default defineConfig(({ mode }) => {
 							'/documentation/dark-mode',
 							'/documentation/cli',
 							'/documentation/typography',
+							'/documentation/typeset',
 							'/documentation/figma',
 							'/documentation/version-support',
 							'/documentation/health-checks',
@@ -171,6 +195,8 @@ export default defineConfig(({ mode }) => {
 							'/stack/overview',
 							'/stack/technologies',
 							'/stack/installation',
+
+							'/typeset',
 						];
 
 						return await getPrerenderedRoutes(staticRoutes);

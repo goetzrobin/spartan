@@ -190,7 +190,8 @@ test.describe('navigation-menu-next variants', () => {
 		const popup = page.locator('#popup');
 		await expect(popup).toBeVisible();
 		await expect(popup).toHaveAttribute('data-side', 'right');
-		await expect.poll(async () => (await offsets(page, '#products')).beside).toBe(6);
+		// The popup is placed on whole pixels and the trigger edge is not, so a gap of 6 can read as 5 or 7.
+		await expect.poll(async () => Math.abs((await offsets(page, '#products')).beside - 6)).toBeLessThanOrEqual(1);
 		await expect(popup).toHaveCSS('opacity', '1');
 		await checkA11y(page, undefined, a11yRules);
 	});

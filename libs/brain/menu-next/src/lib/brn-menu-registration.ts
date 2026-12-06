@@ -1,3 +1,4 @@
+import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { type BrnPopover, type BrnTriggerId, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
 
 export interface BrnMenuTriggerEntry {
@@ -16,7 +17,7 @@ export function brnRegisterMenuTrigger(
 	return { id: trigger, unregister };
 }
 
-export function brnPointerInput(event: PointerEvent): 'mouse' | 'touch' | 'pen' {
+export function brnPointerInput(event: PointerEvent): BrnPointerType {
 	if (event.pointerType === 'touch') return 'touch';
 	return event.pointerType === 'pen' ? 'pen' : 'mouse';
 }

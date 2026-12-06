@@ -223,6 +223,8 @@ export class ThreeHundred {
 		'hiyouwhatsapp',
 		'trs-dev-1',
 		'wokis',
+		'gasparoff',
+		'itisrmk',
 	];
 	protected readonly _contributorCountRoundedToNextMultipleOf10 = Math.ceil(this._contributors.length / 10) * 10;
 	protected readonly _countNeededToGetToNextMultipleOf10 =

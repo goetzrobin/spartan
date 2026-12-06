@@ -10,7 +10,7 @@ import {
 } from '@angular/cdk/overlay';
 import { ComponentPortal, type ComponentType, TemplatePortal } from '@angular/cdk/portal';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import type { ViewContainerRef } from '@angular/core';
 import {
 	afterNextRender,
@@ -26,6 +26,7 @@ import { merge, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import type { BrnOverlayOptions } from './brn-overlay-options';
 import { BrnOverlayRef } from './brn-overlay-ref';
+import { restoreLostFocus } from './brn-overlay-restore-focus';
 import { getScrollContainers } from './brn-overlay-scroll-containers';
 import type { BrnOverlayDismissReason } from './brn-overlay-state';
 import { BRN_OVERLAY_DATA, injectBrnOverlayDefaultOptions } from './brn-overlay-token';
@@ -43,6 +44,7 @@ export class BrnOverlayService {
 	private readonly _interactivityChecker = inject(InteractivityChecker);
 	private readonly _scrollDispatcher = inject(ScrollDispatcher);
 	private readonly _ngZone = inject(NgZone);
+	private readonly _document = inject(DOCUMENT);
 	private readonly _isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 	private readonly _defaultOptions = injectBrnOverlayDefaultOptions();
 
@@ -56,6 +58,7 @@ export class BrnOverlayService {
 		options?: Partial<BrnOverlayOptions>,
 	): BrnOverlayRef<OverlayResult> {
 		const overlayId = ++overlaySequence;
+		const elementToRestoreFocusTo = this._document.activeElement;
 		const mergedOptions: BrnOverlayOptions = {
 			...this._defaultOptions,
 			...options,
@@ -89,6 +92,9 @@ export class BrnOverlayService {
 			destroyed.complete();
 			this._openOverlayIds.delete(mergedOptions.id);
 			this._removeFromStack(overlayRef);
+		});
+		brnOverlayRef.closed$.subscribe(() => {
+			if (brnOverlayRef.restoreFocus) restoreLostFocus(this._document, elementToRestoreFocusTo);
 		});
 
 		const contextOrData: BrnOverlayContext<OverlayContext> = {

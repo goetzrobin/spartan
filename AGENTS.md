@@ -38,6 +38,18 @@ See `commitlint.config.cjs` and `CONTRIBUTING.md`.
   package(s), and fill "current behavior" / "new behavior" / breaking-change. Create with
   `gh pr create --body-file <filled-template-file>`.
 
+## Reviewing a change
+
+Use the `spartan-review` skill (`.agents/skills/spartan-review/SKILL.md`) when asked to review a branch
+or pull request. It lists what lint and the ratchet already catch and the rules they cannot.
+
+## A failing browser test is a bug until its frames say otherwise
+
+Never call a Playwright failure flaky, or re-run it, before reading its recording. Download the run's
+`results-*` artifact and run `node tools/verify/framesheet.mjs <video.webm or test name>`, then read the
+sheets: what was on screen, where the pointer was, and in which frame it went wrong. Report that, even
+when a re-run passes.
+
 ## Overlay components: explicit state only
 
 Applies to every `libs/brain/*-next` entry point. `pnpm ratchet --only explicitState --report` checks

@@ -2,7 +2,7 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { HlmCalendar } from '@spartan-ng/helm/calendar';
+import { HlmCalendar, HlmCalendarRange } from '@spartan-ng/helm/calendar';
 import { applyTestArgs } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -13,7 +13,7 @@ export const routeMeta: RouteMeta = {
 
 @Component({
 	selector: 'spartan-test-calendar-default',
-	imports: [SpartanTestShell, HlmCalendar],
+	imports: [SpartanTestShell, HlmCalendar, HlmCalendarRange],
 	template: `
 		<spartan-test-shell>
 			<div class="preview flex min-h-[350px] w-full items-center justify-center p-10">

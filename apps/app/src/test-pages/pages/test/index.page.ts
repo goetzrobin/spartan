@@ -164,6 +164,9 @@ export const routeMeta: RouteMeta = {
 					<h2 class="text-lg font-semibold">calendar</h2>
 					<ul class="list-disc space-y-1 pl-6">
 						<li><a class="underline" href="/test/calendar/default">calendar--default</a></li>
+						<li>
+							<a class="underline" href="/test/calendar/range-multiple-months">calendar--range-multiple-months</a>
+						</li>
 					</ul>
 				</section>
 

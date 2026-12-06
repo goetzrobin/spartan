@@ -24,6 +24,7 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 				'defaultTriggerId',
 				'anchor',
 				'triggerRenamed',
+				'finalFocus',
 			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},

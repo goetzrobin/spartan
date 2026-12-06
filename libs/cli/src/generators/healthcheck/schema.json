@@ -13,6 +13,11 @@
 			"type": "boolean",
 			"default": false,
 			"description": "Skip formatting files"
+		},
+		"json": {
+			"type": "boolean",
+			"default": false,
+			"description": "Print one machine-readable JSON report and never prompt (for AI agents and tooling). Combine with autoFix to apply fixes."
 		}
 	},
 	"required": []

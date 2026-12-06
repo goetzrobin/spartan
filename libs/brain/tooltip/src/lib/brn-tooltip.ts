@@ -60,7 +60,7 @@ export class BrnTooltip {
 
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _document = inject(DOCUMENT);
-	private readonly _elementRef = inject(ElementRef<HTMLElement>);
+	private readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 	private readonly _injector = inject(Injector);
 	private readonly _overlay = inject(Overlay);
 	private readonly _overlayPositionBuilder = inject(OverlayPositionBuilder);
@@ -291,7 +291,7 @@ export class BrnTooltip {
 				if (this._isHoverPointer(event)) this.delay(false, this.hideDelay());
 			}),
 			this._renderer.listen(this._elementRef.nativeElement, 'focus', () => {
-				this._requestShow();
+				if (this._elementRef.nativeElement.matches(':focus-visible')) this._requestShow();
 			}),
 			this._renderer.listen(this._elementRef.nativeElement, 'blur', () => {
 				this.delay(false, this.hideDelay());

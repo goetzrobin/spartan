@@ -446,8 +446,8 @@ import { type Payment } from './payments';
 	},
 	template: \`
 		<hlm-checkbox
-			[checked]="table().getIsAllRowsSelected()"
-			[indeterminate]="table().getIsSomeRowsSelected() && !table().getIsAllPageRowsSelected()"
+			[checked]="table().getIsAllPageRowsSelected()"
+			[indeterminate]="table().getIsSomePageRowsSelected() && !table().getIsAllPageRowsSelected()"
 			(checkedChange)="table().toggleAllPageRowsSelected($event)"
 		/>
 	\`,

@@ -1,19 +1,19 @@
 {
 	"lint": {
 		"@typescript-eslint/no-unsafe-member-access": {
-			"brain": 61,
+			"brain": 58,
 			"helm": 4
 		},
 		"@typescript-eslint/no-unsafe-argument": {
-			"brain": 33,
-			"helm": 16
+			"brain": 30,
+			"helm": 12
 		},
 		"@typescript-eslint/no-unsafe-assignment": {
-			"brain": 36,
-			"helm": 4
+			"brain": 34,
+			"helm": 3
 		},
 		"@typescript-eslint/no-unsafe-call": {
-			"brain": 25,
+			"brain": 23,
 			"helm": 1
 		},
 		"@typescript-eslint/no-unsafe-return": {
@@ -71,7 +71,7 @@
 	},
 	"shadcnParity": {
 		"classesOnlyInHelm": {
-			"helm": 283
+			"helm": 281
 		},
 		"classesOnlyInShadcn": {
 			"helm": 417
@@ -222,8 +222,8 @@
 			"context-menu-next": 0,
 			"dialog-next": 0,
 			"hover-card-next": 0,
-			"menu-next": 4,
-			"menubar-next": 2,
+			"menu-next": 1,
+			"menubar-next": 0,
 			"navigation-menu-next": 1,
 			"popover-next": 0,
 			"tooltip-next": 0

@@ -109,7 +109,7 @@
 		"calendar": {
 			"source": "apps/ui-stories/stories/calendar.stories.ts",
 			"title": "calendar",
-			"pages": ["calendar--default"],
+			"pages": ["calendar--default", "calendar--range-multiple-months"],
 			"skipped": []
 		},
 		"card": {
@@ -728,5 +728,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 76, "pages": 315, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 76, "pages": 316, "skippedStories": 0, "skippedFiles": 0 }
 }
