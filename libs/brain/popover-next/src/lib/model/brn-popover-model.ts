@@ -13,7 +13,7 @@ export type BrnPopoverInput = BrnPressInput | BrnHoverVia;
 
 export type BrnTriggerGesture = { kind: 'press'; input: BrnPressInput } | { kind: 'hover'; via: BrnHoverVia };
 
-export type BrnHoverSource = 'owner-trigger' | 'other-trigger' | 'popup';
+export type BrnHoverSource = { kind: 'trigger'; trigger: BrnTriggerId } | { kind: 'popup' };
 
 export type BrnCloseCause = 'hover-ended' | 'dismissed';
 

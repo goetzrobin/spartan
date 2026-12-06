@@ -51,7 +51,7 @@ describe('BrnPopover model, several triggers', () => {
 			enter(),
 			openTimer,
 			patient,
-			{ type: 'hover-leave', closeDelay: 0, from: 'other-trigger' },
+			{ type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' } },
 			{ type: 'program-close' },
 		]);
 		expect(steps[1].state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'impatient' } });

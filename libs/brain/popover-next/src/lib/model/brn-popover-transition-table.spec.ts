@@ -70,7 +70,7 @@ function after(context: BrnPopoverContext, ...sent: BrnPopoverEvent[]): Start {
 const press: EventOf<'trigger-press'> = { type: 'trigger-press', trigger: T1, input: 'mouse' };
 const enter: EventOf<'hover-enter'> = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover' };
 const hoverOpen: EventOf<'timer-elapsed'> = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
-const leave: EventOf<'hover-leave'> = { type: 'hover-leave', closeDelay: 0, from: 'other-trigger' };
+const leave: EventOf<'hover-leave'> = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' } };
 const popupPress: EventOf<'popup-press'> = { type: 'popup-press' };
 const programOpen: EventOf<'program-open'> = { type: 'program-open', trigger: T1 };
 
@@ -83,7 +83,10 @@ const starts: { readonly [Key in Row]: Start } = {
 		trigger: null,
 	}),
 	'open/hovering/leaving/following': after(free, enter, hoverOpen, leave),
-	'open/hovering/leaving/pinned-by-program': after(free, programOpen, { ...leave, from: 'owner-trigger' }),
+	'open/hovering/leaving/pinned-by-program': after(free, programOpen, {
+		...leave,
+		from: { kind: 'trigger', trigger: T1 },
+	}),
 	'open/pinned/trigger-press/free': after(free, press),
 	'open/pinned/trigger-press/trapped': after(trapping, press),
 	'open/pinned/early-click/free': after(free, enter, hoverOpen, press),

@@ -24,7 +24,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 }
 
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover' };
-const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'other-trigger' };
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' } };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 
@@ -212,8 +212,8 @@ describe('BrnPopover model, hover between triggers', () => {
 
 describe('BrnPopover model, hover on a popup that no hover opened', () => {
 	const opened: BrnPopoverEvent = { type: 'open-input', open: true };
-	const leaveTrigger: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'owner-trigger' };
-	const leavePopup: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'popup' };
+	const leaveTrigger: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'trigger', trigger: T1 } };
+	const leavePopup: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' } };
 
 	it('closes after the close delay when the pointer leaves its trigger', () => {
 		const ctx = context({ triggerId: T1 });

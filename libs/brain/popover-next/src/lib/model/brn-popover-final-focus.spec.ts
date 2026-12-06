@@ -52,7 +52,7 @@ describe('BrnPopover model, focus after close', () => {
 	it('moves no focus on a hover open, nor when that hover open closes [root-25, root-26]', () => {
 		const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover' };
 		const opened: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
-		const left: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: 'other-trigger' };
+		const left: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' } };
 		const closed: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 		const steps = run([enter, opened, left, closed]);
 		expect(steps[3]?.state.kind).toBe('closing');

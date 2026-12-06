@@ -75,8 +75,8 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		}
 		const from = this._registered();
 		const owner = this._owner();
-		if (changes.disabled !== undefined && this.disabled() && this._active()) {
-			this._popover()?.send({ type: 'hover-leave', closeDelay: 0, from: 'owner-trigger' });
+		if (changes.disabled !== undefined && this.disabled() && this._active() && from !== null) {
+			this._popover()?.send({ type: 'hover-leave', closeDelay: 0, from: { kind: 'trigger', trigger: from } });
 		}
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);
@@ -119,7 +119,9 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
-		if (event.pointerType === 'mouse') this._popover()?.hover.triggerLeft(this._element, event);
+		const trigger = this._registered();
+		if (trigger !== null && event.pointerType === 'mouse')
+			this._popover()?.hover.triggerLeft(trigger, this._element, event);
 	}
 
 	protected onFocusIn(event: FocusEvent): void {
@@ -136,7 +138,8 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (popover === null) return;
 		const content = this._element.ownerDocument.getElementById(popover.contentId());
 		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
-		popover.hover.triggerBlurred(this._element, this.closeDelay());
+		const trigger = this._registered();
+		if (trigger !== null) popover.hover.triggerBlurred(trigger, this.closeDelay());
 	}
 
 	private _holds(target: EventTarget | null): boolean {

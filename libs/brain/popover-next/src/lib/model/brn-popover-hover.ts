@@ -141,12 +141,12 @@ function leavePinned(state: OpenState, mode: PinnedMode, event: LeaveEvent): Brn
 }
 
 function leaveProgramPin(state: OpenState, event: LeaveEvent, stay: BrnPopoverStep): BrnPopoverStep {
-	switch (event.from) {
-		case 'other-trigger':
+	switch (event.from.kind) {
 		case 'popup': {
 			return stay;
 		}
-		case 'owner-trigger': {
+		case 'trigger': {
+			if (event.from.trigger !== ownerTrigger(state.owner)) return stay;
 			return step(
 				{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'pinned-by-program' } },
 				cancelSwitch,

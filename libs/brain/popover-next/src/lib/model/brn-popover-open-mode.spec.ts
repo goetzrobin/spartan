@@ -30,8 +30,8 @@ const press = (trigger = T1, input: 'mouse' | 'keyboard' = 'mouse'): BrnPopoverE
 	trigger,
 	input,
 });
-const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'other-trigger' };
-const leaveTrigger: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'owner-trigger' };
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' } };
+const leaveTrigger: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'trigger', trigger: T1 } };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 const patient: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
 const popupPress: BrnPopoverEvent = { type: 'popup-press' };

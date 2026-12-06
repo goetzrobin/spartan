@@ -94,7 +94,8 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
-		if (event.pointerType === 'mouse') this._menu.popover.hover.triggerLeft(this._element, event);
+		if (event.pointerType !== 'mouse') return;
+		this._menu.popover.hover.triggerLeft(toBrnTriggerId(this.triggerId()), this._element, event);
 	}
 
 	protected onClick(event: MouseEvent): void {
