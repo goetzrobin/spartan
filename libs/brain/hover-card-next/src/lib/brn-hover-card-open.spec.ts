@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnHoverCardImports, createBrnHoverCardHandle } from '../index';
-import { find, get, isOpen, moveOver, parkRealPointer, pointer, settle } from './brn-hover-card-test-helpers';
+import { find, get, isOpen, moveOver, pointer, settle } from './brn-hover-card-test-helpers';
 
 interface Change {
 	open: boolean;
@@ -140,8 +140,6 @@ class BothHost {
 }
 
 describe('BrnHoverCard opened without a hover', () => {
-	beforeEach(parkRealPointer);
-
 	let fixture: ComponentFixture<unknown>;
 
 	afterEach(() => {
