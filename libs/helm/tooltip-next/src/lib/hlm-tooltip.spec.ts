@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { HlmTooltipImports } from '../index';
 
@@ -6,7 +6,14 @@ import { HlmTooltipImports } from '../index';
 	imports: [HlmTooltipImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-tooltip style="display: block; margin: 150px" [side]="'bottom'" (openChange)="opens.push($event)">
+		<hlm-tooltip
+			style="display: block; margin: 150px"
+			[side]="'bottom'"
+			[disableHoverablePopup]="inert()"
+			(openChange)="opens.push($event)"
+			(openChangeDetails)="reasons.push($event.reason)"
+			(openChangeComplete)="completed.push($event)"
+		>
 			<button hlmTooltipTrigger [delay]="0" data-testid="trigger">Save</button>
 			<hlm-tooltip-content *hlmTooltipPortal data-testid="content">
 				Save the file
@@ -16,7 +23,10 @@ import { HlmTooltipImports } from '../index';
 	`,
 })
 class Host {
+	public readonly inert = signal(false);
 	public readonly opens: boolean[] = [];
+	public readonly reasons: string[] = [];
+	public readonly completed: boolean[] = [];
 }
 
 function get(id: string): HTMLElement {
@@ -51,6 +61,22 @@ describe('HlmTooltip', () => {
 		expect(fixture.componentInstance.opens).toEqual([true]);
 		const gap = content.getBoundingClientRect().top - get('trigger').getBoundingClientRect().bottom;
 		expect(Math.round(gap)).toBe(4);
+		fixture.destroy();
+	});
+
+	it('passes the outputs of the brain tooltip on, with its reasons, and the disableHoverablePopup input', async () => {
+		const fixture = TestBed.createComponent(Host);
+		fixture.componentInstance.inert.set(true);
+		await settle(fixture);
+		get('trigger').focus();
+		await settle(fixture);
+		expect(getComputedStyle(get('content')).pointerEvents).toBe('none');
+		get('trigger').click();
+		await settle(fixture);
+		expect(document.querySelector('[data-testid="content"]')).toBeNull();
+		expect(fixture.componentInstance.opens).toEqual([true, false]);
+		expect(fixture.componentInstance.reasons).toEqual(['trigger-focus', 'trigger-press']);
+		expect(fixture.componentInstance.completed).toEqual([true, false]);
 		fixture.destroy();
 	});
 });
