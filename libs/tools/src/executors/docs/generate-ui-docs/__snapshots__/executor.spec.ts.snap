@@ -10921,6 +10921,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "'follow' | 'close'",
           },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
         ],
         "models": [],
         "outputs": [
