@@ -36,7 +36,7 @@ import { scaffoldIntegrityHealthcheck } from './healthchecks/scaffold-integrity'
 import { sonnerHealthcheck } from './healthchecks/sonner';
 import { versionHealthcheck } from './healthchecks/version';
 import type { HealthcheckGeneratorSchema } from './schema';
-import { printReport } from './utils/reporter';
+import { jsonReport, printReport } from './utils/reporter';
 import { runHealthcheck } from './utils/runner';
 
 export async function healthcheckGenerator(tree: Tree, options: HealthcheckGeneratorSchema & { angularCli?: boolean }) {
@@ -78,35 +78,39 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		scaffoldIntegrityHealthcheck,
 	];
 
-	const failedReports: HealthcheckReport[] = [];
+	const reports: HealthcheckReport[] = [];
+	const fixed = new Set<string>();
 
 	const importAlias = await getImportAlias(tree, options.angularCli);
 
 	for (const healthcheck of healthchecks) {
 		const report = await runHealthcheck(tree, healthcheck, importAlias);
-		printReport(report);
-
-		if (report.status === HealthcheckStatus.Failure) {
-			failedReports.push(report);
-		}
+		if (!options.json) printReport(report);
+		reports.push(report);
 	}
 
-	for (const report of failedReports) {
-		if (report.fixable && isHealthcheckFixable(report.healthcheck)) {
-			const fix =
-				options.autoFix ||
+	for (const report of reports) {
+		if (report.status !== HealthcheckStatus.Failure || !report.fixable || !isHealthcheckFixable(report.healthcheck)) {
+			continue;
+		}
+		const fix =
+			options.autoFix ||
+			(!options.json &&
 				(
 					await prompt<{ confirmed: boolean }>({
 						type: 'confirm',
 						name: 'confirmed',
 						message: report.healthcheck.prompt,
 					})
-				).confirmed;
+				).confirmed);
 
-			if (fix) {
-				await report.healthcheck.fix(tree, { angularCli: options.angularCli, importAlias });
-			}
+		if (fix && (await report.healthcheck.fix(tree, { angularCli: options.angularCli, importAlias }))) {
+			fixed.add(report.name);
 		}
+	}
+
+	if (options.json) {
+		logger.info(JSON.stringify(jsonReport(reports, fixed), null, 2));
 	}
 
 	if (!options.skipFormat) {

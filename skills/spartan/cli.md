@@ -68,9 +68,21 @@ Scans the workspace for deprecated APIs, outdated imports, and breaking changes;
 npx nx g @spartan-ng/cli:healthcheck            # report only
 npx nx g @spartan-ng/cli:healthcheck --autoFix  # apply fixes
 ng g @spartan-ng/cli:healthcheck --autoFix
+npx nx g @spartan-ng/cli:healthcheck --json     # JSON report, never prompts
 ```
 
-Run it after upgrading `@spartan-ng` packages.
+Run it after upgrading `@spartan-ng` packages. As an agent, always pass `--json`: without it and
+without `--autoFix`, the generator asks a yes/no question per fixable check and waits for an answer.
+The JSON is an array of `{ name, status, issues: [{ details, severity }], reason?, fixable, fixed }`.
+
+### Running a migration as an agent
+
+1. Run `healthcheck --json` and read the failures.
+2. Run `healthcheck --json --autoFix`. Entries with `fixed: true` are done.
+3. Fix what is left by hand: a failure with `fixable: false`, or one still failing. The issue
+   `details` say what to change. Read the component's docs as markdown
+   (`https://www.spartan.ng/components/<name>.md`) for the current API.
+4. Run `healthcheck --json` again until nothing fails, then build and test the app.
 
 ## Migration generators
 

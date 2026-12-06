@@ -84,6 +84,22 @@ export const routeMeta: RouteMeta = {
 				for version-specific migration instructions.
 			</p>
 
+			<spartan-section-sub-heading id="json">JSON output for agents and tooling</spartan-section-sub-heading>
+
+			<p class="${hlmP}">
+				With
+				<code class="${hlmCode}">--json</code>
+				the health check prints one JSON report and never asks questions. Each entry has the check's name, its status
+				(success, failure or skipped), the issues it found, and whether it can fix them. Add
+				<code class="${hlmCode}">--autoFix</code>
+				to apply the fixes; each entry then says whether it was fixed.
+			</p>
+
+			<spartan-cli-tabs
+				nxCode="npx nx g @spartan-ng/cli:healthcheck --json"
+				ngCode="ng g @spartan-ng/cli:healthcheck --json"
+			/>
+
 			<spartan-page-bottom-nav>
 				<spartan-page-bottom-nav-link direction="next" href="update-guide" label="Update Guide" />
 				<spartan-page-bottom-nav-link direction="previous" href="version-support" label="Version Support" />
