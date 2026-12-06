@@ -18,6 +18,7 @@ import { backdrops, find, get, settle, wait } from './brn-dialog-testing';
 			[closeOnEscape]="closeOnEscape()"
 			[initialFocus]="initialFocus()"
 			[finalFocus]="finalFocus()"
+			[dialogRole]="role()"
 			(openChangeDetails)="reasons.push($event.reason)"
 		>
 			<button brnDialogTrigger data-testid="trigger" [disabled]="triggerDisabled()">Open</button>
@@ -37,6 +38,7 @@ class Host {
 	public readonly closeOnEscape = signal(true);
 	public readonly initialFocus = signal<BrnInitialFocus>(true);
 	public readonly finalFocus = signal<BrnFinalFocus>(true);
+	public readonly role = signal<'dialog' | 'alertdialog'>('dialog');
 	public readonly triggerDisabled = signal(false);
 	public readonly closeDisabled = signal(false);
 	public readonly reasons: string[] = [];
@@ -80,6 +82,37 @@ describe('BrnDialog options', () => {
 			expect(host.reasons).toEqual(stays ? ['trigger-press'] : ['trigger-press', 'outside-press']);
 		},
 	);
+
+	it('takes the role alertdialog from dialogRole and stays a dialog that a press outside closes [ngdlg-2]', async () => {
+		host.role.set('alertdialog');
+		await open();
+		expect(get('content').getAttribute('role')).toBe('alertdialog');
+		expect(get('content').getAttribute('aria-modal')).toBe('true');
+		await userEvent.click(backdrops()[0]);
+		await settle(fixture);
+		expect(find('content')).toBeNull();
+	});
+
+	it('does not close on a press of the right mouse button outside [dlg-36]', async () => {
+		host.modal.set(false);
+		await open();
+		await userEvent.click(document.body, { button: 'right', position: { x: 5, y: 400 } });
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
+		expect(host.reasons).toEqual(['trigger-press']);
+	});
+
+	it('does not close on a press inside the dialog, and the click still reaches a listener on the document [ngdlg-18, ngdlg-23, ngdlg-44]', async () => {
+		let clicks = 0;
+		const count = () => clicks++;
+		await open();
+		document.addEventListener('click', count);
+		await userEvent.click(get('content'), { position: { x: 2, y: 2 } });
+		await settle(fixture);
+		document.removeEventListener('click', count);
+		expect(isOpen()).toBe(true);
+		expect(clicks).toBe(1);
+	});
 
 	it('with disablePointerDismissal, Escape and the Close part still close it', async () => {
 		host.disablePointerDismissal.set(true);

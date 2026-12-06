@@ -30,6 +30,7 @@ export interface BrnDialogServiceOptions<Context = unknown> {
 	initialFocus?: BrnInitialFocus;
 	disablePointerDismissal?: boolean;
 	closeOnEscape?: boolean;
+	role?: 'dialog' | 'alertdialog';
 	contentClass?: string;
 	providers?: Provider[];
 	injector?: Injector;
@@ -80,6 +81,7 @@ export class BrnDialogOutlet {
 			[initialFocus]="_data.options.initialFocus ?? true"
 			[disablePointerDismissal]="_data.options.disablePointerDismissal ?? false"
 			[closeOnEscape]="_data.options.closeOnEscape ?? true"
+			[dialogRole]="_data.options.role ?? 'dialog'"
 			(openChange)="$event || _data.ref.close()"
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>

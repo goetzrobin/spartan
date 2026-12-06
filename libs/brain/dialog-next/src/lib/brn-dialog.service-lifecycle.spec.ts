@@ -123,6 +123,14 @@ describe('BrnDialogService bookkeeping', () => {
 		expect(dialogs()).toHaveLength(0);
 	});
 
+	it('gives the content the role from the options [ngdlg-3]', async () => {
+		const ref = service.open(Notice, { role: 'alertdialog' });
+		await settle();
+		expect(document.querySelector('[role="alertdialog"]')?.getAttribute('aria-modal')).toBe('true');
+		ref.close();
+		await settle();
+	});
+
 	it('focuses what initialFocus names', async () => {
 		const ref = service.open(Notice, { initialFocus: false, modal: false });
 		await settle();

@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { BrnPopover, BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
-import { BrnDialogImports } from '../index';
+import { BrnDialogImports, BrnDialogNesting, BrnDialogNestingHooks, provideBrnDialogBackdrop } from '../index';
 import { find, get, settle } from './brn-dialog-testing';
 
 @Component({
@@ -113,5 +114,83 @@ describe('BrnDialog nested in a dialog', () => {
 		fixture.componentInstance.showChild.set(false);
 		await settle(fixture);
 		expect(count('parent')).toBe('0');
+	});
+});
+
+@Directive({
+	selector: '[brnTestSheet]',
+	providers: [provideBrnDialogBackdrop('')],
+	hostDirectives: [BrnPopover, BrnDialogNesting],
+})
+class TestSheet {}
+
+@Directive({ selector: '[brnTestSheetContent]', hostDirectives: [BrnDialogNestingHooks] })
+class TestSheetContent {}
+
+@Component({
+	imports: [BrnDialogImports, BrnPopoverImports, TestSheet, TestSheetContent],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTestSheet>
+			<button brnPopoverTrigger data-testid="open-sheet">Open</button>
+			<div
+				brnPopoverContent
+				brnTestSheetContent
+				*brnPopoverPortal
+				data-testid="sheet"
+				style="position: fixed; top: 20px; left: 20px"
+			>
+				<div brnDialog>
+					<button brnDialogTrigger data-testid="open-dialog">Open dialog</button>
+					<div brnDialogContent *brnDialogPortal data-testid="dialog" style="position: fixed; top: 80px; left: 80px">
+						<div brnTestSheet>
+							<button brnPopoverTrigger data-testid="open-inner">Open inner</button>
+							<div
+								brnPopoverContent
+								brnTestSheetContent
+								*brnPopoverPortal
+								data-testid="inner"
+								style="position: fixed; top: 140px; left: 140px"
+							>
+								<button brnPopoverClose data-testid="close-inner">Close</button>
+							</div>
+						</div>
+						<button brnDialogClose data-testid="close-dialog">Close</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class MixedHost {}
+
+describe('BrnDialog nested with another kind of dialog', () => {
+	it('counts and marks across kinds: any root that carries BrnDialogNesting, as the alert dialog does [dlg-99, dlg-101]', async () => {
+		const fixture = TestBed.createComponent(MixedHost);
+		await settle(fixture);
+		const press = async (id: string) => {
+			await userEvent.click(get(id));
+			await settle(fixture);
+		};
+		const count = (id: string) => get(id).style.getPropertyValue('--nested-dialogs');
+
+		await press('open-sheet');
+		await press('open-dialog');
+		expect(count('sheet')).toBe('1');
+		expect(get('sheet').hasAttribute('data-nested-dialog-open')).toBe(true);
+		expect(get('dialog').hasAttribute('data-nested')).toBe(true);
+
+		await press('open-inner');
+		expect(count('sheet')).toBe('2');
+		expect(count('dialog')).toBe('1');
+		expect(get('dialog').hasAttribute('data-nested-dialog-open')).toBe(true);
+		expect(get('inner').hasAttribute('data-nested')).toBe(true);
+
+		await press('close-inner');
+		expect(count('dialog')).toBe('0');
+		await press('close-dialog');
+		expect(count('sheet')).toBe('0');
+		expect(get('sheet').hasAttribute('data-nested-dialog-open')).toBe(false);
+		fixture.destroy();
 	});
 });

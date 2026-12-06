@@ -37,6 +37,7 @@ export class BrnDialog {
 	public readonly disablePointerDismissal = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly closeOnEscape = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly initialFocus = input<BrnInitialFocus>(true);
+	public readonly dialogRole = input<'dialog' | 'alertdialog'>('dialog');
 
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
@@ -46,6 +47,7 @@ export class BrnDialog {
 			closeOnEscape: () => this.closeOnEscape(),
 			closeOnOutsidePress: () => !this.disablePointerDismissal(),
 			initialFocus: () => this.initialFocus(),
+			role: () => this.dialogRole(),
 		});
 	}
 }

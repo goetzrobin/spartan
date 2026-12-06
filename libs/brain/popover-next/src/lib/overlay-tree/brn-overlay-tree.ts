@@ -70,8 +70,8 @@ export class BrnOverlayTree {
 			onFocusable: path.some((node) => node.matches(FOCUSABLE)),
 		};
 		const owner = this._stack.findIndex((overlay) => press.target !== null && overlay.backdrop?.() === press.target);
-		const outside = this._stack.filter((_, index) => {
-			if (index < owner || (fromPointer && !this._pressSeen.has(this._stack[index]))) return false;
+		const outside = this._stack.filter((overlay, index) => {
+			if (index < owner || (fromPointer && !this._pressSeen.has(overlay))) return false;
 			const family = this._stack.slice(index);
 			const inFamily = (nodes: readonly Element[]) => family.some((member) => contains(member, nodes));
 			return !inFamily(path) && !(start && inFamily(start));

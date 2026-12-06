@@ -118,7 +118,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(a.focusOuts).toBe(1);
 		});
 
-		it('does not record a press of another mouse button [dlg-36]', () => {
+		it('does not record a press of another mouse button', () => {
 			const a = overlay(tree);
 			const outside = element('button');
 			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 2 }));
