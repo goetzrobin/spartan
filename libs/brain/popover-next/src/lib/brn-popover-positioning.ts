@@ -28,6 +28,7 @@ export type { BrnAnchor } from './brn-popover-virtual-anchor';
 export interface BrnPositioningParts {
 	readonly content: Signal<HTMLElement | null>;
 	readonly arrow: Signal<HTMLElement | null>;
+	readonly anchor?: Signal<BrnAnchor | null>;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 }
 
@@ -67,7 +68,8 @@ export class BrnPopoverPositioning {
 				write: (onCleanup) => {
 					const started = this._started();
 					const trigger = brnPopoverAnchorTrigger(this._state());
-					const anchor = started ? (this._customAnchor() ?? this._parts.triggerElement(trigger)) : null;
+					const own = this._customAnchor() ?? this._parts.anchor?.();
+					const anchor = started ? (own ?? this._parts.triggerElement(trigger)) : null;
 					const content = this._parts.content();
 					if (surface) return;
 					if (started && anchor === null) content?.toggleAttribute('data-anchor-hidden', true);
