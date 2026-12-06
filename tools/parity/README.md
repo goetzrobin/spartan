@@ -63,6 +63,7 @@ A prefix that no line declares is ng-primitives when it starts with `ngp`, and o
 
 `pnpm parity --map` writes `PARITY.md` at the repo root: one row per primitive with its step, state and
 the done/total count per upstream library. The rows come from `tools/parity/roadmap.json`
-(`step`, `primitive`, `state`, optional `inventory`, `thirdParty`, `notes`); a row whose inventory does not
-exist yet shows `unknown`. `pnpm parity --map --check` exits 1 when `PARITY.md` is stale, and CI runs it,
+(`step`, `primitive`, `state`, optional `inventory`, `thirdParty`, `notes`, `notApplicable`); a row whose
+inventory does not exist yet shows `unknown`, and a library listed in `notApplicable` (one that does not have
+the primitive) shows `not applicable`. `pnpm parity --map --check` exits 1 when `PARITY.md` is stale, and CI runs it,
 so regenerate the map in the same commit as a new test tag, baseline or traces file.

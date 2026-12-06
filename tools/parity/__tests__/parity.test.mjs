@@ -246,6 +246,7 @@ describe('parity scoreboard', () => {
 				{ step: 2, primitive: 'Hover card', state: 'on the engine', inventory: 'hover-card', notes: 'thin' },
 				{ step: 2, primitive: 'Tooltip', state: 'on the engine', inventory: 'tooltip' },
 				{ primitive: 'Drawer', state: 'not started', thirdParty: 'vaul' },
+				{ primitive: 'Menubar', state: 'not started', notApplicable: ['ng-primitives'] },
 			],
 			{ popover: summarize(results.popover), 'hover-card': summarize(results['hover-card'], prefixes) },
 		);
@@ -281,6 +282,7 @@ describe('parity scoreboard', () => {
 			['2', 'Hover card', 'on the engine', '1/5 (20%), 4 open', '0/2 (0%), 2 open', '-', 'thin'],
 			['2', 'Tooltip', 'on the engine', 'unknown', 'unknown', '-', 'no inventory yet'],
 			['-', 'Drawer', 'not started', 'unknown', 'unknown', 'vaul', '-'],
+			['-', 'Menubar', 'not started', 'unknown', 'not applicable', '-', '-'],
 		]);
 		const widths = new Set(
 			map

@@ -66,7 +66,7 @@ export class BrnMenuContent implements OnDestroy {
 			rtl: this._menu.direction() === 'rtl',
 		});
 		if (action === null) {
-			this._type(event);
+			if (!this._type(event)) this._menu.root().keyFallback(event);
 			return;
 		}
 		event.preventDefault();
@@ -75,10 +75,11 @@ export class BrnMenuContent implements OnDestroy {
 		else this._menu.move(action);
 	}
 
-	private _type(event: KeyboardEvent): void {
-		if (!brnIsTypeaheadKey(event) || (event.key === ' ' && !this._menu.isTyping())) return;
+	private _type(event: KeyboardEvent): boolean {
+		if (!brnIsTypeaheadKey(event) || (event.key === ' ' && !this._menu.isTyping())) return false;
 		event.preventDefault();
 		this._menu.type(event.key);
+		return true;
 	}
 }
 

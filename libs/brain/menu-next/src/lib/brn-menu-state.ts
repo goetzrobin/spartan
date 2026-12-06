@@ -65,6 +65,7 @@ export class BrnMenuState {
 
 	public closeDelay: () => number = () => 0;
 	public directionSource: () => Element | null = () => this.popover.parts.triggerElement(null);
+	public keyFallback: (event: KeyboardEvent) => void = () => undefined;
 
 	public configure(options: BrnMenuOptions): void {
 		this._options = options;

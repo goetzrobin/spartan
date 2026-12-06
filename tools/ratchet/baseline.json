@@ -71,10 +71,10 @@
 	},
 	"shadcnParity": {
 		"classesOnlyInHelm": {
-			"helm": 287
+			"helm": 285
 		},
 		"classesOnlyInShadcn": {
-			"helm": 470
+			"helm": 436
 		},
 		"partsMissingInHelm": {
 			"helm": 57

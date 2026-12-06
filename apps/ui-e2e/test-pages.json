@@ -1199,6 +1199,34 @@
 			"args": []
 		},
 		{
+			"id": "menubar-next--default",
+			"route": "/test/menubar-next/default",
+			"source": "apps/ui-stories/stories/menubar-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "menubar-next--disabled-trigger",
+			"route": "/test/menubar-next/disabled-trigger",
+			"source": "apps/ui-stories/stories/menubar-next.stories.ts",
+			"story": "DisabledTrigger",
+			"args": []
+		},
+		{
+			"id": "menubar-next--right-to-left",
+			"route": "/test/menubar-next/right-to-left",
+			"source": "apps/ui-stories/stories/menubar-next.stories.ts",
+			"story": "RightToLeft",
+			"args": []
+		},
+		{
+			"id": "menubar-next--vertical",
+			"route": "/test/menubar-next/vertical",
+			"source": "apps/ui-stories/stories/menubar-next.stories.ts",
+			"story": "Vertical",
+			"args": []
+		},
+		{
 			"id": "message--conversation",
 			"route": "/test/message/conversation",
 			"source": "apps/ui-stories/stories/message.stories.ts",

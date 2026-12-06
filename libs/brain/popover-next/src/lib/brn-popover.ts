@@ -151,6 +151,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			const anchor = this.anchor();
 			return anchor instanceof HTMLElement ? [...this.parts.triggerElements(), anchor] : this.parts.triggerElements();
 		},
+		cutout: () => this.parts.cutout(),
 		finalFocus: () => this.finalFocus(),
 		mountView: () => {
 			this.parts.portal()?.mount(() => {

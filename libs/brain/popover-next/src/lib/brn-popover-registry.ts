@@ -18,6 +18,7 @@ export class BrnPopoverRegistry {
 	private _portal: BrnPopoverPortalRef | null = null;
 
 	public readonly anchor = signal<BrnAnchor | null>(null);
+	public readonly cutout = signal<HTMLElement | null>(null);
 	public readonly content = this._content.asReadonly();
 	public readonly ownContentId = computed(() => this._contentId()?.());
 	public readonly arrow = this._arrow.asReadonly();

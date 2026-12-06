@@ -520,6 +520,16 @@ export const routeMeta: RouteMeta = {
 				</section>
 
 				<section class="space-y-2">
+					<h2 class="text-lg font-semibold">menubar-next</h2>
+					<ul class="list-disc space-y-1 pl-6">
+						<li><a class="underline" href="/test/menubar-next/default">menubar-next--default</a></li>
+						<li><a class="underline" href="/test/menubar-next/disabled-trigger">menubar-next--disabled-trigger</a></li>
+						<li><a class="underline" href="/test/menubar-next/right-to-left">menubar-next--right-to-left</a></li>
+						<li><a class="underline" href="/test/menubar-next/vertical">menubar-next--vertical</a></li>
+					</ul>
+				</section>
+
+				<section class="space-y-2">
 					<h2 class="text-lg font-semibold">message</h2>
 					<ul class="list-disc space-y-1 pl-6">
 						<li><a class="underline" href="/test/message/conversation">message--conversation</a></li>

@@ -138,6 +138,106 @@
 	"menu-translucent-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
+	"menubar-checkbox-item": {
+		"onlyInHelm": ["group/menubar-checkbox", "w-full"],
+		"onlyInShadcn": [],
+		"reason": "The item can be a custom element or a button, so it takes the full width of the menu. The group name lets the indicator read the checked state."
+	},
+	"menubar-checkbox-item-indicator": {
+		"onlyInHelm": ["group-data-checked/menubar-checkbox:opacity-100", "opacity-0"],
+		"onlyInShadcn": [],
+		"reason": "The indicator is always rendered and shown through the checked state of its item, as in the current helm menu; shadcn mounts it only when checked."
+	},
+	"menubar-content": {
+		"onlyInHelm": [
+			"block",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"data-closed:overflow-hidden",
+			"max-h-(--available-height)",
+			"origin-(--transform-origin)",
+			"outline-none",
+			"overflow-x-hidden",
+			"overflow-y-auto",
+			"z-50"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes this part with the dropdown menu classes; helm has a separate directive, so it repeats them. The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
+	"menubar-item": {
+		"onlyInHelm": [
+			"[&_ng-icon]:pointer-events-none",
+			"[&_ng-icon]:shrink-0",
+			"cursor-default",
+			"data-disabled:pointer-events-none",
+			"flex",
+			"items-center",
+			"outline-hidden",
+			"relative",
+			"select-none",
+			"w-full"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes this part with the dropdown menu classes; helm has a separate directive, so it repeats them. The item can be a custom element or a button, so it takes the full width of the menu."
+	},
+	"menubar-label": {
+		"onlyInHelm": ["block"],
+		"onlyInShadcn": [],
+		"reason": "The label can be a custom element, which is inline by default."
+	},
+	"menubar-radio-item": {
+		"onlyInHelm": ["group/menubar-radio", "w-full"],
+		"onlyInShadcn": [],
+		"reason": "The item can be a custom element or a button, so it takes the full width of the menu. The group name lets the indicator read the checked state."
+	},
+	"menubar-radio-item-indicator": {
+		"onlyInHelm": ["group-data-checked/menubar-radio:opacity-100", "opacity-0"],
+		"onlyInShadcn": [],
+		"reason": "The indicator is always rendered and shown through the checked state of its item, as in the current helm menu; shadcn mounts it only when checked."
+	},
+	"menubar-separator": {
+		"onlyInHelm": ["block"],
+		"onlyInShadcn": [],
+		"reason": "The separator can be a custom element, which is inline by default."
+	},
+	"menubar-sub-content": {
+		"onlyInHelm": [
+			"block",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"origin-(--transform-origin)",
+			"outline-none",
+			"overflow-x-hidden",
+			"overflow-y-auto",
+			"w-auto",
+			"z-50"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes this part with the dropdown menu classes; helm has a separate directive, so it repeats them. The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
+	"menubar-sub-trigger": {
+		"onlyInHelm": [
+			"[&_ng-icon]:pointer-events-none",
+			"[&_ng-icon]:shrink-0",
+			"cursor-default",
+			"data-disabled:opacity-50",
+			"data-disabled:pointer-events-none",
+			"data-popup-open:bg-accent",
+			"data-popup-open:text-accent-foreground",
+			"flex",
+			"items-center",
+			"outline-hidden",
+			"select-none",
+			"w-full"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes this part with the dropdown menu classes; helm has a separate directive, so it repeats them. The submenu trigger marks its open state with data-popup-open, as Base UI does, and can be disabled like any item."
+	},
+	"menubar-trigger": {
+		"onlyInHelm": ["data-disabled:opacity-50", "data-disabled:pointer-events-none", "focus-visible:bg-muted"],
+		"onlyInShadcn": [],
+		"reason": "The triggers share one tab stop and the arrow keys move focus between them, so the focused trigger needs a visible state; shadcn styles only hover and open. A trigger, or the whole bar, can be disabled."
+	},
 	"popover-content": {
 		"onlyInHelm": [
 			"data-anchor-hidden:invisible",

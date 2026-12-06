@@ -23,10 +23,11 @@ export {
 export { BrnMenuArrow, BrnMenuContent, BrnMenuPortal } from './lib/brn-menu-content';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 export { BrnMenuItem, type BrnMenuItemRole } from './lib/brn-menu-item';
+export { brnPointerInput, brnRegisterMenuTrigger, type BrnMenuTriggerEntry } from './lib/brn-menu-registration';
 export { BrnMenuState, type BrnMenuItemRef } from './lib/brn-menu-state';
 export { BrnMenuTrigger } from './lib/brn-menu-trigger';
 export { BrnSubmenuTrigger } from './lib/brn-submenu-trigger';
-export type { BrnMenuMove, BrnMenuOrientation } from './lib/model/brn-menu-navigation';
+export { brnMenuNextIndex, type BrnMenuMove, type BrnMenuOrientation } from './lib/model/brn-menu-navigation';
 
 export const BrnMenuImports = [
 	BrnMenu,

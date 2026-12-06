@@ -252,6 +252,11 @@ function libraryCell(library) {
 	return `${library.done}/${library.total} (${percent(library.done, library.total)}%), ${library.open} open`;
 }
 
+function libraryColumn(row, summary, name) {
+	if ((row.notApplicable ?? []).includes(name)) return 'not applicable';
+	return summary === undefined ? 'unknown' : libraryCell(summary.libraries[name]);
+}
+
 function table({ areas, total, libraries }) {
 	const rows = [...areas].map(
 		([area, count]) => `| ${area} | ${count.done} | ${count.partial} | ${count.open} | ${count.waits} |`,
@@ -278,7 +283,8 @@ function pad(rows) {
 
 /**
  * Renders PARITY.md. `roadmap` is the rows of roadmap.json; `summaries` is `{ inventory: summarize() }`
- * for the inventories that exist. A row without one shows `unknown`.
+ * for the inventories that exist. A row without one shows `unknown`; a library named in the row's
+ * `notApplicable` list shows `not applicable`, for a primitive that library does not have.
  */
 export function renderMap(roadmap, summaries) {
 	const rows = roadmap.map((row) => {
@@ -296,8 +302,8 @@ export function renderMap(roadmap, summaries) {
 			row.step === undefined ? '-' : String(row.step),
 			row.primitive,
 			row.state,
-			summary === undefined ? 'unknown' : libraryCell(summary.libraries['Base UI']),
-			summary === undefined ? 'unknown' : libraryCell(summary.libraries['ng-primitives']),
+			libraryColumn(row, summary, 'Base UI'),
+			libraryColumn(row, summary, 'ng-primitives'),
 			row.thirdParty ?? '-',
 			notes.join('; ') || '-',
 		];

@@ -1,0 +1,60 @@
+import { Directive, booleanAttribute, inject, input } from '@angular/core';
+import { BrnMenuState } from '@spartan-ng/brain/menu-next';
+import { BRN_POPOVER_MODAL, BrnPopover, injectBrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnMenubar } from './brn-menubar';
+
+@Directive({
+	selector: '[brnMenubarMenu],brn-menubar-menu',
+	exportAs: 'brnMenubarMenu',
+	providers: [BrnMenuState, { provide: BRN_POPOVER_MODAL, useValue: true }],
+	hostDirectives: [
+		{
+			directive: BrnPopover,
+			inputs: [
+				'open',
+				'defaultOpen',
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'modal',
+				'keepMounted',
+				'finalFocus',
+			],
+			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
+		},
+	],
+})
+export class BrnMenubarMenu {
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+
+	private readonly _popover = inject(BrnPopover);
+	private readonly _state = inject(BrnMenuState, { self: true });
+	private readonly _menubar = inject(BrnMenubar, { optional: true });
+	public readonly api = this._popover.api;
+	public readonly isOpen = this._popover.isOpen;
+
+	constructor() {
+		const menubar = this._menubar;
+		if (menubar === null)
+			throw new Error('BrnMenubar: brnMenubarMenu must be placed inside an element with brnMenubar.');
+		this._state.configure({
+			loopFocus: this.loopFocus,
+			highlightItemOnHover: this.highlightItemOnHover,
+			orientation: () => 'vertical',
+		});
+		this._popover.parts.cutout.set(menubar.element);
+		injectBrnPopover(
+			{
+				side: () => {
+					if (menubar.orientation() === 'horizontal') return 'bottom';
+					return this._state.direction() === 'rtl' ? 'left' : 'right';
+				},
+				align: () => 'start',
+			},
+			{ name: 'brnMenubarMenu' },
+		);
+	}
+}

@@ -3,6 +3,6 @@ const TABBABLE =
 
 export function brnTabbables(root: ParentNode): HTMLElement[] {
 	return Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter(
-		(element) => !element.closest('[hidden], [inert]'),
+		(element) => element.getAttribute('tabindex') !== '-1' && !element.closest('[hidden], [inert]'),
 	);
 }

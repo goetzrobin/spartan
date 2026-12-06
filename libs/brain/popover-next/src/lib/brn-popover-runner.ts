@@ -12,6 +12,7 @@ export interface BrnPopoverRunnerHost {
 	content(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	triggerElements(): readonly HTMLElement[];
+	cutout(): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	mountView(): void;
 	unmountView(): void;
@@ -76,7 +77,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'show-backdrop': {
-				this._page.showBackdrop(this._host.triggerElement(command.cutout));
+				this._page.showBackdrop(this._host.cutout() ?? this._host.triggerElement(command.cutout));
 				return;
 			}
 			case 'hide-backdrop': {
