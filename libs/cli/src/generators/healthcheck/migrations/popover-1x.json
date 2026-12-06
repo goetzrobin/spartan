@@ -80,8 +80,8 @@
 			"from": "scrollStrategy",
 			"to": "scrollBehavior",
 			"by": "agent",
-			"note": "The values 'reposition' and 'close' carry over. A CDK ScrollStrategy object or null has no equivalent.",
-			"step": "For 'reposition' or 'close', rename the input to scrollBehavior. For a CDK strategy object or null, remove it and pick 'reposition' (the default) or 'close'. To block page scrolling, use [modal]=\"true\"."
+			"note": "The values 'reposition' and 'close' carry over. A CDK block strategy becomes 'block', which locks page scrolling while the popover is open. Other CDK ScrollStrategy objects and null have no equivalent.",
+			"step": "For 'reposition' or 'close', rename the input to scrollBehavior. For a CDK block strategy (scrollStrategies.block() or BlockScrollStrategy), use scrollBehavior=\"block\". For any other strategy object or null, remove it and pick 'reposition' (the default), 'block' or 'close'."
 		},
 		{
 			"id": "root-close-on-outside",
