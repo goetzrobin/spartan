@@ -24,26 +24,26 @@ function typed(labels: readonly (string | null)[], keys: string, active = -1, ga
 }
 
 describe('brnTypeahead', () => {
-	it('finds the first item that starts with the typed letter, whatever its case', () => {
+	it('finds the first item that starts with the typed letter, whatever its case [ngmenu-254]', () => {
 		expect(typed(fruit, 'b')).toEqual([2]);
 		expect(typed(fruit, 'C')).toEqual([4]);
 	});
 
-	it('narrows the match as more letters are typed', () => {
+	it('narrows the match as more letters are typed [ngmenu-251]', () => {
 		expect(typed(fruit, 'bl')).toEqual([2, 3]);
 		expect(typed(fruit, 'av')).toEqual([0, 1]);
 	});
 
-	it('cycles through the items of one letter when it is typed again', () => {
+	it('cycles through the items of one letter when it is typed again [ngmenu-252]', () => {
 		expect(typed(fruit, 'aaa')).toEqual([0, 1, 0]);
 	});
 
-	it('starts after the highlighted item and wraps around', () => {
+	it('starts after the highlighted item and wraps around [ngmenu-253]', () => {
 		expect(typed(fruit, 'a', 0)).toEqual([1]);
 		expect(typed(fruit, 'a', 1)).toEqual([0]);
 	});
 
-	it('starts a new search once the reset time has passed', () => {
+	it('starts a new search once the reset time has passed [menu-627, ngmenu-256]', () => {
 		expect(typed(fruit, 'bc', -1, 600)).toEqual([2, 4]);
 	});
 
@@ -53,11 +53,11 @@ describe('brnTypeahead', () => {
 		expect(step.state).toBe(BRN_TYPEAHEAD_IDLE);
 	});
 
-	it('skips items without a label', () => {
+	it('skips items without a label [menu-21]', () => {
 		expect(typed([null, 'Apple'], 'a')).toEqual([1]);
 	});
 
-	it('keeps a space inside the typed text, so "Item 2" is found after "Item " matched "Item 1"', () => {
+	it('keeps a space inside the typed text, so "Item 2" is found after "Item " matched "Item 1" [menu-27]', () => {
 		const items = ['Item 1', 'Item 2', 'Item 3'];
 		expect(typed(items, 'item 2')).toEqual([0, 0, 0, 0, 0, 1]);
 	});
@@ -68,7 +68,7 @@ describe('brnTypeahead', () => {
 		expect(brnIsTyping(step.state, 0)).toBe(false);
 	});
 
-	it('matches letters with diacritics as typed', () => {
+	it('matches letters with diacritics as typed [menu-22]', () => {
 		const items = ['Ba', 'Bą', 'Ća', 'Cb'];
 		expect(typed(items, 'bą')).toEqual([0, 1]);
 		expect(typed(items, 'ć')).toEqual([2]);
@@ -86,7 +86,7 @@ describe('typing state', () => {
 		expect(brnIsTyping(state, 700)).toBe(false);
 	});
 
-	it('takes single characters only, and none with a modifier', () => {
+	it('takes single characters only, and none with a modifier [ngmenu-264]', () => {
 		const key = { key: 'a', ctrlKey: false, metaKey: false, altKey: false };
 		expect(brnIsTypeaheadKey(key)).toBe(true);
 		expect(brnIsTypeaheadKey({ ...key, key: 'Enter' })).toBe(false);

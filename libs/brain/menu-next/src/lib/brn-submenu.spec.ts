@@ -88,7 +88,7 @@ describe('BrnSubmenu', () => {
 	}
 
 	describe('with the pointer', () => {
-		it('opens after the delay while the pointer is on the trigger, and leaves focus on it', async () => {
+		it('opens after the delay while the pointer is on the trigger, and leaves focus on it [menu-79]', async () => {
 			host.delay.set(300);
 			await openRoot();
 			hover(get('share'));
@@ -100,7 +100,7 @@ describe('BrnSubmenu', () => {
 			expect(host.reasons).toEqual(['trigger-hover']);
 		});
 
-		it('does not open when the pointer leaves before the delay is over', async () => {
+		it('does not open when the pointer leaves before the delay is over [menu-80]', async () => {
 			await openRoot();
 			hover(get('share'));
 			hover(get('print'), get('share'));
@@ -109,7 +109,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('print');
 		});
 
-		it('describes the submenu on its trigger', async () => {
+		it('describes the submenu on its trigger [ngmenu-209, ngmenu-210, ngmenu-211]', async () => {
 			await openRoot();
 			const share = get('share');
 			expect(share.getAttribute('role')).toBe('menuitem');
@@ -134,7 +134,7 @@ describe('BrnSubmenu', () => {
 			expect(Math.abs(submenu.top - share.top)).toBeLessThanOrEqual(1);
 		});
 
-		it('closes the submenu when the pointer moves on to a sibling item', async () => {
+		it('closes the submenu when the pointer moves on to a sibling item [menu-77]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			hover(get('new'), get('share'));
@@ -177,7 +177,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('print');
 		});
 
-		it('closes a third level on a sibling hover and keeps the second level open', async () => {
+		it('closes a third level on a sibling hover and keeps the second level open [menu-73, ngmenu-272]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			await hoverOpen('social', 'share');
@@ -189,7 +189,7 @@ describe('BrnSubmenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('opens on a click, and only on a click when openOnHover is off', async () => {
+		it('opens on a click, and only on a click when openOnHover is off [menu-31]', async () => {
 			host.recentOnHover.set(false);
 			await openRoot();
 			await hoverOpen('recent');
@@ -200,7 +200,7 @@ describe('BrnSubmenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('does not open from a disabled trigger', async () => {
+		it('does not open from a disabled trigger [menu-536, ngmenu-213]', async () => {
 			host.shareDisabled.set(true);
 			await openRoot();
 			await hoverOpen('share');
@@ -212,7 +212,7 @@ describe('BrnSubmenu', () => {
 	});
 
 	describe('with the keyboard', () => {
-		it('opens with ArrowRight and highlights the first item, closes with ArrowLeft and returns to the trigger', async () => {
+		it('opens with ArrowRight and highlights the first item, closes with ArrowLeft and returns to the trigger [menu-30, menu-38, ngmenu-212]', async () => {
 			await openRoot();
 			await press('{ArrowDown}');
 			expect(focused()).toBe('share');
@@ -226,7 +226,7 @@ describe('BrnSubmenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it.each(['{Enter}', ' '])('opens with the %s key and highlights the first item', async (key) => {
+		it.each(['{Enter}', ' '])('opens with the %s key and highlights the first item [menu-26]', async (key) => {
 			await openRoot();
 			await press('{ArrowDown}');
 			await press(key);
@@ -242,7 +242,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('new');
 		});
 
-		it('moves focus into a submenu the pointer opened with ArrowRight', async () => {
+		it('moves focus into a submenu the pointer opened with ArrowRight [ngmenu-293]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			await press('{ArrowRight}');
@@ -295,7 +295,7 @@ describe('BrnSubmenu', () => {
 	});
 
 	describe('closing', () => {
-		it('closes only the submenu on Escape and returns focus to its trigger', async () => {
+		it('closes only the submenu on Escape and returns focus to its trigger [menu-50]', async () => {
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
 			await press('{Escape}');
@@ -304,7 +304,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('share');
 		});
 
-		it('closes only a submenu the pointer opened on Escape, focus still on its trigger', async () => {
+		it('closes only a submenu the pointer opened on Escape, focus still on its trigger [menu-29]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			await press('{Escape}');
@@ -313,7 +313,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('share');
 		});
 
-		it('closes the parent too on Escape with closeParentOnEsc', async () => {
+		it('closes the parent too on Escape with closeParentOnEsc [menu-52]', async () => {
 			host.escapeClosesAll.set(true);
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
@@ -323,7 +323,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('trigger');
 		});
 
-		it('closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger', async () => {
+		it('closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger [menu-37, ngmenu-107, ngmenu-194, ngmenu-270]', async () => {
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
 			await press('{ArrowDown}{ArrowDown}{ArrowRight}');
@@ -338,7 +338,7 @@ describe('BrnSubmenu', () => {
 			expect([...host.changes].sort()).toEqual(['root:false', 'share:false', 'social:false']);
 		});
 
-		it('closes every level on a press outside the deepest submenu', async () => {
+		it('closes every level on a press outside the deepest submenu [menu-36, ngmenu-172, ngmenu-195]', async () => {
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
 			await press('{ArrowDown}{ArrowDown}{ArrowRight}');
@@ -369,7 +369,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('after');
 		});
 
-		it('closes every level on Shift+Tab from a submenu and focuses the root trigger', async () => {
+		it('closes every level on Shift+Tab from a submenu and focuses the root trigger [menu-35]', async () => {
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
 			await press('{Shift>}{Tab}{/Shift}');

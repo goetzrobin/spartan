@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { BRN_POPOVER_SURFACE } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
@@ -80,7 +81,7 @@ describe('BrnMenu', () => {
 	}
 
 	describe('opening', () => {
-		it('opens on a click, focuses the menu itself and highlights nothing', async () => {
+		it('opens on a click, focuses the menu itself and highlights nothing [menu-607, ngmenu-203, ngmenu-242]', async () => {
 			await openWithMouse();
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 			expect(focused()).toBe('menu');
@@ -89,20 +90,23 @@ describe('BrnMenu', () => {
 			expect(host.reasons).toEqual(['trigger-press']);
 		});
 
-		it.each(['{Enter}', ' ', '{ArrowDown}'])('opens with the %s key and highlights the first item', async (key) => {
-			await openWithKey(key);
-			expect(focused()).toBe('apple');
-			expect(get('apple').hasAttribute('data-highlighted')).toBe(true);
-			expect(get('apple').getAttribute('tabindex')).toBe('0');
-			expect(get('banana').getAttribute('tabindex')).toBe('-1');
-		});
+		it.each(['{Enter}', ' ', '{ArrowDown}'])(
+			'opens with the %s key and highlights the first item [menu-42, menu-43, menu-608, ngmenu-156]',
+			async (key) => {
+				await openWithKey(key);
+				expect(focused()).toBe('apple');
+				expect(get('apple').hasAttribute('data-highlighted')).toBe(true);
+				expect(get('apple').getAttribute('tabindex')).toBe('0');
+				expect(get('banana').getAttribute('tabindex')).toBe('-1');
+			},
+		);
 
-		it('opens with ArrowUp and highlights the last item', async () => {
+		it('opens with ArrowUp and highlights the last item [menu-44, menu-609]', async () => {
 			await openWithKey('{ArrowUp}');
 			expect(focused()).toBe('cherry');
 		});
 
-		it('closes again on a second click of the trigger', async () => {
+		it('closes again on a second click of the trigger [menu-640, ngmenu-204]', async () => {
 			await openWithMouse();
 			await userEvent.click(get('trigger'));
 			await settle(fixture);
@@ -110,7 +114,7 @@ describe('BrnMenu', () => {
 			expect(host.opens).toEqual([true, false]);
 		});
 
-		it('does not open from a disabled trigger', async () => {
+		it('does not open from a disabled trigger [menu-545, ngmenu-205]', async () => {
 			host.triggerDisabled.set(true);
 			await settle(fixture);
 			get('trigger').click();
@@ -121,7 +125,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('accessibility', () => {
-		it('marks the trigger as a menu button and points it at the open menu', async () => {
+		it('marks the trigger as a menu button and points it at the open menu [menu-583, menu-584, menu-585, ngmenu-56, ngmenu-200, ngmenu-201]', async () => {
 			const trigger = get('trigger');
 			expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
 			expect(trigger.getAttribute('aria-expanded')).toBe('false');
@@ -133,7 +137,7 @@ describe('BrnMenu', () => {
 			expect(trigger.hasAttribute('data-popup-open')).toBe(true);
 		});
 
-		it('gives the menu its role and the name of its trigger', async () => {
+		it('gives the menu its role and the name of its trigger [menu-10, menu-582, ngmenu-21, ngmenu-54, ngmenu-188, ngmenu-189]', async () => {
 			await openWithMouse();
 			const menu = get('menu');
 			expect(menu.getAttribute('role')).toBe('menu');
@@ -142,13 +146,13 @@ describe('BrnMenu', () => {
 			expect(menu.getAttribute('tabindex')).toBe('-1');
 		});
 
-		it('sets aria-orientation on a horizontal menu only', async () => {
+		it('sets aria-orientation on a horizontal menu only [menu-9]', async () => {
 			host.orientation.set('horizontal');
 			await openWithMouse();
 			expect(get('menu').getAttribute('aria-orientation')).toBe('horizontal');
 		});
 
-		it('gives items, groups and separators their roles', async () => {
+		it('gives items, groups and separators their roles [menu-388, menu-396, ngmenu-55, ngmenu-207, ngmenu-219]', async () => {
 			await openWithMouse();
 			expect(get('apple').getAttribute('role')).toBe('menuitem');
 			expect(get('banana').getAttribute('aria-disabled')).toBe('true');
@@ -160,7 +164,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('keyboard navigation', () => {
-		it('moves the highlight with the arrow keys, disabled items included', async () => {
+		it('moves the highlight with the arrow keys, disabled items included [menu-11, menu-15, menu-617, menu-618, menu-621, ngmenu-159]', async () => {
 			await openWithKey();
 			await press('{ArrowDown}');
 			expect(focused()).toBe('banana');
@@ -188,7 +192,7 @@ describe('BrnMenu', () => {
 			expect(focused()).toBe('cherry');
 		});
 
-		it('jumps with Home and End', async () => {
+		it('jumps with Home and End [menu-14, menu-622]', async () => {
 			await openWithKey();
 			await press('{End}');
 			expect(focused()).toBe('cherry');
@@ -205,7 +209,7 @@ describe('BrnMenu', () => {
 			expect(focused()).toBe('cherry');
 		});
 
-		it('skips items hidden with CSS', async () => {
+		it('skips items hidden with CSS [menu-16]', async () => {
 			host.extra.set(true);
 			await openWithKey();
 			await press('{End}');
@@ -227,7 +231,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('typeahead', () => {
-		it('highlights the item that starts with the typed text', async () => {
+		it('highlights the item that starts with the typed text [menu-17, ngmenu-250]', async () => {
 			await openWithKey();
 			await press('b');
 			expect(focused()).toBe('banana');
@@ -235,13 +239,13 @@ describe('BrnMenu', () => {
 			expect(focused()).toBe('blueberry');
 		});
 
-		it('uses the label input instead of the text', async () => {
+		it('uses the label input instead of the text [menu-20]', async () => {
 			await openWithKey();
 			await press('s');
 			expect(focused()).toBe('cherry');
 		});
 
-		it('takes a space as text while typing, without activating the item', async () => {
+		it('takes a space as text while typing, without activating the item [menu-24, ngmenu-261]', async () => {
 			await openWithKey();
 			await press('s');
 			await press(' ');
@@ -253,7 +257,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('items', () => {
-		it('runs the click handler, closes and returns focus to the trigger on a click', async () => {
+		it('runs the click handler, closes and returns focus to the trigger on a click [menu-45, menu-398, menu-404, ngmenu-58, ngmenu-63, ngmenu-102]', async () => {
 			await openWithMouse();
 			await userEvent.click(get('apple'));
 			await settle(fixture);
@@ -271,7 +275,7 @@ describe('BrnMenu', () => {
 			expect(focused()).toBe('trigger');
 		});
 
-		it('activates a native button item once per key press', async () => {
+		it('activates a native button item once per key press [menu-619]', async () => {
 			await openWithKey('{ArrowUp}');
 			await press('{Enter}');
 			expect(host.clicks).toEqual(['cherry']);
@@ -280,7 +284,7 @@ describe('BrnMenu', () => {
 			expect(host.clicks).toEqual(['cherry', 'cherry']);
 		});
 
-		it('stays open when the item has closeOnClick off', async () => {
+		it('stays open when the item has closeOnClick off [menu-405, ngmenu-220]', async () => {
 			await openWithMouse();
 			await userEvent.click(get('blueberry'));
 			await settle(fixture);
@@ -288,7 +292,7 @@ describe('BrnMenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('can highlight a disabled item but not activate it', async () => {
+		it('can highlight a disabled item but not activate it [menu-406, menu-603, ngmenu-208]', async () => {
 			await openWithKey();
 			await press('{ArrowDown}');
 			expect(focused()).toBe('banana');
@@ -299,7 +303,7 @@ describe('BrnMenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('highlights the item under the pointer and clears it when the pointer leaves the menu', async () => {
+		it('highlights the item under the pointer and clears it when the pointer leaves the menu [menu-91, menu-596]', async () => {
 			await openWithMouse();
 			hover(get('apple'));
 			await settle(fixture);
@@ -313,7 +317,7 @@ describe('BrnMenu', () => {
 			expect(document.querySelector('[data-highlighted]')).toBeNull();
 		});
 
-		it('leaves the highlight alone under the pointer when highlightItemOnHover is off', async () => {
+		it('leaves the highlight alone under the pointer when highlightItemOnHover is off [menu-92]', async () => {
 			host.hoverHighlights.set(false);
 			await openWithMouse();
 			hover(get('apple'));
@@ -323,7 +327,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('closing', () => {
-		it('closes on Escape and returns focus to the trigger', async () => {
+		it('closes on Escape and returns focus to the trigger [menu-635, ngmenu-59, ngmenu-193]', async () => {
 			await openWithKey();
 			await press('{Escape}');
 			expect(find('menu')).toBeNull();
@@ -331,7 +335,7 @@ describe('BrnMenu', () => {
 			expect(host.reasons).toEqual(['trigger-press', 'escape-key']);
 		});
 
-		it('closes on Tab and moves focus to the element after the trigger', async () => {
+		it('closes on Tab and moves focus to the element after the trigger [menu-48, menu-636]', async () => {
 			await openWithKey();
 			await press('{Tab}');
 			expect(find('menu')).toBeNull();
@@ -339,14 +343,14 @@ describe('BrnMenu', () => {
 			expect(host.reasons).toEqual(['trigger-press', 'focus-out']);
 		});
 
-		it('closes on Shift+Tab and moves focus to the trigger', async () => {
+		it('closes on Shift+Tab and moves focus to the trigger [menu-49]', async () => {
 			await openWithKey();
 			await press('{Shift>}{Tab}{/Shift}');
 			expect(find('menu')).toBeNull();
 			expect(focused()).toBe('trigger');
 		});
 
-		it('closes on a press outside', async () => {
+		it('closes on a press outside [menu-638]', async () => {
 			host.modal.set(false);
 			await openWithMouse();
 			await userEvent.click(get('after'));
@@ -357,7 +361,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('modal', () => {
-		it('covers the page with a backdrop and locks scrolling by default', async () => {
+		it('covers the page with a backdrop and locks scrolling by default [menu-53]', async () => {
 			await openWithMouse();
 			expect(document.querySelector('[data-brn-popover-backdrop]')).not.toBeNull();
 			expect(document.documentElement.style.overflow).toBe('hidden');
@@ -371,7 +375,7 @@ describe('BrnMenu', () => {
 			expect(document.documentElement.style.overflow).toBe('');
 		});
 
-		it('has no backdrop and no scroll lock when modal is off', async () => {
+		it('has no backdrop and no scroll lock when modal is off [menu-54]', async () => {
 			host.modal.set(false);
 			await openWithMouse();
 			expect(document.querySelector('[data-brn-popover-backdrop]')).toBeNull();
@@ -438,7 +442,7 @@ describe('BrnMenu checkbox and radio items', () => {
 		fixture.destroy();
 	});
 
-	it('gives a checkbox item its role and state', () => {
+	it('gives a checkbox item its role and state [menu-134, ngmenu-97, ngmenu-98]', () => {
 		const grid = get('grid');
 		expect(grid.getAttribute('role')).toBe('menuitemcheckbox');
 		expect(grid.getAttribute('aria-checked')).toBe('false');
@@ -448,7 +452,7 @@ describe('BrnMenu checkbox and radio items', () => {
 		expect(get('rulers').hasAttribute('data-checked')).toBe(true);
 	});
 
-	it('toggles a checkbox item on a click and keeps the menu open', async () => {
+	it('toggles a checkbox item on a click and keeps the menu open [menu-135, menu-140, menu-144, ngmenu-99, ngmenu-101]', async () => {
 		await userEvent.click(get('grid'));
 		await settle(fixture);
 		expect(host.changes).toEqual([true]);
@@ -463,27 +467,30 @@ describe('BrnMenu checkbox and radio items', () => {
 		expect(get('grid').getAttribute('aria-checked')).toBe('false');
 	});
 
-	it.each(['{Enter}', ' '])('toggles the highlighted checkbox item with the %s key', async (key) => {
-		expect(focused()).toBe('grid');
-		await userEvent.keyboard(key);
-		await settle(fixture);
-		expect(get('grid').getAttribute('aria-checked')).toBe('true');
-		expect(get('menu').hasAttribute('data-open')).toBe(true);
-	});
+	it.each(['{Enter}', ' '])(
+		'toggles the highlighted checkbox item with the %s key [menu-136, menu-139]',
+		async (key) => {
+			expect(focused()).toBe('grid');
+			await userEvent.keyboard(key);
+			await settle(fixture);
+			expect(get('grid').getAttribute('aria-checked')).toBe('true');
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		},
+	);
 
-	it('does not toggle a disabled checkbox item', async () => {
+	it('does not toggle a disabled checkbox item [menu-145, ngmenu-103]', async () => {
 		get('rulers').click();
 		await settle(fixture);
 		expect(get('rulers').getAttribute('aria-checked')).toBe('true');
 	});
 
-	it('closes after toggling when the checkbox item has closeOnClick', async () => {
+	it('closes after toggling when the checkbox item has closeOnClick [menu-143]', async () => {
 		await userEvent.click(get('guides'));
 		await settle(fixture);
 		expect(find('menu')).toBeNull();
 	});
 
-	it('gives radio items their role and state inside a labelled group', () => {
+	it('gives radio items their role and state inside a labelled group [menu-390, menu-493, ngmenu-125, ngmenu-126, ngmenu-132]', () => {
 		expect(get('sizes').getAttribute('role')).toBe('group');
 		expect(get('sizes').getAttribute('aria-labelledby')).toBe(get('sizes-label').id);
 		expect(get('small').getAttribute('role')).toBe('menuitemradio');
@@ -492,7 +499,7 @@ describe('BrnMenu checkbox and radio items', () => {
 		expect(get('small-indicator').hidden).toBe(false);
 	});
 
-	it('selects a radio item on a click and keeps the menu open', async () => {
+	it('selects a radio item on a click and keeps the menu open [menu-496, menu-500, ngmenu-127, ngmenu-128]', async () => {
 		await userEvent.click(get('large'));
 		await settle(fixture);
 		expect(host.size()).toBe('large');
@@ -509,7 +516,7 @@ describe('BrnMenu checkbox and radio items', () => {
 		expect(host.size()).toBe('large');
 	});
 
-	it('does not select a disabled radio item, or any item of a disabled group', async () => {
+	it('does not select a disabled radio item, or any item of a disabled group [menu-501, menu-502, ngmenu-130]', async () => {
 		get('huge').click();
 		get('b').click();
 		await settle(fixture);
@@ -517,5 +524,62 @@ describe('BrnMenu checkbox and radio items', () => {
 		expect(get('a').getAttribute('aria-checked')).toBe('true');
 		expect(get('b').getAttribute('aria-disabled')).toBe('true');
 		expect(get('locked').hasAttribute('data-disabled')).toBe(true);
+	});
+});
+
+@Directive({
+	selector: '[brnTestSurface]',
+	providers: [{ provide: BRN_POPOVER_SURFACE, useValue: { backdropClass: 'dialog-backdrop' } }],
+})
+class Surface {}
+
+@Component({
+	imports: [BrnMenuImports, Surface],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTestSurface style="padding: 150px">
+			<div brnMenu side="bottom" align="start">
+				<button brnMenuTrigger data-testid="trigger">Actions</button>
+				<div brnMenuContent *brnMenuPortal data-testid="menu" style="width: 120px">
+					<button brnMenuItem data-testid="rename">Rename</button>
+					<button brnMenuItem disabled data-testid="archive">Archive</button>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class InsideSurfaceHost {}
+
+describe('BrnMenu inside a dialog', () => {
+	let fixture: ComponentFixture<InsideSurfaceHost>;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(InsideSurfaceHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('is placed against its own trigger and does not take the backdrop class of the dialog around it', async () => {
+		const trigger = get('trigger').getBoundingClientRect();
+		const menu = get('menu').getBoundingClientRect();
+		expect(get('menu').getAttribute('data-side')).toBe('bottom');
+		expect(Math.round(menu.top)).toBe(Math.round(trigger.bottom));
+		expect(Math.round(menu.left)).toBe(Math.round(trigger.left));
+		const backdrop = document.querySelector('[data-brn-popover-backdrop]');
+		expect(backdrop).not.toBeNull();
+		expect(backdrop?.className).toBe('');
+	});
+
+	it('can highlight a disabled item that is a native button', async () => {
+		expect(get('archive').hasAttribute('disabled')).toBe(false);
+		expect(get('archive').getAttribute('aria-disabled')).toBe('true');
+		await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+		await settle(fixture);
+		expect(focused()).toBe('archive');
 	});
 });

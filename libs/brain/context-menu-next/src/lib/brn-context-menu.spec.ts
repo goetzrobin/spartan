@@ -103,7 +103,7 @@ describe('BrnContextMenu', () => {
 		return event;
 	}
 
-	it('opens at the pointer on a right click and blocks the native menu', async () => {
+	it('opens at the pointer on a right click and blocks the native menu [ctx-14, ngctx-4, ngctx-6, ngctx-23, ngctx-24]', async () => {
 		const event = await rightClick(200, 150);
 		expect(event.defaultPrevented).toBe(true);
 		const menu = get('menu').getBoundingClientRect();
@@ -122,7 +122,7 @@ describe('BrnContextMenu', () => {
 		expect(Math.abs(menu.top - 125)).toBeLessThanOrEqual(1);
 	});
 
-	it('is a menu without a trigger name, focused itself, with nothing highlighted', async () => {
+	it('is a menu without a trigger name, focused itself, with nothing highlighted [ngctx-3, ngctx-32]', async () => {
 		await rightClick(200, 150);
 		const menu = get('menu');
 		expect(menu.getAttribute('role')).toBe('menu');
@@ -132,7 +132,7 @@ describe('BrnContextMenu', () => {
 		expect(document.querySelector('[data-highlighted]')).toBeNull();
 	});
 
-	it('moves to the new point on a second right click, on the area or on the backdrop over it', async () => {
+	it('moves to the new point on a second right click, on the area or on the backdrop over it [ngctx-60]', async () => {
 		await rightClick(200, 150);
 		await rightClick(260, 220);
 		let menu = get('menu').getBoundingClientRect();
@@ -148,7 +148,7 @@ describe('BrnContextMenu', () => {
 		expect(host.changes).toEqual([true]);
 	});
 
-	it('blocks the native menu on the backdrop outside the area and stays where it is', async () => {
+	it('blocks the native menu on the backdrop outside the area and stays where it is [ctx-24]', async () => {
 		await rightClick(200, 150);
 		const backdrop = document.querySelector('[data-brn-popover-backdrop]') as HTMLElement;
 		const event = await rightClick(700, 500, backdrop);
@@ -156,7 +156,7 @@ describe('BrnContextMenu', () => {
 		expect(Math.abs(get('menu').getBoundingClientRect().left - 202)).toBeLessThanOrEqual(1);
 	});
 
-	it('does not open when disabled, and leaves the native menu alone', async () => {
+	it('does not open when disabled, and leaves the native menu alone [ctx-6, ctx-22, ctx-23, ngctx-28]', async () => {
 		host.disabled.set(true);
 		await settle(fixture);
 		const event = await rightClick(200, 150);
@@ -179,7 +179,7 @@ describe('BrnContextMenu', () => {
 		},
 	);
 
-	it('opens after a long press on a touch screen', async () => {
+	it('opens after a long press on a touch screen [ctx-27]', async () => {
 		touch('touchstart', get('area'), [{ x: 180, y: 160 }]);
 		await settle(fixture, 300);
 		expect(find('menu')).toBeNull();
@@ -190,7 +190,7 @@ describe('BrnContextMenu', () => {
 		expect(Math.abs(menu.top - 165)).toBeLessThanOrEqual(1);
 	});
 
-	it('keeps a long press pending through a small move and drops it after a large one', async () => {
+	it('keeps a long press pending through a small move and drops it after a large one [ctx-28, ctx-29]', async () => {
 		touch('touchstart', get('area'), [{ x: 180, y: 160 }]);
 		touch('touchmove', get('area'), [{ x: 186, y: 164 }]);
 		await settle(fixture, 560);
@@ -204,7 +204,7 @@ describe('BrnContextMenu', () => {
 		expect(find('menu')).toBeNull();
 	});
 
-	it('drops a long press when the touch ends or a second finger joins', async () => {
+	it('drops a long press when the touch ends or a second finger joins [ctx-30, ctx-31]', async () => {
 		touch('touchstart', get('area'), [{ x: 180, y: 160 }]);
 		touch('touchend', get('area'), []);
 		await settle(fixture, 560);
@@ -219,7 +219,7 @@ describe('BrnContextMenu', () => {
 		expect(find('menu')).toBeNull();
 	});
 
-	it('closes on Escape and returns focus to the area it was opened from', async () => {
+	it('closes on Escape and returns focus to the area it was opened from [ngctx-9, ngctx-13, ngctx-25]', async () => {
 		get('area').focus();
 		await rightClick(200, 150);
 		await userEvent.keyboard('{Escape}');
@@ -229,7 +229,7 @@ describe('BrnContextMenu', () => {
 		expect(host.changes).toEqual([true, false]);
 	});
 
-	it('returns focus to the control inside the area that was focused', async () => {
+	it('returns focus to the control inside the area that was focused [ngctx-20]', async () => {
 		get('inner').focus();
 		await rightClick(200, 150, get('inner'));
 		await userEvent.keyboard('{ArrowDown}{Enter}');
@@ -239,16 +239,19 @@ describe('BrnContextMenu', () => {
 		expect(focused()).toBe('inner');
 	});
 
-	it.each(['{Tab}', '{Shift>}{Tab}{/Shift}'])('closes on %s and returns focus to the area', async (keys) => {
-		get('area').focus();
-		await rightClick(200, 150);
-		await userEvent.keyboard(keys);
-		await settle(fixture);
-		expect(find('menu')).toBeNull();
-		expect(focused()).toBe('area');
-	});
+	it.each(['{Tab}', '{Shift>}{Tab}{/Shift}'])(
+		'closes on %s and returns focus to the area [ctx-7, ctx-8]',
+		async (keys) => {
+			get('area').focus();
+			await rightClick(200, 150);
+			await userEvent.keyboard(keys);
+			await settle(fixture);
+			expect(find('menu')).toBeNull();
+			expect(focused()).toBe('area');
+		},
+	);
 
-	it('closes on a press outside and on a left click on the area', async () => {
+	it('closes on a press outside and on a left click on the area [ngctx-10, ngctx-26, ngctx-30]', async () => {
 		host.modal.set(false);
 		await settle(fixture);
 		await rightClick(200, 150);
@@ -271,7 +274,7 @@ describe('BrnContextMenu', () => {
 		expect(find('menu')).toBeNull();
 	});
 
-	it('keeps the menu behaviour: arrow keys, checkbox items and submenus', async () => {
+	it('keeps the menu behaviour: arrow keys, checkbox items and submenus [ngctx-31]', async () => {
 		await rightClick(200, 150);
 		await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
 		await settle(fixture);
