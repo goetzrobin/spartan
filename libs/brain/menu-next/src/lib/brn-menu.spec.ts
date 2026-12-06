@@ -175,7 +175,7 @@ describe('BrnMenu', () => {
 			expect(document.querySelectorAll('[data-highlighted]').length).toBe(1);
 		});
 
-		it('wraps around at the ends', async () => {
+		it('wraps around at the ends [menu-629, menu-630]', async () => {
 			await openWithKey();
 			await press('{ArrowUp}');
 			expect(focused()).toBe('cherry');
@@ -183,7 +183,7 @@ describe('BrnMenu', () => {
 			expect(focused()).toBe('apple');
 		});
 
-		it('stops at the ends when loopFocus is off', async () => {
+		it('stops at the ends when loopFocus is off [menu-629, menu-630]', async () => {
 			host.loop.set(false);
 			await openWithKey();
 			await press('{ArrowUp}');
@@ -380,6 +380,88 @@ describe('BrnMenu', () => {
 			await openWithMouse();
 			expect(document.querySelector('[data-brn-popover-backdrop]')).toBeNull();
 			expect(document.documentElement.style.overflow).toBe('');
+		});
+	});
+	describe('more keyboard and pointer cases', () => {
+		it('moves across grouped items with the arrow keys and with typing [menu-12]', async () => {
+			await openWithKey();
+			await press('{ArrowDown}{ArrowDown}');
+			expect(focused()).toBe('blueberry');
+			await press('{ArrowDown}');
+			expect(focused()).toBe('cherry');
+			await press('a');
+			expect(focused()).toBe('apple');
+		});
+
+		it('does not find an item hidden with CSS by typing, and stays put when nothing matches [menu-18, ngmenu-257]', async () => {
+			host.extra.set(true);
+			await openWithKey();
+			await press('av');
+			expect(focused()).toBe('apple');
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			await press('z');
+			expect(focused()).toBe('apple');
+		});
+
+		it('starts without a highlight when the pointer reopens it after Escape, and is removed while closed [menu-480, menu-613]', async () => {
+			await openWithKey();
+			await press('{End}');
+			expect(focused()).toBe('cherry');
+			await press('{Escape}');
+			expect(find('menu')).toBeNull();
+			await openWithMouse();
+			expect(focused()).toBe('menu');
+			expect(get('cherry').hasAttribute('data-highlighted')).toBe(false);
+		});
+
+		it('cancels the default action of the navigation keys and of a typed letter, but not of a letter with Ctrl [menu-628, ngmenu-258, ngmenu-260]', async () => {
+			await openWithKey();
+			const send = (key: string, ctrlKey = false) => {
+				const event = new KeyboardEvent('keydown', { key, ctrlKey, bubbles: true, cancelable: true });
+				document.activeElement?.dispatchEvent(event);
+				return event.defaultPrevented;
+			};
+			expect(send('ArrowDown')).toBe(true);
+			expect(send('ArrowUp')).toBe(true);
+			expect(send('End')).toBe(true);
+			expect(send('Home')).toBe(true);
+			await settle(fixture);
+			expect(focused()).toBe('apple');
+			expect(send('s', true)).toBe(false);
+			await settle(fixture);
+			expect(focused()).toBe('apple');
+			expect(send('s')).toBe(true);
+			await settle(fixture);
+			expect(focused()).toBe('cherry');
+		});
+
+		it('lets the pointer take the highlight after the keyboard, and the arrow keys go on from there [menu-599, ngmenu-115, ngmenu-116]', async () => {
+			await openWithKey();
+			await press('{ArrowDown}');
+			expect(focused()).toBe('banana');
+			hover(get('cherry'));
+			await settle(fixture);
+			expect(focused()).toBe('cherry');
+			await press('{ArrowUp}');
+			expect(focused()).toBe('blueberry');
+		});
+
+		it('ignores a right click on the trigger and on an item [menu-604]', async () => {
+			await userEvent.click(get('trigger'), { button: 'right' });
+			await settle(fixture);
+			expect(find('menu')).toBeNull();
+			await openWithMouse();
+			await userEvent.click(get('apple'), { button: 'right' });
+			await settle(fixture);
+			expect(host.clicks).toEqual([]);
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		});
+
+		it('returns focus to the trigger on Escape after the pointer opened it [ngmenu-64]', async () => {
+			await openWithMouse();
+			await press('{Escape}');
+			expect(find('menu')).toBeNull();
+			expect(focused()).toBe('trigger');
 		});
 	});
 });
@@ -581,5 +663,136 @@ describe('BrnMenu inside a dialog', () => {
 		await userEvent.keyboard('{ArrowDown}{ArrowDown}');
 		await settle(fixture);
 		expect(focused()).toBe('archive');
+	});
+});
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu keepMounted [open]="open()" (openChange)="open.set($event)" style="padding: 150px">
+			<button brnMenuTrigger data-testid="trigger">Actions</button>
+			<div brnMenuContent *brnMenuPortal data-testid="menu" style="width: 120px">
+				<div brnMenuItem data-testid="rename">Rename</div>
+				<div brnMenuItem data-testid="archive">Archive</div>
+			</div>
+		</div>
+	`,
+})
+class KeptMountedHost {
+	public readonly open = signal(false);
+}
+
+describe('BrnMenu kept mounted and controlled', () => {
+	let fixture: ComponentFixture<KeptMountedHost>;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(KeptMountedHost);
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('highlights the first item when a key opens it, on the first and on a later opening [menu-47]', async () => {
+		get('trigger').focus();
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+		expect(fixture.componentInstance.open()).toBe(true);
+		expect(focused()).toBe('rename');
+
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(focused()).toBe('trigger');
+		await userEvent.keyboard('{ArrowUp}');
+		await settle(fixture);
+		expect(focused()).toBe('archive');
+	});
+
+	it('focuses the menu itself, with nothing highlighted, when the pointer opens it again', async () => {
+		get('trigger').focus();
+		await userEvent.keyboard('{ArrowUp}');
+		await settle(fixture);
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		expect(focused()).toBe('menu');
+		expect(find('archive')?.hasAttribute('data-highlighted')).toBe(false);
+	});
+});
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu keepMounted [modal]="false" style="padding: 150px">
+			<button brnMenuTrigger data-testid="trigger">View</button>
+			<div brnMenuContent *brnMenuPortal data-testid="menu" style="width: 120px">
+				<div brnMenuCheckboxItem data-testid="wrap">Wrap</div>
+				<div brnMenuCheckboxItem defaultChecked data-testid="minimap">Minimap</div>
+				<div brnMenuRadioGroup defaultValue="a" (valueChange)="values.push($event)">
+					<div brnMenuRadioItem value="a" data-testid="a">A</div>
+					<div brnMenuRadioItem value="b" data-testid="b">B</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class KeptChecksHost {
+	public readonly values: unknown[] = [];
+}
+
+describe('BrnMenu kept mounted with uncontrolled checkbox and radio items', () => {
+	let fixture: ComponentFixture<KeptChecksHost>;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(KeptChecksHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('stays in the page while closed [menu-479]', async () => {
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(find('menu')).not.toBeNull();
+		expect(get('menu').hasAttribute('data-open')).toBe(false);
+	});
+
+	it('starts from the default, toggles on each click and keeps the state across close and reopen [menu-142, menu-498, ngmenu-100, ngmenu-113, ngmenu-135]', async () => {
+		expect(get('wrap').getAttribute('aria-checked')).toBe('false');
+		expect(get('minimap').getAttribute('aria-checked')).toBe('true');
+		expect(get('a').getAttribute('aria-checked')).toBe('true');
+		await userEvent.click(get('minimap'));
+		await userEvent.click(get('wrap'));
+		await userEvent.click(get('wrap'));
+		await userEvent.click(get('wrap'));
+		await userEvent.click(get('b'));
+		await settle(fixture);
+		expect(get('minimap').getAttribute('aria-checked')).toBe('false');
+
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		expect(get('wrap').getAttribute('aria-checked')).toBe('true');
+		expect(get('wrap').hasAttribute('data-checked')).toBe(true);
+		expect(get('minimap').getAttribute('aria-checked')).toBe('false');
+		expect(get('b').getAttribute('aria-checked')).toBe('true');
+		expect(get('a').getAttribute('aria-checked')).toBe('false');
+	});
+
+	it('does not emit again when the selected radio item is picked a second time [ngmenu-133]', async () => {
+		await userEvent.click(get('b'));
+		await userEvent.click(get('b'));
+		await userEvent.click(get('a'));
+		await settle(fixture);
+		expect(fixture.componentInstance.values).toEqual(['b', 'a']);
 	});
 });
