@@ -175,10 +175,12 @@ export abstract class BrnTabsPaginatedList implements AfterContentChecked, After
 		effect(() => {
 			const selectedIndex = this._selectedItemIndex();
 
-			if (selectedIndex !== undefined) {
-				this._selectedIndexChanged = true;
-				this._keyManager?.updateActiveItem(selectedIndex);
+			if (selectedIndex === undefined) {
+				return;
 			}
+
+			this._selectedIndexChanged = true;
+			this._keyManager?.updateActiveItem(selectedIndex);
 		});
 	}
 
@@ -241,7 +243,7 @@ export abstract class BrnTabsPaginatedList implements AfterContentChecked, After
 				// the element dimensions. The call has to be wrapped in `NgZone.run`,
 				// because the viewport change handler runs outside of Angular.
 				this._ngZone.run(() => {
-					Promise.resolve().then(() => {
+					queueMicrotask(() => {
 						// Clamp the scroll distance, because it can change with the number of tabs.
 						this._scrollDistance = Math.max(0, Math.min(this._getMaxScrollDistance(), this._scrollDistance));
 						realign();
@@ -271,7 +273,9 @@ export abstract class BrnTabsPaginatedList implements AfterContentChecked, After
 				(tabItems: ReadonlyArray<BrnPaginatedTabHeaderItem>) =>
 					new Observable((observer: Observer<ResizeObserverEntry[]>) =>
 						this._ngZone.runOutsideAngular(() => {
-							const resizeObserver = new ResizeObserver((entries) => observer.next(entries));
+							const resizeObserver = new ResizeObserver((entries) => {
+								observer.next(entries);
+							});
 							for (const tabItem of tabItems) {
 								resizeObserver.observe(tabItem.elementRef.nativeElement);
 							}
@@ -309,11 +313,13 @@ export abstract class BrnTabsPaginatedList implements AfterContentChecked, After
 
 		// If the scroll distance has been changed (tab selected, focused, scroll controls activated),
 		// then translate the header to reflect this.
-		if (this._scrollDistanceChanged) {
-			this._updateTabScrollPosition();
-			this._scrollDistanceChanged = false;
-			this._changeDetectorRef.markForCheck();
+		if (!this._scrollDistanceChanged) {
+			return;
 		}
+
+		this._updateTabScrollPosition();
+		this._scrollDistanceChanged = false;
+		this._changeDetectorRef.markForCheck();
 	}
 
 	ngOnDestroy() {
@@ -339,7 +345,7 @@ export abstract class BrnTabsPaginatedList implements AfterContentChecked, After
 
 		switch (event.key) {
 			case 'Enter':
-			case ' ':
+			case ' ': {
 				if (this.focusIndex !== this._selectedItemIndex()) {
 					const item = this.items()[this.focusIndex];
 
@@ -349,8 +355,10 @@ export abstract class BrnTabsPaginatedList implements AfterContentChecked, After
 					}
 				}
 				break;
-			default:
+			}
+			default: {
 				this._keyManager.onKeydown(event);
+			}
 		}
 	}
 
@@ -363,16 +371,18 @@ export abstract class BrnTabsPaginatedList implements AfterContentChecked, After
 		// We need to diff the text content of the header, because the MutationObserver callback
 		// will fire even if the text content didn't change which is inefficient and is prone
 		// to infinite loops if a poorly constructed expression is passed in (see #14249).
-		if (textContent !== this._currentTextContent) {
-			this._currentTextContent = textContent || '';
-
-			// The content observer runs outside the `NgZone` by default, which
-			// means that we need to bring the callback back in ourselves.
-			this._ngZone.run(() => {
-				this.updatePagination();
-				this._changeDetectorRef.markForCheck();
-			});
+		if (textContent === this._currentTextContent) {
+			return;
 		}
+
+		this._currentTextContent = textContent || '';
+
+		// The content observer runs outside the `NgZone` by default, which
+		// means that we need to bring the callback back in ourselves.
+		this._ngZone.run(() => {
+			this.updatePagination();
+			this._changeDetectorRef.markForCheck();
+		});
 	}
 
 	/**
@@ -419,26 +429,28 @@ export abstract class BrnTabsPaginatedList implements AfterContentChecked, After
 			this._scrollToLabel(tabIndex);
 		}
 
-		if (this.items()?.length) {
-			this.items()[tabIndex].focus();
+		if (!this.items()?.length) return;
 
-			// Do not let the browser manage scrolling to focus the element, this will be handled
-			// by using translation. In LTR, the scroll left should be 0. In RTL, the scroll width
-			// should be the full width minus the offset width.
-			const containerEl = this.tabListContainer().nativeElement;
-			const dir = this._getLayoutDirection();
+		const item = this.items()[tabIndex];
+		if (!item) return;
+		item.focus();
 
-			if (dir === 'ltr') {
-				containerEl.scrollLeft = 0;
-			} else {
-				containerEl.scrollLeft = containerEl.scrollWidth - containerEl.offsetWidth;
-			}
+		// Do not let the browser manage scrolling to focus the element, this will be handled
+		// by using translation. In LTR, the scroll left should be 0. In RTL, the scroll width
+		// should be the full width minus the offset width.
+		const containerEl = this.tabListContainer().nativeElement;
+		const dir = this._getLayoutDirection();
+
+		if (dir === 'ltr') {
+			containerEl.scrollLeft = 0;
+		} else {
+			containerEl.scrollLeft = containerEl.scrollWidth - containerEl.offsetWidth;
 		}
 	}
 
 	/** The layout direction of the containing app. */
 	_getLayoutDirection(): Direction {
-		return this._dir && this._dir.value === 'rtl' ? 'rtl' : 'ltr';
+		return this._dir?.value === 'rtl' ? 'rtl' : 'ltr';
 	}
 
 	/** Performs the CSS transformation on the tab list that will cause the list to scroll. */

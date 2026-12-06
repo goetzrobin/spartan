@@ -54,20 +54,17 @@ export class BrnDialogService {
 				? this._positionBuilder.flexibleConnectedTo(mergedOptions.attachTo).withPositions(mergedOptions.attachPositions)
 				: this._positionBuilder.global().centerHorizontally().centerVertically());
 
-		const scrollStrategy =
-			mergedOptions.scrollStrategy === 'close'
-				? this._scrollStrategies.close()
-				: mergedOptions.scrollStrategy === 'reposition'
-					? this._scrollStrategies.reposition()
-					: (mergedOptions.scrollStrategy ?? this._scrollStrategies.block());
+		const scrollStrategy = this._scrollStrategyFor(mergedOptions.scrollStrategy);
 
 		let brnDialogRef!: BrnDialogRef<DialogResult>;
 		const contextOrData: BrnDialogContext<DialogContext> = {
 			...(context as DialogContext),
-			close: (result: unknown = undefined) => brnDialogRef.close(result as DialogResult),
+			close: (result: unknown = undefined) => {
+				brnDialogRef.close(result as DialogResult);
+			},
 		};
 
-		const cdkDialogRef = this._cdkDialog.open<DialogResult, BrnDialogContext<DialogContext>, unknown>(content, {
+		const cdkDialogRef = this._cdkDialog.open<DialogResult, BrnDialogContext<DialogContext>>(content, {
 			id: mergedOptions.id,
 			role: mergedOptions.role,
 			viewContainerRef: vcr,
@@ -137,8 +134,9 @@ export class BrnDialogService {
 		const index = overlays.indexOf(overlayRef);
 		if (index === overlays.length - 1) return true;
 		// A modal overlay above (one with a backdrop) blocks outside-dismissal of everything below it.
-		if (overlays.at(-1)?.backdropElement) return false;
-		return overlays.length > 1 && !this._isNested(overlayRef, overlays.at(-1)!);
+		if (overlays.slice(index + 1).some((overlay) => overlay.backdropElement)) return false;
+		const topmost = overlays.at(-1);
+		return overlays.length > 1 && topmost !== undefined && !this._isNested(overlayRef, topmost);
 	}
 
 	private _isNested(parent: OverlayRef, child: OverlayRef): boolean {
@@ -157,5 +155,11 @@ export class BrnDialogService {
 
 		const element = childOrigin instanceof ElementRef ? childOrigin.nativeElement : childOrigin;
 		return typeof Node !== 'undefined' && element instanceof Node ? parent.hostElement.contains(element) : false;
+	}
+
+	private _scrollStrategyFor(strategy: BrnDialogOptions['scrollStrategy']) {
+		if (strategy === 'close') return this._scrollStrategies.close();
+		if (strategy === 'reposition') return this._scrollStrategies.reposition();
+		return strategy ?? this._scrollStrategies.block();
 	}
 }

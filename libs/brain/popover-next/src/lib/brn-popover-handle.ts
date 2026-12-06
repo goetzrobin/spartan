@@ -1,0 +1,146 @@
+import { type Signal, computed, isDevMode, signal } from '@angular/core';
+import type { BrnHoverGlue } from './brn-popover-hover';
+import { brnPopoverActiveTrigger, brnPopoverAnchorTrigger } from './model/brn-popover-derived';
+import {
+	type BrnPopoverEvent,
+	type BrnPopoverState,
+	type BrnTriggerId,
+	toBrnTriggerId,
+} from './model/brn-popover-model';
+
+export interface BrnHandleTarget {
+	readonly api: { readonly state: Signal<BrnPopoverState> };
+	readonly hover: BrnHoverGlue;
+	readonly contentId: Signal<string>;
+	send(event: BrnPopoverEvent): void;
+}
+
+export interface BrnHandleTrigger<Payload> {
+	readonly element: HTMLElement;
+	readonly disabled: () => boolean;
+	readonly payload: () => Payload | undefined;
+}
+
+export class BrnPopoverHandle<Payload = unknown> {
+	private readonly _triggers = signal<ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>>(new Map());
+	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
+	private readonly _renames = new Map<BrnHandleTrigger<Payload>, BrnTriggerId>();
+	private _beforeRenames: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>> | null = null;
+	private _removals = 0;
+	private readonly _orphan = signal<{ id: BrnTriggerId; payload: Payload | undefined } | null>(null);
+
+	public readonly triggers = this._triggers.asReadonly();
+	public readonly target = computed(() => this._attached().at(-1) ?? null);
+	public readonly isOpen = computed(() => this.target()?.api.state().kind === 'open');
+	private readonly _active = computed(() => {
+		const target = this.target();
+		return target === null ? null : brnPopoverActiveTrigger(target.api.state());
+	});
+	public readonly triggerId: Signal<string | null> = this._active;
+	public readonly payload = computed(() => {
+		const target = this.target();
+		const active = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
+		if (active === null) return null;
+		const entry = this._triggers().get(active);
+		const orphan = this._orphan();
+		return (entry === undefined && orphan?.id === active ? orphan.payload : entry?.payload()) ?? null;
+	});
+
+	public open(triggerId: string): void {
+		const target = this._targetFor('open');
+		if (target === null) return;
+		const trigger = toBrnTriggerId(triggerId);
+		if (!this._triggers().has(trigger)) throw new Error(`BrnPopover: no trigger uses the id "${triggerId}".`);
+		target.send({ type: 'program-open', trigger });
+	}
+
+	public close(): void {
+		this._targetFor('close')?.send({ type: 'program-close' });
+	}
+
+	public attach(target: BrnHandleTarget): () => void {
+		this._attached.update((attached) => [...attached, target]);
+		return () => {
+			this._attached.update((attached) => attached.filter((other) => other !== target));
+		};
+	}
+
+	public registerTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): () => void {
+		this._triggers.update((triggers) => new Map(triggers).set(id, trigger));
+		return () => {
+			this._unregister(id, trigger);
+		};
+	}
+
+	public renameTrigger(from: BrnTriggerId, to: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): () => void {
+		if (from === to)
+			return () => {
+				this._unregister(to, trigger);
+			};
+		this._startBatch();
+		this._renames.set(trigger, to);
+		this._triggers.update((triggers) => {
+			const next = new Map(triggers);
+			if (next.get(from) === trigger) next.delete(from);
+			return next.set(to, trigger);
+		});
+		return () => {
+			this._unregister(to, trigger);
+		};
+	}
+
+	private _startBatch(): void {
+		if (this._beforeRenames !== null) return;
+		this._beforeRenames = this._triggers();
+		queueMicrotask(() => {
+			this._reportRenames();
+		});
+	}
+
+	/**
+	 * One element changing its id is a rename. Many changing at once is a list reusing elements:
+	 * the popup then stays with its row's id, wherever that id is now.
+	 */
+	private _reportRenames(): void {
+		const active = this._active();
+		const entry = active === null ? undefined : this._beforeRenames?.get(active);
+		const to = entry === undefined ? undefined : this._renames.get(entry);
+		const changes = this._renames.size + this._removals;
+		this._beforeRenames = null;
+		this._renames.clear();
+		this._removals = 0;
+		if (active === null || to === undefined || to === active) return;
+		if (this._triggers().has(active)) {
+			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: true });
+		} else if (changes === 1) {
+			this.target()?.send({ type: 'trigger-renamed', from: active, to });
+		} else {
+			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: false });
+		}
+	}
+
+	private _unregister(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): void {
+		if (this._triggers().get(id) !== trigger) return;
+		this._startBatch();
+		this._removals++;
+		this._orphan.set({ id, payload: trigger.payload() });
+		this._triggers.update((triggers) => {
+			const next = new Map(triggers);
+			next.delete(id);
+			return next;
+		});
+		this.target()?.send({ type: 'trigger-removed', trigger: id });
+	}
+
+	private _targetFor(action: string): BrnHandleTarget | null {
+		const target = this.target();
+		if (target === null && isDevMode()) {
+			console.warn(`BrnPopover: handle.${action}() was called while no popover uses this handle.`);
+		}
+		return target;
+	}
+}
+
+export function createBrnPopoverHandle<Payload = unknown>(): BrnPopoverHandle<Payload> {
+	return new BrnPopoverHandle<Payload>();
+}

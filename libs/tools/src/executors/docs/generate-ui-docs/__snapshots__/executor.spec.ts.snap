@@ -620,6 +620,302 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "alert-dialog-next": {
+    "brain": {
+      "BrnAlertDialog": {
+        "exportAs": "brnAlertDialog",
+        "inputs": [
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnAlertDialog],brn-alert-dialog",
+      },
+      "BrnAlertDialogClose": {
+        "exportAs": "brnAlertDialogClose",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAlertDialogClose]",
+      },
+      "BrnAlertDialogContent": {
+        "exportAs": "brnAlertDialogContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAlertDialogContent]",
+      },
+      "BrnAlertDialogDescription": {
+        "exportAs": "brnAlertDialogDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAlertDialogDescription]",
+      },
+      "BrnAlertDialogPortal": {
+        "inputs": [
+          {
+            "name": "brnAlertDialogPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "brnAlertDialogPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAlertDialogPortal]",
+      },
+      "BrnAlertDialogTitle": {
+        "exportAs": "brnAlertDialogTitle",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAlertDialogTitle]",
+      },
+      "BrnAlertDialogTrigger": {
+        "exportAs": "brnAlertDialogTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAlertDialogTrigger]",
+      },
+    },
+    "helm": {
+      "HlmAlertDialog": {
+        "exportAs": "hlmAlertDialog",
+        "inputs": [
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAlertDialog],hlm-alert-dialog",
+      },
+      "HlmAlertDialogAction": {
+        "exportAs": "hlmAlertDialogAction",
+        "inputs": [
+          {
+            "name": "type",
+            "required": false,
+            "type": "'button' | 'submit' | 'reset'",
+          },
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ButtonVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmAlertDialogAction]",
+      },
+      "HlmAlertDialogCancel": {
+        "exportAs": "hlmAlertDialogCancel",
+        "inputs": [
+          {
+            "name": "type",
+            "required": false,
+            "type": "'button' | 'submit' | 'reset'",
+          },
+          {
+            "name": "variant",
+            "required": false,
+            "type": "ButtonVariants['variant']",
+          },
+          {
+            "name": "size",
+            "required": false,
+            "type": "ButtonVariants['size']",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "button[hlmAlertDialogCancel]",
+      },
+      "HlmAlertDialogContent": {
+        "exportAs": "hlmAlertDialogContent",
+        "inputs": [
+          {
+            "name": "size",
+            "required": false,
+            "type": "'sm' | 'default'",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAlertDialogContent],hlm-alert-dialog-content",
+      },
+      "HlmAlertDialogDescription": {
+        "exportAs": "hlmAlertDialogDescription",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAlertDialogDescription]",
+      },
+      "HlmAlertDialogFooter": {
+        "exportAs": "hlmAlertDialogFooter",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAlertDialogFooter],hlm-alert-dialog-footer",
+      },
+      "HlmAlertDialogHeader": {
+        "exportAs": "hlmAlertDialogHeader",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAlertDialogHeader],hlm-alert-dialog-header",
+      },
+      "HlmAlertDialogMedia": {
+        "exportAs": "hlmAlertDialogMedia",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAlertDialogMedia],hlm-alert-dialog-media",
+      },
+      "HlmAlertDialogPortal": {
+        "exportAs": "hlmAlertDialogPortal",
+        "inputs": [
+          {
+            "name": "hlmAlertDialogPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "hlmAlertDialogPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAlertDialogPortal]",
+      },
+      "HlmAlertDialogTitle": {
+        "exportAs": "hlmAlertDialogTitle",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAlertDialogTitle]",
+      },
+      "HlmAlertDialogTrigger": {
+        "exportAs": "hlmAlertDialogTrigger",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmAlertDialogTrigger]",
+      },
+    },
+  },
   "aspect-ratio": {
     "helm": {
       "HlmAspectRatio": {
@@ -1704,6 +2000,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnCalendarHeader]",
       },
+      "BrnCalendarMonth": {
+        "exportAs": "brnCalendarMonth",
+        "inputs": [
+          {
+            "name": "offset",
+            "required": false,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarMonth]",
+      },
       "BrnCalendarMonthSelect": {
         "exportAs": "brnCalendarMonthSelect",
         "inputs": [],
@@ -1826,6 +2135,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultFocusedDate",
             "required": false,
             "type": "T",
+          },
+          {
+            "name": "numberOfMonths",
+            "required": false,
+            "type": "number",
           },
         ],
         "models": [
@@ -2153,6 +2467,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultFocusedDate",
             "required": false,
             "type": "T",
+          },
+          {
+            "name": "numberOfMonths",
+            "required": false,
+            "type": "number",
           },
         ],
         "models": [],
@@ -3791,6 +4110,10 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "stateChange",
             "type": "BrnDialogState",
           },
+          {
+            "name": "closed",
+            "type": "void",
+          },
         ],
         "selector": "hlm-command-dialog",
       },
@@ -3922,6 +4245,399 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "side",
             "required": false,
             "type": "MenuSide",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuTrigger]",
+      },
+    },
+  },
+  "context-menu-next": {
+    "brain": {
+      "BrnContextMenu": {
+        "exportAs": "brnContextMenu",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnContextMenu],brn-context-menu",
+      },
+      "BrnContextMenuTrigger": {
+        "exportAs": "brnContextMenuTrigger",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnContextMenuTrigger]",
+      },
+    },
+    "helm": {
+      "HlmContextMenu": {
+        "exportAs": "hlmContextMenu",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenu],hlm-context-menu",
+      },
+      "HlmContextMenuCheckboxItem": {
+        "exportAs": "hlmContextMenuCheckboxItem",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "checked",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultChecked",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "checkedChange",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[hlmContextMenuCheckboxItem],hlm-context-menu-checkbox-item",
+      },
+      "HlmContextMenuCheckboxItemIndicator": {
+        "exportAs": "hlmContextMenuCheckboxItemIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-context-menu-checkbox-item-indicator",
+      },
+      "HlmContextMenuContent": {
+        "exportAs": "hlmContextMenuContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuContent],hlm-context-menu-content",
+      },
+      "HlmContextMenuGroup": {
+        "exportAs": "hlmContextMenuGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuGroup],hlm-context-menu-group",
+      },
+      "HlmContextMenuItem": {
+        "exportAs": "hlmContextMenuItem",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "HlmContextMenuItemVariant",
+          },
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeOnClick",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuItem],hlm-context-menu-item",
+      },
+      "HlmContextMenuLabel": {
+        "exportAs": "hlmContextMenuLabel",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuLabel],hlm-context-menu-label",
+      },
+      "HlmContextMenuPortal": {
+        "exportAs": "hlmContextMenuPortal",
+        "inputs": [
+          {
+            "name": "hlmContextMenuPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuPortal]",
+      },
+      "HlmContextMenuRadioGroup": {
+        "exportAs": "hlmContextMenuRadioGroup",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+        ],
+        "selector": "[hlmContextMenuRadioGroup],hlm-context-menu-radio-group",
+      },
+      "HlmContextMenuRadioItem": {
+        "exportAs": "hlmContextMenuRadioItem",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "value",
+            "required": true,
+            "type": "Value",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuRadioItem],hlm-context-menu-radio-item",
+      },
+      "HlmContextMenuRadioItemIndicator": {
+        "exportAs": "hlmContextMenuRadioItemIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-context-menu-radio-item-indicator",
+      },
+      "HlmContextMenuSeparator": {
+        "exportAs": "hlmContextMenuSeparator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuSeparator],hlm-context-menu-separator",
+      },
+      "HlmContextMenuShortcut": {
+        "exportAs": "hlmContextMenuShortcut",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuShortcut],hlm-context-menu-shortcut",
+      },
+      "HlmContextMenuSub": {
+        "exportAs": "hlmContextMenuSub",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnMenuOrientation",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeParentOnEsc",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuSub]",
+      },
+      "HlmContextMenuSubContent": {
+        "exportAs": "hlmContextMenuSubContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuSubContent],hlm-context-menu-sub-content",
+      },
+      "HlmContextMenuSubTrigger": {
+        "exportAs": "hlmContextMenuSubTrigger",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmContextMenuSubTrigger],hlm-context-menu-sub-trigger",
+      },
+      "HlmContextMenuSubTriggerIndicator": {
+        "exportAs": "hlmContextMenuSubTriggerIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-context-menu-sub-trigger-indicator",
+      },
+      "HlmContextMenuTrigger": {
+        "exportAs": "hlmContextMenuTrigger",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -4425,6 +5141,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "captionLayout",
             "required": false,
             "type": "'dropdown' | 'label' | 'dropdown-months' | 'dropdown-years'",
+          },
+          {
+            "name": "numberOfMonths",
+            "required": false,
+            "type": "number",
           },
           {
             "name": "minDate",
@@ -4988,6 +5709,314 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "button[hlmDialogTrigger],button[hlmDialogTriggerFor]",
+      },
+    },
+  },
+  "dialog-next": {
+    "brain": {
+      "BrnDialog": {
+        "exportAs": "brnDialog",
+        "inputs": [
+          {
+            "name": "disablePointerDismissal",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeOnEscape",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus",
+          },
+          {
+            "name": "dialogRole",
+            "required": false,
+            "type": "'dialog' | 'alertdialog'",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnDialog],brn-dialog",
+      },
+      "BrnDialogClose": {
+        "exportAs": "brnDialogClose",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDialogClose]",
+      },
+      "BrnDialogContent": {
+        "exportAs": "brnDialogContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDialogContent]",
+      },
+      "BrnDialogDescription": {
+        "exportAs": "brnDialogDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDialogDescription]",
+      },
+      "BrnDialogHost": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-dialog-host",
+      },
+      "BrnDialogOutlet": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDialogOutlet]",
+      },
+      "BrnDialogPortal": {
+        "inputs": [
+          {
+            "name": "brnDialogPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "brnDialogPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDialogPortal]",
+      },
+      "BrnDialogTitle": {
+        "exportAs": "brnDialogTitle",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDialogTitle]",
+      },
+      "BrnDialogTrigger": {
+        "exportAs": "brnDialogTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDialogTrigger]",
+      },
+    },
+    "helm": {
+      "HlmDialog": {
+        "exportAs": "hlmDialog",
+        "inputs": [
+          {
+            "name": "disablePointerDismissal",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeOnEscape",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus",
+          },
+          {
+            "name": "dialogRole",
+            "required": false,
+            "type": "'dialog' | 'alertdialog'",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDialog],hlm-dialog",
+      },
+      "HlmDialogClose": {
+        "exportAs": "hlmDialogClose",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDialogClose]",
+      },
+      "HlmDialogContent": {
+        "exportAs": "hlmDialogContent",
+        "inputs": [
+          {
+            "name": "showCloseButton",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeLabel",
+            "required": false,
+            "type": "unknown",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-dialog-content",
+      },
+      "HlmDialogDescription": {
+        "exportAs": "hlmDialogDescription",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDialogDescription]",
+      },
+      "HlmDialogFooter": {
+        "exportAs": "hlmDialogFooter",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDialogFooter],hlm-dialog-footer",
+      },
+      "HlmDialogHeader": {
+        "exportAs": "hlmDialogHeader",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDialogHeader],hlm-dialog-header",
+      },
+      "HlmDialogHost": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-dialog-host",
+      },
+      "HlmDialogPortal": {
+        "exportAs": "hlmDialogPortal",
+        "inputs": [
+          {
+            "name": "hlmDialogPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "hlmDialogPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDialogPortal]",
+      },
+      "HlmDialogTitle": {
+        "exportAs": "hlmDialogTitle",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDialogTitle]",
+      },
+      "HlmDialogTrigger": {
+        "exportAs": "hlmDialogTrigger",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDialogTrigger]",
       },
     },
   },
@@ -5598,6 +6627,318 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "dropdown-menu-next": {
+    "helm": {
+      "HlmDropdownMenu": {
+        "exportAs": "hlmDropdownMenu",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnMenuOrientation",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenu],hlm-dropdown-menu",
+      },
+      "HlmDropdownMenuCheckboxItem": {
+        "exportAs": "hlmDropdownMenuCheckboxItem",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "checked",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultChecked",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "checkedChange",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[hlmDropdownMenuCheckboxItem],hlm-dropdown-menu-checkbox-item",
+      },
+      "HlmDropdownMenuCheckboxItemIndicator": {
+        "exportAs": "hlmDropdownMenuCheckboxItemIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-dropdown-menu-checkbox-item-indicator",
+      },
+      "HlmDropdownMenuContent": {
+        "exportAs": "hlmDropdownMenuContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuContent],hlm-dropdown-menu-content",
+      },
+      "HlmDropdownMenuGroup": {
+        "exportAs": "hlmDropdownMenuGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuGroup],hlm-dropdown-menu-group",
+      },
+      "HlmDropdownMenuItem": {
+        "exportAs": "hlmDropdownMenuItem",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "HlmDropdownMenuItemVariant",
+          },
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeOnClick",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuItem],hlm-dropdown-menu-item",
+      },
+      "HlmDropdownMenuLabel": {
+        "exportAs": "hlmDropdownMenuLabel",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuLabel],hlm-dropdown-menu-label",
+      },
+      "HlmDropdownMenuPortal": {
+        "exportAs": "hlmDropdownMenuPortal",
+        "inputs": [
+          {
+            "name": "hlmDropdownMenuPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuPortal]",
+      },
+      "HlmDropdownMenuRadioGroup": {
+        "exportAs": "hlmDropdownMenuRadioGroup",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+        ],
+        "selector": "[hlmDropdownMenuRadioGroup],hlm-dropdown-menu-radio-group",
+      },
+      "HlmDropdownMenuRadioItem": {
+        "exportAs": "hlmDropdownMenuRadioItem",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "value",
+            "required": true,
+            "type": "Value",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuRadioItem],hlm-dropdown-menu-radio-item",
+      },
+      "HlmDropdownMenuRadioItemIndicator": {
+        "exportAs": "hlmDropdownMenuRadioItemIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-dropdown-menu-radio-item-indicator",
+      },
+      "HlmDropdownMenuSeparator": {
+        "exportAs": "hlmDropdownMenuSeparator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuSeparator],hlm-dropdown-menu-separator",
+      },
+      "HlmDropdownMenuShortcut": {
+        "exportAs": "hlmDropdownMenuShortcut",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuShortcut],hlm-dropdown-menu-shortcut",
+      },
+      "HlmDropdownMenuSub": {
+        "exportAs": "hlmDropdownMenuSub",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnMenuOrientation",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeParentOnEsc",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuSub]",
+      },
+      "HlmDropdownMenuSubContent": {
+        "exportAs": "hlmDropdownMenuSubContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuSubContent],hlm-dropdown-menu-sub-content",
+      },
+      "HlmDropdownMenuSubTrigger": {
+        "exportAs": "hlmDropdownMenuSubTrigger",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuSubTrigger],hlm-dropdown-menu-sub-trigger",
+      },
+      "HlmDropdownMenuSubTriggerIndicator": {
+        "exportAs": "hlmDropdownMenuSubTriggerIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-dropdown-menu-sub-trigger-indicator",
+      },
+      "HlmDropdownMenuTrigger": {
+        "exportAs": "hlmDropdownMenuTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmDropdownMenuTrigger]",
+      },
+    },
+  },
   "empty": {
     "helm": {
       "HlmEmpty": {
@@ -5918,6 +7259,254 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "hover-card-next": {
+    "brain": {
+      "BrnHoverCard": {
+        "exportAs": "brnHoverCard",
+        "inputs": [
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "sideCollision",
+            "required": false,
+            "type": "BrnSideCollision | undefined",
+          },
+          {
+            "name": "alignCollision",
+            "required": false,
+            "type": "BrnAlignCollision | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnHoverCard],brn-hover-card",
+      },
+      "BrnHoverCardArrow": {
+        "exportAs": "brnHoverCardArrow",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnHoverCardArrow]",
+      },
+      "BrnHoverCardContent": {
+        "exportAs": "brnHoverCardContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnHoverCardContent]",
+      },
+      "BrnHoverCardPortal": {
+        "inputs": [
+          {
+            "name": "brnHoverCardPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "brnHoverCardPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnHoverCardPortal]",
+      },
+      "BrnHoverCardTrigger": {
+        "exportAs": "brnHoverCardTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnHoverCardTrigger]",
+      },
+    },
+    "helm": {
+      "HlmHoverCard": {
+        "exportAs": "hlmHoverCard",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmHoverCard],hlm-hover-card",
+      },
+      "HlmHoverCardContent": {
+        "exportAs": "hlmHoverCardContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmHoverCardContent],hlm-hover-card-content",
+      },
+      "HlmHoverCardPortal": {
+        "exportAs": "hlmHoverCardPortal",
+        "inputs": [
+          {
+            "name": "hlmHoverCardPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "hlmHoverCardPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmHoverCardPortal]",
+      },
+      "HlmHoverCardTrigger": {
+        "exportAs": "hlmHoverCardTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmHoverCardTrigger]",
+      },
+    },
+  },
   "input": {
     "brain": {
       "BrnInput": {
@@ -6049,6 +7638,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnInputOtp",
         "inputs": [
           {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "hostStyles",
             "required": false,
             "type": "string",
@@ -6130,6 +7724,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -6177,6 +7781,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "inputStyles",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
           },
           {
             "name": "length",
@@ -6227,6 +7841,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "slotPattern",
             "required": false,
             "type": "string | RegExp | null",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
           },
         ],
         "models": [],
@@ -6471,6 +8090,404 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "menu-next": {
+    "brain": {
+      "BrnMenu": {
+        "exportAs": "brnMenu",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnMenuOrientation",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnMenu],brn-menu",
+      },
+      "BrnMenuArrow": {
+        "exportAs": "brnMenuArrow",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuArrow]",
+      },
+      "BrnMenuCheckboxItem": {
+        "exportAs": "brnMenuCheckboxItem",
+        "inputs": [
+          {
+            "name": "checked",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultChecked",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "checkedChange",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnMenuCheckboxItem]",
+      },
+      "BrnMenuCheckboxItemIndicator": {
+        "exportAs": "brnMenuCheckboxItemIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuCheckboxItemIndicator]",
+      },
+      "BrnMenuContent": {
+        "exportAs": "brnMenuContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuContent]",
+      },
+      "BrnMenuGroup": {
+        "exportAs": "brnMenuGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuGroup]",
+      },
+      "BrnMenuGroupLabel": {
+        "exportAs": "brnMenuGroupLabel",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuGroupLabel]",
+      },
+      "BrnMenuItem": {
+        "exportAs": "brnMenuItem",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeOnClick",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuItem]",
+      },
+      "BrnMenuPortal": {
+        "inputs": [
+          {
+            "name": "brnMenuPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuPortal]",
+      },
+      "BrnMenuRadioGroup": {
+        "exportAs": "brnMenuRadioGroup",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+        ],
+        "selector": "[brnMenuRadioGroup]",
+      },
+      "BrnMenuRadioItem": {
+        "exportAs": "brnMenuRadioItem",
+        "inputs": [
+          {
+            "name": "value",
+            "required": true,
+            "type": "Value",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuRadioItem]",
+      },
+      "BrnMenuRadioItemIndicator": {
+        "exportAs": "brnMenuRadioItemIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuRadioItemIndicator]",
+      },
+      "BrnMenuSeparator": {
+        "exportAs": "brnMenuSeparator",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "'horizontal' | 'vertical'",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuSeparator]",
+      },
+      "BrnMenuTrigger": {
+        "exportAs": "brnMenuTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuTrigger]",
+      },
+      "BrnSubmenu": {
+        "exportAs": "brnSubmenu",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnMenuOrientation",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeParentOnEsc",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnSubmenu],brn-submenu",
+      },
+      "BrnSubmenuTrigger": {
+        "exportAs": "brnSubmenuTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnSubmenuTrigger]",
+      },
+    },
+  },
   "menubar": {
     "helm": {
       "HlmMenubar": {
@@ -6502,6 +8519,460 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "button[hlmMenubarTrigger]",
+      },
+    },
+  },
+  "menubar-next": {
+    "brain": {
+      "BrnMenubar": {
+        "exportAs": "brnMenubar",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnMenuOrientation",
+          },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenubar],brn-menubar",
+      },
+      "BrnMenubarMenu": {
+        "exportAs": "brnMenubarMenu",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnMenubarMenu],brn-menubar-menu",
+      },
+      "BrnMenubarTrigger": {
+        "exportAs": "brnMenubarTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenubarTrigger]",
+      },
+    },
+    "helm": {
+      "HlmMenubar": {
+        "exportAs": "hlmMenubar",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnMenuOrientation",
+          },
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubar],hlm-menubar",
+      },
+      "HlmMenubarCheckboxItem": {
+        "exportAs": "hlmMenubarCheckboxItem",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "checked",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultChecked",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "checkedChange",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[hlmMenubarCheckboxItem],hlm-menubar-checkbox-item",
+      },
+      "HlmMenubarCheckboxItemIndicator": {
+        "exportAs": "hlmMenubarCheckboxItemIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-menubar-checkbox-item-indicator",
+      },
+      "HlmMenubarContent": {
+        "exportAs": "hlmMenubarContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarContent],hlm-menubar-content",
+      },
+      "HlmMenubarGroup": {
+        "exportAs": "hlmMenubarGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarGroup],hlm-menubar-group",
+      },
+      "HlmMenubarItem": {
+        "exportAs": "hlmMenubarItem",
+        "inputs": [
+          {
+            "name": "variant",
+            "required": false,
+            "type": "HlmMenubarItemVariant",
+          },
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeOnClick",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "label",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarItem],hlm-menubar-item",
+      },
+      "HlmMenubarLabel": {
+        "exportAs": "hlmMenubarLabel",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarLabel],hlm-menubar-label",
+      },
+      "HlmMenubarMenu": {
+        "exportAs": "hlmMenubarMenu",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarMenu]",
+      },
+      "HlmMenubarPortal": {
+        "exportAs": "hlmMenubarPortal",
+        "inputs": [
+          {
+            "name": "hlmMenubarPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarPortal]",
+      },
+      "HlmMenubarRadioGroup": {
+        "exportAs": "hlmMenubarRadioGroup",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "Value | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "Value",
+          },
+        ],
+        "selector": "[hlmMenubarRadioGroup],hlm-menubar-radio-group",
+      },
+      "HlmMenubarRadioItem": {
+        "exportAs": "hlmMenubarRadioItem",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "value",
+            "required": true,
+            "type": "Value",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarRadioItem],hlm-menubar-radio-item",
+      },
+      "HlmMenubarRadioItemIndicator": {
+        "exportAs": "hlmMenubarRadioItemIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-menubar-radio-item-indicator",
+      },
+      "HlmMenubarSeparator": {
+        "exportAs": "hlmMenubarSeparator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarSeparator],hlm-menubar-separator",
+      },
+      "HlmMenubarShortcut": {
+        "exportAs": "hlmMenubarShortcut",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarShortcut],hlm-menubar-shortcut",
+      },
+      "HlmMenubarSub": {
+        "exportAs": "hlmMenubarSub",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnMenuOrientation",
+          },
+          {
+            "name": "highlightItemOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeParentOnEsc",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarSub]",
+      },
+      "HlmMenubarSubContent": {
+        "exportAs": "hlmMenubarSubContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarSubContent],hlm-menubar-sub-content",
+      },
+      "HlmMenubarSubTrigger": {
+        "exportAs": "hlmMenubarSubTrigger",
+        "inputs": [
+          {
+            "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarSubTrigger],hlm-menubar-sub-trigger",
+      },
+      "HlmMenubarSubTriggerIndicator": {
+        "exportAs": "hlmMenubarSubTriggerIndicator",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-menubar-sub-trigger-indicator",
+      },
+      "HlmMenubarTrigger": {
+        "exportAs": "hlmMenubarTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmMenubarTrigger]",
       },
     },
   },
@@ -7095,6 +9566,324 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
     },
   },
+  "navigation-menu-next": {
+    "brain": {
+      "BrnNavigationMenu": {
+        "exportAs": "brnNavigationMenu",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnNavigationMenuOrientation",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "unknown",
+          },
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnNavigationMenu],brn-navigation-menu",
+      },
+      "BrnNavigationMenuArrow": {
+        "exportAs": "brnNavigationMenuArrow",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnNavigationMenuArrow]",
+      },
+      "BrnNavigationMenuContent": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "ng-template[brnNavigationMenuContent]",
+      },
+      "BrnNavigationMenuIcon": {
+        "exportAs": "brnNavigationMenuIcon",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnNavigationMenuIcon]",
+      },
+      "BrnNavigationMenuItem": {
+        "exportAs": "brnNavigationMenuItem",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "unknown",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnNavigationMenuItem]",
+      },
+      "BrnNavigationMenuLink": {
+        "exportAs": "brnNavigationMenuLink",
+        "inputs": [
+          {
+            "name": "active",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeOnClick",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnNavigationMenuLink]",
+      },
+      "BrnNavigationMenuList": {
+        "exportAs": "brnNavigationMenuList",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnNavigationMenuList]",
+      },
+      "BrnNavigationMenuPopup": {
+        "exportAs": "brnNavigationMenuPopup",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnNavigationMenuPopup]",
+      },
+      "BrnNavigationMenuPortal": {
+        "inputs": [
+          {
+            "name": "brnNavigationMenuPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnNavigationMenuPortal]",
+      },
+      "BrnNavigationMenuTrigger": {
+        "exportAs": "brnNavigationMenuTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnNavigationMenuTrigger]",
+      },
+      "BrnNavigationMenuViewport": {
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-navigation-menu-viewport",
+      },
+    },
+    "helm": {
+      "HlmNavigationMenu": {
+        "exportAs": "hlmNavigationMenu",
+        "inputs": [
+          {
+            "name": "orientation",
+            "required": false,
+            "type": "BrnNavigationMenuOrientation",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "valueChange",
+            "type": "unknown",
+          },
+        ],
+        "selector": "[hlmNavigationMenu],hlm-navigation-menu",
+      },
+      "HlmNavigationMenuContent": {
+        "inputs": [
+          {
+            "name": "class",
+            "required": false,
+            "type": "ClassValue",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-navigation-menu-content",
+      },
+      "HlmNavigationMenuItem": {
+        "exportAs": "hlmNavigationMenuItem",
+        "inputs": [
+          {
+            "name": "value",
+            "required": false,
+            "type": "unknown",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmNavigationMenuItem]",
+      },
+      "HlmNavigationMenuLink": {
+        "exportAs": "hlmNavigationMenuLink",
+        "inputs": [
+          {
+            "name": "active",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "closeOnClick",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmNavigationMenuLink]",
+      },
+      "HlmNavigationMenuList": {
+        "exportAs": "hlmNavigationMenuList",
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmNavigationMenuList]",
+      },
+      "HlmNavigationMenuPopup": {
+        "exportAs": "hlmNavigationMenuPopup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-navigation-menu-popup,[hlmNavigationMenuPopup]",
+      },
+      "HlmNavigationMenuPortal": {
+        "exportAs": "hlmNavigationMenuPortal",
+        "inputs": [
+          {
+            "name": "hlmNavigationMenuPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmNavigationMenuPortal]",
+      },
+      "HlmNavigationMenuTrigger": {
+        "exportAs": "hlmNavigationMenuTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmNavigationMenuTrigger]",
+      },
+      "HlmNavigationMenuTriggerIcon": {
+        "exportAs": "hlmNavigationMenuTriggerIcon",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmNavigationMenuTriggerIcon]",
+      },
+    },
+  },
   "overlay": {
     "brain": {
       "BrnOverlay": {
@@ -7157,6 +9946,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "autoFocus",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "restoreFocus",
             "required": false,
             "type": "boolean",
           },
@@ -7610,6 +10404,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "restoreFocus",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [
@@ -7704,6 +10503,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "offsetX",
             "required": false,
             "type": "number",
+          },
+          {
+            "name": "restoreFocus",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "scrollStrategy",
@@ -7802,6 +10606,451 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "button[hlmPopoverTrigger],button[hlmPopoverTriggerFor]",
+      },
+    },
+  },
+  "popover-next": {
+    "brain": {
+      "BrnPopover": {
+        "exportAs": "brnPopover",
+        "inputs": [
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "sideCollision",
+            "required": false,
+            "type": "BrnSideCollision | undefined",
+          },
+          {
+            "name": "alignCollision",
+            "required": false,
+            "type": "BrnAlignCollision | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+          {
+            "name": "scrollBehavior",
+            "required": false,
+            "type": "BrnScrollBehavior | undefined",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
+          {
+            "name": "triggerRenamed",
+            "required": false,
+            "type": "'follow' | 'close'",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnPopover],brn-popover",
+      },
+      "BrnPopoverArrow": {
+        "exportAs": "brnPopoverArrow",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverArrow]",
+      },
+      "BrnPopoverClose": {
+        "exportAs": "brnPopoverClose",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverClose]",
+      },
+      "BrnPopoverContent": {
+        "exportAs": "brnPopoverContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverContent]",
+      },
+      "BrnPopoverDescription": {
+        "exportAs": "brnPopoverDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverDescription]",
+      },
+      "BrnPopoverPortal": {
+        "inputs": [
+          {
+            "name": "brnPopoverPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "brnPopoverPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverPortal]",
+      },
+      "BrnPopoverTitle": {
+        "exportAs": "brnPopoverTitle",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverTitle]",
+      },
+      "BrnPopoverTrigger": {
+        "exportAs": "brnPopoverTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnPopoverTrigger]",
+      },
+    },
+    "helm": {
+      "HlmPopover": {
+        "exportAs": "hlmPopover",
+        "inputs": [
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "modal",
+            "required": false,
+            "type": "boolean | 'trap-focus'",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "scrollBehavior",
+            "required": false,
+            "type": "BrnScrollBehavior | undefined",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
+          {
+            "name": "triggerRenamed",
+            "required": false,
+            "type": "'follow' | 'close'",
+          },
+          {
+            "name": "finalFocus",
+            "required": false,
+            "type": "BrnFinalFocus",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnPopoverChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[hlmPopover],hlm-popover",
+      },
+      "HlmPopoverClose": {
+        "exportAs": "hlmPopoverClose",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverClose]",
+      },
+      "HlmPopoverContent": {
+        "exportAs": "hlmPopoverContent",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverContent],hlm-popover-content",
+      },
+      "HlmPopoverDescription": {
+        "exportAs": "hlmPopoverDescription",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverDescription]",
+      },
+      "HlmPopoverHeader": {
+        "exportAs": "hlmPopoverHeader",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverHeader],hlm-popover-header",
+      },
+      "HlmPopoverPortal": {
+        "exportAs": "hlmPopoverPortal",
+        "inputs": [
+          {
+            "name": "hlmPopoverPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "hlmPopoverPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverPortal]",
+      },
+      "HlmPopoverTitle": {
+        "exportAs": "hlmPopoverTitle",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverTitle]",
+      },
+      "HlmPopoverTrigger": {
+        "exportAs": "hlmPopoverTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "openOnHover",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmPopoverTrigger]",
       },
     },
   },
@@ -11621,6 +14870,300 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[hlmTooltip]",
+      },
+    },
+  },
+  "tooltip-next": {
+    "brain": {
+      "BrnTooltip": {
+        "exportAs": "brnTooltip",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disableHoverablePopup",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "open",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "defaultOpen",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "triggerId",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "defaultTriggerId",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "side",
+            "required": false,
+            "type": "BrnSide | undefined",
+          },
+          {
+            "name": "align",
+            "required": false,
+            "type": "BrnAlign | undefined",
+          },
+          {
+            "name": "sideOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "alignOffset",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "collisionPadding",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "scrollBehavior",
+            "required": false,
+            "type": "BrnScrollBehavior | undefined",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle | undefined",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnTooltipChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[brnTooltip],brn-tooltip",
+      },
+      "BrnTooltipArrow": {
+        "exportAs": "brnTooltipArrow",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTooltipArrow]",
+      },
+      "BrnTooltipContent": {
+        "exportAs": "brnTooltipContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTooltipContent]",
+      },
+      "BrnTooltipPortal": {
+        "inputs": [
+          {
+            "name": "brnTooltipPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "brnTooltipPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTooltipPortal]",
+      },
+      "BrnTooltipTrigger": {
+        "exportAs": "brnTooltipTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "closeOnClick",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnTooltipTrigger]",
+      },
+    },
+    "helm": {
+      "HlmTooltip": {
+        "exportAs": "hlmTooltip",
+        "inputs": [
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disableHoverablePopup",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [
+          {
+            "name": "openChange",
+            "type": "boolean",
+          },
+          {
+            "name": "openChangeDetails",
+            "type": "BrnTooltipChangeDetails",
+          },
+          {
+            "name": "openChangeComplete",
+            "type": "boolean",
+          },
+        ],
+        "selector": "[hlmTooltip],hlm-tooltip",
+      },
+      "HlmTooltipArrow": {
+        "exportAs": "hlmTooltipArrow",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmTooltipArrow],hlm-tooltip-arrow",
+      },
+      "HlmTooltipContent": {
+        "exportAs": "hlmTooltipContent",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmTooltipContent],hlm-tooltip-content",
+      },
+      "HlmTooltipPortal": {
+        "exportAs": "hlmTooltipPortal",
+        "inputs": [
+          {
+            "name": "hlmTooltipPortalContext",
+            "required": false,
+            "type": "TContext | undefined",
+          },
+          {
+            "name": "hlmTooltipPortalHandle",
+            "required": false,
+            "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmTooltipPortal]",
+      },
+      "HlmTooltipTrigger": {
+        "exportAs": "hlmTooltipTrigger",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "delay",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "closeDelay",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "closeOnClick",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "handle",
+            "required": false,
+            "type": "BrnPopoverHandle<Payload> | undefined",
+          },
+          {
+            "name": "payload",
+            "required": false,
+            "type": "Payload | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmTooltipTrigger]",
       },
     },
   },

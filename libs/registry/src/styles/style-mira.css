@@ -901,6 +901,54 @@
 		@apply hover:bg-muted aria-expanded:bg-muted rounded-[calc(var(--radius-md)-2px)] px-2 py-[calc(--spacing(0.85))] text-xs/relaxed font-medium;
 	}
 
+	.spartan-menubar-content {
+		@apply bg-popover text-popover-foreground data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 min-w-32 rounded-lg p-1 shadow-md ring-1 duration-100;
+	}
+
+	.spartan-menubar-content-logical {
+		@apply data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2;
+	}
+
+	.spartan-menubar-item {
+		@apply focus:bg-accent focus:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:focus:text-destructive data-[variant=destructive]:*:[ng-icon]:text-destructive! not-data-[variant=destructive]:focus:**:text-accent-foreground min-h-7 gap-2 rounded-md px-2 py-1 text-xs/relaxed data-disabled:opacity-50 data-inset:pl-7.5 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(3.5)];
+	}
+
+	.spartan-menubar-checkbox-item {
+		@apply focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground min-h-7 gap-2 rounded-md py-1.5 pr-2 pl-7.5 text-xs data-inset:pl-7.5;
+	}
+
+	.spartan-menubar-checkbox-item-indicator {
+		@apply start-2 size-4 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(4)];
+	}
+
+	.spartan-menubar-radio-item {
+		@apply focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground min-h-7 gap-2 rounded-md py-1.5 pr-2 pl-7.5 text-xs data-disabled:opacity-50 data-inset:pl-7.5 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(3.5)];
+	}
+
+	.spartan-menubar-radio-item-indicator {
+		@apply start-2 size-4 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(4)];
+	}
+
+	.spartan-menubar-label {
+		@apply text-muted-foreground px-2 py-1.5 text-xs data-inset:pl-7.5;
+	}
+
+	.spartan-menubar-separator {
+		@apply bg-border/50 -mx-1 my-1 h-px;
+	}
+
+	.spartan-menubar-shortcut {
+		@apply text-muted-foreground group-focus/menubar-item:text-accent-foreground text-[0.625rem] tracking-widest;
+	}
+
+	.spartan-menubar-sub-trigger {
+		@apply focus:bg-accent focus:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground min-h-7 gap-2 rounded-md px-2 py-1 text-xs data-inset:pl-7.5 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(3.5)];
+	}
+
+	.spartan-menubar-sub-content {
+		@apply bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 min-w-32 rounded-lg p-1 shadow-md ring-1 duration-100;
+	}
+
 	/* MARK: Navigation Menu */
 	.spartan-navigation-menu {
 		@apply max-w-max;
@@ -1418,6 +1466,10 @@
 	/* MARK: Tooltip */
 	.spartan-tooltip-content {
 		@apply data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 rounded-md px-3 py-1.5 text-xs **:data-[slot=kbd]:rounded-md;
+	}
+
+	.spartan-tooltip-arrow {
+		@apply size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px];
 	}
 	/* MARK: Trace */
 	.spartan-trace {

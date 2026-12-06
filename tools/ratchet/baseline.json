@@ -1,0 +1,232 @@
+{
+	"lint": {
+		"@typescript-eslint/no-unsafe-member-access": {
+			"brain": 58,
+			"helm": 4
+		},
+		"@typescript-eslint/no-unsafe-argument": {
+			"brain": 30,
+			"helm": 12
+		},
+		"@typescript-eslint/no-unsafe-assignment": {
+			"brain": 34,
+			"helm": 3
+		},
+		"@typescript-eslint/no-unsafe-call": {
+			"brain": 23,
+			"helm": 1
+		},
+		"@typescript-eslint/no-unsafe-return": {
+			"brain": 1,
+			"helm": 0
+		},
+		"@typescript-eslint/no-explicit-any": {
+			"brain": 6,
+			"helm": 0
+		},
+		"@typescript-eslint/no-unnecessary-condition": {
+			"brain": 76,
+			"helm": 7
+		},
+		"@typescript-eslint/restrict-template-expressions": {
+			"brain": 0,
+			"helm": 8
+		}
+	},
+	"structure": {
+		"commentLines": {
+			"brain": 707,
+			"helm": 87
+		},
+		"cdkImportFiles": {
+			"brain": 83,
+			"helm": 53
+		},
+		"filesOver300Lines": {
+			"brain": 21,
+			"helm": 1
+		},
+		"classesThatExtend": {
+			"brain": 17,
+			"helm": 11
+		},
+		"lintDisables": {
+			"brain": 17,
+			"helm": 12
+		},
+		"privateGetters": {
+			"brain": 7,
+			"helm": 0
+		},
+		"brnOverlayImportFiles": {
+			"brain": 8,
+			"helm": 6
+		}
+	},
+	"types": {
+		"exactOptionalPropertyTypes": {
+			"brain": 7,
+			"helm": 0
+		}
+	},
+	"shadcnParity": {
+		"classesOnlyInHelm": {
+			"helm": 281
+		},
+		"classesOnlyInShadcn": {
+			"helm": 417
+		},
+		"partsMissingInHelm": {
+			"helm": 57
+		}
+	},
+	"dependencies": {
+		"installedPackages": {
+			"brain": 0,
+			"helm": 0,
+			"cli": 17,
+			"mcp": 3,
+			"trpc": 0,
+			"registry": 1
+		},
+		"requirementChanges": {
+			"brain": 0,
+			"helm": 0,
+			"cli": 0
+		}
+	},
+	"explicitState": {
+		"@nx/workspace-overlay-no-mutable-fields": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 3,
+			"dialog-next": 2,
+			"hover-card-next": 3,
+			"menu-next": 16,
+			"menubar-next": 2,
+			"navigation-menu-next": 4,
+			"popover-next": 34,
+			"tooltip-next": 16
+		},
+		"@nx/workspace-overlay-no-closure-state": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 0,
+			"menubar-next": 0,
+			"navigation-menu-next": 0,
+			"popover-next": 6,
+			"tooltip-next": 0
+		},
+		"@nx/workspace-overlay-no-module-state": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 0,
+			"menubar-next": 0,
+			"navigation-menu-next": 0,
+			"popover-next": 2,
+			"tooltip-next": 3
+		},
+		"@nx/workspace-overlay-no-raw-timers": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 2,
+			"dialog-next": 2,
+			"hover-card-next": 2,
+			"menu-next": 5,
+			"menubar-next": 2,
+			"navigation-menu-next": 2,
+			"popover-next": 6,
+			"tooltip-next": 3
+		},
+		"@nx/workspace-overlay-no-output-veto": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 1,
+			"menubar-next": 0,
+			"navigation-menu-next": 1,
+			"popover-next": 0,
+			"tooltip-next": 5
+		},
+		"@nx/workspace-overlay-true-events": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 1,
+			"menu-next": 14,
+			"menubar-next": 2,
+			"navigation-menu-next": 4,
+			"popover-next": 0,
+			"tooltip-next": 12
+		},
+		"@nx/workspace-overlay-pure-model": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 0,
+			"menubar-next": 0,
+			"navigation-menu-next": 0,
+			"popover-next": 0,
+			"tooltip-next": 0
+		},
+		"@nx/workspace-overlay-no-default-case": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 0,
+			"menubar-next": 0,
+			"navigation-menu-next": 0,
+			"popover-next": 0,
+			"tooltip-next": 0
+		},
+		"@nx/workspace-overlay-explicit-state-types": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 0,
+			"menubar-next": 0,
+			"navigation-menu-next": 0,
+			"popover-next": 0,
+			"tooltip-next": 0
+		},
+		"@typescript-eslint/switch-exhaustiveness-check": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 0,
+			"menubar-next": 0,
+			"navigation-menu-next": 0,
+			"popover-next": 0,
+			"tooltip-next": 0
+		},
+		"componentsWithoutModel": {
+			"alert-dialog-next": 1,
+			"context-menu-next": 0,
+			"dialog-next": 1,
+			"hover-card-next": 1,
+			"menu-next": 0,
+			"menubar-next": 0,
+			"navigation-menu-next": 0,
+			"popover-next": 0,
+			"tooltip-next": 1
+		},
+		"@nx/workspace-overlay-shared-vocabulary": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 4,
+			"menubar-next": 2,
+			"navigation-menu-next": 1,
+			"popover-next": 1,
+			"tooltip-next": 0
+		}
+	}
+}

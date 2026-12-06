@@ -34,7 +34,7 @@ const pendingTransitionRestores = new Set<ElementClassManager>();
 let transitionRestoreRafId: number | null = null;
 
 interface ClassSource {
-	classes: Set<string>;
+	text: string;
 	order: number;
 }
 
@@ -63,6 +63,7 @@ interface ElementClassManager {
 }
 
 let sourceCounter = 0;
+const hasClass = /\S/;
 
 /**
  * This function dynamically adds and removes classes for a given element without requiring
@@ -95,7 +96,7 @@ export function brnClasses(computed: () => BrnClassValue[] | string, options: Br
 			const initialBaseClasses = new Set<string>();
 
 			if (baseClasses) {
-				toClassList(baseClasses).forEach((cls) => initialBaseClasses.add(cls));
+				for (const cls of toClassList(baseClasses)) initialBaseClasses.add(cls);
 			}
 
 			manager = {
@@ -118,7 +119,9 @@ export function brnClasses(computed: () => BrnClassValue[] | string, options: Br
 
 			// Setup global observer if needed and register this element. Created outside the zone so
 			// class mutations don't trigger app-wide change detection (and loop if CD writes a class).
-			manager.zone.runOutsideAngular(() => setupGlobalObserver(platformId));
+			manager.zone.runOutsideAngular(() => {
+				setupGlobalObserver(platformId);
+			});
 			observedElements.add(element);
 
 			// Suppress transitions until the first effect writes correct classes and
@@ -135,53 +138,55 @@ export function brnClasses(computed: () => BrnClassValue[] | string, options: Br
 		// Assign order once at registration time
 		const sourceOrder = manager.nextOrder++;
 
-		function updateClasses(): void {
+		const updateClasses = (): void => {
 			// Get the new classes from the computed function, the merge function resolves arrays and objects
 			const value = computed();
-			const newClasses = toClassList(typeof value === 'string' ? value : options.merge(value));
+			const text = typeof value === 'string' ? value : options.merge(value);
 
 			// Update this source's classes, keeping the original order
-			const source = manager!.sources.get(sourceId);
+			const source = manager.sources.get(sourceId);
 			if (source) {
-				source.classes = new Set(newClasses);
+				source.text = text;
 			} else {
-				manager!.sources.set(sourceId, { classes: new Set(newClasses), order: sourceOrder });
-				manager!.sortedSources = null;
+				manager.sources.set(sourceId, { text, order: sourceOrder });
+				manager.sortedSources = null;
 			}
 
 			// Update the element
-			updateElement(manager!);
+			updateElement(manager);
 
 			// Re-enable transitions after the first effect writes correct classes.
 			// Deferred to next animation frame so the browser paints the class change
 			// with transitions disabled first, then re-enables them.
-			if (manager!.transitionsSuppressed) {
-				manager!.transitionsSuppressed = false;
-				scheduleTransitionRestore(manager!);
+			if (!manager.transitionsSuppressed) {
+				return;
 			}
-		}
+
+			manager.transitionsSuppressed = false;
+			scheduleTransitionRestore(manager);
+		};
 
 		// Register cleanup with DestroyRef
 		destroyRef.onDestroy(() => {
-			if (pendingTransitionRestores.delete(manager!)) {
-				restoreTransitionSuppression(manager!);
+			if (pendingTransitionRestores.delete(manager)) {
+				restoreTransitionSuppression(manager);
 			}
 
-			if (manager!.transitionsSuppressed) {
-				manager!.transitionsSuppressed = false;
-				restoreTransitionSuppression(manager!);
+			if (manager.transitionsSuppressed) {
+				manager.transitionsSuppressed = false;
+				restoreTransitionSuppression(manager);
 			}
 
 			// Remove this source from the manager
-			manager!.sources.delete(sourceId);
-			manager!.sortedSources = null;
+			manager.sources.delete(sourceId);
+			manager.sortedSources = null;
 
 			// If no more sources, clean up the manager
-			if (manager!.sources.size === 0) {
+			if (manager.sources.size === 0) {
 				cleanupManager(element);
 			} else {
 				// Update element without this source's classes
-				updateElement(manager!);
+				updateElement(manager);
 			}
 		});
 
@@ -219,33 +224,35 @@ function restoreTransitionSuppression(manager: ElementClassManager): void {
 
 // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
 function setupGlobalObserver(platformId: Object): void {
-	if (isPlatformBrowser(platformId) && !globalObserver) {
-		// Create single global observer that watches the entire document
-		globalObserver = new MutationObserver((mutations) => {
-			for (const mutation of mutations) {
-				if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-					const element = mutation.target as HTMLElement;
-					const manager = elementClassManagers.get(element);
+	if (!isPlatformBrowser(platformId) || globalObserver) {
+		return;
+	}
 
-					// Only process elements we're managing
-					if (manager && observedElements.has(element)) {
-						// Wait for the first source (it adopts the live classes), and skip our own writes:
-						// the callback runs after they're done, so only the written value tells them apart
-						if (manager.writtenClassName === null || element.className === manager.writtenClassName) continue;
+	// Create single global observer that watches the entire document
+	globalObserver = new MutationObserver((mutations) => {
+		for (const mutation of mutations) {
+			if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+				const element = mutation.target as HTMLElement;
+				const manager = elementClassManagers.get(element);
 
-						scheduleUpdate(manager);
-					}
+				// Only process elements we're managing
+				if (manager && observedElements.has(element)) {
+					// Wait for the first source (it adopts the live classes), and skip our own writes:
+					// the callback runs after they're done, so only the written value tells them apart
+					if (manager.writtenClassName === null || element.className === manager.writtenClassName) continue;
+
+					scheduleUpdate(manager);
 				}
 			}
-		});
+		}
+	});
 
-		// Start observing the entire document for class attribute changes
-		globalObserver.observe(document, {
-			attributes: true,
-			attributeFilter: ['class'],
-			subtree: true, // Watch all descendants
-		});
-	}
+	// Start observing the entire document for class attribute changes
+	globalObserver.observe(document, {
+		attributes: true,
+		attributeFilter: ['class'],
+		subtree: true, // Watch all descendants
+	});
 }
 
 function updateElement(manager: ElementClassManager): void {
@@ -256,16 +263,16 @@ function updateElement(manager: ElementClassManager): void {
 	// Get classes from all sources, sorted by registration order (later takes precedence)
 	manager.sortedSources ??= Array.from(manager.sources.values()).sort((a, b) => a.order - b.order);
 
-	const allSourceClasses: string[] = [];
+	// Sources first, then the base classes: the merge lets a later class win, so base classes take precedence
+	const toMerge: string[] = [];
 	for (const source of manager.sortedSources) {
-		allSourceClasses.push(...source.classes);
+		if (hasClass.test(source.text)) toMerge.push(source.text);
+	}
+	for (const className of manager.baseClasses) {
+		toMerge.push(className);
 	}
 
-	// Combine base classes with all source classes, ensuring base classes take precedence
-	const classesToApply =
-		allSourceClasses.length > 0 || manager.baseClasses.size > 0
-			? manager.merge([...allSourceClasses, ...manager.baseClasses])
-			: '';
+	const classesToApply = toMerge.length > 0 ? manager.merge(toMerge) : '';
 
 	// Apply the classes to the element
 	if (manager.element.className !== classesToApply) {
@@ -288,7 +295,7 @@ function adoptOutsideWrite(manager: ElementClassManager): void {
 	// What the sources put on the element; a class that is also wanted (static or tracked) stays wanted
 	const sourceOutput =
 		manager.writtenClassName === null
-			? [...manager.sources.values()].flatMap((source) => [...source.classes])
+			? [...manager.sources.values()].flatMap((source) => toClassList(source.text))
 			: toClassList(manager.writtenClassName);
 	const fromSources = new Set(sourceOutput.filter((className) => !manager.baseClasses.has(className)));
 
@@ -326,16 +333,26 @@ function trackClassList(manager: ElementClassManager): void {
 		scheduleUpdate(manager);
 	};
 
-	const add = (...tokens: string[]) =>
+	const add = (...tokens: string[]) => {
 		write(
-			() => tokens.forEach((token) => (wanted.delete(token), wanted.add(token))),
-			() => native.add.apply(list, tokens),
+			() => {
+				for (const token of tokens) (wanted.delete(token), wanted.add(token));
+			},
+			() => {
+				native.add.apply(list, tokens);
+			},
 		);
-	const remove = (...tokens: string[]) =>
+	};
+	const remove = (...tokens: string[]) => {
 		write(
-			() => tokens.forEach((token) => wanted.delete(token)),
-			() => native.remove.apply(list, tokens),
+			() => {
+				for (const token of tokens) wanted.delete(token);
+			},
+			() => {
+				native.remove.apply(list, tokens);
+			},
 		);
+	};
 	const toggle = (token: string, force?: boolean) => {
 		const on = force ?? !list.contains(token);
 		if (on) add(token);
@@ -374,14 +391,14 @@ function scheduleUpdate(manager: ElementClassManager): void {
 
 	// Tracked writes come from the renderer inside the zone; a microtask queued there would make zone.js
 	// fire onMicrotaskEmpty again and run a second change detection pass for every class binding change
-	manager.zone.runOutsideAngular(() =>
+	manager.zone.runOutsideAngular(() => {
 		queueMicrotask(() => {
 			// A source update or cleanup in between already handled it
 			if (!manager.updateQueued || elementClassManagers.get(manager.element) !== manager) return;
 
 			updateElementOutsideAngular(manager);
-		}),
-	);
+		});
+	});
 }
 
 /** For batched updates (tracked writes and the observer), where nothing in Angular would catch a throwing merge */
@@ -406,10 +423,12 @@ function cleanupManager(element: HTMLElement): void {
 	untrackClassList(element);
 
 	// If no more elements being tracked, cleanup global observer
-	if (observedElements.size === 0 && globalObserver) {
-		globalObserver.disconnect();
-		globalObserver = null;
+	if (observedElements.size !== 0 || !globalObserver) {
+		return;
 	}
+
+	globalObserver.disconnect();
+	globalObserver = null;
 }
 
 // Cache for parsed class lists to avoid repeated string operations
@@ -417,8 +436,9 @@ const classListCache = new Map<string, string[]>();
 
 function toClassList(className: string): string[] {
 	// Use the cache to avoid repeated parsing
-	if (classListCache.has(className)) {
-		return classListCache.get(className)!;
+	const cached = classListCache.get(className);
+	if (cached) {
+		return cached;
 	}
 
 	const result = cssClassesToArray(className);

@@ -1,3 +1,123 @@
+## <small>1.11.2 (2026-12-02)</small>
+
+- fix: 1.11.2 (#1945) ([b6b23da](https://github.com/spartan-ng/spartan/commit/b6b23da)), closes [#1945](https://github.com/spartan-ng/spartan/issues/1945) [#1924](https://github.com/spartan-ng/spartan/issues/1924)
+- docs: add new contributors to our 300 ([db96b34](https://github.com/spartan-ng/spartan/commit/db96b34))
+- docs: add typeset (#1917) ([d10d575](https://github.com/spartan-ng/spartan/commit/d10d575)), closes [#1917](https://github.com/spartan-ng/spartan/issues/1917)
+
+## <small>1.11.2-beta.3 (2026-12-02)</small>
+
+- fix(select): keep highlighted item clear of the sticky scroll buttons (#1869) ([f9ddff9](https://github.com/spartan-ng/spartan/commit/f9ddff9)), closes [#1869](https://github.com/spartan-ng/spartan/issues/1869) [#1868](https://github.com/spartan-ng/spartan/issues/1868) [#1868](https://github.com/spartan-ng/spartan/issues/1868)
+- docs: add a mobile search button (#1938) ([0d36f3f](https://github.com/spartan-ng/spartan/commit/0d36f3f)), closes [#1938](https://github.com/spartan-ng/spartan/issues/1938)
+- docs: add typeset (#1917) ([d10d575](https://github.com/spartan-ng/spartan/commit/d10d575)), closes [#1917](https://github.com/spartan-ng/spartan/issues/1917)
+- chore(release): backmerge main into beta ([a7d7584](https://github.com/spartan-ng/spartan/commit/a7d7584))
+
+## <small>1.11.2-beta.2 (2026-12-02)</small>
+
+- fix(select): keep Space in an open type-ahead search (#1849) ([5aeed95](https://github.com/spartan-ng/spartan/commit/5aeed95)), closes [#1849](https://github.com/spartan-ng/spartan/issues/1849) [#1766](https://github.com/spartan-ng/spartan/issues/1766)
+
+## <small>1.11.2-beta.1 (2026-12-01)</small>
+
+- fix(date-picker): add missing numberOfMonths input to date range picker (#1924) ([94b0dec](https://github.com/spartan-ng/spartan/commit/94b0dec)), closes [#1924](https://github.com/spartan-ng/spartan/issues/1924)
+- chore(release): backmerge main into beta ([d74a80e](https://github.com/spartan-ng/spartan/commit/d74a80e))
+- chore(release): backmerge main into beta ([2ed5e3c](https://github.com/spartan-ng/spartan/commit/2ed5e3c))
+- docs: add new contributors to our 300 ([db96b34](https://github.com/spartan-ng/spartan/commit/db96b34))
+
+## <small>1.11.1 (2026-11-30)</small>
+
+- fix: 1.11.1 (#1937) ([54568b1](https://github.com/spartan-ng/spartan/commit/54568b1)), closes [#1937](https://github.com/spartan-ng/spartan/issues/1937) [#1907](https://github.com/spartan-ng/spartan/issues/1907) [#1929](https://github.com/spartan-ng/spartan/issues/1929)
+- fix: describe checkbox and switch buttons (#1928) ([27f2cc3](https://github.com/spartan-ng/spartan/commit/27f2cc3)), closes [#1928](https://github.com/spartan-ng/spartan/issues/1928) [#1910](https://github.com/spartan-ng/spartan/issues/1910)
+- fix(dialog): preserve the lower dialog when dismissing the top backdrop (#1930) ([4f66505](https://github.com/spartan-ng/spartan/commit/4f66505)), closes [#1930](https://github.com/spartan-ng/spartan/issues/1930)
+- fix(input-otp): expose field accessibility on the focused input (#1929) ([2fd7860](https://github.com/spartan-ng/spartan/commit/2fd7860)), closes [#1929](https://github.com/spartan-ng/spartan/issues/1929)
+- fix(popover): apply restoreFocus in BrnOverlayService (#1925) ([c1d9603](https://github.com/spartan-ng/spartan/commit/c1d9603)), closes [#1925](https://github.com/spartan-ng/spartan/issues/1925)
+- fix(progress): respect max when filling the indicator (#1933) ([c8984e0](https://github.com/spartan-ng/spartan/commit/c8984e0)), closes [#1933](https://github.com/spartan-ng/spartan/issues/1933)
+- chore: ignore claude as contributor (#1932) ([987bbb0](https://github.com/spartan-ng/spartan/commit/987bbb0)), closes [#1932](https://github.com/spartan-ng/spartan/issues/1932)
+- chore(release): 1.11.1-beta.1 ([a10c190](https://github.com/spartan-ng/spartan/commit/a10c190))
+- chore(release): 1.11.1-beta.2 ([9c53124](https://github.com/spartan-ng/spartan/commit/9c53124))
+- chore(release): 1.11.1-beta.3 ([f7f6742](https://github.com/spartan-ng/spartan/commit/f7f6742))
+- chore(release): backmerge main into beta ([b87c823](https://github.com/spartan-ng/spartan/commit/b87c823))
+- chore(release): backmerge main into beta ([f537612](https://github.com/spartan-ng/spartan/commit/f537612))
+- docs: rework the docs search command palette (#1907) ([d82ede2](https://github.com/spartan-ng/spartan/commit/d82ede2)), closes [#1907](https://github.com/spartan-ng/spartan/issues/1907)
+- docs(data-table): scope header checkbox to the current page (#1936) ([ce1fc04](https://github.com/spartan-ng/spartan/commit/ce1fc04)), closes [#1936](https://github.com/spartan-ng/spartan/issues/1936)
+
+## <small>1.11.1-beta.3 (2026-11-30)</small>
+
+- fix(dialog): preserve the lower dialog when dismissing the top backdrop (#1930) ([4f66505](https://github.com/spartan-ng/spartan/commit/4f66505)), closes [#1930](https://github.com/spartan-ng/spartan/issues/1930)
+
+## <small>1.11.1-beta.2 (2026-11-30)</small>
+
+- fix: describe checkbox and switch buttons (#1928) ([27f2cc3](https://github.com/spartan-ng/spartan/commit/27f2cc3)), closes [#1928](https://github.com/spartan-ng/spartan/issues/1928) [#1910](https://github.com/spartan-ng/spartan/issues/1910)
+- fix(popover): apply restoreFocus in BrnOverlayService (#1925) ([c1d9603](https://github.com/spartan-ng/spartan/commit/c1d9603)), closes [#1925](https://github.com/spartan-ng/spartan/issues/1925)
+- fix(progress): respect max when filling the indicator (#1933) ([c8984e0](https://github.com/spartan-ng/spartan/commit/c8984e0)), closes [#1933](https://github.com/spartan-ng/spartan/issues/1933)
+- chore: ignore claude as contributor (#1932) ([987bbb0](https://github.com/spartan-ng/spartan/commit/987bbb0)), closes [#1932](https://github.com/spartan-ng/spartan/issues/1932)
+- chore(release): backmerge main into beta ([b87c823](https://github.com/spartan-ng/spartan/commit/b87c823))
+- docs(data-table): scope header checkbox to the current page (#1936) ([ce1fc04](https://github.com/spartan-ng/spartan/commit/ce1fc04)), closes [#1936](https://github.com/spartan-ng/spartan/issues/1936)
+
+## <small>1.11.1-beta.1 (2026-11-30)</small>
+
+- fix(input-otp): expose field accessibility on the focused input (#1929) ([2fd7860](https://github.com/spartan-ng/spartan/commit/2fd7860)), closes [#1929](https://github.com/spartan-ng/spartan/issues/1929)
+- docs: rework the docs search command palette (#1907) ([d82ede2](https://github.com/spartan-ng/spartan/commit/d82ede2)), closes [#1907](https://github.com/spartan-ng/spartan/issues/1907)
+- chore(release): backmerge main into beta ([f537612](https://github.com/spartan-ng/spartan/commit/f537612))
+
+## 1.11.0 (2026-11-27)
+
+- Merge pull request #1923 from spartan-ng/beta ([8ee0570](https://github.com/spartan-ng/spartan/commit/8ee0570)), closes [#1923](https://github.com/spartan-ng/spartan/issues/1923)
+- chore(release): 1.11.0-beta.1 ([462d593](https://github.com/spartan-ng/spartan/commit/462d593))
+- chore(release): 1.11.0-beta.2 ([b12d8c3](https://github.com/spartan-ng/spartan/commit/b12d8c3))
+- chore(release): 1.11.0-beta.3 ([3917579](https://github.com/spartan-ng/spartan/commit/3917579))
+- chore(release): backmerge main into beta ([5f27ee2](https://github.com/spartan-ng/spartan/commit/5f27ee2))
+- chore(release): backmerge main into beta ([02f1cbd](https://github.com/spartan-ng/spartan/commit/02f1cbd))
+- feat(calendar): add numberOfMonths input to range calendar (#1921) ([2247727](https://github.com/spartan-ng/spartan/commit/2247727)), closes [#1921](https://github.com/spartan-ng/spartan/issues/1921)
+- feat(command): add closed output to hlm-command-dialog ([44f5255](https://github.com/spartan-ng/spartan/commit/44f5255))
+- feat(popover): add restoreFocus option to overlay and popover (#1920) ([6ccb7e5](https://github.com/spartan-ng/spartan/commit/6ccb7e5)), closes [#1920](https://github.com/spartan-ng/spartan/issues/1920)
+- fix(calendar): do not move focus when syncing the month/year select (#1919) ([dace9a5](https://github.com/spartan-ng/spartan/commit/dace9a5)), closes [#1919](https://github.com/spartan-ng/spartan/issues/1919)
+- docs: add new contributors to our 300 ([0a14a52](https://github.com/spartan-ng/spartan/commit/0a14a52))
+
+## 1.11.0-beta.3 (2026-11-27)
+
+- feat(calendar): add numberOfMonths input to range calendar (#1921) ([2247727](https://github.com/spartan-ng/spartan/commit/2247727)), closes [#1921](https://github.com/spartan-ng/spartan/issues/1921)
+
+## 1.11.0-beta.2 (2026-11-27)
+
+- fix(calendar): do not move focus when syncing the month/year select (#1919) ([dace9a5](https://github.com/spartan-ng/spartan/commit/dace9a5)), closes [#1919](https://github.com/spartan-ng/spartan/issues/1919)
+
+## 1.11.0-beta.1 (2026-11-26)
+
+- feat(command): add closed output to hlm-command-dialog ([44f5255](https://github.com/spartan-ng/spartan/commit/44f5255))
+- feat(popover): add restoreFocus option to overlay and popover (#1920) ([6ccb7e5](https://github.com/spartan-ng/spartan/commit/6ccb7e5)), closes [#1920](https://github.com/spartan-ng/spartan/issues/1920)
+- chore(release): backmerge main into beta ([5f27ee2](https://github.com/spartan-ng/spartan/commit/5f27ee2))
+- chore(release): backmerge main into beta ([02f1cbd](https://github.com/spartan-ng/spartan/commit/02f1cbd))
+- docs: add new contributors to our 300 ([0a14a52](https://github.com/spartan-ng/spartan/commit/0a14a52))
+
+## <small>1.10.1 (2026-11-24)</small>
+
+- fix: 1.10.1 (#1914) ([2311725](https://github.com/spartan-ng/spartan/commit/2311725)), closes [#1914](https://github.com/spartan-ng/spartan/issues/1914) [#1912](https://github.com/spartan-ng/spartan/issues/1912) [#1908](https://github.com/spartan-ng/spartan/issues/1908) [#1899](https://github.com/spartan-ng/spartan/issues/1899)
+- fix: let the last repeated class win in a classes() text source ([97804a2](https://github.com/spartan-ng/spartan/commit/97804a2))
+- fix: missing token exports (#1912) ([c29f96d](https://github.com/spartan-ng/spartan/commit/c29f96d)), closes [#1912](https://github.com/spartan-ng/spartan/issues/1912)
+- fix(tooltip): open on focus only when the trigger is focus-visible (#1908) ([303412d](https://github.com/spartan-ng/spartan/commit/303412d)), closes [#1908](https://github.com/spartan-ng/spartan/issues/1908) [#1899](https://github.com/spartan-ng/spartan/issues/1899)
+- chore(release): 1.10.1-beta.1 ([4e5cf3f](https://github.com/spartan-ng/spartan/commit/4e5cf3f))
+- chore(release): backmerge main into beta ([48aa234](https://github.com/spartan-ng/spartan/commit/48aa234))
+- chore(release): backmerge main into beta ([bbbd009](https://github.com/spartan-ng/spartan/commit/bbbd009))
+- chore(release): backmerge main into beta ([82abd74](https://github.com/spartan-ng/spartan/commit/82abd74))
+- chore(release): backmerge main into beta ([496992b](https://github.com/spartan-ng/spartan/commit/496992b))
+- Merge pull request #1898 from spartan-ng/fix/classes-text-source-repeated-class ([9415f6d](https://github.com/spartan-ng/spartan/commit/9415f6d)), closes [#1898](https://github.com/spartan-ng/spartan/issues/1898)
+- docs: add new contributors to our 300 ([0f84d71](https://github.com/spartan-ng/spartan/commit/0f84d71))
+- docs: create manual install code only when its tab is opened (#1897) ([f99c8f8](https://github.com/spartan-ng/spartan/commit/f99c8f8)), closes [#1897](https://github.com/spartan-ng/spartan/issues/1897)
+- docs: keep algolia relevance order in docs search (#1906) ([fe1c693](https://github.com/spartan-ng/spartan/commit/fe1c693)), closes [#1906](https://github.com/spartan-ng/spartan/issues/1906)
+
+## <small>1.10.1-beta.1 (2026-11-24)</small>
+
+- fix: let the last repeated class win in a classes() text source ([97804a2](https://github.com/spartan-ng/spartan/commit/97804a2))
+- fix: missing token exports (#1912) ([c29f96d](https://github.com/spartan-ng/spartan/commit/c29f96d)), closes [#1912](https://github.com/spartan-ng/spartan/issues/1912)
+- fix(tooltip): open on focus only when the trigger is focus-visible (#1908) ([303412d](https://github.com/spartan-ng/spartan/commit/303412d)), closes [#1908](https://github.com/spartan-ng/spartan/issues/1908) [#1899](https://github.com/spartan-ng/spartan/issues/1899)
+- chore(release): backmerge main into beta ([48aa234](https://github.com/spartan-ng/spartan/commit/48aa234))
+- chore(release): backmerge main into beta ([bbbd009](https://github.com/spartan-ng/spartan/commit/bbbd009))
+- chore(release): backmerge main into beta ([82abd74](https://github.com/spartan-ng/spartan/commit/82abd74))
+- chore(release): backmerge main into beta ([496992b](https://github.com/spartan-ng/spartan/commit/496992b))
+- Merge pull request #1898 from spartan-ng/fix/classes-text-source-repeated-class ([9415f6d](https://github.com/spartan-ng/spartan/commit/9415f6d)), closes [#1898](https://github.com/spartan-ng/spartan/issues/1898)
+- docs: add new contributors to our 300 ([0f84d71](https://github.com/spartan-ng/spartan/commit/0f84d71))
+- docs: create manual install code only when its tab is opened (#1897) ([f99c8f8](https://github.com/spartan-ng/spartan/commit/f99c8f8)), closes [#1897](https://github.com/spartan-ng/spartan/issues/1897)
+- docs: keep algolia relevance order in docs search (#1906) ([fe1c693](https://github.com/spartan-ng/spartan/commit/fe1c693)), closes [#1906](https://github.com/spartan-ng/spartan/issues/1906)
+
 ## 1.10.0 (2026-11-20)
 
 - fix(combobox, autocomplete): prevent default on escape when it clears the value (#1857) ([fabc882](https://github.com/spartan-ng/spartan/commit/fabc882)), closes [#1857](https://github.com/spartan-ng/spartan/issues/1857)

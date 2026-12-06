@@ -1,0 +1,163 @@
+import {
+	Directive,
+	ElementRef,
+	NgZone,
+	type OnDestroy,
+	type OnInit,
+	booleanAttribute,
+	computed,
+	inject,
+	input,
+} from '@angular/core';
+import { brnKeepFocusInside } from './brn-popover-focus-keeper';
+import { BrnPopoverIds } from './brn-popover-ids';
+import { injectBrnPopoverParent } from './brn-popover-parent';
+import { brnTabbables } from './brn-popover-tabbables';
+import { brnPopoverLabelledBy } from './model/brn-popover-derived';
+
+@Directive({
+	selector: '[brnPopoverContent]',
+	exportAs: 'brnPopoverContent',
+	host: {
+		role: 'dialog',
+		tabindex: '-1',
+		'[attr.role]': '_popover.behavior.role()',
+		'[id]': '_popover.contentId()',
+		'[attr.aria-labelledby]': '_labelledBy()',
+		'[attr.aria-describedby]': '_popover.parts.descriptionId()',
+		'[attr.aria-modal]': '_popover.modal() === true ? "true" : null',
+		'[attr.data-open]': '_popover.isOpen() ? "" : null',
+		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
+		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
+		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
+		'(keydown)': 'onKeyDown($event)',
+		'(pointerenter)': 'onPointerEnter($event)',
+		'(pointerleave)': 'onPointerLeave($event)',
+		'(pointerdown)': 'onPointerDown()',
+	},
+})
+export class BrnPopoverContent implements OnDestroy {
+	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly id = input<string | undefined>(undefined);
+	private readonly _unregister = this._popover.parts.registerContent(this._element, this.id);
+	private readonly _release =
+		typeof MutationObserver === 'undefined'
+			? null
+			: inject(NgZone).runOutsideAngular(() =>
+					brnKeepFocusInside(
+						this._element,
+						() => this._popover.isOpen(),
+						() => this._popover.modal() !== false,
+					),
+				);
+
+	protected readonly _labelledBy = computed(() =>
+		brnPopoverLabelledBy(this._popover.api.state(), this._popover.parts.titleId()),
+	);
+
+	ngOnDestroy(): void {
+		this._unregister();
+		this._release?.();
+	}
+
+	protected onPointerEnter(event: PointerEvent): void {
+		if (event.pointerType === 'mouse') this._popover.hover.popupEntered();
+	}
+
+	protected onPointerDown(): void {
+		this._popover.send({ type: 'popup-press' });
+	}
+
+	protected onPointerLeave(event: PointerEvent): void {
+		if (event.pointerType !== 'mouse') return;
+		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.key !== 'Tab') return;
+		const inside = brnTabbables(this._element);
+		const edge = event.shiftKey ? inside[0] : inside.at(-1);
+		const active = this._element.ownerDocument.activeElement;
+		if (active !== this._element && active !== (edge ?? this._element)) return;
+		event.preventDefault();
+		this._popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-popup' : 'after-popup' });
+	}
+}
+
+@Directive({
+	selector: '[brnPopoverClose]',
+	exportAs: 'brnPopoverClose',
+	host: {
+		'[attr.disabled]': '_native && disabled() ? "" : null',
+		'[attr.aria-disabled]': 'disabled() ? "true" : null',
+		'[attr.data-disabled]': 'disabled() ? "" : null',
+		'(click)': 'close()',
+	},
+})
+export class BrnPopoverClose implements OnInit, OnDestroy {
+	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+
+	private readonly _popover = injectBrnPopoverParent('brnPopoverClose');
+	protected readonly _native = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement instanceof HTMLButtonElement;
+	private _unregister: (() => void) | null = null;
+
+	ngOnInit(): void {
+		this._unregister = this._popover.parts.registerClose();
+	}
+
+	ngOnDestroy(): void {
+		this._unregister?.();
+	}
+
+	protected close(): void {
+		if (this.disabled()) return;
+		this._popover.send({ type: 'close-press' });
+	}
+}
+
+@Directive({
+	selector: '[brnPopoverTitle]',
+	exportAs: 'brnPopoverTitle',
+	host: { '[id]': 'titleId()' },
+})
+export class BrnPopoverTitle implements OnInit, OnDestroy {
+	public readonly id = input<string | undefined>(undefined);
+
+	private readonly _popover = injectBrnPopoverParent('brnPopoverTitle');
+	private readonly _generatedId = inject(BrnPopoverIds).next('title');
+	private _unregister: (() => void) | null = null;
+
+	public readonly titleId = computed(() => this.id() ?? this._generatedId);
+
+	ngOnInit(): void {
+		this._unregister = this._popover.parts.registerTitle(this.titleId);
+	}
+
+	ngOnDestroy(): void {
+		this._unregister?.();
+	}
+}
+
+@Directive({
+	selector: '[brnPopoverDescription]',
+	exportAs: 'brnPopoverDescription',
+	host: { '[id]': 'descriptionId()' },
+})
+export class BrnPopoverDescription implements OnInit, OnDestroy {
+	public readonly id = input<string | undefined>(undefined);
+
+	private readonly _popover = injectBrnPopoverParent('brnPopoverDescription');
+	private readonly _generatedId = inject(BrnPopoverIds).next('description');
+	private _unregister: (() => void) | null = null;
+
+	public readonly descriptionId = computed(() => this.id() ?? this._generatedId);
+
+	ngOnInit(): void {
+		this._unregister = this._popover.parts.registerDescription(this.descriptionId);
+	}
+
+	ngOnDestroy(): void {
+		this._unregister?.();
+	}
+}

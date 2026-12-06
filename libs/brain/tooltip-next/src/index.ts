@@ -1,0 +1,21 @@
+import { BrnTooltip } from './lib/brn-tooltip';
+import { BrnTooltipArrow, BrnTooltipContent, BrnTooltipPortal } from './lib/brn-tooltip-parts';
+import { BrnTooltipTrigger } from './lib/brn-tooltip-trigger';
+
+export {
+	BrnPopoverHandle as BrnTooltipHandle,
+	createBrnPopoverHandle as createBrnTooltipHandle,
+} from '@spartan-ng/brain/popover-next';
+export { BrnTooltip } from './lib/brn-tooltip';
+export type { BrnTooltipChangeDetails, BrnTooltipInstant, BrnTooltipReason } from './lib/brn-tooltip-model';
+export { BrnTooltipArrow, BrnTooltipContent, BrnTooltipPortal } from './lib/brn-tooltip-parts';
+export { BrnTooltipTrigger } from './lib/brn-tooltip-trigger';
+export { BRN_TOOLTIP_DEFAULTS, provideBrnTooltipConfig, type BrnTooltipConfig } from './lib/brn-tooltip.token';
+
+export const BrnTooltipImports = [
+	BrnTooltip,
+	BrnTooltipTrigger,
+	BrnTooltipPortal,
+	BrnTooltipContent,
+	BrnTooltipArrow,
+] as const;

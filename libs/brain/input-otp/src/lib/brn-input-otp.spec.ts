@@ -407,6 +407,34 @@ describe('BrnInputOtp', () => {
 		});
 	});
 
+	describe('accessibility', () => {
+		const renderInput = (attrs = '', otpAttrs = '') =>
+			render(
+				`<div brnInputOtp length="4" ${otpAttrs}>
+					<input brnInputOtpInput ${attrs} />
+				</div>`,
+				{ imports: [BrnInputOtp, BrnInputOtpInput] },
+			);
+
+		it('reflects forceInvalid as aria-invalid on the input', async () => {
+			const { container } = await renderInput('', 'forceInvalid');
+
+			expect(container.querySelector('input')).toHaveAttribute('aria-invalid', 'true');
+		});
+
+		it('lets the input override aria-invalid', async () => {
+			const { container } = await renderInput('aria-invalid="false"', 'forceInvalid');
+
+			expect(container.querySelector('input')).not.toHaveAttribute('aria-invalid');
+		});
+
+		it('applies a manual aria-describedby without a Field', async () => {
+			const { container } = await renderInput('aria-describedby="otp-hint"');
+
+			expect(container.querySelector('input')).toHaveAttribute('aria-describedby', 'otp-hint');
+		});
+	});
+
 	describe('disabled state', () => {
 		it('disables input when disabled prop is true', async () => {
 			const { input } = await setup({ length: 6, disabled: true });

@@ -1,0 +1,321 @@
+{
+	"alert-dialog-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"alert-dialog-overlay-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"checkbox-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"combobox-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"combobox-item-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"command-item-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"command-shortcut-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"context-menu-checkbox-item": {
+		"onlyInHelm": ["group/context-menu-checkbox", "w-full"],
+		"onlyInShadcn": [],
+		"reason": "The item can be a custom element or a button, so it takes the full width of the menu. The group name lets the indicator read the checked state."
+	},
+	"context-menu-content": {
+		"onlyInHelm": ["block", "data-anchor-hidden:invisible", "data-anchor-hidden:transition-none"],
+		"onlyInShadcn": [],
+		"reason": "The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
+	"context-menu-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"context-menu-item": {
+		"onlyInHelm": ["w-full"],
+		"onlyInShadcn": [],
+		"reason": "The item can be a custom element or a button, so it takes the full width of the menu."
+	},
+	"context-menu-item-indicator": {
+		"onlyInHelm": [
+			"group-data-checked/context-menu-checkbox:opacity-100",
+			"group-data-checked/context-menu-radio:opacity-100",
+			"opacity-0"
+		],
+		"onlyInShadcn": [],
+		"reason": "The indicator is always rendered and shown through the checked state of its item, as in the current helm menu; shadcn mounts it only when checked."
+	},
+	"context-menu-label": {
+		"onlyInHelm": ["block"],
+		"onlyInShadcn": [],
+		"reason": "The label can be a custom element, which is inline by default."
+	},
+	"context-menu-radio-item": {
+		"onlyInHelm": ["group/context-menu-radio", "w-full"],
+		"onlyInShadcn": [],
+		"reason": "The item can be a custom element or a button, so it takes the full width of the menu. The group name lets the indicator read the checked state."
+	},
+	"context-menu-separator": {
+		"onlyInHelm": ["block"],
+		"onlyInShadcn": [],
+		"reason": "The separator can be a custom element, which is inline by default."
+	},
+	"context-menu-sub-content": {
+		"onlyInHelm": [
+			"block",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"origin-(--transform-origin)",
+			"outline-none",
+			"overflow-x-hidden",
+			"overflow-y-auto",
+			"z-50"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes the sub content with the content classes; helm has a separate directive, so it repeats them. The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
+	"context-menu-sub-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"context-menu-sub-trigger": {
+		"onlyInHelm": [
+			"data-disabled:opacity-50",
+			"data-disabled:pointer-events-none",
+			"data-popup-open:bg-accent",
+			"data-popup-open:text-accent-foreground",
+			"w-full"
+		],
+		"onlyInShadcn": [],
+		"reason": "The submenu trigger marks its open state with data-popup-open, as Base UI does, and can be disabled like any item."
+	},
+	"dialog-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"dialog-overlay-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"dropdown-menu-content": {
+		"onlyInHelm": ["block", "data-anchor-hidden:invisible", "data-anchor-hidden:transition-none"],
+		"onlyInShadcn": [],
+		"reason": "The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
+	"dropdown-menu-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"dropdown-menu-sub-content": {
+		"onlyInHelm": [
+			"block",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"origin-(--transform-origin)",
+			"outline-none",
+			"overflow-x-hidden",
+			"overflow-y-auto",
+			"z-50"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes the sub content with the content classes; helm has a separate directive, so it repeats them. The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
+	"dropdown-menu-sub-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"field-label-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"hover-card-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"hover-card-content": {
+		"onlyInHelm": ["block", "data-anchor-hidden:invisible", "data-anchor-hidden:transition-none"],
+		"onlyInShadcn": [],
+		"reason": "The content can be a custom element, which is inline by default. Hides the card at once while its trigger is clipped or removed; shadcn has no such state."
+	},
+	"label-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"menu-translucent-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"menubar-checkbox-item": {
+		"onlyInHelm": ["group/menubar-checkbox", "w-full"],
+		"onlyInShadcn": [],
+		"reason": "The item can be a custom element or a button, so it takes the full width of the menu. The group name lets the indicator read the checked state."
+	},
+	"menubar-checkbox-item-indicator": {
+		"onlyInHelm": ["group-data-checked/menubar-checkbox:opacity-100", "opacity-0"],
+		"onlyInShadcn": [],
+		"reason": "The indicator is always rendered and shown through the checked state of its item, as in the current helm menu; shadcn mounts it only when checked."
+	},
+	"menubar-content": {
+		"onlyInHelm": [
+			"block",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"data-closed:overflow-hidden",
+			"max-h-(--available-height)",
+			"origin-(--transform-origin)",
+			"outline-none",
+			"overflow-x-hidden",
+			"overflow-y-auto",
+			"z-50"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes this part with the dropdown menu classes; helm has a separate directive, so it repeats them. The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
+	"menubar-item": {
+		"onlyInHelm": [
+			"[&_ng-icon]:pointer-events-none",
+			"[&_ng-icon]:shrink-0",
+			"cursor-default",
+			"data-disabled:pointer-events-none",
+			"flex",
+			"items-center",
+			"outline-hidden",
+			"relative",
+			"select-none",
+			"w-full"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes this part with the dropdown menu classes; helm has a separate directive, so it repeats them. The item can be a custom element or a button, so it takes the full width of the menu."
+	},
+	"menubar-label": {
+		"onlyInHelm": ["block"],
+		"onlyInShadcn": [],
+		"reason": "The label can be a custom element, which is inline by default."
+	},
+	"menubar-radio-item": {
+		"onlyInHelm": ["group/menubar-radio", "w-full"],
+		"onlyInShadcn": [],
+		"reason": "The item can be a custom element or a button, so it takes the full width of the menu. The group name lets the indicator read the checked state."
+	},
+	"menubar-radio-item-indicator": {
+		"onlyInHelm": ["group-data-checked/menubar-radio:opacity-100", "opacity-0"],
+		"onlyInShadcn": [],
+		"reason": "The indicator is always rendered and shown through the checked state of its item, as in the current helm menu; shadcn mounts it only when checked."
+	},
+	"menubar-separator": {
+		"onlyInHelm": ["block"],
+		"onlyInShadcn": [],
+		"reason": "The separator can be a custom element, which is inline by default."
+	},
+	"menubar-sub-content": {
+		"onlyInHelm": [
+			"block",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"origin-(--transform-origin)",
+			"outline-none",
+			"overflow-x-hidden",
+			"overflow-y-auto",
+			"w-auto",
+			"z-50"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes this part with the dropdown menu classes; helm has a separate directive, so it repeats them. The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
+	"menubar-sub-trigger": {
+		"onlyInHelm": [
+			"[&_ng-icon]:pointer-events-none",
+			"[&_ng-icon]:shrink-0",
+			"cursor-default",
+			"data-disabled:opacity-50",
+			"data-disabled:pointer-events-none",
+			"data-popup-open:bg-accent",
+			"data-popup-open:text-accent-foreground",
+			"flex",
+			"items-center",
+			"outline-hidden",
+			"select-none",
+			"w-full"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes this part with the dropdown menu classes; helm has a separate directive, so it repeats them. The submenu trigger marks its open state with data-popup-open, as Base UI does, and can be disabled like any item."
+	},
+	"menubar-trigger": {
+		"onlyInHelm": ["data-disabled:opacity-50", "data-disabled:pointer-events-none", "focus-visible:bg-muted"],
+		"onlyInShadcn": [],
+		"reason": "The triggers share one tab stop and the arrow keys move focus between them, so the focused trigger needs a visible state; shadcn styles only hover and open. A trigger, or the whole bar, can be disabled."
+	},
+	"navigation-menu-list": {
+		"onlyInHelm": ["data-[orientation=vertical]:flex-col", "data-[orientation=vertical]:items-stretch"],
+		"onlyInShadcn": [],
+		"reason": "The list has a vertical orientation, which stacks its items; shadcn lays the list out in a row only."
+	},
+	"navigation-menu-popup": {
+		"onlyInHelm": [
+			"block",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"max-w-(--available-width)",
+			"z-50"
+		],
+		"onlyInShadcn": [],
+		"reason": "On the overlay engine the popup is the positioned element, so it carries the layer and the width limit shadcn puts on its positioner. It can be a custom element, which is inline by default. Hides the popup at once while its trigger is clipped or removed; shadcn has no such state."
+	},
+	"popover-content": {
+		"onlyInHelm": [
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"data-anchor-hidden:**:transition-none"
+		],
+		"onlyInShadcn": [],
+		"reason": "Hides the popup at once while its trigger is clipped or removed. shadcn has no such state."
+	},
+	"popover-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"radio-group-item-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"select-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"select-empty-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"select-item-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"select-value-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"sidebar-menu-button-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"switch-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"switch-thumb-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"table-cell-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"table-head-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"table-row-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"tabs-trigger-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"toggle-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"tooltip-content-aria": {
+		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"tooltip-arrow": {
+		"onlyInHelm": ["block"],
+		"onlyInShadcn": [],
+		"reason": "The arrow can be a custom element, which is inline by default and would ignore its size."
+	},
+	"tooltip-content": {
+		"onlyInHelm": ["data-anchor-hidden:invisible", "data-anchor-hidden:transition-none"],
+		"onlyInShadcn": [],
+		"reason": "Hides the tooltip at once while its trigger is clipped or removed. shadcn has no such state."
+	}
+}

@@ -9,7 +9,7 @@
 
 > The official [Model Context Protocol](https://modelcontextprotocol.io) server for [spartan/ui](https://www.spartan.ng). Give your AI assistant up-to-date Spartan documentation, components, and blocks.
 
-`@spartan-ng/mcp` exposes the [Spartan](https://www.spartan.ng) Angular UI ecosystem - documentation, components, and blocks - as tools, resources, and prompts for MCP clients such as Claude Desktop, Cursor, and other AI assistants. It fetches content live from the public Spartan site and caches it on disk per version, so assistants can answer questions about Spartan components with current API tables and code examples.
+`@spartan-ng/mcp` exposes the [Spartan](https://www.spartan.ng) Angular UI ecosystem - documentation, components, and blocks - as tools, resources, and prompts for MCP clients such as Claude Desktop, Cursor, and other AI assistants. It fetches content live from the public Spartan site and caches it on disk per version, so assistants can answer questions about Spartan components with current API tables and code examples. Component pages are read from their markdown version (`/components/<name>.md`) when the site serves one, and from the HTML page otherwise.
 
 ## What it provides
 

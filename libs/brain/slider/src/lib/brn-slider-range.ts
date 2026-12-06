@@ -17,10 +17,6 @@ export class BrnSliderRange {
 	protected readonly _slider = injectBrnSlider();
 	public readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-	constructor() {
-		this._slider.range.set(this);
-	}
-
 	protected readonly _rangeInset = computed(() => {
 		const thumbs = this._slider.thumbs();
 		if (!thumbs.length) return;
@@ -28,8 +24,12 @@ export class BrnSliderRange {
 		const inverted = this._slider.inverted();
 		const isHorizontal = this._slider.isHorizontal();
 
-		const start = thumbs[0].percentage();
-		const end = thumbs[thumbs.length - 1].percentage();
+		const firstThumb = thumbs[0];
+		const lastThumb = thumbs[thumbs.length - 1];
+		if (!firstThumb || !lastThumb) return;
+
+		const start = firstThumb.percentage();
+		const end = lastThumb.percentage();
 
 		const inset = thumbs.length > 1 ? [`${start}%`, `${100 - end}%`] : ['0px', `${100 - start}%`];
 
@@ -43,4 +43,8 @@ export class BrnSliderRange {
 
 		return inset.join(' ');
 	});
+
+	constructor() {
+		this._slider.range.set(this);
+	}
 }

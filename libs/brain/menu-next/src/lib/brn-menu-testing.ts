@@ -1,0 +1,58 @@
+import type { ComponentFixture } from '@angular/core/testing';
+
+export function find(id: string): HTMLElement | null {
+	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+}
+
+export function get(id: string): HTMLElement {
+	const element = find(id);
+	if (element === null) throw new Error(`no element with data-testid="${id}"`);
+	return element;
+}
+
+export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export async function settle(fixture: ComponentFixture<unknown>, ms = 0): Promise<void> {
+	if (ms > 0) await wait(ms);
+	for (let pass = 0; pass < 3; pass++) {
+		fixture.detectChanges();
+		await fixture.whenStable();
+		await new Promise<void>((resolve) => {
+			requestAnimationFrame(() => {
+				resolve();
+			});
+		});
+	}
+}
+
+export function centre(element: Element): { x: number; y: number } {
+	const box = element.getBoundingClientRect();
+	return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+}
+
+export function pointer(
+	type: string,
+	target: Element,
+	at = centre(target),
+	relatedTarget: Element | null = null,
+): void {
+	target.dispatchEvent(
+		new PointerEvent(type, {
+			pointerType: 'mouse',
+			clientX: at.x,
+			clientY: at.y,
+			relatedTarget,
+			bubbles: type === 'pointermove' || type === 'pointerdown',
+		}),
+	);
+}
+
+export function hover(target: Element, from: Element | null = null): void {
+	if (from !== null) pointer('pointerleave', from, centre(target), target);
+	pointer('pointerenter', target, centre(target), from);
+	pointer('pointermove', target);
+}
+
+export function focused(): string | null {
+	return document.activeElement?.getAttribute('data-testid') ?? null;
+}

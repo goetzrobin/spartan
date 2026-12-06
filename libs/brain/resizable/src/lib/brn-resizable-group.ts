@@ -45,10 +45,10 @@ export class BrnResizableGroup {
 	public readonly panels = contentChildren(BrnResizablePanel);
 
 	/** event when resize starts */
-	public readonly dragStart = output<void>();
+	public readonly dragStart = output();
 
 	/** event when resize ends */
-	public readonly dragEnd = output<void>();
+	public readonly dragEnd = output();
 
 	/** Resize panel group to the specified layout ([1 - 100, ...]). */
 	public readonly layout = model<number[]>([]);
@@ -79,7 +79,9 @@ export class BrnResizableGroup {
 			// Track both membership and external model updates, but not the writes performed while reconciling them.
 			const panels = this.panels();
 			const layout = this.layout();
-			untracked(() => this._synchronizePanelSizes(panels, layout));
+			untracked(() => {
+				this._synchronizePanelSizes(panels, layout);
+			});
 		});
 	}
 
@@ -139,7 +141,12 @@ export class BrnResizableGroup {
 			}
 		}
 
-		panels.forEach((panel, index) => panel.setSize(sizes[index]));
+		for (const [index, panel] of panels.entries()) {
+			const size = sizes[index];
+			if (size !== undefined) {
+				panel.setSize(size);
+			}
+		}
 		this._knownPanels = panels;
 		this._appliedLayout = [...sizes];
 
@@ -152,7 +159,13 @@ export class BrnResizableGroup {
 	// floating-point drift from a rescale round-trip can't feed back into the model (NG0103).
 	private _layoutsEquivalent(first: readonly number[], second: readonly number[]): boolean {
 		const epsilon = 1e-9;
-		return first.length === second.length && first.every((size, index) => Math.abs(size - second[index]) < epsilon);
+		return (
+			first.length === second.length &&
+			first.every((size, index) => {
+				const other = second[index];
+				return other !== undefined && Math.abs(size - other) < epsilon;
+			})
+		);
 	}
 
 	private _panelsEqual(first: readonly BrnResizablePanel[], second: readonly BrnResizablePanel[]): boolean {
@@ -171,6 +184,7 @@ export class BrnResizableGroup {
 		this.dragStart.emit();
 
 		const startPosition = this._getEventPosition(event);
+		if (startPosition === undefined) return;
 		const startSizes = [...sizes];
 		// Horizontal resizing is mirrored under RTL: the panel order is reversed, so the pixel
 		// delta is inverted in _handleResize to keep the handle tracking the pointer correctly.
@@ -202,7 +216,9 @@ export class BrnResizableGroup {
 		};
 
 		const handleEnd = () => {
-			this._zone.run(() => this._endResize());
+			this._zone.run(() => {
+				this._endResize();
+			});
 			cleanup();
 		};
 
@@ -227,6 +243,7 @@ export class BrnResizableGroup {
 		isRtl = false,
 	): void {
 		const currentPosition = this._getEventPosition(event);
+		if (currentPosition === undefined) return;
 		const delta = (currentPosition - startPosition) * (isRtl ? -1 : 1);
 		const containerSize = this._getContainerSize();
 		const deltaPercentage = (delta / containerSize) * 100;
@@ -244,22 +261,28 @@ export class BrnResizableGroup {
 		const rightMin = rightPanel.minSize();
 		const rightMax = rightPanel.maxSize();
 
-		let newLeftSize = startSizes[handleIndex] + deltaPercentage;
-		let newRightSize = startSizes[handleIndex + 1] - deltaPercentage;
+		const startLeftSize = startSizes[handleIndex];
+		const startRightSize = startSizes[handleIndex + 1];
+		if (startLeftSize === undefined || startRightSize === undefined) return;
+
+		let newLeftSize = startLeftSize + deltaPercentage;
+		let newRightSize = startRightSize - deltaPercentage;
 
 		newLeftSize = Math.max(leftMin, Math.min(leftMax, newLeftSize));
 		newRightSize = Math.max(rightMin, Math.min(rightMax, newRightSize));
 
 		const totalSize = newLeftSize + newRightSize;
-		const originalTotal = startSizes[handleIndex] + startSizes[handleIndex + 1];
+		const originalTotal = startLeftSize + startRightSize;
 
-		if (Math.abs(totalSize - originalTotal) < 0.01) {
-			newSizes[handleIndex] = newLeftSize;
-			newSizes[handleIndex + 1] = newRightSize;
-
-			// batch update
-			this._queueResize(newSizes);
+		if (!(Math.abs(totalSize - originalTotal) < 0.01)) {
+			return;
 		}
+
+		newSizes[handleIndex] = newLeftSize;
+		newSizes[handleIndex + 1] = newRightSize;
+
+		// batch update
+		this._queueResize(newSizes);
 	}
 
 	private _queueResize(sizes: number[]): void {
@@ -269,11 +292,13 @@ export class BrnResizableGroup {
 
 		this._resizeRaf = requestAnimationFrame(() => {
 			this._resizeRaf = null;
-			if (this._pendingSizes) {
-				this._setLayout(this._pendingSizes);
-				this.updatePanelStyles();
-				this._pendingSizes = null;
+			if (!this._pendingSizes) {
+				return;
 			}
+
+			this._setLayout(this._pendingSizes);
+			this.updatePanelStyles();
+			this._pendingSizes = null;
 		});
 	}
 
@@ -290,22 +315,23 @@ export class BrnResizableGroup {
 		const panels = this.panels();
 		const sizes = this.layout();
 
-		panels.forEach((panel, index) => {
+		for (const [index, panel] of panels.entries()) {
 			const size = sizes[index];
 			if (size !== undefined) {
 				panel.setSize(size);
 			}
-		});
+		}
 		// Keyboard resizing writes to the public model directly, so capture the applied value here as well.
 		this._appliedLayout = [...sizes];
 	}
 
-	private _getEventPosition(event: MouseEvent | TouchEvent): number {
+	private _getEventPosition(event: MouseEvent | TouchEvent): number | undefined {
 		const layout = this.direction();
 		if (event instanceof MouseEvent) {
 			return layout === 'vertical' ? event.clientY : event.clientX;
 		} else {
 			const touch = event.touches[0];
+			if (!touch) return undefined;
 			return layout === 'vertical' ? touch.clientY : touch.clientX;
 		}
 	}
@@ -320,7 +346,7 @@ export class BrnResizableGroup {
 		const panels = this.panels();
 		const panel = panels[index];
 
-		if (!panel || !panel.collapsible()) return;
+		if (!panel?.collapsible()) return;
 
 		const sizes = [...this.layout()];
 		const isCollapsed = sizes[index] === 0;
@@ -333,23 +359,24 @@ export class BrnResizableGroup {
 			const totalOthers = sizes.reduce((sum, size, i) => (i !== index ? sum + size : sum), 0);
 			const scale = (100 - defaultSize) / totalOthers;
 
-			sizes.forEach((size, i) => {
+			for (const [i, size] of sizes.entries()) {
 				if (i !== index) {
 					sizes[i] = size * scale;
 				}
-			});
+			}
 		} else {
 			const collapsedSize = sizes[index];
+			if (collapsedSize === undefined) return;
 			sizes[index] = 0;
 
 			const totalOthers = sizes.reduce((sum, size, i) => (i !== index ? sum + size : sum), 0);
 			const scale = (totalOthers + collapsedSize) / totalOthers;
 
-			sizes.forEach((size, i) => {
+			for (const [i, size] of sizes.entries()) {
 				if (i !== index) {
 					sizes[i] = size * scale;
 				}
-			});
+			}
 		}
 
 		this._setLayout(sizes);

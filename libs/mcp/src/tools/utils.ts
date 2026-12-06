@@ -158,7 +158,7 @@ export async function fetchContent(url: string, format: 'html' | 'text' = 'html'
 		});
 	} catch (err) {
 		if (err instanceof DOMException && err.name === 'AbortError') {
-			throw new Error(`Request timed out: ${url}`);
+			throw new Error(`Request timed out: ${url}`, { cause: err });
 		}
 		throw err;
 	} finally {
@@ -288,7 +288,7 @@ function cleanCode(raw: string): string {
 /**
  * Generate an ID from code content for deduplication.
  */
-function generateCodeId(code: string): string {
+export function generateCodeId(code: string): string {
 	const hash = crypto.createHash('sha256').update(code).digest('hex').slice(0, 12);
 	return `${hash}-${code.length}`;
 }

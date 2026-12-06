@@ -214,7 +214,9 @@ export class HlmNumberedPagination {
 
 		if (correctedCurrentPage !== this.currentPage()) {
 			// update the current page
-			untracked(() => this.currentPage.set(correctedCurrentPage));
+			untracked(() => {
+				this.currentPage.set(correctedCurrentPage);
+			});
 		}
 
 		return createPageArray(correctedCurrentPage, this.itemsPerPage(), this.totalItems(), this.maxSize());
@@ -270,7 +272,7 @@ export function keepPaginationFocus(...watched: Signal<unknown>[]): void {
 
 	afterRenderEffect(() => {
 		// re-check after any render that can remove a focused control
-		watched.forEach((signal) => signal());
+		for (const signal of watched) signal();
 		if (!lastFocused || lastFocused.isConnected) return;
 		lastFocused = null;
 

@@ -1,0 +1,208 @@
+import { type Injector, NgZone } from '@angular/core';
+import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
+import { BrnFocusMover } from './brn-popover-focus-mover';
+import { BrnPageBlock } from './brn-popover-page-block';
+import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
+import type { BrnOverlayRegistration, BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
+
+export interface BrnPopoverRunnerHost {
+	readonly injector: Injector;
+	readonly document: Document;
+	readonly tree: BrnOverlayTree;
+	content(): HTMLElement | null;
+	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
+	triggerElements(): readonly HTMLElement[];
+	cutout(): HTMLElement | null;
+	finalFocus(): BrnFinalFocus;
+	initialFocus(): BrnInitialFocus;
+	mountView(): void;
+	unmountView(): void;
+	startPositioning(): void;
+	stopPositioning(): void;
+	closesOnScroll(): boolean;
+	emit(event: BrnPopoverEvent): void;
+	completeChange(open: boolean): void;
+}
+
+export class BrnPopoverRunner {
+	private _leaveTree: (() => void) | null = null;
+	private _unwatchScroll: (() => void) | null = null;
+	private readonly _timers = new Map<BrnHoverTimer, ReturnType<typeof setTimeout>>();
+
+	private readonly _page: BrnPageBlock;
+	private readonly _focus: BrnFocusMover;
+
+	constructor(private readonly _host: BrnPopoverRunnerHost) {
+		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.content());
+		this._focus = new BrnFocusMover(_host);
+	}
+
+	run(commands: readonly BrnPopoverCommand[]): void {
+		for (const command of commands) this._runOne(command);
+	}
+
+	private _runOne(command: BrnPopoverCommand): void {
+		switch (command.type) {
+			case 'mount-view': {
+				this._focus.remember();
+				this._host.mountView();
+				return;
+			}
+			case 'show-view': {
+				this._focus.remember();
+				this._setHidden(false);
+				return;
+			}
+			case 'hide-view': {
+				this._setHidden(true);
+				return;
+			}
+			case 'unmount-view': {
+				this._host.unmountView();
+				return;
+			}
+			case 'focus': {
+				this._focus.move(command.target, command.trigger, command.input);
+				return;
+			}
+			case 'focus-final': {
+				this._focus.moveFinal(command.reason, command.trigger);
+				return;
+			}
+			case 'lock-scroll': {
+				this._page.lockScroll(command.input);
+				return;
+			}
+			case 'unlock-scroll': {
+				this._page.unlockScroll();
+				return;
+			}
+			case 'show-backdrop': {
+				this._page.showBackdrop(this._host.cutout() ?? this._host.triggerElement(command.cutout));
+				return;
+			}
+			case 'hide-backdrop': {
+				this._page.hideBackdrop();
+				return;
+			}
+			case 'start-timer': {
+				this._cancelTimer(command.timer);
+				const { timer, trigger } = command;
+				const elapsed = () => {
+					this._timers.delete(timer);
+					this._host.emit({ type: 'timer-elapsed', timer, trigger });
+				};
+				this._host.injector.get(NgZone).runOutsideAngular(() => {
+					this._timers.set(timer, setTimeout(elapsed, command.ms));
+				});
+				return;
+			}
+			case 'cancel-timer': {
+				this._cancelTimer(command.timer);
+				return;
+			}
+			case 'make-outside-inert': {
+				this._page.makeOutsideInert();
+				return;
+			}
+			case 'restore-outside': {
+				this._page.restoreOutside();
+				return;
+			}
+			case 'start-positioning': {
+				this._host.startPositioning();
+				this._watchScroll();
+				return;
+			}
+			case 'stop-positioning': {
+				this._host.stopPositioning();
+				this._stopWatchingScroll();
+				return;
+			}
+			case 'enter-tree': {
+				this._enterTree();
+				return;
+			}
+			case 'leave-tree': {
+				this._leave();
+				return;
+			}
+			case 'emit-change-complete': {
+				this._host.completeChange(command.open);
+				return;
+			}
+		}
+	}
+
+	private _setHidden(hidden: boolean): void {
+		const content = this._host.content();
+		if (content !== null) content.hidden = hidden;
+	}
+
+	private _leave(): void {
+		this._leaveTree?.();
+		this._leaveTree = null;
+	}
+
+	private _enterTree(): void {
+		if (this._leaveTree !== null) return;
+		const registration: BrnOverlayRegistration = {
+			elements: () => {
+				const content = this._host.content();
+				return content === null ? this._host.triggerElements() : [content, ...this._host.triggerElements()];
+			},
+			backdrop: () => this._page.backdrop,
+			popup: () => this._host.content(),
+			onOutsidePress: (press) => {
+				this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
+			},
+			onEscape: () => {
+				this._host.emit({ type: 'escape-key' });
+			},
+			onFocusOut: () => {
+				this._host.emit({ type: 'focus-out' });
+			},
+		};
+		this._leaveTree = this._host.tree.register(registration);
+	}
+
+	private _watchScroll(): void {
+		if (this._unwatchScroll !== null || !this._host.closesOnScroll()) return;
+		const document = this._host.document;
+		const view = document.defaultView;
+		if (view === null) return;
+		const onScroll = (event: Event) => {
+			const content = this._host.content();
+			if (content !== null && event.target instanceof Node && content.contains(event.target)) return;
+			this._stopWatchingScroll();
+			this._host.emit({ type: 'scroll' });
+		};
+		let frame = 0;
+		this._host.injector.get(NgZone).runOutsideAngular(() => {
+			frame = view.requestAnimationFrame(() => {
+				document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+			});
+		});
+		this._unwatchScroll = () => {
+			view.cancelAnimationFrame(frame);
+			document.removeEventListener('scroll', onScroll, { capture: true });
+		};
+	}
+
+	private _stopWatchingScroll(): void {
+		this._unwatchScroll?.();
+		this._unwatchScroll = null;
+	}
+
+	private _cancelTimer(timer: BrnHoverTimer): void {
+		clearTimeout(this._timers.get(timer));
+		this._timers.delete(timer);
+	}
+
+	destroy(): void {
+		this._leave();
+		this._stopWatchingScroll();
+		this._page.destroy();
+		for (const timer of this._timers.keys()) this._cancelTimer(timer);
+	}
+}

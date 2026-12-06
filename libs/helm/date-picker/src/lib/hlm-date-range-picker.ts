@@ -1,4 +1,4 @@
-import type { BooleanInput } from '@angular/cdk/coercion';
+import type { BooleanInput, NumberInput } from '@angular/cdk/coercion';
 import {
 	booleanAttribute,
 	ChangeDetectionStrategy,
@@ -8,6 +8,7 @@ import {
 	forwardRef,
 	input,
 	linkedSignal,
+	numberAttribute,
 	output,
 	signal,
 	untracked,
@@ -51,6 +52,7 @@ export const HLM_DATE_RANGE_PICKER_VALUE_ACCESSOR = {
 					class="rounded-none border-0"
 					[startDate]="_start()"
 					[captionLayout]="captionLayout()"
+					[numberOfMonths]="numberOfMonths()"
 					[endDate]="_end()"
 					[min]="minDate()"
 					[max]="maxDate()"
@@ -74,6 +76,11 @@ export class HlmDateRangePicker<T> implements BrnDatePickerBase<[T, T]>, Control
 
 	/** Show dropdowns to navigate between months or years. */
 	public readonly captionLayout = input<'dropdown' | 'label' | 'dropdown-months' | 'dropdown-years'>('label');
+
+	/** The number of months to display in the calendar. */
+	public readonly numberOfMonths = input<number, NumberInput>(this._config.numberOfMonths, {
+		transform: numberAttribute,
+	});
 
 	/** The minimum date that can be selected.*/
 	public readonly minDate = input<T>();
@@ -132,10 +139,12 @@ export class HlmDateRangePicker<T> implements BrnDatePickerBase<[T, T]>, Control
 
 	protected _onStateChange(state: BrnOverlayState) {
 		this._popoverState.set(state);
-		if (state === 'closed') {
-			this._onClose();
-			this._onTouched?.();
+		if (state !== 'closed') {
+			return;
 		}
+
+		this._onClose();
+		this._onTouched?.();
 	}
 
 	protected _handleStartDayChange(value: T | undefined) {
@@ -147,15 +156,15 @@ export class HlmDateRangePicker<T> implements BrnDatePickerBase<[T, T]>, Control
 		if (this._disabled()) return;
 
 		const start = this._start();
-		if (start && value) {
-			const transformedDates = this.transformDates()([start, value]);
-			this._mutableDate.set(transformedDates);
-			this.dateChange.emit(transformedDates);
-			this._onChange?.(transformedDates);
+		if (!start || !value) return;
 
-			if (this.autoCloseOnEndSelection()) {
-				this._popoverState.set('closed');
-			}
+		const transformedDates = this.transformDates()([start, value]);
+		this._mutableDate.set(transformedDates);
+		this.dateChange.emit(transformedDates);
+		this._onChange?.(transformedDates);
+
+		if (this.autoCloseOnEndSelection()) {
+			this._popoverState.set('closed');
 		}
 	}
 
@@ -229,9 +238,11 @@ export class HlmDateRangePicker<T> implements BrnDatePickerBase<[T, T]>, Control
 
 	protected _onClose(): void {
 		const dates = this._mutableDate();
-		if (this._start() && !this._end() && dates) {
-			this._start.set(dates[0]);
-			this._end.set(dates[1]);
+		if (!this._start() || this._end() || !dates) {
+			return;
 		}
+
+		this._start.set(dates[0]);
+		this._end.set(dates[1]);
 	}
 }

@@ -1,11 +1,19 @@
-import '@analogjs/vite-plugin-angular/setup-vitest';
+import '@analogjs/vitest-angular/setup-zone';
 import '@testing-library/jest-dom/vitest';
 
 import { getTestBed } from '@angular/core/testing';
 import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
 import type { AxeResults } from 'axe-core';
+import { userEvent } from 'vitest/browser';
 
 getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
+
+beforeEach(async function parkTheRealPointerAwayFromTheFixture() {
+	await userEvent.hover(document.documentElement, {
+		force: true,
+		position: { x: window.innerWidth - 2, y: window.innerHeight - 2 },
+	});
+});
 
 // A real browser provides a native ResizeObserver, so no jsdom mock is needed here.
 

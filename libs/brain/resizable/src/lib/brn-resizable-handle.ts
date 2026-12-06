@@ -35,11 +35,6 @@ export class BrnResizableHandle {
 	/** Computed layout orientation based on the parent group. */
 	protected readonly _layout = computed(() => this._resizable?.direction() || 'horizontal');
 
-	/** Always-current index of this handle relative to panels in the group. */
-	private get _handleIndex(): number {
-		return this._getHandleIndex();
-	}
-
 	constructor() {
 		afterNextRender(() => {
 			this._el.nativeElement.onpointerdown = (e: PointerEvent) => {
@@ -50,6 +45,11 @@ export class BrnResizableHandle {
 				this._el.nativeElement.releasePointerCapture(e.pointerId);
 			};
 		});
+	}
+
+	/** Always-current index of this handle relative to panels in the group. */
+	private get _handleIndex(): number {
+		return this._getHandleIndex();
 	}
 
 	private _getHandleIndex(): number {
@@ -85,42 +85,52 @@ export class BrnResizableHandle {
 		const step = event.shiftKey ? 10 : 1;
 
 		switch (event.key) {
-			case 'ArrowLeft':
+			case 'ArrowLeft': {
 				if (layout === 'horizontal') delta = -step;
 				break;
-			case 'ArrowRight':
+			}
+			case 'ArrowRight': {
 				if (layout === 'horizontal') delta = step;
 				break;
-			case 'ArrowUp':
+			}
+			case 'ArrowUp': {
 				if (layout === 'vertical') delta = -step;
 				break;
-			case 'ArrowDown':
+			}
+			case 'ArrowDown': {
 				if (layout === 'vertical') delta = step;
 				break;
-			case 'Home':
+			}
+			case 'Home': {
 				event.preventDefault();
 				this._moveToExtreme(true);
 				return;
-			case 'End':
+			}
+			case 'End': {
 				event.preventDefault();
 				this._moveToExtreme(false);
 				return;
+			}
 			case 'Enter':
-			case ' ':
+			case ' ': {
 				event.preventDefault();
 				if (panels[handleIndex]?.collapsible() || panels[handleIndex + 1]?.collapsible()) {
 					const collapsibleIndex = panels[handleIndex]?.collapsible() ? handleIndex : handleIndex + 1;
 					this._resizable.collapsePanel(collapsibleIndex);
 				}
 				return;
-			default:
+			}
+			default: {
 				return;
+			}
 		}
 
-		if (delta !== 0) {
-			event.preventDefault();
-			this._adjustSizes(delta);
+		if (delta === 0) {
+			return;
 		}
+
+		event.preventDefault();
+		this._adjustSizes(delta);
 	}
 
 	private _getPanelContext() {
@@ -151,29 +161,39 @@ export class BrnResizableHandle {
 		const ctx = this._getPanelContext();
 		if (!ctx) return;
 
-		let newLeftSize = ctx.sizes[ctx.li] + delta;
-		let newRightSize = ctx.sizes[ctx.ri] - delta;
+		const leftSize = ctx.sizes[ctx.li];
+		const rightSize = ctx.sizes[ctx.ri];
+		if (leftSize === undefined || rightSize === undefined) return;
+
+		let newLeftSize = leftSize + delta;
+		let newRightSize = rightSize - delta;
 
 		newLeftSize = Math.max(ctx.leftMin, Math.min(ctx.leftMax, newLeftSize));
 		newRightSize = Math.max(ctx.rightMin, Math.min(ctx.rightMax, newRightSize));
 
 		const totalSize = newLeftSize + newRightSize;
-		const originalTotal = ctx.sizes[ctx.li] + ctx.sizes[ctx.ri];
+		const originalTotal = leftSize + rightSize;
 
-		if (Math.abs(totalSize - originalTotal) < 0.01) {
-			ctx.sizes[ctx.li] = newLeftSize;
-			ctx.sizes[ctx.ri] = newRightSize;
-
-			this._resizable.layout.set(ctx.sizes);
-			this._resizable.updatePanelStyles();
+		if (!(Math.abs(totalSize - originalTotal) < 0.01)) {
+			return;
 		}
+
+		ctx.sizes[ctx.li] = newLeftSize;
+		ctx.sizes[ctx.ri] = newRightSize;
+
+		this._resizable.layout.set(ctx.sizes);
+		this._resizable.updatePanelStyles();
 	}
 
 	private _moveToExtreme(toMin: boolean): void {
 		const ctx = this._getPanelContext();
 		if (!ctx) return;
 
-		const totalSize = ctx.sizes[ctx.li] + ctx.sizes[ctx.ri];
+		const leftSize = ctx.sizes[ctx.li];
+		const rightSize = ctx.sizes[ctx.ri];
+		if (leftSize === undefined || rightSize === undefined) return;
+
+		const totalSize = leftSize + rightSize;
 
 		if (toMin) {
 			ctx.sizes[ctx.li] = ctx.leftMin;

@@ -1,5 +1,7 @@
 const nx = require('@nx/eslint-plugin');
 const baseConfig = require('../../eslint.config.cjs');
+const strictLibrary = require('../../tools/eslint/strict-library.cjs');
+const nextGeneration = require('../../tools/eslint/next-generation.cjs');
 
 module.exports = [
 	...baseConfig,
@@ -67,6 +69,7 @@ module.exports = [
 						'{projectRoot}/eslint.config.{js,cjs,mjs}',
 						'{projectRoot}/vite.config.{ts,mts}',
 						'{projectRoot}/**/test-setup.ts',
+						'{projectRoot}/**/test-setup.server.ts',
 						'{projectRoot}/src/testing/**/*.ts',
 						'{projectRoot}/**/*.spec.ts',
 						'{projectRoot}/**/*.stories.ts',
@@ -81,4 +84,6 @@ module.exports = [
 			parser: require('jsonc-eslint-parser'),
 		},
 	},
+	...strictLibrary,
+	...nextGeneration,
 ];

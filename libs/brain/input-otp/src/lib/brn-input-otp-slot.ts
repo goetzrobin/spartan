@@ -44,5 +44,5 @@ export class BrnInputOtpSlot {
 	protected readonly _ariaInvalid = this._inputOtp.invalid;
 	protected readonly _touched = this._inputOtp.touched;
 	protected readonly _dirty = this._inputOtp.dirty;
-	protected readonly _spartanInvalid = computed(() => this.forceInvalid() || this._inputOtp.spartanInvalid?.());
+	protected readonly _spartanInvalid = computed(() => this.forceInvalid() || this._inputOtp.spartanInvalid());
 }

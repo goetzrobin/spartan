@@ -110,6 +110,11 @@ export class BrnSelectTrigger {
 			// activation on keyup (click -> toggle()), undoing the commit that happens below.
 			event.preventDefault();
 
+			if (event.key === ' ' && this._select.keyManager.isTyping()) {
+				this._select.keyManager.onKeydown(event);
+				return;
+			}
+
 			this._select.selectActiveItem();
 			return;
 		}

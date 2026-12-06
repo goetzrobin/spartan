@@ -1,0 +1,175 @@
+import { type BrnMenu } from '@spartan-ng/brain/menu-next';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
+import { HlmDropdownMenu, HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';
+import { defineStories, type Story } from '../src/story';
+
+export default defineStories<BrnMenu>({
+	title: 'Dropdown Menu Next',
+	component: HlmDropdownMenu,
+	imports: [HlmDropdownMenuImports, HlmDialogImports, HlmButton],
+});
+
+/** A button that opens a menu with a label, a shortcut, a disabled item and a destructive item. */
+export const Default: Story<BrnMenu> = {
+	render: () => ({
+		template: `
+    <div class='flex justify-center gap-4 py-40'>
+      <hlm-dropdown-menu>
+        <button id='account' variant='outline' hlmDropdownMenuTrigger hlmBtn>My account</button>
+        <hlm-dropdown-menu-content id='account-menu' class='w-56' *hlmDropdownMenuPortal>
+          <hlm-dropdown-menu-group>
+            <hlm-dropdown-menu-label>My account</hlm-dropdown-menu-label>
+            <button id='profile' hlmDropdownMenuItem>Profile <hlm-dropdown-menu-shortcut>⇧⌘P</hlm-dropdown-menu-shortcut></button>
+            <button id='billing' hlmDropdownMenuItem>Billing</button>
+            <button id='settings' hlmDropdownMenuItem>Settings</button>
+          </hlm-dropdown-menu-group>
+          <hlm-dropdown-menu-separator />
+          <button id='api' hlmDropdownMenuItem disabled>API</button>
+          <button id='logout' hlmDropdownMenuItem variant='destructive'>Log out</button>
+        </hlm-dropdown-menu-content>
+      </hlm-dropdown-menu>
+      <button id='after' variant='ghost' hlmBtn>After</button>
+    </div>
+    `,
+	}),
+};
+
+/** Checkbox items keep the menu open and toggle. Radio items pick one value of their group. */
+export const CheckboxAndRadio: Story<BrnMenu> = {
+	render: () => ({
+		template: `
+    <div class='flex justify-center py-40'>
+      <hlm-dropdown-menu>
+        <button id='view' variant='outline' hlmDropdownMenuTrigger hlmBtn>View</button>
+        <hlm-dropdown-menu-content id='view-menu' class='w-56' *hlmDropdownMenuPortal>
+          <hlm-dropdown-menu-group>
+            <hlm-dropdown-menu-label>Appearance</hlm-dropdown-menu-label>
+            <button id='status-bar' hlmDropdownMenuCheckboxItem defaultChecked>Status bar <hlm-dropdown-menu-checkbox-item-indicator /></button>
+            <button id='activity-bar' hlmDropdownMenuCheckboxItem disabled>Activity bar <hlm-dropdown-menu-checkbox-item-indicator /></button>
+            <button id='panel' hlmDropdownMenuCheckboxItem>Panel <hlm-dropdown-menu-checkbox-item-indicator /></button>
+          </hlm-dropdown-menu-group>
+          <hlm-dropdown-menu-separator />
+          <hlm-dropdown-menu-radio-group defaultValue='bottom'>
+            <hlm-dropdown-menu-label>Panel position</hlm-dropdown-menu-label>
+            <button id='position-top' hlmDropdownMenuRadioItem value='top'>Top <hlm-dropdown-menu-radio-item-indicator /></button>
+            <button id='position-bottom' hlmDropdownMenuRadioItem value='bottom'>Bottom <hlm-dropdown-menu-radio-item-indicator /></button>
+            <button id='position-right' hlmDropdownMenuRadioItem value='right'>Right <hlm-dropdown-menu-radio-item-indicator /></button>
+          </hlm-dropdown-menu-radio-group>
+        </hlm-dropdown-menu-content>
+      </hlm-dropdown-menu>
+    </div>
+    `,
+	}),
+};
+
+const inviteSubmenu = `
+          <ng-container hlmDropdownMenuSub>
+            <button id='invite' hlmDropdownMenuSubTrigger>Invite users <hlm-dropdown-menu-sub-trigger-indicator /></button>
+            <hlm-dropdown-menu-sub-content id='invite-menu' *hlmDropdownMenuPortal>
+              <button id='email' hlmDropdownMenuItem>Email</button>
+              <button id='message' hlmDropdownMenuItem>Message</button>
+              <button id='link' hlmDropdownMenuItem>Copy link</button>
+            </hlm-dropdown-menu-sub-content>
+          </ng-container>`;
+
+/** An item that opens a second menu beside it, on hover, on click or with the arrow key. */
+export const Submenu: Story<BrnMenu> = {
+	render: () => ({
+		template: `
+    <div class='flex justify-center py-40'>
+      <hlm-dropdown-menu>
+        <button id='team' variant='outline' hlmDropdownMenuTrigger hlmBtn>Team</button>
+        <hlm-dropdown-menu-content id='team-menu' class='w-56' *hlmDropdownMenuPortal>
+          <button id='members' hlmDropdownMenuItem>Members</button>
+          ${inviteSubmenu}
+          <button id='new-team' hlmDropdownMenuItem>New team</button>
+        </hlm-dropdown-menu-content>
+      </hlm-dropdown-menu>
+    </div>
+    `,
+	}),
+};
+
+/** A submenu inside a submenu. */
+export const NestedSubmenus: Story<BrnMenu> = {
+	render: () => ({
+		template: `
+    <div class='flex justify-center py-40'>
+      <hlm-dropdown-menu>
+        <button id='file' variant='outline' hlmDropdownMenuTrigger hlmBtn>File</button>
+        <hlm-dropdown-menu-content id='file-menu' class='w-48' *hlmDropdownMenuPortal>
+          <button id='new-file' hlmDropdownMenuItem>New file</button>
+          <ng-container hlmDropdownMenuSub>
+            <button id='share' hlmDropdownMenuSubTrigger>Share <hlm-dropdown-menu-sub-trigger-indicator /></button>
+            <hlm-dropdown-menu-sub-content id='share-menu' class='w-40' *hlmDropdownMenuPortal>
+              <button id='share-link' hlmDropdownMenuItem>Copy link</button>
+              <ng-container hlmDropdownMenuSub>
+                <button id='export' hlmDropdownMenuSubTrigger>Export as <hlm-dropdown-menu-sub-trigger-indicator /></button>
+                <hlm-dropdown-menu-sub-content id='export-menu' class='w-32' *hlmDropdownMenuPortal>
+                  <button id='export-pdf' hlmDropdownMenuItem>PDF</button>
+                  <button id='export-png' hlmDropdownMenuItem>PNG</button>
+                </hlm-dropdown-menu-sub-content>
+              </ng-container>
+              <button id='share-mail' hlmDropdownMenuItem>Send by mail</button>
+            </hlm-dropdown-menu-sub-content>
+          </ng-container>
+          <button id='print' hlmDropdownMenuItem>Print</button>
+        </hlm-dropdown-menu-content>
+      </hlm-dropdown-menu>
+    </div>
+    `,
+	}),
+};
+
+/** In a right-to-left page the submenu opens to the left and the arrow keys swap. */
+export const RightToLeft: Story<BrnMenu> = {
+	render: () => ({
+		template: `
+    <div dir='rtl' class='flex justify-center py-40'>
+      <hlm-dropdown-menu>
+        <button id='rtl-trigger' variant='outline' hlmDropdownMenuTrigger hlmBtn>فريق</button>
+        <hlm-dropdown-menu-content id='rtl-menu' class='w-56' *hlmDropdownMenuPortal>
+          <button id='rtl-members' hlmDropdownMenuItem>الأعضاء</button>
+          <ng-container hlmDropdownMenuSub>
+            <button id='rtl-invite' hlmDropdownMenuSubTrigger>دعوة <hlm-dropdown-menu-sub-trigger-indicator /></button>
+            <hlm-dropdown-menu-sub-content id='rtl-invite-menu' class='w-40' *hlmDropdownMenuPortal>
+              <button id='rtl-email' hlmDropdownMenuItem>بريد</button>
+              <button id='rtl-message' hlmDropdownMenuItem>رسالة</button>
+            </hlm-dropdown-menu-sub-content>
+          </ng-container>
+        </hlm-dropdown-menu-content>
+      </hlm-dropdown-menu>
+    </div>
+    `,
+	}),
+};
+
+/** A menu opened from inside a modal dialog. Escape closes the menu first, then the dialog. */
+export const InDialog: Story<BrnMenu> = {
+	render: () => ({
+		template: `
+    <div class='flex justify-center py-40'>
+      <hlm-dialog>
+        <button id='open-dialog' variant='outline' hlmDialogTrigger hlmBtn>Open dialog</button>
+        <hlm-dialog-content id='dialog' class='sm:max-w-sm' *hlmDialogPortal>
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>Team</h3>
+            <p hlmDialogDescription>Pick an action for this team.</p>
+          </hlm-dialog-header>
+          <hlm-dropdown-menu>
+            <button id='dialog-trigger' variant='outline' hlmDropdownMenuTrigger hlmBtn>Actions</button>
+            <hlm-dropdown-menu-content id='dialog-menu' class='w-48' *hlmDropdownMenuPortal>
+              <button id='rename' hlmDropdownMenuItem>Rename</button>
+              <button id='archive' hlmDropdownMenuItem>Archive</button>
+            </hlm-dropdown-menu-content>
+          </hlm-dropdown-menu>
+          <hlm-dialog-footer>
+            <button id='done' hlmDialogClose hlmBtn>Done</button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
+    </div>
+    `,
+	}),
+};

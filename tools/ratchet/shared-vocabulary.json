@@ -1,0 +1,7 @@
+[
+	{
+		"name": "BrnPointerType",
+		"importFrom": "@spartan-ng/brain/core",
+		"members": ["mouse", "touch", "pen"]
+	}
+]

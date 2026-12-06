@@ -58,11 +58,19 @@ If `components.json` does not exist, the project is not set up yet - run `@spart
 first (it installs dependencies and the theme). `components.json` itself is created when you add the
 first component with `ui` (see `cli.md`).
 
+## Docs as markdown
+
+Every page on spartan.ng is also served as markdown: add `.md` to its URL, for example
+`https://www.spartan.ng/components/dialog.md` or `https://www.spartan.ng/documentation/cli.md`.
+Examples come as full component source (imports included), not live previews, and the Brain and Helm
+API sections come as tables. `https://www.spartan.ng/llms.txt` lists every page with a one-line
+description. Prefer these over the HTML pages when you fetch docs yourself.
+
 ## Principles
 
 1. **Use existing components first.** Check `installedComponents`, then `availableComponents`. Find
-   docs via the MCP server (`spartan_components_list` / `spartan_components_get`) or the live docs at
-   `https://www.spartan.ng/components/<name>`. See `mcp.md`.
+   docs via the MCP server (`spartan_components_list` / `spartan_components_get`) or the docs as
+   markdown at `https://www.spartan.ng/components/<name>.md`. See `mcp.md`.
 2. **Compose, do not reinvent.** Build dashboards, forms, and dialogs from existing Helm + Brain
    pieces rather than custom markup.
 3. **Use built-in variants before custom styles.** Buttons, badges, alerts, etc. ship `variant` and
@@ -143,7 +151,7 @@ Read the rule file before doing the related work:
 1. **Get context.** Run `@spartan-ng/cli:info --json`. If the project is not set up, run `:init`,
    then add components with `:ui` (the first `:ui` run creates `components.json`).
 2. **Check what is installed.** Do not re-add anything in `installedComponents`.
-3. **Find the component.** Use the MCP tools or `https://www.spartan.ng/components/<name>` for the
+3. **Find the component.** Use the MCP tools or `https://www.spartan.ng/components/<name>.md` for the
    API and examples (`mcp.md`). Never guess selectors - confirm them.
 4. **Add it.** `npx nx g @spartan-ng/cli:ui --name=<component>` (Nx) or
    `ng g @spartan-ng/cli:ui --name=<component>` (Angular CLI). This installs the Brain dependency and
@@ -153,8 +161,9 @@ Read the rule file before doing the related work:
    composition rules.
 6. **Register icons.** Any `<ng-icon>` you use must be passed to `provideIcons(...)` (see
    `rules/icons.md`).
-7. **Verify.** After bigger changes or upgrades, run `@spartan-ng/cli:healthcheck` to catch
-   deprecated patterns and fix imports.
+7. **Verify.** After bigger changes or upgrades, run `@spartan-ng/cli:healthcheck --json` to catch
+   deprecated patterns, then `--json --autoFix` to fix them. See "Running a migration as an agent"
+   in `cli.md` for what to do with the rest.
 8. **Theme/customize.** Edit the copied Helm files and the CSS variables; do not fork Brain.
 
 ## Quick reference

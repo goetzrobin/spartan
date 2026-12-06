@@ -19,7 +19,7 @@ export class BrnSelectContent {
 
 	protected readonly _selectWidth = this._select.triggerWidth;
 
-	private readonly _elementRef = inject(ElementRef<HTMLElement>);
+	private readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
 	private readonly _scrollUp = signal(false);
 
@@ -48,6 +48,10 @@ export class BrnSelectContent {
 
 		const maxScroll = scrollHeight - clientHeight;
 		this._scrollDown.set(Math.ceil(scrollTop) < maxScroll);
+	}
+
+	public scrollBy(top: number) {
+		this._elementRef.nativeElement.scrollTop += top;
 	}
 
 	public scrollDown(stop: () => void) {

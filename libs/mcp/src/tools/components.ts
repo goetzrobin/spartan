@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { cacheManager } from './cache.js';
+import { fetchMarkdown, markdownAPIInfo, markdownCodeBlocks } from './markdown.js';
 import {
 	KNOWN_COMPONENTS,
 	SPARTAN_COMPONENTS_BASE,
@@ -30,6 +31,15 @@ function isComponentSnapshot(value: unknown): value is ComponentSnapshot {
 		typeof candidate.url === 'string' &&
 		candidate.api !== undefined
 	);
+}
+
+async function loadComponentPage(url: string): Promise<Omit<ComponentSnapshot, 'url'>> {
+	const markdown = await fetchMarkdown(url);
+	if (markdown !== null) {
+		return { html: markdown, api: markdownAPIInfo(markdown), examples: markdownCodeBlocks(markdown) };
+	}
+	const html = await fetchContent(url, 'html', true);
+	return { html, api: extractAPIInfo(html), examples: extractCodeBlocks(html) };
 }
 
 export function registerComponentTools(server: McpServer): void {
@@ -103,7 +113,7 @@ export function registerComponentTools(server: McpServer): void {
 			const noCache = Boolean(args.noCache);
 
 			let snapshot: ComponentSnapshot;
-			let cacheInfo = '';
+			let cacheInfo: string;
 
 			if (!noCache) {
 				const cached = await cacheManager.getComponent(name, 'full');
@@ -111,9 +121,7 @@ export function registerComponentTools(server: McpServer): void {
 					snapshot = cached.data;
 					cacheInfo = `\n[CACHED DATA - Version: ${cached.version}, Cached at: ${cached.cachedAt}]`;
 				} else {
-					const html = await fetchContent(url, 'html', true);
-					const api = extractAPIInfo(html);
-					const examples = extractCodeBlocks(html);
+					const { html, api, examples } = await loadComponentPage(url);
 					snapshot = { html, api, examples, url };
 					await cacheManager.setComponent(name, {
 						html,
@@ -126,13 +134,7 @@ export function registerComponentTools(server: McpServer): void {
 						: `\n[NEWLY CACHED - Version: ${cacheManager.currentVersion}]`;
 				}
 			} else {
-				const html = await fetchContent(url, 'html', true);
-				snapshot = {
-					html,
-					api: extractAPIInfo(html),
-					examples: extractCodeBlocks(html),
-					url,
-				};
+				snapshot = { ...(await loadComponentPage(url)), url };
 				cacheInfo = '\n[LIVE FETCH - Cache bypassed]';
 			}
 

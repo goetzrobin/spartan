@@ -16,17 +16,21 @@ export class BrnTabsContentLazy {
 	private _hasBeenActivated = false;
 
 	constructor() {
-		this._destroyRef.onDestroy(() => this._viewContainerRef.clear());
+		this._destroyRef.onDestroy(() => {
+			this._viewContainerRef.clear();
+		});
 
 		effect(() => {
 			const activeTab = this._root.$activeTab();
 			const contentFor = this._content.contentFor();
 
 			untracked(() => {
-				if (activeTab === contentFor && !this._hasBeenActivated) {
-					this._viewContainerRef.createEmbeddedView(this._templateRef);
-					this._hasBeenActivated = true;
+				if (activeTab !== contentFor || this._hasBeenActivated) {
+					return;
 				}
+
+				this._viewContainerRef.createEmbeddedView(this._templateRef);
+				this._hasBeenActivated = true;
 			});
 		});
 	}

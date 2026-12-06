@@ -1,0 +1,72 @@
+import { checkA11y, expect, gotoStory, test } from '../support';
+
+const a11yRules = {
+	rules: {
+		'page-has-heading-one': { enabled: false },
+		'landmark-one-main': { enabled: false },
+		region: { enabled: false },
+	},
+};
+
+const sides = ['top', 'right', 'bottom', 'left'] as const;
+
+test.describe('tooltip-next', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'tooltip-next--default');
+	});
+
+	for (const side of sides) {
+		test(`opens on the ${side} with its arrow pointing at the trigger [tt-4, tt-102, tt-107, tt-174, ngtt-1, ngtt-4, ngtt-14]`, async ({
+			page,
+		}) => {
+			const trigger = page.locator(`#${side}-trigger`);
+			const tooltip = page.locator(`#${side}-tooltip`);
+			await trigger.hover();
+			await expect(tooltip).toBeVisible();
+			await expect(tooltip).toHaveAttribute('data-side', side);
+			await expect(tooltip).toHaveRole('tooltip');
+			await expect(trigger).toHaveAttribute('aria-describedby', `${side}-tooltip`);
+			await expect.poll(() => tooltip.evaluate((element) => element.getAnimations().length)).toBe(0);
+
+			const arrow = await tooltip.locator('hlm-tooltip-arrow').boundingBox();
+			const target = await trigger.boundingBox();
+			const bubble = await tooltip.boundingBox();
+			if (arrow === null || target === null || bubble === null) throw new Error('nothing to measure');
+			expect(arrow.width).toBeGreaterThan(8);
+			const arrowMiddle = { x: arrow.x + arrow.width / 2, y: arrow.y + arrow.height / 2 };
+			const between = (value: number, a: number, b: number) =>
+				value >= Math.min(a, b) - 3 && value <= Math.max(a, b) + 3;
+			if (side === 'top' || side === 'bottom') {
+				expect(Math.abs(arrowMiddle.x - (target.x + target.width / 2))).toBeLessThan(2);
+				const bubbleEdge = side === 'top' ? bubble.y + bubble.height : bubble.y;
+				const targetEdge = side === 'top' ? target.y : target.y + target.height;
+				expect(between(arrowMiddle.y, bubbleEdge, targetEdge)).toBe(true);
+			} else {
+				expect(Math.abs(arrowMiddle.y - (target.y + target.height / 2))).toBeLessThan(2);
+				const bubbleEdge = side === 'left' ? bubble.x + bubble.width : bubble.x;
+				const targetEdge = side === 'left' ? target.x : target.x + target.width;
+				expect(between(arrowMiddle.x, bubbleEdge, targetEdge)).toBe(true);
+			}
+		});
+	}
+
+	test('has no accessibility violations while open, and closes when the pointer leaves [tt-6, ngtt-6]', async ({
+		page,
+	}) => {
+		await page.locator('#top-trigger').hover();
+		await expect(page.locator('#top-tooltip')).toBeVisible();
+		await checkA11y(page, undefined, a11yRules);
+		await page.mouse.move(5, 5);
+		await expect(page.locator('#top-tooltip')).toHaveCount(0);
+	});
+
+	test('opens on keyboard focus and closes when the trigger is pressed [tt-7, tt-38, ngtt-5, ngtt-83]', async ({
+		page,
+	}) => {
+		await page.keyboard.press('Tab');
+		await expect(page.locator('#top-trigger')).toBeFocused();
+		await expect(page.locator('#top-tooltip')).toBeVisible();
+		await page.keyboard.press('Enter');
+		await expect(page.locator('#top-tooltip')).toHaveCount(0);
+	});
+});

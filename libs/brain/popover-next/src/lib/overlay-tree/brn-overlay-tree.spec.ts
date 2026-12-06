@@ -1,0 +1,330 @@
+import { TestBed } from '@angular/core/testing';
+import { brnChangeDetectionModes } from '../brn-popover-test-modes';
+import { type BrnOutsidePress, BrnOverlayTree } from './brn-overlay-tree';
+
+interface TestOverlay {
+	popup: HTMLElement;
+	trigger: HTMLElement;
+	outside: BrnOutsidePress[];
+	escapes: number;
+	focusOuts: number;
+	unregister: () => void;
+}
+
+function element(tag = 'div', parent: Element = document.body): HTMLElement {
+	const node = document.createElement(tag);
+	parent.append(node);
+	return node;
+}
+
+function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay'): TestOverlay {
+	const popup = element();
+	const trigger = element('button');
+	const result: TestOverlay = { popup, trigger, outside: [], escapes: 0, focusOuts: 0, unregister: () => undefined };
+	result.unregister = tree.register({
+		elements: () => [popup, trigger],
+		popup: () => popup,
+		onOutsidePress: (press) => {
+			result.outside.push(press);
+			log.push(`${name} outside`);
+		},
+		onEscape: () => {
+			result.escapes++;
+			log.push(`${name} escape`);
+		},
+		onFocusOut: () => {
+			result.focusOuts++;
+			log.push(`${name} focus-out`);
+		},
+	});
+	return result;
+}
+
+function press(target: Element, end: Element = target): void {
+	target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+	end.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
+}
+
+function escape(target: Element = document.body, init: KeyboardEventInit = {}): void {
+	target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, ...init }));
+}
+
+describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
+	let tree: BrnOverlayTree;
+
+	beforeEach(() => {
+		document.body.innerHTML = '';
+		tree = TestBed.inject(BrnOverlayTree);
+	});
+
+	describe('focus leaving', () => {
+		it('tells every overlay that does not hold the newly focused element, the top one first', () => {
+			const log: string[] = [];
+			const parent = overlay(tree, log, 'parent');
+			const child = overlay(tree, log, 'child');
+			element('button', child.popup).focus();
+			element('button', parent.popup).focus();
+			expect(log).toEqual(['child focus-out']);
+			element('button').focus();
+			expect(log).toEqual(['child focus-out', 'child focus-out', 'parent focus-out']);
+		});
+
+		it('ignores focus that moves during a pointer press', () => {
+			const a = overlay(tree);
+			const outside = element('button');
+			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			outside.focus();
+			expect(a.focusOuts).toBe(0);
+		});
+	});
+
+	describe('outside presses', () => {
+		it('skips an overlay that opened after the press started, and reports the next press', () => {
+			const outside = element('button');
+			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			const a = overlay(tree);
+			outside.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
+			expect(a.outside).toHaveLength(0);
+			press(outside);
+			expect(a.outside).toHaveLength(1);
+		});
+
+		it('forgets a press that was cancelled: focus moving away counts, and so does a keyboard click', async () => {
+			const a = overlay(tree);
+			const inside = element('button', a.popup);
+			const outside = element('button');
+			inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			inside.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, composed: true }));
+			outside.focus();
+			expect(a.focusOuts).toBe(1);
+
+			inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			inside.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, composed: true }));
+			outside.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 0 }));
+			expect(a.outside).toHaveLength(1);
+		});
+
+		it('forgets a press that ended without a click', async () => {
+			const a = overlay(tree);
+			const inside = element('button', a.popup);
+			const outside = element('button');
+			inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			inside.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true }));
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			outside.focus();
+			expect(a.focusOuts).toBe(1);
+		});
+
+		it('does not record a press of another mouse button', () => {
+			const a = overlay(tree);
+			const outside = element('button');
+			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 2 }));
+			outside.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, composed: true, button: 2 }));
+			outside.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, composed: true, button: 2 }));
+			expect(a.outside).toHaveLength(0);
+			outside.focus();
+			expect(a.focusOuts).toBe(1);
+		});
+
+		it('reports a press outside, and not a press on the popup or its trigger', () => {
+			const a = overlay(tree);
+			press(a.popup);
+			press(a.trigger);
+			expect(a.outside).toEqual([]);
+			press(element());
+			expect(a.outside).toHaveLength(1);
+		});
+
+		it('reads the inside elements on every press, so a newly bound anchor counts as inside [ngp-39]', () => {
+			const popup = element();
+			const anchor = element();
+			let elements = [popup];
+			const outside: BrnOutsidePress[] = [];
+			const unregister = tree.register({
+				elements: () => elements,
+				onOutsidePress: (pressed) => outside.push(pressed),
+				onEscape: () => undefined,
+				onFocusOut: () => undefined,
+			});
+			press(anchor);
+			expect(outside).toHaveLength(1);
+			elements = [popup, anchor];
+			press(anchor);
+			expect(outside).toHaveLength(1);
+			unregister();
+		});
+
+		it('closes on the click, not on pointer down [root-37, root-38]', () => {
+			const a = overlay(tree);
+			element().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			expect(a.outside).toEqual([]);
+		});
+
+		it('a press that starts inside and ends outside is not outside [root-70]', () => {
+			const a = overlay(tree);
+			press(a.popup, element());
+			expect(a.outside).toEqual([]);
+		});
+
+		it('a press in an overlay opened later is inside; one opened earlier is outside [root-74-75, root-76]', () => {
+			const log: string[] = [];
+			const first = overlay(tree, log, 'first');
+			const later = overlay(tree, log, 'later');
+			press(later.popup);
+			expect(log).toEqual([]);
+			press(first.popup);
+			expect(log).toEqual(['later outside']);
+		});
+
+		it('a press outside a nested pair closes the inner one first [ngp-15]', () => {
+			const log: string[] = [];
+			overlay(tree, log, 'parent');
+			overlay(tree, log, 'child');
+			press(element());
+			expect(log).toEqual(['child outside', 'parent outside']);
+		});
+
+		it('a press on the backdrop of the inner overlay does not reach the outer one', () => {
+			const log: string[] = [];
+			const none = () => undefined;
+			const backdrop = element();
+			overlay(tree, log, 'parent');
+			tree.register({
+				elements: () => [],
+				backdrop: () => backdrop,
+				onOutsidePress: () => log.push('child outside'),
+				onEscape: none,
+				onFocusOut: none,
+			});
+			overlay(tree, log, 'grandchild');
+			press(backdrop);
+			expect(log).toEqual(['grandchild outside', 'child outside']);
+		});
+
+		it('a keyboard click outside, with no pointer down, is outside [detached-13]', () => {
+			const a = overlay(tree);
+			element('button').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+			expect(a.outside).toHaveLength(1);
+		});
+
+		it('reports whether the press landed on something focusable [ngp-13]', () => {
+			const a = overlay(tree);
+			const button = element('button');
+			press(button.appendChild(document.createElement('span')));
+			press(element());
+			expect(a.outside.map((p) => p.onFocusable)).toEqual([true, false]);
+		});
+
+		it('presses inside shadow content count by their real target [root-39, root-40, ngp-20]', () => {
+			const host = element();
+			const shadow = host.attachShadow({ mode: 'open' });
+			const popup = document.createElement('div');
+			const outsideButton = document.createElement('button');
+			shadow.append(popup, outsideButton);
+			const outside: BrnOutsidePress[] = [];
+			tree.register({
+				elements: () => [popup],
+				onOutsidePress: (p) => outside.push(p),
+				onEscape: () => undefined,
+				onFocusOut: () => undefined,
+			});
+			press(popup);
+			expect(outside).toEqual([]);
+			press(outsideButton);
+			expect(outside).toHaveLength(1);
+			expect(outside[0]).toMatchObject({ target: outsideButton, onFocusable: true });
+		});
+	});
+
+	describe('Escape', () => {
+		it('goes only to the overlay on top, then to the one below once it is gone', () => {
+			const log: string[] = [];
+			overlay(tree, log, 'first');
+			const later = overlay(tree, log, 'later');
+			escape();
+			later.unregister();
+			escape();
+			expect(log).toEqual(['later escape', 'first escape']);
+		});
+
+		it('an IME Escape is ignored [conformance-2-3]', () => {
+			const a = overlay(tree);
+			escape(document.body, { isComposing: true });
+			escape(document.body, { keyCode: 229 });
+			expect(a.escapes).toBe(0);
+		});
+
+		it('Escape still works after a composition that never ended [conformance-1]', () => {
+			const a = overlay(tree);
+			document.body.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+			escape();
+			expect(a.escapes).toBe(1);
+		});
+
+		it('a control inside can claim Escape, or decline it [ngp-6, ngp-7, ngp-8]', () => {
+			const a = overlay(tree);
+			const input = element('input', a.popup);
+			let claim = true;
+			tree.claimEscape({ element: input, handles: () => claim });
+			escape(input);
+			expect(a.escapes).toBe(0);
+			claim = false;
+			escape(input);
+			expect(a.escapes).toBe(1);
+		});
+
+		it('ignores other keys and does nothing with no overlay open', () => {
+			const a = overlay(tree);
+			document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+			a.unregister();
+			escape();
+			expect(a.escapes).toBe(0);
+		});
+	});
+
+	describe('listeners', () => {
+		it('after the last overlay leaves, presses and keys reach nobody [ng-26]', () => {
+			const a = overlay(tree);
+			a.unregister();
+			const b = overlay(tree);
+			b.unregister();
+			press(element());
+			escape();
+			expect([a.outside, b.outside, a.escapes, b.escapes]).toEqual([[], [], 0, 0]);
+		});
+	});
+
+	describe('branches', () => {
+		it('a node inside an overlay opened from within a popup counts as within that popup, at any depth', () => {
+			const menu = overlay(tree);
+			const submenu = overlay(tree);
+			menu.popup.append(submenu.trigger);
+			const third = overlay(tree);
+			submenu.popup.append(third.trigger);
+			const leaf = element('span', third.popup);
+			expect(tree.within(menu.popup, leaf)).toBe(true);
+			expect(tree.within(submenu.popup, leaf)).toBe(true);
+			expect(tree.within(third.popup, element('span', menu.popup))).toBe(false);
+		});
+
+		it('an overlay opened later from elsewhere on the page is not within the popup', () => {
+			const first = overlay(tree);
+			const unrelated = overlay(tree);
+			expect(tree.within(first.popup, element('span', unrelated.popup))).toBe(false);
+			expect(tree.within(first.popup, element('span', first.popup))).toBe(true);
+		});
+
+		it('a branch ends where an overlay has left the tree', () => {
+			const menu = overlay(tree);
+			const submenu = overlay(tree);
+			menu.popup.append(submenu.trigger);
+			const leaf = element('span', submenu.popup);
+			submenu.unregister();
+			expect(tree.within(menu.popup, leaf)).toBe(false);
+		});
+	});
+});

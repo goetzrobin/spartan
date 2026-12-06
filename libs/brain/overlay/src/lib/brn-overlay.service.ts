@@ -10,7 +10,7 @@ import {
 } from '@angular/cdk/overlay';
 import { ComponentPortal, type ComponentType, TemplatePortal } from '@angular/cdk/portal';
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import type { ViewContainerRef } from '@angular/core';
 import {
 	afterNextRender,
@@ -26,6 +26,7 @@ import { merge, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import type { BrnOverlayOptions } from './brn-overlay-options';
 import { BrnOverlayRef } from './brn-overlay-ref';
+import { restoreLostFocus } from './brn-overlay-restore-focus';
 import { getScrollContainers } from './brn-overlay-scroll-containers';
 import type { BrnOverlayDismissReason } from './brn-overlay-state';
 import { BRN_OVERLAY_DATA, injectBrnOverlayDefaultOptions } from './brn-overlay-token';
@@ -43,6 +44,7 @@ export class BrnOverlayService {
 	private readonly _interactivityChecker = inject(InteractivityChecker);
 	private readonly _scrollDispatcher = inject(ScrollDispatcher);
 	private readonly _ngZone = inject(NgZone);
+	private readonly _document = inject(DOCUMENT);
 	private readonly _isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 	private readonly _defaultOptions = injectBrnOverlayDefaultOptions();
 
@@ -56,6 +58,7 @@ export class BrnOverlayService {
 		options?: Partial<BrnOverlayOptions>,
 	): BrnOverlayRef<OverlayResult> {
 		const overlayId = ++overlaySequence;
+		const elementToRestoreFocusTo = this._document.activeElement;
 		const mergedOptions: BrnOverlayOptions = {
 			...this._defaultOptions,
 			...options,
@@ -66,12 +69,7 @@ export class BrnOverlayService {
 			throw new Error(`Overlay with ID: ${mergedOptions.id} already exists`);
 		}
 
-		const scrollStrategy =
-			mergedOptions.scrollStrategy === 'close'
-				? this._scrollStrategies.close()
-				: mergedOptions.scrollStrategy === 'reposition'
-					? this._scrollStrategies.reposition()
-					: (mergedOptions.scrollStrategy ?? this._scrollStrategies.block());
+		const scrollStrategy = this._scrollStrategyFor(mergedOptions.scrollStrategy);
 
 		const overlayRef = this._overlay.create({
 			positionStrategy:
@@ -95,10 +93,15 @@ export class BrnOverlayService {
 			this._openOverlayIds.delete(mergedOptions.id);
 			this._removeFromStack(overlayRef);
 		});
+		brnOverlayRef.closed$.subscribe(() => {
+			if (brnOverlayRef.restoreFocus) restoreLostFocus(this._document, elementToRestoreFocusTo);
+		});
 
 		const contextOrData: BrnOverlayContext<OverlayContext> = {
 			...(context as OverlayContext),
-			close: (result: unknown = undefined) => brnOverlayRef.close(result as OverlayResult),
+			close: (result: unknown = undefined) => {
+				brnOverlayRef.close(result as OverlayResult);
+			},
 		};
 		const portalInjector = Injector.create({
 			parent: vcr?.injector ?? this._injector,
@@ -112,7 +115,9 @@ export class BrnOverlayService {
 		overlayRef
 			.detachments()
 			.pipe(takeUntil(destroyed))
-			.subscribe(() => brnOverlayRef.forceClose());
+			.subscribe(() => {
+				brnOverlayRef.forceClose();
+			});
 
 		try {
 			if (content instanceof TemplateRef) {
@@ -150,17 +155,19 @@ export class BrnOverlayService {
 	): void {
 		if (!this._isBrowser || !attachTo) return;
 
-		const anchor = attachTo instanceof Element ? attachTo : 'nativeElement' in attachTo ? attachTo.nativeElement : null;
+		const anchor = 'nativeElement' in attachTo ? attachTo.nativeElement : attachTo;
 		if (!(anchor instanceof Element)) return;
 
-		const onScroll =
-			scrollStrategy instanceof RepositionScrollStrategy
-				? () => overlayRef.updatePosition()
-				: scrollStrategy instanceof CloseScrollStrategy
-					? () => {
-							if (overlayRef.hasAttached()) this._ngZone.run(() => overlayRef.detach());
-						}
-					: null;
+		let onScroll: (() => void) | null = null;
+		if (scrollStrategy instanceof RepositionScrollStrategy) {
+			onScroll = () => {
+				overlayRef.updatePosition();
+			};
+		} else if (scrollStrategy instanceof CloseScrollStrategy) {
+			onScroll = () => {
+				if (overlayRef.hasAttached()) this._ngZone.run(() => overlayRef.detach());
+			};
+		}
 		if (!onScroll) return;
 
 		// Containers registered as `cdkScrollable` already reach the strategy through the ScrollDispatcher.
@@ -254,7 +261,9 @@ export class BrnOverlayService {
 			),
 		)
 			.pipe(takeUntil(destroyed))
-			.subscribe(({ event, reason }) => this._requestDismissal(ref, overlayRef, reason, event));
+			.subscribe(({ event, reason }) => {
+				this._requestDismissal(ref, overlayRef, reason, event);
+			});
 	}
 
 	private _requestDismissal<Result>(
@@ -270,5 +279,11 @@ export class BrnOverlayService {
 	private _removeFromStack(overlayRef: OverlayRef): void {
 		const index = this._overlayStack.indexOf(overlayRef);
 		if (index !== -1) this._overlayStack.splice(index, 1);
+	}
+
+	private _scrollStrategyFor(strategy: BrnOverlayOptions['scrollStrategy']) {
+		if (strategy === 'close') return this._scrollStrategies.close();
+		if (strategy === 'reposition') return this._scrollStrategies.reposition();
+		return strategy ?? this._scrollStrategies.block();
 	}
 }

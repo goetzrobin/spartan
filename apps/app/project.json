@@ -9,6 +9,13 @@
 		"build": {
 			"dependsOn": ["^build", "generate-docs-and-snippets", "generate-hlm-component-preview"],
 			"executor": "@analogjs/platform:vite",
+			"inputs": [
+				"production",
+				"^production",
+				{ "env": "VERIFY_BUILD" },
+				{ "env": "TEST_PAGES" },
+				{ "env": "VERIFY_ZONELESS" }
+			],
 			"outputs": [
 				"{options.outputPath}",
 				"{workspaceRoot}/dist/apps/app/.nitro",
@@ -61,7 +68,7 @@
 			"outputs": ["{options.outputFile}"]
 		},
 		"test": {
-			"executor": "@analogjs/platform:vitest",
+			"executor": "@analogjs/vitest-angular:test",
 			"outputs": ["{projectRoot}/coverage"]
 		},
 		"serve-nitro": {

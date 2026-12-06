@@ -1,0 +1,155 @@
+import { ChangeDetectionStrategy, Component, Directive, computed, input } from '@angular/core';
+import {
+	BrnNavigationMenu,
+	BrnNavigationMenuContent,
+	BrnNavigationMenuIcon,
+	BrnNavigationMenuItem,
+	BrnNavigationMenuLink,
+	BrnNavigationMenuList,
+	BrnNavigationMenuPopup,
+	BrnNavigationMenuTrigger,
+	BrnNavigationMenuViewport,
+} from '@spartan-ng/brain/navigation-menu-next';
+import { BrnPopoverPortal, injectBrnPopover } from '@spartan-ng/brain/popover-next';
+import { classes, hlm } from '@spartan-ng/helm/utils';
+import type { ClassValue } from 'cn';
+
+@Directive({
+	selector: '[hlmNavigationMenu],hlm-navigation-menu',
+	exportAs: 'hlmNavigationMenu',
+	hostDirectives: [
+		{
+			directive: BrnNavigationMenu,
+			inputs: ['orientation', 'delay', 'closeDelay'],
+			outputs: ['valueChange'],
+		},
+	],
+	host: { 'data-slot': 'navigation-menu' },
+})
+export class HlmNavigationMenu {
+	public readonly menu = injectBrnPopover({ sideOffset: () => 6, align: () => 'start' }, { name: 'HlmNavigationMenu' });
+
+	constructor() {
+		classes(
+			() => 'spartan-navigation-menu group/navigation-menu relative flex max-w-max flex-1 items-center justify-center',
+		);
+	}
+}
+
+@Directive({
+	selector: '[hlmNavigationMenuList]',
+	exportAs: 'hlmNavigationMenuList',
+	hostDirectives: [{ directive: BrnNavigationMenuList, inputs: ['loopFocus'] }],
+	host: { 'data-slot': 'navigation-menu-list' },
+})
+export class HlmNavigationMenuList {
+	constructor() {
+		classes(
+			() =>
+				'spartan-navigation-menu-list group flex flex-1 list-none items-center justify-center data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
+		);
+	}
+}
+
+@Directive({
+	selector: '[hlmNavigationMenuItem]',
+	exportAs: 'hlmNavigationMenuItem',
+	hostDirectives: [{ directive: BrnNavigationMenuItem, inputs: ['value'] }],
+	host: { 'data-slot': 'navigation-menu-item' },
+})
+export class HlmNavigationMenuItem {
+	constructor() {
+		classes(() => 'relative');
+	}
+}
+
+@Directive({
+	selector: '[hlmNavigationMenuTrigger]',
+	exportAs: 'hlmNavigationMenuTrigger',
+	hostDirectives: [{ directive: BrnNavigationMenuTrigger, inputs: ['id', 'disabled'] }],
+	host: { 'data-slot': 'navigation-menu-trigger' },
+})
+export class HlmNavigationMenuTrigger {
+	constructor() {
+		classes(
+			() =>
+				'spartan-navigation-menu-trigger group/navigation-menu-trigger data-popup-open:bg-muted/50 data-popup-open:hover:bg-muted inline-flex h-9 w-max items-center justify-center outline-none disabled:pointer-events-none',
+		);
+	}
+}
+
+@Directive({
+	selector: '[hlmNavigationMenuTriggerIcon]',
+	exportAs: 'hlmNavigationMenuTriggerIcon',
+	hostDirectives: [BrnNavigationMenuIcon],
+	host: { 'data-slot': 'navigation-menu-trigger-icon' },
+})
+export class HlmNavigationMenuTriggerIcon {
+	constructor() {
+		classes(() => 'spartan-navigation-menu-trigger-icon');
+	}
+}
+
+@Component({
+	selector: 'hlm-navigation-menu-content',
+	imports: [BrnNavigationMenuContent],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	host: { class: 'hidden' },
+	template: `
+		<ng-template brnNavigationMenuContent>
+			<div data-slot="navigation-menu-content" [class]="_class()">
+				<ng-content />
+			</div>
+		</ng-template>
+	`,
+})
+export class HlmNavigationMenuContent {
+	public readonly userClass = input<ClassValue>('', { alias: 'class' });
+	protected readonly _class = computed(() =>
+		hlm(
+			'spartan-navigation-menu-content h-full w-auto **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none',
+			this.userClass(),
+		),
+	);
+}
+
+@Directive({
+	selector: '[hlmNavigationMenuPortal]',
+	exportAs: 'hlmNavigationMenuPortal',
+	hostDirectives: [
+		{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: hlmNavigationMenuPortalContext'] },
+	],
+})
+export class HlmNavigationMenuPortal {}
+
+@Component({
+	selector: 'hlm-navigation-menu-popup,[hlmNavigationMenuPopup]',
+	exportAs: 'hlmNavigationMenuPopup',
+	imports: [BrnNavigationMenuViewport],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	hostDirectives: [BrnNavigationMenuPopup],
+	host: { 'data-slot': 'navigation-menu-popup' },
+	template: `
+		<brn-navigation-menu-viewport data-slot="navigation-menu-viewport" class="relative block size-full" />
+	`,
+})
+export class HlmNavigationMenuPopup {
+	constructor() {
+		classes(
+			() =>
+				'spartan-navigation-menu-popup relative z-50 block max-w-(--available-width) origin-(--transform-origin) data-anchor-hidden:invisible data-anchor-hidden:transition-none',
+		);
+	}
+}
+
+@Directive({
+	selector: '[hlmNavigationMenuLink]',
+	exportAs: 'hlmNavigationMenuLink',
+	hostDirectives: [{ directive: BrnNavigationMenuLink, inputs: ['active', 'closeOnClick'] }],
+	host: { 'data-slot': 'navigation-menu-link' },
+})
+export class HlmNavigationMenuLink {
+	constructor() {
+		classes(() => 'spartan-navigation-menu-link in-data-[slot=navigation-menu-content]:rounded-sm');
+	}
+}

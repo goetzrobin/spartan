@@ -212,6 +212,8 @@ Our initial 300 contributors and sponsors are featured here and on the front pag
 178. [hiyouwhatsapp](https://github.com/hiyouwhatsapp)
 179. [trs-dev-1](https://github.com/trs-dev-1)
 180. [wokis](https://github.com/wokis)
+181. [gasparoff](https://github.com/gasparoff)
+182. [itisrmk](https://github.com/itisrmk)
 
 ### Sponsor spartan
 
@@ -261,17 +263,13 @@ The `skills/spartan` folder contains the spartan agent skill - procedural knowle
 
 Run `pnpm install` to install the dependencies of this project.
 
-### Development with storybook
+### Developing with stories and test pages
 
-A storybook project is set up and is the primary way to develop UI components. You can run it with:
+Each primitive has a story file in `apps/ui-stories/stories`, e.g. `apps/ui-stories/stories/accordion.stories.ts`.
+`node tools/verify/story-to-test-pages.mjs accordion` turns its stories into test pages in the docs app.
+Serve them with `TEST_PAGES=1 pnpm nx serve app` and open `/test` for a list of every test page.
 
-```
-pnpm run storybook
-```
-
-Story files live in `apps/ui-storybook/stories`, one per primitive, e.g. `apps/ui-storybook/stories/accordion.stories.ts`.
-
-Use these files to add stories and drive development of the primitives.
+`apps/ui-stories/README.md` describes the story format.
 
 ### Testing
 
@@ -284,13 +282,14 @@ pnpm run test
 
 ### e2e testing
 
-Cypress e2e testing is set up to run on the storybook. You can run it with:
+Browser tests run with Playwright against test pages built from the stories. You can run them with:
 
 ```
 pnpm run e2e
 ```
 
-To add your own `e2e` tests add them to the `apps/ui-storybook-e2e` application.
+To add your own browser tests add them to the `apps/ui-e2e` application. `pnpm verify <component>`
+runs the tests of one component.
 
 ## spartan/stack
 

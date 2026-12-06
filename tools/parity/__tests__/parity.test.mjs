@@ -1,0 +1,295 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { describe, it } from 'node:test';
+import {
+	collectTags,
+	discoverComponents,
+	drift,
+	layerOf,
+	libraryOf,
+	parseIdSources,
+	parseTraces,
+	renderMap,
+	score,
+	scoreAll,
+	summarize,
+} from '../parity.mjs';
+
+const markdown = [
+	'## PopoverRoot.test.tsx',
+	'### focus management',
+	'1. `root-1` **opens on click** (model + browser)',
+	'2. `root-2` **closes on Escape** (model)',
+	'3. `root-3` **a nested menu stays open** (tree + browser; waits for the menu rewrite)',
+	'## Siblings and nesting (tree)',
+	'4. `ngp-4` **opening a nested popover keeps the outer one open**',
+	'## Not applicable',
+	'5. `root-5` **React strict mode renders twice** (react-only)',
+].join('\n');
+
+describe('parity scoreboard', () => {
+	it('reads ids, layers, areas and what is out of scope', () => {
+		const traces = parseTraces(markdown);
+		assert.deepEqual(
+			traces.map((trace) => [trace.id, trace.layers.join('+'), trace.status]),
+			[
+				['root-1', 'model+browser', 'open'],
+				['root-2', 'model', 'open'],
+				['root-3', 'tree+browser', 'waits'],
+				['ngp-4', 'tree', 'open'],
+				['root-5', 'model', 'out'],
+			],
+		);
+		assert.throws(() => parseTraces('1. `root-1` **opens** (model) 2. `root-2` **closes** (model)'), /1 trace items/);
+		assert.equal(traces[0]?.area, 'PopoverRoot.test.tsx › focus management');
+	});
+
+	it('takes the layer of a test from where its file lives', () => {
+		assert.equal(layerOf('libs/brain/popover-next/src/lib/model/x.spec.ts'), 'model');
+		assert.equal(layerOf('libs/brain/popover-next/src/lib/overlay-tree/x.spec.ts'), 'tree');
+		assert.equal(layerOf('apps/ui-e2e/src/popover-next/x.spec.ts'), 'browser');
+		assert.equal(layerOf('libs/brain/popover-next/src/lib/x.server.spec.ts'), 'server');
+	});
+
+	it('counts a trace as done only when every layer it needs has a test', () => {
+		const files = {
+			'lib/model/a.spec.ts': "it('opens [root-1, root-2]')",
+			'apps/ui-e2e/b.spec.ts': "test('nested [ngp-4]')",
+		};
+		const tags = collectTags(Object.keys(files), (file) => files[file]);
+		const results = score(parseTraces(markdown), tags);
+		assert.deepEqual(
+			results.map((result) => [result.id, result.result]),
+			[
+				['root-1', 'partial'],
+				['root-2', 'done'],
+				['root-3', 'waits'],
+				['ngp-4', 'partial'],
+				['root-5', 'out'],
+			],
+		);
+		assert.deepEqual(summarize(results).total, { done: 1, partial: 2, open: 0, waits: 1 });
+	});
+
+	it('fails on a tag that names no trace, so tags cannot go stale', () => {
+		const tags = collectTags(['a.spec.ts'], () => "it('x [root-99]')");
+		assert.throws(() => score(parseTraces(markdown), tags), /Unknown trace ids in tests: root-99/);
+	});
+
+	const hoverCard = [
+		'- Base UI `packages/react/src/preview-card`, commit c89b313. Ids `pc-<n>`.',
+		'- ng-primitives `packages/ng-primitives/preview-card`. Ids `ngpc-<n>`.',
+		'## PreviewCardRoot.test.tsx',
+		'1. `pc-1` **opens on hover** (browser; covered)',
+		'2. `pc-2` **keeps the payload** (browser; gap)',
+		'3. `pc-3` **is focus when opened by focus** (browser; missing feature)',
+		'4. `pc-4` **closes on Escape** (model; shared root-2)',
+		'5. `pc-5` **opens on click** (model + browser; shared popover:root-1)',
+		'6. `pc-6` **writes top and left** (browser; not applicable)',
+		'## preview-card-primitive.test.ts',
+		'7. `ngpc-1` **opens after the delay** (browser; covered)',
+		'8. `ngpc-2` **stays open in the corridor** (browser; gap)',
+		'## Not applicable',
+		'9. `pc-7` **describeConformance** (react-only: ref type)',
+	].join('\n');
+
+	const inventories = (hoverCardFiles, popoverFiles) => ({
+		popover: {
+			traces: parseTraces(markdown),
+			tags: collectTags(Object.keys(popoverFiles), (file) => popoverFiles[file]),
+		},
+		'hover-card': {
+			traces: parseTraces(hoverCard),
+			tags: collectTags(Object.keys(hoverCardFiles), (file) => hoverCardFiles[file]),
+		},
+	});
+
+	it('reads covered, gap, missing feature, shared and not applicable from the note', () => {
+		assert.deepEqual(
+			parseTraces(hoverCard).map((trace) => [
+				trace.id,
+				trace.status,
+				trace.declared ?? (trace.shared ? `${trace.shared.component ?? ''}:${trace.shared.id}` : ''),
+			]),
+			[
+				['pc-1', 'open', 'covered'],
+				['pc-2', 'open', 'gap'],
+				['pc-3', 'open', 'missing'],
+				['pc-4', 'shared', ':root-2'],
+				['pc-5', 'shared', 'popover:root-1'],
+				['pc-6', 'out', ''],
+				['ngpc-1', 'open', 'covered'],
+				['ngpc-2', 'open', 'gap'],
+				['pc-7', 'out', ''],
+			],
+		);
+	});
+
+	it('counts a shared trace as done only when the trace it points to is done in its own component', () => {
+		const results = scoreAll(
+			inventories(
+				{ 'hover-card/a.spec.ts': "it('opens [pc-1, ngpc-1]')" },
+				{ 'lib/model/a.spec.ts': "it('x [root-1, root-2]')" },
+			),
+		);
+		assert.deepEqual(
+			results['hover-card'].map((result) => [result.id, result.result]),
+			[
+				['pc-1', 'done'],
+				['pc-2', 'open'],
+				['pc-3', 'open'],
+				['pc-4', 'done'],
+				['pc-5', 'open'],
+				['pc-6', 'out'],
+				['ngpc-1', 'done'],
+				['ngpc-2', 'open'],
+				['pc-7', 'out'],
+			],
+		);
+		assert.equal(results.popover.find((result) => result.id === 'root-1')?.result, 'partial');
+		assert.equal(score(parseTraces(hoverCard), []).find((result) => result.id === 'pc-4')?.result, 'open');
+	});
+
+	it('fails on a shared trace that points to an id no inventory has', () => {
+		const broken = { 'hover-card': { traces: parseTraces('1. `pc-1` **x** (model; shared root-99)'), tags: [] } };
+		assert.throws(() => scoreAll(broken), /hover-card:pc-1 points to root-99, which no other inventory has/);
+		const qualified = { tooltip: { traces: parseTraces('1. `tt-1` **x** (model; shared menu:root-1)'), tags: [] } };
+		assert.throws(() => scoreAll(qualified), /tooltip:tt-1 points to menu:root-1, which does not exist/);
+	});
+
+	it('leaves two shared traces that point at each other open', () => {
+		const loop = {
+			a: { traces: parseTraces('1. `a-1` **x** (model; shared b-1)'), tags: [] },
+			b: { traces: parseTraces('1. `b-1` **x** (model; shared a-1)'), tags: [] },
+		};
+		assert.equal(scoreAll(loop).a[0]?.result, 'open');
+	});
+
+	it('splits the score by upstream library from the id prefixes the file declares', () => {
+		const prefixes = parseIdSources(hoverCard);
+		assert.deepEqual(prefixes, { pc: 'Base UI', ngpc: 'ng-primitives' });
+		assert.equal(libraryOf('pc-12', prefixes), 'Base UI');
+		assert.equal(libraryOf('ngpc-3', prefixes), 'ng-primitives');
+		assert.equal(libraryOf('ngp-48'), 'ng-primitives');
+		assert.equal(libraryOf('ng-6', prefixes), 'own');
+		assert.equal(libraryOf('conformance-2-3', { conformance: 'Base UI' }), 'Base UI');
+		assert.deepEqual(
+			parseIdSources('- Base UI: ids `root-<n>`, `detached-conformance-<n>`.\n- ng-primitives: ids `ngp-<n>`.'),
+			{ root: 'Base UI', 'detached-conformance': 'Base UI', ngp: 'ng-primitives' },
+		);
+		const results = scoreAll(inventories({ 'hover-card/a.spec.ts': "it('opens [pc-1]')" }, {}));
+		assert.deepEqual(summarize(results['hover-card'], prefixes).libraries, {
+			'Base UI': { done: 1, total: 5, open: 4, waits: 0 },
+			'ng-primitives': { done: 0, total: 2, open: 2, waits: 0 },
+		});
+		assert.deepEqual(summarize(results.popover).libraries, {
+			own: { done: 0, total: 2, open: 2, waits: 1 },
+			'ng-primitives': { done: 0, total: 1, open: 1, waits: 0 },
+		});
+	});
+
+	it('reports notes that no longer match the tests', () => {
+		const results = scoreAll(inventories({ 'hover-card/a.spec.ts': "it('opens [pc-2, pc-3]')" }, {}));
+		assert.deepEqual(drift(results['hover-card']), [
+			'pc-1 says covered, but its tagged tests leave it open',
+			'pc-2 says gap, but a tagged test covers it',
+			'pc-3 says missing feature, but a tagged test covers it',
+			'ngpc-1 says covered, but its tagged tests leave it open',
+		]);
+	});
+
+	it('adds the test directories listed in parity/specs.json', () => {
+		const root = mkdtempSync(path.join(tmpdir(), 'parity-'));
+		try {
+			const parity = path.join(root, 'libs/brain/menu-next/parity');
+			mkdirSync(parity, { recursive: true });
+			writeFileSync(path.join(parity, 'menu-traces.md'), '');
+			writeFileSync(path.join(parity, 'specs.json'), '["apps/ui-e2e/src/dropdown-menu-next"]');
+			assert.deepEqual(discoverComponents(root).menu.specs, [
+				'libs/brain/menu-next/src',
+				'libs/helm/menu-next/src',
+				'apps/ui-e2e/src/menu-next',
+				'apps/ui-e2e/src/dropdown-menu-next',
+			]);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('finds an inventory by its traces file and ignores a primitive that has none', () => {
+		const root = mkdtempSync(path.join(tmpdir(), 'parity-'));
+		try {
+			mkdirSync(path.join(root, 'libs/brain/tooltip-next/parity'), { recursive: true });
+			mkdirSync(path.join(root, 'libs/brain/dialog-next/src'), { recursive: true });
+			writeFileSync(path.join(root, 'libs/brain/tooltip-next/parity/tooltip-traces.md'), '');
+			assert.deepEqual(discoverComponents(root), {
+				tooltip: {
+					traces: 'libs/brain/tooltip-next/parity/tooltip-traces.md',
+					baseline: 'libs/brain/tooltip-next/parity/baseline.json',
+					specs: ['libs/brain/tooltip-next/src', 'libs/helm/tooltip-next/src', 'apps/ui-e2e/src/tooltip-next'],
+				},
+			});
+			assert.deepEqual(discoverComponents(path.join(root, 'nowhere')), {});
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('writes one map row per roadmap entry, with unknown where no inventory exists', () => {
+		const prefixes = parseIdSources(hoverCard);
+		const results = scoreAll(inventories({ 'hover-card/a.spec.ts': "it('opens [pc-1]')" }, {}));
+		const map = renderMap(
+			[
+				{ step: 1, primitive: 'Popover', state: 'done', inventory: 'popover' },
+				{ step: 2, primitive: 'Hover card', state: 'on the engine', inventory: 'hover-card', notes: 'thin' },
+				{ step: 2, primitive: 'Tooltip', state: 'on the engine', inventory: 'tooltip' },
+				{ primitive: 'Drawer', state: 'not started', thirdParty: 'vaul' },
+				{ primitive: 'Menubar', state: 'not started', notApplicable: ['ng-primitives'] },
+			],
+			{ popover: summarize(results.popover), 'hover-card': summarize(results['hover-card'], prefixes) },
+		);
+		assert.match(map, /Generated by `pnpm parity --map`/);
+		const cells = map
+			.split('\n')
+			.filter((line) => line.startsWith('|'))
+			.map((line) =>
+				line
+					.split('|')
+					.slice(1, -1)
+					.map((cell) => cell.trim()),
+			);
+		assert.deepEqual(cells[0], [
+			'Step',
+			'Primitive',
+			'State',
+			'Base UI',
+			'ng-primitives',
+			'shadcn third-party lib',
+			'Notes',
+		]);
+		assert.deepEqual(cells.slice(2), [
+			[
+				'1',
+				'Popover',
+				'done',
+				'none listed',
+				'0/1 (0%), 1 open',
+				'-',
+				'own traces: 0/2 (0%), 2 open; 1 wait for another rewrite',
+			],
+			['2', 'Hover card', 'on the engine', '1/5 (20%), 4 open', '0/2 (0%), 2 open', '-', 'thin'],
+			['2', 'Tooltip', 'on the engine', 'unknown', 'unknown', '-', 'no inventory yet'],
+			['-', 'Drawer', 'not started', 'unknown', 'unknown', 'vaul', '-'],
+			['-', 'Menubar', 'not started', 'unknown', 'not applicable', '-', '-'],
+		]);
+		const widths = new Set(
+			map
+				.split('\n')
+				.filter((line) => line.startsWith('|'))
+				.map((line) => line.length),
+		);
+		assert.equal(widths.size, 1);
+	});
+});

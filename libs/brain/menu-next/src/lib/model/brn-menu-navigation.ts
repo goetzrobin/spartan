@@ -1,0 +1,60 @@
+export type BrnMenuOrientation = 'vertical' | 'horizontal';
+
+export type BrnMenuMove = 'next' | 'previous' | 'first' | 'last';
+
+export type BrnMenuKeyAction = BrnMenuMove | 'open-submenu' | 'close-submenu';
+
+export interface BrnMenuKeyContext {
+	readonly orientation: BrnMenuOrientation;
+	readonly parentOrientation: BrnMenuOrientation | null;
+	readonly rtl: boolean;
+}
+
+export function brnMenuNextIndex(count: number, current: number, move: BrnMenuMove, loop: boolean): number {
+	if (count <= 0) return -1;
+	switch (move) {
+		case 'first': {
+			return 0;
+		}
+		case 'last': {
+			return count - 1;
+		}
+		case 'next': {
+			if (current < 0) return 0;
+			if (current < count - 1) return current + 1;
+			return loop ? 0 : current;
+		}
+		case 'previous': {
+			if (current < 0) return count - 1;
+			if (current > 0) return current - 1;
+			return loop ? count - 1 : current;
+		}
+	}
+}
+
+function submenuKeys(orientation: BrnMenuOrientation, rtl: boolean): { open: string; close: string } {
+	if (orientation === 'horizontal') return { open: 'ArrowDown', close: 'ArrowUp' };
+	return rtl ? { open: 'ArrowLeft', close: 'ArrowRight' } : { open: 'ArrowRight', close: 'ArrowLeft' };
+}
+
+function moveKeys(orientation: BrnMenuOrientation, rtl: boolean): { next: string; previous: string } {
+	if (orientation === 'vertical') return { next: 'ArrowDown', previous: 'ArrowUp' };
+	return rtl ? { next: 'ArrowLeft', previous: 'ArrowRight' } : { next: 'ArrowRight', previous: 'ArrowLeft' };
+}
+
+export function brnMenuKeyAction(
+	key: string,
+	onSubmenuTrigger: boolean,
+	context: BrnMenuKeyContext,
+): BrnMenuKeyAction | null {
+	if (key === 'Home') return 'first';
+	if (key === 'End') return 'last';
+	const move = moveKeys(context.orientation, context.rtl);
+	if (key === move.next) return 'next';
+	if (key === move.previous) return 'previous';
+	if (onSubmenuTrigger && key === submenuKeys(context.orientation, context.rtl).open) return 'open-submenu';
+	if (context.parentOrientation !== null && key === submenuKeys(context.parentOrientation, context.rtl).close) {
+		return 'close-submenu';
+	}
+	return null;
+}

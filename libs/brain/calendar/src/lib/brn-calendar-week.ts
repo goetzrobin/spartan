@@ -10,6 +10,7 @@ import {
 	untracked,
 	ViewContainerRef,
 } from '@angular/core';
+import { injectBrnCalendarMonth } from './brn-calendar-month';
 import { injectBrnCalendar } from './brn-calendar.token';
 
 @Directive({
@@ -19,6 +20,9 @@ import { injectBrnCalendar } from './brn-calendar.token';
 export class BrnCalendarWeek<T> implements OnDestroy {
 	/** Access the calendar */
 	private readonly _calendar = injectBrnCalendar<T>();
+
+	/** Access the month this week belongs to, if rendering multiple months */
+	private readonly _month = injectBrnCalendarMonth<T>();
 
 	/** Access the view container ref */
 	private readonly _viewContainerRef = inject(ViewContainerRef);
@@ -31,7 +35,7 @@ export class BrnCalendarWeek<T> implements OnDestroy {
 
 	// get the weeks to display.
 	protected readonly _weeks = computed(() => {
-		const days = this._calendar.days();
+		const days = this._month?.days() ?? this._calendar.days();
 		const weeks = [];
 
 		for (let i = 0; i < days.length; i += 7) {
@@ -44,18 +48,20 @@ export class BrnCalendarWeek<T> implements OnDestroy {
 	/** Store the view refs */
 	private _viewRefs: EmbeddedViewRef<BrnWeekContext<T>>[] = [];
 
-	// Make sure the template checker knows the type of the context with which the
-	// template of this directive will be rendered
-	static ngTemplateContextGuard<T>(_: BrnCalendarWeek<T>, ctx: unknown): ctx is BrnWeekContext<T> {
-		return true;
-	}
-
 	constructor() {
 		// this should use `afterRenderEffect` but it's not available in the current version
 		effect(() => {
 			const weeks = this._weeks();
-			untracked(() => this._renderWeeks(weeks));
+			untracked(() => {
+				this._renderWeeks(weeks);
+			});
 		});
+	}
+
+	// Make sure the template checker knows the type of the context with which the
+	// template of this directive will be rendered
+	static ngTemplateContextGuard<T>(_: BrnCalendarWeek<T>, _ctx: unknown): _ctx is BrnWeekContext<T> {
+		return true;
 	}
 
 	private _renderWeeks(weeks: T[][]): void {

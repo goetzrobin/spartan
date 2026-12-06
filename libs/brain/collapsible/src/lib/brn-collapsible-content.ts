@@ -24,14 +24,16 @@ export class BrnCollapsibleContent {
 
 	constructor() {
 		if (!this._collapsible) {
-			throw Error('Collapsible content directive can only be used inside a brn-collapsible element.');
+			throw new Error('Collapsible content directive can only be used inside a brn-collapsible element.');
 		}
 
 		effect(() => {
 			const id = this.id();
 			const collapsible = this._collapsible;
 			if (!id || !collapsible) return;
-			untracked(() => collapsible.contentId.set(id));
+			untracked(() => {
+				collapsible.contentId.set(id);
+			});
 		});
 	}
 }

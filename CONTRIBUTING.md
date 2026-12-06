@@ -22,11 +22,13 @@ pnpm install
 
 ### Running locally
 
-When working on UI primitives you most likely want to work with our storybook. To start storybook
-you can simply run and go to http://localhost:4400:
+When working on UI primitives you most likely want to work with the test pages. Each story in
+`apps/ui-stories/stories` (format: `apps/ui-stories/README.md`) becomes a test page in the docs
+app. Write the pages for a component, then serve them and go to http://localhost:4200/test:
 
 ```shell
-pnpm run storybook
+node tools/verify/story-to-test-pages.mjs accordion
+TEST_PAGES=1 pnpm nx serve app
 ```
 
 ### Build
@@ -47,7 +49,8 @@ folder:
 pnpm run test
 ```
 
-We also have e2e tests set up with Cypress that run against our storybook. Run them with:
+We also have browser tests in `apps/ui-e2e`. They run with Playwright against test pages built
+from the stories. Run them with:
 
 ```shell
 pnpm run e2e
