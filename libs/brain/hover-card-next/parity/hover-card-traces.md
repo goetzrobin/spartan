@@ -14,7 +14,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -154,8 +154,8 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 1. `pc-43` **throws without PreviewCard.Root or a handle** (browser; gap)
    Missing: a lone `brnHoverCardTrigger` throws "must be placed inside an element with brnHoverCard, or given a handle". The hover card has its own check; popover trace trigger-2 tests the popover's.
-2. `pc-44` **stays closed when focus returns to the trigger after leaving the window, once the card has unmounted** (browser; gap)
-   Missing: focus open, Escape, blur and focus events as on a window switch; the card stays closed. Reading: ours opens again, because every `focus` event on a `:focus-visible` trigger starts the open timer.
+2. `pc-44` **stays closed when focus returns to the trigger after leaving the window, once the card has unmounted** (browser; covered)
+   focus: "stays closed after Escape when focus comes back to the trigger with the window". Was a bug: every focus event on a `:focus-visible` trigger opened the card. The trigger now skips the focus that follows a blur during which it stayed the active element.
 
 ## PreviewCardPopup.test.tsx
 
@@ -329,10 +329,10 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 
 ### touch
 
-4. `ngpc-4` **should not open on a touch pointer entering the trigger** (browser; gap)
-   Missing: `pointerenter` with `pointerType: 'touch'` does not open it.
-5. `ngpc-5` **should ignore a touch pointer leaving the trigger** (browser; gap)
-   Missing: open by mouse, a touch `pointerleave` leaves it open.
+4. `ngpc-4` **should not open on a touch pointer entering the trigger** (browser; covered)
+   pointer: "does not open for a touch pointer on the trigger".
+5. `ngpc-5` **should ignore a touch pointer leaving the trigger** (browser; covered)
+   pointer: "stays open when a touch pointer leaves the trigger".
 
 ### traversal from trigger to card
 
@@ -343,29 +343,29 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 
 ### the hover corridor
 
-8. `ngpc-8` **should hold the card open while the pointer crosses the gap** (browser; gap)
-   Missing: with close delay 0, leave the trigger towards the card and send pointer moves inside the gap; the card stays open. The brain test hands the pointer straight to the card. The popover test "stays open while the pointer crosses the gap into the popup, and closes when it leaves the popup" does this for the popover and claims no trace (root-13).
+8. `ngpc-8` **should hold the card open while the pointer crosses the gap** (browser; covered)
+   pointer: "holds the card open while the pointer crosses the gap between trigger and card, with no close delay". The corridor is the convex outline around trigger and card (`brnHoverCorridorHolds`); the empty corners of their bounding box no longer hold it open ("closes when the pointer goes to an empty corner of the box around trigger and card").
 9. `ngpc-9` **should close once the pointer stops progressing toward the card** (browser; missing feature)
    No idle timeout: after leaving the trigger, ours closes only on a later pointer move outside the box around trigger and card.
-10. `ngpc-10` **should close immediately when a corridor cannot be built** (browser; gap)
-    Missing: the card has no layout box when the pointer leaves the trigger; it still closes.
+10. `ngpc-10` **should close immediately when a corridor cannot be built** (browser; covered)
+    pointer: "drops a pending open when the pointer leaves the trigger while a kept-mounted card is hidden". Was a bug: a hidden card has an empty rect, so the corridor reached the page origin.
 
 ### focus
 
 11. `ngpc-11` **should open when the trigger receives keyboard focus** (browser; covered)
     brain: "opens on keyboard focus and closes when focus leaves". e2e: "opens on keyboard focus without taking focus, and closes on Escape".
-12. `ngpc-12` **should not open when the trigger is focused by a pointer** (browser; gap)
-    Missing: a mouse press that focuses the link does not open the card (the `:focus-visible` check).
+12. `ngpc-12` **should not open when the trigger is focused by a pointer** (browser; covered)
+    focus: "does not open when a script focuses the trigger after a mouse press elsewhere". The trigger is not `:focus-visible` then.
 13. `ngpc-13` **should close when focus leaves the trigger entirely** (browser; covered)
     brain: "opens on keyboard focus and closes when focus leaves".
-14. `ngpc-14` **should not error when focus leaves before a card has ever opened** (browser; gap)
-    Missing: a blur on a trigger that never opened anything.
-15. `ngpc-15` **should stay open when focus moves to a node inside the trigger itself** (browser; gap)
-    Missing: focus moves to a focusable child of the trigger. Reading: ours closes, the blur handler only looks for the card.
-16. `ngpc-16` **should stay open when focus moves from the trigger into the card** (browser; gap)
-    Missing: focus open, then focus a link inside the card; it stays open.
-17. `ngpc-17` **should close when focus leaves the card** (browser; gap)
-    Missing: after 16, focus moves to the page; the card closes. Reading: ours stays open, nothing listens for focus leaving the card and the engine ignores `focus-out` for a hover open.
+14. `ngpc-14` **should not error when focus leaves before a card has ever opened** (browser; covered)
+    focus: "takes a blur on a trigger that never opened anything".
+15. `ngpc-15` **should stay open when focus moves to a node inside the trigger itself** (browser; covered)
+    focus: "stays open while focus moves to an element inside the trigger, and closes when it leaves from there". Was a bug: the blur towards the child closed it. The trigger now listens to `focusin` and `focusout`.
+16. `ngpc-16` **should stay open when focus moves from the trigger into the card** (browser; covered)
+    focus: "stays open when focus moves from the trigger into the card, and closes when it leaves the card".
+17. `ngpc-17` **should close when focus leaves the card** (browser; covered)
+    focus: same test as ngpc-16. Was a bug: nothing closed the card. On purpose: it stays open while the pointer is on the card ("stays open when focus leaves the card while the pointer is on it").
 
 ### dismissal
 
@@ -388,8 +388,8 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 
 ### card pointer handling
 
-23. `ngpc-24` **should ignore touch pointers entering and leaving the card** (browser; gap)
-    Missing: touch `pointerenter` and `pointerleave` on the card change nothing. Reading: the leave is filtered by pointer type, the enter is not.
+23. `ngpc-24` **should ignore touch pointers entering and leaving the card** (browser; covered)
+    pointer: "ignores a touch pointer entering and leaving the card". Was a bug: the enter was not filtered by pointer type.
 
 ### imperative api and open change
 

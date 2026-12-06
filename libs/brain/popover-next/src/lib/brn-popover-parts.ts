@@ -20,7 +20,7 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
 		'(keydown)': 'onKeyDown($event)',
-		'(pointerenter)': 'onPointerEnter()',
+		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
 		'(pointerdown)': 'onPointerDown()',
 	},
@@ -42,8 +42,8 @@ export class BrnPopoverContent implements OnDestroy {
 		this._release?.();
 	}
 
-	protected onPointerEnter(): void {
-		this._popover.hover.popupEntered();
+	protected onPointerEnter(event: PointerEvent): void {
+		if (event.pointerType === 'mouse') this._popover.hover.popupEntered();
 	}
 
 	protected onPointerDown(): void {

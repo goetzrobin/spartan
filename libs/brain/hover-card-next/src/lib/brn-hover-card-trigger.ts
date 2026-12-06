@@ -28,8 +28,8 @@ import {
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
-		'(focus)': 'onFocus()',
-		'(blur)': 'onBlur($event)',
+		'(focusin)': 'onFocusIn($event)',
+		'(focusout)': 'onFocusOut($event)',
 	},
 })
 export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit, OnDestroy {
@@ -46,6 +46,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _unregister: (() => void) | null = null;
+	private _keptFocus = false;
 	private readonly _entry = {
 		element: this._element,
 		disabled: () => false,
@@ -108,16 +109,25 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (event.pointerType === 'mouse') this._popover()?.hover.triggerLeft(this._element, event);
 	}
 
-	protected onFocus(): void {
-		if (this._element.matches(':focus-visible')) this._enter(true);
+	protected onFocusIn(event: FocusEvent): void {
+		const returned = this._keptFocus;
+		this._keptFocus = false;
+		if (returned || this._holds(event.relatedTarget)) return;
+		if (event.target instanceof Element && event.target.matches(':focus-visible')) this._enter(true);
 	}
 
-	protected onBlur(event: FocusEvent): void {
+	protected onFocusOut(event: FocusEvent): void {
 		const popover = this._popover();
+		if (this._holds(event.relatedTarget)) return;
+		this._keptFocus = this._element.contains(this._element.ownerDocument.activeElement);
 		if (popover === null) return;
 		const content = this._element.ownerDocument.getElementById(popover.contentId());
 		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
 		popover.hover.triggerBlurred(this._element, this.closeDelay());
+	}
+
+	private _holds(target: EventTarget | null): boolean {
+		return target instanceof Node && this._element.contains(target);
 	}
 
 	private _enter(focus = false): void {

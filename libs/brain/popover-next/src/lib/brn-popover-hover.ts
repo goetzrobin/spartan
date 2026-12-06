@@ -21,12 +21,53 @@ export interface BrnHoverParts {
 
 type HoverSource = 'trigger' | 'popup';
 
-function within(x: number, y: number, a: DOMRect, b: DOMRect): boolean {
-	const left = Math.min(a.left, b.left);
-	const right = Math.max(a.right, b.right);
-	const top = Math.min(a.top, b.top);
-	const bottom = Math.max(a.bottom, b.bottom);
-	return x >= left && x <= right && y >= top && y <= bottom;
+type Point = readonly [number, number];
+
+function corners(rect: DOMRect): Point[] {
+	return [
+		[rect.left, rect.top],
+		[rect.right, rect.top],
+		[rect.right, rect.bottom],
+		[rect.left, rect.bottom],
+	];
+}
+
+function cross(origin: Point, a: Point, b: Point): number {
+	return (a[0] - origin[0]) * (b[1] - origin[1]) - (a[1] - origin[1]) * (b[0] - origin[0]);
+}
+
+function hull(points: readonly Point[]): Point[] {
+	const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+	const half = (input: readonly Point[]): Point[] => {
+		const chain: Point[] = [];
+		for (const point of input) {
+			for (
+				let last = chain.length - 1;
+				last > 0 && cross(chain[last - 1] ?? point, chain[last] ?? point, point) <= 0;
+				last--
+			) {
+				chain.pop();
+			}
+			chain.push(point);
+		}
+		return chain.slice(0, -1);
+	};
+	return [...half(sorted), ...half(sorted.reverse())];
+}
+
+export function brnHoverCorridorHolds(x: number, y: number, trigger: DOMRect, popup: DOMRect, slack = 1): boolean {
+	const outline = hull([...corners(trigger), ...corners(popup)]);
+	const point: Point = [x, y];
+	return outline.every((from, index) => {
+		const to = outline[(index + 1) % outline.length] ?? from;
+		const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+		return length === 0 || cross(from, to, point) / length >= -slack;
+	});
+}
+
+function hasBox(element: HTMLElement): boolean {
+	const rect = element.getBoundingClientRect();
+	return rect.width > 0 || rect.height > 0;
 }
 
 export class BrnHoverGlue {
@@ -49,11 +90,23 @@ export class BrnHoverGlue {
 			return;
 		}
 		if (event.relatedTarget instanceof Node && this._inside(content, event.relatedTarget)) return;
+		if (!hasBox(content)) {
+			this._leave(from);
+			return;
+		}
 		this._follow(from, content, trigger);
 	}
 
 	public triggerMoved(trigger: BrnTriggerId, delay: number): void {
 		this._host.send({ type: 'hover-move', trigger, delay });
+	}
+
+	public popupBlurred(trigger: HTMLElement | null, event: FocusEvent): void {
+		const to = event.relatedTarget;
+		const content = this._host.content();
+		if (to instanceof Node && (trigger?.contains(to) === true || (content !== null && this._inside(content, to))))
+			return;
+		this._leave('popup');
 	}
 
 	public popupEntered(): void {
@@ -106,9 +159,17 @@ export class BrnHoverGlue {
 			if (target instanceof Node && this._host.holds?.(target) === true) return;
 			if (
 				trigger !== null &&
-				within(event.clientX, event.clientY, trigger.getBoundingClientRect(), content.getBoundingClientRect())
+				brnHoverCorridorHolds(
+					event.clientX,
+					event.clientY,
+					trigger.getBoundingClientRect(),
+					content.getBoundingClientRect(),
+				)
 			)
 				return;
+			gone();
+		};
+		const gone = () => {
 			stop();
 			this._host.zone.run(() => {
 				this._leave(from);
@@ -116,10 +177,12 @@ export class BrnHoverGlue {
 		};
 		const stop = () => {
 			document.removeEventListener('pointermove', move);
+			document.documentElement.removeEventListener('pointerleave', gone);
 			this._stopBridge = null;
 		};
 		this._host.zone.runOutsideAngular(() => {
 			document.addEventListener('pointermove', move);
+			document.documentElement.addEventListener('pointerleave', gone);
 		});
 		this._stopBridge = stop;
 	}

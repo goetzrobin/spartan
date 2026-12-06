@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
+import { brnHoverCorridorHolds } from './brn-popover-hover';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
@@ -111,5 +112,30 @@ describe.each(brnChangeDetectionModes)('BrnPopover hover (%s)', (_mode, provider
 		await wait(20);
 		await settle(fixture);
 		expect(isOpen()).toBe(true);
+	});
+});
+
+describe('brnHoverCorridorHolds', () => {
+	const trigger = new DOMRect(100, 100, 40, 20);
+	const popup = new DOMRect(20, 140, 200, 80);
+
+	it('holds on the trigger, on the popup and on the way between them', () => {
+		expect(brnHoverCorridorHolds(120, 110, trigger, popup)).toBe(true);
+		expect(brnHoverCorridorHolds(30, 200, trigger, popup)).toBe(true);
+		expect(brnHoverCorridorHolds(120, 130, trigger, popup)).toBe(true);
+		expect(brnHoverCorridorHolds(80, 135, trigger, popup)).toBe(true);
+	});
+
+	it('does not hold in the empty corners of the box around both, nor outside it', () => {
+		expect(brnHoverCorridorHolds(25, 105, trigger, popup)).toBe(false);
+		expect(brnHoverCorridorHolds(215, 105, trigger, popup)).toBe(false);
+		expect(brnHoverCorridorHolds(120, 90, trigger, popup)).toBe(false);
+		expect(brnHoverCorridorHolds(120, 230, trigger, popup)).toBe(false);
+	});
+
+	it('holds along a popup placed beside the trigger', () => {
+		const beside = new DOMRect(160, 60, 100, 100);
+		expect(brnHoverCorridorHolds(150, 110, trigger, beside)).toBe(true);
+		expect(brnHoverCorridorHolds(150, 65, trigger, beside)).toBe(false);
 	});
 });

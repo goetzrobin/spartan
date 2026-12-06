@@ -17,8 +17,9 @@ function injectHoverCard(part: string): BrnPopover {
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
-		'(pointerenter)': 'onPointerEnter()',
+		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
+		'(focusout)': 'onFocusOut($event)',
 	},
 })
 export class BrnHoverCardContent implements OnDestroy {
@@ -29,17 +30,30 @@ export class BrnHoverCardContent implements OnDestroy {
 		this.id,
 	);
 
+	private _hovered = false;
+
 	ngOnDestroy(): void {
 		this._unregister();
 	}
 
-	protected onPointerEnter(): void {
+	protected onPointerEnter(event: PointerEvent): void {
+		if (event.pointerType !== 'mouse') return;
+		this._hovered = true;
 		this._popover.hover.popupEntered();
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
 		if (event.pointerType !== 'mouse') return;
-		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
+		this._hovered = false;
+		this._popover.hover.popupLeft(this._trigger(), event);
+	}
+
+	protected onFocusOut(event: FocusEvent): void {
+		if (!this._hovered) this._popover.hover.popupBlurred(this._trigger(), event);
+	}
+
+	private _trigger(): HTMLElement | null {
+		return this._popover.parts.triggerElement(this._popover.hover.owner());
 	}
 }
 
