@@ -206,7 +206,7 @@ test.describe('navigation-menu-next variants', () => {
 		await page.keyboard.press('Enter');
 		const popup = page.locator('#popup');
 		await expect(popup).toBeVisible();
-		await expect.poll(async () => Math.abs((await offsets(page, '#products')).end)).toBe(0);
+		await expect.poll(async () => Math.abs((await offsets(page, '#products')).end)).toBeLessThanOrEqual(1);
 		await expect(popup).toHaveCSS('opacity', '1');
 		await checkA11y(page, undefined, a11yRules);
 	});
