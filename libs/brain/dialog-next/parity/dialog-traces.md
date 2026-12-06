@@ -394,10 +394,10 @@ Both tests of this file are under Not applicable.
 
 ## DialogViewport.test.tsx
 
-1. `dlg-118` **renders only when the dialog is mounted by default** (browser; missing feature)
-   No Viewport part.
-2. `dlg-119` **stays mounted when used within a keepMounted portal** (browser; missing feature)
-   No Viewport part.
+1. `dlg-118` **renders only when the dialog is mounted by default** (browser; covered)
+   brn-dialog-viewport.spec.ts: "renders only when the dialog is mounted by default, around the popup". The Viewport part is `brnDialogViewport`, the top-level element of the portal template.
+2. `dlg-119` **stays mounted when used within a keepMounted portal** (browser; covered)
+   brn-dialog-viewport.spec.ts: "stays mounted when the dialog keeps its content mounted, hidden while closed". Our `keepMounted` is on the root.
 
 ## Shared suite: popupConformanceTests
 
@@ -951,7 +951,7 @@ Base UI dialog:
 23. `dlg-200` **does not let an older title without an id clear the newer title** (DialogTitle.test.tsx: as the trace before, our Title always has an id)
 24. `dlg-201` **describeConformance in DialogTrigger.test.tsx** (react-only: ref type and render prop)
 25. `dlg-202` **describeConformance in DialogPortal.test.tsx** (react-only: ref type and render prop)
-26. `dlg-203` **throws a descriptive error when a portaled part is rendered without <Dialog.Portal>** (DialogPortal.test.tsx: the test renders a Viewport outside a Portal; we have no Viewport, and our content is only ever created by `*brnDialogPortal`)
+26. `dlg-203` **throws a descriptive error when a portaled part is rendered without <Dialog.Portal>** (DialogPortal.test.tsx: the test renders a Viewport outside a Portal; our parts get no context from the portal, the portal template is where they are created, so there is nothing to throw about)
 27. `dlg-204` **should not throw "Maximum update depth exceeded" when Suspense boundary is outside Portal** (react-only: DialogPortal.test.tsx, Suspense)
 28. `dlg-205` **describeConformance in DialogViewport.test.tsx** (react-only: ref type and render prop)
 29. `dlg-206` **type checks in DialogRoot.spec.tsx** (react-only: TypeScript checks of the payload type on `Dialog.Root` children and triggers, and of `handle.open` with undefined; the file has no test)

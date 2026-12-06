@@ -63,6 +63,25 @@ class Host {
 	public readonly completed: boolean[] = [];
 }
 
+@Component({
+	imports: [BrnAlertDialogImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAlertDialog [defaultOpen]="true">
+			<div brnAlertDialogViewport *brnAlertDialogPortal data-testid="alert-viewport" style="position: fixed; inset: 0">
+				<div
+					brnAlertDialogContent
+					data-testid="alert-popup"
+					style="position: fixed; top: 100px; left: 100px; width: 200px"
+				>
+					<button brnAlertDialogClose>Cancel</button>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class WithViewport {}
+
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 }
@@ -212,6 +231,20 @@ describe('BrnAlertDialog', () => {
 		await press('close-details');
 		expect(get('content').style.getPropertyValue('--nested-dialogs')).toBe('0');
 		expect(get('content').hasAttribute('data-nested-dialog-open')).toBe(false);
+	});
+
+	it('renders a viewport around the alert dialog, and a press on it does not close [adlg-8]', async () => {
+		const own = TestBed.createComponent(WithViewport);
+		await settle(own);
+		const viewport = get('alert-viewport');
+		expect(viewport.contains(get('alert-popup'))).toBe(true);
+		expect(get('alert-popup').getAttribute('role')).toBe('alertdialog');
+		expect(viewport.getAttribute('role')).toBe('presentation');
+
+		await userEvent.click(viewport, { position: { x: 10, y: 10 } });
+		await settle(own);
+		expect(get('alert-popup').hasAttribute('data-open')).toBe(true);
+		own.destroy();
 	});
 
 	it('names the alert dialog in the error of a part used outside one', () => {

@@ -1,4 +1,4 @@
-import { Directive, type Provider, booleanAttribute, inject, input } from '@angular/core';
+import { Directive, type Provider, booleanAttribute, computed, inject, input } from '@angular/core';
 import {
 	BRN_POPOVER_SURFACE,
 	type BrnInitialFocus,
@@ -103,3 +103,22 @@ export class BrnDialogTitle {}
 	hostDirectives: [{ directive: BrnPopoverDescription, inputs: ['id'] }],
 })
 export class BrnDialogDescription {}
+
+@Directive({
+	selector: '[brnDialogViewport]',
+	exportAs: 'brnDialogViewport',
+	hostDirectives: [BrnDialogNestingHooks],
+	host: {
+		role: 'presentation',
+		'[attr.hidden]': '_shown() ? null : ""',
+		'[style.pointer-events]': '_popover.isOpen() ? null : "none"',
+		'[attr.data-open]': '_popover.isOpen() ? "" : null',
+		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
+		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
+		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
+	},
+})
+export class BrnDialogViewport {
+	protected readonly _popover = inject(BrnPopover);
+	protected readonly _shown = computed(() => this._popover.isOpen() || this._popover.endingStyle());
+}

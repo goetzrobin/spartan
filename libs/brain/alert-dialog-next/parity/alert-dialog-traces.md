@@ -32,8 +32,8 @@ Each suite is one line here. Its tests are listed once, under the dialog.
 6. `adlg-6` **synchronizes detached trigger ARIA attributes when initially open with a handle** (browser; shared detached-conformance-7)
 7. `adlg-7` **does not re-render inactive detached triggers when the popup opens and closes** (browser; covered)
    brn-alert-dialog.spec.ts: "opens from a detached trigger and through the handle, and leaves the other trigger alone".
-8. `adlg-8` **renders a viewport** (browser; missing feature)
-   No Viewport part.
+8. `adlg-8` **renders a viewport** (browser; covered)
+   brn-alert-dialog.spec.ts: "renders a viewport around the alert dialog, and a press on it does not close". `brnAlertDialogViewport` is the dialog's `brnDialogViewport`.
 
 ### prop: onOpenChange
 
