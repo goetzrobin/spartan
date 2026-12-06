@@ -38,9 +38,9 @@ function reopen(
 }
 
 function forgetPendingHover(state: ClosingState): BrnPopoverStep {
-	if (state.pendingHoverOpen === null) return unchanged(state);
+	if (state.pendingOpen === null) return unchanged(state);
 	return {
-		state: { ...state, pendingHoverOpen: null },
+		state: { ...state, pendingOpen: null },
 		commands: [{ type: 'cancel-timer', timer: 'hover-open' }],
 		request: null,
 	};
@@ -60,7 +60,7 @@ function hoverWhileClosing(
 	const hoverOpen = (trigger: BrnTriggerId, via: 'hover' | 'focus'): BrnPopoverStep => {
 		const owner = brnHoverOwner(trigger, via);
 		const request: BrnPopoverChange = { open: true, reason: brnHoverReason(owner), trigger };
-		const cleared = { ...state, pendingHoverOpen: null };
+		const cleared = { ...state, pendingOpen: null };
 		return context.controlled ? { state: cleared, commands: [], request } : reopen(cleared, owner, context, request);
 	};
 	switch (event.type) {
@@ -71,24 +71,24 @@ function hoverWhileClosing(
 			}
 			if (event.focus === true) return unchanged(state);
 			return {
-				state: { ...state, pendingHoverOpen: event.trigger },
+				state: { ...state, pendingOpen: { trigger: event.trigger, via: 'hover' } },
 				commands: [timer(event.trigger, event.delay)],
 				request: null,
 			};
 		}
 		case 'hover-move': {
-			if (state.pendingHoverOpen !== event.trigger) return unchanged(state);
+			if (state.pendingOpen?.trigger !== event.trigger) return unchanged(state);
 			return { state, commands: [timer(event.trigger, event.delay)], request: null };
 		}
 		case 'hover-leave': {
 			return forgetPendingHover(state);
 		}
 		case 'timer-elapsed': {
-			const trigger = event.trigger;
-			if (event.timer !== 'hover-open' || trigger === null || trigger !== state.pendingHoverOpen)
-				return unchanged(state);
-			if (context.disabledTriggers.has(trigger)) return unchanged({ ...state, pendingHoverOpen: null });
-			return hoverOpen(trigger, 'hover');
+			const pending = state.pendingOpen;
+			if (event.timer !== 'hover-open' || pending === null) return unchanged(state);
+			if (event.trigger !== pending.trigger) return unchanged(state);
+			if (context.disabledTriggers.has(pending.trigger)) return unchanged({ ...state, pendingOpen: null });
+			return hoverOpen(pending.trigger, pending.via);
 		}
 	}
 }

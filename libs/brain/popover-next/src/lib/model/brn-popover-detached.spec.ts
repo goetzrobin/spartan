@@ -60,7 +60,7 @@ describe('BrnPopover model, several triggers', () => {
 
 	it('a press takes over a hover-opened popup and marks the trigger pressed [detached-11]', () => {
 		const { state } = run([enter(), openTimer, press(T1)]);
-		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'trigger-press' } });
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
 		expect(brnPopoverTriggerStatus(state, T1)).toBe('pressed');
 	});
 

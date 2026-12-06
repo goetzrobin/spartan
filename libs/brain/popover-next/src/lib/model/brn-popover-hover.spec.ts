@@ -173,7 +173,7 @@ describe('BrnPopover model, hover between triggers', () => {
 
 	it('a hover during another kind of close waits for the delay, then reopens', () => {
 		const { state, steps } = run([enter, openTimer, { type: 'escape-key' }, enterSecond, secondTimer]);
-		expect(steps[3]?.state).toMatchObject({ kind: 'closing', pendingHoverOpen: T2 });
+		expect(steps[3]?.state).toMatchObject({ kind: 'closing', pendingOpen: { trigger: T2, via: 'hover' } });
 		expect(commandsOf(steps[3])).toEqual([{ type: 'start-timer', timer: 'hover-open', ms: 2000, trigger: T2 }]);
 		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T2, input: 'hover' } });
 	});
@@ -183,7 +183,7 @@ describe('BrnPopover model, hover between triggers', () => {
 		expect(run([enter, openTimer, escape, enterSecond, exit, secondTimer]).state.kind).toBe('open');
 		expect(run([enter, openTimer, escape, enterSecond, leave, exit, secondTimer]).state.kind).toBe('closed');
 		const closed = run([enter, openTimer, escape, enterSecond, { type: 'program-close' }, secondTimer]);
-		expect(closed.state).toMatchObject({ kind: 'closing', pendingHoverOpen: null });
+		expect(closed.state).toMatchObject({ kind: 'closing', pendingOpen: null });
 	});
 
 	it('focus reaching a trigger during a close that is not a hover close opens nothing', () => {
@@ -236,7 +236,7 @@ describe('BrnPopover model, hover on a popup that no hover opened', () => {
 		);
 		expect(state).toMatchObject({
 			kind: 'open',
-			mode: { kind: 'pinned', since: 'open' },
+			mode: { kind: 'pinned', since: 'program' },
 			owner: { kind: 'program', trigger: T1 },
 		});
 	});

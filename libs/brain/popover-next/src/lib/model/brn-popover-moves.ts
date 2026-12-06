@@ -31,14 +31,14 @@ export function brnProgramMove(state: OpenState, trigger: BrnTriggerId, context:
 	switch (state.mode.kind) {
 		case 'hovering': {
 			return {
-				state: { ...state, owner, switchedFrom: current, mode: pinned('open') },
+				state: { ...state, owner, switchedFrom: current, mode: pinned('program') },
 				commands: [reposition, ...pinCommands(state.modality, owner, null)],
 				request,
 			};
 		}
 		case 'pinned': {
 			return {
-				state: { ...state, owner, switchedFrom: current, mode: pinned('open') },
+				state: { ...state, owner, switchedFrom: current, mode: pinned('program') },
 				commands: [reposition],
 				request,
 			};

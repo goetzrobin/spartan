@@ -49,7 +49,7 @@ describe('BrnPopover model, modal and hover', () => {
 
 	it('a hover open becomes modal once clicked [root-63]', () => {
 		const steps = run([enter, openTimer, press]);
-		expect(steps[2]?.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'trigger-press' } });
+		expect(steps[2]?.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
 		expect(steps[2]?.commands).toContainEqual({ type: 'lock-scroll', input: 'mouse' });
 		expect(types(steps[2])).toContain('show-backdrop');
 	});

@@ -1,10 +1,4 @@
-import type {
-	BrnPinnedSince,
-	BrnPopoverOwner,
-	BrnPopoverReason,
-	BrnPopoverState,
-	BrnTriggerId,
-} from './brn-popover-model';
+import type { BrnPinnedSince, BrnPopoverReason, BrnPopoverState, BrnTriggerId } from './brn-popover-model';
 import { anchorTrigger, ownerTrigger } from './brn-popover-steps';
 
 export type BrnPopoverInstant = 'click' | 'dismiss' | 'focus' | 'trigger-change';
@@ -27,21 +21,20 @@ export function brnPopoverTriggerStatus(state: BrnPopoverState, trigger: BrnTrig
 			return 'hovered';
 		}
 		case 'pinned': {
-			return pinnedStatus(state.mode.since, state.owner);
+			return pinnedStatus(state.mode.since);
 		}
 	}
 }
 
-function pinnedStatus(since: BrnPinnedSince, owner: BrnPopoverOwner): BrnTriggerStatus {
+function pinnedStatus(since: BrnPinnedSince): BrnTriggerStatus {
 	switch (since) {
-		case 'trigger-press': {
+		case 'trigger-press':
+		case 'early-click': {
 			return 'pressed';
 		}
-		case 'popup-press': {
+		case 'popup-press':
+		case 'program': {
 			return 'open';
-		}
-		case 'open': {
-			return owner.kind === 'trigger' ? 'pressed' : 'open';
 		}
 	}
 }

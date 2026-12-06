@@ -11,7 +11,7 @@ export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving';
 
 export type BrnFocusScope = 'free' | 'trapped';
 
-export type BrnPinnedSince = 'open' | 'trigger-press' | 'popup-press';
+export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | 'program';
 
 export interface BrnPendingOpen {
 	trigger: BrnTriggerId;
@@ -72,7 +72,7 @@ export type BrnPopoverState =
 			owner: BrnPopoverOwner;
 			reason: BrnPopoverReason;
 			held: boolean;
-			pendingHoverOpen: BrnTriggerId | null;
+			pendingOpen: BrnPendingOpen | null;
 	  }
 	| { kind: 'destroyed' };
 

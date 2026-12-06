@@ -69,8 +69,30 @@ export function pinned(since: BrnPinnedSince): PinnedMode {
 	return { kind: 'pinned', since, pendingOpen: null };
 }
 
+function pinnedAtOpen(owner: BrnPopoverOwner): PinnedMode {
+	switch (owner.kind) {
+		case 'trigger': {
+			return pinned('trigger-press');
+		}
+		case 'program': {
+			return pinned('program');
+		}
+	}
+}
+
+export function heldByProgram(mode: BrnPopoverMode): BrnPopoverMode {
+	switch (mode.kind) {
+		case 'hovering': {
+			return mode;
+		}
+		case 'pinned': {
+			return mode.since === 'trigger-press' ? { ...mode, since: 'program' } : mode;
+		}
+	}
+}
+
 export function openState(owner: BrnPopoverOwner, entering: boolean, context: BrnPopoverContext): OpenState {
-	const mode: BrnPopoverMode = brnHovering(owner) ? { kind: 'hovering', phase: 'impatient' } : pinned('open');
+	const mode: BrnPopoverMode = brnHovering(owner) ? { kind: 'hovering', phase: 'impatient' } : pinnedAtOpen(owner);
 	return {
 		kind: 'open',
 		owner,
@@ -167,7 +189,7 @@ export function closeFrom(
 	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }, ...leaveModeCommands(state)];
 	commands.push(...focusCommand(state.owner, focus, reason, context));
 	return {
-		state: { kind: 'closing', owner: state.owner, reason, held: false, pendingHoverOpen: null },
+		state: { kind: 'closing', owner: state.owner, reason, held: false, pendingOpen: null },
 		commands,
 		request,
 	};
@@ -198,7 +220,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 			lastReason: state.reason,
 			lastTrigger: ownerTrigger(state.owner) ?? (state.owner.kind === 'program' ? state.owner.fallback : null),
 			kept: keep,
-			pendingOpen: state.pendingHoverOpen === null ? null : { trigger: state.pendingHoverOpen, via: 'hover' },
+			pendingOpen: state.pendingOpen,
 		},
 		commands: [
 			{ type: 'stop-positioning' },
@@ -217,7 +239,7 @@ export function moveOwner(
 	const current = ownerTrigger(state.owner);
 	if (trigger === current) return unchanged(state);
 	return {
-		state: { ...state, owner: programOwner(trigger, null), switchedFrom: current },
+		state: { ...state, owner: programOwner(trigger, null), switchedFrom: current, mode: heldByProgram(state.mode) },
 		commands: [{ type: 'start-positioning', anchor: trigger }],
 		request,
 	};

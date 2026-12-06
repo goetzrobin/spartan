@@ -390,11 +390,11 @@ describe('BrnPopover model, the mode an open popover is in', () => {
 		}
 	});
 
-	it('is pinned since the open, since a press on its hover trigger, or since a press in its popup', () => {
-		expect(run(plain, [press()]).state).toMatchObject({ mode: { kind: 'pinned', since: 'open' } });
-		expect(run(plain, [programOpen(T1)]).state).toMatchObject({ mode: { kind: 'pinned', since: 'open' } });
+	it('is pinned by a trigger press, by the program, by an early click on its hover trigger, or by a press in its popup', () => {
+		expect(run(plain, [press()]).state).toMatchObject({ mode: { kind: 'pinned', since: 'trigger-press' } });
+		expect(run(plain, [programOpen(T1)]).state).toMatchObject({ mode: { kind: 'pinned', since: 'program' } });
 		expect(run(plain, [enter(), openTimer(), press()]).state).toMatchObject({
-			mode: { kind: 'pinned', since: 'trigger-press' },
+			mode: { kind: 'pinned', since: 'early-click' },
 		});
 		expect(run(plain, [enter(), openTimer(), popupPress]).state).toMatchObject({
 			mode: { kind: 'pinned', since: 'popup-press' },
@@ -408,6 +408,13 @@ describe('BrnPopover model, the mode an open popover is in', () => {
 		expect(left).toMatchObject({ mode: { kind: 'pinned', pendingOpen: null } });
 		const handed = nextBrnPopoverState(pending, openTimer(T2), plain).state;
 		expect(handed).toMatchObject({ mode: { kind: 'hovering', phase: 'impatient' } });
+	});
+
+	it('when controlled, asks to hand over and forgets the pending open whose timer elapsed', () => {
+		const pending = run(plain, [press(), enter(T2)]).state;
+		const step = nextBrnPopoverState(pending, openTimer(T2), { ...plain, controlled: true });
+		expect(step.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T2 });
+		expect(step.state).toMatchObject({ mode: { kind: 'pinned', since: 'trigger-press', pendingOpen: null } });
 	});
 
 	it('walks the hover phases: impatient, patient after the click threshold, leaving, and back', () => {

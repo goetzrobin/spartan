@@ -7,7 +7,7 @@ import type {
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
-import { ownerTrigger, programOwner, requestClose, unchanged } from './brn-popover-steps';
+import { heldByProgram, ownerTrigger, programOwner, requestClose, unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
@@ -80,7 +80,7 @@ export function brnRenameTrigger(
 			return unchanged({
 				...state,
 				owner: renameOwner(state.owner, from, to),
-				pendingHoverOpen: renamed(state.pendingHoverOpen, from, to),
+				pendingOpen: renamePending(state.pendingOpen, from, to),
 			});
 		}
 		case 'destroyed': {
@@ -98,5 +98,7 @@ export function brnRecycleTrigger(
 ): BrnPopoverStep {
 	if (state.kind !== 'open' || ownerTrigger(state.owner) !== trigger) return unchanged(state);
 	if (context.triggerRenamed === 'close') return requestClose(state, 'none', 'final', context);
-	return unchanged(kept ? state : { ...state, owner: programOwner(null, null, trigger) });
+	return unchanged(
+		kept ? state : { ...state, owner: programOwner(null, null, trigger), mode: heldByProgram(state.mode) },
+	);
 }

@@ -1,5 +1,4 @@
 import type {
-	BrnHoverPhase,
 	BrnPendingOpen,
 	BrnPinnedSince,
 	BrnPopoverChange,
@@ -7,7 +6,6 @@ import type {
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverInput,
-	BrnPopoverMode,
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnTriggerId,
@@ -44,17 +42,6 @@ const cancelClose: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-clo
 
 function step(state: BrnPopoverState, ...commands: BrnPopoverCommand[]): BrnPopoverStep {
 	return { state, commands, request: null };
-}
-
-function hoverPhase(mode: BrnPopoverMode): BrnHoverPhase | null {
-	switch (mode.kind) {
-		case 'hovering': {
-			return mode.phase;
-		}
-		case 'pinned': {
-			return null;
-		}
-	}
 }
 
 function switchTo(
@@ -108,7 +95,11 @@ function enterAnotherTrigger(state: OpenState, event: EnterEvent, context: BrnPo
 function comeBackWhileLeaving(state: OpenState): BrnPopoverStep {
 	switch (state.owner.kind) {
 		case 'program': {
-			return step({ ...state, mode: pinned('open') }, cancelClose, ...pinCommands(state.modality, state.owner, null));
+			return step(
+				{ ...state, mode: pinned('program') },
+				cancelClose,
+				...pinCommands(state.modality, state.owner, null),
+			);
 		}
 		case 'trigger': {
 			return step({ ...state, mode: { kind: 'hovering', phase: 'impatient' } }, cancelClose, patientTimer);
@@ -117,14 +108,20 @@ function comeBackWhileLeaving(state: OpenState): BrnPopoverStep {
 }
 
 function enterOwnTrigger(state: OpenState): BrnPopoverStep {
-	switch (hoverPhase(state.mode)) {
-		case 'leaving': {
-			return comeBackWhileLeaving(state);
-		}
-		case 'impatient':
-		case 'patient':
-		case null: {
+	switch (state.mode.kind) {
+		case 'pinned': {
 			return unchanged(state);
+		}
+		case 'hovering': {
+			switch (state.mode.phase) {
+				case 'leaving': {
+					return comeBackWhileLeaving(state);
+				}
+				case 'impatient':
+				case 'patient': {
+					return unchanged(state);
+				}
+			}
 		}
 	}
 }
@@ -133,24 +130,18 @@ function leavePinned(state: OpenState, mode: PinnedMode, event: LeaveEvent): Brn
 	const stay = step({ ...state, mode: { ...mode, pendingOpen: null } }, cancelSwitch);
 	switch (mode.since) {
 		case 'trigger-press':
+		case 'early-click':
 		case 'popup-press': {
 			return stay;
 		}
-		case 'open': {
-			switch (state.owner.kind) {
-				case 'trigger': {
-					return stay;
-				}
-				case 'program': {
-					if (event.from !== 'trigger') return stay;
-					return step(
-						{ ...state, mode: { kind: 'hovering', phase: 'leaving' } },
-						cancelSwitch,
-						...unpinCommands(state.modality),
-						{ type: 'start-timer', timer: 'hover-close', ms: event.closeDelay, trigger: null },
-					);
-				}
-			}
+		case 'program': {
+			if (event.from !== 'trigger') return stay;
+			return step(
+				{ ...state, mode: { kind: 'hovering', phase: 'leaving' } },
+				cancelSwitch,
+				...unpinCommands(state.modality),
+				{ type: 'start-timer', timer: 'hover-close', ms: event.closeDelay, trigger: null },
+			);
 		}
 	}
 }
@@ -193,7 +184,7 @@ function switchWhenPending(state: OpenState, event: TimerEvent, context: BrnPopo
 			const settled = { ...state, mode: { ...mode, pendingOpen: null } };
 			if (pending.trigger === ownerTrigger(state.owner)) return unchanged(settled);
 			if (context.disabledTriggers.has(pending.trigger)) return unchanged(settled);
-			return switchTo(state, pending.trigger, context, pending.via);
+			return switchTo(settled, pending.trigger, context, pending.via);
 		}
 	}
 }
@@ -202,7 +193,7 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 	const mode = state.mode;
 	switch (event.timer) {
 		case 'hover-close': {
-			return hoverPhase(mode) === 'leaving'
+			return mode.kind === 'hovering' && mode.phase === 'leaving'
 				? requestClose(state, brnHoverReason(state.owner), null, context)
 				: unchanged(state);
 		}
@@ -248,14 +239,21 @@ export function hoverWhileOpen(
 }
 
 export function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, input: BrnPopoverInput): BrnPopoverStep {
-	switch (hoverPhase(state.mode)) {
-		case 'impatient':
-		case 'leaving': {
-			return stick(state, input, 'trigger-press');
+	const close = requestClose(state, 'trigger-press', 'final', context);
+	switch (state.mode.kind) {
+		case 'pinned': {
+			return close;
 		}
-		case 'patient':
-		case null: {
-			return requestClose(state, 'trigger-press', 'final', context);
+		case 'hovering': {
+			switch (state.mode.phase) {
+				case 'impatient':
+				case 'leaving': {
+					return stick(state, input, 'early-click');
+				}
+				case 'patient': {
+					return close;
+				}
+			}
 		}
 	}
 }

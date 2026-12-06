@@ -59,20 +59,24 @@ describe('BrnPopover model, presses on a hover trigger', () => {
 		const { state, steps } = run([enter(), openTimer(), press(), leave, closeTimer, patient]);
 		expect(steps[2]?.request).toBeNull();
 		expect(steps[2]?.commands).toContainEqual({ type: 'cancel-timer', timer: 'patient-click' });
-		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'trigger-press' } });
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
 	});
 
 	it('a click before the hover delay opens by press and sticks [trigger-14]', () => {
 		const { state, steps } = run([enter(), press(), leave, closeTimer, openTimer()]);
 		expect(steps[1]?.commands[0]).toEqual({ type: 'cancel-timer', timer: 'hover-open' });
-		expect(state).toMatchObject({ kind: 'open', owner: { input: 'mouse' }, mode: { kind: 'pinned', since: 'open' } });
+		expect(state).toMatchObject({
+			kind: 'open',
+			owner: { input: 'mouse' },
+			mode: { kind: 'pinned', since: 'trigger-press' },
+		});
 	});
 
 	it('re-hovering, then clicking within the threshold keeps it open [trigger-15]', () => {
 		const { state, steps } = run([enter(), openTimer(), patient, leave, enter(), press()]);
 		expect(steps[4]?.commands).toContainEqual({ type: 'cancel-timer', timer: 'hover-close' });
 		expect(steps[4]?.commands).toContainEqual(expect.objectContaining({ type: 'start-timer', timer: 'patient-click' }));
-		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'trigger-press' } });
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
 	});
 });
 
