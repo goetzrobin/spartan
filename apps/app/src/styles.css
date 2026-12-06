@@ -42,6 +42,36 @@
    The same file is served from /typeset.css for the builder to copy and for consumers to download. */
 @import './public/typeset.css' layer(components);
 
+/* Shown until Geist arrives. The numbers are measured from the Geist files against Arial (Liberation Sans has the same widths) on
+   mixed-case sentences, so the swap changes the letter shapes and moves a line of text by about 1% at most. Measure again when Geist is updated. */
+@font-face {
+	font-family: 'Geist Fallback';
+	font-weight: 100 499;
+	src: local('Arial'), local('Liberation Sans');
+	size-adjust: 101.9%;
+	ascent-override: 98.63%;
+	descent-override: 28.95%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Geist Fallback';
+	font-weight: 500 599;
+	src: local('Arial'), local('Liberation Sans');
+	size-adjust: 104.3%;
+	ascent-override: 96.36%;
+	descent-override: 28.28%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Geist Fallback';
+	font-weight: 600 900;
+	src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arial'), local('Liberation Sans');
+	size-adjust: 99.5%;
+	ascent-override: 101.01%;
+	descent-override: 29.65%;
+	line-gap-override: 0%;
+}
+
 @custom-variant fixed (&:is(.layout-fixed *));
 
 @custom-variant logo-legacy (&:is(.logo-legacy *));
@@ -58,7 +88,7 @@
 
 :root {
 	color-scheme: light;
-	--font-sans: 'Geist', sans-serif;
+	--font-sans: 'Geist', 'Geist Fallback', sans-serif;
 	--font-mono: 'Geist Mono', monospace;
 	--font-ar: 'Noto Sans Arabic Variable', 'Noto Sans Arabic', sans-serif;
 	--font-he: 'Noto Sans Hebrew Variable', 'Noto Sans Hebrew', sans-serif;
