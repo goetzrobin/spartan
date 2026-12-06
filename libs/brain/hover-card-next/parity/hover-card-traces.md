@@ -14,7 +14,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -138,8 +138,8 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 ### multiple detached triggers
 
-10. `pc-37` **should reposition to a different trigger when reopened with keepMounted=true** (browser; gap)
-    Missing: `keepMounted`, open on trigger 1, close, open on trigger 2; the card lines up with trigger 2. Popover trace ngp-59 covers one trigger only.
+10. `pc-37` **should reposition to a different trigger when reopened with keepMounted=true** (browser; covered)
+    parts: "lines a kept-mounted card up with the trigger it reopens from".
 11. `pc-38` **should close when the active detached trigger unmounts** (browser; covered)
     open: "closes when the removed trigger sits outside the hover card, and the close names no trigger".
 12. `pc-39` **opens immediately when entering trigger B during trigger A close transition** (browser; covered)
@@ -152,15 +152,15 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 ## PreviewCardTrigger.test.tsx
 
-1. `pc-43` **throws without PreviewCard.Root or a handle** (browser; gap)
-   Missing: a lone `brnHoverCardTrigger` throws "must be placed inside an element with brnHoverCard, or given a handle". The hover card has its own check; popover trace trigger-2 tests the popover's.
+1. `pc-43` **throws without PreviewCard.Root or a handle** (browser; covered)
+   parts: "a trigger with no hover card around it and no handle throws".
 2. `pc-44` **stays closed when focus returns to the trigger after leaving the window, once the card has unmounted** (browser; covered)
    focus: "stays closed after Escape when focus comes back to the trigger with the window". Was a bug: every focus event on a `:focus-visible` trigger opened the card. The trigger now skips the focus that follows a blur during which it stayed the active element.
 
 ## PreviewCardPopup.test.tsx
 
-1. `pc-45` **throws a descriptive error when rendered outside <PreviewCard.Root>** (browser; gap)
-   Missing: a lone `brnHoverCardContent` throws "brnHoverCardContent must be placed inside an element with brnHoverCard".
+1. `pc-45` **throws a descriptive error when rendered outside <PreviewCard.Root>** (browser; covered)
+   parts: "content with no hover card around it throws".
 2. `pc-46` **should render the children** (browser; covered)
    brain: "shows the payload of the trigger the pointer is on".
 
@@ -266,12 +266,12 @@ Called from PreviewCardRoot.detached-triggers.test.tsx with hover and focus as t
     `createBrnHoverCardHandle` is the popover's handle.
 13. `pc-99` **throws when opened with an unregistered trigger id** (browser; shared detached-conformance-12)
 14. `pc-100` **ignores imperative calls while no root is attached and follows the root across remounts** (model + browser; shared detached-conformance-14)
-15. `pc-101` **drops a hover open pending when the root mounts and opens on the next hover** (browser; gap)
-    Missing: hover a handle trigger before any hover card uses the handle, create the hover card, nothing opens; the next hover opens it.
-16. `pc-102` **registers a detached trigger declared after the root** (browser; gap)
-    Missing: a `brnHoverCardTrigger` created after its hover card opens it. Registration is the hover card trigger's own code; popover trace detached-conformance-15 tests the popover trigger.
-17. `pc-103` **keeps a detached trigger working when wrappers are removed or added** (browser; gap)
-    Missing: the trigger moves in and out of `@if` wrappers and still opens and closes the card.
+15. `pc-101` **drops a hover open pending when the root mounts and opens on the next hover** (browser; covered)
+    parts: "forgets a hover made before a hover card used the handle, and opens on the next one".
+16. `pc-102` **registers a detached trigger declared after the root** (browser; covered)
+    parts: "opens from a trigger created after its hover card".
+17. `pc-103` **keeps a detached trigger working when wrappers are removed or added** (browser; covered)
+    parts: "keeps a trigger working when an element is put around it and taken away again".
 
 ## Shared suite: viewportConformanceTests
 
@@ -295,18 +295,18 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 
 1. `pc-114` **sideOffset: offsets the positioner when a number is specified** (browser; covered)
    brain: "places the card on the side it was given". e2e: "keeps the gap it was given".
-2. `pc-115` **alignOffset: offsets the positioner when a number is specified** (browser; gap)
-   Missing: a hover card with `[alignOffset]`. The engine test "moves away by sideOffset and along by alignOffset" in `positioning/brn-float.spec.ts` proves the maths and claims no trace.
+2. `pc-115` **alignOffset: offsets the positioner when a number is specified** (browser; covered)
+   parts: "moves along the trigger by alignOffset".
 3. `pc-116` **sideOffset and alignOffset: offsets the positioner when a function is specified** (browser; missing feature)
    Offsets are numbers only.
 4. `pc-117` **reads the latest side, align and logical side inside the offset function** (browser; missing feature)
    Offset functions, and the logical sides `inline-start` and `inline-end`.
-5. `pc-118` **rests exactly at collisionPadding from the colliding edge** (browser; gap)
-   Missing: a hover card near an edge with `[collisionPadding]`. The engine test "shifts inside the collision padding, unless alignment collisions are off" claims no trace.
+5. `pc-118` **rests exactly at collisionPadding from the colliding edge** (browser; covered)
+   parts: "rests at collisionPadding from the edge it would cross".
 6. `pc-119` **places the popup on the default side when it fits** (browser; covered)
    e2e: "keeps the gap it was given", which sets no side and finds the card below the link.
-7. `pc-120` **uses the popup collision default when the prop is not set** (browser; gap)
-   Missing: a card that fits neither above nor below. Base UI moves it to the side; ours only flips to the opposite side, so the result differs.
+7. `pc-120` **uses the popup collision default when the prop is not set** (browser; covered)
+   parts: "stays above or below a trigger when it fits on neither side, and does not go beside it". Differs from Base UI, which moves the card beside the trigger: the engine default is `sideCollision: flip`, which only tries the opposite side. The test pins ours; nobody has decided that the difference should stay.
 8. `pc-121` **uses the collisionAvoidance prop over the default** (browser; missing feature)
    No collision input on the hover card; `sideCollision` and `alignCollision` come from `provideBrnPopoverConfig` only.
 9. `pc-122` **uses top/left positioning with Viewport** (browser; missing feature)
@@ -407,23 +407,23 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 
 27. `ngpc-28` **should not assign any role to the preview card** (browser; covered)
     brain: "gives the card no dialog role and does not move focus into it".
-28. `ngpc-29` **should not link the trigger to the preview card via ARIA** (browser; gap)
-    Missing: while the card is open, the trigger has no `aria-describedby`, `aria-controls`, `aria-expanded` or `aria-haspopup`. The brain test "does not open on a click, and leaves the link alone" checks a closed card and not `aria-controls`.
-29. `ngpc-30` **should keep the preview card root out of the tab sequence** (browser; gap)
-    Missing: the content has `tabindex="-1"`.
-30. `ngpc-31` **should leave focusable content inside the card reachable** (browser; gap)
-    Missing: a link inside the card gets no `tabindex`.
+28. `ngpc-29` **should not link the trigger to the preview card via ARIA** (browser; covered)
+    parts: "links the trigger to the card with no ARIA attribute, and marks it only while open".
+29. `ngpc-30` **should keep the preview card root out of the tab sequence** (browser; covered)
+    parts: "keeps the card itself out of the tab order and leaves what is inside it alone".
+30. `ngpc-31` **should leave focusable content inside the card reachable** (browser; covered)
+    parts: same test as ngpc-30.
 31. `ngpc-32` **should expose state as data attributes for styling** (browser; covered)
     brain: "opens after the delay when the pointer rests on the trigger, and not before" (`data-open` on the card, `data-popup-open` on the trigger). We use Base UI's names, not `data-overlay` and `data-placement`; `data-side` is checked in "places the card on the side it was given".
-32. `ngpc-33` **should not set data-open on the trigger while closed** (browser; gap)
-    Missing: the trigger has no `data-popup-open` before the first open and after a close.
+32. `ngpc-33` **should not set data-open on the trigger while closed** (browser; covered)
+    parts: same test as ngpc-29.
 
 ## preview-card-arrow.test.ts
 
-1. `ngpc-34` **should reflect the resolved placement so the arrow can be styled per side** (browser; gap)
-   Missing: any test with `brnHoverCardArrow`. The popover arrow tests (`brn-popover-arrow.spec.ts`, `positioning/brn-float.spec.ts`) claim no trace.
-2. `ngpc-35` **should position the arrow against the trigger** (browser; gap)
-   As 1.
+1. `ngpc-34` **should reflect the resolved placement so the arrow can be styled per side** (browser; covered)
+   parts: "tells the arrow the side the card ended on and centres it on the trigger".
+2. `ngpc-35` **should position the arrow against the trigger** (browser; covered)
+   parts: same test as ngpc-34.
 
 ## preview-card-config.test.ts
 
