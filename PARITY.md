@@ -13,7 +13,7 @@ do not have. Tests of React itself and traces that wait for another rewrite are 
 | Step | Primitive              | State                | Base UI                | ng-primitives          | shadcn third-party lib | Notes                                                         |
 | ---- | ---------------------- | -------------------- | ---------------------- | ---------------------- | ---------------------- | ------------------------------------------------------------- |
 | 1    | Popover                | done, unmerged stack | 130/176 (73%), 46 open | 34/52 (65%), 18 open   | -                      | own traces: 16/26 (61%), 10 open; 12 wait for another rewrite |
-| 2    | Hover card             | on the engine        | 36/123 (29%), 87 open  | 15/39 (38%), 24 open   | -                      | -                                                             |
+| 2    | Hover card             | on the engine        | 84/123 (68%), 39 open  | 36/39 (92%), 3 open    | -                      | -                                                             |
 | 2    | Tooltip                | on the engine        | 132/178 (74%), 46 open | 66/96 (68%), 30 open   | -                      | 2 wait for another rewrite                                    |
 | 3    | Dialog                 | on the engine        | 68/180 (37%), 112 open | 34/145 (23%), 111 open | -                      | 22 wait for another rewrite                                   |
 | 3    | Alert dialog           | not started          | unknown                | unknown                | -                      | -                                                             |

@@ -17,6 +17,8 @@ import { BrnPopover } from '@spartan-ng/brain/popover-next';
 				'sideOffset',
 				'alignOffset',
 				'collisionPadding',
+				'sideCollision',
+				'alignCollision',
 				'keepMounted',
 				'handle',
 				'anchor',

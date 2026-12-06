@@ -150,6 +150,7 @@ export class BrnPopoverRunner {
 				return content === null ? this._host.triggerElements() : [content, ...this._host.triggerElements()];
 			},
 			backdrop: () => this._page.backdrop,
+			popup: () => this._host.content(),
 			onOutsidePress: (press) => {
 				this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
 			},

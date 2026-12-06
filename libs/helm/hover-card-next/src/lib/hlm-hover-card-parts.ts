@@ -6,7 +6,9 @@ import { classes } from '@spartan-ng/helm/utils';
 @Directive({
 	selector: '[hlmHoverCardTrigger]',
 	exportAs: 'hlmHoverCardTrigger',
-	hostDirectives: [{ directive: BrnHoverCardTrigger, inputs: ['id', 'delay', 'closeDelay', 'handle', 'payload'] }],
+	hostDirectives: [
+		{ directive: BrnHoverCardTrigger, inputs: ['id', 'disabled', 'delay', 'closeDelay', 'handle', 'payload'] },
+	],
 	host: { 'data-slot': 'hover-card-trigger' },
 })
 export class HlmHoverCardTrigger {}

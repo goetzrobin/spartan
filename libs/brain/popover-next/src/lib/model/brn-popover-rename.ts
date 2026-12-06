@@ -48,7 +48,11 @@ export function brnRenameTrigger(
 				: unchanged(next);
 		}
 		case 'closing': {
-			return unchanged({ ...state, owner: renameOwner(state.owner, from, to) });
+			return unchanged({
+				...state,
+				owner: renameOwner(state.owner, from, to),
+				hoverPending: renamed(state.hoverPending, from, to),
+			});
 		}
 		case 'destroyed': {
 			return unchanged(state);
