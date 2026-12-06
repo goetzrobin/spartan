@@ -1,0 +1,107 @@
+import { Directive, booleanAttribute, input } from '@angular/core';
+import {
+	BrnMenuContent,
+	BrnMenuGroup,
+	BrnMenuGroupLabel,
+	BrnMenuSeparator,
+	BrnMenuTrigger,
+} from '@spartan-ng/brain/menu-next';
+import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { classes } from '@spartan-ng/helm/utils';
+
+@Directive({
+	selector: '[hlmDropdownMenuTrigger]',
+	exportAs: 'hlmDropdownMenuTrigger',
+	hostDirectives: [{ directive: BrnMenuTrigger, inputs: ['id', 'disabled'] }],
+	host: { 'data-slot': 'dropdown-menu-trigger' },
+})
+export class HlmDropdownMenuTrigger {}
+
+@Directive({
+	selector: '[hlmDropdownMenuPortal]',
+	exportAs: 'hlmDropdownMenuPortal',
+	hostDirectives: [{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: hlmDropdownMenuPortalContext'] }],
+})
+export class HlmDropdownMenuPortal {}
+
+@Directive({
+	selector: '[hlmDropdownMenuContent],hlm-dropdown-menu-content',
+	exportAs: 'hlmDropdownMenuContent',
+	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id'] }],
+	host: { 'data-slot': 'dropdown-menu-content' },
+})
+export class HlmDropdownMenuContent {
+	constructor() {
+		classes(
+			() =>
+				'spartan-dropdown-menu-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none data-closed:overflow-hidden',
+		);
+	}
+}
+
+@Directive({
+	selector: '[hlmDropdownMenuSubContent],hlm-dropdown-menu-sub-content',
+	exportAs: 'hlmDropdownMenuSubContent',
+	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id'] }],
+	host: { 'data-slot': 'dropdown-menu-sub-content' },
+})
+export class HlmDropdownMenuSubContent {
+	constructor() {
+		classes(
+			() =>
+				'spartan-dropdown-menu-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none',
+		);
+	}
+}
+
+@Directive({
+	selector: '[hlmDropdownMenuGroup],hlm-dropdown-menu-group',
+	exportAs: 'hlmDropdownMenuGroup',
+	hostDirectives: [BrnMenuGroup],
+	host: { 'data-slot': 'dropdown-menu-group' },
+})
+export class HlmDropdownMenuGroup {
+	constructor() {
+		classes(() => 'block');
+	}
+}
+
+@Directive({
+	selector: '[hlmDropdownMenuLabel],hlm-dropdown-menu-label',
+	exportAs: 'hlmDropdownMenuLabel',
+	hostDirectives: [{ directive: BrnMenuGroupLabel, inputs: ['id'] }],
+	host: {
+		'data-slot': 'dropdown-menu-label',
+		'[attr.data-inset]': 'inset() ? "" : null',
+	},
+})
+export class HlmDropdownMenuLabel {
+	public readonly inset = input<boolean, unknown>(false, { transform: booleanAttribute });
+
+	constructor() {
+		classes(() => 'spartan-dropdown-menu-label block');
+	}
+}
+
+@Directive({
+	selector: '[hlmDropdownMenuSeparator],hlm-dropdown-menu-separator',
+	exportAs: 'hlmDropdownMenuSeparator',
+	hostDirectives: [BrnMenuSeparator],
+	host: { 'data-slot': 'dropdown-menu-separator' },
+})
+export class HlmDropdownMenuSeparator {
+	constructor() {
+		classes(() => 'spartan-dropdown-menu-separator block');
+	}
+}
+
+@Directive({
+	selector: '[hlmDropdownMenuShortcut],hlm-dropdown-menu-shortcut',
+	exportAs: 'hlmDropdownMenuShortcut',
+	host: { 'data-slot': 'dropdown-menu-shortcut' },
+})
+export class HlmDropdownMenuShortcut {
+	constructor() {
+		classes(() => 'spartan-dropdown-menu-shortcut');
+	}
+}

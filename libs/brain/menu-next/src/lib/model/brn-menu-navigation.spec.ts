@@ -1,0 +1,74 @@
+import { type BrnMenuKeyContext, brnMenuKeyAction, brnMenuNextIndex } from './brn-menu-navigation';
+
+const vertical: BrnMenuKeyContext = { orientation: 'vertical', parentOrientation: null, rtl: false };
+
+describe('brnMenuNextIndex', () => {
+	it('moves to the next and the previous item', () => {
+		expect(brnMenuNextIndex(3, 0, 'next', true)).toBe(1);
+		expect(brnMenuNextIndex(3, 1, 'previous', true)).toBe(0);
+	});
+
+	it('wraps around at both ends when looping', () => {
+		expect(brnMenuNextIndex(3, 2, 'next', true)).toBe(0);
+		expect(brnMenuNextIndex(3, 0, 'previous', true)).toBe(2);
+	});
+
+	it('stays at the ends when not looping', () => {
+		expect(brnMenuNextIndex(3, 2, 'next', false)).toBe(2);
+		expect(brnMenuNextIndex(3, 0, 'previous', false)).toBe(0);
+	});
+
+	it('enters the list at the start with next and at the end with previous when nothing is highlighted', () => {
+		expect(brnMenuNextIndex(3, -1, 'next', false)).toBe(0);
+		expect(brnMenuNextIndex(3, -1, 'previous', false)).toBe(2);
+	});
+
+	it('jumps to the first and the last item', () => {
+		expect(brnMenuNextIndex(4, 2, 'first', true)).toBe(0);
+		expect(brnMenuNextIndex(4, 1, 'last', true)).toBe(3);
+	});
+
+	it('has nothing to move to in an empty list', () => {
+		expect(brnMenuNextIndex(0, -1, 'next', true)).toBe(-1);
+		expect(brnMenuNextIndex(0, -1, 'last', true)).toBe(-1);
+	});
+});
+
+describe('brnMenuKeyAction', () => {
+	it('uses the up and down arrows in a vertical menu, Home and End everywhere', () => {
+		expect(brnMenuKeyAction('ArrowDown', false, vertical)).toBe('next');
+		expect(brnMenuKeyAction('ArrowUp', false, vertical)).toBe('previous');
+		expect(brnMenuKeyAction('Home', false, vertical)).toBe('first');
+		expect(brnMenuKeyAction('End', false, vertical)).toBe('last');
+		expect(brnMenuKeyAction('ArrowRight', false, vertical)).toBeNull();
+	});
+
+	it('uses the left and right arrows in a horizontal menu, swapped in rtl', () => {
+		const horizontal: BrnMenuKeyContext = { ...vertical, orientation: 'horizontal' };
+		expect(brnMenuKeyAction('ArrowRight', false, horizontal)).toBe('next');
+		expect(brnMenuKeyAction('ArrowLeft', false, horizontal)).toBe('previous');
+		expect(brnMenuKeyAction('ArrowLeft', false, { ...horizontal, rtl: true })).toBe('next');
+		expect(brnMenuKeyAction('ArrowDown', false, horizontal)).toBeNull();
+	});
+
+	it.each([
+		{ orientation: 'vertical', rtl: false, open: 'ArrowRight', close: 'ArrowLeft' },
+		{ orientation: 'vertical', rtl: true, open: 'ArrowLeft', close: 'ArrowRight' },
+		{ orientation: 'horizontal', rtl: false, open: 'ArrowDown', close: 'ArrowUp' },
+		{ orientation: 'horizontal', rtl: true, open: 'ArrowDown', close: 'ArrowUp' },
+	] as const)(
+		'opens a submenu of a $orientation menu (rtl: $rtl) with $open and closes it with $close',
+		({ orientation, rtl, open, close }) => {
+			expect(brnMenuKeyAction(open, true, { orientation, parentOrientation: null, rtl })).toBe('open-submenu');
+			expect(brnMenuKeyAction(close, false, { orientation: 'vertical', parentOrientation: orientation, rtl })).toBe(
+				orientation === 'horizontal' ? 'previous' : 'close-submenu',
+			);
+		},
+	);
+
+	it('opens a submenu only from a submenu trigger and closes only a submenu', () => {
+		expect(brnMenuKeyAction('ArrowRight', false, vertical)).toBeNull();
+		expect(brnMenuKeyAction('ArrowLeft', false, vertical)).toBeNull();
+		expect(brnMenuKeyAction('ArrowLeft', false, { ...vertical, parentOrientation: 'vertical' })).toBe('close-submenu');
+	});
+});

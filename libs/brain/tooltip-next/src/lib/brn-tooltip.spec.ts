@@ -38,6 +38,13 @@ function get(id: string): HTMLElement {
 	return element;
 }
 
+async function parkPointer(): Promise<void> {
+	const corner = document.body.appendChild(document.createElement('div'));
+	corner.style.cssText = 'position: fixed; right: 0; bottom: 0; width: 4px; height: 4px;';
+	await userEvent.hover(corner);
+	corner.remove();
+}
+
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 async function settle(fixture: ComponentFixture<unknown>, ms = 0): Promise<void> {
@@ -72,8 +79,9 @@ describe('BrnTooltip', () => {
 		await settle(fixture);
 	});
 
-	afterEach(() => {
+	afterEach(async () => {
 		fixture.destroy();
+		await parkPointer();
 	});
 
 	it('opens above the trigger after the delay and describes it [tt-4, tt-12, tt-113, tt-132, tt-174, ngtt-1, ngtt-2, ngtt-4, ngtt-9, ngtt-13, ngtt-73, ngtt-75]', async () => {

@@ -102,7 +102,9 @@ export function brnFloatMiddleware(options: BrnFloatOptions, arrowElement: HTMLE
 		...(flipSide || flipAlign
 			? [flip({ mainAxis: flipSide, crossAxis: flipAlign ? 'alignment' : false, padding })]
 			: []),
-		...(options.alignCollision === 'none' ? [] : [shift({ padding, limiter: limitShift() })]),
+		...(options.alignCollision === 'none'
+			? []
+			: [shift({ padding, limiter: limitShift({ offset: -Math.abs(options.alignOffset) }) })]),
 		...(arrowElement === null ? [] : [arrow({ element: arrowElement, padding: ARROW_PADDING })]),
 		size({ padding, apply: writeSizes(options.sideOffset) }),
 		hide({ padding }),

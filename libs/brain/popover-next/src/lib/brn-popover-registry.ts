@@ -1,5 +1,6 @@
 import { type Signal, computed, signal } from '@angular/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
+import type { BrnAnchor } from './brn-popover-virtual-anchor';
 import type { BrnTriggerId } from './model/brn-popover-model';
 
 export interface BrnPopoverPortalRef {
@@ -16,6 +17,7 @@ export class BrnPopoverRegistry {
 	private readonly _arrow = signal<HTMLElement | null>(null);
 	private _portal: BrnPopoverPortalRef | null = null;
 
+	public readonly anchor = signal<BrnAnchor | null>(null);
 	public readonly content = this._content.asReadonly();
 	public readonly ownContentId = computed(() => this._contentId()?.());
 	public readonly arrow = this._arrow.asReadonly();

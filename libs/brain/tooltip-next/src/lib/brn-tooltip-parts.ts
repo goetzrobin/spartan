@@ -1,5 +1,6 @@
 import { Directive, ElementRef, type OnDestroy, inject, input } from '@angular/core';
 import { BrnPopover, BrnPopoverArrow, BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { brnTooltipOf } from './brn-tooltip';
 
 function injectTooltip(part: string): BrnPopover {
 	const popover = inject(BrnPopover, { optional: true });
@@ -17,12 +18,15 @@ function injectTooltip(part: string): BrnPopover {
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
+		'[attr.data-instant]': '_tooltip?.instant() ?? null',
+		'[style.pointer-events]': '_tooltip?.inert() ? "none" : null',
 		'(pointerenter)': 'onPointerEnter()',
 		'(pointerleave)': 'onPointerLeave($event)',
 	},
 })
 export class BrnTooltipContent implements OnDestroy {
 	protected readonly _popover = injectTooltip('brnTooltipContent');
+	protected readonly _tooltip = brnTooltipOf(this._popover);
 	public readonly id = input<string | undefined>(undefined);
 	private readonly _unregister = this._popover.parts.registerContent(
 		inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
@@ -34,12 +38,11 @@ export class BrnTooltipContent implements OnDestroy {
 	}
 
 	protected onPointerEnter(): void {
-		this._popover.hover.popupEntered();
+		this._tooltip?.enterContent();
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
-		if (event.pointerType !== 'mouse') return;
-		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
+		if (event.pointerType === 'mouse') this._tooltip?.leaveContent(event);
 	}
 }
 

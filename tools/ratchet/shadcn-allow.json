@@ -20,11 +20,75 @@
 	"command-shortcut-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
+	"context-menu-checkbox-item": {
+		"onlyInHelm": ["group/context-menu-checkbox", "w-full"],
+		"onlyInShadcn": [],
+		"reason": "The item can be a custom element or a button, so it takes the full width of the menu. The group name lets the indicator read the checked state."
+	},
+	"context-menu-content": {
+		"onlyInHelm": ["block", "data-anchor-hidden:invisible", "data-anchor-hidden:transition-none"],
+		"onlyInShadcn": [],
+		"reason": "The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
 	"context-menu-content-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
+	"context-menu-item": {
+		"onlyInHelm": ["w-full"],
+		"onlyInShadcn": [],
+		"reason": "The item can be a custom element or a button, so it takes the full width of the menu."
+	},
+	"context-menu-item-indicator": {
+		"onlyInHelm": [
+			"group-data-checked/context-menu-checkbox:opacity-100",
+			"group-data-checked/context-menu-radio:opacity-100",
+			"opacity-0"
+		],
+		"onlyInShadcn": [],
+		"reason": "The indicator is always rendered and shown through the checked state of its item, as in the current helm menu; shadcn mounts it only when checked."
+	},
+	"context-menu-label": {
+		"onlyInHelm": ["block"],
+		"onlyInShadcn": [],
+		"reason": "The label can be a custom element, which is inline by default."
+	},
+	"context-menu-radio-item": {
+		"onlyInHelm": ["group/context-menu-radio", "w-full"],
+		"onlyInShadcn": [],
+		"reason": "The item can be a custom element or a button, so it takes the full width of the menu. The group name lets the indicator read the checked state."
+	},
+	"context-menu-separator": {
+		"onlyInHelm": ["block"],
+		"onlyInShadcn": [],
+		"reason": "The separator can be a custom element, which is inline by default."
+	},
+	"context-menu-sub-content": {
+		"onlyInHelm": [
+			"block",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"origin-(--transform-origin)",
+			"outline-none",
+			"overflow-x-hidden",
+			"overflow-y-auto",
+			"z-50"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes the sub content with the content classes; helm has a separate directive, so it repeats them. The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
 	"context-menu-sub-content-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"context-menu-sub-trigger": {
+		"onlyInHelm": [
+			"data-disabled:opacity-50",
+			"data-disabled:pointer-events-none",
+			"data-popup-open:bg-accent",
+			"data-popup-open:text-accent-foreground",
+			"w-full"
+		],
+		"onlyInShadcn": [],
+		"reason": "The submenu trigger marks its open state with data-popup-open, as Base UI does, and can be disabled like any item."
 	},
 	"dialog-content-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
@@ -32,8 +96,27 @@
 	"dialog-overlay-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
+	"dropdown-menu-content": {
+		"onlyInHelm": ["block", "data-anchor-hidden:invisible", "data-anchor-hidden:transition-none"],
+		"onlyInShadcn": [],
+		"reason": "The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
+	},
 	"dropdown-menu-content-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
+	},
+	"dropdown-menu-sub-content": {
+		"onlyInHelm": [
+			"block",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"origin-(--transform-origin)",
+			"outline-none",
+			"overflow-x-hidden",
+			"overflow-y-auto",
+			"z-50"
+		],
+		"onlyInShadcn": [],
+		"reason": "shadcn composes the sub content with the content classes; helm has a separate directive, so it repeats them. The content can be a custom element, which is inline by default. Hides the menu at once while its trigger is clipped or removed; shadcn has no such state."
 	},
 	"dropdown-menu-sub-content-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"

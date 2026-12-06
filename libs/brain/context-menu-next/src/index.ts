@@ -1,0 +1,40 @@
+import {
+	BrnMenuArrow,
+	BrnMenuCheckboxItem,
+	BrnMenuCheckboxItemIndicator,
+	BrnMenuContent,
+	BrnMenuGroup,
+	BrnMenuGroupLabel,
+	BrnMenuItem,
+	BrnMenuPortal,
+	BrnMenuRadioGroup,
+	BrnMenuRadioItem,
+	BrnMenuRadioItemIndicator,
+	BrnMenuSeparator,
+	BrnSubmenu,
+	BrnSubmenuTrigger,
+} from '@spartan-ng/brain/menu-next';
+import { BrnContextMenu } from './lib/brn-context-menu';
+import { BrnContextMenuTrigger } from './lib/brn-context-menu-trigger';
+
+export { BrnContextMenu } from './lib/brn-context-menu';
+export { BrnContextMenuTrigger } from './lib/brn-context-menu-trigger';
+
+export const BrnContextMenuImports = [
+	BrnContextMenu,
+	BrnContextMenuTrigger,
+	BrnSubmenu,
+	BrnSubmenuTrigger,
+	BrnMenuPortal,
+	BrnMenuContent,
+	BrnMenuArrow,
+	BrnMenuItem,
+	BrnMenuCheckboxItem,
+	BrnMenuCheckboxItemIndicator,
+	BrnMenuRadioGroup,
+	BrnMenuRadioItem,
+	BrnMenuRadioItemIndicator,
+	BrnMenuGroup,
+	BrnMenuGroupLabel,
+	BrnMenuSeparator,
+] as const;

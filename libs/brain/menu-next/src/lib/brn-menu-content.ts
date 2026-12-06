@@ -1,0 +1,96 @@
+import { Directive, ElementRef, Injector, type OnDestroy, computed, inject, input } from '@angular/core';
+import { BrnPopoverArrow, BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnMenuState } from './brn-menu-state';
+import { brnMenuKeyAction } from './model/brn-menu-navigation';
+import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
+
+@Directive({
+	selector: '[brnMenuContent]',
+	exportAs: 'brnMenuContent',
+	host: {
+		role: 'menu',
+		tabindex: '-1',
+		'[id]': '_menu.popover.contentId()',
+		'[attr.dir]': '_menu.direction()',
+		'[attr.aria-labelledby]': '_labelledBy()',
+		'[attr.aria-orientation]': '_menu.orientation() === "horizontal" ? "horizontal" : null',
+		'[attr.data-orientation]': '_menu.orientation()',
+		'[attr.data-nested]': '_menu.parent === null ? null : ""',
+		'[attr.data-open]': '_menu.popover.isOpen() ? "" : null',
+		'[attr.data-closed]': '_menu.popover.isOpen() ? null : ""',
+		'[attr.data-starting-style]': '_menu.popover.startingStyle() ? "" : null',
+		'[attr.data-ending-style]': '_menu.popover.endingStyle() ? "" : null',
+		'(keydown)': 'onKeyDown($event)',
+		'(pointerleave)': 'onPointerLeave()',
+	},
+})
+export class BrnMenuContent implements OnDestroy {
+	public readonly id = input<string | undefined>(undefined);
+
+	protected readonly _menu = inject(BrnMenuState);
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _injector = inject(Injector);
+	private readonly _unregister = this._menu.popover.parts.registerContent(this._element, this.id);
+
+	protected readonly _labelledBy = computed(() => {
+		const state = this._menu.popover.api.state();
+		return state.kind === 'open' ? state.owner.trigger : null;
+	});
+
+	constructor() {
+		this._menu.content.set(this._element);
+		this._menu.contentCreated(this._injector);
+	}
+
+	ngOnDestroy(): void {
+		this._unregister();
+		this._menu.endGrace();
+		if (this._menu.content() === this._element) this._menu.content.set(null);
+	}
+
+	protected onPointerLeave(): void {
+		this._menu.endGrace();
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.defaultPrevented) return;
+		if (event.key === 'Tab') {
+			event.preventDefault();
+			this._menu.tabOut(event.shiftKey);
+			return;
+		}
+		const submenu = this._menu.highlighted()?.submenu() ?? null;
+		const action = brnMenuKeyAction(event.key, submenu !== null, {
+			orientation: this._menu.orientation(),
+			parentOrientation: this._menu.parent?.orientation() ?? null,
+			rtl: this._menu.direction() === 'rtl',
+		});
+		if (action === null) {
+			this._type(event);
+			return;
+		}
+		event.preventDefault();
+		if (action === 'open-submenu') submenu?.open('first');
+		else if (action === 'close-submenu') this._menu.closeSelf();
+		else this._menu.move(action);
+	}
+
+	private _type(event: KeyboardEvent): void {
+		if (!brnIsTypeaheadKey(event) || (event.key === ' ' && !this._menu.isTyping())) return;
+		event.preventDefault();
+		this._menu.type(event.key);
+	}
+}
+
+@Directive({
+	selector: '[brnMenuPortal]',
+	hostDirectives: [{ directive: BrnPopoverPortal, inputs: ['brnPopoverPortalContext: brnMenuPortalContext'] }],
+})
+export class BrnMenuPortal {}
+
+@Directive({
+	selector: '[brnMenuArrow]',
+	exportAs: 'brnMenuArrow',
+	hostDirectives: [BrnPopoverArrow],
+})
+export class BrnMenuArrow {}
