@@ -1,4 +1,4 @@
-import { type BrnHoverCard } from '@spartan-ng/brain/hover-card-next';
+import { type BrnHoverCard, createBrnHoverCardHandle } from '@spartan-ng/brain/hover-card-next';
 import { HlmHoverCard, HlmHoverCardImports } from '@spartan-ng/helm/hover-card-next';
 import { defineStories, type Story } from '../src/story';
 
@@ -98,6 +98,58 @@ export const Delays: Story<BrnHoverCard> = {
       <hlm-hover-card>
         ${link('slow-link', 'One second', `[delay]='1000' [closeDelay]='1000'`)}
         ${card('slow-card', 'delay and closeDelay are 1000.')}
+      </hlm-hover-card>
+    </div>
+    `,
+	}),
+};
+
+/** A card inside a card. The outer card stays open while the pointer is in the inner one. */
+export const Nested: Story<BrnHoverCard> = {
+	render: () => ({
+		template: `
+    <div class='flex justify-center py-40'>
+      <hlm-hover-card>
+        ${link('outer-link', 'Team', `[delay]='0' [closeDelay]='200'`)}
+        <hlm-hover-card-content id='outer-card' class='w-56' *hlmHoverCardPortal>
+          <h4 class='text-sm font-semibold'>The team</h4>
+          <hlm-hover-card side='right' [sideOffset]='16'>
+            ${link('inner-link', 'A member', `[delay]='0' [closeDelay]='200'`)}
+            ${card('inner-card', 'Opened from inside the first card.')}
+          </hlm-hover-card>
+        </hlm-hover-card-content>
+      </hlm-hover-card>
+    </div>
+    `,
+	}),
+};
+
+/** Two links share one card through a handle. The card moves at once, whatever the delay of the second link. */
+export const SharedCard: Story<BrnHoverCard> = {
+	render: () => ({
+		props: { people: createBrnHoverCardHandle<string>() },
+		template: `
+    <div class='flex justify-center gap-40 py-40'>
+      <a id='ada-link' href='#ada' class='text-sm font-medium underline underline-offset-4' hlmHoverCardTrigger [handle]='people' payload='Ada' [delay]='0'>Ada</a>
+      <a id='bo-link' href='#bo' class='text-sm font-medium underline underline-offset-4' hlmHoverCardTrigger [handle]='people' payload='Bo' [delay]='5000'>Bo</a>
+    </div>
+    <hlm-hover-card [handle]='people'>
+      <hlm-hover-card-content id='shared-card' class='w-56' *hlmHoverCardPortal='let person; handle: people'>
+        <h4 class='text-sm font-semibold'>{{ person.payload }}</h4>
+      </hlm-hover-card-content>
+    </hlm-hover-card>
+    `,
+	}),
+};
+
+/** A disabled link shows no card. */
+export const Disabled: Story<BrnHoverCard> = {
+	render: () => ({
+		template: `
+    <div class='flex justify-center py-40'>
+      <hlm-hover-card>
+        ${link('disabled-link', 'Disabled', `disabled [delay]='0'`)}
+        ${card('disabled-card', 'Never shown.')}
       </hlm-hover-card>
     </div>
     `,

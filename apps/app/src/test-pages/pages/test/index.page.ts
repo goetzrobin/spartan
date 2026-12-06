@@ -395,7 +395,10 @@ export const routeMeta: RouteMeta = {
 						<li><a class="underline" href="/test/hover-card-next/alignment">hover-card-next--alignment</a></li>
 						<li><a class="underline" href="/test/hover-card-next/default">hover-card-next--default</a></li>
 						<li><a class="underline" href="/test/hover-card-next/delays">hover-card-next--delays</a></li>
+						<li><a class="underline" href="/test/hover-card-next/disabled">hover-card-next--disabled</a></li>
 						<li><a class="underline" href="/test/hover-card-next/gap">hover-card-next--gap</a></li>
+						<li><a class="underline" href="/test/hover-card-next/nested">hover-card-next--nested</a></li>
+						<li><a class="underline" href="/test/hover-card-next/shared-card">hover-card-next--shared-card</a></li>
 						<li><a class="underline" href="/test/hover-card-next/sides">hover-card-next--sides</a></li>
 					</ul>
 				</section>
