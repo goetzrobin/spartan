@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular/core';
+import { Directive, booleanAttribute, effect, inject, input, untracked } from '@angular/core';
 import { BRN_POPOVER_MODAL, BrnPopover, injectBrnPopover } from '@spartan-ng/brain/popover-next';
 import { BrnMenuState } from './brn-menu-state';
 import type { BrnMenuOrientation } from './model/brn-menu-navigation';
@@ -74,7 +74,13 @@ export class BrnSubmenu {
 		this._state.configure(this);
 		const parent = inject(BrnMenuState, { skipSelf: true, optional: true });
 		if (parent === null) throw new Error('BrnMenu: brnSubmenu must be placed inside the content of a menu.');
-		inject(DestroyRef).onDestroy(this._state.attach(parent));
+		this._state.attach(parent);
+		effect(() => {
+			const release = parent.childRelease();
+			untracked(() => {
+				this._state.followParent(release);
+			});
+		});
 		injectBrnPopover(
 			{ side: () => (parent.direction() === 'rtl' ? 'left' : 'right'), align: () => 'start' },
 			{ name: 'brnSubmenu' },

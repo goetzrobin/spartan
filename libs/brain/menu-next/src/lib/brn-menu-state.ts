@@ -31,6 +31,11 @@ export interface BrnMenuOptions {
 	highlightItemOnHover(): boolean;
 }
 
+export interface BrnMenuRelease {
+	readonly keep: BrnMenuState | null;
+	readonly timing: 'close-delay' | 'now';
+}
+
 interface BrnMenuGrace {
 	readonly polygon: readonly BrnPoint[];
 	readonly side: BrnPolygonSide;
@@ -51,9 +56,9 @@ export class BrnMenuState {
 	public readonly direction = signal<'ltr' | 'rtl'>('ltr');
 	public readonly highlighted = signal<BrnMenuItemRef | null>(null);
 	public readonly content = signal<HTMLElement | null>(null);
+	public readonly childRelease = signal<BrnMenuRelease | null>(null);
 	public parent: BrnMenuState | null = null;
 	private _items: BrnMenuItemRef[] = [];
-	private readonly _children = new Set<BrnMenuState>();
 	private _typeahead: BrnTypeaheadState = BRN_TYPEAHEAD_IDLE;
 	private _pendingHighlight: 'first' | 'last' | 'none' | null = null;
 	private _grace: BrnMenuGrace | null = null;
@@ -87,12 +92,8 @@ export class BrnMenuState {
 		return this.parent?.root() ?? this;
 	}
 
-	public attach(parent: BrnMenuState): () => void {
+	public attach(parent: BrnMenuState): void {
 		this.parent = parent;
-		parent._children.add(this);
-		return () => {
-			parent._children.delete(this);
-		};
 	}
 
 	public register(item: BrnMenuItemRef): () => void {
@@ -114,9 +115,7 @@ export class BrnMenuState {
 
 	public setHighlighted(item: BrnMenuItemRef): void {
 		this.highlighted.set(item);
-		for (const child of this._children) {
-			if (item.submenu()?.state !== child) child.closeFromParent();
-		}
+		this.childRelease.set({ keep: item.submenu()?.state ?? null, timing: 'close-delay' });
 	}
 
 	public clearHighlighted(item: BrnMenuItemRef): void {
@@ -191,12 +190,13 @@ export class BrnMenuState {
 	}
 
 	public closeChildren(): void {
-		for (const child of this._children) child.closeFromParent(0);
+		this.childRelease.set({ keep: null, timing: 'now' });
 	}
 
-	public closeFromParent(delay = this.closeDelay()): void {
+	public followParent(release: BrnMenuRelease | null): void {
+		if (release === null || release.keep === this) return;
 		this.closeChildren();
-		this.popover.send({ type: 'parent-released', closeDelay: delay });
+		this.popover.send({ type: 'parent-released', closeDelay: release.timing === 'now' ? 0 : this.closeDelay() });
 	}
 
 	public closeSelf(): void {
