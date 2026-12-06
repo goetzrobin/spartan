@@ -71,8 +71,8 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "opens at the pointer on a right click and blocks the native menu".
 3. `ctx-15` **adds open state attributes** (browser; gap)
    Missing: no context menu test for this yet.
-4. `ctx-16` **should call onOpenChange when menu is opened via right click** (browser; gap)
-   Missing: no context menu test for this yet.
+4. `ctx-16` **should call onOpenChange when menu is opened via right click** (browser; covered)
+   brain: "closes on Escape and returns focus to the area it was opened from".
 5. `ctx-17` **does not cancel opening menu on mouseup after mousedown outside before 500ms** (browser; missing feature)
    Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
 6. `ctx-18` **cancels opening menu on mouseup after mousedown outside after 500ms** (browser; missing feature)
@@ -136,8 +136,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `ngctx-4` **opens on right-click with role="menu"** (browser; covered)
    brain: "opens at the pointer on a right click and blocks the native menu".
-2. `ngctx-5` **renders items with role="menuitem"** (browser; gap)
-   Missing: no context menu test for this yet.
+2. `ngctx-5` **renders items with role="menuitem"** (browser; covered)
+   brain: "gives its items the menu roles and states".
 3. `ngctx-6` **prevents the native context menu** (browser; covered)
    brain: "opens at the pointer on a right click and blocks the native menu".
 4. `ngctx-7` **traps focus in the menu and marks the trigger open** (browser; gap)
@@ -157,8 +157,8 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: no context menu test for this yet.
 3. `ngctx-13` **returns focus to the area on Escape** (browser; covered)
    brain: "closes on Escape and returns focus to the area it was opened from".
-4. `ngctx-14` **returns focus to the area when an item is selected with the keyboard** (browser; gap)
-   Missing: no context menu test for this yet.
+4. `ngctx-14` **returns focus to the area when an item is selected with the keyboard** (browser; covered)
+   brain: "activates the highlighted item with Enter, closes and returns focus to the area".
 5. `ngctx-15` **returns focus to the focusable area it was right-clicked on** (browser; gap)
    Missing: no context menu test for this yet.
 6. `ngctx-16` **leaves focus on the control an outside click lands on** (browser; gap)
@@ -203,10 +203,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 10. `ngctx-32` **should render context menu with role="menu"** (browser; covered)
     brain: "is a menu without a trigger name, focused itself, with nothing highlighted".
-11. `ngctx-33` **should render menu items with role="menuitem"** (browser; gap)
-    Missing: no context menu test for this yet.
-12. `ngctx-34` **should set role="menuitemcheckbox" and aria-checked on checkbox items** (browser; gap)
-    Missing: no context menu test for this yet.
+11. `ngctx-33` **should render menu items with role="menuitem"** (browser; covered)
+    brain: "gives its items the menu roles and states".
+12. `ngctx-34` **should set role="menuitemcheckbox" and aria-checked on checkbox items** (browser; covered)
+    brain: "gives its items the menu roles and states".
 13. `ngctx-35` **should set role="menuitemradio" and aria-checked on radio items** (browser; gap)
     Missing: no context menu test for this yet.
 14. `ngctx-36` **should render radio group with role="group"** (browser; gap)
@@ -215,40 +215,40 @@ A family (`describe.for`, `it.each`) is one line.
     Missing: no context menu test for this yet.
 16. `ngctx-38` **should set data-open on trigger when menu is open** (browser; gap)
     Missing: no context menu test for this yet.
-17. `ngctx-39` **should set aria-haspopup on submenu trigger** (browser; gap)
-    Missing: no context menu test for this yet.
-18. `ngctx-40` **should set aria-expanded on submenu trigger** (browser; gap)
-    Missing: no context menu test for this yet.
+17. `ngctx-39` **should set aria-haspopup on submenu trigger** (browser; covered)
+    brain: "gives its items the menu roles and states".
+18. `ngctx-40` **should set aria-expanded on submenu trigger** (browser; covered)
+    brain: "gives its items the menu roles and states".
 
 ### NgpContextMenuTrigger › Keyboard navigation
 
 19. `ngctx-41` **should focus first menu item when context menu opens** (browser; gap)
     Missing: no context menu test for this yet.
-20. `ngctx-42` **should move focus down with ArrowDown** (browser; gap)
-    Missing: no context menu test for this yet.
-21. `ngctx-43` **should move focus up with ArrowUp** (browser; gap)
-    Missing: no context menu test for this yet.
-22. `ngctx-44` **should wrap focus at the end** (browser; gap)
-    Missing: no context menu test for this yet.
+20. `ngctx-42` **should move focus down with ArrowDown** (browser; covered)
+    brain: "moves through the items with the arrow keys, Home and End, and wraps".
+21. `ngctx-43` **should move focus up with ArrowUp** (browser; covered)
+    brain: "moves through the items with the arrow keys, Home and End, and wraps".
+22. `ngctx-44` **should wrap focus at the end** (browser; covered)
+    brain: "moves through the items with the arrow keys, Home and End, and wraps".
 23. `ngctx-45` **should skip disabled items during keyboard navigation** (browser; gap)
     Missing: no context menu test for this yet.
-24. `ngctx-46` **should activate item and close menu on Enter key** (browser; gap)
-    Missing: no context menu test for this yet.
-25. `ngctx-47` **should move focus to first item on Home key** (browser; gap)
-    Missing: no context menu test for this yet.
-26. `ngctx-48` **should move focus to last item on End key** (browser; gap)
-    Missing: no context menu test for this yet.
-27. `ngctx-49` **should open submenu with ArrowRight** (browser; gap)
-    Missing: no context menu test for this yet.
-28. `ngctx-50` **should close submenu with ArrowLeft** (browser; gap)
-    Missing: no context menu test for this yet.
+24. `ngctx-46` **should activate item and close menu on Enter key** (browser; covered)
+    brain: "activates the highlighted item with Enter, closes and returns focus to the area".
+25. `ngctx-47` **should move focus to first item on Home key** (browser; covered)
+    brain: "moves through the items with the arrow keys, Home and End, and wraps".
+26. `ngctx-48` **should move focus to last item on End key** (browser; covered)
+    brain: "moves through the items with the arrow keys, Home and End, and wraps".
+27. `ngctx-49` **should open submenu with ArrowRight** (browser; covered)
+    brain: "keeps the menu behaviour: arrow keys, checkbox items and submenus".
+28. `ngctx-50` **should close submenu with ArrowLeft** (browser; covered)
+    brain: "keeps the menu behaviour: arrow keys, checkbox items and submenus".
 
 ### NgpContextMenuTrigger › Checkbox items
 
-29. `ngctx-51` **should toggle checkbox item on click** (browser; gap)
-    Missing: no context menu test for this yet.
-30. `ngctx-52` **should not close menu when checkbox item is clicked** (browser; gap)
-    Missing: no context menu test for this yet.
+29. `ngctx-51` **should toggle checkbox item on click** (browser; covered)
+    brain: "toggles a checkbox item on a click and stays open".
+30. `ngctx-52` **should not close menu when checkbox item is clicked** (browser; covered)
+    brain: "toggles a checkbox item on a click and stays open".
 31. `ngctx-53` **should show indicator with data-checked when checkbox is checked** (browser; gap)
     Missing: no context menu test for this yet.
 

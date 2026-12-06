@@ -109,7 +109,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('print');
 		});
 
-		it('describes the submenu on its trigger [ngmenu-209, ngmenu-210, ngmenu-211]', async () => {
+		it('describes the submenu on its trigger [ngmenu-22, ngmenu-209, ngmenu-210, ngmenu-211]', async () => {
 			await openRoot();
 			const share = get('share');
 			expect(share.getAttribute('role')).toBe('menuitem');
@@ -122,6 +122,14 @@ describe('BrnSubmenu', () => {
 			expect(get('share-menu').getAttribute('role')).toBe('menu');
 			expect(get('share-menu').getAttribute('aria-labelledby')).toBe(share.id);
 			expect(get('share-menu').hasAttribute('data-nested')).toBe(true);
+		});
+
+		it('opens at once on hover when the delay is zero [menu-69]', async () => {
+			host.delay.set(0);
+			await openRoot();
+			hover(get('share'));
+			await settle(fixture);
+			expect(get('share-menu').hasAttribute('data-open')).toBe(true);
 		});
 
 		it('places the submenu beside its trigger, aligned with its top', async () => {
@@ -291,6 +299,18 @@ describe('BrnSubmenu', () => {
 			await press('{ArrowRight}');
 			expect(find('share-menu')).toBeNull();
 			expect(focused()).toBe('share');
+		});
+	});
+
+	describe('typing', () => {
+		it('highlights a submenu trigger by its first letter without opening it, and Space while typing does not open it either [menu-25, ngmenu-265]', async () => {
+			await openRoot();
+			await press('s');
+			expect(focused()).toBe('share');
+			expect(find('share-menu')).toBeNull();
+			await press(' ');
+			expect(focused()).toBe('share');
+			expect(find('share-menu')).toBeNull();
 		});
 	});
 

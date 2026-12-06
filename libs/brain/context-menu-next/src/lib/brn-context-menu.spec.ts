@@ -219,7 +219,7 @@ describe('BrnContextMenu', () => {
 		expect(find('menu')).toBeNull();
 	});
 
-	it('closes on Escape and returns focus to the area it was opened from [ngctx-9, ngctx-13, ngctx-25]', async () => {
+	it('closes on Escape and returns focus to the area it was opened from [ctx-16, ngctx-9, ngctx-13, ngctx-25]', async () => {
 		get('area').focus();
 		await rightClick(200, 150);
 		await userEvent.keyboard('{Escape}');
@@ -274,7 +274,57 @@ describe('BrnContextMenu', () => {
 		expect(find('menu')).toBeNull();
 	});
 
-	it('keeps the menu behaviour: arrow keys, checkbox items and submenus [ngctx-31]', async () => {
+	it('gives its items the menu roles and states [ngctx-5, ngctx-33, ngctx-34, ngctx-39, ngctx-40]', async () => {
+		await rightClick(200, 150);
+		expect(get('cut').getAttribute('role')).toBe('menuitem');
+		expect(get('wrap').getAttribute('role')).toBe('menuitemcheckbox');
+		expect(get('wrap').getAttribute('aria-checked')).toBe('false');
+		expect(get('more').getAttribute('aria-haspopup')).toBe('menu');
+		expect(get('more').getAttribute('aria-expanded')).toBe('false');
+		get('more').focus();
+		await userEvent.keyboard('{ArrowRight}');
+		await settle(fixture);
+		expect(get('more').getAttribute('aria-expanded')).toBe('true');
+	});
+
+	it('moves through the items with the arrow keys, Home and End, and wraps [ngctx-42, ngctx-43, ngctx-44, ngctx-47, ngctx-48]', async () => {
+		await rightClick(200, 150);
+		await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+		await settle(fixture);
+		expect(focused()).toBe('copy');
+		await userEvent.keyboard('{ArrowUp}');
+		await settle(fixture);
+		expect(focused()).toBe('cut');
+		await userEvent.keyboard('{End}');
+		await settle(fixture);
+		expect(focused()).toBe('more');
+		await userEvent.keyboard('{ArrowDown}');
+		await settle(fixture);
+		expect(focused()).toBe('cut');
+		await userEvent.keyboard('{ArrowDown}{Home}');
+		await settle(fixture);
+		expect(focused()).toBe('cut');
+	});
+
+	it('activates the highlighted item with Enter, closes and returns focus to the area [ngctx-14, ngctx-46]', async () => {
+		get('area').focus();
+		await rightClick(200, 150);
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+		await settle(fixture, 30);
+		expect(host.clicks).toEqual(['cut']);
+		expect(find('menu')).toBeNull();
+		expect(focused()).toBe('area');
+	});
+
+	it('toggles a checkbox item on a click and stays open [ngctx-51, ngctx-52]', async () => {
+		await rightClick(200, 150);
+		await userEvent.click(get('wrap'));
+		await settle(fixture);
+		expect(get('wrap').getAttribute('aria-checked')).toBe('true');
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+	});
+
+	it('keeps the menu behaviour: arrow keys, checkbox items and submenus [ngctx-31, ngctx-49, ngctx-50]', async () => {
 		await rightClick(200, 150);
 		await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
 		await settle(fixture);

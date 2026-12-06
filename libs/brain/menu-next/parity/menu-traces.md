@@ -59,8 +59,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 11. `menu-11` **changes the highlighted item using the arrow keys** (browser; covered)
     brain: "moves the highlight with the arrow keys, disabled items included".
-12. `menu-12` **navigates across grouped items with arrow keys and text** (browser; gap)
-    Missing: no menu test for this yet.
+12. `menu-12` **navigates across grouped items with arrow keys and text** (browser; covered)
+    brain: "moves across grouped items with the arrow keys and with typing".
 13. `menu-13` **closes with a `detail === 0` click event on keyboard item activation** (browser; gap)
     Missing: no menu test for this yet.
 14. `menu-14` **changes the highlighted item using the Home and End keys** (browser; covered)
@@ -74,8 +74,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 17. `menu-17` **changes the highlighted item** (browser; covered)
     brain: "highlights the item that starts with the typed text".
-18. `menu-18` **skips items hidden with CSS in text navigation** (browser; gap)
-    Missing: no menu test for this yet.
+18. `menu-18` **skips items hidden with CSS in text navigation** (browser; covered)
+    brain: "does not find an item hidden with CSS by typing, and stays put when nothing matches".
 19. `menu-19` **skips natively disabled items in text navigation** (browser; gap)
     Missing: no menu test for this yet.
 20. `menu-20` **changes the highlighted item using text navigation on label prop** (browser; covered)
@@ -88,8 +88,8 @@ A family (`describe.for`, `it.each`) is one line.
     Missing: no menu test for this yet.
 24. `menu-24` **does not trigger the onClick event when Space is pressed during text navigation** (browser; covered)
     brain: "takes a space as text while typing, without activating the item".
-25. `menu-25` **does not open a submenu when pressing Space during a typeahead session** (browser; gap)
-    Missing: no menu test for this yet.
+25. `menu-25` **does not open a submenu when pressing Space during a typeahead session** (browser; covered)
+    submenu: "highlights a submenu trigger by its first letter without opening it, and Space while typing does not open it either".
 26. `menu-26` **opens a focused submenu trigger with Space when not typing** (browser; covered)
     submenu: "opens with the %s key and highlights the first item".
 27. `menu-27` **matches "Item 2" after "Item " currently matches "Item 1"** (unit; covered)
@@ -141,8 +141,8 @@ A family (`describe.for`, `it.each`) is one line.
     brain: "runs the click handler, closes and returns focus to the trigger on a click".
 46. `menu-46` **focuses the trigger after Escape when the closing menu receives mouseleave** (browser; gap)
     Missing: no menu test for this yet.
-47. `menu-47` **focuses the trigger after the menu is closed but not unmounted** (browser; gap)
-    Missing: no menu test for this yet.
+47. `menu-47` **focuses the trigger after the menu is closed but not unmounted** (browser; covered)
+    brain: "highlights the first item when a key opens it, on the first and on a later opening".
 
 ### contained and detached triggers › focus guards
 
@@ -212,8 +212,8 @@ A family (`describe.for`, `it.each`) is one line.
     No `openOnHover` on the root menu trigger yet (the menubar needs it).
 68. `menu-68` **cancels a pending hover open when the `close` action is called** (browser; missing feature)
     No `openOnHover` on the root menu trigger yet (the menubar needs it).
-69. `menu-69` **opens the submenu on hover with zero delay** (browser; gap)
-    Missing: no menu test for this yet.
+69. `menu-69` **opens the submenu on hover with zero delay** (browser; covered)
+    submenu: "opens at once on hover when the delay is zero".
 70. `menu-70` **does not clear body pointer-events styles when closing a scoped submenu** (browser; gap)
     Missing: no menu test for this yet.
 71. `menu-71` **scopes submenu safePolygon pointer events to the parent menu with keepMounted portal** (browser; gap)
@@ -422,8 +422,8 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "toggles a checkbox item on a click and keeps the menu open".
 9. `menu-141` **does not toggle when `onCheckedChange` cancels the event** (browser; gap)
    Missing: no menu test for this yet.
-10. `menu-142` **keeps the state when closed and reopened** (browser; gap)
-    Missing: no menu test for this yet.
+10. `menu-142` **keeps the state when closed and reopened** (browser; covered)
+    brain: "starts from the default, toggles on each click and keeps the state across close and reopen".
 
 ### prop: closeOnClick
 
@@ -1347,10 +1347,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: keepMounted
 
-19. `menu-479` **when keepMounted=true, should keep the content mounted when closed** (browser; gap)
-    Missing: no menu test for this yet.
-20. `menu-480` **when keepMounted=false, should unmount the content when closed** (browser; gap)
-    Missing: no menu test for this yet.
+19. `menu-479` **when keepMounted=true, should keep the content mounted when closed** (browser; covered)
+    brain: "stays in the page while closed".
+20. `menu-480` **when keepMounted=false, should unmount the content when closed** (browser; covered)
+    brain: "starts without a highlight when the pointer reopens it after Escape, and is removed while closed".
 
 ### Menubar parent
 
@@ -1404,8 +1404,8 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "selects a radio item on a click and keeps the menu open".
 7. `menu-497` **does not select when `onValueChange` cancels the event** (browser; gap)
    Missing: no menu test for this yet.
-8. `menu-498` **keeps the state when closed and reopened** (browser; gap)
-   Missing: no menu test for this yet.
+8. `menu-498` **keeps the state when closed and reopened** (browser; covered)
+   brain: "starts from the default, toggles on each click and keeps the state across close and reopen".
 
 ### prop: closeOnClick
 
@@ -1695,8 +1695,8 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
    No `openOnHover` on the root menu trigger yet.
 4. `menu-598` **activates the hovered item with Enter** (browser; missing feature)
    No `openOnHover` on the root menu trigger yet.
-5. `menu-599` **lets the pointer take the highlight back after keyboard navigation** (browser; gap)
-   Missing: no menu test for this yet.
+5. `menu-599` **lets the pointer take the highlight back after keyboard navigation** (browser; covered)
+   brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
 6. `menu-600` **keeps the highlight when a touch scroll starts on the highlighted item** (browser; gap)
    Missing: no menu test for this yet.
 7. `menu-601` **keeps the highlight when the pointer moves straight onto content inside another item** (browser; gap)
@@ -1705,8 +1705,8 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
    Missing: no menu test for this yet.
 9. `menu-603` **does not activate a disabled item** (browser; covered)
    brain: "can highlight a disabled item but not activate it".
-10. `menu-604` **ignores right clicks on the trigger and on items** (browser; gap)
-    Missing: no menu test for this yet.
+10. `menu-604` **ignores right clicks on the trigger and on items** (browser; covered)
+    brain: "ignores a right click on the trigger and on an item".
 11. `menu-605` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; gap)
     Missing: no menu test for this yet.
 12. `menu-606` **does not scroll the list when hovering a partially visible item at either edge** (browser; missing feature)
@@ -1726,8 +1726,8 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
     Missing: no menu test for this yet.
 18. `menu-612` **opens with %s without activating an item** (browser; gap)
     Missing: no menu test for this yet.
-19. `menu-613` **starts fresh when reopened after Escape** (browser; gap)
-    Missing: no menu test for this yet.
+19. `menu-613` **starts fresh when reopened after Escape** (browser; covered)
+    brain: "starts without a highlight when the pointer reopens it after Escape, and is removed while closed".
 20. `menu-614` **opens on the selected item with %s** (browser; gap)
     Missing: no menu test for this yet.
 21. `menu-615` **marks only the selected item as selected** (browser; gap)
@@ -1759,15 +1759,15 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
     Missing: no menu test for this yet.
 33. `menu-627` **starts a new typeahead search after a pause** (unit; covered)
     typeahead: "starts a new search once the reset time has passed".
-34. `menu-628` **prevents the default scrolling of navigation keys** (browser; gap)
-    Missing: no menu test for this yet.
+34. `menu-628` **prevents the default scrolling of navigation keys** (browser; covered)
+    brain: "cancels the default action of the navigation keys and of a typed letter, but not of a letter with Ctrl".
 
 ### list boundaries
 
-35. `menu-629` **${pastEndVerb} past the first item** (browser; gap)
-    Missing: no menu test for this yet.
-36. `menu-630` **${pastEndVerb} past the last item** (browser; gap)
-    Missing: no menu test for this yet.
+35. `menu-629` **${pastEndVerb} past the first item** (browser; covered)
+    brain: "wraps around at the ends". brain: "stops at the ends when loopFocus is off".
+36. `menu-630` **${pastEndVerb} past the last item** (browser; covered)
+    brain: "wraps around at the ends". brain: "stops at the ends when loopFocus is off".
 37. `menu-631` **scrolls the first item into view when wrapping past the last item** (browser; gap)
     Missing: no menu test for this yet.
 38. `menu-632` **keeps a single item reachable** (browser; gap)
@@ -2023,8 +2023,8 @@ Called from MenuFilterRoot.test.tsx.
 
 1. `ngmenu-21` **should be labelled by its trigger by default** (browser; covered)
    brain: "gives the menu its role and the name of its trigger".
-2. `ngmenu-22` **should label a submenu by its submenu trigger** (browser; gap)
-   Missing: no menu test for this yet.
+2. `ngmenu-22` **should label a submenu by its submenu trigger** (browser; covered)
+   submenu: "describes the submenu on its trigger".
 3. `ngmenu-23` **should not override a static aria-label** (browser; gap)
    Missing: no menu test for this yet.
 
@@ -2133,8 +2133,8 @@ Called from MenuFilterRoot.test.tsx.
 
 1. `ngmenu-63` **returns focus to the trigger after a mouse pick** (browser; covered)
    brain: "runs the click handler, closes and returns focus to the trigger on a click".
-2. `ngmenu-64` **returns focus to the trigger on Escape after a mouse open** (browser; gap)
-   Missing: no menu test for this yet.
+2. `ngmenu-64` **returns focus to the trigger on Escape after a mouse open** (browser; covered)
+   brain: "returns focus to the trigger on Escape after the pointer opened it".
 3. `ngmenu-65` **returns focus to the trigger on an outside click on empty space** (browser; gap)
    Missing: no menu test for this yet.
 4. `ngmenu-66` **returns focus to a clicked trigger the browser did not focus, as Safari does** (browser; gap)
@@ -2222,8 +2222,8 @@ Called from MenuFilterRoot.test.tsx.
    brain: "gives a checkbox item its role and state".
 3. `ngmenu-99` **should toggle checked state on click** (browser; covered)
    brain: "toggles a checkbox item on a click and keeps the menu open".
-4. `ngmenu-100` **should toggle back to unchecked on second click** (browser; gap)
-   Missing: no menu test for this yet.
+4. `ngmenu-100` **should toggle back to unchecked on second click** (browser; covered)
+   brain: "starts from the default, toggles on each click and keeps the state across close and reopen".
 5. `ngmenu-101` **should NOT close the menu on click** (browser; covered)
    brain: "toggles a checkbox item on a click and keeps the menu open".
 6. `ngmenu-102` **should close the menu when regular item is clicked** (browser; covered)
@@ -2251,17 +2251,17 @@ Called from MenuFilterRoot.test.tsx.
     Missing: no menu test for this yet.
 16. `ngmenu-112` **should emit checkedChange on click but not update the DOM when controlled without round-trip** (browser; gap)
     Missing: no menu test for this yet.
-17. `ngmenu-113` **should start checked from ngpMenuItemCheckboxDefaultChecked and toggle uncontrolled** (browser; gap)
-    Missing: no menu test for this yet.
+17. `ngmenu-113` **should start checked from ngpMenuItemCheckboxDefaultChecked and toggle uncontrolled** (browser; covered)
+    brain: "starts from the default, toggles on each click and keeps the state across close and reopen".
 
 ## menu-item-hover.test.ts
 
 1. `ngmenu-114` **focuses the hovered item without a focus ring** (browser; gap)
    Missing: no menu test for this yet.
-2. `ngmenu-115` **moves the arrow keys on from the hovered item** (browser; gap)
-   Missing: no menu test for this yet.
-3. `ngmenu-116` **follows the mouse again after the keyboard was used** (browser; gap)
-   Missing: no menu test for this yet.
+2. `ngmenu-115` **moves the arrow keys on from the hovered item** (browser; covered)
+   brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
+3. `ngmenu-116` **follows the mouse again after the keyboard was used** (browser; covered)
+   brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
 4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; gap)
    Missing: no menu test for this yet.
 5. `ngmenu-118` **leaves focus in the text field %s of the menu** (browser; gap)
@@ -2302,12 +2302,12 @@ Called from MenuFilterRoot.test.tsx.
 
 8. `ngmenu-132` **should have role="group"** (browser; covered)
    brain: "gives radio items their role and state inside a labelled group".
-9. `ngmenu-133` **should not re-emit when selecting already selected value** (browser; gap)
-   Missing: no menu test for this yet.
+9. `ngmenu-133` **should not re-emit when selecting already selected value** (browser; covered)
+   brain: "does not emit again when the selected radio item is picked a second time".
 10. `ngmenu-134` **should emit valueChange on select but not update the DOM when controlled without round-trip** (browser; gap)
     Missing: no menu test for this yet.
-11. `ngmenu-135` **should start from ngpMenuItemRadioGroupDefaultValue and select uncontrolled** (browser; gap)
-    Missing: no menu test for this yet.
+11. `ngmenu-135` **should start from ngpMenuItemRadioGroupDefaultValue and select uncontrolled** (browser; covered)
+    brain: "starts from the default, toggles on each click and keeps the state across close and reopen".
 
 ## menu-item-shortcut.test.ts
 
@@ -2653,14 +2653,14 @@ Called from MenuFilterRoot.test.tsx.
    Missing: no menu test for this yet.
 7. `ngmenu-256` **starts a new search after a pause** (unit; covered)
    typeahead: "starts a new search once the reset time has passed".
-8. `ngmenu-257` **leaves focus where it is when nothing matches** (browser; gap)
-   Missing: no menu test for this yet.
-9. `ngmenu-258` **cancels the default action of a character it handles** (browser; gap)
-   Missing: no menu test for this yet.
+8. `ngmenu-257` **leaves focus where it is when nothing matches** (browser; covered)
+   brain: "does not find an item hidden with CSS by typing, and stays put when nothing matches".
+9. `ngmenu-258` **cancels the default action of a character it handles** (browser; covered)
+   brain: "cancels the default action of the navigation keys and of a typed letter, but not of a letter with Ctrl".
 10. `ngmenu-259` **lets Space activate the focused item once a search is over** (browser; gap)
     Missing: no menu test for this yet.
-11. `ngmenu-260` **leaves a character typed with %s alone** (browser; gap)
-    Missing: no menu test for this yet.
+11. `ngmenu-260` **leaves a character typed with %s alone** (browser; covered)
+    brain: "cancels the default action of the navigation keys and of a typed letter, but not of a letter with Ctrl".
 12. `ngmenu-261` **continues a search with Space** (browser; covered)
     brain: "takes a space as text while typing, without activating the item".
 13. `ngmenu-262` **leaves typing in a field inside an item alone** (browser; gap)
@@ -2669,8 +2669,8 @@ Called from MenuFilterRoot.test.tsx.
     Missing: no menu test for this yet.
 15. `ngmenu-264` **leaves keys that type no character alone** (unit; covered)
     typeahead: "takes single characters only, and none with a modifier".
-16. `ngmenu-265` **focuses a submenu trigger without opening its submenu** (browser; gap)
-    Missing: no menu test for this yet.
+16. `ngmenu-265` **focuses a submenu trigger without opening its submenu** (browser; covered)
+    submenu: "highlights a submenu trigger by its first letter without opening it, and Space while typing does not open it either".
 17. `ngmenu-266` **works in a context menu** (browser; gap)
     Missing: no menu test for this yet.
 
