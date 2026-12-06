@@ -7,7 +7,7 @@ import {
 	injectBrnHoverCardConfig,
 	provideBrnHoverCardConfig,
 } from '../index';
-import { find, get, isOpen, moveOver, parkRealPointer, pointer, settle } from './brn-hover-card-test-helpers';
+import { find, get, isOpen, moveOver, pointer, settle } from './brn-hover-card-test-helpers';
 
 @Component({
 	imports: [BrnHoverCardImports],
@@ -59,8 +59,6 @@ class ConfiguredHost {
 }
 
 describe('BrnHoverCard features', () => {
-	beforeEach(parkRealPointer);
-
 	let fixture: ComponentFixture<unknown>;
 
 	afterEach(() => {

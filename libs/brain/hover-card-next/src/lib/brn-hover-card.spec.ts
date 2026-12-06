@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnHoverCardImports, createBrnHoverCardHandle } from '../index';
-import { parkRealPointer } from './brn-hover-card-test-helpers';
 
 @Component({
 	imports: [BrnHoverCardImports],
@@ -77,8 +76,6 @@ function pointer(type: string, target: Element, relatedTarget: Element | null = 
 }
 
 describe('BrnHoverCard', () => {
-	beforeEach(parkRealPointer);
-
 	let fixture: ComponentFixture<Host>;
 
 	beforeEach(async () => {
@@ -204,8 +201,6 @@ describe('BrnHoverCard', () => {
 });
 
 describe('BrnHoverCard with triggers outside it', () => {
-	beforeEach(parkRealPointer);
-
 	it('shows the payload of the trigger the pointer is on [pc-46, pc-87, pc-89]', async () => {
 		const fixture = TestBed.createComponent(DetachedHost);
 		await settle(fixture);

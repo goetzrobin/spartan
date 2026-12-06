@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnHoverCardImports } from '../index';
-import { find, get, isOpen, moveOver, parkRealPointer, pointer, settle, wait } from './brn-hover-card-test-helpers';
+import { find, get, isOpen, moveOver, pointer, settle, wait } from './brn-hover-card-test-helpers';
 
 @Component({
 	imports: [BrnHoverCardImports],
@@ -28,8 +28,6 @@ class NestedHost {
 }
 
 describe('BrnHoverCard inside a hover card', () => {
-	beforeEach(parkRealPointer);
-
 	let fixture: ComponentFixture<NestedHost>;
 
 	beforeEach(async () => {
