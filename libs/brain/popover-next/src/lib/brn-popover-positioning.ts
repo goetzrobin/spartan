@@ -51,7 +51,7 @@ export class BrnPopoverPositioning {
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
-		const surface = injector.get(BRN_POPOVER_SURFACE, null) !== null;
+		const surface = injector.get(BRN_POPOVER_SURFACE, null, { self: true }) !== null;
 		afterRenderEffect(
 			{
 				write: (onCleanup) => {

@@ -164,6 +164,36 @@ describe('BrnDialog stacked with other dialogs and popovers', () => {
 		expect(get('second').hasAttribute('data-open')).toBe(true);
 	});
 
+	it('a popover inside a dialog is not a dialog surface: not modal, and no backdrop of its own', async () => {
+		await press('open-first');
+		const before = backdrops().length;
+		await press('inner-popover-trigger');
+		expect(get('inner-popover').hasAttribute('aria-modal')).toBe(false);
+		expect(backdrops().length).toBe(before);
+		expect(inert('first')).toBe(false);
+	});
+
+	it('a press on the backdrop closes the dialog and a popover open inside it together', async () => {
+		await press('open-first');
+		await press('inner-popover-trigger');
+		await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });
+		await settle(fixture);
+		expect(find('inner-popover')).toBeNull();
+		expect(find('first')).toBeNull();
+	});
+
+	it('gives focus back to the dialog trigger when it is closed by code while focus is in a popover inside it [ngdlg-75]', async () => {
+		host.firstModal.set(false);
+		await press('open-first');
+		await press('inner-popover-trigger');
+		get('inner-popover-button').focus();
+
+		host.first().api.close();
+		await settle(fixture);
+		expect(find('first')).toBeNull();
+		expect(document.activeElement).toBe(get('open-first'));
+	});
+
 	it('a popover open on the page is inert while a modal dialog is open, and usable after [ngdlg-105]', async () => {
 		await press('page-popover-trigger');
 		expect(inert('page-popover')).toBe(false);

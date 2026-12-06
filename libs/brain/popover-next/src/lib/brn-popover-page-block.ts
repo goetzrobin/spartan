@@ -59,7 +59,7 @@ export class BrnPageBlock {
 		backdrop.style.position = 'fixed';
 		backdrop.style.inset = '0';
 		backdrop.style.userSelect = 'none';
-		const surface = this._injector.get(BRN_POPOVER_SURFACE, null);
+		const surface = this._injector.get(BRN_POPOVER_SURFACE, null, { self: true });
 		if (surface !== null) {
 			backdrop.className = surface.backdropClass;
 			backdrop.setAttribute('data-open', '');

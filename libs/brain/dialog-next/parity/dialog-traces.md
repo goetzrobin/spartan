@@ -727,8 +727,8 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 
 1. `ngdlg-74` **stays open when its trigger is clicked again and it cannot be closed** (browser; missing feature)
    No `disableClose`.
-2. `ngdlg-75` **returns focus to the trigger when it closes with focus in a popover opened from it** (browser; gap)
-   Missing: a non-modal dialog closed by code while focus is in a popover inside it; focus lands on the dialog's trigger.
+2. `ngdlg-75` **returns focus to the trigger when it closes with focus in a popover opened from it** (browser; covered)
+   brn-dialog-stack.spec.ts: "gives focus back to the dialog trigger when it is closed by code while focus is in a popover inside it".
 3. `ngdlg-76` **leaves focus in a dialog opened from it that stays open** (browser; gap)
    Missing: dialog B opened from non-modal dialog A; A closes by code; focus stays in B.
 4. `ngdlg-77` **does not take focus when it closes before it renders** (browser; covered)
@@ -796,7 +796,7 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 ### NgpDialogOverlay backdrop click with an overlay open in the dialog
 
 5. `ngdlg-106` **should close only the popover, then the dialog on the next click** (tree; gap)
-   Ours differs. Reading: a press on the dialog's backdrop is outside both the dialog and a popover opened in it, so the tree closes both in one press. Missing: a decision and a test.
+   Ours differs: a press on the dialog's backdrop is outside both the dialog and a popover opened in it, so the tree closes both in one press; brn-dialog-stack.spec.ts "a press on the backdrop closes the dialog and a popover open inside it together" pins that. Missing: a decision.
 6. `ngdlg-107` **should close only the menu** (browser; gap, waits for the menu rewrite)
    As the trace before, with a menu.
 7. `ngdlg-108` **should return focus from a mouse-opened menu to its trigger, inside the dialog** (browser; gap, waits for the menu rewrite)

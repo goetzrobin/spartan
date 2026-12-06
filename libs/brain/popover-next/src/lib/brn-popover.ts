@@ -59,7 +59,7 @@ import {
 	exportAs: 'brnPopover',
 })
 export class BrnPopover implements OnChanges, OnInit, OnDestroy {
-	private readonly _surface = inject(BRN_POPOVER_SURFACE, { optional: true });
+	private readonly _surface = inject(BRN_POPOVER_SURFACE, { optional: true, self: true });
 	public readonly open = input<boolean | undefined, unknown>(undefined, {
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
 	});

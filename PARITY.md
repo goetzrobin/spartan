@@ -15,7 +15,7 @@ do not have. Tests of React itself and traces that wait for another rewrite are 
 | 1    | Popover                | done, unmerged stack | 130/176 (73%), 46 open | 34/52 (65%), 18 open  | -                      | own traces: 16/26 (61%), 10 open; 12 wait for another rewrite |
 | 2    | Hover card             | on the engine        | 84/123 (68%), 39 open  | 36/39 (92%), 3 open   | -                      | -                                                             |
 | 2    | Tooltip                | on the engine        | 42/178 (23%), 136 open | 30/98 (30%), 68 open  | -                      | -                                                             |
-| 3    | Dialog                 | on the engine        | 118/167 (70%), 49 open | 89/145 (61%), 56 open | -                      | 22 wait for another rewrite                                   |
+| 3    | Dialog                 | on the engine        | 118/167 (70%), 49 open | 90/145 (62%), 55 open | -                      | 22 wait for another rewrite                                   |
 | 3    | Alert dialog           | on the engine        | 12/13 (92%), 1 open    | none listed           | -                      | -                                                             |
 | 3    | Sheet                  | not started          | unknown                | unknown               | -                      | -                                                             |
 | 3    | Drawer                 | not started          | unknown                | unknown               | vaul                   | -                                                             |
