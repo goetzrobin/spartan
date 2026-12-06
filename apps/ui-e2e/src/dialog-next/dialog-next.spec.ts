@@ -29,7 +29,7 @@ test.describe('dialog-next', () => {
 		await checkA11y(page, undefined, a11yRules);
 	});
 
-	test('keeps Tab inside and the page behind it out of reach', async ({ page }) => {
+	test('keeps Tab inside and the page behind it out of reach [dlg-23]', async ({ page }) => {
 		const dialog = page.getByRole('dialog');
 		for (let presses = 0; presses < 6; presses++) {
 			await page.keyboard.press('Tab');
@@ -38,7 +38,9 @@ test.describe('dialog-next', () => {
 		expect(await page.locator('#edit-profile').evaluate((element) => element.closest('[inert]') !== null)).toBe(true);
 	});
 
-	test('closes on Escape, on the backdrop, and from its close buttons, and gives focus back', async ({ page }) => {
+	test('closes on Escape, on the backdrop, and from its close buttons, and gives focus back [dlg-109, dlg-173, ngdlg-17, ngdlg-41, ngdlg-147]', async ({
+		page,
+	}) => {
 		const dialog = page.getByRole('dialog');
 		const trigger = page.locator('#edit-profile');
 
@@ -71,7 +73,9 @@ test.describe('dialog-next nested', () => {
 		await expect(page.getByRole('dialog', { name: 'Nested dialog' })).toBeVisible();
 	});
 
-	test('opens over the first dialog, takes focus and puts the first dialog out of reach', async ({ page }) => {
+	test('opens over the first dialog, takes focus and puts the first dialog out of reach [dlg-106]', async ({
+		page,
+	}) => {
 		const nested = page.getByRole('dialog', { name: 'Nested dialog' });
 		await expect(nested).toHaveAttribute('aria-modal', 'true');
 		await expect(page.locator('#close-nested')).toBeFocused();
@@ -95,7 +99,7 @@ test.describe('dialog-next nested', () => {
 		await expect(page.locator('#open-first')).toBeFocused();
 	});
 
-	test('a press on the backdrop closes one dialog at a time', async ({ page }) => {
+	test('a press on the backdrop closes one dialog at a time [dlg-28]', async ({ page }) => {
 		await page.mouse.click(10, 10);
 		await expect(page.locator('#nested-dialog')).toHaveCount(0);
 		await expect(page.locator('#first-dialog')).toBeVisible();
@@ -106,7 +110,7 @@ test.describe('dialog-next nested', () => {
 		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(0);
 	});
 
-	test('its close button leaves the first dialog open and usable', async ({ page }) => {
+	test('its close button leaves the first dialog open and usable [dlg-27]', async ({ page }) => {
 		await page.locator('#close-nested').click();
 		await expect(page.locator('#nested-dialog')).toHaveCount(0);
 		await expect(page.locator('#first-dialog')).toBeVisible();
@@ -121,7 +125,9 @@ test.describe('dialog-next from a context menu', () => {
 		await gotoStory(page, 'dialog-next--context-menu');
 	});
 
-	test('a menu item opens the dialog, and the dialog outlives the menu', async ({ page }) => {
+	test('a menu item opens the dialog, and the dialog outlives the menu [ngdlg-35, ngdlg-116, ngdlg-140]', async ({
+		page,
+	}) => {
 		await checkA11y(page, undefined, a11yRules);
 		await page.locator('#context-area').click({ button: 'right' });
 		await expect(page.getByRole('menu')).toBeVisible();
@@ -188,7 +194,7 @@ test.describe('dialog-next opened from code', () => {
 		await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCount(0);
 	});
 
-	test('a dialog opened from inside another one closes first', async ({ page }) => {
+	test('a dialog opened from inside another one closes first [dlg-37]', async ({ page }) => {
 		await page.locator('#select-user').click();
 		await page.locator('#confirm-first').click();
 		await expect(page.getByRole('dialog')).toHaveCount(2);
