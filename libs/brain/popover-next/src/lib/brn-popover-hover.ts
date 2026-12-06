@@ -139,12 +139,12 @@ export class BrnHoverGlue {
 	}
 
 	public triggerBlurred(trigger: HTMLElement, closeDelay: number): void {
-		const from = this._host.anchor?.() === trigger ? 'trigger' : undefined;
-		this._host.send({ type: 'hover-leave', closeDelay, from });
+		const owner = this._host.anchor?.() === trigger;
+		this._host.send({ type: 'hover-leave', closeDelay, ...(owner ? { from: 'trigger' } : {}) });
 	}
 
 	private _leave(from: HoverSource | null): void {
-		this._host.send({ type: 'hover-leave', closeDelay: this._closeDelay, from: from ?? undefined });
+		this._host.send({ type: 'hover-leave', closeDelay: this._closeDelay, ...(from ? { from } : {}) });
 	}
 
 	private _follow(from: HoverSource | null, content: HTMLElement, trigger: HTMLElement | null): void {
