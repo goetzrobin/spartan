@@ -107,6 +107,23 @@ export default defineConfig(({ mode }) => {
 				},
 			},
 			{
+				// index.html preloads the Geist files by their path in node_modules, which the dev server
+				// serves. The build gives each font a hashed name, so point the preloads at those files.
+				name: 'spartan-font-preload',
+				apply: 'build',
+				transformIndexHtml: {
+					order: 'post',
+					handler(html, context) {
+						const files = Object.keys(context.bundle ?? {});
+						return html.replace(/\/node_modules\/@fontsource\/[^"]*\/([^"/]+)\.woff2/g, (source, name) => {
+							const built = files.find((file) => path.basename(file).startsWith(`${name}-`) && file.endsWith('.woff2'));
+							if (!built) throw new Error(`index.html preloads ${source}, which the stylesheet does not use`);
+							return `/${built}`;
+						});
+					},
+				},
+			},
+			{
 				// Dev only. For a component without an encapsulation id (ViewEncapsulation.None, e.g. the
 				// docs `Code` component) Angular requests its externalized styles as `<hash>.css?ngcomp&e=2`.
 				// @analogjs/vite-plugin-angular 3.0.x serves only ids that contain `ngcomp=`, so that
