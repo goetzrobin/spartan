@@ -1856,21 +1856,23 @@ Called from MenuViewport.test.tsx.
    No Viewport part.
 3. `menu-662` **does not restart a transition when the active trigger remounts while closed and retained (strict: $strict)** (browser; missing feature)
    No Viewport part.
+4. `menu-663` **anchors the popup for side=$side in $direction mode** (browser; missing feature)
+   No Viewport part.
 
 ### morphing containers
 
-4. `menu-663` **creates morphing containers during transitions** (browser; missing feature)
+5. `menu-664` **creates morphing containers during transitions** (browser; missing feature)
    No Viewport part.
-5. `menu-664` **sets `data-activation-direction` from the previous to the new trigger** (browser; missing feature)
+6. `menu-665` **sets `data-activation-direction` from the previous to the new trigger** (browser; missing feature)
    No Viewport part.
-6. `menu-665` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; missing feature)
+7. `menu-666` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; missing feature)
    No Viewport part.
-7. `menu-666` **shows the latest content after rapid trigger changes** (browser; missing feature)
+8. `menu-667` **shows the latest content after rapid trigger changes** (browser; missing feature)
    No Viewport part.
-8. `menu-667` **keeps the latest transition active during rapid trigger changes** (browser; missing feature)
+9. `menu-668` **keeps the latest transition active during rapid trigger changes** (browser; missing feature)
    No Viewport part.
-9. `menu-668` **cleans up the transition when a lagging payload remounts the current container** (browser; missing feature)
-   No Viewport part.
+10. `menu-669` **cleans up the transition when a lagging payload remounts the current container** (browser; missing feature)
+    No Viewport part.
 
 ## Shared suite: positionerConformanceTests
 
@@ -1878,30 +1880,30 @@ Called from MenuPositioner.test.tsx.
 
 ### prop: $prop
 
-1. `menu-669` **offsets the positioner when a number is specified** (browser; gap)
+1. `menu-670` **offsets the positioner when a number is specified** (browser; gap)
    Missing: no menu test for this yet.
-2. `menu-670` **offsets the positioner when a function is specified** (browser; missing feature)
+2. `menu-671` **offsets the positioner when a function is specified** (browser; missing feature)
    As for the hover card: the engine has no such option.
-3. `menu-671` **reads $description inside the function** (browser; gap)
+3. `menu-672` **reads $description inside the function** (browser; gap)
    Missing: no menu test for this yet.
 
-4. `menu-672` **rests exactly at collisionPadding from the colliding edge** (browser; gap)
+4. `menu-673` **rests exactly at collisionPadding from the colliding edge** (browser; gap)
    Missing: no menu test for this yet.
-5. `menu-673` **places the popup on the default side when it fits** (browser; gap)
+5. `menu-674` **places the popup on the default side when it fits** (browser; gap)
    Missing: no menu test for this yet.
 
 ### prop: collisionAvoidance
 
-6. `menu-674` **uses the ${defaultCollisionAvoidance} default when the prop is not set** (browser; gap)
+6. `menu-675` **uses the ${defaultCollisionAvoidance} default when the prop is not set** (browser; gap)
    Missing: no menu test for this yet.
-7. `menu-675` **uses the prop over the default** (browser; gap)
+7. `menu-676` **uses the prop over the default** (browser; gap)
    Missing: no menu test for this yet.
 
-8. `menu-676` **uses transform positioning without Viewport** (browser; gap)
+8. `menu-677` **uses transform positioning without Viewport** (browser; gap)
    Missing: no menu test for this yet.
-9. `menu-677` **uses top/left positioning with Viewport** (browser; missing feature)
+9. `menu-678` **uses top/left positioning with Viewport** (browser; missing feature)
    As for the hover card: the engine has no such option.
-10. `menu-678` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
+10. `menu-679` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
     As for the hover card: the engine has no such option.
 
 ## Shared suite: filterablePopupConformanceTests
@@ -1910,60 +1912,60 @@ Called from MenuFilterRoot.test.tsx.
 
 ### input focus on open
 
-1. `menu-679` **focuses the input only for a mouse open: $pointerType** (browser; missing feature)
+1. `menu-680` **focuses the input only for a mouse open: $pointerType** (browser; missing feature)
    No filterable menu.
-2. `menu-680` **focuses the input when a screen reader touch press opens** (browser; missing feature)
+2. `menu-681` **focuses the input when a screen reader touch press opens** (browser; missing feature)
    No filterable menu.
 
 ### labels
 
-3. `menu-681` **uses an explicit label from the $name** (browser; missing feature)
+3. `menu-682` **uses an explicit label from the $name** (browser; missing feature)
    No filterable menu.
 
-4. `menu-682` **does not highlight an item when a controlled open follows a keyboard open** (browser; missing feature)
+4. `menu-683` **does not highlight an item when a controlled open follows a keyboard open** (browser; missing feature)
    No filterable menu.
-5. `menu-683` **does not submit a surrounding form with Enter while nothing is highlighted** (browser; missing feature)
+5. `menu-684` **does not submit a surrounding form with Enter while nothing is highlighted** (browser; missing feature)
    No filterable menu.
-6. `menu-684` **names the input "search" and leaves it out of a surrounding form** (browser; missing feature)
+6. `menu-685` **names the input "search" and leaves it out of a surrounding form** (browser; missing feature)
    No filterable menu.
-7. `menu-685` **keeps the automatic highlight when typing moves it out from under the pointer** (browser; missing feature)
+7. `menu-686` **keeps the automatic highlight when typing moves it out from under the pointer** (browser; missing feature)
    No filterable menu.
 
 ### Space in the input
 
-8. `menu-686` **activates the highlighted item while the input is empty** (browser; missing feature)
+8. `menu-687` **activates the highlighted item while the input is empty** (browser; missing feature)
    No filterable menu.
-9. `menu-687` **does nothing while the input is empty and no item is highlighted** (browser; missing feature)
+9. `menu-688` **does nothing while the input is empty and no item is highlighted** (browser; missing feature)
    No filterable menu.
-10. `menu-688` **types into a non-empty input with a highlighted item** (browser; missing feature)
+10. `menu-689` **types into a non-empty input with a highlighted item** (browser; missing feature)
     No filterable menu.
 
-11. `menu-689` **does not highlight an item when a controlled open follows an ignored keyboard open** (browser; missing feature)
+11. `menu-690` **does not highlight an item when a controlled open follows an ignored keyboard open** (browser; missing feature)
     No filterable menu.
 
 ### list focus
 
-12. `menu-690` **returns focus to the input when a press focuses the list** (browser; missing feature)
+12. `menu-691` **returns focus to the input when a press focuses the list** (browser; missing feature)
     No filterable menu.
-13. `menu-691` **returns focus to the input when a touch press focuses the list after the touch ends** (browser; missing feature)
+13. `menu-692` **returns focus to the input when a touch press focuses the list after the touch ends** (browser; missing feature)
     No filterable menu.
-14. `menu-692` **keeps focus on the list when a screen reader moves it there from the input** (browser; missing feature)
+14. `menu-693` **keeps focus on the list when a screen reader moves it there from the input** (browser; missing feature)
     No filterable menu.
-15. `menu-693` **leaves focus on the list when the input did not have it** (browser; missing feature)
+15. `menu-694` **leaves focus on the list when the input did not have it** (browser; missing feature)
     No filterable menu.
 
 ### while the popup animates out
 
-16. `menu-694` **ignores %s in the input** (browser; missing feature)
+16. `menu-695` **ignores %s in the input** (browser; missing feature)
     No filterable menu.
-17. `menu-695` **ignores text typed in the input with $name** (browser; missing feature)
+17. `menu-696` **ignores text typed in the input with $name** (browser; missing feature)
     No filterable menu.
 
 ### trigger relay
 
-18. `menu-696` **moves focus to the input and highlights once for an arrow key on the trigger** (browser; missing feature)
+18. `menu-697` **moves focus to the input and highlights once for an arrow key on the trigger** (browser; missing feature)
     No filterable menu.
-19. `menu-697` **moves typing on the trigger into the input** (browser; missing feature)
+19. `menu-698` **moves typing on the trigger into the input** (browser; missing feature)
     No filterable menu.
 
 # ng-primitives menu tests
@@ -2764,64 +2766,64 @@ Called from MenuFilterRoot.test.tsx.
 
 Base UI, React itself:
 
-1. `menu-698` **unmounts the popup when a layout effect closes it on mount** (react-only: MenuRoot.test.tsx, React rendering)
-2. `menu-699` **unmounts the popup when a layout effect closes it right after a press opens it** (react-only: MenuRoot.test.tsx, React rendering)
-3. `menu-700` **does not emit the nested modal warning in production** (react-only: MenuRoot.test.tsx, React rendering)
-4. `menu-701` **completes initial opening once when a later update replaces the container ref** (react-only: MenuRoot.test.tsx, React rendering)
-5. `menu-702` **does not re-render the trigger while navigating the list** (react-only: MenuRoot.test.tsx, React rendering)
-6. `menu-703` **releases them under StrictMode** (react-only: MenuRoot.test.tsx, React rendering)
-7. `menu-704` **notifies submenu subscribers when shared parent state changes under StrictMode** (react-only: MenuRoot.test.tsx, React rendering)
-8. `menu-705` **describeConformance in MenuArrow.test.tsx** (react-only: MenuArrow.test.tsx, ref type and render prop)
-9. `menu-706` **describeConformance in MenuBackdrop.test.tsx** (react-only: MenuBackdrop.test.tsx, ref type and render prop)
-10. `menu-707` **describeConformance in MenuCheckboxItemIndicator.test.tsx** (react-only: MenuCheckboxItemIndicator.test.tsx, ref type and render prop)
-11. `menu-708` **describeConformance in MenuCheckboxItem.test.tsx** (react-only: MenuCheckboxItem.test.tsx, ref type and render prop)
-12. `menu-709` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-13. `menu-710` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-14. `menu-711` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-15. `menu-712` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-16. `menu-713` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-17. `menu-714` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-18. `menu-715` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-19. `menu-716` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-20. `menu-717` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-21. `menu-718` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-22. `menu-719` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-23. `menu-720` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-24. `menu-721` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-25. `menu-722` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-26. `menu-723` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-27. `menu-724` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-28. `menu-725` **omits partial ids during SSR and wires relationships after hydration** (react-only: MenuFilterRoot.react17.test.tsx, React 17 rendering)
-29. `menu-726` **registers a submenu trigger after fallback ids resolve** (react-only: MenuFilterRoot.react17.test.tsx, React 17 rendering)
-30. `menu-727` **describeConformance in MenuGroupLabel.test.tsx** (react-only: MenuGroupLabel.test.tsx, ref type and render prop)
-31. `menu-728` **describeConformance in MenuGroup.test.tsx** (react-only: MenuGroup.test.tsx, ref type and render prop)
-32. `menu-729` **describeConformance in MenuItem.test.tsx** (react-only: MenuItem.test.tsx, ref type and render prop)
-33. `menu-730` **describeConformance in MenuLinkItem.test.tsx** (react-only: MenuLinkItem.test.tsx, ref type and render prop)
-34. `menu-731` **describeConformance in MenuList.test.tsx** (react-only: MenuList.test.tsx, ref type and render prop)
-35. `menu-732` **does not re-render an inactive trigger when the list mounts** (react-only: MenuList.test.tsx, React rendering)
-36. `menu-733` **describeConformance in MenuPopup.test.tsx** (react-only: MenuPopup.test.tsx, ref type and render prop)
-37. `menu-734` **describeConformance in MenuPortal.test.tsx** (react-only: MenuPortal.test.tsx, ref type and render prop)
-38. `menu-735` **describeConformance in MenuPositioner.test.tsx** (react-only: MenuPositioner.test.tsx, ref type and render prop)
-39. `menu-736` **describeConformance in MenuRadioGroup.test.tsx** (react-only: MenuRadioGroup.test.tsx, ref type and render prop)
-40. `menu-737` **describeConformance in MenuRadioItemIndicator.test.tsx** (react-only: MenuRadioItemIndicator.test.tsx, ref type and render prop)
-41. `menu-738` **describeConformance in MenuRadioItem.test.tsx** (react-only: MenuRadioItem.test.tsx, ref type and render prop)
-42. `menu-739` **keeps the event of a click open when a hover open follows** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-43. `menu-740` **clears the event when the menu closes** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-44. `menu-741` **records the event of the latest open change** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-45. `menu-742` **registers one node in the menu's own tree, under the node the Root renders in** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-46. `menu-743` **moves the same node to the active trigger's location and back when the trigger is gone** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-47. `menu-744` **keeps the trigger's missing parent instead of the Root's** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-48. `menu-745` **stays in its own tree while the active trigger sits outside any tree** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-49. `menu-746` **updates the parent in place when the active trigger moves within the same tree** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-50. `menu-747` **places a submenu in its parent menu's tree and follows that tree** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-51. `menu-748` **removes the node and stops following the location once unregistered** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-52. `menu-749` **describeConformance in MenuSubmenuTrigger.test.tsx** (react-only: MenuSubmenuTrigger.test.tsx, ref type and render prop)
-53. `menu-750` **does not inspect rendered disabled elements in production** (react-only: MenuSubmenuTrigger.test.tsx, React rendering)
-54. `menu-751` **opens on hover** (react-only: MenuTrigger.react17.test.tsx, React 17 rendering)
-55. `menu-752` **keeps the server-rendered trigger and opens the popup on hover after hydration** (react-only: MenuTrigger.react17.test.tsx, React 17 rendering)
-56. `menu-753` **describeConformance in MenuTrigger.test.tsx** (react-only: MenuTrigger.test.tsx, ref type and render prop)
-57. `menu-754` **returns the same events for the same popup tree** (react-only: menuTreeEvents.test.ts, Base UI's per-tree event emitter)
-58. `menu-755` **keeps the events of different popup trees apart** (react-only: menuTreeEvents.test.ts, Base UI's per-tree event emitter)
-59. `menu-756` **describeConformance in MenuViewport.test.tsx** (react-only: MenuViewport.test.tsx, ref type and render prop)
-60. `menu-757` **is called on open in the commit that mounts the popup** (react-only: Shared suite: popupConformanceTests, React rendering)
-61. `menu-758` **passes the same state object while nothing it holds changes** (react-only: Shared suite: positionerConformanceTests, React rendering)
+1. `menu-699` **unmounts the popup when a layout effect closes it on mount** (react-only: MenuRoot.test.tsx, React rendering)
+2. `menu-700` **unmounts the popup when a layout effect closes it right after a press opens it** (react-only: MenuRoot.test.tsx, React rendering)
+3. `menu-701` **does not emit the nested modal warning in production** (react-only: MenuRoot.test.tsx, React rendering)
+4. `menu-702` **completes initial opening once when a later update replaces the container ref** (react-only: MenuRoot.test.tsx, React rendering)
+5. `menu-703` **does not re-render the trigger while navigating the list** (react-only: MenuRoot.test.tsx, React rendering)
+6. `menu-704` **releases them under StrictMode** (react-only: MenuRoot.test.tsx, React rendering)
+7. `menu-705` **notifies submenu subscribers when shared parent state changes under StrictMode** (react-only: MenuRoot.test.tsx, React rendering)
+8. `menu-706` **describeConformance in MenuArrow.test.tsx** (react-only: MenuArrow.test.tsx, ref type and render prop)
+9. `menu-707` **describeConformance in MenuBackdrop.test.tsx** (react-only: MenuBackdrop.test.tsx, ref type and render prop)
+10. `menu-708` **describeConformance in MenuCheckboxItemIndicator.test.tsx** (react-only: MenuCheckboxItemIndicator.test.tsx, ref type and render prop)
+11. `menu-709` **describeConformance in MenuCheckboxItem.test.tsx** (react-only: MenuCheckboxItem.test.tsx, ref type and render prop)
+12. `menu-710` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+13. `menu-711` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+14. `menu-712` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+15. `menu-713` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+16. `menu-714` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+17. `menu-715` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+18. `menu-716` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+19. `menu-717` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+20. `menu-718` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+21. `menu-719` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+22. `menu-720` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+23. `menu-721` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+24. `menu-722` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+25. `menu-723` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+26. `menu-724` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+27. `menu-725` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
+28. `menu-726` **omits partial ids during SSR and wires relationships after hydration** (react-only: MenuFilterRoot.react17.test.tsx, React 17 rendering)
+29. `menu-727` **registers a submenu trigger after fallback ids resolve** (react-only: MenuFilterRoot.react17.test.tsx, React 17 rendering)
+30. `menu-728` **describeConformance in MenuGroupLabel.test.tsx** (react-only: MenuGroupLabel.test.tsx, ref type and render prop)
+31. `menu-729` **describeConformance in MenuGroup.test.tsx** (react-only: MenuGroup.test.tsx, ref type and render prop)
+32. `menu-730` **describeConformance in MenuItem.test.tsx** (react-only: MenuItem.test.tsx, ref type and render prop)
+33. `menu-731` **describeConformance in MenuLinkItem.test.tsx** (react-only: MenuLinkItem.test.tsx, ref type and render prop)
+34. `menu-732` **describeConformance in MenuList.test.tsx** (react-only: MenuList.test.tsx, ref type and render prop)
+35. `menu-733` **does not re-render an inactive trigger when the list mounts** (react-only: MenuList.test.tsx, React rendering)
+36. `menu-734` **describeConformance in MenuPopup.test.tsx** (react-only: MenuPopup.test.tsx, ref type and render prop)
+37. `menu-735` **describeConformance in MenuPortal.test.tsx** (react-only: MenuPortal.test.tsx, ref type and render prop)
+38. `menu-736` **describeConformance in MenuPositioner.test.tsx** (react-only: MenuPositioner.test.tsx, ref type and render prop)
+39. `menu-737` **describeConformance in MenuRadioGroup.test.tsx** (react-only: MenuRadioGroup.test.tsx, ref type and render prop)
+40. `menu-738` **describeConformance in MenuRadioItemIndicator.test.tsx** (react-only: MenuRadioItemIndicator.test.tsx, ref type and render prop)
+41. `menu-739` **describeConformance in MenuRadioItem.test.tsx** (react-only: MenuRadioItem.test.tsx, ref type and render prop)
+42. `menu-740` **keeps the event of a click open when a hover open follows** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+43. `menu-741` **clears the event when the menu closes** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+44. `menu-742` **records the event of the latest open change** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+45. `menu-743` **registers one node in the menu's own tree, under the node the Root renders in** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+46. `menu-744` **moves the same node to the active trigger's location and back when the trigger is gone** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+47. `menu-745` **keeps the trigger's missing parent instead of the Root's** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+48. `menu-746` **stays in its own tree while the active trigger sits outside any tree** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+49. `menu-747` **updates the parent in place when the active trigger moves within the same tree** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+50. `menu-748` **places a submenu in its parent menu's tree and follows that tree** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+51. `menu-749` **removes the node and stops following the location once unregistered** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+52. `menu-750` **describeConformance in MenuSubmenuTrigger.test.tsx** (react-only: MenuSubmenuTrigger.test.tsx, ref type and render prop)
+53. `menu-751` **does not inspect rendered disabled elements in production** (react-only: MenuSubmenuTrigger.test.tsx, React rendering)
+54. `menu-752` **opens on hover** (react-only: MenuTrigger.react17.test.tsx, React 17 rendering)
+55. `menu-753` **keeps the server-rendered trigger and opens the popup on hover after hydration** (react-only: MenuTrigger.react17.test.tsx, React 17 rendering)
+56. `menu-754` **describeConformance in MenuTrigger.test.tsx** (react-only: MenuTrigger.test.tsx, ref type and render prop)
+57. `menu-755` **returns the same events for the same popup tree** (react-only: menuTreeEvents.test.ts, Base UI's per-tree event emitter)
+58. `menu-756` **keeps the events of different popup trees apart** (react-only: menuTreeEvents.test.ts, Base UI's per-tree event emitter)
+59. `menu-757` **describeConformance in MenuViewport.test.tsx** (react-only: MenuViewport.test.tsx, ref type and render prop)
+60. `menu-758` **is called on open in the commit that mounts the popup** (react-only: Shared suite: popupConformanceTests, React rendering)
+61. `menu-759` **passes the same state object while nothing it holds changes** (react-only: Shared suite: positionerConformanceTests, React rendering)
