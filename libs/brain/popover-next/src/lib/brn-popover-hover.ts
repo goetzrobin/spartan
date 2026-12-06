@@ -85,7 +85,8 @@ export class BrnHoverGlue {
 		this._host.send({ type: 'hover-enter', trigger, delay, via });
 	}
 
-	public triggerLeft(trigger: BrnTriggerId, element: HTMLElement, event: PointerEvent): void {
+	public triggerLeft(trigger: BrnTriggerId, element: HTMLElement, event: PointerEvent, closeDelay: number): void {
+		this._closeDelay = closeDelay;
 		const content = this._host.content();
 		const from: BrnHoverSource = { kind: 'trigger', trigger };
 		if (content === null) {
@@ -139,10 +140,6 @@ export class BrnHoverGlue {
 
 	private _inside(content: HTMLElement, node: Node): boolean {
 		return content.contains(node) || this._host.holds?.(node) === true;
-	}
-
-	public triggerBlurred(trigger: BrnTriggerId, closeDelay: number): void {
-		this.triggerLeftNow(trigger, closeDelay);
 	}
 
 	public triggerLeftNow(trigger: BrnTriggerId, closeDelay: number): void {

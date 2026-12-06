@@ -231,7 +231,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return hoverWhileOpen(state, event, context);
 		}
 		case 'dismiss': {
-			return dismissWhileOpen(state, context);
+			return dismissWhileOpen(state, event.reason, context);
 		}
 		case 'parent-released': {
 			return releaseWhileOpen(state, event.closeDelay, context);

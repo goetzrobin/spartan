@@ -1,4 +1,5 @@
 import type {
+	BrnPendingOpen,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
@@ -60,17 +61,23 @@ function forgetHover(state: ClosedState): BrnPopoverStep {
 	};
 }
 
+function openByHover(state: ClosedState, pending: BrnPendingOpen, context: BrnPopoverContext): BrnPopoverStep {
+	const owner = brnHoverOwner(pending.trigger, pending.via);
+	return requestOpen({ ...state, pendingOpen: null }, owner, brnHoverReason(pending.via), context);
+}
+
 function hoverWhileClosed(state: ClosedState, event: HoverEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'hover-enter': {
 			if (context.disabledTriggers.has(event.trigger)) return unchanged(state);
+			const pendingOpen = { trigger: event.trigger, via: event.via };
+			if (event.delay === 0) return withoutPendingHover(state, openByHover(state, pendingOpen, context));
 			const timer: BrnPopoverCommand = {
 				type: 'start-timer',
 				timer: 'hover-open',
 				ms: event.delay,
 				trigger: event.trigger,
 			};
-			const pendingOpen = { trigger: event.trigger, via: event.via };
 			return { state: { ...state, pendingOpen }, commands: [timer], request: null };
 		}
 		case 'hover-move': {
@@ -88,10 +95,8 @@ function hoverWhileClosed(state: ClosedState, event: HoverEvent, context: BrnPop
 			const pending = state.pendingOpen;
 			if (event.timer !== 'hover-open' || pending === null) return unchanged(state);
 			if (event.trigger !== pending.trigger) return unchanged(state);
-			const cleared = { ...state, pendingOpen: null };
-			if (context.disabledTriggers.has(pending.trigger)) return unchanged(cleared);
-			const owner = brnHoverOwner(pending.trigger, pending.via);
-			return requestOpen(cleared, owner, brnHoverReason(owner), context);
+			if (context.disabledTriggers.has(pending.trigger)) return unchanged({ ...state, pendingOpen: null });
+			return openByHover(state, pending, context);
 		}
 	}
 }

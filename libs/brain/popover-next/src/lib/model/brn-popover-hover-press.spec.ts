@@ -17,6 +17,8 @@ const context: BrnPopoverContext = {
 	finalFocus: 'trigger',
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
+	closeOnFocusOut: true,
+	hoverReleasesProgramPin: false,
 	triggerRenamed: 'follow',
 };
 
@@ -111,14 +113,28 @@ describe('BrnPopover model, hovering a sibling trigger', () => {
 	});
 
 	it('hands ownership to a hovered sibling when opened by mouse [trigger-7]', () => {
-		const { state, steps } = run([press(T1), enter(T2, 0), openTimer(T2)]);
-		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T2 });
-		expect(steps[2]?.commands).toContainEqual({ type: 'start-positioning', anchor: T2 });
+		const { state, steps } = run([press(T1), enter(T2, 0)]);
+		expect(steps[1]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T2 });
+		expect(steps[1]?.commands).toContainEqual({ type: 'start-positioning', anchor: T2 });
 		expect(state).toMatchObject({
 			kind: 'open',
 			owner: { trigger: T2, gesture: { kind: 'hover', via: 'hover' } },
 			switchedFrom: T1,
 		});
+	});
+
+	it('waits for the delay of a sibling hovered after a press, and hands over when it ends', () => {
+		const { steps } = run([press(T1), enter(T2, 100), openTimer(T2)]);
+		expect(steps[1]?.request).toBeNull();
+		expect(steps[1]?.commands).toEqual([{ type: 'start-timer', timer: 'hover-open', ms: 100, trigger: T2 }]);
+		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T2 });
+	});
+
+	it('keeps a popover that the program opened without a trigger when a trigger is hovered', () => {
+		const { state, steps } = run([{ type: 'program-open', trigger: null }, enter(T2, 0)]);
+		expect(steps[1]?.request).toBeNull();
+		expect(steps[1]?.commands).toEqual([]);
+		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'program', trigger: null } });
 	});
 
 	it('cancels the hand-over when the pointer leaves the sibling first', () => {

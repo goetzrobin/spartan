@@ -38,16 +38,56 @@ describe('parent-released', () => {
 		expect(closed.state).toMatchObject({ kind: 'closing', reason: 'trigger-hover', cause: 'hover-ended' });
 	});
 
-	it('closes a pinned popover at once without moving focus', () => {
+	it('closes a pinned popover at once without moving focus, with the reason none', () => {
 		const { state, steps } = run(plain, [press, released(150)]);
-		expect(state).toMatchObject({ kind: 'closing', reason: 'focus-out', cause: 'dismissed' });
+		expect(state).toMatchObject({ kind: 'closing', reason: 'none', cause: 'dismissed' });
+		expect(steps[1]?.request).toEqual({ open: false, reason: 'none', trigger: T1 });
 		expect(steps[1]?.commands.map((command) => command.type)).toEqual(['leave-tree']);
 	});
 
-	it('keeps a pinned popover that traps focus open', () => {
+	it('closes a pinned popover that traps focus, which focus-out would keep open', () => {
 		const modal: BrnPopoverContext = { ...plain, modal: 'trap-focus' };
 		const { state, steps } = run(modal, [press, released(0)]);
-		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned' } });
+		expect(state).toMatchObject({ kind: 'closing', reason: 'none', cause: 'dismissed' });
+		expect(steps[1]?.commands.map((command) => command.type)).toEqual(['leave-tree', 'restore-outside']);
+		const focusOut = run(modal, [press, { type: 'focus-out' }]);
+		expect(focusOut.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned' } });
+	});
+
+	it('forgets a hover that was about to reopen a closing popover', () => {
+		const { state, steps } = run(plain, [press, { type: 'escape-key' }, enter, released(0)]);
+		expect(steps[3]?.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(state).toMatchObject({ kind: 'closing', pendingOpen: null });
+	});
+});
+
+describe('a popover that hover releases from a program pin', () => {
+	const tooltip: BrnPopoverContext = { ...plain, closeOnFocusOut: false, hoverReleasesProgramPin: true };
+	const programOpen: BrnPopoverEvent = { type: 'program-open', trigger: T1 };
+	const leaveFrom = (from: 'popup' | 't2'): BrnPopoverEvent => ({
+		type: 'hover-leave',
+		closeDelay: 200,
+		from: from === 'popup' ? { kind: 'popup' } : { kind: 'trigger', trigger: toBrnTriggerId(from) },
+	});
+
+	it('stays open on focus-out', () => {
+		const { state, steps } = run(tooltip, [programOpen, { type: 'focus-out' }]);
 		expect(steps[1]?.commands).toEqual([]);
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'program' } });
+	});
+
+	it('starts the close delay when the pointer leaves the popup or another trigger', () => {
+		for (const from of ['popup', 't2'] as const) {
+			const { state, steps } = run(tooltip, [programOpen, leaveFrom(from)]);
+			expect(state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'leaving' } });
+			expect(steps[1]?.commands).toContainEqual({ type: 'start-timer', timer: 'hover-close', ms: 200, trigger: null });
+			const closed = nextBrnPopoverState(state, closeTimer, tooltip);
+			expect(closed.state).toMatchObject({ kind: 'closing', reason: 'trigger-hover', cause: 'hover-ended' });
+		}
+	});
+
+	it('keeps the pin of a popover without the setting when the pointer leaves the popup', () => {
+		const { state } = run(plain, [programOpen, leaveFrom('popup')]);
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'program' } });
 	});
 });

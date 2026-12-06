@@ -121,7 +121,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	protected onPointerLeave(event: PointerEvent): void {
 		const trigger = this._registered();
 		if (trigger !== null && event.pointerType === 'mouse')
-			this._popover()?.hover.triggerLeft(trigger, this._element, event);
+			this._popover()?.hover.triggerLeft(trigger, this._element, event, this.closeDelay());
 	}
 
 	protected onFocusIn(event: FocusEvent): void {
@@ -139,7 +139,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const content = this._element.ownerDocument.getElementById(popover.contentId());
 		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
 		const trigger = this._registered();
-		if (trigger !== null) popover.hover.triggerBlurred(trigger, this.closeDelay());
+		if (trigger !== null) popover.hover.triggerLeftNow(trigger, this.closeDelay());
 	}
 
 	private _holds(target: EventTarget | null): boolean {

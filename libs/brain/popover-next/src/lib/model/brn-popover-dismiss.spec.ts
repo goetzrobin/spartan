@@ -10,7 +10,8 @@ const controlled: BrnPopoverContext = { ...plain, controlled: true };
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover' };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
-const dismiss: BrnPopoverEvent = { type: 'dismiss' };
+const dismiss: BrnPopoverEvent = { type: 'dismiss', reason: 'trigger-press' };
+const enterAt = (delay: number): BrnPopoverEvent => ({ type: 'hover-enter', trigger: T1, delay, via: 'hover' });
 
 function run(context: BrnPopoverContext, events: readonly BrnPopoverEvent[]) {
 	let state: BrnPopoverState = initialBrnPopoverState(false, context);
@@ -30,24 +31,76 @@ describe('dismiss', () => {
 		expect(state).toMatchObject({ kind: 'closed', pendingOpen: null });
 	});
 
-	it('closes a popover that follows the hover at once, as if the hover had ended', () => {
+	it('closes a popover that follows the hover at once as dismissed, with the reason it was given', () => {
 		const { state, steps } = run(plain, [enter, openTimer, dismiss]);
-		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-hover', cause: 'hover-ended' });
-		expect(steps[2]?.request).toEqual({ open: false, reason: 'trigger-hover', trigger: T1 });
+		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-press', cause: 'dismissed' });
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'trigger-press', trigger: T1 });
 		expect(steps[2]?.commands.map((command) => command.type)).not.toContain('focus');
 	});
 
-	it('closes a pinned popover without moving focus', () => {
-		const { state, steps } = run(plain, [press, dismiss]);
-		expect(state).toMatchObject({ kind: 'closing', reason: 'focus-out', cause: 'dismissed' });
+	it('closes a pinned popover as dismissed without moving focus', () => {
+		const { state, steps } = run(plain, [press, { type: 'dismiss', reason: 'disabled' }]);
+		expect(state).toMatchObject({ kind: 'closing', reason: 'disabled', cause: 'dismissed' });
 		expect(steps[1]?.commands.map((command) => command.type)).toEqual(['leave-tree']);
+	});
+
+	it('closes a pinned popover that traps focus too', () => {
+		const modal: BrnPopoverContext = { ...plain, modal: 'trap-focus' };
+		const { state } = run(modal, [press, { type: 'dismiss', reason: 'none' }]);
+		expect(state).toMatchObject({ kind: 'closing', reason: 'none', cause: 'dismissed' });
 	});
 
 	it('asks a controlled popover to close in the same step and closes when the input follows', () => {
 		const { state, steps } = run(controlled, [enter, openTimer, { type: 'open-input', open: true }, dismiss]);
-		expect(steps[3]?.request).toEqual({ open: false, reason: 'trigger-hover', trigger: T1 });
+		expect(steps[3]?.request).toEqual({ open: false, reason: 'trigger-press', trigger: T1 });
 		const closed = nextBrnPopoverState(state, { type: 'open-input', open: false }, controlled);
-		expect(closed.state).toMatchObject({ kind: 'closing', reason: 'trigger-hover', cause: 'hover-ended' });
+		expect(closed.state).toMatchObject({ kind: 'closing', reason: 'trigger-press', cause: 'dismissed' });
+	});
+
+	it('reopens at once on a hover with no delay during the exit, as a warm group asks', () => {
+		const { state, steps } = run(plain, [enter, openTimer, dismiss, enterAt(0)]);
+		expect(steps[3]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T1 });
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'impatient' } });
+	});
+
+	it('waits for the delay of a hover during the exit when the group is cold or there is none', () => {
+		const { state, steps } = run(plain, [enter, openTimer, dismiss, enterAt(300)]);
+		expect(steps[3]?.request).toBeNull();
+		expect(steps[3]?.commands).toEqual([{ type: 'start-timer', timer: 'hover-open', ms: 300, trigger: T1 }]);
+		expect(state).toMatchObject({ kind: 'closing', cause: 'dismissed', pendingOpen: { trigger: T1, via: 'hover' } });
+		const opened = nextBrnPopoverState(state, openTimer, plain);
+		expect(opened.state).toMatchObject({ kind: 'open', mode: { kind: 'hovering' } });
+	});
+
+	it('reopens at once on a hover during the exit of a popover whose hover ended', () => {
+		const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'trigger', trigger: T1 } };
+		const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
+		const { state, steps } = run(plain, [enter, openTimer, leave, closeTimer, enterAt(300)]);
+		expect(steps[3]?.state).toMatchObject({ kind: 'closing', cause: 'hover-ended' });
+		expect(steps[4]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T1 });
+		expect(state.kind).toBe('open');
+	});
+
+	it('opens at once on a hover with no delay after the exit, and waits for a delay otherwise', () => {
+		const exit: BrnPopoverEvent = { type: 'exit-finished' };
+		const warm = run(plain, [enter, openTimer, dismiss, exit, enterAt(0)]);
+		expect(warm.steps[4]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T1 });
+		const cold = run(plain, [enter, openTimer, dismiss, exit, enterAt(300)]);
+		expect(cold.steps[4]?.request).toBeNull();
+		expect(cold.state).toMatchObject({ kind: 'closed', pendingOpen: { trigger: T1, via: 'hover' } });
+	});
+
+	it('ignores focus that comes back during the exit', () => {
+		const focus: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'focus' };
+		const { state, steps } = run(plain, [enter, openTimer, dismiss, focus]);
+		expect(steps[3]?.commands).toEqual([]);
+		expect(state).toMatchObject({ kind: 'closing', cause: 'dismissed', pendingOpen: null });
+	});
+
+	it('forgets a hover that was about to reopen when it is dismissed again', () => {
+		const { state, steps } = run(plain, [enter, openTimer, dismiss, enterAt(300), dismiss]);
+		expect(steps[4]?.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(state).toMatchObject({ kind: 'closing', pendingOpen: null });
 	});
 
 	it('leaves a closing popover as it is', () => {

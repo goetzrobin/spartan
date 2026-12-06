@@ -48,12 +48,13 @@ function forgetPendingHover(state: ClosingState): BrnPopoverStep {
 	};
 }
 
-function enterAfterDismiss(state: ClosingState, event: EnterEvent): BrnPopoverStep {
+function enterAfterDismiss(state: ClosingState, event: EnterEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.via) {
 		case 'focus': {
 			return unchanged(state);
 		}
 		case 'hover': {
+			if (event.delay === 0) return hoverOpen(state, event.trigger, 'hover', context);
 			return {
 				state: { ...state, pendingOpen: { trigger: event.trigger, via: 'hover' } },
 				commands: [{ type: 'start-timer', timer: 'hover-open', ms: event.delay, trigger: event.trigger }],
@@ -70,7 +71,7 @@ function hoverOpen(
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	const owner = brnHoverOwner(trigger, via);
-	const request: BrnPopoverChange = { open: true, reason: brnHoverReason(owner), trigger };
+	const request: BrnPopoverChange = { open: true, reason: brnHoverReason(via), trigger };
 	const cleared = { ...state, pendingOpen: null };
 	return context.controlled ? { state: cleared, commands: [], request } : reopen(cleared, owner, context, request);
 }
@@ -81,7 +82,7 @@ function enterWhileClosing(state: ClosingState, event: EnterEvent, context: BrnP
 			return hoverOpen(state, event.trigger, event.via, context);
 		}
 		case 'dismissed': {
-			return enterAfterDismiss(state, event);
+			return enterAfterDismiss(state, event, context);
 		}
 	}
 }
@@ -145,7 +146,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 			return hoverWhileClosing(state, event, context);
 		}
 		case 'program-close':
-		case 'parent-released': {
+		case 'parent-released':
+		case 'dismiss': {
 			return forgetPendingHover(state);
 		}
 		case 'program-open': {
@@ -180,7 +182,6 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'enter-finished':
 		case 'close-parts-changed':
 		case 'popup-press':
-		case 'dismiss':
 		case 'content-removed': {
 			return unchanged(state);
 		}

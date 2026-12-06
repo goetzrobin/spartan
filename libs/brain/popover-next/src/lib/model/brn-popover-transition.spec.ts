@@ -30,6 +30,8 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		finalFocus: 'trigger',
 		closeOnEscape: true,
 		closeOnOutsidePress: true,
+		closeOnFocusOut: true,
+		hoverReleasesProgramPin: false,
 		triggerRenamed: 'follow',
 		...overrides,
 	};

@@ -171,6 +171,37 @@ describe('BrnTooltip groups', () => {
 		expect(find('one-content')).toBeNull();
 	});
 
+	it('opens at once when a pressed tooltip is hovered again inside the timeout, and waits for its delay after it', async () => {
+		host.delay.set(150);
+		await settle(fixture);
+		pointer('pointerenter', get('one'));
+		await settle(fixture, 200);
+		expect(isOpen('one-content')).toBe(true);
+
+		pointer('pointerdown', get('one'));
+		leave('one');
+		pointer('pointerenter', get('one'));
+		await settle(fixture);
+		expect(isOpen('one-content')).toBe(true);
+		expect(get('one-content').getAttribute('data-instant')).toBe('delay');
+
+		pointer('pointerdown', get('one'));
+		leave('one');
+		await settle(fixture, 400);
+		pointer('pointerenter', get('one'));
+		await settle(fixture, 60);
+		expect(isOpen('one-content')).toBe(false);
+		await settle(fixture, 150);
+		expect(isOpen('one-content')).toBe(true);
+		expect(host.first).toEqual([
+			'open trigger-hover',
+			'close trigger-press',
+			'open trigger-hover',
+			'close trigger-press',
+			'open trigger-hover',
+		]);
+	});
+
 	it('does not warm up the tooltips of another group', async () => {
 		host.delay.set(150);
 		await settle(fixture);

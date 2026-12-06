@@ -15,6 +15,8 @@ const modal: BrnPopoverContext = {
 	finalFocus: 'trigger',
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
+	closeOnFocusOut: true,
+	hoverReleasesProgramPin: false,
 	triggerRenamed: 'follow',
 };
 

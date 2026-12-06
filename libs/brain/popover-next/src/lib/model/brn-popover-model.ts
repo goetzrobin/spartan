@@ -46,8 +46,13 @@ export type BrnPopoverReason =
 	| 'close-press'
 	| 'focus-out'
 	| 'imperative-action'
+	| 'disabled'
 	| 'none'
 	| 'scroll';
+
+export type BrnHoverReason = Extract<BrnPopoverReason, 'trigger-hover' | 'trigger-focus'>;
+
+export type BrnDismissReason = Extract<BrnPopoverReason, 'trigger-press' | 'trigger-focus' | 'disabled' | 'none'>;
 
 export type BrnPopoverOwner =
 	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture }
@@ -126,7 +131,7 @@ export type BrnPopoverEvent =
 	| { type: 'popup-press' }
 	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource }
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
-	| { type: 'dismiss' }
+	| { type: 'dismiss'; reason: BrnDismissReason }
 	| { type: 'parent-released'; closeDelay: number }
 	| { type: 'unmount' }
 	| { type: 'content-removed' }
@@ -174,6 +179,8 @@ export interface BrnPopoverContext {
 	finalFocus: 'trigger' | 'custom' | 'none';
 	closeOnEscape: boolean;
 	closeOnOutsidePress: boolean;
+	closeOnFocusOut: boolean;
+	hoverReleasesProgramPin: boolean;
 }
 
 export interface BrnPopoverStep {

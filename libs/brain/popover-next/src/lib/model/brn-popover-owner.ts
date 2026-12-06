@@ -1,4 +1,5 @@
 import type {
+	BrnHoverReason,
 	BrnHoverVia,
 	BrnPopoverInput,
 	BrnPopoverOwner,
@@ -33,28 +34,6 @@ export function ownerInput(owner: BrnPopoverOwner): BrnPopoverInput | null {
 	}
 }
 
-function gestureHoverVia(gesture: BrnTriggerGesture): BrnHoverVia | null {
-	switch (gesture.kind) {
-		case 'press': {
-			return null;
-		}
-		case 'hover': {
-			return gesture.via;
-		}
-	}
-}
-
-export function ownerHoverVia(owner: BrnPopoverOwner): BrnHoverVia | null {
-	switch (owner.kind) {
-		case 'trigger': {
-			return gestureHoverVia(owner.gesture);
-		}
-		case 'program': {
-			return null;
-		}
-	}
-}
-
 export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput): BrnPopoverOwner {
 	return { kind: 'trigger', trigger, gesture: { kind: 'press', input } };
 }
@@ -63,13 +42,34 @@ export function brnHoverOwner(trigger: BrnTriggerId, via: BrnHoverVia): BrnPopov
 	return { kind: 'trigger', trigger, gesture: { kind: 'hover', via } };
 }
 
-export function brnHoverReason(owner: BrnPopoverOwner): 'trigger-hover' | 'trigger-focus' {
-	switch (ownerHoverVia(owner)) {
+export function brnHoverReason(via: BrnHoverVia): BrnHoverReason {
+	switch (via) {
+		case 'hover': {
+			return 'trigger-hover';
+		}
 		case 'focus': {
 			return 'trigger-focus';
 		}
-		case 'hover':
-		case null: {
+	}
+}
+
+function gestureHoverEndReason(gesture: BrnTriggerGesture): BrnHoverReason {
+	switch (gesture.kind) {
+		case 'hover': {
+			return brnHoverReason(gesture.via);
+		}
+		case 'press': {
+			return 'trigger-hover';
+		}
+	}
+}
+
+export function brnHoverEndReason(owner: BrnPopoverOwner): BrnHoverReason {
+	switch (owner.kind) {
+		case 'trigger': {
+			return gestureHoverEndReason(owner.gesture);
+		}
+		case 'program': {
 			return 'trigger-hover';
 		}
 	}
@@ -91,7 +91,7 @@ function pressHandsOver(input: BrnPressInput): boolean {
 export function brnHandsOverOnHover(owner: BrnPopoverOwner): boolean {
 	switch (owner.kind) {
 		case 'program': {
-			return true;
+			return owner.trigger !== null || owner.removed !== null;
 		}
 		case 'trigger': {
 			switch (owner.gesture.kind) {
@@ -112,9 +112,4 @@ export function programOwner(
 	removed: BrnTriggerId | null = null,
 ): BrnPopoverOwner {
 	return { kind: 'program', trigger, fallback, removed };
-}
-
-/** The trigger the popup is anchored to: the owner, or the owner that was removed. */
-export function anchorTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
-	return owner.trigger ?? (owner.kind === 'program' ? owner.removed : null);
 }
