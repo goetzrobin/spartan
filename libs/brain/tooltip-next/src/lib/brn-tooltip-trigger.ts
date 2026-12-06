@@ -187,7 +187,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		}
 		if (!this._element.matches(':focus-visible') || this._origin.handedBack(leftTo)) return;
 		this._focusShows = true;
-		this._enter(0, 'focus', false);
+		this._enter(0, 'focus');
 	}
 
 	protected onBlur(event: FocusEvent): void {
@@ -204,9 +204,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			tooltip.closeNow('trigger-focus');
 			return;
 		}
-		setTimeout(() => {
-			if (tooltip.activeTrigger() === trigger) tooltip.closeNow('trigger-focus');
-		});
+		this._popover()?.hover.triggerLeftNow(trigger, 0);
 	}
 
 	private _innermost(target: EventTarget | null): BrnTooltipTrigger | null {
@@ -221,20 +219,19 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	private _enabled(): void {
-		if (this._focusShows) this._enter(0, 'focus', false);
+		if (this._focusShows) this._enter(0, 'focus');
 		else if (this._hovering && !this._covered) this._hoverEnter();
 	}
 
 	private _hoverEnter(): void {
-		const warm = this._tooltip()?.warm(this._config.timeout) === true;
-		this._enter(warm ? 0 : (this.delay() ?? this._config.delay), 'hover', warm);
+		this._enter(this.delay() ?? this._config.delay, 'hover');
 	}
 
-	private _enter(delay: number, via: BrnHoverVia, warm: boolean): void {
+	private _enter(delay: number, via: BrnHoverVia): void {
 		const trigger = this._registered();
 		const tooltip = this._tooltip();
 		if (trigger === null || tooltip === null || this._disabled()) return;
 		if (via === 'focus') tooltip.keepByFocus(trigger);
-		tooltip.enter(trigger, delay, this.closeDelay() ?? this._config.closeDelay, via, warm);
+		tooltip.enter(trigger, delay, this.closeDelay() ?? this._config.closeDelay, via);
 	}
 }

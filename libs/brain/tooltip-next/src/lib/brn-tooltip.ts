@@ -74,12 +74,11 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 	private readonly _config = injectBrnTooltipConfig();
 	private readonly _leaveGroup = this._group?.add(this);
 	private readonly _instant = signal<BrnTooltipInstant | null>(null);
-	private _warm = false;
 	private _request: { reason: BrnTooltipReason; warm: boolean } | null = null;
 	private _focusKeeper: BrnTriggerId | null = null;
 	private readonly _subscriptions = [
 		this._popover.openChangeDetails.subscribe((details) => {
-			this._request = { reason: details.reason, warm: details.open && this._warm };
+			this._request = { reason: details.reason, warm: details.reason === 'trigger-hover' && this._groupWarm() };
 			this.openChangeDetails.emit({
 				open: details.open,
 				reason: details.reason,
@@ -93,12 +92,13 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 			const request = this._request;
 			this._request = null;
 			if (request !== null) this._instant.set(brnTooltipInstantFor(open, request.reason, request.warm));
+			if (open) this._group?.send({ type: 'member-opened' });
 			if (open && (request?.reason === 'trigger-hover' || request?.reason === 'trigger-focus')) {
 				this._group?.opened(this);
 			}
 			if (!open) {
 				this._focusKeeper = null;
-				this._group?.closed();
+				this._group?.send({ type: 'member-closed', timeout: this._config.timeout });
 			}
 			this.openChange.emit(open);
 		}),
@@ -126,7 +126,11 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 
 	constructor() {
 		TOOLTIPS.set(this._popover, this);
-		this._popover.behavior.use({ closeOnFocusOut: () => false, hoverReleasesProgramPin: () => true });
+		this._popover.behavior.use({
+			closeOnFocusOut: () => false,
+			hoverReleasesProgramPin: () => true,
+			groupWarm: () => this._groupWarm(),
+		});
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnTooltip>): void {
@@ -147,10 +151,6 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 	ngOnDestroy(): void {
 		for (const subscription of this._subscriptions) subscription.unsubscribe();
 		this._leaveGroup?.();
-	}
-
-	public warm(timeout: number): boolean {
-		return this._group?.warm(timeout) === true;
 	}
 
 	public closeForSibling(): void {
@@ -176,8 +176,7 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 		return state.kind === 'open' && brnTooltipFollowsHover(state) && !this.keptByFocus();
 	}
 
-	public enter(trigger: BrnTriggerId, delay: number, closeDelay: number, via: BrnHoverVia, warm: boolean): void {
-		this._warm = warm;
+	public enter(trigger: BrnTriggerId, delay: number, closeDelay: number, via: BrnHoverVia): void {
 		this._popover.hover.triggerEntered(trigger, delay, closeDelay, via);
 	}
 
@@ -200,6 +199,10 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 		if (!this._destroyRef.destroyed && state.kind === 'closed' && state.pendingOpen?.trigger === trigger) {
 			this._popover.hover.triggerLeftNow(trigger, 0);
 		}
+	}
+
+	private _groupWarm(): boolean {
+		return this._config.timeout > 0 && this._group?.warm() === true;
 	}
 
 	public closeNow(reason: BrnDismissReason): void {
