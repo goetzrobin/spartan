@@ -18,6 +18,7 @@ import {
 	type BrnTooltipInstant,
 	type BrnTooltipReason,
 	brnTooltipFollowsHover,
+	brnTooltipHoverVia,
 	brnTooltipInstantFor,
 } from './brn-tooltip-model';
 import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipConfig } from './brn-tooltip.token';
@@ -195,11 +196,11 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 		this._stopCloseTimer();
 		const state = this._popover.api.state();
 		if (state.kind === 'open' && state.owner.trigger === null && this.activeTrigger() === trigger) return;
-		if (state.kind === 'closing' && (state.reason !== 'trigger-hover' || state.owner.trigger !== trigger)) {
+		if (state.kind === 'closing' && (state.cause !== 'hover-ended' || state.owner.trigger !== trigger)) {
 			this._popover.send({ type: 'unmount' });
 		}
 		this._entered = { reason, warm };
-		this._popover.hover.triggerEntered(trigger, delay, closeDelay, 'hover');
+		this._popover.hover.triggerEntered(trigger, delay, closeDelay, brnTooltipHoverVia(reason));
 		if (delay === 0 && this._popover.open() === undefined)
 			this._popover.send({ type: 'timer-elapsed', timer: 'hover-open', trigger });
 	}
