@@ -106,3 +106,88 @@ test.describe('hover-card-next placement', () => {
 		await expect(page.locator('#instant-card')).toHaveCount(0, { timeout: 500 });
 	});
 });
+
+test.describe('hover-card-next with a real pointer', () => {
+	const centre = async (page: import('@playwright/test').Page, selector: string) => {
+		const box = await page.locator(selector).boundingBox();
+		if (box === null) throw new Error(`no box for ${selector}`);
+		return { x: box.x + box.width / 2, y: box.y + box.height / 2, box };
+	};
+	const moveTo = async (page: import('@playwright/test').Page, selector: string) => {
+		const { x, y } = await centre(page, selector);
+		await page.mouse.move(x, y, { steps: 8 });
+	};
+
+	test('a card inside a card keeps the outer card open, and both close when the pointer leaves [pc-21, pc-23, pc-25]', async ({
+		page,
+	}) => {
+		await gotoStory(page, 'hover-card-next--nested');
+		await page.mouse.move(5, 5);
+		await moveTo(page, '#outer-link');
+		await expect(page.locator('#outer-card')).toBeVisible();
+		await moveTo(page, '#inner-link');
+		await expect(page.locator('#inner-card')).toBeVisible();
+		await moveTo(page, '#inner-card');
+		await page.waitForTimeout(600);
+		await expect(page.locator('#outer-card')).toBeVisible();
+		await expect(page.locator('#inner-card')).toBeVisible();
+
+		await page.mouse.move(5, 5, { steps: 8 });
+		await expect(page.locator('#inner-card')).toHaveCount(0);
+		await expect(page.locator('#outer-card')).toHaveCount(0);
+	});
+
+	test('the outer card survives the inner one when the pointer returns to it [pc-22]', async ({ page }) => {
+		await gotoStory(page, 'hover-card-next--nested');
+		await page.mouse.move(5, 5);
+		await moveTo(page, '#outer-link');
+		await expect(page.locator('#outer-card')).toBeVisible();
+		await moveTo(page, '#inner-link');
+		await expect(page.locator('#inner-card')).toBeVisible();
+		await moveTo(page, '#inner-card');
+		const outer = await centre(page, '#outer-card');
+		await page.mouse.move(outer.box.x + 20, outer.box.y + 10, { steps: 8 });
+		await expect(page.locator('#inner-card')).toHaveCount(0);
+		await expect(page.locator('#outer-card')).toBeVisible();
+	});
+
+	test('a shared card moves to the second link at once, whatever its delay [pc-32, pc-34]', async ({ page }) => {
+		await gotoStory(page, 'hover-card-next--shared-card');
+		await page.mouse.move(5, 5);
+		await moveTo(page, '#ada-link');
+		await expect(page.locator('#shared-card')).toHaveText('Ada');
+		await moveTo(page, '#bo-link');
+		await expect(page.locator('#shared-card')).toHaveText('Bo', { timeout: 1000 });
+		await expect(page.locator('#bo-link')).toHaveAttribute('data-popup-open', '');
+
+		await page.mouse.move(5, 5);
+		await expect(page.locator('#shared-card')).toHaveCount(0);
+		await page.keyboard.press('Tab');
+		await expect(page.locator('#ada-link')).toBeFocused();
+		await expect(page.locator('#shared-card')).toHaveText('Ada');
+		await page.keyboard.press('Tab');
+		await expect(page.locator('#bo-link')).toBeFocused();
+		await expect(page.locator('#shared-card')).toHaveText('Bo', { timeout: 1000 });
+	});
+
+	test('closes when the pointer goes to an empty corner of the box around link and card', async ({ page }) => {
+		await gotoStory(page, 'hover-card-next--delays');
+		await page.mouse.move(5, 5);
+		await moveTo(page, '#instant-link');
+		const card = page.locator('#instant-card');
+		await expect(card).toBeVisible();
+		const link = await centre(page, '#instant-link');
+		const cardBox = (await centre(page, '#instant-card')).box;
+		expect(cardBox.x).toBeLessThan(link.box.x - 30);
+		await page.mouse.move(cardBox.x + 3, link.y, { steps: 8 });
+		await expect(card).toHaveCount(0);
+	});
+
+	test('a disabled link shows no card and carries data-disabled [ngpc-20, ngpc-21]', async ({ page }) => {
+		await gotoStory(page, 'hover-card-next--disabled');
+		await expect(page.locator('#disabled-link')).toHaveAttribute('data-disabled', '');
+		await moveTo(page, '#disabled-link');
+		await page.waitForTimeout(300);
+		await expect(page.locator('#disabled-card')).toHaveCount(0);
+	});
+});

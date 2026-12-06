@@ -89,7 +89,7 @@ describe('BrnDialog', () => {
 		await settle(fixture);
 	}
 
-	it('opens as a modal dialog that is labelled and described by its parts', async () => {
+	it('opens as a modal dialog that is labelled and described by its parts [dlg-4, dlg-134, dlg-136, dlg-137, adlg-4, ngdlg-1, ngdlg-6, ngdlg-7, ngdlg-37, ngdlg-38, ngdlg-39, ngdlg-126, ngdlg-127]', async () => {
 		expect(get('trigger').getAttribute('aria-haspopup')).toBe('dialog');
 		expect(get('trigger').getAttribute('aria-expanded')).toBe('false');
 		await open();
@@ -111,7 +111,7 @@ describe('BrnDialog', () => {
 		expect(content.hasAttribute('data-anchor-hidden')).toBe(false);
 	});
 
-	it('moves focus into the dialog and keeps Tab inside it', async () => {
+	it('moves focus into the dialog and keeps Tab inside it [dlg-167, ngdlg-32, ngdlg-33, ngdlg-45]', async () => {
 		await open();
 		expect(document.activeElement).toBe(get('name'));
 		await userEvent.keyboard('{Tab}');
@@ -122,7 +122,7 @@ describe('BrnDialog', () => {
 		expect(document.activeElement).toBe(get('close'));
 	});
 
-	it('makes the rest of the page inert, locks scrolling and covers the trigger with a backdrop', async () => {
+	it('makes the rest of the page inert, locks scrolling and covers the trigger with a backdrop [dlg-23, dlg-25, dlg-104, adlg-13]', async () => {
 		await open();
 		expect(get('outside').closest('[inert]')).not.toBeNull();
 		expect(document.documentElement.style.overflow).toBe('hidden');
@@ -138,7 +138,7 @@ describe('BrnDialog', () => {
 		expect(backdrop()).toBeNull();
 	});
 
-	it('closes on Escape and gives focus back to the trigger', async () => {
+	it('closes on Escape and gives focus back to the trigger [dlg-11, dlg-127, dlg-145, ngdlg-25, ngdlg-42]', async () => {
 		await open();
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);
@@ -147,7 +147,7 @@ describe('BrnDialog', () => {
 		expect(fixture.componentInstance.changes).toEqual(['trigger-press', 'escape-key']);
 	});
 
-	it('closes on a press on the backdrop', async () => {
+	it('closes on a press on the backdrop [dlg-7, dlg-9, ngdlg-17, ngdlg-43, ngdlg-147]', async () => {
 		await open();
 		backdrop()?.click();
 		await settle(fixture);
@@ -155,7 +155,7 @@ describe('BrnDialog', () => {
 		expect(fixture.componentInstance.changes).toEqual(['trigger-press', 'outside-press']);
 	});
 
-	it('stays open when the close request is cancelled', async () => {
+	it('stays open when the close request is cancelled [dlg-12, ngdlg-31]', async () => {
 		await open();
 		fixture.componentInstance.keep.set(true);
 		await userEvent.keyboard('{Escape}');
@@ -163,7 +163,7 @@ describe('BrnDialog', () => {
 		expect(get('content').hasAttribute('data-open')).toBe(true);
 	});
 
-	it('does not block the page when modal is off', async () => {
+	it('does not block the page when modal is off [dlg-24, dlg-26, ngdlg-78]', async () => {
 		fixture.componentInstance.modal.set(false);
 		await settle(fixture);
 		await open();

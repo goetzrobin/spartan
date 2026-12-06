@@ -1,4 +1,5 @@
 import {
+	booleanAttribute,
 	computed,
 	Directive,
 	ElementRef,
@@ -18,6 +19,7 @@ import {
 	type BrnTriggerId,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { injectBrnHoverCardConfig } from './brn-hover-card-config';
 
 @Directive({
 	selector: '[brnHoverCardTrigger]',
@@ -25,17 +27,24 @@ import {
 	host: {
 		'[id]': 'triggerId()',
 		'[attr.data-popup-open]': '_active() ? "" : null',
+		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
-		'(focus)': 'onFocus()',
-		'(blur)': 'onBlur($event)',
+		'(focusin)': 'onFocusIn($event)',
+		'(focusout)': 'onFocusOut($event)',
 	},
 })
 export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
-	public readonly delay = input<number, unknown>(600, { transform: brnMilliseconds('delay', 600) });
-	public readonly closeDelay = input<number, unknown>(300, { transform: brnMilliseconds('closeDelay', 300) });
+	private readonly _config = injectBrnHoverCardConfig();
+	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly delay = input<number, unknown>(this._config.delay, {
+		transform: brnMilliseconds('delay', this._config.delay),
+	});
+	public readonly closeDelay = input<number, unknown>(this._config.closeDelay, {
+		transform: brnMilliseconds('closeDelay', this._config.closeDelay),
+	});
 	public readonly handle = input<BrnPopoverHandle<Payload> | undefined>(undefined);
 	public readonly payload = input<Payload | undefined>(undefined);
 
@@ -46,9 +55,10 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _unregister: (() => void) | null = null;
+	private _keptFocus = false;
 	private readonly _entry = {
 		element: this._element,
-		disabled: () => false,
+		disabled: () => this.disabled(),
 		payload: () => this.payload(),
 	};
 
@@ -64,6 +74,9 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		}
 		const from = this._registered();
 		const owner = this._owner();
+		if (changes.disabled !== undefined && this.disabled() && this._active()) {
+			this._popover()?.send({ type: 'hover-leave', closeDelay: 0, from: 'trigger' });
+		}
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);
 		this._unregister = owner.renameTrigger(from, to, this._entry);
@@ -84,7 +97,13 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	}
 
 	ngOnDestroy(): void {
-		if (this._active()) this._popover()?.send({ type: 'hover-leave', closeDelay: 0 });
+		const trigger = this._registered();
+		const owner = this._owner();
+		if (trigger !== null && owner !== null && this._active()) {
+			queueMicrotask(() => {
+				if (!owner.triggers().has(trigger)) owner.target()?.send({ type: 'owner-gone', trigger });
+			});
+		}
 		this._unregister?.();
 	}
 
@@ -102,20 +121,30 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (event.pointerType === 'mouse') this._popover()?.hover.triggerLeft(this._element, event);
 	}
 
-	protected onFocus(): void {
-		if (this._element.matches(':focus-visible')) this._enter();
+	protected onFocusIn(event: FocusEvent): void {
+		const returned = this._keptFocus;
+		this._keptFocus = false;
+		if (returned || this._holds(event.relatedTarget)) return;
+		if (event.target instanceof Element && event.target.matches(':focus-visible')) this._enter(true);
 	}
 
-	protected onBlur(event: FocusEvent): void {
+	protected onFocusOut(event: FocusEvent): void {
 		const popover = this._popover();
+		if (this._holds(event.relatedTarget)) return;
+		this._keptFocus = this._element.contains(this._element.ownerDocument.activeElement);
 		if (popover === null) return;
 		const content = this._element.ownerDocument.getElementById(popover.contentId());
 		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
-		popover.send({ type: 'hover-leave', closeDelay: this.closeDelay() });
+		popover.hover.triggerBlurred(this._element, this.closeDelay());
 	}
 
-	private _enter(): void {
+	private _holds(target: EventTarget | null): boolean {
+		return target instanceof Node && this._element.contains(target);
+	}
+
+	private _enter(focus = false): void {
 		const trigger = this._registered();
-		if (trigger !== null) this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay());
+		if (trigger !== null && !this.disabled())
+			this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay(), focus);
 	}
 }

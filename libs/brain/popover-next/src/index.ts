@@ -18,7 +18,13 @@ export { BrnPopoverPortal } from './lib/brn-popover-portal';
 export { BrnPopoverTrigger } from './lib/brn-popover-trigger';
 export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-popover';
 export type { BrnPopoverReason, BrnPopoverState } from './lib/model/brn-popover-model';
-export type { BrnAlign, BrnPlacement, BrnSide } from './lib/positioning/brn-placement';
+export type {
+	BrnAlign,
+	BrnAlignCollision,
+	BrnPlacement,
+	BrnSide,
+	BrnSideCollision,
+} from './lib/positioning/brn-placement';
 export {
 	BRN_POPOVER_DEFAULTS,
 	provideBrnPopoverConfig,
@@ -43,4 +49,5 @@ export { BrnPopoverIds } from './lib/brn-popover-ids';
 export { brnMilliseconds } from './lib/brn-popover-inputs';
 export { BRN_POPOVER_MODAL, BRN_POPOVER_SURFACE, type BrnPopoverSurface } from './lib/brn-popover-positioning';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
+export { brnPopoverInstant, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
 export { toBrnTriggerId, type BrnTriggerId } from './lib/model/brn-popover-model';

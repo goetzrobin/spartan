@@ -325,7 +325,10 @@
 				"hover-card-next--gap",
 				"hover-card-next--sides",
 				"hover-card-next--alignment",
-				"hover-card-next--delays"
+				"hover-card-next--delays",
+				"hover-card-next--nested",
+				"hover-card-next--shared-card",
+				"hover-card-next--disabled"
 			],
 			"skipped": []
 		},
@@ -697,5 +700,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 73, "pages": 302, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 73, "pages": 305, "skippedStories": 0, "skippedFiles": 0 }
 }
