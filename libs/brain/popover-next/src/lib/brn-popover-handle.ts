@@ -27,6 +27,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 	private readonly _renames = new Map<BrnHandleTrigger<Payload>, BrnTriggerId>();
 	private _beforeRenames: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>> | null = null;
 	private _removals = 0;
+	private readonly _orphan = signal<{ id: BrnTriggerId; payload: Payload | undefined } | null>(null);
 
 	public readonly triggers = this._triggers.asReadonly();
 	public readonly target = computed(() => this._attached().at(-1) ?? null);
@@ -39,7 +40,10 @@ export class BrnPopoverHandle<Payload = unknown> {
 	public readonly payload = computed(() => {
 		const target = this.target();
 		const active = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
-		return (active === null ? undefined : this._triggers().get(active)?.payload()) ?? null;
+		if (active === null) return null;
+		const entry = this._triggers().get(active);
+		const orphan = this._orphan();
+		return (entry === undefined && orphan?.id === active ? orphan.payload : entry?.payload()) ?? null;
 	});
 
 	public open(triggerId: string): void {
@@ -119,6 +123,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 		if (this._triggers().get(id) !== trigger) return;
 		this._startBatch();
 		this._removals++;
+		this._orphan.set({ id, payload: trigger.payload() });
 		this._triggers.update((triggers) => {
 			const next = new Map(triggers);
 			next.delete(id);

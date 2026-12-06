@@ -11,10 +11,12 @@ export interface BrnHoverHost {
 	activeTrigger(): BrnTriggerId | null;
 	send(event: BrnPopoverEvent): void;
 	holds?(node: Node): boolean;
+	anchor?(): HTMLElement | null;
 }
 
 export interface BrnHoverParts {
 	content(): HTMLElement | null;
+	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 }
 
 type HoverSource = 'trigger' | 'popup';
@@ -41,12 +43,13 @@ export class BrnHoverGlue {
 
 	public triggerLeft(trigger: HTMLElement, event: PointerEvent): void {
 		const content = this._host.content();
+		const from = this._host.anchor?.() === trigger ? 'trigger' : null;
 		if (content === null) {
-			this._leave('trigger');
+			this._leave(from);
 			return;
 		}
 		if (event.relatedTarget instanceof Node && this._inside(content, event.relatedTarget)) return;
-		this._follow('trigger', content, trigger);
+		this._follow(from, content, trigger);
 	}
 
 	public triggerMoved(trigger: BrnTriggerId, delay: number): void {
@@ -82,11 +85,16 @@ export class BrnHoverGlue {
 		return content.contains(node) || this._host.holds?.(node) === true;
 	}
 
-	private _leave(_from: HoverSource): void {
-		this._host.send({ type: 'hover-leave', closeDelay: this._closeDelay });
+	public triggerBlurred(trigger: HTMLElement, closeDelay: number): void {
+		const from = this._host.anchor?.() === trigger ? 'trigger' : undefined;
+		this._host.send({ type: 'hover-leave', closeDelay, from });
 	}
 
-	private _follow(from: HoverSource, content: HTMLElement, trigger: HTMLElement | null): void {
+	private _leave(from: HoverSource | null): void {
+		this._host.send({ type: 'hover-leave', closeDelay: this._closeDelay, from: from ?? undefined });
+	}
+
+	private _follow(from: HoverSource | null, content: HTMLElement, trigger: HTMLElement | null): void {
 		this._stopBridge?.();
 		const document = this._host.document;
 		const move = (event: PointerEvent) => {
@@ -129,6 +137,7 @@ export function injectBrnHoverGlue(
 		content: () => parts.content(),
 		activeTrigger: () => brnPopoverActiveTrigger(state()),
 		send,
+		anchor: () => parts.triggerElement(brnPopoverActiveTrigger(state())),
 		holds: (node) => {
 			const content = parts.content();
 			return content !== null && tree.within(content, node);

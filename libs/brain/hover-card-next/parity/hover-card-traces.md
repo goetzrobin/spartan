@@ -14,7 +14,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -24,8 +24,8 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 
 ## PreviewCardRoot.test.tsx
 
-1. `pc-1` **keeps the payload while a controlled reopen moves to another trigger** (browser; gap)
-   Missing: `[open]` and `[triggerId]` set together, closed, then reopened on the second trigger; the content shows the second payload and never an empty one.
+1. `pc-1` **keeps the payload while a controlled reopen moves to another trigger** (browser; covered)
+   open: "never shows an empty payload when it reopens on another trigger".
 
 ### data-instant
 
@@ -47,10 +47,10 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 
 ### prop: onOpenChange
 
-8. `pc-8` **should call onOpenChange when the open state changes** (browser; gap)
-   Missing: a controlled hover card (`[open]` with `(openChange)`): hover asks to open, leave asks to close, each request made while the old value is still in place. Popover trace root-9 proves this for presses only.
-9. `pc-9` **does not close after hovering out of a popup opened externally** (browser; gap)
-   Missing: the parent sets `[open]`, the pointer enters and leaves the card, it stays open. Popover trace root-11 has no test either.
+8. `pc-8` **should call onOpenChange when the open state changes** (browser; covered)
+   open: "asks the parent on hover and on leave, and changes nothing itself".
+9. `pc-9` **does not close after hovering out of a popup opened externally** (browser; covered)
+   open: "stays open, and asks nothing, when the pointer enters and leaves a card the parent opened".
 10. `pc-10` **closes after hovering out of a popup opened by its trigger** (browser; covered)
     brain: "stays open while the pointer is on the card". Ours is uncontrolled; Base UI's is controlled.
 11. `pc-11` **does not call onOpenChange again when the trigger is re-hovered while open** (browser; covered)
@@ -58,10 +58,10 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 
 ### prop: defaultOpen
 
-12. `pc-12` **closes when the trigger is unhovered after opening by default** (browser; gap)
-    Missing: `defaultOpen`, then the pointer leaves the trigger. Reading: ours stays open, because an open that no hover started ignores `hover-leave`.
-13. `pc-13` **does not close after hovering out of a popup opened without trigger hover** (browser; gap)
-    Missing: `defaultOpen`, pointer enters and leaves the card, still open. Popover trace root-17 has no test either.
+12. `pc-12` **closes when the trigger is unhovered after opening by default** (browser; covered)
+    open: "closes when the pointer leaves the trigger". Was a bug: an open that no hover started ignored every leave. A leave from the trigger now closes it; a leave from the card does not.
+13. `pc-13` **does not close after hovering out of a popup opened without trigger hover** (browser; covered)
+    open: "stays open when the pointer enters and leaves the card", and "stays open when the pointer leaves the trigger for the card and then leaves the card".
 
 ### prop: delay / closeDelay
 
@@ -96,8 +96,8 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 
 ### close requests
 
-24. `pc-24` **reports the active trigger for an Escape close** (browser; gap)
-    Missing: `defaultOpen` with one trigger, Escape, the change details name that trigger. Reading: ours reports `null`, because `defaultOpen` without `defaultTriggerId` has no owner trigger. For a hover open the engine reports the trigger (popover trace detached-conformance-3).
+24. `pc-24` **reports the active trigger for an Escape close** (browser; covered)
+    open: "marks its only trigger and names it in an Escape close". Was a bug: ours reported `null`. An open without a trigger id now belongs to the only trigger when there is exactly one.
 
 ### popup tree membership
 
@@ -131,17 +131,17 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
    triggers: "opens again from another trigger on focus after Escape".
 7. `pc-34` **should switch immediately when focusing another trigger while open** (browser; covered)
    triggers: "moves to another trigger at once on keyboard focus, whatever its delay". Was a bug: the blur closed the card and the second delay outlived the close delay.
-8. `pc-35` **should close when the active trigger unmounts** (browser; gap)
-   Missing: `defaultOpen` with `defaultTriggerId`, that trigger is removed, the card closes and no other trigger is marked. The brain test "closes when its trigger is removed" covers a hover open only. Reading: after `defaultOpen` ours stays open.
-9. `pc-36` **should remain open when the active trigger unmount close is canceled** (browser; gap)
-   Missing: the same, with `cancel()` on the close request; the card stays open with the old payload. Base UI reports reason `none`; ours would report `trigger-hover`, and only after a hover open.
+8. `pc-35` **should close when the active trigger unmounts** (browser; covered)
+   open: "closes, and marks no other trigger". Was a bug: after `defaultOpen` ours stayed open. The close has reason `none`.
+9. `pc-36` **should remain open when the active trigger unmount close is canceled** (browser; covered)
+   open: "stays open with what it showed when that close is cancelled". Reason `none`, as in Base UI; the handle keeps the payload of the removed trigger.
 
 ### multiple detached triggers
 
 10. `pc-37` **should reposition to a different trigger when reopened with keepMounted=true** (browser; gap)
     Missing: `keepMounted`, open on trigger 1, close, open on trigger 2; the card lines up with trigger 2. Popover trace ngp-59 covers one trigger only.
-11. `pc-38` **should close when the active detached trigger unmounts** (browser; gap)
-    As 8, with triggers outside the hover card.
+11. `pc-38` **should close when the active detached trigger unmounts** (browser; covered)
+    open: "closes when the removed trigger sits outside the hover card, and the close names no trigger".
 12. `pc-39` **opens immediately when entering trigger B during trigger A close transition** (browser; covered)
     triggers: "opens for trigger B at once when the pointer reaches it while the card closes from A". Was a bug: the enter on B was ignored while closing.
 13. `pc-40` **still respects trigger B open delay after trigger A close transition finishes** (browser; covered)
@@ -202,14 +202,14 @@ Called from PreviewCardRoot.test.tsx with hover triggers and no popup role, so t
 3. `pc-62` **opens the popup with the `open` prop** (model; shared conformance-4)
 4. `pc-63` **reports every close request while `open={true}` keeps the popup open** (model; shared conformance-5)
 5. `pc-64` **opens initially and remains uncontrolled** (model; shared conformance-6)
-6. `pc-65` **is ignored when `open={false}` is passed** (browser; gap)
-   Ours throws instead: "use either [open] (controlled) or defaultOpen (uncontrolled), not both". Missing: a test of that error on a hover card. Popover trace conformance-7 has no test.
-7. `pc-66` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; gap)
-   As 6; popover trace conformance-8 has no test.
+6. `pc-65` **is ignored when `open={false}` is passed** (browser; covered)
+   open: "throws when [open] is set as well, false or true". On purpose: Base UI ignores `defaultOpen` then, ours throws "use either [open] (controlled) or defaultOpen (uncontrolled), not both".
+7. `pc-66` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; covered)
+   open: same test as pc-65, with `[open]="true"`. On purpose, as pc-65.
 8. `pc-67` **is called with the new open state and the change details** (browser; covered)
    brain: "closes on Escape and keeps focus where it was", which checks the reasons `trigger-hover` then `escape-key`. The trigger in the details is not checked there; popover trace conformance-9 checks it in the engine.
-9. `pc-68` **keeps the popup closed when the open change is canceled** (browser; gap)
-   Missing: `cancel()` on the hover open request keeps the card closed and the trigger without `data-popup-open`. Popover trace conformance-10 has no test.
+9. `pc-68` **keeps the popup closed when the open change is canceled** (browser; covered)
+   open: "stays closed when the open request is cancelled".
 10. `pc-69` **is not called when the `close` action is called while closed** (model; shared conformance-11)
 11. `pc-70` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (model; shared conformance-12)
 12. `pc-71` **is called when the `close` action is called while open** (model; shared conformance-13)
@@ -248,12 +248,12 @@ Called from PreviewCardRoot.detached-triggers.test.tsx with hover and focus as t
 3. `pc-89` **sets the payload of the active trigger and renders content based on it** (browser; covered)
    brain: "shows the payload of the trigger the pointer is on".
 4. `pc-90` **reports the trigger the popup was opened from for an Escape close** (model; shared detached-conformance-3)
-5. `pc-91` **reports no trigger for a close once the trigger the popup was opened from has unmounted** (browser; gap)
-   Missing: what the close details name after the opening trigger is removed. The hover card closes a hover open when its trigger goes, so this differs from the popover's detached-conformance-4.
+5. `pc-91` **reports no trigger for a close once the trigger the popup was opened from has unmounted** (browser; covered)
+   open: same test as pc-38. The hover card closes when its trigger goes; that close names no trigger, as in Base UI.
 6. `pc-92` **reuses the popup DOM nodes when switching triggers** (browser; covered)
    triggers: "keeps the same card element when it moves to another trigger".
-7. `pc-93` **marks the trigger matching a controlled `triggerId` as active** (browser; gap)
-   Missing: `[open]` with `[triggerId]` puts `data-popup-open` on that hover card trigger. The attribute is the hover card's own code; popover trace detached-conformance-6 proves the engine side.
+7. `pc-93` **marks the trigger matching a controlled `triggerId` as active** (browser; covered)
+   open: "marks the trigger named by [triggerId]".
 8. `pc-94` **opens initially with the payload of a non-first `defaultTriggerId`** (model + browser; shared detached-conformance-7)
 9. `pc-95` **allows controlling the open state and active trigger programmatically** (model + browser; shared detached-conformance-8)
 10. `pc-96` **keeps the trigger a controlled `triggerId` moved the popup to while it closes** (model; shared detached-conformance-9)

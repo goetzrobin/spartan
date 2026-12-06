@@ -265,6 +265,11 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 			const requested = state.closeRequested ?? { reason: 'none', focus: 'final' };
 			return closeFrom(state, requested.reason, requested.focus, context, null);
 		}
+		case 'owner-gone': {
+			if (anchorTrigger(state.owner) !== event.trigger) return unchanged(state);
+			const orphan = { ...state, owner: programOwner(null, null, event.trigger) };
+			return requestClose(orphan, 'none', null, context);
+		}
 		case 'trigger-removed': {
 			if (ownerTrigger(state.owner) !== event.trigger) {
 				return unchanged(state);

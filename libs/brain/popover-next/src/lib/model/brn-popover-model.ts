@@ -68,6 +68,7 @@ export type BrnPopoverEvent =
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
+	| { type: 'owner-gone'; trigger: BrnTriggerId }
 	| { type: 'trigger-renamed'; from: BrnTriggerId; to: BrnTriggerId }
 	| { type: 'trigger-recycled'; trigger: BrnTriggerId; kept: boolean }
 	| { type: 'program-open'; trigger: BrnTriggerId | null }
@@ -82,7 +83,7 @@ export type BrnPopoverEvent =
 	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; focus?: boolean }
 	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
 	| { type: 'popup-press' }
-	| { type: 'hover-leave'; closeDelay: number }
+	| { type: 'hover-leave'; closeDelay: number; from?: 'trigger' | 'popup' }
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'unmount' }
 	| { type: 'content-removed' }

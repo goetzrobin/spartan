@@ -194,3 +194,56 @@ describe('BrnPopover model, hover between triggers', () => {
 		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'program', trigger: T2 }, switchedFrom: T1 });
 	});
 });
+
+describe('BrnPopover model, hover on a popup that no hover opened', () => {
+	const opened: BrnPopoverEvent = { type: 'open-input', open: true };
+	const leaveTrigger: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'trigger' };
+	const leavePopup: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'popup' };
+
+	it('closes after the close delay when the pointer leaves its trigger', () => {
+		const ctx = context({ triggerId: T1 });
+		const { state, steps } = run([opened, leaveTrigger, closeTimer], ctx);
+		expect(commandsOf(steps[1])).toContainEqual({ type: 'start-timer', timer: 'hover-close', ms: 50, trigger: null });
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'trigger-hover', trigger: T1 });
+		expect(state.kind).toBe('closing');
+	});
+
+	it('stays open when the pointer leaves the popup', () => {
+		const { state, steps } = run([opened, leavePopup, closeTimer], context({ triggerId: T1 }));
+		expect(commandsOf(steps[1]).map((command) => command.type)).not.toContain('start-timer');
+		expect(state.kind).toBe('open');
+	});
+
+	it('a return to the trigger before the delay ends puts it back as it was, modal parts included', () => {
+		const ctx = context({ triggerId: T1, modal: true });
+		const { state, steps } = run([opened, leaveTrigger, enter, closeTimer], ctx);
+		expect(commandsOf(steps[1]).map((command) => command.type)).toEqual(
+			expect.arrayContaining(['unlock-scroll', 'hide-backdrop']),
+		);
+		expect(commandsOf(steps[2]).map((command) => command.type)).toEqual(
+			expect.arrayContaining(['cancel-timer', 'lock-scroll', 'show-backdrop']),
+		);
+		expect(state).toMatchObject({ kind: 'open', hover: null, owner: { kind: 'program', trigger: T1 } });
+	});
+
+	it('a press-opened popup still ignores the pointer leaving its trigger', () => {
+		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+		expect(run([press, leaveTrigger, closeTimer]).state.kind).toBe('open');
+	});
+
+	it('asks to close for no reason and names no trigger when its trigger is gone, before or after the removal', () => {
+		const gone: BrnPopoverEvent = { type: 'owner-gone', trigger: T1 };
+		const removed: BrnPopoverEvent = { type: 'trigger-removed', trigger: T1 };
+		for (const events of [
+			[opened, gone],
+			[opened, removed, gone],
+			[enter, openTimer, removed, gone],
+		]) {
+			const { state, steps } = run(events, context({ triggerId: T1 }));
+			expect(steps.at(-1)?.request).toEqual({ open: false, reason: 'none', trigger: null });
+			expect(steps.at(-1)?.commands.map((command) => command.type)).not.toContain('focus');
+			expect(state.kind).toBe('closing');
+		}
+		expect(run([opened, { type: 'owner-gone', trigger: T2 }], context({ triggerId: T1 })).state.kind).toBe('open');
+	});
+});

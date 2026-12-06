@@ -117,6 +117,13 @@ function enterWhileOpen(
 		return step({ ...state, hoverPending: event.trigger }, timer);
 	}
 	if (state.hover !== 'leaving') return unchanged(state);
+	if (state.owner.kind === 'program') {
+		return step(
+			{ ...state, hover: null },
+			{ type: 'cancel-timer', timer: 'hover-close' },
+			...modalOn(context, state.owner, null),
+		);
+	}
 	return step({ ...state, hover: 'impatient' }, { type: 'cancel-timer', timer: 'hover-close' }, patientTimer);
 }
 
@@ -131,13 +138,16 @@ export function hoverWhileOpen(state: OpenState, event: BrnHoverEvent, context: 
 		case 'hover-leave': {
 			const cancelSwitch: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-open' };
 			const left = { ...state, hoverPending: null };
-			if (state.hover !== 'impatient' && state.hover !== 'patient') return step(left, cancelSwitch);
 			const close: BrnPopoverCommand = {
 				type: 'start-timer',
 				timer: 'hover-close',
 				ms: event.closeDelay,
 				trigger: null,
 			};
+			if (state.hover === null && state.owner.kind === 'program' && event.from === 'trigger') {
+				return step({ ...left, hover: 'leaving' }, cancelSwitch, ...modalOff(context), close);
+			}
+			if (state.hover !== 'impatient' && state.hover !== 'patient') return step(left, cancelSwitch);
 			return step({ ...left, hover: 'leaving' }, cancelSwitch, close);
 		}
 		case 'timer-elapsed': {

@@ -275,7 +275,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	private _controlledTrigger(): BrnTriggerId | null {
-		const id = this.triggerId() ?? this._initialTrigger;
+		const id = this.triggerId() ?? this._initialTrigger ?? this.parts.soleTrigger();
 		return id === undefined ? null : toBrnTriggerId(id);
 	}
 

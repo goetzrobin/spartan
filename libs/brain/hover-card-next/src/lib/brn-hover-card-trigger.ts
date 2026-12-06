@@ -84,7 +84,13 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	}
 
 	ngOnDestroy(): void {
-		if (this._active()) this._popover()?.send({ type: 'hover-leave', closeDelay: 0 });
+		const trigger = this._registered();
+		const owner = this._owner();
+		if (trigger !== null && owner !== null && this._active()) {
+			queueMicrotask(() => {
+				if (!owner.triggers().has(trigger)) owner.target()?.send({ type: 'owner-gone', trigger });
+			});
+		}
 		this._unregister?.();
 	}
 
@@ -111,7 +117,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (popover === null) return;
 		const content = this._element.ownerDocument.getElementById(popover.contentId());
 		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
-		popover.send({ type: 'hover-leave', closeDelay: this.closeDelay() });
+		popover.hover.triggerBlurred(this._element, this.closeDelay());
 	}
 
 	private _enter(focus = false): void {
