@@ -10,6 +10,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
+import type { BrnPointerType } from '@spartan-ng/brain/core';
 import {
 	BrnMenuState,
 	type BrnMenuTriggerEntry,
@@ -52,7 +53,7 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 	private readonly _generatedId = inject(BrnPopoverIds).next('menubar-trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _trigger: BrnMenuTriggerEntry | null = null;
-	private _lastPointer: 'mouse' | 'touch' | 'pen' = 'mouse';
+	private _lastPointer: BrnPointerType = 'mouse';
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
 	public readonly isDisabled = computed(() => this.disabled() || this._menubar.disabled());

@@ -10,6 +10,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
+import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { type BrnMenuTriggerEntry, brnPointerInput, brnRegisterMenuTrigger } from './brn-menu-registration';
 import { BrnMenuState } from './brn-menu-state';
@@ -43,7 +44,7 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _entry: BrnMenuTriggerEntry | null = null;
-	private _lastPointer: 'mouse' | 'touch' | 'pen' = 'mouse';
+	private _lastPointer: BrnPointerType = 'mouse';
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
@@ -91,7 +92,7 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 		return (move === 'next') === rtl ? 'ArrowLeft' : 'ArrowRight';
 	}
 
-	private _press(input: 'mouse' | 'touch' | 'pen' | 'keyboard', highlight: 'first' | 'last' | null): void {
+	private _press(input: BrnPointerType | 'keyboard', highlight: 'first' | 'last' | null): void {
 		const trigger = this._registered();
 		if (trigger === null || this.disabled()) return;
 		this._menu.highlightOnOpen(this._menu.popover.isOpen() ? null : highlight);

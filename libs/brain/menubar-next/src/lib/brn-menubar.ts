@@ -1,8 +1,9 @@
 import { Directive, ElementRef, booleanAttribute, computed, inject, input, signal } from '@angular/core';
+import type { BrnPointerType } from '@spartan-ng/brain/core';
 import type { BrnMenuMove, BrnMenuOrientation, BrnMenuState } from '@spartan-ng/brain/menu-next';
 import { brnMenubarMenuAction, brnMenubarTarget } from './model/brn-menubar-keys';
 
-export type BrnMenubarInput = 'mouse' | 'touch' | 'pen' | 'keyboard';
+export type BrnMenubarInput = BrnPointerType | 'keyboard';
 
 export interface BrnMenubarEntry {
 	readonly element: HTMLElement;
