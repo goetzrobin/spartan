@@ -147,6 +147,7 @@ export default defineConfig(({ mode }) => {
 							'/documentation/dark-mode',
 							'/documentation/cli',
 							'/documentation/typography',
+							'/documentation/typeset',
 							'/documentation/figma',
 							'/documentation/version-support',
 							'/documentation/health-checks',
@@ -171,6 +172,8 @@ export default defineConfig(({ mode }) => {
 							'/stack/overview',
 							'/stack/technologies',
 							'/stack/installation',
+
+							'/typeset',
 						];
 
 						return await getPrerenderedRoutes(staticRoutes);

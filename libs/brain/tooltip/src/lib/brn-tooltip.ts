@@ -291,7 +291,7 @@ export class BrnTooltip {
 				if (this._isHoverPointer(event)) this.delay(false, this.hideDelay());
 			}),
 			this._renderer.listen(this._elementRef.nativeElement, 'focus', () => {
-				this._requestShow();
+				if (this._elementRef.nativeElement.matches(':focus-visible')) this._requestShow();
 			}),
 			this._renderer.listen(this._elementRef.nativeElement, 'blur', () => {
 				this.delay(false, this.hideDelay());

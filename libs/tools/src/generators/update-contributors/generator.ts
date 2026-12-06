@@ -14,6 +14,7 @@ const IGNORED_USERNAMES = new Set<string>([
 	// bot accounts — not real contributors
 	'copilot',
 	'semantic-release-bot',
+	'claude',
 ]);
 
 export default async function updateContributorsGenerator(
