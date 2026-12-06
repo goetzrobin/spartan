@@ -1,7 +1,7 @@
 import { InjectionToken, type Provider, inject } from '@angular/core';
 import type { BrnAlign, BrnAlignCollision, BrnSide, BrnSideCollision } from '../positioning/brn-placement';
 
-export type BrnScrollBehavior = 'reposition' | 'close';
+export type BrnScrollBehavior = 'reposition' | 'block' | 'close';
 
 export interface BrnPopoverSettings {
 	readonly side: BrnSide;

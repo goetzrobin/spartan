@@ -23,6 +23,7 @@ export interface BrnPendingOpen {
 export interface BrnPopoverModality {
 	focus: BrnFocusScope;
 	blocksPage: boolean;
+	locksScroll: boolean;
 }
 
 export type BrnPopoverReason =

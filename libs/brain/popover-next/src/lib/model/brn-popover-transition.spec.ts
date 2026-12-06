@@ -594,6 +594,50 @@ describe('BrnPopover model', () => {
 		});
 	});
 
+	describe('block scroll behavior', () => {
+		const block = context({ scrollBehavior: 'block' });
+
+		it('locks scroll on open and unlocks on close without a backdrop or an inert page', () => {
+			const { steps, commands } = run([press(T1, 'touch'), press(T1, 'touch')], block);
+			expect(steps[0].commands).toContainEqual({ type: 'lock-scroll', input: null });
+			expect(commands.filter((type) => type === 'lock-scroll')).toHaveLength(1);
+			expect(commands.filter((type) => type === 'unlock-scroll')).toHaveLength(1);
+			expect(commands).not.toContain('show-backdrop');
+			expect(commands).not.toContain('make-outside-inert');
+		});
+
+		it('stays open when the page scrolls', () => {
+			expect(nextBrnPopoverState(openedByT1(block), { type: 'scroll' }, block).state.kind).toBe('open');
+		});
+
+		it('records the lock in the modality, apart from the modal page block', () => {
+			expect(openedByT1(block)).toMatchObject({ modality: { blocksPage: false, locksScroll: true } });
+			expect(openedByT1(context({ modal: true }))).toMatchObject({
+				modality: { blocksPage: true, locksScroll: false },
+			});
+		});
+
+		it('locks scroll once and keeps the backdrop when the popover is also modal', () => {
+			const ctx = context({ modal: true, closePart: true, scrollBehavior: 'block' });
+			const { steps, commands } = run([press(T1, 'touch'), press(T1, 'touch')], ctx);
+			expect(steps[0].commands).toContainEqual({ type: 'lock-scroll', input: null });
+			expect(commands.filter((type) => type === 'lock-scroll')).toHaveLength(1);
+			expect(commands.filter((type) => type === 'unlock-scroll')).toHaveLength(1);
+			expect(commands).toContain('show-backdrop');
+			expect(commands).toContain('hide-backdrop');
+		});
+
+		it('keeps the touch lock of a modal popover waiting for the popup to cover the page', () => {
+			const ctx = context({ modal: true, closePart: true });
+			expect(run([press(T1, 'touch')], ctx).steps[0].commands).toContainEqual({ type: 'lock-scroll', input: 'touch' });
+		});
+
+		it('does not lock scroll while the popover only follows the hover', () => {
+			const { commands } = run([{ type: 'hover-enter', trigger: T1, delay: 0 }], block);
+			expect(commands).not.toContain('lock-scroll');
+		});
+	});
+
 	describe('trigger ids', () => {
 		it('throws on an empty id or one with whitespace [ng-17]', () => {
 			expect(() => toBrnTriggerId('')).toThrow('must be non-empty');
