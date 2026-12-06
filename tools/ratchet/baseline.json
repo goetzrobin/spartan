@@ -160,7 +160,7 @@
 			"menubar-next": 2,
 			"navigation-menu-next": 4,
 			"popover-next": 0,
-			"tooltip-next": 12
+			"tooltip-next": 11
 		},
 		"@nx/workspace-overlay-pure-model": {
 			"alert-dialog-next": 0,
@@ -225,7 +225,7 @@
 			"menu-next": 4,
 			"menubar-next": 2,
 			"navigation-menu-next": 1,
-			"popover-next": 1,
+			"popover-next": 0,
 			"tooltip-next": 0
 		}
 	}

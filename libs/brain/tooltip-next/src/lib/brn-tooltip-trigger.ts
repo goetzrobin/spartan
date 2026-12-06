@@ -168,7 +168,9 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const tooltip = this._tooltip();
 		if (tooltip === null || this._disabled()) return;
 		if (this._active() && tooltip.keptByFocus()) return;
-		tooltip.leaveTrigger(this._element, event, this.closeDelay() ?? this._config.closeDelay);
+		const trigger = this._registered();
+		if (trigger === null) return;
+		tooltip.leaveTrigger(trigger, this._element, event, this.closeDelay() ?? this._config.closeDelay);
 	}
 
 	protected onPress(): void {

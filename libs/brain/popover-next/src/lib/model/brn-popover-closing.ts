@@ -1,4 +1,5 @@
 import type {
+	BrnHoverVia,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
@@ -12,7 +13,7 @@ import {
 	type BrnStateEvent,
 	brnHoverOwner,
 	brnHoverReason,
-	brnHoverVia,
+	brnPressOwner,
 	finishClose,
 	openState,
 	openingCommands,
@@ -22,6 +23,7 @@ import {
 } from './brn-popover-steps';
 
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
+type EnterEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' }>;
 
 function reopen(
 	state: ClosingState,
@@ -46,6 +48,44 @@ function forgetPendingHover(state: ClosingState): BrnPopoverStep {
 	};
 }
 
+function enterAfterDismiss(state: ClosingState, event: EnterEvent): BrnPopoverStep {
+	switch (event.via) {
+		case 'focus': {
+			return unchanged(state);
+		}
+		case 'hover': {
+			return {
+				state: { ...state, pendingOpen: { trigger: event.trigger, via: 'hover' } },
+				commands: [{ type: 'start-timer', timer: 'hover-open', ms: event.delay, trigger: event.trigger }],
+				request: null,
+			};
+		}
+	}
+}
+
+function hoverOpen(
+	state: ClosingState,
+	trigger: BrnTriggerId,
+	via: BrnHoverVia,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	const owner = brnHoverOwner(trigger, via);
+	const request: BrnPopoverChange = { open: true, reason: brnHoverReason(owner), trigger };
+	const cleared = { ...state, pendingOpen: null };
+	return context.controlled ? { state: cleared, commands: [], request } : reopen(cleared, owner, context, request);
+}
+
+function enterWhileClosing(state: ClosingState, event: EnterEvent, context: BrnPopoverContext): BrnPopoverStep {
+	switch (state.cause) {
+		case 'hover-ended': {
+			return hoverOpen(state, event.trigger, event.via, context);
+		}
+		case 'dismissed': {
+			return enterAfterDismiss(state, event);
+		}
+	}
+}
+
 function hoverWhileClosing(
 	state: ClosingState,
 	event: Extract<BrnPopoverEvent, { type: 'hover-enter' | 'hover-move' | 'hover-leave' | 'timer-elapsed' }>,
@@ -57,24 +97,10 @@ function hoverWhileClosing(
 		ms,
 		trigger,
 	});
-	const hoverOpen = (trigger: BrnTriggerId, via: 'hover' | 'focus'): BrnPopoverStep => {
-		const owner = brnHoverOwner(trigger, via);
-		const request: BrnPopoverChange = { open: true, reason: brnHoverReason(owner), trigger };
-		const cleared = { ...state, pendingOpen: null };
-		return context.controlled ? { state: cleared, commands: [], request } : reopen(cleared, owner, context, request);
-	};
 	switch (event.type) {
 		case 'hover-enter': {
 			if (context.disabledTriggers.has(event.trigger)) return unchanged(state);
-			if (state.reason === 'trigger-hover' || state.reason === 'trigger-focus') {
-				return hoverOpen(event.trigger, brnHoverVia(event.focus));
-			}
-			if (event.focus === true) return unchanged(state);
-			return {
-				state: { ...state, pendingOpen: { trigger: event.trigger, via: 'hover' } },
-				commands: [timer(event.trigger, event.delay)],
-				request: null,
-			};
+			return enterWhileClosing(state, event, context);
 		}
 		case 'hover-move': {
 			if (state.pendingOpen?.trigger !== event.trigger) return unchanged(state);
@@ -88,7 +114,7 @@ function hoverWhileClosing(
 			if (event.timer !== 'hover-open' || pending === null) return unchanged(state);
 			if (event.trigger !== pending.trigger) return unchanged(state);
 			if (context.disabledTriggers.has(pending.trigger)) return unchanged({ ...state, pendingOpen: null });
-			return hoverOpen(pending.trigger, pending.via);
+			return hoverOpen(state, pending.trigger, pending.via, context);
 		}
 	}
 }
@@ -108,7 +134,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 			if (context.disabledTriggers.has(event.trigger)) {
 				return unchanged(state);
 			}
-			const owner: BrnPopoverOwner = { kind: 'trigger', trigger: event.trigger, input: event.input };
+			const owner = brnPressOwner(event.trigger, event.input);
 			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: event.trigger };
 			return context.controlled ? { state, commands: [], request } : reopen(state, owner, context, request);
 		}

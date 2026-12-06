@@ -1,21 +1,22 @@
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { brnPopoverFollowsHover } from './brn-popover-derived';
-import { hoverWhileOpen, pressOwnTrigger } from './brn-popover-hover';
+import { hoverWhileOpen } from './brn-popover-hover';
 import type {
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
-	BrnPopoverOwner,
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
 import { brnClosePartsChanged, brnOwnerGone, brnProgramMove, brnTeardown } from './brn-popover-moves';
+import { pressOwnTrigger } from './brn-popover-press';
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import {
 	type BrnStateEvent,
 	anchorTrigger,
+	brnPressOwner,
 	closeFrom,
 	moveOwner,
 	openState,
@@ -87,7 +88,7 @@ function pressWhileOpen(
 	if (context.controlled) {
 		return { state, commands: [], request };
 	}
-	const owner: BrnPopoverOwner = { kind: 'trigger', trigger, input };
+	const owner = brnPressOwner(trigger, input);
 	const reposition: BrnPopoverCommand = { type: 'start-positioning', anchor: trigger };
 	const next: OpenState = { ...state, owner, switchedFrom: current, mode: pinned('trigger-press') };
 	switch (state.mode.kind) {
@@ -226,8 +227,8 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			if (event.open) {
 				return unchanged(state);
 			}
-			const requested = state.closeRequested ?? { reason: 'none', focus: 'final' };
-			return closeFrom(state, requested.reason, requested.focus, context, null);
+			const requested = state.closeRequested ?? { reason: 'none', focus: 'final', cause: 'dismissed' };
+			return closeFrom(state, requested, context, null);
 		}
 		case 'owner-gone': {
 			return brnOwnerGone(state, event.trigger, context);

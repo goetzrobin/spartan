@@ -84,7 +84,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	protected onPointerEnter(event: PointerEvent): void {
 		const trigger = this._usable();
 		if (trigger === null || event.pointerType !== 'mouse') return;
-		this._menu.popover.hover.triggerEntered(trigger, this._menu.delay(), this._menu.closeDelay());
+		this._menu.popover.hover.triggerEntered(trigger, this._menu.delay(), this._menu.closeDelay(), 'hover');
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
@@ -94,7 +94,8 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
-		if (event.pointerType === 'mouse') this._menu.popover.hover.triggerLeft(this._element, event);
+		if (event.pointerType !== 'mouse') return;
+		this._menu.popover.hover.triggerLeft(toBrnTriggerId(this.triggerId()), this._element, event);
 	}
 
 	protected onClick(event: MouseEvent): void {

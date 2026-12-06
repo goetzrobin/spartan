@@ -18,7 +18,7 @@ export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTi
 export { BrnPopoverPortal } from './lib/brn-popover-portal';
 export { BrnPopoverTrigger } from './lib/brn-popover-trigger';
 export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-popover';
-export type { BrnPopoverReason, BrnPopoverState } from './lib/model/brn-popover-model';
+export type { BrnHoverVia, BrnPopoverReason, BrnPopoverState } from './lib/model/brn-popover-model';
 export type {
 	BrnAlign,
 	BrnAlignCollision,

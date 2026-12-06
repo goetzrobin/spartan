@@ -1,7 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { NgZone, type Signal, inject } from '@angular/core';
 import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
-import type { BrnPopoverEvent, BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
+import type {
+	BrnHoverSource,
+	BrnHoverVia,
+	BrnPopoverEvent,
+	BrnPopoverState,
+	BrnTriggerId,
+} from './model/brn-popover-model';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 
 export interface BrnHoverHost {
@@ -11,15 +17,12 @@ export interface BrnHoverHost {
 	activeTrigger(): BrnTriggerId | null;
 	send(event: BrnPopoverEvent): void;
 	holds?(node: Node): boolean;
-	anchor?(): HTMLElement | null;
 }
 
 export interface BrnHoverParts {
 	content(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 }
-
-type HoverSource = 'trigger' | 'popup';
 
 type Point = readonly [number, number];
 
@@ -76,15 +79,15 @@ export class BrnHoverGlue {
 
 	constructor(private readonly _host: BrnHoverHost) {}
 
-	public triggerEntered(trigger: BrnTriggerId, delay: number, closeDelay: number, focus = false): void {
+	public triggerEntered(trigger: BrnTriggerId, delay: number, closeDelay: number, via: BrnHoverVia): void {
 		this._closeDelay = closeDelay;
 		this._stopBridge?.();
-		this._host.send({ type: 'hover-enter', trigger, delay, focus });
+		this._host.send({ type: 'hover-enter', trigger, delay, via });
 	}
 
-	public triggerLeft(trigger: HTMLElement, event: PointerEvent): void {
+	public triggerLeft(trigger: BrnTriggerId, element: HTMLElement, event: PointerEvent): void {
 		const content = this._host.content();
-		const from = this._host.anchor?.() === trigger ? 'trigger' : null;
+		const from: BrnHoverSource = { kind: 'trigger', trigger };
 		if (content === null) {
 			this._leave(from);
 			return;
@@ -94,7 +97,7 @@ export class BrnHoverGlue {
 			this._leave(from);
 			return;
 		}
-		this._follow(from, content, trigger);
+		this._follow(from, content, element);
 	}
 
 	public triggerMoved(trigger: BrnTriggerId, delay: number): void {
@@ -106,13 +109,13 @@ export class BrnHoverGlue {
 		const content = this._host.content();
 		if (to instanceof Node && (trigger?.contains(to) === true || (content !== null && this._inside(content, to))))
 			return;
-		this._leave('popup');
+		this._leave({ kind: 'popup' });
 	}
 
 	public popupEntered(): void {
 		this._stopBridge?.();
 		const trigger = this._host.activeTrigger();
-		if (trigger !== null) this._host.send({ type: 'hover-enter', trigger, delay: 0 });
+		if (trigger !== null) this._host.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover' });
 	}
 
 	public popupLeft(trigger: HTMLElement | null, event: PointerEvent): void {
@@ -120,10 +123,10 @@ export class BrnHoverGlue {
 		if (to instanceof Node && trigger?.contains(to)) return;
 		const content = this._host.content();
 		if (to instanceof Node && content !== null && this._inside(content, to)) {
-			this._follow('popup', content, null);
+			this._follow({ kind: 'popup' }, content, null);
 			return;
 		}
-		this._leave('popup');
+		this._leave({ kind: 'popup' });
 	}
 
 	public owner(): BrnTriggerId | null {
@@ -138,16 +141,19 @@ export class BrnHoverGlue {
 		return content.contains(node) || this._host.holds?.(node) === true;
 	}
 
-	public triggerBlurred(trigger: HTMLElement, closeDelay: number): void {
-		const owner = this._host.anchor?.() === trigger;
-		this._host.send({ type: 'hover-leave', closeDelay, ...(owner ? { from: 'trigger' } : {}) });
+	public triggerBlurred(trigger: BrnTriggerId, closeDelay: number): void {
+		this.triggerLeftNow(trigger, closeDelay);
 	}
 
-	private _leave(from: HoverSource | null): void {
-		this._host.send({ type: 'hover-leave', closeDelay: this._closeDelay, ...(from ? { from } : {}) });
+	public triggerLeftNow(trigger: BrnTriggerId, closeDelay: number): void {
+		this._host.send({ type: 'hover-leave', closeDelay, from: { kind: 'trigger', trigger } });
 	}
 
-	private _follow(from: HoverSource | null, content: HTMLElement, trigger: HTMLElement | null): void {
+	private _leave(from: BrnHoverSource): void {
+		this._host.send({ type: 'hover-leave', closeDelay: this._closeDelay, from });
+	}
+
+	private _follow(from: BrnHoverSource, content: HTMLElement, trigger: HTMLElement | null): void {
 		this._stopBridge?.();
 		const document = this._host.document;
 		const move = (event: PointerEvent) => {
@@ -200,7 +206,6 @@ export function injectBrnHoverGlue(
 		content: () => parts.content(),
 		activeTrigger: () => brnPopoverActiveTrigger(state()),
 		send,
-		anchor: () => parts.triggerElement(brnPopoverActiveTrigger(state())),
 		holds: (node) => {
 			const content = parts.content();
 			return content !== null && tree.within(content, node);

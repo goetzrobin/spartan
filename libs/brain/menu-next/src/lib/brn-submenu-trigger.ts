@@ -95,7 +95,9 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 	protected onPointerLeave(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
 		if (!this._open()) {
-			this._submenu.popover.send({ type: 'hover-leave', closeDelay: 0 });
+			const trigger = this._registered();
+			if (trigger !== null)
+				this._submenu.popover.send({ type: 'hover-leave', closeDelay: 0, from: { kind: 'trigger', trigger } });
 			return;
 		}
 		this._item.menu.startGrace({ x: event.clientX, y: event.clientY }, this._element, this._submenu);
@@ -110,7 +112,7 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 		}
 		if (this._open()) return;
 		if (this._lastPointer === 'mouse' && this.openOnHover()) {
-			this._submenu.popover.send({ type: 'hover-enter', trigger, delay: 0 });
+			this._submenu.popover.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover' });
 			return;
 		}
 		this._submenu.popover.send({ type: 'trigger-press', trigger, input: this._lastPointer });
@@ -119,7 +121,7 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 	private _hover(): void {
 		const trigger = this._registered();
 		if (trigger === null || !this.openOnHover() || this._item.isDisabled()) return;
-		this._submenu.popover.send({ type: 'hover-enter', trigger, delay: this.delay() });
+		this._submenu.popover.send({ type: 'hover-enter', trigger, delay: this.delay(), via: 'hover' });
 	}
 
 	private _openWithKeyboard(highlight: 'first' | null): void {
