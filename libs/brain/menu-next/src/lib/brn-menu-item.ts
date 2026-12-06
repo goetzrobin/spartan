@@ -25,6 +25,7 @@ function optionalBoolean(value: unknown): boolean | undefined {
 	host: {
 		'[attr.role]': 'role()',
 		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
+		'[attr.disabled]': 'null',
 		'[attr.aria-disabled]': 'isDisabled() ? "true" : null',
 		'[attr.data-disabled]': 'isDisabled() ? "" : null',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
