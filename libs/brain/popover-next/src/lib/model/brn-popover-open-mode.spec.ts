@@ -1,0 +1,342 @@
+import { brnDefaultContext } from './brn-popover-context';
+import { brnPopoverTriggerStatus } from './brn-popover-derived';
+import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import { toBrnTriggerId } from './brn-popover-model';
+import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
+
+const T1 = toBrnTriggerId('t1');
+const T2 = toBrnTriggerId('t2');
+
+const plain = brnDefaultContext(false);
+const blocking: BrnPopoverContext = { ...plain, modal: true };
+const dialog: BrnPopoverContext = { ...plain, modal: true, closePart: true };
+const trapping: BrnPopoverContext = { ...plain, modal: 'trap-focus' };
+
+const enter = (trigger = T1, focus = false): BrnPopoverEvent => ({ type: 'hover-enter', trigger, delay: 100, focus });
+const openTimer = (trigger = T1): BrnPopoverEvent => ({ type: 'timer-elapsed', timer: 'hover-open', trigger });
+const press = (trigger = T1, input: 'mouse' | 'keyboard' = 'mouse'): BrnPopoverEvent => ({
+	type: 'trigger-press',
+	trigger,
+	input,
+});
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50 };
+const leaveTrigger: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'trigger' };
+const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
+const patient: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
+const popupPress: BrnPopoverEvent = { type: 'popup-press' };
+const focusOut: BrnPopoverEvent = { type: 'focus-out' };
+const closeParts: BrnPopoverEvent = { type: 'close-parts-changed' };
+const programOpen = (trigger: typeof T1 | null = null): BrnPopoverEvent => ({ type: 'program-open', trigger });
+const guard = (at: 'before-popup' | 'after-popup' | 'after-trigger' | 'before-trigger'): BrnPopoverEvent => ({
+	type: 'focus-guard',
+	guard: at,
+});
+
+type Turn = BrnPopoverEvent | readonly [BrnPopoverEvent, BrnPopoverContext];
+
+function run(context: BrnPopoverContext, turns: readonly Turn[]): { state: BrnPopoverState; steps: BrnPopoverStep[] } {
+	let state = initialBrnPopoverState(false, context);
+	const steps: BrnPopoverStep[] = [];
+	for (const turn of turns) {
+		const [event, turnContext] = 'type' in turn ? [turn, context] : turn;
+		const step = nextBrnPopoverState(state, event, turnContext);
+		steps.push(step);
+		state = step.state;
+	}
+	return { state, steps };
+}
+
+const types = (step: BrnPopoverStep | undefined): string[] => step?.commands.map((command) => command.type) ?? [];
+const last = (steps: BrnPopoverStep[]): BrnPopoverStep | undefined => steps[steps.length - 1];
+
+describe('BrnPopover model, how an open popover got pinned', () => {
+	it('a press on the trigger of a hover open marks it pressed, a press in the popup marks it open', () => {
+		expect(brnPopoverTriggerStatus(run(plain, [enter(), openTimer(), press()]).state, T1)).toBe('pressed');
+		expect(brnPopoverTriggerStatus(run(plain, [enter(), openTimer(), popupPress]).state, T1)).toBe('open');
+	});
+
+	it('keeps that mark when the owner becomes a program owner', () => {
+		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2 };
+		expect(brnPopoverTriggerStatus(run(plain, [enter(), openTimer(), press(), rename]).state, T2)).toBe('pressed');
+		expect(brnPopoverTriggerStatus(run(plain, [enter(), openTimer(), popupPress, rename]).state, T2)).toBe('open');
+		expect(brnPopoverTriggerStatus(run(plain, [press(), rename]).state, T2)).toBe('open');
+	});
+
+	it('a second press on the trigger closes, whichever way it was pinned', () => {
+		for (const pin of [[press()], [enter(), openTimer(), press()], [enter(), openTimer(), popupPress]]) {
+			const { state, steps } = run(plain, [...pin, press()]);
+			expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
+			expect(last(steps)?.request).toEqual({ open: false, reason: 'trigger-press', trigger: T1 });
+		}
+	});
+
+	it('a press in the popup of a pinned popover changes nothing', () => {
+		const { steps } = run(blocking, [press(), popupPress]);
+		expect(steps[1]?.state).toBe(steps[0]?.state);
+		expect(steps[1]?.commands).toEqual([]);
+	});
+
+	it('a press in the popup of a hover open blocks the page as a click on the trigger does, without an input', () => {
+		const { steps } = run(dialog, [enter(), openTimer(), popupPress]);
+		expect(steps[2]?.commands).toEqual([
+			{ type: 'cancel-timer', timer: 'hover-close' },
+			{ type: 'cancel-timer', timer: 'patient-click' },
+			{ type: 'lock-scroll', input: null },
+			{ type: 'show-backdrop', cutout: T1 },
+			{ type: 'make-outside-inert' },
+			{ type: 'cancel-timer', timer: 'hover-close' },
+			{ type: 'cancel-timer', timer: 'patient-click' },
+		]);
+	});
+});
+
+describe('BrnPopover model, leaving the trigger of a pinned popover', () => {
+	it('starts the close timer and unblocks the page when a program opened it', () => {
+		const { steps } = run(dialog, [programOpen(T1), leaveTrigger]);
+		expect(steps[1]?.commands).toEqual([
+			{ type: 'cancel-timer', timer: 'hover-open' },
+			{ type: 'unlock-scroll' },
+			{ type: 'hide-backdrop' },
+			{ type: 'restore-outside' },
+			{ type: 'start-timer', timer: 'hover-close', ms: 50, trigger: null },
+		]);
+		expect(brnPopoverTriggerStatus(steps[1]?.state ?? { kind: 'destroyed' }, T1)).toBe('hovered');
+	});
+
+	it('then closes with the hover reason of a program owner when the timer elapses', () => {
+		const { state, steps } = run(dialog, [programOpen(T1), leaveTrigger, closeTimer]);
+		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-hover' });
+		expect(types(steps[2])).toEqual(['leave-tree', 'cancel-timer', 'cancel-timer']);
+	});
+
+	it('or pins it again, blocking the page without an input, when the pointer comes back', () => {
+		const { state, steps } = run(dialog, [programOpen(T1), leaveTrigger, enter()]);
+		expect(steps[2]?.commands).toEqual([
+			{ type: 'cancel-timer', timer: 'hover-close' },
+			{ type: 'lock-scroll', input: null },
+			{ type: 'show-backdrop', cutout: T1 },
+			{ type: 'make-outside-inert' },
+			{ type: 'cancel-timer', timer: 'hover-close' },
+			{ type: 'cancel-timer', timer: 'patient-click' },
+		]);
+		expect(brnPopoverTriggerStatus(state, T1)).toBe('open');
+	});
+
+	it('only cancels a pending hand-over when the leave is not from its trigger', () => {
+		const { steps } = run(dialog, [programOpen(T1), leave]);
+		expect(steps[1]?.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(brnPopoverTriggerStatus(steps[1]?.state ?? { kind: 'destroyed' }, T1)).toBe('open');
+	});
+
+	it('only cancels a pending hand-over when a press opened it', () => {
+		const { steps } = run(dialog, [press(), leaveTrigger]);
+		expect(steps[1]?.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+	});
+
+	it('only cancels a pending hand-over when a press pinned a hover open, even under a program owner', () => {
+		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2 };
+		for (const pin of [press(), popupPress]) {
+			const { state, steps } = run(dialog, [enter(), openTimer(), pin, rename, leaveTrigger]);
+			expect(last(steps)?.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+			expect(state.kind).toBe('open');
+		}
+	});
+
+	it('a hover open that lost its trigger owner pins when the pointer comes back while it is leaving', () => {
+		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2 };
+		const { state, steps } = run(blocking, [enter(), openTimer(), rename, leave, enter(T2)]);
+		expect(types(last(steps))).toEqual([
+			'cancel-timer',
+			'lock-scroll',
+			'show-backdrop',
+			'cancel-timer',
+			'cancel-timer',
+		]);
+		expect(brnPopoverTriggerStatus(state, T2)).toBe('open');
+	});
+});
+
+describe('BrnPopover model, switching between hover and pinned', () => {
+	it('a hovered sibling takes a pinned popover over and unblocks the page', () => {
+		const { state, steps } = run(dialog, [press(), enter(T2), openTimer(T2)]);
+		expect(steps[2]?.commands).toEqual([
+			{ type: 'unlock-scroll' },
+			{ type: 'hide-backdrop' },
+			{ type: 'restore-outside' },
+			{ type: 'cancel-timer', timer: 'hover-open' },
+			{ type: 'cancel-timer', timer: 'hover-close' },
+			{ type: 'start-positioning', anchor: T2 },
+			{ type: 'start-timer', timer: 'patient-click', ms: 500, trigger: null },
+		]);
+		expect(brnPopoverTriggerStatus(state, T2)).toBe('hovered');
+	});
+
+	it('a focused sibling takes it over with the focus reason', () => {
+		const { state, steps } = run(plain, [press(), enter(T2, true), openTimer(T2)]);
+		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-focus', trigger: T2 });
+		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T2, input: 'focus' } });
+	});
+
+	it('a later hover of the sibling replaces the remembered focus', () => {
+		const { steps } = run(plain, [press(), enter(T2, true), enter(T2, false), openTimer(T2)]);
+		expect(steps[3]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T2 });
+	});
+
+	it('a closed popover opens with the focus reason when the pending trigger was focused', () => {
+		const { state, steps } = run(plain, [enter(T1, true), openTimer()]);
+		expect(steps[1]?.request).toEqual({ open: true, reason: 'trigger-focus', trigger: T1 });
+		expect(state).toMatchObject({ kind: 'open', owner: { input: 'focus' } });
+	});
+
+	it('a hover open switches to a hovered sibling at once and pends nothing', () => {
+		const { state, steps } = run(plain, [enter(), openTimer(), enter(T2), openTimer(T2)]);
+		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T2 });
+		expect(steps[3]?.state).toBe(steps[2]?.state);
+		expect(brnPopoverTriggerStatus(state, T2)).toBe('hovered');
+	});
+
+	it('a press on another trigger while hover open moves the owner and keeps following the pointer', () => {
+		const { state, steps } = run(blocking, [enter(), openTimer(), press(T2, 'keyboard')]);
+		expect(steps[2]?.commands).toEqual([{ type: 'start-positioning', anchor: T2 }]);
+		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T2, input: 'keyboard' } });
+		expect(brnPopoverTriggerStatus(state, T2)).toBe('hovered');
+		const closed = nextBrnPopoverState(nextBrnPopoverState(state, leave, blocking).state, closeTimer, blocking);
+		expect(closed.state).toMatchObject({ kind: 'closing', reason: 'trigger-hover' });
+		expect(types(closed)).toEqual(['leave-tree', 'cancel-timer', 'cancel-timer']);
+	});
+
+	it('a program move pins a hover open and blocks the page without an input', () => {
+		const { state, steps } = run(dialog, [enter(), openTimer(), programOpen(T2)]);
+		expect(steps[2]?.commands).toEqual([
+			{ type: 'start-positioning', anchor: T2 },
+			{ type: 'lock-scroll', input: null },
+			{ type: 'show-backdrop', cutout: T2 },
+			{ type: 'make-outside-inert' },
+			{ type: 'cancel-timer', timer: 'hover-close' },
+			{ type: 'cancel-timer', timer: 'patient-click' },
+		]);
+		expect(brnPopoverTriggerStatus(state, T2)).toBe('open');
+	});
+
+	it('a program move of a pinned popover only repositions, and forgets a pending hand-over', () => {
+		const { state, steps } = run(dialog, [press(), enter(T2), programOpen(T2), openTimer(T2)]);
+		expect(steps[2]?.commands).toEqual([{ type: 'start-positioning', anchor: T2 }]);
+		expect(steps[3]?.commands).toEqual([]);
+		expect(brnPopoverTriggerStatus(state, T2)).toBe('open');
+	});
+
+	it('a program move of a popover pinned by a press on its hover trigger marks the new trigger open', () => {
+		const { state } = run(plain, [enter(), openTimer(), press(), programOpen(T2)]);
+		expect(brnPopoverTriggerStatus(state, T2)).toBe('open');
+	});
+
+	it('an impatient or leaving press pins, a patient press closes', () => {
+		expect(run(plain, [enter(), openTimer(), press()]).state.kind).toBe('open');
+		expect(run(plain, [enter(), openTimer(), leave, press()]).state.kind).toBe('open');
+		expect(run(plain, [enter(), openTimer(), patient, leave, press()]).state.kind).toBe('open');
+		expect(run(plain, [enter(), openTimer(), patient, press()]).state.kind).toBe('closing');
+	});
+});
+
+describe('BrnPopover model, focus in each open mode', () => {
+	it('a pinned popover closes on focus out unless it traps focus', () => {
+		expect(run(plain, [press(), focusOut]).state.kind).toBe('closing');
+		expect(run(blocking, [press(), focusOut]).state.kind).toBe('closing');
+		expect(run(dialog, [press(), focusOut]).state.kind).toBe('open');
+		expect(run(trapping, [press(), focusOut]).state.kind).toBe('open');
+	});
+
+	it('a hover open stays on focus out, and closes on it once pinned without a trap', () => {
+		expect(run(plain, [enter(), openTimer(), focusOut]).state.kind).toBe('open');
+		expect(run(trapping, [enter(), openTimer(), focusOut]).state.kind).toBe('open');
+		expect(run(plain, [enter(), openTimer(), popupPress, focusOut]).state.kind).toBe('closing');
+		expect(run(trapping, [enter(), openTimer(), popupPress, focusOut]).state.kind).toBe('open');
+	});
+
+	it('a hover open with a focus trap wraps Tab at the popup edges though the page is not inert', () => {
+		const { steps } = run(trapping, [enter(), openTimer(), guard('before-popup'), guard('after-popup')]);
+		expect(types(steps[1])).not.toContain('make-outside-inert');
+		expect(steps[2]?.commands).toEqual([{ type: 'focus', target: 'popup-last', trigger: null, input: 'keyboard' }]);
+		expect(steps[3]?.commands).toEqual([{ type: 'focus', target: 'popup-first', trigger: null, input: 'keyboard' }]);
+	});
+
+	it('a hover open without a trap returns focus to the trigger before the popup and closes after it', () => {
+		const { state, steps } = run(plain, [enter(), openTimer(), guard('before-popup'), guard('after-popup')]);
+		expect(steps[2]?.commands).toEqual([{ type: 'focus', target: 'trigger', trigger: T1, input: 'keyboard' }]);
+		expect(state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
+		expect(steps[3]?.commands[1]).toEqual({ type: 'focus', target: 'after-trigger', trigger: T1, input: 'hover' });
+	});
+
+	it('a pinned popover moves focus into the popup after the trigger and closes before it', () => {
+		const { steps } = run(dialog, [press(), guard('after-trigger'), guard('before-trigger')]);
+		expect(steps[1]?.commands).toEqual([{ type: 'focus', target: 'popup-initial', trigger: null, input: 'keyboard' }]);
+		expect(steps[2]?.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
+		expect(types(steps[2])).toEqual(['leave-tree', 'unlock-scroll', 'hide-backdrop', 'restore-outside', 'focus']);
+	});
+});
+
+describe('BrnPopover model, close parts that come and go while open', () => {
+	it('a pinned modal popover makes the page inert when a close part arrives and restores it when it leaves', () => {
+		const { steps } = run(blocking, [press(), [closeParts, dialog], [focusOut, dialog], closeParts, focusOut]);
+		expect(types(steps[0])).not.toContain('make-outside-inert');
+		expect(steps[1]?.commands).toEqual([{ type: 'make-outside-inert' }]);
+		expect(steps[2]?.state.kind).toBe('open');
+		expect(steps[3]?.commands).toEqual([{ type: 'restore-outside' }]);
+		expect(steps[4]?.state.kind).toBe('closing');
+		expect(types(steps[4])).toEqual(['leave-tree', 'unlock-scroll', 'hide-backdrop']);
+	});
+
+	it('a pinned popover that is not modal asks to restore the page on every change', () => {
+		const { steps } = run(plain, [press(), closeParts]);
+		expect(steps[1]?.commands).toEqual([{ type: 'restore-outside' }]);
+	});
+
+	it('a hover open runs nothing, and traps focus by the parts it has when it is pinned', () => {
+		const { steps } = run(blocking, [enter(), openTimer(), [closeParts, dialog], [guard('before-popup'), dialog]]);
+		expect(steps[2]?.commands).toEqual([]);
+		expect(steps[3]?.commands).toEqual([{ type: 'focus', target: 'popup-last', trigger: null, input: 'keyboard' }]);
+		const pinned = nextBrnPopoverState(steps[3]?.state ?? { kind: 'destroyed' }, popupPress, dialog);
+		expect(types(pinned)).toContain('make-outside-inert');
+	});
+
+	it('closed and closing popovers ignore it', () => {
+		expect(run(dialog, [closeParts]).steps[0]?.commands).toEqual([]);
+		expect(run(dialog, [press(), { type: 'escape-key' }, closeParts]).steps[2]?.commands).toEqual([]);
+	});
+});
+
+describe('BrnPopover model, events a state has no use for', () => {
+	it('a closed or closing popover ignores an owner that is gone', () => {
+		const gone: BrnPopoverEvent = { type: 'owner-gone', trigger: T1 };
+		const closed = run(plain, [gone]);
+		expect(closed.steps[0]).toEqual({ state: initialBrnPopoverState(false, plain), commands: [], request: null });
+		const closing = run(plain, [press(), { type: 'escape-key' }, gone]);
+		expect(closing.steps[2]?.state).toBe(closing.steps[1]?.state);
+		expect(closing.steps[2]?.commands).toEqual([]);
+	});
+
+	it('a program close while closing forgets a pending hover open and cancels its timer', () => {
+		const { steps } = run(plain, [
+			press(),
+			{ type: 'escape-key' },
+			enter(T2),
+			{ type: 'program-close' },
+			openTimer(T2),
+		]);
+		expect(steps[3]?.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(steps[3]?.request).toBeNull();
+		expect(steps[4]?.state.kind).toBe('closing');
+	});
+
+	it('a program close while closing with nothing pending changes nothing', () => {
+		const { steps } = run(plain, [press(), { type: 'escape-key' }, { type: 'program-close' }]);
+		expect(steps[2]?.state).toBe(steps[1]?.state);
+		expect(steps[2]?.commands).toEqual([]);
+	});
+
+	it('a focused trigger does not pend a hover open while a press close is running', () => {
+		const { steps } = run(plain, [press(), { type: 'escape-key' }, enter(T2, true), openTimer(T2)]);
+		expect(steps[2]?.commands).toEqual([]);
+		expect(steps[3]?.state.kind).toBe('closing');
+	});
+});
