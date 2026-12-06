@@ -8,6 +8,24 @@ import {
 	rule as componentTemplateLast,
 	RULE_NAME as componentTemplateLastName,
 } from './rules/component-directive-key-order';
+import {
+	rule as overlayExplicitStateTypes,
+	RULE_NAME as overlayExplicitStateTypesName,
+} from './rules/overlay-explicit-state-types';
+import {
+	rule as overlayNoClosureState,
+	RULE_NAME as overlayNoClosureStateName,
+} from './rules/overlay-no-closure-state';
+import { rule as overlayNoDefaultCase, RULE_NAME as overlayNoDefaultCaseName } from './rules/overlay-no-default-case';
+import { rule as overlayNoModuleState, RULE_NAME as overlayNoModuleStateName } from './rules/overlay-no-module-state';
+import {
+	rule as overlayNoMutableFields,
+	RULE_NAME as overlayNoMutableFieldsName,
+} from './rules/overlay-no-mutable-fields';
+import { rule as overlayNoOutputVeto, RULE_NAME as overlayNoOutputVetoName } from './rules/overlay-no-output-veto';
+import { rule as overlayNoRawTimers, RULE_NAME as overlayNoRawTimersName } from './rules/overlay-no-raw-timers';
+import { rule as overlayPureModel, RULE_NAME as overlayPureModelName } from './rules/overlay-pure-model';
+import { rule as overlayTrueEvents, RULE_NAME as overlayTrueEventsName } from './rules/overlay-true-events';
 import { rule as storyFormat, RULE_NAME as storyFormatName } from './rules/story-format';
 
 /**
@@ -40,5 +58,14 @@ module.exports = {
 		[componentTemplateLastName]: componentTemplateLast,
 		[avoidComponentStylesName]: avoidComponentStyles,
 		[storyFormatName]: storyFormat,
+		[overlayExplicitStateTypesName]: overlayExplicitStateTypes,
+		[overlayNoClosureStateName]: overlayNoClosureState,
+		[overlayNoDefaultCaseName]: overlayNoDefaultCase,
+		[overlayNoModuleStateName]: overlayNoModuleState,
+		[overlayNoMutableFieldsName]: overlayNoMutableFields,
+		[overlayNoOutputVetoName]: overlayNoOutputVeto,
+		[overlayNoRawTimersName]: overlayNoRawTimers,
+		[overlayPureModelName]: overlayPureModel,
+		[overlayTrueEventsName]: overlayTrueEvents,
 	},
 };

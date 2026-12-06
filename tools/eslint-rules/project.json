@@ -2,5 +2,12 @@
 	"name": "eslint-rules",
 	"$schema": "../../node_modules/nx/schemas/project-schema.json",
 	"sourceRoot": "tools/eslint-rules",
-	"targets": {}
+	"targets": {
+		"test": {
+			"executor": "@nx/vitest:test",
+			"options": {
+				"configFile": "tools/eslint-rules/vitest.config.mts"
+			}
+		}
+	}
 }
