@@ -88,7 +88,10 @@ function enterWhileClosing(state: ClosingState, event: EnterEvent, context: BrnP
 
 function hoverWhileClosing(
 	state: ClosingState,
-	event: Extract<BrnPopoverEvent, { type: 'hover-enter' | 'hover-move' | 'hover-leave' | 'timer-elapsed' }>,
+	event: Extract<
+		BrnPopoverEvent,
+		{ type: 'hover-enter' | 'hover-move' | 'hover-leave' | 'hover-revoked' | 'timer-elapsed' }
+	>,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	const timer = (trigger: BrnTriggerId, ms: number): BrnPopoverCommand => ({
@@ -106,7 +109,8 @@ function hoverWhileClosing(
 			if (state.pendingOpen?.trigger !== event.trigger) return unchanged(state);
 			return { state, commands: [timer(event.trigger, event.delay)], request: null };
 		}
-		case 'hover-leave': {
+		case 'hover-leave':
+		case 'hover-revoked': {
 			return forgetPendingHover(state);
 		}
 		case 'timer-elapsed': {
@@ -141,6 +145,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'hover-enter':
 		case 'hover-move':
 		case 'hover-leave':
+		case 'hover-revoked':
 		case 'timer-elapsed': {
 			return hoverWhileClosing(state, event, context);
 		}

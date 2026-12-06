@@ -12,6 +12,7 @@ export const WRAPPER_EVENTS = [
 	'hover-enter',
 	'hover-move',
 	'hover-leave',
+	'hover-revoked',
 	'program-open',
 	'program-close',
 ];

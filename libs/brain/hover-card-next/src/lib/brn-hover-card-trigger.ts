@@ -76,7 +76,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const from = this._registered();
 		const owner = this._owner();
 		if (changes.disabled !== undefined && this.disabled() && this._active()) {
-			this._popover()?.send({ type: 'hover-leave', closeDelay: 0, from: 'owner-trigger' });
+			this._popover()?.send({ type: 'hover-revoked', closeDelay: 0 });
 		}
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);

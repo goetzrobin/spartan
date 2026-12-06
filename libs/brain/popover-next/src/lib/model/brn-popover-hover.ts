@@ -6,6 +6,7 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
+	BrnPopoverMode,
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnPressInput,
@@ -29,6 +30,8 @@ import {
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type EnterEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' }>;
 type LeaveEvent = Extract<BrnPopoverEvent, { type: 'hover-leave' }>;
+type RevokeEvent = Extract<BrnPopoverEvent, { type: 'hover-revoked' }>;
+type HoveringMode = Extract<BrnPopoverMode, { kind: 'hovering' }>;
 type TimerEvent = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
 
 const patientTimer: BrnPopoverCommand = {
@@ -186,6 +189,45 @@ function leaveWhileOpen(state: OpenState, event: LeaveEvent): BrnPopoverStep {
 	}
 }
 
+function revokedMode(mode: HoveringMode): HoveringMode {
+	switch (mode.phase) {
+		case 'leaving': {
+			return mode;
+		}
+		case 'impatient':
+		case 'patient': {
+			return { kind: 'hovering', phase: 'leaving', returnsTo: 'following' };
+		}
+	}
+}
+
+function revokeHovering(
+	state: OpenState,
+	mode: HoveringMode,
+	event: RevokeEvent,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	if (event.closeDelay === 0) return requestHoverClose(state, context);
+	return step({ ...state, mode: revokedMode(mode) }, cancelSwitch, {
+		type: 'start-timer',
+		timer: 'hover-close',
+		ms: event.closeDelay,
+		trigger: null,
+	});
+}
+
+function revokeWhileOpen(state: OpenState, event: RevokeEvent, context: BrnPopoverContext): BrnPopoverStep {
+	const mode = state.mode;
+	switch (mode.kind) {
+		case 'pinned': {
+			return step({ ...state, mode: { ...mode, pendingOpen: null } }, cancelSwitch);
+		}
+		case 'hovering': {
+			return revokeHovering(state, mode, event, context);
+		}
+	}
+}
+
 function switchWhenPending(state: OpenState, event: TimerEvent, context: BrnPopoverContext): BrnPopoverStep {
 	const mode = state.mode;
 	switch (mode.kind) {
@@ -225,7 +267,7 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 
 export function hoverWhileOpen(
 	state: OpenState,
-	event: EnterEvent | LeaveEvent | TimerEvent | Extract<BrnPopoverEvent, { type: 'popup-press' }>,
+	event: EnterEvent | LeaveEvent | RevokeEvent | TimerEvent | Extract<BrnPopoverEvent, { type: 'popup-press' }>,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	switch (event.type) {
@@ -236,6 +278,9 @@ export function hoverWhileOpen(
 		}
 		case 'hover-leave': {
 			return leaveWhileOpen(state, event);
+		}
+		case 'hover-revoked': {
+			return revokeWhileOpen(state, event, context);
 		}
 		case 'timer-elapsed': {
 			return timerWhileOpen(state, event, context);

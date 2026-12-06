@@ -305,3 +305,43 @@ describe('BrnPopover model, opened by focus on a hover trigger', () => {
 		expect(brnPopoverInstant(state)).toBe('trigger-change');
 	});
 });
+
+describe('BrnPopover model, hover revoked', () => {
+	const revoke = (closeDelay: number): BrnPopoverEvent => ({ type: 'hover-revoked', closeDelay });
+
+	it('closes a hover-opened popover at once when revoked without a delay, as a hover that ended', () => {
+		const { state, steps } = run([enter, openTimer, revoke(0)]);
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'trigger-hover', trigger: T1 });
+		expect(state).toMatchObject({ kind: 'closing', cause: 'hover-ended' });
+	});
+
+	it('starts the close timer when revoked with a delay, and closes when it runs out', () => {
+		const { state, steps } = run([enter, openTimer, revoke(120), closeTimer]);
+		expect(steps[2]?.state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'leaving' } });
+		expect(commandsOf(steps[2])).toContainEqual({ type: 'start-timer', timer: 'hover-close', ms: 120, trigger: null });
+		expect(state).toMatchObject({ kind: 'closing', cause: 'hover-ended' });
+	});
+
+	it('keeps where a leave would return to when revoked while already leaving', () => {
+		const programOpen: BrnPopoverEvent = { type: 'program-open', trigger: T1 };
+		const ownerLeave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'owner-trigger' };
+		const { state } = run([programOpen, ownerLeave, revoke(80)]);
+		expect(state).toMatchObject({
+			kind: 'open',
+			mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'pinned-by-program' },
+		});
+	});
+
+	it('cancels a pending hover open when revoked while closed', () => {
+		const { state, steps } = run([enter, revoke(0)]);
+		expect(commandsOf(steps[1])).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(state).toMatchObject({ kind: 'closed', pendingOpen: null });
+	});
+
+	it('leaves a pinned popover open', () => {
+		const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+		const { state, steps } = run([press, revoke(0)]);
+		expect(steps[1]?.request).toBeNull();
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'trigger-press' } });
+	});
+});

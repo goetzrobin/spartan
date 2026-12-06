@@ -199,7 +199,7 @@ export class BrnMenuState {
 		const state = this.popover.api.state();
 		const following = state.kind === 'open' && state.mode.kind === 'hovering';
 		if (state.kind !== 'open' || following) {
-			this.popover.send({ type: 'hover-leave', closeDelay: delay, from: 'other-trigger' });
+			this.popover.send({ type: 'hover-revoked', closeDelay: delay });
 			return;
 		}
 		this.popover.send({ type: 'focus-out' });
