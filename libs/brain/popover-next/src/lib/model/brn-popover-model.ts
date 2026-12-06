@@ -11,6 +11,8 @@ export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving';
 
 export type BrnFocusScope = 'free' | 'trapped';
 
+export type BrnLeavingReturn = 'following' | 'pinned-by-program';
+
 export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | 'program';
 
 export interface BrnPendingOpen {
@@ -46,7 +48,8 @@ export type BrnPopoverOwner =
 	  };
 
 export type BrnPopoverMode =
-	| { kind: 'hovering'; phase: BrnHoverPhase }
+	| { kind: 'hovering'; phase: Exclude<BrnHoverPhase, 'leaving'> }
+	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnLeavingReturn }
 	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null };
 
 export type BrnPopoverState =

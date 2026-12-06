@@ -142,17 +142,11 @@ describe('BrnPopover model, leaving the trigger of a pinned popover', () => {
 		}
 	});
 
-	it('a hover open that lost its trigger owner pins when the pointer comes back while it is leaving', () => {
+	it('a hover open that lost its trigger owner keeps following the pointer when it comes back while leaving', () => {
 		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2 };
 		const { state, steps } = run(blocking, [enter(), openTimer(), rename, leave, enter(T2)]);
-		expect(types(last(steps))).toEqual([
-			'cancel-timer',
-			'lock-scroll',
-			'show-backdrop',
-			'cancel-timer',
-			'cancel-timer',
-		]);
-		expect(brnPopoverTriggerStatus(state, T2)).toBe('open');
+		expect(types(last(steps))).toEqual(['cancel-timer', 'start-timer']);
+		expect(state).toMatchObject({ owner: { kind: 'program' }, mode: { kind: 'hovering', phase: 'impatient' } });
 	});
 });
 
@@ -195,14 +189,49 @@ describe('BrnPopover model, switching between hover and pinned', () => {
 		expect(brnPopoverTriggerStatus(state, T2)).toBe('hovered');
 	});
 
-	it('a press on another trigger while hover open moves the owner and keeps following the pointer', () => {
+	it('a press on another trigger while hover open moves the owner and pins it there', () => {
 		const { state, steps } = run(blocking, [enter(), openTimer(), press(T2, 'keyboard')]);
-		expect(steps[2]?.commands).toEqual([{ type: 'start-positioning', anchor: T2 }]);
-		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T2, input: 'keyboard' } });
-		expect(brnPopoverTriggerStatus(state, T2)).toBe('hovered');
-		const closed = nextBrnPopoverState(nextBrnPopoverState(state, leave, blocking).state, closeTimer, blocking);
-		expect(closed.state).toMatchObject({ kind: 'closing', reason: 'trigger-hover' });
-		expect(types(closed)).toEqual(['leave-tree', 'cancel-timer', 'cancel-timer']);
+		expect(steps[2]?.commands).toEqual([
+			{ type: 'start-positioning', anchor: T2 },
+			{ type: 'lock-scroll', input: 'keyboard' },
+			{ type: 'show-backdrop', cutout: T2 },
+			{ type: 'cancel-timer', timer: 'hover-close' },
+			{ type: 'cancel-timer', timer: 'patient-click' },
+		]);
+		expect(state).toMatchObject({
+			kind: 'open',
+			owner: { kind: 'trigger', trigger: T2, input: 'keyboard' },
+			mode: { kind: 'pinned', since: 'trigger-press' },
+		});
+		expect(brnPopoverTriggerStatus(state, T2)).toBe('pressed');
+		expect(nextBrnPopoverState(state, leave, blocking).state).toMatchObject({ kind: 'open', mode: { kind: 'pinned' } });
+	});
+
+	it('a press on another trigger moves a program pin to that trigger, so leaving it no longer closes', () => {
+		const { state } = run(plain, [programOpen(T1), press(T2)]);
+		expect(state).toMatchObject({ mode: { kind: 'pinned', since: 'trigger-press' } });
+		expect(nextBrnPopoverState(state, leaveTrigger, plain).state).toMatchObject({ mode: { kind: 'pinned' } });
+	});
+
+	it('a press-pinned popover whose trigger is removed is held by the program', () => {
+		const removed: BrnPopoverEvent = { type: 'trigger-removed', trigger: T1 };
+		expect(run(plain, [press(), removed]).state).toMatchObject({
+			owner: { kind: 'program', removed: T1 },
+			mode: { kind: 'pinned', since: 'program' },
+		});
+	});
+
+	it('remembers where a leaving phase returns to', () => {
+		const fromHover = run(plain, [enter(), openTimer(), leave]).state;
+		expect(fromHover).toMatchObject({ mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following' } });
+		expect(nextBrnPopoverState(fromHover, enter(), plain).state).toMatchObject({
+			mode: { kind: 'hovering', phase: 'impatient' },
+		});
+		const fromProgram = run(plain, [programOpen(T1), leaveTrigger]).state;
+		expect(fromProgram).toMatchObject({ mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'pinned-by-program' } });
+		expect(nextBrnPopoverState(fromProgram, enter(), plain).state).toMatchObject({
+			mode: { kind: 'pinned', since: 'program' },
+		});
 	});
 
 	it('a program move pins a hover open and blocks the page without an input', () => {
@@ -422,7 +451,7 @@ describe('BrnPopover model, the mode an open popover is in', () => {
 		expect(steps.slice(1).map((step) => (step.state.kind === 'open' ? step.state.mode : null))).toEqual([
 			{ kind: 'hovering', phase: 'impatient' },
 			{ kind: 'hovering', phase: 'patient' },
-			{ kind: 'hovering', phase: 'leaving' },
+			{ kind: 'hovering', phase: 'leaving', returnsTo: 'following' },
 			{ kind: 'hovering', phase: 'impatient' },
 		]);
 	});

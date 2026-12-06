@@ -80,13 +80,15 @@ function pinnedAtOpen(owner: BrnPopoverOwner): PinnedMode {
 	}
 }
 
-export function heldByProgram(mode: BrnPopoverMode): BrnPopoverMode {
+export function holdForProgram(state: OpenState, owner: BrnPopoverOwner): BrnPopoverStep {
+	const mode = state.mode;
 	switch (mode.kind) {
 		case 'hovering': {
-			return mode;
+			return { state: { ...state, owner }, commands: [], request: null };
 		}
 		case 'pinned': {
-			return mode.since === 'trigger-press' ? { ...mode, since: 'program' } : mode;
+			const since = mode.since === 'trigger-press' ? 'program' : mode.since;
+			return { state: { ...state, owner, mode: { ...mode, since } }, commands: [], request: null };
 		}
 	}
 }
@@ -238,11 +240,8 @@ export function moveOwner(
 ): BrnPopoverStep {
 	const current = ownerTrigger(state.owner);
 	if (trigger === current) return unchanged(state);
-	return {
-		state: { ...state, owner: programOwner(trigger, null), switchedFrom: current, mode: heldByProgram(state.mode) },
-		commands: [{ type: 'start-positioning', anchor: trigger }],
-		request,
-	};
+	const held = holdForProgram({ ...state, switchedFrom: current }, programOwner(trigger, null));
+	return { state: held.state, commands: [{ type: 'start-positioning', anchor: trigger }, ...held.commands], request };
 }
 
 export function programOwner(

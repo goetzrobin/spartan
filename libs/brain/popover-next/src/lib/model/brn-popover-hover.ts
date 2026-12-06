@@ -1,4 +1,5 @@
 import type {
+	BrnLeavingReturn,
 	BrnPendingOpen,
 	BrnPinnedSince,
 	BrnPopoverChange,
@@ -92,16 +93,16 @@ function enterAnotherTrigger(state: OpenState, event: EnterEvent, context: BrnPo
 	}
 }
 
-function comeBackWhileLeaving(state: OpenState): BrnPopoverStep {
-	switch (state.owner.kind) {
-		case 'program': {
+function comeBackWhileLeaving(state: OpenState, returnsTo: BrnLeavingReturn): BrnPopoverStep {
+	switch (returnsTo) {
+		case 'pinned-by-program': {
 			return step(
 				{ ...state, mode: pinned('program') },
 				cancelClose,
 				...pinCommands(state.modality, state.owner, null),
 			);
 		}
-		case 'trigger': {
+		case 'following': {
 			return step({ ...state, mode: { kind: 'hovering', phase: 'impatient' } }, cancelClose, patientTimer);
 		}
 	}
@@ -115,7 +116,7 @@ function enterOwnTrigger(state: OpenState): BrnPopoverStep {
 		case 'hovering': {
 			switch (state.mode.phase) {
 				case 'leaving': {
-					return comeBackWhileLeaving(state);
+					return comeBackWhileLeaving(state, state.mode.returnsTo);
 				}
 				case 'impatient':
 				case 'patient': {
@@ -137,7 +138,7 @@ function leavePinned(state: OpenState, mode: PinnedMode, event: LeaveEvent): Brn
 		case 'program': {
 			if (event.from !== 'trigger') return stay;
 			return step(
-				{ ...state, mode: { kind: 'hovering', phase: 'leaving' } },
+				{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'pinned-by-program' } },
 				cancelSwitch,
 				...unpinCommands(state.modality),
 				{ type: 'start-timer', timer: 'hover-close', ms: event.closeDelay, trigger: null },
@@ -159,12 +160,16 @@ function leaveWhileOpen(state: OpenState, event: LeaveEvent): BrnPopoverStep {
 				}
 				case 'impatient':
 				case 'patient': {
-					return step({ ...state, mode: { ...mode, phase: 'leaving' } }, cancelSwitch, {
-						type: 'start-timer',
-						timer: 'hover-close',
-						ms: event.closeDelay,
-						trigger: null,
-					});
+					return step(
+						{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following' } },
+						cancelSwitch,
+						{
+							type: 'start-timer',
+							timer: 'hover-close',
+							ms: event.closeDelay,
+							trigger: null,
+						},
+					);
 				}
 			}
 		}

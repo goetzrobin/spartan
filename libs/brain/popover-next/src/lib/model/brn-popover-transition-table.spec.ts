@@ -3,6 +3,7 @@ import { brnDefaultContext } from './brn-popover-context';
 import {
 	type BrnFocusScope,
 	type BrnHoverPhase,
+	type BrnLeavingReturn,
 	type BrnPinnedSince,
 	type BrnPopoverCommand,
 	type BrnPopoverContext,
@@ -16,7 +17,8 @@ import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-trans
 type StateKind = BrnPopoverState['kind'];
 type Row =
 	| Exclude<StateKind, 'open'>
-	| `open/${Extract<BrnPopoverMode, { kind: 'hovering' }>['kind']}/${BrnHoverPhase}`
+	| `open/${Extract<BrnPopoverMode, { kind: 'hovering' }>['kind']}/${Exclude<BrnHoverPhase, 'leaving'>}`
+	| `open/hovering/leaving/${BrnLeavingReturn}`
 	| `open/${Extract<BrnPopoverMode, { kind: 'pinned' }>['kind']}/${BrnPinnedSince}/${BrnFocusScope}`;
 type EventType = BrnPopoverEvent['type'];
 type CommandType = BrnPopoverCommand['type'];
@@ -43,7 +45,9 @@ function rowOf(state: BrnPopoverState): Row {
 		case 'open': {
 			switch (state.mode.kind) {
 				case 'hovering': {
-					return `open/hovering/${state.mode.phase}`;
+					return state.mode.phase === 'leaving'
+						? `open/hovering/leaving/${state.mode.returnsTo}`
+						: `open/hovering/${state.mode.phase}`;
 				}
 				case 'pinned': {
 					return `open/pinned/${state.mode.since}/${state.modality.focus}`;
@@ -74,7 +78,8 @@ const starts: { readonly [Key in Row]: Start } = {
 		timer: 'patient-click',
 		trigger: null,
 	}),
-	'open/hovering/leaving': after(free, enter, hoverOpen, leave),
+	'open/hovering/leaving/following': after(free, enter, hoverOpen, leave),
+	'open/hovering/leaving/pinned-by-program': after(free, programOpen, { ...leave, from: 'trigger' }),
 	'open/pinned/trigger-press/free': after(free, press),
 	'open/pinned/trigger-press/trapped': after(trapping, press),
 	'open/pinned/early-click/free': after(free, enter, hoverOpen, press),
@@ -173,7 +178,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-enter': ['open/hovering/impatient'],
 		'hover-move': ['open/hovering/impatient'],
 		'popup-press': ['open/pinned/popup-press/free', 'cancel-timer', 'cancel-timer', 'cancel-timer', 'cancel-timer'],
-		'hover-leave': ['open/hovering/leaving', 'cancel-timer', 'start-timer'],
+		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'timer-elapsed': ['open/hovering/impatient'],
 		unmount: ['open/hovering/impatient'],
 		'content-removed': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
@@ -203,39 +208,69 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-enter': ['open/hovering/patient'],
 		'hover-move': ['open/hovering/patient'],
 		'popup-press': ['open/pinned/popup-press/free', 'cancel-timer', 'cancel-timer', 'cancel-timer', 'cancel-timer'],
-		'hover-leave': ['open/hovering/leaving', 'cancel-timer', 'start-timer'],
+		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'timer-elapsed': ['open/hovering/patient'],
 		unmount: ['open/hovering/patient'],
 		'content-removed': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
 	},
-	'open/hovering/leaving': {
+	'open/hovering/leaving/following': {
 		'trigger-press': ['open/pinned/early-click/free', 'cancel-timer', 'cancel-timer', 'cancel-timer', 'cancel-timer'],
 		'outside-press': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		'escape-key': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		'close-press': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
-		'focus-out': ['open/hovering/leaving'],
+		'focus-out': ['open/hovering/leaving/following'],
 		'focus-guard': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
-		scroll: ['open/hovering/leaving'],
-		'trigger-removed': ['open/hovering/leaving'],
+		scroll: ['open/hovering/leaving/following'],
+		'trigger-removed': ['open/hovering/leaving/following'],
 		'owner-gone': ['closing', 'leave-tree', 'cancel-timer', 'cancel-timer'],
-		'trigger-renamed': ['open/hovering/leaving'],
-		'trigger-recycled': ['open/hovering/leaving'],
+		'trigger-renamed': ['open/hovering/leaving/following'],
+		'trigger-recycled': ['open/hovering/leaving/following'],
 		'program-open': ['open/pinned/program/free', 'start-positioning', 'cancel-timer', 'cancel-timer'],
 		'program-close': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		'open-input': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
-		'trigger-id-input': ['open/hovering/leaving', 'start-positioning'],
-		hold: ['open/hovering/leaving'],
-		'enter-started': ['open/hovering/leaving'],
-		'enter-finished': ['open/hovering/leaving', 'emit-change-complete'],
-		'exit-finished': ['open/hovering/leaving'],
-		'close-parts-changed': ['open/hovering/leaving'],
+		'trigger-id-input': ['open/hovering/leaving/following', 'start-positioning'],
+		hold: ['open/hovering/leaving/following'],
+		'enter-started': ['open/hovering/leaving/following'],
+		'enter-finished': ['open/hovering/leaving/following', 'emit-change-complete'],
+		'exit-finished': ['open/hovering/leaving/following'],
+		'close-parts-changed': ['open/hovering/leaving/following'],
 		'hover-enter': ['open/hovering/impatient', 'cancel-timer', 'start-timer'],
-		'hover-move': ['open/hovering/leaving'],
+		'hover-move': ['open/hovering/leaving/following'],
 		'popup-press': ['open/pinned/popup-press/free', 'cancel-timer', 'cancel-timer', 'cancel-timer', 'cancel-timer'],
-		'hover-leave': ['open/hovering/leaving', 'cancel-timer'],
-		'timer-elapsed': ['open/hovering/leaving'],
-		unmount: ['open/hovering/leaving'],
+		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer'],
+		'timer-elapsed': ['open/hovering/leaving/following'],
+		unmount: ['open/hovering/leaving/following'],
+		'content-removed': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
+	},
+	'open/hovering/leaving/pinned-by-program': {
+		'trigger-press': ['open/pinned/early-click/free', 'cancel-timer', 'cancel-timer', 'cancel-timer', 'cancel-timer'],
+		'outside-press': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		'escape-key': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		'close-press': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		'focus-out': ['open/hovering/leaving/pinned-by-program'],
+		'focus-guard': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		scroll: ['open/hovering/leaving/pinned-by-program'],
+		'trigger-removed': ['open/hovering/leaving/pinned-by-program'],
+		'owner-gone': ['closing', 'leave-tree', 'cancel-timer', 'cancel-timer'],
+		'trigger-renamed': ['open/hovering/leaving/pinned-by-program'],
+		'trigger-recycled': ['open/hovering/leaving/pinned-by-program'],
+		'program-open': ['open/pinned/program/free', 'start-positioning', 'cancel-timer', 'cancel-timer'],
+		'program-close': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		'open-input': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		'trigger-id-input': ['open/hovering/leaving/pinned-by-program', 'start-positioning'],
+		hold: ['open/hovering/leaving/pinned-by-program'],
+		'enter-started': ['open/hovering/leaving/pinned-by-program'],
+		'enter-finished': ['open/hovering/leaving/pinned-by-program', 'emit-change-complete'],
+		'exit-finished': ['open/hovering/leaving/pinned-by-program'],
+		'close-parts-changed': ['open/hovering/leaving/pinned-by-program'],
+		'hover-enter': ['open/pinned/program/free', 'cancel-timer', 'cancel-timer', 'cancel-timer'],
+		'hover-move': ['open/hovering/leaving/pinned-by-program'],
+		'popup-press': ['open/pinned/popup-press/free', 'cancel-timer', 'cancel-timer', 'cancel-timer', 'cancel-timer'],
+		'hover-leave': ['open/hovering/leaving/pinned-by-program', 'cancel-timer'],
+		'timer-elapsed': ['open/hovering/leaving/pinned-by-program'],
+		unmount: ['open/hovering/leaving/pinned-by-program'],
 		'content-removed': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
 	},
@@ -247,7 +282,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'focus-out': ['closing', 'leave-tree'],
 		'focus-guard': ['closing', 'leave-tree', 'focus'],
 		scroll: ['open/pinned/trigger-press/free'],
-		'trigger-removed': ['open/pinned/trigger-press/free'],
+		'trigger-removed': ['open/pinned/program/free'],
 		'owner-gone': ['closing', 'leave-tree'],
 		'trigger-renamed': ['open/pinned/trigger-press/free'],
 		'trigger-recycled': ['open/pinned/program/free'],
@@ -277,7 +312,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'focus-out': ['open/pinned/trigger-press/trapped'],
 		'focus-guard': ['open/pinned/trigger-press/trapped', 'focus'],
 		scroll: ['open/pinned/trigger-press/trapped'],
-		'trigger-removed': ['open/pinned/trigger-press/trapped'],
+		'trigger-removed': ['open/pinned/program/trapped'],
 		'owner-gone': ['closing', 'leave-tree', 'restore-outside'],
 		'trigger-renamed': ['open/pinned/trigger-press/trapped'],
 		'trigger-recycled': ['open/pinned/program/trapped'],
@@ -568,6 +603,7 @@ describe('popover transition table', () => {
 	let hoverPhases: string[] = [];
 	let focusScopes: string[] = [];
 	let pinnedSinces: string[] = [];
+	let leavingReturns: string[] = [];
 	let eventTypes: string[] = [];
 
 	beforeAll(async () => {
@@ -577,6 +613,7 @@ describe('popover transition table', () => {
 		hoverPhases = literals(modelSource, 'BrnHoverPhase');
 		focusScopes = literals(modelSource, 'BrnFocusScope');
 		pinnedSinces = literals(modelSource, 'BrnPinnedSince');
+		leavingReturns = literals(modelSource, 'BrnLeavingReturn');
 		eventTypes = declared(modelSource, 'BrnPopoverEvent', 'type');
 	});
 
@@ -590,13 +627,14 @@ describe('popover transition table', () => {
 		expect(modeKinds).toEqual(['hovering', 'pinned']);
 	});
 
-	it('has a hovering row for every BrnHoverPhase and a pinned row for every BrnPinnedSince and BrnFocusScope', () => {
+	it('has a hovering row for every BrnHoverPhase (leaving per BrnLeavingReturn) and a pinned row for every BrnPinnedSince and BrnFocusScope', () => {
 		const sub = (mode: string): string[] =>
 			Object.keys(table)
 				.filter((row) => row.startsWith(`open/${mode}/`))
 				.map((row) => row.split('/').slice(2).join('/'))
 				.sort();
-		expect(sub('hovering')).toEqual(hoverPhases);
+		const leaving = leavingReturns.map((returnsTo) => `leaving/${returnsTo}`);
+		expect(sub('hovering')).toEqual([...hoverPhases.filter((phase) => phase !== 'leaving'), ...leaving].sort());
 		expect(sub('pinned')).toEqual(
 			pinnedSinces.flatMap((since) => focusScopes.map((scope) => `${since}/${scope}`)).sort(),
 		);

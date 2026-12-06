@@ -7,6 +7,7 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
+	BrnPopoverOwner,
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
@@ -16,9 +17,12 @@ import {
 	type BrnStateEvent,
 	anchorTrigger,
 	closeFrom,
+	holdForProgram,
 	moveOwner,
 	openState,
 	ownerTrigger,
+	pinCommands,
+	pinned,
 	programOwner,
 	requestClose,
 	unchanged,
@@ -84,11 +88,23 @@ function pressWhileOpen(
 	if (context.controlled) {
 		return { state, commands: [], request };
 	}
-	return {
-		state: { ...state, owner: { kind: 'trigger', trigger, input }, switchedFrom: current },
-		commands: [{ type: 'start-positioning', anchor: trigger }],
-		request,
-	};
+	const owner: BrnPopoverOwner = { kind: 'trigger', trigger, input };
+	const reposition: BrnPopoverCommand = { type: 'start-positioning', anchor: trigger };
+	const next: OpenState = { ...state, owner, switchedFrom: current, mode: pinned('trigger-press') };
+	switch (state.mode.kind) {
+		case 'hovering': {
+			return {
+				state: next,
+				commands: [reposition, ...pinCommands(state.modality, owner, input)],
+				request,
+			};
+		}
+		case 'pinned': {
+			const pending: BrnPopoverCommand[] =
+				state.mode.pendingOpen === null ? [] : [{ type: 'cancel-timer', timer: 'hover-open' }];
+			return { state: next, commands: [reposition, ...pending], request };
+		}
+	}
 }
 
 function focusStep(state: OpenState, target: 'popup-initial' | 'popup-first' | 'popup-last'): BrnPopoverStep {
@@ -221,7 +237,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			if (ownerTrigger(state.owner) !== event.trigger) {
 				return unchanged(state);
 			}
-			return unchanged({ ...state, owner: programOwner(null, null, event.trigger) });
+			return holdForProgram(state, programOwner(null, null, event.trigger));
 		}
 		case 'trigger-id-input': {
 			return moveOwner(state, event.trigger, null);
