@@ -21,10 +21,7 @@ import {
 } from './brn-popover-steps';
 
 type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
-type HoverEvent = Extract<
-	BrnPopoverEvent,
-	{ type: 'hover-enter' | 'hover-move' | 'hover-leave' | 'hover-revoked' | 'timer-elapsed' }
->;
+type HoverEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' | 'hover-move' | 'hover-leave' | 'timer-elapsed' }>;
 
 function openFromClosed(
 	state: ClosedState,
@@ -76,8 +73,7 @@ function hoverWhileClosed(state: ClosedState, event: HoverEvent, context: BrnPop
 				request: null,
 			};
 		}
-		case 'hover-leave':
-		case 'hover-revoked': {
+		case 'hover-leave': {
 			return {
 				state: { ...state, pendingOpen: null },
 				commands: [{ type: 'cancel-timer', timer: 'hover-open' }],
@@ -124,7 +120,6 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'hover-enter':
 		case 'hover-move':
 		case 'hover-leave':
-		case 'hover-revoked':
 		case 'timer-elapsed': {
 			return hoverWhileClosed(state, event, context);
 		}

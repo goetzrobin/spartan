@@ -244,7 +244,6 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'hover-enter':
 		case 'hover-leave':
-		case 'hover-revoked':
 		case 'timer-elapsed':
 		case 'popup-press': {
 			return hoverWhileOpen(state, event, context);
