@@ -13,7 +13,7 @@ test.describe('hover-card-next', () => {
 		await gotoStory(page, 'hover-card-next--default');
 	});
 
-	test('opens when the pointer rests on the link, stays open over the card, and closes after leaving', async ({
+	test('opens when the pointer rests on the link, stays open over the card, and closes after leaving [pc-4, pc-5, ngpc-6, ngpc-7]', async ({
 		page,
 	}) => {
 		const card = page.locator('#profile-card');
@@ -29,7 +29,9 @@ test.describe('hover-card-next', () => {
 		await expect(card).toHaveCount(0);
 	});
 
-	test('opens on keyboard focus without taking focus, and closes on Escape', async ({ page }) => {
+	test('opens on keyboard focus without taking focus, and closes on Escape [pc-6, ngpc-11, ngpc-18]', async ({
+		page,
+	}) => {
 		const link = page.locator('#profile-link');
 		await page.keyboard.press('Tab');
 		await expect(link).toBeFocused();
@@ -63,7 +65,7 @@ test.describe('hover-card-next placement', () => {
 		return { link, card: box };
 	};
 
-	test('keeps the gap it was given', async ({ page }) => {
+	test('keeps the gap it was given [pc-114, pc-119]', async ({ page }) => {
 		await gotoStory(page, 'hover-card-next--gap');
 		const { link, card } = await boxes(page, 'gap');
 		near(card.y - (link.y + link.height), 16);
@@ -91,7 +93,7 @@ test.describe('hover-card-next placement', () => {
 		near(end.card.x + end.card.width, end.link.x + end.link.width);
 	});
 
-	test('opens at once with no delay and waits when the delay is long', async ({ page }) => {
+	test('opens at once with no delay and waits when the delay is long [pc-14, ngpc-39]', async ({ page }) => {
 		await gotoStory(page, 'hover-card-next--delays');
 		await page.locator('#slow-link').hover();
 		await page.waitForTimeout(500);

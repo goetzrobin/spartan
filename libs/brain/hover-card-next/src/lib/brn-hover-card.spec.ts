@@ -87,7 +87,7 @@ describe('BrnHoverCard', () => {
 		fixture.destroy();
 	});
 
-	it('opens after the delay when the pointer rests on the trigger, and not before', async () => {
+	it('opens after the delay when the pointer rests on the trigger, and not before [pc-4, pc-14, pc-76, ngpc-1, ngpc-32, ngpc-39]', async () => {
 		fixture.componentInstance.delay.set(300);
 		await settle(fixture);
 		pointer('pointerenter', get('trigger'));
@@ -100,14 +100,14 @@ describe('BrnHoverCard', () => {
 		expect(fixture.componentInstance.changes).toEqual(['trigger-hover']);
 	});
 
-	it('does not open when the pointer leaves before the delay is over', async () => {
+	it('does not open when the pointer leaves before the delay is over [pc-75, ngpc-3]', async () => {
 		pointer('pointerenter', get('trigger'));
 		pointer('pointerleave', get('trigger'), get('after'));
 		await settle(fixture, 40);
 		expect(find('content')).toBeNull();
 	});
 
-	it('closes after the close delay once the pointer leaves the trigger', async () => {
+	it('closes after the close delay once the pointer leaves the trigger [pc-5, ngpc-2]', async () => {
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 40);
 		pointer('pointerleave', get('trigger'), get('after'));
@@ -116,7 +116,7 @@ describe('BrnHoverCard', () => {
 		expect(find('content')).toBeNull();
 	});
 
-	it('stays open while the pointer is on the card', async () => {
+	it('stays open while the pointer is on the card [pc-10, ngpc-6, ngpc-7]', async () => {
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 40);
 		pointer('pointerleave', get('trigger'), get('content'));
@@ -129,7 +129,7 @@ describe('BrnHoverCard', () => {
 		expect(find('content')).toBeNull();
 	});
 
-	it('opens on keyboard focus and closes when focus leaves', async () => {
+	it('opens on keyboard focus and closes when focus leaves [pc-6, pc-7, ngpc-11, ngpc-13]', async () => {
 		get('before').focus();
 		await userEvent.keyboard('{Tab}');
 		expect(document.activeElement).toBe(get('trigger'));
@@ -154,7 +154,7 @@ describe('BrnHoverCard', () => {
 		}
 	});
 
-	it('closes on Escape and keeps focus where it was', async () => {
+	it('closes on Escape and keeps focus where it was [pc-67, pc-85, ngpc-18, ngpc-26]', async () => {
 		get('before').focus();
 		await userEvent.keyboard('{Tab}');
 		await settle(fixture, 40);
@@ -165,7 +165,7 @@ describe('BrnHoverCard', () => {
 		expect(fixture.componentInstance.changes).toEqual(['trigger-hover', 'escape-key']);
 	});
 
-	it('closes on a press outside', async () => {
+	it('closes on a press outside [ngpc-19]', async () => {
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 40);
 		await userEvent.click(get('after'));
@@ -173,7 +173,7 @@ describe('BrnHoverCard', () => {
 		expect(find('content')).toBeNull();
 	});
 
-	it('gives the card no dialog role and does not move focus into it', async () => {
+	it('gives the card no dialog role and does not move focus into it [ngpc-28]', async () => {
 		get('before').focus();
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 40);
@@ -182,7 +182,7 @@ describe('BrnHoverCard', () => {
 		expect(document.activeElement).toBe(get('before'));
 	});
 
-	it('places the card on the side it was given', async () => {
+	it('places the card on the side it was given [pc-114]', async () => {
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 40);
 		const card = get('content').getBoundingClientRect();
@@ -201,7 +201,7 @@ describe('BrnHoverCard', () => {
 });
 
 describe('BrnHoverCard with triggers outside it', () => {
-	it('shows the payload of the trigger the pointer is on', async () => {
+	it('shows the payload of the trigger the pointer is on [pc-46, pc-87, pc-89]', async () => {
 		const fixture = TestBed.createComponent(DetachedHost);
 		await settle(fixture);
 		pointer('pointerenter', get('ada'));

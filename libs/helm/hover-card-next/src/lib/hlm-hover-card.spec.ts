@@ -32,7 +32,7 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 }
 
 describe('HlmHoverCard', () => {
-	it('opens on hover with the slots, the inputs of the brain hover card and a 4px gap', async () => {
+	it('opens on hover with the slots, the inputs of the brain hover card and a 4px gap [ngpc-26]', async () => {
 		const fixture = TestBed.createComponent(Host);
 		await settle(fixture);
 		get('trigger').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
