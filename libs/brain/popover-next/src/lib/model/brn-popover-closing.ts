@@ -144,7 +144,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'timer-elapsed': {
 			return hoverWhileClosing(state, event, context);
 		}
-		case 'program-close': {
+		case 'program-close':
+		case 'parent-released': {
 			return forgetPendingHover(state);
 		}
 		case 'program-open': {

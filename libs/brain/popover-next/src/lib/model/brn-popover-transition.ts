@@ -12,6 +12,7 @@ import type {
 } from './brn-popover-model';
 import { brnClosePartsChanged, brnOwnerGone, brnProgramMove, brnTeardown } from './brn-popover-moves';
 import { pressOwnTrigger } from './brn-popover-press';
+import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import {
 	type BrnStateEvent,
@@ -25,7 +26,6 @@ import {
 	pinned,
 	programOwner,
 	requestClose,
-	requestHoverClose,
 	unchanged,
 } from './brn-popover-steps';
 
@@ -172,36 +172,6 @@ function guardWhileOpen(state: OpenState, guard: Guard, context: BrnPopoverConte
 	}
 }
 
-function focusOutWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	const mode = state.mode;
-	switch (mode.kind) {
-		case 'hovering': {
-			return unchanged(state);
-		}
-		case 'pinned': {
-			switch (state.modality.focus) {
-				case 'trapped': {
-					return unchanged(state);
-				}
-				case 'free': {
-					return requestClose(state, 'focus-out', null, context);
-				}
-			}
-		}
-	}
-}
-
-function dismissWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	switch (state.mode.kind) {
-		case 'hovering': {
-			return requestHoverClose(state, context);
-		}
-		case 'pinned': {
-			return requestClose(state, 'focus-out', null, context);
-		}
-	}
-}
-
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -262,6 +232,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'dismiss': {
 			return dismissWhileOpen(state, context);
+		}
+		case 'parent-released': {
+			return releaseWhileOpen(state, event.closeDelay, context);
 		}
 		case 'close-parts-changed': {
 			return brnClosePartsChanged(state, context);
