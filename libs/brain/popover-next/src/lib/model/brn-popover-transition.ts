@@ -9,8 +9,8 @@ import type {
 	BrnPopoverReason,
 	BrnPopoverState,
 	BrnPopoverStep,
-	BrnTriggerId,
 } from './brn-popover-model';
+import { brnOwnerGone, brnProgramMove, brnTeardown } from './brn-popover-moves';
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import {
 	anchorTrigger,
@@ -18,8 +18,6 @@ import {
 	brnModalApplies,
 	brnTrapsFocus,
 	closeFrom,
-	modalOff,
-	modalOn,
 	openState,
 	openingCommands,
 	ownerTrigger,
@@ -150,13 +148,6 @@ function fromClosed(state: ClosedState, event: BrnPopoverEvent, context: BrnPopo
 	}
 }
 
-function teardown(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }];
-	if (brnModalApplies(state)) commands.push(...modalOff(context));
-	commands.push({ type: 'stop-positioning' }, { type: 'unmount-view' });
-	return { state: { kind: 'destroyed' }, commands, request: null };
-}
-
 function pressWhileOpen(
 	state: OpenState,
 	press: Extract<BrnPopoverEvent, { type: 'trigger-press' }>,
@@ -180,17 +171,6 @@ function pressWhileOpen(
 		commands: [{ type: 'start-positioning', anchor: trigger }],
 		request,
 	};
-}
-
-function programMove(state: OpenState, trigger: BrnTriggerId, context: BrnPopoverContext): BrnPopoverStep {
-	const current = ownerTrigger(state.owner);
-	if (trigger === current) return unchanged(state);
-	const request: BrnPopoverChange = { open: true, reason: 'imperative-action', trigger };
-	if (context.controlled) return { state, commands: [], request };
-	const owner = programOwner(trigger, current);
-	const commands: BrnPopoverCommand[] = [{ type: 'start-positioning', anchor: trigger }];
-	if (!brnModalApplies(state)) commands.push(...modalOn(context, owner, null));
-	return { state: { ...state, owner, switchedFrom: current, hover: null, hoverPending: null }, commands, request };
 }
 
 function guardWhileOpen(
@@ -254,7 +234,7 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 			return requestClose(state, 'imperative-action', 'final', context);
 		}
 		case 'program-open': {
-			return event.trigger === null ? unchanged(state) : programMove(state, event.trigger, context);
+			return event.trigger === null ? unchanged(state) : brnProgramMove(state, event.trigger, context);
 		}
 		case 'content-removed': {
 			return requestClose(state, 'none', 'final', context);
@@ -267,9 +247,7 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 			return closeFrom(state, requested.reason, requested.focus, context, null);
 		}
 		case 'owner-gone': {
-			if (anchorTrigger(state.owner) !== event.trigger) return unchanged(state);
-			const orphan = { ...state, owner: programOwner(null, null, event.trigger) };
-			return requestClose(orphan, 'none', null, context);
+			return brnOwnerGone(state, event.trigger, context);
 		}
 		case 'trigger-removed': {
 			if (ownerTrigger(state.owner) !== event.trigger) {
@@ -307,7 +285,7 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 			return { state, commands: [{ type: 'emit-change-complete', open: true }], request: null };
 		}
 		case 'destroyed': {
-			return teardown(state, context);
+			return brnTeardown(state, context);
 		}
 		default: {
 			return unchanged(state);
