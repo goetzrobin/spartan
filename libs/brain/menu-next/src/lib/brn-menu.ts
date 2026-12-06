@@ -1,0 +1,89 @@
+import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular/core';
+import { BRN_POPOVER_MODAL, BrnPopover, injectBrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnMenuState } from './brn-menu-state';
+import type { BrnMenuOrientation } from './model/brn-menu-navigation';
+
+function orientationInput(value: unknown): BrnMenuOrientation {
+	if (value === 'vertical' || value === 'horizontal') return value;
+	throw new Error(`BrnMenu: orientation must be one of vertical, horizontal, got "${String(value)}".`);
+}
+
+@Directive({
+	selector: '[brnMenu],brn-menu',
+	exportAs: 'brnMenu',
+	providers: [BrnMenuState, { provide: BRN_POPOVER_MODAL, useValue: true }],
+	hostDirectives: [
+		{
+			directive: BrnPopover,
+			inputs: [
+				'open',
+				'defaultOpen',
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'modal',
+				'keepMounted',
+				'finalFocus',
+				'anchor',
+			],
+			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
+		},
+	],
+})
+export class BrnMenu {
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+
+	private readonly _popover = inject(BrnPopover);
+	private readonly _state = inject(BrnMenuState, { self: true });
+	public readonly api = this._popover.api;
+	public readonly isOpen = this._popover.isOpen;
+
+	constructor() {
+		this._state.configure(this);
+	}
+}
+
+@Directive({
+	selector: '[brnSubmenu],brn-submenu',
+	exportAs: 'brnSubmenu',
+	providers: [BrnMenuState, { provide: BRN_POPOVER_MODAL, useValue: false }],
+	hostDirectives: [
+		{
+			directive: BrnPopover,
+			inputs: ['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
+		},
+	],
+})
+export class BrnSubmenu {
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly orientation = input<BrnMenuOrientation, unknown>('vertical', { transform: orientationInput });
+	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly closeParentOnEsc = input<boolean, unknown>(false, { transform: booleanAttribute });
+
+	private readonly _popover = inject(BrnPopover);
+	private readonly _state = inject(BrnMenuState, { self: true });
+	public readonly api = this._popover.api;
+	public readonly isOpen = this._popover.isOpen;
+
+	constructor() {
+		this._state.configure(this);
+		const parent = inject(BrnMenuState, { skipSelf: true, optional: true });
+		if (parent === null) throw new Error('BrnMenu: brnSubmenu must be placed inside the content of a menu.');
+		inject(DestroyRef).onDestroy(this._state.attach(parent));
+		injectBrnPopover(
+			{ side: () => (parent.direction() === 'rtl' ? 'left' : 'right'), align: () => 'start' },
+			{ name: 'brnSubmenu' },
+		);
+		this._popover.openChangeDetails.subscribe((change) => {
+			if (change.open || change.reason !== 'escape-key' || !this.closeParentOnEsc()) return;
+			queueMicrotask(() => {
+				parent.popover.send({ type: 'escape-key' });
+			});
+		});
+	}
+}

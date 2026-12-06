@@ -61,6 +61,7 @@
 			"@spartan-ng/brain/input-otp": ["libs/brain/input-otp/src/index.ts"],
 			"@spartan-ng/brain/label": ["libs/brain/label/src/index.ts"],
 			"@spartan-ng/brain/message-scroller": ["libs/brain/message-scroller/src/index.ts"],
+			"@spartan-ng/brain/menu-next": ["libs/brain/menu-next/src/index.ts"],
 			"@spartan-ng/brain/navigation-menu": ["libs/brain/navigation-menu/src/index.ts"],
 			"@spartan-ng/brain/overlay": ["libs/brain/overlay/src/index.ts"],
 			"@spartan-ng/brain/popover": ["libs/brain/popover/src/index.ts"],
