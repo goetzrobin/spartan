@@ -6,6 +6,7 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
+	BrnPopoverMode,
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnPressInput,
@@ -30,6 +31,7 @@ type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type EnterEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' }>;
 type LeaveEvent = Extract<BrnPopoverEvent, { type: 'hover-leave' }>;
 type TimerEvent = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
+type HoveringMode = Extract<BrnPopoverMode, { kind: 'hovering' }>;
 
 const patientTimer: BrnPopoverCommand = {
 	type: 'start-timer',
@@ -164,24 +166,24 @@ function leaveWhileOpen(state: OpenState, event: LeaveEvent): BrnPopoverStep {
 			return leavePinned(state, mode, event);
 		}
 		case 'hovering': {
-			switch (mode.phase) {
-				case 'leaving': {
-					return step(state, cancelSwitch);
-				}
-				case 'impatient':
-				case 'patient': {
-					return step(
-						{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following' } },
-						cancelSwitch,
-						{
-							type: 'start-timer',
-							timer: 'hover-close',
-							ms: event.closeDelay,
-							trigger: null,
-						},
-					);
-				}
-			}
+			return leaveHovering(state, mode, event.closeDelay);
+		}
+	}
+}
+
+export function leaveHovering(state: OpenState, mode: HoveringMode, closeDelay: number): BrnPopoverStep {
+	switch (mode.phase) {
+		case 'leaving': {
+			return step(state, cancelSwitch);
+		}
+		case 'impatient':
+		case 'patient': {
+			return step({ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following' } }, cancelSwitch, {
+				type: 'start-timer',
+				timer: 'hover-close',
+				ms: closeDelay,
+				trigger: null,
+			});
 		}
 	}
 }

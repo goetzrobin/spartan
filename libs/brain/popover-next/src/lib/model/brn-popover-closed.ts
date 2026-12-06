@@ -52,6 +52,14 @@ function withoutPendingHover(state: ClosedState, step: BrnPopoverStep): BrnPopov
 	return { ...step, state: cleared, commands: [{ type: 'cancel-timer', timer: 'hover-open' }, ...step.commands] };
 }
 
+function forgetHover(state: ClosedState): BrnPopoverStep {
+	return {
+		state: { ...state, pendingOpen: null },
+		commands: [{ type: 'cancel-timer', timer: 'hover-open' }],
+		request: null,
+	};
+}
+
 function hoverWhileClosed(state: ClosedState, event: HoverEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'hover-enter': {
@@ -74,11 +82,7 @@ function hoverWhileClosed(state: ClosedState, event: HoverEvent, context: BrnPop
 			};
 		}
 		case 'hover-leave': {
-			return {
-				state: { ...state, pendingOpen: null },
-				commands: [{ type: 'cancel-timer', timer: 'hover-open' }],
-				request: null,
-			};
+			return forgetHover(state);
 		}
 		case 'timer-elapsed': {
 			const pending = state.pendingOpen;
@@ -104,6 +108,9 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'program-close':
 		case 'dismiss': {
 			return withoutPendingHover(state, unchanged(state));
+		}
+		case 'parent-released': {
+			return forgetHover(state);
 		}
 		case 'program-open': {
 			return requestOpen(state, programOwner(event.trigger, state.lastTrigger), 'imperative-action', context);
