@@ -33,10 +33,10 @@ export class BrnHoverGlue {
 
 	constructor(private readonly _host: BrnHoverHost) {}
 
-	public triggerEntered(trigger: BrnTriggerId, delay: number, closeDelay: number): void {
+	public triggerEntered(trigger: BrnTriggerId, delay: number, closeDelay: number, focus = false): void {
 		this._closeDelay = closeDelay;
 		this._stopBridge?.();
-		this._host.send({ type: 'hover-enter', trigger, delay });
+		this._host.send({ type: 'hover-enter', trigger, delay, focus });
 	}
 
 	public triggerLeft(trigger: HTMLElement, event: PointerEvent): void {

@@ -91,6 +91,8 @@ function switchTo(state: OpenState, trigger: BrnTriggerId, context: BrnPopoverCo
 		},
 		commands: [
 			...(brnModalApplies(state) ? modalOff(context) : []),
+			{ type: 'cancel-timer', timer: 'hover-open' },
+			{ type: 'cancel-timer', timer: 'hover-close' },
 			{ type: 'start-positioning', anchor: trigger },
 			patientTimer,
 		],
@@ -105,6 +107,7 @@ function enterWhileOpen(
 ): BrnPopoverStep {
 	if (event.trigger !== ownerTrigger(state.owner)) {
 		if (ownerInput(state.owner) === 'touch' || context.disabledTriggers.has(event.trigger)) return unchanged(state);
+		if (brnFollowsHover(state)) return switchTo(state, event.trigger, context);
 		const timer: BrnPopoverCommand = {
 			type: 'start-timer',
 			timer: 'hover-open',

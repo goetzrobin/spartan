@@ -103,7 +103,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	}
 
 	protected onFocus(): void {
-		if (this._element.matches(':focus-visible')) this._enter();
+		if (this._element.matches(':focus-visible')) this._enter(true);
 	}
 
 	protected onBlur(event: FocusEvent): void {
@@ -114,8 +114,8 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		popover.send({ type: 'hover-leave', closeDelay: this.closeDelay() });
 	}
 
-	private _enter(): void {
+	private _enter(focus = false): void {
 		const trigger = this._registered();
-		if (trigger !== null) this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay());
+		if (trigger !== null) this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay(), focus);
 	}
 }

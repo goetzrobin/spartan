@@ -120,7 +120,7 @@ export function closeFrom(
 	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }];
 	if (brnModalApplies(state)) commands.push(...modalOff(context));
 	commands.push(...focusCommand(state.owner, focus, reason, context));
-	return { state: { kind: 'closing', owner: state.owner, reason, held: false }, commands, request };
+	return { state: { kind: 'closing', owner: state.owner, reason, held: false, hoverPending: null }, commands, request };
 }
 
 export function requestClose(
@@ -148,7 +148,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 			lastReason: state.reason,
 			lastTrigger: ownerTrigger(state.owner) ?? (state.owner.kind === 'program' ? state.owner.fallback : null),
 			kept: keep,
-			hoverPending: null,
+			hoverPending: state.hoverPending,
 		},
 		commands: [
 			{ type: 'stop-positioning' },

@@ -9,6 +9,7 @@ import type {
 	BrnPopoverReason,
 	BrnPopoverState,
 	BrnPopoverStep,
+	BrnTriggerId,
 } from './brn-popover-model';
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import {
@@ -17,6 +18,7 @@ import {
 	brnTrapsFocus,
 	closeFrom,
 	modalOff,
+	modalOn,
 	openState,
 	openingCommands,
 	ownerTrigger,
@@ -179,6 +181,17 @@ function pressWhileOpen(
 	};
 }
 
+function programMove(state: OpenState, trigger: BrnTriggerId, context: BrnPopoverContext): BrnPopoverStep {
+	const current = ownerTrigger(state.owner);
+	if (trigger === current) return unchanged(state);
+	const request: BrnPopoverChange = { open: true, reason: 'imperative-action', trigger };
+	if (context.controlled) return { state, commands: [], request };
+	const owner = programOwner(trigger, current);
+	const commands: BrnPopoverCommand[] = [{ type: 'start-positioning', anchor: trigger }];
+	if (!brnModalApplies(state)) commands.push(...modalOn(context, owner, null));
+	return { state: { ...state, owner, switchedFrom: current, hover: null, hoverPending: null }, commands, request };
+}
+
 function guardWhileOpen(
 	state: OpenState,
 	guard: Extract<BrnPopoverEvent, { type: 'focus-guard' }>['guard'],
@@ -238,6 +251,9 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 		}
 		case 'program-close': {
 			return requestClose(state, 'imperative-action', 'final', context);
+		}
+		case 'program-open': {
+			return event.trigger === null ? unchanged(state) : programMove(state, event.trigger, context);
 		}
 		case 'content-removed': {
 			return requestClose(state, 'none', 'final', context);

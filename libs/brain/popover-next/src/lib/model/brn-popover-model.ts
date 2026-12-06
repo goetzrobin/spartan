@@ -48,7 +48,13 @@ export type BrnPopoverState =
 			hover: BrnHoverPhase | null;
 			hoverPending: BrnTriggerId | null;
 	  }
-	| { kind: 'closing'; owner: BrnPopoverOwner; reason: BrnPopoverReason; held: boolean }
+	| {
+			kind: 'closing';
+			owner: BrnPopoverOwner;
+			reason: BrnPopoverReason;
+			held: boolean;
+			hoverPending: BrnTriggerId | null;
+	  }
 	| { kind: 'destroyed' };
 
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
@@ -73,7 +79,7 @@ export type BrnPopoverEvent =
 	| { type: 'enter-finished' }
 	| { type: 'exit-finished' }
 	| { type: 'close-parts-changed' }
-	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number }
+	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; focus?: boolean }
 	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
 	| { type: 'popup-press' }
 	| { type: 'hover-leave'; closeDelay: number }
