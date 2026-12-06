@@ -5,6 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compareA11y, lowerA11y, pageViolations } from '../ratchet/lib/a11y.mjs';
+import { writeFrameSheets } from './lib/framesheet.mjs';
 import { comparePng, diffPng } from './lib/png.mjs';
 import { readRun } from './proof.mjs';
 
@@ -12,6 +13,7 @@ const MIN_CHANGED_PIXELS = 25;
 const SHOWN_INLINE = 6;
 const MAX_RECORDINGS = 12;
 const MAX_RECORDING_FRAMES = 45;
+const SHEET = { cols: 4, rows: 3, width: 480, max: 24 };
 const MAX_CHECK_LINES = 4;
 const MAX_A11Y_PAGES = 10;
 const LABELS = { _pages: 'Every page loads' };
@@ -120,6 +122,7 @@ export function writeRecordings(directory, compared) {
 			target,
 		]);
 		item.recording = made.status === 0 && existsSync(target);
+		item.sheets = writeFrameSheets(item.test.video, directory, screenshotId(item.test.key), SHEET).files.length;
 	}
 	return 'written';
 }
@@ -190,8 +193,11 @@ export function buildComment({ tests, compared, baseName, imageBase, unselected,
 			}
 			const recorded = members.find((test) => compared.find((item) => item.test === test)?.recording);
 			if (recorded) {
+				const sheets = compared.find((item) => item.test === recorded)?.sheets ?? 0;
 				lines.push(
-					`<img width="720" alt="recording" src="${imageBase}/${screenshotId(recorded.key)}.gif">`,
+					sheets > 0
+						? `<img width="900" alt="frames of the recording" src="${imageBase}/${screenshotId(recorded.key)}.sheet-1.png">`
+						: `<img width="720" alt="recording" src="${imageBase}/${screenshotId(recorded.key)}.gif">`,
 					'',
 					`Recording: ${fullTitle(recorded)}`,
 					'',
@@ -225,7 +231,12 @@ export function buildComment({ tests, compared, baseName, imageBase, unselected,
 				'',
 			);
 			if (item.recording && item.test.status !== 'failed') {
-				lines.push(`<img width="720" alt="recording" src="${imageBase}/${id}.gif">`, '');
+				lines.push(
+					(item.sheets ?? 0) > 0
+						? `<img width="900" alt="frames of the recording" src="${imageBase}/${id}.sheet-1.png">`
+						: `<img width="720" alt="recording" src="${imageBase}/${id}.gif">`,
+					'',
+				);
 			}
 		}
 		if (changed.length > SHOWN_INLINE) {
@@ -322,6 +333,9 @@ export function writePages(directory, compared) {
 				);
 			}
 			if (violationsOf(item).length > 0) page.push('');
+			for (let sheet = 1; sheet <= (item.sheets ?? 0); sheet++) {
+				page.push(`<img alt="frames of the recording, sheet ${sheet}" src="${id}.sheet-${sheet}.png">`, '');
+			}
 			if (item.recording) page.push(`<img width="720" alt="recording" src="${id}.gif">`, '');
 			if (item.state === 'changed') {
 				page.push(

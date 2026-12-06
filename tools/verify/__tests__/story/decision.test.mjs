@@ -48,6 +48,14 @@ describe('decision', () => {
 		assert.equal(classify({ ...same, screenshot: null }, baseline).state, 'none');
 	});
 
+	it('shows the frames of a recording where it has them, and the animated picture where it has not', () => {
+		const compared = [{ test: changed, ...classify(changed, baseline), recording: true, sheets: 2 }];
+		const args = { tests: [changed], baseName: 'main', imageBase: 'https://images', unselected: 0 };
+		assert.match(buildComment({ ...args, compared }), new RegExp(`${screenshotId('changed')}\\.sheet-1\\.png`));
+		const without = [{ ...compared[0], sheets: 0 }];
+		assert.match(buildComment({ ...args, compared: without }), new RegExp(`${screenshotId('changed')}\\.gif`));
+	});
+
 	it('shows only what changed or failed above the fold', () => {
 		const failed = {
 			...testWith(run, 'broken', white),

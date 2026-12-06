@@ -23,6 +23,31 @@ The docs dev server is started for you, or reused if `TEST_PAGES=1 pnpm nx serve
 `node tools/verify/proof.mjs --results <run.json> --baseline <base.json>` puts each test next to
 the same test run on the base commit and says what changed.
 
+## Frame sheets: read a recording frame by frame
+
+A final screenshot shows where a test ended, and a video has to be watched. A frame sheet is the
+recording laid out as numbered frames in one picture, so a person or an agent can see what happened
+in between (an animation, a flash of the wrong state, a jump when a font arrives) and point at it:
+"frame 23". Every tile is labelled with its frame number and its time in milliseconds. A frame
+that looks like the last one shown is left off, so a gap in the numbers means nothing moved.
+
+```sh
+pnpm verify dialog-next
+node tools/verify/framesheet.mjs "closes on a backdrop press"   # text from a test's name
+node tools/verify/framesheet.mjs path/to/video.webm -c 8 -r 3 --all
+```
+
+The proof has them too. `proof/index.html` shows the sheets of each test above its video: for
+every test when at most 150 ran, and otherwise for the failed tests and the ones that differ from
+the base run. `VERIFY_SHEETS=all`, `changed` or `none` (or `proof.mjs --sheets <mode>`) overrides
+that. With `--baseline`, the sheets of the base run sit next to the ones of this run. The PR
+comment shows the first sheet of a failed or changed test in place of the animated picture, and
+the proof pages show all of them. Sheets need `ffmpeg` on the `PATH`; without it the proof is
+written without them.
+
+When you check a change that moves or animates, read the sheets, do not judge it from the last
+screenshot.
+
 `pnpm verify --all --build` tests the production build instead. It builds the browser bundle once
 (`VERIFY_BUILD=1 nx build app`, which leaves out the server bundle, the prerendered docs pages and
 the Nitro server) and serves it as plain files with `tools/verify/serve.mjs`. Nothing is compiled
