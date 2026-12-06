@@ -1,0 +1,296 @@
+# Context menu traces
+
+Sources, each test listed once:
+
+- Base UI `packages/react/src/context-menu`, commit c89b313. Ids `ctx-<n>`.
+- ng-primitives `packages/ng-primitives/context-menu`, commit 9c4c57d. Ids `ngctx-<n>`.
+
+The context menu (`libs/brain/context-menu-next`) is the menu of `libs/brain/menu-next` opened from an area at the pointer. Everything inside the menu is listed in `libs/brain/menu-next/parity/menu-traces.md`; a `shared menu-<n>` or `shared ngmenu-<n>` status points there.
+
+Spec files: `brain` is `libs/brain/context-menu-next/src/lib/brn-context-menu.spec.ts`; `helm` is `libs/helm/context-menu-next/src/lib/hlm-context-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/context-menu-next/context-menu-next.spec.ts`.
+
+Each note holds the layer and one status:
+
+- **covered**: a test here proves it. The spec and test title follow; the test carries the id as a tag.
+- **shared**: the same engine code runs, and the popover trace named after the word already has a test (`libs/brain/popover-next/parity/popover-traces.md`), or a menu trace when the id starts with `menu-`.
+- **gap**: we have the behaviour, or should, and no test proves it.
+- **missing feature**: upstream has an API or behaviour we do not have.
+
+Layers: **model** (events into `next()`), **tree** (the overlay tree), **unit** (pure functions), **browser** (real DOM).
+
+A family (`describe.for`, `it.each`) is one line.
+
+# Base UI context menu tests
+
+## ContextMenuRoot.test.tsx
+
+### interactions
+
+1. `ctx-1` **closes nested submenus when releasing the context menu pointer over an item** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+2. `ctx-2` **does not activate a submenu trigger when releasing the context menu pointer over it** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+3. `ctx-3` **ignores mouseup directly under the cursor when the context menu spawns there** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+4. `ctx-4` **ignores mouseup directly under the cursor when alignOffset is negative** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+5. `ctx-5` **allows mouseup after leaving the initial cursor point** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+6. `ctx-6` **does not open when disabled** (browser; gap)
+   Missing: no context menu test for this yet.
+
+7. `ctx-7` **returns focus to the focused surface when closing with Shift+Tab** (browser; gap)
+   Missing: no context menu test for this yet.
+8. `ctx-8` **returns focus to the focused surface when closing with Tab** (browser; gap)
+   Missing: no context menu test for this yet.
+
+### horizontal arrow keys ($direction)
+
+9. `ctx-9` **stays open when pressing ${closeKey} on a top-level item** (browser; gap)
+   Missing: no context menu test for this yet.
+10. `ctx-10` **closes only the submenu when pressing ${closeKey} inside it** (browser; gap)
+    Missing: no context menu test for this yet.
+
+### prop: collisionAvoidance
+
+11. `ctx-11` **flips to the opposite side when side: flip is set and there is no space** (browser; gap)
+    Missing: no context menu test for this yet.
+
+## ContextMenuRoot.non-mac.test.tsx
+
+### interactions
+
+1. `ctx-12` **ignores context menu mouseup on non-Mac platforms** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+
+## ContextMenuTrigger.test.tsx
+
+1. `ctx-13` **throws when rendered outside ContextMenu.Root** (browser; gap)
+   Missing: no context menu test for this yet.
+2. `ctx-14` **should open menu on right click (context menu event)** (browser; gap)
+   Missing: no context menu test for this yet.
+3. `ctx-15` **adds open state attributes** (browser; gap)
+   Missing: no context menu test for this yet.
+4. `ctx-16` **should call onOpenChange when menu is opened via right click** (browser; gap)
+   Missing: no context menu test for this yet.
+5. `ctx-17` **does not cancel opening menu on mouseup after mousedown outside before 500ms** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+6. `ctx-18` **cancels opening menu on mouseup after mousedown outside after 500ms** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+7. `ctx-19` **keeps the menu open when the context-menu gesture ends inside its positioner** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+8. `ctx-20` **keeps the root menu open when the context-menu gesture ends in a portaled submenu** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+9. `ctx-21` **aborts the pending document mouseup listener when the trigger unmounts** (browser; missing feature)
+   Items act on click only; there is no press, drag, release selection that a mouseup could trigger.
+
+### prop: disabled
+
+10. `ctx-22` **does not open on right-click when disabled** (browser; gap)
+    Missing: no context menu test for this yet.
+11. `ctx-23` **does not block the native context menu when disabled** (browser; gap)
+    Missing: no context menu test for this yet.
+
+12. `ctx-24` **blocks native context menus on both internal and external backdrops** (browser; gap)
+    Missing: no context menu test for this yet.
+13. `ctx-25` **blocks native context menus in a portal mounted inside the trigger DOM subtree** (browser; gap)
+    Missing: no context menu test for this yet.
+14. `ctx-26` **blocks the native context menu when onContextMenu skips the Base UI handler** (browser; gap)
+    Missing: no context menu test for this yet.
+
+### long press
+
+15. `ctx-27` **should open menu on long press on touchscreen devices** (browser; gap)
+    Missing: no context menu test for this yet.
+16. `ctx-28` **should cancel long press when touch moves beyond threshold** (browser; gap)
+    Missing: no context menu test for this yet.
+17. `ctx-29` **keeps a pending long press when touch movement stays within the threshold** (browser; gap)
+    Missing: no context menu test for this yet.
+18. `ctx-30` **cancels a pending long press when the touch ends** (browser; gap)
+    Missing: no context menu test for this yet.
+19. `ctx-31` **cancels a pending long press when the gesture becomes multi-touch** (browser; gap)
+    Missing: no context menu test for this yet.
+20. `ctx-32` **delays outside-press dismissal after opening from a long press** (browser; gap)
+    Missing: no context menu test for this yet.
+21. `ctx-33` **does not open on long press when disabled** (browser; gap)
+    Missing: no context menu test for this yet.
+
+22. `ctx-34` **should handle nested context menus correctly** (browser; gap)
+    Missing: no context menu test for this yet.
+
+# ng-primitives context menu tests
+
+## context-menu-item-standalone.test.ts
+
+1. `ngctx-1` **renders as a menu item, marks disabled items and skips them with arrow keys** (browser; gap)
+   Missing: no context menu test for this yet.
+2. `ngctx-2` **runs click handlers without an enclosing menu to close** (browser; gap)
+   Missing: no context menu test for this yet.
+
+## context-menu-accessible-name.test.ts
+
+1. `ngctx-3` **should not be labelled by the area it opens from** (browser; gap)
+   Missing: no context menu test for this yet.
+
+## context-menu-component.test.ts
+
+1. `ngctx-4` **opens on right-click with role="menu"** (browser; gap)
+   Missing: no context menu test for this yet.
+2. `ngctx-5` **renders items with role="menuitem"** (browser; gap)
+   Missing: no context menu test for this yet.
+3. `ngctx-6` **prevents the native context menu** (browser; gap)
+   Missing: no context menu test for this yet.
+4. `ngctx-7` **traps focus in the menu and marks the trigger open** (browser; gap)
+   Missing: no context menu test for this yet.
+5. `ngctx-8` **closes when an item is selected** (browser; gap)
+   Missing: no context menu test for this yet.
+6. `ngctx-9` **closes on Escape** (browser; gap)
+   Missing: no context menu test for this yet.
+7. `ngctx-10` **closes on outside click** (browser; gap)
+   Missing: no context menu test for this yet.
+
+## context-menu-focus.test.ts
+
+1. `ngctx-11` **shows the focus ring on the first item when opened with the keyboard** (browser; gap)
+   Missing: no context menu test for this yet.
+2. `ngctx-12` **shows no focus ring when opened with a right-click** (browser; gap)
+   Missing: no context menu test for this yet.
+3. `ngctx-13` **returns focus to the area on Escape** (browser; gap)
+   Missing: no context menu test for this yet.
+4. `ngctx-14` **returns focus to the area when an item is selected with the keyboard** (browser; gap)
+   Missing: no context menu test for this yet.
+5. `ngctx-15` **returns focus to the focusable area it was right-clicked on** (browser; gap)
+   Missing: no context menu test for this yet.
+6. `ngctx-16` **leaves focus on the control an outside click lands on** (browser; gap)
+   Missing: no context menu test for this yet.
+7. `ngctx-17` **moves no focus after a mouse close when nothing was focused before** (browser; gap)
+   Missing: no context menu test for this yet.
+8. `ngctx-18` **returns focus to the area a second right-click opened it from** (browser; gap)
+   Missing: no context menu test for this yet.
+9. `ngctx-19` **returns no focus to the first area after a right-click on one that cannot take focus** (browser; gap)
+   Missing: no context menu test for this yet.
+10. `ngctx-20` **returns focus to the control inside the area that was right-clicked** (browser; gap)
+    Missing: no context menu test for this yet.
+11. `ngctx-21` **returns focus to the area a long press opened it from** (browser; gap)
+    Missing: no context menu test for this yet.
+12. `ngctx-22` **leaves focus alone when ngpContextMenuFinalFocus is false** (browser; gap)
+    Missing: no context menu test for this yet.
+
+## context-menu-primitive.test.ts
+
+### NgpContextMenuTrigger
+
+1. `ngctx-23` **should open a menu on right-click** (browser; gap)
+   Missing: no context menu test for this yet.
+2. `ngctx-24` **should prevent native context menu** (browser; gap)
+   Missing: no context menu test for this yet.
+3. `ngctx-25` **should close menu on Escape** (browser; gap)
+   Missing: no context menu test for this yet.
+4. `ngctx-26` **should close menu on click outside** (browser; gap)
+   Missing: no context menu test for this yet.
+5. `ngctx-27` **should not close menu on right-click mouseup** (browser; gap)
+   Missing: no context menu test for this yet.
+6. `ngctx-28` **should not open when disabled** (browser; gap)
+   Missing: no context menu test for this yet.
+7. `ngctx-29` **should close menu when a menu item is clicked** (browser; gap)
+   Missing: no context menu test for this yet.
+8. `ngctx-30` **should close menu when left-clicking on trigger area** (browser; gap)
+   Missing: no context menu test for this yet.
+9. `ngctx-31` **should support submenu** (browser; gap)
+   Missing: no context menu test for this yet.
+
+### NgpContextMenuTrigger › ARIA attributes
+
+10. `ngctx-32` **should render context menu with role="menu"** (browser; gap)
+    Missing: no context menu test for this yet.
+11. `ngctx-33` **should render menu items with role="menuitem"** (browser; gap)
+    Missing: no context menu test for this yet.
+12. `ngctx-34` **should set role="menuitemcheckbox" and aria-checked on checkbox items** (browser; gap)
+    Missing: no context menu test for this yet.
+13. `ngctx-35` **should set role="menuitemradio" and aria-checked on radio items** (browser; gap)
+    Missing: no context menu test for this yet.
+14. `ngctx-36` **should render radio group with role="group"** (browser; gap)
+    Missing: no context menu test for this yet.
+15. `ngctx-37` **should have data-focus-trap on context menu** (browser; gap)
+    Missing: no context menu test for this yet.
+16. `ngctx-38` **should set data-open on trigger when menu is open** (browser; gap)
+    Missing: no context menu test for this yet.
+17. `ngctx-39` **should set aria-haspopup on submenu trigger** (browser; gap)
+    Missing: no context menu test for this yet.
+18. `ngctx-40` **should set aria-expanded on submenu trigger** (browser; gap)
+    Missing: no context menu test for this yet.
+
+### NgpContextMenuTrigger › Keyboard navigation
+
+19. `ngctx-41` **should focus first menu item when context menu opens** (browser; gap)
+    Missing: no context menu test for this yet.
+20. `ngctx-42` **should move focus down with ArrowDown** (browser; gap)
+    Missing: no context menu test for this yet.
+21. `ngctx-43` **should move focus up with ArrowUp** (browser; gap)
+    Missing: no context menu test for this yet.
+22. `ngctx-44` **should wrap focus at the end** (browser; gap)
+    Missing: no context menu test for this yet.
+23. `ngctx-45` **should skip disabled items during keyboard navigation** (browser; gap)
+    Missing: no context menu test for this yet.
+24. `ngctx-46` **should activate item and close menu on Enter key** (browser; gap)
+    Missing: no context menu test for this yet.
+25. `ngctx-47` **should move focus to first item on Home key** (browser; gap)
+    Missing: no context menu test for this yet.
+26. `ngctx-48` **should move focus to last item on End key** (browser; gap)
+    Missing: no context menu test for this yet.
+27. `ngctx-49` **should open submenu with ArrowRight** (browser; gap)
+    Missing: no context menu test for this yet.
+28. `ngctx-50` **should close submenu with ArrowLeft** (browser; gap)
+    Missing: no context menu test for this yet.
+
+### NgpContextMenuTrigger › Checkbox items
+
+29. `ngctx-51` **should toggle checkbox item on click** (browser; gap)
+    Missing: no context menu test for this yet.
+30. `ngctx-52` **should not close menu when checkbox item is clicked** (browser; gap)
+    Missing: no context menu test for this yet.
+31. `ngctx-53` **should show indicator with data-checked when checkbox is checked** (browser; gap)
+    Missing: no context menu test for this yet.
+
+### NgpContextMenuTrigger › Radio items
+
+32. `ngctx-54` **should select radio item on click and update group value** (browser; gap)
+    Missing: no context menu test for this yet.
+33. `ngctx-55` **should not close menu when radio item is clicked** (browser; gap)
+    Missing: no context menu test for this yet.
+34. `ngctx-56` **should show indicator with data-checked for selected radio** (browser; gap)
+    Missing: no context menu test for this yet.
+
+### NgpContextMenuTrigger › Disabled items
+
+35. `ngctx-57` **should have data-disabled on disabled menu item** (browser; gap)
+    Missing: no context menu test for this yet.
+36. `ngctx-58` **should not toggle disabled checkbox item** (browser; gap)
+    Missing: no context menu test for this yet.
+37. `ngctx-59` **should not select disabled radio item** (browser; gap)
+    Missing: no context menu test for this yet.
+
+### NgpContextMenuTrigger › Context-menu-specific behavior
+
+38. `ngctx-60` **should reposition menu on second right-click while already open** (browser; gap)
+    Missing: no context menu test for this yet.
+39. `ngctx-61` **should not restore focus to trigger area on close** (browser; gap)
+    Missing: no context menu test for this yet.
+
+### NgpContextMenuTrigger › container
+
+40. `ngctx-62` **should expose container on the injected state so it can be set programmatically** (browser; missing feature)
+    The portal always renders into the body.
+41. `ngctx-63` **should render context menu into updated container when [ngpContextMenuTriggerContainer] changes between opens** (browser; missing feature)
+    The portal always renders into the body.
+
+### NgpContextMenuTrigger dynamic content
+
+42. `ngctx-64` **should swap the open menu when the reference changes** (browser; gap)
+    Missing: no context menu test for this yet.
+
+## Not applicable
+
+Base UI, React itself:
+
+1. `ctx-35` **describeConformance in ContextMenuTrigger.test.tsx** (react-only: ContextMenuTrigger.test.tsx, ref type and render prop)
