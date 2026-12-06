@@ -46,7 +46,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 	private readonly _zone = inject(NgZone);
 	private _touch: BrnTouchPoint | null = null;
 	private _timer: ReturnType<typeof setTimeout> | null = null;
-	private _keyOpenedAt = 0;
+	private _keyOpenedAt = -Infinity;
 	private readonly _stopListening: () => void;
 
 	constructor() {
