@@ -19,7 +19,7 @@ import {
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverHandle } from './brn-popover-handle';
-import { BrnHoverGlue } from './brn-popover-hover';
+import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
 import {
 	brnAlignInput,
@@ -33,7 +33,7 @@ import { BRN_POPOVER_SURFACE, BrnPopoverPositioning } from './brn-popover-positi
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
-import { brnPopoverActiveTrigger, brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived';
+import { brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived';
 import {
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
@@ -183,14 +183,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	});
 	public readonly endingStyle = computed(() => this._state().kind === 'closing');
 
-	public readonly hover = new BrnHoverGlue({
-		document: inject(DOCUMENT),
-		zone: this._zone,
-		content: () => this.parts.content(),
-		activeTrigger: () => brnPopoverActiveTrigger(this._state()),
-		send: (event) => {
-			this.send(event);
-		},
+	public readonly hover = injectBrnHoverGlue(this.parts, this._state, (event) => {
+		this.send(event);
 	});
 
 	public readonly api: BrnPopoverApi = {

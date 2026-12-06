@@ -14,7 +14,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -84,16 +84,15 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 
 ### nested preview card interactions
 
-19. `pc-19` **keeps the parent preview card open when clicking nested trigger** (browser; gap)
-    Missing: a hover card inside a hover card's content; a click on the inner trigger leaves the outer card open.
+19. `pc-19` **keeps the parent preview card open when clicking nested trigger** (browser; covered)
+    nested: "keeps the outer card open after a click on the inner trigger".
 20. `pc-20` **keeps the parent preview card open when press starts in nested popup and ends outside** (tree; shared root-70)
-21. `pc-21` **keeps the parent preview card open when hovering nested trigger** (browser; gap)
-    Missing: hovering the inner trigger leaves the outer card open.
-22. `pc-22` **keeps the parent open and re-opens the child when re-entering after partial close** (browser; gap)
-    Missing: leave both cards, re-enter the parent before its close delay ends, the parent stays and the child can open again.
-    Reading: hover has no notion of nesting. Moving from the outer card into the inner one is a leave for the outer card, which then closes and takes the inner one with it.
-23. `pc-23` **parent popup closes as soon as the child popup closes** (browser; gap)
-    Missing: leaving the inner card to the page closes both.
+21. `pc-21` **keeps the parent preview card open when hovering nested trigger** (browser; covered)
+    nested: "keeps the outer card open while the pointer is on the inner trigger".
+22. `pc-22` **keeps the parent open and re-opens the child when re-entering after partial close** (browser; covered)
+    nested: "keeps the outer card when the pointer comes back to it before its close delay ends, and the inner one opens again". Was a bug: the outer card took a move into the inner card for a leave. Hover now asks the overlay tree (`BrnOverlayTree.within`).
+23. `pc-23` **parent popup closes as soon as the child popup closes** (browser; covered)
+    nested: "keeps both open while the pointer is in the inner card, and closes both when it leaves for the page". Each card runs its own close delay; with equal delays they close together.
 
 ### close requests
 
@@ -102,12 +101,12 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 
 ### popup tree membership
 
-25. `pc-25` **closes a nested preview card and its parent when the pointer leaves both** (browser; gap)
-    Missing: moving into the inner card keeps the outer open; leaving the inner one closes both.
-26. `pc-26` **closes on leave after a nested preview card closes once its portal unmounted while open** (browser; gap)
-    Missing: the inner card's portal is removed while it is open; the outer card still closes on leave.
-27. `pc-27` **closes on leave while a kept-mounted preview card nested in it is closed** (browser; gap)
-    Missing: the inner card is `keepMounted` and closed; the outer card closes on leave.
+25. `pc-25` **closes a nested preview card and its parent when the pointer leaves both** (browser; covered)
+    nested: same test as pc-23.
+26. `pc-26` **closes on leave after a nested preview card closes once its portal unmounted while open** (browser; covered)
+    nested: "closes the outer card on leave after the inner card lost its content while open".
+27. `pc-27` **closes on leave while a kept-mounted preview card nested in it is closed** (browser; covered)
+    nested: "closes the outer card on leave while a kept-mounted inner card is closed".
 
 ## PreviewCardRoot.detached-triggers.test.tsx
 
