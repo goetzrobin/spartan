@@ -40,13 +40,30 @@ export class BrnOverlayTree {
 	private readonly _stack: BrnOverlayRegistration[] = [];
 	private readonly _claims = new Set<BrnEscapeClaim>();
 	private _pressStart: Element[] | null = null;
+	private readonly _pressSeen = new WeakSet<BrnOverlayRegistration>();
+	private _pressEnd: ReturnType<typeof setTimeout> | undefined = undefined;
 
-	private readonly _onPointerDown = (event: Event) => {
-		this._pressStart = pathElements(event);
+	private readonly _onPointerDown = (event: PointerEvent) => {
+		clearTimeout(this._pressEnd);
+		this._pressStart = event.button === 0 ? pathElements(event) : null;
+		if (this._pressStart === null) return;
+		for (const overlay of this._stack) this._pressSeen.add(overlay);
+	};
+
+	private readonly _onPointerEnd = (event: PointerEvent) => {
+		clearTimeout(this._pressEnd);
+		if (event.type === 'pointercancel') {
+			this._pressStart = null;
+			return;
+		}
+		this._pressEnd = setTimeout(() => {
+			this._pressStart = null;
+		});
 	};
 
 	private readonly _onClick = (event: MouseEvent) => {
-		const start = this._pressStart;
+		const fromPointer = event.detail !== 0;
+		const start = fromPointer ? this._pressStart : null;
 		this._pressStart = null;
 		const path = pathElements(event);
 		const press: BrnOutsidePress = {
@@ -54,8 +71,8 @@ export class BrnOverlayTree {
 			onFocusable: path.some((node) => node.matches(FOCUSABLE)),
 		};
 		const owner = this._stack.findIndex((overlay) => press.target !== null && overlay.backdrop?.() === press.target);
-		const outside = this._stack.filter((_, index) => {
-			if (index < owner) return false;
+		const outside = this._stack.filter((overlay, index) => {
+			if (index < owner || (fromPointer && !this._pressSeen.has(overlay))) return false;
 			const family = this._stack.slice(index);
 			const inFamily = (nodes: readonly Element[]) => family.some((member) => contains(member, nodes));
 			return !inFamily(path) && !(start && inFamily(start));
@@ -139,6 +156,8 @@ export class BrnOverlayTree {
 	private _listen(): void {
 		this._zone.runOutsideAngular(() => {
 			this._document.addEventListener('pointerdown', this._onPointerDown, true);
+			this._document.addEventListener('pointerup', this._onPointerEnd, true);
+			this._document.addEventListener('pointercancel', this._onPointerEnd, true);
 			this._document.addEventListener('click', this._onClick, true);
 			this._document.addEventListener('keydown', this._onKeyDown);
 			this._document.addEventListener('focusin', this._onFocusIn);
@@ -147,7 +166,10 @@ export class BrnOverlayTree {
 
 	private _unlisten(): void {
 		this._pressStart = null;
+		clearTimeout(this._pressEnd);
 		this._document.removeEventListener('pointerdown', this._onPointerDown, true);
+		this._document.removeEventListener('pointerup', this._onPointerEnd, true);
+		this._document.removeEventListener('pointercancel', this._onPointerEnd, true);
 		this._document.removeEventListener('click', this._onClick, true);
 		this._document.removeEventListener('keydown', this._onKeyDown);
 		this._document.removeEventListener('focusin', this._onFocusIn);

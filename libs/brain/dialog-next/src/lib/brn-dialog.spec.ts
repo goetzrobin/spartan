@@ -89,7 +89,7 @@ describe('BrnDialog', () => {
 		await settle(fixture);
 	}
 
-	it('opens as a modal dialog that is labelled and described by its parts [dlg-4, dlg-134, dlg-136, dlg-137, adlg-4, ngdlg-1, ngdlg-6, ngdlg-7, ngdlg-37, ngdlg-38, ngdlg-39, ngdlg-126, ngdlg-127]', async () => {
+	it('opens as a modal dialog that is labelled and described by its parts [dlg-4, dlg-134, dlg-136, dlg-137, ngdlg-1, ngdlg-6, ngdlg-7, ngdlg-37, ngdlg-38, ngdlg-39, ngdlg-126, ngdlg-127]', async () => {
 		expect(get('trigger').getAttribute('aria-haspopup')).toBe('dialog');
 		expect(get('trigger').getAttribute('aria-expanded')).toBe('false');
 		await open();
@@ -122,7 +122,7 @@ describe('BrnDialog', () => {
 		expect(document.activeElement).toBe(get('close'));
 	});
 
-	it('makes the rest of the page inert, locks scrolling and covers the trigger with a backdrop [dlg-23, dlg-25, dlg-104, adlg-13]', async () => {
+	it('makes the rest of the page inert, locks scrolling and covers the trigger with a backdrop [dlg-23, dlg-25, dlg-104]', async () => {
 		await open();
 		expect(get('outside').closest('[inert]')).not.toBeNull();
 		expect(document.documentElement.style.overflow).toBe('hidden');

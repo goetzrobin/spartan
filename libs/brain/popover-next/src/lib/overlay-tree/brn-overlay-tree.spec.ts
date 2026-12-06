@@ -83,6 +83,53 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 	});
 
 	describe('outside presses', () => {
+		it('skips an overlay that opened after the press started, and reports the next press', () => {
+			const outside = element('button');
+			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			const a = overlay(tree);
+			outside.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
+			expect(a.outside).toHaveLength(0);
+			press(outside);
+			expect(a.outside).toHaveLength(1);
+		});
+
+		it('forgets a press that was cancelled: focus moving away counts, and so does a keyboard click', async () => {
+			const a = overlay(tree);
+			const inside = element('button', a.popup);
+			const outside = element('button');
+			inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			inside.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, composed: true }));
+			outside.focus();
+			expect(a.focusOuts).toBe(1);
+
+			inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			inside.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, composed: true }));
+			outside.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 0 }));
+			expect(a.outside).toHaveLength(1);
+		});
+
+		it('forgets a press that ended without a click', async () => {
+			const a = overlay(tree);
+			const inside = element('button', a.popup);
+			const outside = element('button');
+			inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+			inside.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, composed: true }));
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			outside.focus();
+			expect(a.focusOuts).toBe(1);
+		});
+
+		it('does not record a press of another mouse button', () => {
+			const a = overlay(tree);
+			const outside = element('button');
+			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, button: 2 }));
+			outside.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, composed: true, button: 2 }));
+			outside.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, composed: true, button: 2 }));
+			expect(a.outside).toHaveLength(0);
+			outside.focus();
+			expect(a.focusOuts).toBe(1);
+		});
+
 		it('reports a press outside, and not a press on the popup or its trigger', () => {
 			const a = overlay(tree);
 			press(a.popup);

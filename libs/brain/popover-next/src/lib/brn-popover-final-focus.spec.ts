@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnPopoverImports } from '../index';
+import { BrnPopover, BrnPopoverImports } from '../index';
 import type { BrnFinalFocus } from './brn-popover-api';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
@@ -89,6 +89,34 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus after close (%s)', (_mo
 		await press(fixture, get('close'));
 		expect(focused()).toBe('trigger');
 		fixture.componentInstance.finalFocus.set(() => false);
+		await press(fixture, get('trigger'));
+		get('first').focus();
+		await press(fixture, get('close'));
+		expect(isOpen()).toBe(false);
+		expect(focused()).not.toBe('trigger');
+	});
+
+	it('falls back to the trigger when the element that had focus before a program open is gone', async () => {
+		const fixture = TestBed.createComponent(FinalFocusHost);
+		await settle(fixture);
+		const before = document.createElement('button');
+		document.body.append(before);
+		before.focus();
+		fixture.debugElement.children[1].injector.get(BrnPopover).api.open();
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
+		before.remove();
+		await press(fixture, get('close'));
+		expect(isOpen()).toBe(false);
+		expect(focused()).toBe('trigger');
+	});
+
+	it('goes to the trigger when a finalFocus function returns null, and nowhere when it returns undefined', async () => {
+		const fixture = await open((host) => host.finalFocus.set(() => null));
+		await press(fixture, get('close'));
+		expect(focused()).toBe('trigger');
+
+		fixture.componentInstance.finalFocus.set(() => undefined);
 		await press(fixture, get('trigger'));
 		get('first').focus();
 		await press(fixture, get('close'));

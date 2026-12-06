@@ -86,6 +86,20 @@
 			"args": []
 		},
 		{
+			"id": "alert-dialog-next--default",
+			"route": "/test/alert-dialog-next/default",
+			"source": "apps/ui-stories/stories/alert-dialog-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "alert-dialog-next--small",
+			"route": "/test/alert-dialog-next/small",
+			"source": "apps/ui-stories/stories/alert-dialog-next.stories.ts",
+			"story": "Small",
+			"args": []
+		},
+		{
 			"id": "aspect-ratio--default",
 			"route": "/test/aspect-ratio/default",
 			"source": "apps/ui-stories/stories/aspect-ratio.stories.ts",

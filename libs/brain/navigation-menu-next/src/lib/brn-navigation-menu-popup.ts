@@ -27,7 +27,7 @@ export class BrnNavigationMenuPortal {}
 	exportAs: 'brnNavigationMenuPopup',
 	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id'] }],
 	host: {
-		role: 'group',
+		'[attr.role]': '"group"',
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
 	},

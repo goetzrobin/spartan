@@ -15,6 +15,7 @@ import { BrnPopover } from './brn-popover';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { brnMilliseconds } from './brn-popover-inputs';
+import { brnPopoverFamilyMessage } from './brn-popover-parent';
 import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
 import { type BrnPopoverInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 
@@ -42,6 +43,7 @@ function pointerInput(event: PointerEvent): BrnPopoverInput {
 		'[attr.data-pressed]': '_status() === "pressed" ? "" : null',
 		'[attr.aria-controls]': '_active() ? _controls() : null',
 		'[attr.data-popup-open]': '_active() ? "" : null',
+		'[attr.disabled]': '_native && disabled() ? "" : null',
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[attr.role]': '_native ? null : "button"',
@@ -64,6 +66,9 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	public readonly payload = input<Payload | undefined>(undefined);
 
 	private readonly _parent = inject(BrnPopover, { optional: true });
+	private readonly _orphanMessage = brnPopoverFamilyMessage(
+		'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover, or given a handle.',
+	);
 	private readonly _owner = signal<BrnPopoverHandle<Payload> | BrnPopoverHandle | null>(null);
 	private readonly _popover = computed(() => this._owner()?.target() ?? null);
 	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
@@ -107,9 +112,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	ngOnInit(): void {
 		const owner = this.handle() ?? this._parent?.owner();
 		if (owner === undefined) {
-			throw new Error(
-				'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover, or given a handle.',
-			);
+			throw new Error(this._orphanMessage);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
 		this._owner.set(owner);

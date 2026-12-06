@@ -3,6 +3,7 @@ import {
 	ApplicationRef,
 	ChangeDetectionStrategy,
 	Component,
+	DestroyRef,
 	Directive,
 	EnvironmentInjector,
 	Injectable,
@@ -12,10 +13,13 @@ import {
 	TemplateRef,
 	type Type,
 	ViewContainerRef,
+	afterNextRender,
 	createComponent,
 	inject,
+	signal,
 } from '@angular/core';
-import type { BrnFinalFocus } from '@spartan-ng/brain/popover-next';
+import type { BrnFinalFocus, BrnInitialFocus } from '@spartan-ng/brain/popover-next';
+import { type Observable, Subject } from 'rxjs';
 import { BrnDialog, BrnDialogContent, BrnDialogPortal } from './brn-dialog';
 import { BRN_DIALOG_CONTEXT, type BrnDialogContext, BrnDialogRef } from './brn-dialog-ref';
 
@@ -23,6 +27,10 @@ export interface BrnDialogServiceOptions<Context = unknown> {
 	context?: Context;
 	modal?: boolean | 'trap-focus';
 	finalFocus?: BrnFinalFocus;
+	initialFocus?: BrnInitialFocus;
+	disablePointerDismissal?: boolean;
+	closeOnEscape?: boolean;
+	role?: 'dialog' | 'alertdialog';
 	contentClass?: string;
 	providers?: Provider[];
 	injector?: Injector;
@@ -70,6 +78,10 @@ export class BrnDialogOutlet {
 			[open]="_data.ref.open()"
 			[modal]="_data.modal"
 			[finalFocus]="_data.finalFocus"
+			[initialFocus]="_data.options.initialFocus ?? true"
+			[disablePointerDismissal]="_data.options.disablePointerDismissal ?? false"
+			[closeOnEscape]="_data.options.closeOnEscape ?? true"
+			[dialogRole]="_data.options.role ?? 'dialog'"
 			(openChange)="$event || _data.ref.close()"
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>
@@ -81,6 +93,16 @@ export class BrnDialogOutlet {
 })
 export class BrnDialogHost {
 	protected readonly _data = inject(BRN_DIALOG_HOST_DATA);
+
+	constructor() {
+		brnFinishUnopenedDialog(this._data.ref);
+	}
+}
+
+export function brnFinishUnopenedDialog(ref: BrnDialogRef): void {
+	afterNextRender(() => {
+		if (!ref.open()) ref.finish();
+	});
 }
 
 @Injectable({ providedIn: 'root' })
@@ -89,6 +111,22 @@ export class BrnDialogService {
 	private readonly _application = inject(ApplicationRef);
 	private readonly _environment = inject(EnvironmentInjector);
 	private readonly _injector = inject(Injector);
+	private readonly _openDialogs = signal<readonly BrnDialogRef[]>([]);
+	private readonly _afterAllClosed = new Subject<void>();
+
+	public readonly openDialogs = this._openDialogs.asReadonly();
+	public readonly afterAllClosed: Observable<void> = this._afterAllClosed.asObservable();
+
+	constructor() {
+		inject(DestroyRef).onDestroy(() => {
+			for (const ref of this._openDialogs()) ref.finish();
+			this._afterAllClosed.complete();
+		});
+	}
+
+	public closeAll(): void {
+		for (const ref of [...this._openDialogs()].reverse()) ref.close();
+	}
 
 	public open<Result = unknown, Context = unknown>(
 		content: Type<unknown> | TemplateRef<unknown>,
@@ -122,10 +160,13 @@ export class BrnDialogService {
 		});
 		this._application.attachView(view.hostView);
 		this._document.body.appendChild(element);
+		this._openDialogs.update((open) => [...open, ref as BrnDialogRef]);
 		ref.closed$.subscribe(() => {
 			this._application.detachView(view.hostView);
 			view.destroy();
 			element.remove();
+			this._openDialogs.update((open) => open.filter((other) => other !== ref));
+			if (this._openDialogs().length === 0) this._afterAllClosed.next();
 		});
 		return ref;
 	}

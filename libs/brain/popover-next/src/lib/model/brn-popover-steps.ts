@@ -178,6 +178,20 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 	};
 }
 
+export function moveOwner(
+	state: OpenState,
+	trigger: BrnTriggerId | null,
+	request: BrnPopoverChange | null,
+): BrnPopoverStep {
+	const current = ownerTrigger(state.owner);
+	if (trigger === current) return unchanged(state);
+	return {
+		state: { ...state, owner: programOwner(trigger, null), switchedFrom: current },
+		commands: [{ type: 'start-positioning', anchor: trigger }],
+		request,
+	};
+}
+
 export function programOwner(
 	trigger: BrnTriggerId | null,
 	fallback: BrnTriggerId | null,

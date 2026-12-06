@@ -3,7 +3,7 @@
 	{ "step": 2, "primitive": "Hover card", "state": "on the engine", "inventory": "hover-card" },
 	{ "step": 2, "primitive": "Tooltip", "state": "on the engine", "inventory": "tooltip" },
 	{ "step": 3, "primitive": "Dialog", "state": "on the engine", "inventory": "dialog" },
-	{ "step": 3, "primitive": "Alert dialog", "state": "not started" },
+	{ "step": 3, "primitive": "Alert dialog", "state": "on the engine", "inventory": "alert-dialog" },
 	{ "step": 3, "primitive": "Sheet", "state": "not started" },
 	{ "step": 3, "primitive": "Drawer", "state": "not started", "thirdParty": "vaul" },
 	{

@@ -11,8 +11,8 @@ export interface BrnPopoverPortalRef {
 export class BrnPopoverRegistry {
 	private readonly _content = signal<HTMLElement | null>(null);
 	private readonly _contentId = signal<Signal<string | undefined> | null>(null);
-	private readonly _titleId = signal<string | null>(null);
-	private readonly _descriptionId = signal<string | null>(null);
+	private readonly _titles = signal<readonly Signal<string>[]>([]);
+	private readonly _descriptions = signal<readonly Signal<string>[]>([]);
 	private readonly _closeParts = signal(0);
 	private readonly _arrow = signal<HTMLElement | null>(null);
 	private _portal: BrnPopoverPortalRef | null = null;
@@ -22,8 +22,8 @@ export class BrnPopoverRegistry {
 	public readonly content = this._content.asReadonly();
 	public readonly ownContentId = computed(() => this._contentId()?.());
 	public readonly arrow = this._arrow.asReadonly();
-	public readonly titleId = this._titleId.asReadonly();
-	public readonly descriptionId = this._descriptionId.asReadonly();
+	public readonly titleId = computed(() => this._titles().at(-1)?.() ?? null);
+	public readonly descriptionId = computed(() => this._descriptions().at(-1)?.() ?? null);
 	public readonly hasClosePart = computed(() => this._closeParts() > 0);
 	public readonly disabledTriggers = computed(
 		() => new Set([...this._handle().triggers()].filter(([, entry]) => entry.disabled()).map(([id]) => id)),
@@ -78,17 +78,17 @@ export class BrnPopoverRegistry {
 		};
 	}
 
-	public registerTitle(id: string): () => void {
-		this._titleId.set(id);
+	public registerTitle(id: Signal<string>): () => void {
+		this._titles.update((ids) => [...ids, id]);
 		return () => {
-			this._titleId.set(null);
+			this._titles.update((ids) => ids.filter((other) => other !== id));
 		};
 	}
 
-	public registerDescription(id: string): () => void {
-		this._descriptionId.set(id);
+	public registerDescription(id: Signal<string>): () => void {
+		this._descriptions.update((ids) => [...ids, id]);
 		return () => {
-			this._descriptionId.set(null);
+			this._descriptions.update((ids) => ids.filter((other) => other !== id));
 		};
 	}
 
