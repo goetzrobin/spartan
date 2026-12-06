@@ -25,6 +25,7 @@ import {
 	pinned,
 	programOwner,
 	requestClose,
+	requestHoverClose,
 	unchanged,
 } from './brn-popover-steps';
 
@@ -190,6 +191,17 @@ function focusOutWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPop
 	}
 }
 
+function dismissWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
+	switch (state.mode.kind) {
+		case 'hovering': {
+			return requestHoverClose(state, context);
+		}
+		case 'pinned': {
+			return requestClose(state, 'focus-out', null, context);
+		}
+	}
+}
+
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -247,6 +259,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'timer-elapsed':
 		case 'popup-press': {
 			return hoverWhileOpen(state, event, context);
+		}
+		case 'dismiss': {
+			return dismissWhileOpen(state, context);
 		}
 		case 'close-parts-changed': {
 			return brnClosePartsChanged(state, context);

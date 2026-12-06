@@ -101,7 +101,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			const owner = brnPressOwner(event.trigger, event.input);
 			return withoutPendingHover(state, requestOpen(state, owner, 'trigger-press', context));
 		}
-		case 'program-close': {
+		case 'program-close':
+		case 'dismiss': {
 			return withoutPendingHover(state, unchanged(state));
 		}
 		case 'program-open': {

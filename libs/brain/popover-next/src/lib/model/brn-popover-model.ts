@@ -126,6 +126,7 @@ export type BrnPopoverEvent =
 	| { type: 'popup-press' }
 	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource }
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
+	| { type: 'dismiss' }
 	| { type: 'unmount' }
 	| { type: 'content-removed' }
 	| { type: 'destroyed' };
