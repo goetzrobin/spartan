@@ -1,7 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { NgZone, type Signal, inject } from '@angular/core';
 import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
-import type { BrnPopoverEvent, BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
+import type {
+	BrnHoverSource,
+	BrnHoverVia,
+	BrnPopoverEvent,
+	BrnPopoverState,
+	BrnTriggerId,
+} from './model/brn-popover-model';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 
 export interface BrnHoverHost {
@@ -18,8 +24,6 @@ export interface BrnHoverParts {
 	content(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 }
-
-type HoverSource = 'trigger' | 'popup';
 
 type Point = readonly [number, number];
 
@@ -76,15 +80,15 @@ export class BrnHoverGlue {
 
 	constructor(private readonly _host: BrnHoverHost) {}
 
-	public triggerEntered(trigger: BrnTriggerId, delay: number, closeDelay: number, focus = false): void {
+	public triggerEntered(trigger: BrnTriggerId, delay: number, closeDelay: number, via: BrnHoverVia): void {
 		this._closeDelay = closeDelay;
 		this._stopBridge?.();
-		this._host.send({ type: 'hover-enter', trigger, delay, focus });
+		this._host.send({ type: 'hover-enter', trigger, delay, via });
 	}
 
 	public triggerLeft(trigger: HTMLElement, event: PointerEvent): void {
 		const content = this._host.content();
-		const from = this._host.anchor?.() === trigger ? 'trigger' : null;
+		const from = this._sourceOf(trigger);
 		if (content === null) {
 			this._leave(from);
 			return;
@@ -112,7 +116,7 @@ export class BrnHoverGlue {
 	public popupEntered(): void {
 		this._stopBridge?.();
 		const trigger = this._host.activeTrigger();
-		if (trigger !== null) this._host.send({ type: 'hover-enter', trigger, delay: 0 });
+		if (trigger !== null) this._host.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover' });
 	}
 
 	public popupLeft(trigger: HTMLElement | null, event: PointerEvent): void {
@@ -139,15 +143,22 @@ export class BrnHoverGlue {
 	}
 
 	public triggerBlurred(trigger: HTMLElement, closeDelay: number): void {
-		const owner = this._host.anchor?.() === trigger;
-		this._host.send({ type: 'hover-leave', closeDelay, ...(owner ? { from: 'trigger' } : {}) });
+		this.triggerLeftAfter(trigger, closeDelay);
 	}
 
-	private _leave(from: HoverSource | null): void {
-		this._host.send({ type: 'hover-leave', closeDelay: this._closeDelay, ...(from ? { from } : {}) });
+	public triggerLeftAfter(trigger: HTMLElement, closeDelay: number): void {
+		this._host.send({ type: 'hover-leave', closeDelay, from: this._sourceOf(trigger) });
 	}
 
-	private _follow(from: HoverSource | null, content: HTMLElement, trigger: HTMLElement | null): void {
+	private _sourceOf(trigger: HTMLElement): BrnHoverSource {
+		return this._host.anchor?.() === trigger ? 'owner-trigger' : 'other-trigger';
+	}
+
+	private _leave(from: BrnHoverSource): void {
+		this._host.send({ type: 'hover-leave', closeDelay: this._closeDelay, from });
+	}
+
+	private _follow(from: BrnHoverSource, content: HTMLElement, trigger: HTMLElement | null): void {
 		this._stopBridge?.();
 		const document = this._host.document;
 		const move = (event: PointerEvent) => {

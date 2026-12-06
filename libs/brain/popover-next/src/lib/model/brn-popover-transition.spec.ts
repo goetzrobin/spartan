@@ -7,9 +7,9 @@ import {
 import {
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
-	type BrnPopoverInput,
 	type BrnPopoverState,
 	type BrnPopoverStep,
+	type BrnPressInput,
 	type BrnTriggerId,
 	toBrnTriggerId,
 } from './brn-popover-model';
@@ -35,7 +35,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 	};
 }
 
-function press(trigger: BrnTriggerId = T1, input: BrnPopoverInput = 'mouse'): BrnPopoverEvent {
+function press(trigger: BrnTriggerId = T1, input: BrnPressInput = 'mouse'): BrnPopoverEvent {
 	return { type: 'trigger-press', trigger, input };
 }
 

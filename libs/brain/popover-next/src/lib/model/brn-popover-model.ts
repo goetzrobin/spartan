@@ -1,9 +1,21 @@
+import type { BrnPointerType } from '@spartan-ng/brain/core';
+
 declare const brand: unique symbol;
 type Brand<T, Name extends string> = T & { readonly [brand]: Name };
 
 export type BrnTriggerId = Brand<string, 'BrnTriggerId'>;
 
-export type BrnPopoverInput = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'hover' | 'focus';
+export type BrnPressInput = BrnPointerType | 'keyboard';
+
+export type BrnHoverVia = 'hover' | 'focus';
+
+export type BrnPopoverInput = BrnPressInput | BrnHoverVia;
+
+export type BrnTriggerGesture = { kind: 'press'; input: BrnPressInput } | { kind: 'hover'; via: BrnHoverVia };
+
+export type BrnHoverSource = 'owner-trigger' | 'other-trigger' | 'popup';
+
+export type BrnCloseCause = 'hover-ended' | 'dismissed';
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
 
@@ -17,7 +29,7 @@ export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | '
 
 export interface BrnPendingOpen {
 	trigger: BrnTriggerId;
-	via: 'hover' | 'focus';
+	via: BrnHoverVia;
 }
 
 export interface BrnPopoverModality {
@@ -38,7 +50,7 @@ export type BrnPopoverReason =
 	| 'scroll';
 
 export type BrnPopoverOwner =
-	| { kind: 'trigger'; trigger: BrnTriggerId; input: BrnPopoverInput }
+	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture }
 	| {
 			kind: 'program';
 			trigger: BrnTriggerId | null;
@@ -64,7 +76,7 @@ export type BrnPopoverState =
 	| {
 			kind: 'open';
 			owner: BrnPopoverOwner;
-			closeRequested: { reason: BrnPopoverReason; focus: BrnFocusTarget | 'final' | null } | null;
+			closeRequested: BrnCloseRequest | null;
 			entering: boolean;
 			switchedFrom: BrnTriggerId | null;
 			modality: BrnPopoverModality;
@@ -74,15 +86,22 @@ export type BrnPopoverState =
 			kind: 'closing';
 			owner: BrnPopoverOwner;
 			reason: BrnPopoverReason;
+			cause: BrnCloseCause;
 			held: boolean;
 			pendingOpen: BrnPendingOpen | null;
 	  }
 	| { kind: 'destroyed' };
 
+export interface BrnCloseRequest {
+	reason: BrnPopoverReason;
+	focus: BrnFocusTarget | 'final' | null;
+	cause: BrnCloseCause;
+}
+
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
 
 export type BrnPopoverEvent =
-	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPopoverInput }
+	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPressInput }
 	| { type: 'outside-press'; onFocusable: boolean }
 	| { type: 'escape-key' }
 	| { type: 'close-press' }
@@ -102,10 +121,10 @@ export type BrnPopoverEvent =
 	| { type: 'enter-finished' }
 	| { type: 'exit-finished' }
 	| { type: 'close-parts-changed' }
-	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; focus?: boolean }
+	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; via: BrnHoverVia }
 	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
 	| { type: 'popup-press' }
-	| { type: 'hover-leave'; closeDelay: number; from?: 'trigger' | 'popup' }
+	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource }
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'unmount' }
 	| { type: 'content-removed' }

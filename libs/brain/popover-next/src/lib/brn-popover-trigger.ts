@@ -17,9 +17,9 @@ import { BrnPopoverIds } from './brn-popover-ids';
 import { brnMilliseconds } from './brn-popover-inputs';
 import { brnPopoverFamilyMessage } from './brn-popover-parent';
 import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
-import { type BrnPopoverInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
+import { type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 
-function pointerInput(event: PointerEvent): BrnPopoverInput {
+function pointerInput(event: PointerEvent): BrnPressInput {
 	switch (event.pointerType) {
 		case 'touch': {
 			return 'touch';
@@ -75,7 +75,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
-	private _lastPointer: BrnPopoverInput = 'mouse';
+	private _lastPointer: BrnPressInput = 'mouse';
 	private _unregister: (() => void) | null = null;
 	private readonly _entry = {
 		element: this._element,
@@ -135,7 +135,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	protected onPointerEnter(event: PointerEvent): void {
 		const trigger = this._registered();
 		if (trigger === null || !this.openOnHover() || event.pointerType !== 'mouse') return;
-		this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay());
+		this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay(), 'hover');
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
@@ -165,7 +165,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		this._popover()?.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
 	}
 
-	private _press(input: BrnPopoverInput): void {
+	private _press(input: BrnPressInput): void {
 		const trigger = this._registered();
 		if (trigger === null || this.disabled()) return;
 		this._popover()?.send({ type: 'trigger-press', trigger, input });

@@ -20,14 +20,14 @@ const context: BrnPopoverContext = {
 	triggerRenamed: 'follow',
 };
 
-const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({ type: 'hover-enter', trigger, delay });
+const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({ type: 'hover-enter', trigger, delay, via: 'hover' });
 const openTimer = (trigger = T1): BrnPopoverEvent => ({ type: 'timer-elapsed', timer: 'hover-open', trigger });
 const press = (trigger = T1, input: 'mouse' | 'touch' = 'mouse'): BrnPopoverEvent => ({
 	type: 'trigger-press',
 	trigger,
 	input,
 });
-const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0 };
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: 'other-trigger' };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 const patient: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
 
@@ -67,7 +67,7 @@ describe('BrnPopover model, presses on a hover trigger', () => {
 		expect(steps[1]?.commands[0]).toEqual({ type: 'cancel-timer', timer: 'hover-open' });
 		expect(state).toMatchObject({
 			kind: 'open',
-			owner: { input: 'mouse' },
+			owner: { gesture: { kind: 'press', input: 'mouse' } },
 			mode: { kind: 'pinned', since: 'trigger-press' },
 		});
 	});
@@ -107,14 +107,18 @@ describe('BrnPopover model, hovering a sibling trigger', () => {
 	it('keeps ownership on a tapped trigger when a sibling is hovered [trigger-6]', () => {
 		const { state, steps } = run([press(T1, 'touch'), enter(T2, 0), openTimer(T2)]);
 		expect(steps[1]?.commands).toEqual([]);
-		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T1, input: 'touch' } });
+		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T1, gesture: { kind: 'press', input: 'touch' } } });
 	});
 
 	it('hands ownership to a hovered sibling when opened by mouse [trigger-7]', () => {
 		const { state, steps } = run([press(T1), enter(T2, 0), openTimer(T2)]);
 		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T2 });
 		expect(steps[2]?.commands).toContainEqual({ type: 'start-positioning', anchor: T2 });
-		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T2, input: 'hover' }, switchedFrom: T1 });
+		expect(state).toMatchObject({
+			kind: 'open',
+			owner: { trigger: T2, gesture: { kind: 'hover', via: 'hover' } },
+			switchedFrom: T1,
+		});
 	});
 
 	it('cancels the hand-over when the pointer leaves the sibling first', () => {

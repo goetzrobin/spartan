@@ -6,23 +6,23 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
-	BrnPopoverInput,
 	BrnPopoverState,
 	BrnPopoverStep,
+	BrnPressInput,
 	BrnTriggerId,
 } from './brn-popover-model';
 import {
 	BRN_PATIENT_CLICK_MS,
 	type PinnedMode,
+	brnHandsOverOnHover,
 	brnHoverOwner,
 	brnHoverReason,
-	brnHoverVia,
 	leaveModeCommands,
-	ownerInput,
 	ownerTrigger,
 	pinCommands,
 	pinned,
 	requestClose,
+	requestHoverClose,
 	unchanged,
 	unpinCommands,
 } from './brn-popover-steps';
@@ -67,7 +67,7 @@ function switchTo(
 	};
 }
 
-function stick(state: OpenState, input: BrnPopoverInput | null, since: BrnPinnedSince): BrnPopoverStep {
+function stick(state: OpenState, input: BrnPressInput | null, since: BrnPinnedSince): BrnPopoverStep {
 	return step(
 		{ ...state, mode: pinned(since) },
 		cancelClose,
@@ -77,9 +77,9 @@ function stick(state: OpenState, input: BrnPopoverInput | null, since: BrnPinned
 }
 
 function enterAnotherTrigger(state: OpenState, event: EnterEvent, context: BrnPopoverContext): BrnPopoverStep {
-	if (ownerInput(state.owner) === 'touch') return unchanged(state);
+	if (!brnHandsOverOnHover(state.owner)) return unchanged(state);
 	if (context.disabledTriggers.has(event.trigger)) return unchanged(state);
-	const via = brnHoverVia(event.focus);
+	const via = event.via;
 	switch (state.mode.kind) {
 		case 'hovering': {
 			return switchTo(state, event.trigger, context, via);
@@ -136,7 +136,18 @@ function leavePinned(state: OpenState, mode: PinnedMode, event: LeaveEvent): Brn
 			return stay;
 		}
 		case 'program': {
-			if (event.from !== 'trigger') return stay;
+			return leaveProgramPin(state, event, stay);
+		}
+	}
+}
+
+function leaveProgramPin(state: OpenState, event: LeaveEvent, stay: BrnPopoverStep): BrnPopoverStep {
+	switch (event.from) {
+		case 'other-trigger':
+		case 'popup': {
+			return stay;
+		}
+		case 'owner-trigger': {
 			return step(
 				{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'pinned-by-program' } },
 				cancelSwitch,
@@ -199,7 +210,7 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 	switch (event.timer) {
 		case 'hover-close': {
 			return mode.kind === 'hovering' && mode.phase === 'leaving'
-				? requestClose(state, brnHoverReason(state.owner), null, context)
+				? requestHoverClose(state, context)
 				: unchanged(state);
 		}
 		case 'patient-click': {
@@ -243,7 +254,7 @@ export function hoverWhileOpen(
 	}
 }
 
-export function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, input: BrnPopoverInput): BrnPopoverStep {
+export function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, input: BrnPressInput): BrnPopoverStep {
 	const close = requestClose(state, 'trigger-press', 'final', context);
 	switch (state.mode.kind) {
 		case 'pinned': {

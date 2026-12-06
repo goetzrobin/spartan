@@ -12,7 +12,7 @@ import {
 	type BrnStateEvent,
 	brnHoverOwner,
 	brnHoverReason,
-	brnHoverVia,
+	brnPressOwner,
 	openState,
 	openingCommands,
 	ownerTrigger,
@@ -62,7 +62,7 @@ function hoverWhileClosed(state: ClosedState, event: HoverEvent, context: BrnPop
 				ms: event.delay,
 				trigger: event.trigger,
 			};
-			const pendingOpen = { trigger: event.trigger, via: brnHoverVia(event.focus) };
+			const pendingOpen = { trigger: event.trigger, via: event.via };
 			return { state: { ...state, pendingOpen }, commands: [timer], request: null };
 		}
 		case 'hover-move': {
@@ -98,7 +98,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			if (context.disabledTriggers.has(event.trigger)) {
 				return unchanged(state);
 			}
-			const owner: BrnPopoverOwner = { kind: 'trigger', trigger: event.trigger, input: event.input };
+			const owner = brnPressOwner(event.trigger, event.input);
 			return withoutPendingHover(state, requestOpen(state, owner, 'trigger-press', context));
 		}
 		case 'program-close': {
