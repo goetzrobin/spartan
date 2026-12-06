@@ -14,7 +14,7 @@ import { BrnSelectContent } from './brn-select-content';
 	},
 })
 export class BrnSelectScrollUp {
-	private readonly _el = inject(ElementRef);
+	private readonly _el = inject<ElementRef<HTMLElement>>(ElementRef);
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _selectContent = inject(BrnSelectContent);
 

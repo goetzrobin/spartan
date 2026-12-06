@@ -60,7 +60,7 @@ export class BrnTooltip {
 
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _document = inject(DOCUMENT);
-	private readonly _elementRef = inject(ElementRef<HTMLElement>);
+	private readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 	private readonly _injector = inject(Injector);
 	private readonly _overlay = inject(Overlay);
 	private readonly _overlayPositionBuilder = inject(OverlayPositionBuilder);

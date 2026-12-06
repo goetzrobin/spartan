@@ -24,11 +24,6 @@ export class BrnOverlayRef<OverlayResult = unknown> {
 	private _backdropClasses: string[];
 	private _restoreFocus: boolean;
 
-	/** Whether focus is restored to the previously focused element when the overlay closes. */
-	public get restoreFocus(): boolean {
-		return this._restoreFocus;
-	}
-
 	constructor(
 		private readonly _overlayRef: OverlayRef,
 		private readonly _injector: Injector,
@@ -41,6 +36,11 @@ export class BrnOverlayRef<OverlayResult = unknown> {
 		this._restoreFocus = initialOptions.restoreFocus;
 		this._setDataState('open');
 		this._stateChanged.next('open');
+	}
+
+	/** Whether focus is restored to the previously focused element when the overlay closes. */
+	public get restoreFocus(): boolean {
+		return this._restoreFocus;
 	}
 
 	public get open(): boolean {

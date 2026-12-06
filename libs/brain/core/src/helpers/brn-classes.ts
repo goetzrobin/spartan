@@ -34,7 +34,6 @@ const pendingTransitionRestores = new Set<ElementClassManager>();
 let transitionRestoreRafId: number | null = null;
 
 interface ClassSource {
-	/** The source's classes as one string, in the order it produced them: a later class wins a conflict */
 	text: string;
 	order: number;
 }
@@ -64,7 +63,6 @@ interface ElementClassManager {
 }
 
 let sourceCounter = 0;
-/** A source with no class in it (empty or only whitespace) adds nothing to merge */
 const hasClass = /\S/;
 
 /**

@@ -39,7 +39,6 @@ export class BrnCalendarYearSelect {
 		outputToObservable(this._select.value)
 			.pipe(takeUntilDestroyed())
 			.subscribe((value) => {
-				// writeValue emits on the same output; only a real user selection should move focus.
 				if (!this._syncing && typeof value === 'number') {
 					this.yearSelected(value);
 				}
@@ -62,8 +61,6 @@ export class BrnCalendarYearSelect {
 		// setFocusedDate reject it: otherwise the grid stays on the old year.
 		const target = this._calendar.constrainDate(this._dateAdapter.set(targetDate, { day }));
 		this._calendar.setFocusedDate(target);
-		// Keep the selected year at the position of this select when rendering multiple months.
-		// A rejected target leaves the focused date unchanged, so the displayed months must not move.
 		if (this._dateAdapter.isSameDay(this._calendar.focusedDate(), target)) {
 			this._calendar.showMonth?.(target, this._month?.offset() ?? 0);
 		}

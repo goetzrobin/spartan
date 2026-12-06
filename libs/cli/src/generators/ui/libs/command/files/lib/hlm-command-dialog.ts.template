@@ -49,7 +49,7 @@ export class HlmCommandDialog {
 	public readonly stateChange = output<BrnDialogState>();
 
 	/** Emits once the dialog has fully closed, after its exit animation has finished. */
-	public readonly closed = output<void>();
+	public readonly closed = output();
 
 	protected stateChanged(state: BrnDialogState) {
 		this.stateChange.emit(state);

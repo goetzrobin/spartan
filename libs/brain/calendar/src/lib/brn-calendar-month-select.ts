@@ -43,7 +43,6 @@ export class BrnCalendarMonthSelect {
 		outputToObservable(this._select.value)
 			.pipe(takeUntilDestroyed())
 			.subscribe((value) => {
-				// writeValue emits on the same output; only a real user selection should move focus.
 				if (!this._syncing && typeof value === 'string') {
 					this.monthSelected(value);
 				}
@@ -70,8 +69,6 @@ export class BrnCalendarMonthSelect {
 		// setFocusedDate reject it: otherwise the grid stays on the old month.
 		const target = this._calendar.constrainDate(this._dateAdapter.set(targetDate, { day }));
 		this._calendar.setFocusedDate(target);
-		// Keep the selected month at the position of this select when rendering multiple months.
-		// A rejected target leaves the focused date unchanged, so the displayed months must not move.
 		if (this._dateAdapter.isSameDay(this._calendar.focusedDate(), target)) {
 			this._calendar.showMonth?.(target, this._month?.offset() ?? 0);
 		}
@@ -81,7 +78,7 @@ export class BrnCalendarMonthSelect {
 	}
 
 	/** Write the calendar's value into the select without treating it as a user selection */
-	private _syncSelect(value: string): void {
+	private _syncSelect(value: string | undefined): void {
 		this._syncing = true;
 		try {
 			this._select.writeValue(value);

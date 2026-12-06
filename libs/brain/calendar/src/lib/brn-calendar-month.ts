@@ -1,4 +1,3 @@
-import type { NumberInput } from '@angular/cdk/coercion';
 import {
 	computed,
 	contentChild,
@@ -54,7 +53,7 @@ export class BrnCalendarMonth<T> implements BrnCalendarMonthContext<T> {
 	private readonly _dateAdapter = injectDateAdapter<T>();
 
 	/** The offset of this month relative to the first displayed month. */
-	public readonly offset = input<number, NumberInput>(0, {
+	public readonly offset = input<number, unknown>(0, {
 		transform: (value) => numberAttribute(value, 0),
 	});
 
