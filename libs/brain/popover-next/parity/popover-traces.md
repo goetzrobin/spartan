@@ -7,6 +7,11 @@ Source: Base UI `packages/react/src/popover`, commit 315eba7. Each Base UI test 
 - **browser**: needs real DOM, focus, layout or animation, on a test page
 - **react-only**: tests React itself; out of the parity score, with the reason
 
+Ids by source, read by `tools/parity` to split the score by library (any other prefix, such as `ng-<n>`, is our own):
+
+- Base UI: ids `root-<n>`, `detached-<n>`, `trigger-<n>`, `popup-<n>`, `close-<n>`, `backdrop-<n>`, `title-<n>`, `transition-<n>`, `positioner-<n>`, `conformance-<n>`, `detached-conformance-<n>`, `viewport-conformance-<n>`.
+- ng-primitives: ids `ngp-<n>`.
+
 Notation: `state —event→ state [commands]`. `T`, `T2` are triggers. Times in ms come from the injected clock.
 Tests inside `describe.for` run for contained, detached and multiple detached triggers; the trace is written once and runs for each.
 
