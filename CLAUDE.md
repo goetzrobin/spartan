@@ -33,3 +33,34 @@ See `commitlint.config.cjs` and `CONTRIBUTING.md`.
 - Always populate `.github/PULL_REQUEST_TEMPLATE.md`: tick the checklist, the PR type, the affected
   package(s), and fill "current behavior" / "new behavior" / breaking-change. Create with
   `gh pr create --body-file <filled-template-file>`.
+
+## Overlay components: explicit state only
+
+Applies to every `libs/brain/*-next` entry point. `pnpm ratchet --only explicitState --report` checks
+it; `.claude/skills/overlay-component/SKILL.md` is the order of work.
+
+- Model first. Each `-next` component owns `src/lib/model/` with its state type, its event type and a
+  pure `update(state, event, context) -> { state, commands }` before any directive is written.
+- All state that affects behaviour lives in that model, or in signals computed from it. Nowhere else.
+- No mutable fields (every class field is `readonly`), no `let` that a nested function reassigns, no
+  module-level `Map` / `Set` / `WeakMap` / `WeakSet` / `let`, no `setTimeout` / `setInterval` /
+  `requestAnimationFrame`. Time is a `start-timer` command the runner executes.
+- Model files are pure: no `@angular/*`, no DOM types or globals, no clocks, value imports only from
+  the same `model/` directory.
+- State types have no optional fields. A `switch` over `.kind` or `.type` lists every case and has no
+  `default:`.
+- Never wrap, mute or cancel the engine's outputs: no `.cancel()` on an open change, no `.subscribe(`
+  on a popover's `openChange` / `openChangeDetails` / `openChangeComplete`. If the engine cannot
+  express a behaviour, stop and report it as an engine change.
+- Events must be true. Send an event only from the directive that observed it, only to its own
+  popover (`this._popover.send(...)`), and never an event the engine observes itself (`focus-out`,
+  `escape-key`, `outside-press`, `timer-elapsed`, `unmount`, `open-input`, ...).
+- A new state kind or event type requires a row or column in
+  `libs/brain/popover-next/src/lib/model/brn-popover-transition-table.spec.ts` (or the component's own
+  table): one explicit outcome for every pair.
+- These counts are ratcheted per rule and per component in `tools/ratchet/baseline.json` and may only
+  go down. A new component starts at 0. Never raise a number by hand, and never hide a finding
+  (inline `eslint-disable` is ignored by this check).
+- Every pull request that touches `libs/brain/*-next` gets the explicit-state review
+  (`.claude/skills/explicit-state-review/SKILL.md`) from a fresh agent that sees only the diff, before
+  the pull request is opened. Its verdict and findings go into the pull request body.

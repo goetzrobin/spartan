@@ -6,6 +6,7 @@ Please check if your PR fulfills the following requirements:
       guidelines: https://github.com/spartan-ng/spartan/blob/main/CONTRIBUTING.md#-commit-message-guidelines
 - [ ] Tests for the changes have been added (for bug fixes / features)
 - [ ] Docs have been added / updated (for bug fixes / features)
+- [ ] Explicit-state review run for changes under `libs/brain/*-next` (verdict and findings below)
 
 ## PR Type
 
