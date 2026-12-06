@@ -44,7 +44,7 @@ import {
 } from './model/brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
-import type { BrnAlign, BrnSide } from './positioning/brn-placement';
+import type { BrnAlign, BrnAlignCollision, BrnSide, BrnSideCollision } from './positioning/brn-placement';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
 import {
 	type BrnPopoverLayer,
@@ -72,6 +72,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly collisionPadding = input<number | undefined, unknown>(undefined, {
 		transform: brnPositivePixels('collisionPadding'),
 	});
+	public readonly sideCollision = input<BrnSideCollision | undefined>(undefined);
+	public readonly alignCollision = input<BrnAlignCollision | undefined>(undefined);
 	public readonly modal = input<boolean | 'trap-focus', unknown>(this._surface !== null, { transform: brnModalInput });
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly finalFocus = input<BrnFinalFocus>(true);
@@ -117,8 +119,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		sideOffset: this.sideOffset,
 		alignOffset: this.alignOffset,
 		collisionPadding: this.collisionPadding,
-		sideCollision: () => undefined,
-		alignCollision: () => undefined,
+		sideCollision: this.sideCollision,
+		alignCollision: this.alignCollision,
 		scrollBehavior: this.scrollBehavior,
 	});
 

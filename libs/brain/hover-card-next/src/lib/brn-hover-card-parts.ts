@@ -1,5 +1,5 @@
-import { Directive, ElementRef, type OnDestroy, inject, input } from '@angular/core';
-import { BrnPopover, BrnPopoverArrow, BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
+import { BrnPopover, BrnPopoverArrow, BrnPopoverPortal, brnPopoverInstant } from '@spartan-ng/brain/popover-next';
 
 function injectHoverCard(part: string): BrnPopover {
 	const popover = inject(BrnPopover, { optional: true });
@@ -17,6 +17,7 @@ function injectHoverCard(part: string): BrnPopover {
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
+		'[attr.data-instant]': '_instant()',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
 		'(focusout)': 'onFocusOut($event)',
@@ -25,6 +26,7 @@ function injectHoverCard(part: string): BrnPopover {
 export class BrnHoverCardContent implements OnDestroy {
 	protected readonly _popover = injectHoverCard('brnHoverCardContent');
 	public readonly id = input<string | undefined>(undefined);
+	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state()));
 	private readonly _unregister = this._popover.parts.registerContent(
 		inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
 		this.id,

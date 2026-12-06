@@ -14,6 +14,7 @@ import type {
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import {
 	anchorTrigger,
+	brnHoverReason,
 	brnModalApplies,
 	brnTrapsFocus,
 	closeFrom,
@@ -140,7 +141,7 @@ function fromClosed(state: ClosedState, event: BrnPopoverEvent, context: BrnPopo
 		case 'timer-elapsed':
 		case 'popup-press': {
 			return hoverWhileClosed(state, event, context, (cleared, owner) =>
-				requestOpen(cleared, owner, 'trigger-hover', context),
+				requestOpen(cleared, owner, brnHoverReason(owner), context),
 			);
 		}
 		default: {

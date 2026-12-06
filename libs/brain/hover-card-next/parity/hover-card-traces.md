@@ -14,7 +14,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -29,10 +29,10 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 
 ### data-instant
 
-2. `pc-2` **is focus when the card opens from trigger focus** (browser; missing feature)
-   No `data-instant` attribute on `brnHoverCardContent`, and no focus reason: a focus open is reported as `trigger-hover`.
-3. `pc-3` **is dismiss when Escape closes the card** (browser; missing feature)
-   The engine derives `dismiss` (popover trace root-80), but the hover card content does not render `data-instant`.
+2. `pc-2` **is focus when the card opens from trigger focus** (browser; covered)
+   features: "is "focus" when focus on the trigger opens the card, and the reason is trigger-focus, also for the close on blur". `brnHoverCardContent` renders `data-instant`; a focus open and the close that follows a blur report `trigger-focus`.
+3. `pc-3` **is dismiss when Escape closes the card** (browser; covered)
+   features: "is "dismiss" after Escape closed the card".
 
 ### uncontrolled open
 
@@ -307,8 +307,8 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
    e2e: "keeps the gap it was given", which sets no side and finds the card below the link.
 7. `pc-120` **uses the popup collision default when the prop is not set** (browser; covered)
    parts: "stays above or below a trigger when it fits on neither side, and does not go beside it". Differs from Base UI, which moves the card beside the trigger: the engine default is `sideCollision: flip`, which only tries the opposite side. The test pins ours; nobody has decided that the difference should stay.
-8. `pc-121` **uses the collisionAvoidance prop over the default** (browser; missing feature)
-   No collision input on the hover card; `sideCollision` and `alignCollision` come from `provideBrnPopoverConfig` only.
+8. `pc-121` **uses the collisionAvoidance prop over the default** (browser; covered)
+   features: "flips to the other side by default and stays put with sideCollision none". The inputs are `sideCollision` (`flip`, `none`) and `alignCollision` (`flip`, `shift`, `none`), not Base UI's `collisionAvoidance` object.
 9. `pc-122` **uses top/left positioning with Viewport** (browser; missing feature)
    No Viewport part.
 10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
@@ -346,7 +346,7 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 8. `ngpc-8` **should hold the card open while the pointer crosses the gap** (browser; covered)
    pointer: "holds the card open while the pointer crosses the gap between trigger and card, with no close delay". The corridor is the convex outline around trigger and card (`brnHoverCorridorHolds`); the empty corners of their bounding box no longer hold it open ("closes when the pointer goes to an empty corner of the box around trigger and card").
 9. `ngpc-9` **should close once the pointer stops progressing toward the card** (browser; missing feature)
-   No idle timeout: after leaving the trigger, ours closes only on a later pointer move outside the box around trigger and card.
+   No idle timeout: after leaving the trigger, ours closes on a later pointer move outside the convex outline around trigger and card, or when the pointer leaves the window. A pointer that rests inside the gap keeps the card open.
 10. `ngpc-10` **should close immediately when a corridor cannot be built** (browser; covered)
     pointer: "drops a pending open when the pointer leaves the trigger while a kept-mounted card is hidden". Was a bug: a hidden card has an empty rect, so the corridor reached the page origin.
 
@@ -376,10 +376,10 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 
 ### disabled
 
-20. `ngpc-20` **should not open on pointer enter while disabled** (browser; missing feature)
-    No `disabled` input on `brnHoverCardTrigger`; it registers itself as never disabled.
-21. `ngpc-21` **should mark the trigger as disabled for styling** (browser; missing feature)
-    No `disabled` input, so no `data-disabled`.
+20. `ngpc-20` **should not open on pointer enter while disabled** (browser; covered)
+    features: "does not open from the pointer or from focus while its trigger is disabled, and opens once it is enabled". Also "closes when its trigger becomes disabled while open".
+21. `ngpc-21` **should mark the trigger as disabled for styling** (browser; covered)
+    features: "marks a disabled trigger with data-disabled".
 
 ### container
 
@@ -427,14 +427,14 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 
 ## preview-card-config.test.ts
 
-1. `ngpc-38` **should merge provided values over the defaults** (browser; missing feature)
-   No configuration for the hover card's delays; `provideBrnPopoverConfig` holds placement settings only.
+1. `ngpc-38` **should merge provided values over the defaults** (browser; covered)
+   features: "lays provided values over the defaults". `provideBrnHoverCardConfig({ delay, closeDelay })`; the defaults are 600 and 300.
 2. `ngpc-39` **should wait out the configured show delay before opening** (browser; covered)
    brain: "opens after the delay when the pointer rests on the trigger, and not before". e2e: "opens at once with no delay and waits when the delay is long". Both set the delay through the input.
-3. `ngpc-40` **should apply the configured delays from the global config** (browser; missing feature)
-   No global `delay` or `closeDelay`.
-4. `ngpc-41` **should let an input override the global config** (browser; missing feature)
-   No global `delay` or `closeDelay` to override.
+3. `ngpc-40` **should apply the configured delays from the global config** (browser; covered)
+   features: "opens and closes after the provided delays".
+4. `ngpc-41` **should let an input override the global config** (browser; covered)
+   features: "lets an input on the trigger win over the provided delay".
 5. `ngpc-42` **should skip the show delay when moving straight to another card** (browser; missing feature)
    No cooldown shared between separate hover cards.
 

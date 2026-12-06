@@ -16,6 +16,18 @@ class Host {
 	public readonly opens: boolean[] = [];
 }
 
+@Component({
+	imports: [HlmHoverCardImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-hover-card>
+			<a hlmHoverCardTrigger href="#profile" disabled [delay]="0" data-testid="trigger">&#64;spartan</a>
+			<hlm-hover-card-content *hlmHoverCardPortal data-testid="content">The Angular UI library</hlm-hover-card-content>
+		</hlm-hover-card>
+	`,
+})
+class DisabledHost {}
+
 function get(id: string): HTMLElement {
 	const element = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 	if (element === null) throw new Error(`no element with data-testid="${id}"`);
@@ -46,6 +58,16 @@ describe('HlmHoverCard', () => {
 		expect(fixture.componentInstance.opens).toEqual([true]);
 		const gap = get('trigger').getBoundingClientRect().top - content.getBoundingClientRect().bottom;
 		expect(Math.round(gap)).toBe(4);
+		fixture.destroy();
+	});
+
+	it('passes disabled on to the trigger, which then does not open [ngpc-20, ngpc-21]', async () => {
+		const fixture = TestBed.createComponent(DisabledHost);
+		await settle(fixture);
+		expect(get('trigger').getAttribute('data-disabled')).toBe('');
+		get('trigger').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+		await settle(fixture);
+		expect(document.querySelector('[data-testid="content"]')).toBeNull();
 		fixture.destroy();
 	});
 });

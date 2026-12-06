@@ -36,7 +36,26 @@ export function openState(owner: BrnPopoverOwner, entering: boolean): OpenState 
 }
 
 export function brnHovering(owner: BrnPopoverOwner): owner is Extract<BrnPopoverOwner, { kind: 'trigger' }> {
-	return owner.kind === 'trigger' && owner.input === 'hover';
+	return owner.kind === 'trigger' && (owner.input === 'hover' || owner.input === 'focus');
+}
+
+export function brnHoverOwner(trigger: BrnTriggerId, focus: boolean | undefined): BrnPopoverOwner {
+	return { kind: 'trigger', trigger, input: focus === true ? 'focus' : 'hover' };
+}
+
+export function brnHoverReason(owner: BrnPopoverOwner): 'trigger-hover' | 'trigger-focus' {
+	return ownerInput(owner) === 'focus' ? 'trigger-focus' : 'trigger-hover';
+}
+
+export function brnPendHover<State extends { hoverPending: BrnTriggerId | null; pendingFocus?: boolean }>(
+	state: State,
+	trigger: BrnTriggerId,
+	focus: boolean | undefined,
+): State {
+	const next = { ...state, hoverPending: trigger };
+	if (focus === true) next.pendingFocus = true;
+	else delete next.pendingFocus;
+	return next;
 }
 
 export function brnTrapsFocus(context: BrnPopoverContext): boolean {

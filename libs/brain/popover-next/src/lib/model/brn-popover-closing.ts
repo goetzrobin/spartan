@@ -8,7 +8,17 @@ import type {
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
-import { finishClose, openState, openingCommands, ownerTrigger, programOwner, unchanged } from './brn-popover-steps';
+import {
+	brnHoverOwner,
+	brnHoverReason,
+	brnPendHover,
+	finishClose,
+	openState,
+	openingCommands,
+	ownerTrigger,
+	programOwner,
+	unchanged,
+} from './brn-popover-steps';
 
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 
@@ -40,19 +50,21 @@ function hoverWhileClosing(
 		ms,
 		trigger,
 	});
-	const hoverOpen = (trigger: BrnTriggerId): BrnPopoverStep => {
-		const owner: BrnPopoverOwner = { kind: 'trigger', trigger, input: 'hover' };
-		const request: BrnPopoverChange = { open: true, reason: 'trigger-hover', trigger };
+	const hoverOpen = (trigger: BrnTriggerId, focus: boolean | undefined): BrnPopoverStep => {
+		const owner = brnHoverOwner(trigger, focus);
+		const request: BrnPopoverChange = { open: true, reason: brnHoverReason(owner), trigger };
 		const cleared = { ...state, hoverPending: null };
 		return context.controlled ? { state: cleared, commands: [], request } : reopen(cleared, owner, context, request);
 	};
 	switch (event.type) {
 		case 'hover-enter': {
 			if (context.disabledTriggers.has(event.trigger)) return unchanged(state);
-			if (state.reason === 'trigger-hover') return hoverOpen(event.trigger);
+			if (state.reason === 'trigger-hover' || state.reason === 'trigger-focus') {
+				return hoverOpen(event.trigger, event.focus);
+			}
 			if (event.focus === true) return unchanged(state);
 			return {
-				state: { ...state, hoverPending: event.trigger },
+				state: brnPendHover(state, event.trigger, false),
 				commands: [timer(event.trigger, event.delay)],
 				request: null,
 			};
@@ -73,7 +85,7 @@ function hoverWhileClosing(
 			const trigger = event.trigger;
 			if (event.timer !== 'hover-open' || trigger === null || trigger !== state.hoverPending) return unchanged(state);
 			if (context.disabledTriggers.has(trigger)) return unchanged({ ...state, hoverPending: null });
-			return hoverOpen(trigger);
+			return hoverOpen(trigger, state.pendingFocus);
 		}
 	}
 }

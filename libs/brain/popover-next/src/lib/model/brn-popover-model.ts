@@ -3,7 +3,7 @@ type Brand<T, Name extends string> = T & { readonly [brand]: Name };
 
 export type BrnTriggerId = Brand<string, 'BrnTriggerId'>;
 
-export type BrnPopoverInput = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'hover';
+export type BrnPopoverInput = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'hover' | 'focus';
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
 
@@ -12,6 +12,7 @@ export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving' | 'stuck' | 'hel
 export type BrnPopoverReason =
 	| 'trigger-press'
 	| 'trigger-hover'
+	| 'trigger-focus'
 	| 'outside-press'
 	| 'escape-key'
 	| 'close-press'
@@ -38,6 +39,7 @@ export type BrnPopoverState =
 			lastTrigger: BrnTriggerId | null;
 			kept: boolean;
 			hoverPending: BrnTriggerId | null;
+			pendingFocus?: boolean;
 	  }
 	| {
 			kind: 'open';
@@ -47,6 +49,7 @@ export type BrnPopoverState =
 			switchedFrom: BrnTriggerId | null;
 			hover: BrnHoverPhase | null;
 			hoverPending: BrnTriggerId | null;
+			pendingFocus?: boolean;
 	  }
 	| {
 			kind: 'closing';
@@ -54,6 +57,7 @@ export type BrnPopoverState =
 			reason: BrnPopoverReason;
 			held: boolean;
 			hoverPending: BrnTriggerId | null;
+			pendingFocus?: boolean;
 	  }
 	| { kind: 'destroyed' };
 

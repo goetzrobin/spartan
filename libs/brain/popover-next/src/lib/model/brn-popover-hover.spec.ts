@@ -1,3 +1,4 @@
+import { brnPopoverInstant } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
@@ -245,5 +246,38 @@ describe('BrnPopover model, hover on a popup that no hover opened', () => {
 			expect(state.kind).toBe('closing');
 		}
 		expect(run([opened, { type: 'owner-gone', trigger: T2 }], context({ triggerId: T1 })).state.kind).toBe('open');
+	});
+});
+
+describe('BrnPopover model, opened by focus on a hover trigger', () => {
+	const focus: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, focus: true };
+
+	it('reports trigger-focus for the open and for the close after a leave, and follows hover like a hover open', () => {
+		const { state, steps } = run([focus, openTimer, leave, closeTimer]);
+		expect(steps[1]?.request).toEqual({ open: true, reason: 'trigger-focus', trigger: T1 });
+		expect(steps[1]?.state).toMatchObject({ kind: 'open', owner: { input: 'focus' }, hover: 'impatient' });
+		expect(steps[1]?.commands.map((command) => command.type)).not.toContain('focus');
+		expect(steps[3]?.request).toEqual({ open: false, reason: 'trigger-focus', trigger: T1 });
+		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-focus' });
+	});
+
+	it('is instant "focus" while open and after that close, and a hover open is not instant', () => {
+		const opened = run([focus, openTimer]);
+		expect(brnPopoverInstant(opened.state)).toBe('focus');
+		expect(brnPopoverInstant(run([focus, openTimer, leave, closeTimer]).state)).toBe('focus');
+		expect(brnPopoverInstant(run([enter, openTimer]).state)).toBeNull();
+	});
+
+	it('a pointer hover that follows a focus that has not opened yet opens as a hover', () => {
+		const { steps } = run([focus, enter, openTimer]);
+		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T1 });
+		expect(steps[2]?.state).not.toHaveProperty('pendingFocus');
+	});
+
+	it('moving to another trigger by focus reports trigger-focus', () => {
+		const second: BrnPopoverEvent = { type: 'hover-enter', trigger: T2, delay: 300, focus: true };
+		const { state, steps } = run([enter, openTimer, second]);
+		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-focus', trigger: T2 });
+		expect(brnPopoverInstant(state)).toBe('trigger-change');
 	});
 });
