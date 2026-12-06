@@ -10,14 +10,14 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
+import { brnOwnerGone, brnProgramMove, brnTeardown } from './brn-popover-moves';
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import {
 	anchorTrigger,
+	brnHoverReason,
 	brnModalApplies,
 	brnTrapsFocus,
 	closeFrom,
-	modalOff,
-	moveByProgram,
 	moveOwner,
 	openState,
 	openingCommands,
@@ -142,20 +142,13 @@ function fromClosed(state: ClosedState, event: BrnPopoverEvent, context: BrnPopo
 		case 'timer-elapsed':
 		case 'popup-press': {
 			return hoverWhileClosed(state, event, context, (cleared, owner) =>
-				requestOpen(cleared, owner, 'trigger-hover', context),
+				requestOpen(cleared, owner, brnHoverReason(owner), context),
 			);
 		}
 		default: {
 			return unchanged(state);
 		}
 	}
-}
-
-function teardown(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }];
-	if (brnModalApplies(state)) commands.push(...modalOff(context));
-	commands.push({ type: 'stop-positioning' }, { type: 'unmount-view' });
-	return { state: { kind: 'destroyed' }, commands, request: null };
 }
 
 function pressWhileOpen(
@@ -246,7 +239,7 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 			return requestClose(state, 'imperative-action', 'final', context);
 		}
 		case 'program-open': {
-			return moveByProgram(state, event.trigger, context);
+			return event.trigger === null ? unchanged(state) : brnProgramMove(state, event.trigger, context);
 		}
 		case 'content-removed': {
 			return requestClose(state, 'none', 'final', context);
@@ -257,6 +250,9 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 			}
 			const requested = state.closeRequested ?? { reason: 'none', focus: 'final' };
 			return closeFrom(state, requested.reason, requested.focus, context, null);
+		}
+		case 'owner-gone': {
+			return brnOwnerGone(state, event.trigger, context);
 		}
 		case 'trigger-removed': {
 			if (ownerTrigger(state.owner) !== event.trigger) {
@@ -286,7 +282,7 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 			return { state, commands: [{ type: 'emit-change-complete', open: true }], request: null };
 		}
 		case 'destroyed': {
-			return teardown(state, context);
+			return brnTeardown(state, context);
 		}
 		default: {
 			return unchanged(state);

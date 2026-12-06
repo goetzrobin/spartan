@@ -162,7 +162,7 @@ describe('BrnHoverCard', () => {
 		await settle(fixture);
 		expect(find('content')).toBeNull();
 		expect(document.activeElement).toBe(get('trigger'));
-		expect(fixture.componentInstance.changes).toEqual(['trigger-hover', 'escape-key']);
+		expect(fixture.componentInstance.changes).toEqual(['trigger-focus', 'escape-key']);
 	});
 
 	it('closes on a press outside [ngpc-19]', async () => {

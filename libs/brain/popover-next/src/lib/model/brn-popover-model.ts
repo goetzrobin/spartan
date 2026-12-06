@@ -3,7 +3,7 @@ type Brand<T, Name extends string> = T & { readonly [brand]: Name };
 
 export type BrnTriggerId = Brand<string, 'BrnTriggerId'>;
 
-export type BrnPopoverInput = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'hover';
+export type BrnPopoverInput = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'hover' | 'focus';
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
 
@@ -12,6 +12,7 @@ export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving' | 'stuck' | 'hel
 export type BrnPopoverReason =
 	| 'trigger-press'
 	| 'trigger-hover'
+	| 'trigger-focus'
 	| 'outside-press'
 	| 'escape-key'
 	| 'close-press'
@@ -38,6 +39,7 @@ export type BrnPopoverState =
 			lastTrigger: BrnTriggerId | null;
 			kept: boolean;
 			hoverPending: BrnTriggerId | null;
+			pendingFocus?: boolean;
 	  }
 	| {
 			kind: 'open';
@@ -47,8 +49,16 @@ export type BrnPopoverState =
 			switchedFrom: BrnTriggerId | null;
 			hover: BrnHoverPhase | null;
 			hoverPending: BrnTriggerId | null;
+			pendingFocus?: boolean;
 	  }
-	| { kind: 'closing'; owner: BrnPopoverOwner; reason: BrnPopoverReason; held: boolean }
+	| {
+			kind: 'closing';
+			owner: BrnPopoverOwner;
+			reason: BrnPopoverReason;
+			held: boolean;
+			hoverPending: BrnTriggerId | null;
+			pendingFocus?: boolean;
+	  }
 	| { kind: 'destroyed' };
 
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
@@ -62,6 +72,7 @@ export type BrnPopoverEvent =
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
+	| { type: 'owner-gone'; trigger: BrnTriggerId }
 	| { type: 'trigger-renamed'; from: BrnTriggerId; to: BrnTriggerId }
 	| { type: 'trigger-recycled'; trigger: BrnTriggerId; kept: boolean }
 	| { type: 'program-open'; trigger: BrnTriggerId | null }
@@ -73,10 +84,10 @@ export type BrnPopoverEvent =
 	| { type: 'enter-finished' }
 	| { type: 'exit-finished' }
 	| { type: 'close-parts-changed' }
-	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number }
+	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; focus?: boolean }
 	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
 	| { type: 'popup-press' }
-	| { type: 'hover-leave'; closeDelay: number }
+	| { type: 'hover-leave'; closeDelay: number; from?: 'trigger' | 'popup' }
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'unmount' }
 	| { type: 'content-removed' }

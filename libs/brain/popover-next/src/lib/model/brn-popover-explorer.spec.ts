@@ -54,6 +54,8 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'hover-enter', trigger: T2, delay: 0 },
 	{ type: 'hover-move', trigger: T1, delay: 300 },
 	{ type: 'hover-leave', closeDelay: 0 },
+	{ type: 'hover-leave', closeDelay: 0, from: 'trigger' },
+	{ type: 'owner-gone', trigger: T1 },
 	{ type: 'popup-press' },
 	{ type: 'timer-elapsed', timer: 'hover-open', trigger: T1 },
 	{ type: 'timer-elapsed', timer: 'hover-open', trigger: T2 },

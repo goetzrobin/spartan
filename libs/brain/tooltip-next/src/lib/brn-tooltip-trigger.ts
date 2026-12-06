@@ -129,17 +129,17 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	protected onFocus(): void {
-		if (this._element.matches(':focus-visible')) this._enter(0);
+		if (this._element.matches(':focus-visible')) this._enter(0, true);
 	}
 
 	protected onBlur(): void {
 		this._leave(0);
 	}
 
-	private _enter(delay: number): void {
+	private _enter(delay: number, focus = false): void {
 		const trigger = this._registered();
 		if (trigger === null || this._disabled()) return;
-		this._popover()?.hover.triggerEntered(trigger, delay, this.closeDelay() ?? this._config.closeDelay);
+		this._popover()?.hover.triggerEntered(trigger, delay, this.closeDelay() ?? this._config.closeDelay, focus);
 	}
 
 	private _leave(closeDelay: number): void {

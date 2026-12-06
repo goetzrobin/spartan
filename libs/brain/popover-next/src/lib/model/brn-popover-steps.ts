@@ -36,7 +36,26 @@ export function openState(owner: BrnPopoverOwner, entering: boolean): OpenState 
 }
 
 export function brnHovering(owner: BrnPopoverOwner): owner is Extract<BrnPopoverOwner, { kind: 'trigger' }> {
-	return owner.kind === 'trigger' && owner.input === 'hover';
+	return owner.kind === 'trigger' && (owner.input === 'hover' || owner.input === 'focus');
+}
+
+export function brnHoverOwner(trigger: BrnTriggerId, focus: boolean | undefined): BrnPopoverOwner {
+	return { kind: 'trigger', trigger, input: focus === true ? 'focus' : 'hover' };
+}
+
+export function brnHoverReason(owner: BrnPopoverOwner): 'trigger-hover' | 'trigger-focus' {
+	return ownerInput(owner) === 'focus' ? 'trigger-focus' : 'trigger-hover';
+}
+
+export function brnPendHover<State extends { hoverPending: BrnTriggerId | null; pendingFocus?: boolean }>(
+	state: State,
+	trigger: BrnTriggerId,
+	focus: boolean | undefined,
+): State {
+	const next = { ...state, hoverPending: trigger };
+	if (focus === true) next.pendingFocus = true;
+	else delete next.pendingFocus;
+	return next;
 }
 
 export function brnTrapsFocus(context: BrnPopoverContext): boolean {
@@ -120,7 +139,7 @@ export function closeFrom(
 	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }];
 	if (brnModalApplies(state)) commands.push(...modalOff(context));
 	commands.push(...focusCommand(state.owner, focus, reason, context));
-	return { state: { kind: 'closing', owner: state.owner, reason, held: false }, commands, request };
+	return { state: { kind: 'closing', owner: state.owner, reason, held: false, hoverPending: null }, commands, request };
 }
 
 export function requestClose(
@@ -148,7 +167,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 			lastReason: state.reason,
 			lastTrigger: ownerTrigger(state.owner) ?? (state.owner.kind === 'program' ? state.owner.fallback : null),
 			kept: keep,
-			hoverPending: null,
+			hoverPending: state.hoverPending,
 		},
 		commands: [
 			{ type: 'stop-positioning' },
@@ -171,16 +190,6 @@ export function moveOwner(
 		commands: [{ type: 'start-positioning', anchor: trigger }],
 		request,
 	};
-}
-
-export function moveByProgram(
-	state: OpenState,
-	trigger: BrnTriggerId | null,
-	context: BrnPopoverContext,
-): BrnPopoverStep {
-	if (trigger === null || trigger === ownerTrigger(state.owner) || state.hover !== null) return unchanged(state);
-	const request: BrnPopoverChange = { open: true, reason: 'imperative-action', trigger };
-	return context.controlled ? { state, commands: [], request } : moveOwner(state, trigger, request);
 }
 
 export function programOwner(

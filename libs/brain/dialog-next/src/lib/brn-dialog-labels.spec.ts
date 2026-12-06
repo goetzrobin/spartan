@@ -8,7 +8,6 @@ import { get, settle } from './brn-dialog-testing';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog defaultOpen>
-			<button brnDialogTrigger data-testid="trigger">Open</button>
 			<div brnDialogContent *brnDialogPortal data-testid="content" style="position: fixed; top: 100px; left: 100px">
 				@if (first()) {
 					<h2 brnDialogTitle data-testid="first-title">First</h2>
@@ -65,7 +64,7 @@ describe('BrnDialog title and description', () => {
 		expect(describedBy()).toBe(get('first-description').id);
 	});
 
-	it('swaps the title and description for new ones, then drops both attributes when none is left [dlg-5, ngdlg-8, ngdlg-9]', async () => {
+	it('swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it [dlg-5, ngdlg-8, ngdlg-9]', async () => {
 		fixture.componentInstance.first.set(false);
 		fixture.componentInstance.second.set(true);
 		await settle(fixture);

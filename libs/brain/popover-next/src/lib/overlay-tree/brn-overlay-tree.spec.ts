@@ -23,6 +23,7 @@ function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay'): Te
 	const result: TestOverlay = { popup, trigger, outside: [], escapes: 0, focusOuts: 0, unregister: () => undefined };
 	result.unregister = tree.register({
 		elements: () => [popup, trigger],
+		popup: () => popup,
 		onOutsidePress: (press) => {
 			result.outside.push(press);
 			log.push(`${name} outside`);
@@ -294,6 +295,36 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			press(element());
 			escape();
 			expect([a.outside, b.outside, a.escapes, b.escapes]).toEqual([[], [], 0, 0]);
+		});
+	});
+
+	describe('branches', () => {
+		it('a node inside an overlay opened from within a popup counts as within that popup, at any depth', () => {
+			const menu = overlay(tree);
+			const submenu = overlay(tree);
+			menu.popup.append(submenu.trigger);
+			const third = overlay(tree);
+			submenu.popup.append(third.trigger);
+			const leaf = element('span', third.popup);
+			expect(tree.within(menu.popup, leaf)).toBe(true);
+			expect(tree.within(submenu.popup, leaf)).toBe(true);
+			expect(tree.within(third.popup, element('span', menu.popup))).toBe(false);
+		});
+
+		it('an overlay opened later from elsewhere on the page is not within the popup', () => {
+			const first = overlay(tree);
+			const unrelated = overlay(tree);
+			expect(tree.within(first.popup, element('span', unrelated.popup))).toBe(false);
+			expect(tree.within(first.popup, element('span', first.popup))).toBe(true);
+		});
+
+		it('a branch ends where an overlay has left the tree', () => {
+			const menu = overlay(tree);
+			const submenu = overlay(tree);
+			menu.popup.append(submenu.trigger);
+			const leaf = element('span', submenu.popup);
+			submenu.unregister();
+			expect(tree.within(menu.popup, leaf)).toBe(false);
 		});
 	});
 });

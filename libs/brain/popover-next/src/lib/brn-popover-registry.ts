@@ -42,6 +42,11 @@ export class BrnPopoverRegistry {
 		return first?.element ?? null;
 	}
 
+	public soleTrigger(): BrnTriggerId | undefined {
+		const ids = [...this._handle().triggers().keys()];
+		return ids.length === 1 ? ids[0] : undefined;
+	}
+
 	public triggerElements(): HTMLElement[] {
 		return [...this._handle().triggers().values()].map((entry) => entry.element);
 	}

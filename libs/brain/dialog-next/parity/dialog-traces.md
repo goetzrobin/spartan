@@ -38,7 +38,7 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 4. `dlg-4` **ARIA attributes** (browser; covered)
    brain: "opens as a modal dialog that is labelled and described by its parts". helm: "opens a labelled modal dialog with a styled backdrop and its own close button". Base UI runs it non-modal; ours is modal. The ids are the same code either way.
 5. `dlg-5` **keeps accessible names and descriptions in sync when label parts change** (browser; covered)
-   brn-dialog-labels.spec.ts: "swaps the title and description for new ones, then drops both attributes when none is left".
+   brn-dialog-labels.spec.ts: "swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it". A dialog without a title that a trigger opened is labelled by that trigger; Base UI leaves it without a name.
 
 ### prop: onOpenChange
 
@@ -551,9 +551,9 @@ ng-primitives opens every dialog through `NgpDialogManager`; its trigger opens a
 7. `ngdlg-7` **should set aria-describedby to the description id** (browser; covered)
    brain: "opens as a modal dialog that is labelled and described by its parts".
 8. `ngdlg-8` **should omit aria-labelledby when there is no title** (browser; covered)
-   brn-dialog-labels.spec.ts: "swaps the title and description for new ones, then drops both attributes when none is left". With a trigger the content is labelled by the trigger instead, popover trace ngp-1; this dialog opens by default, so it has none.
+   brn-dialog-labels.spec.ts: "swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it". With a trigger the content is labelled by the trigger instead, popover trace ngp-1; this dialog opens by default, so it has none.
 9. `ngdlg-9` **should omit aria-describedby when there is no description** (browser; covered)
-   brn-dialog-labels.spec.ts: "swaps the title and description for new ones, then drops both attributes when none is left".
+   brn-dialog-labels.spec.ts: "swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it".
 
 ### unique ids
 

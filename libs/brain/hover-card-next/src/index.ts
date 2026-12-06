@@ -7,6 +7,12 @@ export {
 	createBrnPopoverHandle as createBrnHoverCardHandle,
 } from '@spartan-ng/brain/popover-next';
 export { BrnHoverCard } from './lib/brn-hover-card';
+export {
+	BRN_HOVER_CARD_DEFAULTS,
+	injectBrnHoverCardConfig,
+	provideBrnHoverCardConfig,
+	type BrnHoverCardConfig,
+} from './lib/brn-hover-card-config';
 export { BrnHoverCardArrow, BrnHoverCardContent, BrnHoverCardPortal } from './lib/brn-hover-card-parts';
 export { BrnHoverCardTrigger } from './lib/brn-hover-card-trigger';
 

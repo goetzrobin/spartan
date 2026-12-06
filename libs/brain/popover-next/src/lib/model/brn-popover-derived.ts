@@ -48,7 +48,8 @@ function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null
 		case 'none': {
 			return 'dismiss';
 		}
-		case 'focus-out': {
+		case 'focus-out':
+		case 'trigger-focus': {
 			return 'focus';
 		}
 		default: {
@@ -63,7 +64,9 @@ export function brnPopoverInstant(state: BrnPopoverState): BrnPopoverInstant | n
 			if (state.switchedFrom !== null) {
 				return 'trigger-change';
 			}
-			return state.owner.kind === 'trigger' && state.owner.input === 'keyboard' ? 'click' : null;
+			if (state.owner.kind !== 'trigger') return null;
+			if (state.owner.input === 'focus') return 'focus';
+			return state.owner.input === 'keyboard' ? 'click' : null;
 		}
 		case 'closing': {
 			return closeInstant(state.reason);
