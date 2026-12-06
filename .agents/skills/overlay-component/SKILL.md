@@ -70,5 +70,5 @@ pnpm nx format:write && pnpm run lint
 
 Every pull request that touches `libs/brain/*-next` gets the explicit-state review before it is
 opened: start a fresh agent, give it only the diff (not your summary), and have it follow
-`.claude/skills/explicit-state-review/SKILL.md`. Paste its verdict line and findings into the pull
+`.agents/skills/explicit-state-review/SKILL.md`. Paste its verdict line and findings into the pull
 request body, and tick the explicit-state line of the checklist.
