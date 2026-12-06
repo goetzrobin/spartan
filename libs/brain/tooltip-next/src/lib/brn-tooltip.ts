@@ -20,7 +20,7 @@ import {
 	brnTooltipFollowsHover,
 	brnTooltipInstantFor,
 } from './brn-tooltip-model';
-import { BrnTooltipGroup, type BrnTooltipGroupMember } from './brn-tooltip.token';
+import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipConfig } from './brn-tooltip.token';
 
 const TOOLTIPS = new WeakMap<object, BrnTooltip>();
 
@@ -54,7 +54,9 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 })
 export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroupMember {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly disableHoverablePopup = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly disableHoverablePopup = input<boolean | undefined, unknown>(undefined, {
+		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+	});
 
 	public readonly openChange = output<boolean>();
 	public readonly openChangeDetails = output<BrnTooltipChangeDetails>();
@@ -63,6 +65,7 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 	private readonly _popover = inject(BrnPopover);
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _group = inject(BrnTooltipGroup, { optional: true });
+	private readonly _config = injectBrnTooltipConfig();
 	private readonly _leaveGroup = this._group?.add(this);
 	private readonly _instant = signal<BrnTooltipInstant | null>(null);
 	private _cause: BrnTooltipReason | null = null;
@@ -74,6 +77,10 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 	private _focusKeeper: BrnTriggerId | null = null;
 	private readonly _subscriptions = [
 		this._popover.openChangeDetails.subscribe((details) => {
+			if (details.reason === 'focus-out' && this._cause === null) {
+				details.cancel();
+				return;
+			}
 			const reason = this._reasonOf(details.open, details.reason);
 			this._request = { reason, warm: details.open && this._entered?.warm === true };
 			if (this._muted) return;
@@ -107,6 +114,7 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 	public readonly api = injectBrnPopover({ side: () => 'top' }, { name: 'BrnTooltip' });
 	public readonly isOpen = this._popover.isOpen;
 	public readonly instant = this._instant.asReadonly();
+	public readonly inert = computed(() => this.disableHoverablePopup() ?? this._config.disableHoverablePopup);
 	public readonly activeTrigger = computed<BrnTriggerId | null>(() => {
 		const state = this._popover.api.state();
 		if (state.kind !== 'open') return null;
@@ -205,17 +213,18 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 			this._closeAfter(closeDelay);
 			return;
 		}
-		if (this.disableHoverablePopup()) this._popover.send({ type: 'hover-leave', closeDelay });
+		if (this.inert()) this._popover.send({ type: 'hover-leave', closeDelay });
 		else this._popover.hover.triggerLeft(element, event);
 	}
 
 	public enterContent(): void {
+		if (this.inert()) return;
 		this._stopCloseTimer();
 		this._popover.hover.popupEntered();
 	}
 
 	public leaveContent(event: PointerEvent): void {
-		if (this.keptByFocus()) return;
+		if (this.keptByFocus() || this.inert()) return;
 		const trigger = this._popover.parts.triggerElement(this.activeTrigger());
 		const state = this._popover.api.state();
 		if (state.kind === 'open' && !brnTooltipFollowsHover(state)) {
@@ -260,7 +269,7 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 	}
 
 	private _towards(element: HTMLElement | null, event: PointerEvent): boolean {
-		if (this.disableHoverablePopup()) return false;
+		if (this.inert()) return false;
 		return event.relatedTarget instanceof Node && element?.contains(event.relatedTarget) === true;
 	}
 

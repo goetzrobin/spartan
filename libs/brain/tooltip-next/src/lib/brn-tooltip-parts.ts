@@ -19,7 +19,7 @@ function injectTooltip(part: string): BrnPopover {
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
 		'[attr.data-instant]': '_tooltip?.instant() ?? null',
-		'[style.pointer-events]': '_tooltip?.disableHoverablePopup() ? "none" : null',
+		'[style.pointer-events]': '_tooltip?.inert() ? "none" : null',
 		'(pointerenter)': 'onPointerEnter()',
 		'(pointerleave)': 'onPointerLeave($event)',
 	},

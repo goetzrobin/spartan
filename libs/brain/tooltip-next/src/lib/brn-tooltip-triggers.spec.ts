@@ -268,6 +268,32 @@ describe('BrnTooltip with triggers outside it', () => {
 		expect(get('content').textContent.trim()).toBe('Alpha');
 	});
 
+	it('throws when the handle is asked to open for an id no trigger has [tt-154]', () => {
+		expect(() => host.handle.open('nobody')).toThrowError('BrnPopover: no trigger uses the id "nobody".');
+	});
+
+	it('ignores the handle while no tooltip uses it, and follows the tooltip when it comes back [tt-155]', async () => {
+		host.tooltip.set(false);
+		await settle(fixture);
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		expect(() => host.handle.open('a')).not.toThrow();
+		expect(() => host.handle.close()).not.toThrow();
+		warn.mockRestore();
+		await settle(fixture, 20);
+		expect(find('content')).toBeNull();
+
+		for (let round = 0; round < 2; round++) {
+			host.tooltip.set(true);
+			await settle(fixture);
+			host.handle.open('a');
+			await settle(fixture, 20);
+			expect(get('content').textContent.trim()).toBe('Alpha');
+			host.tooltip.set(false);
+			await settle(fixture);
+			expect(find('content')).toBeNull();
+		}
+	});
+
 	it('opens for a trigger that was created after the tooltip [tt-157]', async () => {
 		host.late.set(true);
 		await settle(fixture);

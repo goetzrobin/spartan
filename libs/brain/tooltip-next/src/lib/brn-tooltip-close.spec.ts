@@ -233,7 +233,7 @@ describe('BrnTooltip that code opened', () => {
 		expect(host.completed).toEqual([]);
 	});
 
-	it('closes with the reason none when its active trigger is removed [tt-146]', async () => {
+	it('closes with the reason none when its active trigger is removed', async () => {
 		await settle(fixture);
 		host.shown.set(false);
 		await settle(fixture, 20);
@@ -241,13 +241,28 @@ describe('BrnTooltip that code opened', () => {
 		expect(host.details).toEqual(['close none save']);
 	});
 
-	it('stays open when the close for a removed trigger is cancelled [tt-87]', async () => {
+	it('stays open when the close for a removed trigger is cancelled, and a later close names no trigger [tt-87, tt-146]', async () => {
 		host.keep.set(true);
 		await settle(fixture);
 		host.shown.set(false);
 		await settle(fixture, 20);
 		expect(get('content').hasAttribute('data-open')).toBe(true);
 		expect(host.details).toEqual(['close none save']);
+
+		host.keep.set(false);
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture, 20);
+		expect(find('content')).toBeNull();
+		expect(host.details).toEqual(['close none save', 'close escape-key null']);
+	});
+
+	it('stays open when focus moves between other elements', async () => {
+		await settle(fixture);
+		get('before').focus();
+		get('after').focus();
+		await settle(fixture, 30);
+		expect(get('content').hasAttribute('data-open')).toBe(true);
+		expect(host.details).toEqual([]);
 	});
 
 	it('does not throw when the page is destroyed while it is open', async () => {

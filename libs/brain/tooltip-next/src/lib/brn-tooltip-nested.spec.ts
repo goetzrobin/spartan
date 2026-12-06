@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
-import { BrnTooltip, BrnTooltipImports } from '../index';
+import { BrnTooltip, BrnTooltipImports, provideBrnTooltipConfig } from '../index';
 
 @Component({
 	imports: [BrnTooltipImports],
@@ -243,6 +243,56 @@ describe('BrnTooltip with a trigger inside another trigger', () => {
 		expect(find('sibling-content')).toBeNull();
 	});
 
+	it('does not report an open outer tooltip again when the pointer comes back to its area [tt-59]', async () => {
+		get('before').focus();
+		await userEvent.keyboard('{Tab}');
+		await settle(fixture, 20);
+		expect(host.outerChanges).toEqual([true]);
+		move(get('after'), get('inner'));
+		await settle(fixture, 20);
+		move(get('inner'), get('area'));
+		await settle(fixture, 50);
+		expect(isOpen('outer-content')).toBe(true);
+		expect(host.outerChanges).toEqual([true]);
+	});
+
+	it('keeps the outer tooltip closed while the pointer is on the tooltip of the inner trigger [tt-62]', async () => {
+		move(get('after'), get('inner'));
+		await settle(fixture, 20);
+		move(get('inner'), get('inner-content'));
+		await settle(fixture, 50);
+		expect(isOpen('inner-content')).toBe(true);
+		expect(find('outer-content')).toBeNull();
+		expect(host.outerChanges).toEqual([]);
+	});
+
+	it('closes the outer tooltip for good when the pointer goes from its tooltip to the inner trigger [tt-77]', async () => {
+		move(get('after'), get('area'));
+		await settle(fixture, 20);
+		move(get('area'), get('outer-content'));
+		await settle(fixture, 20);
+		expect(isOpen('outer-content')).toBe(true);
+		move(get('outer-content'), get('inner'));
+		await settle(fixture, 50);
+		expect(find('outer-content')).toBeNull();
+		expect(isOpen('inner-content')).toBe(true);
+		expect(host.outerChanges).toEqual([true, false]);
+	});
+
+	it('ignores a touch pointer on the inner trigger and the outer area, and follows the mouse afterwards [tt-75, tt-76]', async () => {
+		for (const id of ['inner', 'area', 'inner', 'area']) {
+			get(id).dispatchEvent(new PointerEvent('pointerover', { pointerType: 'touch', bubbles: true }));
+			get('outer').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }));
+		}
+		await settle(fixture, 50);
+		expect(find('outer-content')).toBeNull();
+		expect(find('inner-content')).toBeNull();
+
+		move(get('after'), get('area'));
+		await settle(fixture, 20);
+		expect(isOpen('outer-content')).toBe(true);
+	});
+
 	it('opens the outer tooltip when the pointer is on a disabled inner trigger [tt-71]', async () => {
 		host.innerDisabled.set(true);
 		await settle(fixture);
@@ -260,5 +310,47 @@ describe('BrnTooltip with a trigger inside another trigger', () => {
 		await settle(fixture, 20);
 		expect(isOpen('outer-content')).toBe(true);
 		expect(isOpen('inner-content')).toBe(true);
+	});
+});
+
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div style="margin: 150px">
+			<span brnTooltip (openChange)="changes.push('one ' + $event)">
+				<div brnTooltipTrigger data-testid="one" style="display: inline-block; padding: 30px; border: 1px solid">
+					<span brnTooltip (openChange)="changes.push('two ' + $event)">
+						<div brnTooltipTrigger data-testid="two" style="display: inline-block; padding: 30px; border: 1px solid">
+							<span brnTooltip>
+								<button brnTooltipTrigger data-testid="three">Three</button>
+								<span brnTooltipContent *brnTooltipPortal data-testid="three-content">Third</span>
+							</span>
+						</div>
+						<span brnTooltipContent *brnTooltipPortal data-testid="two-content">Second</span>
+					</span>
+				</div>
+				<span brnTooltipContent *brnTooltipPortal data-testid="one-content">First</span>
+			</span>
+		</div>
+		<button data-testid="after">After</button>
+	`,
+})
+class DeepHost {
+	public readonly changes: string[] = [];
+}
+
+describe('BrnTooltip with triggers three levels deep and a configured delay of 0', () => {
+	it('opens only the tooltip of the innermost trigger [tt-55, tt-79]', async () => {
+		TestBed.configureTestingModule({ providers: [provideBrnTooltipConfig({ delay: 0 })] });
+		const fixture = TestBed.createComponent(DeepHost);
+		await settle(fixture);
+		move(get('after'), get('three'));
+		await settle(fixture, 50);
+		expect(isOpen('three-content')).toBe(true);
+		expect(find('two-content')).toBeNull();
+		expect(find('one-content')).toBeNull();
+		expect(fixture.componentInstance.changes).toEqual([]);
+		fixture.destroy();
 	});
 });

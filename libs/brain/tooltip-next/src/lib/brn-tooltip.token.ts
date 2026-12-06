@@ -5,9 +5,15 @@ export interface BrnTooltipConfig {
 	readonly delay: number;
 	readonly closeDelay: number;
 	readonly timeout: number;
+	readonly disableHoverablePopup: boolean;
 }
 
-export const BRN_TOOLTIP_DEFAULTS: BrnTooltipConfig = { delay: 600, closeDelay: 0, timeout: 0 };
+export const BRN_TOOLTIP_DEFAULTS: BrnTooltipConfig = {
+	delay: 600,
+	closeDelay: 0,
+	timeout: 0,
+	disableHoverablePopup: false,
+};
 
 const BRN_TOOLTIP_GROUP_TIMEOUT = 400;
 const BRN_HAND_BACK_MS = 500;

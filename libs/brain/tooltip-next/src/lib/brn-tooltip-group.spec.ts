@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Directive, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { type BrnTooltipConfig, BrnTooltipImports, provideBrnTooltipConfig } from '../index';
+import { BRN_TOOLTIP_DEFAULTS, type BrnTooltipConfig, BrnTooltipImports, provideBrnTooltipConfig } from '../index';
 import { injectBrnTooltipConfig } from './brn-tooltip.token';
 
 @Directive({ selector: '[brnTestGroup]', providers: [provideBrnTooltipConfig({ timeout: 300 })] })
@@ -54,7 +54,7 @@ class Host {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div style="margin: 150px; display: flex; gap: 32px">
-			<span brnTooltip>
+			<span brnTooltip [disableHoverablePopup]="hoverOff()">
 				<button brnTooltipTrigger [delay]="delay()" data-testid="one">One</button>
 				<span brnTooltipContent *brnTooltipPortal data-testid="one-content">First</span>
 			</span>
@@ -72,6 +72,7 @@ class Host {
 })
 class ConfiguredHost {
 	public readonly delay = signal<number | undefined>(undefined);
+	public readonly hoverOff = signal<boolean | undefined>(undefined);
 }
 
 function find(id: string): HTMLElement | null {
@@ -184,7 +185,7 @@ describe('BrnTooltip groups', () => {
 	});
 
 	it('keeps the timeout of the outer configuration in an inner one that sets only a delay', () => {
-		expect(host.inner).toEqual({ delay: 5, closeDelay: 0, timeout: 300 });
+		expect(host.inner).toEqual({ delay: 5, closeDelay: 0, timeout: 300, disableHoverablePopup: false });
 	});
 });
 
@@ -196,9 +197,37 @@ describe('BrnTooltip configuration', () => {
 		return fixture;
 	}
 
-	it('gives a configuration without a timeout a group that stays warm for 400ms', () => {
-		TestBed.configureTestingModule({ providers: [provideBrnTooltipConfig({ delay: 5 })] });
-		expect(TestBed.runInInjectionContext(injectBrnTooltipConfig)).toEqual({ delay: 5, closeDelay: 0, timeout: 400 });
+	it('lets the tooltip be hovered by default, and gives a configuration without a timeout 400ms [ngtt-81, ngtt-82]', () => {
+		expect(TestBed.runInInjectionContext(injectBrnTooltipConfig)).toEqual(BRN_TOOLTIP_DEFAULTS);
+		expect(BRN_TOOLTIP_DEFAULTS.disableHoverablePopup).toBe(false);
+		TestBed.resetTestingModule();
+		TestBed.configureTestingModule({ providers: [provideBrnTooltipConfig({ disableHoverablePopup: true })] });
+		expect(TestBed.runInInjectionContext(injectBrnTooltipConfig)).toEqual({
+			delay: 600,
+			closeDelay: 0,
+			timeout: 400,
+			disableHoverablePopup: true,
+		});
+	});
+
+	it('takes disableHoverablePopup from the configuration unless the tooltip sets it [ngtt-32]', async () => {
+		const fixture = await create({ delay: 0, timeout: 0, disableHoverablePopup: true });
+		pointer('pointerenter', get('plain'));
+		await settle(fixture, 20);
+		expect(getComputedStyle(get('plain-content')).pointerEvents).toBe('none');
+		leave('plain');
+
+		fixture.componentInstance.hoverOff.set(false);
+		fixture.componentInstance.delay.set(0);
+		await settle(fixture, 20);
+		pointer('pointerenter', get('one'));
+		await settle(fixture, 20);
+		expect(getComputedStyle(get('one-content')).pointerEvents).toBe('auto');
+		pointer('pointerleave', get('one'), get('one-content'));
+		pointer('pointerenter', get('one-content'));
+		await settle(fixture, 30);
+		expect(isOpen('one-content')).toBe(true);
+		fixture.destroy();
 	});
 
 	it('waits for the configured delay when the trigger sets none [tt-92]', async () => {
