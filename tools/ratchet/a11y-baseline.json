@@ -44,6 +44,7 @@
 	"button-group--split": 0,
 	"button-group--with-text": 0,
 	"calendar--default": 1,
+	"calendar--range-multiple-months": 1,
 	"card--default": 0,
 	"card--transposed": 0,
 	"carousel--default": 0,
