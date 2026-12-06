@@ -1,7 +1,7 @@
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { brnPopoverFollowsHover } from './brn-popover-derived';
-import { hoverWhileOpen, pressOwnTrigger } from './brn-popover-hover';
+import { hoverWhileOpen } from './brn-popover-hover';
 import type {
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -11,6 +11,7 @@ import type {
 	BrnPopoverStep,
 } from './brn-popover-model';
 import { brnClosePartsChanged, brnOwnerGone, brnProgramMove, brnTeardown } from './brn-popover-moves';
+import { pressOwnTrigger } from './brn-popover-press';
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import {
 	type BrnStateEvent,

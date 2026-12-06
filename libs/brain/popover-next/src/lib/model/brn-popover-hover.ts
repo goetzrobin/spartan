@@ -17,12 +17,10 @@ import {
 	brnHandsOverOnHover,
 	brnHoverOwner,
 	brnHoverReason,
-	brnPressOwner,
 	leaveModeCommands,
 	ownerTrigger,
 	pinCommands,
 	pinned,
-	requestClose,
 	requestHoverClose,
 	unchanged,
 	unpinCommands,
@@ -68,7 +66,7 @@ function switchTo(
 	};
 }
 
-function stick(state: OpenState, input: BrnPressInput | null, since: BrnPinnedSince): BrnPopoverStep {
+export function brnStick(state: OpenState, input: BrnPressInput | null, since: BrnPinnedSince): BrnPopoverStep {
 	return step(
 		{ ...state, mode: pinned(since) },
 		cancelClose,
@@ -245,56 +243,10 @@ export function hoverWhileOpen(
 		case 'popup-press': {
 			switch (state.mode.kind) {
 				case 'hovering': {
-					return stick(state, null, 'popup-press');
+					return brnStick(state, null, 'popup-press');
 				}
 				case 'pinned': {
 					return unchanged(state);
-				}
-			}
-		}
-	}
-}
-
-function pressWhileLeaving(
-	state: OpenState,
-	returnsTo: BrnLeavingReturn,
-	input: BrnPressInput,
-	close: BrnPopoverStep,
-): BrnPopoverStep {
-	switch (returnsTo) {
-		case 'following': {
-			return stick(state, input, 'early-click');
-		}
-		case 'pinned-by-program': {
-			const trigger = ownerTrigger(state.owner);
-			if (trigger === null) return close;
-			const owner = brnPressOwner(trigger, input);
-			return step(
-				{ ...state, owner, mode: pinned('trigger-press') },
-				cancelClose,
-				{ type: 'cancel-timer', timer: 'patient-click' },
-				...pinCommands(state.modality, owner, input),
-			);
-		}
-	}
-}
-
-export function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, input: BrnPressInput): BrnPopoverStep {
-	const close = requestClose(state, 'trigger-press', 'final', context);
-	switch (state.mode.kind) {
-		case 'pinned': {
-			return close;
-		}
-		case 'hovering': {
-			switch (state.mode.phase) {
-				case 'impatient': {
-					return stick(state, input, 'early-click');
-				}
-				case 'leaving': {
-					return pressWhileLeaving(state, state.mode.returnsTo, input, close);
-				}
-				case 'patient': {
-					return close;
 				}
 			}
 		}
