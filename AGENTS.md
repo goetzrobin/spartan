@@ -3,8 +3,8 @@
 Conventions for this nx workspace, written to avoid the common CI failures.
 
 Agent files live in `.agents/`: skills in `.agents/skills/`, agent definitions in `.agents/agents/`.
-`.claude/skills`, `.claude/agents` and `CLAUDE.md` are symlinks to them and to this file, so every
-tool reads the same text. Edit the files under `.agents/` and this file, never the symlinks.
+`.claude/skills` and `.claude/agents` are symlinks to them, and `CLAUDE.md` only imports this file
+(`@AGENTS.md`), so every tool reads the same text. Edit the files under `.agents/` and this file.
 
 ## Before pushing: run the CI checks locally
 
