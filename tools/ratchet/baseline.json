@@ -216,6 +216,17 @@
 			"navigation-menu-next": 0,
 			"popover-next": 0,
 			"tooltip-next": 1
+		},
+		"@nx/workspace-overlay-shared-vocabulary": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 4,
+			"menubar-next": 2,
+			"navigation-menu-next": 1,
+			"popover-next": 1,
+			"tooltip-next": 0
 		}
 	}
 }

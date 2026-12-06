@@ -2,6 +2,8 @@ const path = require('node:path');
 const nx = require('@nx/eslint-plugin');
 const tseslint = require('typescript-eslint');
 
+const vocabularies = require('./shared-vocabulary.json');
+
 const root = path.resolve(__dirname, '../..');
 
 const TIMER_RUNNERS = ['/libs/brain/popover-next/src/lib/brn-popover-runner\\.ts$'];
@@ -14,6 +16,7 @@ const everywhere = {
 	'@nx/workspace-overlay-no-raw-timers': ['error', { allow: TIMER_RUNNERS }],
 	'@nx/workspace-overlay-no-output-veto': 'error',
 	'@nx/workspace-overlay-true-events': ['error', { engineFiles: ENGINE_FILES }],
+	'@nx/workspace-overlay-shared-vocabulary': ['error', { vocabularies }],
 };
 
 const models = {

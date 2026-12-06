@@ -55,6 +55,10 @@ it; `.claude/skills/overlay-component/SKILL.md` is the order of work.
 - Events must be true. Send an event only from the directive that observed it, only to its own
   popover (`this._popover.send(...)`), and never an event the engine observes itself (`focus-out`,
   `escape-key`, `outside-press`, `timer-elapsed`, `unmount`, `open-input`, ...).
+- One concept, one definition. Do not spell out a union that `tools/ratchet/shared-vocabulary.json`
+  lists (`'mouse' | 'touch' | 'pen'` is `BrnPointerType` from `@spartan-ng/brain/core`); refer to the
+  shared type. A concept two components need goes into `libs/brain/core` and into that file in the
+  same change. `.claude/agents/duplicate-hunter.md` is the process.
 - A new state kind or event type requires a row or column in
   `libs/brain/popover-next/src/lib/model/brn-popover-transition-table.spec.ts` (or the component's own
   table): one explicit outcome for every pair.

@@ -25,6 +25,10 @@ import {
 import { rule as overlayNoOutputVeto, RULE_NAME as overlayNoOutputVetoName } from './rules/overlay-no-output-veto';
 import { rule as overlayNoRawTimers, RULE_NAME as overlayNoRawTimersName } from './rules/overlay-no-raw-timers';
 import { rule as overlayPureModel, RULE_NAME as overlayPureModelName } from './rules/overlay-pure-model';
+import {
+	rule as overlaySharedVocabulary,
+	RULE_NAME as overlaySharedVocabularyName,
+} from './rules/overlay-shared-vocabulary';
 import { rule as overlayTrueEvents, RULE_NAME as overlayTrueEventsName } from './rules/overlay-true-events';
 import { rule as storyFormat, RULE_NAME as storyFormatName } from './rules/story-format';
 
@@ -66,6 +70,7 @@ module.exports = {
 		[overlayNoOutputVetoName]: overlayNoOutputVeto,
 		[overlayNoRawTimersName]: overlayNoRawTimers,
 		[overlayPureModelName]: overlayPureModel,
+		[overlaySharedVocabularyName]: overlaySharedVocabulary,
 		[overlayTrueEventsName]: overlayTrueEvents,
 	},
 };
