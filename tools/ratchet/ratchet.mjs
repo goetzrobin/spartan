@@ -3,10 +3,12 @@
 import { ESLint } from 'eslint';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compare, countLint, lower, missing } from './lib/compare.mjs';
 import { countDependencies, formatDependencyReport, PUBLISHED } from './lib/dependencies.mjs';
+import { countExplicitState, formatExplicitStateReport, startAtZero } from './lib/explicit-state.mjs';
 import { compareParts, extractApply, extractMarkedClasses, formatReport, mergeParts, STYLE } from './lib/parity.mjs';
 import { aggregateStructure, countStructure, isLibrarySource } from './lib/structure.mjs';
 import { countCompilerErrors, errorLines } from './lib/types.mjs';
@@ -14,6 +16,8 @@ import { countCompilerErrors, errorLines } from './lib/types.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BASELINE = path.join(ROOT, 'tools/ratchet/baseline.json');
 const CONFIG = path.join(ROOT, 'tools/ratchet/eslint.ratchet.config.cjs');
+const EXPLICIT_STATE_CONFIG = path.join(ROOT, 'tools/ratchet/eslint.explicit-state.config.cjs');
+const { EXPLICIT_STATE_RULES } = createRequire(import.meta.url)(EXPLICIT_STATE_CONFIG);
 const SHADCN = path.join(ROOT, 'tools/ratchet/shadcn-classes.json');
 const ALLOW = path.join(ROOT, 'tools/ratchet/shadcn-allow.json');
 const REQUIREMENTS = path.join(ROOT, 'tools/ratchet/published-requirements.json');
@@ -58,6 +62,32 @@ async function lintCounts() {
 		process.exit(2);
 	}
 	return countLint(results, RULES, LIBRARIES, libraryOf);
+}
+
+let explicitStateResult;
+
+async function explicitStateCounts() {
+	const eslint = new ESLint({ cwd: ROOT, overrideConfigFile: EXPLICIT_STATE_CONFIG });
+	const results = await eslint.lintFiles(['libs/brain/*-next/src/**/*.ts']);
+	const findings = results.flatMap((result) =>
+		result.messages.map((message) => ({
+			relativePath: path.relative(ROOT, result.filePath),
+			ruleId: message.ruleId,
+			line: message.line,
+			fatal: message.fatal === true,
+			message: message.message,
+		})),
+	);
+	const fatal = findings.filter((finding) => finding.fatal);
+	if (fatal.length > 0) {
+		const lines = fatal.map((finding) => `${finding.relativePath}:${finding.line}: ${finding.message}`);
+		console.error(`ratchet: ESLint could not check ${fatal.length} place(s):\n  ${lines.join('\n  ')}`);
+		process.exit(2);
+	}
+	const files = results.map((result) => path.relative(ROOT, result.filePath));
+	const counts = countExplicitState(findings, files, EXPLICIT_STATE_RULES);
+	explicitStateResult = { counts, findings };
+	return counts;
 }
 
 function structureCounts() {
@@ -124,6 +154,11 @@ function dependencyCounts() {
 
 const SECTIONS = [
 	{ name: 'lint', count: lintCounts },
+	{
+		name: 'explicitState',
+		count: explicitStateCounts,
+		report: () => formatExplicitStateReport(explicitStateResult.counts, explicitStateResult.findings),
+	},
 	{ name: 'structure', count: structureCounts },
 	{ name: 'types', count: typeCounts },
 	{ name: 'shadcnParity', count: parityCounts, report: () => formatReport(parityResult) },
@@ -180,7 +215,7 @@ async function main() {
 		}
 	}
 
-	const baseline = readBaseline();
+	const baseline = startAtZero(readBaseline(), current, 'explicitState');
 
 	if (args.has('--update')) {
 		const next = lower(baseline, current);
