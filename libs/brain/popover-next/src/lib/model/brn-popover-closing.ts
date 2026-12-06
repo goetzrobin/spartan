@@ -179,6 +179,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'enter-finished':
 		case 'close-parts-changed':
 		case 'popup-press':
+		case 'dismiss':
 		case 'content-removed': {
 			return unchanged(state);
 		}
