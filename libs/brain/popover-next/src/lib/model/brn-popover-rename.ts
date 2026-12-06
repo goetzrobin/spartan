@@ -7,7 +7,7 @@ import type {
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
-import { holdForProgram, ownerTrigger, programOwner, requestClose, unchanged } from './brn-popover-steps';
+import { ownerTrigger, programOwner, requestClose, unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
@@ -98,5 +98,5 @@ export function brnRecycleTrigger(
 ): BrnPopoverStep {
 	if (state.kind !== 'open' || ownerTrigger(state.owner) !== trigger) return unchanged(state);
 	if (context.triggerRenamed === 'close') return requestClose(state, 'none', 'final', context);
-	return kept ? unchanged(state) : holdForProgram(state, programOwner(null, null, trigger));
+	return unchanged(kept ? state : { ...state, owner: programOwner(null, null, trigger) });
 }

@@ -17,7 +17,6 @@ import {
 	anchorTrigger,
 	brnPressOwner,
 	closeFrom,
-	holdForProgram,
 	moveOwner,
 	openState,
 	ownerTrigger,
@@ -237,7 +236,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			if (ownerTrigger(state.owner) !== event.trigger) {
 				return unchanged(state);
 			}
-			return holdForProgram(state, programOwner(null, null, event.trigger));
+			return unchanged({ ...state, owner: programOwner(null, null, event.trigger) });
 		}
 		case 'trigger-id-input': {
 			return moveOwner(state, event.trigger, null);
