@@ -34,7 +34,13 @@
 		"notApplicable": ["ng-primitives"],
 		"notes": "ng-primitives has no menubar, so there is nothing to score against it. Tests for what is inside a menu are scored under Menu base."
 	},
-	{ "step": 7, "primitive": "Navigation menu", "state": "not started" },
+	{
+		"step": 7,
+		"primitive": "Navigation menu",
+		"state": "on the engine",
+		"inventory": "navigation-menu",
+		"notes": "No nested menus, no settable value and no popup size transition yet."
+	},
 	{ "step": 8, "primitive": "Select", "state": "not started" },
 	{ "step": 8, "primitive": "Combobox", "state": "not started" },
 	{ "step": 8, "primitive": "Autocomplete", "state": "not started" },

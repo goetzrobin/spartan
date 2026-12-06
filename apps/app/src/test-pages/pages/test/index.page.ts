@@ -577,6 +577,24 @@ export const routeMeta: RouteMeta = {
 				</section>
 
 				<section class="space-y-2">
+					<h2 class="text-lg font-semibold">navigation-menu-next</h2>
+					<ul class="list-disc space-y-1 pl-6">
+						<li><a class="underline" href="/test/navigation-menu-next/default">navigation-menu-next--default</a></li>
+						<li>
+							<a class="underline" href="/test/navigation-menu-next/disabled-trigger">
+								navigation-menu-next--disabled-trigger
+							</a>
+						</li>
+						<li>
+							<a class="underline" href="/test/navigation-menu-next/right-to-left">
+								navigation-menu-next--right-to-left
+							</a>
+						</li>
+						<li><a class="underline" href="/test/navigation-menu-next/vertical">navigation-menu-next--vertical</a></li>
+					</ul>
+				</section>
+
+				<section class="space-y-2">
 					<h2 class="text-lg font-semibold">pagination</h2>
 					<ul class="list-disc space-y-1 pl-6">
 						<li><a class="underline" href="/test/pagination/default">pagination--default</a></li>

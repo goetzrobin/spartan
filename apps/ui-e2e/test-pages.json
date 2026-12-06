@@ -1304,6 +1304,34 @@
 			"args": []
 		},
 		{
+			"id": "navigation-menu-next--default",
+			"route": "/test/navigation-menu-next/default",
+			"source": "apps/ui-stories/stories/navigation-menu-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "navigation-menu-next--disabled-trigger",
+			"route": "/test/navigation-menu-next/disabled-trigger",
+			"source": "apps/ui-stories/stories/navigation-menu-next.stories.ts",
+			"story": "DisabledTrigger",
+			"args": []
+		},
+		{
+			"id": "navigation-menu-next--right-to-left",
+			"route": "/test/navigation-menu-next/right-to-left",
+			"source": "apps/ui-stories/stories/navigation-menu-next.stories.ts",
+			"story": "RightToLeft",
+			"args": []
+		},
+		{
+			"id": "navigation-menu-next--vertical",
+			"route": "/test/navigation-menu-next/vertical",
+			"source": "apps/ui-stories/stories/navigation-menu-next.stories.ts",
+			"story": "Vertical",
+			"args": []
+		},
+		{
 			"id": "pagination--default",
 			"route": "/test/pagination/default",
 			"source": "apps/ui-stories/stories/pagination.stories.ts",

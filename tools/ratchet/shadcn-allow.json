@@ -238,6 +238,22 @@
 		"onlyInShadcn": [],
 		"reason": "The triggers share one tab stop and the arrow keys move focus between them, so the focused trigger needs a visible state; shadcn styles only hover and open. A trigger, or the whole bar, can be disabled."
 	},
+	"navigation-menu-list": {
+		"onlyInHelm": ["data-[orientation=vertical]:flex-col", "data-[orientation=vertical]:items-stretch"],
+		"onlyInShadcn": [],
+		"reason": "The list has a vertical orientation, which stacks its items; shadcn lays the list out in a row only."
+	},
+	"navigation-menu-popup": {
+		"onlyInHelm": [
+			"block",
+			"data-anchor-hidden:invisible",
+			"data-anchor-hidden:transition-none",
+			"max-w-(--available-width)",
+			"z-50"
+		],
+		"onlyInShadcn": [],
+		"reason": "On the overlay engine the popup is the positioned element, so it carries the layer and the width limit shadcn puts on its positioner. It can be a custom element, which is inline by default. Hides the popup at once while its trigger is clipped or removed; shadcn has no such state."
+	},
 	"popover-content": {
 		"onlyInHelm": [
 			"data-anchor-hidden:invisible",
