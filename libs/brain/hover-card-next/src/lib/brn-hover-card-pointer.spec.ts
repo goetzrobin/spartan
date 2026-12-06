@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnHoverCardImports } from '../index';
-import { find, get, isOpen, pointer, settle } from './brn-hover-card-test-helpers';
+import { find, get, isOpen, parkRealPointer, pointer, settle } from './brn-hover-card-test-helpers';
 
 @Component({
 	imports: [BrnHoverCardImports],
@@ -34,6 +34,8 @@ function moveTo(x: number, y: number): void {
 }
 
 describe('BrnHoverCard and the pointer', () => {
+	beforeEach(parkRealPointer);
+
 	let fixture: ComponentFixture<Host>;
 
 	beforeEach(async () => {

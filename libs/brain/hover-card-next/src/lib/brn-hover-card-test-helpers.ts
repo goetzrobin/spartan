@@ -1,4 +1,5 @@
 import type { ComponentFixture } from '@angular/core/testing';
+import { userEvent } from 'vitest/browser';
 
 export function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -48,4 +49,11 @@ export function moveOver(target: Element | Document): void {
 
 export function isOpen(id: string): boolean {
 	return find(id)?.hasAttribute('data-open') === true;
+}
+
+export async function parkRealPointer(): Promise<void> {
+	await userEvent.hover(document.documentElement, {
+		force: true,
+		position: { x: window.innerWidth - 2, y: window.innerHeight - 2 },
+	});
 }
