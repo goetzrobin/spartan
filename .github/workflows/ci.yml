@@ -173,50 +173,6 @@ jobs:
       pull-requests: write
     uses: ./.github/workflows/verify.yml
 
-  preview-site:
-    needs: [verify]
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.verify.result != 'skipped' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          filter: blob:none
-      - uses: nrwl/nx-set-shas@v5
-      - name: Detect changes that need this job
-        id: changes
-        run: |
-          TEXT='^([^/]+\.md|LICENSE|\.github/[^/]+\.md|\.github/ISSUE_TEMPLATE/.*|(.*/)?README\.md)$'
-          if git diff --name-only "$NX_BASE" "$NX_HEAD" | grep -qvE "$TEXT"; then
-            echo "needed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "needed=false" >> "$GITHUB_OUTPUT"
-            echo "Only text files changed; nothing to preview."
-          fi
-      - name: Restore a build of the same sources
-        id: cache
-        if: steps.changes.outputs.needed == 'true'
-        uses: actions/cache@v5
-        with:
-          path: dist/apps/app/client
-          key: test-app-zone-${{ runner.os }}-${{ hashFiles('libs/**', 'apps/app/**', 'pnpm-lock.yaml', 'package.json', 'tsconfig.base.json', 'nx.json', '.node-version') }}
-      - uses: ./.github/actions/setup
-        if: steps.changes.outputs.needed == 'true' && steps.cache.outputs.cache-hit != 'true'
-      - name: Build the site
-        if: steps.changes.outputs.needed == 'true' && steps.cache.outputs.cache-hit != 'true'
-        env:
-          VERIFY_BUILD: '1'
-        run: pnpm nx build app --skip-nx-cache
-      - name: Upload the site
-        if: steps.changes.outputs.needed == 'true'
-        uses: actions/upload-artifact@v5
-        with:
-          name: preview-site
-          path: dist/apps/app/client
-          retention-days: 7
-
   cli-smoke:
     needs: [commitlint, format-and-lint]
     if: ${{ !cancelled() && !failure() }}
