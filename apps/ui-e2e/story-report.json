@@ -29,6 +29,12 @@
 			"pages": ["alert-dialog--default"],
 			"skipped": []
 		},
+		"alert-dialog-next": {
+			"source": "apps/ui-stories/stories/alert-dialog-next.stories.ts",
+			"title": "alert-dialog-next",
+			"pages": ["alert-dialog-next--default", "alert-dialog-next--small"],
+			"skipped": []
+		},
 		"aspect-ratio": {
 			"source": "apps/ui-stories/stories/aspect-ratio.stories.ts",
 			"title": "aspect-ratio",
@@ -671,5 +677,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 71, "pages": 290, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 72, "pages": 292, "skippedStories": 0, "skippedFiles": 0 }
 }

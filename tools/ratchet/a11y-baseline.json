@@ -11,6 +11,8 @@
 	"alert--default": 0,
 	"alert--destructive": 0,
 	"alert-dialog--default": 0,
+	"alert-dialog-next--default": 0,
+	"alert-dialog-next--small": 0,
 	"aspect-ratio--default": 0,
 	"attachment--default": 0,
 	"autocomplete--async": 0,

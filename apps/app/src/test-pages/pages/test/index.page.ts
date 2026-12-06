@@ -57,6 +57,14 @@ export const routeMeta: RouteMeta = {
 				</section>
 
 				<section class="space-y-2">
+					<h2 class="text-lg font-semibold">alert-dialog-next</h2>
+					<ul class="list-disc space-y-1 pl-6">
+						<li><a class="underline" href="/test/alert-dialog-next/default">alert-dialog-next--default</a></li>
+						<li><a class="underline" href="/test/alert-dialog-next/small">alert-dialog-next--small</a></li>
+					</ul>
+				</section>
+
+				<section class="space-y-2">
 					<h2 class="text-lg font-semibold">aspect-ratio</h2>
 					<ul class="list-disc space-y-1 pl-6">
 						<li><a class="underline" href="/test/aspect-ratio/default">aspect-ratio--default</a></li>

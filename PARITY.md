@@ -10,40 +10,40 @@ A cell reads done/total (percent), then how many are still open: partly covered,
 do not have. Tests of React itself and traces that wait for another rewrite are not in the total.
 `unknown` means nobody has listed the upstream tests for that primitive yet.
 
-| Step | Primitive              | State                | Base UI                | ng-primitives          | shadcn third-party lib | Notes                                                         |
-| ---- | ---------------------- | -------------------- | ---------------------- | ---------------------- | ---------------------- | ------------------------------------------------------------- |
-| 1    | Popover                | done, unmerged stack | 130/176 (73%), 46 open | 34/52 (65%), 18 open   | -                      | own traces: 16/26 (61%), 10 open; 12 wait for another rewrite |
-| 2    | Hover card             | on the engine        | 36/123 (29%), 87 open  | 15/39 (38%), 24 open   | -                      | -                                                             |
-| 2    | Tooltip                | on the engine        | 42/178 (23%), 136 open | 30/98 (30%), 68 open   | -                      | -                                                             |
-| 3    | Dialog                 | on the engine        | 68/180 (37%), 112 open | 34/145 (23%), 111 open | -                      | 22 wait for another rewrite                                   |
-| 3    | Alert dialog           | not started          | unknown                | unknown                | -                      | -                                                             |
-| 3    | Sheet                  | not started          | unknown                | unknown                | -                      | -                                                             |
-| 3    | Drawer                 | not started          | unknown                | unknown                | vaul                   | -                                                             |
-| 4    | Menu base              | not started          | unknown                | unknown                | -                      | -                                                             |
-| 5    | Dropdown menu          | not started          | unknown                | unknown                | -                      | -                                                             |
-| 6    | Context menu           | not started          | unknown                | unknown                | -                      | -                                                             |
-| 7    | Menubar                | not started          | unknown                | unknown                | -                      | -                                                             |
-| 7    | Navigation menu        | not started          | unknown                | unknown                | -                      | -                                                             |
-| 8    | Select                 | not started          | unknown                | unknown                | -                      | -                                                             |
-| 8    | Combobox               | not started          | unknown                | unknown                | -                      | -                                                             |
-| 8    | Autocomplete           | not started          | unknown                | unknown                | -                      | -                                                             |
-| 8    | Command                | not started          | unknown                | unknown                | cmdk                   | -                                                             |
-| 8    | Date picker + Calendar | not started          | unknown                | unknown                | react-day-picker       | -                                                             |
-| -    | Sonner                 | existing tests only  | unknown                | unknown                | sonner                 | -                                                             |
-| -    | Input OTP              | existing tests only  | unknown                | unknown                | input-otp              | -                                                             |
-| -    | Resizable              | existing tests only  | unknown                | unknown                | react-resizable-panels | -                                                             |
-| -    | Carousel               | existing tests only  | unknown                | unknown                | embla-carousel         | -                                                             |
-| -    | Checkbox               | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Switch                 | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Radio group            | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Slider                 | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Toggle                 | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Toggle group           | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Tabs                   | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Accordion              | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Collapsible            | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Progress               | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Field                  | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Input                  | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Avatar                 | existing tests only  | unknown                | unknown                | -                      | -                                                             |
-| -    | Separator              | existing tests only  | unknown                | unknown                | -                      | -                                                             |
+| Step | Primitive              | State                | Base UI                | ng-primitives         | shadcn third-party lib | Notes                                                         |
+| ---- | ---------------------- | -------------------- | ---------------------- | --------------------- | ---------------------- | ------------------------------------------------------------- |
+| 1    | Popover                | done, unmerged stack | 130/176 (73%), 46 open | 34/52 (65%), 18 open  | -                      | own traces: 16/26 (61%), 10 open; 12 wait for another rewrite |
+| 2    | Hover card             | on the engine        | 36/123 (29%), 87 open  | 15/39 (38%), 24 open  | -                      | -                                                             |
+| 2    | Tooltip                | on the engine        | 42/178 (23%), 136 open | 30/98 (30%), 68 open  | -                      | -                                                             |
+| 3    | Dialog                 | on the engine        | 87/167 (52%), 80 open  | 64/145 (44%), 81 open | -                      | 22 wait for another rewrite                                   |
+| 3    | Alert dialog           | on the engine        | 12/13 (92%), 1 open    | none listed           | -                      | -                                                             |
+| 3    | Sheet                  | not started          | unknown                | unknown               | -                      | -                                                             |
+| 3    | Drawer                 | not started          | unknown                | unknown               | vaul                   | -                                                             |
+| 4    | Menu base              | not started          | unknown                | unknown               | -                      | -                                                             |
+| 5    | Dropdown menu          | not started          | unknown                | unknown               | -                      | -                                                             |
+| 6    | Context menu           | not started          | unknown                | unknown               | -                      | -                                                             |
+| 7    | Menubar                | not started          | unknown                | unknown               | -                      | -                                                             |
+| 7    | Navigation menu        | not started          | unknown                | unknown               | -                      | -                                                             |
+| 8    | Select                 | not started          | unknown                | unknown               | -                      | -                                                             |
+| 8    | Combobox               | not started          | unknown                | unknown               | -                      | -                                                             |
+| 8    | Autocomplete           | not started          | unknown                | unknown               | -                      | -                                                             |
+| 8    | Command                | not started          | unknown                | unknown               | cmdk                   | -                                                             |
+| 8    | Date picker + Calendar | not started          | unknown                | unknown               | react-day-picker       | -                                                             |
+| -    | Sonner                 | existing tests only  | unknown                | unknown               | sonner                 | -                                                             |
+| -    | Input OTP              | existing tests only  | unknown                | unknown               | input-otp              | -                                                             |
+| -    | Resizable              | existing tests only  | unknown                | unknown               | react-resizable-panels | -                                                             |
+| -    | Carousel               | existing tests only  | unknown                | unknown               | embla-carousel         | -                                                             |
+| -    | Checkbox               | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Switch                 | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Radio group            | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Slider                 | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Toggle                 | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Toggle group           | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Tabs                   | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Accordion              | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Collapsible            | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Progress               | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Field                  | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Input                  | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Avatar                 | existing tests only  | unknown                | unknown               | -                      | -                                                             |
+| -    | Separator              | existing tests only  | unknown                | unknown               | -                      | -                                                             |
