@@ -231,7 +231,12 @@ export function buildComment({ tests, compared, baseName, imageBase, unselected,
 				'',
 			);
 			if (item.recording && item.test.status !== 'failed') {
-				lines.push(`<img width="720" alt="recording" src="${imageBase}/${id}.gif">`, '');
+				lines.push(
+					(item.sheets ?? 0) > 0
+						? `<img width="900" alt="frames of the recording" src="${imageBase}/${id}.sheet-1.png">`
+						: `<img width="720" alt="recording" src="${imageBase}/${id}.gif">`,
+					'',
+				);
 			}
 		}
 		if (changed.length > SHOWN_INLINE) {
