@@ -1,0 +1,68 @@
+export interface TemplateAttribute {
+	/** The name as written, for example `[offsetX]`, `(closed)` or `*brnPopoverContent`. */
+	raw: string;
+	/** The name without binding syntax, for example `offsetX`. */
+	name: string;
+	kind: 'plain' | 'input' | 'output' | 'two-way' | 'star' | 'ref';
+	/** The value without its quotes, or null when the attribute has none. */
+	value: string | null;
+	/** Offsets into the scanned text. */
+	start: number;
+	end: number;
+	nameEnd: number;
+	valueStart: number;
+}
+
+export interface TemplateTag {
+	name: string;
+	start: number;
+	attributes: TemplateAttribute[];
+}
+
+const TAG = /<([A-Za-z][\w-]*)((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*\/?>/g;
+const ATTRIBUTE = /([^\s"'<>/=]+)(?:(\s*=\s*)("[^"]*"|'[^']*'))?/g;
+
+/**
+ * Lists the opening tags in a template, or in a TypeScript file with inline templates. It reads
+ * text only, so it also sees tags in strings and comments.
+ */
+export function scanTemplateTags(text: string): TemplateTag[] {
+	const tags: TemplateTag[] = [];
+	for (const tag of text.matchAll(TAG)) {
+		const attributesStart = tag.index + 1 + tag[1].length;
+		const attributes: TemplateAttribute[] = [];
+		for (const attribute of tag[2].matchAll(ATTRIBUTE)) {
+			const raw = attribute[1];
+			const start = attributesStart + attribute.index;
+			const quoted = attribute[3] ?? null;
+			const nameEnd = start + raw.length;
+			attributes.push({
+				raw,
+				name: raw.replace(/^(\[\(|\[|\(|\*|#|bind-|on-)/, '').replace(/(\)\]|\]|\))$/, ''),
+				kind: attributeKind(raw),
+				value: quoted === null ? null : quoted.slice(1, -1),
+				start,
+				end: start + attribute[0].length,
+				nameEnd,
+				valueStart: quoted === null ? nameEnd : nameEnd + attribute[2].length + 1,
+			});
+		}
+		tags.push({ name: tag[1].toLowerCase(), start: tag.index, attributes });
+	}
+	return tags;
+}
+
+function attributeKind(raw: string): TemplateAttribute['kind'] {
+	if (raw.startsWith('[(')) return 'two-way';
+	if (raw.startsWith('[') || raw.startsWith('bind-')) return 'input';
+	if (raw.startsWith('(') || raw.startsWith('on-')) return 'output';
+	if (raw.startsWith('*')) return 'star';
+	if (raw.startsWith('#')) return 'ref';
+	return 'plain';
+}
+
+export function lineOf(text: string, offset: number): number {
+	let line = 1;
+	for (let index = text.indexOf('\n'); index !== -1 && index < offset; index = text.indexOf('\n', index + 1)) line++;
+	return line;
+}
