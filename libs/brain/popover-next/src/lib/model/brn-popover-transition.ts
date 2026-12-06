@@ -17,6 +17,8 @@ import {
 	brnTrapsFocus,
 	closeFrom,
 	modalOff,
+	moveByProgram,
+	moveOwner,
 	openState,
 	openingCommands,
 	ownerTrigger,
@@ -243,6 +245,9 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 		case 'program-close': {
 			return requestClose(state, 'imperative-action', 'final', context);
 		}
+		case 'program-open': {
+			return moveByProgram(state, event.trigger, context);
+		}
 		case 'content-removed': {
 			return requestClose(state, 'none', 'final', context);
 		}
@@ -260,15 +265,7 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 			return unchanged({ ...state, owner: programOwner(null, null, event.trigger) });
 		}
 		case 'trigger-id-input': {
-			const current = ownerTrigger(state.owner);
-			if (event.trigger === current) {
-				return unchanged(state);
-			}
-			return {
-				state: { ...state, owner: programOwner(event.trigger, null), switchedFrom: current },
-				commands: [{ type: 'start-positioning', anchor: event.trigger }],
-				request: null,
-			};
+			return moveOwner(state, event.trigger, null);
 		}
 		case 'hover-enter':
 		case 'hover-move':

@@ -13,8 +13,9 @@ export function brnKeepFocusInside(
 	let last: HTMLElement | null = null;
 	let waiting = false;
 	const track = () => {
-		const active = document.activeElement;
+		let active = document.activeElement;
 		holding = popup.contains(active);
+		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
 		if (holding && active instanceof HTMLElement) last = active;
 	};
 	const recover = () => {
@@ -25,7 +26,7 @@ export function brnKeepFocusInside(
 		stopWaiting();
 		setTimeout(() => {
 			if (!popup.isConnected || !isOpen() || !holdsFocus() || !lost(document.activeElement)) return;
-			(last?.isConnected && popup.contains(last) ? last : popup).focus({ preventScroll: true });
+			(last?.isConnected ? last : popup).focus({ preventScroll: true });
 		});
 	};
 	const stopWaiting = () => {

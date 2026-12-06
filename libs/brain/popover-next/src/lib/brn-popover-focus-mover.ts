@@ -102,6 +102,7 @@ export class BrnFocusMover {
 	private _focusPopup(target: BrnPopupFocusTarget, input: BrnPopoverInput | null): void {
 		const content = this._host.content();
 		if (content === null) return;
+		if (target === 'popup-initial' && content.contains(this._host.document.activeElement)) return;
 		const asked = target === 'popup-initial' ? this._initialFocus(input) : true;
 		if (asked === false) return;
 		(asked === true ? popupElement(content, target, input) : asked).focus({ preventScroll: true });
