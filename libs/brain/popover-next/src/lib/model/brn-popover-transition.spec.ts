@@ -28,6 +28,8 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		scrollBehavior: 'reposition',
 		disabledTriggers: new Set(),
 		finalFocus: 'trigger',
+		closeOnEscape: true,
+		closeOnOutsidePress: true,
 		triggerRenamed: 'follow',
 		...overrides,
 	};

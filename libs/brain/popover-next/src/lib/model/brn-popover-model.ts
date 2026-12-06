@@ -122,6 +122,8 @@ export interface BrnPopoverContext {
 	scrollBehavior: 'reposition' | 'block' | 'close';
 	disabledTriggers: ReadonlySet<BrnTriggerId>;
 	finalFocus: 'trigger' | 'custom' | 'none';
+	closeOnEscape: boolean;
+	closeOnOutsidePress: boolean;
 }
 
 export interface BrnPopoverStep {

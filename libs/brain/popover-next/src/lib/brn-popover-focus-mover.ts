@@ -1,5 +1,5 @@
 import { type Injector, afterNextRender } from '@angular/core';
-import type { BrnFinalFocus } from './brn-popover-api';
+import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import { brnTabbables } from './brn-popover-tabbables';
 import type { BrnFocusTarget, BrnPopoverInput, BrnPopoverReason, BrnTriggerId } from './model/brn-popover-model';
 
@@ -9,6 +9,7 @@ export interface BrnFocusHost {
 	content(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
+	initialFocus?(): BrnInitialFocus;
 }
 
 type BrnPopupFocusTarget = 'popup-initial' | 'popup-first' | 'popup-last';
@@ -52,7 +53,8 @@ export class BrnFocusMover {
 
 	moveFinal(reason: BrnPopoverReason, trigger: BrnTriggerId | null): void {
 		const value = this._host.finalFocus();
-		const target = typeof value === 'function' ? value(reason) : value;
+		const picked = typeof value === 'function' ? value(reason) : value;
+		const target = typeof value === 'function' && picked === null ? true : picked;
 		if (target === true) {
 			this.move('trigger', trigger, null);
 			return;
@@ -78,11 +80,11 @@ export class BrnFocusMover {
 				return;
 			}
 			case 'trigger': {
-				(triggerElement?.isConnected ? triggerElement : this._beforeOpen)?.focus();
+				(triggerElement?.isConnected ? triggerElement : this._connectedBeforeOpen())?.focus();
 				return;
 			}
 			case 'before-open': {
-				(this._beforeOpen ?? triggerElement)?.focus();
+				(this._connectedBeforeOpen() ?? triggerElement)?.focus();
 				return;
 			}
 			case 'after-trigger':
@@ -93,10 +95,24 @@ export class BrnFocusMover {
 		}
 	}
 
+	private _connectedBeforeOpen(): HTMLElement | null {
+		return this._beforeOpen?.isConnected ? this._beforeOpen : null;
+	}
+
 	private _focusPopup(target: BrnPopupFocusTarget, input: BrnPopoverInput | null): void {
 		const content = this._host.content();
 		if (content === null) return;
-		popupElement(content, target, input).focus({ preventScroll: true });
+		const asked = target === 'popup-initial' ? this._initialFocus(input) : true;
+		if (asked === false) return;
+		(asked === true ? popupElement(content, target, input) : asked).focus({ preventScroll: true });
+	}
+
+	private _initialFocus(input: BrnPopoverInput | null): HTMLElement | boolean {
+		const value = this._host.initialFocus?.() ?? true;
+		if (typeof value !== 'function') return value;
+		const picked = value(input);
+		if (picked === undefined) return false;
+		return picked ?? true;
 	}
 
 	private _focusBeside(trigger: HTMLElement | null, step: 1 | -1): void {

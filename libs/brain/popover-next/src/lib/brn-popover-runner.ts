@@ -1,5 +1,5 @@
 import { type Injector, NgZone } from '@angular/core';
-import type { BrnFinalFocus } from './brn-popover-api';
+import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
@@ -13,6 +13,7 @@ export interface BrnPopoverRunnerHost {
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	triggerElements(): readonly HTMLElement[];
 	finalFocus(): BrnFinalFocus;
+	initialFocus(): BrnInitialFocus;
 	mountView(): void;
 	unmountView(): void;
 	startPositioning(): void;

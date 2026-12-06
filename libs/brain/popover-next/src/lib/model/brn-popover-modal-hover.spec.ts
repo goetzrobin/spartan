@@ -13,6 +13,8 @@ const modal: BrnPopoverContext = {
 	scrollBehavior: 'reposition',
 	disabledTriggers: new Set(),
 	finalFocus: 'trigger',
+	closeOnEscape: true,
+	closeOnOutsidePress: true,
 	triggerRenamed: 'follow',
 };
 

@@ -7,6 +7,7 @@ import { BrnPopoverTrigger } from './lib/brn-popover-trigger';
 export { BrnPopover } from './lib/brn-popover';
 export type {
 	BrnFinalFocus,
+	BrnInitialFocus,
 	BrnPopoverApi,
 	BrnPopoverChangeDetails,
 	BrnPopoverPortalContext,
@@ -39,7 +40,9 @@ export const BrnPopoverImports = [
 	BrnPopoverArrow,
 ] as const;
 
+export type { BrnPopoverBehavior } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
 export { brnMilliseconds } from './lib/brn-popover-inputs';
+export { provideBrnPopoverFamily } from './lib/brn-popover-parent';
 export { BRN_POPOVER_SURFACE, type BrnPopoverSurface } from './lib/brn-popover-positioning';
 export { toBrnTriggerId, type BrnTriggerId } from './lib/model/brn-popover-model';

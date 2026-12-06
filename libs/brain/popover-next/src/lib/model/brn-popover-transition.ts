@@ -25,6 +25,8 @@ import {
 	unchanged,
 } from './brn-popover-steps';
 
+export { brnPopoverEntering } from './brn-popover-derived';
+
 type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
@@ -219,16 +221,18 @@ function fromOpen(state: OpenState, event: BrnPopoverEvent, context: BrnPopoverC
 			return context.disabledTriggers.has(event.trigger) ? unchanged(state) : pressWhileOpen(state, event, context);
 		}
 		case 'escape-key': {
-			return requestClose(state, 'escape-key', 'final', context);
+			return context.closeOnEscape ? requestClose(state, 'escape-key', 'final', context) : unchanged(state);
 		}
 		case 'outside-press': {
+			if (!context.closeOnOutsidePress) return unchanged(state);
 			return requestClose(state, 'outside-press', event.onFocusable ? null : 'final', context);
 		}
 		case 'close-press': {
 			return requestClose(state, 'close-press', 'final', context);
 		}
 		case 'focus-out': {
-			return brnFollowsHover(state) ? unchanged(state) : requestClose(state, 'focus-out', null, context);
+			if (brnFollowsHover(state) || (brnTrapsFocus(context) && brnModalApplies(state))) return unchanged(state);
+			return requestClose(state, 'focus-out', null, context);
 		}
 		case 'focus-guard': {
 			return guardWhileOpen(state, event.guard, context);

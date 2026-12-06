@@ -11,5 +11,7 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		scrollBehavior: 'reposition',
 		disabledTriggers: new Set(),
 		finalFocus: 'trigger',
+		closeOnEscape: true,
+		closeOnOutsidePress: true,
 	};
 }

@@ -1,6 +1,7 @@
 import { type Injector, NgZone, afterNextRender } from '@angular/core';
 import { autoUpdate } from '@floating-ui/dom';
 import { brnCutoutPath } from './brn-popover-cutout';
+import { brnLockPageScroll, brnMakeInert, brnRestoreInert, brnUnlockPageScroll } from './brn-popover-page-state';
 import { BRN_POPOVER_SURFACE } from './brn-popover-positioning';
 import type { BrnPopoverInput } from './model/brn-popover-model';
 
@@ -11,7 +12,7 @@ function topLevel(element: Element, body: HTMLElement): Element {
 }
 
 export class BrnPageBlock {
-	private _scrollLocked: string | null = null;
+	private _scrollLocked = false;
 	private _madeInert: Element[] = [];
 	private _backdrop: HTMLElement | null = null;
 	private _lockWanted = false;
@@ -45,9 +46,9 @@ export class BrnPageBlock {
 
 	unlockScroll(): void {
 		this._lockWanted = false;
-		if (this._scrollLocked === null) return;
-		this._document.documentElement.style.overflow = this._scrollLocked;
-		this._scrollLocked = null;
+		if (!this._scrollLocked) return;
+		this._scrollLocked = false;
+		brnUnlockPageScroll(this._document);
 	}
 
 	showBackdrop(cutout: HTMLElement | null): void {
@@ -94,17 +95,14 @@ export class BrnPageBlock {
 
 	makeOutsideInert(): void {
 		const content = this._content();
-		const body = this._document.body;
 		if (content === null || this._madeInert.length > 0) return;
-		const own = topLevel(content, body);
-		this._madeInert = Array.from(body.children).filter(
-			(child) => child !== own && child !== this._backdrop && !child.hasAttribute('inert'),
-		);
-		for (const child of this._madeInert) child.setAttribute('inert', '');
+		const keep = [topLevel(content, this._document.body)];
+		if (this._backdrop !== null) keep.push(this._backdrop);
+		this._madeInert = brnMakeInert(this._document, keep);
 	}
 
 	restoreOutside(): void {
-		for (const child of this._madeInert) child.removeAttribute('inert');
+		brnRestoreInert(this._document, this._madeInert);
 		this._madeInert = [];
 	}
 
@@ -115,10 +113,9 @@ export class BrnPageBlock {
 	}
 
 	private _lock(): void {
-		if (this._scrollLocked !== null) return;
-		const root = this._document.documentElement;
-		this._scrollLocked = root.style.overflow;
-		root.style.overflow = 'hidden';
+		if (this._scrollLocked) return;
+		this._scrollLocked = true;
+		brnLockPageScroll(this._document);
 	}
 
 	private _lockWhenCovering(): void {

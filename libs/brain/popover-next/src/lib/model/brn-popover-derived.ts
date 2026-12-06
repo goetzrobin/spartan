@@ -22,6 +22,10 @@ export function brnPopoverTriggerStatus(state: BrnPopoverState, trigger: BrnTrig
 	return state.owner.kind === 'trigger' ? 'pressed' : 'open';
 }
 
+export function brnPopoverEntering(state: BrnPopoverState): boolean {
+	return state.kind === 'open' && state.entering;
+}
+
 export function brnPopoverMounted(state: BrnPopoverState): boolean {
 	switch (state.kind) {
 		case 'open':
