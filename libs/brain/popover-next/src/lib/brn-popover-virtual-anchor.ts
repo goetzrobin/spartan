@@ -14,8 +14,6 @@ export function brnAnchorGone(anchor: BrnAnchor): boolean {
 }
 
 export function brnPointAnchor(x: number, y: number, size = 0, contextElement?: Element): BrnVirtualAnchor {
-	return {
-		getBoundingClientRect: () => DOMRect.fromRect({ x, y, width: size, height: size }),
-		contextElement,
-	};
+	const getBoundingClientRect = () => DOMRect.fromRect({ x, y, width: size, height: size });
+	return contextElement === undefined ? { getBoundingClientRect } : { getBoundingClientRect, contextElement };
 }
