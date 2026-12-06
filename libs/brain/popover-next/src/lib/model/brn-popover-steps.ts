@@ -41,6 +41,10 @@ export {
 	programOwner,
 } from './brn-popover-owner';
 
+export function opensAtOnce(enter: { delay: number }, context: BrnPopoverContext): boolean {
+	return enter.delay === 0 || context.groupWarm;
+}
+
 export function unchanged(state: BrnPopoverState): BrnPopoverStep {
 	return { state, commands: [], request: null };
 }

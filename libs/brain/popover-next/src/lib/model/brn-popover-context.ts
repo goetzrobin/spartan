@@ -15,5 +15,6 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		closeOnOutsidePress: true,
 		closeOnFocusOut: true,
 		hoverReleasesProgramPin: false,
+		groupWarm: false,
 	};
 }

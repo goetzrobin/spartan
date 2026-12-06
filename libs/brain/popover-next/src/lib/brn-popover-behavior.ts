@@ -7,6 +7,7 @@ export interface BrnPopoverBehavior {
 	closeOnOutsidePress(): boolean;
 	closeOnFocusOut(): boolean;
 	hoverReleasesProgramPin(): boolean;
+	groupWarm(): boolean;
 	initialFocus(): BrnInitialFocus;
 	role(): 'dialog' | 'alertdialog';
 }
@@ -34,6 +35,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.hoverReleasesProgramPin?.() ?? false;
 	}
 
+	public groupWarm(): boolean {
+		return this._source.groupWarm?.() ?? false;
+	}
+
 	public initialFocus(): BrnInitialFocus {
 		return this._source.initialFocus?.() ?? true;
 	}
@@ -44,13 +49,14 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public dismissal(): Pick<
 		BrnPopoverContext,
-		'closeOnEscape' | 'closeOnOutsidePress' | 'closeOnFocusOut' | 'hoverReleasesProgramPin'
+		'closeOnEscape' | 'closeOnOutsidePress' | 'closeOnFocusOut' | 'hoverReleasesProgramPin' | 'groupWarm'
 	> {
 		return {
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),
 			closeOnFocusOut: this.closeOnFocusOut(),
 			hoverReleasesProgramPin: this.hoverReleasesProgramPin(),
+			groupWarm: this.groupWarm(),
 		};
 	}
 }

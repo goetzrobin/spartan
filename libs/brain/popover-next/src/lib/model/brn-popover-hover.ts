@@ -19,6 +19,7 @@ import {
 	brnHoverOwner,
 	brnHoverReason,
 	leaveModeCommands,
+	opensAtOnce,
 	ownerTrigger,
 	pinCommands,
 	pinned,
@@ -86,7 +87,7 @@ function enterAnotherTrigger(state: OpenState, event: EnterEvent, context: BrnPo
 			return switchTo(state, event.trigger, context, via);
 		}
 		case 'pinned': {
-			if (event.delay === 0) {
+			if (opensAtOnce(event, context)) {
 				return switchTo({ ...state, mode: { ...state.mode, pendingOpen: null } }, event.trigger, context, via);
 			}
 			return step(

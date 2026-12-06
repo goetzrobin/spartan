@@ -19,6 +19,7 @@ const context: BrnPopoverContext = {
 	closeOnOutsidePress: true,
 	closeOnFocusOut: true,
 	hoverReleasesProgramPin: false,
+	groupWarm: false,
 	triggerRenamed: 'follow',
 };
 

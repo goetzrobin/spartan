@@ -181,6 +181,7 @@ export interface BrnPopoverContext {
 	closeOnOutsidePress: boolean;
 	closeOnFocusOut: boolean;
 	hoverReleasesProgramPin: boolean;
+	groupWarm: boolean;
 }
 
 export interface BrnPopoverStep {

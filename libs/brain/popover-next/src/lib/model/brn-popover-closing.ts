@@ -17,6 +17,7 @@ import {
 	finishClose,
 	openState,
 	openingCommands,
+	opensAtOnce,
 	ownerTrigger,
 	programOwner,
 	unchanged,
@@ -54,7 +55,7 @@ function enterAfterDismiss(state: ClosingState, event: EnterEvent, context: BrnP
 			return unchanged(state);
 		}
 		case 'hover': {
-			if (event.delay === 0) return hoverOpen(state, event.trigger, 'hover', context);
+			if (opensAtOnce(event, context)) return hoverOpen(state, event.trigger, 'hover', context);
 			return {
 				state: { ...state, pendingOpen: { trigger: event.trigger, via: 'hover' } },
 				commands: [{ type: 'start-timer', timer: 'hover-open', ms: event.delay, trigger: event.trigger }],

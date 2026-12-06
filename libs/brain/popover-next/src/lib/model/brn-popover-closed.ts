@@ -16,6 +16,7 @@ import {
 	brnPressOwner,
 	openState,
 	openingCommands,
+	opensAtOnce,
 	ownerTrigger,
 	programOwner,
 	unchanged,
@@ -71,7 +72,7 @@ function hoverWhileClosed(state: ClosedState, event: HoverEvent, context: BrnPop
 		case 'hover-enter': {
 			if (context.disabledTriggers.has(event.trigger)) return unchanged(state);
 			const pendingOpen = { trigger: event.trigger, via: event.via };
-			if (event.delay === 0) return withoutPendingHover(state, openByHover(state, pendingOpen, context));
+			if (opensAtOnce(event, context)) return withoutPendingHover(state, openByHover(state, pendingOpen, context));
 			const timer: BrnPopoverCommand = {
 				type: 'start-timer',
 				timer: 'hover-open',

@@ -1,5 +1,11 @@
 import { brnDefaultContext } from './brn-popover-context';
-import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import type {
+	BrnCloseCause,
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
@@ -107,5 +113,45 @@ describe('dismiss', () => {
 		const { state, steps } = run(plain, [press, { type: 'escape-key' }, dismiss]);
 		expect(steps[2]?.commands).toEqual([]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'escape-key' });
+	});
+});
+
+describe('re-entry while closing, per close cause and group warmth', () => {
+	const warm: BrnPopoverContext = { ...plain, groupWarm: true };
+	const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
+	const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'trigger', trigger: T1 } };
+	const closing: { readonly [Cause in BrnCloseCause]: readonly BrnPopoverEvent[] } = {
+		'hover-ended': [enter, openTimer, leave, closeTimer],
+		dismissed: [enter, openTimer, dismiss],
+	};
+	const outcome: {
+		readonly [Cause in BrnCloseCause]: { readonly [Group in 'cold' | 'warm']: BrnPopoverState['kind'] };
+	} = {
+		'hover-ended': { cold: 'open', warm: 'open' },
+		dismissed: { cold: 'closing', warm: 'open' },
+	};
+	const contexts = { cold: plain, warm } as const;
+
+	it.each(
+		(Object.keys(outcome) as BrnCloseCause[]).flatMap((cause) =>
+			(['cold', 'warm'] as const).map((group) => [cause, group] as const),
+		),
+	)('a hover with a delay during a %s exit with a %s group gives the listed state', (cause, group) => {
+		const { state } = run(plain, closing[cause]);
+		expect(state).toMatchObject({ kind: 'closing', cause });
+		const step = nextBrnPopoverState(state, enter, contexts[group]);
+		expect(step.state.kind).toBe(outcome[cause][group]);
+	});
+
+	it('opens a closed popover at once in a warm group, and after the delay in a cold one', () => {
+		const closed = initialBrnPopoverState(false, plain);
+		expect(nextBrnPopoverState(closed, enter, warm).request).toEqual({
+			open: true,
+			reason: 'trigger-hover',
+			trigger: T1,
+		});
+		expect(nextBrnPopoverState(closed, enter, plain).commands).toEqual([
+			{ type: 'start-timer', timer: 'hover-open', ms: 300, trigger: T1 },
+		]);
 	});
 });

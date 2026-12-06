@@ -286,6 +286,7 @@ const setups = [false, true].flatMap((controlled) =>
 			closeOnOutsidePress: true,
 			closeOnFocusOut: true,
 			hoverReleasesProgramPin: false,
+			groupWarm: false,
 			triggerRenamed: 'follow',
 		})),
 	),
