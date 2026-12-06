@@ -6,7 +6,7 @@ import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
 	selector: '[hlmDialog],hlm-dialog',
 	exportAs: 'hlmDialog',
 	providers: [provideBrnDialogBackdrop('spartan-dialog-overlay fixed inset-0 isolate z-50')],
-	hostDirectives: [BrnDialog],
+	hostDirectives: [{ directive: BrnDialog, inputs: ['disablePointerDismissal', 'closeOnEscape', 'initialFocus'] }],
 	host: { 'data-slot': 'dialog' },
 })
 export class HlmDialog {}

@@ -22,6 +22,7 @@ export {
 	BrnDialogTrigger,
 	provideBrnDialogBackdrop,
 } from './lib/brn-dialog';
+export { BrnDialogNesting, BrnDialogNestingHooks } from './lib/brn-dialog-nesting';
 
 export {
 	BRN_DIALOG_CONTEXT,
@@ -35,6 +36,7 @@ export {
 	BrnDialogHost,
 	BrnDialogOutlet,
 	BrnDialogService,
+	brnFinishUnopenedDialog,
 	type BrnDialogHostData,
 	type BrnDialogServiceOptions,
 } from './lib/brn-dialog.service';
