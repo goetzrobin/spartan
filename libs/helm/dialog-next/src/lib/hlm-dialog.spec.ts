@@ -49,7 +49,7 @@ describe('HlmDialog', () => {
 		fixture.destroy();
 	});
 
-	it('opens a labelled modal dialog with a styled backdrop and its own close button', async () => {
+	it('opens a labelled modal dialog with a styled backdrop and its own close button [dlg-4, dlg-173, ngdlg-4, ngdlg-40, ngdlg-41, ngdlg-101]', async () => {
 		fixture = TestBed.createComponent(Host);
 		await settle(fixture);
 		await userEvent.click(get('trigger'));

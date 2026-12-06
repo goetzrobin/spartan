@@ -35,7 +35,7 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 }
 
 describe('HlmTooltip', () => {
-	it('opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap', async () => {
+	it('opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap [tt-107, tt-169, ngtt-1, ngtt-73, ngtt-79, ngtt-95]', async () => {
 		const fixture = TestBed.createComponent(Host);
 		await settle(fixture);
 		get('trigger').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));

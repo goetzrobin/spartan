@@ -76,7 +76,7 @@ describe('BrnTooltip', () => {
 		fixture.destroy();
 	});
 
-	it('opens above the trigger after the delay and describes it', async () => {
+	it('opens above the trigger after the delay and describes it [tt-4, tt-12, tt-113, tt-132, tt-174, ngtt-1, ngtt-2, ngtt-4, ngtt-9, ngtt-13, ngtt-73, ngtt-75]', async () => {
 		fixture.componentInstance.delay.set(300);
 		await settle(fixture);
 		pointer('pointerenter', get('trigger'));
@@ -92,14 +92,14 @@ describe('BrnTooltip', () => {
 		expect(fixture.componentInstance.changes).toEqual(['trigger-hover']);
 	});
 
-	it('closes when the pointer leaves', async () => {
+	it('closes when the pointer leaves [tt-6, tt-141, ngtt-6, ngtt-15, ngtt-76]', async () => {
 		await hover(fixture, 'trigger');
 		await leave(fixture, 'trigger');
 		expect(find('content')).toBeNull();
 		expect(get('trigger').hasAttribute('aria-describedby')).toBe(false);
 	});
 
-	it('stays open while the pointer is on the tooltip', async () => {
+	it('stays open while the pointer is on the tooltip [ngtt-27]', async () => {
 		await hover(fixture, 'trigger');
 		pointer('pointerleave', get('trigger'), get('content'));
 		pointer('pointerenter', get('content'));
@@ -107,7 +107,7 @@ describe('BrnTooltip', () => {
 		expect(get('content').hasAttribute('data-open')).toBe(true);
 	});
 
-	it('opens at once on keyboard focus and closes on blur, without moving focus', async () => {
+	it('opens at once on keyboard focus and closes on blur, without moving focus [tt-7, tt-8, ngtt-5, ngtt-7, ngtt-74, ngtt-83]', async () => {
 		fixture.componentInstance.delay.set(5000);
 		await settle(fixture);
 		get('before').focus();
@@ -136,7 +136,7 @@ describe('BrnTooltip', () => {
 		expect(find('content')).toBeNull();
 	});
 
-	it('cancels a pending open when the trigger is pressed first', async () => {
+	it('cancels a pending open when the trigger is pressed first [tt-35]', async () => {
 		fixture.componentInstance.delay.set(100);
 		await settle(fixture);
 		pointer('pointerenter', get('trigger'));
@@ -145,7 +145,7 @@ describe('BrnTooltip', () => {
 		expect(find('content')).toBeNull();
 	});
 
-	it('stays open on a press when closeOnClick is off', async () => {
+	it('stays open on a press when closeOnClick is off [tt-39]', async () => {
 		fixture.componentInstance.closeOnClick.set(false);
 		await hover(fixture, 'trigger');
 		get('trigger').click();
@@ -153,7 +153,7 @@ describe('BrnTooltip', () => {
 		expect(get('content').hasAttribute('data-open')).toBe(true);
 	});
 
-	it('closes on Escape', async () => {
+	it('closes on Escape [tt-34, tt-123, tt-141, ngtt-12, ngtt-77]', async () => {
 		await hover(fixture, 'trigger');
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);
@@ -161,7 +161,7 @@ describe('BrnTooltip', () => {
 		expect(fixture.componentInstance.changes).toEqual(['trigger-hover', 'escape-key']);
 	});
 
-	it('does not open while disabled, and closes when it becomes disabled', async () => {
+	it('does not open while disabled, and closes when it becomes disabled [tt-20, tt-22, tt-26, ngtt-16, ngtt-78]', async () => {
 		fixture.componentInstance.disabled.set(true);
 		await settle(fixture);
 		await hover(fixture, 'trigger');
@@ -189,7 +189,7 @@ describe('BrnTooltip', () => {
 });
 
 describe('BrnTooltip in a group', () => {
-	it('opens the next tooltip at once after one has just closed, and waits again later', async () => {
+	it('opens the next tooltip at once after one has just closed, and waits again later [tt-97, tt-99]', async () => {
 		TestBed.configureTestingModule({ providers: [provideBrnTooltipConfig({ timeout: 300 })] });
 		const fixture = TestBed.createComponent(Host);
 		await settle(fixture);

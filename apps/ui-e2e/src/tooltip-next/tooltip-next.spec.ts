@@ -16,7 +16,9 @@ test.describe('tooltip-next', () => {
 	});
 
 	for (const side of sides) {
-		test(`opens on the ${side} with its arrow pointing at the trigger`, async ({ page }) => {
+		test(`opens on the ${side} with its arrow pointing at the trigger [tt-4, tt-102, tt-107, tt-174, ngtt-1, ngtt-4, ngtt-14]`, async ({
+			page,
+		}) => {
 			const trigger = page.locator(`#${side}-trigger`);
 			const tooltip = page.locator(`#${side}-tooltip`);
 			await trigger.hover();
@@ -48,7 +50,9 @@ test.describe('tooltip-next', () => {
 		});
 	}
 
-	test('has no accessibility violations while open, and closes when the pointer leaves', async ({ page }) => {
+	test('has no accessibility violations while open, and closes when the pointer leaves [tt-6, ngtt-6]', async ({
+		page,
+	}) => {
 		await page.locator('#top-trigger').hover();
 		await expect(page.locator('#top-tooltip')).toBeVisible();
 		await checkA11y(page, undefined, a11yRules);
@@ -56,7 +60,9 @@ test.describe('tooltip-next', () => {
 		await expect(page.locator('#top-tooltip')).toHaveCount(0);
 	});
 
-	test('opens on keyboard focus and closes when the trigger is pressed', async ({ page }) => {
+	test('opens on keyboard focus and closes when the trigger is pressed [tt-7, tt-38, ngtt-5, ngtt-83]', async ({
+		page,
+	}) => {
 		await page.keyboard.press('Tab');
 		await expect(page.locator('#top-trigger')).toBeFocused();
 		await expect(page.locator('#top-tooltip')).toBeVisible();

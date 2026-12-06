@@ -74,7 +74,8 @@ jobs:
       - name: parity
         run: |
           node --test 'tools/parity/__tests__/*.test.mjs'
-          pnpm parity popover --check
+          pnpm parity --all --check
+          pnpm parity --map --check
 
   build:
     needs: [commitlint, format-and-lint]

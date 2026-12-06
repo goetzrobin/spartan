@@ -82,7 +82,7 @@ describe('BrnDialogService', () => {
 		return ref;
 	};
 
-	it('opens the component in a modal dialog that its title and description label', async () => {
+	it('opens the component in a modal dialog that its title and description label [ngdlg-4, ngdlg-32]', async () => {
 		openPicker();
 		await settled();
 
@@ -95,7 +95,7 @@ describe('BrnDialogService', () => {
 		expect(content?.contains(document.activeElement)).toBe(true);
 	});
 
-	it('gives the component its context and hands the result to closed$', async () => {
+	it('gives the component its context and hands the result to closed$ [ngdlg-14, ngdlg-47, ngdlg-48]', async () => {
 		openPicker();
 		await settled();
 
@@ -107,7 +107,7 @@ describe('BrnDialogService', () => {
 		expect(document.querySelector('[data-brn-dialog-host]')).toBeNull();
 	});
 
-	it('closes with a result through the close function on the context', async () => {
+	it('closes with a result through the close function on the context [ngdlg-15]', async () => {
 		openPicker();
 		await settled();
 
@@ -117,7 +117,7 @@ describe('BrnDialogService', () => {
 		expect(results).toEqual(['from context']);
 	});
 
-	it('closes with no result on Escape, on the close part and from the ref', async () => {
+	it('closes with no result on Escape, on the close part and from the ref [dlg-109, ngdlg-25]', async () => {
 		openPicker();
 		await settled();
 		await userEvent.keyboard('{Escape}');
@@ -137,7 +137,7 @@ describe('BrnDialogService', () => {
 		expect(dialog()).toBeNull();
 	});
 
-	it('gives focus back to the element that had it before the dialog opened', async () => {
+	it('gives focus back to the element that had it before the dialog opened [dlg-174]', async () => {
 		const fixture = TestBed.createComponent(Page);
 		await fixture.whenStable();
 		get('opener').focus();
@@ -151,7 +151,7 @@ describe('BrnDialogService', () => {
 		expect(document.activeElement).toBe(get('opener'));
 	});
 
-	it('opens a template with the context as its implicit value', async () => {
+	it('opens a template with the context as its implicit value [ngdlg-15]', async () => {
 		const fixture = TestBed.createComponent(Page);
 		await fixture.whenStable();
 
@@ -168,7 +168,7 @@ describe('BrnDialogService', () => {
 		expect(results).toEqual([true]);
 	});
 
-	it('opens a second dialog over the first and closes them one at a time', async () => {
+	it('opens a second dialog over the first and closes them one at a time [dlg-37]', async () => {
 		openPicker();
 		await settled();
 		const second = service.open(PickUser, { context: { users: ['linus'] }, contentClass: 'picker' });
