@@ -1,4 +1,3 @@
-import type { BooleanInput } from '@angular/cdk/coercion';
 import { booleanAttribute, computed, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
 import { BrnFieldControlDescribedBy } from '@spartan-ng/brain/field';
 import { injectBrnInputOtp } from './brn-input-otp.token';
@@ -43,8 +42,8 @@ export class BrnInputOtpInput {
 	public readonly inputStyles = input<string | undefined>(undefined);
 
 	/** Overrides the error state matcher and forceInvalid for aria-invalid. */
-	public readonly ariaInvalidInput = input<boolean | undefined, BooleanInput>(undefined, {
-		transform: (v: BooleanInput) => (v === '' || v === undefined ? undefined : booleanAttribute(v)),
+	public readonly ariaInvalidInput = input<boolean | undefined, unknown>(undefined, {
+		transform: (v: unknown) => (v === '' || v === undefined ? undefined : booleanAttribute(v)),
 		alias: 'aria-invalid',
 	});
 

@@ -19,7 +19,7 @@ export class BrnSelectContent {
 
 	protected readonly _selectWidth = this._select.triggerWidth;
 
-	private readonly _elementRef = inject(ElementRef<HTMLElement>);
+	private readonly _elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
 	private readonly _scrollUp = signal(false);
 

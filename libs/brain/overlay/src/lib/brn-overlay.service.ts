@@ -26,6 +26,7 @@ import { merge, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import type { BrnOverlayOptions } from './brn-overlay-options';
 import { BrnOverlayRef } from './brn-overlay-ref';
+import { restoreLostFocus } from './brn-overlay-restore-focus';
 import { getScrollContainers } from './brn-overlay-scroll-containers';
 import type { BrnOverlayDismissReason } from './brn-overlay-state';
 import { BRN_OVERLAY_DATA, injectBrnOverlayDefaultOptions } from './brn-overlay-token';
@@ -93,7 +94,7 @@ export class BrnOverlayService {
 			this._removeFromStack(overlayRef);
 		});
 		brnOverlayRef.closed$.subscribe(() => {
-			if (brnOverlayRef.restoreFocus) this._restoreFocus(elementToRestoreFocusTo);
+			if (brnOverlayRef.restoreFocus) restoreLostFocus(this._document, elementToRestoreFocusTo);
 		});
 
 		const contextOrData: BrnOverlayContext<OverlayContext> = {
@@ -205,27 +206,6 @@ export class BrnOverlayService {
 			},
 			{ injector: this._injector },
 		);
-	}
-
-	/**
-	 * Moves focus back to `element` if focus was lost (`body`, null or disconnected) while the
-	 * overlay closed. Focus that moved elsewhere on purpose is left alone.
-	 */
-	private _restoreFocus(element: Element | null): void {
-		const HTMLElementCtor = this._document.defaultView?.HTMLElement;
-		if (
-			!HTMLElementCtor ||
-			!(element instanceof HTMLElementCtor) ||
-			element === this._document.body ||
-			!element.isConnected
-		) {
-			return;
-		}
-
-		const activeElement = this._document.activeElement;
-		const shouldRestoreFocus = activeElement === this._document.body || !activeElement || !activeElement.isConnected;
-
-		if (shouldRestoreFocus) element.focus({ preventScroll: true });
 	}
 
 	private _firstTabbableElement(root: HTMLElement): HTMLElement | null {

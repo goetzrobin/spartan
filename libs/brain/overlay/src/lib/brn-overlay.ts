@@ -125,7 +125,6 @@ export class BrnOverlay<TResult = unknown, TContext extends Record<string, unkno
 		this._destroyRef.onDestroy(() => (this._destroyed = true));
 		this._destroyRef.onDestroy(() => {
 			const overlayRef = this._overlayRef();
-			// The sync effect may not have run yet, so pass the current input before closing.
 			overlayRef?.setRestoreFocus(this.restoreFocus());
 			overlayRef?.forceClose();
 		});
@@ -159,8 +158,6 @@ export class BrnOverlay<TResult = unknown, TContext extends Record<string, unkno
 		if (!this._content) return;
 
 		const currentRef = this._overlayRef();
-		// A ref in the 'closed' phase is already disposed (e.g. open() is called from a focus handler
-		// while focus is being restored on close), so open a new overlay instead of reopening it.
 		if (currentRef && currentRef.phase() !== 'closed') {
 			currentRef.reopen();
 			return;
@@ -259,7 +256,9 @@ export class BrnOverlay<TResult = unknown, TContext extends Record<string, unkno
 				if (!overlayRef) return;
 
 				const restoreFocus = this.restoreFocus();
-				untracked(() => overlayRef.setRestoreFocus(restoreFocus));
+				untracked(() => {
+					overlayRef.setRestoreFocus(restoreFocus);
+				});
 			},
 			{ injector: this._injector },
 		);

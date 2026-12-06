@@ -317,6 +317,13 @@
 			"args": ["date", "min", "max"]
 		},
 		{
+			"id": "calendar--range-multiple-months",
+			"route": "/test/calendar/range-multiple-months",
+			"source": "apps/ui-stories/stories/calendar.stories.ts",
+			"story": "RangeMultipleMonths",
+			"args": []
+		},
+		{
 			"id": "card--default",
 			"route": "/test/card/default",
 			"source": "apps/ui-stories/stories/card.stories.ts",
