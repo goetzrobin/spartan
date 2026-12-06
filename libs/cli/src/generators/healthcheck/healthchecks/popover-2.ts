@@ -76,6 +76,7 @@ export const POPOVER_ROWS_COVERED: string[] = [
 	...Object.values(SYMBOL_RENAMES),
 	...Object.values(SYMBOL_REPORTS),
 	'root-offset-x',
+	'root-restore-focus',
 	'root-state',
 	'root-state-changed',
 	'api-open',
@@ -136,6 +137,8 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 				}
 				if (name === 'offsetX' && kind !== 'output')
 					add('root-offset-x', attribute.start, raw, [rename(attribute, 'alignOffset')]);
+				if (name === 'restoreFocus' && kind !== 'output')
+					add('root-restore-focus', attribute.start, raw, [rename(attribute, 'finalFocus')]);
 				if (name === 'state' && kind === 'plain' && (value === 'open' || value === 'closed')) {
 					const text = `[open]="${value === 'open'}"`;
 					add('root-state', attribute.start, `${raw}="${value}"`, [

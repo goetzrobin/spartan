@@ -96,6 +96,18 @@ describe('popover 2.0 healthcheck', () => {
 		expect(await fix()).toContain(`(click)="pop.popover.open()"`);
 	});
 
+	it('renames restoreFocus to finalFocus, bound or not', async () => {
+		tree.write(
+			FILE,
+			`<brn-popover restoreFocus="false"></brn-popover><hlm-popover [restoreFocus]="keep"></hlm-popover>`,
+		);
+
+		const fixed = await fix();
+
+		expect(fixed).toContain('<brn-popover finalFocus="false">');
+		expect(fixed).toContain('<hlm-popover [finalFocus]="keep">');
+	});
+
 	it('reports what needs a decision and does not touch it', async () => {
 		const template = `
 			<brn-popover #pop [state]="state()" (stateChanged)="changed($event)" (closed)="done($event)" autoFocus="false" role="menu">

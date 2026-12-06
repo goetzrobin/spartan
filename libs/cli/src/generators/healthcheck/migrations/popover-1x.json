@@ -144,6 +144,15 @@
 			"step": "For autoFocus=\"false\" there is no switch. If focus must stay on the trigger, open the popover on hover, or raise it as a gap."
 		},
 		{
+			"id": "root-restore-focus",
+			"kind": "input",
+			"lib": "both",
+			"from": "restoreFocus",
+			"to": "finalFocus",
+			"by": "script",
+			"note": "Renamed. Both choose whether focus goes back to the trigger when the popover closes; finalFocus also takes an element or a function of the close reason."
+		},
+		{
 			"id": "root-role",
 			"kind": "input",
 			"lib": "brain",
