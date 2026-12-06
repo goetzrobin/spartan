@@ -41,7 +41,8 @@ export const BRN_POPOVER_SURFACE = new InjectionToken<BrnPopoverSurface>('BrnPop
 export const BRN_POPOVER_MODAL = new InjectionToken<boolean | 'trap-focus'>('BrnPopoverModal');
 
 export function brnModal(): boolean | 'trap-focus' {
-	return inject(BRN_POPOVER_MODAL, { optional: true }) ?? inject(BRN_POPOVER_SURFACE, { optional: true }) !== null;
+	const own = { optional: true, self: true } as const;
+	return inject(BRN_POPOVER_MODAL, own) ?? inject(BRN_POPOVER_SURFACE, own) !== null;
 }
 
 export class BrnPopoverPositioning {
@@ -62,7 +63,7 @@ export class BrnPopoverPositioning {
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
-		const surface = injector.get(BRN_POPOVER_SURFACE, null) !== null;
+		const surface = injector.get(BRN_POPOVER_SURFACE, null, { self: true }) !== null;
 		afterRenderEffect(
 			{
 				write: (onCleanup) => {
