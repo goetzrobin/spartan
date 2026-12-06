@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnHoverCardImports, createBrnHoverCardHandle } from '../index';
-import { find, get, isOpen, moveOver, pointer, settle } from './brn-hover-card-test-helpers';
+import { find, get, isOpen, moveOver, parkRealPointer, pointer, settle } from './brn-hover-card-test-helpers';
 
 @Component({
 	imports: [BrnHoverCardImports],
@@ -108,6 +108,8 @@ class LoneTriggerHost {}
 class LoneContentHost {}
 
 describe('BrnHoverCard parts', () => {
+	beforeEach(parkRealPointer);
+
 	let fixture: ComponentFixture<unknown>;
 
 	afterEach(() => {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnHoverCardImports } from '../index';
-import { find, get, isOpen, pointer, settle } from './brn-hover-card-test-helpers';
+import { find, get, isOpen, parkRealPointer, pointer, settle } from './brn-hover-card-test-helpers';
 
 @Component({
 	imports: [BrnHoverCardImports],
@@ -24,6 +24,8 @@ import { find, get, isOpen, pointer, settle } from './brn-hover-card-test-helper
 class Host {}
 
 describe('BrnHoverCard and focus', () => {
+	beforeEach(parkRealPointer);
+
 	let fixture: ComponentFixture<Host>;
 
 	beforeEach(async () => {
