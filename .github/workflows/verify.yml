@@ -165,7 +165,7 @@ jobs:
       - name: Build the proof
         run: |
           RESULTS=$(ls dist/.playwright/ui-e2e/results-*.json | paste -sd, -)
-          node tools/verify/proof.mjs --results "$RESULTS"
+          node tools/verify/proof.mjs --results "$RESULTS" --sheets changed
           decide() {
             node tools/verify/decision.mjs --results "$RESULTS" --baseline-dir proof/baseline \
               --save-screenshots proof/own --changed-dir proof/changed --image-base __IMAGES__ \
@@ -176,6 +176,7 @@ jobs:
           if [ -e proof/need-converter ]; then
             sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
             decide
+            node tools/verify/proof.mjs --results "$RESULTS" --sheets changed
           fi
       - name: Upload the proof
         id: upload

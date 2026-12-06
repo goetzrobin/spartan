@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFrameSheets } from './lib/framesheet.mjs';
 import { comparePng } from './lib/png.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DEFAULT_DIR = path.join(ROOT, 'dist/.playwright/ui-e2e');
 const EMBED_LIMIT = 40 * 1024 * 1024;
 const MIN_CHANGED_PIXELS = 25;
+const SHEETS_FOR_EVERY_TEST_UP_TO = 150;
 
 function option(name, fallback) {
 	const index = process.argv.indexOf(name);
@@ -165,6 +168,37 @@ export function buildMarkdown(run, baseline) {
 	return lines.join('\n');
 }
 
+export function sheetId(test) {
+	return createHash('sha256').update(test.key).digest('hex').slice(0, 16);
+}
+
+export function wantsSheets(mode, tests, test, change) {
+	if (mode === 'none') return false;
+	const every = mode === 'all' || (mode !== 'changed' && tests.length <= SHEETS_FOR_EVERY_TEST_UP_TO);
+	return every || test.status === 'failed' || (change !== null && change !== 'unchanged');
+}
+
+export function writeSheets(outDir, run, baseline, mode) {
+	const before = new Map((baseline?.tests ?? []).map((test) => [test.key, test]));
+	const directory = path.join(outDir, 'sheets');
+	let written = 0;
+	const make = (test, name) => {
+		if (!test?.video || !existsSync(test.video)) return true;
+		const made = writeFrameSheets(test.video, directory, name);
+		if (made.missing) return false;
+		test.sheets = made.files.map((file) => path.relative(outDir, file).split(path.sep).join('/'));
+		test.frames = { total: made.total, shown: made.shown.length };
+		written += made.files.length;
+		return true;
+	};
+	for (const test of run.tests) {
+		const change = baseline ? compare(test, before.get(test.key)) : null;
+		if (!wantsSheets(mode, run.tests, test, change)) continue;
+		if (!make(test, sheetId(test)) || !make(before.get(test.key), `${sheetId(test)}.base`)) return 'missing';
+	}
+	return written;
+}
+
 export function buildHtml(run, baseline) {
 	const before = new Map((baseline?.tests ?? []).map((test) => [test.key, test]));
 	const videoFiles = [...run.tests, ...(baseline?.tests ?? [])]
@@ -184,7 +218,16 @@ export function buildHtml(run, baseline) {
 			test.screenshot && existsSync(test.screenshot)
 				? `<img alt="Final screenshot" loading="lazy" src="${dataUri(test.screenshot, 'image/png')}">`
 				: '';
-		return `<figure><figcaption>${label}</figcaption>${video}${shot}</figure>`;
+		const sheets = (test.sheets ?? [])
+			.map(
+				(file, index) =>
+					`<a href="${escapeHtml(file)}"><img alt="Frame sheet ${index + 1}" loading="lazy" src="${escapeHtml(file)}"></a>`,
+			)
+			.join('');
+		const frames = test.frames
+			? `<p class="none">${test.frames.shown} of ${test.frames.total} frames shown; a frame that looks like the one before it is left off.</p>`
+			: '';
+		return `<figure class="${sheets ? 'wide' : ''}"><figcaption>${label}</figcaption>${sheets}${frames}${video}${shot}</figure>`;
 	};
 
 	const sections = groupByComponent(run.tests)
@@ -239,12 +282,12 @@ export function buildHtml(run, baseline) {
 	.where, .a11y, figcaption, .none { color: var(--muted); font-size: 13px; margin: 2px 0; }
 	pre { background: rgba(127,127,127,.12); border-radius: 6px; font-size: 12px; overflow: auto; padding: 10px; }
 	.media { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 10px; }
-	figure { margin: 0; } video, img { border: 1px solid var(--line); border-radius: 6px; display: block; margin-top: 6px; max-width: 100%; }
+	figure { margin: 0; } figure.wide { grid-column: 1 / -1; } video, img { border: 1px solid var(--line); border-radius: 6px; display: block; margin-top: 6px; max-width: 100%; }
 </style>
 </head>
 <body>
 <h1>Verification proof</h1>
-<p class="totals">${totals.passed} passed, ${totals.failed} failed, ${totals.skipped} skipped${baseline ? ' · compared with the base commit' : ''}. Each test shows its recording first and its final screenshot below it.</p>
+<p class="totals">${totals.passed} passed, ${totals.failed} failed, ${totals.skipped} skipped${baseline ? ' · compared with the base commit' : ''}. Each test shows its frame sheets (numbered frames of the recording), then the recording and the final screenshot.</p>
 ${sections}
 </body>
 </html>
@@ -264,6 +307,14 @@ function main() {
 	const run = { tests: runs.flatMap((item) => item.tests), stats: runs[0].stats };
 	const baseline = baselineFile ? readRun(baselineFile) : null;
 	mkdirSync(outDir, { recursive: true });
+	const sheetsIndex = process.argv.indexOf('--sheets');
+	const sheets = writeSheets(
+		outDir,
+		run,
+		baseline,
+		sheetsIndex > -1 ? process.argv[sheetsIndex + 1] : (process.env['VERIFY_SHEETS'] ?? 'auto'),
+	);
+	if (sheets === 'missing') console.log('No frame sheets: ffmpeg is not installed.');
 	writeFileSync(path.join(outDir, 'proof.md'), buildMarkdown(run, baseline));
 	writeFileSync(path.join(outDir, 'index.html'), buildHtml(run, baseline));
 	console.log(`Proof for ${run.tests.length} tests written to ${path.relative(ROOT, outDir)}`);
