@@ -26,6 +26,10 @@ work, with `baseline.json` next to it and the tests in `libs/brain/<dir>/src`, `
 `apps/ui-e2e/src/<dir>`. Nothing is registered in the tool. `--all` runs every inventory, so
 `pnpm parity --all --check` is what CI runs and `pnpm parity --all --update` records every baseline.
 
+Tests that live under another name are added with `parity/specs.json`, a list of directories from the
+repo root. The menu has one: its styled form and its browser tests are the dropdown menu's
+(`libs/helm/dropdown-menu-next/src`, `apps/ui-e2e/src/dropdown-menu-next`).
+
 The note in brackets after a title holds the layers and, after a semicolon, one status:
 
 | Note                                       | Counts as                                                     |

@@ -200,6 +200,24 @@ describe('parity scoreboard', () => {
 		]);
 	});
 
+	it('adds the test directories listed in parity/specs.json', () => {
+		const root = mkdtempSync(path.join(tmpdir(), 'parity-'));
+		try {
+			const parity = path.join(root, 'libs/brain/menu-next/parity');
+			mkdirSync(parity, { recursive: true });
+			writeFileSync(path.join(parity, 'menu-traces.md'), '');
+			writeFileSync(path.join(parity, 'specs.json'), '["apps/ui-e2e/src/dropdown-menu-next"]');
+			assert.deepEqual(discoverComponents(root).menu.specs, [
+				'libs/brain/menu-next/src',
+				'libs/helm/menu-next/src',
+				'apps/ui-e2e/src/menu-next',
+				'apps/ui-e2e/src/dropdown-menu-next',
+			]);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
 	it('finds an inventory by its traces file and ignores a primitive that has none', () => {
 		const root = mkdtempSync(path.join(tmpdir(), 'parity-'));
 		try {

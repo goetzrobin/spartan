@@ -35,11 +35,17 @@ export function discoverComponents(root = ROOT) {
 			components[file.slice(0, -TRACES_SUFFIX.length)] = {
 				traces: `libs/brain/${dir}/parity/${file}`,
 				baseline: `libs/brain/${dir}/parity/baseline.json`,
-				specs: [`libs/brain/${dir}/src`, `libs/helm/${dir}/src`, `apps/ui-e2e/src/${dir}`],
+				specs: [`libs/brain/${dir}/src`, `libs/helm/${dir}/src`, `apps/ui-e2e/src/${dir}`, ...extraSpecs(parity)],
 			};
 		}
 	}
 	return components;
+}
+
+/** More test directories for the inventories of one folder, listed in `parity/specs.json`. */
+function extraSpecs(parity) {
+	const file = path.join(parity, 'specs.json');
+	return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
 }
 
 function statusOf(note, inScope) {

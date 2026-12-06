@@ -6,9 +6,26 @@
 	{ "step": 3, "primitive": "Alert dialog", "state": "not started" },
 	{ "step": 3, "primitive": "Sheet", "state": "not started" },
 	{ "step": 3, "primitive": "Drawer", "state": "not started", "thirdParty": "vaul" },
-	{ "step": 4, "primitive": "Menu base", "state": "not started" },
-	{ "step": 5, "primitive": "Dropdown menu", "state": "not started" },
-	{ "step": 6, "primitive": "Context menu", "state": "not started" },
+	{
+		"step": 4,
+		"primitive": "Menu base",
+		"state": "on the engine",
+		"inventory": "menu",
+		"notes": "No filterable menu, detached triggers or hover-opened root yet."
+	},
+	{
+		"step": 5,
+		"primitive": "Dropdown menu",
+		"state": "on the engine",
+		"notes": "No inventory of its own: it is the menu with a button trigger and is scored under Menu base."
+	},
+	{
+		"step": 6,
+		"primitive": "Context menu",
+		"state": "on the engine",
+		"inventory": "context-menu",
+		"notes": "Tests for what is inside the menu are scored under Menu base."
+	},
 	{ "step": 7, "primitive": "Menubar", "state": "not started" },
 	{ "step": 7, "primitive": "Navigation menu", "state": "not started" },
 	{ "step": 8, "primitive": "Select", "state": "not started" },
