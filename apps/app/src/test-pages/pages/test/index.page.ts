@@ -256,6 +256,26 @@ export const routeMeta: RouteMeta = {
 				</section>
 
 				<section class="space-y-2">
+					<h2 class="text-lg font-semibold">context-menu-next</h2>
+					<ul class="list-disc space-y-1 pl-6">
+						<li>
+							<a class="underline" href="/test/context-menu-next/checkbox-and-radio">
+								context-menu-next--checkbox-and-radio
+							</a>
+						</li>
+						<li><a class="underline" href="/test/context-menu-next/default">context-menu-next--default</a></li>
+						<li><a class="underline" href="/test/context-menu-next/in-dialog">context-menu-next--in-dialog</a></li>
+						<li>
+							<a class="underline" href="/test/context-menu-next/nested-submenus">context-menu-next--nested-submenus</a>
+						</li>
+						<li>
+							<a class="underline" href="/test/context-menu-next/right-to-left">context-menu-next--right-to-left</a>
+						</li>
+						<li><a class="underline" href="/test/context-menu-next/submenu">context-menu-next--submenu</a></li>
+					</ul>
+				</section>
+
+				<section class="space-y-2">
 					<h2 class="text-lg font-semibold">date-picker</h2>
 					<ul class="list-disc space-y-1 pl-6">
 						<li><a class="underline" href="/test/date-picker/default">date-picker--default</a></li>
@@ -347,6 +367,28 @@ export const routeMeta: RouteMeta = {
 						<li><a class="underline" href="/test/dropdown-menu/default">dropdown-menu--default</a></li>
 						<li><a class="underline" href="/test/dropdown-menu/stateful">dropdown-menu--stateful</a></li>
 						<li><a class="underline" href="/test/dropdown-menu/submenu">dropdown-menu--submenu</a></li>
+					</ul>
+				</section>
+
+				<section class="space-y-2">
+					<h2 class="text-lg font-semibold">dropdown-menu-next</h2>
+					<ul class="list-disc space-y-1 pl-6">
+						<li>
+							<a class="underline" href="/test/dropdown-menu-next/checkbox-and-radio">
+								dropdown-menu-next--checkbox-and-radio
+							</a>
+						</li>
+						<li><a class="underline" href="/test/dropdown-menu-next/default">dropdown-menu-next--default</a></li>
+						<li><a class="underline" href="/test/dropdown-menu-next/in-dialog">dropdown-menu-next--in-dialog</a></li>
+						<li>
+							<a class="underline" href="/test/dropdown-menu-next/nested-submenus">
+								dropdown-menu-next--nested-submenus
+							</a>
+						</li>
+						<li>
+							<a class="underline" href="/test/dropdown-menu-next/right-to-left">dropdown-menu-next--right-to-left</a>
+						</li>
+						<li><a class="underline" href="/test/dropdown-menu-next/submenu">dropdown-menu-next--submenu</a></li>
 					</ul>
 				</section>
 

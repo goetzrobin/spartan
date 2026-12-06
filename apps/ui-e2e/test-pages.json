@@ -555,6 +555,48 @@
 			"args": ["sideOffset"]
 		},
 		{
+			"id": "context-menu-next--checkbox-and-radio",
+			"route": "/test/context-menu-next/checkbox-and-radio",
+			"source": "apps/ui-stories/stories/context-menu-next.stories.ts",
+			"story": "CheckboxAndRadio",
+			"args": []
+		},
+		{
+			"id": "context-menu-next--default",
+			"route": "/test/context-menu-next/default",
+			"source": "apps/ui-stories/stories/context-menu-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "context-menu-next--in-dialog",
+			"route": "/test/context-menu-next/in-dialog",
+			"source": "apps/ui-stories/stories/context-menu-next.stories.ts",
+			"story": "InDialog",
+			"args": []
+		},
+		{
+			"id": "context-menu-next--nested-submenus",
+			"route": "/test/context-menu-next/nested-submenus",
+			"source": "apps/ui-stories/stories/context-menu-next.stories.ts",
+			"story": "NestedSubmenus",
+			"args": []
+		},
+		{
+			"id": "context-menu-next--right-to-left",
+			"route": "/test/context-menu-next/right-to-left",
+			"source": "apps/ui-stories/stories/context-menu-next.stories.ts",
+			"story": "RightToLeft",
+			"args": []
+		},
+		{
+			"id": "context-menu-next--submenu",
+			"route": "/test/context-menu-next/submenu",
+			"source": "apps/ui-stories/stories/context-menu-next.stories.ts",
+			"story": "Submenu",
+			"args": []
+		},
+		{
 			"id": "date-picker--default",
 			"route": "/test/date-picker/default",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
@@ -728,6 +770,48 @@
 			"source": "apps/ui-stories/stories/dropdown-menu.stories.ts",
 			"story": "Submenu",
 			"args": ["sideOffset"]
+		},
+		{
+			"id": "dropdown-menu-next--checkbox-and-radio",
+			"route": "/test/dropdown-menu-next/checkbox-and-radio",
+			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
+			"story": "CheckboxAndRadio",
+			"args": []
+		},
+		{
+			"id": "dropdown-menu-next--default",
+			"route": "/test/dropdown-menu-next/default",
+			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "dropdown-menu-next--in-dialog",
+			"route": "/test/dropdown-menu-next/in-dialog",
+			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
+			"story": "InDialog",
+			"args": []
+		},
+		{
+			"id": "dropdown-menu-next--nested-submenus",
+			"route": "/test/dropdown-menu-next/nested-submenus",
+			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
+			"story": "NestedSubmenus",
+			"args": []
+		},
+		{
+			"id": "dropdown-menu-next--right-to-left",
+			"route": "/test/dropdown-menu-next/right-to-left",
+			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
+			"story": "RightToLeft",
+			"args": []
+		},
+		{
+			"id": "dropdown-menu-next--submenu",
+			"route": "/test/dropdown-menu-next/submenu",
+			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
+			"story": "Submenu",
+			"args": []
 		},
 		{
 			"id": "empty--custom-layout",

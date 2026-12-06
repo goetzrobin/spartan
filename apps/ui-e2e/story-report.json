@@ -191,6 +191,19 @@
 			"pages": ["context-menu--default"],
 			"skipped": []
 		},
+		"context-menu-next": {
+			"source": "apps/ui-stories/stories/context-menu-next.stories.ts",
+			"title": "context-menu-next",
+			"pages": [
+				"context-menu-next--default",
+				"context-menu-next--checkbox-and-radio",
+				"context-menu-next--submenu",
+				"context-menu-next--nested-submenus",
+				"context-menu-next--right-to-left",
+				"context-menu-next--in-dialog"
+			],
+			"skipped": []
+		},
 		"date-picker": {
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"title": "date-picker",
@@ -249,6 +262,19 @@
 			"source": "apps/ui-stories/stories/dropdown-menu.stories.ts",
 			"title": "dropdown-menu",
 			"pages": ["dropdown-menu--default", "dropdown-menu--stateful", "dropdown-menu--submenu"],
+			"skipped": []
+		},
+		"dropdown-menu-next": {
+			"source": "apps/ui-stories/stories/dropdown-menu-next.stories.ts",
+			"title": "dropdown-menu-next",
+			"pages": [
+				"dropdown-menu-next--default",
+				"dropdown-menu-next--checkbox-and-radio",
+				"dropdown-menu-next--submenu",
+				"dropdown-menu-next--nested-submenus",
+				"dropdown-menu-next--right-to-left",
+				"dropdown-menu-next--in-dialog"
+			],
 			"skipped": []
 		},
 		"empty": {
@@ -671,5 +697,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 71, "pages": 290, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 73, "pages": 302, "skippedStories": 0, "skippedFiles": 0 }
 }
