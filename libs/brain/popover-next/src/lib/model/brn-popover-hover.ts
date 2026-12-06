@@ -7,6 +7,7 @@ import type {
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverInput,
+	BrnPopoverOwner,
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnTriggerId,
@@ -243,6 +244,30 @@ export function hoverWhileOpen(
 	}
 }
 
+function pressWhileLeaving(
+	state: OpenState,
+	returnsTo: BrnLeavingReturn,
+	input: BrnPopoverInput,
+	close: BrnPopoverStep,
+): BrnPopoverStep {
+	switch (returnsTo) {
+		case 'following': {
+			return stick(state, input, 'early-click');
+		}
+		case 'pinned-by-program': {
+			const trigger = ownerTrigger(state.owner);
+			if (trigger === null) return close;
+			const owner: BrnPopoverOwner = { kind: 'trigger', trigger, input };
+			return step(
+				{ ...state, owner, mode: pinned('trigger-press') },
+				cancelClose,
+				{ type: 'cancel-timer', timer: 'patient-click' },
+				...pinCommands(state.modality, owner, input),
+			);
+		}
+	}
+}
+
 export function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, input: BrnPopoverInput): BrnPopoverStep {
 	const close = requestClose(state, 'trigger-press', 'final', context);
 	switch (state.mode.kind) {
@@ -251,9 +276,11 @@ export function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, in
 		}
 		case 'hovering': {
 			switch (state.mode.phase) {
-				case 'impatient':
-				case 'leaving': {
+				case 'impatient': {
 					return stick(state, input, 'early-click');
+				}
+				case 'leaving': {
+					return pressWhileLeaving(state, state.mode.returnsTo, input, close);
 				}
 				case 'patient': {
 					return close;
