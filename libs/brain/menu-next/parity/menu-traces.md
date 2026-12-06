@@ -45,8 +45,8 @@ A family (`describe.for`, `it.each`) is one line.
 7. `menu-7` **keeps focus in the popup when a screen reader press moves it to another trigger** (browser; gap)
    Missing: a click with `detail === 0` and no key event, as screen readers send.
 
-8. `menu-8` **warns that nested menus ignore the modal prop** (browser; gap)
-   Missing: no menu test for this yet.
+8. `menu-8` **warns that nested menus ignore the modal prop** (browser; not applicable)
+   Not applicable: `brnSubmenu` has no `modal` input, so a nested menu with a modal setting cannot be written; there is nothing to warn about.
 
 ### contained and detached triggers
 
@@ -76,8 +76,8 @@ A family (`describe.for`, `it.each`) is one line.
     brain: "highlights the item that starts with the typed text".
 18. `menu-18` **skips items hidden with CSS in text navigation** (browser; covered)
     brain: "does not find an item hidden with CSS by typing, and stays put when nothing matches".
-19. `menu-19` **skips natively disabled items in text navigation** (browser; gap)
-    Missing: no menu test for this yet.
+19. `menu-19` **skips natively disabled items in text navigation** (browser; not applicable)
+    Not applicable: `brnMenuItem` takes `disabled` as an input and clears the native attribute, so an item is never natively disabled (see "can highlight a disabled item that is a native button").
 20. `menu-20` **changes the highlighted item using text navigation on label prop** (browser; covered)
     brain: "uses the label input instead of the text".
 21. `menu-21` **skips the non-stringifiable items** (unit; covered)
@@ -194,10 +194,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### contained and detached triggers › scroll locking › touch scroll lock
 
-63. `menu-63` **should apply scroll lock when a touch-opened popup $name covers the viewport width** (browser; gap)
-    Missing: no menu test for this yet.
-64. `menu-64` **should not apply scroll lock when a touch-opened popup $name is narrower than the viewport** (browser; gap)
-    Missing: no menu test for this yet.
+63. `menu-63` **should apply scroll lock when a touch-opened popup $name covers the viewport width** (browser; shared popover:root-65-66)
+    The menu is a modal popover; the trigger passes the touch input and the engine's page block decides the scroll lock.
+64. `menu-64` **should not apply scroll lock when a touch-opened popup $name is narrower than the viewport** (browser; shared popover:root-67-68)
+    The menu is a modal popover; the trigger passes the touch input and the engine's page block decides the scroll lock.
 
 ### contained and detached triggers › prop: actionsRef
 
@@ -218,8 +218,8 @@ A family (`describe.for`, `it.each`) is one line.
     Missing: no menu test for this yet.
 71. `menu-71` **scopes submenu safePolygon pointer events to the parent menu with keepMounted portal** (browser; gap)
     Missing: no menu test for this yet.
-72. `menu-72` **should not close when submenu is hovered after root menu is hovered** (browser; gap)
-    Missing: no menu test for this yet.
+72. `menu-72` **should not close when submenu is hovered after root menu is hovered** (browser; missing feature)
+    The root opens on hover (`openOnHover` on the trigger); no `openOnHover` on the root menu trigger yet.
 73. `menu-73` **keeps the parent submenu open after a third-level submenu closes due to sibling hover** (browser; covered)
     submenu: "closes a third level on a sibling hover and keeps the second level open".
 
@@ -331,8 +331,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### submenu parent store subscription
 
-107. `menu-107` **releases the subscriptions a submenu adds to its parent store when it unmounts** (browser; missing feature)
-     The menu opens on click, not on mousedown, so there is no press, drag, release selection.
+107. `menu-107` **releases the subscriptions a submenu adds to its parent store when it unmounts** (browser; not applicable)
+     Not applicable: counts the listeners a submenu adds to Base UI's parent `MenuStore`; a spartan submenu has no store and detaches through `DestroyRef` (as menu-704).
 
 ### sibling submenus
 
@@ -401,8 +401,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuCheckboxItem.test.tsx
 
-1. `menu-133` **perf: does not rerender menu items unnecessarily** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-133` **perf: does not rerender menu items unnecessarily** (browser; not applicable)
+   Not applicable: counts React renders of the items; Angular directives have no render function to count (as menu-703).
 
 ### state management
 
@@ -1106,10 +1106,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: render
 
-10. `menu-394` **labels the group with the id of the render element** (browser; gap)
-    Missing: no menu test for this yet.
-11. `menu-395` **does not reference a missing id when the render element removes it** (browser; gap)
-    Missing: no menu test for this yet.
+10. `menu-394` **labels the group with the id of the render element** (browser; not applicable)
+    Not applicable: the label's element comes from a React `render` prop. The Angular label is its own host element; a consumer id on it is menu-389.
+11. `menu-395` **does not reference a missing id when the render element removes it** (browser; not applicable)
+    Not applicable: a React `render` element that drops the id; an Angular host element keeps the id the directive binds (as dlg-196).
 
 ## MenuGroup.test.tsx
 
@@ -1130,8 +1130,8 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: no menu test for this yet.
 6. `menu-402` **allows onMouseDown to call preventBaseUIHandler** (browser; gap)
    Missing: no menu test for this yet.
-7. `menu-403` **perf: does not rerender menu items unnecessarily** (browser; gap)
-   Missing: no menu test for this yet.
+7. `menu-403` **perf: does not rerender menu items unnecessarily** (browser; not applicable)
+   Not applicable: counts React renders of the items; Angular directives have no render function to count (as menu-703).
 
 ### prop: closeOnClick
 
@@ -1144,8 +1144,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 10. `menu-406` **can be focused but not interacted with when disabled** (browser; covered)
     brain: "can highlight a disabled item but not activate it".
-11. `menu-407` **skips a natively disabled item during keyboard navigation** (browser; gap)
-    Missing: no menu test for this yet.
+11. `menu-407` **skips a natively disabled item during keyboard navigation** (browser; not applicable)
+    Not applicable: `brnMenuItem` takes `disabled` as an input and clears the native attribute, so an item is never natively disabled (see "can highlight a disabled item that is a native button").
 
 ## MenuLinkItem.test.tsx
 
@@ -1389,8 +1389,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-491` **throws when rendered outside Menu.RadioGroup** (browser; gap)
    Missing: no menu test for this yet.
-2. `menu-492` **perf: does not rerender menu items unnecessarily** (browser; gap)
-   Missing: no menu test for this yet.
+2. `menu-492` **perf: does not rerender menu items unnecessarily** (browser; not applicable)
+   Not applicable: counts React renders of the items; Angular directives have no render function to count (as menu-703).
 
 ### state management
 
@@ -1518,10 +1518,10 @@ A family (`describe.for`, `it.each`) is one line.
     Missing: no menu test for this yet.
 12. `menu-536` **does not open on hover when disabled** (browser; covered)
     submenu: "does not open from a disabled trigger".
-13. `menu-537` **should warn when a disabled element is detected via render prop with JSX element** (browser; gap)
-    Missing: no menu test for this yet.
-14. `menu-538` **warns without an owner stack when React cannot provide one** (browser; gap)
-    Missing: no menu test for this yet.
+13. `menu-537` **should warn when a disabled element is detected via render prop with JSX element** (browser; not applicable)
+    Not applicable: warns about a disabled JSX element passed through the React `render` prop.
+14. `menu-538` **warns without an owner stack when React cannot provide one** (browser; not applicable)
+    Not applicable: about React's owner stack in a development warning.
 
 ## MenuSubmenuTrigger.voiceOver.test.tsx
 
@@ -1601,8 +1601,8 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 ### IME dismissal
 
 1. `menu-561` **dismisses after a composition is dropped without compositionend** (tree; shared conformance-1)
-2. `menu-562` **preserves the popup for an IME Escape identified by $name** (browser; gap)
-   Missing: no menu test for this yet.
+2. `menu-562` **preserves the popup for an IME Escape identified by $name** (browser; shared popover:conformance-2-3)
+   Escape is the popover engine's: the menu content does not handle it, and the engine reads `isComposing` and keyCode 229.
 
 ### controlled mode
 
@@ -1619,8 +1619,8 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 
 ### prop: onOpenChange
 
-8. `menu-568` **is called with the new open state and the change details** (browser; gap)
-   Missing: no menu test for this yet.
+8. `menu-568` **is called with the new open state and the change details** (browser; shared popover:conformance-9)
+   `openChange` and `openChangeDetails` are the outputs of the popover the menu hosts.
 9. `menu-569` **keeps the popup closed when the open change is canceled** (browser; gap)
    Missing: no menu test for this yet.
 10. `menu-570` **is not called when the `close` action is called while closed** (model; shared conformance-11)
@@ -1642,10 +1642,10 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 
 ### trigger DOM node
 
-20. `menu-580` **keeps the same node from the first commit through open and close** (browser; gap)
-    Missing: no menu test for this yet.
-21. `menu-581` **keeps the same node when the `id` prop changes** (browser; gap)
-    Missing: no menu test for this yet.
+20. `menu-580` **keeps the same node from the first commit through open and close** (browser; not applicable)
+    Not applicable: React replacing the trigger's DOM node between renders; a directive cannot replace its host element (as dlg-207).
+21. `menu-581` **keeps the same node when the `id` prop changes** (browser; not applicable)
+    Not applicable: React replacing the trigger's DOM node between renders; a directive cannot replace its host element (as dlg-208).
 
 ### trigger DOM node › ARIA attributes
 
@@ -1662,18 +1662,18 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 
 ### prop: onOpenChangeComplete
 
-27. `menu-587` **is not called on mount when closed** (browser; gap)
-    Missing: no menu test for this yet.
+27. `menu-587` **is not called on mount when closed** (browser; shared popover:conformance-24)
+    `openChangeComplete` is the output of the popover the menu hosts; the menu content registers through the same parts.
 28. `menu-588` **is called on open when there is no enter animation** (browser; gap)
     Missing: no menu test for this yet.
 29. `menu-589` **is called on close when there is no exit animation** (browser; gap)
     Missing: no menu test for this yet.
 30. `menu-590` **is not called on close when onOpenChange prevents unmounting after an await** (browser; missing feature)
     Needs `preventUnmountOnClose()`.
-31. `menu-591` **is called on open once the enter animation finishes** (browser; gap)
-    Missing: no menu test for this yet.
-32. `menu-592` **is called on close once the exit animation finishes** (browser; gap)
-    Missing: no menu test for this yet.
+31. `menu-591` **is called on open once the enter animation finishes** (browser; shared popover:conformance-28)
+    `openChangeComplete` is the output of the popover the menu hosts; the menu content registers through the same parts.
+32. `menu-592` **is called on close once the exit animation finishes** (browser; shared popover:conformance-29)
+    `openChangeComplete` is the output of the popover the menu hosts; the menu content registers through the same parts.
 
 ### animations
 
@@ -1687,14 +1687,14 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
 
 ### pointer
 
-1. `menu-595` **highlights and focuses the hovered item** (browser; missing feature)
-   No `openOnHover` on the root menu trigger yet.
+1. `menu-595` **highlights and focuses the hovered item** (browser; covered)
+   brain: "highlights the item under the pointer and clears it when the pointer leaves the menu".
 2. `menu-596` **clears the highlight when the pointer leaves the list without leaving focus on an item** (browser; covered)
    brain: "highlights the item under the pointer and clears it when the pointer leaves the menu".
-3. `menu-597` **continues keyboard navigation from the hovered item** (browser; missing feature)
-   No `openOnHover` on the root menu trigger yet.
-4. `menu-598` **activates the hovered item with Enter** (browser; missing feature)
-   No `openOnHover` on the root menu trigger yet.
+3. `menu-597` **continues keyboard navigation from the hovered item** (browser; covered)
+   brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
+4. `menu-598` **activates the hovered item with Enter** (browser; gap)
+   Missing: no menu test for this yet. Hovers an item of a menu opened by a click; no `openOnHover` needed.
 5. `menu-599` **lets the pointer take the highlight back after keyboard navigation** (browser; covered)
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
 6. `menu-600` **keeps the highlight when a touch scroll starts on the highlighted item** (browser; gap)
@@ -1709,8 +1709,8 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
     brain: "ignores a right click on the trigger and on an item".
 11. `menu-605` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; gap)
     Missing: no menu test for this yet.
-12. `menu-606` **does not scroll the list when hovering a partially visible item at either edge** (browser; missing feature)
-    No `openOnHover` on the root menu trigger yet.
+12. `menu-606` **does not scroll the list when hovering a partially visible item at either edge** (browser; gap)
+    Missing: no menu test for this yet. Hovers an item of a menu opened by a click; no `openOnHover` needed.
 
 ### opening
 
@@ -1728,12 +1728,12 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
     Missing: no menu test for this yet.
 19. `menu-613` **starts fresh when reopened after Escape** (browser; covered)
     brain: "starts without a highlight when the pointer reopens it after Escape, and is removed while closed".
-20. `menu-614` **opens on the selected item with %s** (browser; gap)
-    Missing: no menu test for this yet.
-21. `menu-615` **marks only the selected item as selected** (browser; gap)
-    Missing: no menu test for this yet.
-22. `menu-616` **reveals and highlights the selected item when opening** (browser; gap)
-    Missing: no menu test for this yet.
+20. `menu-614` **opens on the selected item with %s** (browser; not applicable)
+    Not applicable: popupListConformanceTests runs this only for selectable lists; Base UI's menu calls it without `selectable`, so it never runs for a menu.
+21. `menu-615` **marks only the selected item as selected** (browser; not applicable)
+    Not applicable: popupListConformanceTests runs this only for selectable lists; Base UI's menu calls it without `selectable`, so it never runs for a menu.
+22. `menu-616` **reveals and highlights the selected item when opening** (browser; not applicable)
+    Not applicable: popupListConformanceTests runs this only for selectable lists; Base UI's menu calls it without `selectable`, so it never runs for a menu.
 
 ### keyboard
 
@@ -2043,8 +2043,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ### Menu moving anchor
 
-5. `ngmenu-28` **should move an open menu to the new anchor** (browser; gap)
-   Missing: no menu test for this yet.
+5. `ngmenu-28` **should move an open menu to the new anchor** (browser; shared popover:ngp-39)
+   `anchor` is an input of the popover the menu hosts; the engine moves an open popup to a newly bound anchor.
 6. `ngmenu-29` **should treat the new anchor as inside once it is bound** (browser; gap)
    Missing: no menu test for this yet.
 7. `ngmenu-30` **should treat the previous anchor as outside once the anchor moves** (browser; gap)
@@ -2054,10 +2054,10 @@ Called from MenuFilterRoot.test.tsx.
 
 ### Menu anchor element
 
-9. `ngmenu-32` **should position the menu against the anchor element when provided** (browser; gap)
-   Missing: no menu test for this yet.
-10. `ngmenu-33` **should fall back to the trigger element when the anchor is null** (browser; gap)
-    Missing: no menu test for this yet.
+9. `ngmenu-32` **should position the menu against the anchor element when provided** (browser; shared popover:ngp-37)
+   `anchor` is an input of the popover the menu hosts; positioning is the engine's.
+10. `ngmenu-33` **should fall back to the trigger element when the anchor is null** (browser; shared popover:ngp-38)
+    `anchor` is an input of the popover the menu hosts; positioning is the engine's.
 11. `ngmenu-34` **should not dismiss the menu when the anchor element is clicked** (browser; gap)
     Missing: no menu test for this yet.
 12. `ngmenu-35` **should still dismiss the menu when an unrelated element is clicked** (browser; gap)
@@ -2126,8 +2126,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-final-focus.test.ts
 
-1. `ngmenu-62` **focuses the finalFocus element after a pick** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-62` **focuses the finalFocus element after a pick** (browser; shared popover:ngp-11)
+   `finalFocus` is an input of the popover the menu hosts; the engine moves focus on every close, an item press included.
 
 ## menu-focus-restore.test.ts
 
@@ -2153,22 +2153,22 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-hover-bridge-sibling-triggers.test.ts
 
-1. `ngmenu-71` **does not open a sibling submenu-trigger while the pointer transits validly toward the open submenu** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-2. `ngmenu-72` **leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-3. `ngmenu-73` **does not open a sibling submenu when one fast sample jumps straight onto it** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-4. `ngmenu-74` **still opens the submenu the pointer actually landed on once the corridor ends** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-5. `ngmenu-75` **opens the sibling submenu-trigger normally once the corridor is abandoned** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-6. `ngmenu-76` **keeps the open submenu trigger hit-testable inside the suppressed parent menu** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-7. `ngmenu-77` **lets a press reach the exempted submenu trigger, which sits inside the inert panel** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-8. `ngmenu-78` **does not suppress the open submenu panel itself, only the sibling row** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
+1. `ngmenu-71` **does not open a sibling submenu-trigger while the pointer transits validly toward the open submenu** (browser; gap)
+   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+2. `ngmenu-72` **leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)** (browser; gap)
+   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
+3. `ngmenu-73` **does not open a sibling submenu when one fast sample jumps straight onto it** (browser; gap)
+   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+4. `ngmenu-74` **still opens the submenu the pointer actually landed on once the corridor ends** (browser; gap)
+   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+5. `ngmenu-75` **opens the sibling submenu-trigger normally once the corridor is abandoned** (browser; gap)
+   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+6. `ngmenu-76` **keeps the open submenu trigger hit-testable inside the suppressed parent menu** (browser; gap)
+   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
+7. `ngmenu-77` **lets a press reach the exempted submenu trigger, which sits inside the inert panel** (browser; gap)
+   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
+8. `ngmenu-78` **does not suppress the open submenu panel itself, only the sibling row** (browser; gap)
+   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
 
 ## menu-hover-bridge.test.ts
 
@@ -2176,30 +2176,30 @@ Called from MenuFilterRoot.test.tsx.
    No hover opening on the root menu trigger yet.
 2. `ngmenu-80` **closes the menu when the pointer leaves the trigger and never reaches the panel** (browser; missing feature)
    No hover opening on the root menu trigger yet.
-3. `ngmenu-81` **keeps an open submenu open while the pointer crosses sibling items inside the corridor** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
+3. `ngmenu-81` **keeps an open submenu open while the pointer crosses sibling items inside the corridor** (browser; covered)
+   submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu" and "closes the submenu when the pointer leaves the path to it".
 4. `ngmenu-82` **keeps the menu open once the pointer reaches the panel (FEII-580 crossing)** (browser; missing feature)
    No hover opening on the root menu trigger yet.
 5. `ngmenu-83` **keeps the menu open and drops the bridge when the pointer returns to the trigger** (browser; missing feature)
    No hover opening on the root menu trigger yet.
-6. `ngmenu-84` **keeps the submenu open once the pointer reaches the submenu panel** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-7. `ngmenu-85` **closes the submenu on a sibling hover when no corridor is active** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-8. `ngmenu-86` **closes the submenu via the idle fallback when the pointer leaves and stops** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
-9. `ngmenu-87` **closes the submenu on the next hover cycle after being closed with the pointer inside it** (browser; missing feature)
-   No hover opening on the root menu trigger yet.
+6. `ngmenu-84` **keeps the submenu open once the pointer reaches the submenu panel** (browser; covered)
+   submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu".
+7. `ngmenu-85` **closes the submenu on a sibling hover when no corridor is active** (browser; covered)
+   submenu: "closes the submenu when the pointer moves on to a sibling item".
+8. `ngmenu-86` **closes the submenu via the idle fallback when the pointer leaves and stops** (browser; gap)
+   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+9. `ngmenu-87` **closes the submenu on the next hover cycle after being closed with the pointer inside it** (browser; gap)
+   Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
 10. `ngmenu-88` **closes the menu when the pointer reverses away while still inside the corridor** (browser; missing feature)
     No hover opening on the root menu trigger yet.
-11. `ngmenu-89` **closes the submenu once the pointer settles over a sibling row** (browser; missing feature)
-    No hover opening on the root menu trigger yet.
-12. `ngmenu-90` **keeps the submenu open while the pointer crosses the sibling rows toward the panel** (browser; missing feature)
-    No hover opening on the root menu trigger yet.
-13. `ngmenu-91` **keeps the submenu open while the pointer rests on the padding beside a row** (browser; missing feature)
-    No hover opening on the root menu trigger yet.
-14. `ngmenu-92` **closes once the pointer parks on the panel well clear of its rows** (browser; missing feature)
-    No hover opening on the root menu trigger yet.
+11. `ngmenu-89` **closes the submenu once the pointer settles over a sibling row** (browser; gap)
+    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+12. `ngmenu-90` **keeps the submenu open while the pointer crosses the sibling rows toward the panel** (browser; covered)
+    submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu".
+13. `ngmenu-91` **keeps the submenu open while the pointer rests on the padding beside a row** (browser; gap)
+    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
+14. `ngmenu-92` **closes once the pointer parks on the panel well clear of its rows** (browser; gap)
+    Missing: no menu test for this yet. The root opens on a click; the corridor is the submenu's.
 
 ## menu-hover-focus.test.ts
 
@@ -2270,8 +2270,8 @@ Called from MenuFilterRoot.test.tsx.
    Missing: no menu test for this yet.
 7. `ngmenu-120` **leaves focus in a submenu while the pointer crosses a sibling toward it** (browser; gap)
    Missing: no menu test for this yet.
-8. `ngmenu-121` **does not focus a disabled item** (browser; gap)
-   Missing: no menu test for this yet.
+8. `ngmenu-121` **does not focus a disabled item** (browser; not applicable)
+   Not applicable: contradicts Base UI, whose menu navigates with no disabled indices, so the pointer highlights a disabled item; spartan follows Base UI (menu-603).
 9. `ngmenu-122` **does not focus an item a touch passes over** (browser; gap)
    Missing: no menu test for this yet.
 10. `ngmenu-123` **keeps focus in an open submenu when the pointer goes back over its trigger** (browser; gap)
@@ -2358,10 +2358,10 @@ Called from MenuFilterRoot.test.tsx.
 
 1. `ngmenu-156` **opens from the trigger with %s and focuses the first item** (browser; covered)
    brain: "opens with the %s key and highlights the first item".
-2. `ngmenu-157` **skips disabled items with ArrowDown and wraps to the last enabled item with ArrowUp** (browser; gap)
-   Missing: no menu test for this yet.
-3. `ngmenu-158` **activates the focused item with Enter, closes, and returns focus to the trigger** (browser; gap)
-   Missing: no menu test for this yet.
+2. `ngmenu-157` **skips disabled items with ArrowDown and wraps to the last enabled item with ArrowUp** (browser; not applicable)
+   Not applicable: contradicts Base UI's menu-15 (disabled items take part in keyboard navigation), which spartan follows.
+3. `ngmenu-158` **activates the focused item with Enter, closes, and returns focus to the trigger** (browser; covered)
+   brain: "activates the highlighted item with the %s key".
 
 ### NgpMenuItemRadio keyboard and submenu composition
 
@@ -2463,17 +2463,17 @@ Called from MenuFilterRoot.test.tsx.
    submenu: "closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger".
 10. `ngmenu-195` **should close both menu and submenu when clicking outside with submenu open** (browser; covered)
     submenu: "closes every level on a press outside the deepest submenu".
-11. `ngmenu-196` **should close all menus when Escape is pressed in submenu** (browser; gap)
-    Missing: no menu test for this yet.
-12. `ngmenu-197` **should restore focus to root trigger when Escape is pressed in submenu (keyboard opened)** (browser; gap)
-    Missing: no menu test for this yet.
+11. `ngmenu-196` **should close all menus when Escape is pressed in submenu** (browser; covered)
+    submenu: "closes the parent too on Escape with closeParentOnEsc". Escape closes one level by default, as in Base UI (menu-50); `closeParentOnEsc` gives this behaviour.
+12. `ngmenu-197` **should restore focus to root trigger when Escape is pressed in submenu (keyboard opened)** (browser; covered)
+    submenu: "closes the parent too on Escape with closeParentOnEsc". Escape closes one level by default, as in Base UI (menu-50); `closeParentOnEsc` gives this behaviour.
 13. `ngmenu-198` **should restore focus to root trigger when Enter is pressed on submenu item (keyboard opened)** (browser; gap)
     Missing: no menu test for this yet.
 
 ### NgpMenuTrigger › ARIA attributes
 
-14. `ngmenu-199` **should have aria-haspopup="true"** (browser; gap)
-    Missing: no menu test for this yet.
+14. `ngmenu-199` **should have aria-haspopup="true"** (browser; not applicable)
+    Not applicable: spartan sets `aria-haspopup="menu"` as Base UI does (menu-583); ARIA reads `true` as `menu`, so the value differs by design.
 15. `ngmenu-200` **should have aria-expanded="false" when menu is closed** (browser; covered)
     brain: "marks the trigger as a menu button and points it at the open menu".
 16. `ngmenu-201` **should have aria-expanded="true" when menu is open** (browser; covered)
@@ -2531,17 +2531,17 @@ Called from MenuFilterRoot.test.tsx.
 
 ### NgpMenuItem › closeAllMenus on selection
 
-30. `ngmenu-215` **should call closeAllMenus when item is clicked** (browser; gap)
-    Missing: no menu test for this yet.
-31. `ngmenu-216` **should NOT call closeAllMenus when item is a submenu trigger** (browser; gap)
-    Missing: no menu test for this yet.
+30. `ngmenu-215` **should call closeAllMenus when item is clicked** (browser; covered)
+    brain: "runs the click handler, closes and returns focus to the trigger on a click".
+31. `ngmenu-216` **should NOT call closeAllMenus when item is a submenu trigger** (browser; covered)
+    submenu: "opens on a click, and only on a click when openOnHover is off".
 
 ### NgpMenuItem › Left Arrow navigation in submenu
 
-32. `ngmenu-217` **should hide parent submenu trigger on Left Arrow** (browser; gap)
-    Missing: no menu test for this yet.
-33. `ngmenu-218` **should focus parent submenu trigger after hiding** (browser; gap)
-    Missing: no menu test for this yet.
+32. `ngmenu-217` **should hide parent submenu trigger on Left Arrow** (browser; covered)
+    submenu: "opens with ArrowRight and highlights the first item, closes with ArrowLeft and returns to the trigger".
+33. `ngmenu-218` **should focus parent submenu trigger after hiding** (browser; covered)
+    submenu: "opens with ArrowRight and highlights the first item, closes with ArrowLeft and returns to the trigger".
 
 ### NgpMenuItem › role attribute
 
@@ -2554,8 +2554,8 @@ Called from MenuFilterRoot.test.tsx.
     brain: "stays open when the item has closeOnClick off".
 36. `ngmenu-221` **should NOT close menus when activating item with closeOnSelect=false via keyboard** (browser; gap)
     Missing: no menu test for this yet.
-37. `ngmenu-222` **should close all menus when clicking regular item in same submenu** (browser; gap)
-    Missing: no menu test for this yet.
+37. `ngmenu-222` **should close all menus when clicking regular item in same submenu** (browser; covered)
+    submenu: "closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger".
 38. `ngmenu-223` **should still close all menus on Escape even with closeOnSelect=false items** (browser; gap)
     Missing: no menu test for this yet.
 
@@ -2649,8 +2649,8 @@ Called from MenuFilterRoot.test.tsx.
    typeahead: "starts after the highlighted item and wraps around".
 5. `ngmenu-254` **ignores case** (unit; covered)
    typeahead: "finds the first item that starts with the typed letter, whatever its case".
-6. `ngmenu-255` **skips disabled items** (browser; gap)
-   Missing: no menu test for this yet.
+6. `ngmenu-255` **skips disabled items** (browser; not applicable)
+   Not applicable: contradicts Base UI, whose menu typeahead has no disabled indices; spartan finds a disabled item by typing, as Base UI does (menu-17).
 7. `ngmenu-256` **starts a new search after a pause** (unit; covered)
    typeahead: "starts a new search once the reset time has passed".
 8. `ngmenu-257` **leaves focus where it is when nothing matches** (browser; covered)
@@ -2698,8 +2698,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ### NgpSubmenuTrigger viewport awareness › data-placement attribute
 
-1. `ngmenu-274` **should set data-placement on the submenu when opened** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-274` **should set data-placement on the submenu when opened** (browser; covered)
+   submenu: "places the submenu beside its trigger, aligned with its top". spartan names the placement `data-side` (and `data-align`), not `data-placement`.
 
 ### NgpSubmenuTrigger viewport awareness › flip configuration
 

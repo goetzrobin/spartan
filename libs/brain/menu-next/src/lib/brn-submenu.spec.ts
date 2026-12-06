@@ -132,7 +132,7 @@ describe('BrnSubmenu', () => {
 			expect(get('share-menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('places the submenu beside its trigger, aligned with its top', async () => {
+		it('places the submenu beside its trigger, aligned with its top [ngmenu-274]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			const share = get('share').getBoundingClientRect();
@@ -142,7 +142,7 @@ describe('BrnSubmenu', () => {
 			expect(Math.abs(submenu.top - share.top)).toBeLessThanOrEqual(1);
 		});
 
-		it('closes the submenu when the pointer moves on to a sibling item [menu-77]', async () => {
+		it('closes the submenu when the pointer moves on to a sibling item [menu-77, ngmenu-85]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			hover(get('new'), get('share'));
@@ -152,7 +152,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('new');
 		});
 
-		it('keeps the submenu open while the pointer crosses a sibling item on its way to the submenu', async () => {
+		it('keeps the submenu open while the pointer crosses a sibling item on its way to the submenu [ngmenu-81, ngmenu-84, ngmenu-90]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			const share = get('share').getBoundingClientRect();
@@ -172,7 +172,7 @@ describe('BrnSubmenu', () => {
 			expect(get('share').hasAttribute('data-popup-open')).toBe(true);
 		});
 
-		it('closes the submenu when the pointer leaves the path to it', async () => {
+		it('closes the submenu when the pointer leaves the path to it [ngmenu-81]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			const share = get('share').getBoundingClientRect();
@@ -197,7 +197,7 @@ describe('BrnSubmenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('opens on a click, and only on a click when openOnHover is off [menu-31]', async () => {
+		it('opens on a click, and only on a click when openOnHover is off [menu-31, ngmenu-216]', async () => {
 			host.recentOnHover.set(false);
 			await openRoot();
 			await hoverOpen('recent');
@@ -220,7 +220,7 @@ describe('BrnSubmenu', () => {
 	});
 
 	describe('with the keyboard', () => {
-		it('opens with ArrowRight and highlights the first item, closes with ArrowLeft and returns to the trigger [menu-30, menu-38, ngmenu-212]', async () => {
+		it('opens with ArrowRight and highlights the first item, closes with ArrowLeft and returns to the trigger [menu-30, menu-38, ngmenu-212, ngmenu-217, ngmenu-218]', async () => {
 			await openRoot();
 			await press('{ArrowDown}');
 			expect(focused()).toBe('share');
@@ -333,7 +333,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('share');
 		});
 
-		it('closes the parent too on Escape with closeParentOnEsc [menu-52]', async () => {
+		it('closes the parent too on Escape with closeParentOnEsc [menu-52, ngmenu-196, ngmenu-197]', async () => {
 			host.escapeClosesAll.set(true);
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
@@ -343,7 +343,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('trigger');
 		});
 
-		it('closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger [menu-37, ngmenu-107, ngmenu-194, ngmenu-270]', async () => {
+		it('closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger [menu-37, ngmenu-107, ngmenu-194, ngmenu-222, ngmenu-270]', async () => {
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
 			await press('{ArrowDown}{ArrowDown}{ArrowRight}');
