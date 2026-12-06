@@ -1,34 +1,37 @@
 import type {
+	BrnHoverPhase,
+	BrnPendingOpen,
+	BrnPinnedSince,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverInput,
-	BrnPopoverOwner,
+	BrnPopoverMode,
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
 import {
 	BRN_PATIENT_CLICK_MS,
+	type PinnedMode,
 	brnHoverOwner,
 	brnHoverReason,
-	brnModalApplies,
-	brnPendHover,
-	modalOff,
-	modalOn,
+	brnHoverVia,
+	leaveModeCommands,
 	ownerInput,
 	ownerTrigger,
+	pinCommands,
+	pinned,
 	requestClose,
 	unchanged,
+	unpinCommands,
 } from './brn-popover-steps';
 
-type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
-export type BrnHoverEvent = Extract<
-	BrnPopoverEvent,
-	{ type: 'hover-enter' | 'hover-move' | 'hover-leave' | 'timer-elapsed' | 'popup-press' }
->;
+type EnterEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' }>;
+type LeaveEvent = Extract<BrnPopoverEvent, { type: 'hover-leave' }>;
+type TimerEvent = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
 
 const patientTimer: BrnPopoverCommand = {
 	type: 'start-timer',
@@ -36,47 +39,20 @@ const patientTimer: BrnPopoverCommand = {
 	ms: BRN_PATIENT_CLICK_MS,
 	trigger: null,
 };
+const cancelSwitch: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-open' };
+const cancelClose: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-close' };
 
 function step(state: BrnPopoverState, ...commands: BrnPopoverCommand[]): BrnPopoverStep {
 	return { state, commands, request: null };
 }
 
-export function brnFollowsHover(state: BrnPopoverState): boolean {
-	return state.kind === 'open' && state.hover !== null && state.hover !== 'stuck' && state.hover !== 'held';
-}
-
-export function hoverWhileClosed(
-	state: ClosedState,
-	event: BrnHoverEvent,
-	context: BrnPopoverContext,
-	open: (state: ClosedState, owner: BrnPopoverOwner) => BrnPopoverStep,
-): BrnPopoverStep {
-	switch (event.type) {
-		case 'hover-enter': {
-			if (context.disabledTriggers.has(event.trigger)) return unchanged(state);
-			const timer: BrnPopoverCommand = {
-				type: 'start-timer',
-				timer: 'hover-open',
-				ms: event.delay,
-				trigger: event.trigger,
-			};
-			return step(brnPendHover(state, event.trigger, event.focus), timer);
+function hoverPhase(mode: BrnPopoverMode): BrnHoverPhase | null {
+	switch (mode.kind) {
+		case 'hovering': {
+			return mode.phase;
 		}
-		case 'hover-move': {
-			if (state.hoverPending !== event.trigger) return unchanged(state);
-			return step(state, { type: 'start-timer', timer: 'hover-open', ms: event.delay, trigger: event.trigger });
-		}
-		case 'hover-leave': {
-			return step({ ...state, hoverPending: null }, { type: 'cancel-timer', timer: 'hover-open' });
-		}
-		case 'timer-elapsed': {
-			const trigger: BrnTriggerId | null = event.trigger;
-			if (event.timer !== 'hover-open' || trigger === null || trigger !== state.hoverPending) return unchanged(state);
-			if (context.disabledTriggers.has(trigger)) return unchanged({ ...state, hoverPending: null });
-			return open({ ...state, hoverPending: null }, brnHoverOwner(trigger, state.pendingFocus));
-		}
-		case 'popup-press': {
-			return unchanged(state);
+		case 'pinned': {
+			return null;
 		}
 	}
 }
@@ -85,23 +61,17 @@ function switchTo(
 	state: OpenState,
 	trigger: BrnTriggerId,
 	context: BrnPopoverContext,
-	focus: boolean | undefined,
+	via: BrnPendingOpen['via'],
 ): BrnPopoverStep {
-	const owner = brnHoverOwner(trigger, focus);
+	const owner = brnHoverOwner(trigger, via);
 	const request: BrnPopoverChange = { open: true, reason: brnHoverReason(owner), trigger };
 	if (context.controlled) return { state, commands: [], request };
 	return {
-		state: {
-			...state,
-			owner,
-			switchedFrom: ownerTrigger(state.owner),
-			hover: 'impatient',
-			hoverPending: null,
-		},
+		state: { ...state, owner, switchedFrom: ownerTrigger(state.owner), mode: { kind: 'hovering', phase: 'impatient' } },
 		commands: [
-			...(brnModalApplies(state) ? modalOff(context) : []),
-			{ type: 'cancel-timer', timer: 'hover-open' },
-			{ type: 'cancel-timer', timer: 'hover-close' },
+			...leaveModeCommands(state),
+			cancelSwitch,
+			cancelClose,
 			{ type: 'start-positioning', anchor: trigger },
 			patientTimer,
 		],
@@ -109,94 +79,183 @@ function switchTo(
 	};
 }
 
-function enterWhileOpen(
-	state: OpenState,
-	event: Extract<BrnHoverEvent, { type: 'hover-enter' }>,
-	context: BrnPopoverContext,
-): BrnPopoverStep {
-	if (event.trigger !== ownerTrigger(state.owner)) {
-		if (ownerInput(state.owner) === 'touch' || context.disabledTriggers.has(event.trigger)) return unchanged(state);
-		if (brnFollowsHover(state)) return switchTo(state, event.trigger, context, event.focus);
-		const timer: BrnPopoverCommand = {
-			type: 'start-timer',
-			timer: 'hover-open',
-			ms: event.delay,
-			trigger: event.trigger,
-		};
-		return step(brnPendHover(state, event.trigger, event.focus), timer);
-	}
-	if (state.hover !== 'leaving') return unchanged(state);
-	if (state.owner.kind === 'program') {
-		return step(
-			{ ...state, hover: null },
-			{ type: 'cancel-timer', timer: 'hover-close' },
-			...modalOn(context, state.owner, null),
-		);
-	}
-	return step({ ...state, hover: 'impatient' }, { type: 'cancel-timer', timer: 'hover-close' }, patientTimer);
-}
-
-export function hoverWhileOpen(state: OpenState, event: BrnHoverEvent, context: BrnPopoverContext): BrnPopoverStep {
-	switch (event.type) {
-		case 'hover-enter': {
-			return enterWhileOpen(state, event, context);
-		}
-		case 'hover-move': {
-			return unchanged(state);
-		}
-		case 'hover-leave': {
-			const cancelSwitch: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-open' };
-			const left = { ...state, hoverPending: null };
-			const close: BrnPopoverCommand = {
-				type: 'start-timer',
-				timer: 'hover-close',
-				ms: event.closeDelay,
-				trigger: null,
-			};
-			if (state.hover === null && state.owner.kind === 'program' && event.from === 'trigger') {
-				return step({ ...left, hover: 'leaving' }, cancelSwitch, ...modalOff(context), close);
-			}
-			if (state.hover !== 'impatient' && state.hover !== 'patient') return step(left, cancelSwitch);
-			return step({ ...left, hover: 'leaving' }, cancelSwitch, close);
-		}
-		case 'timer-elapsed': {
-			if (event.timer === 'hover-close') {
-				return state.hover === 'leaving'
-					? requestClose(state, brnHoverReason(state.owner), null, context)
-					: unchanged(state);
-			}
-			if (event.timer === 'patient-click') {
-				return state.hover === 'impatient' ? unchanged({ ...state, hover: 'patient' }) : unchanged(state);
-			}
-			const trigger = event.trigger;
-			if (trigger === null || trigger !== state.hoverPending) return unchanged(state);
-			const owned = trigger === ownerTrigger(state.owner);
-			if (owned || context.disabledTriggers.has(trigger)) return unchanged({ ...state, hoverPending: null });
-			return switchTo(state, trigger, context, state.pendingFocus);
-		}
-		case 'popup-press': {
-			if (!brnFollowsHover(state)) return unchanged(state);
-			return stick(state, context, null, 'held');
-		}
-	}
-}
-
-function stick(
-	state: OpenState,
-	context: BrnPopoverContext,
-	input: BrnPopoverInput | null,
-	hover: 'stuck' | 'held',
-): BrnPopoverStep {
+function stick(state: OpenState, input: BrnPopoverInput | null, since: BrnPinnedSince): BrnPopoverStep {
 	return step(
-		{ ...state, hover },
-		{ type: 'cancel-timer', timer: 'hover-close' },
+		{ ...state, mode: pinned(since) },
+		cancelClose,
 		{ type: 'cancel-timer', timer: 'patient-click' },
-		...modalOn(context, state.owner, input),
+		...pinCommands(state.modality, state.owner, input),
 	);
 }
 
-export function pressHoverOpen(state: OpenState, context: BrnPopoverContext, input: BrnPopoverInput): BrnPopoverStep {
-	if (state.hover === 'patient' || state.hover === 'stuck' || state.hover === 'held')
-		return requestClose(state, 'trigger-press', 'final', context);
-	return stick(state, context, input, 'stuck');
+function enterAnotherTrigger(state: OpenState, event: EnterEvent, context: BrnPopoverContext): BrnPopoverStep {
+	if (ownerInput(state.owner) === 'touch') return unchanged(state);
+	if (context.disabledTriggers.has(event.trigger)) return unchanged(state);
+	const via = brnHoverVia(event.focus);
+	switch (state.mode.kind) {
+		case 'hovering': {
+			return switchTo(state, event.trigger, context, via);
+		}
+		case 'pinned': {
+			return step(
+				{ ...state, mode: { ...state.mode, pendingOpen: { trigger: event.trigger, via } } },
+				{ type: 'start-timer', timer: 'hover-open', ms: event.delay, trigger: event.trigger },
+			);
+		}
+	}
+}
+
+function comeBackWhileLeaving(state: OpenState): BrnPopoverStep {
+	switch (state.owner.kind) {
+		case 'program': {
+			return step({ ...state, mode: pinned('open') }, cancelClose, ...pinCommands(state.modality, state.owner, null));
+		}
+		case 'trigger': {
+			return step({ ...state, mode: { kind: 'hovering', phase: 'impatient' } }, cancelClose, patientTimer);
+		}
+	}
+}
+
+function enterOwnTrigger(state: OpenState): BrnPopoverStep {
+	switch (hoverPhase(state.mode)) {
+		case 'leaving': {
+			return comeBackWhileLeaving(state);
+		}
+		case 'impatient':
+		case 'patient':
+		case null: {
+			return unchanged(state);
+		}
+	}
+}
+
+function leavePinned(state: OpenState, mode: PinnedMode, event: LeaveEvent): BrnPopoverStep {
+	const stay = step({ ...state, mode: { ...mode, pendingOpen: null } }, cancelSwitch);
+	switch (mode.since) {
+		case 'trigger-press':
+		case 'popup-press': {
+			return stay;
+		}
+		case 'open': {
+			switch (state.owner.kind) {
+				case 'trigger': {
+					return stay;
+				}
+				case 'program': {
+					if (event.from !== 'trigger') return stay;
+					return step(
+						{ ...state, mode: { kind: 'hovering', phase: 'leaving' } },
+						cancelSwitch,
+						...unpinCommands(state.modality),
+						{ type: 'start-timer', timer: 'hover-close', ms: event.closeDelay, trigger: null },
+					);
+				}
+			}
+		}
+	}
+}
+
+function leaveWhileOpen(state: OpenState, event: LeaveEvent): BrnPopoverStep {
+	const mode = state.mode;
+	switch (mode.kind) {
+		case 'pinned': {
+			return leavePinned(state, mode, event);
+		}
+		case 'hovering': {
+			switch (mode.phase) {
+				case 'leaving': {
+					return step(state, cancelSwitch);
+				}
+				case 'impatient':
+				case 'patient': {
+					return step({ ...state, mode: { ...mode, phase: 'leaving' } }, cancelSwitch, {
+						type: 'start-timer',
+						timer: 'hover-close',
+						ms: event.closeDelay,
+						trigger: null,
+					});
+				}
+			}
+		}
+	}
+}
+
+function switchWhenPending(state: OpenState, event: TimerEvent, context: BrnPopoverContext): BrnPopoverStep {
+	const mode = state.mode;
+	switch (mode.kind) {
+		case 'hovering': {
+			return unchanged(state);
+		}
+		case 'pinned': {
+			const pending = mode.pendingOpen;
+			if (pending === null) return unchanged(state);
+			if (event.trigger !== pending.trigger) return unchanged(state);
+			const settled = { ...state, mode: { ...mode, pendingOpen: null } };
+			if (pending.trigger === ownerTrigger(state.owner)) return unchanged(settled);
+			if (context.disabledTriggers.has(pending.trigger)) return unchanged(settled);
+			return switchTo(state, pending.trigger, context, pending.via);
+		}
+	}
+}
+
+function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopoverContext): BrnPopoverStep {
+	const mode = state.mode;
+	switch (event.timer) {
+		case 'hover-close': {
+			return hoverPhase(mode) === 'leaving'
+				? requestClose(state, brnHoverReason(state.owner), null, context)
+				: unchanged(state);
+		}
+		case 'patient-click': {
+			return mode.kind === 'hovering' && mode.phase === 'impatient'
+				? unchanged({ ...state, mode: { ...mode, phase: 'patient' } })
+				: unchanged(state);
+		}
+		case 'hover-open': {
+			return switchWhenPending(state, event, context);
+		}
+	}
+}
+
+export function hoverWhileOpen(
+	state: OpenState,
+	event: EnterEvent | LeaveEvent | TimerEvent | Extract<BrnPopoverEvent, { type: 'popup-press' }>,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	switch (event.type) {
+		case 'hover-enter': {
+			return event.trigger === ownerTrigger(state.owner)
+				? enterOwnTrigger(state)
+				: enterAnotherTrigger(state, event, context);
+		}
+		case 'hover-leave': {
+			return leaveWhileOpen(state, event);
+		}
+		case 'timer-elapsed': {
+			return timerWhileOpen(state, event, context);
+		}
+		case 'popup-press': {
+			switch (state.mode.kind) {
+				case 'hovering': {
+					return stick(state, null, 'popup-press');
+				}
+				case 'pinned': {
+					return unchanged(state);
+				}
+			}
+		}
+	}
+}
+
+export function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, input: BrnPopoverInput): BrnPopoverStep {
+	switch (hoverPhase(state.mode)) {
+		case 'impatient':
+		case 'leaving': {
+			return stick(state, input, 'trigger-press');
+		}
+		case 'patient':
+		case null: {
+			return requestClose(state, 'trigger-press', 'final', context);
+		}
+	}
 }

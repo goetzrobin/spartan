@@ -123,7 +123,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	private _tab(event: KeyboardEvent): void {
 		const state = this._menu.popover.api.state();
 		if (!this._active() || state.kind !== 'open') return;
-		if (state.hover !== null && state.hover !== 'stuck' && state.hover !== 'held') return;
+		if (state.mode.kind === 'hovering') return;
 		event.preventDefault();
 		this._menu.popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
 	}

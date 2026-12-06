@@ -7,7 +7,21 @@ export type BrnPopoverInput = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'hover' |
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
 
-export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving' | 'stuck' | 'held';
+export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving';
+
+export type BrnFocusScope = 'free' | 'trapped';
+
+export type BrnPinnedSince = 'open' | 'trigger-press' | 'popup-press';
+
+export interface BrnPendingOpen {
+	trigger: BrnTriggerId;
+	via: 'hover' | 'focus';
+}
+
+export interface BrnPopoverModality {
+	focus: BrnFocusScope;
+	blocksPage: boolean;
+}
 
 export type BrnPopoverReason =
 	| 'trigger-press'
@@ -31,6 +45,10 @@ export type BrnPopoverOwner =
 			removed: BrnTriggerId | null;
 	  };
 
+export type BrnPopoverMode =
+	| { kind: 'hovering'; phase: BrnHoverPhase }
+	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null };
+
 export type BrnPopoverState =
 	| {
 			kind: 'closed';
@@ -38,8 +56,7 @@ export type BrnPopoverState =
 			lastReason: BrnPopoverReason | null;
 			lastTrigger: BrnTriggerId | null;
 			kept: boolean;
-			hoverPending: BrnTriggerId | null;
-			pendingFocus?: boolean;
+			pendingOpen: BrnPendingOpen | null;
 	  }
 	| {
 			kind: 'open';
@@ -47,17 +64,15 @@ export type BrnPopoverState =
 			closeRequested: { reason: BrnPopoverReason; focus: BrnFocusTarget | 'final' | null } | null;
 			entering: boolean;
 			switchedFrom: BrnTriggerId | null;
-			hover: BrnHoverPhase | null;
-			hoverPending: BrnTriggerId | null;
-			pendingFocus?: boolean;
+			modality: BrnPopoverModality;
+			mode: BrnPopoverMode;
 	  }
 	| {
 			kind: 'closing';
 			owner: BrnPopoverOwner;
 			reason: BrnPopoverReason;
 			held: boolean;
-			hoverPending: BrnTriggerId | null;
-			pendingFocus?: boolean;
+			pendingHoverOpen: BrnTriggerId | null;
 	  }
 	| { kind: 'destroyed' };
 

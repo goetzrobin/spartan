@@ -54,13 +54,13 @@ describe('BrnPopover model, several triggers', () => {
 			{ type: 'hover-leave', closeDelay: 0 },
 			{ type: 'program-close' },
 		]);
-		expect(steps[1].state).toMatchObject({ kind: 'open', hover: 'impatient' });
+		expect(steps[1].state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'impatient' } });
 		expect(state.kind).toBe('closing');
 	});
 
 	it('a press takes over a hover-opened popup and marks the trigger pressed [detached-11]', () => {
 		const { state } = run([enter(), openTimer, press(T1)]);
-		expect(state).toMatchObject({ kind: 'open', hover: 'stuck' });
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'trigger-press' } });
 		expect(brnPopoverTriggerStatus(state, T1)).toBe('pressed');
 	});
 

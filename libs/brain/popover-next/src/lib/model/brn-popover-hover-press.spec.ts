@@ -45,7 +45,7 @@ function run(events: BrnPopoverEvent[]): { state: BrnPopoverState; steps: BrnPop
 describe('BrnPopover model, presses on a hover trigger', () => {
 	it('a press inside a hover-opened popup keeps it open without marking the trigger pressed', () => {
 		const { state } = run([enter(), openTimer(), { type: 'popup-press' }]);
-		expect(state).toMatchObject({ kind: 'open', hover: 'held' });
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'popup-press' } });
 		expect(brnPopoverTriggerStatus(state, T1)).toBe('open');
 	});
 
@@ -59,20 +59,20 @@ describe('BrnPopover model, presses on a hover trigger', () => {
 		const { state, steps } = run([enter(), openTimer(), press(), leave, closeTimer, patient]);
 		expect(steps[2]?.request).toBeNull();
 		expect(steps[2]?.commands).toContainEqual({ type: 'cancel-timer', timer: 'patient-click' });
-		expect(state).toMatchObject({ kind: 'open', hover: 'stuck' });
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'trigger-press' } });
 	});
 
 	it('a click before the hover delay opens by press and sticks [trigger-14]', () => {
 		const { state, steps } = run([enter(), press(), leave, closeTimer, openTimer()]);
 		expect(steps[1]?.commands[0]).toEqual({ type: 'cancel-timer', timer: 'hover-open' });
-		expect(state).toMatchObject({ kind: 'open', owner: { input: 'mouse' }, hover: null });
+		expect(state).toMatchObject({ kind: 'open', owner: { input: 'mouse' }, mode: { kind: 'pinned', since: 'open' } });
 	});
 
 	it('re-hovering, then clicking within the threshold keeps it open [trigger-15]', () => {
 		const { state, steps } = run([enter(), openTimer(), patient, leave, enter(), press()]);
 		expect(steps[4]?.commands).toContainEqual({ type: 'cancel-timer', timer: 'hover-close' });
 		expect(steps[4]?.commands).toContainEqual(expect.objectContaining({ type: 'start-timer', timer: 'patient-click' }));
-		expect(state).toMatchObject({ kind: 'open', hover: 'stuck' });
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'trigger-press' } });
 	});
 });
 

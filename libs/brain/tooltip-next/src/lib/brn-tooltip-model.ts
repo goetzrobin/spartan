@@ -13,7 +13,7 @@ export interface BrnTooltipChangeDetails {
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
 export function brnTooltipFollowsHover(state: OpenState): boolean {
-	return state.hover === 'impatient' || state.hover === 'patient' || state.hover === 'leaving';
+	return state.mode.kind === 'hovering';
 }
 
 export function brnTooltipInstantFor(open: boolean, reason: BrnTooltipReason, warm: boolean): BrnTooltipInstant | null {

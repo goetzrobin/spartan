@@ -197,8 +197,7 @@ export class BrnMenuState {
 	public closeFromParent(delay = this.closeDelay()): void {
 		this.closeChildren();
 		const state = this.popover.api.state();
-		const following =
-			state.kind === 'open' && state.hover !== null && state.hover !== 'stuck' && state.hover !== 'held';
+		const following = state.kind === 'open' && state.mode.kind === 'hovering';
 		if (state.kind !== 'open' || following) {
 			this.popover.send({ type: 'hover-leave', closeDelay: delay });
 			return;

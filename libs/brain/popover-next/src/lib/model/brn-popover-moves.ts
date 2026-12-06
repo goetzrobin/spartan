@@ -1,17 +1,19 @@
 import type {
+	BrnFocusScope,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
+	BrnPopoverModality,
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
 import {
 	anchorTrigger,
-	brnModalApplies,
-	modalOff,
-	modalOn,
+	leaveModeCommands,
 	ownerTrigger,
+	pinCommands,
+	pinned,
 	programOwner,
 	requestClose,
 	unchanged,
@@ -25,9 +27,23 @@ export function brnProgramMove(state: OpenState, trigger: BrnTriggerId, context:
 	const request: BrnPopoverChange = { open: true, reason: 'imperative-action', trigger };
 	if (context.controlled) return { state, commands: [], request };
 	const owner = programOwner(trigger, current);
-	const commands: BrnPopoverCommand[] = [{ type: 'start-positioning', anchor: trigger }];
-	if (!brnModalApplies(state)) commands.push(...modalOn(context, owner, null));
-	return { state: { ...state, owner, switchedFrom: current, hover: null, hoverPending: null }, commands, request };
+	const reposition: BrnPopoverCommand = { type: 'start-positioning', anchor: trigger };
+	switch (state.mode.kind) {
+		case 'hovering': {
+			return {
+				state: { ...state, owner, switchedFrom: current, mode: pinned('open') },
+				commands: [reposition, ...pinCommands(state.modality, owner, null)],
+				request,
+			};
+		}
+		case 'pinned': {
+			return {
+				state: { ...state, owner, switchedFrom: current, mode: pinned('open') },
+				commands: [reposition],
+				request,
+			};
+		}
+	}
 }
 
 export function brnOwnerGone(state: OpenState, trigger: BrnTriggerId, context: BrnPopoverContext): BrnPopoverStep {
@@ -36,9 +52,31 @@ export function brnOwnerGone(state: OpenState, trigger: BrnTriggerId, context: B
 	return requestClose(orphan, 'none', null, context);
 }
 
-export function brnTeardown(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }];
-	if (brnModalApplies(state)) commands.push(...modalOff(context));
-	commands.push({ type: 'stop-positioning' }, { type: 'unmount-view' });
+export function brnTeardown(state: OpenState): BrnPopoverStep {
+	const commands: BrnPopoverCommand[] = [
+		{ type: 'leave-tree' },
+		...leaveModeCommands(state),
+		{ type: 'stop-positioning' },
+		{ type: 'unmount-view' },
+	];
 	return { state: { kind: 'destroyed' }, commands, request: null };
+}
+
+function focusWithCloseParts(modality: BrnPopoverModality, closePart: boolean): BrnFocusScope {
+	if (!modality.blocksPage) return modality.focus;
+	return closePart ? 'trapped' : 'free';
+}
+
+export function brnClosePartsChanged(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
+	const focus = focusWithCloseParts(state.modality, context.closePart);
+	const next: OpenState = { ...state, modality: { ...state.modality, focus } };
+	switch (state.mode.kind) {
+		case 'hovering': {
+			return unchanged(next);
+		}
+		case 'pinned': {
+			const command: BrnPopoverCommand = { type: focus === 'trapped' ? 'make-outside-inert' : 'restore-outside' };
+			return { state: next, commands: [command], request: null };
+		}
+	}
 }

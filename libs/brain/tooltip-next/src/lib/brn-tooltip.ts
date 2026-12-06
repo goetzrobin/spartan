@@ -236,7 +236,7 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 
 	public cancelPending(trigger: BrnTriggerId): void {
 		const state = this._popover.api.state();
-		if (!this._destroyRef.destroyed && state.kind === 'closed' && state.hoverPending === trigger) {
+		if (!this._destroyRef.destroyed && state.kind === 'closed' && state.pendingOpen?.trigger === trigger) {
 			this._popover.send({ type: 'hover-leave', closeDelay: 0 });
 		}
 	}
@@ -244,7 +244,7 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 	public closeNow(reason: BrnTooltipReason): void {
 		this._stopCloseTimer();
 		const state = this._popover.api.state();
-		if (state.kind === 'closed' && state.hoverPending !== null && !this._destroyRef.destroyed) {
+		if (state.kind === 'closed' && state.pendingOpen !== null && !this._destroyRef.destroyed) {
 			this._popover.send({ type: 'hover-leave', closeDelay: 0 });
 		}
 		if (state.kind !== 'open' || this._destroyRef.destroyed) return;
@@ -252,7 +252,8 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 		if (brnTooltipFollowsHover(state)) {
 			const controlled = this._popover.open() !== undefined;
 			const trigger = state.owner.trigger;
-			if (state.hover === 'leaving' && trigger !== null) this._popover.send({ type: 'hover-enter', trigger, delay: 0 });
+			const leaving = state.mode.kind === 'hovering' && state.mode.phase === 'leaving';
+			if (leaving && trigger !== null) this._popover.send({ type: 'hover-enter', trigger, delay: 0 });
 			this._sticky = controlled ? reason : null;
 			this._popover.send({ type: 'hover-leave', closeDelay: 0 });
 			if (!controlled) this._popover.send({ type: 'timer-elapsed', timer: 'hover-close', trigger: null });

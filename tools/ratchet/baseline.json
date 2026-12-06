@@ -181,7 +181,7 @@
 			"menu-next": 0,
 			"menubar-next": 0,
 			"navigation-menu-next": 0,
-			"popover-next": 3,
+			"popover-next": 0,
 			"tooltip-next": 0
 		},
 		"@nx/workspace-overlay-explicit-state-types": {
@@ -192,7 +192,7 @@
 			"menu-next": 0,
 			"menubar-next": 0,
 			"navigation-menu-next": 0,
-			"popover-next": 3,
+			"popover-next": 0,
 			"tooltip-next": 0
 		},
 		"@typescript-eslint/switch-exhaustiveness-check": {
@@ -203,7 +203,7 @@
 			"menu-next": 0,
 			"menubar-next": 0,
 			"navigation-menu-next": 0,
-			"popover-next": 4,
+			"popover-next": 0,
 			"tooltip-next": 0
 		},
 		"componentsWithoutModel": {

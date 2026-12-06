@@ -1,7 +1,7 @@
-import { brnFollowsHover } from './brn-popover-hover';
+import { brnPopoverFollowsHover } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
-import { brnModalApplies, brnTrapsFocus } from './brn-popover-steps';
+import { brnModality } from './brn-popover-steps';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 interface World {
@@ -167,6 +167,14 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 	return { world: next, problems };
 }
 
+function pinned(state: BrnPopoverState): boolean {
+	return state.kind === 'open' && state.mode.kind === 'pinned';
+}
+
+function modalityFollowsContext(state: BrnPopoverState, context: BrnPopoverContext): boolean {
+	return state.kind !== 'open' || JSON.stringify(state.modality) === JSON.stringify(brnModality(context));
+}
+
 function invariants(context: BrnPopoverContext): Invariant[] {
 	return [
 		(before, _event, step) =>
@@ -189,25 +197,27 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 				? 'is closed but still in the overlay tree'
 				: null,
 		(_before, _event, step, after) =>
-			after.scrollLocked !== (context.modal === true && brnModalApplies(step.state))
+			after.scrollLocked !== (context.modal === true && pinned(step.state))
 				? 'locks scroll, or leaves it unlocked, against the modal rule'
 				: null,
 		(_before, _event, step, after) =>
-			after.backdrop !== (context.modal === true && brnModalApplies(step.state))
+			after.backdrop !== (context.modal === true && pinned(step.state))
 				? 'shows the backdrop, or hides it, against the modal rule'
 				: null,
 		(_before, _event, step, after) =>
-			after.hoverClose && !brnFollowsHover(step.state)
+			after.hoverClose && !brnPopoverFollowsHover(step.state)
 				? 'leaves a hover-close timer running after the hover open ended'
 				: null,
 		(_before, _event, step, after) =>
-			after.patientClick && !brnFollowsHover(step.state)
+			after.patientClick && !brnPopoverFollowsHover(step.state)
 				? 'leaves the patient-click timer running after the hover open ended'
 				: null,
 		(_before, _event, step, after) =>
-			after.outsideInert !== (brnTrapsFocus(context) && brnModalApplies(step.state))
+			after.outsideInert !== (brnModality(context).focus === 'trapped' && pinned(step.state))
 				? 'leaves the page inert, or open without it, against the focus-trap rule'
 				: null,
+		(_before, _event, step) =>
+			modalityFollowsContext(step.state, context) ? null : 'holds a modality that the context did not decide',
 		(before, _event, step) => {
 			if (step.request === null || step.request.open !== (before.state.kind === 'open')) return null;
 			const switching =
