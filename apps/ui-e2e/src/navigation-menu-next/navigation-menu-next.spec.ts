@@ -21,11 +21,12 @@ function offsets(page: Page, trigger: string): Promise<Offsets> {
 		const popup = document.querySelector('#popup')?.getBoundingClientRect();
 		const anchor = document.querySelector(selector)?.getBoundingClientRect();
 		if (popup === undefined || anchor === undefined) return { below: NaN, beside: NaN, start: NaN, end: NaN };
+		const aligned = (distance: number): number => (Math.abs(distance) < 1 ? 0 : Math.round(distance));
 		return {
 			below: Math.round(popup.top - anchor.bottom),
 			beside: Math.round(popup.left - anchor.right),
-			start: Math.round(popup.left - anchor.left),
-			end: Math.round(popup.right - anchor.right),
+			start: aligned(popup.left - anchor.left),
+			end: aligned(popup.right - anchor.right),
 		};
 	}, trigger);
 }
@@ -206,7 +207,7 @@ test.describe('navigation-menu-next variants', () => {
 		await page.keyboard.press('Enter');
 		const popup = page.locator('#popup');
 		await expect(popup).toBeVisible();
-		await expect.poll(async () => Math.abs((await offsets(page, '#products')).end)).toBeLessThanOrEqual(1);
+		await expect.poll(async () => Math.abs((await offsets(page, '#products')).end)).toBe(0);
 		await expect(popup).toHaveCSS('opacity', '1');
 		await checkA11y(page, undefined, a11yRules);
 	});
