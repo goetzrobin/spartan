@@ -10,6 +10,7 @@ export interface BrnOverlayRegistration {
 	elements: () => readonly Element[];
 	backdrop?: () => Element | null;
 	popup?: () => Element | null;
+	opener?: () => HTMLElement | null;
 	onOutsidePress: (press: BrnOutsidePress) => void;
 	onEscape: () => void;
 	onFocusOut: () => void;
@@ -130,6 +131,17 @@ export class BrnOverlayTree {
 			if (own !== null) branch.push(own);
 		}
 		return false;
+	}
+
+	openersOf(node: Element): HTMLElement[] {
+		const openers: HTMLElement[] = [];
+		for (const overlay of [...this._stack].reverse()) {
+			const from = openers.at(-1) ?? node;
+			if (!overlay.popup?.()?.contains(from)) continue;
+			const opener = overlay.opener?.() ?? null;
+			if (opener !== null) openers.push(opener);
+		}
+		return openers;
 	}
 
 	claimEscape(claim: BrnEscapeClaim): () => void {

@@ -12,6 +12,7 @@ export interface BrnPopoverRunnerHost {
 	readonly tree: BrnOverlayTree;
 	content(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
+	activeTrigger(): BrnTriggerId | null;
 	triggerElements(): readonly HTMLElement[];
 	cutout(): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
@@ -161,6 +162,10 @@ export class BrnPopoverRunner {
 			},
 			backdrop: () => this._page.backdrop,
 			popup: () => this._host.content(),
+			opener: () => {
+				const trigger = this._host.activeTrigger();
+				return trigger === null ? this._focus.opener() : this._host.triggerElement(trigger);
+			},
 			onOutsidePress: (press) => {
 				this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
 			},

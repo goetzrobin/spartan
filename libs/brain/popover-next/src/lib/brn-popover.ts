@@ -34,8 +34,9 @@ import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } 
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
-import { brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived';
+import { brnPopoverActiveTrigger, brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived';
 import {
+	type BrnOwnerRemoved,
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
 	type BrnPopoverState,
@@ -81,6 +82,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
 	public readonly anchor = input<BrnAnchor | null | undefined>(undefined);
 	public readonly triggerRenamed = input<'follow' | 'close'>('follow');
+	public readonly triggerRemoved = input<BrnOwnerRemoved | undefined>(undefined);
 
 	public readonly openChange = output<boolean>();
 	public readonly openChangeDetails = output<BrnPopoverChangeDetails>();
@@ -149,6 +151,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		tree: inject(BrnOverlayTree),
 		content: () => this.parts.content(),
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
+		activeTrigger: () => brnPopoverActiveTrigger(this._state()),
 		triggerElements: () => {
 			const anchor = this.anchor();
 			return anchor instanceof HTMLElement ? [...this.parts.triggerElements(), anchor] : this.parts.triggerElements();
@@ -276,6 +279,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			...this.parts.triggerSettings(),
 			finalFocus: brnFinalFocusMode(this.finalFocus()),
 			...this.behavior.dismissal(),
+			ownerRemoved: this.triggerRemoved() ?? this.behavior.ownerRemoved(),
 		};
 	}
 

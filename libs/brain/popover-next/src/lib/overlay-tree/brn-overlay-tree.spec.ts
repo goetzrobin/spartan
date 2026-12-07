@@ -24,6 +24,7 @@ function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay'): Te
 	result.unregister = tree.register({
 		elements: () => [popup, trigger],
 		popup: () => popup,
+		opener: () => trigger,
 		onOutsidePress: (press) => {
 			result.outside.push(press);
 			log.push(`${name} outside`);
@@ -295,6 +296,82 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			press(element());
 			escape();
 			expect([a.outside, b.outside, a.escapes, b.escapes]).toEqual([[], [], 0, 0]);
+		});
+	});
+
+	describe('nesting', () => {
+		it('a press in the parent popup closes the child and keeps the parent [root-72]', () => {
+			const log: string[] = [];
+			const parent = overlay(tree, log, 'parent');
+			const child = overlay(tree, log, 'child');
+			parent.popup.append(child.trigger);
+			press(element('button', parent.popup));
+			expect(log).toEqual(['child outside']);
+		});
+
+		it('pressing the trigger of another popover is outside for the open one [ngp-45]', () => {
+			const log: string[] = [];
+			overlay(tree, log, 'a');
+			const otherTrigger = element('button');
+			press(otherTrigger);
+			expect(log).toEqual(['a outside']);
+		});
+
+		it('opening a nested popover from inside keeps the outer one: its trigger and popup count as inside [ngp-48]', () => {
+			const log: string[] = [];
+			const outer = overlay(tree, log, 'outer');
+			const nestedTrigger = element('button', outer.popup);
+			press(nestedTrigger);
+			const nested = overlay(tree, log, 'nested');
+			outer.popup.append(nested.trigger);
+			press(element('button', nested.popup));
+			press(nested.trigger);
+			expect(log).toEqual([]);
+		});
+
+		it('after the nested one closes, the outer one gets Escape and outside presses again [ngp-49]', () => {
+			const log: string[] = [];
+			const outer = overlay(tree, log, 'outer');
+			const nested = overlay(tree, log, 'nested');
+			outer.popup.append(nested.trigger);
+			escape();
+			nested.unregister();
+			escape();
+			press(element());
+			expect(log).toEqual(['nested escape', 'outer escape', 'outer outside']);
+		});
+
+		it('an overlay that leaves and registers again gets presses and Escape again [root-8]', () => {
+			const log: string[] = [];
+			const first = overlay(tree, log, 'first');
+			escape();
+			first.unregister();
+			press(element());
+			const again = overlay(tree, log, 'again');
+			press(element());
+			escape();
+			again.unregister();
+			expect(log).toEqual(['first escape', 'again outside', 'again escape']);
+		});
+	});
+
+	describe('the way back to an opener', () => {
+		it('leads from a node in a nested popup through every opener to the outermost trigger [ngp-16]', () => {
+			const outer = overlay(tree);
+			const nested = overlay(tree);
+			outer.popup.append(nested.trigger);
+			const button = element('button', nested.popup);
+			expect(tree.openersOf(button)).toEqual([nested.trigger, outer.trigger]);
+			expect(tree.openersOf(nested.trigger)).toEqual([outer.trigger]);
+		});
+
+		it('is empty for a node outside every popup, and stops where an overlay has left the tree', () => {
+			const outer = overlay(tree);
+			const nested = overlay(tree);
+			outer.popup.append(nested.trigger);
+			expect(tree.openersOf(element('button'))).toEqual([]);
+			outer.unregister();
+			expect(tree.openersOf(element('button', nested.popup))).toEqual([nested.trigger]);
 		});
 	});
 
