@@ -14,7 +14,8 @@ import { ExplorerStore } from './explorer-store';
 	providers: [provideIcons({ lucideFlaskConical, lucideHouse })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dialog
+		<ng-container
+			hlmDialog
 			[open]="_store.state().palette"
 			(openChange)="_store.dispatch({ type: 'palette-open-changed', open: $event })"
 		>
@@ -59,7 +60,7 @@ import { ExplorerStore } from './explorer-store';
 					</hlm-command-list>
 				</hlm-command>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class ExplorerPalette {

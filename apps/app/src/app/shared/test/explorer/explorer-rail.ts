@@ -88,7 +88,7 @@ const REPOSITORY = 'https://github.com/spartan-ng/spartan';
 				<ng-icon name="lucideSearch" />
 			</button>
 
-			<hlm-popover side="right" align="start" [sideOffset]="8">
+			<ng-container hlmPopover side="right" align="start" [sideOffset]="8">
 				<!-- A tooltip trigger and a popover trigger on one element would be one BrnPopoverTrigger. -->
 				<span class="inline-flex" hlmTooltipTrigger [handle]="_tips" payload="Events">
 					<button
@@ -128,7 +128,7 @@ const REPOSITORY = 'https://github.com/spartan-ng/spartan';
 					</div>
 					<spartan-explorer-event-log [entries]="_store.changes()" [limit]="8" />
 				</hlm-popover-content>
-			</hlm-popover>
+			</ng-container>
 
 			@if (_docs(); as docs) {
 				<a
@@ -166,7 +166,7 @@ const REPOSITORY = 'https://github.com/spartan-ng/spartan';
 
 		<div class="flex-1"></div>
 
-		<hlm-dropdown-menu side="right" align="end" [sideOffset]="8">
+		<ng-container hlmDropdownMenu side="right" align="end" [sideOffset]="8">
 			<button
 				hlmBtn
 				variant="ghost"
@@ -212,11 +212,11 @@ const REPOSITORY = 'https://github.com/spartan-ng/spartan';
 					</button>
 				</hlm-dropdown-menu-group>
 			</hlm-dropdown-menu-content>
-		</hlm-dropdown-menu>
+		</ng-container>
 
 		<hlm-separator class="my-1 w-6" />
 
-		<hlm-dropdown-menu side="right" align="end" [sideOffset]="8">
+		<ng-container hlmDropdownMenu side="right" align="end" [sideOffset]="8">
 			<button
 				class="focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-[3px]"
 				aria-label="Links"
@@ -254,11 +254,11 @@ const REPOSITORY = 'https://github.com/spartan-ng/spartan';
 					Documentation
 				</a>
 			</hlm-dropdown-menu-content>
-		</hlm-dropdown-menu>
+		</ng-container>
 
-		<hlm-tooltip side="right" [handle]="_tips">
+		<ng-container hlmTooltip side="right" [handle]="_tips">
 			<hlm-tooltip-content *hlmTooltipPortal="let tip; handle: _tips">{{ tip.payload }}</hlm-tooltip-content>
-		</hlm-tooltip>
+		</ng-container>
 	`,
 })
 export class ExplorerRail {

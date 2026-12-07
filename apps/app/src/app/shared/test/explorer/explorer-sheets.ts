@@ -11,7 +11,7 @@ import { ExplorerStore } from './explorer-store';
 	imports: [HlmDialogImports, ExplorerInspector, ExplorerNavigation],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dialog [open]="_store.state().sheet === 'navigation'" (openChange)="_sheet('navigation', $event)">
+		<ng-container hlmDialog [open]="_store.state().sheet === 'navigation'" (openChange)="_sheet('navigation', $event)">
 			<hlm-dialog-content
 				class="top-0 left-0 h-svh w-72 max-w-[85vw] translate-x-0 translate-y-0 gap-0 rounded-none p-0 sm:max-w-[85vw] rtl:translate-x-0"
 				data-explorer="navigation-sheet"
@@ -21,8 +21,8 @@ import { ExplorerStore } from './explorer-store';
 				<h2 hlmDialogTitle class="sr-only">Stories</h2>
 				<spartan-explorer-navigation class="h-full" />
 			</hlm-dialog-content>
-		</hlm-dialog>
-		<hlm-dialog [open]="_store.state().sheet === 'inspector'" (openChange)="_sheet('inspector', $event)">
+		</ng-container>
+		<ng-container hlmDialog [open]="_store.state().sheet === 'inspector'" (openChange)="_sheet('inspector', $event)">
 			<hlm-dialog-content
 				class="top-0 right-0 left-auto h-svh w-80 max-w-[90vw] translate-x-0 translate-y-0 gap-0 rounded-none p-0 sm:max-w-[90vw] rtl:translate-x-0"
 				data-explorer="inspector-sheet"
@@ -31,7 +31,7 @@ import { ExplorerStore } from './explorer-store';
 				<h2 hlmDialogTitle class="sr-only">Controls</h2>
 				<spartan-explorer-inspector class="h-full" />
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class ExplorerSheets {
