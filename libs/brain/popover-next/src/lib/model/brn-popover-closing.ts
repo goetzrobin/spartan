@@ -12,6 +12,7 @@ import type {
 	BrnTriggerId,
 } from './brn-popover-model';
 import {
+	brnAreaOwner,
 	brnAsked,
 	brnHoverOwner,
 	brnHoverReason,
@@ -176,6 +177,12 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'trigger-press': {
 			return pressWhileClosing(state, event, context);
 		}
+		case 'area-press': {
+			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: null };
+			return context.controlled
+				? { state, commands: [], ...brnAsked(request) }
+				: reopen(state, brnAreaOwner(event.input), context, request);
+		}
 		case 'hover-leave':
 		case 'hover-enter':
 		case 'hover-move':
@@ -226,6 +233,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'enter-finished':
 		case 'close-parts-changed':
 		case 'popup-press':
+		case 'item-press':
+		case 'press-released-outside':
 		case 'content-removed': {
 			return unchanged(state);
 		}

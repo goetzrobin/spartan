@@ -16,13 +16,22 @@ function renamed(id: BrnTriggerId | null, from: BrnTriggerId, to: BrnTriggerId):
 }
 
 function renameOwner(owner: BrnPopoverOwner, from: BrnTriggerId, to: BrnTriggerId): BrnPopoverOwner {
-	if (owner.kind === 'trigger') return owner.trigger === from ? { ...owner, trigger: to } : owner;
-	return {
-		...owner,
-		trigger: renamed(owner.trigger, from, to),
-		fallback: renamed(owner.fallback, from, to),
-		removed: renamed(owner.removed, from, to),
-	};
+	switch (owner.kind) {
+		case 'trigger': {
+			return owner.trigger === from ? { ...owner, trigger: to } : owner;
+		}
+		case 'program': {
+			return {
+				...owner,
+				trigger: renamed(owner.trigger, from, to),
+				fallback: renamed(owner.fallback, from, to),
+				removed: renamed(owner.removed, from, to),
+			};
+		}
+		case 'area': {
+			return owner;
+		}
+	}
 }
 
 function renamePending(pending: BrnPendingOpen | null, from: BrnTriggerId, to: BrnTriggerId): BrnPendingOpen | null {

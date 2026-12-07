@@ -118,7 +118,7 @@ export function brnTriggerRemoved(state: OpenState, trigger: BrnTriggerId, conte
 	if (ownerTrigger(state.owner) !== trigger) return { ...forgotten, request: null };
 	const detached: OpenState = { ...forgotten.state, owner: programOwner(null, null, trigger) };
 	switch (context.ownerRemoved) {
-		case 'detach': {
+		case 'keep': {
 			return { state: detached, commands: forgotten.commands, request: null };
 		}
 		case 'close': {

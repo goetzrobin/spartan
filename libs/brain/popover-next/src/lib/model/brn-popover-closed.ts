@@ -11,6 +11,7 @@ import type {
 	BrnPopoverStep,
 } from './brn-popover-model';
 import {
+	brnAreaOwner,
 	brnAsked,
 	brnHoverOwner,
 	brnHoverReason,
@@ -133,6 +134,9 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'trigger-press': {
 			return pressWhileClosed(state, event, context);
 		}
+		case 'area-press': {
+			return withoutPendingHover(state, requestOpen(state, brnAreaOwner(event.input), 'trigger-press', context));
+		}
 		case 'program-close':
 		case 'dismiss': {
 			return withoutPendingHover(state, unchanged(state));
@@ -177,6 +181,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'exit-finished':
 		case 'close-parts-changed':
 		case 'popup-press':
+		case 'item-press':
+		case 'press-released-outside':
 		case 'unmount':
 		case 'content-removed': {
 			return unchanged(state);

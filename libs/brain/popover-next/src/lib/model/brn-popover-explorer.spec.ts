@@ -1,3 +1,4 @@
+import { brnDefaultContext } from './brn-popover-context';
 import { brnPopoverFollowsHover } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
@@ -31,6 +32,9 @@ const T2 = toBrnTriggerId('t2');
 const events: readonly BrnPopoverEvent[] = [
 	{ type: 'trigger-press', trigger: T1, input: 'mouse' },
 	{ type: 'trigger-press', trigger: T2, input: 'keyboard' },
+	{ type: 'area-press', input: 'touch' },
+	{ type: 'item-press' },
+	{ type: 'press-released-outside' },
 	{ type: 'outside-press', onFocusable: false },
 	{ type: 'outside-press', onFocusable: true },
 	{ type: 'escape-key' },
@@ -274,24 +278,10 @@ function explore(context: BrnPopoverContext, limit = 20_000): { states: number; 
 const setups = [false, true].flatMap((controlled) =>
 	[false, true].flatMap((keepMounted) =>
 		[false, true, 'trap-focus' as const].map((modal): BrnPopoverContext => ({
-			controlled,
-			triggerId: null,
+			...brnDefaultContext(controlled),
 			modal,
 			closePart: modal === true,
 			keepMounted,
-			scrollBehavior: 'reposition',
-			disabledTriggers: new Set(),
-			triggerPress: new Map(),
-			unlistedTriggerPress: 'toggles',
-			focusLeaveElsewhere: 'ends-hover',
-			ownerRemoved: 'detach',
-			announces: false,
-			finalFocus: 'trigger',
-			closeOnEscape: true,
-			closeOnOutsidePress: true,
-			closeOnFocusOut: true,
-			programPinReleasedBy: 'owner-leave',
-			triggerRenamed: 'follow',
 		})),
 	),
 );

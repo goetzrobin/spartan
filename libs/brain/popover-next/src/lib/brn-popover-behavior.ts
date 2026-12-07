@@ -59,7 +59,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	}
 
 	public ownerRemoved(): BrnOwnerRemoved {
-		return this._source.ownerRemoved?.() ?? 'detach';
+		return this._source.ownerRemoved?.() ?? 'keep';
 	}
 
 	public unlistedTriggerPress(): BrnTriggerPress {
