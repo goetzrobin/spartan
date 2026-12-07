@@ -108,11 +108,19 @@ test.describe('hover-card-next placement', () => {
 });
 
 test.describe('hover-card-next with a real pointer', () => {
-	// A card that is still animating in has not reached its place yet, so measure once it has.
+	// A card that is still animating in has not reached its place yet, so measure once the target and the
+	// cards around it have left their starting style and finished their own animations.
 	const centre = async (page: import('@playwright/test').Page, selector: string) => {
-		await page.evaluate(() =>
-			Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined))),
-		);
+		await page.locator(selector).evaluate(async (element) => {
+			const chain: Element[] = [];
+			for (let node: Element | null = element; node !== null; node = node.parentElement) chain.push(node);
+			while (chain.some((node) => node.hasAttribute('data-starting-style'))) {
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+			}
+			await Promise.all(
+				chain.flatMap((node) => node.getAnimations()).map((animation) => animation.finished.catch(() => undefined)),
+			);
+		});
 		const box = await page.locator(selector).boundingBox();
 		if (box === null) throw new Error(`no box for ${selector}`);
 		return { x: box.x + box.width / 2, y: box.y + box.height / 2, box };
