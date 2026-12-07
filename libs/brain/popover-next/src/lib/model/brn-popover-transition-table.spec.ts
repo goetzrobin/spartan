@@ -131,7 +131,7 @@ const events: { readonly [Type in EventType]: EventOf<Type> } = {
 	'hover-leave': leave,
 	'timer-elapsed': hoverOpen,
 	dismiss: { type: 'dismiss', reason: 'trigger-press' },
-	'parent-released': { type: 'parent-released', closeDelay: 0 },
+	'parent-released': { type: 'parent-released', timing: { kind: 'after-delay', closeDelay: 0 } },
 	unmount: { type: 'unmount' },
 	'content-removed': { type: 'content-removed' },
 	destroyed: { type: 'destroyed' },

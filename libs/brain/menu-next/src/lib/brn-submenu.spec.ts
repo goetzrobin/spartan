@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { page, userEvent } from 'vitest/browser';
-import { BrnMenuImports } from '../index';
+import { BrnMenu, BrnMenuImports } from '../index';
+import { BrnMenuState } from './brn-menu-state';
 import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 
 @Component({
@@ -355,7 +357,29 @@ describe('BrnSubmenu', () => {
 			expect(find('share-menu')).toBeNull();
 			expect(find('menu')).toBeNull();
 			expect(focused()).toBe('trigger');
-			expect([...host.changes].sort()).toEqual(['root:false', 'share:false', 'social:false']);
+			expect(host.changes).toEqual(['social:false', 'share:false', 'root:false']);
+		});
+
+		it('closes the deepest level first when the root closes with two levels open by hover', async () => {
+			await openRoot();
+			await hoverOpen('share');
+			await hoverOpen('social', 'share');
+			host.changes.length = 0;
+			fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenuState).closeTree();
+			expect(host.changes).toEqual(['social:false', 'share:false', 'root:false']);
+		});
+
+		it('closes an open child at once when its children are closed and a sibling is highlighted in the same task', async () => {
+			await openRoot();
+			await hoverOpen('share');
+			host.changes.length = 0;
+			fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenuState).closeChildren();
+			get('new').focus();
+			expect(host.changes).toEqual(['share:false']);
+			await settle(fixture, 30);
+			expect(find('share-menu')).toBeNull();
+			expect(host.changes).toEqual(['share:false']);
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
 		it('closes every level on a press outside the deepest submenu [menu-36, ngmenu-172, ngmenu-195]', async () => {

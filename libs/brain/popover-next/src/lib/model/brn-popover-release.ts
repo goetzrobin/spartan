@@ -1,8 +1,15 @@
 import { leaveHovering } from './brn-popover-hover';
-import type { BrnDismissReason, BrnPopoverContext, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
-import { requestClose, requestDismiss, unchanged } from './brn-popover-steps';
+import type {
+	BrnDismissReason,
+	BrnPopoverContext,
+	BrnPopoverState,
+	BrnPopoverStep,
+	BrnReleaseTiming,
+} from './brn-popover-model';
+import { requestClose, requestDismiss, requestHoverClose, unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
+type HoveringMode = Extract<OpenState['mode'], { kind: 'hovering' }>;
 
 function focusOutWhilePinned(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
 	if (!context.closeOnFocusOut) return unchanged(state);
@@ -35,11 +42,31 @@ export function dismissWhileOpen(
 	return requestDismiss(state, reason, context);
 }
 
-export function releaseWhileOpen(state: OpenState, closeDelay: number, context: BrnPopoverContext): BrnPopoverStep {
+function releaseHovering(
+	state: OpenState,
+	mode: HoveringMode,
+	timing: BrnReleaseTiming,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	switch (timing.kind) {
+		case 'now': {
+			return requestHoverClose(state, context);
+		}
+		case 'after-delay': {
+			return leaveHovering(state, mode, timing.closeDelay);
+		}
+	}
+}
+
+export function releaseWhileOpen(
+	state: OpenState,
+	timing: BrnReleaseTiming,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
 	const mode = state.mode;
 	switch (mode.kind) {
 		case 'hovering': {
-			return leaveHovering(state, mode, closeDelay);
+			return releaseHovering(state, mode, timing, context);
 		}
 		case 'pinned': {
 			return requestClose(state, 'none', null, context);

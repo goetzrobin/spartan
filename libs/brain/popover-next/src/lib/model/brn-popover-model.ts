@@ -19,6 +19,8 @@ export type BrnCloseCause = 'hover-ended' | 'dismissed';
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
 
+export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: number };
+
 export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving';
 
 export type BrnFocusScope = 'free' | 'trapped';
@@ -132,7 +134,7 @@ export type BrnPopoverEvent =
 	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource }
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
-	| { type: 'parent-released'; closeDelay: number }
+	| { type: 'parent-released'; timing: BrnReleaseTiming }
 	| { type: 'unmount' }
 	| { type: 'content-removed' }
 	| { type: 'destroyed' };

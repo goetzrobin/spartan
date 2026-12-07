@@ -1,5 +1,5 @@
 import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, type BrnReleaseTiming } from '@spartan-ng/brain/popover-next';
 import { type BrnMenuMove, type BrnMenuOrientation, brnMenuNextIndex } from './model/brn-menu-navigation';
 import {
 	type BrnPoint,
@@ -31,11 +31,6 @@ export interface BrnMenuOptions {
 	highlightItemOnHover(): boolean;
 }
 
-export interface BrnMenuRelease {
-	readonly keep: BrnMenuState | null;
-	readonly timing: 'close-delay' | 'now';
-}
-
 interface BrnMenuGrace {
 	readonly polygon: readonly BrnPoint[];
 	readonly side: BrnPolygonSide;
@@ -56,9 +51,9 @@ export class BrnMenuState {
 	public readonly direction = signal<'ltr' | 'rtl'>('ltr');
 	public readonly highlighted = signal<BrnMenuItemRef | null>(null);
 	public readonly content = signal<HTMLElement | null>(null);
-	public readonly childRelease = signal<BrnMenuRelease | null>(null);
 	public parent: BrnMenuState | null = null;
 	private _items: BrnMenuItemRef[] = [];
+	private readonly _children = new Set<BrnMenuState>();
 	private _typeahead: BrnTypeaheadState = BRN_TYPEAHEAD_IDLE;
 	private _pendingHighlight: 'first' | 'last' | 'none' | null = null;
 	private _grace: BrnMenuGrace | null = null;
@@ -92,8 +87,12 @@ export class BrnMenuState {
 		return this.parent?.root() ?? this;
 	}
 
-	public attach(parent: BrnMenuState): void {
+	public attach(parent: BrnMenuState): () => void {
 		this.parent = parent;
+		parent._children.add(this);
+		return () => {
+			parent._children.delete(this);
+		};
 	}
 
 	public register(item: BrnMenuItemRef): () => void {
@@ -115,7 +114,10 @@ export class BrnMenuState {
 
 	public setHighlighted(item: BrnMenuItemRef): void {
 		this.highlighted.set(item);
-		this.childRelease.set({ keep: item.submenu()?.state ?? null, timing: 'close-delay' });
+		const keep = item.submenu()?.state ?? null;
+		for (const child of this._children) {
+			if (child !== keep) child.parentReleased({ kind: 'after-delay', closeDelay: child.closeDelay() });
+		}
 	}
 
 	public clearHighlighted(item: BrnMenuItemRef): void {
@@ -190,13 +192,12 @@ export class BrnMenuState {
 	}
 
 	public closeChildren(): void {
-		this.childRelease.set({ keep: null, timing: 'now' });
+		for (const child of this._children) child.parentReleased({ kind: 'now' });
 	}
 
-	public followParent(release: BrnMenuRelease | null): void {
-		if (release === null || release.keep === this) return;
+	public parentReleased(timing: BrnReleaseTiming): void {
 		this.closeChildren();
-		this.popover.send({ type: 'parent-released', closeDelay: release.timing === 'now' ? 0 : this.closeDelay() });
+		this.popover.send({ type: 'parent-released', timing });
 	}
 
 	public closeSelf(): void {
