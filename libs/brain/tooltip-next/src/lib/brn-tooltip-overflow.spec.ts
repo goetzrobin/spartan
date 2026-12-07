@@ -165,6 +165,16 @@ describe('BrnTooltip showOnOverflow', () => {
 		expect(host.trigger().hasOverflow()).toBe(true);
 	});
 
+	it('reports no overflow once showOnOverflow is turned off after a measurement [ngtt-47]', async () => {
+		await overflow();
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 30);
+		expect(host.trigger().hasOverflow()).toBe(true);
+		host.showOnOverflow.set(false);
+		await settle(fixture);
+		expect(host.trigger().hasOverflow()).toBe(false);
+	});
+
 	it('never measures, and reports no overflow, while showOnOverflow is off [ngtt-47]', async () => {
 		host.showOnOverflow.set(false);
 		await overflow();

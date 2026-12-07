@@ -595,11 +595,11 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
 ### useTextContent
 
 33. `ngtt-33` **should show tooltip with trigger element text content when useTextContent is enabled** (browser; covered)
-    brain (`brn-tooltip-text-content.spec.ts`): "shows the text of the trigger as its payload". Ours puts the trimmed text of the trigger in its payload when it has none, and the content shows the payload.
+    brain (`brn-tooltip-text-content.spec.ts`): "shows the text of the trigger where the content asks for it". The trimmed text of the active trigger is `BrnTooltip.text()`; the content falls back to it after the payload.
 34. `ngtt-34` **should not show tooltip when useTextContent is enabled but trigger has no text content** (browser; covered)
     brain (`brn-tooltip-text-content.spec.ts`): "stays closed when the trigger has no text".
 35. `ngtt-35` **should prioritize tooltip template over useTextContent when both are provided** (browser; covered)
-    brain (`brn-tooltip-text-content.spec.ts`): "shows the payload of the trigger over its text". The payload is our per-trigger content, as the template is there.
+    brain (`brn-tooltip-text-content.spec.ts`): "shows the payload of the trigger over its text". The payload is our per-trigger content, as the template is there; a trigger with a payload does not read its text.
 36. `ngtt-36` **should use global config for useTextContent when not specified on element** (browser; covered)
     brain (`brn-tooltip-text-content.spec.ts`): "takes useTextContent from the configuration when the trigger does not set it".
 37. `ngtt-37` **should override global config when useTextContent is explicitly set to false** (browser; covered)

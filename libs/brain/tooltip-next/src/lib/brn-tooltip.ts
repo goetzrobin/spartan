@@ -18,6 +18,7 @@ import {
 	injectBrnPopover,
 } from '@spartan-ng/brain/popover-next';
 import { brnTooltipFollowsHover, brnTooltipInstant } from './brn-tooltip-model';
+import { brnTooltipTriggerAt } from './brn-tooltip-trigger-registry';
 import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipConfig } from './brn-tooltip.token';
 import {
 	type BrnTooltipFocusEvent,
@@ -92,6 +93,11 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 		const active = this.activeTrigger();
 		return (active === null ? undefined : this._popover.owner().triggers().get(active)?.payload()) ?? null;
 	});
+	public readonly text = computed(() => {
+		const active = this.activeTrigger();
+		const element = active === null ? null : this._popover.owner().triggers().get(active)?.element;
+		return brnTooltipTriggerAt(element)?.text() ?? null;
+	});
 
 	constructor() {
 		TOOLTIPS.set(this._popover, this);
@@ -129,7 +135,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 	}
 
 	public enter(trigger: BrnTriggerId, delay: number, via: BrnHoverVia): void {
-		if (via === 'focus') this._focused({ type: 'focus-showed', trigger });
+		if (via === 'focus') this._focused({ type: 'focus-entered', trigger });
 		this._popover.hover.triggerEntered(trigger, delay, via, this._warm());
 	}
 

@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnTooltipImports, provideBrnTooltipConfig } from '../index';
+import { BrnTooltip, BrnTooltipImports, provideBrnTooltipConfig } from '../index';
 
 @Component({
 	imports: [BrnTooltipImports],
@@ -16,7 +16,9 @@ import { BrnTooltipImports, provideBrnTooltipConfig } from '../index';
 			>
 				{{ label() }}
 			</button>
-			<span brnTooltipContent *brnTooltipPortal data-testid="content">{{ tip.payload() ?? 'Template content' }}</span>
+			<span brnTooltipContent *brnTooltipPortal data-testid="content">
+				{{ tip.payload() ?? tip.text() ?? 'Template content' }}
+			</span>
 		</span>
 	`,
 })
@@ -24,6 +26,7 @@ class Host {
 	public readonly useTextContent = signal<boolean | undefined>(true);
 	public readonly payload = signal<string | undefined>(undefined);
 	public readonly label = signal('Button text');
+	public readonly tooltip = viewChild.required<BrnTooltip>('tip');
 }
 
 function find(id: string): HTMLElement | null {
@@ -50,7 +53,7 @@ async function settle(fixture: ComponentFixture<unknown>, ms = 0): Promise<void>
 async function hover(fixture: ComponentFixture<unknown>): Promise<string | null> {
 	get('trigger').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
 	await settle(fixture, 50);
-	return find('content')?.textContent ?? null;
+	return find('content')?.textContent.trim() ?? null;
 }
 
 describe('BrnTooltip useTextContent', () => {
@@ -68,7 +71,7 @@ describe('BrnTooltip useTextContent', () => {
 		fixture.destroy();
 	});
 
-	it('shows the text of the trigger as its payload [ngtt-33]', async () => {
+	it('shows the text of the trigger where the content asks for it [ngtt-33]', async () => {
 		await create();
 		expect(await hover(fixture)).toBe('Button text');
 	});
@@ -106,5 +109,7 @@ describe('BrnTooltip useTextContent', () => {
 		host.label.set('   Button text with whitespace   ');
 		await settle(fixture);
 		expect(await hover(fixture)).toBe('Button text with whitespace');
+		expect(host.tooltip().text()).toBe('Button text with whitespace');
+		expect(host.tooltip().payload()).toBeNull();
 	});
 });
