@@ -26,3 +26,7 @@ export async function settle(fixture: ComponentFixture<unknown>, ms = 0): Promis
 export function focused(): string | null {
 	return document.activeElement?.getAttribute('data-testid') ?? null;
 }
+
+export function visible(id: string): boolean {
+	return get(id).checkVisibility();
+}

@@ -19,10 +19,19 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
+import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
+import type { BrnNavigationMenuSizeState } from './model/brn-navigation-menu-size';
 
-function brnNavigationMenuPixels(value: number | undefined): string | null {
-	return value === undefined ? null : `${value}px`;
+function brnNavigationMenuPixels(state: BrnNavigationMenuSizeState, side: 'width' | 'height'): string | null {
+	switch (state.kind) {
+		case 'unmeasured': {
+			return null;
+		}
+		case 'measured': {
+			return `${state[side]}px`;
+		}
+	}
 }
 
 @Directive({
@@ -56,14 +65,13 @@ export class BrnNavigationMenuPopup {
 		'*brnNavigationMenuPortal',
 	);
 	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state()));
-	private readonly _size = computed(() => this._menu.viewportSize());
-	protected readonly _width = computed(() => brnNavigationMenuPixels(this._size()?.width));
-	protected readonly _height = computed(() => brnNavigationMenuPixels(this._size()?.height));
+	protected readonly _width = computed(() => brnNavigationMenuPixels(this._menu.size(), 'width'));
+	protected readonly _height = computed(() => brnNavigationMenuPixels(this._menu.size(), 'height'));
 }
 
 @Component({
 	selector: 'brn-navigation-menu-viewport',
-	imports: [NgTemplateOutlet],
+	imports: [NgTemplateOutlet, BrnNavigationMenuKeptPanel],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		'[style.display]': '"block"',
@@ -72,7 +80,10 @@ export class BrnNavigationMenuPopup {
 		'(pointerleave)': 'onPointerLeave($event)',
 	},
 	template: `
-		<ng-container [ngTemplateOutlet]="_template()" />
+		@for (panel of _kept(); track panel) {
+			<brn-navigation-menu-kept-panel [template]="panel.template" [hidden]="panel !== _shown()" />
+		}
+		<ng-container [ngTemplateOutlet]="_passing()?.template() ?? null" />
 	`,
 })
 export class BrnNavigationMenuViewport {
@@ -86,10 +97,27 @@ export class BrnNavigationMenuViewport {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _popup = inject(BrnNavigationMenuPopup, { optional: true });
 	private readonly _inline = this._popup === null;
-	protected readonly _template = computed(() => this._menu.shown()?.template() ?? null);
+	protected readonly _shown = computed(() => this._menu.shown());
+	protected readonly _kept = computed(() =>
+		this._menu.keptHost() === this ? this._menu.items().filter((item) => item.keepMounted()) : [],
+	);
+	protected readonly _passing = computed(() => {
+		const shown = this._shown();
+		return shown === null || this._kept().includes(shown) ? null : shown;
+	});
 
 	constructor() {
-		if (this._popup !== null) inject(DestroyRef).onDestroy(this._menu.measure(injectElementSize()));
+		inject(DestroyRef).onDestroy(this._menu.registerViewport(this));
+		if (this._popup === null) return;
+		const menu = this._menu;
+		injectElementSize({
+			onResize: (size) => {
+				menu.viewportMeasured(size.width, size.height);
+			},
+		});
+		inject(DestroyRef).onDestroy(() => {
+			menu.viewportDetached();
+		});
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

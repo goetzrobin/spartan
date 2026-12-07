@@ -2,7 +2,6 @@ import {
 	type AfterContentInit,
 	Directive,
 	type OnChanges,
-	type Signal,
 	type SimpleChanges,
 	type TemplateRef,
 	computed,
@@ -19,7 +18,9 @@ import {
 	injectBrnPopover,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnNavigationMenuOrientation, injectBrnNavigationMenuConfig } from './brn-navigation-menu-config';
+import { brnNavigationMenuMeasured, brnNavigationMenuNoParts } from './brn-navigation-menu-parts';
 import { brnNavigationMenuTabTarget } from './model/brn-navigation-menu-keys';
+import type { BrnNavigationMenuSizeEvent } from './model/brn-navigation-menu-size';
 import {
 	type BrnNavigationMenuValueCommand,
 	type BrnNavigationMenuValueEvent,
@@ -51,7 +52,10 @@ export interface BrnNavigationMenuItemRef {
 	value(): unknown;
 	trigger(): BrnTriggerId | null;
 	template(): TemplateRef<unknown> | null;
+	keepMounted(): boolean;
 }
+
+export type BrnNavigationMenuViewportRef = object;
 
 function orientationInput(value: unknown): BrnNavigationMenuOrientation {
 	if (value === 'vertical' || value === 'horizontal') return value;
@@ -70,17 +74,6 @@ function brnNavigationMenuLandmark(level: BrnNavigationMenuLevel, element: HTMLE
 export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs: string): T {
 	if (parent !== null) return parent;
 	throw new Error(`BrnNavigationMenu: ${part} must be placed inside an element with ${needs}.`);
-}
-
-export interface BrnNavigationMenuSize {
-	readonly width: number;
-	readonly height: number;
-}
-
-interface BrnNavigationMenuParts {
-	readonly items: readonly BrnNavigationMenuItemRef[];
-	readonly stops: readonly BrnNavigationMenuStop[];
-	readonly viewport: Signal<BrnNavigationMenuSize | undefined> | null;
 }
 
 @Directive({
@@ -120,10 +113,12 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly api = this.popover.api;
 	public readonly isOpen = this.popover.isOpen;
 	public readonly landmark: BrnNavigationMenuLandmark = brnNavigationMenuLandmark(this.level, this.popover.element);
-	private readonly _parts = signal<BrnNavigationMenuParts>({ items: [], stops: [], viewport: null });
+	private readonly _parts = signal(brnNavigationMenuNoParts());
+	public readonly items = computed(() => this._parts().items);
+	public readonly keptHost = computed(() => this._parts().viewports[0] ?? null);
 	private readonly _value = signal(initialBrnNavigationMenuValue());
 	public readonly stops = computed(() => this._parts().stops);
-	public readonly viewportSize = computed(() => this._parts().viewport?.() ?? null);
+	public readonly size = computed(() => this._parts().size);
 
 	public readonly active = computed(() => {
 		const state = this.popover.api.state();
@@ -169,6 +164,13 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		};
 	}
 
+	public registerViewport(viewport: BrnNavigationMenuViewportRef): () => void {
+		this._parts.update((parts) => ({ ...parts, viewports: [...parts.viewports, viewport] }));
+		return () => {
+			this._parts.update((parts) => ({ ...parts, viewports: parts.viewports.filter((other) => other !== viewport) }));
+		};
+	}
+
 	public registerStop(stop: BrnNavigationMenuStop): () => void {
 		this._parts.update((parts) => ({ ...parts, stops: [...parts.stops, stop] }));
 		return () => {
@@ -176,14 +178,12 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		};
 	}
 
-	public measure(size: Signal<BrnNavigationMenuSize | undefined>): () => void {
-		if (this._parts().viewport !== null) {
-			throw new Error('BrnNavigationMenuPopup: a popup holds one brn-navigation-menu-viewport, found a second one.');
-		}
-		this._parts.update((parts) => ({ ...parts, viewport: size }));
-		return () => {
-			this._parts.update((parts) => ({ ...parts, viewport: null }));
-		};
+	public viewportMeasured(width: number, height: number): void {
+		this._measure({ type: 'viewport-measured', width, height });
+	}
+
+	public viewportDetached(): void {
+		this._measure({ type: 'viewport-detached' });
 	}
 
 	public listStops(): BrnNavigationMenuStop[] {
@@ -223,6 +223,10 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 
 	public close(): void {
 		this.api.close();
+	}
+
+	private _measure(event: BrnNavigationMenuSizeEvent): void {
+		this._parts.update((parts) => brnNavigationMenuMeasured(parts, event));
 	}
 
 	private _dispatch(event: BrnNavigationMenuValueEvent): void {
