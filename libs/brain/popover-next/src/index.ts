@@ -21,9 +21,12 @@ export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-
 export type {
 	BrnDismissReason,
 	BrnHoverVia,
+	BrnPopoverOpenedBy,
 	BrnPopoverReason,
 	BrnPopoverState,
+	BrnPressInput,
 	BrnReleaseTiming,
+	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
 export type {
 	BrnAlign,
@@ -52,7 +55,7 @@ export const BrnPopoverImports = [
 	BrnPopoverArrow,
 ] as const;
 
-export type { BrnPopoverBehavior } from './lib/brn-popover-behavior';
+export type { BrnPopoverAnnouncement, BrnPopoverBehavior } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
 export { brnMilliseconds } from './lib/brn-popover-inputs';
 export { provideBrnPopoverFamily } from './lib/brn-popover-parent';

@@ -57,10 +57,13 @@ export type BrnPopoverReason =
 
 export type BrnHoverReason = Extract<BrnPopoverReason, 'trigger-hover' | 'trigger-focus'>;
 
-export type BrnDismissReason = Extract<
-	BrnPopoverReason,
-	'trigger-press' | 'trigger-focus' | 'disabled' | 'sibling-opened' | 'none'
->;
+export type BrnDismissReason = Extract<BrnPopoverReason, 'trigger-focus' | 'disabled' | 'sibling-opened'>;
+
+export type BrnTriggerPress = 'toggles' | 'closes' | 'ignored';
+
+export type BrnOwnerRemoved = 'detach' | 'close';
+
+export type BrnPopoverOpenedBy = 'hover' | 'press' | 'program';
 
 export type BrnPopoverOwner =
 	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture }
@@ -122,6 +125,7 @@ export type BrnPopoverEvent =
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
 	| { type: 'scroll' }
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
+	| { type: 'trigger-disabled'; trigger: BrnTriggerId }
 	| { type: 'owner-gone'; trigger: BrnTriggerId }
 	| { type: 'trigger-renamed'; from: BrnTriggerId; to: BrnTriggerId }
 	| { type: 'trigger-recycled'; trigger: BrnTriggerId; kept: boolean }
@@ -167,7 +171,10 @@ export type BrnPopoverCommand =
 	| { type: 'leave-tree' }
 	| { type: 'emit-change-complete'; open: boolean }
 	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
-	| { type: 'cancel-timer'; timer: BrnHoverTimer };
+	| { type: 'cancel-timer'; timer: BrnHoverTimer }
+	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
+	| { type: 'announce-closed' }
+	| { type: 'announce-hidden' };
 
 export interface BrnPopoverChange {
 	open: boolean;
@@ -184,6 +191,9 @@ export interface BrnPopoverContext {
 	keepMounted: boolean;
 	scrollBehavior: 'reposition' | 'block' | 'close';
 	disabledTriggers: ReadonlySet<BrnTriggerId>;
+	triggerPress: ReadonlyMap<BrnTriggerId, BrnTriggerPress>;
+	ownerRemoved: BrnOwnerRemoved;
+	announces: boolean;
 	finalFocus: 'trigger' | 'custom' | 'none';
 	closeOnEscape: boolean;
 	closeOnOutsidePress: boolean;
@@ -195,6 +205,7 @@ export interface BrnPopoverStep {
 	state: BrnPopoverState;
 	commands: readonly BrnPopoverCommand[];
 	request: BrnPopoverChange | null;
+	refused?: BrnPopoverState;
 }
 
 export function isBrnTriggerId(value: string): value is BrnTriggerId {

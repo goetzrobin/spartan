@@ -1,0 +1,89 @@
+import { brnDefaultContext } from './brn-popover-context';
+import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import { toBrnTriggerId } from './brn-popover-model';
+import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
+
+const T1 = toBrnTriggerId('t1');
+const T2 = toBrnTriggerId('t2');
+const announcing: BrnPopoverContext = { ...brnDefaultContext(false), announces: true };
+
+const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({
+	type: 'hover-enter',
+	trigger,
+	delay,
+	via: 'hover',
+	warm: false,
+});
+const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
+const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
+const escape: BrnPopoverEvent = { type: 'escape-key' };
+const exit: BrnPopoverEvent = { type: 'exit-finished' };
+
+function announced(events: readonly BrnPopoverEvent[], context: BrnPopoverContext = announcing): string[][] {
+	let state: BrnPopoverState = initialBrnPopoverState(false, context);
+	const steps: BrnPopoverStep[] = [];
+	for (const event of events) {
+		const step = nextBrnPopoverState(state, event, context);
+		steps.push(step);
+		state = step.state;
+	}
+	return steps.map((step) =>
+		step.commands.flatMap((command) => {
+			switch (command.type) {
+				case 'announce-opened': {
+					return [`opened ${command.by}`];
+				}
+				case 'announce-closed':
+				case 'announce-hidden': {
+					return [command.type.replace('announce-', '')];
+				}
+				default: {
+					return [];
+				}
+			}
+		}),
+	);
+}
+
+describe('popover announcements', () => {
+	it('announces nothing unless the context asks for it', () => {
+		expect(announced([enter(), openTimer, escape, exit], brnDefaultContext(false)).flat()).toEqual([]);
+	});
+
+	it('announces how it opened, that it closed, and that it is hidden, after the step commands', () => {
+		expect(announced([enter(), openTimer, escape, exit])).toEqual([[], ['opened hover'], ['closed'], ['hidden']]);
+		const step = nextBrnPopoverState(initialBrnPopoverState(false, announcing), press, announcing);
+		expect(step.commands.at(-1)).toEqual({ type: 'announce-opened', by: 'press' });
+	});
+
+	it('announces an open by code as opened by program', () => {
+		expect(announced([{ type: 'program-open', trigger: T1 }])).toEqual([['opened program']]);
+	});
+
+	it('announces a new owner as a new open, but not a pin that keeps the owner', () => {
+		expect(announced([enter(), openTimer, { type: 'popup-press' }, enter(T2, 0)])).toEqual([
+			[],
+			['opened hover'],
+			[],
+			['opened hover'],
+		]);
+		expect(announced([enter(), openTimer, press])).toEqual([[], ['opened hover'], []]);
+	});
+
+	it('announces closed and hidden together when the popover goes at once', () => {
+		expect(announced([enter(), openTimer, { type: 'destroyed' }])).toEqual([
+			[],
+			['opened hover'],
+			['closed', 'hidden'],
+		]);
+	});
+
+	it('announces a reopen while closing as opened, without hidden', () => {
+		expect(announced([enter(), openTimer, escape, press])).toEqual([
+			[],
+			['opened hover'],
+			['closed'],
+			['opened press'],
+		]);
+	});
+});

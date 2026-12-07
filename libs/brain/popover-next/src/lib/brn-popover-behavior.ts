@@ -1,6 +1,16 @@
-import type { SimpleChange } from '@angular/core';
-import type { BrnInitialFocus } from './brn-popover-api';
-import type { BrnPopoverContext, BrnPopoverState } from './model/brn-popover-model';
+import type { OutputEmitterRef, SimpleChange } from '@angular/core';
+import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
+import type {
+	BrnOwnerRemoved,
+	BrnPopoverChange,
+	BrnPopoverCommand,
+	BrnPopoverContext,
+} from './model/brn-popover-model';
+
+export type BrnPopoverAnnouncement = Extract<
+	BrnPopoverCommand,
+	{ type: 'announce-opened' | 'announce-closed' | 'announce-hidden' }
+>;
 
 export interface BrnPopoverBehavior {
 	closeOnEscape(): boolean;
@@ -8,7 +18,8 @@ export interface BrnPopoverBehavior {
 	closeOnFocusOut(): boolean;
 	hoverReleasesProgramPin(): boolean;
 	opensByDefault(): boolean;
-	transitioned(before: BrnPopoverState, after: BrnPopoverState): void;
+	ownerRemoved(): BrnOwnerRemoved;
+	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
 	role(): 'dialog' | 'alertdialog';
 }
@@ -40,8 +51,12 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.opensByDefault?.() ?? true;
 	}
 
-	public transitioned(before: BrnPopoverState, after: BrnPopoverState): void {
-		if (before !== after) this._source.transitioned?.(before, after);
+	public ownerRemoved(): BrnOwnerRemoved {
+		return this._source.ownerRemoved?.() ?? 'detach';
+	}
+
+	public announced(announcement: BrnPopoverAnnouncement): void {
+		this._source.announced?.(announcement);
 	}
 
 	public initialFocus(): BrnInitialFocus {
@@ -54,9 +69,16 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public dismissal(): Pick<
 		BrnPopoverContext,
-		'closeOnEscape' | 'closeOnOutsidePress' | 'closeOnFocusOut' | 'hoverReleasesProgramPin'
+		| 'closeOnEscape'
+		| 'closeOnOutsidePress'
+		| 'closeOnFocusOut'
+		| 'hoverReleasesProgramPin'
+		| 'ownerRemoved'
+		| 'announces'
 	> {
 		return {
+			ownerRemoved: this.ownerRemoved(),
+			announces: this._source.announced !== undefined,
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),
 			closeOnFocusOut: this.closeOnFocusOut(),
@@ -76,4 +98,19 @@ export function brnCheckPopoverInputs(
 	if (open !== undefined && defaultOpen) {
 		throw new Error('BrnPopover: use either [open] (controlled) or defaultOpen (uncontrolled), not both.');
 	}
+}
+
+export function brnRequestAllowed(
+	details: OutputEmitterRef<BrnPopoverChangeDetails>,
+	request: BrnPopoverChange | null,
+): boolean {
+	if (request === null) return true;
+	let cancelled = false;
+	details.emit({
+		...request,
+		cancel: () => {
+			cancelled = true;
+		},
+	});
+	return !cancelled;
 }

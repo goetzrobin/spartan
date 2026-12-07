@@ -18,6 +18,7 @@ import type {
 	BrnPopoverStep,
 	BrnTriggerGesture,
 	BrnTriggerId,
+	BrnTriggerPress,
 } from './brn-popover-model';
 import { ownerInput, ownerTrigger, programOwner } from './brn-popover-owner';
 
@@ -44,6 +45,11 @@ export {
 
 export function opensAtOnce(enter: { delay: number; warm: boolean }): boolean {
 	return enter.delay === 0 || enter.warm;
+}
+
+export function brnPressOf(context: BrnPopoverContext, trigger: BrnTriggerId): BrnTriggerPress {
+	if (context.disabledTriggers.has(trigger)) return 'ignored';
+	return context.triggerPress.get(trigger) ?? 'toggles';
 }
 
 export function unchanged(state: BrnPopoverState): BrnPopoverStep {
@@ -225,7 +231,11 @@ export function requestHoverClose(
 	return requestCloseFor(state, { reason, focus: null, cause: 'hover-ended' }, context);
 }
 
-export function requestDismiss(state: OpenState, reason: BrnDismissReason, context: BrnPopoverContext): BrnPopoverStep {
+export function requestDismiss(
+	state: OpenState,
+	reason: BrnDismissReason | 'trigger-press' | 'none',
+	context: BrnPopoverContext,
+): BrnPopoverStep {
 	return requestCloseFor(state, { reason, focus: null, cause: 'dismissed' }, context);
 }
 

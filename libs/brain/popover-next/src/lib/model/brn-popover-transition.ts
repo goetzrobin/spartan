@@ -1,3 +1,4 @@
+import { brnAnnounced } from './brn-popover-announce';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { brnPopoverFollowsHover } from './brn-popover-derived';
@@ -15,6 +16,7 @@ import {
 	brnOwnerGone,
 	brnProgramMove,
 	brnTeardown,
+	brnTriggerDisabled,
 	brnTriggerRemoved,
 } from './brn-popover-moves';
 import { pressOwnTrigger } from './brn-popover-press';
@@ -23,6 +25,7 @@ import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import {
 	type BrnStateEvent,
 	anchorTrigger,
+	brnPressOf,
 	brnPressOwner,
 	closeFrom,
 	moveOwner,
@@ -32,6 +35,7 @@ import {
 	pinned,
 	programOwner,
 	requestClose,
+	requestDismiss,
 	unchanged,
 } from './brn-popover-steps';
 
@@ -65,18 +69,22 @@ function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPop
 	}
 }
 
-export function nextBrnPopoverState(
-	state: BrnPopoverState,
-	event: BrnPopoverEvent,
-	context: BrnPopoverContext,
-): BrnPopoverStep {
-	const step = stepFor(state, event, context);
+function withHoverTimersCancelled(state: BrnPopoverState, step: BrnPopoverStep): BrnPopoverStep {
 	if (!brnPopoverFollowsHover(state) || brnPopoverFollowsHover(step.state)) return step;
 	const cancel: BrnPopoverCommand[] = [
 		{ type: 'cancel-timer', timer: 'hover-close' },
 		{ type: 'cancel-timer', timer: 'patient-click' },
 	];
 	return { ...step, commands: [...step.commands, ...cancel] };
+}
+
+export function nextBrnPopoverState(
+	state: BrnPopoverState,
+	event: BrnPopoverEvent,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	const step = withHoverTimersCancelled(state, stepFor(state, event, context));
+	return context.announces ? brnAnnounced(state, step) : step;
 }
 
 function pressWhileOpen(
@@ -110,6 +118,24 @@ function pressWhileOpen(
 			const pending: BrnPopoverCommand[] =
 				state.mode.pendingOpen === null ? [] : [{ type: 'cancel-timer', timer: 'hover-open' }];
 			return { state: next, commands: [reposition, ...pending], request };
+		}
+	}
+}
+
+function pressByConfig(
+	state: OpenState,
+	press: Extract<BrnPopoverEvent, { type: 'trigger-press' }>,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	switch (brnPressOf(context, press.trigger)) {
+		case 'ignored': {
+			return unchanged(state);
+		}
+		case 'closes': {
+			return requestDismiss(state, 'trigger-press', context);
+		}
+		case 'toggles': {
+			return pressWhileOpen(state, press, context);
 		}
 	}
 }
@@ -181,7 +207,7 @@ function guardWhileOpen(state: OpenState, guard: Guard, context: BrnPopoverConte
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
-			return context.disabledTriggers.has(event.trigger) ? unchanged(state) : pressWhileOpen(state, event, context);
+			return pressByConfig(state, event, context);
 		}
 		case 'escape-key': {
 			return context.closeOnEscape ? requestClose(state, 'escape-key', 'final', context) : unchanged(state);
@@ -222,7 +248,10 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnOwnerGone(state, event.trigger, context);
 		}
 		case 'trigger-removed': {
-			return brnTriggerRemoved(state, event.trigger);
+			return brnTriggerRemoved(state, event.trigger, context);
+		}
+		case 'trigger-disabled': {
+			return brnTriggerDisabled(state, event.trigger, context);
 		}
 		case 'trigger-id-input': {
 			return moveOwner(state, event.trigger, null);

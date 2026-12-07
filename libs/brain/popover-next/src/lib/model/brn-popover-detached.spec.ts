@@ -151,3 +151,79 @@ describe('BrnPopover model, a trigger removed while its hover is pending', () =>
 		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T1 }, mode: { kind: 'pinned', pendingOpen: null } });
 	});
 });
+
+describe('BrnPopover model, a removed owner closes when the context says so', () => {
+	const closing: BrnPopoverContext = { ...brnDefaultContext(false), ownerRemoved: 'close' };
+
+	it('closes as dismissed with no reason when its owning trigger is removed', () => {
+		const { state, steps } = run([enter(), openTimer, { type: 'trigger-removed', trigger: T1 }], closing);
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'none', trigger: T1 });
+		expect(state).toMatchObject({ kind: 'closing', reason: 'none', cause: 'dismissed' });
+	});
+
+	it('stays open when another trigger is removed', () => {
+		const { state } = run([enter(), openTimer, { type: 'trigger-removed', trigger: T2 }], closing);
+		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T1 } });
+	});
+});
+
+describe('BrnPopover model, a trigger that is disabled', () => {
+	const disabledT1: BrnPopoverContext = { ...brnDefaultContext(false), disabledTriggers: new Set([T1]) };
+	const disabledT2: BrnPopoverContext = { ...brnDefaultContext(false), disabledTriggers: new Set([T2]) };
+	const disabled = (trigger = T1): BrnPopoverEvent => ({ type: 'trigger-disabled', trigger });
+
+	function runIn(before: BrnPopoverEvent[], last: BrnPopoverEvent, context: BrnPopoverContext) {
+		const { state } = run(before);
+		return nextBrnPopoverState(state, last, context);
+	}
+
+	it('closes the popover it owns as dismissed by disabled', () => {
+		const step = runIn([enter(), openTimer], disabled(), disabledT1);
+		expect(step.request).toEqual({ open: false, reason: 'disabled', trigger: T1 });
+		expect(step.state).toMatchObject({ kind: 'closing', reason: 'disabled', cause: 'dismissed' });
+	});
+
+	it('leaves a popover another trigger owns open', () => {
+		const step = runIn([enter(), openTimer], disabled(T2), disabledT2);
+		expect(step.commands).toEqual([]);
+		expect(step.state).toMatchObject({ kind: 'open', owner: { trigger: T1 } });
+	});
+
+	it('forgets its pending open in every state', () => {
+		const closed = runIn([enter()], disabled(), disabledT1);
+		expect(closed.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(closed.state).toMatchObject({ kind: 'closed', pendingOpen: null });
+		const closing = runIn([press(), escape, enter()], disabled(), disabledT1);
+		expect(closing.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(closing.state).toMatchObject({ kind: 'closing', pendingOpen: null });
+		const pinned = runIn([press(), enter(T2)], disabled(T2), disabledT2);
+		expect(pinned.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(pinned.state).toMatchObject({ kind: 'open', owner: { trigger: T1 }, mode: { pendingOpen: null } });
+	});
+});
+
+describe('BrnPopover model, a trigger whose press only closes', () => {
+	const closes: BrnPopoverContext = { ...brnDefaultContext(false), triggerPress: new Map([[T1, 'closes']]) };
+	const ignored: BrnPopoverContext = { ...brnDefaultContext(false), triggerPress: new Map([[T1, 'ignored']]) };
+
+	it('closes an open popover as dismissed by the press, without moving focus', () => {
+		const { state, steps } = run([enter(), openTimer, press()], closes);
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'trigger-press', trigger: T1 });
+		expect(steps[2]?.commands.some((command) => command.type === 'focus')).toBe(false);
+		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-press', cause: 'dismissed' });
+	});
+
+	it('never opens a closed popover, and forgets its pending hover', () => {
+		const { state, steps } = run([enter(), press()], closes);
+		expect(steps[1]?.request).toBeNull();
+		expect(steps[1]?.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(state).toMatchObject({ kind: 'closed', pendingOpen: null });
+	});
+
+	it('does nothing when the press is ignored', () => {
+		const opened = run([enter(), openTimer], ignored).state;
+		expect(nextBrnPopoverState(opened, press(), ignored)).toEqual({ state: opened, commands: [], request: null });
+		const pending = run([enter()], ignored).state;
+		expect(nextBrnPopoverState(pending, press(), ignored).state).toBe(pending);
+	});
+});

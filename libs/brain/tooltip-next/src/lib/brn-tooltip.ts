@@ -14,16 +14,11 @@ import {
 	type BrnDismissReason,
 	type BrnHoverVia,
 	BrnPopover,
-	type BrnPopoverState,
+	type BrnPopoverAnnouncement,
 	type BrnTriggerId,
 	injectBrnPopover,
 } from '@spartan-ng/brain/popover-next';
-import {
-	type BrnTooltipChangeDetails,
-	brnTooltipFollowsHover,
-	brnTooltipInstant,
-	brnTooltipMembership,
-} from './brn-tooltip-model';
+import { type BrnTooltipChangeDetails, brnTooltipFollowsHover, brnTooltipInstant } from './brn-tooltip-model';
 import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipConfig } from './brn-tooltip.token';
 
 const TOOLTIPS = new WeakMap<object, BrnTooltip>();
@@ -113,8 +108,9 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 			closeOnFocusOut: () => false,
 			hoverReleasesProgramPin: () => true,
 			opensByDefault: () => !this.disabled(),
-			transitioned: (before, after) => {
-				this._transitioned(before, after);
+			ownerRemoved: () => 'close',
+			announced: (announcement) => {
+				this._announced(announcement);
 			},
 		});
 	}
@@ -186,14 +182,22 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 		return this._group?.warm() === true;
 	}
 
-	private _transitioned(before: BrnPopoverState, after: BrnPopoverState): void {
-		const membership = brnTooltipMembership(before, after);
-		if (membership.closed) this._focusKeeper = null;
-		const group = this._group;
-		if (group === null) return;
-		if (membership.opened !== null) group.send({ type: 'member-opened', member: this, by: membership.opened });
-		if (membership.closed) group.send({ type: 'member-closed', member: this });
-		if (membership.hidden) group.send({ type: 'member-hidden', member: this });
+	private _announced(announcement: BrnPopoverAnnouncement): void {
+		switch (announcement.type) {
+			case 'announce-opened': {
+				this._group?.send({ type: 'member-opened', member: this, by: announcement.by });
+				return;
+			}
+			case 'announce-closed': {
+				this._focusKeeper = null;
+				this._group?.send({ type: 'member-closed', member: this });
+				return;
+			}
+			case 'announce-hidden': {
+				this._group?.send({ type: 'member-hidden', member: this });
+				return;
+			}
+		}
 	}
 
 	public closeNow(reason: BrnDismissReason): void {

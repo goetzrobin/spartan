@@ -1,5 +1,4 @@
 import type { BrnPopoverReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
-import type { BrnTooltipOpenedBy } from './model/brn-tooltip-group-model';
 
 export type BrnTooltipReason = BrnPopoverReason;
 export type BrnTooltipInstant = 'delay' | 'focus' | 'dismiss';
@@ -60,39 +59,4 @@ export function brnTooltipInstant(state: BrnPopoverState): BrnTooltipInstant | n
 			return null;
 		}
 	}
-}
-
-export function brnTooltipOpenedBy(state: OpenState): BrnTooltipOpenedBy {
-	const owner = state.owner;
-	switch (owner.kind) {
-		case 'program': {
-			return 'program';
-		}
-		case 'trigger': {
-			return owner.gesture.kind === 'hover' ? 'hover' : 'press';
-		}
-	}
-}
-
-export interface BrnTooltipMembership {
-	readonly opened: BrnTooltipOpenedBy | null;
-	readonly closed: boolean;
-	readonly hidden: boolean;
-}
-
-function shows(state: BrnPopoverState): boolean {
-	return state.kind === 'open' || state.kind === 'closing';
-}
-
-function openedNow(before: BrnPopoverState, after: OpenState): BrnTooltipOpenedBy | null {
-	const by = brnTooltipOpenedBy(after);
-	return before.kind === 'open' && before.owner === after.owner ? null : by;
-}
-
-export function brnTooltipMembership(before: BrnPopoverState, after: BrnPopoverState): BrnTooltipMembership {
-	return {
-		opened: after.kind === 'open' ? openedNow(before, after) : null,
-		closed: before.kind === 'open' && after.kind !== 'open',
-		hidden: shows(before) && !shows(after),
-	};
 }

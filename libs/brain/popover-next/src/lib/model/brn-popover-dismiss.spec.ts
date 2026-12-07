@@ -16,7 +16,7 @@ const controlled: BrnPopoverContext = { ...plain, controlled: true };
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
-const dismiss: BrnPopoverEvent = { type: 'dismiss', reason: 'trigger-press' };
+const dismiss: BrnPopoverEvent = { type: 'dismiss', reason: 'trigger-focus' };
 const enterAt = (delay: number): BrnPopoverEvent => ({
 	type: 'hover-enter',
 	trigger: T1,
@@ -45,8 +45,8 @@ describe('dismiss', () => {
 
 	it('closes a popover that follows the hover at once as dismissed, with the reason it was given', () => {
 		const { state, steps } = run(plain, [enter, openTimer, dismiss]);
-		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-press', cause: 'dismissed' });
-		expect(steps[2]?.request).toEqual({ open: false, reason: 'trigger-press', trigger: T1 });
+		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-focus', cause: 'dismissed' });
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'trigger-focus', trigger: T1 });
 		expect(steps[2]?.commands.map((command) => command.type)).not.toContain('focus');
 	});
 
@@ -58,15 +58,15 @@ describe('dismiss', () => {
 
 	it('closes a pinned popover that traps focus too', () => {
 		const modal: BrnPopoverContext = { ...plain, modal: 'trap-focus' };
-		const { state } = run(modal, [press, { type: 'dismiss', reason: 'none' }]);
-		expect(state).toMatchObject({ kind: 'closing', reason: 'none', cause: 'dismissed' });
+		const { state } = run(modal, [press, { type: 'dismiss', reason: 'trigger-focus' }]);
+		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-focus', cause: 'dismissed' });
 	});
 
 	it('asks a controlled popover to close in the same step and closes when the input follows', () => {
 		const { state, steps } = run(controlled, [enter, openTimer, { type: 'open-input', open: true }, dismiss]);
-		expect(steps[3]?.request).toEqual({ open: false, reason: 'trigger-press', trigger: T1 });
+		expect(steps[3]?.request).toEqual({ open: false, reason: 'trigger-focus', trigger: T1 });
 		const closed = nextBrnPopoverState(state, { type: 'open-input', open: false }, controlled);
-		expect(closed.state).toMatchObject({ kind: 'closing', reason: 'trigger-press', cause: 'dismissed' });
+		expect(closed.state).toMatchObject({ kind: 'closing', reason: 'trigger-focus', cause: 'dismissed' });
 	});
 
 	it('reopens at once on a hover with no delay during the exit, as a warm group asks', () => {

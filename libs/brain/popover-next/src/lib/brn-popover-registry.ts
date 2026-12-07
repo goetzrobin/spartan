@@ -1,7 +1,7 @@
 import { type Signal, computed, signal } from '@angular/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
-import type { BrnTriggerId } from './model/brn-popover-model';
+import type { BrnPopoverContext, BrnTriggerId, BrnTriggerPress } from './model/brn-popover-model';
 
 export interface BrnPopoverPortalRef {
 	mount(close: () => void): void;
@@ -29,10 +29,20 @@ export class BrnPopoverRegistry {
 		() => new Set([...this._handle().triggers()].filter(([, entry]) => entry.disabled()).map(([id]) => id)),
 	);
 
+	public readonly triggerPresses = computed(() => {
+		const presses = new Map<BrnTriggerId, BrnTriggerPress>();
+		for (const [id, entry] of this._handle().triggers()) if (entry.press) presses.set(id, entry.press());
+		return presses;
+	});
+
 	constructor(
 		private readonly _handle: () => BrnPopoverHandle,
 		private readonly _onClosePartsChanged: () => void,
 	) {}
+
+	public triggerSettings(): Pick<BrnPopoverContext, 'disabledTriggers' | 'triggerPress'> {
+		return { disabledTriggers: this.disabledTriggers(), triggerPress: this.triggerPresses() };
+	}
 
 	public portal(): BrnPopoverPortalRef | null {
 		return this._portal;

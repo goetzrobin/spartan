@@ -5,6 +5,7 @@ import {
 	type BrnPopoverEvent,
 	type BrnPopoverState,
 	type BrnTriggerId,
+	type BrnTriggerPress,
 	toBrnTriggerId,
 } from './model/brn-popover-model';
 
@@ -20,6 +21,7 @@ export interface BrnHandleTrigger<Payload> {
 	readonly disabled: () => boolean;
 	readonly payload: () => Payload | undefined;
 	readonly closeDelay: () => number;
+	readonly press?: () => BrnTriggerPress;
 }
 
 export class BrnPopoverHandle<Payload = unknown> {

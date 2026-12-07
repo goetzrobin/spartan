@@ -47,50 +47,60 @@ export interface BrnTooltipGroupMember {
 	closeForSibling(reason: 'sibling-opened'): void;
 }
 
+type BrnTooltipGroupTimer = Extract<BrnTooltipGroupCommand<BrnTooltipGroupMember>, { type: 'start-timer' }>['timer'];
+
 @Injectable()
 export class BrnTooltipGroup implements OnDestroy {
 	private readonly _state = signal<BrnTooltipGroupState<BrnTooltipGroupMember>>(brnTooltipGroupCold());
-	private readonly _timers = new Map<'warm-window', ReturnType<typeof setTimeout>>();
+	private readonly _timers = new Map<BrnTooltipGroupTimer, ReturnType<typeof setTimeout>>();
 	private readonly _config = injectBrnTooltipConfig();
+	private readonly _zone = inject(NgZone);
 	public readonly warm = computed(() => brnTooltipGroupWarm(this._state(), this._context()));
 
 	public send(event: BrnTooltipGroupEvent<BrnTooltipGroupMember>): void {
 		const step = nextBrnTooltipGroupState(this._state(), event, this._context());
 		this._state.set(step.state);
-		for (const command of step.commands) this._run(command);
+		for (const command of step.commands) this._runOne(command);
 	}
 
 	ngOnDestroy(): void {
-		this._run({ type: 'cancel-timer', timer: 'warm-window' });
+		for (const timer of this._timers.keys()) this._cancelTimer(timer);
 	}
 
 	private _context(): BrnTooltipGroupContext {
 		return { timeout: this._config.timeout };
 	}
 
-	private _run(command: BrnTooltipGroupCommand<BrnTooltipGroupMember>): void {
+	private _runOne(command: BrnTooltipGroupCommand<BrnTooltipGroupMember>): void {
 		switch (command.type) {
 			case 'close-member': {
 				command.member.closeForSibling(command.reason);
 				return;
 			}
-			case 'start-timer':
+			case 'start-timer': {
+				this._cancelTimer(command.timer);
+				const { timer } = command;
+				const elapsed = () => {
+					this._timers.delete(timer);
+					this._zone.run(() => {
+						this.send({ type: 'warm-window-elapsed' });
+					});
+				};
+				this._zone.runOutsideAngular(() => {
+					this._timers.set(timer, setTimeout(elapsed, command.ms));
+				});
+				return;
+			}
 			case 'cancel-timer': {
-				this._timer(command);
+				this._cancelTimer(command.timer);
 				return;
 			}
 		}
 	}
 
-	private _timer(command: Exclude<BrnTooltipGroupCommand<BrnTooltipGroupMember>, { type: 'close-member' }>): void {
-		clearTimeout(this._timers.get(command.timer));
-		this._timers.delete(command.timer);
-		if (command.type === 'cancel-timer') return;
-		const elapse = () => {
-			this._timers.delete(command.timer);
-			this.send({ type: 'warm-window-elapsed' });
-		};
-		this._timers.set(command.timer, setTimeout(elapse, command.ms));
+	private _cancelTimer(timer: BrnTooltipGroupTimer): void {
+		clearTimeout(this._timers.get(timer));
+		this._timers.delete(timer);
 	}
 }
 

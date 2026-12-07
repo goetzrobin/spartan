@@ -17,13 +17,31 @@ import {
 	BrnPopover,
 	type BrnPopoverHandle,
 	BrnPopoverIds,
+	type BrnPressInput,
 	type BrnTriggerId,
+	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { brnTooltipOf } from './brn-tooltip';
 import { BrnTooltipFocusOrigin, injectBrnTooltipConfig } from './brn-tooltip.token';
 
 const TRIGGERS = new WeakMap<Element, BrnTooltipTrigger>();
+
+function pressInput(event: MouseEvent): BrnPressInput {
+	if (event.type === 'click' && event.detail === 0) return 'keyboard';
+	if (!(event instanceof PointerEvent)) return 'mouse';
+	switch (event.pointerType) {
+		case 'touch': {
+			return 'touch';
+		}
+		case 'pen': {
+			return 'pen';
+		}
+		default: {
+			return 'mouse';
+		}
+	}
+}
 
 @Directive({
 	selector: '[brnTooltipTrigger]',
@@ -37,8 +55,8 @@ const TRIGGERS = new WeakMap<Element, BrnTooltipTrigger>();
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
-		'(pointerdown)': 'onPress()',
-		'(click)': 'onPress()',
+		'(pointerdown)': 'onPress($event)',
+		'(click)': 'onPress($event)',
 		'(focus)': 'onFocus()',
 		'(blur)': 'onBlur($event)',
 	},
@@ -77,6 +95,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		disabled: () => this._disabled(),
 		payload: () => this.payload(),
 		closeDelay: () => this.closeDelay() ?? this._config.closeDelay,
+		press: (): BrnTriggerPress => (this.closeOnClick() ? 'closes' : 'ignored'),
 		enabled: () => {
 			this._enabled();
 		},
@@ -99,8 +118,9 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			throw new Error("BrnTooltip: a trigger's handle cannot change once it is set.");
 		}
 		if (changes.disabled !== undefined && !changes.disabled.firstChange) {
+			const trigger = this._registered();
 			if (!this.disabled()) this._enabled();
-			else if (this._active()) this._tooltip()?.closeNow('disabled');
+			else if (trigger !== null) this._popover()?.hover.triggerDisabled(trigger);
 		}
 		const from = this._registered();
 		const owner = this._owner();
@@ -127,10 +147,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		TRIGGERS.delete(this._element);
 		const trigger = this._registered();
 		const tooltip = this._tooltip();
-		if (trigger !== null && tooltip !== null) {
-			tooltip.releaseFocus(trigger);
-			if (this._active()) tooltip.closeNow('none');
-		}
+		if (trigger !== null && tooltip !== null) tooltip.releaseFocus(trigger);
 		this._unregister?.();
 	}
 
@@ -174,8 +191,9 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		tooltip.leaveTrigger(trigger, this._element, event, this.closeDelay() ?? this._config.closeDelay);
 	}
 
-	protected onPress(): void {
-		if (this.closeOnClick() && !this._disabled()) this._tooltip()?.closeNow('trigger-press');
+	protected onPress(event: MouseEvent): void {
+		const trigger = this._registered();
+		if (trigger !== null) this._popover()?.send({ type: 'trigger-press', trigger, input: pressInput(event) });
 	}
 
 	protected onFocus(): void {

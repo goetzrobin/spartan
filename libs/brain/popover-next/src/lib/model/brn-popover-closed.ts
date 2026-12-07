@@ -13,6 +13,7 @@ import {
 	type BrnStateEvent,
 	brnHoverOwner,
 	brnHoverReason,
+	brnPressOf,
 	brnPressOwner,
 	openState,
 	openingCommands,
@@ -102,14 +103,29 @@ function hoverWhileClosed(state: ClosedState, event: HoverEvent, context: BrnPop
 	}
 }
 
+function pressWhileClosed(
+	state: ClosedState,
+	press: Extract<BrnPopoverEvent, { type: 'trigger-press' }>,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	switch (brnPressOf(context, press.trigger)) {
+		case 'ignored': {
+			return unchanged(state);
+		}
+		case 'closes': {
+			return withoutPendingHover(state, unchanged(state));
+		}
+		case 'toggles': {
+			const owner = brnPressOwner(press.trigger, press.input);
+			return withoutPendingHover(state, requestOpen(state, owner, 'trigger-press', context));
+		}
+	}
+}
+
 export function fromClosed(state: ClosedState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
-			if (context.disabledTriggers.has(event.trigger)) {
-				return unchanged(state);
-			}
-			const owner = brnPressOwner(event.trigger, event.input);
-			return withoutPendingHover(state, requestOpen(state, owner, 'trigger-press', context));
+			return pressWhileClosed(state, event, context);
 		}
 		case 'program-close':
 		case 'dismiss': {
@@ -118,7 +134,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'parent-released': {
 			return forgetHover(state);
 		}
-		case 'trigger-removed': {
+		case 'trigger-removed':
+		case 'trigger-disabled': {
 			return state.pendingOpen?.trigger === event.trigger ? forgetHover(state) : unchanged(state);
 		}
 		case 'program-open': {

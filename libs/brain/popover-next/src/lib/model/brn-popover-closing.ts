@@ -14,6 +14,7 @@ import {
 	type BrnStateEvent,
 	brnHoverOwner,
 	brnHoverReason,
+	brnPressOf,
 	brnPressOwner,
 	finishClose,
 	openState,
@@ -129,11 +130,29 @@ function dismissWhileClosing(
 			const finished = finishClose({ ...state, pendingOpen: null }, context, true);
 			return { ...finished, commands: [...forgotten.commands, ...finished.commands] };
 		}
-		case 'trigger-press':
 		case 'trigger-focus':
-		case 'disabled':
-		case 'none': {
+		case 'disabled': {
 			return forgetPendingHover(state);
+		}
+	}
+}
+
+function pressWhileClosing(
+	state: ClosingState,
+	press: Extract<BrnPopoverEvent, { type: 'trigger-press' }>,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	switch (brnPressOf(context, press.trigger)) {
+		case 'ignored': {
+			return unchanged(state);
+		}
+		case 'closes': {
+			return forgetPendingHover(state);
+		}
+		case 'toggles': {
+			const owner = brnPressOwner(press.trigger, press.input);
+			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: press.trigger };
+			return context.controlled ? { state, commands: [], request } : reopen(state, owner, context, request);
 		}
 	}
 }
@@ -150,12 +169,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 			return unchanged({ ...state, held: true });
 		}
 		case 'trigger-press': {
-			if (context.disabledTriggers.has(event.trigger)) {
-				return unchanged(state);
-			}
-			const owner = brnPressOwner(event.trigger, event.input);
-			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: event.trigger };
-			return context.controlled ? { state, commands: [], request } : reopen(state, owner, context, request);
+			return pressWhileClosing(state, event, context);
 		}
 		case 'hover-enter':
 		case 'hover-move':
@@ -167,7 +181,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'parent-released': {
 			return forgetPendingHover(state);
 		}
-		case 'trigger-removed': {
+		case 'trigger-removed':
+		case 'trigger-disabled': {
 			return state.pendingOpen?.trigger === event.trigger ? forgetPendingHover(state) : unchanged(state);
 		}
 		case 'dismiss': {

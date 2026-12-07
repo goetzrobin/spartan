@@ -128,7 +128,7 @@ export class BrnHoverGlue {
 	}
 
 	public triggerDisabled(trigger: BrnTriggerId): void {
-		if (this._host.activeTrigger() === trigger) this._host.send({ type: 'dismiss', reason: 'disabled' });
+		this._host.send({ type: 'trigger-disabled', trigger });
 	}
 
 	public owner(): BrnTriggerId | null {
