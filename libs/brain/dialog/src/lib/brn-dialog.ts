@@ -22,7 +22,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { nextBrnDialogId } from './brn-dialog-id';
 import type { BrnDialogOptions } from './brn-dialog-options';
 import type { BrnDialogRef } from './brn-dialog-ref';
-import type { BrnDialogState } from './brn-dialog-state';
+import type { BrnDialogOverlayPlacement, BrnDialogState } from './brn-dialog-state';
 import { injectBrnDialogDefaultOptions } from './brn-dialog-token';
 import { cssClassesToArray } from './brn-dialog-utils';
 import { BrnDialogService } from './brn-dialog.service';
@@ -31,6 +31,7 @@ type DialogContentRegistration<TContext> = {
 	template: TemplateRef<unknown>;
 	context: Signal<TContext | undefined>;
 	panelClass: Signal<string | null | undefined>;
+	viewContainer: ViewContainerRef;
 };
 
 @Directive({
@@ -52,9 +53,15 @@ export class BrnDialog<TResult = unknown, TContext extends Record<string, unknow
 	private readonly _backdropClass = signal<string | string[] | null | undefined>(undefined);
 	private _content: DialogContentRegistration<TContext> | undefined;
 	private _destroyed = false;
-	private _overlayClass: Signal<string | null | undefined> | undefined;
+	private readonly _overlayClasses = signal<
+		Record<BrnDialogOverlayPlacement, Signal<string | null | undefined> | null>
+	>({ root: null, part: null });
 	private readonly _resolvedBackdropClass = computed(
-		() => this._backdropClass() ?? this._overlayClass?.() ?? this._defaultOptions.backdropClass,
+		() =>
+			this._backdropClass() ??
+			this._overlayClasses().part?.() ??
+			this._overlayClasses().root?.() ??
+			this._defaultOptions.backdropClass,
 	);
 	private readonly _resolvedPanelClass = computed(
 		() => this._panelClass() ?? this._content?.panelClass() ?? this._defaultOptions.panelClass,
@@ -158,7 +165,7 @@ export class BrnDialog<TResult = unknown, TContext extends Record<string, unknow
 
 		const dialogRef = this._dialogService.open<TContext, TResult>(
 			this._content.template,
-			this._injector.get(ViewContainerRef),
+			this._content.viewContainer,
 			this._content.context() ?? ({} as TContext),
 			this._options(),
 		);
@@ -182,12 +189,16 @@ export class BrnDialog<TResult = unknown, TContext extends Record<string, unknow
 		template: TemplateRef<unknown>,
 		context: Signal<TContext | undefined>,
 		panelClass: Signal<string | null | undefined>,
+		viewContainer: ViewContainerRef,
 	): void {
-		this._content = { template, context, panelClass };
+		this._content = { template, context, panelClass, viewContainer };
 	}
 
-	public registerOverlayClass(overlayClass: Signal<string | null | undefined>): void {
-		this._overlayClass = overlayClass;
+	public registerOverlayClass(
+		overlayClass: Signal<string | null | undefined>,
+		placement: BrnDialogOverlayPlacement,
+	): void {
+		this._overlayClasses.update((classes) => ({ ...classes, [placement]: overlayClass }));
 	}
 
 	public setOrigin(origin: BrnDialogOptions['attachTo']): void {
