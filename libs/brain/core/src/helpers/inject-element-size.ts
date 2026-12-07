@@ -108,12 +108,11 @@ function getSharedObserver() {
 /**
  * Options to configure `injectElementSize`.
  */
-export interface ElementSizeOptions {
+interface ElementSizeOptions {
 	/** The ElementRef of the element to observe. Defaults to injected ElementRef in the current context. */
 	elementRef?: ElementRef<HTMLElement>;
 	/** Optional Injector to run the function in. Defaults to the current injection context. */
 	injector?: Injector;
-	/** Called with every measurement: the first read after render, and each ResizeObserver report. */
 	onResize?: (size: { width: number; height: number }) => void;
 }
 
@@ -125,6 +124,5 @@ interface SizeEntry {
 	element: HTMLElement;
 	/** Writable signal storing the element's current width and height. */
 	size: WritableSignal<{ width: number; height: number } | undefined>;
-	/** Called with every ResizeObserver report for the element. */
 	onResize: ((size: { width: number; height: number }) => void) | undefined;
 }
