@@ -1,5 +1,11 @@
 import { brnDefaultContext } from './brn-popover-context';
-import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import type {
+	BrnPopoverCommand,
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
@@ -19,6 +25,13 @@ const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mou
 const escape: BrnPopoverEvent = { type: 'escape-key' };
 const exit: BrnPopoverEvent = { type: 'exit-finished' };
 
+function announcementOf(command: BrnPopoverCommand): string[] {
+	if (command.type === 'announce-opened') return [`opened ${command.by}`];
+	if (command.type === 'announce-closed') return ['closed'];
+	if (command.type === 'announce-hidden') return ['hidden'];
+	return [];
+}
+
 function announced(events: readonly BrnPopoverEvent[], context: BrnPopoverContext = announcing): string[][] {
 	let state: BrnPopoverState = initialBrnPopoverState(false, context);
 	const steps: BrnPopoverStep[] = [];
@@ -27,22 +40,7 @@ function announced(events: readonly BrnPopoverEvent[], context: BrnPopoverContex
 		steps.push(step);
 		state = step.state;
 	}
-	return steps.map((step) =>
-		step.commands.flatMap((command) => {
-			switch (command.type) {
-				case 'announce-opened': {
-					return [`opened ${command.by}`];
-				}
-				case 'announce-closed':
-				case 'announce-hidden': {
-					return [command.type.replace('announce-', '')];
-				}
-				default: {
-					return [];
-				}
-			}
-		}),
-	);
+	return steps.map((step) => step.commands.flatMap(announcementOf));
 }
 
 describe('popover announcements', () => {
