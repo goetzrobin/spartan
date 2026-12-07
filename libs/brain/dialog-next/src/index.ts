@@ -6,6 +6,7 @@ import {
 	BrnDialogPortal,
 	BrnDialogTitle,
 	BrnDialogTrigger,
+	BrnDialogViewport,
 } from './lib/brn-dialog';
 
 export {
@@ -20,6 +21,7 @@ export {
 	BrnDialogPortal,
 	BrnDialogTitle,
 	BrnDialogTrigger,
+	BrnDialogViewport,
 	provideBrnDialogBackdrop,
 } from './lib/brn-dialog';
 export {
@@ -56,4 +58,5 @@ export const BrnDialogImports = [
 	BrnDialogClose,
 	BrnDialogTitle,
 	BrnDialogDescription,
+	BrnDialogViewport,
 ] as const;

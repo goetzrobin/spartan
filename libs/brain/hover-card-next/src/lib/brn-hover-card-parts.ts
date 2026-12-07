@@ -1,5 +1,11 @@
 import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
-import { BrnPopover, BrnPopoverArrow, BrnPopoverPortal, brnPopoverInstant } from '@spartan-ng/brain/popover-next';
+import {
+	BrnPopover,
+	BrnPopoverArrow,
+	BrnPopoverPortal,
+	brnPopoverInstant,
+	brnPopoverPresent,
+} from '@spartan-ng/brain/popover-next';
 
 function injectHoverCard(part: string): BrnPopover {
 	const popover = inject(BrnPopover, { optional: true });
@@ -79,3 +85,22 @@ export class BrnHoverCardPortal {}
 	hostDirectives: [BrnPopoverArrow],
 })
 export class BrnHoverCardArrow {}
+
+@Directive({
+	selector: '[brnHoverCardBackdrop]',
+	exportAs: 'brnHoverCardBackdrop',
+	host: {
+		role: 'presentation',
+		'[attr.hidden]': '_shown() ? null : ""',
+		'[style.pointer-events]': '"none"',
+		'[style.user-select]': '"none"',
+		'[attr.data-open]': '_popover.isOpen() ? "" : null',
+		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
+		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
+		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
+	},
+})
+export class BrnHoverCardBackdrop {
+	protected readonly _popover = injectHoverCard('brnHoverCardBackdrop');
+	protected readonly _shown = computed(() => brnPopoverPresent(this._popover.api.state()));
+}

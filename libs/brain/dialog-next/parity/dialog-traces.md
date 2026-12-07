@@ -392,14 +392,17 @@ Ours has no Backdrop part. The engine creates one backdrop element per modal dia
 
 ## DialogPortal.test.tsx
 
-Both tests of this file are under Not applicable.
+1. `dlg-203` **throws a descriptive error when a portaled part is rendered without <Dialog.Portal>** (browser; covered)
+   brn-dialog-viewport.spec.ts: "throws a descriptive error". Base UI renders a Viewport outside a Portal; `brnDialogViewport` throws when it is not inside the `*brnDialogPortal` template.
+
+The other tests of this file are under Not applicable.
 
 ## DialogViewport.test.tsx
 
-1. `dlg-118` **renders only when the dialog is mounted by default** (browser; missing feature)
-   No Viewport part.
-2. `dlg-119` **stays mounted when used within a keepMounted portal** (browser; missing feature)
-   No Viewport part.
+1. `dlg-118` **renders only when the dialog is mounted by default** (browser; covered)
+   brn-dialog-viewport.spec.ts: "renders only when the dialog is mounted by default, around the popup". The Viewport part is `brnDialogViewport`, the top-level element of the portal template.
+2. `dlg-119` **stays mounted when used within a keepMounted portal** (browser; covered)
+   brn-dialog-viewport.spec.ts: "stays mounted when the dialog keeps its content mounted, hidden while closed". Our `keepMounted` is on the root.
 
 ## Shared suite: popupConformanceTests
 
@@ -958,14 +961,13 @@ Base UI dialog:
 23. `dlg-200` **does not let an older title without an id clear the newer title** (DialogTitle.test.tsx: as the trace before, our Title always has an id)
 24. `dlg-201` **describeConformance in DialogTrigger.test.tsx** (react-only: ref type and render prop)
 25. `dlg-202` **describeConformance in DialogPortal.test.tsx** (react-only: ref type and render prop)
-26. `dlg-203` **throws a descriptive error when a portaled part is rendered without <Dialog.Portal>** (DialogPortal.test.tsx: the test renders a Viewport outside a Portal; we have no Viewport, and our content is only ever created by `*brnDialogPortal`)
-27. `dlg-204` **should not throw "Maximum update depth exceeded" when Suspense boundary is outside Portal** (react-only: DialogPortal.test.tsx, Suspense)
-28. `dlg-205` **describeConformance in DialogViewport.test.tsx** (react-only: ref type and render prop)
-29. `dlg-206` **type checks in DialogRoot.spec.tsx** (react-only: TypeScript checks of the payload type on `Dialog.Root` children and triggers, and of `handle.open` with undefined; the file has no test)
-30. `dlg-207` **keeps the same node from the first commit through open and close** (react-only: popupConformanceTests, React replacing a DOM node between renders)
-31. `dlg-208` **keeps the same node when the `id` prop changes** (react-only: popupConformanceTests, React replacing a DOM node between renders)
-32. `dlg-209` **onOpenChangeComplete is called on open in the commit that mounts the popup** (react-only: popupConformanceTests, React commits)
-33. `dlg-210` **resolves a trigger still registered to the previous root during a transient overlap** (react-only: detachedTriggersConformanceTests, React mount order)
+26. `dlg-204` **should not throw "Maximum update depth exceeded" when Suspense boundary is outside Portal** (react-only: DialogPortal.test.tsx, Suspense)
+27. `dlg-205` **describeConformance in DialogViewport.test.tsx** (react-only: ref type and render prop)
+28. `dlg-206` **type checks in DialogRoot.spec.tsx** (react-only: TypeScript checks of the payload type on `Dialog.Root` children and triggers, and of `handle.open` with undefined; the file has no test)
+29. `dlg-207` **keeps the same node from the first commit through open and close** (react-only: popupConformanceTests, React replacing a DOM node between renders)
+30. `dlg-208` **keeps the same node when the `id` prop changes** (react-only: popupConformanceTests, React replacing a DOM node between renders)
+31. `dlg-209` **onOpenChangeComplete is called on open in the commit that mounts the popup** (react-only: popupConformanceTests, React commits)
+32. `dlg-210` **resolves a trigger still registered to the previous root during a transient overlap** (react-only: detachedTriggersConformanceTests, React mount order)
 
 ng-primitives, its own API:
 

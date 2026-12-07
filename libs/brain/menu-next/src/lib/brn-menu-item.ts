@@ -65,7 +65,7 @@ export class BrnMenuItem implements OnDestroy {
 	public closesByDefault = true;
 	public submenu: BrnSubmenuControl | null = null;
 
-	public readonly isDisabled = computed(() => this.disabled() || this.groupDisabled()());
+	public readonly isDisabled = computed(() => this.disabled() || this.groupDisabled()() || this.menu.disabled());
 	protected readonly _focusability = computed<BrnMenuItemFocusability>(() => {
 		if (!this.isDisabled()) return 'enabled';
 		return this._native && !this.focusableWhenDisabled() ? 'native-disabled' : 'aria-disabled';
