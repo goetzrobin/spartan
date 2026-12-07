@@ -22,12 +22,14 @@ export function injectBrnPopover(options?: BrnPopoverOptions, config: InjectBrnP
 	return runInInjectionContext(injector, () => {
 		const popover = injectBrnPopoverParent('injectBrnPopover()');
 		if (options === undefined && config.overridable === undefined) return popover.api;
-		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+		const element = inject<ElementRef<HTMLElement | Comment>>(ElementRef).nativeElement;
 		popover.addLayer(
 			{
 				options: options ?? {},
 				overridable: config.overridable === undefined ? 'all' : new Set(config.overridable),
-				name: config.name ?? `a directive on <${element.localName}>`,
+				name:
+					config.name ??
+					(element instanceof Element ? `a directive on <${element.localName}>` : 'a directive on <ng-container>'),
 			},
 			element,
 		);

@@ -247,7 +247,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		brnWatchAnimations(this._animationHost, before, step.state);
 	}
 
-	addLayer(layer: BrnPopoverLayer, from: HTMLElement): void {
+	addLayer(layer: BrnPopoverLayer, from: HTMLElement | Comment): void {
 		if (from !== this.element || this._settled) {
 			throw new Error(
 				`BrnPopover: ${layer.name} passes settings to injectBrnPopover() but is not a directive on the popover's own element, created with it. Call injectBrnPopover() without settings there.`,
