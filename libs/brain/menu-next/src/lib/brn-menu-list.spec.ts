@@ -315,3 +315,87 @@ describe('BrnMenu as a popup list', () => {
 		});
 	});
 });
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form (submit)="$event.preventDefault(); submits.push(true)">
+			<div brnMenu>
+				<button brnMenuTrigger data-testid="plain">Plain</button>
+				<div brnMenuContent *brnMenuPortal><div brnMenuItem>One</div></div>
+			</div>
+			<div brnMenu>
+				<button brnMenuTrigger type="submit" data-testid="submit">Submit</button>
+				<div brnMenuContent *brnMenuPortal><div brnMenuItem>Two</div></div>
+			</div>
+		</form>
+	`,
+})
+class TriggerTypeHost {
+	public readonly submits: boolean[] = [];
+}
+
+describe('BrnMenu trigger type', () => {
+	it('is a plain button by default and keeps a type the consumer sets', async () => {
+		const fixture = TestBed.createComponent(TriggerTypeHost);
+		await settle(fixture);
+		expect(get('plain').getAttribute('type')).toBe('button');
+		expect(get('submit').getAttribute('type')).toBe('submit');
+		await userEvent.click(get('plain'));
+		await settle(fixture);
+		expect(fixture.componentInstance.submits).toEqual([]);
+		fixture.destroy();
+	});
+});
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu>
+			<button brnMenuTrigger data-testid="trigger">Fruit</button>
+			<div brnMenuContent *brnMenuPortal data-testid="menu">
+				<button brnMenuItem data-testid="apple">Apple</button>
+				<fieldset disabled style="border: 0; margin: 0; padding: 0">
+					<button brnMenuItem data-testid="banana">Banana</button>
+				</fieldset>
+				<button brnMenuItem data-testid="blueberry">Blueberry</button>
+			</div>
+		</div>
+	`,
+})
+class FieldsetHost {}
+
+describe('BrnMenu items disabled by a fieldset', () => {
+	let fixture: ComponentFixture<FieldsetHost>;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(FieldsetHost);
+		await settle(fixture);
+		get('trigger').focus();
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+		expect(focused()).toBe('apple');
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('skips a natively disabled item with the arrow keys [menu-407]', async () => {
+		await userEvent.keyboard('{ArrowDown}');
+		await settle(fixture);
+		expect(focused()).toBe('blueberry');
+		await userEvent.keyboard('{ArrowUp}');
+		await settle(fixture);
+		expect(focused()).toBe('apple');
+	});
+
+	it('skips a natively disabled item when typing [menu-19]', async () => {
+		await userEvent.keyboard('b');
+		await settle(fixture);
+		expect(focused()).toBe('blueberry');
+		expect(get('banana').hasAttribute('data-highlighted')).toBe(false);
+	});
+});

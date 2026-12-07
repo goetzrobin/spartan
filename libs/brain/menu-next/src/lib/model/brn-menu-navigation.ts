@@ -32,8 +32,47 @@ export function brnMenuNextIndex(count: number, current: number, move: BrnMenuMo
 	}
 }
 
+const STEP_AFTER: Readonly<Record<BrnMenuMove, BrnMenuMove>> = {
+	first: 'next',
+	last: 'previous',
+	next: 'next',
+	previous: 'previous',
+};
+
+export function brnMenuNextFocusable(
+	focusable: readonly boolean[],
+	current: number,
+	move: BrnMenuMove,
+	loop: boolean,
+): number {
+	const count = focusable.length;
+	const step = STEP_AFTER[move];
+	let index = brnMenuNextIndex(count, current, move, loop);
+	for (let tried = 0; index !== -1 && !focusable[index] && tried < count; tried++) {
+		const next = brnMenuNextIndex(count, index, step, loop);
+		if (next === index) return current;
+		index = next;
+	}
+	return index !== -1 && focusable[index] ? index : current;
+}
+
 export function brnMenuEntryIndex(disabled: readonly boolean[], edge: 'first' | 'last'): number {
 	return edge === 'first' ? disabled.indexOf(false) : disabled.lastIndexOf(false);
+}
+
+export type BrnMenuOpenHighlight = 'first' | 'last' | 'none';
+
+export type BrnMenuEntryFocus =
+	{ readonly kind: 'item'; readonly index: number } | { readonly kind: 'content' } | { readonly kind: 'engine' };
+
+export function brnMenuEntryFocus(
+	highlight: BrnMenuOpenHighlight | null,
+	disabled: readonly boolean[],
+): BrnMenuEntryFocus {
+	if (highlight === null) return { kind: 'engine' };
+	if (highlight === 'none') return { kind: 'content' };
+	const index = brnMenuEntryIndex(disabled, highlight);
+	return index === -1 ? { kind: 'content' } : { kind: 'item', index };
 }
 
 export interface BrnMenuSpan {

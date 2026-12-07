@@ -10,28 +10,16 @@ import {
 	signal,
 } from '@angular/core';
 import { type BrnMenuItemRef, BrnMenuState, type BrnSubmenuControl } from './brn-menu-state';
+import { type BrnMenuFocusedControl, brnMenuTypingInMenu } from './model/brn-menu-hover';
 
 export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemList');
 
 export type BrnMenuItemRole = 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';
 
-const NON_TEXT_INPUTS: readonly string[] = [
-	'button',
-	'checkbox',
-	'color',
-	'file',
-	'hidden',
-	'image',
-	'radio',
-	'range',
-	'reset',
-	'submit',
-];
-
-function editsText(node: Element | null): boolean {
-	if (node instanceof HTMLTextAreaElement) return true;
-	if (node instanceof HTMLInputElement) return !NON_TEXT_INPUTS.includes(node.type);
-	return node instanceof HTMLElement && node.isContentEditable;
+function spokenText(node: Node): string {
+	if (node instanceof Element && node.getAttribute('aria-hidden') === 'true') return '';
+	if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+	return Array.from(node.childNodes, spokenText).join('');
 }
 
 function optionalBoolean(value: unknown): boolean | undefined {
@@ -73,7 +61,7 @@ export class BrnMenuItem implements OnDestroy {
 	public readonly ref: BrnMenuItemRef = {
 		element: this.element,
 		disabled: () => this.isDisabled(),
-		label: () => this.label() ?? this.element.textContent,
+		label: () => this.label() ?? spokenText(this.element),
 		submenu: () => this.submenu,
 	};
 	public readonly highlighted = computed(() => this.menu.highlighted() === this.ref);
@@ -125,8 +113,15 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	private _typingInMenu(): boolean {
+		return brnMenuTypingInMenu(this._focusedControl());
+	}
+
+	private _focusedControl(): BrnMenuFocusedControl {
 		const active = this.element.ownerDocument.activeElement;
-		return this.menu.content()?.contains(active) === true && editsText(active);
+		if (this.menu.content()?.contains(active) !== true) return { kind: 'outside-menu' };
+		if (active instanceof HTMLTextAreaElement) return { kind: 'textarea' };
+		if (active instanceof HTMLInputElement) return { kind: 'input', type: active.type };
+		return active instanceof HTMLElement && active.isContentEditable ? { kind: 'editable' } : { kind: 'other' };
 	}
 
 	private _blockWhenDisabled(event: MouseEvent): void {

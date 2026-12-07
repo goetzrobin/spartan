@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, getDebugNode, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
+import { BrnMenuState } from './brn-menu-state';
 import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 
 @Component({
@@ -398,5 +399,51 @@ describe('BrnSubmenu', () => {
 			expect(find('menu')).toBeNull();
 			expect(focused()).toBe('trigger');
 		});
+	});
+});
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [modal]="false">
+			<button brnMenuTrigger data-testid="trigger">File</button>
+			<div brnMenuContent *brnMenuPortal data-testid="menu">
+				<button brnMenuItem data-testid="new">New</button>
+				@if (withSubmenu()) {
+					<ng-container brnSubmenu>
+						<div brnSubmenuTrigger data-testid="recent">Recent</div>
+						<div brnMenuContent *brnMenuPortal><button brnMenuItem>Notes</button></div>
+					</ng-container>
+				}
+				<button brnMenuItem data-testid="save">Save</button>
+			</div>
+		</div>
+	`,
+})
+class RemovableSubmenuHost {
+	public readonly withSubmenu = signal(true);
+}
+
+describe('BrnSubmenu removed from its menu', () => {
+	it('is no longer told about its parent once it is destroyed [menu-107]', async () => {
+		const fixture = TestBed.createComponent(RemovableSubmenuHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		const state = getDebugNode(get('recent'))?.injector.get(BrnMenuState);
+		if (state === undefined) throw new Error('no submenu state');
+		const closed = vi.spyOn(state, 'closeFromParent');
+		get('new').focus();
+		await settle(fixture);
+		expect(closed).toHaveBeenCalled();
+		closed.mockClear();
+		fixture.componentInstance.withSubmenu.set(false);
+		await settle(fixture);
+		expect(find('recent')).toBeNull();
+		get('save').focus();
+		await settle(fixture);
+		expect(closed).not.toHaveBeenCalled();
+		fixture.destroy();
 	});
 });

@@ -18,7 +18,6 @@ import { find, focused, get, settle } from './brn-menu-testing';
 						<div brnMenuContent *brnMenuPortal data-testid="submenu" style="min-width: 120px">
 							<div
 								brnMenuCheckboxItem
-								label="Wrap"
 								data-testid="wrap"
 								[checked]="wrap()"
 								(checkedChange)="checkedChanges.push($event); roundTrip() && wrap.set($event)"
@@ -200,8 +199,8 @@ describe('BrnMenu items inside a submenu', () => {
 
 	it('does not select a radio item or toggle a checkbox item with Space while typing [menu-138, menu-495]', async () => {
 		await openSubmenu();
-		await press('h');
-		expect(focused()).toBe('huge');
+		await press('l');
+		expect(focused()).toBe('large');
 		await press(' ');
 		expect(host.valueChanges).toEqual([]);
 		expect(bothOpen()).toBe(true);

@@ -144,6 +144,6 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		this._menu.highlightOnOpen(this._menu.popover.isOpen() ? null : highlight);
 		this._menu.readDirection();
 		this._menu.popover.send({ type: 'trigger-press', trigger, input: from });
-		this._menu.highlightAfterRender(this._injector);
+		this._menu.afterOpenRender(this._injector);
 	}
 }

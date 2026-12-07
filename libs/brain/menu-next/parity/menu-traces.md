@@ -76,8 +76,8 @@ A family (`describe.for`, `it.each`) is one line.
     brain: "highlights the item that starts with the typed text".
 18. `menu-18` **skips items hidden with CSS in text navigation** (browser; covered)
     brain: "does not find an item hidden with CSS by typing, and stays put when nothing matches".
-19. `menu-19` **skips natively disabled items in text navigation** (browser; not applicable)
-    Not applicable: `brnMenuItem` takes `disabled` as an input and clears the native attribute, so an item is never natively disabled (see "can highlight a disabled item that is a native button").
+19. `menu-19` **skips natively disabled items in text navigation** (browser; covered)
+    list: "skips a natively disabled item when typing".
 20. `menu-20` **changes the highlighted item using text navigation on label prop** (browser; covered)
     brain: "uses the label input instead of the text".
 21. `menu-21` **skips the non-stringifiable items** (unit; covered)
@@ -331,8 +331,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### submenu parent store subscription
 
-107. `menu-107` **releases the subscriptions a submenu adds to its parent store when it unmounts** (browser; not applicable)
-     Not applicable: counts the listeners a submenu adds to Base UI's parent `MenuStore`; a spartan submenu has no store and detaches through `DestroyRef` (as menu-704).
+107. `menu-107` **releases the subscriptions a submenu adds to its parent store when it unmounts** (browser; covered)
+     submenu: "is no longer told about its parent once it is destroyed".
 
 ### sibling submenus
 
@@ -401,8 +401,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuCheckboxItem.test.tsx
 
-1. `menu-133` **perf: does not rerender menu items unnecessarily** (browser; not applicable)
-   Not applicable: counts React renders of the items; Angular directives have no render function to count (as menu-703).
+1. `menu-133` **perf: does not rerender menu items unnecessarily** (browser; gap)
+   Not ported: Angular can count how often an item's bindings are re-evaluated when another item is highlighted; there is no such test yet.
 
 ### state management
 
@@ -1130,8 +1130,8 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: no menu test for this yet.
 6. `menu-402` **allows onMouseDown to call preventBaseUIHandler** (browser; gap)
    Missing: no menu test for this yet.
-7. `menu-403` **perf: does not rerender menu items unnecessarily** (browser; not applicable)
-   Not applicable: counts React renders of the items; Angular directives have no render function to count (as menu-703).
+7. `menu-403` **perf: does not rerender menu items unnecessarily** (browser; gap)
+   Not ported: Angular can count how often an item's bindings are re-evaluated when another item is highlighted; there is no such test yet.
 
 ### prop: closeOnClick
 
@@ -1144,8 +1144,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 10. `menu-406` **can be focused but not interacted with when disabled** (browser; covered)
     brain: "can highlight a disabled item but not activate it".
-11. `menu-407` **skips a natively disabled item during keyboard navigation** (browser; not applicable)
-    Not applicable: `brnMenuItem` takes `disabled` as an input and clears the native attribute, so an item is never natively disabled (see "can highlight a disabled item that is a native button").
+11. `menu-407` **skips a natively disabled item during keyboard navigation** (browser; covered)
+    list: "skips a natively disabled item with the arrow keys".
 
 ## MenuLinkItem.test.tsx
 
@@ -1389,8 +1389,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-491` **throws when rendered outside Menu.RadioGroup** (browser; covered)
    errors: "throws for a radio item outside a radio group".
-2. `menu-492` **perf: does not rerender menu items unnecessarily** (browser; not applicable)
-   Not applicable: counts React renders of the items; Angular directives have no render function to count (as menu-703).
+2. `menu-492` **perf: does not rerender menu items unnecessarily** (browser; gap)
+   Not ported: Angular can count how often an item's bindings are re-evaluated when another item is highlighted; there is no such test yet.
 
 ### state management
 
@@ -1518,8 +1518,8 @@ A family (`describe.for`, `it.each`) is one line.
     Missing: no menu test for this yet.
 12. `menu-536` **does not open on hover when disabled** (browser; covered)
     submenu: "does not open from a disabled trigger".
-13. `menu-537` **should warn when a disabled element is detected via render prop with JSX element** (browser; not applicable)
-    Not applicable: warns about a disabled JSX element passed through the React `render` prop.
+13. `menu-537` **should warn when a disabled element is detected via render prop with JSX element** (browser; gap)
+    Not ported: spartan has no render prop, but a `brnMenuItem` placed on a natively disabled element could warn in the same way; there is no such warning or test yet.
 14. `menu-538` **warns without an owner stack when React cannot provide one** (browser; not applicable)
     Not applicable: about React's owner stack in a development warning.
 

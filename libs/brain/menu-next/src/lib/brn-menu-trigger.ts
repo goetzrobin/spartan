@@ -28,7 +28,7 @@ import { BrnMenuState } from './brn-menu-state';
 		'[attr.disabled]': 'disabled() && _native ? "" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[attr.role]': '_native ? null : "button"',
-		'[attr.type]': '_type',
+		'[attr.type]': '_native ? type() : null',
 		'[attr.tabindex]': '_native ? null : disabled() ? "-1" : "0"',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(click)': 'onClick($event)',
@@ -38,6 +38,7 @@ import { BrnMenuState } from './brn-menu-state';
 export class BrnMenuTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly type = input<'button' | 'submit' | 'reset'>('button');
 
 	protected readonly _menu = inject(BrnMenuState);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -48,7 +49,6 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 	private _lastPointer: BrnPointerType = 'mouse';
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
-	protected readonly _type = this._native && !this._element.hasAttribute('type') ? 'button' : null;
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
 	protected readonly _active = computed(() => {
 		const state = this._menu.popover.api.state();
@@ -100,6 +100,6 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 		this._menu.highlightOnOpen(this._menu.popover.isOpen() ? null : highlight);
 		this._menu.readDirection();
 		this._menu.popover.send({ type: 'trigger-press', trigger, input });
-		this._menu.highlightAfterRender(this._injector);
+		this._menu.afterOpenRender(this._injector);
 	}
 }

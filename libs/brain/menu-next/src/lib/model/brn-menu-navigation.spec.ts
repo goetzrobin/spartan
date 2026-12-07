@@ -1,7 +1,9 @@
 import {
 	type BrnMenuKeyContext,
+	brnMenuEntryFocus,
 	brnMenuEntryIndex,
 	brnMenuKeyAction,
+	brnMenuNextFocusable,
 	brnMenuNextIndex,
 	brnMenuRevealScrollTop,
 } from './brn-menu-navigation';
@@ -79,6 +81,28 @@ describe('brnMenuKeyAction', () => {
 	});
 });
 
+describe('brnMenuNextFocusable', () => {
+	it('steps over an item that cannot take focus in both directions', () => {
+		expect(brnMenuNextFocusable([true, false, true], 0, 'next', true)).toBe(2);
+		expect(brnMenuNextFocusable([true, false, true], 2, 'previous', true)).toBe(0);
+	});
+
+	it('lands on the first or the last item that can take focus', () => {
+		expect(brnMenuNextFocusable([false, true, true, false], -1, 'first', true)).toBe(1);
+		expect(brnMenuNextFocusable([false, true, true, false], -1, 'last', true)).toBe(2);
+	});
+
+	it('wraps past an unfocusable end when looping, and stays put when not', () => {
+		expect(brnMenuNextFocusable([true, true, false], 1, 'next', true)).toBe(0);
+		expect(brnMenuNextFocusable([true, true, false], 1, 'next', false)).toBe(1);
+	});
+
+	it('stays put when no item can take focus', () => {
+		expect(brnMenuNextFocusable([false, false], 0, 'next', true)).toBe(0);
+		expect(brnMenuNextFocusable([false, false], -1, 'first', true)).toBe(-1);
+	});
+});
+
 describe('brnMenuEntryIndex', () => {
 	it('enters at the first or the last enabled item', () => {
 		expect(brnMenuEntryIndex([true, false, false, true], 'first')).toBe(1);
@@ -89,6 +113,26 @@ describe('brnMenuEntryIndex', () => {
 	it('has nowhere to enter when every item is disabled, or there is none', () => {
 		expect(brnMenuEntryIndex([true, true], 'first')).toBe(-1);
 		expect(brnMenuEntryIndex([], 'last')).toBe(-1);
+	});
+});
+
+describe('brnMenuEntryFocus', () => {
+	it('focuses the first or the last enabled item of a keyboard open', () => {
+		expect(brnMenuEntryFocus('first', [true, false, false])).toEqual({ kind: 'item', index: 1 });
+		expect(brnMenuEntryFocus('last', [false, false, true])).toEqual({ kind: 'item', index: 1 });
+	});
+
+	it('focuses the list when a keyboard open has no enabled item to land on', () => {
+		expect(brnMenuEntryFocus('first', [true])).toEqual({ kind: 'content' });
+		expect(brnMenuEntryFocus('last', [])).toEqual({ kind: 'content' });
+	});
+
+	it('focuses the list, and no item, on a pointer open', () => {
+		expect(brnMenuEntryFocus('none', [false, false])).toEqual({ kind: 'content' });
+	});
+
+	it('leaves the choice to the popover when the menu did not prepare the open', () => {
+		expect(brnMenuEntryFocus(null, [false])).toEqual({ kind: 'engine' });
 	});
 });
 

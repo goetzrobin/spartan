@@ -44,7 +44,6 @@ export class BrnMenu {
 
 	constructor() {
 		this._state.configure(this);
-		this._popover.behavior.use({ initialFocus: () => this._state.initialFocus() });
 	}
 }
 
@@ -73,7 +72,6 @@ export class BrnSubmenu {
 
 	constructor() {
 		this._state.configure(this);
-		this._popover.behavior.use({ initialFocus: () => this._state.initialFocus() });
 		const parent = inject(BrnMenuState, { skipSelf: true, optional: true });
 		if (parent === null) throw new Error('BrnMenu: brnSubmenu must be placed inside the content of a menu.');
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
