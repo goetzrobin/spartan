@@ -1,6 +1,6 @@
 {
 	"name": "@spartan-ng/brain",
-	"version": "1.11.2",
+	"version": "1.11.3-beta.2",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/spartan-ng/spartan.git"
