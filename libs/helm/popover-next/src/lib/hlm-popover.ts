@@ -3,7 +3,7 @@ import { BrnPopover, injectBrnPopover } from '@spartan-ng/brain/popover-next';
 import { injectHlmPopoverConfig } from './hlm-popover.token';
 
 @Directive({
-	selector: '[hlmPopover],hlm-popover',
+	selector: '[hlmPopover]',
 	exportAs: 'hlmPopover',
 	hostDirectives: [
 		{
@@ -29,7 +29,6 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
-	host: { 'data-slot': 'popover' },
 })
 export class HlmPopover {
 	private readonly _config = injectHlmPopoverConfig();

@@ -19,7 +19,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex justify-center py-40">
-				<hlm-dialog>
+				<ng-container hlmDialog>
 					<button id="open-first" variant="outline" hlmDialogTrigger hlmBtn>Open dialog</button>
 					<hlm-dialog-content id="first-dialog" class="sm:max-w-md" *hlmDialogPortal>
 						<hlm-dialog-header>
@@ -27,7 +27,7 @@ export const routeMeta: RouteMeta = {
 							<p hlmDialogDescription>This dialog opens another one.</p>
 						</hlm-dialog-header>
 						<hlm-dialog-footer>
-							<hlm-dialog>
+							<ng-container hlmDialog>
 								<button id="open-nested" hlmDialogTrigger hlmBtn>Open nested dialog</button>
 								<hlm-dialog-content id="nested-dialog" class="sm:max-w-xs" *hlmDialogPortal>
 									<hlm-dialog-header>
@@ -38,10 +38,10 @@ export const routeMeta: RouteMeta = {
 										<button id="close-nested" hlmDialogClose hlmBtn>Close nested dialog</button>
 									</hlm-dialog-footer>
 								</hlm-dialog-content>
-							</hlm-dialog>
+							</ng-container>
 						</hlm-dialog-footer>
 					</hlm-dialog-content>
-				</hlm-dialog>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,

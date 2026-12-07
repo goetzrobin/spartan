@@ -92,7 +92,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly openChangeDetails = output<BrnPopoverChangeDetails>();
 	public readonly openChangeComplete = output<boolean>();
 
-	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly element: HTMLElement | Comment = inject<ElementRef<HTMLElement | Comment>>(ElementRef).nativeElement;
 	private readonly _generatedContentId = inject(BrnPopoverIds).next('content');
 	public readonly contentId = computed(() => this.parts.ownContentId() ?? this._generatedContentId);
 
@@ -247,7 +247,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		brnWatchAnimations(this._animationHost, before, step.state);
 	}
 
-	addLayer(layer: BrnPopoverLayer, from: HTMLElement): void {
+	addLayer(layer: BrnPopoverLayer, from: HTMLElement | Comment): void {
 		if (from !== this.element || this._settled) {
 			throw new Error(
 				`BrnPopover: ${layer.name} passes settings to injectBrnPopover() but is not a directive on the popover's own element, created with it. Call injectBrnPopover() without settings there.`,

@@ -18,7 +18,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex justify-center gap-4 py-40">
-				<hlm-dropdown-menu>
+				<ng-container hlmDropdownMenu>
 					<button id="account" variant="outline" hlmDropdownMenuTrigger hlmBtn>My account</button>
 					<hlm-dropdown-menu-content id="account-menu" class="w-56" *hlmDropdownMenuPortal>
 						<hlm-dropdown-menu-group>
@@ -34,7 +34,7 @@ export const routeMeta: RouteMeta = {
 						<button id="api" hlmDropdownMenuItem disabled>API</button>
 						<button id="logout" hlmDropdownMenuItem variant="destructive">Log out</button>
 					</hlm-dropdown-menu-content>
-				</hlm-dropdown-menu>
+				</ng-container>
 				<button id="after" variant="ghost" hlmBtn>After</button>
 			</div>
 		</spartan-test-shell>

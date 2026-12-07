@@ -7,38 +7,40 @@ import { HlmDropdownMenuImports } from '../index';
 	imports: [HlmDropdownMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dropdown-menu style="display: block; margin: 100px 300px" (openChange)="opens.push($event)">
-			<button hlmDropdownMenuTrigger data-testid="trigger">Open</button>
-			<hlm-dropdown-menu-content *hlmDropdownMenuPortal data-testid="content" style="display: block; width: 160px">
-				<hlm-dropdown-menu-group data-testid="group">
-					<hlm-dropdown-menu-label data-testid="label">Account</hlm-dropdown-menu-label>
-					<button hlmDropdownMenuItem data-testid="profile" (click)="clicks.push('profile')">Profile</button>
-					<button hlmDropdownMenuItem variant="destructive" inset data-testid="delete">Delete</button>
-				</hlm-dropdown-menu-group>
-				<hlm-dropdown-menu-separator data-testid="separator" />
-				<button hlmDropdownMenuCheckboxItem data-testid="check" (checkedChange)="checks.push($event)">
-					Bar
-					<hlm-dropdown-menu-checkbox-item-indicator data-testid="check-indicator" />
-				</button>
-				<hlm-dropdown-menu-radio-group defaultValue="a" (valueChange)="values.push($event)">
-					<button hlmDropdownMenuRadioItem value="a" data-testid="radio-a">A</button>
-					<button hlmDropdownMenuRadioItem value="b" data-testid="radio-b">B</button>
-				</hlm-dropdown-menu-radio-group>
-				<ng-container hlmDropdownMenuSub>
-					<button hlmDropdownMenuSubTrigger data-testid="sub-trigger">
-						More
-						<hlm-dropdown-menu-sub-trigger-indicator />
+		<div style="margin: 100px 300px">
+			<ng-container hlmDropdownMenu (openChange)="opens.push($event)">
+				<button hlmDropdownMenuTrigger data-testid="trigger">Open</button>
+				<hlm-dropdown-menu-content *hlmDropdownMenuPortal data-testid="content" style="display: block; width: 160px">
+					<hlm-dropdown-menu-group data-testid="group">
+						<hlm-dropdown-menu-label data-testid="label">Account</hlm-dropdown-menu-label>
+						<button hlmDropdownMenuItem data-testid="profile" (click)="clicks.push('profile')">Profile</button>
+						<button hlmDropdownMenuItem variant="destructive" inset data-testid="delete">Delete</button>
+					</hlm-dropdown-menu-group>
+					<hlm-dropdown-menu-separator data-testid="separator" />
+					<button hlmDropdownMenuCheckboxItem data-testid="check" (checkedChange)="checks.push($event)">
+						Bar
+						<hlm-dropdown-menu-checkbox-item-indicator data-testid="check-indicator" />
 					</button>
-					<hlm-dropdown-menu-sub-content
-						*hlmDropdownMenuPortal
-						data-testid="sub-content"
-						style="display: block; width: 120px"
-					>
-						<button hlmDropdownMenuItem data-testid="sub-item">Sub item</button>
-					</hlm-dropdown-menu-sub-content>
-				</ng-container>
-			</hlm-dropdown-menu-content>
-		</hlm-dropdown-menu>
+					<hlm-dropdown-menu-radio-group defaultValue="a" (valueChange)="values.push($event)">
+						<button hlmDropdownMenuRadioItem value="a" data-testid="radio-a">A</button>
+						<button hlmDropdownMenuRadioItem value="b" data-testid="radio-b">B</button>
+					</hlm-dropdown-menu-radio-group>
+					<ng-container hlmDropdownMenuSub>
+						<button hlmDropdownMenuSubTrigger data-testid="sub-trigger">
+							More
+							<hlm-dropdown-menu-sub-trigger-indicator />
+						</button>
+						<hlm-dropdown-menu-sub-content
+							*hlmDropdownMenuPortal
+							data-testid="sub-content"
+							style="display: block; width: 120px"
+						>
+							<button hlmDropdownMenuItem data-testid="sub-item">Sub item</button>
+						</hlm-dropdown-menu-sub-content>
+					</ng-container>
+				</hlm-dropdown-menu-content>
+			</ng-container>
+		</div>
 	`,
 })
 class Host {

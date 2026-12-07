@@ -6,20 +6,22 @@ import { HlmTooltipImports } from '../index';
 	imports: [HlmTooltipImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-tooltip
-			style="display: block; margin: 150px"
-			[side]="'bottom'"
-			[disableHoverablePopup]="inert()"
-			(openChange)="opens.push($event)"
-			(openChangeDetails)="reasons.push($event.reason)"
-			(openChangeComplete)="completed.push($event)"
-		>
-			<button hlmTooltipTrigger [delay]="0" data-testid="trigger">Save</button>
-			<hlm-tooltip-content *hlmTooltipPortal data-testid="content">
-				Save the file
-				<hlm-tooltip-arrow data-testid="arrow" />
-			</hlm-tooltip-content>
-		</hlm-tooltip>
+		<div style="margin: 150px">
+			<ng-container
+				hlmTooltip
+				[side]="'bottom'"
+				[disableHoverablePopup]="inert()"
+				(openChange)="opens.push($event)"
+				(openChangeDetails)="reasons.push($event.reason)"
+				(openChangeComplete)="completed.push($event)"
+			>
+				<button hlmTooltipTrigger [delay]="0" data-testid="trigger">Save</button>
+				<hlm-tooltip-content *hlmTooltipPortal data-testid="content">
+					Save the file
+					<hlm-tooltip-arrow data-testid="arrow" />
+				</hlm-tooltip-content>
+			</ng-container>
+		</div>
 	`,
 })
 class Host {

@@ -32,11 +32,11 @@ export const routeMeta: RouteMeta = {
 					Link
 				</button>
 			</div>
-			<hlm-popover [side]="side" [align]="align" [handle]="toolbar">
+			<ng-container hlmPopover [side]="side" [align]="align" [handle]="toolbar">
 				<hlm-popover-content class="w-64" *hlmPopoverPortal="let ctx; handle: toolbar">
 					<p id="detached-content" class="text-sm">{{ ctx.payload }} settings. One popover, three triggers.</p>
 				</hlm-popover-content>
-			</hlm-popover>
+			</ng-container>
 		</spartan-test-shell>
 	`,
 })

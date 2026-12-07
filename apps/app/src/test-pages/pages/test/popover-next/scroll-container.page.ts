@@ -23,12 +23,12 @@ export const routeMeta: RouteMeta = {
 			<div id="scroll-container" class="h-64 w-full overflow-y-auto rounded-md border">
 				<div class="h-[180px]"></div>
 				<div class="flex justify-center">
-					<hlm-popover [side]="side" [align]="align">
+					<ng-container hlmPopover [side]="side" [align]="align">
 						<button id="scroll-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Open Popover</button>
 						<hlm-popover-content class="w-80" *hlmPopoverPortal="let ctx">
 							<p id="scroll-content" class="text-sm">This panel follows its trigger while the container scrolls.</p>
 						</hlm-popover-content>
-					</hlm-popover>
+					</ng-container>
 				</div>
 				<div class="h-[180px]"></div>
 			</div>

@@ -1,6 +1,7 @@
 import {
 	type AfterContentInit,
 	Directive,
+	ElementRef,
 	type OnChanges,
 	type SimpleChanges,
 	type TemplateRef,
@@ -110,9 +111,10 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly parent = inject(BrnNavigationMenu, { skipSelf: true, optional: true });
 	public readonly level: BrnNavigationMenuLevel = this.parent === null ? 'root' : 'nested';
 	public readonly popover = inject(BrnPopover);
+	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	public readonly api = this.popover.api;
 	public readonly isOpen = this.popover.isOpen;
-	public readonly landmark: BrnNavigationMenuLandmark = brnNavigationMenuLandmark(this.level, this.popover.element);
+	public readonly landmark: BrnNavigationMenuLandmark = brnNavigationMenuLandmark(this.level, this.element);
 	private readonly _parts = signal(brnNavigationMenuNoParts());
 	public readonly items = computed(() => this._parts().items);
 	public readonly keptHost = computed(() => this._parts().viewports[0] ?? null);
@@ -281,7 +283,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 
 	private _towards(forward: boolean): BrnNavigationMenuDirection {
 		if (this.orientation() === 'vertical') return forward ? 'down' : 'up';
-		const rtl = getComputedStyle(this.popover.element).direction === 'rtl';
+		const rtl = getComputedStyle(this.element).direction === 'rtl';
 		return forward === rtl ? 'left' : 'right';
 	}
 }

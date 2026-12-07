@@ -7,7 +7,7 @@ import { HlmDialogImports } from '../index';
 	imports: [HlmDialogImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dialog (openChange)="opens.push($event)">
+		<ng-container hlmDialog (openChange)="opens.push($event)">
 			<button hlmDialogTrigger data-testid="trigger">Edit profile</button>
 			<hlm-dialog-content *hlmDialogPortal data-testid="content" [showCloseButton]="closeButton">
 				<hlm-dialog-header>
@@ -16,7 +16,7 @@ import { HlmDialogImports } from '../index';
 				</hlm-dialog-header>
 				<input data-testid="name" />
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 class Host {

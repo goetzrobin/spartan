@@ -16,7 +16,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="grid grid-cols-2 place-items-center gap-x-[28rem] gap-y-56 px-72 py-48">
-				<hlm-hover-card side="right" [sideOffset]="8">
+				<ng-container hlmHoverCard side="right" [sideOffset]="8">
 					<a
 						id="right-link"
 						href="#spartan"
@@ -30,8 +30,8 @@ export const routeMeta: RouteMeta = {
 						<h4 class="text-sm font-semibold">&#64;spartan</h4>
 						<p class="text-muted-foreground text-xs">side is right.</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
-				<hlm-hover-card side="left" [sideOffset]="8">
+				</ng-container>
+				<ng-container hlmHoverCard side="left" [sideOffset]="8">
 					<a
 						id="left-link"
 						href="#spartan"
@@ -45,8 +45,8 @@ export const routeMeta: RouteMeta = {
 						<h4 class="text-sm font-semibold">&#64;spartan</h4>
 						<p class="text-muted-foreground text-xs">side is left.</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
-				<hlm-hover-card side="top" [sideOffset]="8">
+				</ng-container>
+				<ng-container hlmHoverCard side="top" [sideOffset]="8">
 					<a id="top-link" href="#spartan" class="text-sm font-medium underline underline-offset-4" hlmHoverCardTrigger>
 						top
 					</a>
@@ -55,8 +55,8 @@ export const routeMeta: RouteMeta = {
 						<h4 class="text-sm font-semibold">&#64;spartan</h4>
 						<p class="text-muted-foreground text-xs">side is top.</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
-				<hlm-hover-card side="bottom" [sideOffset]="8">
+				</ng-container>
+				<ng-container hlmHoverCard side="bottom" [sideOffset]="8">
 					<a
 						id="bottom-link"
 						href="#spartan"
@@ -70,7 +70,7 @@ export const routeMeta: RouteMeta = {
 						<h4 class="text-sm font-semibold">&#64;spartan</h4>
 						<p class="text-muted-foreground text-xs">side is bottom.</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,
