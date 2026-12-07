@@ -561,22 +561,22 @@ Where we differ from both on purpose:
    brain: "opens on click, shows the content of that item and closes on a second click".
 5. `old-nav-5` **closes on Escape and returns focus to the trigger** (browser; covered)
    brain: "Escape closes it and returns focus to the trigger".
-6. `old-nav-6` **marks Escape as handled when it closes the menu from the trigger** (browser; gap)
-   Missing: a test would open the menu, press Escape on the trigger and check that the menu closes and the event is `defaultPrevented`.
-7. `old-nav-7` **closes the open item on Escape from another trigger** (browser; gap)
-   Missing: a test would open one item, press Escape on the trigger of another item and check that the open item closes and the event is `defaultPrevented`.
-8. `old-nav-8` **leaves Escape to outer handlers when the menu is closed** (browser; gap)
-   Missing: a test would press Escape on a trigger while the menu is closed and check that the event is not `defaultPrevented`.
+6. `old-nav-6` **marks Escape as handled when it closes the menu from the trigger** (browser; covered)
+   brain: "Escape on the open trigger closes the menu and marks the event handled".
+7. `old-nav-7` **closes the open item on Escape from another trigger** (browser; covered)
+   brain: "Escape on another trigger closes the open item and marks the event handled".
+8. `old-nav-8` **leaves Escape to outer handlers when the menu is closed** (browser; covered)
+   brain: "Escape while the menu is closed is left to outer handlers".
 9. `old-nav-9` **moves focus into the panel when tabbing from the trigger** (browser; covered)
    brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on".
 10. `old-nav-10` **enters the panel with ArrowDown in a horizontal menu** (browser; covered)
     brain: "Enter, Space and ArrowDown open the content and move focus into it".
-11. `old-nav-11` **enters the panel with ArrowRight in a vertical menu** (browser; gap)
-    Missing: brain "in a vertical menu ArrowDown moves and ArrowRight opens" checks that the content opens, not where focus goes. A test would check that focus is on the first link after ArrowRight.
+11. `old-nav-11` **enters the panel with ArrowRight in a vertical menu** (browser; covered)
+    brain: "in a vertical menu ArrowRight on the open trigger moves focus to the first link".
 12. `old-nav-12` **does not fall through to the key manager when ArrowDown carries a keyCode** (browser; covered)
     brain: "Enter, Space and ArrowDown open the content and move focus into it", with real key presses that carry a keyCode.
-13. `old-nav-13` **does not fall through to the key manager when ArrowRight carries a keyCode (vertical)** (browser; gap)
-    Missing: the same as `old-nav-11`; no -next test checks where focus goes after ArrowRight in a vertical menu.
+13. `old-nav-13` **does not fall through to the key manager when ArrowRight carries a keyCode (vertical)** (browser; covered)
+    brain: "in a vertical menu ArrowRight on the open trigger moves focus to the first link".
 14. `old-nav-14` **walks forward to the next item** (browser; covered)
     brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on".
 15. `old-nav-15` **walks backward to the previous item** (browser; covered)
@@ -585,8 +585,8 @@ Where we differ from both on purpose:
     brain: "Shift+Tab from the first link returns to the trigger and closes the menu".
 17. `old-nav-17` **moves focus to the next top-level trigger after the last item** (browser; covered)
     brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on".
-18. `old-nav-18` **skips a disabled sibling when tabbing out** (browser; gap)
-    Missing: a test would disable the next trigger and check that Tab past the last link moves focus to the element after it.
+18. `old-nav-18` **skips a disabled sibling when tabbing out** (browser; covered)
+    brain: "Tab past the end of the content skips a disabled next trigger".
 19. `old-nav-19` **reveals the nested menu when the root panel opens** (browser; covered)
     nested: "shows the nested content in the inline viewport without a popup of its own".
 20. `old-nav-20` **opens a nested panel and keeps the root panel open** (browser; covered)
@@ -608,8 +608,8 @@ Where we differ from both on purpose:
    e2e: "Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger".
 6. `old-nav-27` **returns focus to the trigger on Shift+Tab from the first item** (browser; covered)
    brain: "Shift+Tab from the first link returns to the trigger and closes the menu".
-7. `old-nav-28` **closes on Escape and restores focus to the trigger** (browser; gap)
-   Missing: the -next Escape tests open the menu with the keyboard, and a menu that hover opened returns no focus when it closes (`nav-40`). A test would open on hover, focus a link, press Escape and check that focus is on the trigger.
+7. `old-nav-28` **closes on Escape and restores focus to the trigger** (browser; covered)
+   brain: "Escape after a hover open closes it and returns focus from the content to the trigger". Base UI blocks the return of focus only when the close comes from hover, an outside press or focus moving out (`blockedReturnFocusReasons` in `NavigationMenuRoot`), so `nav-40` (closed by hover) does not contradict it.
 
 ### apps/ui-e2e/src/navigation-menu/navigation-menu.spec.ts
 

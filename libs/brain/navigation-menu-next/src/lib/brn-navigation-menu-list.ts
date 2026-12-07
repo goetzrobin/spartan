@@ -20,6 +20,10 @@ export class BrnNavigationMenuList {
 		'brnNavigationMenu',
 	);
 	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.key === 'Escape') {
+			this._markEscapeHandled(event);
+			return;
+		}
 		if (this._menu.level === 'nested') return;
 		const stops = this._menu.listStops();
 		const current = stops.findIndex((stop) => stop.element === event.target);
@@ -36,5 +40,9 @@ export class BrnNavigationMenuList {
 			this.loopFocus(),
 		);
 		stops[index]?.element.focus();
+	}
+
+	private _markEscapeHandled(event: KeyboardEvent): void {
+		if (this._menu.root().isOpen() && !event.isComposing) event.preventDefault();
 	}
 }
