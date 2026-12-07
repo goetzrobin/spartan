@@ -103,12 +103,12 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 
 ### nested popups
 
-29. `dlg-29` **should not dismiss the dialog when dismissing outside a nested modal menu** (browser; gap, waits for the menu rewrite)
-    Missing: a modal menu inside the dialog; a press on the menu's backdrop closes the menu only.
+29. `dlg-29` **should not dismiss the dialog when dismissing outside a nested modal menu** (browser; covered)
+    brn-dialog-menu-inside.spec.ts: "closes only a modal menu on a press outside it, then the dialog on the next press". The menu is modal, the default, so the press in the page corner lands on its backdrop, over the dialog's.
 30. `dlg-30` **should not dismiss the dialog when dismissing outside a nested select popup** (browser; gap, waits for the select rewrite)
     Missing: the same with a select.
-31. `dlg-31` **should not close the parent menu when Escape is pressed in a nested dialog** (browser; gap, waits for the menu rewrite)
-    Missing: a dialog opened from a menu item that keeps its menu open; Escape closes the dialog only. e2e "a menu item opens the dialog, and the dialog outlives the menu" uses a menu that closes on select.
+31. `dlg-31` **should not close the parent menu when Escape is pressed in a nested dialog** (browser; covered)
+    brn-dialog-menu-inside.spec.ts: "closes only the dialog on Escape and leaves the menu open". The dialog trigger is a menu item with `closeOnClick` false, and the dialog is declared in the menu content.
 
 ### pointerdown removal
 
@@ -165,20 +165,20 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 
 ### focus return
 
-50. `dlg-50` **returns focus to the menu trigger when a detached dialog trigger unmounts** (browser; gap, waits for the menu rewrite)
-    Missing: the dialog trigger is a menu item that goes away with its menu; after Escape, focus is on the menu trigger. e2e "a menu item opens the dialog, and the dialog outlives the menu" does not check focus after the close.
+50. `dlg-50` **returns focus to the menu trigger when a detached dialog trigger unmounts** (browser; gap)
+    Missing: the dialog trigger is a menu item that goes away with its menu; after Escape, focus is on the menu trigger. Ran a probe: focus lands on `<body>`. The dialog gives focus back to its trigger or to what had focus before it opened, and both left with the menu; falling back to the menu trigger is a change to the engine's focus mover in `libs/brain/popover-next`, as `ngdlg-122`.
 51. `dlg-51` **does not return focus when unmounting the popup also replaces a focused outside element with $name** (browser; covered)
     brn-dialog-focus-return.spec.ts: "does not give focus back when its content goes away together with a focused outside element, replaced by $name". Two variants. A non-modal dialog kept open by `cancel()` while focus is outside; the content leaves the page in the same pass that swaps the focused element. Angular honours `autofocus` only on page load, so the first variant uses an element that focuses itself on init.
 52. `dlg-52` **does not return focus when the popup unmounts together with an unrelated popover that has focus, mounting $name** (browser; covered)
     brn-dialog-focus-return.spec.ts: "does not give focus back when its content goes away together with a popover that has focus, mounting $name". Two variants. Base UI uses `disablePointerDismissal` to keep the dialog open; ours needs `cancel()`, because a non-modal dialog also closes when focus leaves it.
-53. `dlg-53` **returns focus when an autofocused input has focus** (browser; gap, waits for the menu rewrite)
-    Runs twice: a controlled dialog opened from a menu item, and a detached trigger in a menu. Missing: after Escape, focus is on the menu trigger.
-54. `dlg-54` **returns focus when the dialog closes together with $name** (browser; gap, waits for the menu rewrite)
-    Two variants, each run twice. Missing: a Close part inside a nested popover closes both; focus is on the menu trigger.
-55. `dlg-55` **returns focus after a nested popover that stays mounted closed first** (browser; gap, waits for the menu rewrite)
-    Runs twice.
-56. `dlg-56` **returns focus when the dialog closes from a nested popover opened by hover** (browser; gap, waits for the menu rewrite)
-    Runs twice.
+53. `dlg-53` **returns focus when an autofocused input has focus** (browser; gap)
+    Runs twice: a controlled dialog opened from a menu item, and a detached trigger in a menu. Missing: after Escape, focus is on the menu trigger. Ran a probe: focus lands on `<body>`. The dialog gives focus back to its trigger or to what had focus before it opened, and both left with the menu; falling back to the menu trigger is a change to the engine's focus mover in `libs/brain/popover-next`, as `ngdlg-122`.
+54. `dlg-54` **returns focus when the dialog closes together with $name** (browser; gap)
+    Two variants, each run twice. Missing: focus is on the menu trigger after a Close part inside a nested popover closes both. brn-dialog-menu.spec.ts "closes the dialog, and a popover open in it, from a Close part inside the popover" proves the close half: a `brnDialogClose` closes the nearest dialog, not the popover it sits in. Ran a probe: focus lands on `<body>`. The dialog gives focus back to its trigger or to what had focus before it opened, and both left with the menu; falling back to the menu trigger is a change to the engine's focus mover in `libs/brain/popover-next`, as `ngdlg-122`.
+55. `dlg-55` **returns focus after a nested popover that stays mounted closed first** (browser; gap)
+    Runs twice. Missing: after the popover and then the dialog close on Escape, focus is on the menu trigger. Ran a probe: focus lands on `<body>`. The dialog gives focus back to its trigger or to what had focus before it opened, and both left with the menu; falling back to the menu trigger is a change to the engine's focus mover in `libs/brain/popover-next`, as `ngdlg-122`.
+56. `dlg-56` **returns focus when the dialog closes from a nested popover opened by hover** (browser; gap)
+    Runs twice. Missing: after a Close part in a popover opened by hover closes the dialog, focus is on the menu trigger. Ran a probe: focus lands on `<body>`. The dialog gives focus back to its trigger or to what had focus before it opened, and both left with the menu; falling back to the menu trigger is a change to the engine's focus mover in `libs/brain/popover-next`, as `ngdlg-122`.
 57. `dlg-57` **keeps focus trapped when dialog content contains a non-scrollable scroll area** (browser; covered)
     brn-dialog-requests.spec.ts: "keeps Tab and Shift+Tab inside a trap-focus dialog that has nothing to tab to".
 58. `dlg-58` **returns focus into the dialog when a close confirmation opened by an outside press closes** (browser; gap)
@@ -300,8 +300,8 @@ The file also calls `popupFocusPropsTests` twice, modal and non-modal, listed fu
 
 ### return focus when opened from a popup item
 
-8. `dlg-94` **returns focus to the $name trigger** (browser; gap, waits for the select and menu rewrites)
-   Four variants. Missing: a controlled dialog opened from a select or menu item; after Escape, focus is on that select or menu trigger.
+8. `dlg-94` **returns focus to the $name trigger** (browser; gap, waits for the select rewrite)
+   Four variants. Missing: a controlled dialog opened from a select or menu item; after Escape, focus is on that select or menu trigger. Upstream keeps the menu mounted, so the item is still there but hidden. The probe for `dlg-53`, the same flow with a menu that unmounts, leaves focus on `<body>`: the engine gap of `ngdlg-122`. Not probed with `keepMounted`.
 9. `dlg-95` **does not return focus to the trigger of a popover that opened by default** (browser; covered)
    brn-dialog-focus-return.spec.ts: "does not give focus to the trigger of a popover that opened by default".
 
@@ -598,8 +598,8 @@ ng-primitives opens every dialog through `NgpDialogManager`; its trigger opens a
 
 23. `ngdlg-23` **should not prevent a click inside the dialog panel from reaching a document click listener** (browser; covered)
     brn-dialog-options.spec.ts: "does not close on a press inside the dialog, and the click still reaches a listener on the document".
-24. `ngdlg-24` **should close a menu opened inside the dialog panel on an outside click, without closing the dialog** (browser; gap, waits for the menu rewrite)
-    Missing: a menu opened in the dialog closes on a press elsewhere in the dialog, and the dialog stays.
+24. `ngdlg-24` **should close a menu opened inside the dialog panel on an outside click, without closing the dialog** (browser; covered)
+    brn-dialog-menu-inside.spec.ts: "closes a menu on a press on the dialog outside it, and the dialog stays open". A non-modal menu, so the press reaches the dialog's own text.
 
 ### escape key close
 
@@ -756,8 +756,8 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
     Ours differs: Escape goes to the overlay opened last, wherever focus is. Missing: a decision and a test.
 13. `ngdlg-86` **closes on Escape only while focus is inside it** (browser; covered)
     brn-dialog-handles.spec.ts: "closes on Escape while focus is on a trigger that did not open it". Escape goes to the top overlay of the tree.
-14. `ngdlg-87` **still asks the Escape guard while focus is inside it** (browser; missing feature)
-    No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
+14. `ngdlg-87` **still asks the Escape guard while focus is inside it** (browser; covered)
+    brn-dialog-dismissal.spec.ts: "asks about an Escape press while focus is inside a non-modal dialog, and stays open when refused". The guard is `cancel()` on `openChangeDetails`, synchronous, as upstream's guard here.
 15. `ngdlg-88` **closes on Escape when no Escape option is given** (model; shared detached-conformance-3)
 16. `ngdlg-89` **hides the page and the drawer behind a modal dialog opened over it** (browser; covered)
     brn-dialog-stack.spec.ts: "a modal dialog over a non-modal one makes the page and that dialog inert and locks scrolling, until it closes". Lower dialogs are `inert`, ng-primitives leaves them reachable.
@@ -794,8 +794,8 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
    brn-dialog-stack.spec.ts: "a popover opened in a dialog is inert under a nested modal dialog and usable again after it closes".
 2. `ngdlg-103` **should keep a popover opened from a dialog accessible after a nested dialog closes** (browser; covered)
    brn-dialog-stack.spec.ts: "a popover opened in a dialog is inert under a nested modal dialog and usable again after it closes".
-3. `ngdlg-104` **should keep a submenu opened from a dialog accessible when another dialog opens and closes** (browser; gap, waits for the menu rewrite)
-   Missing: the same with a menu and its submenu.
+3. `ngdlg-104` **should keep a submenu opened from a dialog accessible when another dialog opens and closes** (browser; covered)
+   brn-dialog-menu-inside.spec.ts: "puts a menu and submenu out of reach with their dialog under another modal dialog, and gives them back when it closes". Ours differs while the second dialog is open: lower dialogs and what they opened are `inert` (as `ngdlg-89`), ng-primitives leaves them reachable. After it closes, both menus are usable again and the page stays out of reach.
 4. `ngdlg-105` **should still hide a popover opened from the page when a dialog opens** (browser; covered)
    brn-dialog-stack.spec.ts: "a popover open on the page is inert while a modal dialog is open, and usable after".
 
@@ -803,22 +803,22 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 
 5. `ngdlg-106` **should close only the popover, then the dialog on the next click** (tree; gap)
    Ours differs: a press on the dialog's backdrop is outside both the dialog and a popover opened in it, so the tree closes both in one press; brn-dialog-stack.spec.ts "a press on the backdrop closes the dialog and a popover open inside it together" pins that. Missing: a decision.
-6. `ngdlg-107` **should close only the menu** (browser; gap, waits for the menu rewrite)
-   As the trace before, with a menu.
-7. `ngdlg-108` **should return focus from a mouse-opened menu to its trigger, inside the dialog** (browser; gap, waits for the menu rewrite)
-   Missing: after that press, focus is on the menu trigger inside the dialog.
-8. `ngdlg-109` **should return focus to the menu trigger from a control in a shadow root inside the menu** (browser; gap, waits for the menu rewrite)
-   Missing: the same from a control in shadow content.
-9. `ngdlg-110` **should return focus to the menu trigger from an overlay that closes along with the menu** (browser; gap, waits for the menu rewrite)
-   Missing: the same with a second overlay open in the menu.
-10. `ngdlg-111` **should return focus to the trigger of a context menu, which does not restore focus itself** (browser; gap, waits for the context menu rewrite)
-    Missing: the same with a context menu.
+6. `ngdlg-107` **should close only the menu** (browser; covered)
+   brn-dialog-menu-inside.spec.ts: "closes only a modal menu on a press outside it, then the dialog on the next press". The menu is modal, the default, so the press closes it alone, unlike the popover of the trace before.
+7. `ngdlg-108` **should return focus from a mouse-opened menu to its trigger, inside the dialog** (browser; covered)
+   brn-dialog-menu-inside.spec.ts: "gives focus back to the trigger of a mouse-opened menu inside the dialog on a press outside".
+8. `ngdlg-109` **should return focus to the menu trigger from a control in a shadow root inside the menu** (browser; covered)
+   brn-dialog-menu-inside.spec.ts: "gives focus back to the menu trigger from a field in a shadow root inside the menu".
+9. `ngdlg-110` **should return focus to the menu trigger from an overlay that closes along with the menu** (browser; covered)
+   brn-dialog-menu-inside.spec.ts: "gives focus back to the menu trigger from an overlay that closes along with the menu". The overlay that ignores outside presses is a non-modal dialog with `disablePointerDismissal`, declared in the menu content; a popover has no such option.
+10. `ngdlg-111` **should return focus to the trigger of a context menu, which does not restore focus itself** (browser; covered)
+    brn-dialog-menu-inside.spec.ts: "gives focus back to the context menu trigger on a press outside, and the dialog stays open".
 11. `ngdlg-112` **should leave focus in a popover whose %s guard keeps it open** (browser; missing feature)
     Two variants. No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
 12. `ngdlg-113` **should return focus to the popover trigger when an async guard lets the popover close** (browser; missing feature)
     No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
-13. `ngdlg-114` **should close the dialog when the open overlay does not close on outside click** (browser; missing feature)
-    No option that turns the outside press off for a popover.
+13. `ngdlg-114` **should close the dialog when the open overlay does not close on outside click** (browser; covered)
+    brn-dialog-dismissal.spec.ts: "closes the dialog on a backdrop press while an overlay in it that ignores outside presses is open". The overlay is a non-modal dialog with `disablePointerDismissal`; a popover has no option that turns the outside press off.
 14. `ngdlg-115` **should close the dialog when only a tooltip is open in it** (browser; covered)
     brn-dialog-exit.spec.ts: "closes on a backdrop press while only a tooltip is open in it".
 
@@ -826,16 +826,16 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 
 1. `ngdlg-116` **should keep focus in a dialog opened from a menu item as the menu closes** (browser; covered)
    e2e: "a menu item opens the dialog, and the dialog outlives the menu". A context menu on the old engine opens the dialog by `[open]`.
-2. `ngdlg-117` **should keep the page scroll blocked after the menu closes** (browser; gap, waits for the menu rewrite)
-   Missing: the menu's scroll lock and the dialog's overlap; scrolling stays locked until the dialog closes.
-3. `ngdlg-118` **should focus the menu trigger when a dialog opened from a menu item closes** (browser; gap, waits for the menu rewrite)
-   Missing: focus after the dialog closes. e2e "a menu item opens the dialog, and the dialog outlives the menu" does not check it.
-4. `ngdlg-119` **should focus the menu trigger when a dialog opened with open() from a menu item closes** (browser; gap, waits for the menu rewrite)
-   Missing: the same through `BrnDialogService`. Reading: the service records the focused element on `open()`, here a menu item that is gone by the time the dialog closes.
-5. `ngdlg-120` **should focus the item that opened the dialog while its menu is still open** (browser; gap, waits for the menu rewrite)
-   Missing: with the menu kept open, focus returns to the item.
-6. `ngdlg-121` **should focus the root menu trigger when a dialog opened from a submenu item closes** (browser; gap, waits for the menu rewrite)
-   Missing: the same from a submenu.
+2. `ngdlg-117` **should keep the page scroll blocked after the menu closes** (browser; covered)
+   brn-dialog-menu.spec.ts: "keeps the page scroll locked from the menu to the dialog, and frees it when the dialog closes".
+3. `ngdlg-118` **should focus the menu trigger when a dialog opened from a menu item closes** (browser; gap)
+   Missing: focus after the dialog closes, here opened by a menu item that is also a dialog trigger. Ran a probe: focus lands on `<body>`. The dialog gives focus back to its trigger or to what had focus before it opened, and both left with the menu; falling back to the menu trigger is a change to the engine's focus mover in `libs/brain/popover-next`, as `ngdlg-122`.
+4. `ngdlg-119` **should focus the menu trigger when a dialog opened with open() from a menu item closes** (browser; gap)
+   Missing: the same through `BrnDialogService`. The service records the focused element on `open()`, here a menu item that is gone by the time the dialog closes. Ran a probe: focus lands on `<body>`. The dialog gives focus back to its trigger or to what had focus before it opened, and both left with the menu; falling back to the menu trigger is a change to the engine's focus mover in `libs/brain/popover-next`, as `ngdlg-122`.
+5. `ngdlg-120` **should focus the item that opened the dialog while its menu is still open** (browser; covered)
+   brn-dialog-menu.spec.ts: "gives focus to the item that opened the dialog while its menu stays open".
+6. `ngdlg-121` **should focus the root menu trigger when a dialog opened from a submenu item closes** (browser; gap)
+   Missing: the same from a submenu. Ran a probe: focus lands on `<body>`. The dialog gives focus back to its trigger or to what had focus before it opened, and both left with the menu; falling back to the menu trigger is a change to the engine's focus mover in `libs/brain/popover-next`, as `ngdlg-122`.
 7. `ngdlg-122` **should focus the popover trigger when the popover closed before the dialog** (browser; gap)
    Missing: a dialog opened from a control in a popover; the popover closes first; when the dialog closes, focus is on the popover trigger. Ran a probe: focus lands on `<body>`. The engine gives focus to the dialog trigger or to what had focus before it opened, and both left with the popover; falling back to the trigger of the overlay they sat in is a change to the engine's focus mover in `libs/brain/popover-next`.
 8. `ngdlg-123` **should not focus a trigger outside the dialog the opener sat in** (browser; covered)
