@@ -17,6 +17,7 @@ export interface BrnHoverHost {
 	content(): HTMLElement | null;
 	activeTrigger(): BrnTriggerId | null;
 	closeDelayOf(trigger: BrnTriggerId | null): number;
+	triggerAt(node: EventTarget | null): BrnTriggerId | null;
 	send(event: BrnPopoverEvent): void;
 	holds?(node: Node): boolean;
 }
@@ -25,6 +26,7 @@ export interface BrnHoverParts {
 	content(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	closeDelayOf(trigger: BrnTriggerId | null): number;
+	triggerAt(node: EventTarget | null): BrnTriggerId | null;
 }
 
 export type BrnLeaveWait = 'close-delay' | 'none';
@@ -113,7 +115,7 @@ export class BrnHoverGlue {
 		const content = this._host.content();
 		if (to instanceof Node && (trigger?.contains(to) === true || (content !== null && this._inside(content, to))))
 			return;
-		this._blur({ kind: 'popup' }, this._host.closeDelayOf(this._host.activeTrigger()), { kind: 'elsewhere' });
+		this._blur({ kind: 'popup' }, this._host.closeDelayOf(this._host.activeTrigger()), this._destination(to));
 	}
 
 	public popupEntered(): void {
@@ -154,8 +156,13 @@ export class BrnHoverGlue {
 		this._leave({ kind: 'trigger', trigger }, this._waitOf(trigger, wait));
 	}
 
-	public triggerBlurred(trigger: BrnTriggerId, wait: BrnLeaveWait, to: BrnFocusDestination): void {
-		this._blur({ kind: 'trigger', trigger }, this._waitOf(trigger, wait), to);
+	public triggerBlurred(trigger: BrnTriggerId, wait: BrnLeaveWait, to: EventTarget | null): void {
+		this._blur({ kind: 'trigger', trigger }, this._waitOf(trigger, wait), this._destination(to));
+	}
+
+	private _destination(node: EventTarget | null): BrnFocusDestination {
+		const trigger = this._host.triggerAt(node);
+		return trigger === null ? { kind: 'elsewhere' } : { kind: 'trigger', trigger };
 	}
 
 	private _waitOf(trigger: BrnTriggerId, wait: BrnLeaveWait): number {
@@ -230,6 +237,7 @@ export function injectBrnHoverGlue(
 		content: () => parts.content(),
 		activeTrigger: () => brnPopoverActiveTrigger(state()),
 		closeDelayOf: (trigger) => parts.closeDelayOf(trigger),
+		triggerAt: (node) => parts.triggerAt(node),
 		send,
 		holds: (node) => {
 			const content = parts.content();

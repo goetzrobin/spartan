@@ -61,6 +61,16 @@ export class BrnPopoverRegistry {
 		return entry === undefined ? 0 : entry.closeDelay();
 	}
 
+	public triggerAt(node: EventTarget | null): BrnTriggerId | null {
+		if (!(node instanceof Node)) return null;
+		let found: { id: BrnTriggerId; element: HTMLElement } | null = null;
+		for (const [id, entry] of this._handle().triggers()) {
+			if (!entry.element.contains(node)) continue;
+			if (found === null || found.element.contains(entry.element)) found = { id, element: entry.element };
+		}
+		return found === null ? null : found.id;
+	}
+
 	public soleTrigger(): BrnTriggerId | undefined {
 		const ids = [...this._handle().triggers().keys()];
 		return ids.length === 1 ? ids[0] : undefined;

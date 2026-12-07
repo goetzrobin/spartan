@@ -68,15 +68,7 @@ export function brnFinalFocusMode(value: BrnFinalFocus): 'trigger' | 'custom' | 
 export function brnPressInput(event: MouseEvent): BrnPressInput {
 	if (event.type === 'click' && event.detail === 0) return 'keyboard';
 	if (!(event instanceof PointerEvent)) return 'mouse';
-	switch (event.pointerType) {
-		case 'touch': {
-			return 'touch';
-		}
-		case 'pen': {
-			return 'pen';
-		}
-		default: {
-			return 'mouse';
-		}
-	}
+	if (event.pointerType === 'touch') return 'touch';
+	if (event.pointerType === 'pen') return 'pen';
+	return 'mouse';
 }

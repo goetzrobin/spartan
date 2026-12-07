@@ -1,4 +1,4 @@
-import { brnFocusLeaveDismisses, brnLeavesPending } from './brn-popover-leave';
+import { brnLeavesPending } from './brn-popover-leave';
 import type {
 	BrnPendingOpen,
 	BrnPopoverChange,
@@ -157,11 +157,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: state.kept ? [{ type: 'unmount-view' }] : [], request: null };
 		}
-		case 'hover-leave': {
-			return brnFocusLeaveDismisses(event, context)
-				? withoutPendingHover(state, unchanged(state))
-				: hoverWhileClosed(state, event, context);
-		}
+		case 'hover-leave':
 		case 'hover-enter':
 		case 'hover-move':
 		case 'timer-elapsed': {

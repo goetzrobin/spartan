@@ -1,6 +1,6 @@
-import { brnFocusLeaveDismisses, brnLeavesPending } from './brn-popover-leave';
+import { brnLeavesPending } from './brn-popover-leave';
 import type {
-	BrnDismissal,
+	BrnDismissReason,
 	BrnPendingOpen,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -123,14 +123,17 @@ function hoverWhileClosing(
 	}
 }
 
-function dismissWhileClosing(state: ClosingState, reason: BrnDismissal, context: BrnPopoverContext): BrnPopoverStep {
+function dismissWhileClosing(
+	state: ClosingState,
+	reason: BrnDismissReason,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
 	switch (reason) {
 		case 'sibling-opened': {
 			const forgotten = forgetPendingHover(state);
 			const finished = finishClose({ ...state, pendingOpen: null }, context, true);
 			return { ...finished, commands: [...forgotten.commands, ...finished.commands] };
 		}
-		case 'trigger-focus':
 		case 'disabled': {
 			return forgetPendingHover(state);
 		}
@@ -173,11 +176,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'trigger-press': {
 			return pressWhileClosing(state, event, context);
 		}
-		case 'hover-leave': {
-			return brnFocusLeaveDismisses(event, context)
-				? dismissWhileClosing(state, 'trigger-focus', context)
-				: hoverWhileClosing(state, event, context);
-		}
+		case 'hover-leave':
 		case 'hover-enter':
 		case 'hover-move':
 		case 'timer-elapsed': {

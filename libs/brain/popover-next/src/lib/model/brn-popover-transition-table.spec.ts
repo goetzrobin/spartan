@@ -47,7 +47,7 @@ interface Start {
 
 interface Sent {
 	readonly event: BrnPopoverEvent;
-	readonly context?: Partial<BrnPopoverContext>;
+	readonly context: Partial<BrnPopoverContext>;
 }
 
 const T1 = toBrnTriggerId('t1');
@@ -130,35 +130,35 @@ const starts: { readonly [Key in Row]: Start } = {
 };
 
 const columns: { readonly [Key in Column]: Sent } = {
-	'trigger-press': { event: press },
+	'trigger-press': { event: press, context: {} },
 	'trigger-press/closes': { event: press, context: { triggerPress: new Map([[T1, 'closes']]) } },
 	'trigger-press/ignored': { event: press, context: { triggerPress: new Map([[T1, 'ignored']]) } },
-	'outside-press': { event: { type: 'outside-press', onFocusable: false } },
-	'escape-key': { event: { type: 'escape-key' } },
-	'close-press': { event: { type: 'close-press' } },
-	'focus-out': { event: { type: 'focus-out' } },
-	'focus-guard': { event: { type: 'focus-guard', guard: 'after-popup' } },
-	scroll: { event: { type: 'scroll' } },
-	'trigger-removed': { event: { type: 'trigger-removed', trigger: T1 } },
+	'outside-press': { event: { type: 'outside-press', onFocusable: false }, context: {} },
+	'escape-key': { event: { type: 'escape-key' }, context: {} },
+	'close-press': { event: { type: 'close-press' }, context: {} },
+	'focus-out': { event: { type: 'focus-out' }, context: {} },
+	'focus-guard': { event: { type: 'focus-guard', guard: 'after-popup' }, context: {} },
+	scroll: { event: { type: 'scroll' }, context: {} },
+	'trigger-removed': { event: { type: 'trigger-removed', trigger: T1 }, context: {} },
 	'trigger-removed/close': { event: { type: 'trigger-removed', trigger: T1 }, context: { ownerRemoved: 'close' } },
-	'owner-gone': { event: { type: 'owner-gone', trigger: T1 } },
-	'trigger-renamed': { event: { type: 'trigger-renamed', from: T1, to: T2 } },
-	'trigger-recycled': { event: { type: 'trigger-recycled', trigger: T1, kept: false } },
-	'program-open': { event: { type: 'program-open', trigger: T2 } },
-	'program-close': { event: { type: 'program-close' } },
-	'open-input': { event: { type: 'open-input', open: false } },
-	'trigger-id-input': { event: { type: 'trigger-id-input', trigger: T2 } },
-	hold: { event: { type: 'hold' } },
-	'enter-started': { event: { type: 'enter-started' } },
-	'enter-finished': { event: { type: 'enter-finished' } },
-	'exit-finished': { event: { type: 'exit-finished' } },
-	'close-parts-changed': { event: { type: 'close-parts-changed' } },
-	'hover-enter': { event: enter },
-	'hover-move': { event: { type: 'hover-move', trigger: T1, delay: 300 } },
-	'popup-press': { event: popupPress },
-	'hover-leave': { event: leave },
-	'hover-leave/focus-trigger': { event: blurTo({ kind: 'trigger', trigger: T2 }) },
-	'hover-leave/focus-elsewhere': { event: blurTo({ kind: 'elsewhere' }) },
+	'owner-gone': { event: { type: 'owner-gone', trigger: T1 }, context: {} },
+	'trigger-renamed': { event: { type: 'trigger-renamed', from: T1, to: T2 }, context: {} },
+	'trigger-recycled': { event: { type: 'trigger-recycled', trigger: T1, kept: false }, context: {} },
+	'program-open': { event: { type: 'program-open', trigger: T2 }, context: {} },
+	'program-close': { event: { type: 'program-close' }, context: {} },
+	'open-input': { event: { type: 'open-input', open: false }, context: {} },
+	'trigger-id-input': { event: { type: 'trigger-id-input', trigger: T2 }, context: {} },
+	hold: { event: { type: 'hold' }, context: {} },
+	'enter-started': { event: { type: 'enter-started' }, context: {} },
+	'enter-finished': { event: { type: 'enter-finished' }, context: {} },
+	'exit-finished': { event: { type: 'exit-finished' }, context: {} },
+	'close-parts-changed': { event: { type: 'close-parts-changed' }, context: {} },
+	'hover-enter': { event: enter, context: {} },
+	'hover-move': { event: { type: 'hover-move', trigger: T1, delay: 300 }, context: {} },
+	'popup-press': { event: popupPress, context: {} },
+	'hover-leave': { event: leave, context: {} },
+	'hover-leave/focus-trigger': { event: blurTo({ kind: 'trigger', trigger: T2 }), context: {} },
+	'hover-leave/focus-elsewhere': { event: blurTo({ kind: 'elsewhere' }), context: {} },
 	'hover-leave/focus-trigger/dismisses': {
 		event: blurTo({ kind: 'trigger', trigger: T2 }),
 		context: { focusLeaveElsewhere: 'dismisses' },
@@ -171,18 +171,21 @@ const columns: { readonly [Key in Column]: Sent } = {
 		event: blurTo({ kind: 'elsewhere' }),
 		context: { focusLeaveElsewhere: 'dismisses' },
 	},
-	'timer-elapsed': { event: hoverOpen },
+	'timer-elapsed': { event: hoverOpen, context: {} },
 	'trigger-disabled': {
 		event: { type: 'trigger-disabled', trigger: T1 },
 		context: { disabledTriggers: new Set([T1]) },
 	},
-	dismiss: { event: { type: 'dismiss', reason: 'disabled' } },
-	'dismiss/sibling-opened': { event: { type: 'dismiss', reason: 'sibling-opened' } },
-	'parent-released': { event: { type: 'parent-released', timing: { kind: 'after-delay', closeDelay: 0 } } },
-	'parent-released/now': { event: { type: 'parent-released', timing: { kind: 'now' } } },
-	unmount: { event: { type: 'unmount' } },
-	'content-removed': { event: { type: 'content-removed' } },
-	destroyed: { event: { type: 'destroyed' } },
+	dismiss: { event: { type: 'dismiss', reason: 'disabled' }, context: {} },
+	'dismiss/sibling-opened': { event: { type: 'dismiss', reason: 'sibling-opened' }, context: {} },
+	'parent-released': {
+		event: { type: 'parent-released', timing: { kind: 'after-delay', closeDelay: 0 } },
+		context: {},
+	},
+	'parent-released/now': { event: { type: 'parent-released', timing: { kind: 'now' } }, context: {} },
+	unmount: { event: { type: 'unmount' }, context: {} },
+	'content-removed': { event: { type: 'content-removed' }, context: {} },
+	destroyed: { event: { type: 'destroyed' }, context: {} },
 };
 
 const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = {
@@ -217,8 +220,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-leave/focus-trigger': ['closed', 'cancel-timer'],
 		'hover-leave/focus-elsewhere': ['closed', 'cancel-timer'],
 		'hover-leave/focus-trigger/dismisses': ['closed', 'cancel-timer'],
-		'hover-leave/focus-disabled-trigger/dismisses': ['closed'],
-		'hover-leave/focus-elsewhere/dismisses': ['closed'],
+		'hover-leave/focus-disabled-trigger/dismisses': ['closed', 'cancel-timer'],
+		'hover-leave/focus-elsewhere/dismisses': ['closed', 'cancel-timer'],
 		'timer-elapsed': ['closed'],
 		'trigger-disabled': ['closed'],
 		dismiss: ['closed'],
@@ -995,7 +998,7 @@ describe('popover transition table', () => {
 		const reasons = sent.flatMap((event) => (event.type === 'dismiss' ? [event.reason] : []));
 		expect(reasons.sort()).toEqual(dismissReasons);
 		const presses = Object.values(columns).flatMap((column) =>
-			column.event.type === 'trigger-press' ? [column.context?.triggerPress?.get(T1) ?? free.unlistedTriggerPress] : [],
+			column.event.type === 'trigger-press' ? [column.context.triggerPress?.get(T1) ?? free.unlistedTriggerPress] : [],
 		);
 		expect(presses.sort()).toEqual(triggerPresses);
 	});
@@ -1003,7 +1006,7 @@ describe('popover transition table', () => {
 	it('has a focus hover-leave column for every BrnFocusDestination under every BrnFocusLeaveElsewhere', () => {
 		const pairs = Object.values(columns).flatMap((column) =>
 			column.event.type === 'hover-leave' && column.event.via === 'focus'
-				? [`${column.event.to.kind}/${column.context?.focusLeaveElsewhere ?? free.focusLeaveElsewhere}`]
+				? [`${column.event.to.kind}/${column.context.focusLeaveElsewhere ?? free.focusLeaveElsewhere}`]
 				: [],
 		);
 		const expected = focusDestinations.flatMap((kind) => focusLeavePolicies.map((policy) => `${kind}/${policy}`));
@@ -1024,6 +1027,58 @@ describe('popover transition table', () => {
 
 		it.each(Object.keys(columns) as Column[])('%s gives the listed state, mode and commands', (column) => {
 			expect(outcome(row, column)).toEqual(table[row][column]);
+		});
+	});
+});
+
+type PendingRow = 'closed/pending-T2' | 'closing/dismissed/pending-T2';
+type FocusColumn = Extract<Column, `hover-leave/focus-${string}`>;
+
+const enterT2: EventOf<'hover-enter'> = { ...enter, trigger: T2 };
+const pendingStarts: { readonly [Key in PendingRow]: Start } = {
+	'closed/pending-T2': after(free, enterT2),
+	'closing/dismissed/pending-T2': after(free, press, { type: 'escape-key' }, enterT2),
+};
+
+const focusColumns: readonly FocusColumn[] = [
+	'hover-leave/focus-trigger',
+	'hover-leave/focus-elsewhere',
+	'hover-leave/focus-trigger/dismisses',
+	'hover-leave/focus-disabled-trigger/dismisses',
+	'hover-leave/focus-elsewhere/dismisses',
+];
+
+const pendingTable: { readonly [Key in PendingRow]: { readonly [Key in FocusColumn]: Outcome } } = {
+	'closed/pending-T2': {
+		'hover-leave/focus-trigger': ['closed'],
+		'hover-leave/focus-elsewhere': ['closed'],
+		'hover-leave/focus-trigger/dismisses': ['closed'],
+		'hover-leave/focus-disabled-trigger/dismisses': ['closed'],
+		'hover-leave/focus-elsewhere/dismisses': ['closed'],
+	},
+	'closing/dismissed/pending-T2': {
+		'hover-leave/focus-trigger': ['closing/dismissed'],
+		'hover-leave/focus-elsewhere': ['closing/dismissed'],
+		'hover-leave/focus-trigger/dismisses': ['closing/dismissed'],
+		'hover-leave/focus-disabled-trigger/dismisses': ['closing/dismissed'],
+		'hover-leave/focus-elsewhere/dismisses': ['closing/dismissed'],
+	},
+};
+
+describe('a focus leave from T1 while an open waits on T2', () => {
+	it('starts every row with the open pending on T2', () => {
+		for (const start of Object.values(pendingStarts)) {
+			expect(start.state).toMatchObject({ pendingOpen: { trigger: T2 } });
+		}
+	});
+
+	describe.each(Object.keys(pendingStarts) as PendingRow[])('from %s', (row) => {
+		it.each(focusColumns)('%s keeps the pending open on T2', (column) => {
+			const { state, context } = pendingStarts[row];
+			const sent = columns[column];
+			const step = nextBrnPopoverState(state, sent.event, { ...context, ...sent.context });
+			expect([rowOf(step.state), ...step.commands.map((command) => command.type)]).toEqual(pendingTable[row][column]);
+			expect(step.state).toMatchObject({ pendingOpen: { trigger: T2 } });
 		});
 	});
 });

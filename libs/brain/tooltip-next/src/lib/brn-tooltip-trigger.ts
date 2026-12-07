@@ -12,7 +12,6 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import {
-	type BrnFocusDestination,
 	type BrnHoverVia,
 	brnMilliseconds,
 	BrnPopover,
@@ -211,10 +210,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (trigger === null || tooltip === null) return;
 		tooltip.releaseFocus(trigger);
 		if (this._disabled() || !this._active()) return;
-		const next = event.relatedTarget instanceof Element ? TRIGGERS.get(event.relatedTarget) : undefined;
-		const sibling = next?._tooltip() === tooltip ? next._registered() : null;
-		const to: BrnFocusDestination = sibling === null ? { kind: 'elsewhere' } : { kind: 'trigger', trigger: sibling };
-		this._popover()?.hover.triggerBlurred(trigger, 'none', to);
+		this._popover()?.hover.triggerBlurred(trigger, 'none', event.relatedTarget);
 	}
 
 	private _innermost(target: EventTarget | null): BrnTooltipTrigger | null {

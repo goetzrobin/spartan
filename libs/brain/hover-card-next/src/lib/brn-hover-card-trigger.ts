@@ -142,7 +142,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const content = this._element.ownerDocument.getElementById(popover.contentId());
 		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
 		const trigger = this._registered();
-		if (trigger !== null) popover.hover.triggerBlurred(trigger, 'close-delay', { kind: 'elsewhere' });
+		if (trigger !== null) popover.hover.triggerBlurred(trigger, 'close-delay', event.relatedTarget);
 	}
 
 	private _holds(target: EventTarget | null): boolean {
