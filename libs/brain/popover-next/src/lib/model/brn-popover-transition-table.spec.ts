@@ -28,7 +28,8 @@ type Variant =
 	| 'trigger-press/ignored'
 	| 'trigger-removed/close'
 	| 'dismiss/disabled'
-	| 'dismiss/sibling-opened';
+	| 'dismiss/sibling-opened'
+	| 'parent-released/now';
 type Column = EventType | Variant;
 type CommandType = BrnPopoverCommand['type'];
 type Outcome = readonly [Row, ...CommandType[]];
@@ -153,6 +154,7 @@ const columns: { readonly [Key in Column]: Sent } = {
 	'dismiss/disabled': { event: { type: 'dismiss', reason: 'disabled' } },
 	'dismiss/sibling-opened': { event: { type: 'dismiss', reason: 'sibling-opened' } },
 	'parent-released': { event: { type: 'parent-released', timing: { kind: 'after-delay', closeDelay: 0 } } },
+	'parent-released/now': { event: { type: 'parent-released', timing: { kind: 'now' } } },
 	unmount: { event: { type: 'unmount' } },
 	'content-removed': { event: { type: 'content-removed' } },
 	destroyed: { event: { type: 'destroyed' } },
@@ -193,6 +195,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closed'],
 		'dismiss/sibling-opened': ['closed'],
 		'parent-released': ['closed', 'cancel-timer'],
+		'parent-released/now': ['closed', 'cancel-timer'],
 		unmount: ['closed'],
 		'content-removed': ['closed'],
 		destroyed: ['destroyed'],
@@ -231,6 +234,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		'parent-released': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
+		'parent-released/now': ['closing/hover-ended', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		unmount: ['open/hovering/impatient'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
@@ -269,6 +273,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		'parent-released': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
+		'parent-released/now': ['closing/hover-ended', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		unmount: ['open/hovering/patient'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
@@ -307,6 +312,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		'parent-released': ['open/hovering/leaving/following', 'cancel-timer'],
+		'parent-released/now': ['closing/hover-ended', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		unmount: ['open/hovering/leaving/following'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
@@ -345,6 +351,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		'parent-released': ['open/hovering/leaving/pinned-by-program', 'cancel-timer'],
+		'parent-released/now': ['closing/hover-ended', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		unmount: ['open/hovering/leaving/pinned-by-program'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
@@ -383,6 +390,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree'],
 		'parent-released': ['closing/dismissed', 'leave-tree'],
+		'parent-released/now': ['closing/dismissed', 'leave-tree'],
 		unmount: ['open/pinned/trigger-press/free'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
@@ -421,6 +429,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		'parent-released': ['closing/dismissed', 'leave-tree', 'restore-outside'],
+		'parent-released/now': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		unmount: ['open/pinned/trigger-press/trapped'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
@@ -459,6 +468,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree'],
 		'parent-released': ['closing/dismissed', 'leave-tree'],
+		'parent-released/now': ['closing/dismissed', 'leave-tree'],
 		unmount: ['open/pinned/early-click/free'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
@@ -497,6 +507,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		'parent-released': ['closing/dismissed', 'leave-tree', 'restore-outside'],
+		'parent-released/now': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		unmount: ['open/pinned/early-click/trapped'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
@@ -535,6 +546,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree'],
 		'parent-released': ['closing/dismissed', 'leave-tree'],
+		'parent-released/now': ['closing/dismissed', 'leave-tree'],
 		unmount: ['open/pinned/popup-press/free'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
@@ -573,6 +585,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		'parent-released': ['closing/dismissed', 'leave-tree', 'restore-outside'],
+		'parent-released/now': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		unmount: ['open/pinned/popup-press/trapped'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
@@ -611,6 +624,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree'],
 		'parent-released': ['closing/dismissed', 'leave-tree'],
+		'parent-released/now': ['closing/dismissed', 'leave-tree'],
 		unmount: ['open/pinned/program/free'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
@@ -649,6 +663,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		'dismiss/sibling-opened': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		'parent-released': ['closing/dismissed', 'leave-tree', 'restore-outside'],
+		'parent-released/now': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		unmount: ['open/pinned/program/trapped'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
@@ -687,6 +702,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/hover-ended'],
 		'dismiss/sibling-opened': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		'parent-released': ['closing/hover-ended'],
+		'parent-released/now': ['closing/hover-ended'],
 		unmount: ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		'content-removed': ['closing/hover-ended'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view'],
@@ -725,6 +741,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['closing/dismissed'],
 		'dismiss/sibling-opened': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		'parent-released': ['closing/dismissed'],
+		'parent-released/now': ['closing/dismissed'],
 		unmount: ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		'content-removed': ['closing/dismissed'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view'],
@@ -763,6 +780,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'dismiss/disabled': ['destroyed'],
 		'dismiss/sibling-opened': ['destroyed'],
 		'parent-released': ['destroyed'],
+		'parent-released/now': ['destroyed'],
 		unmount: ['destroyed'],
 		'content-removed': ['destroyed'],
 		destroyed: ['destroyed'],
@@ -806,6 +824,7 @@ describe('popover transition table', () => {
 	let eventTypes: string[] = [];
 	let dismissReasons: string[] = [];
 	let triggerPresses: string[] = [];
+	let releaseTimings: string[] = [];
 
 	beforeAll(async () => {
 		const modelSource = await commands.readFile('popover-next/src/lib/model/brn-popover-model.ts');
@@ -819,6 +838,7 @@ describe('popover transition table', () => {
 		eventTypes = declared(modelSource, 'BrnPopoverEvent', 'type');
 		dismissReasons = literals(modelSource, 'BrnDismissReason');
 		triggerPresses = literals(modelSource, 'BrnTriggerPress');
+		releaseTimings = declared(modelSource, 'BrnReleaseTiming', 'kind');
 	});
 
 	it('has a row for every state kind declared in BrnPopoverState, and no other row', () => {
@@ -870,6 +890,13 @@ describe('popover transition table', () => {
 			column.event.type === 'trigger-press' ? [column.context?.triggerPress?.get(T1) ?? 'toggles'] : [],
 		);
 		expect(presses.sort()).toEqual(triggerPresses);
+	});
+
+	it('has a parent-released column for every BrnReleaseTiming', () => {
+		const timings = Object.values(columns).flatMap((column) =>
+			column.event.type === 'parent-released' ? [column.event.timing.kind] : [],
+		);
+		expect(timings.sort()).toEqual(releaseTimings);
 	});
 
 	describe.each(Object.keys(starts) as Row[])('from %s', (row) => {

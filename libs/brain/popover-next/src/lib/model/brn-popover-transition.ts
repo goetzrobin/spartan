@@ -1,7 +1,5 @@
-import { brnAnnounced } from './brn-popover-announce';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
-import { brnPopoverFollowsHover } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
 import type {
 	BrnPopoverChange,
@@ -22,6 +20,7 @@ import {
 import { pressOwnTrigger } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
+import { brnSettled } from './brn-popover-settle';
 import {
 	anchorTrigger,
 	brnAsked,
@@ -70,22 +69,21 @@ function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPop
 	}
 }
 
-function withHoverTimersCancelled(state: BrnPopoverState, step: BrnPopoverStep): BrnPopoverStep {
-	if (!brnPopoverFollowsHover(state) || brnPopoverFollowsHover(step.state)) return step;
-	const cancel: BrnPopoverCommand[] = [
-		{ type: 'cancel-timer', timer: 'hover-close' },
-		{ type: 'cancel-timer', timer: 'patient-click' },
-	];
-	return { ...step, commands: [...step.commands, ...cancel] };
-}
-
 export function nextBrnPopoverState(
 	state: BrnPopoverState,
 	event: BrnPopoverEvent,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	const step = withHoverTimersCancelled(state, stepFor(state, event, context));
-	return context.announces ? brnAnnounced(state, step) : step;
+	const step = brnSettled(state, stepFor(state, event, context), context);
+	if (step.request === null) return step;
+	switch (step.refused.kind) {
+		case 'unchanged': {
+			return step;
+		}
+		case 'step': {
+			return { ...step, refused: brnSettled(state, step.refused, context) };
+		}
+	}
 }
 
 function pressWhileOpen(

@@ -46,6 +46,17 @@ function announced(events: readonly BrnPopoverEvent[], context: BrnPopoverContex
 }
 
 describe('popover announcements', () => {
+	it('announces a refused close of a removed owner as opened by program', () => {
+		const removing: BrnPopoverContext = { ...announcing, ownerRemoved: 'close' };
+		let state: BrnPopoverState = initialBrnPopoverState(false, removing);
+		for (const event of [enter(), openTimer]) state = nextBrnPopoverState(state, event, removing).state;
+		const step = nextBrnPopoverState(state, { type: 'trigger-removed', trigger: T1 }, removing);
+		const refused = step.request === null ? null : step.refused;
+		expect(refused?.kind === 'step' ? refused.commands : null).toEqual(
+			expect.arrayContaining([{ type: 'announce-opened', by: 'program' }]),
+		);
+	});
+
 	it('announces nothing unless the context asks for it', () => {
 		expect(announced([enter(), openTimer, escape, exit], brnDefaultContext(false)).flat()).toEqual([]);
 	});

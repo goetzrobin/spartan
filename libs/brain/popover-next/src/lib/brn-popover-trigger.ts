@@ -17,7 +17,7 @@ import { BrnPopoverIds } from './brn-popover-ids';
 import { brnMilliseconds, brnPressInput } from './brn-popover-inputs';
 import { brnPopoverFamilyMessage } from './brn-popover-parent';
 import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
-import { type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
+import { type BrnPressInput, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from './model/brn-popover-model';
 
 @Directive({
 	selector: '[brnPopoverTrigger]',
@@ -68,6 +68,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		disabled: () => this.disabled(),
 		payload: () => this.payload(),
 		closeDelay: () => this.closeDelay(),
+		press: (): BrnTriggerPress => 'toggles',
 	};
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;

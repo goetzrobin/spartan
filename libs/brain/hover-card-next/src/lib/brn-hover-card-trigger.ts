@@ -18,6 +18,7 @@ import {
 	type BrnPopoverHandle,
 	BrnPopoverIds,
 	type BrnTriggerId,
+	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { injectBrnHoverCardConfig } from './brn-hover-card-config';
@@ -62,6 +63,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		disabled: () => this.disabled(),
 		payload: () => this.payload(),
 		closeDelay: () => this.closeDelay(),
+		press: (): BrnTriggerPress => 'toggles',
 	};
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);

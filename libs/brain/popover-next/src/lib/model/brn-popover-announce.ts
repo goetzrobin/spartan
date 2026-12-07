@@ -40,7 +40,10 @@ function opened(before: BrnPopoverState, after: BrnPopoverState): BrnPopoverComm
 	return [{ type: 'announce-opened', by: brnPopoverOpenedBy(after) }];
 }
 
-export function brnAnnounced(before: BrnPopoverState, step: BrnPopoverStep): BrnPopoverStep {
+export function brnAnnounced<M extends Pick<BrnPopoverStep, 'state' | 'commands'>>(
+	before: BrnPopoverState,
+	step: M,
+): M {
 	const after = step.state;
 	const closed: BrnPopoverCommand[] =
 		before.kind === 'open' && after.kind !== 'open' ? [{ type: 'announce-closed' }] : [];

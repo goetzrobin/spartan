@@ -21,7 +21,7 @@ export interface BrnHandleTrigger<Payload> {
 	readonly disabled: () => boolean;
 	readonly payload: () => Payload | undefined;
 	readonly closeDelay: () => number;
-	readonly press?: () => BrnTriggerPress;
+	readonly press: () => BrnTriggerPress;
 }
 
 export class BrnPopoverHandle<Payload = unknown> {

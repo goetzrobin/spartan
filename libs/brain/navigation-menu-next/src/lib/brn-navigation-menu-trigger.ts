@@ -8,7 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { BrnPopoverIds, type BrnTriggerId, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverIds, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuItem } from './brn-navigation-menu-item';
 import { BrnNavigationMenuList } from './brn-navigation-menu-list';
@@ -67,6 +67,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 			disabled: () => this.disabled(),
 			payload: () => undefined,
 			closeDelay: () => this._menu.closeDelay(),
+			press: (): BrnTriggerPress => 'toggles',
 		});
 		this._item.trigger.set(trigger);
 	}

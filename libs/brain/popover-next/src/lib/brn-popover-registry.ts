@@ -31,7 +31,7 @@ export class BrnPopoverRegistry {
 
 	public readonly triggerPresses = computed(() => {
 		const presses = new Map<BrnTriggerId, BrnTriggerPress>();
-		for (const [id, entry] of this._handle().triggers()) if (entry.press) presses.set(id, entry.press());
+		for (const [id, entry] of this._handle().triggers()) presses.set(id, entry.press());
 		return presses;
 	});
 
