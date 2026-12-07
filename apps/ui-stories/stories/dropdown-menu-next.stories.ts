@@ -15,7 +15,7 @@ export const Default: Story<BrnMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center gap-4 py-40'>
-      <hlm-dropdown-menu>
+      <ng-container hlmDropdownMenu>
         <button id='account' variant='outline' hlmDropdownMenuTrigger hlmBtn>My account</button>
         <hlm-dropdown-menu-content id='account-menu' class='w-56' *hlmDropdownMenuPortal>
           <hlm-dropdown-menu-group>
@@ -28,7 +28,7 @@ export const Default: Story<BrnMenu> = {
           <button id='api' hlmDropdownMenuItem disabled>API</button>
           <button id='logout' hlmDropdownMenuItem variant='destructive'>Log out</button>
         </hlm-dropdown-menu-content>
-      </hlm-dropdown-menu>
+      </ng-container>
       <button id='after' variant='ghost' hlmBtn>After</button>
     </div>
     `,
@@ -40,7 +40,7 @@ export const CheckboxAndRadio: Story<BrnMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dropdown-menu>
+      <ng-container hlmDropdownMenu>
         <button id='view' variant='outline' hlmDropdownMenuTrigger hlmBtn>View</button>
         <hlm-dropdown-menu-content id='view-menu' class='w-56' *hlmDropdownMenuPortal>
           <hlm-dropdown-menu-group>
@@ -57,7 +57,7 @@ export const CheckboxAndRadio: Story<BrnMenu> = {
             <button id='position-right' hlmDropdownMenuRadioItem value='right'>Right <hlm-dropdown-menu-radio-item-indicator /></button>
           </hlm-dropdown-menu-radio-group>
         </hlm-dropdown-menu-content>
-      </hlm-dropdown-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -78,14 +78,14 @@ export const Submenu: Story<BrnMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dropdown-menu>
+      <ng-container hlmDropdownMenu>
         <button id='team' variant='outline' hlmDropdownMenuTrigger hlmBtn>Team</button>
         <hlm-dropdown-menu-content id='team-menu' class='w-56' *hlmDropdownMenuPortal>
           <button id='members' hlmDropdownMenuItem>Members</button>
           ${inviteSubmenu}
           <button id='new-team' hlmDropdownMenuItem>New team</button>
         </hlm-dropdown-menu-content>
-      </hlm-dropdown-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -96,7 +96,7 @@ export const NestedSubmenus: Story<BrnMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dropdown-menu>
+      <ng-container hlmDropdownMenu>
         <button id='file' variant='outline' hlmDropdownMenuTrigger hlmBtn>File</button>
         <hlm-dropdown-menu-content id='file-menu' class='w-48' *hlmDropdownMenuPortal>
           <button id='new-file' hlmDropdownMenuItem>New file</button>
@@ -116,7 +116,7 @@ export const NestedSubmenus: Story<BrnMenu> = {
           </ng-container>
           <button id='print' hlmDropdownMenuItem>Print</button>
         </hlm-dropdown-menu-content>
-      </hlm-dropdown-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -127,7 +127,7 @@ export const RightToLeft: Story<BrnMenu> = {
 	render: () => ({
 		template: `
     <div dir='rtl' class='flex justify-center py-40'>
-      <hlm-dropdown-menu>
+      <ng-container hlmDropdownMenu>
         <button id='rtl-trigger' variant='outline' hlmDropdownMenuTrigger hlmBtn>فريق</button>
         <hlm-dropdown-menu-content id='rtl-menu' class='w-56' *hlmDropdownMenuPortal>
           <button id='rtl-members' hlmDropdownMenuItem>الأعضاء</button>
@@ -139,7 +139,7 @@ export const RightToLeft: Story<BrnMenu> = {
             </hlm-dropdown-menu-sub-content>
           </ng-container>
         </hlm-dropdown-menu-content>
-      </hlm-dropdown-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -150,25 +150,25 @@ export const InDialog: Story<BrnMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dialog>
+      <ng-container hlmDialog>
         <button id='open-dialog' variant='outline' hlmDialogTrigger hlmBtn>Open dialog</button>
         <hlm-dialog-content id='dialog' class='sm:max-w-sm' *hlmDialogPortal>
           <hlm-dialog-header>
             <h3 hlmDialogTitle>Team</h3>
             <p hlmDialogDescription>Pick an action for this team.</p>
           </hlm-dialog-header>
-          <hlm-dropdown-menu>
+          <ng-container hlmDropdownMenu>
             <button id='dialog-trigger' variant='outline' hlmDropdownMenuTrigger hlmBtn>Actions</button>
             <hlm-dropdown-menu-content id='dialog-menu' class='w-48' *hlmDropdownMenuPortal>
               <button id='rename' hlmDropdownMenuItem>Rename</button>
               <button id='archive' hlmDropdownMenuItem>Archive</button>
             </hlm-dropdown-menu-content>
-          </hlm-dropdown-menu>
+          </ng-container>
           <hlm-dialog-footer>
             <button id='done' hlmDialogClose hlmBtn>Done</button>
           </hlm-dialog-footer>
         </hlm-dialog-content>
-      </hlm-dialog>
+      </ng-container>
     </div>
     `,
 	}),

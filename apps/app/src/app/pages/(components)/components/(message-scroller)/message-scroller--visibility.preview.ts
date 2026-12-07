@@ -11,7 +11,7 @@ import { VISIBILITY_SCRIPT, trimMessageText } from './message-scroller.shared';
 	imports: [HlmHoverCardImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-hover-card>
+		<ng-container hlmHoverCard>
 			<button
 				type="button"
 				hlmHoverCardTrigger
@@ -39,7 +39,7 @@ import { VISIBILITY_SCRIPT, trimMessageText } from './message-scroller.shared';
 					</button>
 				}
 			</hlm-hover-card-content>
-		</hlm-hover-card>
+		</ng-container>
 	`,
 })
 export class MessageScrollerTranscriptOutline {

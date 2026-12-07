@@ -16,7 +16,7 @@ import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 		class: 'flex w-full h-full justify-center py-80',
 	},
 	template: `
-		<hlm-hover-card>
+		<ng-container hlmHoverCard>
 			<button hlmBtn variant="link" hlmHoverCardTrigger>&#64;analogjs</button>
 			<hlm-hover-card-content *hlmHoverCardPortal class="w-80">
 				<div class="flex justify-between space-x-4">
@@ -34,7 +34,7 @@ import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 					</div>
 				</div>
 			</hlm-hover-card-content>
-		</hlm-hover-card>
+		</ng-container>
 	`,
 })
 export class HoverCardExample {}

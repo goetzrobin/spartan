@@ -16,7 +16,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex justify-center gap-40 py-40">
-				<hlm-hover-card>
+				<ng-container hlmHoverCard>
 					<a
 						id="instant-link"
 						href="#spartan"
@@ -32,8 +32,8 @@ export const routeMeta: RouteMeta = {
 						<h4 class="text-sm font-semibold">&#64;spartan</h4>
 						<p class="text-muted-foreground text-xs">delay and closeDelay are 0.</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
-				<hlm-hover-card>
+				</ng-container>
+				<ng-container hlmHoverCard>
 					<a
 						id="slow-link"
 						href="#spartan"
@@ -49,7 +49,7 @@ export const routeMeta: RouteMeta = {
 						<h4 class="text-sm font-semibold">&#64;spartan</h4>
 						<p class="text-muted-foreground text-xs">delay and closeDelay are 1000.</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,

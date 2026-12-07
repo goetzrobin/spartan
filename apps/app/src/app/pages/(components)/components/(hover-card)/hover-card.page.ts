@@ -10,6 +10,7 @@ import { PrimitiveSnippetsService } from '@spartan-ng/app/app/core/services/prim
 import { HoverCardRtlPreview } from '@spartan-ng/app/app/pages/(components)/components/(hover-card)/hover-card--rtl.example';
 import { CodeRtlPreview } from '@spartan-ng/app/app/shared/code/code-rtl-preview';
 import { RtlHeader } from '@spartan-ng/app/app/shared/code/rtl-header';
+import { hlmCode, hlmP } from '@spartan-ng/helm/typography';
 import { PageBottomNav } from '../../../../shared/layout/page-bottom-nav/page-bottom-nav';
 import { PageBottomNavLink } from '../../../../shared/layout/page-bottom-nav/page-bottom-nav-link';
 import { PageNav } from '../../../../shared/layout/page-nav/page-nav';
@@ -72,6 +73,13 @@ export const routeMeta: RouteMeta = {
 				<spartan-code [code]="_defaultImports" />
 				<spartan-code [code]="_defaultSkeleton" />
 			</div>
+			<p class="${hlmP}">
+				The root only holds state, so it sits on an
+				<code class="${hlmCode}">ng-container</code>
+				and adds no element to the page. The element form
+				<code class="${hlmCode}">&lt;hlm-hover-card&gt;</code>
+				still works; use it when you need a node to style or to query.
+			</p>
 
 			<spartan-section-sub-heading id="examples">Examples</spartan-section-sub-heading>
 

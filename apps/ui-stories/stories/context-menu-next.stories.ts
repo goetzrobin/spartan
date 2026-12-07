@@ -15,7 +15,7 @@ export const Default: Story<BrnContextMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center gap-4 py-40'>
-      <hlm-context-menu>
+      <ng-container hlmContextMenu>
         <div id='account' class='flex h-36 w-72 items-center justify-center rounded-md border border-dashed text-sm' hlmContextMenuTrigger>Right click here</div>
         <hlm-context-menu-content id='account-menu' class='w-56' *hlmContextMenuPortal>
           <hlm-context-menu-group>
@@ -28,7 +28,7 @@ export const Default: Story<BrnContextMenu> = {
           <button id='api' hlmContextMenuItem disabled>API</button>
           <button id='logout' hlmContextMenuItem variant='destructive'>Log out</button>
         </hlm-context-menu-content>
-      </hlm-context-menu>
+      </ng-container>
       <button id='after' variant='ghost' hlmBtn>After</button>
     </div>
     `,
@@ -40,7 +40,7 @@ export const CheckboxAndRadio: Story<BrnContextMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-context-menu>
+      <ng-container hlmContextMenu>
         <div id='view' class='flex h-36 w-72 items-center justify-center rounded-md border border-dashed text-sm' hlmContextMenuTrigger>Right click here</div>
         <hlm-context-menu-content id='view-menu' class='w-56' *hlmContextMenuPortal>
           <hlm-context-menu-group>
@@ -57,7 +57,7 @@ export const CheckboxAndRadio: Story<BrnContextMenu> = {
             <button id='position-right' hlmContextMenuRadioItem value='right'>Right <hlm-context-menu-radio-item-indicator /></button>
           </hlm-context-menu-radio-group>
         </hlm-context-menu-content>
-      </hlm-context-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -78,14 +78,14 @@ export const Submenu: Story<BrnContextMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-context-menu>
+      <ng-container hlmContextMenu>
         <div id='team' class='flex h-36 w-72 items-center justify-center rounded-md border border-dashed text-sm' hlmContextMenuTrigger>Right click here</div>
         <hlm-context-menu-content id='team-menu' class='w-56' *hlmContextMenuPortal>
           <button id='members' hlmContextMenuItem>Members</button>
           ${inviteSubmenu}
           <button id='new-team' hlmContextMenuItem>New team</button>
         </hlm-context-menu-content>
-      </hlm-context-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -96,7 +96,7 @@ export const NestedSubmenus: Story<BrnContextMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-context-menu>
+      <ng-container hlmContextMenu>
         <div id='file' class='flex h-36 w-72 items-center justify-center rounded-md border border-dashed text-sm' hlmContextMenuTrigger>Right click here</div>
         <hlm-context-menu-content id='file-menu' class='w-48' *hlmContextMenuPortal>
           <button id='new-file' hlmContextMenuItem>New file</button>
@@ -116,7 +116,7 @@ export const NestedSubmenus: Story<BrnContextMenu> = {
           </ng-container>
           <button id='print' hlmContextMenuItem>Print</button>
         </hlm-context-menu-content>
-      </hlm-context-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -127,7 +127,7 @@ export const RightToLeft: Story<BrnContextMenu> = {
 	render: () => ({
 		template: `
     <div dir='rtl' class='flex justify-center py-40'>
-      <hlm-context-menu>
+      <ng-container hlmContextMenu>
         <div id='rtl-trigger' class='flex h-36 w-72 items-center justify-center rounded-md border border-dashed text-sm' hlmContextMenuTrigger>Right click here</div>
         <hlm-context-menu-content id='rtl-menu' class='w-56' *hlmContextMenuPortal>
           <button id='rtl-members' hlmContextMenuItem>الأعضاء</button>
@@ -139,7 +139,7 @@ export const RightToLeft: Story<BrnContextMenu> = {
             </hlm-context-menu-sub-content>
           </ng-container>
         </hlm-context-menu-content>
-      </hlm-context-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -150,25 +150,25 @@ export const InDialog: Story<BrnContextMenu> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dialog>
+      <ng-container hlmDialog>
         <button id='open-dialog' variant='outline' hlmDialogTrigger hlmBtn>Open dialog</button>
         <hlm-dialog-content id='dialog' class='sm:max-w-sm' *hlmDialogPortal>
           <hlm-dialog-header>
             <h3 hlmDialogTitle>Team</h3>
             <p hlmDialogDescription>Pick an action for this team.</p>
           </hlm-dialog-header>
-          <hlm-context-menu>
+          <ng-container hlmContextMenu>
             <div id='dialog-trigger' class='flex h-36 w-72 items-center justify-center rounded-md border border-dashed text-sm' hlmContextMenuTrigger>Right click here</div>
             <hlm-context-menu-content id='dialog-menu' class='w-48' *hlmContextMenuPortal>
               <button id='rename' hlmContextMenuItem>Rename</button>
               <button id='archive' hlmContextMenuItem>Archive</button>
             </hlm-context-menu-content>
-          </hlm-context-menu>
+          </ng-container>
           <hlm-dialog-footer>
             <button id='done' hlmDialogClose hlmBtn>Done</button>
           </hlm-dialog-footer>
         </hlm-dialog-content>
-      </hlm-dialog>
+      </ng-container>
     </div>
     `,
 	}),

@@ -10,7 +10,7 @@ import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 	imports: [HlmHoverCardImports, HlmButtonImports, HlmAvatarImports, NgIcon],
 	providers: [provideIcons({ lucideCalendar })],
 	template: `
-		<hlm-hover-card>
+		<ng-container hlmHoverCard>
 			<button hlmBtn variant="link" hlmHoverCardTrigger>&#64;analogjs</button>
 			<hlm-hover-card-content *hlmHoverCardPortal class="w-80">
 				<div class="flex justify-between space-x-4">
@@ -28,7 +28,7 @@ import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 					</div>
 				</div>
 			</hlm-hover-card-content>
-		</hlm-hover-card>
+		</ng-container>
 	`,
 })
 export class HoverCardPreview {}
@@ -38,8 +38,8 @@ import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 `;
 
 export const defaultSkeleton = `
-<hlm-hover-card>
+<ng-container hlmHoverCard>
   <button hlmBtn variant="link" hlmHoverCardTrigger>&#64;analogjs</button>
   <hlm-hover-card-content *hlmHoverCardPortal>The Angular meta-framework.</hlm-hover-card-content>
-</hlm-hover-card>
+</ng-container>
 `;

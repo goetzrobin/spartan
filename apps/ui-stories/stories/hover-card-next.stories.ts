@@ -13,14 +13,14 @@ export const Default: Story<BrnHoverCard> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-hover-card>
+      <ng-container hlmHoverCard>
         <a id='profile-link' href='#spartan' class='text-sm font-medium underline underline-offset-4' hlmHoverCardTrigger>&#64;spartan</a>
         <hlm-hover-card-content id='profile-card' class='w-72' *hlmHoverCardPortal>
           <h4 class='text-sm font-semibold'>&#64;spartan</h4>
           <p class='text-sm'>Accessible UI primitives for Angular. <a id='card-link' href='#docs' class='underline'>Docs</a></p>
           <p class='text-muted-foreground pt-2 text-xs'>Joined December 2022</p>
         </hlm-hover-card-content>
-      </hlm-hover-card>
+      </ng-container>
     </div>
     `,
 	}),
@@ -39,10 +39,10 @@ export const Gap: Story<BrnHoverCard> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-hover-card [sideOffset]='16'>
+      <ng-container hlmHoverCard [sideOffset]='16'>
         ${link('gap-link', '16px gap')}
         ${card('gap-card', 'sideOffset is 16.')}
-      </hlm-hover-card>
+      </ng-container>
     </div>
     `,
 	}),
@@ -56,10 +56,10 @@ export const Sides: Story<BrnHoverCard> = {
       ${['right', 'left', 'top', 'bottom']
 				.map(
 					(side) => `
-      <hlm-hover-card side='${side}' [sideOffset]='8'>
+      <ng-container hlmHoverCard side='${side}' [sideOffset]='8'>
         ${link(`${side}-link`, side)}
         ${card(`${side}-card`, `side is ${side}.`)}
-      </hlm-hover-card>`,
+      </ng-container>`,
 				)
 				.join('')}
     </div>
@@ -75,10 +75,10 @@ export const Alignment: Story<BrnHoverCard> = {
       ${['start', 'center', 'end']
 				.map(
 					(align) => `
-      <hlm-hover-card side='bottom' align='${align}' [alignOffset]='0'>
+      <ng-container hlmHoverCard side='bottom' align='${align}' [alignOffset]='0'>
         ${link(`${align}-link`, `align ${align}`)}
         ${card(`${align}-card`, `align is ${align}.`)}
-      </hlm-hover-card>`,
+      </ng-container>`,
 				)
 				.join('')}
     </div>
@@ -91,14 +91,14 @@ export const Delays: Story<BrnHoverCard> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center gap-40 py-40'>
-      <hlm-hover-card>
+      <ng-container hlmHoverCard>
         ${link('instant-link', 'No delay', `[delay]='0' [closeDelay]='0'`)}
         ${card('instant-card', 'delay and closeDelay are 0.')}
-      </hlm-hover-card>
-      <hlm-hover-card>
+      </ng-container>
+      <ng-container hlmHoverCard>
         ${link('slow-link', 'One second', `[delay]='1000' [closeDelay]='1000'`)}
         ${card('slow-card', 'delay and closeDelay are 1000.')}
-      </hlm-hover-card>
+      </ng-container>
     </div>
     `,
 	}),
@@ -109,16 +109,16 @@ export const Nested: Story<BrnHoverCard> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-hover-card>
+      <ng-container hlmHoverCard>
         ${link('outer-link', 'Team', `[delay]='0' [closeDelay]='200'`)}
         <hlm-hover-card-content id='outer-card' class='w-56' *hlmHoverCardPortal>
           <h4 class='text-sm font-semibold'>The team</h4>
-          <hlm-hover-card side='right' [sideOffset]='16'>
+          <ng-container hlmHoverCard side='right' [sideOffset]='16'>
             ${link('inner-link', 'A member', `[delay]='0' [closeDelay]='200'`)}
             ${card('inner-card', 'Opened from inside the first card.')}
-          </hlm-hover-card>
+          </ng-container>
         </hlm-hover-card-content>
-      </hlm-hover-card>
+      </ng-container>
     </div>
     `,
 	}),
@@ -133,11 +133,11 @@ export const SharedCard: Story<BrnHoverCard> = {
       <a id='ada-link' href='#ada' class='text-sm font-medium underline underline-offset-4' hlmHoverCardTrigger [handle]='people' payload='Ada' [delay]='0'>Ada</a>
       <a id='bo-link' href='#bo' class='text-sm font-medium underline underline-offset-4' hlmHoverCardTrigger [handle]='people' payload='Bo' [delay]='5000'>Bo</a>
     </div>
-    <hlm-hover-card [handle]='people'>
+    <ng-container hlmHoverCard [handle]='people'>
       <hlm-hover-card-content id='shared-card' class='w-56' *hlmHoverCardPortal='let person; handle: people'>
         <h4 class='text-sm font-semibold'>{{ person.payload }}</h4>
       </hlm-hover-card-content>
-    </hlm-hover-card>
+    </ng-container>
     `,
 	}),
 };
@@ -147,10 +147,10 @@ export const Disabled: Story<BrnHoverCard> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-hover-card>
+      <ng-container hlmHoverCard>
         ${link('disabled-link', 'Disabled', `disabled [delay]='0'`)}
         ${card('disabled-card', 'Never shown.')}
-      </hlm-hover-card>
+      </ng-container>
     </div>
     `,
 	}),

@@ -20,7 +20,8 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmPopoverImports, HlmButton, HlmLabel, HlmInput, HlmTooltip],
 	template: `
 		<spartan-test-shell>
-			<hlm-popover
+			<ng-container
+				hlmPopover
 				[side]="side"
 				[align]="align"
 				(openChangeDetails)="dirty && !$event.open && $event.reason !== 'close-press' && $event.cancel()"
@@ -33,7 +34,7 @@ export const routeMeta: RouteMeta = {
 					<input hlmInput id="name" (input)="dirty = true" />
 					<button id="save" variant="outline" hlmPopoverClose hlmBtn (click)="dirty = false">Save</button>
 				</hlm-popover-content>
-			</hlm-popover>
+			</ng-container>
 		</spartan-test-shell>
 	`,
 })

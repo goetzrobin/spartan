@@ -9,7 +9,7 @@ import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 	template: `
 		<div class="flex flex-wrap justify-center gap-2">
 			@for (side of _sides; track side) {
-				<hlm-hover-card>
+				<ng-container hlmHoverCard>
 					<button
 						hlmBtn
 						variant="outline"
@@ -27,7 +27,7 @@ import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 							<p>This hover card appears on the {{ side }} side of the trigger.</p>
 						</div>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
+				</ng-container>
 			}
 		</div>
 	`,
