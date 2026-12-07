@@ -19,7 +19,7 @@ import {
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs } from './brn-popover-behavior';
-import { BrnPopoverChanges } from './brn-popover-change';
+import { BrnPopoverStore, brnDecideChange } from './brn-popover-change';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -39,12 +39,11 @@ import { brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived
 import {
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
-	type BrnPopoverState,
 	type BrnTriggerId,
 	toBrnTriggerId,
 } from './model/brn-popover-model';
 import { brnPopoverEntering, initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
-import { brnThenHold } from './model/brn-popover-verdict';
+import { type BrnChangeEvent, type BrnChangeVerdict, brnThenHold } from './model/brn-popover-verdict';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import type { BrnAlign, BrnAlignCollision, BrnSide, BrnSideCollision } from './positioning/brn-placement';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
@@ -111,8 +110,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			});
 		},
 	);
-	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, brnDefaultContext(false)));
-	private readonly _changes = new BrnPopoverChanges();
+	private readonly _store = new BrnPopoverStore(initialBrnPopoverState(false, brnDefaultContext(false)));
+	private readonly _state = this._store.state;
 	private _settled = false;
 	private _initialTrigger: string | undefined = undefined;
 	private _initialOpen = false;
@@ -194,7 +193,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	});
 
 	public readonly api: BrnPopoverApi = {
-		state: this._state.asReadonly(),
+		state: this._state,
 		isOpen: this.isOpen,
 		reason: computed(() => brnPopoverReason(this._state())),
 		settings: this._settings,
@@ -252,10 +251,10 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		const context = this._context();
 		const proposed = nextBrnPopoverState(before, event, context);
 		const request = proposed.request;
-		const verdict = request === null ? 'allow' : this._changes.decide(request, this.openChangeDetails, this);
+		const verdict = request === null ? 'allow' : brnDecideChange(request, this.openChangeDetails, this);
 		if (verdict === 'cancel') return;
 		const step = verdict === 'hold' && request !== null ? brnThenHold(proposed, request, context) : proposed;
-		this._state.set(step.state);
+		this._store.settle(step.state);
 		this._runner.run(step.commands);
 		if (step.request !== null) this.openChange.emit(step.request.open);
 		brnWatchAnimations(this._animationHost, before, step.state);
@@ -269,6 +268,10 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		}
 		brnCheckLayer(this._layers(), layer);
 		this._layers.update((layers) => [...layers, layer]);
+	}
+
+	public answer(event: BrnChangeEvent): BrnChangeVerdict {
+		return this._store.answer(event, this);
 	}
 
 	private _context(): BrnPopoverContext {
