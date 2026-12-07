@@ -14,7 +14,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `actions` is `brn-hover-card-actions.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -77,8 +77,8 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 
 ### prop: actionsRef
 
-17. `pc-17` **unmounts the preview card when the `unmount` method is called** (browser; missing feature)
-    No `preventUnmountOnClose()` on the change details and no `unmount()` action; the engine has `hold` and `unmount` events that no directive sends.
+17. `pc-17` **unmounts the preview card when the `unmount` method is called** (browser; covered)
+    actions: "keeps a closed card in the page when asked to, until the unmount action removes it". `preventUnmountOnClose()` on the change details sends the engine's `hold`, `api.unmount()` its `unmount`.
 18. `pc-18` **closes the preview card when the `close` method is called** (model; shared root-56)
     `brnHoverCard`'s `api.close()` is the popover's. Browser half: popover trace conformance-13.
 
@@ -212,25 +212,28 @@ Called from PreviewCardRoot.test.tsx with hover triggers and no popup role, so t
    open: "stays closed when the open request is cancelled".
 10. `pc-69` **is not called when the `close` action is called while closed** (model; shared conformance-11)
 11. `pc-70` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (model; shared conformance-12)
-12. `pc-71` **is called when the `close` action is called while open** (model; shared conformance-13)
+12. `pc-71` **is called when the `close` action is called while open** (browser; covered)
+    actions: "reports a close from the close action with the reason imperative-action".
 13. `pc-72` **cancels a pending hover open when the `close` action is called** (model; shared root-82)
-14. `pc-73` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
-15. `pc-74` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+14. `pc-73` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; covered)
+    actions: "drops a hover open pending on a card still in the page when the close action is called".
+15. `pc-74` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; covered)
+    actions: "opens a card still in the page again once the hover delay ends".
 16. `pc-75` **is not called when the pointer leaves the trigger before the hover delay ends** (browser; covered)
     brain: "does not open when the pointer leaves before the delay is over".
 17. `pc-76` **opens once the hover delay ends without a `close` action** (browser; covered)
     brain: "opens after the delay when the pointer rests on the trigger, and not before".
-18. `pc-77` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
-19. `pc-78` **keeps a controlled popup from finishing its close when it prevents unmounting after an await** (browser; missing feature)
-    Three variants. Needs `preventUnmountOnClose()`.
+18. `pc-77` **closes normally after a canceled close that asked to keep the popup mounted** (browser; covered)
+    actions: "closes normally after a cancelled close that asked to stay in the page".
+19. `pc-78` **keeps a controlled popup from finishing its close when it prevents unmounting after an await** (browser; covered)
+    actions: "keeps a controlled card from finishing its close when it asks to stay after an await, with $name", all three variants. A hold that comes while a controlled close is only requested is kept in `closeRequested` and carried into `closing`.
 20. `pc-79` **onOpenChangeComplete is not called on mount when closed** (model; shared conformance-24)
-21. `pc-80` **onOpenChangeComplete is called on open when there is no enter animation** (model; shared conformance-25)
-22. `pc-81` **onOpenChangeComplete is called on close when there is no exit animation** (model; shared conformance-26)
-23. `pc-82` **onOpenChangeComplete is not called on close when onOpenChange prevents unmounting after an await** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+21. `pc-80` **onOpenChangeComplete is called on open when there is no enter animation** (browser; covered)
+    actions: "reports the end of an open and of a close at once when nothing animates".
+22. `pc-81` **onOpenChangeComplete is called on close when there is no exit animation** (browser; covered)
+    actions: "reports the end of an open and of a close at once when nothing animates".
+23. `pc-82` **onOpenChangeComplete is not called on close when onOpenChange prevents unmounting after an await** (browser; covered)
+    actions: "does not finish a close asked to stay in the page after an await, once the exit animation ends".
 24. `pc-83` **onOpenChangeComplete is called on open once the enter animation finishes** (browser; shared conformance-28)
 25. `pc-84` **onOpenChangeComplete is called on close once the exit animation finishes** (browser; shared conformance-29)
 26. `pc-85` **removes the popup when there is no exit animation defined** (browser; covered)
@@ -264,8 +267,10 @@ Called from PreviewCardRoot.detached-triggers.test.tsx with hover and focus as t
 
 12. `pc-98` **opens by trigger id with its payload and closes** (model + browser; shared detached-conformance-11)
     `createBrnHoverCardHandle` is the popover's handle.
-13. `pc-99` **throws when opened with an unregistered trigger id** (browser; shared detached-conformance-12)
-14. `pc-100` **ignores imperative calls while no root is attached and follows the root across remounts** (model + browser; shared detached-conformance-14)
+13. `pc-99` **throws when opened with an unregistered trigger id** (browser; covered)
+    actions: "throws when opened with an id no trigger uses".
+14. `pc-100` **ignores imperative calls while no root is attached and follows the root across remounts** (browser; covered)
+    actions: "does nothing and warns while no hover card uses the handle, then follows each new one".
 15. `pc-101` **drops a hover open pending when the root mounts and opens on the next hover** (browser; covered)
     parts: "forgets a hover made before a hover card used the handle, and opens on the next one".
 16. `pc-102` **registers a detached trigger declared after the root** (browser; covered)

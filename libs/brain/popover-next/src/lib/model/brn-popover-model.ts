@@ -64,7 +64,7 @@ export type BrnPopoverState =
 	| {
 			kind: 'open';
 			owner: BrnPopoverOwner;
-			closeRequested: { reason: BrnPopoverReason; focus: BrnFocusTarget | 'final' | null } | null;
+			closeRequested: { reason: BrnPopoverReason; focus: BrnFocusTarget | 'final' | null; held: boolean } | null;
 			entering: boolean;
 			switchedFrom: BrnTriggerId | null;
 			modality: BrnPopoverModality;

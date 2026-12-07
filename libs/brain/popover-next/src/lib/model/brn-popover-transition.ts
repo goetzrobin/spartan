@@ -226,8 +226,8 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			if (event.open) {
 				return unchanged(state);
 			}
-			const requested = state.closeRequested ?? { reason: 'none', focus: 'final' };
-			return closeFrom(state, requested.reason, requested.focus, context, null);
+			const requested = state.closeRequested ?? { reason: 'none', focus: 'final', held: false };
+			return closeFrom(state, requested.reason, requested.focus, context, null, requested.held);
 		}
 		case 'owner-gone': {
 			return brnOwnerGone(state, event.trigger, context);
@@ -259,8 +259,11 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'destroyed': {
 			return brnTeardown(state);
 		}
+		case 'hold': {
+			const requested = state.closeRequested;
+			return unchanged(requested === null ? state : { ...state, closeRequested: { ...requested, held: true } });
+		}
 		case 'hover-move':
-		case 'hold':
 		case 'exit-finished':
 		case 'unmount': {
 			return unchanged(state);

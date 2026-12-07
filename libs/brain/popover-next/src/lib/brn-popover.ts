@@ -19,6 +19,7 @@ import {
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs } from './brn-popover-behavior';
+import { brnDecideChange } from './brn-popover-change';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -38,7 +39,6 @@ import { brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived
 import {
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
-	type BrnPopoverReason,
 	type BrnPopoverState,
 	type BrnTriggerId,
 	toBrnTriggerId,
@@ -203,6 +203,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		close: () => {
 			this.send({ type: 'program-close' });
 		},
+		unmount: () => {
+			this.send({ type: 'unmount' });
+		},
 	};
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
@@ -245,10 +248,23 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		if (event.type === 'program-close' || event.type === 'destroyed') this._initialOpen = false;
 		const before = this._state();
 		const step = nextBrnPopoverState(before, event, this._context());
-		if (step.request !== null && !this._allowed(step.request.open, step.request.reason, step.request.trigger)) return;
+		const verdict =
+			step.request === null
+				? 'allow'
+				: brnDecideChange(
+						step.request,
+						(details) => {
+							this.openChangeDetails.emit(details);
+						},
+						() => {
+							this.send({ type: 'hold' });
+						},
+					);
+		if (verdict === 'cancel') return;
 		this._state.set(step.state);
 		this._runner.run(step.commands);
 		if (step.request !== null) this.openChange.emit(step.request.open);
+		if (verdict === 'hold') this.send({ type: 'hold' });
 		brnWatchAnimations(this._animationHost, before, step.state);
 	}
 
@@ -280,18 +296,5 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private _controlledTrigger(): BrnTriggerId | null {
 		const id = this.triggerId() ?? this._initialTrigger ?? this.parts.soleTrigger();
 		return id === undefined ? null : toBrnTriggerId(id);
-	}
-
-	private _allowed(open: boolean, reason: BrnPopoverReason, trigger: BrnTriggerId | null): boolean {
-		let cancelled = false;
-		this.openChangeDetails.emit({
-			open,
-			reason,
-			trigger,
-			cancel: () => {
-				cancelled = true;
-			},
-		});
-		return !cancelled;
 	}
 }
