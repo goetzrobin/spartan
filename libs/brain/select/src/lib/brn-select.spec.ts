@@ -34,27 +34,30 @@ class SelectHost {
 }
 
 describe('BrnSelect disabled while open', () => {
-	it.each(['input', 'form control'])('ignores option clicks after disabling through its %s', async (source) => {
-		const view = await render(SelectHost);
-		const host = view.fixture.componentInstance;
-		const user = userEvent.setup();
-		const trigger = screen.getByRole('combobox');
+	it.each(['input', 'form control'])(
+		'ignores option clicks after disabling through its %s [sel-99, ngsel-81, nglb-57, selng-3]',
+		async (source) => {
+			const view = await render(SelectHost);
+			const host = view.fixture.componentInstance;
+			const user = userEvent.setup();
+			const trigger = screen.getByRole('combobox');
 
-		await user.click(trigger);
-		const orange = await screen.findByRole('option', { name: 'Orange' });
+			await user.click(trigger);
+			const orange = await screen.findByRole('option', { name: 'Orange' });
 
-		if (source === 'input') {
-			host.disabled.set(true);
-		} else {
-			host.select().setDisabledState(true);
-		}
-		view.detectChanges();
+			if (source === 'input') {
+				host.disabled.set(true);
+			} else {
+				host.select().setDisabledState(true);
+			}
+			view.detectChanges();
 
-		expect(trigger).toBeDisabled();
-		expect(trigger).toHaveAttribute('aria-expanded', 'true');
-		await user.click(orange);
-		expect(host.value()).toBe('apple');
-		expect(host.onChange).not.toHaveBeenCalled();
-		expect(orange).toHaveAttribute('aria-disabled', 'true');
-	});
+			expect(trigger).toBeDisabled();
+			expect(trigger).toHaveAttribute('aria-expanded', 'true');
+			await user.click(orange);
+			expect(host.value()).toBe('apple');
+			expect(host.onChange).not.toHaveBeenCalled();
+			expect(orange).toHaveAttribute('aria-disabled', 'true');
+		},
+	);
 });

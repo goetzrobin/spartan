@@ -80,7 +80,7 @@ const flush = async () => {
 };
 
 describe('HlmAutocomplete accessibility', () => {
-	it('exposes the active option and names the listbox', () => {
+	it('exposes the active option and names the listbox [ac-28, acng-8]', () => {
 		const fixture = TestBed.createComponent(HlmAutocompleteAccessibilityHost);
 		fixture.detectChanges();
 
@@ -101,7 +101,7 @@ describe('HlmAutocomplete accessibility', () => {
 
 	// Tab moves focus on to the next control; it must close the listbox without committing the
 	// highlighted option into the input.
-	it('closes the listbox without committing the active option on Tab', async () => {
+	it('closes the listbox without committing the active option on Tab [acng-10]', async () => {
 		const fixture = TestBed.createComponent(HlmAutocompleteAccessibilityHost);
 		fixture.detectChanges();
 
@@ -122,7 +122,7 @@ describe('HlmAutocomplete accessibility', () => {
 		fixture.destroy();
 	});
 
-	it('exposes the active option for the search variant', () => {
+	it('exposes the active option for the search variant [acng-9]', () => {
 		const fixture = TestBed.createComponent(HlmAutocompleteSearchAccessibilityHost);
 		fixture.detectChanges();
 
@@ -142,7 +142,7 @@ describe('HlmAutocomplete accessibility', () => {
 
 	// Regression (#1747): setActiveItem() ignores skipPredicate, so a disabled option can be the
 	// active item and committing it on Enter must be a no-op.
-	it('does not commit a disabled active option on Enter', async () => {
+	it('does not commit a disabled active option on Enter [acng-12]', async () => {
 		const fixture = TestBed.createComponent(HlmAutocompleteDisabledHost);
 		fixture.detectChanges();
 
@@ -161,7 +161,7 @@ describe('HlmAutocomplete accessibility', () => {
 		fixture.destroy();
 	});
 
-	it('does not commit a disabled active option on Enter for the search variant', async () => {
+	it('does not commit a disabled active option on Enter for the search variant [acng-13]', async () => {
 		const fixture = TestBed.createComponent(HlmAutocompleteSearchDisabledHost);
 		fixture.detectChanges();
 

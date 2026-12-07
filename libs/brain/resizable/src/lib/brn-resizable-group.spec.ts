@@ -99,7 +99,7 @@ describe('BrnResizableGroup', () => {
 		expect(actual.reduce((total, size) => total + size, 0)).toBeCloseTo(100);
 	};
 
-	it('grows the first panel when dragging the handle right in LTR', async () => {
+	it('grows the first panel when dragging the handle right in LTR [rsz-1]', async () => {
 		const { handle, detectChanges } = await setup();
 		TestBed.inject(Directionality).valueSignal.set('ltr');
 
@@ -109,7 +109,7 @@ describe('BrnResizableGroup', () => {
 		expect(firstPanelSize()).toBeGreaterThan(50);
 	});
 
-	it('shrinks the first panel when dragging right in RTL (delta mirrored)', async () => {
+	it('shrinks the first panel when dragging right in RTL (delta mirrored) [rsz-2]', async () => {
 		const { handle, detectChanges } = await setup();
 		TestBed.inject(Directionality).valueSignal.set('rtl');
 
@@ -119,7 +119,7 @@ describe('BrnResizableGroup', () => {
 		expect(firstPanelSize()).toBeLessThan(50);
 	});
 
-	it('detaches document listeners and restores the cursor when destroyed mid-drag', async () => {
+	it('detaches document listeners and restores the cursor when destroyed mid-drag [rsz-3]', async () => {
 		const { handle, fixture } = await setup();
 		TestBed.inject(Directionality).valueSignal.set('ltr');
 
@@ -146,7 +146,7 @@ describe('BrnResizableGroup', () => {
 		removeSpy.mockRestore();
 	});
 
-	it('ends the drag and restores the cursor when a touch is cancelled (touchcancel)', async () => {
+	it('ends the drag and restores the cursor when a touch is cancelled (touchcancel) [rsz-3]', async () => {
 		const { handle } = await setup();
 		TestBed.inject(Directionality).valueSignal.set('ltr');
 
@@ -166,7 +166,7 @@ describe('BrnResizableGroup', () => {
 		).not.toThrow();
 	});
 
-	it('initializes a panel added after the group has rendered', async () => {
+	it('initializes a panel added after the group has rendered [rsz-8]', async () => {
 		const view = await render(DynamicResizableHost);
 		view.fixture.componentInstance.showEnd.set(true);
 		view.detectChanges();
@@ -183,13 +183,13 @@ describe('BrnResizableGroup', () => {
 		expectLayout(view.fixture.componentInstance.layout(), [30, 46, 24]);
 	});
 
-	it('keeps default sizes ahead of the initial layout values', async () => {
+	it('keeps default sizes ahead of the initial layout values [rsz-7]', async () => {
 		const view = await render(DynamicResizableHost);
 
 		expect(view.fixture.componentInstance.layout()).toEqual([40, 60]);
 	});
 
-	it('uses an equal share for a panel inserted at the beginning without a default size', async () => {
+	it('uses an equal share for a panel inserted at the beginning without a default size [rsz-8]', async () => {
 		const view = await render(DynamicResizableHost);
 		view.fixture.componentInstance.showStart.set(true);
 		view.detectChanges();
@@ -206,7 +206,7 @@ describe('BrnResizableGroup', () => {
 		expectLayout(view.fixture.componentInstance.layout(), [100 / 3, (40 * 2) / 3 + 1, 39]);
 	});
 
-	it('uses an equal share for a panel inserted in the middle without a default size', async () => {
+	it('uses an equal share for a panel inserted in the middle without a default size [rsz-8]', async () => {
 		const view = await render(DynamicResizableHost);
 		view.fixture.componentInstance.showMiddle.set(true);
 		view.detectChanges();
@@ -215,7 +215,7 @@ describe('BrnResizableGroup', () => {
 		expectLayout(view.fixture.componentInstance.layout(), [(40 * 2) / 3, 100 / 3, 40]);
 	});
 
-	it('preserves surviving panel sizes when a dynamic panel is removed', async () => {
+	it('preserves surviving panel sizes when a dynamic panel is removed [rsz-9]', async () => {
 		const view = await render(DynamicResizableHost);
 		view.fixture.componentInstance.showMiddle.set(true);
 		view.detectChanges();
@@ -229,7 +229,7 @@ describe('BrnResizableGroup', () => {
 		expectLayout(view.fixture.componentInstance.layout(), [40, 60]);
 	});
 
-	it('preserves resized panel proportions when a new panel is added', async () => {
+	it('preserves resized panel proportions when a new panel is added [rsz-8]', async () => {
 		const view = await render(DynamicResizableHost);
 		const handle = view.container.querySelector<HTMLElement>('brn-resizable-handle') as HTMLElement;
 		handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -243,7 +243,7 @@ describe('BrnResizableGroup', () => {
 		expectLayout(view.fixture.componentInstance.layout(), [30.75, 44.25, 25]);
 	});
 
-	it('honors a complete external layout supplied with a panel insertion', async () => {
+	it('honors a complete external layout supplied with a panel insertion [rsz-10]', async () => {
 		const view = await render(DynamicResizableHost);
 		view.fixture.componentInstance.showMiddle.set(true);
 		view.fixture.componentInstance.layout.set([20, 30, 50]);
@@ -258,7 +258,7 @@ describe('BrnResizableGroup', () => {
 		).toEqual([20, 30, 50]);
 	});
 
-	it('renders panels at their default sizes on the first paint (no 50/50 flash)', async () => {
+	it('renders panels at their default sizes on the first paint (no 50/50 flash) [rsz-7]', async () => {
 		// Mount panels against a stub group so the real BrnResizableGroup's afterRenderEffect
 		// never runs to setSize them. Whatever flex the panels emit here IS the first paint.
 		const view = await render(ResizableDefaultSize, {
@@ -277,7 +277,7 @@ describe('BrnResizableGroup', () => {
 		expect(flexValues).toEqual(['25 1 0', '75 1 0']);
 	});
 
-	it('is idempotent when re-applying the already-applied fractional layout (no NG0103 feedback)', async () => {
+	it('is idempotent when re-applying the already-applied fractional layout (no NG0103 feedback) [rsz-10]', async () => {
 		// A drag frame that computes the same percentages as the last one re-sets the model to a
 		// value that already equals the applied layout. Re-synchronizing must be a no-op: the
 		// proportional-rescale branch round-trips through x/total*100, which is not bit-identical for
@@ -299,7 +299,7 @@ describe('BrnResizableGroup', () => {
 		expect(view.fixture.componentInstance.layout()).toEqual(fractional);
 	});
 
-	it('applies an external layout update without a panel membership change', async () => {
+	it('applies an external layout update without a panel membership change [rsz-10]', async () => {
 		const view = await render(DynamicResizableHost);
 		view.fixture.componentInstance.layout.set([35, 65]);
 		view.detectChanges();

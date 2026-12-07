@@ -1,11 +1,51 @@
 [
-	{ "step": 1, "primitive": "Popover", "state": "done, unmerged stack", "inventory": "popover" },
-	{ "step": 2, "primitive": "Hover card", "state": "on the engine", "inventory": "hover-card" },
-	{ "step": 2, "primitive": "Tooltip", "state": "on the engine", "inventory": "tooltip" },
-	{ "step": 3, "primitive": "Dialog", "state": "on the engine", "inventory": "dialog" },
-	{ "step": 3, "primitive": "Alert dialog", "state": "on the engine", "inventory": "alert-dialog" },
-	{ "step": 3, "primitive": "Sheet", "state": "not started" },
-	{ "step": 3, "primitive": "Drawer", "state": "not started", "thirdParty": "vaul" },
+	{
+		"step": 1,
+		"primitive": "Popover",
+		"state": "done, unmerged stack",
+		"inventory": "popover"
+	},
+	{
+		"step": 2,
+		"primitive": "Hover card",
+		"state": "on the engine",
+		"inventory": "hover-card"
+	},
+	{
+		"step": 2,
+		"primitive": "Tooltip",
+		"state": "on the engine",
+		"inventory": "tooltip"
+	},
+	{
+		"step": 3,
+		"primitive": "Dialog",
+		"state": "on the engine",
+		"inventory": "dialog"
+	},
+	{
+		"step": 3,
+		"primitive": "Alert dialog",
+		"state": "on the engine",
+		"inventory": "alert-dialog"
+	},
+	{
+		"step": 3,
+		"primitive": "Sheet",
+		"state": "not started",
+		"inventory": "sheet",
+		"notApplicable": ["Base UI", "ng-primitives"],
+		"notes": "Neither library has a sheet; the inventory lists our own traces for the sheet-next rewrite."
+	},
+	{
+		"step": 3,
+		"primitive": "Drawer",
+		"state": "not started",
+		"inventory": "drawer",
+		"thirdParty": "vaul",
+		"notApplicable": ["ng-primitives"],
+		"notes": "vaul is not inventoried."
+	},
 	{
 		"step": 4,
 		"primitive": "Menu base",
@@ -41,27 +81,146 @@
 		"inventory": "navigation-menu",
 		"notes": "No unmount action, no safe-polygon pointer lock and no popup size transition yet (size variables exist)."
 	},
-	{ "step": 8, "primitive": "Select", "state": "not started" },
-	{ "step": 8, "primitive": "Combobox", "state": "not started" },
-	{ "step": 8, "primitive": "Autocomplete", "state": "not started" },
-	{ "step": 8, "primitive": "Command", "state": "not started", "thirdParty": "cmdk" },
-	{ "step": 8, "primitive": "Date picker + Calendar", "state": "not started", "thirdParty": "react-day-picker" },
-	{ "primitive": "Sonner", "state": "existing tests only", "thirdParty": "sonner" },
-	{ "primitive": "Input OTP", "state": "existing tests only", "thirdParty": "input-otp" },
-	{ "primitive": "Resizable", "state": "existing tests only", "thirdParty": "react-resizable-panels" },
-	{ "primitive": "Carousel", "state": "existing tests only", "thirdParty": "embla-carousel" },
-	{ "primitive": "Checkbox", "state": "existing tests only" },
-	{ "primitive": "Switch", "state": "existing tests only" },
-	{ "primitive": "Radio group", "state": "existing tests only" },
-	{ "primitive": "Slider", "state": "existing tests only" },
-	{ "primitive": "Toggle", "state": "existing tests only" },
-	{ "primitive": "Toggle group", "state": "existing tests only" },
-	{ "primitive": "Tabs", "state": "existing tests only" },
-	{ "primitive": "Accordion", "state": "existing tests only" },
-	{ "primitive": "Collapsible", "state": "existing tests only" },
-	{ "primitive": "Progress", "state": "existing tests only" },
-	{ "primitive": "Field", "state": "existing tests only" },
-	{ "primitive": "Input", "state": "existing tests only" },
-	{ "primitive": "Avatar", "state": "existing tests only" },
-	{ "primitive": "Separator", "state": "existing tests only" }
+	{
+		"step": 8,
+		"primitive": "Select",
+		"state": "not started",
+		"inventory": "select",
+		"notes": "The ng-primitives listbox tests are scored here."
+	},
+	{
+		"step": 8,
+		"primitive": "Combobox",
+		"state": "not started",
+		"inventory": "combobox"
+	},
+	{
+		"step": 8,
+		"primitive": "Autocomplete",
+		"state": "not started",
+		"inventory": "autocomplete",
+		"notApplicable": ["ng-primitives"]
+	},
+	{
+		"step": 8,
+		"primitive": "Command",
+		"state": "not started",
+		"inventory": "command",
+		"thirdParty": "cmdk",
+		"notApplicable": ["Base UI", "ng-primitives"],
+		"notes": "Our own traces only; cmdk is not inventoried."
+	},
+	{
+		"step": 8,
+		"primitive": "Date picker + Calendar",
+		"state": "not started",
+		"inventory": "date-picker",
+		"thirdParty": "react-day-picker",
+		"notApplicable": ["Base UI"],
+		"notes": "One inventory for both; react-day-picker is not inventoried."
+	},
+	{
+		"primitive": "Sonner",
+		"state": "existing tests only",
+		"inventory": "sonner",
+		"thirdParty": "sonner",
+		"notes": "The sonner library is not inventoried."
+	},
+	{
+		"primitive": "Input OTP",
+		"state": "existing tests only",
+		"inventory": "input-otp",
+		"thirdParty": "input-otp",
+		"notes": "The input-otp library is not inventoried."
+	},
+	{
+		"primitive": "Resizable",
+		"state": "existing tests only",
+		"inventory": "resizable",
+		"thirdParty": "react-resizable-panels",
+		"notApplicable": ["Base UI", "ng-primitives"],
+		"notes": "Our own traces only; react-resizable-panels is not inventoried."
+	},
+	{
+		"primitive": "Carousel",
+		"state": "existing tests only",
+		"inventory": "carousel",
+		"thirdParty": "embla-carousel",
+		"notApplicable": ["Base UI", "ng-primitives"],
+		"notes": "Our own traces only; embla-carousel is not inventoried."
+	},
+	{
+		"primitive": "Checkbox",
+		"state": "existing tests only",
+		"inventory": "checkbox",
+		"notes": "Base UI checkbox group is scored here; spartan has none."
+	},
+	{
+		"primitive": "Switch",
+		"state": "existing tests only",
+		"inventory": "switch"
+	},
+	{
+		"primitive": "Radio group",
+		"state": "existing tests only",
+		"inventory": "radio-group",
+		"notes": "Base UI radio is scored here."
+	},
+	{
+		"primitive": "Slider",
+		"state": "existing tests only",
+		"inventory": "slider"
+	},
+	{
+		"primitive": "Toggle",
+		"state": "existing tests only",
+		"inventory": "toggle"
+	},
+	{
+		"primitive": "Toggle group",
+		"state": "existing tests only",
+		"inventory": "toggle-group"
+	},
+	{
+		"primitive": "Tabs",
+		"state": "existing tests only",
+		"inventory": "tabs"
+	},
+	{
+		"primitive": "Accordion",
+		"state": "existing tests only",
+		"inventory": "accordion"
+	},
+	{
+		"primitive": "Collapsible",
+		"state": "existing tests only",
+		"inventory": "collapsible"
+	},
+	{
+		"primitive": "Progress",
+		"state": "existing tests only",
+		"inventory": "progress",
+		"notes": "Base UI and ng-primitives meter are scored here; spartan has none."
+	},
+	{
+		"primitive": "Field",
+		"state": "existing tests only",
+		"inventory": "field",
+		"notes": "Base UI fieldset and form are scored here."
+	},
+	{
+		"primitive": "Input",
+		"state": "existing tests only",
+		"inventory": "input"
+	},
+	{
+		"primitive": "Avatar",
+		"state": "existing tests only",
+		"inventory": "avatar"
+	},
+	{
+		"primitive": "Separator",
+		"state": "existing tests only",
+		"inventory": "separator"
+	}
 ]

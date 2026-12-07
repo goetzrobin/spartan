@@ -105,7 +105,7 @@ describe('BrnInputOtp', () => {
 	};
 
 	describe('rendering', () => {
-		it('supports the brn-input-otp element selector', async () => {
+		it('supports the brn-input-otp element selector [ng-otp-7]', async () => {
 			const { container } = await render(
 				`<brn-input-otp length="3">
           <brn-input-otp-slot index="0" />
@@ -119,7 +119,7 @@ describe('BrnInputOtp', () => {
 			expect(container.querySelector('input[data-slot="input-otp"]')).toBeInTheDocument();
 		});
 
-		it('renders with correct number of slots', async () => {
+		it('renders with correct number of slots [ngotp-1]', async () => {
 			await setup({ length: 6 });
 
 			for (let i = 0; i < 6; i++) {
@@ -127,7 +127,7 @@ describe('BrnInputOtp', () => {
 			}
 		});
 
-		it('renders input with correct attributes', async () => {
+		it('renders input with correct attributes [otp-68, otp-97]', async () => {
 			const { input } = await setup({ length: 6, inputMode: 'tel', inputId: 'custom-id', inputAutocomplete: 'off' });
 
 			expect(input).toBeInTheDocument();
@@ -137,7 +137,7 @@ describe('BrnInputOtp', () => {
 			expect(input).toHaveAttribute('inputMode', 'tel');
 		});
 
-		it('renders with default input mode numeric', async () => {
+		it('renders with default input mode numeric [ngotp-4]', async () => {
 			const { input } = await setup({ length: 6 });
 
 			expect(input).toHaveAttribute('inputMode', 'numeric');
@@ -151,7 +151,7 @@ describe('BrnInputOtp', () => {
 			expect(input.value).toBe('');
 		});
 
-		it('accepts typed input up to length', async () => {
+		it('accepts typed input up to length [ngotp-35]', async () => {
 			const { user, input } = await setup({ length: 6 });
 
 			await user.click(input);
@@ -160,7 +160,7 @@ describe('BrnInputOtp', () => {
 			expect(input.value).toBe('123456');
 		});
 
-		it('displays characters in slots', async () => {
+		it('displays characters in slots [otp-103, ngotp-5]', async () => {
 			const { user, input, getSlot } = await setup({ length: 4 });
 
 			await user.click(input);
@@ -172,7 +172,7 @@ describe('BrnInputOtp', () => {
 			expect(getSlot(3)).toHaveTextContent('4');
 		});
 
-		it('enforces length', async () => {
+		it('enforces length [ng-otp-1]', async () => {
 			const { user, input } = await setup({ length: 4 });
 
 			await user.click(input);
@@ -181,7 +181,7 @@ describe('BrnInputOtp', () => {
 			expect(input.value).toBe('1239');
 		});
 
-		it('replaces last character when exceeding length', async () => {
+		it('replaces last character when exceeding length [ng-otp-1]', async () => {
 			const { user, input } = await setup({ length: 4 });
 
 			await user.click(input);
@@ -192,7 +192,7 @@ describe('BrnInputOtp', () => {
 			expect(input.value).toBe('1235');
 		});
 
-		it('moves caret as user types', async () => {
+		it('moves caret as user types [otp-7, ngotp-45]', async () => {
 			const { user, input, getCaret, getSlot } = await setup({ length: 4 });
 
 			await user.click(input);
@@ -210,7 +210,7 @@ describe('BrnInputOtp', () => {
 			expect(getCaret(2)).toBeInTheDocument();
 		});
 
-		it('shows caret in last slot when complete', async () => {
+		it('shows caret in last slot when complete [otp-8, ngotp-46]', async () => {
 			const { user, input, getSlot, getCaret } = await setup({ length: 4 });
 
 			await user.click(input);
@@ -222,7 +222,7 @@ describe('BrnInputOtp', () => {
 	});
 
 	describe('mask behavior', () => {
-		it('masks filled slots while keeping the raw value', async () => {
+		it('masks filled slots while keeping the raw value [otp-101]', async () => {
 			const { user, input, getSlot } = await setup({ length: 4, mask: true });
 
 			await user.click(input);
@@ -233,7 +233,7 @@ describe('BrnInputOtp', () => {
 			expect(getSlot(3)).toHaveTextContent('•');
 		});
 
-		it('supports a custom mask character', async () => {
+		it('supports a custom mask character [ng-otp-9]', async () => {
 			const { user, input, getSlot } = await setup({ length: 4, mask: true, maskChar: '*' });
 
 			await user.click(input);
@@ -244,7 +244,7 @@ describe('BrnInputOtp', () => {
 			expect(getSlot(1)).toHaveTextContent('*');
 		});
 
-		it('does not mask empty slots', async () => {
+		it('does not mask empty slots [ng-otp-9]', async () => {
 			const { getSlot } = await setup({ length: 4, mask: true });
 
 			expect(getSlot(0)).not.toHaveTextContent('•');
@@ -252,7 +252,7 @@ describe('BrnInputOtp', () => {
 	});
 
 	describe('pattern behavior', () => {
-		it('filters characters that do not match the pattern', async () => {
+		it('filters characters that do not match the pattern [otp-10, ngotp-33]', async () => {
 			const { user, input, getSlot } = await setup({ length: 4, slotPattern: '[0-9]' });
 
 			await user.click(input);
@@ -263,7 +263,7 @@ describe('BrnInputOtp', () => {
 			expect(getSlot(2)).toHaveTextContent('3');
 		});
 
-		it('filters pasted characters', async () => {
+		it('filters pasted characters [otp-150, ngotp-38]', async () => {
 			const { input } = await setup({ length: 4, slotPattern: '[0-9]' });
 
 			await userEvent.click(input);
@@ -272,7 +272,7 @@ describe('BrnInputOtp', () => {
 			expect(input.value).toBe('1234');
 		});
 
-		it('normalizes an external value', async () => {
+		it('normalizes an external value [otp-56, ngotp-27]', async () => {
 			const { input, getSlot } = await setup({ length: 4, slotPattern: '[0-9]', value: '12a3' });
 
 			expect(input.value).toBe('123');
@@ -280,7 +280,7 @@ describe('BrnInputOtp', () => {
 			expect(getSlot(2)).toHaveTextContent('3');
 		});
 
-		it('supports alphanumeric patterns', async () => {
+		it('supports alphanumeric patterns [otp-63, otp-152]', async () => {
 			const { user, input } = await setup({ length: 4, slotPattern: '[A-Za-z0-9]' });
 
 			await user.click(input);
@@ -291,7 +291,7 @@ describe('BrnInputOtp', () => {
 	});
 
 	describe('number input', () => {
-		it('does not call setSelectionRange on unsupported input types', async () => {
+		it('does not call setSelectionRange on unsupported input types [ng-otp-3]', async () => {
 			const { container } = await render(
 				`<div brnInputOtp [length]="4">
 					<brn-input-otp-slot index="0" />
@@ -319,7 +319,7 @@ describe('BrnInputOtp', () => {
 	});
 
 	describe('configuration changes', () => {
-		it('preserves the current value when length changes and applies it on the next edit', async () => {
+		it('preserves the current value when length changes and applies it on the next edit [otp-73, ngotp-56, ng-otp-2]', async () => {
 			const { container, fixture } = await render(BrnInputOtpConfigHost);
 			const host = fixture.componentInstance;
 			const input = container.querySelector('input') as HTMLInputElement;
@@ -342,7 +342,7 @@ describe('BrnInputOtp', () => {
 			expect(host.changes.at(-1)).toBe('1237');
 		});
 
-		it('preserves the current value when slotPattern changes and applies it on the next edit', async () => {
+		it('preserves the current value when slotPattern changes and applies it on the next edit [ng-otp-2]', async () => {
 			const { container, fixture } = await render(BrnInputOtpConfigHost);
 			const host = fixture.componentInstance;
 			const input = container.querySelector('input') as HTMLInputElement;
@@ -367,7 +367,7 @@ describe('BrnInputOtp', () => {
 	});
 
 	describe('paste behavior', () => {
-		it('handles paste with exact length', async () => {
+		it('handles paste with exact length [ngotp-36]', async () => {
 			const { input } = await setup({ length: 6 });
 
 			await userEvent.click(input);
@@ -376,7 +376,7 @@ describe('BrnInputOtp', () => {
 			expect(input.value).toBe('123456');
 		});
 
-		it('handles paste with content longer than length', async () => {
+		it('handles paste with content longer than length [otp-150, ngotp-39]', async () => {
 			const { input } = await setup({ length: 6 });
 
 			await userEvent.click(input);
@@ -385,7 +385,7 @@ describe('BrnInputOtp', () => {
 			expect(input.value).toBe('123456');
 		});
 
-		it('handles paste with content shorter than length', async () => {
+		it('handles paste with content shorter than length [ngotp-37]', async () => {
 			const { input } = await setup({ length: 6 });
 
 			await userEvent.click(input);
@@ -394,7 +394,7 @@ describe('BrnInputOtp', () => {
 			expect(input.value).toBe('123');
 		});
 
-		it('displays pasted content in slots', async () => {
+		it('displays pasted content in slots [otp-105, ngotp-36]', async () => {
 			const { input, getSlot } = await setup({ length: 4 });
 
 			await userEvent.click(input);
@@ -416,19 +416,19 @@ describe('BrnInputOtp', () => {
 				{ imports: [BrnInputOtp, BrnInputOtpInput] },
 			);
 
-		it('reflects forceInvalid as aria-invalid on the input', async () => {
+		it('reflects forceInvalid as aria-invalid on the input [ng-otp-4]', async () => {
 			const { container } = await renderInput('', 'forceInvalid');
 
 			expect(container.querySelector('input')).toHaveAttribute('aria-invalid', 'true');
 		});
 
-		it('lets the input override aria-invalid', async () => {
+		it('lets the input override aria-invalid [ng-otp-5]', async () => {
 			const { container } = await renderInput('aria-invalid="false"', 'forceInvalid');
 
 			expect(container.querySelector('input')).not.toHaveAttribute('aria-invalid');
 		});
 
-		it('applies a manual aria-describedby without a Field', async () => {
+		it('applies a manual aria-describedby without a Field [otp-94]', async () => {
 			const { container } = await renderInput('aria-describedby="otp-hint"');
 
 			expect(container.querySelector('input')).toHaveAttribute('aria-describedby', 'otp-hint');
@@ -436,13 +436,13 @@ describe('BrnInputOtp', () => {
 	});
 
 	describe('disabled state', () => {
-		it('disables input when disabled prop is true', async () => {
+		it('disables input when disabled prop is true [ngotp-6, ngotp-51]', async () => {
 			const { input } = await setup({ length: 6, disabled: true });
 
 			expect(input).toBeDisabled();
 		});
 
-		it('does not accept input when disabled', async () => {
+		it('does not accept input when disabled [otp-98, ngotp-7, ngotp-52]', async () => {
 			const { user, input } = await setup({ length: 6, disabled: true });
 
 			await user.click(input);
@@ -453,7 +453,7 @@ describe('BrnInputOtp', () => {
 	});
 
 	describe('focus behavior', () => {
-		it('autofocus input', async () => {
+		it('autofocus input [ngotp-55, ng-otp-6]', async () => {
 			const { input } = await setup({ length: 6, autofocus: true });
 
 			// Wait for afterNextRender to apply the autofocus
@@ -462,7 +462,7 @@ describe('BrnInputOtp', () => {
 			expect(input).toHaveFocus();
 		});
 
-		it('input should not be autofocused if not explicitly requested', async () => {
+		it('input should not be autofocused if not explicitly requested [ng-otp-6]', async () => {
 			const { input } = await setup({ length: 6 });
 
 			expect(input).not.toHaveFocus();
@@ -488,7 +488,7 @@ describe('BrnInputOtp', () => {
 	});
 
 	describe('slot rendering', () => {
-		it('marks active slot correctly', async () => {
+		it('marks active slot correctly [otp-6, ngotp-43]', async () => {
 			const { user, input, getSlot } = await setup({ length: 4 });
 
 			await user.click(input);
@@ -500,7 +500,7 @@ describe('BrnInputOtp', () => {
 			expect(getSlot(2)).toHaveAttribute('data-active', 'true');
 		});
 
-		it('shows fake caret only in current slot', async () => {
+		it('shows fake caret only in current slot [ngotp-44]', async () => {
 			const { user, input, getCaret } = await setup({ length: 4 });
 
 			await user.click(input);
@@ -513,7 +513,7 @@ describe('BrnInputOtp', () => {
 			expect(getCaret(2)).not.toBeInTheDocument();
 		});
 
-		it('does not show caret when input is complete', async () => {
+		it('does not show caret when input is complete [ngotp-46]', async () => {
 			const { user, input, getCaret } = await setup({ length: 4 });
 
 			await user.click(input);
@@ -525,7 +525,7 @@ describe('BrnInputOtp', () => {
 			expect(getCaret(3)).not.toBeInTheDocument();
 		});
 
-		it('renders empty slots correctly', async () => {
+		it('renders empty slots correctly [ngotp-28]', async () => {
 			const { getSlot } = await setup({ length: 4 });
 
 			expect(getSlot(0)).not.toHaveTextContent(/[0-9]/);
@@ -534,7 +534,7 @@ describe('BrnInputOtp', () => {
 			expect(getSlot(3)).not.toHaveTextContent(/[0-9]/);
 		});
 
-		it('renders partially filled slots correctly', async () => {
+		it('renders partially filled slots correctly [ngotp-31]', async () => {
 			const { user, input, getSlot } = await setup({ length: 4 });
 
 			await user.click(input);
@@ -548,19 +548,19 @@ describe('BrnInputOtp', () => {
 	});
 
 	describe('input modes', () => {
-		it('supports numeric input mode', async () => {
+		it('supports numeric input mode [ngotp-25]', async () => {
 			const { input } = await setup({ length: 6, inputMode: 'numeric' });
 
 			expect(input).toHaveAttribute('inputMode', 'numeric');
 		});
 
-		it('supports text input mode', async () => {
+		it('supports text input mode [otp-67]', async () => {
 			const { input } = await setup({ length: 6, inputMode: 'text' });
 
 			expect(input).toHaveAttribute('inputMode', 'text');
 		});
 
-		it('supports tel input mode', async () => {
+		it('supports tel input mode [ngotp-25]', async () => {
 			const { input } = await setup({ length: 6, inputMode: 'tel' });
 
 			expect(input).toHaveAttribute('inputMode', 'tel');
@@ -568,7 +568,7 @@ describe('BrnInputOtp', () => {
 	});
 
 	describe('different lengths', () => {
-		it('works with 4 digits', async () => {
+		it('works with 4 digits [ng-otp-11]', async () => {
 			const { user, input } = await setup({ length: 4 });
 
 			await user.click(input);
@@ -577,7 +577,7 @@ describe('BrnInputOtp', () => {
 			expect(input.value).toBe('1234');
 		});
 
-		it('works with 8 digits', async () => {
+		it('works with 8 digits [ng-otp-11]', async () => {
 			const { user, input } = await setup({ length: 8 });
 
 			await user.click(input);
@@ -586,7 +586,7 @@ describe('BrnInputOtp', () => {
 			expect(input.value).toBe('12345678');
 		});
 
-		it('creates correct number of slots for different lengths', async () => {
+		it('creates correct number of slots for different lengths [ngotp-1, ng-otp-11]', async () => {
 			const { getSlot } = await setup({ length: 3 });
 
 			expect(getSlot(0)).toBeInTheDocument();

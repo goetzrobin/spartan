@@ -36,7 +36,7 @@ describe('HlmInput form integration', () => {
 		fixture.detectChanges();
 	});
 
-	it('includes description/error ids on the input', () => {
+	it('includes description/error ids on the input [nginp-25]', () => {
 		const host = fixture.componentInstance as HlmInputHost;
 		host.form.markAllAsTouched();
 		host.form.get('email')?.updateValueAndValidity();

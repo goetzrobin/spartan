@@ -20,7 +20,7 @@ class TestHost {
 }
 
 describe('BrnProgressComponent', () => {
-	it('should initialize with default values and set aria attributes', async () => {
+	it('should initialize with default values and set aria attributes [ngprg-10, ngprg-24, ngprg-25]', async () => {
 		const { container } = await render(TestHost, {
 			imports: [BrnProgress, BrnProgressIndicator],
 		});
@@ -32,7 +32,7 @@ describe('BrnProgressComponent', () => {
 		expect(progressBar?.getAttribute('aria-valuetext')).toBe('0%');
 	});
 
-	it('should display "indeterminate" state when value is null or undefined', async () => {
+	it('should display "indeterminate" state when value is null or undefined [ngprg-37, ngprg-39]', async () => {
 		const { fixture, container } = await render(TestHost, {
 			imports: [BrnProgress, BrnProgressIndicator],
 			componentProperties: { value: null },
@@ -44,7 +44,7 @@ describe('BrnProgressComponent', () => {
 		expect(progressBar?.getAttribute('aria-valuetext')).toBe(null);
 	});
 
-	it('should set aria attributes based on provided value and max', async () => {
+	it('should set aria attributes based on provided value and max [prg-11, ngprg-27, ngprg-28, ngprg-29, ngprg-33]', async () => {
 		const { fixture, container } = await render(TestHost, {
 			imports: [BrnProgress, BrnProgressIndicator],
 			componentProperties: { value: 50, max: 200 },
@@ -57,7 +57,7 @@ describe('BrnProgressComponent', () => {
 		expect(progressBar?.getAttribute('aria-valuetext')).toBe('25%');
 	});
 
-	it('should set state to "complete" when value equals max', async () => {
+	it('should set state to "complete" when value equals max [ngprg-15, ngprg-17]', async () => {
 		const { fixture, container } = await render(TestHost, {
 			imports: [BrnProgress, BrnProgressIndicator],
 			componentProperties: { value: 100, max: 100 },
@@ -68,7 +68,7 @@ describe('BrnProgressComponent', () => {
 		expect(progressBar?.getAttribute('data-state')).toBe('complete');
 	});
 
-	it('should set state to "loading" when value is within bounds and not equal to max', async () => {
+	it('should set state to "loading" when value is within bounds and not equal to max [ngprg-14, ngprg-18]', async () => {
 		const { fixture, container } = await render(TestHost, {
 			imports: [BrnProgress, BrnProgressIndicator],
 			componentProperties: { value: 50, max: 100 },
@@ -79,7 +79,7 @@ describe('BrnProgressComponent', () => {
 		expect(progressBar?.getAttribute('data-state')).toBe('loading');
 	});
 
-	it('should throw an error if value is out of bounds', async () => {
+	it('should throw an error if value is out of bounds [ng-prg-2]', async () => {
 		const { fixture } = await render(TestHost, {
 			imports: [BrnProgress, BrnProgressIndicator],
 		});
@@ -95,7 +95,7 @@ describe('BrnProgressComponent', () => {
 		}).toThrow('Value must be 0 or greater and less or equal to max');
 	});
 
-	it('should throw an error if max is set to a negative number', async () => {
+	it('should throw an error if max is set to a negative number [ng-prg-2]', async () => {
 		const { fixture } = await render(TestHost, {
 			imports: [BrnProgress, BrnProgressIndicator],
 		});
@@ -106,7 +106,7 @@ describe('BrnProgressComponent', () => {
 		}).toThrow('Value must be 0 or greater and less or equal to max');
 	});
 
-	it('should reflect state, value, and max in BrnProgressIndicatorComponent', async () => {
+	it('should reflect state, value, and max in BrnProgressIndicatorComponent [ng-prg-3]', async () => {
 		const { fixture, container } = await render(TestHost, {
 			imports: [BrnProgress, BrnProgressIndicator],
 			componentProperties: { value: 30, max: 100 },
@@ -119,7 +119,7 @@ describe('BrnProgressComponent', () => {
 		expect(indicator?.getAttribute('data-max')).toBe('100');
 	});
 
-	it('should size the indicator relative to the max', async () => {
+	it('should size the indicator relative to the max [prg-2, ngprg-42]', async () => {
 		const { fixture, container } = await render(TestHost, {
 			imports: [BrnProgress, BrnProgressIndicator],
 			componentProperties: { value: 15, max: 20 },
@@ -130,7 +130,7 @@ describe('BrnProgressComponent', () => {
 		expect(indicator.style.width).toBe('75%');
 	});
 
-	it('should keep the indicator full width while indeterminate', async () => {
+	it('should keep the indicator full width while indeterminate [ng-prg-1]', async () => {
 		const { fixture, container } = await render(TestHost, {
 			imports: [BrnProgress, BrnProgressIndicator],
 			componentProperties: { value: null },

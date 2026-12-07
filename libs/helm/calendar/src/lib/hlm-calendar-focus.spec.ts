@@ -90,7 +90,7 @@ describe.each<CalendarKind>(['single', 'range', 'multi'])(
 			document.querySelectorAll('.cdk-overlay-container').forEach((el) => el.remove());
 		});
 
-		it('keeps focus on the input that opened the popover', async () => {
+		it('keeps focus on the input that opened the popover [ng-dp-31]', async () => {
 			const { fixture, input } = await openFromFocusedInput(kind);
 
 			expect(fixture.debugElement.query(By.directive(BrnCalendarMonthSelect))).toBeTruthy();
@@ -99,7 +99,7 @@ describe.each<CalendarKind>(['single', 'range', 'multi'])(
 			expect(document.activeElement).toBe(input);
 		});
 
-		it('still updates the focused date when a month or year is picked', async () => {
+		it('still updates the focused date when a month or year is picked [ng-dp-31]', async () => {
 			const { fixture } = await openFromFocusedInput(kind);
 
 			selectFor(fixture, BrnCalendarMonthSelect).select('Mar');

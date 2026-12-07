@@ -24,7 +24,7 @@ class AriaInvalidHost {
 }
 
 describe('HlmCombobox aria-invalid', () => {
-	it('is not announced while the error state matcher does not report the error', async () => {
+	it('is not announced while the error state matcher does not report the error [cbng-6]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		const control = container.querySelector('hlm-combobox-input input')!;
 
@@ -33,7 +33,7 @@ describe('HlmCombobox aria-invalid', () => {
 		expect(control).toHaveAttribute('data-invalid', 'true');
 	});
 
-	it('is announced once the error state matcher reports the error', async () => {
+	it('is announced once the error state matcher reports the error [cbng-6]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		fixture.componentInstance.control.markAsTouched();
 		fixture.detectChanges();
@@ -41,7 +41,7 @@ describe('HlmCombobox aria-invalid', () => {
 		expect(container.querySelector('hlm-combobox-input input')).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('can be set by the consumer', async () => {
+	it('can be set by the consumer [cbng-7]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		fixture.componentInstance.override.set(true);
 		fixture.detectChanges();
@@ -49,7 +49,7 @@ describe('HlmCombobox aria-invalid', () => {
 		expect(container.querySelector('hlm-combobox-input input')).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('keeps an explicit false from the consumer over the error state matcher', async () => {
+	it('keeps an explicit false from the consumer over the error state matcher [cbng-7]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		const control = container.querySelector('hlm-combobox-input input')!;
 		fixture.componentInstance.control.markAsTouched();

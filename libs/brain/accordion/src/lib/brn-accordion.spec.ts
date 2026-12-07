@@ -95,7 +95,7 @@ class AccordionTriggerFocusDuringRenderSpec extends ProbeHost {}
 
 describe('BrnAccordion', () => {
 	// #1371: disabling a focused child blurs it during CD, so the FocusMonitor emits mid-render.
-	it('does not throw NG0600 when the focus monitor emits during change detection', async () => {
+	it('does not throw NG0600 when the focus monitor emits during change detection [ng-acc-9]', async () => {
 		const focusMonitor = new FakeFocusMonitor();
 
 		const errors = await collectUnhandledErrors(async () => {
@@ -114,7 +114,7 @@ describe('BrnAccordion', () => {
 	});
 
 	// Sibling of #1371: a trigger focused mid-render syncs CDK's key manager, which writes signals.
-	it('does not throw NG0600 when a trigger receives focus during change detection', async () => {
+	it('does not throw NG0600 when a trigger receives focus during change detection [ng-acc-9]', async () => {
 		const errors = await collectUnhandledErrors(async () => {
 			const { fixture, detectChanges } = await render(AccordionTriggerFocusDuringRenderSpec);
 

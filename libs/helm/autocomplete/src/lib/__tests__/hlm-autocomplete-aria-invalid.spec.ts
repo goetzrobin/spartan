@@ -24,7 +24,7 @@ class AriaInvalidHost {
 }
 
 describe('HlmAutocomplete aria-invalid', () => {
-	it('is not announced while the error state matcher does not report the error', async () => {
+	it('is not announced while the error state matcher does not report the error [acng-5]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		const control = container.querySelector('hlm-autocomplete-input input')!;
 
@@ -33,7 +33,7 @@ describe('HlmAutocomplete aria-invalid', () => {
 		expect(control).toHaveAttribute('data-invalid', 'true');
 	});
 
-	it('is announced once the error state matcher reports the error', async () => {
+	it('is announced once the error state matcher reports the error [acng-5]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		fixture.componentInstance.control.markAsTouched();
 		fixture.detectChanges();
@@ -41,7 +41,7 @@ describe('HlmAutocomplete aria-invalid', () => {
 		expect(container.querySelector('hlm-autocomplete-input input')).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('can be set by the consumer', async () => {
+	it('can be set by the consumer [acng-6]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		fixture.componentInstance.override.set(true);
 		fixture.detectChanges();
@@ -49,7 +49,7 @@ describe('HlmAutocomplete aria-invalid', () => {
 		expect(container.querySelector('hlm-autocomplete-input input')).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('keeps an explicit false from the consumer over the error state matcher', async () => {
+	it('keeps an explicit false from the consumer over the error state matcher [acng-6]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		const control = container.querySelector('hlm-autocomplete-input input')!;
 		fixture.componentInstance.control.markAsTouched();

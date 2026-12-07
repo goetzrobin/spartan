@@ -38,13 +38,13 @@ describe('HlmSelect placeholder with signal forms', () => {
 		fixture.detectChanges();
 	});
 
-	it('shows the placeholder when the signal form value is an empty string', () => {
+	it('shows the placeholder when the signal form value is an empty string [sel-414, selng-9]', () => {
 		const value = valueElement();
 		expect(value.getAttribute('data-placeholder')).toBe('');
 		expect(value.textContent?.trim()).toBe('Select a fruit');
 	});
 
-	it('hides the placeholder once a value is selected', () => {
+	it('hides the placeholder once a value is selected [sel-416]', () => {
 		const host = fixture.componentInstance as HlmSelectPlaceholderHost;
 		host.form.fruit().value.set('apple');
 		fixture.detectChanges();

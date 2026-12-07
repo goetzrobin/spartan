@@ -14,14 +14,14 @@ test.describe('autocomplete', () => {
 			await gotoStory(page, 'autocomplete--default');
 		});
 
-		test('should close popup when tabbing out', async ({ page }) => {
+		test('should close popup when tabbing out [acng-10]', async ({ page }) => {
 			await typeIntoInput(page, 'Mar');
 			await expect(page.locator('hlm-autocomplete-content')).not.toHaveCount(0);
 			await page.keyboard.press('Tab');
 			await expect(page.locator('hlm-autocomplete-content')).toHaveCount(0);
 		});
 
-		test('should not select the highlighted option on tab out', async ({ page }) => {
+		test('should not select the highlighted option on tab out [acng-10]', async ({ page }) => {
 			await typeIntoInput(page, 'Mar');
 			await expect.poll(() => page.locator('hlm-autocomplete-item').count()).toBeGreaterThan(1);
 			await page.keyboard.press('ArrowDown');
@@ -30,7 +30,7 @@ test.describe('autocomplete', () => {
 			await expect(page.locator('input[hlmInputGroupInput]').first()).toHaveValue('Mar');
 		});
 
-		test('should select highlighted option on enter', async ({ page }) => {
+		test('should select highlighted option on enter [acng-11]', async ({ page }) => {
 			await typeIntoInput(page, 'Mar');
 			await expect.poll(() => page.locator('hlm-autocomplete-item').count()).toBeGreaterThan(1);
 			await page.keyboard.press('ArrowDown');

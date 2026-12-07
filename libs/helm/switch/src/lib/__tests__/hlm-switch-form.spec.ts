@@ -50,7 +50,7 @@ class HlmSwitchAutoIdHost {
 const setup = () => render(HlmSwitchHost, { providers: [provideZonelessChangeDetection()] });
 
 describe('HlmSwitch form integration', () => {
-	it('merges consumer and Field descriptions on the switch button', async () => {
+	it('merges consumer and Field descriptions on the switch button [sw-68]', async () => {
 		const view = await setup();
 		const host = view.fixture.componentInstance;
 
@@ -74,7 +74,7 @@ describe('HlmSwitch form integration', () => {
 		expect(button).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('associates the field label with the switch button when no id is provided', async () => {
+	it('associates the field label with the switch button when no id is provided [sw-64, sw-65]', async () => {
 		const view = await render(HlmSwitchAutoIdHost, { providers: [provideZonelessChangeDetection()] });
 
 		const button = view.container.querySelector('button[role="switch"]');

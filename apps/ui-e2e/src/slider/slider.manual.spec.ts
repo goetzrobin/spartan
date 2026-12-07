@@ -34,7 +34,7 @@ test.describe('Slider', () => {
 		await gotoStory(page, 'slider--default');
 	});
 
-	test('should allow dragging to change the value', async ({ page }) => {
+	test('should allow dragging to change the value [ngsld-71]', async ({ page }) => {
 		const thumbs = page.locator('[data-slot="slider-thumb"]');
 		const slider = page.locator('[role="slider"]').nth(0);
 
@@ -58,7 +58,9 @@ test.describe('Slider', () => {
 		await expect.poll(() => valueNow(slider)).not.toBe(start);
 	});
 
-	test('should support keyboard interactions', async ({ page }) => {
+	test('should support keyboard interactions [sld-55, sld-59, sld-105, sld-106, sld-108, sld-110, sld-112, sld-114, ngsld-109, ngsld-121]', async ({
+		page,
+	}) => {
 		const slider = page.locator('[role="slider"]');
 
 		await slider.focus();
@@ -82,7 +84,7 @@ test.describe('Slider', () => {
 		await expect(slider).toHaveAttribute('aria-valuenow', '0');
 	});
 
-	test('should drag the whole range when draggableRange is enabled', async ({ page }) => {
+	test('should drag the whole range when draggableRange is enabled [ng-sld-8]', async ({ page }) => {
 		await gotoStory(page, 'slider--draggable-range');
 
 		const sliders = page.locator('[role="slider"]');
@@ -114,7 +116,7 @@ test.describe('Slider', () => {
 		}).toPass();
 	});
 
-	test('should drag all thumbs together when draggableRangeOnly is enabled', async ({ page }) => {
+	test('should drag all thumbs together when draggableRangeOnly is enabled [ng-sld-9]', async ({ page }) => {
 		await gotoStory(page, 'slider--draggable-range-only');
 
 		const sliders = page.locator('[role="slider"]');

@@ -88,7 +88,7 @@ describe('Toaster', () => {
 		toastState.reset();
 	});
 
-	it('should render a toast', async () => {
+	it('should render a toast [toast-16, toast-123]', async () => {
 		const { user, trigger, container, getByText } = await setup({
 			callback: (toast) => toast('Hello world'),
 		});
@@ -100,7 +100,7 @@ describe('Toaster', () => {
 		expect(toasts.length).toBe(1);
 	});
 
-	it('should render each toast as a list item inside the toaster list', async () => {
+	it('should render each toast as a list item inside the toaster list [ngtoast-1]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) => {
 				toast('First toast');
@@ -128,7 +128,7 @@ describe('Toaster', () => {
 		}
 	});
 
-	it('should render the polite live region before the first toast', async () => {
+	it('should render the polite live region before the first toast [ngtoast-3, ngtoast-46, ngtoast-47]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) => toast('Hello world'),
 		});
@@ -145,7 +145,7 @@ describe('Toaster', () => {
 		expect(region?.querySelector('[data-sonner-toast]')).not.toBeNull();
 	});
 
-	it('should announce important toasts assertively', async () => {
+	it('should announce important toasts assertively [toast-129]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) => toast.error('Payment failed', { important: true }),
 		});
@@ -157,7 +157,7 @@ describe('Toaster', () => {
 		expect(listItem).toHaveAttribute('aria-atomic', 'true');
 	});
 
-	it('should not have accessibility violations', async () => {
+	it('should not have accessibility violations [ng-toast-1]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) =>
 				toast('Saved', {
@@ -172,7 +172,7 @@ describe('Toaster', () => {
 		expect(await axe(container)).toHaveNoViolations();
 	});
 
-	it('should show a toast with custom duration', async () => {
+	it('should show a toast with custom duration [toast-122, ngtoast-54, ngtoast-82]', async () => {
 		const { user, trigger, queryByText } = await setup({
 			callback: (toast) => toast('Custom duration', { duration: 300 }),
 		});
@@ -187,7 +187,7 @@ describe('Toaster', () => {
 		await waitFor(() => expect(queryByText('Custom duration')).toBeNull());
 	});
 
-	it('should reset duration on a toast update', async () => {
+	it('should reset duration on a toast update [toast-17, toast-18, toast-23, toast-25, toast-145, ngtoast-107]', async () => {
 		const { user, trigger, getByText, queryByText } = await setup({
 			callback: (toast) => {
 				const id = toast('Loading', { duration: 2000 });
@@ -213,7 +213,7 @@ describe('Toaster', () => {
 		await waitFor(() => expect(queryByText('Finished loading!')).toBeNull());
 	});
 
-	it('should allow duration updates on toast update', async () => {
+	it('should allow duration updates on toast update [ngtoast-108]', async () => {
 		const { user, trigger, getByText, queryByText } = await setup({
 			callback: (toast) => {
 				const id = toast('Loading', { duration: 2000 });
@@ -233,7 +233,7 @@ describe('Toaster', () => {
 		expect(getByText('Finished loading!')).toBeVisible();
 	});
 
-	it('should show correct toast content based on promise state', async () => {
+	it('should show correct toast content based on promise state [toast-19, toast-100, toast-130, toast-132]', async () => {
 		const { user, trigger, queryByText, getByText } = await setup({
 			callback: (toast) =>
 				toast.promise<string>(
@@ -260,7 +260,7 @@ describe('Toaster', () => {
 		await waitFor(() => expect(getByText('Loaded')).toBeVisible(), { timeout: 3000 });
 	});
 
-	it('should focus the toast when hotkey is pressed', async () => {
+	it('should focus the toast when hotkey is pressed [toast-182]', async () => {
 		const { user, trigger, getByText } = await setup({
 			callback: (toast) => toast('Hello world', { duration: 5000 }),
 		});
@@ -272,7 +272,7 @@ describe('Toaster', () => {
 		await waitFor(() => expect(document.activeElement).toBeInstanceOf(HTMLOListElement));
 	});
 
-	it('should not immediately close the toast when reset', async () => {
+	it('should not immediately close the toast when reset [ng-toast-9]', async () => {
 		const { user, trigger, getByText, queryByText } = await setup({
 			callback: (toast) => {
 				const id = toast('Loading', { duration: 4000 });
@@ -292,7 +292,7 @@ describe('Toaster', () => {
 		expect(getByText('Finished loading!')).toBeVisible();
 	});
 
-	it('should render toast with custom class', async () => {
+	it('should render toast with custom class [ng-toast-2]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) =>
 				toast('Hello world', {
@@ -308,7 +308,7 @@ describe('Toaster', () => {
 		expect(toast as Element).toHaveClass('test-class');
 	});
 
-	it('should render cancel button custom styles', async () => {
+	it('should render cancel button custom styles [ng-toast-3]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) =>
 				toast('Hello world', {
@@ -325,7 +325,7 @@ describe('Toaster', () => {
 		expect(cancelButton as Element).toHaveStyle('background-color: rgb(254, 226, 226)');
 	});
 
-	it('should render action button custom styles', async () => {
+	it('should render action button custom styles [toast-3, ng-toast-4]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) =>
 				toast('Hello world', {
@@ -343,7 +343,7 @@ describe('Toaster', () => {
 		expect(actionButton as Element).toHaveStyle('background-color: rgb(219, 239, 255)');
 	});
 
-	it('should reflect toaster dark theme correctly', async () => {
+	it('should reflect toaster dark theme correctly [ng-toast-5]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) => toast('Hello world'),
 			theme: 'dark',
@@ -355,7 +355,7 @@ describe('Toaster', () => {
 		expect(toaster as Element).toHaveAttribute('data-theme', 'dark');
 	});
 
-	it('should show close button correctly', async () => {
+	it('should show close button correctly [ng-toast-6]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) => toast('Hello world'),
 			closeButton: true,
@@ -366,7 +366,7 @@ describe('Toaster', () => {
 		expect(closeButton).not.toBeNull();
 	});
 
-	it('should not show close button if the toast has closeButton false', async () => {
+	it('should not show close button if the toast has closeButton false [ng-toast-6]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) => toast('Hello world', { closeButton: false }),
 			closeButton: true,
@@ -377,7 +377,7 @@ describe('Toaster', () => {
 		expect(closeButton).toBeNull();
 	});
 
-	it('should show close button if the toast has closeButton true', async () => {
+	it('should show close button if the toast has closeButton true [ng-toast-6]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) => toast('Hello world', { closeButton: true }),
 			closeButton: false,
@@ -388,7 +388,7 @@ describe('Toaster', () => {
 		expect(closeButton).not.toBeNull();
 	});
 
-	it('should render the custom icon when provided', async () => {
+	it('should render the custom icon when provided [ng-toast-7]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) => toast.success('Hello world'),
 		});
@@ -400,7 +400,7 @@ describe('Toaster', () => {
 		);
 	});
 
-	it('should remove the theme preference listener from the media query list it was added to', async () => {
+	it('should remove the theme preference listener from the media query list it was added to [ng-toast-8]', async () => {
 		const matchMedia = window.matchMedia.bind(window);
 		const lists: MediaQueryList[] = [];
 		const matchMediaSpy = vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
@@ -426,7 +426,7 @@ describe('Toaster', () => {
 		expect(list.removeEventListener).toHaveBeenCalledWith(type, listener);
 	});
 
-	it('should render the custom action when provided', async () => {
+	it('should render the custom action when provided [toast-5, toast-7]', async () => {
 		const { user, trigger, container } = await setup({
 			callback: (toast) =>
 				toast.success('Hello world', {
