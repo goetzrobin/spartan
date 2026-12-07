@@ -1,4 +1,4 @@
-import { checkA11y, expect, gotoStory, test } from '../support';
+import { checkA11y, expect, gotoStory, recordSubmenuFrames, submenuFrames, test } from '../support';
 
 const a11yRules = {
 	rules: {
@@ -203,6 +203,36 @@ test.describe('dropdown-menu-next submenus', () => {
 		await page.locator('#message').click();
 		await expect(submenu).toHaveCount(0);
 		await expect(page.locator('#team-menu')).toHaveCount(0);
+	});
+
+	test('a submenu is beside its trigger on the right from the first frame it shows, opened by key or by hover', async ({
+		page,
+	}) => {
+		await gotoStory(page, 'dropdown-menu-next--submenu');
+		await page.locator('#team').focus();
+		await page.keyboard.press('Enter');
+		await expect(page.locator('#team-menu')).not.toHaveAttribute('data-starting-style');
+		await page.keyboard.press('ArrowDown');
+		await recordSubmenuFrames(page, '#invite-menu', '#invite');
+		await page.keyboard.press('ArrowRight');
+		const byKey = await submenuFrames(page);
+		expect(byKey.length).toBeGreaterThan(0);
+		for (const frame of byKey) {
+			expect(frame).toEqual({ side: 'right', left: frame.triggerRight, triggerRight: frame.triggerRight });
+		}
+
+		await page.keyboard.press('Escape');
+		await page.keyboard.press('Escape');
+		await expect(page.locator('#team-menu')).toHaveCount(0);
+		await page.locator('#team').click();
+		await expect(page.locator('#team-menu')).not.toHaveAttribute('data-starting-style');
+		await recordSubmenuFrames(page, '#invite-menu', '#invite');
+		await page.locator('#invite').hover();
+		const byHover = await submenuFrames(page);
+		expect(byHover.length).toBeGreaterThan(0);
+		for (const frame of byHover) {
+			expect(frame).toEqual({ side: 'right', left: frame.triggerRight, triggerRight: frame.triggerRight });
+		}
 	});
 
 	test('a sibling item closes the submenu when the pointer moves onto it [old-menu-8]', async ({ page }) => {

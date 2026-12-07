@@ -134,6 +134,7 @@ export class BrnPopoverPositioning {
 				this._shownFor = trigger;
 			});
 		};
+		content.style.position = 'fixed';
 		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update));
 		return () => {
 			active = false;

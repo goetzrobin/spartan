@@ -1,4 +1,4 @@
-import { checkA11y, expect, gotoStory, test } from '../support';
+import { checkA11y, expect, gotoStory, recordSubmenuFrames, submenuFrames, test } from '../support';
 
 const a11yRules = {
 	rules: {
@@ -141,6 +141,19 @@ test.describe('context-menu-next items and submenus', () => {
 		await page.locator('#email').click();
 		await expect(submenu).toHaveCount(0);
 		await expect(page.locator('#team-menu')).toHaveCount(0);
+	});
+
+	test('a submenu is beside its trigger on the right from the first frame it shows', async ({ page }) => {
+		await gotoStory(page, 'context-menu-next--submenu');
+		await rightClickAt(page, 'team', 40, 30);
+		await expect(page.locator('#team-menu')).not.toHaveAttribute('data-starting-style');
+		await recordSubmenuFrames(page, '#invite-menu', '#invite');
+		await page.locator('#invite').hover();
+		const frames = await submenuFrames(page);
+		expect(frames.length).toBeGreaterThan(0);
+		for (const frame of frames) {
+			expect(frame).toEqual({ side: 'right', left: frame.triggerRight, triggerRight: frame.triggerRight });
+		}
 	});
 
 	test('the arrow keys walk three levels of submenus and Escape closes one level at a time', async ({ page }) => {
