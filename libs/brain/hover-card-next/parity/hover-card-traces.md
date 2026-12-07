@@ -14,7 +14,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `actions` is `brn-hover-card-actions.spec.ts`, `backdrop` is `brn-hover-card-backdrop.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `backdrop` is `brn-hover-card-backdrop.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -78,7 +78,7 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 ### prop: actionsRef
 
 17. `pc-17` **unmounts the preview card when the `unmount` method is called** (browser; missing feature)
-    No `preventUnmountOnClose()` on the change details and no `unmount()` action; the engine has `hold` and `unmount` events that no directive sends.
+    Waits for change ids in the popover model: `preventUnmountOnClose()` and the `unmount()` action need each hold to name its change.
 18. `pc-18` **closes the preview card when the `close` method is called** (model; shared root-56)
     `brnHoverCard`'s `api.close()` is the popover's. Browser half: popover trace conformance-13.
 
@@ -215,22 +215,22 @@ Called from PreviewCardRoot.test.tsx with hover triggers and no popup role, so t
 12. `pc-71` **is called when the `close` action is called while open** (model; shared conformance-13)
 13. `pc-72` **cancels a pending hover open when the `close` action is called** (model; shared root-82)
 14. `pc-73` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+    Waits for change ids in the popover model, which `preventUnmountOnClose()` needs.
 15. `pc-74` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+    Waits for change ids in the popover model, which `preventUnmountOnClose()` needs.
 16. `pc-75` **is not called when the pointer leaves the trigger before the hover delay ends** (browser; covered)
     brain: "does not open when the pointer leaves before the delay is over".
 17. `pc-76` **opens once the hover delay ends without a `close` action** (browser; covered)
     brain: "opens after the delay when the pointer rests on the trigger, and not before".
 18. `pc-77` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+    Waits for change ids in the popover model, which `preventUnmountOnClose()` needs.
 19. `pc-78` **keeps a controlled popup from finishing its close when it prevents unmounting after an await** (browser; missing feature)
-    Three variants. Needs `preventUnmountOnClose()`.
+    Three variants. Waits for change ids in the popover model, which `preventUnmountOnClose()` needs.
 20. `pc-79` **onOpenChangeComplete is not called on mount when closed** (model; shared conformance-24)
 21. `pc-80` **onOpenChangeComplete is called on open when there is no enter animation** (model; shared conformance-25)
 22. `pc-81` **onOpenChangeComplete is called on close when there is no exit animation** (model; shared conformance-26)
 23. `pc-82` **onOpenChangeComplete is not called on close when onOpenChange prevents unmounting after an await** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+    Waits for change ids in the popover model, which `preventUnmountOnClose()` needs.
 24. `pc-83` **onOpenChangeComplete is called on open once the enter animation finishes** (browser; shared conformance-28)
 25. `pc-84` **onOpenChangeComplete is called on close once the exit animation finishes** (browser; shared conformance-29)
 26. `pc-85` **removes the popup when there is no exit animation defined** (browser; covered)
