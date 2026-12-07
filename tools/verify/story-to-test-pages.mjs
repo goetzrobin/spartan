@@ -15,6 +15,7 @@ const PAGES_DIR = 'apps/app/src/test-pages/pages/test';
 const SHARED_FROM_INDEX = '../../../app/shared/test';
 const SHARED_FROM_PAGE = `../${SHARED_FROM_INDEX}`;
 const EXPLORER_MANIFEST = 'apps/app/src/test-pages/test-explorer-manifest.ts';
+const EXPLORER_DETAILS = 'apps/app/src/test-pages/test-explorer-details.ts';
 const DOCS_PAGES_DIR = 'apps/app/src/app/pages/(components)/components';
 const REPORT = 'apps/ui-e2e/story-report.json';
 const MANIFEST = 'apps/ui-e2e/test-pages.json';
@@ -193,11 +194,15 @@ function buildIndexPage() {
 }
 
 /**
- * The test explorer's view of the pages: components with their stories, the `-next` overlays first,
- * each with its docs page and its parity inventory when it has them.
+ * The test explorer's view of the pages, in two parts. `manifest` is what its story list needs and
+ * loads with it: components with their stories' ids, names, routes and arg keys, the `-next`
+ * overlays first, each with its docs page and its parity inventory when it has them. `details` is
+ * loaded when a story is chosen: each story's doc comment, notes and arg defaults, by
+ * `<component>/<story>`, for the stories that have any.
  */
 export function explorerManifest(pages, { inventories = {}, docs = () => null } = {}) {
 	const components = new Map();
+	const details = {};
 	for (const page of pages) {
 		const [id, story] = page.id.split('--');
 		if (!components.has(id)) {
@@ -217,20 +222,24 @@ export function explorerManifest(pages, { inventories = {}, docs = () => null } 
 			story: {
 				id: story,
 				name: startCase(page.story),
-				route: page.route,
-				description: page.description ?? null,
-				notes: page.notes ?? null,
-				args: Object.entries(page.argDefaults ?? {}).map(([key, value]) => ({ key, value })),
+				args: Object.keys(page.argDefaults ?? {}),
 			},
 		});
+		const args = Object.entries(page.argDefaults ?? {}).map(([key, value]) => ({ key, value }));
+		if (page.description || page.notes || args.length > 0) {
+			details[`${id}/${story}`] = { description: page.description ?? null, notes: page.notes ?? null, args };
+		}
 	}
 	const order = (component) => (component.group === 'next' ? 0 : 1);
 	const sorted = [...components.values()].sort((a, b) => order(a) - order(b) || a.id.localeCompare(b.id));
 	return {
-		components: sorted.map((component) => ({
-			...component,
-			stories: component.stories.sort((a, b) => a.order - b.order).map((entry) => entry.story),
-		})),
+		manifest: {
+			components: sorted.map((component) => ({
+				...component,
+				stories: component.stories.sort((a, b) => a.order - b.order).map((entry) => entry.story),
+			})),
+		},
+		details: Object.fromEntries(Object.entries(details).sort(([a], [b]) => a.localeCompare(b))),
 	};
 }
 
@@ -239,18 +248,28 @@ function testPage({ id, route, source, story, args }) {
 	return { id, route, source, story, args };
 }
 
-function buildExplorerManifest(pages) {
+function buildExplorerFiles(pages) {
 	const docs = (name) =>
 		existsSync(path.join(ROOT, DOCS_PAGES_DIR, `(${name})`, `${name}.page.ts`)) ? `/components/${name}` : null;
-	const manifest = explorerManifest(pages, { inventories: discoverComponents(ROOT), docs });
-	return [
-		`${MARKER} from ${MANIFEST}`,
-		'// Do not edit. Re-run the tool.',
-		`import type { ExplorerManifest } from '../app/shared/test/explorer/explorer-manifest';`,
-		'',
-		`export const TEST_EXPLORER_MANIFEST: ExplorerManifest = ${JSON.stringify(manifest)};`,
-		'',
-	].join('\n');
+	const { manifest, details } = explorerManifest(pages, { inventories: discoverComponents(ROOT), docs });
+	const header = [`${MARKER} from ${MANIFEST}`, '// Do not edit. Re-run the tool.'];
+	return {
+		manifest: [
+			...header,
+			`import type { ExplorerManifest } from '../app/shared/test/explorer/explorer-manifest';`,
+			'',
+			`export const TEST_EXPLORER_MANIFEST: ExplorerManifest = ${JSON.stringify(manifest)};`,
+			'',
+		].join('\n'),
+		details: [
+			...header,
+			'// The explorer loads this file only when a story is chosen.',
+			`import type { ExplorerDetails } from '../app/shared/test/explorer/explorer-manifest';`,
+			'',
+			`export const TEST_EXPLORER_DETAILS: ExplorerDetails = ${JSON.stringify(details)};`,
+			'',
+		].join('\n'),
+	};
 }
 
 async function format(file, content) {
@@ -400,7 +419,9 @@ async function main() {
 				},
 			).pages,
 	);
-	writes.set(EXPLORER_MANIFEST, await format(EXPLORER_MANIFEST, buildExplorerManifest(explorerPages)));
+	const explorer = buildExplorerFiles(explorerPages);
+	writes.set(EXPLORER_MANIFEST, await format(EXPLORER_MANIFEST, explorer.manifest));
+	writes.set(EXPLORER_DETAILS, await format(EXPLORER_DETAILS, explorer.details));
 	writes.set(REPORT, await format(REPORT, JSON.stringify(report)));
 	writes.set(MANIFEST, await format(MANIFEST, JSON.stringify(manifest)));
 

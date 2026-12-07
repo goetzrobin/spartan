@@ -1,12 +1,11 @@
 import { Dir } from '@angular/cdk/bidi';
 import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal, ViewEncapsulation } from '@angular/core';
-import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
 import { ExplorerInspector } from './explorer-inspector';
 import { ExplorerMain } from './explorer-main';
 import { ExplorerNavigation } from './explorer-navigation';
 import { ExplorerPalette } from './explorer-palette';
 import { ExplorerRail } from './explorer-rail';
-import type { ExplorerPanel } from './explorer-state';
+import { ExplorerSheets } from './explorer-sheets';
 import { ExplorerStatusBar } from './explorer-status-bar';
 import { ExplorerStore } from './explorer-store';
 
@@ -21,12 +20,12 @@ import { ExplorerStore } from './explorer-store';
 	selector: 'spartan-test-explorer',
 	imports: [
 		Dir,
-		HlmDialogImports,
 		ExplorerInspector,
 		ExplorerMain,
 		ExplorerNavigation,
 		ExplorerPalette,
 		ExplorerRail,
+		ExplorerSheets,
 		ExplorerStatusBar,
 	],
 	encapsulation: ViewEncapsulation.None,
@@ -60,31 +59,15 @@ import { ExplorerStore } from './explorer-store';
 			</div>
 			<spartan-explorer-status-bar />
 
+			<!-- The drawers and the palette load once the shell is idle, or at once when they are opened. -->
 			@if (_store.narrow()) {
-				<hlm-dialog [open]="_store.state().sheet === 'navigation'" (openChange)="_sheet('navigation', $event)">
-					<hlm-dialog-content
-						class="top-0 left-0 h-svh w-72 max-w-[85vw] translate-x-0 translate-y-0 gap-0 rounded-none p-0 sm:max-w-[85vw] rtl:translate-x-0"
-						data-explorer="navigation-sheet"
-						[showCloseButton]="false"
-						*hlmDialogPortal
-					>
-						<h2 hlmDialogTitle class="sr-only">Stories</h2>
-						<spartan-explorer-navigation class="h-full" />
-					</hlm-dialog-content>
-				</hlm-dialog>
-				<hlm-dialog [open]="_store.state().sheet === 'inspector'" (openChange)="_sheet('inspector', $event)">
-					<hlm-dialog-content
-						class="top-0 right-0 left-auto h-svh w-80 max-w-[90vw] translate-x-0 translate-y-0 gap-0 rounded-none p-0 sm:max-w-[90vw] rtl:translate-x-0"
-						data-explorer="inspector-sheet"
-						*hlmDialogPortal
-					>
-						<h2 hlmDialogTitle class="sr-only">Controls</h2>
-						<spartan-explorer-inspector class="h-full" />
-					</hlm-dialog-content>
-				</hlm-dialog>
+				@defer (when _store.state().sheet !== null; prefetch on idle) {
+					<spartan-explorer-sheets />
+				}
 			}
-
-			<spartan-explorer-palette />
+			@defer (when _store.state().palette; prefetch on idle) {
+				<spartan-explorer-palette />
+			}
 		</div>
 	`,
 })
@@ -100,9 +83,5 @@ export class SpartanTestExplorer {
 		if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
 		event.preventDefault();
 		this._store.dispatch({ type: 'palette-open-changed', open: !this._store.state().palette });
-	}
-
-	protected _sheet(panel: ExplorerPanel, open: boolean): void {
-		this._store.dispatch({ type: 'sheet-open-changed', panel, open });
 	}
 }

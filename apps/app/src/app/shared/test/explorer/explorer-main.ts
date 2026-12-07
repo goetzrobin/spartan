@@ -104,14 +104,25 @@ import { ExplorerTraces } from './explorer-traces';
 			@switch (selection.kind) {
 				@case ('story') {
 					<div hlmTabsContent="preview" class="min-h-0 flex-1">
-						<spartan-explorer-preview class="h-full" />
+						<!-- The iframe starts a second app; it waits until the shell is idle, so it never delays it. -->
+						@defer (on idle) {
+							<spartan-explorer-preview class="h-full" />
+						} @placeholder {
+							<div class="bg-muted/40 h-full" data-explorer="preview-placeholder"></div>
+						}
 					</div>
 					<div hlmTabsContent="notes" class="min-h-0 flex-1 overflow-auto">
-						<spartan-explorer-notes [component]="selection.component" [story]="selection.story" />
+						@if (_store.state().tab === 'notes') {
+							@defer (on immediate) {
+								<spartan-explorer-notes [component]="selection.component" [story]="selection.story" />
+							}
+						}
 					</div>
 					<div hlmTabsContent="traces" class="min-h-0 flex-1 overflow-hidden">
 						@if (_store.state().tab === 'traces' && selection.component.parity; as inventory) {
-							<spartan-explorer-traces class="h-full" [inventory]="inventory" />
+							@defer (on immediate) {
+								<spartan-explorer-traces class="h-full" [inventory]="inventory" />
+							}
 						}
 					</div>
 				}

@@ -4,8 +4,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { ThemeService } from '../../theme.service';
-import type { ExplorerComponent, ExplorerManifest, ExplorerStory } from './explorer-manifest';
-import { loadExplorerParity } from './explorer-parity';
+import { loadExplorerDetails } from './explorer-details';
+import {
+	EXPLORER_NO_DETAILS,
+	type ExplorerComponent,
+	type ExplorerManifest,
+	type ExplorerStory,
+} from './explorer-manifest';
 import {
 	explorerPreviewSrc,
 	explorerSelection,
@@ -73,8 +78,15 @@ export class ExplorerStore {
 	public readonly nextComponents = computed(() => this.filtered().filter((component) => component.group === 'next'));
 	public readonly otherComponents = computed(() => this.filtered().filter((component) => component.group === 'other'));
 
-	/** The parity traces of every inventory, from the module the build generates. */
-	public readonly parity = resource({ loader: () => loadExplorerParity() });
+	private readonly _details = resource({
+		params: () => {
+			const selection = this.selection();
+			return selection.kind === 'story' ? explorerStoryPath(selection.component, selection.story) : undefined;
+		},
+		loader: ({ params }) => loadExplorerDetails(params),
+	});
+	/** The selected story's notes, doc comment and arg defaults, once their chunk has loaded. */
+	public readonly details = computed(() => (this._details.hasValue() ? this._details.value() : EXPLORER_NO_DETAILS));
 
 	public readonly log = computed(() => explorerVisibleLog(this._state()));
 	public readonly changes = computed(() => explorerOpenChanges(this._state().log));

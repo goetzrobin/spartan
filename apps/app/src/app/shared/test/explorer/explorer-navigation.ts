@@ -3,33 +3,17 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight, lucideFlaskConical } from '@ng-icons/lucide';
-import { createBrnHoverCardHandle } from '@spartan-ng/brain/hover-card-next';
 import { HlmBadge } from '@spartan-ng/helm/badge';
-import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
-import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card-next';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-import type { ExplorerComponent, ExplorerStory } from './explorer-manifest';
+import type { ExplorerComponent } from './explorer-manifest';
 import { explorerStoryPath } from './explorer-selection';
 import { explorerExpanded } from './explorer-state';
 import { ExplorerStore } from './explorer-store';
 
-interface StoryPreview {
-	readonly component: ExplorerComponent;
-	readonly story: ExplorerStory;
-}
-
 /** The story list: a filter, the new overlays, then every other component, each a collapsible list. */
 @Component({
 	selector: 'spartan-explorer-navigation',
-	imports: [
-		NgIcon,
-		NgTemplateOutlet,
-		RouterLink,
-		HlmBadge,
-		HlmSidebarImports,
-		HlmCollapsibleImports,
-		HlmHoverCardImports,
-	],
+	imports: [NgIcon, NgTemplateOutlet, RouterLink, HlmBadge, HlmSidebarImports],
 	providers: [provideIcons({ lucideChevronRight, lucideFlaskConical })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { class: 'flex min-h-0 flex-col' },
@@ -81,70 +65,53 @@ interface StoryPreview {
 		</hlm-sidebar>
 
 		<ng-template #item let-component>
+			@let expanded = _expanded(component);
 			<li hlmSidebarMenuItem [attr.data-component]="component.id">
-				<hlm-collapsible [expanded]="_expanded(component)" (expandedChange)="_toggle(component)">
-					<button hlmCollapsibleTrigger hlmSidebarMenuButton class="group/component">
-						<ng-icon
-							name="lucideChevronRight"
-							class="text-muted-foreground transition-transform group-data-[state=open]/component:rotate-90 rtl:rotate-180 rtl:group-data-[state=open]/component:rotate-90"
-						/>
-						<span>{{ component.title }}</span>
-					</button>
-					<span hlmSidebarMenuBadge class="font-mono tabular-nums">{{ component.stories.length }}</span>
-					<hlm-collapsible-content>
-						<ul hlmSidebarMenuSub>
-							@for (story of component.stories; track story.id) {
-								<li hlmSidebarMenuSubItem>
-									<a
-										hlmSidebarMenuSubButton
-										routerLink="/test"
-										[queryParams]="{ story: _path(component, story) }"
-										[isActive]="_store.story() === story"
-										[attr.aria-current]="_store.story() === story ? 'page' : null"
-										[attr.data-story]="_path(component, story)"
-										hlmHoverCardTrigger
-										[handle]="_previews"
-										[payload]="{ component, story }"
-										delay="700"
-										(click)="_store.dispatch({ type: 'story-chosen' })"
-									>
-										<span>{{ story.name }}</span>
-									</a>
-								</li>
-							}
-						</ul>
-					</hlm-collapsible-content>
-				</hlm-collapsible>
+				<!--
+					A plain disclosure, not hlm-collapsible: each collapsible measures its content with a forced
+					layout on init, which for every component took seconds on a slow machine. A closed
+					component's stories are not rendered at all.
+				-->
+				<button
+					hlmSidebarMenuButton
+					class="group/component"
+					[attr.aria-expanded]="expanded"
+					[attr.aria-controls]="'stories-' + component.id"
+					[attr.data-state]="expanded ? 'open' : 'closed'"
+					(click)="_toggle(component)"
+				>
+					<ng-icon
+						name="lucideChevronRight"
+						class="text-muted-foreground transition-transform group-data-[state=open]/component:rotate-90 rtl:rotate-180 rtl:group-data-[state=open]/component:rotate-90"
+					/>
+					<span>{{ component.title }}</span>
+				</button>
+				<span hlmSidebarMenuBadge class="font-mono tabular-nums">{{ component.stories.length }}</span>
+				@if (expanded) {
+					<ul hlmSidebarMenuSub [id]="'stories-' + component.id">
+						@for (story of component.stories; track story.id) {
+							<li hlmSidebarMenuSubItem>
+								<a
+									hlmSidebarMenuSubButton
+									routerLink="/test"
+									[queryParams]="{ story: _path(component, story) }"
+									[isActive]="_store.story() === story"
+									[attr.aria-current]="_store.story() === story ? 'page' : null"
+									[attr.data-story]="_path(component, story)"
+									(click)="_store.dispatch({ type: 'story-chosen' })"
+								>
+									<span>{{ story.name }}</span>
+								</a>
+							</li>
+						}
+					</ul>
+				}
 			</li>
 		</ng-template>
-
-		<hlm-hover-card side="right" align="start" [sideOffset]="12" [handle]="_previews">
-			<hlm-hover-card-content class="w-80" *hlmHoverCardPortal="let preview; handle: _previews">
-				@if (preview.payload; as shown) {
-					<div class="flex flex-col gap-2">
-						<div class="flex items-baseline justify-between gap-2">
-							<h4 class="text-sm font-semibold">{{ shown.story.name }}</h4>
-							<span class="text-muted-foreground truncate font-mono text-[10px]">{{ shown.component.id }}</span>
-						</div>
-						@if (shown.story.description) {
-							<p class="text-muted-foreground text-xs">{{ shown.story.description }}</p>
-						}
-						@if (shown.story.notes; as notes) {
-							<p class="text-xs">
-								<span class="font-medium">Try:</span>
-								{{ notes.try }}
-							</p>
-						}
-						<code class="bg-muted rounded px-1.5 py-0.5 font-mono text-[10px]">{{ shown.story.route }}</code>
-					</div>
-				}
-			</hlm-hover-card-content>
-		</hlm-hover-card>
 	`,
 })
 export class ExplorerNavigation {
 	protected readonly _store = inject(ExplorerStore);
-	protected readonly _previews = createBrnHoverCardHandle<StoryPreview>();
 	protected readonly _storyCount = this._store.manifest.components.reduce((sum, c) => sum + c.stories.length, 0);
 	protected readonly _path = explorerStoryPath;
 

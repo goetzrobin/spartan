@@ -1,6 +1,7 @@
 /**
  * What `tools/verify/story-to-test-pages.mjs` writes into `src/test-pages/test-explorer-manifest.ts`:
- * every test page, grouped by component, with the notes and args its story declares.
+ * every test page, grouped by component, with only what the story list needs. The notes, doc
+ * comments and arg defaults are in `ExplorerDetails`, loaded on demand.
  */
 export interface ExplorerManifest {
 	readonly components: readonly ExplorerComponent[];
@@ -27,11 +28,21 @@ export interface ExplorerStory {
 	readonly id: string;
 	/** The story's export name in words. */
 	readonly name: string;
-	readonly route: string;
+	/** The keys the page takes from `?args=key:value;...` (see `applyTestArgs`). */
+	readonly args: readonly string[];
+}
+
+/**
+ * What `src/test-pages/test-explorer-details.ts` holds, loaded only once a story is chosen: the
+ * details of each story that has any, by `<component>/<story>`.
+ */
+export type ExplorerDetails = Readonly<Record<string, ExplorerStoryDetails>>;
+
+export interface ExplorerStoryDetails {
 	/** The story's doc comment. */
 	readonly description: string | null;
 	readonly notes: ExplorerNotes | null;
-	/** Inputs the page takes from `?args=key:value;...` (see `applyTestArgs`), with the story's default as source text. */
+	/** The story's default for each arg, as source text. */
 	readonly args: readonly ExplorerArg[];
 }
 
@@ -44,3 +55,6 @@ export interface ExplorerArg {
 	readonly key: string;
 	readonly value: string;
 }
+
+/** A story with no doc comment, notes or args. */
+export const EXPLORER_NO_DETAILS: ExplorerStoryDetails = { description: null, notes: null, args: [] };

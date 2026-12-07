@@ -36,14 +36,15 @@ const SCOPES: readonly ExplorerLogScope[] = ['changes', 'all'];
 		<hlm-sidebar collapsible="none" class="h-full w-full min-w-0">
 			<hlm-sidebar-content class="gap-0">
 				@if (_store.story(); as story) {
+					@let details = _store.details();
 					<hlm-sidebar-group class="border-b">
 						<div hlmSidebarGroupLabel>What to try</div>
 						<div class="flex flex-col gap-2 px-2 pb-1 text-sm" data-explorer="try">
-							@if (story.notes; as notes) {
+							@if (details.notes; as notes) {
 								<p>{{ notes.try }}</p>
 								<p class="text-muted-foreground text-xs">{{ notes.expect }}</p>
 							} @else {
-								<p class="text-muted-foreground">{{ story.description ?? 'No notes for this story yet.' }}</p>
+								<p class="text-muted-foreground">{{ details.description ?? 'No notes for this story yet.' }}</p>
 							}
 						</div>
 					</hlm-sidebar-group>
@@ -110,17 +111,17 @@ const SCOPES: readonly ExplorerLogScope[] = ['changes', 'all'];
 					@if (story.args.length > 0) {
 						<hlm-sidebar-group class="gap-2 border-b">
 							<div hlmSidebarGroupLabel>Args</div>
-							@for (arg of story.args; track arg.key) {
+							@for (key of story.args; track key) {
 								<div class="grid grid-cols-[5rem_1fr] items-center gap-2 px-2">
-									<label hlmLabel class="font-mono text-xs" [for]="'arg-' + arg.key">{{ arg.key }}</label>
+									<label hlmLabel class="font-mono text-xs" [for]="'arg-' + key">{{ key }}</label>
 									<input
 										hlmInput
 										class="h-8 font-mono text-xs"
-										[id]="'arg-' + arg.key"
-										[attr.data-arg]="arg.key"
-										[placeholder]="_default(arg)"
-										[value]="_value(arg.key)"
-										(change)="_arg(arg.key, $event)"
+										[id]="'arg-' + key"
+										[attr.data-arg]="key"
+										[placeholder]="_default(details.args, key)"
+										[value]="_value(key)"
+										(change)="_arg(key, $event)"
 									/>
 								</div>
 							}
@@ -175,8 +176,9 @@ export class ExplorerInspector {
 		return selection.kind === 'story' ? (selection.args[key] ?? '') : '';
 	}
 
-	protected _default(arg: ExplorerArg): string {
-		return arg.value.replace(/^'(.*)'$/, '$1');
+	protected _default(args: readonly ExplorerArg[], key: string): string {
+		const value = args.find((arg) => arg.key === key)?.value ?? '';
+		return value.replace(/^'(.*)'$/, '$1');
 	}
 
 	protected _arg(key: string, event: Event): void {

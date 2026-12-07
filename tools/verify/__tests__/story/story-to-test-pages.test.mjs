@@ -384,7 +384,7 @@ describe('buildTestPages', () => {
 });
 
 describe('explorerManifest', () => {
-	it('carries the doc comment, the notes and the arg defaults of each story, new overlays first', () => {
+	it('lists the stories with their arg keys, new overlays first, and keeps the details apart', () => {
 		const next = buildTestPages(
 			'stories/popover-next.stories.ts',
 			story(
@@ -401,7 +401,7 @@ describe('explorerManifest', () => {
 			'stories/alert-dialog.stories.ts',
 			story(`export const Default: Story = { render: () => ({ template: \`<button hlmBtn>Go</button>\` }) };`),
 		);
-		const manifest = explorerManifest([...other.pages, ...next.pages], {
+		const { manifest, details } = explorerManifest([...other.pages, ...next.pages], {
 			inventories: { popover: { specs: ['apps/ui-e2e/src/popover-next'] } },
 			docs: (name) => (name === 'popover' ? '/components/popover' : null),
 		});
@@ -415,14 +415,14 @@ describe('explorerManifest', () => {
 		);
 		const [first, second] = manifest.components[0].stories;
 		assert.deepEqual([first.id, second.id], ['default', 'another'], 'stories keep the order of the file');
-		assert.deepEqual(first, {
-			id: 'default',
-			name: 'Default',
-			route: '/test/popover-next/default',
-			description: 'Opens on press.',
-			notes: { try: 'Press Open.', expect: 'It opens.' },
-			args: [{ key: 'side', value: "'top'" }],
+		assert.deepEqual(first, { id: 'default', name: 'Default', args: ['side'] });
+		assert.deepEqual(second, { id: 'another', name: 'Another', args: [] });
+		assert.deepEqual(details, {
+			'popover-next/default': {
+				description: 'Opens on press.',
+				notes: { try: 'Press Open.', expect: 'It opens.' },
+				args: [{ key: 'side', value: "'top'" }],
+			},
 		});
-		assert.equal(second.notes, null);
 	});
 });

@@ -5,7 +5,7 @@ import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { NgScrollbarModule } from 'ngx-scrollbar';
-import { filterExplorerTraces } from './explorer-parity';
+import { filterExplorerTraces, injectExplorerParity } from './explorer-parity';
 import type { ExplorerTraceFilter } from './explorer-state';
 import { ExplorerStore } from './explorer-store';
 
@@ -70,7 +70,7 @@ import { ExplorerStore } from './explorer-store';
 			</ng-scrollbar>
 		} @else {
 			<div class="text-muted-foreground flex flex-1 items-center justify-center gap-2 text-sm">
-				@if (_store.parity.isLoading()) {
+				@if (_parity.isLoading()) {
 					<hlm-spinner class="size-4" />
 					Loading the traces…
 				} @else {
@@ -82,10 +82,11 @@ import { ExplorerStore } from './explorer-store';
 })
 export class ExplorerTraces {
 	protected readonly _store = inject(ExplorerStore);
+	protected readonly _parity = injectExplorerParity();
 	public readonly inventory = input.required<string>();
 
 	protected readonly _inventory = computed(() => {
-		const parity = this._store.parity.hasValue() ? this._store.parity.value() : null;
+		const parity = this._parity.hasValue() ? this._parity.value() : null;
 		return parity === null ? null : (parity[this.inventory()] ?? null);
 	});
 	protected readonly _percent = computed(() => {

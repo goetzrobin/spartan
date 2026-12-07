@@ -18,10 +18,7 @@ function component(id: string, title: string, stories: string[], group: 'next' |
 		stories: stories.map((story) => ({
 			id: story,
 			name: story,
-			route: `/test/${id}/${story}`,
-			description: null,
-			notes: null,
-			args: [{ key: 'side', value: "'top'" }],
+			args: ['side'],
 		})),
 	};
 }

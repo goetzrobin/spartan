@@ -35,6 +35,25 @@ test.describe('the test explorer at /test', () => {
 		expect(ids.length).toBeGreaterThan(NEW_OVERLAYS.length);
 	});
 
+	test('first load stays small: only the new overlays list their stories, nothing waits on a click', async ({
+		page,
+	}) => {
+		await openExplorer(page);
+		const navigation = page.locator('spartan-explorer-navigation');
+
+		const expanded = navigation.locator('li[data-component]:has(> ul)');
+		await expect(expanded).toHaveCount(NEW_OVERLAYS.length);
+		const links = await navigation
+			.locator('a[data-story]')
+			.evaluateAll((items) => items.map((item) => item.getAttribute('data-story')?.split('/')[0]));
+		expect(new Set(links)).toEqual(new Set(NEW_OVERLAYS));
+		// A budget, not a timing: the sidebar renders about 720 elements; a closed component's stories
+		// or a hover card per link would push it well past this.
+		expect(await navigation.locator('*').count()).toBeLessThan(1000);
+		await expect(page.locator('[data-explorer=palette]')).toHaveCount(0);
+		await expect(page.locator('iframe')).toHaveCount(0);
+	});
+
 	test('choosing a story loads its test page in the iframe and puts it in the URL', async ({ page }) => {
 		await openExplorer(page);
 

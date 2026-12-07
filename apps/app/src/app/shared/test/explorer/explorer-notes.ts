@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleCheck, lucideExternalLink, lucideMousePointerClick } from '@ng-icons/lucide';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
 import type { ExplorerComponent, ExplorerStory } from './explorer-manifest';
+import { explorerStoryRoute } from './explorer-selection';
+import { ExplorerStore } from './explorer-store';
 
 const SOURCE = 'https://github.com/spartan-ng/spartan/blob/main';
 
@@ -21,12 +23,12 @@ const SOURCE = 'https://github.com/spartan-ng/spartan/blob/main';
 					<h2 class="text-lg font-semibold tracking-tight">{{ story().name }}</h2>
 					<span hlmBadge variant="secondary" class="font-mono">{{ component().id }}</span>
 				</div>
-				@if (story().description; as description) {
+				@if (_details().description; as description) {
 					<p class="text-muted-foreground text-sm">{{ description }}</p>
 				}
 			</header>
 
-			@if (story().notes; as notes) {
+			@if (_details().notes; as notes) {
 				<section class="grid gap-3 sm:grid-cols-2">
 					<div class="bg-card flex flex-col gap-2 rounded-xl border p-4">
 						<h3 class="flex items-center gap-2 text-sm font-medium">
@@ -58,7 +60,7 @@ const SOURCE = 'https://github.com/spartan-ng/spartan/blob/main';
 			<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
 				<dt class="text-muted-foreground">Page</dt>
 				<dd>
-					<code class="font-mono text-xs">{{ story().route }}</code>
+					<code class="font-mono text-xs">{{ _route() }}</code>
 				</dd>
 				<dt class="text-muted-foreground">Story</dt>
 				<dd>
@@ -98,6 +100,8 @@ export class ExplorerNotes {
 	public readonly component = input.required<ExplorerComponent>();
 	public readonly story = input.required<ExplorerStory>();
 
+	protected readonly _details = inject(ExplorerStore).details;
+	protected readonly _route = computed(() => explorerStoryRoute(this.component(), this.story()));
 	protected readonly _storyFile = computed(() => this.component().source);
 	protected readonly _storyUrl = computed(() => `${SOURCE}/${this._storyFile()}`);
 	protected readonly _specUrl = computed(

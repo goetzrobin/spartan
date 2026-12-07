@@ -37,10 +37,15 @@ export function explorerStoryPath(component: ExplorerComponent, story: ExplorerS
 	return `${component.id}/${story.id}`;
 }
 
+/** The story's test page: `/test/<component>/<story>`. */
+export function explorerStoryRoute(component: ExplorerComponent, story: ExplorerStory): string {
+	return `/test/${explorerStoryPath(component, story)}`;
+}
+
 /** The args the URL sets that the story takes, in the `key:value;...` form `applyTestArgs` reads. */
 export function parseExplorerArgs(story: ExplorerStory, raw: string | null): Readonly<Record<string, string>> {
 	if (raw === null || raw === '') return {};
-	const keys = story.args.map((arg) => arg.key);
+	const keys = story.args;
 	const entries = raw
 		.split(';')
 		.map((pair) => [pair.slice(0, pair.indexOf(':')), pair.slice(pair.indexOf(':') + 1)] as const)
@@ -59,7 +64,7 @@ export function explorerPreviewSrc(selection: ExplorerSelection): string | null 
 	const query = new URLSearchParams({ [EXPLORER_EMBED_FLAG]: '1' });
 	const args = formatExplorerArgs(selection.args);
 	if (args !== null) query.set('args', args);
-	return `${selection.story.route}?${query.toString()}`;
+	return `${explorerStoryRoute(selection.component, selection.story)}?${query.toString()}`;
 }
 
 /** Whether every word of `search` occurs in `text`, ignoring case, so word order does not matter. */
@@ -81,7 +86,7 @@ export function filterExplorerComponents(
 		const own = `${component.id} ${component.title}`;
 		if (explorerTextMatches(own, filter)) return [component];
 		const stories = component.stories.filter((story) =>
-			explorerTextMatches(`${own} ${story.id} ${story.name} ${story.description ?? ''}`, filter),
+			explorerTextMatches(`${own} ${story.id} ${story.name}`, filter),
 		);
 		return stories.length === 0 ? [] : [{ ...component, stories }];
 	});
