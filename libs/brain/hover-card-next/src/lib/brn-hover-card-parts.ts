@@ -1,4 +1,4 @@
-import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
+import { Directive, ElementRef, type OnDestroy, type Signal, computed, inject, input, signal } from '@angular/core';
 import {
 	BrnPopover,
 	BrnPopoverArrow,
@@ -6,6 +6,7 @@ import {
 	brnPopoverInstant,
 	brnPopoverPresent,
 } from '@spartan-ng/brain/popover-next';
+import type { BrnHoverCardSize } from './model/brn-hover-card-viewport';
 
 function injectHoverCard(part: string): BrnPopover {
 	const popover = inject(BrnPopover, { optional: true });
@@ -24,6 +25,10 @@ function injectHoverCard(part: string): BrnPopover {
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
 		'[attr.data-instant]': '_instant()',
+		'[style.--popup-width.px]': '_size()?.width ?? null',
+		'[style.--popup-height.px]': '_size()?.height ?? null',
+		'[style.--positioner-width.px]': '_size()?.width ?? null',
+		'[style.--positioner-height.px]': '_size()?.height ?? null',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
 		'(focusout)': 'onFocusOut($event)',
@@ -38,10 +43,23 @@ export class BrnHoverCardContent implements OnDestroy {
 		this.id,
 	);
 
+	private readonly _measured = signal<Signal<BrnHoverCardSize | undefined> | null>(null);
+	protected readonly _size = computed(() => this._measured()?.() ?? null);
+
 	private _hovered = false;
 
 	ngOnDestroy(): void {
 		this._unregister();
+	}
+
+	public measure(size: Signal<BrnHoverCardSize | undefined>): () => void {
+		if (this._measured() !== null) {
+			throw new Error('BrnHoverCard: brnHoverCardContent holds one brnHoverCardViewport, found a second one.');
+		}
+		this._measured.set(size);
+		return () => {
+			this._measured.set(null);
+		};
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
