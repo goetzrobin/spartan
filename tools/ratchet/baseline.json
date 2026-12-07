@@ -227,6 +227,50 @@
 			"navigation-menu-next": 1,
 			"popover-next": 1,
 			"tooltip-next": 0
+		},
+		"@nx/workspace-overlay-no-effect": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 0,
+			"menubar-next": 0,
+			"navigation-menu-next": 0,
+			"popover-next": 1,
+			"tooltip-next": 0
+		},
+		"@nx/workspace-overlay-no-linked-signal": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 0,
+			"menubar-next": 0,
+			"navigation-menu-next": 0,
+			"popover-next": 0,
+			"tooltip-next": 0
+		},
+		"@nx/workspace-overlay-no-signal-fields": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 3,
+			"hover-card-next": 2,
+			"menu-next": 10,
+			"menubar-next": 3,
+			"navigation-menu-next": 4,
+			"popover-next": 18,
+			"tooltip-next": 3
+		},
+		"@nx/workspace-overlay-branded-units": {
+			"alert-dialog-next": 0,
+			"context-menu-next": 0,
+			"dialog-next": 0,
+			"hover-card-next": 0,
+			"menu-next": 0,
+			"menubar-next": 0,
+			"navigation-menu-next": 0,
+			"popover-next": 4,
+			"tooltip-next": 0
 		}
 	}
 }

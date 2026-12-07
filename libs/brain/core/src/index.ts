@@ -1,5 +1,6 @@
 export * from './helpers/brn-class-value';
 export * from './helpers/brn-classes';
+export * from './helpers/brn-units';
 export * from './helpers/computed-previous';
 export * from './helpers/create-hover-observable';
 export * from './helpers/create-injection-token';

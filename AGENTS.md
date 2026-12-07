@@ -71,6 +71,16 @@ it; `.agents/skills/overlay-component/SKILL.md` is the order of work.
 - Events must be true. Send an event only from the directive that observed it, only to its own
   popover (`this._popover.send(...)`), and never an event the engine observes itself (`focus-out`,
   `escape-key`, `outside-press`, `timer-elapsed`, `unmount`, `open-input`, ...).
+- No hidden state in signals or effects. `linkedSignal` (it recomputes only when read and keeps a
+  stale value), writable `signal()` class fields outside `model/` (mutable state, the same as a
+  mutable field) and `effect` / `afterRenderEffect` (a parent signal replayed as sends by child
+  effects is a hidden command channel) are counted per component as `overlay-no-linked-signal`,
+  `overlay-no-signal-fields` and `overlay-no-effect`.
+- Durations and pixel offsets are branded. `BrnMs` and `BrnPx` live in `@spartan-ng/brain/core`;
+  build them only with `brnMs(n)` (finite, `>= 0`) and `brnPx(n)` (finite), which throw a
+  `RangeError` otherwise. `overlay-branded-units` counts model type properties named `*Delay`,
+  `*Timeout`, `*Duration`, `*Offset`, `*Ms` or `*Px` (or `delay`, `ms`, ...) that are still a raw
+  `number`; that count only goes down as models adopt the brands.
 - One concept, one definition. Do not spell out a union that `tools/ratchet/shared-vocabulary.json`
   lists (`'mouse' | 'touch' | 'pen'` is `BrnPointerType` from `@spartan-ng/brain/core`); refer to the
   shared type. A concept two components need goes into `libs/brain/core` and into that file in the
