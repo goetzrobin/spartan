@@ -110,7 +110,7 @@ export class HlmNavigationMenuContent {
 	public readonly userClass = input<ClassValue>('', { alias: 'class' });
 	protected readonly _class = computed(() =>
 		hlm(
-			'spartan-navigation-menu-content h-full w-auto **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none',
+			'spartan-navigation-menu-content h-full w-auto transition-[opacity,transform,translate] duration-[0.35s] data-ending-style:opacity-0 data-starting-style:opacity-0 data-ending-style:data-[activation-direction=left]:translate-x-[50%] data-starting-style:data-[activation-direction=left]:translate-x-[-50%] data-ending-style:data-[activation-direction=right]:translate-x-[-50%] data-starting-style:data-[activation-direction=right]:translate-x-[50%] **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none',
 			this.userClass(),
 		),
 	);
@@ -133,14 +133,17 @@ export class HlmNavigationMenuPortal {}
 	hostDirectives: [BrnNavigationMenuPopup],
 	host: { 'data-slot': 'navigation-menu-popup' },
 	template: `
-		<brn-navigation-menu-viewport data-slot="navigation-menu-viewport" class="relative block size-full" />
+		<brn-navigation-menu-viewport
+			data-slot="navigation-menu-viewport"
+			class="relative block w-max max-w-(--available-width)"
+		/>
 	`,
 })
 export class HlmNavigationMenuPopup {
 	constructor() {
 		classes(
 			() =>
-				'spartan-navigation-menu-popup relative z-50 block max-w-(--available-width) origin-(--transform-origin) data-anchor-hidden:invisible data-anchor-hidden:transition-none',
+				'spartan-navigation-menu-popup relative isolate z-50 block h-(--popup-height) w-(--popup-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden transition-[top,left,right,bottom,opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-anchor-hidden:invisible data-anchor-hidden:transition-none data-ending-style:duration-150 data-ending-style:ease-[ease] not-data-[instant=trigger-change]:data-instant:transition-none',
 		);
 	}
 }

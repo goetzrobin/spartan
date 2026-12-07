@@ -79,7 +79,7 @@
 		"primitive": "Navigation menu",
 		"state": "on the engine",
 		"inventory": "navigation-menu",
-		"notes": "No unmount action, no safe-polygon pointer lock and no popup size transition yet (size variables exist)."
+		"notes": "No unmount action, no safe-polygon pointer lock, and a trigger switch swaps the content at once (no exit transition)."
 	},
 	{
 		"step": 8,

@@ -1,0 +1,121 @@
+import type { Page } from '@playwright/test';
+import { expect, gotoStory, test } from '../support';
+
+interface SwitchFrame {
+	left: number;
+	width: number;
+	direction: string | null;
+	old: 'gone' | 'shown' | 'ending';
+	next: number | null;
+}
+
+function recordSwitchFrames(page: Page, ms: number): Promise<void> {
+	return page.evaluate((ms) => {
+		const frames: SwitchFrame[] = [];
+		const record = { frames, done: false };
+		(window as unknown as { __switchFrames: typeof record }).__switchFrames = record;
+		const content = (id: string): HTMLElement | null =>
+			document.getElementById(id)?.closest<HTMLElement>('[data-slot=navigation-menu-content]') ?? null;
+		let switchedAt: number | null = null;
+		const sample = () => {
+			const popup = document.getElementById('popup');
+			const old = content('analytics');
+			const next = content('guide');
+			if (popup !== null) {
+				const box = popup.getBoundingClientRect();
+				frames.push({
+					left: Math.round(box.left),
+					width: Math.round(box.width),
+					direction: popup.getAttribute('data-activation-direction'),
+					old: old === null ? 'gone' : old.hasAttribute('data-ending-style') ? 'ending' : 'shown',
+					next: next === null ? null : Number(getComputedStyle(next).opacity),
+				});
+			}
+			if (next !== null) switchedAt ??= performance.now();
+			if (switchedAt === null || performance.now() - switchedAt < ms) afterPaint(sample);
+			else record.done = true;
+		};
+		const afterPaint = (read: () => void) => requestAnimationFrame(() => setTimeout(read));
+		afterPaint(sample);
+	}, ms);
+}
+
+async function switchFrames(page: Page): Promise<SwitchFrame[]> {
+	type Record = { frames: SwitchFrame[]; done: boolean };
+	await page.waitForFunction(() => (window as unknown as { __switchFrames: Record }).__switchFrames.done);
+	return page.evaluate(() => (window as unknown as { __switchFrames: Record }).__switchFrames.frames);
+}
+
+interface Switch {
+	from: number;
+	to: number;
+	before: SwitchFrame[];
+	after: SwitchFrame[];
+}
+
+async function switchProductsToDocs(page: Page): Promise<Switch> {
+	const popup = page.locator('#popup');
+	await page.locator('#products').hover();
+	await expect(page.locator('#analytics')).toBeVisible();
+	await expect(popup).not.toHaveAttribute('data-starting-style');
+	await expect(popup).toHaveCSS('opacity', '1');
+	await page.waitForTimeout(500);
+	const from = (await popup.boundingBox())?.x ?? NaN;
+	const to = (await page.locator('#docs').boundingBox())?.x ?? NaN;
+
+	await recordSwitchFrames(page, 600);
+	await page.locator('#docs').hover();
+	const frames = await switchFrames(page);
+	test.info().annotations.push({ type: 'frames', description: JSON.stringify(frames) });
+	const switched = frames.findIndex((frame) => frame.next !== null);
+	expect(switched, 'the frames start before the switch').toBeGreaterThan(0);
+	return { from, to, before: frames.slice(0, switched), after: frames.slice(switched) };
+}
+
+test.describe('navigation-menu-next switch animation', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'navigation-menu-next--default');
+	});
+
+	test('switching triggers moves and resizes the popup over several frames instead of jumping', async ({ page }) => {
+		const { from, to, before, after } = await switchProductsToDocs(page);
+		const start = before.at(-1);
+		const end = after.at(-1);
+		expect(start?.left).toBeCloseTo(from, -1);
+		expect(end?.left).toBeCloseTo(to, -1);
+		if (start === undefined || end === undefined) return;
+
+		const lefts = [start, ...after].map((frame) => frame.left);
+		const widths = [start, ...after].map((frame) => frame.width);
+		const step = (values: number[]) =>
+			Math.max(...values.slice(1).map((value, index) => Math.abs(value - (values[index] ?? value))));
+		expect(
+			lefts.filter((left) => left > start.left + 2 && left < end.left - 2).length,
+			'the popup is between the two triggers for several frames',
+		).toBeGreaterThanOrEqual(3);
+		expect(step(widths), 'no frame changes the width by more than half of the change').toBeLessThanOrEqual(
+			Math.abs(end.width - start.width) / 2,
+		);
+		expect(step(lefts), 'no frame moves the popup by more than half of the way').toBeLessThanOrEqual(
+			Math.abs(end.left - start.left) / 2,
+		);
+		expect(end).toMatchObject({ old: 'gone', next: 1 });
+	});
+
+	test('switching triggers keeps the old content while it fades out and fades the new content in', async ({ page }) => {
+		test.fail(
+			true,
+			'The viewport renders only the shown panel: the old one is removed at once and neither carries ' +
+				'data-starting-style or data-ending-style (brain change needed in navigation-menu-next).',
+		);
+		const { from, after } = await switchProductsToDocs(page);
+		expect(after[0], 'the old content is still shown, ending, in the first frame after the switch').toMatchObject({
+			old: 'ending',
+		});
+		expect(after[0]?.next, 'the new content starts transparent').toBeLessThan(1);
+		expect(
+			after.filter((frame) => frame.next === 1 && Math.abs(frame.left - from) < 2),
+			'no frame shows the new content at full opacity at the old position',
+		).toEqual([]);
+	});
+});

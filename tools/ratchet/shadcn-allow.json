@@ -238,6 +238,29 @@
 		"onlyInShadcn": [],
 		"reason": "The triggers share one tab stop and the arrow keys move focus between them, so the focused trigger needs a visible state; shadcn styles only hover and open. A trigger, or the whole bar, can be disabled."
 	},
+	"navigation-menu-content": {
+		"onlyInHelm": [
+			"data-ending-style:data-[activation-direction=left]:translate-x-[50%]",
+			"data-ending-style:data-[activation-direction=right]:translate-x-[-50%]",
+			"data-starting-style:data-[activation-direction=left]:translate-x-[-50%]",
+			"data-starting-style:data-[activation-direction=right]:translate-x-[50%]"
+		],
+		"onlyInShadcn": [
+			"data-[motion=from-end]:slide-in-from-right-52",
+			"data-[motion=from-start]:slide-in-from-left-52",
+			"data-[motion=to-end]:slide-out-to-right-52",
+			"data-[motion=to-start]:slide-out-to-left-52",
+			"data-[motion^=from-]:animate-in",
+			"data-[motion^=from-]:fade-in",
+			"data-[motion^=to-]:animate-out",
+			"data-[motion^=to-]:fade-out",
+			"data-ending-style:data-activation-direction=left:translate-x-[50%]",
+			"data-ending-style:data-activation-direction=right:translate-x-[-50%]",
+			"data-starting-style:data-activation-direction=left:translate-x-[-50%]",
+			"data-starting-style:data-activation-direction=right:translate-x-[50%]"
+		],
+		"reason": "data-motion is a Radix attribute that the Base UI navigation menu never sets; shadcn keeps these rules only because its style files are shared with the Radix variant. Helm's content follows the Base UI variant (data-starting-style, data-ending-style and the activation direction). shadcn writes the activation-direction variants as data-activation-direction=left:, which Tailwind does not compile; helm writes data-[activation-direction=left]:, as Base UI's demo does."
+	},
 	"navigation-menu-list": {
 		"onlyInHelm": ["data-[orientation=vertical]:flex-col", "data-[orientation=vertical]:items-stretch"],
 		"onlyInShadcn": [],
@@ -248,11 +271,20 @@
 			"block",
 			"data-anchor-hidden:invisible",
 			"data-anchor-hidden:transition-none",
+			"data-ending-style:ease-[ease]",
+			"isolate",
 			"max-w-(--available-width)",
+			"not-data-[instant=trigger-change]:data-instant:transition-none",
+			"overflow-hidden",
+			"transition-[top,left,right,bottom,opacity,transform,width,height,scale,translate]",
 			"z-50"
 		],
-		"onlyInShadcn": [],
-		"reason": "On the overlay engine the popup is the positioned element, so it carries the layer and the width limit shadcn puts on its positioner. It can be a custom element, which is inline by default. Hides the popup at once while its trigger is clipped or removed; shadcn has no such state."
+		"onlyInShadcn": [
+			"data-[ending-style]:easing-[ease]",
+			"transition-[opacity,transform,width,height,scale,translate]",
+			"xs:w-(--popup-width)"
+		],
+		"reason": "On the overlay engine the popup is the positioned element, so it carries the layer and the width limit shadcn puts on its positioner. It can be a custom element, which is inline by default. Hides the popup at once while its trigger is clipped or removed; shadcn has no such state. Being the positioned element, it also takes the positioner's isolate and its top/left transition, next to the size transition. It clips the content, as shadcn's viewport does, because helm's viewport keeps the content's own size so the size variables can follow it. Its data-instant is also set while another trigger takes over (trigger-change), and the move and resize must still run then, so only the other instant reasons turn the transitions off. shadcn's data-[ending-style]:easing-[ease] is not a Tailwind utility; helm writes it as data-ending-style:ease-[ease], as Base UI's demo does. The xs breakpoint is not defined in helm's theme."
 	},
 	"popover-content": {
 		"onlyInHelm": [
