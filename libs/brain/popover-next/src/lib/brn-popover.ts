@@ -34,7 +34,7 @@ import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } 
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
-import { brnTakeDecision } from './model/brn-popover-decision';
+import { type BrnPopoverDecision, brnTakeDecision } from './model/brn-popover-decision';
 import {
 	brnClosesOnScroll,
 	brnPopoverActiveTrigger,
@@ -65,7 +65,7 @@ import {
 	exportAs: 'brnPopover',
 })
 export class BrnPopover implements OnChanges, OnInit, OnDestroy {
-	private readonly _surface = inject(BRN_POPOVER_SURFACE, { optional: true, self: true });
+	public readonly surface = inject(BRN_POPOVER_SURFACE, { optional: true, self: true });
 	public readonly open = input<boolean | undefined, unknown>(undefined, {
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
 	});
@@ -173,11 +173,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			this._positioning.stop();
 		},
 		closesOnScroll: () => brnClosesOnScroll(this._settings.scrollBehavior()),
-		emit: (event) => {
-			this._zone.run(() => {
-				this.send(event);
-			});
-		},
+		emit: (event) => this._zone.run(() => this.send(event)),
 		completeChange: (open) => {
 			this.openChangeComplete.emit(open);
 		},
@@ -240,7 +236,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this.hover.stop();
 	}
 
-	send(event: BrnPopoverEvent): void {
+	send(event: BrnPopoverEvent): BrnPopoverDecision {
 		const before = this._state();
 		const decision = brnStepDecided(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()));
 		brnTakeDecision(decision, {
@@ -259,6 +255,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 				brnWatchAnimations(this._animationHost, before, state);
 			},
 		});
+		return decision;
 	}
 
 	addLayer(layer: BrnPopoverLayer, from: HTMLElement | Comment): void {
@@ -277,7 +274,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			triggerId: this._controlledTrigger(),
 			triggerRenamed: this.triggerRenamed(),
 			modal: this.modal(),
-			closePart: this._surface !== null || this.parts.hasClosePart(),
+			closePart: this.surface !== null || this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),
 			scrollBehavior: this._settings.scrollBehavior(),
 			...this.parts.triggerSettings(),

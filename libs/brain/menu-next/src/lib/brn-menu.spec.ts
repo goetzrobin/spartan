@@ -670,7 +670,7 @@ describe('BrnMenu inside a dialog', () => {
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu keepMounted [open]="open()" (openChange)="open.set($event)" style="padding: 150px">
+		<div brnMenu keepMounted [open]="open()" [side]="side()" (openChange)="open.set($event)" style="padding: 150px">
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
 			<div brnMenuContent *brnMenuPortal data-testid="menu" style="width: 120px">
 				<div brnMenuItem data-testid="rename">Rename</div>
@@ -681,6 +681,7 @@ describe('BrnMenu inside a dialog', () => {
 })
 class KeptMountedHost {
 	public readonly open = signal(false);
+	public readonly side = signal<'top' | 'bottom'>('bottom');
 }
 
 describe('BrnMenu kept mounted and controlled', () => {
@@ -720,6 +721,27 @@ describe('BrnMenu kept mounted and controlled', () => {
 		await settle(fixture);
 		expect(focused()).toBe('menu');
 		expect(find('archive')?.hasAttribute('data-highlighted')).toBe(false);
+	});
+
+	it('places the kept menu on the new side when the side changes between openings [old-menu-3]', async () => {
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		expect(get('menu').getAttribute('data-side')).toBe('bottom');
+		expect(Math.round(get('menu').getBoundingClientRect().top)).toBe(
+			Math.round(get('trigger').getBoundingClientRect().bottom),
+		);
+
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		fixture.componentInstance.side.set('top');
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		expect(get('menu').getAttribute('data-side')).toBe('top');
+		expect(Math.round(get('menu').getBoundingClientRect().bottom)).toBe(
+			Math.round(get('trigger').getBoundingClientRect().top),
+		);
 	});
 });
 

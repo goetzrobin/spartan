@@ -153,6 +153,19 @@ test.describe('menubar-next', () => {
 		await expect(page.locator('[role="menu"]')).toHaveCount(0);
 	});
 
+	test('a click on another trigger while a menu is open closes every menu [old-mbar-2]', async ({ page }) => {
+		await page.locator('#file').click();
+		await page.locator('#edit').hover();
+		await page.locator('#view').hover();
+		await expect(page.locator('#view-menu')).toBeVisible();
+
+		await page.locator('#file').click();
+		await expect(page.locator('[role="menu"]')).toHaveCount(0);
+		for (const id of ['#file', '#edit', '#view']) {
+			await expect(page.locator(id)).toHaveAttribute('aria-expanded', 'false');
+		}
+	});
+
 	test('ArrowRight and ArrowLeft in an open menu move to the neighbouring menu and wrap [mb-22, mb-24, old-mbar-1]', async ({
 		page,
 	}) => {

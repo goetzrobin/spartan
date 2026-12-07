@@ -231,3 +231,47 @@ export async function caretToEnd(locator: Locator): Promise<void> {
 		selection?.addRange(range);
 	});
 }
+
+export interface SubmenuFrame {
+	readonly side: string | null;
+	readonly left: number;
+	readonly triggerRight: number;
+}
+
+// Samples every frame as it was painted (after its animation-frame callbacks, where a zoneless app
+// renders), from the first frame a submenu shows until `ms` later, where it is
+// laid out (its computed `left`, which leaves out the enter animation's transform) against the right
+// edge of its trigger.
+export async function recordSubmenuFrames(page: Page, submenu: string, trigger: string, ms = 300): Promise<void> {
+	await page.evaluate(
+		({ submenu, trigger, ms }) => {
+			const frames: SubmenuFrame[] = [];
+			const record = { frames, done: false };
+			(window as unknown as { __submenuFrames: typeof record }).__submenuFrames = record;
+			let shownAt: number | null = null;
+			const sample = () => {
+				const element = document.querySelector<HTMLElement>(submenu);
+				const anchor = document.querySelector<HTMLElement>(trigger);
+				if (element !== null && anchor !== null && !element.hasAttribute('data-anchor-hidden')) {
+					shownAt ??= performance.now();
+					frames.push({
+						side: element.getAttribute('data-side'),
+						left: Math.round(parseFloat(getComputedStyle(element).left)),
+						triggerRight: Math.round(anchor.getBoundingClientRect().right),
+					});
+				}
+				if (shownAt === null || performance.now() - shownAt < ms) afterPaint(sample);
+				else record.done = true;
+			};
+			const afterPaint = (read: () => void) => requestAnimationFrame(() => setTimeout(read));
+			afterPaint(sample);
+		},
+		{ submenu, trigger, ms },
+	);
+}
+
+export async function submenuFrames(page: Page): Promise<SubmenuFrame[]> {
+	type Record = { frames: SubmenuFrame[]; done: boolean };
+	await page.waitForFunction(() => (window as unknown as { __submenuFrames: Record }).__submenuFrames.done);
+	return page.evaluate(() => (window as unknown as { __submenuFrames: Record }).__submenuFrames.frames);
+}
