@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import {
 	BRN_NAVIGATION_MENU_DEFAULTS,
@@ -21,7 +22,7 @@ import { find, focused, get, settle } from './brn-navigation-menu-testing';
 			[defaultValue]="initial()"
 			[keepMounted]="keepMounted()"
 			(valueChange)="values.push($event)"
-			(openChangeDetails)="reasons.push($event.open + ':' + $event.reason)"
+			(openChangeDetails)="details($event)"
 			style="display: block; width: max-content; margin: 40px 200px"
 		>
 			<ul brnNavigationMenuList style="display: flex; gap: 8px; list-style: none; margin: 0">
@@ -68,6 +69,12 @@ class Host {
 	public readonly fading = signal(false);
 	public readonly values: unknown[] = [];
 	public readonly reasons: string[] = [];
+	public keepOpen = false;
+
+	public details(change: BrnPopoverChangeDetails): void {
+		this.reasons.push(change.open + ':' + change.reason);
+		if (this.keepOpen && !change.open) change.cancel();
+	}
 }
 
 describe('BrnNavigationMenu features', () => {
@@ -103,7 +110,7 @@ describe('BrnNavigationMenu features', () => {
 			expect(get('products').getAttribute('aria-expanded')).toBe('true');
 		});
 
-		it('opens, switches and closes with the value input, without emitting valueChange [nav-50, ngnav-46]', async () => {
+		it('opens, switches and closes with the value input, without emitting valueChange [ngnav-46]', async () => {
 			host.value.set('products');
 			await settle(fixture);
 			expect(get('products').getAttribute('aria-expanded')).toBe('true');
@@ -139,6 +146,16 @@ describe('BrnNavigationMenu features', () => {
 	});
 
 	describe('actions', () => {
+		it('unbinding the value leaves the open item open', async () => {
+			host.value.set('products');
+			await settle(fixture);
+			expect(get('products').getAttribute('aria-expanded')).toBe('true');
+			host.value.set(undefined);
+			await settle(fixture);
+			expect(get('products').getAttribute('aria-expanded')).toBe('true');
+			expect(host.values).toEqual([]);
+		});
+
 		it('a bound value of null keeps it closed even with a defaultValue', async () => {
 			host.value.set(null);
 			host.initial.set('products');
@@ -166,6 +183,17 @@ describe('BrnNavigationMenu features', () => {
 			expect(host.values).toEqual([null]);
 			expect(host.reasons.at(-1)).toBe('false:imperative-action');
 			expect(get('products').getAttribute('aria-expanded')).toBe('false');
+		});
+
+		it('close() can be cancelled through openChangeDetails, and then emits nothing [nav-62]', async () => {
+			host.initial.set('products');
+			host.keepOpen = true;
+			await settle(fixture);
+			host.menu().close();
+			await settle(fixture);
+			expect(host.reasons.at(-1)).toBe('false:imperative-action');
+			expect(get('products').getAttribute('aria-expanded')).toBe('true');
+			expect(host.values).toEqual([]);
 		});
 	});
 

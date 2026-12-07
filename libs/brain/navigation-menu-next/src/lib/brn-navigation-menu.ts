@@ -131,8 +131,8 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnNavigationMenu>): void {
-		if (changes.value !== undefined && !changes.value.firstChange) {
-			this._dispatch({ type: 'value-input', value: this.value() ?? null });
+		if (changes.value !== undefined && !changes.value.firstChange && this.value() !== undefined) {
+			this._dispatch({ type: 'value-input', value: this.value() });
 		}
 	}
 
@@ -219,10 +219,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 				?.trigger() ?? null;
 		if (value === null) owner.close();
 		else if (trigger !== null) owner.open(trigger);
-		const state = this._value();
-		if (state.kind === 'requested' && Object.is(state.value, value)) {
-			this._dispatch({ type: 'show-failed', value, shown: this._activeValue() });
-		}
+		this._dispatch({ type: 'show-settled', value, shown: this._activeValue() });
 	}
 
 	private _activeValue(): unknown {

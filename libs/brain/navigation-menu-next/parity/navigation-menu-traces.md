@@ -53,7 +53,7 @@ Where we differ from both on purpose:
 5. `nav-6` **moves content into the popup and keeps it there when switching triggers** (browser; covered)
    brain: "keeps one popup and renders the content of the open item inside it when the trigger changes".
 6. `nav-7` **keeps content mounted inside the popup when closed if the portal is kept mounted** (browser; missing feature)
-   The content of an item is removed when the menu closes, also when the popup is kept mounted.
+   Not done yet, navigation-menu work rather than an engine change: an item's content is a template rendered only while it is shown, and there is no content-level `keepMounted` yet; the popup's `keepMounted` keeps the popup, not the item content. Adding it means rendering the template hidden inline, as Base UI does.
 
 ## NavigationMenuIcon.test.tsx
 
@@ -176,8 +176,8 @@ Where we differ from both on purpose:
     parity: "moving to another trigger with the keyboard does not emit, opening it emits once".
 32. `nav-49` **treats a falsy item value (%s) as a valid open value** (browser; covered)
     parity: "treats a falsy item value (%s) as a valid open value".
-33. `nav-50` **should be controlled by value prop** (browser; covered)
-    features: "opens, switches and closes with the value input, without emitting valueChange".
+33. `nav-50` **should be controlled by value prop** (browser; missing feature)
+    The `value` input opens, switches and closes the menu (features: "opens, switches and closes with the value input, without emitting valueChange"), but a controlled root still opens and closes on a user press: engine change needed in popover-next, the engine takes controlled mode only from the popover's own `open` input, which the root cannot set.
 34. `nav-51` **preserves popup size when controlled value closes externally** (browser; missing feature)
     The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
 35. `nav-52` **preserves popup size when controlled value closes externally with keepMounted portal** (browser; missing feature)
@@ -213,7 +213,7 @@ Where we differ from both on purpose:
 44. `nav-61` **keeps the popup mounted until the unmount action completes closing** (browser; missing feature)
     The root has `close()`, but no `unmount()` and no way to keep the popup mounted after a close (`preventUnmountOnClose`): the popover engine has neither as a public action yet (engine change needed in popover-next).
 45. `nav-62` **closes through the `close` action so `onValueChange` can opt out** (browser; covered)
-    features: "close() closes with the reason imperative-action and emits valueChange null".
+    features: "close() closes with the reason imperative-action and emits valueChange null", "close() can be cancelled through openChangeDetails, and then emits nothing".
 46. `nav-63` **keeps the opt-out when the `close` action is called again while closed** (browser; missing feature)
     The root has `close()`, but no `unmount()` and no way to keep the popup mounted after a close (`preventUnmountOnClose`): the popover engine has neither as a public action yet (engine change needed in popover-next).
 47. `nav-64` **keeps the opt-out when focus leaves the trigger during a manual exit** (browser; missing feature)
@@ -493,7 +493,7 @@ Where we differ from both on purpose:
 ### Content Positioning
 
 43. `ngnav-43` **should have data-overlay attribute on content** (browser; missing feature)
-    No `data-overlay` attribute: the popup carries the attributes of the popover engine.
+    By design: the popup carries the attributes of the popover engine (data-open, data-side and so on); `data-overlay` would have to be added by the engine for every overlay, so it is an engine change needed in popover-next, not a navigation menu one.
 
 ### Hide Timeout Cancellation
 
@@ -516,9 +516,9 @@ Where we differ from both on purpose:
 50. `ngnav-50` **should set data-instant attribute when switching within cooldown period** (browser; covered)
     features: "carries data-instant when another trigger takes over the open popup".
 51. `ngnav-51` **should expose container on the injected state so it can be set programmatically** (browser; missing feature)
-    The popup is rendered through the portal of the engine; a trigger cannot name its own container.
+    Engine change needed in popover-next: the popup is rendered through the portal of the engine, which takes one container for the popover, so a trigger cannot name or change its own container.
 52. `ngnav-52` **should render content into updated container when [ngpNavigationMenuTriggerContainer] changes between opens** (browser; missing feature)
-    The popup is rendered through the portal of the engine; a trigger cannot name its own container.
+    Engine change needed in popover-next: the popup is rendered through the portal of the engine, which takes one container for the popover, so a trigger cannot name or change its own container.
 53. `ngnav-53` **should swap the open content when the reference changes** (browser; covered)
     parity: "shows the new content when the content of the open item is replaced".
 
