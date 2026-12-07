@@ -19,7 +19,7 @@ import {
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs } from './brn-popover-behavior';
-import { BrnPopoverChanges, brnThenHold } from './brn-popover-change';
+import { BrnPopoverChanges } from './brn-popover-change';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -44,6 +44,7 @@ import {
 	toBrnTriggerId,
 } from './model/brn-popover-model';
 import { brnPopoverEntering, initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
+import { brnThenHold } from './model/brn-popover-verdict';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import type { BrnAlign, BrnAlignCollision, BrnSide, BrnSideCollision } from './positioning/brn-placement';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
@@ -205,7 +206,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			this.send({ type: 'program-close' });
 		},
 		unmount: () => {
-			this.send({ type: 'unmount' });
+			this.send({ type: 'program-unmount' });
 		},
 	};
 

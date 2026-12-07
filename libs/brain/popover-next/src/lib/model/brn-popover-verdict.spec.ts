@@ -1,6 +1,11 @@
-import type { BrnChangeVerdict } from './brn-popover-api';
-import { type BrnChangeEvent, type BrnPendingChange, nextBrnChange } from './brn-popover-change';
-import { type BrnPopoverChange, type BrnPopoverEvent, toBrnTriggerId } from './model/brn-popover-model';
+import { type BrnPopoverChange, type BrnPopoverEvent, toBrnTriggerId } from './brn-popover-model';
+import {
+	type BrnChangeAnswer,
+	type BrnChangeEvent,
+	type BrnChangeVerdict,
+	type BrnPendingChange,
+	nextBrnChange,
+} from './brn-popover-verdict';
 
 type Start = 'none' | 'asked' | 'cancelled' | 'held' | 'other';
 type EventType = BrnChangeEvent['type'];
@@ -11,30 +16,40 @@ const closing: BrnPopoverChange = { open: false, reason: 'escape-key', trigger: 
 const another: BrnPopoverChange = { open: false, reason: 'outside-press', trigger: null };
 const opening: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: toBrnTriggerId('t1') };
 
-const entry = (request: BrnPopoverChange, cancelled: boolean, held: boolean): BrnPendingChange => ({
-	request,
-	cancelled,
-	held,
-});
+const entry = (request: BrnPopoverChange, answer: BrnChangeAnswer): BrnPendingChange => ({ request, answer });
 
 const starts: { readonly [Key in Start]: readonly BrnPendingChange[] } = {
 	none: [],
-	asked: [entry(closing, false, false)],
-	cancelled: [entry(closing, true, false)],
-	held: [entry(closing, false, true)],
-	other: [entry(another, false, false)],
+	asked: [entry(closing, 'none')],
+	cancelled: [entry(closing, 'cancel')],
+	held: [entry(closing, 'hold')],
+	other: [entry(another, 'none')],
 };
+
+function kindOf(answer: BrnChangeAnswer): 'asked' | 'cancelled' | 'held' {
+	switch (answer) {
+		case 'none': {
+			return 'asked';
+		}
+		case 'cancel': {
+			return 'cancelled';
+		}
+		case 'hold': {
+			return 'held';
+		}
+	}
+}
 
 function pendingOf(pending: readonly BrnPendingChange[]): Pending {
 	const own = pending.find((change) => change.request === closing);
 	const other = pending.some((change) => change.request === another);
 	if (own === undefined) return other ? 'other' : 'none';
-	const kind = own.cancelled ? 'cancelled' : own.held ? 'held' : 'asked';
+	const kind = kindOf(own.answer);
 	if (!other) return kind;
 	return kind === 'asked' ? 'asked+other' : kind;
 }
 
-const lateHold: BrnPopoverEvent = { type: 'hold', reason: 'escape-key' };
+const lateHold: BrnPopoverEvent = { type: 'hold', change: closing };
 
 const table: { readonly [Key in Start]: { readonly [Type in EventType]: Outcome } } = {
 	none: {

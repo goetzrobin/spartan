@@ -174,12 +174,12 @@ export function closeFrom(
 	focus: BrnCloseFocus,
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
-	held: boolean,
+	period: { held: boolean; changes: readonly BrnPopoverChange[] },
 ): BrnPopoverStep {
 	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }, ...leaveModeCommands(state)];
 	commands.push(...focusCommand(state.owner, focus, reason, context));
 	return {
-		state: { kind: 'closing', owner: state.owner, reason, held, pendingOpen: null },
+		state: { kind: 'closing', owner: state.owner, reason, ...period, pendingOpen: null },
 		commands,
 		request,
 	};
@@ -194,10 +194,11 @@ export function requestClose(
 	const request: BrnPopoverChange = { open: false, reason, trigger: ownerTrigger(state.owner) };
 	if (context.controlled) {
 		const previous = state.closeRequested;
-		const held = previous?.reason === reason && previous.held;
-		return { state: { ...state, closeRequested: { reason, focus, held } }, commands: [], request };
+		const changes = [...(previous?.changes ?? []), request];
+		const held = previous?.held ?? false;
+		return { state: { ...state, closeRequested: { reason, focus, held, changes } }, commands: [], request };
 	}
-	return closeFrom(state, reason, focus, context, request, false);
+	return closeFrom(state, reason, focus, context, request, { held: false, changes: [request] });
 }
 
 export function finishClose(state: ClosingState, context: BrnPopoverContext, force: boolean): BrnPopoverStep {

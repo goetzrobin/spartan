@@ -45,8 +45,6 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'program-close' },
 	{ type: 'open-input', open: true },
 	{ type: 'open-input', open: false },
-	{ type: 'hold', reason: 'escape-key' },
-	{ type: 'hold', reason: 'trigger-press' },
 	{ type: 'enter-started' },
 	{ type: 'enter-finished' },
 	{ type: 'exit-finished' },
@@ -63,6 +61,7 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'timer-elapsed', timer: 'hover-close', trigger: null },
 	{ type: 'timer-elapsed', timer: 'patient-click', trigger: null },
 	{ type: 'unmount' },
+	{ type: 'program-unmount' },
 	{ type: 'content-removed' },
 	{ type: 'destroyed' },
 ];
@@ -243,9 +242,29 @@ function path(node: Node): string {
 	return steps.join(' → ');
 }
 
+function holdsFor(state: BrnPopoverState): BrnPopoverEvent[] {
+	switch (state.kind) {
+		case 'open': {
+			const change = state.closeRequested?.changes[0];
+			return change === undefined ? [] : [{ type: 'hold', change }];
+		}
+		case 'closing': {
+			const change = state.changes[0];
+			return change === undefined ? [] : [{ type: 'hold', change }];
+		}
+		case 'closed':
+		case 'destroyed': {
+			return [];
+		}
+	}
+}
+
 function explore(context: BrnPopoverContext, limit = 20_000): { states: number; violations: string[] } {
 	const start: Node = { state: initialBrnPopoverState(false, context), world: closedWorld, parent: null, via: null };
-	const key = (node: Node) => JSON.stringify([node.state, node.world]);
+	const key = (node: Node) =>
+		JSON.stringify([node.state, node.world], (name, value: unknown) =>
+			name === 'changes' && Array.isArray(value) ? value.length > 0 : value,
+		);
 	const seen = new Set([key(start)]);
 	const queue = [start];
 	const checks = invariants(context);
@@ -253,7 +272,7 @@ function explore(context: BrnPopoverContext, limit = 20_000): { states: number; 
 	for (let index = 0; index < queue.length && seen.size < limit; index++) {
 		const before = queue[index];
 		if (before === undefined) break;
-		for (const event of events) {
+		for (const event of [...events, ...holdsFor(before.state)]) {
 			const step = nextBrnPopoverState(before.state, event, context);
 			const { world, problems } = apply(before.world, step);
 			const after: Node = { state: step.state, world, parent: before, via: event };

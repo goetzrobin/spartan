@@ -98,11 +98,12 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'exit-finished': {
 			return finishClose(state, context, false);
 		}
-		case 'unmount': {
+		case 'unmount':
+		case 'program-unmount': {
 			return finishClose(state, context, true);
 		}
 		case 'hold': {
-			return unchanged(state.reason === event.reason ? { ...state, held: true } : state);
+			return unchanged(state.changes.includes(event.change) ? { ...state, held: true } : state);
 		}
 		case 'trigger-press': {
 			if (context.disabledTriggers.has(event.trigger)) {

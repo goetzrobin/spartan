@@ -139,6 +139,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'close-parts-changed':
 		case 'popup-press':
 		case 'unmount':
+		case 'program-unmount':
 		case 'content-removed': {
 			return unchanged(state);
 		}

@@ -5,6 +5,7 @@ import {
 	type BrnHoverPhase,
 	type BrnLeavingReturn,
 	type BrnPinnedSince,
+	type BrnPopoverChange,
 	type BrnPopoverCommand,
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
@@ -108,7 +109,7 @@ const events: { readonly [Type in EventType]: EventOf<Type> } = {
 	'program-close': { type: 'program-close' },
 	'open-input': { type: 'open-input', open: false },
 	'trigger-id-input': { type: 'trigger-id-input', trigger: T2 },
-	hold: { type: 'hold', reason: 'escape-key' },
+	hold: { type: 'hold', change: { open: false, reason: 'escape-key', trigger: null } },
 	'enter-started': { type: 'enter-started' },
 	'enter-finished': { type: 'enter-finished' },
 	'exit-finished': { type: 'exit-finished' },
@@ -119,6 +120,7 @@ const events: { readonly [Type in EventType]: EventOf<Type> } = {
 	'hover-leave': leave,
 	'timer-elapsed': hoverOpen,
 	unmount: { type: 'unmount' },
+	'program-unmount': { type: 'program-unmount' },
 	'content-removed': { type: 'content-removed' },
 	destroyed: { type: 'destroyed' },
 };
@@ -151,6 +153,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['closed', 'cancel-timer'],
 		'timer-elapsed': ['closed'],
 		unmount: ['closed'],
+		'program-unmount': ['closed'],
 		'content-removed': ['closed'],
 		destroyed: ['destroyed'],
 	},
@@ -181,6 +184,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'timer-elapsed': ['open/hovering/impatient'],
 		unmount: ['open/hovering/impatient'],
+		'program-unmount': ['open/hovering/impatient'],
 		'content-removed': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
 	},
@@ -211,6 +215,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'timer-elapsed': ['open/hovering/patient'],
 		unmount: ['open/hovering/patient'],
+		'program-unmount': ['open/hovering/patient'],
 		'content-removed': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
 	},
@@ -241,6 +246,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer'],
 		'timer-elapsed': ['open/hovering/leaving/following'],
 		unmount: ['open/hovering/leaving/following'],
+		'program-unmount': ['open/hovering/leaving/following'],
 		'content-removed': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
 	},
@@ -271,6 +277,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/hovering/leaving/pinned-by-program', 'cancel-timer'],
 		'timer-elapsed': ['open/hovering/leaving/pinned-by-program'],
 		unmount: ['open/hovering/leaving/pinned-by-program'],
+		'program-unmount': ['open/hovering/leaving/pinned-by-program'],
 		'content-removed': ['closing', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
 	},
@@ -301,6 +308,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/pinned/trigger-press/free', 'cancel-timer'],
 		'timer-elapsed': ['open/pinned/trigger-press/free'],
 		unmount: ['open/pinned/trigger-press/free'],
+		'program-unmount': ['open/pinned/trigger-press/free'],
 		'content-removed': ['closing', 'leave-tree', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
 	},
@@ -331,6 +339,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/pinned/trigger-press/trapped', 'cancel-timer'],
 		'timer-elapsed': ['open/pinned/trigger-press/trapped'],
 		unmount: ['open/pinned/trigger-press/trapped'],
+		'program-unmount': ['open/pinned/trigger-press/trapped'],
 		'content-removed': ['closing', 'leave-tree', 'restore-outside', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
 	},
@@ -361,6 +370,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/pinned/early-click/free', 'cancel-timer'],
 		'timer-elapsed': ['open/pinned/early-click/free'],
 		unmount: ['open/pinned/early-click/free'],
+		'program-unmount': ['open/pinned/early-click/free'],
 		'content-removed': ['closing', 'leave-tree', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
 	},
@@ -391,6 +401,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/pinned/early-click/trapped', 'cancel-timer'],
 		'timer-elapsed': ['open/pinned/early-click/trapped'],
 		unmount: ['open/pinned/early-click/trapped'],
+		'program-unmount': ['open/pinned/early-click/trapped'],
 		'content-removed': ['closing', 'leave-tree', 'restore-outside', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
 	},
@@ -421,6 +432,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/pinned/popup-press/free', 'cancel-timer'],
 		'timer-elapsed': ['open/pinned/popup-press/free'],
 		unmount: ['open/pinned/popup-press/free'],
+		'program-unmount': ['open/pinned/popup-press/free'],
 		'content-removed': ['closing', 'leave-tree', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
 	},
@@ -451,6 +463,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/pinned/popup-press/trapped', 'cancel-timer'],
 		'timer-elapsed': ['open/pinned/popup-press/trapped'],
 		unmount: ['open/pinned/popup-press/trapped'],
+		'program-unmount': ['open/pinned/popup-press/trapped'],
 		'content-removed': ['closing', 'leave-tree', 'restore-outside', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
 	},
@@ -481,6 +494,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/pinned/program/free', 'cancel-timer'],
 		'timer-elapsed': ['open/pinned/program/free'],
 		unmount: ['open/pinned/program/free'],
+		'program-unmount': ['open/pinned/program/free'],
 		'content-removed': ['closing', 'leave-tree', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
 	},
@@ -511,6 +525,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['open/pinned/program/trapped', 'cancel-timer'],
 		'timer-elapsed': ['open/pinned/program/trapped'],
 		unmount: ['open/pinned/program/trapped'],
+		'program-unmount': ['open/pinned/program/trapped'],
 		'content-removed': ['closing', 'leave-tree', 'restore-outside', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
 	},
@@ -541,6 +556,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['closing'],
 		'timer-elapsed': ['closing'],
 		unmount: ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
+		'program-unmount': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		'content-removed': ['closing'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view'],
 	},
@@ -571,6 +587,7 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 		'hover-leave': ['destroyed'],
 		'timer-elapsed': ['destroyed'],
 		unmount: ['destroyed'],
+		'program-unmount': ['destroyed'],
 		'content-removed': ['destroyed'],
 		destroyed: ['destroyed'],
 	},
@@ -583,9 +600,13 @@ type RequestedOutcome = readonly [RequestedLabel, ...CommandType[]];
 const controlled = brnDefaultContext(true);
 const escapeKey: EventOf<'escape-key'> = { type: 'escape-key' };
 const inputOpen: EventOf<'open-input'> = { type: 'open-input', open: true };
+const opened = after(controlled, inputOpen).state;
+const asked = nextBrnPopoverState(opened, escapeKey, controlled);
+const askedChange: BrnPopoverChange = asked.request ?? { open: false, reason: 'escape-key', trigger: null };
+const holdAsked: EventOf<'hold'> = { type: 'hold', change: askedChange };
 const requestedStarts: { readonly [Key in RequestedRow]: Start } = {
-	requested: after(controlled, inputOpen, escapeKey),
-	'requested/held': after(controlled, inputOpen, escapeKey, { type: 'hold', reason: 'escape-key' }),
+	requested: { context: controlled, state: asked.state },
+	'requested/held': { context: controlled, state: nextBrnPopoverState(asked.state, holdAsked, controlled).state },
 };
 
 function requestedLabelOf(state: BrnPopoverState): RequestedLabel {
@@ -633,6 +654,7 @@ function stays(label: RequestedLabel): { readonly [Type in EventType]: Requested
 		'hover-leave': [label, 'cancel-timer'],
 		'timer-elapsed': [label],
 		unmount: [label],
+		'program-unmount': [label],
 		'content-removed': [label],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
 	};
@@ -645,20 +667,13 @@ const requestedTable: { readonly [Key in RequestedRow]: { readonly [Type in Even
 	},
 	'requested/held': {
 		...stays('open/pinned/program/free/requested/held'),
-		'trigger-press': ['open/pinned/program/free/requested'],
-		'outside-press': ['open/pinned/program/free/requested'],
-		'close-press': ['open/pinned/program/free/requested'],
-		'focus-out': ['open/pinned/program/free/requested'],
-		'focus-guard': ['open/pinned/program/free/requested'],
-		'program-close': ['open/pinned/program/free/requested'],
 		'open-input': ['closing/held', 'leave-tree', 'focus'],
-		'content-removed': ['open/pinned/program/free/requested'],
 	},
 };
 
 function requestedOutcome(row: RequestedRow, type: EventType): RequestedOutcome {
 	const { state, context } = requestedStarts[row];
-	const step = nextBrnPopoverState(state, events[type], context);
+	const step = nextBrnPopoverState(state, type === 'hold' ? holdAsked : events[type], context);
 	return [requestedLabelOf(step.state), ...step.commands.map((command) => command.type)];
 }
 
@@ -768,12 +783,12 @@ describe('controlled popover transition table, with a close requested', () => {
 		});
 	});
 
-	it('ignores a hold that names another close, while requested and while closing', () => {
-		const other: EventOf<'hold'> = { type: 'hold', reason: 'outside-press' };
+	it('ignores a hold for a change it was not asked for, while requested and while closing', () => {
+		const other: EventOf<'hold'> = { type: 'hold', change: { ...askedChange } };
 		const { state } = requestedStarts.requested;
 		expect(nextBrnPopoverState(state, other, controlled).state).toBe(state);
 		const closing = nextBrnPopoverState(state, { type: 'open-input', open: false }, controlled).state;
 		expect(requestedLabelOf(nextBrnPopoverState(closing, other, controlled).state)).toBe('closing');
-		expect(requestedLabelOf(nextBrnPopoverState(closing, events.hold, controlled).state)).toBe('closing/held');
+		expect(requestedLabelOf(nextBrnPopoverState(closing, holdAsked, controlled).state)).toBe('closing/held');
 	});
 });

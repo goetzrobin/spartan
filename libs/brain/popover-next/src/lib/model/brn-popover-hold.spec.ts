@@ -1,17 +1,23 @@
 import { brnDefaultContext } from './brn-popover-context';
 import { brnPopoverPresent } from './brn-popover-derived';
-import { type BrnPopoverEvent, type BrnPopoverState, toBrnTriggerId } from './brn-popover-model';
+import { type BrnPopoverChange, type BrnPopoverEvent, type BrnPopoverState, toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const T1 = toBrnTriggerId('t1');
 const controlled = brnDefaultContext(true);
 const free = brnDefaultContext(false);
 
+const holdLast: BrnPopoverEvent = { type: 'hold', change: { open: false, reason: 'none', trigger: null } };
+
 function run(state: BrnPopoverState, context = controlled, ...events: BrnPopoverEvent[]) {
 	let current = state;
 	const commands: string[] = [];
+	let lastClose: BrnPopoverChange | null = null;
 	for (const event of events) {
-		const step = nextBrnPopoverState(current, event, context);
+		const sent: BrnPopoverEvent =
+			event === holdLast && lastClose !== null ? { type: 'hold', change: lastClose } : event;
+		const step = nextBrnPopoverState(current, sent, context);
+		if (step.request?.open === false) lastClose = step.request;
 		current = step.state;
 		commands.push(...step.commands.map((command) => command.type));
 	}
@@ -30,13 +36,7 @@ describe('a close asked to keep the popup mounted', () => {
 		'keeps a controlled popup mounted when the hold came while the close was only requested, with $name [conformance-15-17]',
 		({ closes }) => {
 			const escapes: BrnPopoverEvent[] = Array.from({ length: closes }, () => ({ type: 'escape-key' }));
-			const held = run(
-				openOn(),
-				controlled,
-				escapes[0] ?? { type: 'escape-key' },
-				{ type: 'hold', reason: 'escape-key' },
-				...escapes.slice(1),
-			);
+			const held = run(openOn(), controlled, escapes[0] ?? { type: 'escape-key' }, holdLast, ...escapes.slice(1));
 			expect(held.state.kind === 'open' && held.state.closeRequested?.held).toBe(true);
 
 			const closed = run(held.state, controlled, { type: 'open-input', open: false }, { type: 'exit-finished' });
@@ -59,7 +59,7 @@ describe('a close asked to keep the popup mounted', () => {
 
 	it('ignores a hold on an open popover with no close requested', () => {
 		const open = run(initialBrnPopoverState(false, free), free, { type: 'trigger-press', trigger: T1, input: 'mouse' });
-		const held = run(open.state, free, { type: 'hold', reason: 'escape-key' });
+		const held = run(open.state, free, holdLast);
 		expect(held.state).toBe(open.state);
 	});
 });

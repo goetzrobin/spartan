@@ -64,7 +64,12 @@ export type BrnPopoverState =
 	| {
 			kind: 'open';
 			owner: BrnPopoverOwner;
-			closeRequested: { reason: BrnPopoverReason; focus: BrnFocusTarget | 'final' | null; held: boolean } | null;
+			closeRequested: {
+				reason: BrnPopoverReason;
+				focus: BrnFocusTarget | 'final' | null;
+				held: boolean;
+				changes: readonly BrnPopoverChange[];
+			} | null;
 			entering: boolean;
 			switchedFrom: BrnTriggerId | null;
 			modality: BrnPopoverModality;
@@ -75,6 +80,7 @@ export type BrnPopoverState =
 			owner: BrnPopoverOwner;
 			reason: BrnPopoverReason;
 			held: boolean;
+			changes: readonly BrnPopoverChange[];
 			pendingOpen: BrnPendingOpen | null;
 	  }
 	| { kind: 'destroyed' };
@@ -97,7 +103,7 @@ export type BrnPopoverEvent =
 	| { type: 'program-close' }
 	| { type: 'open-input'; open: boolean }
 	| { type: 'trigger-id-input'; trigger: BrnTriggerId | null }
-	| { type: 'hold'; reason: BrnPopoverReason }
+	| { type: 'hold'; change: BrnPopoverChange }
 	| { type: 'enter-started' }
 	| { type: 'enter-finished' }
 	| { type: 'exit-finished' }
@@ -108,6 +114,7 @@ export type BrnPopoverEvent =
 	| { type: 'hover-leave'; closeDelay: number; from?: 'trigger' | 'popup' }
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'unmount' }
+	| { type: 'program-unmount' }
 	| { type: 'content-removed' }
 	| { type: 'destroyed' };
 

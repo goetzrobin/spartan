@@ -32,8 +32,6 @@ export interface BrnPopoverChangeDetails {
 	preventUnmountOnClose(): void;
 }
 
-export type BrnChangeVerdict = 'allow' | 'cancel' | 'hold';
-
 export interface BrnPopoverPortalContext<TContext extends object, TPayload = unknown> {
 	readonly $implicit: TContext & { readonly close: (result?: unknown) => void; readonly payload: TPayload | null };
 }

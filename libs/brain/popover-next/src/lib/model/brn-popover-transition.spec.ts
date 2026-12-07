@@ -5,6 +5,7 @@ import {
 	brnPopoverMounted,
 } from './brn-popover-derived';
 import {
+	type BrnPopoverChange,
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
 	type BrnPopoverInput,
@@ -39,11 +40,17 @@ function press(trigger: BrnTriggerId = T1, input: BrnPopoverInput = 'mouse'): Br
 	return { type: 'trigger-press', trigger, input };
 }
 
+const holdLast: BrnPopoverEvent = { type: 'hold', change: { open: false, reason: 'none', trigger: null } };
+
 function run(events: BrnPopoverEvent[], ctx = context(), start = initialBrnPopoverState(false, ctx)) {
 	let state: BrnPopoverState = start;
+	let lastClose: BrnPopoverChange | null = null;
 	const steps: BrnPopoverStep[] = [];
 	for (const event of events) {
-		const step = nextBrnPopoverState(state, event, ctx);
+		const sent: BrnPopoverEvent =
+			event === holdLast && lastClose !== null ? { type: 'hold', change: lastClose } : event;
+		const step = nextBrnPopoverState(state, sent, ctx);
+		if (step.request?.open === false) lastClose = step.request;
 		steps.push(step);
 		state = step.state;
 	}
@@ -113,7 +120,7 @@ describe('BrnPopover model', () => {
 			const { state, steps } = run([
 				press(),
 				press(),
-				{ type: 'hold', reason: 'trigger-press' },
+				holdLast,
 				{ type: 'exit-finished' },
 				{ type: 'program-open', trigger: null },
 				press(),
@@ -199,13 +206,7 @@ describe('BrnPopover model', () => {
 		});
 
 		it('unmount after a held close removes the view and completes once [root-47, root-55]', () => {
-			const { steps } = run([
-				press(),
-				{ type: 'program-close' },
-				{ type: 'hold', reason: 'imperative-action' },
-				{ type: 'unmount' },
-				{ type: 'unmount' },
-			]);
+			const { steps } = run([press(), { type: 'program-close' }, holdLast, { type: 'unmount' }, { type: 'unmount' }]);
 			expect(steps[3].commands).toEqual([
 				{ type: 'stop-positioning' },
 				{ type: 'unmount-view' },
@@ -234,12 +235,7 @@ describe('BrnPopover model', () => {
 		it('a controlled close with a hold, then unmount [root-52]', () => {
 			const ctx = context({ controlled: true });
 			const { steps, state } = run(
-				[
-					{ type: 'program-close' },
-					{ type: 'open-input', open: false },
-					{ type: 'hold', reason: 'imperative-action' },
-					{ type: 'unmount' },
-				],
+				[{ type: 'program-close' }, { type: 'open-input', open: false }, holdLast, { type: 'unmount' }],
 				ctx,
 				initialBrnPopoverState(true, ctx),
 			);
@@ -252,7 +248,7 @@ describe('BrnPopover model', () => {
 			const { commands } = run([
 				press(),
 				press(),
-				{ type: 'hold', reason: 'trigger-press' },
+				holdLast,
 				{ type: 'unmount' },
 				{ type: 'program-open', trigger: null },
 				press(),
@@ -311,7 +307,7 @@ describe('BrnPopover model', () => {
 			const { state, steps } = run([
 				press(),
 				{ type: 'program-close' },
-				{ type: 'hold', reason: 'imperative-action' },
+				holdLast,
 				{ type: 'program-open', trigger: null },
 				{ type: 'program-close' },
 				{ type: 'exit-finished' },
@@ -321,12 +317,7 @@ describe('BrnPopover model', () => {
 		});
 
 		it('destroying a held popover removes the view; the next instance starts open with defaultOpen [root-78]', () => {
-			const { state, steps } = run([
-				press(),
-				press(),
-				{ type: 'hold', reason: 'trigger-press' },
-				{ type: 'destroyed' },
-			]);
+			const { state, steps } = run([press(), press(), holdLast, { type: 'destroyed' }]);
 			expect(state.kind).toBe('destroyed');
 			expect(lastStep(steps).commands).toContainEqual({ type: 'unmount-view' });
 			expect(initialBrnPopoverState(true, context()).kind).toBe('open');
@@ -518,12 +509,7 @@ describe('BrnPopover model', () => {
 		});
 
 		it('a hold that arrives after the close started still keeps the view [conformance-15-17]', () => {
-			const { state, commands } = run([
-				press(),
-				{ type: 'escape-key' },
-				{ type: 'hold', reason: 'escape-key' },
-				{ type: 'exit-finished' },
-			]);
+			const { state, commands } = run([press(), { type: 'escape-key' }, holdLast, { type: 'exit-finished' }]);
 			expect(state).toMatchObject({ kind: 'closing', held: true });
 			expect(commands).not.toContain('emit-change-complete');
 		});
