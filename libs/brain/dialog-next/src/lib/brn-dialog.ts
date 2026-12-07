@@ -14,7 +14,7 @@ import {
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnDialogRole, injectBrnDialogConfig } from './brn-dialog-config';
-import { BrnDialogNesting, BrnDialogNestingHooks } from './brn-dialog-nesting';
+import { BrnDialogNesting, BrnDialogNestingHooks, provideBrnDialogPopover } from './brn-dialog-nesting';
 
 export function provideBrnDialogBackdrop(backdropClass: string): Provider {
 	return { provide: BRN_POPOVER_SURFACE, useValue: { backdropClass } };
@@ -92,7 +92,7 @@ export class BrnDialogContent {}
 @Directive({
 	selector: '[brnDialogClose]',
 	exportAs: 'brnDialogClose',
-	providers: [family],
+	providers: [family, provideBrnDialogPopover()],
 	hostDirectives: [{ directive: BrnPopoverClose, inputs: ['disabled'] }],
 })
 export class BrnDialogClose {}

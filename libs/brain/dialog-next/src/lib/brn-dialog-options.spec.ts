@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, type OnInit, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { BrnFinalFocus, BrnInitialFocus } from '@spartan-ng/brain/popover-next';
+import { type BrnFinalFocus, type BrnInitialFocus, BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnDialog, BrnDialogImports, createBrnDialogHandle } from '../index';
 import { backdrops, find, get, settle, wait } from './brn-dialog-testing';
@@ -343,6 +343,17 @@ class OrphanContent {}
 })
 class OrphanTrigger {}
 
+@Component({
+	imports: [BrnDialogImports, BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover>
+			<button brnDialogClose>Close</button>
+		</div>
+	`,
+})
+class OrphanCloseInPopover {}
+
 describe('BrnDialog parts outside a dialog', () => {
 	it('name the dialog part and the dialog in the error', () => {
 		expect(() => TestBed.createComponent(OrphanContent)).toThrowError(
@@ -351,5 +362,8 @@ describe('BrnDialog parts outside a dialog', () => {
 		expect(() => {
 			TestBed.createComponent(OrphanTrigger).detectChanges();
 		}).toThrowError('BrnDialog: brnDialogTrigger must be placed inside an element with brnDialog, or given a handle.');
+		expect(() => TestBed.createComponent(OrphanCloseInPopover)).toThrowError(
+			'BrnDialog: brnDialogClose must be placed inside an element with brnDialog.',
+		);
 	});
 });
