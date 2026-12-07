@@ -17,10 +17,10 @@ export interface BrnTooltipTriggerState<Target> {
 	readonly text: BrnTooltipTriggerText;
 }
 
-export type BrnTooltipTriggerEvent<Target> =
+export type BrnTooltipTriggerEvent<Target, Pointer> =
 	| { type: 'pointer-over'; covered: boolean }
 	| { type: 'pointer-entered' }
-	| { type: 'pointer-left' }
+	| { type: 'pointer-left'; pointer: Pointer }
 	| { type: 'focused'; visible: boolean; handedBack: boolean }
 	| { type: 'blurred'; to: Target | null; stillActive: boolean }
 	| { type: 'enabled' }
@@ -28,12 +28,12 @@ export type BrnTooltipTriggerEvent<Target> =
 	| { type: 'text-read'; text: string; via: BrnTooltipShowVia }
 	| { type: 'overflow-measured'; overflowing: boolean; via: BrnTooltipShowVia };
 
-export type BrnTooltipTriggerCommand<Target> =
+export type BrnTooltipTriggerCommand<Target, Pointer> =
 	| { type: 'show'; via: BrnTooltipShowVia }
 	| { type: 'read-text'; via: BrnTooltipShowVia }
 	| { type: 'measure-overflow'; via: BrnTooltipShowVia }
 	| { type: 'withdraw-hover' }
-	| { type: 'leave' }
+	| { type: 'leave'; pointer: Pointer }
 	| { type: 'release-focus' }
 	| { type: 'end-focus'; to: Target | null };
 
@@ -43,9 +43,9 @@ export interface BrnTooltipTriggerContext {
 	readonly textContent: boolean;
 }
 
-export interface BrnTooltipTriggerStep<Target> {
+export interface BrnTooltipTriggerStep<Target, Pointer> {
 	readonly state: BrnTooltipTriggerState<Target>;
-	readonly commands: readonly BrnTooltipTriggerCommand<Target>[];
+	readonly commands: readonly BrnTooltipTriggerCommand<Target, Pointer>[];
 }
 
 export function brnTooltipTriggerIdle<Target>(): BrnTooltipTriggerState<Target> {
@@ -57,35 +57,35 @@ export function brnTooltipTriggerIdle<Target>(): BrnTooltipTriggerState<Target> 
 	};
 }
 
-function measureOrShow<Target>(
+function measureOrShow<Target, Pointer>(
 	via: BrnTooltipShowVia,
 	context: BrnTooltipTriggerContext,
-): BrnTooltipTriggerCommand<Target>[] {
+): BrnTooltipTriggerCommand<Target, Pointer>[] {
 	if (context.showOnOverflow) return [{ type: 'measure-overflow', via }];
 	return [{ type: 'show', via }];
 }
 
-function attempt<Target>(
+function attempt<Target, Pointer>(
 	via: BrnTooltipShowVia,
 	context: BrnTooltipTriggerContext,
-): BrnTooltipTriggerCommand<Target>[] {
+): BrnTooltipTriggerCommand<Target, Pointer>[] {
 	if (via !== 'program' && context.disabled) return [];
 	if (context.textContent) return [{ type: 'read-text', via }];
 	return measureOrShow(via, context);
 }
 
-function step<Target>(
+function step<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
-	commands: readonly BrnTooltipTriggerCommand<Target>[],
-): BrnTooltipTriggerStep<Target> {
+	commands: readonly BrnTooltipTriggerCommand<Target, Pointer>[],
+): BrnTooltipTriggerStep<Target, Pointer> {
 	return { state, commands };
 }
 
-function pointerOver<Target>(
+function pointerOver<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
 	covered: boolean,
 	context: BrnTooltipTriggerContext,
-): BrnTooltipTriggerStep<Target> {
+): BrnTooltipTriggerStep<Target, Pointer> {
 	const pointer = state.pointer;
 	switch (pointer.kind) {
 		case 'away': {
@@ -105,10 +105,10 @@ function pointerOver<Target>(
 	}
 }
 
-function pointerEntered<Target>(
+function pointerEntered<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
 	context: BrnTooltipTriggerContext,
-): BrnTooltipTriggerStep<Target> {
+): BrnTooltipTriggerStep<Target, Pointer> {
 	switch (state.pointer.kind) {
 		case 'away':
 		case 'over': {
@@ -121,26 +121,27 @@ function pointerEntered<Target>(
 	}
 }
 
-function pointerLeft<Target>(
+function pointerLeft<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
+	pointer: Pointer,
 	context: BrnTooltipTriggerContext,
-): BrnTooltipTriggerStep<Target> {
+): BrnTooltipTriggerStep<Target, Pointer> {
 	const left = { ...state, pointer: { kind: 'away' } } as const;
 	switch (state.pointer.kind) {
 		case 'away':
 		case 'arriving-covered':
 		case 'over':
 		case 'covered': {
-			return step(left, context.disabled ? [] : [{ type: 'leave' }]);
+			return step(left, context.disabled ? [] : [{ type: 'leave', pointer }]);
 		}
 	}
 }
 
-function focused<Target>(
+function focused<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
-	event: Extract<BrnTooltipTriggerEvent<Target>, { type: 'focused' }>,
+	event: Extract<BrnTooltipTriggerEvent<Target, Pointer>, { type: 'focused' }>,
 	context: BrnTooltipTriggerContext,
-): BrnTooltipTriggerStep<Target> {
+): BrnTooltipTriggerStep<Target, Pointer> {
 	switch (state.focus.kind) {
 		case 'window-blurred': {
 			return step({ ...state, focus: { kind: 'focused', shows: false } }, []);
@@ -153,15 +154,15 @@ function focused<Target>(
 	}
 }
 
-function blurred<Target>(
+function blurred<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
-	event: Extract<BrnTooltipTriggerEvent<Target>, { type: 'blurred' }>,
+	event: Extract<BrnTooltipTriggerEvent<Target, Pointer>, { type: 'blurred' }>,
 	context: BrnTooltipTriggerContext,
-): BrnTooltipTriggerStep<Target> {
+): BrnTooltipTriggerStep<Target, Pointer> {
 	const focus: BrnTooltipTriggerFocus<Target> = event.stillActive
 		? { kind: 'window-blurred' }
 		: { kind: 'blurred', to: event.to };
-	const commands: BrnTooltipTriggerCommand<Target>[] = [{ type: 'release-focus' }];
+	const commands: BrnTooltipTriggerCommand<Target, Pointer>[] = [{ type: 'release-focus' }];
 	if (!context.disabled) commands.push({ type: 'end-focus', to: event.to });
 	switch (state.focus.kind) {
 		case 'blurred':
@@ -172,10 +173,10 @@ function blurred<Target>(
 	}
 }
 
-function enabled<Target>(
+function enabled<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
 	context: BrnTooltipTriggerContext,
-): BrnTooltipTriggerStep<Target> {
+): BrnTooltipTriggerStep<Target, Pointer> {
 	if (state.focus.kind === 'focused' && state.focus.shows) return step(state, attempt('focus', context));
 	switch (state.pointer.kind) {
 		case 'over': {
@@ -189,10 +190,10 @@ function enabled<Target>(
 	}
 }
 
-function measured<Target>(
+function measured<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
-	event: Extract<BrnTooltipTriggerEvent<Target>, { type: 'overflow-measured' }>,
-): BrnTooltipTriggerStep<Target> {
+	event: Extract<BrnTooltipTriggerEvent<Target, Pointer>, { type: 'overflow-measured' }>,
+): BrnTooltipTriggerStep<Target, Pointer> {
 	const overflow: BrnTooltipTriggerOverflow = { kind: 'measured', overflowing: event.overflowing };
 	switch (state.overflow.kind) {
 		case 'unmeasured':
@@ -202,13 +203,13 @@ function measured<Target>(
 	}
 }
 
-function textRead<Target>(
+function textRead<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
-	event: Extract<BrnTooltipTriggerEvent<Target>, { type: 'text-read' }>,
+	event: Extract<BrnTooltipTriggerEvent<Target, Pointer>, { type: 'text-read' }>,
 	context: BrnTooltipTriggerContext,
-): BrnTooltipTriggerStep<Target> {
+): BrnTooltipTriggerStep<Target, Pointer> {
 	const text: BrnTooltipTriggerText = { kind: 'read', text: event.text.trim() };
-	const commands = text.text === '' ? [] : measureOrShow<Target>(event.via, context);
+	const commands = text.text === '' ? [] : measureOrShow<Target, Pointer>(event.via, context);
 	switch (state.text.kind) {
 		case 'unread':
 		case 'read': {
@@ -217,11 +218,11 @@ function textRead<Target>(
 	}
 }
 
-export function nextBrnTooltipTriggerState<Target>(
+export function nextBrnTooltipTriggerState<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
-	event: BrnTooltipTriggerEvent<Target>,
+	event: BrnTooltipTriggerEvent<Target, Pointer>,
 	context: BrnTooltipTriggerContext,
-): BrnTooltipTriggerStep<Target> {
+): BrnTooltipTriggerStep<Target, Pointer> {
 	switch (event.type) {
 		case 'pointer-over': {
 			return pointerOver(state, event.covered, context);
@@ -230,7 +231,7 @@ export function nextBrnTooltipTriggerState<Target>(
 			return pointerEntered(state, context);
 		}
 		case 'pointer-left': {
-			return pointerLeft(state, context);
+			return pointerLeft(state, event.pointer, context);
 		}
 		case 'focused': {
 			return focused(state, event, context);

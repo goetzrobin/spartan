@@ -178,7 +178,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
-		if (event.pointerType === 'mouse') this._send({ type: 'pointer-left' }, event);
+		if (event.pointerType === 'mouse') this._send({ type: 'pointer-left', pointer: event });
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
@@ -213,13 +213,13 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		};
 	}
 
-	private _send(event: BrnTooltipTriggerEvent<EventTarget>, pointer: PointerEvent | null = null): void {
+	private _send(event: BrnTooltipTriggerEvent<EventTarget, PointerEvent>): void {
 		const step = nextBrnTooltipTriggerState(this._state(), event, this._context());
 		this._state.set(step.state);
-		for (const command of step.commands) this._run(command, pointer);
+		for (const command of step.commands) this._run(command);
 	}
 
-	private _run(command: BrnTooltipTriggerCommand<EventTarget>, pointer: PointerEvent | null): void {
+	private _run(command: BrnTooltipTriggerCommand<EventTarget, PointerEvent>): void {
 		const trigger = this._registered();
 		const tooltip = this._tooltip();
 		switch (command.type) {
@@ -244,9 +244,9 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 				return;
 			}
 			case 'leave': {
-				if (trigger === null || tooltip === null || pointer === null) return;
+				if (trigger === null || tooltip === null) return;
 				if (this._active() && tooltip.keptByFocus()) return;
-				tooltip.leaveTrigger(trigger, this._element, pointer);
+				tooltip.leaveTrigger(trigger, this._element, command.pointer);
 				return;
 			}
 			case 'release-focus': {

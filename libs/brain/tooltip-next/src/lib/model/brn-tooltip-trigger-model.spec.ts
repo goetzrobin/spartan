@@ -17,13 +17,14 @@ import {
 } from './brn-tooltip-trigger-model';
 
 type Target = 'button' | 'gone';
+type Pointer = 'move';
 
 const plain: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: false, textContent: false };
 const disabled: BrnTooltipTriggerContext = { disabled: true, showOnOverflow: false, textContent: false };
 const onOverflow: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: true, textContent: false };
 const fromText: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: false, textContent: true };
 
-type EventType = BrnTooltipTriggerEvent<Target>['type'];
+type EventType = BrnTooltipTriggerEvent<Target, Pointer>['type'];
 type Column =
 	| Exclude<EventType, 'pointer-over' | 'focused' | 'blurred' | 'text-read' | 'overflow-measured'>
 	| 'pointer-over/covered'
@@ -37,11 +38,11 @@ type Column =
 	| 'text-read/blank'
 	| 'overflow-measured/fits';
 
-const sent: { readonly [C in Column]: BrnTooltipTriggerEvent<Target> } = {
+const sent: { readonly [C in Column]: BrnTooltipTriggerEvent<Target, Pointer> } = {
 	'pointer-over/covered': { type: 'pointer-over', covered: true },
 	'pointer-over/uncovered': { type: 'pointer-over', covered: false },
 	'pointer-entered': { type: 'pointer-entered' },
-	'pointer-left': { type: 'pointer-left' },
+	'pointer-left': { type: 'pointer-left', pointer: 'move' },
 	'focused/visible': { type: 'focused', visible: true, handedBack: false },
 	'focused/handed-back': { type: 'focused', visible: true, handedBack: true },
 	blurred: { type: 'blurred', to: 'button', stillActive: false },
@@ -57,7 +58,7 @@ const sent: { readonly [C in Column]: BrnTooltipTriggerEvent<Target> } = {
 const columns = Object.keys(sent) as Column[];
 const idle = brnTooltipTriggerIdle<Target>();
 
-function describeStep(state: BrnTooltipTriggerState<Target>, event: BrnTooltipTriggerEvent<Target>): string[] {
+function describeStep(state: BrnTooltipTriggerState<Target>, event: BrnTooltipTriggerEvent<Target, Pointer>): string[] {
 	const step = nextBrnTooltipTriggerState(state, event, plain);
 	const shows = step.commands.map((command) => ('via' in command ? `${command.type}:${command.via}` : command.type));
 	const { pointer, focus, overflow, text } = step.state;
@@ -246,14 +247,14 @@ const texts: { readonly [K in TextKind]: BrnTooltipTriggerText } = {
 	read: { kind: 'read', text: 'Save' },
 };
 
-const textTable: { readonly [K in TextKind]: { readonly [C in Column]: readonly string[] } } = {
-	unread: focusTable.blurred,
-	read: Object.fromEntries(
-		columns.map((column) => {
-			const [state = '', ...commands] = focusTable.blurred[column];
-			return [column, [state.replace(/\|unread$/, '|read'), ...commands]];
-		}),
-	) as { readonly [C in Column]: readonly string[] },
+function readRow(column: Column): readonly string[] {
+	const [state = '', ...commands] = focusTable.blurred[column];
+	return [state.replace(/\|unread$/, '|read'), ...commands];
+}
+
+const textTable: { readonly [K in TextKind]: (column: Column) => readonly string[] } = {
+	unread: (column) => focusTable.blurred[column],
+	read: readRow,
 };
 
 describe('tooltip trigger transition tables', () => {
@@ -296,7 +297,7 @@ describe('tooltip trigger transition tables', () => {
 	it.each((Object.keys(textTable) as TextKind[]).flatMap((kind) => columns.map((column) => [kind, column] as const)))(
 		'text %s × %s gives the listed state and commands',
 		(kind, column) => {
-			expect(describeStep({ ...idle, text: texts[kind] }, sent[column])).toEqual(textTable[kind][column]);
+			expect(describeStep({ ...idle, text: texts[kind] }, sent[column])).toEqual(textTable[kind](column));
 		},
 	);
 });
