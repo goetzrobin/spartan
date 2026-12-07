@@ -1,11 +1,6 @@
 import { InjectionToken, type Provider, inject } from '@angular/core';
-import type {
-	BrnPopoverChange,
-	BrnPopoverEvent,
-	BrnPopoverRefusal,
-	BrnPopoverState,
-	BrnPopoverStep,
-} from './model/brn-popover-model';
+import type { BrnPopoverDecision } from './brn-popover-behavior';
+import type { BrnPopoverChange, BrnPopoverEvent, BrnPopoverRefusal, BrnPopoverState } from './model/brn-popover-model';
 
 export type BrnPopoverOutcome =
 	| { readonly kind: 'no-request' }
@@ -38,20 +33,22 @@ export function brnPopoverTransition(
 	popover: HTMLElement,
 	event: BrnPopoverEvent,
 	before: BrnPopoverState,
-	proposed: BrnPopoverStep,
-	taken: Pick<BrnPopoverStep, 'state' | 'request'> | null,
+	after: BrnPopoverState,
+	decision: BrnPopoverDecision,
 ): BrnPopoverTransition {
-	return {
-		popover,
-		event: event.type,
-		from: before.kind,
-		to: taken === null ? before.kind : taken.state.kind,
-		outcome: brnPopoverOutcome(proposed, taken),
-	};
+	return { popover, event: event.type, from: before.kind, to: after.kind, outcome: brnPopoverOutcome(decision) };
 }
 
-function brnPopoverOutcome(proposed: BrnPopoverStep, taken: Pick<BrnPopoverStep, 'request'> | null): BrnPopoverOutcome {
-	if (proposed.request === null) return { kind: 'no-request' };
-	if (taken !== null && taken.request !== null) return { kind: 'granted', change: taken.request };
-	return { kind: 'refused', requested: proposed.request, fallback: proposed.refused.kind };
+function brnPopoverOutcome(decision: BrnPopoverDecision): BrnPopoverOutcome {
+	switch (decision.kind) {
+		case 'no-request': {
+			return { kind: 'no-request' };
+		}
+		case 'granted': {
+			return { kind: 'granted', change: decision.change };
+		}
+		case 'refused': {
+			return { kind: 'refused', requested: decision.requested, fallback: decision.refusal.kind };
+		}
+	}
 }

@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
-import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepTaken } from './brn-popover-behavior';
+import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnDecisionTaken, brnStepDecided } from './brn-popover-behavior';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -241,17 +241,22 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 
 	send(event: BrnPopoverEvent): void {
 		const before = this._state();
-		const proposed = nextBrnPopoverState(before, event, this._context());
-		const step = brnStepTaken(this.openChangeDetails, proposed);
-		if (step === null) {
-			this._observer?.(brnPopoverTransition(this.element, event, before, proposed, null));
-			return;
+		const decision = brnStepDecided(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()));
+		const taken = brnDecisionTaken(decision);
+		switch (taken.kind) {
+			case 'unchanged': {
+				this._observer?.(brnPopoverTransition(this.element, event, before, before, decision));
+				return;
+			}
+			case 'step': {
+				this._state.set(taken.state);
+				this._observer?.(brnPopoverTransition(this.element, event, before, taken.state, decision));
+				this._runner.run(taken.commands);
+				if (decision.kind === 'granted') this.openChange.emit(decision.change.open);
+				brnWatchAnimations(this._animationHost, before, taken.state);
+				return;
+			}
 		}
-		this._state.set(step.state);
-		this._observer?.(brnPopoverTransition(this.element, event, before, proposed, step));
-		this._runner.run(step.commands);
-		if (step.request !== null) this.openChange.emit(step.request.open);
-		brnWatchAnimations(this._animationHost, before, step.state);
 	}
 
 	addLayer(layer: BrnPopoverLayer, from: HTMLElement): void {
