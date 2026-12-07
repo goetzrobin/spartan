@@ -12,13 +12,20 @@ const modal: BrnPopoverContext = {
 	keepMounted: false,
 	scrollBehavior: 'reposition',
 	disabledTriggers: new Set(),
+	triggerPress: new Map(),
+	unlistedTriggerPress: 'toggles',
+	focusLeaveElsewhere: 'ends-hover',
+	ownerRemoved: 'detach',
+	announces: false,
 	finalFocus: 'trigger',
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
+	closeOnFocusOut: true,
+	programPinReleasedBy: 'owner-leave',
 	triggerRenamed: 'follow',
 };
 
-const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 100 };
+const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 100, via: 'hover', warm: false };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
 

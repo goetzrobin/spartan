@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
-import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnTooltipImports } from '../index';
 
@@ -88,6 +89,17 @@ describe('BrnTooltip and focus', () => {
 	afterEach(async () => {
 		fixture.destroy();
 		await parkPointer();
+	});
+
+	it('tells the popover that focus, not a pointer, opened it', async () => {
+		await tabTo(fixture);
+		const popover = fixture.debugElement.query(By.directive(BrnPopover)).injector.get(BrnPopover);
+		const state = popover.api.state();
+		expect(state.kind === 'open' && state.owner.kind === 'trigger' ? state.owner.gesture : null).toEqual({
+			kind: 'hover',
+			via: 'focus',
+			warm: false,
+		});
 	});
 
 	it('stays closed after Escape when the window loses and regains focus [tt-104]', async () => {

@@ -1,5 +1,6 @@
 import { type Injector, NgZone } from '@angular/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
+import type { BrnPopoverAnnouncement } from './brn-popover-behavior';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
@@ -22,6 +23,7 @@ export interface BrnPopoverRunnerHost {
 	closesOnScroll(): boolean;
 	emit(event: BrnPopoverEvent): void;
 	completeChange(open: boolean): void;
+	announce(announcement: BrnPopoverAnnouncement): void;
 }
 
 export class BrnPopoverRunner {
@@ -129,6 +131,12 @@ export class BrnPopoverRunner {
 			}
 			case 'emit-change-complete': {
 				this._host.completeChange(command.open);
+				return;
+			}
+			case 'announce-opened':
+			case 'announce-closed':
+			case 'announce-hidden': {
+				this._host.announce(command);
 				return;
 			}
 		}

@@ -3,5 +3,11 @@
 		"name": "BrnPointerType",
 		"importFrom": "@spartan-ng/brain/core",
 		"members": ["mouse", "touch", "pen"]
+	},
+	{
+		"name": "BrnPopoverOpenedBy",
+		"importFrom": "@spartan-ng/brain/popover-next",
+		"home": "/libs/brain/popover-next/src/lib/model/brn-popover-model\\.ts$",
+		"members": ["hover", "press", "program"]
 	}
 ]

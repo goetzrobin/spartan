@@ -8,7 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { BrnPopoverIds, type BrnTriggerId, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverIds, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuItem } from './brn-navigation-menu-item';
 import { BrnNavigationMenuList } from './brn-navigation-menu-list';
@@ -66,6 +66,8 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 			element: this._element,
 			disabled: () => this.disabled(),
 			payload: () => undefined,
+			closeDelay: () => this._menu.closeDelay(),
+			press: (): BrnTriggerPress => 'toggles',
 		});
 		this._item.trigger.set(trigger);
 	}
@@ -84,7 +86,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	protected onPointerEnter(event: PointerEvent): void {
 		const trigger = this._usable();
 		if (trigger === null || event.pointerType !== 'mouse') return;
-		this._menu.popover.hover.triggerEntered(trigger, this._menu.delay(), this._menu.closeDelay());
+		this._menu.popover.hover.triggerEntered(trigger, this._menu.delay(), 'hover', false);
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
@@ -94,7 +96,8 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
-		if (event.pointerType === 'mouse') this._menu.popover.hover.triggerLeft(this._element, event);
+		if (event.pointerType !== 'mouse') return;
+		this._menu.popover.hover.triggerLeft(toBrnTriggerId(this.triggerId()), this._element, event);
 	}
 
 	protected onClick(event: MouseEvent): void {

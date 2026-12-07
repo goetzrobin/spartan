@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
-import { BrnPopoverBehaviors, brnCheckPopoverInputs } from './brn-popover-behavior';
+import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepTaken } from './brn-popover-behavior';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -38,7 +38,6 @@ import { brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived
 import {
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
-	type BrnPopoverReason,
 	type BrnPopoverState,
 	type BrnTriggerId,
 	toBrnTriggerId,
@@ -180,6 +179,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		completeChange: (open) => {
 			this.openChangeComplete.emit(open);
 		},
+		announce: (announcement) => {
+			this.behavior.announced(announcement);
+		},
 	});
 
 	public readonly mounted = computed(() => brnPopoverMounted(this._state()));
@@ -221,7 +223,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._handle.update((own) => this.handle() ?? own);
 		this._detach = this._handle().attach(this);
 		brnCheckPopoverInputs(undefined, this.open(), this.defaultOpen());
-		this._initialOpen = this.open() === true || this.defaultOpen();
+		this._initialOpen = this.open() === true || (this.defaultOpen() && this.behavior.opensByDefault());
 		if (this._initialOpen) {
 			queueMicrotask(() => {
 				this._zone.run(() => {
@@ -244,8 +246,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	send(event: BrnPopoverEvent): void {
 		if (event.type === 'program-close' || event.type === 'destroyed') this._initialOpen = false;
 		const before = this._state();
-		const step = nextBrnPopoverState(before, event, this._context());
-		if (step.request !== null && !this._allowed(step.request.open, step.request.reason, step.request.trigger)) return;
+		const step = brnStepTaken(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()));
+		if (step === null) return;
 		this._state.set(step.state);
 		this._runner.run(step.commands);
 		if (step.request !== null) this.openChange.emit(step.request.open);
@@ -271,7 +273,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			closePart: this._surface !== null || this.parts.hasClosePart(),
 			keepMounted: this.keepMounted(),
 			scrollBehavior: this._settings.scrollBehavior(),
-			disabledTriggers: this.parts.disabledTriggers(),
+			...this.parts.triggerSettings(),
 			finalFocus: brnFinalFocusMode(this.finalFocus()),
 			...this.behavior.dismissal(),
 		};
@@ -280,18 +282,5 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private _controlledTrigger(): BrnTriggerId | null {
 		const id = this.triggerId() ?? this._initialTrigger ?? this.parts.soleTrigger();
 		return id === undefined ? null : toBrnTriggerId(id);
-	}
-
-	private _allowed(open: boolean, reason: BrnPopoverReason, trigger: BrnTriggerId | null): boolean {
-		let cancelled = false;
-		this.openChangeDetails.emit({
-			open,
-			reason,
-			trigger,
-			cancel: () => {
-				cancelled = true;
-			},
-		});
-		return !cancelled;
 	}
 }

@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, Directive, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BRN_TOOLTIP_DEFAULTS, type BrnTooltipConfig, BrnTooltipImports, provideBrnTooltipConfig } from '../index';
+import { By } from '@angular/platform-browser';
+import {
+	BRN_TOOLTIP_DEFAULTS,
+	BrnTooltip,
+	type BrnTooltipConfig,
+	BrnTooltipImports,
+	provideBrnTooltipConfig,
+} from '../index';
 import { injectBrnTooltipConfig } from './brn-tooltip.token';
 
 @Directive({ selector: '[brnTestGroup]', providers: [provideBrnTooltipConfig({ timeout: 300 })] })
@@ -136,7 +143,7 @@ describe('BrnTooltip groups', () => {
 		await settle(fixture, 20);
 		expect(find('one-content')).toBeNull();
 		expect(isOpen('two-content')).toBe(true);
-		expect(host.first).toEqual(['open trigger-hover', 'close none']);
+		expect(host.first).toEqual(['open trigger-hover', 'close sibling-opened']);
 	});
 
 	it('removes a tooltip in its exit animation at once when another one in its group opens [tt-18]', async () => {
@@ -169,6 +176,53 @@ describe('BrnTooltip groups', () => {
 		await settle(fixture);
 		expect(get('two-content').getAttribute('data-instant')).toBe('delay');
 		expect(find('one-content')).toBeNull();
+	});
+
+	it('keeps a delayed open that started cold off data-instant when a sibling closes during the delay', async () => {
+		host.delay.set(150);
+		await settle(fixture);
+		const [first] = fixture.debugElement
+			.queryAll(By.directive(BrnTooltip))
+			.map((element) => element.injector.get(BrnTooltip));
+		pointer('pointerenter', get('two'));
+		await settle(fixture, 20);
+		first?.api.open();
+		await settle(fixture);
+		first?.api.close();
+		await settle(fixture, 200);
+		expect(isOpen('two-content')).toBe(true);
+		expect(get('two-content').hasAttribute('data-instant')).toBe(false);
+	});
+
+	it('opens at once when a pressed tooltip is hovered again inside the timeout, and waits for its delay after it', async () => {
+		host.delay.set(150);
+		await settle(fixture);
+		pointer('pointerenter', get('one'));
+		await settle(fixture, 200);
+		expect(isOpen('one-content')).toBe(true);
+
+		pointer('pointerdown', get('one'));
+		leave('one');
+		pointer('pointerenter', get('one'));
+		await settle(fixture);
+		expect(isOpen('one-content')).toBe(true);
+		expect(get('one-content').getAttribute('data-instant')).toBe('delay');
+
+		pointer('pointerdown', get('one'));
+		leave('one');
+		await settle(fixture, 400);
+		pointer('pointerenter', get('one'));
+		await settle(fixture, 60);
+		expect(isOpen('one-content')).toBe(false);
+		await settle(fixture, 150);
+		expect(isOpen('one-content')).toBe(true);
+		expect(host.first).toEqual([
+			'open trigger-hover',
+			'close trigger-press',
+			'open trigger-hover',
+			'close trigger-press',
+			'open trigger-hover',
+		]);
 	});
 
 	it('does not warm up the tooltips of another group', async () => {

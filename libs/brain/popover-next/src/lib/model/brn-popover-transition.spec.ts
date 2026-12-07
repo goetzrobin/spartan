@@ -7,9 +7,9 @@ import {
 import {
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
-	type BrnPopoverInput,
 	type BrnPopoverState,
 	type BrnPopoverStep,
+	type BrnPressInput,
 	type BrnTriggerId,
 	toBrnTriggerId,
 } from './brn-popover-model';
@@ -27,15 +27,22 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		keepMounted: false,
 		scrollBehavior: 'reposition',
 		disabledTriggers: new Set(),
+		triggerPress: new Map(),
+		unlistedTriggerPress: 'toggles',
+		focusLeaveElsewhere: 'ends-hover',
+		ownerRemoved: 'detach',
+		announces: false,
 		finalFocus: 'trigger',
 		closeOnEscape: true,
 		closeOnOutsidePress: true,
+		closeOnFocusOut: true,
+		programPinReleasedBy: 'owner-leave',
 		triggerRenamed: 'follow',
 		...overrides,
 	};
 }
 
-function press(trigger: BrnTriggerId = T1, input: BrnPopoverInput = 'mouse'): BrnPopoverEvent {
+function press(trigger: BrnTriggerId = T1, input: BrnPressInput = 'mouse'): BrnPopoverEvent {
 	return { type: 'trigger-press', trigger, input };
 }
 

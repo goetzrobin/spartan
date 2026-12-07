@@ -14,24 +14,10 @@ import {
 import { BrnPopover } from './brn-popover';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverIds } from './brn-popover-ids';
-import { brnMilliseconds } from './brn-popover-inputs';
+import { brnMilliseconds, brnPressInput } from './brn-popover-inputs';
 import { brnPopoverFamilyMessage } from './brn-popover-parent';
 import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
-import { type BrnPopoverInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
-
-function pointerInput(event: PointerEvent): BrnPopoverInput {
-	switch (event.pointerType) {
-		case 'touch': {
-			return 'touch';
-		}
-		case 'pen': {
-			return 'pen';
-		}
-		default: {
-			return 'mouse';
-		}
-	}
-}
+import { type BrnPressInput, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from './model/brn-popover-model';
 
 @Directive({
 	selector: '[brnPopoverTrigger]',
@@ -75,12 +61,14 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
-	private _lastPointer: BrnPopoverInput = 'mouse';
+	private _lastPointer: BrnPressInput = 'mouse';
 	private _unregister: (() => void) | null = null;
 	private readonly _entry = {
 		element: this._element,
 		disabled: () => this.disabled(),
 		payload: () => this.payload(),
+		closeDelay: () => this.closeDelay(),
+		press: (): BrnTriggerPress => 'toggles',
 	};
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
@@ -125,7 +113,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		this._lastPointer = pointerInput(event);
+		this._lastPointer = brnPressInput(event);
 	}
 
 	protected onClick(event: MouseEvent): void {
@@ -135,7 +123,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	protected onPointerEnter(event: PointerEvent): void {
 		const trigger = this._registered();
 		if (trigger === null || !this.openOnHover() || event.pointerType !== 'mouse') return;
-		this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay());
+		this._popover()?.hover.triggerEntered(trigger, this.delay(), 'hover', false);
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
@@ -146,7 +134,8 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 
 	protected onPointerLeave(event: PointerEvent): void {
 		if (!this.openOnHover() || event.pointerType !== 'mouse') return;
-		this._popover()?.hover.triggerLeft(this._element, event);
+		const trigger = this._registered();
+		if (trigger !== null) this._popover()?.hover.triggerLeft(trigger, this._element, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -165,7 +154,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		this._popover()?.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
 	}
 
-	private _press(input: BrnPopoverInput): void {
+	private _press(input: BrnPressInput): void {
 		const trigger = this._registered();
 		if (trigger === null || this.disabled()) return;
 		this._popover()?.send({ type: 'trigger-press', trigger, input });

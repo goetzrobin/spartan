@@ -1,9 +1,32 @@
-import type { SimpleChange } from '@angular/core';
-import type { BrnInitialFocus } from './brn-popover-api';
+import type { OutputEmitterRef, SimpleChange } from '@angular/core';
+import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
+import type {
+	BrnFocusLeaveElsewhere,
+	BrnOwnerRemoved,
+	BrnPopoverChange,
+	BrnPopoverCommand,
+	BrnPopoverContext,
+	BrnPopoverStep,
+	BrnProgramPinRelease,
+	BrnTriggerPress,
+} from './model/brn-popover-model';
+
+export type BrnPopoverAnnouncement = Extract<
+	BrnPopoverCommand,
+	{ type: 'announce-opened' | 'announce-closed' | 'announce-hidden' }
+>;
 
 export interface BrnPopoverBehavior {
 	closeOnEscape(): boolean;
 	closeOnOutsidePress(): boolean;
+	closeOnFocusOut(): boolean;
+	programPinReleasedBy(): BrnProgramPinRelease;
+	opensByDefault(): boolean;
+	ownerRemoved(): BrnOwnerRemoved;
+	unlistedTriggerPress(): BrnTriggerPress;
+	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
+	announces(): boolean;
+	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
 	role(): 'dialog' | 'alertdialog';
 }
@@ -23,6 +46,38 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.closeOnOutsidePress?.() ?? true;
 	}
 
+	public closeOnFocusOut(): boolean {
+		return this._source.closeOnFocusOut?.() ?? true;
+	}
+
+	public programPinReleasedBy(): BrnProgramPinRelease {
+		return this._source.programPinReleasedBy?.() ?? 'owner-leave';
+	}
+
+	public opensByDefault(): boolean {
+		return this._source.opensByDefault?.() ?? true;
+	}
+
+	public ownerRemoved(): BrnOwnerRemoved {
+		return this._source.ownerRemoved?.() ?? 'detach';
+	}
+
+	public unlistedTriggerPress(): BrnTriggerPress {
+		return this._source.unlistedTriggerPress?.() ?? 'toggles';
+	}
+
+	public focusLeaveElsewhere(): BrnFocusLeaveElsewhere {
+		return this._source.focusLeaveElsewhere?.() ?? 'ends-hover';
+	}
+
+	public announces(): boolean {
+		return this._source.announces?.() ?? false;
+	}
+
+	public announced(announcement: BrnPopoverAnnouncement): void {
+		this._source.announced?.(announcement);
+	}
+
 	public initialFocus(): BrnInitialFocus {
 		return this._source.initialFocus?.() ?? true;
 	}
@@ -31,8 +86,27 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.role?.() ?? 'dialog';
 	}
 
-	public dismissal(): { closeOnEscape: boolean; closeOnOutsidePress: boolean } {
-		return { closeOnEscape: this.closeOnEscape(), closeOnOutsidePress: this.closeOnOutsidePress() };
+	public dismissal(): Pick<
+		BrnPopoverContext,
+		| 'closeOnEscape'
+		| 'closeOnOutsidePress'
+		| 'closeOnFocusOut'
+		| 'programPinReleasedBy'
+		| 'ownerRemoved'
+		| 'unlistedTriggerPress'
+		| 'focusLeaveElsewhere'
+		| 'announces'
+	> {
+		return {
+			ownerRemoved: this.ownerRemoved(),
+			unlistedTriggerPress: this.unlistedTriggerPress(),
+			focusLeaveElsewhere: this.focusLeaveElsewhere(),
+			announces: this.announces(),
+			closeOnEscape: this.closeOnEscape(),
+			closeOnOutsidePress: this.closeOnOutsidePress(),
+			closeOnFocusOut: this.closeOnFocusOut(),
+			programPinReleasedBy: this.programPinReleasedBy(),
+		};
 	}
 }
 
@@ -46,5 +120,31 @@ export function brnCheckPopoverInputs(
 	}
 	if (open !== undefined && defaultOpen) {
 		throw new Error('BrnPopover: use either [open] (controlled) or defaultOpen (uncontrolled), not both.');
+	}
+}
+
+function brnRequestAllowed(details: OutputEmitterRef<BrnPopoverChangeDetails>, request: BrnPopoverChange): boolean {
+	let cancelled = false;
+	details.emit({
+		...request,
+		cancel: () => {
+			cancelled = true;
+		},
+	});
+	return !cancelled;
+}
+
+export function brnStepTaken(
+	details: OutputEmitterRef<BrnPopoverChangeDetails>,
+	step: BrnPopoverStep,
+): Pick<BrnPopoverStep, 'state' | 'commands' | 'request'> | null {
+	if (step.request === null || brnRequestAllowed(details, step.request)) return step;
+	switch (step.refused.kind) {
+		case 'unchanged': {
+			return null;
+		}
+		case 'step': {
+			return { state: step.refused.state, commands: step.refused.commands, request: null };
+		}
 	}
 }

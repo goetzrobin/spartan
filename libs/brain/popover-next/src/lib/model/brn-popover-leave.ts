@@ -1,0 +1,43 @@
+import type {
+	BrnFocusDestination,
+	BrnHoverSource,
+	BrnPendingOpen,
+	BrnPopoverContext,
+	BrnPopoverEvent,
+} from './brn-popover-model';
+
+export function brnFocusLeaveDismisses(
+	event: Extract<BrnPopoverEvent, { type: 'hover-leave' }>,
+	context: BrnPopoverContext,
+): boolean {
+	switch (event.via) {
+		case 'hover': {
+			return false;
+		}
+		case 'focus': {
+			return focusLeftElsewhere(event.to, context) && context.focusLeaveElsewhere === 'dismisses';
+		}
+	}
+}
+
+function focusLeftElsewhere(to: BrnFocusDestination, context: BrnPopoverContext): boolean {
+	switch (to.kind) {
+		case 'trigger': {
+			return context.disabledTriggers.has(to.trigger);
+		}
+		case 'elsewhere': {
+			return true;
+		}
+	}
+}
+
+export function brnLeavesPending(pending: BrnPendingOpen | null, from: BrnHoverSource): boolean {
+	switch (from.kind) {
+		case 'popup': {
+			return true;
+		}
+		case 'trigger': {
+			return pending === null || pending.trigger === from.trigger;
+		}
+	}
+}

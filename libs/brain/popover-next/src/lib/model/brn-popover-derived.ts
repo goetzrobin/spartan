@@ -1,5 +1,11 @@
-import type { BrnPinnedSince, BrnPopoverReason, BrnPopoverState, BrnTriggerId } from './brn-popover-model';
-import { anchorTrigger, ownerTrigger } from './brn-popover-steps';
+import type {
+	BrnPinnedSince,
+	BrnPopoverInput,
+	BrnPopoverReason,
+	BrnPopoverState,
+	BrnTriggerId,
+} from './brn-popover-model';
+import { anchorTrigger, ownerInput, ownerTrigger } from './brn-popover-steps';
 
 export type BrnPopoverInstant = 'click' | 'dismiss' | 'focus' | 'trigger-change';
 
@@ -66,6 +72,8 @@ function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null
 	switch (reason) {
 		case 'escape-key':
 		case 'imperative-action':
+		case 'disabled':
+		case 'sibling-opened':
 		case 'none': {
 			return 'dismiss';
 		}
@@ -84,15 +92,31 @@ function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null
 	}
 }
 
+function openInstant(input: BrnPopoverInput | null): BrnPopoverInstant | null {
+	switch (input) {
+		case 'focus': {
+			return 'focus';
+		}
+		case 'keyboard': {
+			return 'click';
+		}
+		case 'mouse':
+		case 'touch':
+		case 'pen':
+		case 'hover':
+		case null: {
+			return null;
+		}
+	}
+}
+
 export function brnPopoverInstant(state: BrnPopoverState): BrnPopoverInstant | null {
 	switch (state.kind) {
 		case 'open': {
 			if (state.switchedFrom !== null) {
 				return 'trigger-change';
 			}
-			if (state.owner.kind !== 'trigger') return null;
-			if (state.owner.input === 'focus') return 'focus';
-			return state.owner.input === 'keyboard' ? 'click' : null;
+			return openInstant(ownerInput(state.owner));
 		}
 		case 'closing': {
 			return closeInstant(state.reason);

@@ -1,5 +1,5 @@
 import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, type BrnReleaseTiming } from '@spartan-ng/brain/popover-next';
 import { type BrnMenuMove, type BrnMenuOrientation, brnMenuNextIndex } from './model/brn-menu-navigation';
 import {
 	type BrnPoint,
@@ -114,8 +114,9 @@ export class BrnMenuState {
 
 	public setHighlighted(item: BrnMenuItemRef): void {
 		this.highlighted.set(item);
+		const keep = item.submenu()?.state ?? null;
 		for (const child of this._children) {
-			if (item.submenu()?.state !== child) child.closeFromParent();
+			if (child !== keep) child.parentReleased({ kind: 'after-delay', closeDelay: child.closeDelay() });
 		}
 	}
 
@@ -191,18 +192,12 @@ export class BrnMenuState {
 	}
 
 	public closeChildren(): void {
-		for (const child of this._children) child.closeFromParent(0);
+		for (const child of this._children) child.parentReleased({ kind: 'now' });
 	}
 
-	public closeFromParent(delay = this.closeDelay()): void {
+	public parentReleased(timing: BrnReleaseTiming): void {
 		this.closeChildren();
-		const state = this.popover.api.state();
-		const following = state.kind === 'open' && state.mode.kind === 'hovering';
-		if (state.kind !== 'open' || following) {
-			this.popover.send({ type: 'hover-leave', closeDelay: delay });
-			return;
-		}
-		this.popover.send({ type: 'focus-out' });
+		this.popover.send({ type: 'parent-released', timing });
 	}
 
 	public closeSelf(): void {

@@ -104,8 +104,8 @@
 			"menu-next": 16,
 			"menubar-next": 2,
 			"navigation-menu-next": 4,
-			"popover-next": 34,
-			"tooltip-next": 16
+			"popover-next": 33,
+			"tooltip-next": 9
 		},
 		"@nx/workspace-overlay-no-closure-state": {
 			"alert-dialog-next": 0,
@@ -138,7 +138,7 @@
 			"menubar-next": 2,
 			"navigation-menu-next": 2,
 			"popover-next": 6,
-			"tooltip-next": 3
+			"tooltip-next": 2
 		},
 		"@nx/workspace-overlay-no-output-veto": {
 			"alert-dialog-next": 0,
@@ -149,18 +149,18 @@
 			"menubar-next": 0,
 			"navigation-menu-next": 1,
 			"popover-next": 0,
-			"tooltip-next": 5
+			"tooltip-next": 4
 		},
 		"@nx/workspace-overlay-true-events": {
 			"alert-dialog-next": 0,
 			"context-menu-next": 0,
 			"dialog-next": 0,
 			"hover-card-next": 1,
-			"menu-next": 14,
+			"menu-next": 13,
 			"menubar-next": 2,
 			"navigation-menu-next": 4,
 			"popover-next": 0,
-			"tooltip-next": 12
+			"tooltip-next": 5
 		},
 		"@nx/workspace-overlay-pure-model": {
 			"alert-dialog-next": 0,
@@ -215,7 +215,7 @@
 			"menubar-next": 0,
 			"navigation-menu-next": 0,
 			"popover-next": 0,
-			"tooltip-next": 1
+			"tooltip-next": 0
 		},
 		"@nx/workspace-overlay-shared-vocabulary": {
 			"alert-dialog-next": 0,
@@ -225,7 +225,7 @@
 			"menu-next": 1,
 			"menubar-next": 0,
 			"navigation-menu-next": 1,
-			"popover-next": 1,
+			"popover-next": 0,
 			"tooltip-next": 0
 		},
 		"@nx/workspace-overlay-no-effect": {

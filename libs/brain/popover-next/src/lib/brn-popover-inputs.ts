@@ -1,4 +1,5 @@
 import type { BrnFinalFocus } from './brn-popover-api';
+import type { BrnPressInput } from './model/brn-popover-model';
 import type { BrnAlign, BrnSide } from './positioning/brn-placement';
 
 const sides: readonly BrnSide[] = ['top', 'right', 'bottom', 'left'];
@@ -62,4 +63,12 @@ export function brnFinalFocusMode(value: BrnFinalFocus): 'trigger' | 'custom' | 
 	if (value === true) return 'trigger';
 	if (value === false || value === null) return 'none';
 	return 'custom';
+}
+
+export function brnPressInput(event: MouseEvent): BrnPressInput {
+	if (event.type === 'click' && event.detail === 0) return 'keyboard';
+	if (!(event instanceof PointerEvent)) return 'mouse';
+	if (event.pointerType === 'touch') return 'touch';
+	if (event.pointerType === 'pen') return 'pen';
+	return 'mouse';
 }

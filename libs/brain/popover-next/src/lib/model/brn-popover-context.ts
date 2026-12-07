@@ -10,8 +10,15 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		keepMounted: false,
 		scrollBehavior: 'reposition',
 		disabledTriggers: new Set(),
+		triggerPress: new Map(),
+		unlistedTriggerPress: 'toggles',
+		focusLeaveElsewhere: 'ends-hover',
+		ownerRemoved: 'detach',
+		announces: false,
 		finalFocus: 'trigger',
 		closeOnEscape: true,
 		closeOnOutsidePress: true,
+		closeOnFocusOut: true,
+		programPinReleasedBy: 'owner-leave',
 	};
 }

@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type NgZone } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
-import { brnHoverCorridorHolds } from './brn-popover-hover';
+import { createBrnPopoverHandle } from './brn-popover-handle';
+import { BrnHoverGlue, brnHoverCorridorHolds } from './brn-popover-hover';
+import { BrnPopoverRegistry } from './brn-popover-registry';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
+import { type BrnPopoverEvent, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -137,5 +140,109 @@ describe('brnHoverCorridorHolds', () => {
 		const beside = new DOMRect(160, 60, 100, 100);
 		expect(brnHoverCorridorHolds(150, 110, trigger, beside)).toBe(true);
 		expect(brnHoverCorridorHolds(150, 65, trigger, beside)).toBe(false);
+	});
+});
+
+describe('BrnHoverGlue focus leaves', () => {
+	const T1 = toBrnTriggerId('t1');
+	const T2 = toBrnTriggerId('t2');
+	let first: HTMLButtonElement;
+	let second: HTMLButtonElement;
+	let child: HTMLSpanElement;
+	let content: HTMLDivElement;
+	let away: HTMLButtonElement;
+	let registry: BrnPopoverRegistry;
+	let sent: BrnPopoverEvent[];
+	let glue: BrnHoverGlue;
+
+	const button = (): HTMLButtonElement => document.body.appendChild(document.createElement('button'));
+	const entry = (element: HTMLElement) => ({
+		element,
+		disabled: () => false,
+		payload: () => undefined,
+		closeDelay: () => 0,
+		press: () => 'toggles' as const,
+	});
+	const zone = { run: <T>(fn: () => T) => fn(), runOutsideAngular: <T>(fn: () => T) => fn() } as unknown as NgZone;
+	const blur = (relatedTarget: EventTarget | null) => new FocusEvent('blur', { relatedTarget });
+
+	beforeEach(() => {
+		first = button();
+		second = button();
+		child = second.appendChild(document.createElement('span'));
+		content = document.body.appendChild(document.createElement('div'));
+		away = button();
+		const handle = createBrnPopoverHandle();
+		handle.registerTrigger(T1, entry(first));
+		handle.registerTrigger(T2, entry(second));
+		registry = new BrnPopoverRegistry(
+			() => handle,
+			() => undefined,
+		);
+		sent = [];
+		glue = new BrnHoverGlue({
+			document,
+			zone,
+			content: () => content,
+			activeTrigger: (): BrnTriggerId | null => T1,
+			closeDelayOf: () => 0,
+			triggerAt: (node) => registry.triggerAt(node),
+			send: (event) => sent.push(event),
+		});
+	});
+
+	afterEach(() => {
+		for (const element of [first, second, content, away]) element.remove();
+	});
+
+	it('finds the registered trigger that holds a node, the innermost first', () => {
+		expect(registry.triggerAt(second)).toBe(T2);
+		expect(registry.triggerAt(child)).toBe(T2);
+		expect(registry.triggerAt(away)).toBeNull();
+		expect(registry.triggerAt(null)).toBeNull();
+	});
+
+	it('reports a sibling trigger, or a child of one, as where focus went from a trigger', () => {
+		glue.triggerBlurred(T1, 'none', second);
+		glue.triggerBlurred(T1, 'none', child);
+		glue.triggerBlurred(T1, 'none', away);
+		expect(sent).toEqual([
+			{
+				type: 'hover-leave',
+				closeDelay: 0,
+				from: { kind: 'trigger', trigger: T1 },
+				via: 'focus',
+				to: { kind: 'trigger', trigger: T2 },
+			},
+			{
+				type: 'hover-leave',
+				closeDelay: 0,
+				from: { kind: 'trigger', trigger: T1 },
+				via: 'focus',
+				to: { kind: 'trigger', trigger: T2 },
+			},
+			{
+				type: 'hover-leave',
+				closeDelay: 0,
+				from: { kind: 'trigger', trigger: T1 },
+				via: 'focus',
+				to: { kind: 'elsewhere' },
+			},
+		]);
+	});
+
+	it('reports a sibling trigger as where focus went from the popup', () => {
+		glue.popupBlurred(first, blur(child));
+		glue.popupBlurred(first, blur(away));
+		expect(sent).toEqual([
+			{
+				type: 'hover-leave',
+				closeDelay: 0,
+				from: { kind: 'popup' },
+				via: 'focus',
+				to: { kind: 'trigger', trigger: T2 },
+			},
+			{ type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'focus', to: { kind: 'elsewhere' } },
+		]);
 	});
 });
