@@ -14,3 +14,5 @@ pnpm-lock.yaml
 /.nx/workspace-data
 
 .nx/self-healing
+# Server-rendered hydration fixtures, written by their server specs
+libs/brain/**/__tests__/*-hydration.html
