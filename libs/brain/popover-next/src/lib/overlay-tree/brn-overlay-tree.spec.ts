@@ -355,6 +355,26 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 		});
 	});
 
+	describe('swapped content', () => {
+		it('reads the current popup on every press, so an outside press still closes after a swap [ngp-43]', () => {
+			const outside: string[] = [];
+			const popups = [element()];
+			const none = () => undefined;
+			tree.register({
+				elements: () => popups.slice(-1),
+				popup: () => popups.at(-1) ?? null,
+				onOutsidePress: () => outside.push('outside'),
+				onEscape: none,
+				onFocusOut: none,
+			});
+			popups.push(element());
+			press(element('button', popups[1]));
+			expect(outside).toEqual([]);
+			press(element());
+			expect(outside).toEqual(['outside']);
+		});
+	});
+
 	describe('the way back to an opener', () => {
 		it('leads from a node in a nested popup through every opener to the outermost trigger [ngp-16]', () => {
 			const outer = overlay(tree);
