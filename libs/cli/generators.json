@@ -110,6 +110,11 @@
 			"schema": "./src/generators/migrate-radio/schema.json",
 			"description": "Migrate brn-radio to hlm-radio"
 		},
+		"migrate-root-ng-container": {
+			"factory": "./src/generators/migrate-root-ng-container/generator",
+			"schema": "./src/generators/migrate-root-ng-container/schema.json",
+			"description": "Move wrapper root parts (hlm-popover, hlm-dialog, ...) onto <ng-container> so they render no element"
+		},
 		"migrate-scroll-area": {
 			"factory": "./src/generators/migrate-scroll-area/generator",
 			"schema": "./src/generators/migrate-scroll-area/schema.json",
@@ -251,6 +256,11 @@
 			"factory": "./src/generators/migrate-radio/compat",
 			"schema": "./src/generators/migrate-radio/schema.json",
 			"description": "Migrate brn-radio to hlm-radio"
+		},
+		"migrate-root-ng-container": {
+			"factory": "./src/generators/migrate-root-ng-container/compat",
+			"schema": "./src/generators/migrate-root-ng-container/schema.json",
+			"description": "Move wrapper root parts (hlm-popover, hlm-dialog, ...) onto <ng-container> so they render no element"
 		},
 		"migrate-scroll-area": {
 			"factory": "./src/generators/migrate-scroll-area/compat",
