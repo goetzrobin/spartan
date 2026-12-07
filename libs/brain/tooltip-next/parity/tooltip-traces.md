@@ -74,7 +74,7 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 ### preventUnmountOnClose()
 
 14. `tt-14` **does not prevent unmounting on later closes** (browser; missing feature)
-    No `preventUnmountOnClose()` on the change details; the engine has `hold` and `unmount` events that no directive sends.
+    No `preventUnmountOnClose()` on the change details. Needs an engine change: `BrnPopoverChangeDetails` gets `preventUnmountOnClose()`, which the engine turns into its `hold` event, and the api an `unmount()` that sends `unmount`. A wrapper may not send either event itself.
 
 ### prop: actionsRef
 
@@ -121,9 +121,9 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 ### prop: trackCursorAxis
 
 30. `tt-30` **makes the positioner inert when tracking both axes** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 31. `tt-31` **keeps the positioner hoverable when tracking a single axis** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 
 ### instant animations
 
@@ -160,15 +160,15 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 ### cursor tracking
 
 42. `tt-42` **tracks the cursor on the first delayed hover when trackCursorAxis is x** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 43. `tt-43` **stops tracking the cursor after trackCursorAxis is disabled while closed** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 44. `tt-44` **updates the tracked cursor position after closing and reopening** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 45. `tt-45` **anchors a reopen without a pointer to the last cursor position** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 46. `tt-46` **keeps following the cursor while a kept-mounted tooltip is closed** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 
 ### hoverable popup
 
@@ -271,7 +271,7 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 ### cursor tracking
 
 5. `tt-84` **closes a cursor-tracking tooltip when an inactive trigger is pressed** (browser; missing feature)
-   No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor. Reading: a press on a trigger only sends `hover-leave`, which does not close a tooltip opened by `handle.open()`.
+   No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor). Reading: a press on a trigger only sends `hover-leave`, which does not close a tooltip opened by `handle.open()`.
 
 ### multiple triggers within Root
 
