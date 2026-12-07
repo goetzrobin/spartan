@@ -26,6 +26,18 @@ class ObservedHost {}
 })
 class RefusingHost {}
 
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover #popover="brnPopover" id="closing" (openChange)="$event && popover.api.close()">
+			<button brnPopoverTrigger id="trigger">Open</button>
+			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">Content</div>
+		</div>
+	`,
+})
+class ClosingOnOpenHost {}
+
 function press(element: HTMLElement): void {
 	element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
 	element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
@@ -57,14 +69,14 @@ describe('BrnPopover observer', () => {
 		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		await fixture.whenStable();
 
-		const changes = seen.filter((transition) => transition.change !== null);
-		expect(changes.map((transition) => [transition.event, transition.from, transition.to])).toEqual([
+		const granted = seen.filter((transition) => transition.outcome.kind === 'granted');
+		expect(granted.map((transition) => [transition.event, transition.from, transition.to])).toEqual([
 			['trigger-press', 'closed', 'open'],
 			['escape-key', 'open', 'closing'],
 		]);
-		expect(changes.map((transition) => [transition.change?.open, transition.change?.reason])).toEqual([
-			[true, 'trigger-press'],
-			[false, 'escape-key'],
+		expect(granted.map((transition) => transition.outcome)).toEqual([
+			{ kind: 'granted', change: expect.objectContaining({ open: true, reason: 'trigger-press' }) },
+			{ kind: 'granted', change: expect.objectContaining({ open: false, reason: 'escape-key' }) },
 		]);
 		expect(seen.every((transition) => transition.popover === document.getElementById('observed'))).toBe(true);
 	});
@@ -80,12 +92,33 @@ describe('BrnPopover observer', () => {
 		press(document.getElementById('trigger') as HTMLElement);
 		await fixture.whenStable();
 
-		const refused = seen.filter((transition) => transition.requested !== null);
-		expect(refused.map((transition) => [transition.event, transition.from, transition.to, transition.change])).toEqual([
-			['trigger-press', 'closed', 'closed', null],
+		const refused = seen.filter((transition) => transition.outcome.kind === 'refused');
+		expect(refused.map((transition) => [transition.event, transition.from, transition.to])).toEqual([
+			['trigger-press', 'closed', 'closed'],
 		]);
-		expect(refused[0].requested).toEqual(expect.objectContaining({ open: true, reason: 'trigger-press' }));
+		expect(refused[0].outcome).toEqual({
+			kind: 'refused',
+			requested: expect.objectContaining({ open: true, reason: 'trigger-press' }),
+			fallback: 'unchanged',
+		});
 		expect(document.querySelector('[data-testid="content"]')).toBeNull();
+	});
+
+	it('reports a step started from an openChange handler after the step that caused it', async () => {
+		const seen: BrnPopoverTransition[] = [];
+		TestBed.configureTestingModule({
+			providers: [provideBrnPopoverObserver(() => (transition) => seen.push(transition))],
+		});
+		const fixture = TestBed.createComponent(ClosingOnOpenHost);
+		await fixture.whenStable();
+
+		press(document.getElementById('trigger') as HTMLElement);
+		await fixture.whenStable();
+
+		const opened = seen.findIndex((transition) => transition.event === 'trigger-press');
+		const closed = seen.findIndex((transition) => transition.event === 'program-close');
+		expect(opened).toBeGreaterThanOrEqual(0);
+		expect(closed).toBeGreaterThan(opened);
 	});
 
 	it('reports nothing when the factory returns null', async () => {

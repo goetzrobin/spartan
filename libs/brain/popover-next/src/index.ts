@@ -64,6 +64,7 @@ export { brnMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
 export {
 	provideBrnPopoverObserver,
 	type BrnPopoverObserver,
+	type BrnPopoverOutcome,
 	type BrnPopoverTransition,
 } from './lib/brn-popover-observer';
 export { provideBrnPopoverFamily } from './lib/brn-popover-parent';

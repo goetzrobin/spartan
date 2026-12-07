@@ -248,10 +248,10 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			return;
 		}
 		this._state.set(step.state);
+		this._observer?.(brnPopoverTransition(this.element, event, before, proposed, step));
 		this._runner.run(step.commands);
 		if (step.request !== null) this.openChange.emit(step.request.open);
 		brnWatchAnimations(this._animationHost, before, step.state);
-		this._observer?.(brnPopoverTransition(this.element, event, before, proposed, step));
 	}
 
 	addLayer(layer: BrnPopoverLayer, from: HTMLElement): void {

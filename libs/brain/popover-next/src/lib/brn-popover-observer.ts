@@ -1,13 +1,23 @@
 import { InjectionToken, type Provider, inject } from '@angular/core';
-import type { BrnPopoverChange, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './model/brn-popover-model';
+import type {
+	BrnPopoverChange,
+	BrnPopoverEvent,
+	BrnPopoverRefusal,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './model/brn-popover-model';
+
+export type BrnPopoverOutcome =
+	| { readonly kind: 'no-request' }
+	| { readonly kind: 'granted'; readonly change: BrnPopoverChange }
+	| { readonly kind: 'refused'; readonly requested: BrnPopoverChange; readonly fallback: BrnPopoverRefusal['kind'] };
 
 export interface BrnPopoverTransition {
 	readonly popover: HTMLElement;
 	readonly event: BrnPopoverEvent['type'];
 	readonly from: BrnPopoverState['kind'];
 	readonly to: BrnPopoverState['kind'];
-	readonly requested: BrnPopoverChange | null;
-	readonly change: BrnPopoverChange | null;
+	readonly outcome: BrnPopoverOutcome;
 }
 
 export type BrnPopoverObserver = (transition: BrnPopoverTransition) => void;
@@ -28,7 +38,7 @@ export function brnPopoverTransition(
 	popover: HTMLElement,
 	event: BrnPopoverEvent,
 	before: BrnPopoverState,
-	proposed: Pick<BrnPopoverStep, 'request'>,
+	proposed: BrnPopoverStep,
 	taken: Pick<BrnPopoverStep, 'state' | 'request'> | null,
 ): BrnPopoverTransition {
 	return {
@@ -36,7 +46,12 @@ export function brnPopoverTransition(
 		event: event.type,
 		from: before.kind,
 		to: taken === null ? before.kind : taken.state.kind,
-		requested: proposed.request,
-		change: taken === null ? null : taken.request,
+		outcome: brnPopoverOutcome(proposed, taken),
 	};
+}
+
+function brnPopoverOutcome(proposed: BrnPopoverStep, taken: Pick<BrnPopoverStep, 'request'> | null): BrnPopoverOutcome {
+	if (proposed.request === null) return { kind: 'no-request' };
+	if (taken !== null && taken.request !== null) return { kind: 'granted', change: taken.request };
+	return { kind: 'refused', requested: proposed.request, fallback: proposed.refused.kind };
 }
