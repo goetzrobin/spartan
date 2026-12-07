@@ -40,6 +40,7 @@ function run(
 
 type Kind = BrnTooltipGroupState<Member>['kind'];
 type EventType = BrnTooltipGroupEvent<Member>['type'];
+type Column = EventType | 'member-opened/press' | 'member-opened/program' | 'member-hidden/open';
 
 const starts: { readonly [K in Kind]: BrnTooltipGroupState<Member> } = {
 	cold: { kind: 'cold', fading: ['c'] },
@@ -47,38 +48,62 @@ const starts: { readonly [K in Kind]: BrnTooltipGroupState<Member> } = {
 	warm: { kind: 'warm', fading: ['c'] },
 };
 
-const sent: { readonly [T in EventType]: BrnTooltipGroupEvent<Member> } = {
+const sent: { readonly [T in Column]: BrnTooltipGroupEvent<Member> } = {
 	'member-opened': opened('b'),
+	'member-opened/press': opened('b', 'press'),
+	'member-opened/program': opened('b', 'program'),
+	'member-hidden/open': hidden('a'),
 	'member-closed': closed('a'),
 	'member-hidden': hidden('c'),
 	'warm-window-elapsed': elapsed,
 };
 
-const table: { readonly [K in Kind]: { readonly [T in EventType]: readonly string[] } } = {
+const openedColumns: { readonly [By in BrnPopoverOpenedBy]: Column } = {
+	hover: 'member-opened',
+	press: 'member-opened/press',
+	program: 'member-opened/program',
+};
+
+const table: { readonly [K in Kind]: { readonly [T in Column]: readonly string[] } } = {
 	cold: {
 		'member-opened': ['showing', 'close-member'],
+		'member-opened/press': ['showing'],
+		'member-opened/program': ['showing'],
 		'member-closed': ['cold'],
 		'member-hidden': ['cold'],
+		'member-hidden/open': ['cold'],
 		'warm-window-elapsed': ['cold'],
 	},
 	showing: {
 		'member-opened': ['showing', 'close-member', 'close-member'],
+		'member-opened/press': ['showing'],
+		'member-opened/program': ['showing'],
 		'member-closed': ['warm', 'start-timer'],
 		'member-hidden': ['showing'],
+		'member-hidden/open': ['cold'],
 		'warm-window-elapsed': ['showing'],
 	},
 	warm: {
 		'member-opened': ['showing', 'cancel-timer', 'close-member'],
+		'member-opened/press': ['showing', 'cancel-timer'],
+		'member-opened/program': ['showing', 'cancel-timer'],
 		'member-closed': ['warm'],
 		'member-hidden': ['warm'],
+		'member-hidden/open': ['warm'],
 		'warm-window-elapsed': ['cold'],
 	},
 };
 
 describe('tooltip group transition table', () => {
+	it('has a member-opened column for every BrnPopoverOpenedBy', () => {
+		for (const [by, column] of Object.entries(openedColumns)) {
+			expect(sent[column]).toMatchObject({ type: 'member-opened', by });
+		}
+	});
+
 	it.each(
 		(Object.keys(table) as Kind[]).flatMap((kind) =>
-			(Object.keys(sent) as EventType[]).map((type) => [kind, type] as const),
+			(Object.keys(sent) as Column[]).map((type) => [kind, type] as const),
 		),
 	)('%s × %s gives the listed kind and commands', (kind, type) => {
 		const step = nextBrnTooltipGroupState(starts[kind], sent[type], windowed);
