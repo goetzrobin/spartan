@@ -18,7 +18,7 @@ const NON_TEXT_INPUTS: readonly string[] = [
 	'submit',
 ];
 
-export function brnMenuTypingInMenu(focused: BrnMenuFocusedControl): boolean {
+export function brnMenuTextEntryFocused(focused: BrnMenuFocusedControl): boolean {
 	switch (focused.kind) {
 		case 'textarea':
 		case 'editable': {

@@ -15,7 +15,7 @@ import {
 	BrnMenuState,
 	type BrnSubmenuControl,
 } from './brn-menu-state';
-import { type BrnMenuFocusedControl, brnMenuTypingInMenu } from './model/brn-menu-hover';
+import { type BrnMenuFocusedControl, brnMenuTextEntryFocused } from './model/brn-menu-hover';
 import { brnMenuReachable, brnPointerMoved } from './model/brn-menu-navigation';
 
 export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemList');
@@ -38,7 +38,7 @@ function optionalBoolean(value: unknown): boolean | undefined {
 	host: {
 		'[attr.role]': 'role()',
 		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
-		'[attr.disabled]': '_ownFocusability() === "native-disabled" ? "" : null',
+		'[attr.disabled]': '_focusability() === "native-disabled" ? "" : null',
 		'[attr.aria-disabled]': '_focusability() === "enabled" ? null : "true"',
 		'[attr.data-disabled]': '_focusability() === "enabled" ? null : ""',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
@@ -66,7 +66,7 @@ export class BrnMenuItem implements OnDestroy {
 	public submenu: BrnSubmenuControl | null = null;
 
 	public readonly isDisabled = computed(() => this.disabled() || this.groupDisabled()());
-	protected readonly _ownFocusability = computed<BrnMenuItemFocusability>(() => {
+	protected readonly _focusability = computed<BrnMenuItemFocusability>(() => {
 		if (!this.isDisabled()) return 'enabled';
 		return this._native && !this.focusableWhenDisabled() ? 'native-disabled' : 'aria-disabled';
 	});
@@ -102,7 +102,7 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	protected onClick(): void {
-		if (!this.isDisabled() && (this.closeOnClick() ?? this.closesByDefault)) this.menu.closeTree();
+		if (this._focusability() === 'enabled' && (this.closeOnClick() ?? this.closesByDefault)) this.menu.closeTree();
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -120,18 +120,12 @@ export class BrnMenuItem implements OnDestroy {
 		if (event.pointerType === 'touch' || !this.menu.highlightItemOnHover()) return;
 		if (!brnPointerMoved(event)) return;
 		if (this.menu.inGrace({ x: event.clientX, y: event.clientY }, this.ref)) return;
-		if (this.highlighted() || this._typingInMenu() || !brnMenuReachable(this._focusability(), 'pointer')) return;
+		if (this.highlighted() || this._textEntryFocused() || !brnMenuReachable(this._focusability(), 'pointer')) return;
 		this.element.focus({ preventScroll: true });
 	}
 
-	protected _focusability(): BrnMenuItemFocusability {
-		const own = this._ownFocusability();
-		if (own !== 'native-disabled' && this._native && this.element.matches(':disabled')) return 'native-disabled';
-		return own;
-	}
-
-	private _typingInMenu(): boolean {
-		return brnMenuTypingInMenu(this._focusedControl());
+	private _textEntryFocused(): boolean {
+		return brnMenuTextEntryFocused(this._focusedControl());
 	}
 
 	private _focusedControl(): BrnMenuFocusedControl {

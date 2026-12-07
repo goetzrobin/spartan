@@ -77,7 +77,7 @@ A family (`describe.for`, `it.each`) is one line.
 18. `menu-18` **skips items hidden with CSS in text navigation** (browser; covered)
     brain: "does not find an item hidden with CSS by typing, and stays put when nothing matches".
 19. `menu-19` **skips natively disabled items in text navigation** (browser; covered)
-    list: "skips natively disabled items and items in a disabled fieldset when typing" (a disabled item with `focusableWhenDisabled` off, and a button in a disabled `<fieldset>`).
+    list: "skips natively disabled items when typing" (disabled items with `focusableWhenDisabled` off). Gap: a `fieldset[disabled]` ancestor needs a reactive source and is not detected.
 20. `menu-20` **changes the highlighted item using text navigation on label prop** (browser; covered)
     brain: "uses the label input instead of the text".
 21. `menu-21` **skips the non-stringifiable items** (unit; covered)
@@ -1145,7 +1145,7 @@ A family (`describe.for`, `it.each`) is one line.
 10. `menu-406` **can be focused but not interacted with when disabled** (browser; covered)
     brain: "can highlight a disabled item but not activate it".
 11. `menu-407` **skips a natively disabled item during keyboard navigation** (browser; covered)
-    list: "skips a natively disabled item with the arrow keys" (a disabled item with `focusableWhenDisabled` off); list: "skips a last item disabled by a fieldset when ArrowUp wraps".
+    list: "skips a natively disabled item with the arrow keys"; list: "skips a natively disabled last item when ArrowUp wraps" (disabled items with `focusableWhenDisabled` off). Gap: a `fieldset[disabled]` ancestor needs a reactive source and is not detected.
 
 ## MenuLinkItem.test.tsx
 
@@ -2359,7 +2359,7 @@ Called from MenuFilterRoot.test.tsx.
 1. `ngmenu-156` **opens from the trigger with %s and focuses the first item** (browser; covered)
    brain: "opens with the %s key and highlights the first item".
 2. `ngmenu-157` **skips disabled items with ArrowDown and wraps to the last enabled item with ArrowUp** (browser; covered)
-   list: "skips a natively disabled item with the arrow keys"; list: "skips a last item disabled by a fieldset when ArrowUp wraps". An item that stays focusable when disabled takes part in keyboard navigation, as in Base UI (menu-15).
+   list: "skips a natively disabled item with the arrow keys"; list: "skips a natively disabled last item when ArrowUp wraps" (disabled items with `focusableWhenDisabled` off). An item that stays focusable when disabled takes part in keyboard navigation, as in Base UI (menu-15).
 3. `ngmenu-158` **activates the focused item with Enter, closes, and returns focus to the trigger** (browser; covered)
    brain: "activates the highlighted item with the %s key".
 
@@ -2650,7 +2650,7 @@ Called from MenuFilterRoot.test.tsx.
 5. `ngmenu-254` **ignores case** (unit; covered)
    typeahead: "finds the first item that starts with the typed letter, whatever its case".
 6. `ngmenu-255` **skips disabled items** (browser; covered)
-   list: "skips natively disabled items and items in a disabled fieldset when typing". Typing still finds an item that stays focusable when disabled, as in Base UI (menu-17).
+   list: "skips natively disabled items when typing" (disabled items with `focusableWhenDisabled` off). Typing still finds an item that stays focusable when disabled, as in Base UI (menu-17).
 7. `ngmenu-256` **starts a new search after a pause** (unit; covered)
    typeahead: "starts a new search once the reset time has passed".
 8. `ngmenu-257` **leaves focus where it is when nothing matches** (browser; covered)
