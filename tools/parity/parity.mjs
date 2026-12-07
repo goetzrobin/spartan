@@ -327,7 +327,7 @@ export function renderMap(roadmap, summaries) {
 	].join('\n');
 }
 
-function load(root = ROOT) {
+export function load(root = ROOT) {
 	const components = discoverComponents(root);
 	const inventories = {};
 	const prefixes = {};

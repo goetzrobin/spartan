@@ -9,6 +9,7 @@ import { visualizer } from 'rollup-plugin-visualizer';
 import { type Plugin, defineConfig } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { docsMarkdown } from './src/utils/docs-markdown/docs-markdown-plugin';
+import { parityTraces } from './src/utils/parity-traces/parity-traces-plugin';
 import { getPrerenderedRoutes } from './src/utils/prerender-routes';
 
 // https://vitejs.dev/config/
@@ -86,6 +87,7 @@ export default defineConfig(({ mode }) => {
 		},
 		plugins: [
 			tsconfigPaths(),
+			parityTraces(path.resolve(__dirname, '../..')),
 			docsMarkdown({
 				pagesDir: path.resolve(__dirname, 'src/app/pages'),
 				dataDir: path.resolve(__dirname, 'src/public/data'),

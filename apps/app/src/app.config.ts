@@ -5,6 +5,7 @@ import { type ApplicationConfig, isDevMode } from '@angular/core';
 import { provideClientHydration } from '@angular/platform-browser';
 import { PreloadAllModules, withInMemoryScrolling, withNavigationErrorHandler, withPreloading } from '@angular/router';
 import { StyleAwareOverlayContainer } from './app/shared/style-aware-overlay-container';
+import { provideExplorerReporter } from './app/shared/test/explorer/explorer-reporter';
 import { provideTrpcClient } from './trpc-client';
 
 export const appConfig: ApplicationConfig = {
@@ -20,5 +21,7 @@ export const appConfig: ApplicationConfig = {
 		provideHttpClient(withFetch()),
 		// Overlays inherit the style of their trigger's island instead of one global value (see the class).
 		{ provide: OverlayContainer, useClass: StyleAwareOverlayContainer },
+		// Test pages in the explorer's preview report their popover transitions to it (see the function).
+		provideExplorerReporter(),
 	],
 };

@@ -3,7 +3,7 @@ import ts from 'typescript';
 
 export const STORY_MODULE = '../src/story';
 const META_KEYS = new Set(['title', 'component', 'args', 'imports', 'providers', 'routeProviders', 'render']);
-const STORY_KEYS = new Set(['args', 'imports', 'providers', 'routeProviders', 'render']);
+const STORY_KEYS = new Set(['args', 'imports', 'providers', 'routeProviders', 'render', 'notes']);
 
 export function parseStoryFile(fileName, sourceText, options = {}) {
 	const source = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -48,7 +48,11 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 					fileReasons.push('exported destructuring is not supported');
 					continue;
 				}
-				storyNodes.push({ exportName: declaration.name.text, initializer: declaration.initializer });
+				storyNodes.push({
+					exportName: declaration.name.text,
+					initializer: declaration.initializer,
+					description: describe(declaration),
+				});
 			}
 			continue;
 		}
@@ -80,7 +84,7 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 	for (const helper of helpers) for (const name of declaredNames(helper)) helpersByName.set(name, helper);
 	pureScope = { helpers: helpersByName, imported: importedNames, resolveConstant: options.resolveConstant };
 
-	const stories = storyNodes.map(({ exportName, initializer }) => {
+	const stories = storyNodes.map(({ exportName, initializer, description }) => {
 		const reasons = [...metaReasons];
 		const empty = {
 			exportName,
@@ -94,6 +98,8 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 			argsName: undefined,
 			namedArgs: [],
 			inConstructor: false,
+			description,
+			notes: null,
 		};
 		const object = initializer && unwrap(initializer);
 		if (!object || !ts.isObjectLiteralExpression(object)) {
@@ -126,6 +132,8 @@ export function parseStoryFile(fileName, sourceText, options = {}) {
 			argsName: render.argsName,
 			namedArgs: render.namedArgs,
 			inConstructor: render.inConstructor,
+			description,
+			notes: readNotes(property(object, 'notes'), reasons),
 			reasons,
 		};
 	});
@@ -166,6 +174,31 @@ function declaredNames(statement) {
 		return [statement.name.text];
 	}
 	return [];
+}
+
+/** The story's doc comment, on one line, or null. */
+function describe(declaration) {
+	const docs = ts.getJSDocCommentsAndTags(declaration).filter((doc) => ts.isJSDoc(doc));
+	const text = docs.map((doc) => ts.getTextOfJSDocComment(doc.comment) ?? '');
+	const joined = text.join(' ').replace(/\s+/g, ' ').trim();
+	return joined === '' ? null : joined;
+}
+
+/** `notes: { try: '...', expect: '...' }` with string literals, or null when the story has none. */
+function readNotes(node, reasons) {
+	if (node === undefined) return null;
+	const object = unwrap(node);
+	const literal = ts.isObjectLiteralExpression(object);
+	const text = (name) => {
+		const value = literal ? property(object, name) : undefined;
+		return value !== undefined && ts.isStringLiteralLike(value) ? value.text : undefined;
+	};
+	const notes = { try: text('try'), expect: text('expect') };
+	if (!literal || notes.try === undefined || notes.expect === undefined || object.properties.length !== 2) {
+		reasons.push('notes is not `{ try, expect }` with string literals');
+		return null;
+	}
+	return notes;
 }
 
 function memberKey(member) {

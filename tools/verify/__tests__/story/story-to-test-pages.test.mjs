@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { pageClassName, splitFullId, storyId, titleId } from '../../lib/story-ids.mjs';
-import { buildTestPages } from '../../story-to-test-pages.mjs';
+import { buildTestPages, explorerManifest } from '../../story-to-test-pages.mjs';
 
 const story = (body, extraMeta = '') => `
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -380,5 +380,49 @@ describe('buildTestPages', () => {
 	it('gives the same output for the same input', () => {
 		const source = story(`export const Default: Story = { render: () => ({ template: '<b></b>' }) };`);
 		assert.deepEqual(buildTestPages('a.stories.ts', source), buildTestPages('a.stories.ts', source));
+	});
+});
+
+describe('explorerManifest', () => {
+	it('carries the doc comment, the notes and the arg defaults of each story, new overlays first', () => {
+		const next = buildTestPages(
+			'stories/popover-next.stories.ts',
+			story(
+				`/** Opens on press. */
+				export const Default: Story = {
+					notes: { try: 'Press Open.', expect: 'It opens.' },
+					args: { side: 'top' },
+					render: ({ ...args }) => ({ props: args, template: \`<button hlmBtn \${argsToTemplate(args)}>Go</button>\` }),
+				};
+				export const Another: Story = { render: () => ({ template: \`<button hlmBtn>Go</button>\` }) };`,
+			).replace("title: 'Alert Dialog'", "title: 'Popover Next'"),
+		);
+		const other = buildTestPages(
+			'stories/alert-dialog.stories.ts',
+			story(`export const Default: Story = { render: () => ({ template: \`<button hlmBtn>Go</button>\` }) };`),
+		);
+		const manifest = explorerManifest([...other.pages, ...next.pages], {
+			inventories: { popover: { specs: ['apps/ui-e2e/src/popover-next'] } },
+			docs: (name) => (name === 'popover' ? '/components/popover' : null),
+		});
+
+		assert.deepEqual(
+			manifest.components.map((component) => [component.id, component.group, component.docs, component.parity]),
+			[
+				['popover-next', 'next', '/components/popover', 'popover'],
+				['alert-dialog', 'other', null, null],
+			],
+		);
+		const [first, second] = manifest.components[0].stories;
+		assert.deepEqual([first.id, second.id], ['default', 'another'], 'stories keep the order of the file');
+		assert.deepEqual(first, {
+			id: 'default',
+			name: 'Default',
+			route: '/test/popover-next/default',
+			description: 'Opens on press.',
+			notes: { try: 'Press Open.', expect: 'It opens.' },
+			args: [{ key: 'side', value: "'top'" }],
+		});
+		assert.equal(second.notes, null);
 	});
 });

@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import prettier from 'prettier';
 import ts from 'typescript';
-import { pageClassName, storyId, titleId } from './lib/story-ids.mjs';
+import { discoverComponents } from '../parity/parity.mjs';
+import { pageClassName, startCase, storyId, titleId } from './lib/story-ids.mjs';
 import { exportedHelperText, identifiersIn, parseStoryFile } from './lib/story-parse.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -13,6 +14,8 @@ const STORIES_DIR = 'apps/ui-stories/stories';
 const PAGES_DIR = 'apps/app/src/test-pages/pages/test';
 const SHARED_FROM_INDEX = '../../../app/shared/test';
 const SHARED_FROM_PAGE = `../${SHARED_FROM_INDEX}`;
+const EXPLORER_MANIFEST = 'apps/app/src/test-pages/test-explorer-manifest.ts';
+const DOCS_PAGES_DIR = 'apps/app/src/app/pages/(components)/components';
 const REPORT = 'apps/ui-e2e/story-report.json';
 const MANIFEST = 'apps/ui-e2e/test-pages.json';
 const SKIP_LIST = 'apps/ui-e2e/story-skip.json';
@@ -54,7 +57,7 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 		});
 	}
 
-	for (const story of parsed.stories) {
+	for (const [order, story] of parsed.stories.entries()) {
 		const listed = skipList[story.exportName];
 		if (listed) story.reasons.push(`listed in ${SKIP_LIST}: ${listed}`);
 		if (story.reasons.length > 0) {
@@ -147,6 +150,11 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 			source: sourcePath,
 			story: story.exportName,
 			args: args.map((field) => field.key),
+			title: parsed.title,
+			order,
+			description: story.description,
+			notes: story.notes,
+			argDefaults: Object.fromEntries(args.map((field) => [field.key, field.value])),
 		});
 	}
 
@@ -157,45 +165,90 @@ function escapeTemplate(template) {
 	return template.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
 }
 
-function buildIndexPage(pages) {
-	const groups = new Map();
-	for (const page of pages) {
-		const [title] = page.id.split('--');
-		if (!groups.has(title)) groups.set(title, []);
-		groups.get(title).push(page);
-	}
-	const sections = [...groups.entries()]
-		.map(
-			([title, items]) => `
-			<section class="space-y-2">
-				<h2 class="text-lg font-semibold">${title}</h2>
-				<ul class="list-disc space-y-1 pl-6">
-					${items.map((page) => `<li><a class="underline" href="${page.route}">${page.id}</a></li>`).join('\n')}
-				</ul>
-			</section>`,
-		)
-		.join('\n');
-
+function buildIndexPage() {
 	return [
 		`${MARKER} from ${MANIFEST}`,
 		'// Do not edit. Re-run the tool.',
 		`import type { RouteMeta } from '@analogjs/router';`,
 		`import { Component } from '@angular/core';`,
-		`import { SpartanTestShell } from '${SHARED_FROM_INDEX}/test-shell';`,
+		`import { provideExplorerManifest } from '${SHARED_FROM_INDEX}/explorer/explorer-store';`,
+		`import { SpartanTestExplorer } from '${SHARED_FROM_INDEX}/explorer/test-explorer';`,
+		`import { TEST_EXPLORER_MANIFEST } from '../../test-explorer-manifest';`,
 		'',
 		'export const routeMeta: RouteMeta = {',
-		`\ttitle: 'Test pages',`,
+		`\ttitle: 'Test explorer',`,
 		`\tmeta: [{ name: 'robots', content: 'noindex' }],`,
 		'};',
 		'',
+		'/** Every test page, in the test explorer. The Playwright suite in apps/ui-e2e runs against the pages. */',
 		'@Component({',
 		`\tselector: 'spartan-test-index',`,
-		'\timports: [SpartanTestShell],',
-		`\ttemplate: \`<spartan-test-shell><main class="space-y-6"><h1 class="text-2xl font-bold">Test pages</h1>`,
-		`<p class="text-muted-foreground text-sm">Generated from the stories in apps/ui-stories. The Playwright suite in apps/ui-e2e runs against these pages.</p>`,
-		`${sections}</main></spartan-test-shell>\`,`,
+		'\timports: [SpartanTestExplorer],',
+		'\tproviders: [provideExplorerManifest(TEST_EXPLORER_MANIFEST)],',
+		'\ttemplate: `<spartan-test-explorer />`,',
 		'})',
 		'export default class TestIndexPage {}',
+		'',
+	].join('\n');
+}
+
+/**
+ * The test explorer's view of the pages: components with their stories, the `-next` overlays first,
+ * each with its docs page and its parity inventory when it has them.
+ */
+export function explorerManifest(pages, { inventories = {}, docs = () => null } = {}) {
+	const components = new Map();
+	for (const page of pages) {
+		const [id, story] = page.id.split('--');
+		if (!components.has(id)) {
+			const inventory = Object.entries(inventories).find(([, entry]) => entry.specs.includes(`apps/ui-e2e/src/${id}`));
+			components.set(id, {
+				id,
+				title: page.title ?? id,
+				source: page.source,
+				group: id.endsWith('-next') ? 'next' : 'other',
+				docs: docs(id.replace(/-next$/, '')),
+				parity: inventory ? inventory[0] : null,
+				stories: [],
+			});
+		}
+		components.get(id).stories.push({
+			order: page.order ?? 0,
+			story: {
+				id: story,
+				name: startCase(page.story),
+				route: page.route,
+				description: page.description ?? null,
+				notes: page.notes ?? null,
+				args: Object.entries(page.argDefaults ?? {}).map(([key, value]) => ({ key, value })),
+			},
+		});
+	}
+	const order = (component) => (component.group === 'next' ? 0 : 1);
+	const sorted = [...components.values()].sort((a, b) => order(a) - order(b) || a.id.localeCompare(b.id));
+	return {
+		components: sorted.map((component) => ({
+			...component,
+			stories: component.stories.sort((a, b) => a.order - b.order).map((entry) => entry.story),
+		})),
+	};
+}
+
+/** A page as `apps/ui-e2e/test-pages.json` lists it for the browser tests. */
+function testPage({ id, route, source, story, args }) {
+	return { id, route, source, story, args };
+}
+
+function buildExplorerManifest(pages) {
+	const docs = (name) =>
+		existsSync(path.join(ROOT, DOCS_PAGES_DIR, `(${name})`, `${name}.page.ts`)) ? `/components/${name}` : null;
+	const manifest = explorerManifest(pages, { inventories: discoverComponents(ROOT), docs });
+	return [
+		`${MARKER} from ${MANIFEST}`,
+		'// Do not edit. Re-run the tool.',
+		`import type { ExplorerManifest } from '../app/shared/test/explorer/explorer-manifest';`,
+		'',
+		`export const TEST_EXPLORER_MANIFEST: ExplorerManifest = ${JSON.stringify(manifest)};`,
 		'',
 	].join('\n');
 }
@@ -317,7 +370,7 @@ async function main() {
 			skipped: built.skipped,
 			...(built.fileReasons.length > 0 ? { fileSkipped: built.fileReasons } : {}),
 		};
-		manifest.pages = [...manifest.pages.filter((page) => page.source !== sourcePath), ...built.pages];
+		manifest.pages = [...manifest.pages.filter((page) => page.source !== sourcePath), ...built.pages.map(testPage)];
 
 		const skippedCount = built.fileReasons.length > 0 ? 'whole file' : built.skipped.length;
 		console.log(`${name}: ${built.pages.length} pages, ${skippedCount} skipped`);
@@ -334,7 +387,20 @@ async function main() {
 	manifest.pages.sort((a, b) => a.id.localeCompare(b.id));
 
 	const indexFile = `${PAGES_DIR}/index.page.ts`;
-	writes.set(indexFile, await format(indexFile, buildIndexPage(manifest.pages)));
+	writes.set(indexFile, await format(indexFile, buildIndexPage()));
+	// The explorer lists every story, so it reads every story file, not only the ones regenerated.
+	const explorerPages = available.flatMap(
+		(sourcePath) =>
+			buildTestPages(
+				sourcePath,
+				readFileSync(path.join(ROOT, sourcePath), 'utf8'),
+				skipLists[path.basename(sourcePath, '.stories.ts')] ?? {},
+				{
+					resolveConstant,
+				},
+			).pages,
+	);
+	writes.set(EXPLORER_MANIFEST, await format(EXPLORER_MANIFEST, buildExplorerManifest(explorerPages)));
 	writes.set(REPORT, await format(REPORT, JSON.stringify(report)));
 	writes.set(MANIFEST, await format(MANIFEST, JSON.stringify(manifest)));
 
