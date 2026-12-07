@@ -1,0 +1,40 @@
+{
+	"component": "dialog",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/dialog",
+		"helm": "@spartan-ng/helm/dialog"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/dialog-next",
+		"helm": "@spartan-ng/helm/dialog-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "description-newest",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "aria-describedby names every description",
+			"to": "aria-describedby names the newest description",
+			"by": "notice",
+			"note": "As in Base UI, where the popup is described by one description element. When it is destroyed, the one before it takes over."
+		},
+		{
+			"id": "escape-claim",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an Escape whose event a control inside already handled (preventDefault) leaves the dialog open",
+			"to": "a control inside keeps the dialog open by claiming Escape on the overlay tree",
+			"by": "agent",
+			"note": "As in Base UI, where a nested popup blocks Escape through the floating tree, not through defaultPrevented.",
+			"step": "A control inside the dialog that closes something of its own on Escape must be a -next overlay (it joins the tree) or claim Escape on the overlay tree. A 1.x control that only calls preventDefault no longer keeps the dialog open."
+		}
+	]
+}

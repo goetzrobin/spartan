@@ -992,7 +992,7 @@ ng-primitives, its own API:
    brn-dialog-labels.spec.ts: "swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it".
 3. `old-dlg-3` **does not override an explicitly provided aria-describedby** (browser; gap)
    No test. A test would put `aria-describedby` on the content next to a description and check that the given value stays. Reading: the content binds `aria-describedby` from its parts, so a value the user writes may be replaced.
-4. `old-dlg-4` **retains the remaining description id when one of several descriptions is destroyed** (browser; gap; intended change: aria-describedby names only the newest description, not all of them)
+4. `old-dlg-4` **retains the remaining description id when one of several descriptions is destroyed** (browser; breaking dialog-1x:description-newest)
    The half that keeps the remaining description is in brn-dialog-labels.spec.ts: "goes back to the older title and description when the newer ones are removed". 1.x listed every description id at once.
 
 ### libs/brain/dialog/src/lib/brn-dialog-id.spec.ts
@@ -1008,9 +1008,9 @@ ng-primitives, its own API:
    Declared dialogs are covered by dialog-next.spec.ts: "a press on the backdrop closes one dialog at a time". Missing: two dialogs opened with `BrnDialogService`, a press on the top backdrop closes only the top one.
 3. `old-dlg-8` **keeps the lower dialog open after clicking the top backdrop (select open: %s)** (browser; gap)
    The case without a select is covered by dialog-next.spec.ts: "a press on the backdrop closes one dialog at a time". Missing: a select or popover open in the nested dialog; a press on the top backdrop closes the nested dialog and the select, and the lower dialog stays open.
-4. `old-dlg-9` **closes a dialog on Escape and marks the event as handled** (browser; gap; intended change: the Escape that closes a dialog is not marked handled with preventDefault)
+4. `old-dlg-9` **closes a dialog on Escape and marks the event as handled** (browser; gap; Base UI marks the Escape that closes a popup as handled with preventDefault, and the -next dialog does not: a regression to fix)
    The closing half is covered by brn-dialog.service.spec.ts: "closes with no result on Escape, on the close part and from the ref". The overlay tree does not call `preventDefault` on that Escape.
-5. `old-dlg-10` **stays open on an Escape that was already handled inside it** (browser; gap; intended change: a control keeps the dialog open by claiming Escape with claimEscape on the overlay tree, not with preventDefault)
+5. `old-dlg-10` **stays open on an Escape that was already handled inside it** (browser; breaking dialog-1x:escape-claim)
    The claim is tested for the tree alone in `libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-tree.spec.ts`. A dialog test would claim Escape from a field in the dialog and check it stays open.
 
 ### libs/helm/dialog/src/lib/hlm-dialog-animation.spec.ts
@@ -1024,7 +1024,7 @@ ng-primitives, its own API:
 
 ### libs/helm/dialog/src/lib/hlm-dialog-combobox.spec.ts
 
-1. `old-dlg-14` **clears the combobox on the first Escape and closes the dialog on the second** (browser; gap)
+1. `old-dlg-14` **clears the combobox on the first Escape and closes the dialog on the second** (browser; gap; a 1.x combobox inside a -next dialog no longer keeps it open on Escape, see dialog-1x:escape-claim; open until the combobox rewrite joins the overlay tree)
    No test. A test would put a combobox with a value in the dialog, press Escape once and check the value is cleared and the dialog is open, then press it again and check the dialog closed.
 
 ### libs/helm/dialog/src/lib/hlm-dialog-content.spec.ts

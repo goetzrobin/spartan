@@ -26,7 +26,7 @@ describe('popover 2.0 healthcheck', () => {
 	});
 
 	it('looks for every row of the map that is not "nothing", and for no row the map lacks', () => {
-		const toMigrate = map.rows.filter((row) => row.by !== 'nothing').map((row) => row.id);
+		const toMigrate = map.rows.filter((row) => row.by !== 'nothing' && row.by !== 'notice').map((row) => row.id);
 		expect([...new Set(POPOVER_ROWS_COVERED)].sort()).toEqual(toMigrate.sort());
 	});
 

@@ -845,20 +845,20 @@ ng-primitives, its own API:
    brain (`brn-tooltip-features.spec.ts`): "opens again in the same element on a hover during its exit animation, then closes and opens as usual".
 2. `old-tip-7` **revives the tooltip when re-hovered mid-animation** (browser; shared popover:old-pop-8)
    The tooltip reopens through the popover engine. "opens again in the same element on a hover during its exit animation, then closes and opens as usual" covers the revive, but not the wait past the old exit end.
-3. `old-tip-8` **reflects a programmatic text change when revived mid-animation** (browser; gap; intended change: the tooltip has no text input, its content is a template)
+3. `old-tip-8` **reflects a programmatic text change when revived mid-animation** (browser; breaking tooltip-1x:text-input)
    A test should change a binding inside the content during the exit, hover again and check the new text.
 4. `old-tip-9` **detaches promptly when there is no exit animation** (browser; covered)
    brain: "closes when the pointer leaves".
-5. `old-tip-10` **updates the tooltip text when the bound string signal changes while the tooltip is open** (browser; gap; intended change: the tooltip has no text input, its content is a template)
+5. `old-tip-10` **updates the tooltip text when the bound string signal changes while the tooltip is open** (browser; breaking tooltip-1x:text-input)
    A test should change a binding inside the open content and check the new text.
 6. `old-tip-11` **cancels a pending open, so the tooltip never appears once the delay elapses** (browser; gap)
    A test should press Escape during the open delay and check that the tooltip stays closed after it. From reading the code this may be a regression: the popover model ignores `escape-key` while closed, and the overlay tree only sends Escape to open overlays, so nothing seems to cancel the hover timer.
 
 ### libs/helm/tooltip/src/lib/hlm-tooltip-default-options.spec.ts
 
-1. `old-tip-12` **keeps options provided by a parent component, with its own classes** (browser; gap; intended change: provideBrnTooltipDefaultOptions is gone)
+1. `old-tip-12` **keeps options provided by a parent component, with its own classes** (browser; breaking tooltip-1x:default-options)
    The side now comes from the `side` input or `provideBrnPopoverConfig`. The helm classes are covered by "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". Missing: a test that sets the side in `provideBrnPopoverConfig` on a parent component.
-2. `old-tip-13` **keeps options provided in the application config, with its own classes** (browser; gap; intended change: provideBrnTooltipDefaultOptions is gone)
+2. `old-tip-13` **keeps options provided in the application config, with its own classes** (browser; breaking tooltip-1x:default-options)
    Missing: a test that sets the side in an application-wide `provideBrnPopoverConfig`.
 
 ### libs/helm/tooltip/src/lib/hlm-tooltip-group.spec.ts
@@ -870,11 +870,11 @@ ng-primitives, its own API:
 
 ### libs/helm/tooltip/src/lib/hlm-tooltip-side-offset.spec.ts
 
-1. `old-tip-16` **defaults to 8px** (browser; gap; intended change: the helm default gap is 4px, as in shadcn)
+1. `old-tip-16` **defaults to 8px** (browser; breaking tooltip-1x:default-gap)
    "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap" checks the new default.
 2. `old-tip-17` **uses the sideOffset input** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from".
-3. `old-tip-18` **uses the sideOffset default option** (browser; gap; intended change: provideBrnTooltipDefaultOptions is gone)
+3. `old-tip-18` **uses the sideOffset default option** (browser; breaking tooltip-1x:default-options)
    Missing: a test that sets `sideOffset` in `provideBrnPopoverConfig` and measures the gap.
 4. `old-tip-19` **repositions an open tooltip when sideOffset changes** (browser; gap)
    A test should change `sideOffset` while the tooltip is open and measure the new gap.

@@ -2895,7 +2895,7 @@ Base UI, React itself:
 
 ### apps/ui-e2e/src/menu/dropdown-menu.spec.ts
 
-1. `old-menu-6` **click on open button should open, menu item GitHub that has [disabled]="false" should not be disabled. Support that has [disabled]="true" should be disabled** (browser; gap)
+1. `old-menu-6` **click on open button should open, menu item GitHub that has [disabled]="false" should not be disabled. Support that has [disabled]="true" should be disabled** (browser; gap; the disabled half is the change in dropdown-menu-1x:item-disabled; missing: a -next test that an item bound to [disabled]="false" has neither disabled nor aria-disabled)
    Intended change: a disabled item that is a native button gets `aria-disabled="true"` and stays focusable, where 1.x set the native `disabled` attribute (brain: "can highlight a disabled item that is a native button"). Missing: no -next test checks that an item bound to `[disabled]="false"` has neither `disabled` nor `aria-disabled`.
 2. `old-menu-7` **click on open button should open, hover over sub menu should open submenu, and click on open button again should close** (browser; covered)
    e2e: "a submenu opens on hover beside its trigger, stays open on the way to it and closes with the whole menu on an item click". composition: "closes the whole chain when the root trigger is clicked again".

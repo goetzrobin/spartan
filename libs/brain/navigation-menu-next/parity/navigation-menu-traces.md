@@ -555,7 +555,7 @@ Where we differ from both on purpose:
    brain: "the trigger says whether its content is open and names the popup it controls".
 2. `old-nav-2` **references the rendered content while open and labels it by the trigger** (browser; covered)
    brain: "the trigger says whether its content is open and names the popup it controls". features: "is labelled by the trigger of the open item". The trigger points at the shared popup, which is labelled by the trigger.
-3. `old-nav-3` **exposes orientation and a navigation label on the root** (browser; gap)
+3. `old-nav-3` **exposes orientation and a navigation label on the root** (browser; breaking navigation-menu-1x:root-aria-label)
    Intended change: the root no longer sets `aria-label="Main"`; the consumer names the landmark. The orientation half is proven by brain: "puts data-orientation on the root and the list and follows the input".
 4. `old-nav-4` **toggles the panel on trigger click** (browser; covered)
    brain: "opens on click, shows the content of that item and closes on a second click".
@@ -613,7 +613,7 @@ Where we differ from both on purpose:
 
 ### apps/ui-e2e/src/navigation-menu/navigation-menu.spec.ts
 
-1. `old-nav-29` **renders a single chevron per trigger** (browser; gap)
+1. `old-nav-29` **renders a single chevron per trigger** (browser; breaking navigation-menu-1x:trigger-icon)
    Intended change: the trigger no longer renders its own chevron. The consumer places the icon with `hlmNavigationMenuTriggerIcon`, so there is nothing to render twice.
 2. `old-nav-30` **opens on click and toggles closed on a second click** (browser; covered)
    e2e: "opens on click below its trigger, switches on a click on another trigger, and closes on a second click".

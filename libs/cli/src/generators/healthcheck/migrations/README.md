@@ -10,6 +10,8 @@ Each row says how the change gets made:
   and reports it otherwise.
 - `agent`: needs a decision or a rewrite. The row's `step` says what to do, and the health check prints
   it next to the file and line.
+- `notice`: the code compiles unchanged, but a behaviour changes on purpose to match Base UI. The
+  `note` says what changes. A `behaviour` row describes the 1.x and 2.0 behaviour in `from` and `to`.
 
 `to` is `null` when 2.0 has no direct counterpart. `lib` says whether a row applies to brain, helm
 or both; `aliases` and `toAliases` hold the helm spelling where it differs.
@@ -26,3 +28,10 @@ row, or when a row points at a name 2.0 does not have. It reads the API data in
 
 The health check in `../healthchecks/popover-2.ts` reads this file. Its spec fails when a `script` or
 `agent` row has no detection, so a new row needs one.
+
+## The other overlay primitives
+
+`tooltip-1x.json`, `dialog-1x.json`, `dropdown-menu-1x.json` and `navigation-menu-1x.json` hold only
+the intended changes that a 1.x test points at (`breaking <file>:<row>` in the rewrite's parity
+inventory, see `tools/parity/README.md`). They are not full maps of the 1.x API yet, and no health
+check reads them.

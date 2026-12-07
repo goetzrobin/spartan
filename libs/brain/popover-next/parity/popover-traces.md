@@ -663,7 +663,7 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
    With nothing tabbable inside, the popup itself takes focus.
 4. `old-pop-13` **keeps the parent open while the nested child is the topmost overlay** (browser; covered)
    brain (`brn-popover.spec.ts`): "keeps the parent open when pressing inside a nested popover".
-5. `old-pop-14` **dismisses the topmost (child) overlay first on an outside pointer event** (browser; gap; intended change: an outside press closes the whole nested pair, not only the child)
+5. `old-pop-14` **dismisses the topmost (child) overlay first on an outside pointer event** (browser; breaking popover-1x:behaviour-outside-press-nested)
    1.x kept the parent open. The rewrite closes the child and then the parent, as Base UI and ng-primitives do (`ngp-15`). No migration row says so yet.
 
 ### libs/helm/popover/src/lib/hlm-popover-overlay.spec.ts
