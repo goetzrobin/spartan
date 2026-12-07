@@ -168,7 +168,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'exit-finished': {
 			return finishClose(state, context, false);
 		}
-		case 'unmount': {
+		case 'unmount':
+		case 'content-removed': {
 			return finishClose(state, context, true);
 		}
 		case 'hold': {
@@ -234,8 +235,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'close-parts-changed':
 		case 'popup-press':
 		case 'item-press':
-		case 'press-released-outside':
-		case 'content-removed': {
+		case 'press-released-outside': {
 			return unchanged(state);
 		}
 	}

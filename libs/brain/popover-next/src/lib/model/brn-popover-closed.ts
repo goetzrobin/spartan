@@ -158,6 +158,10 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			const owner = state.openRequested ?? programOwner(context.triggerId, state.lastTrigger);
 			return openFromClosed(state, owner, context, null);
 		}
+		case 'content-removed': {
+			if (!state.kept) return unchanged(state);
+			return { state: { ...state, kept: false }, commands: [{ type: 'unmount-view' }], request: null };
+		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: state.kept ? [{ type: 'unmount-view' }] : [], request: null };
 		}
@@ -183,8 +187,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'popup-press':
 		case 'item-press':
 		case 'press-released-outside':
-		case 'unmount':
-		case 'content-removed': {
+		case 'unmount': {
 			return unchanged(state);
 		}
 	}

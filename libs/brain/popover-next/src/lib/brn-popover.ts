@@ -102,11 +102,11 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private _detach: (() => void) | null = null;
 	public readonly parts = new BrnPopoverRegistry(
 		() => this._handle(),
-		() => {
+		(event) => {
 			queueMicrotask(() => {
 				if (this._destroyRef.destroyed) return;
 				this._zone.run(() => {
-					this.send({ type: 'close-parts-changed' });
+					this.send(event);
 				});
 			});
 		},
@@ -247,7 +247,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	send(event: BrnPopoverEvent): void {
-		if (event.type === 'program-close' || event.type === 'destroyed') this._initialOpen = false;
+		if (event.type === 'program-close' || event.type === 'destroyed' || event.type === 'open-input') {
+			this._initialOpen = false;
+		}
 		const before = this._state();
 		const step = brnStepTaken(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()));
 		if (step === null) return;

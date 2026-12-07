@@ -848,7 +848,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': ['closing/hover-ended'],
 		'parent-released/now': ['closing/hover-ended'],
 		unmount: ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
-		'content-removed': ['closing/hover-ended'],
+		'content-removed': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view'],
 	},
 	'closing/dismissed': {
@@ -894,7 +894,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released': ['closing/dismissed'],
 		'parent-released/now': ['closing/dismissed'],
 		unmount: ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
-		'content-removed': ['closing/dismissed'],
+		'content-removed': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view'],
 	},
 	destroyed: {
@@ -1279,7 +1279,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'parent-released': ['closing/dismissed'],
 		'parent-released/now': ['closing/dismissed'],
 		unmount: ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
-		'content-removed': ['closing/dismissed'],
+		'content-removed': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view'],
 	},
 };

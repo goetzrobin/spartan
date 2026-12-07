@@ -44,8 +44,10 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	}
 
 	ngOnDestroy(): void {
+		const shown = this._view !== null;
 		this.unmount();
 		this._unregister?.();
+		if (shown) this._popover.parts.contentRemoved();
 	}
 
 	mount(close: () => void): void {
