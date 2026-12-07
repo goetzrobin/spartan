@@ -197,8 +197,9 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 				? 'is closed but still in the overlay tree'
 				: null,
 		(_before, _event, step, after) =>
-			after.scrollLocked !== ((context.modal === true || context.scrollBehavior === 'block') && pinned(step.state))
-				? 'locks scroll, or leaves it unlocked, against the modal and block rules'
+			after.scrollLocked !==
+			(step.state.kind === 'open' && step.state.modality.scrollLock !== 'none' && pinned(step.state))
+				? 'locks scroll, or leaves it unlocked, against the scroll lock of its modality'
 				: null,
 		(_before, _event, step, after) =>
 			after.backdrop !== (context.modal === true && pinned(step.state))

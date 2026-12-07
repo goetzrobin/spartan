@@ -20,10 +20,12 @@ export interface BrnPendingOpen {
 	via: 'hover' | 'focus';
 }
 
+export type BrnScrollLock = 'none' | 'immediate' | 'when-covering';
+
 export interface BrnPopoverModality {
 	focus: BrnFocusScope;
 	blocksPage: boolean;
-	locksScroll: boolean;
+	scrollLock: BrnScrollLock;
 }
 
 export type BrnPopoverReason =

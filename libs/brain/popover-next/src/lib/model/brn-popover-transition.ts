@@ -189,6 +189,18 @@ function focusOutWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPop
 	}
 }
 
+function scrollWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
+	switch (context.scrollBehavior) {
+		case 'close': {
+			return requestClose(state, 'scroll', null, context);
+		}
+		case 'block':
+		case 'reposition': {
+			return unchanged(state);
+		}
+	}
+}
+
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -211,7 +223,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return guardWhileOpen(state, event.guard, context);
 		}
 		case 'scroll': {
-			return context.scrollBehavior === 'close' ? requestClose(state, 'scroll', null, context) : unchanged(state);
+			return scrollWhileOpen(state, context);
 		}
 		case 'program-close': {
 			return requestClose(state, 'imperative-action', 'final', context);

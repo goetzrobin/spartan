@@ -611,10 +611,14 @@ describe('BrnPopover model', () => {
 		});
 
 		it('records the lock in the modality, apart from the modal page block', () => {
-			expect(openedByT1(block)).toMatchObject({ modality: { blocksPage: false, locksScroll: true } });
+			expect(openedByT1(block)).toMatchObject({ modality: { blocksPage: false, scrollLock: 'immediate' } });
 			expect(openedByT1(context({ modal: true }))).toMatchObject({
-				modality: { blocksPage: true, locksScroll: false },
+				modality: { blocksPage: true, scrollLock: 'when-covering' },
 			});
+			expect(openedByT1(context({ modal: true, scrollBehavior: 'block' }))).toMatchObject({
+				modality: { blocksPage: true, scrollLock: 'immediate' },
+			});
+			expect(openedByT1()).toMatchObject({ modality: { blocksPage: false, scrollLock: 'none' } });
 		});
 
 		it('locks scroll once and keeps the backdrop when the popover is also modal', () => {

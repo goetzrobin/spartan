@@ -14,6 +14,7 @@ import type {
 	BrnPopoverReason,
 	BrnPopoverState,
 	BrnPopoverStep,
+	BrnScrollLock,
 	BrnTriggerId,
 } from './brn-popover-model';
 
@@ -61,12 +62,34 @@ function focusScope(context: BrnPopoverContext): BrnFocusScope {
 	return context.closePart ? 'trapped' : 'free';
 }
 
+function scrollLock(context: BrnPopoverContext): BrnScrollLock {
+	switch (context.scrollBehavior) {
+		case 'block': {
+			return 'immediate';
+		}
+		case 'reposition':
+		case 'close': {
+			return context.modal === true ? 'when-covering' : 'none';
+		}
+	}
+}
+
 export function brnModality(context: BrnPopoverContext): BrnPopoverModality {
-	return {
-		focus: focusScope(context),
-		blocksPage: context.modal === true,
-		locksScroll: context.scrollBehavior === 'block',
-	};
+	return { focus: focusScope(context), blocksPage: context.modal === true, scrollLock: scrollLock(context) };
+}
+
+function lockCommands(scroll: BrnScrollLock, input: BrnPopoverInput | null): BrnPopoverCommand[] {
+	switch (scroll) {
+		case 'none': {
+			return [];
+		}
+		case 'immediate': {
+			return [{ type: 'lock-scroll', input: null }];
+		}
+		case 'when-covering': {
+			return [{ type: 'lock-scroll', input }];
+		}
+	}
 }
 
 export function pinned(since: BrnPinnedSince): PinnedMode {
@@ -102,9 +125,7 @@ export function pinCommands(
 	owner: BrnPopoverOwner,
 	input: BrnPopoverInput | null,
 ): BrnPopoverCommand[] {
-	const commands: BrnPopoverCommand[] = [];
-	if (modality.locksScroll) commands.push({ type: 'lock-scroll', input: null });
-	else if (modality.blocksPage) commands.push({ type: 'lock-scroll', input });
+	const commands: BrnPopoverCommand[] = lockCommands(modality.scrollLock, input);
 	if (modality.blocksPage) commands.push({ type: 'show-backdrop', cutout: ownerTrigger(owner) });
 	if (modality.focus === 'trapped') commands.push({ type: 'make-outside-inert' });
 	return commands;
@@ -112,7 +133,7 @@ export function pinCommands(
 
 export function unpinCommands(modality: BrnPopoverModality): BrnPopoverCommand[] {
 	const commands: BrnPopoverCommand[] = [];
-	if (modality.blocksPage || modality.locksScroll) commands.push({ type: 'unlock-scroll' });
+	if (modality.scrollLock !== 'none') commands.push({ type: 'unlock-scroll' });
 	if (modality.blocksPage) commands.push({ type: 'hide-backdrop' });
 	if (modality.focus === 'trapped') commands.push({ type: 'restore-outside' });
 	return commands;
