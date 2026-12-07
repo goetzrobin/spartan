@@ -17,9 +17,9 @@ import {
 	signal,
 } from '@angular/core';
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
-import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
+import type { BrnChangeVerdict, BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs } from './brn-popover-behavior';
-import { brnDecideChange } from './brn-popover-change';
+import { brnChangeDecision, brnThenHold } from './brn-popover-change';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -37,6 +37,7 @@ import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
 import { brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived';
 import {
+	type BrnPopoverChange,
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
 	type BrnPopoverState,
@@ -247,24 +248,14 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	send(event: BrnPopoverEvent): void {
 		if (event.type === 'program-close' || event.type === 'destroyed') this._initialOpen = false;
 		const before = this._state();
-		const step = nextBrnPopoverState(before, event, this._context());
-		const verdict =
-			step.request === null
-				? 'allow'
-				: brnDecideChange(
-						step.request,
-						(details) => {
-							this.openChangeDetails.emit(details);
-						},
-						() => {
-							this.send({ type: 'hold' });
-						},
-					);
+		const context = this._context();
+		const proposed = nextBrnPopoverState(before, event, context);
+		const verdict = proposed.request === null ? 'allow' : this._decide(proposed.request);
 		if (verdict === 'cancel') return;
+		const step = verdict === 'hold' ? brnThenHold(proposed, context) : proposed;
 		this._state.set(step.state);
 		this._runner.run(step.commands);
 		if (step.request !== null) this.openChange.emit(step.request.open);
-		if (verdict === 'hold') this.send({ type: 'hold' });
 		brnWatchAnimations(this._animationHost, before, step.state);
 	}
 
@@ -276,6 +267,14 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		}
 		brnCheckLayer(this._layers(), layer);
 		this._layers.update((layers) => [...layers, layer]);
+	}
+
+	private _decide(request: BrnPopoverChange): BrnChangeVerdict {
+		const decision = brnChangeDecision(request, () => {
+			this.send({ type: 'hold' });
+		});
+		this.openChangeDetails.emit(decision.details);
+		return decision.decide();
 	}
 
 	private _context(): BrnPopoverContext {
