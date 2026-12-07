@@ -96,7 +96,7 @@ describe('parent-released', () => {
 });
 
 describe('a popover that hover releases from a program pin', () => {
-	const tooltip: BrnPopoverContext = { ...plain, closeOnFocusOut: false, hoverReleasesProgramPin: true };
+	const tooltip: BrnPopoverContext = { ...plain, closeOnFocusOut: false, programPinReleasedBy: 'any-leave' };
 	const programOpen: BrnPopoverEvent = { type: 'program-open', trigger: T1 };
 	const leaveFrom = (from: 'popup' | 't2'): BrnPopoverEvent => ({
 		type: 'hover-leave',

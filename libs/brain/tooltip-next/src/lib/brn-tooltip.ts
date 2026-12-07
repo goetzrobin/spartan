@@ -106,7 +106,7 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 		TOOLTIPS.set(this._popover, this);
 		this._popover.behavior.use({
 			closeOnFocusOut: () => false,
-			hoverReleasesProgramPin: () => true,
+			programPinReleasedBy: () => 'any-leave',
 			opensByDefault: () => !this.disabled(),
 			ownerRemoved: () => 'close',
 			announces: () => true,

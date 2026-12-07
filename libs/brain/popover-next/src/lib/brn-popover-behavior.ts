@@ -6,6 +6,7 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverStep,
+	BrnProgramPinRelease,
 } from './model/brn-popover-model';
 
 export type BrnPopoverAnnouncement = Extract<
@@ -17,7 +18,7 @@ export interface BrnPopoverBehavior {
 	closeOnEscape(): boolean;
 	closeOnOutsidePress(): boolean;
 	closeOnFocusOut(): boolean;
-	hoverReleasesProgramPin(): boolean;
+	programPinReleasedBy(): BrnProgramPinRelease;
 	opensByDefault(): boolean;
 	ownerRemoved(): BrnOwnerRemoved;
 	announces(): boolean;
@@ -45,8 +46,8 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.closeOnFocusOut?.() ?? true;
 	}
 
-	public hoverReleasesProgramPin(): boolean {
-		return this._source.hoverReleasesProgramPin?.() ?? false;
+	public programPinReleasedBy(): BrnProgramPinRelease {
+		return this._source.programPinReleasedBy?.() ?? 'owner-leave';
 	}
 
 	public opensByDefault(): boolean {
@@ -75,12 +76,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public dismissal(): Pick<
 		BrnPopoverContext,
-		| 'closeOnEscape'
-		| 'closeOnOutsidePress'
-		| 'closeOnFocusOut'
-		| 'hoverReleasesProgramPin'
-		| 'ownerRemoved'
-		| 'announces'
+		'closeOnEscape' | 'closeOnOutsidePress' | 'closeOnFocusOut' | 'programPinReleasedBy' | 'ownerRemoved' | 'announces'
 	> {
 		return {
 			ownerRemoved: this.ownerRemoved(),
@@ -88,7 +84,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),
 			closeOnFocusOut: this.closeOnFocusOut(),
-			hoverReleasesProgramPin: this.hoverReleasesProgramPin(),
+			programPinReleasedBy: this.programPinReleasedBy(),
 		};
 	}
 }

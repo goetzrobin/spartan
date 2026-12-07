@@ -18,6 +18,7 @@ import {
 	type BrnPopoverHandle,
 	BrnPopoverIds,
 	brnPressInput,
+	type BrnPressInput,
 	type BrnTriggerId,
 	type BrnTriggerPress,
 	toBrnTriggerId,
@@ -39,8 +40,8 @@ const TRIGGERS = new WeakMap<Element, BrnTooltipTrigger>();
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
-		'(pointerdown)': 'onPress($event)',
-		'(click)': 'onPress($event)',
+		'(pointerdown)': 'onPointerDown($event)',
+		'(click)': 'onClick($event)',
 		'(focus)': 'onFocus()',
 		'(blur)': 'onBlur($event)',
 	},
@@ -175,9 +176,17 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		tooltip.leaveTrigger(trigger, this._element, event);
 	}
 
-	protected onPress(event: MouseEvent): void {
+	protected onPointerDown(event: PointerEvent): void {
+		if (event.button === 0) this._press(brnPressInput(event));
+	}
+
+	protected onClick(event: MouseEvent): void {
+		if (event.detail === 0) this._press(brnPressInput(event));
+	}
+
+	private _press(input: BrnPressInput): void {
 		const trigger = this._registered();
-		if (trigger !== null) this._popover()?.send({ type: 'trigger-press', trigger, input: brnPressInput(event) });
+		if (trigger !== null) this._popover()?.send({ type: 'trigger-press', trigger, input });
 	}
 
 	protected onFocus(): void {

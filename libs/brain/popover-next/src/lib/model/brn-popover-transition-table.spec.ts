@@ -887,7 +887,7 @@ describe('popover transition table', () => {
 		const reasons = sent.flatMap((event) => (event.type === 'dismiss' ? [event.reason] : []));
 		expect(reasons.sort()).toEqual(dismissReasons);
 		const presses = Object.values(columns).flatMap((column) =>
-			column.event.type === 'trigger-press' ? [column.context?.triggerPress?.get(T1) ?? 'toggles'] : [],
+			column.event.type === 'trigger-press' ? [column.context?.triggerPress?.get(T1) ?? free.unlistedTriggerPress] : [],
 		);
 		expect(presses.sort()).toEqual(triggerPresses);
 	});

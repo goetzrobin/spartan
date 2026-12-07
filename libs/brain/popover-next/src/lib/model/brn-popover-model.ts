@@ -20,6 +20,8 @@ export type BrnCloseCause = 'hover-ended' | 'dismissed';
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
 
+export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
+
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: number };
 
 export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving';
@@ -194,13 +196,14 @@ export interface BrnPopoverContext {
 	scrollBehavior: 'reposition' | 'block' | 'close';
 	disabledTriggers: ReadonlySet<BrnTriggerId>;
 	triggerPress: ReadonlyMap<BrnTriggerId, BrnTriggerPress>;
+	unlistedTriggerPress: BrnTriggerPress;
 	ownerRemoved: BrnOwnerRemoved;
 	announces: boolean;
 	finalFocus: 'trigger' | 'custom' | 'none';
 	closeOnEscape: boolean;
 	closeOnOutsidePress: boolean;
 	closeOnFocusOut: boolean;
-	hoverReleasesProgramPin: boolean;
+	programPinReleasedBy: BrnProgramPinRelease;
 }
 
 export type BrnPopoverStep =

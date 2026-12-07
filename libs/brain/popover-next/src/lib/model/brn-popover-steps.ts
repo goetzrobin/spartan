@@ -34,6 +34,7 @@ export type BrnCloseFocus = BrnFocusTarget | 'final' | null;
 export const BRN_PATIENT_CLICK_MS = 500;
 
 export {
+	anchorTrigger,
 	brnHandsOverOnHover,
 	brnHoverEndReason,
 	brnHoverOwner,
@@ -56,7 +57,7 @@ export function brnAsked(
 
 export function brnPressOf(context: BrnPopoverContext, trigger: BrnTriggerId): BrnTriggerPress {
 	if (context.disabledTriggers.has(trigger)) return 'ignored';
-	return context.triggerPress.get(trigger) ?? 'toggles';
+	return context.triggerPress.get(trigger) ?? context.unlistedTriggerPress;
 }
 
 export function unchanged(state: BrnPopoverState): BrnPopoverStep {
@@ -281,9 +282,4 @@ export function moveOwner(
 		commands: [{ type: 'start-positioning', anchor: trigger }],
 		...brnAsked(request),
 	};
-}
-
-/** The trigger the popup is anchored to: the owner, or the owner that was removed. */
-export function anchorTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
-	return owner.trigger ?? (owner.kind === 'program' ? owner.removed : null);
 }

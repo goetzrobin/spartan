@@ -108,6 +108,23 @@ describe('BrnTooltip with the open input', () => {
 		fixture.destroy();
 	});
 
+	it('asks to close once for a mouse click, which is a pointer down and a click', async () => {
+		host.open.set(true);
+		await settle(fixture, 20);
+		get('a').dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', button: 0 }));
+		get('a').dispatchEvent(new PointerEvent('click', { pointerType: 'mouse', detail: 1 }));
+		await settle(fixture);
+		expect(host.changes).toEqual([false]);
+	});
+
+	it('asks nothing for a pointer down of another button', async () => {
+		host.open.set(true);
+		await settle(fixture, 20);
+		get('a').dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', button: 2 }));
+		await settle(fixture);
+		expect(host.changes).toEqual([]);
+	});
+
 	it('asks to open on hover and to close on leave, and changes nothing itself [tt-9]', async () => {
 		pointer('pointerenter', get('a'));
 		await settle(fixture, 30);

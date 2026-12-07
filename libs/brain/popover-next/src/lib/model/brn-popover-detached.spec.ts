@@ -244,4 +244,11 @@ describe('BrnPopover model, a trigger whose press only closes', () => {
 		const pending = run([enter()], ignored).state;
 		expect(nextBrnPopoverState(pending, press(), ignored).state).toBe(pending);
 	});
+
+	it('uses the unlisted setting for a trigger the context does not list', () => {
+		const unlisted: BrnPopoverContext = { ...brnDefaultContext(false), unlistedTriggerPress: 'ignored' };
+		const closed = run([], unlisted).state;
+		expect(nextBrnPopoverState(closed, press(), unlisted)).toEqual({ state: closed, commands: [], request: null });
+		expect(nextBrnPopoverState(closed, press(), brnDefaultContext(false)).state).toMatchObject({ kind: 'open' });
+	});
 });

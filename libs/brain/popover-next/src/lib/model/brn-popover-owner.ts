@@ -97,7 +97,7 @@ function pressHandsOver(input: BrnPressInput): boolean {
 export function brnHandsOverOnHover(owner: BrnPopoverOwner): boolean {
 	switch (owner.kind) {
 		case 'program': {
-			return owner.trigger !== null || owner.removed !== null;
+			return anchorTrigger(owner) !== null;
 		}
 		case 'trigger': {
 			switch (owner.gesture.kind) {
@@ -118,4 +118,15 @@ export function programOwner(
 	removed: BrnTriggerId | null = null,
 ): BrnPopoverOwner {
 	return { kind: 'program', trigger, fallback, removed };
+}
+
+export function anchorTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
+	switch (owner.kind) {
+		case 'trigger': {
+			return owner.trigger;
+		}
+		case 'program': {
+			return owner.trigger ?? owner.removed;
+		}
+	}
 }

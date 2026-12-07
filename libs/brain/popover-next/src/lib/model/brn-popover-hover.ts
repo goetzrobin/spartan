@@ -149,7 +149,17 @@ function leavePinned(
 }
 
 function releasesProgramPin(state: OpenState, event: LeaveEvent, context: BrnPopoverContext): boolean {
-	if (context.hoverReleasesProgramPin) return true;
+	switch (context.programPinReleasedBy) {
+		case 'any-leave': {
+			return true;
+		}
+		case 'owner-leave': {
+			return ownerLeft(state, event);
+		}
+	}
+}
+
+function ownerLeft(state: OpenState, event: LeaveEvent): boolean {
 	switch (event.from.kind) {
 		case 'popup': {
 			return false;

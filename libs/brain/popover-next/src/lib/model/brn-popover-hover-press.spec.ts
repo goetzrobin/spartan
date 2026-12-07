@@ -15,13 +15,14 @@ const context: BrnPopoverContext = {
 	scrollBehavior: 'reposition',
 	disabledTriggers: new Set(),
 	triggerPress: new Map(),
+	unlistedTriggerPress: 'toggles',
 	ownerRemoved: 'detach',
 	announces: false,
 	finalFocus: 'trigger',
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
 	closeOnFocusOut: true,
-	hoverReleasesProgramPin: false,
+	programPinReleasedBy: 'owner-leave',
 	triggerRenamed: 'follow',
 };
 
