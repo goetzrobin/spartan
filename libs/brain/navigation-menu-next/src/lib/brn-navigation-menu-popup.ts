@@ -4,12 +4,14 @@ import {
 	DestroyRef,
 	Directive,
 	ElementRef,
+	type Signal,
 	booleanAttribute,
 	computed,
+	effect,
 	inject,
 	input,
 	signal,
-	type Signal,
+	untracked,
 } from '@angular/core';
 import { injectElementSize } from '@spartan-ng/brain/core';
 import {
@@ -22,14 +24,27 @@ import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-men
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { BrnNavigationMenuPanelOutlet } from './brn-navigation-menu-panel-view';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
+import {
+	type BrnNavigationMenuSizeEvent,
+	type BrnNavigationMenuSizeState,
+	initialBrnNavigationMenuSize,
+	nextBrnNavigationMenuSize,
+} from './model/brn-navigation-menu-size';
 
 interface BrnNavigationMenuSize {
 	readonly width: number;
 	readonly height: number;
 }
 
-function brnNavigationMenuPixels(value: number | undefined): string | null {
-	return value === undefined ? null : `${value}px`;
+function brnNavigationMenuPixels(state: BrnNavigationMenuSizeState, side: 'width' | 'height'): string | null {
+	switch (state.kind) {
+		case 'unmeasured': {
+			return null;
+		}
+		case 'measured': {
+			return `${state[side]}px`;
+		}
+	}
 }
 
 @Directive({
@@ -64,9 +79,19 @@ export class BrnNavigationMenuPopup {
 	);
 	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state()));
 	private readonly _measured = signal<Signal<BrnNavigationMenuSize | undefined> | null>(null);
-	private readonly _size = computed(() => this._measured()?.() ?? null);
-	protected readonly _width = computed(() => brnNavigationMenuPixels(this._size()?.width));
-	protected readonly _height = computed(() => brnNavigationMenuPixels(this._size()?.height));
+	private readonly _size = signal(initialBrnNavigationMenuSize());
+	protected readonly _width = computed(() => brnNavigationMenuPixels(this._size(), 'width'));
+	protected readonly _height = computed(() => brnNavigationMenuPixels(this._size(), 'height'));
+
+	constructor() {
+		effect(() => {
+			const measured = this._measured()?.();
+			if (measured === undefined) return;
+			untracked(() => {
+				this._dispatch({ type: 'viewport-measured', width: measured.width, height: measured.height });
+			});
+		});
+	}
 
 	public measure(size: Signal<BrnNavigationMenuSize | undefined>): () => void {
 		if (this._measured() !== null) {
@@ -75,7 +100,12 @@ export class BrnNavigationMenuPopup {
 		this._measured.set(size);
 		return () => {
 			this._measured.set(null);
+			this._dispatch({ type: 'viewport-detached' });
 		};
+	}
+
+	private _dispatch(event: BrnNavigationMenuSizeEvent): void {
+		this._size.set(nextBrnNavigationMenuSize(this._size(), event));
 	}
 }
 
@@ -90,8 +120,11 @@ export class BrnNavigationMenuPopup {
 		'(pointerleave)': 'onPointerLeave($event)',
 	},
 	template: `
-		@for (panel of _panels(); track panel) {
+		@for (panel of _kept(); track panel) {
 			<ng-container [brnNavigationMenuPanelOutlet]="panel" [brnNavigationMenuPanelOutletHidden]="panel !== _shown()" />
+		}
+		@if (_passing(); as panel) {
+			<ng-container [brnNavigationMenuPanelOutlet]="panel" [brnNavigationMenuPanelOutletHidden]="false" />
 		}
 	`,
 })
@@ -107,9 +140,10 @@ export class BrnNavigationMenuViewport {
 	private readonly _popup = inject(BrnNavigationMenuPopup, { optional: true });
 	private readonly _inline = this._popup === null;
 	protected readonly _shown = computed(() => this._menu.shown());
-	protected readonly _panels = computed(() => {
+	protected readonly _kept = computed(() => this._menu.items().filter((item) => item.keepMounted()));
+	protected readonly _passing = computed(() => {
 		const shown = this._shown();
-		return this._menu.items().filter((item) => item === shown || item.keepMounted());
+		return shown === null || shown.keepMounted() ? null : shown;
 	});
 
 	constructor() {

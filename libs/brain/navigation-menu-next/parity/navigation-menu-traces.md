@@ -7,7 +7,7 @@ Sources, each test listed once:
 
 The navigation menu (`libs/brain/navigation-menu-next`) is one popover of `libs/brain/popover-next` with a trigger per item. The popup is shared: it shows the content of the item whose trigger opened it.
 
-Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `server` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.server.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`.
+Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `server` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.server.spec.ts`; `size` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-size.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -106,7 +106,7 @@ Where we differ from both on purpose:
 2. `nav-20` **does not apply aria-orientation to nested lists or root elements** (browser; covered)
    nested: "the nested root is no landmark and neither it nor its list carries aria-orientation".
 3. `nav-116` **suppresses the positioner transition for the first frame while initially open** (browser; missing feature)
-   The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+   Engine change needed in popover-next: the popup's first placement (open from the start, or a kept-mounted popup shown again) runs the consumer's `left`/`top` transitions, because the engine positions it after its size is known; tested with real transitions, they run. Suppressing them needs the engine to mark the first placement (an instant flag or a positioned signal), which the navigation menu cannot observe.
 
 ### interactions
 
@@ -165,7 +165,7 @@ Where we differ from both on purpose:
 27. `nav-44` **should respect defaultValue** (browser; covered)
     features: "opens the item of defaultValue without moving focus or emitting valueChange".
 28. `nav-45` **disables popup and arrow transitions while a kept portal opens** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+    Engine change needed in popover-next: the popup's first placement (open from the start, or a kept-mounted popup shown again) runs the consumer's `left`/`top` transitions, because the engine positions it after its size is known; tested with real transitions, they run. Suppressing them needs the engine to mark the first placement (an instant flag or a positioned signal), which the navigation menu cannot observe.
 
 ### prop: onValueChange
 
@@ -179,10 +179,10 @@ Where we differ from both on purpose:
     parity: "treats a falsy item value (%s) as a valid open value".
 33. `nav-50` **should be controlled by value prop** (browser; missing feature)
     The `value` input opens, switches and closes the menu (features: "opens, switches and closes with the value input, without emitting valueChange"), but a controlled root still opens and closes on a user press: engine change needed in popover-next, the engine takes controlled mode only from the popover's own `open` input, which the root cannot set.
-34. `nav-51` **preserves popup size when controlled value closes externally** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
-35. `nav-52` **preserves popup size when controlled value closes externally with keepMounted portal** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+34. `nav-51` **preserves popup size when controlled value closes externally** (browser; covered)
+    size: "keeps the open size while the value input closes it".
+35. `nav-52` **preserves popup size when controlled value closes externally with keepMounted portal** (browser; covered)
+    size: "keeps the open size while the value input closes a kept-mounted popup".
 36. `nav-53` **clears activation direction when controlled value closes externally after switching triggers** (browser; covered)
     features: "clears the activation direction when the value input closes it after a switch".
 
@@ -229,7 +229,7 @@ Where we differ from both on purpose:
 ### prop: side
 
 51. `nav-68` **pins the popup to the right edge when side is %s so it grows leftward** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+    Engine change needed in popover-next: the popup is the positioned element and the engine places it with `left`/`top`, so it cannot be pinned to the right edge of a positioner to grow leftward; Base UI does this with a separate positioner element.
 
 ### tabbing
 
@@ -307,32 +307,32 @@ Where we differ from both on purpose:
     nested: "moves through the links and the nested triggers of the content with the arrow keys".
 82. `nav-99` **allows arrow key navigation with 3+ levels of nesting** (browser; covered)
     nested: "moves with the arrow keys within each level of content".
-83. `nav-100` **updates popup sizing when inline nested content is inserted while active** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
-84. `nav-101` **does not animate popup sizing when nested default content mounts during opening** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
-85. `nav-102` **does not animate popup sizing when kept nested default content first moves into the portal** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
-86. `nav-103` **updates popup sizing when switching kept inline nested content** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
-87. `nav-104` **updates popup sizing when a kept nested content hidden attribute changes** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+83. `nav-100` **updates popup sizing when inline nested content is inserted while active** (browser; covered)
+    size: "follows content inserted while the popup is open".
+84. `nav-101` **does not animate popup sizing when nested default content mounts during opening** (browser; covered)
+    size: "takes the size with the nested default content at once, without a smaller step first".
+85. `nav-102` **does not animate popup sizing when kept nested default content first moves into the portal** (browser; covered)
+    size: "takes the size with kept nested default content at once, without a smaller step first".
+86. `nav-103` **updates popup sizing when switching kept inline nested content** (browser; covered)
+    size: "follows a switch between kept nested contents".
+87. `nav-104` **updates popup sizing when a kept nested content hidden attribute changes** (browser; covered)
+    size: "follows a change of the hidden attribute of kept nested content".
 88. `nav-105` **keeps inline mutation resize interruptible when content updates again mid-transition** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
-89. `nav-106` **preserves the current size when an interrupted mutation temporarily measures zero** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+    No JavaScript size transition: the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes), which has no counterpart here yet.
+89. `nav-106` **preserves the current size when an interrupted mutation temporarily measures zero** (browser; covered)
+    size: "keeps the current size while a content change measures zero, then takes the new size".
 90. `nav-107` **updates popup sizing when the window is resized while the popup is open** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
-91. `nav-108` **updates popup sizing immediately when switching to a keepMounted trigger** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+    The size variables follow a window resize through the viewport's ResizeObserver, but the upstream test also expects the transition to be suppressed (`data-instant`) while resizing, and there is no such suppression.
+91. `nav-108` **updates popup sizing immediately when switching to a keepMounted trigger** (browser; covered)
+    size: "takes the size of kept content as soon as its trigger takes over".
 92. `nav-109` **ignores the initial open size reset once a trigger switch has started** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+    No JavaScript size transition: the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes), which has no counterpart here yet.
 93. `nav-110` **seeds the popup width from the exiting panel when reopening after hovering a top-level link** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+    No JavaScript size transition: the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes), which has no counterpart here yet.
 94. `nav-111` **closes on the short exit path after switching content** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
-95. `nav-112` **does not collapse auto-sized popup to zero on close if measurement temporarily returns 0** (browser; missing feature)
-    The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+    No JavaScript size transition: the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes), which has no counterpart here yet.
+95. `nav-112` **does not collapse auto-sized popup to zero on close if measurement temporarily returns 0** (browser; covered)
+    size: "keeps the last size of a kept-mounted popup after it closes instead of collapsing to zero".
 96. `nav-113` **tabs from the last link of the last nested panel to the next top-level trigger** (browser; missing feature)
     Tab from the content onto the next top-level trigger closes the menu: the popover engine closes on focus leaving trigger and content, while Base UI keeps it open until focus leaves the whole menu. That needs a popover-next change.
 97. `nav-114` **tabs between nested triggers and links without opening inactive panels** (browser; covered)
@@ -361,10 +361,10 @@ Where we differ from both on purpose:
    features: "takes the width of the content after the pointer passes a trigger without content".
 6. `nav-126` **repositions the positioner when switching triggers via hover** (browser; covered)
    features: "moves the popup to the trigger it switches to on hover".
-7. `nav-127` **does not let a previously hovered trigger reapply popup sizes after a later switch** (browser; missing feature)
-   The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
-8. `nav-128` **does not let interrupted mutation resizing reapply popup sizes after a later switch** (browser; missing feature)
-   The popup carries `--popup-width/height` and `--positioner-width/height` measured from the viewport, but there is no size transition: no frozen size on close, no measurement while switching or mutating and no instant first frame.
+7. `nav-127` **does not let a previously hovered trigger reapply popup sizes after a later switch** (browser; covered)
+   size: "does not apply the size of a previously hovered trigger after a later switch".
+8. `nav-128` **does not let interrupted mutation resizing reapply popup sizes after a later switch** (browser; covered)
+   size: "does not apply the size of a content change of the previous trigger after a later switch".
 9. `nav-129` **releases the pointer-events lock on the list when the open trigger unmounts** (browser; gap)
    Missing: no test removes the open trigger.
 10. `nav-130` **releases the pointer-events lock when the pointer sweeps across a trigger without the menu opening** (browser; missing feature)
