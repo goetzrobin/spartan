@@ -10,20 +10,20 @@ test.describe('calendar', () => {
 			await gotoStory(page, 'calendar--default');
 		});
 
-		test('should select the date', async ({ page }) => {
+		test('should select the date [ngdp-42, ngdp-43, ngdp-66]', async ({ page }) => {
 			const dateButton = dayCell(page, '1');
 			await expect(dateButton.first()).toHaveAttribute('aria-selected', 'true');
 			await expect(dateButton.first()).toHaveAttribute('data-selected-single', 'true');
 		});
 
-		test('should select a date when clicked', async ({ page }) => {
+		test('should select a date when clicked [ngdp-5, ngdp-41]', async ({ page }) => {
 			const dateButton = dayCell(page, '5');
 
 			await dateButton.click();
 			await expect(dateButton.first()).toHaveAttribute('aria-selected', 'true');
 		});
 
-		test('should select the date when the enter key is pressed', async ({ page }) => {
+		test('should select the date when the enter key is pressed [ng-dp-32]', async ({ page }) => {
 			const dateButton = dayCell(page, '5');
 
 			await dateButton.focus();
@@ -31,7 +31,7 @@ test.describe('calendar', () => {
 			await expect(dateButton.first()).toHaveAttribute('aria-selected', 'true');
 		});
 
-		test('should allow keyboard navigation on arrow right', async ({ page }) => {
+		test('should allow keyboard navigation on arrow right [ngdp-47]', async ({ page }) => {
 			const dateButton = dayCell(page, '1');
 
 			await dateButton.focus();
@@ -39,7 +39,7 @@ test.describe('calendar', () => {
 			await expect(dayCell(page, '2')).toBeFocused();
 		});
 
-		test('should allow keyboard navigation on arrow left', async ({ page }) => {
+		test('should allow keyboard navigation on arrow left [ngdp-48, ngdp-56]', async ({ page }) => {
 			const dateButton = dayCell(page, '1');
 
 			await dateButton.focus();
@@ -47,7 +47,7 @@ test.describe('calendar', () => {
 			await expect(dayCell(page, '31')).toBeFocused();
 		});
 
-		test('should allow keyboard navigation on arrow up', async ({ page }) => {
+		test('should allow keyboard navigation on arrow up [ngdp-51]', async ({ page }) => {
 			const dateButton = dayCell(page, '1');
 
 			await dateButton.focus();
@@ -55,7 +55,7 @@ test.describe('calendar', () => {
 			await expect(dayCell(page, '25')).toBeFocused();
 		});
 
-		test('should allow keyboard navigation on arrow down', async ({ page }) => {
+		test('should allow keyboard navigation on arrow down [ngdp-50]', async ({ page }) => {
 			const dateButton = dayCell(page, '1');
 
 			await dateButton.focus();
@@ -63,7 +63,7 @@ test.describe('calendar', () => {
 			await expect(dayCell(page, '8')).toBeFocused();
 		});
 
-		test('should allow keyboard navigation on home and end', async ({ page }) => {
+		test('should allow keyboard navigation on home and end [ngdp-52, ngdp-53]', async ({ page }) => {
 			const dateButton = dayCell(page, '1');
 
 			await dateButton.focus();

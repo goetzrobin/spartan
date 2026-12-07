@@ -75,7 +75,7 @@ describe('BrnCalendarRange numberOfMonths', () => {
 	const monthElements = (fixture: ComponentFixture<CalendarRangeMonthsSpecHost>): HTMLElement[] =>
 		Array.from(fixture.nativeElement.querySelectorAll('[brnCalendarMonth]'));
 
-	it('renders the given number of consecutive months', async () => {
+	it('renders the given number of consecutive months [ngdp-78, ng-dp-27]', async () => {
 		const fixture = await setup(new Date(2026, 11, 10), 3);
 
 		expect(displayedMonths(fixture)).toEqual([
@@ -86,7 +86,7 @@ describe('BrnCalendarRange numberOfMonths', () => {
 		expect(monthElements(fixture)).toHaveLength(3);
 	});
 
-	it('marks days outside of the month they are rendered in', async () => {
+	it('marks days outside of the month they are rendered in [ngdp-6, ngdp-46]', async () => {
 		const fixture = await setup(new Date(2026, 10, 10));
 		const [november, december] = monthElements(fixture);
 
@@ -99,7 +99,7 @@ describe('BrnCalendarRange numberOfMonths', () => {
 		expect(decemberDays).toHaveLength(31);
 	});
 
-	it('only makes the focused day focusable within its own month', async () => {
+	it('only makes the focused day focusable within its own month [ngdp-35]', async () => {
 		const fixture = await setup(new Date(2026, 10, 10));
 		// the 1st of December is also rendered as an outside day of November
 		fixture.componentInstance.calendar().setFocusedDate(new Date(2026, 11, 1));
@@ -110,7 +110,7 @@ describe('BrnCalendarRange numberOfMonths', () => {
 		expect(focusable[0].closest('[brnCalendarMonth]')).toBe(monthElements(fixture)[1]);
 	});
 
-	it('labels each grid by the header of its month', async () => {
+	it('labels each grid by the header of its month [ngdp-32]', async () => {
 		const fixture = await setup(new Date(2026, 10, 10));
 
 		for (const month of monthElements(fixture)) {
@@ -120,7 +120,7 @@ describe('BrnCalendarRange numberOfMonths', () => {
 		}
 	});
 
-	it('does not shift the displayed months when focus moves within them', async () => {
+	it('does not shift the displayed months when focus moves within them [ng-dp-27]', async () => {
 		const fixture = await setup(new Date(2026, 10, 10));
 
 		fixture.componentInstance.calendar().setFocusedDate(new Date(2026, 11, 3));
@@ -132,7 +132,7 @@ describe('BrnCalendarRange numberOfMonths', () => {
 		]);
 	});
 
-	it('shifts the displayed months when focus leaves them', async () => {
+	it('shifts the displayed months when focus leaves them [ng-dp-27]', async () => {
 		const fixture = await setup(new Date(2026, 10, 10));
 
 		fixture.componentInstance.calendar().setFocusedDate(new Date(2027, 0, 3));
@@ -150,7 +150,7 @@ describe('BrnCalendarRange numberOfMonths', () => {
 		]);
 	});
 
-	it('navigates one month at a time with the previous and next buttons', async () => {
+	it('navigates one month at a time with the previous and next buttons [ng-dp-27]', async () => {
 		const fixture = await setup(new Date(2026, 10, 10));
 
 		(fixture.nativeElement.querySelector('button[brnCalendarNextButton]') as HTMLButtonElement).click();
@@ -168,7 +168,7 @@ describe('BrnCalendarRange numberOfMonths', () => {
 		]);
 	});
 
-	it('shows a month at a given offset', async () => {
+	it('shows a month at a given offset [ng-dp-27]', async () => {
 		const fixture = await setup(new Date(2026, 10, 10));
 
 		const calendar = fixture.componentInstance.calendar();
@@ -238,7 +238,7 @@ describe('BrnCalendarRange numberOfMonths with month and year selects', () => {
 			.months()
 			.map(({ month }) => [month.getFullYear(), month.getMonth()]);
 
-	it('keeps the selected month at the position of its select', async () => {
+	it('keeps the selected month at the position of its select [ng-dp-28]', async () => {
 		const fixture = await setup();
 
 		fixture.componentInstance.monthSelects()[1].value.emit('Oct');
@@ -250,7 +250,7 @@ describe('BrnCalendarRange numberOfMonths with month and year selects', () => {
 		]);
 	});
 
-	it('does not move the displayed months when the selected month is rejected', async () => {
+	it('does not move the displayed months when the selected month is rejected [ng-dp-28]', async () => {
 		const fixture = await setup();
 
 		fixture.componentInstance.monthSelects()[1].value.emit('Sep');
@@ -263,7 +263,7 @@ describe('BrnCalendarRange numberOfMonths with month and year selects', () => {
 		expect(fixture.componentInstance.monthSelects()[1].written).toBe('Jul');
 	});
 
-	it('does not move the displayed months when the selected year is rejected', async () => {
+	it('does not move the displayed months when the selected year is rejected [ng-dp-28]', async () => {
 		const fixture = await setup();
 
 		fixture.componentInstance.yearSelects()[1].value.emit(2027);

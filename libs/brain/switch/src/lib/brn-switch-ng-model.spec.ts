@@ -42,7 +42,7 @@ describe('BrnSwitchComponentNgModelIntegration', () => {
 		};
 	};
 
-	it('click should toggle value correctly', async () => {
+	it('click should toggle value correctly [ngsw-6]', async () => {
 		const { labelElement, user, container } = await setup();
 		expect(labelElement).toBeInTheDocument();
 		await user.click(labelElement);
@@ -50,7 +50,7 @@ describe('BrnSwitchComponentNgModelIntegration', () => {
 		expect(container.fixture.componentInstance.airplaneMode()).toBe(true);
 	});
 
-	it('should set input as default correctly and click should toggle then', async () => {
+	it('should set input as default correctly and click should toggle then [ngsw-5]', async () => {
 		const { labelElement, user, container } = await setup(true);
 
 		await user.click(labelElement);
@@ -72,7 +72,7 @@ describe('BrnSwitchComponentNgModelIntegration', () => {
 		expect(container.fixture.componentInstance.airplaneMode()).toBe(true);
 	});
 
-	it('should do nothing when disabled', async () => {
+	it('should do nothing when disabled [sw-22]', async () => {
 		const { labelElement, user, container } = await setup(false, true);
 
 		await user.click(labelElement);
@@ -84,7 +84,7 @@ describe('BrnSwitchComponentNgModelIntegration', () => {
 		expect(container.fixture.componentInstance.airplaneMode()).toBe(false);
 	});
 
-	it('should display the thumb content', async () => {
+	it('should display the thumb content [ng-sw-3]', async () => {
 		const { container } = await setup(false, true);
 
 		const content = container.getByTestId('thumb-content');

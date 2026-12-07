@@ -69,7 +69,7 @@ class BrnToggleGroupReactiveFormSpec {
 }
 
 describe('BrnToggleGroupDirective', () => {
-	it('should allow only a single selected toggle button when type is single', async () => {
+	it('should allow only a single selected toggle button when type is single [tgg-3]', async () => {
 		const { getAllByRole } = await render(BrnToggleGroupDirectiveSpec);
 		const buttons = getAllByRole('button');
 		const firstButton = buttons[0];
@@ -91,7 +91,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[2]).toHaveAttribute('data-state', 'off');
 	});
 
-	it('should allow multiple selected toggle buttons when type is multiple', async () => {
+	it('should allow multiple selected toggle buttons when type is multiple [tgg-14]', async () => {
 		const { getAllByRole, detectChanges } = await render(BrnToggleGroupDirectiveSpec, {
 			inputs: {
 				type: 'multiple',
@@ -119,7 +119,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[2]).toHaveAttribute('data-state', 'off');
 	});
 
-	it('should disable all toggle buttons when disabled is true', async () => {
+	it('should disable all toggle buttons when disabled is true [tgg-9, ngtgg-44]', async () => {
 		const { getAllByRole } = await render(BrnToggleGroupDirectiveSpec, {
 			inputs: {
 				disabled: true,
@@ -132,7 +132,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[2]).toHaveAttribute('disabled');
 	});
 
-	it('should disable all toggle buttons when the form control is disabled', async () => {
+	it('should disable all toggle buttons when the form control is disabled [ngtgg-11, ngtgg-45]', async () => {
 		const { getAllByRole, fixture, detectChanges } = await render(BrnToggleGroupReactiveFormSpec);
 		const buttons = getAllByRole('button');
 
@@ -151,7 +151,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[1]).not.toHaveAttribute('disabled');
 	});
 
-	it('should initially select the button with the provided value (type = single)', async () => {
+	it('should initially select the button with the provided value (type = single) [tgg-4]', async () => {
 		const { getAllByRole, detectChanges } = await render(BrnToggleGroupDirectiveFormSpec, {
 			inputs: {
 				value: 'option-2',
@@ -165,7 +165,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[2]).toHaveAttribute('data-state', 'off');
 	});
 
-	it('should initially select the buttons with the provided values (type = multiple)', async () => {
+	it('should initially select the buttons with the provided values (type = multiple) [tgg-8]', async () => {
 		const { getAllByRole, detectChanges } = await render(BrnToggleGroupDirectiveFormSpec, {
 			inputs: {
 				value: ['option-1', 'option-3'],
@@ -180,7 +180,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[2]).toHaveAttribute('data-state', 'on');
 	});
 
-	it('should initially select the button with the provided value (type = single) using ngModel', async () => {
+	it('should initially select the button with the provided value (type = single) using ngModel [ngtgg-28]', async () => {
 		const { getAllByRole, detectChanges } = await render(BrnToggleGroupDirectiveFormSpec, {
 			inputs: {
 				value: 'option-2',
@@ -194,7 +194,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[2]).toHaveAttribute('data-state', 'off');
 	});
 
-	it('should initially select the buttons with the provided values (type = multiple) using ngModel', async () => {
+	it('should initially select the buttons with the provided values (type = multiple) using ngModel [ngtgg-33]', async () => {
 		const { getAllByRole, detectChanges } = await render(BrnToggleGroupDirectiveFormSpec, {
 			inputs: {
 				value: ['option-1', 'option-3'],
@@ -209,7 +209,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[2]).toHaveAttribute('data-state', 'on');
 	});
 
-	it('should deselect a selected toggle when clicked again (type = single, nullable by default)', async () => {
+	it('should deselect a selected toggle when clicked again (type = single, nullable by default) [ngtgg-17]', async () => {
 		const { getAllByRole } = await render(BrnToggleGroupDirectiveSpec);
 		const buttons = getAllByRole('button');
 		const firstButton = buttons[0];
@@ -224,7 +224,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[2]).toHaveAttribute('data-state', 'off');
 	});
 
-	it('should deselect the last selected toggle when clicked again (type = multiple, nullable by default)', async () => {
+	it('should deselect the last selected toggle when clicked again (type = multiple, nullable by default) [ngtgg-24]', async () => {
 		const { getAllByRole, detectChanges } = await render(BrnToggleGroupDirectiveSpec, {
 			inputs: {
 				type: 'multiple',
@@ -245,7 +245,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[2]).toHaveAttribute('data-state', 'off');
 	});
 
-	it('should not deselect a selected toggle when nullable is false (type = single)', async () => {
+	it('should not deselect a selected toggle when nullable is false (type = single) [ng-tgg-1]', async () => {
 		const { getAllByRole } = await render(BrnToggleGroupNonNullableSpec);
 		const buttons = getAllByRole('button');
 		const firstButton = buttons[0];
@@ -260,7 +260,7 @@ describe('BrnToggleGroupDirective', () => {
 		expect(buttons[2]).toHaveAttribute('data-state', 'off');
 	});
 
-	it('should not deselect the last selected toggle when nullable is false (type = multiple)', async () => {
+	it('should not deselect the last selected toggle when nullable is false (type = multiple) [ngtgg-34, ng-tgg-2]', async () => {
 		const { getAllByRole, detectChanges } = await render(BrnToggleGroupNonNullableSpec, {
 			inputs: {
 				type: 'multiple',

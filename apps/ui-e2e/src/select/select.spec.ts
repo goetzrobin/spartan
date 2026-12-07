@@ -2,7 +2,9 @@ import { expect, forceClick, gotoStory, test } from '../support';
 
 test.describe('select', () => {
 	test.describe('disabled option', () => {
-		test('should not be able to select a disabled option', async ({ page }) => {
+		test('should not be able to select a disabled option [sel-97, sel-467, nglb-7, nglb-51, nglb-52, nglb-53, selng-2]', async ({
+			page,
+		}) => {
 			await gotoStory(page, 'select--disabled-option');
 			await page.locator('[brnselecttrigger]').click();
 			await expect(page.locator('hlm-select-item').nth(0)).not.toHaveAttribute('data-disabled');
@@ -16,7 +18,9 @@ test.describe('select', () => {
 	});
 
 	test.describe('form validation', () => {
-		test('should have form validation classes and reflect control status', async ({ page }) => {
+		test('should have form validation classes and reflect control status [sel-264, sel-265, sel-275, sel-276, selng-4, selng-5]', async ({
+			page,
+		}) => {
 			await gotoStory(page, 'select--reactive-form-control-with-validation');
 
 			await expect(page.locator('[brnselecttrigger]').first()).not.toHaveAttribute('data-touched');
@@ -84,7 +88,7 @@ test.describe('select', () => {
 			await expect(page.locator('[brnselecttrigger]').first()).not.toHaveAttribute('data-matches-spartan-invalid');
 		});
 
-		test('should have form validation classes and reflect control status with label', async ({ page }) => {
+		test('should have form validation classes and reflect control status with label [selng-5]', async ({ page }) => {
 			await gotoStory(page, 'select--reactive-form-control-with-validation-with-label');
 
 			await expect(page.locator('[brnselecttrigger]').first()).not.toHaveAttribute('data-touched');
@@ -112,7 +116,7 @@ test.describe('select', () => {
 			await expect(page.locator('[brnselecttrigger]').first()).not.toHaveAttribute('data-matches-spartan-invalid');
 		});
 
-		test('should have form validation classes and reflect control status when assigned with initial value', async ({
+		test('should have form validation classes and reflect control status when assigned with initial value [selng-5]', async ({
 			page,
 		}) => {
 			await gotoStory(page, 'select--reactive-form-control-with-validation', { args: 'value:apple' });
@@ -142,7 +146,7 @@ test.describe('select', () => {
 			await expect(page.locator('[brnselecttrigger]').first()).not.toHaveAttribute('data-matches-spartan-invalid');
 		});
 
-		test('should have form validation classes and reflect control status (2)', async ({ page }) => {
+		test('should have form validation classes and reflect control status (2) [selng-5]', async ({ page }) => {
 			await gotoStory(page, 'select--reactive-form-control');
 
 			await expect(page.locator('[brnselecttrigger]').first()).not.toHaveAttribute('data-touched');
@@ -176,7 +180,7 @@ test.describe('select', () => {
 			await gotoStory(page, 'select--falsy-value');
 		});
 
-		test('should select an option with a falsy value on enter keypress', async ({ page }) => {
+		test('should select an option with a falsy value on enter keypress [selng-18]', async ({ page }) => {
 			await page.locator('[brnselecttrigger]').click();
 
 			await page.keyboard.press('ArrowDown');

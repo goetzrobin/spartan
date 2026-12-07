@@ -24,7 +24,7 @@ test.describe('tabs--default--manual', () => {
 			await gotoStory(page, 'tabs--default', { args: 'activationMode:manual' });
 		});
 
-		test('click interactions should render with first tab selected and change to second tab when second tab is clicked', async ({
+		test('click interactions should render with first tab selected and change to second tab when second tab is clicked [ngtab-48]', async ({
 			page,
 		}) => {
 			await verifyTabsSetup(page);
@@ -46,7 +46,7 @@ test.describe('tabs--default--manual', () => {
 			await expect(page.getByRole('heading', { name: /account/i })).not.toHaveCount(0);
 		});
 
-		test('tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused and confirmed with enter with arrow right, return to first tab with arrow left and do nothing on arrow up or down', async ({
+		test('tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused and confirmed with enter with arrow right, return to first tab with arrow left and do nothing on arrow up or down [tab-101, tab-107, tab-146, ngtab-48, ng-tab-7]', async ({
 			page,
 		}) => {
 			await verifyTabsSetup(page);

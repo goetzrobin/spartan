@@ -21,7 +21,7 @@ class RadioGroupHost {
 }
 
 describe('HlmRadioGroup accessibility', () => {
-	it('announces invalid only once the error state matcher reports it', async () => {
+	it('announces invalid only once the error state matcher reports it [ng-rg-1]', async () => {
 		const { container, fixture } = await render(RadioGroupHost);
 		const group = container.querySelector('hlm-radio-group')!;
 
@@ -33,7 +33,7 @@ describe('HlmRadioGroup accessibility', () => {
 		expect(group).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('lets the consumer override aria-invalid', async () => {
+	it('lets the consumer override aria-invalid [ng-rg-2]', async () => {
 		const { container, fixture } = await render(RadioGroupHost);
 		fixture.componentInstance.control.setValue('pro');
 		fixture.componentInstance.serverError = true;
@@ -43,7 +43,7 @@ describe('HlmRadioGroup accessibility', () => {
 		expect(container.querySelector('hlm-radio-group')).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('keeps the consumer provided aria-describedby', async () => {
+	it('keeps the consumer provided aria-describedby [ng-rg-3]', async () => {
 		const { container } = await render(RadioGroupHost);
 		expect(container.querySelector('hlm-radio-group')).toHaveAttribute('aria-describedby', 'plan-hint');
 	});

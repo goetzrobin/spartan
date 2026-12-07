@@ -1,0 +1,2370 @@
+# Combobox traces
+
+Sources, each test listed once:
+
+- Base UI `packages/react/src/combobox`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `cbx-<n>`.
+- ng-primitives `packages/ng-primitives/combobox`, commit 9c4c57d. Ids `ngcbx-<n>`.
+- Our own Angular cases: ids `cbng-<n>`.
+
+The combobox (`libs/brain/combobox`) is the older primitive: `BrnCombobox` (single) or `BrnComboboxMultiple` (chips) sits on `BrnPopover` from `libs/brain/popover` (the CDK overlay), and the CDK `ActiveDescendantKeyManager` moves the active option. DOM focus stays on the input. The input sits either outside the content (`combobox` mode) or inside it, opened by a button (`brnComboboxTrigger`, `popup` mode). Items are projected children that filter themselves with `filter` and `search`. It is not on the new popover engine, so no trace here is `shared` with `libs/brain/popover-next`.
+
+ng-primitives' listbox (`packages/ng-primitives/listbox`) is listed with the select, in `libs/brain/select/parity/select-traces.md`: neither ng-primitives' combobox nor ours is built on it.
+
+Each note holds the layer and one status:
+
+- **covered**: a spartan test proves it. The spec and test title follow; the test carries the id as a tag.
+- **gap**: we have the behaviour, or should, and no test proves it. A line after it says how ours differs, where it does.
+- **missing feature**: upstream has an API or behaviour we do not have.
+- **not applicable**: the behaviour cannot exist here, or spartan deliberately does not offer it. The reason follows.
+- **react-only**: the test is about React itself.
+
+Layers: **browser** (real DOM) for almost every trace; **unit** for the filter functions; **server** for server rendering.
+
+Spec files: `brain input`, `brain chip input` and `brain popover trigger` are `brn-combobox-input.spec.ts`, `brn-combobox-chip-input.spec.ts` and `brn-combobox-popover-trigger.spec.ts` in `libs/brain/combobox/src/lib`; `helm form`, `helm aria-invalid`, `helm disabled` and `helm multiple` are `combobox-form.spec.ts`, `hlm-combobox-aria-invalid.spec.ts`, `hlm-combobox-disabled.spec.ts` and `hlm-combobox-multiple-accessibility.spec.ts` in `libs/helm/combobox/src/lib/__tests__`; `e2e` is `apps/ui-e2e/src/combobox/combobox.spec.ts` and `e2e manual` is `combobox.manual.spec.ts` next to it.
+
+A family (`describe.for`, `it.each`) is one line. "Reading" means I read our code and ran no test.
+
+# Base UI combobox tests
+
+## ComboboxChipRemove.test.tsx
+
+1. `cbx-1` **throws a descriptive error when rendered outside <Combobox.Chip>** (browser; missing feature)
+   No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
+
+### prop: disabled
+
+1. `cbx-2` **should render disabled attribute when disabled** (browser; gap)
+2. `cbx-3` **should not remove chip when disabled** (browser; gap)
+
+### prop: readOnly
+
+1. `cbx-4` **should not remove chip when readOnly** (browser; missing feature)
+   No `readOnly` input.
+2. `cbx-5` **should be focusable but not functional when readOnly** (browser; missing feature)
+   No `readOnly` input.
+
+### interaction behavior
+
+1. `cbx-6` **should remove chip on click when enabled** (browser; gap)
+2. `cbx-7` **should focus input after removing chip** (browser; gap)
+3. `cbx-8` **should keep the popup open while removing a chip** (browser; gap)
+4. `cbx-9` **keeps a popup input focused when removing a chip rendered outside the popup** (browser; gap)
+5. `cbx-10` **should prevent event propagation** (browser; gap)
+   Ours stops the propagation of the click.
+6. `cbx-11` **allows click and keyboard events to propagate when requested** (browser; gap)
+7. `cbx-12` **ignores click and keyboard activation on a non-native button: %o** (browser; not applicable)
+   Not applicable: the remove part is always a native `button` (`button[brnComboboxChipRemove]`).
+8. `cbx-13` **removes a chip with Space but ignores unrelated keys** (browser; gap)
+9. `cbx-14` **keeps a different active item highlighted when removing a chip** (browser; gap)
+10. `cbx-15` **removes a filtered-out chip without clearing the visible highlight** (browser; gap)
+11. `cbx-16` **records pointer-origin removal when clearing the highlighted item** (browser; gap)
+12. `cbx-17` **should handle keyboard activation** (browser; gap)
+13. `cbx-18` **should have proper tab index** (browser; gap)
+    Ours gives the remove button `tabindex="-1"`.
+
+## ComboboxChip.test.tsx
+
+### prop: disabled
+
+1. `cbx-19` **should render aria-disabled attribute when disabled** (browser; gap)
+   Ours takes the disabled state of the root; a chip has no `disabled` input of its own.
+2. `cbx-20` **should prevent keyboard navigation when disabled** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+3. `cbx-21` **should prevent deletion when disabled** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+4. `cbx-22` **should prevent mouse interactions when disabled** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+5. `cbx-23` **should prevent focus when disabled** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+
+### prop: readOnly
+
+1. `cbx-24` **should render aria-readonly attribute when readOnly** (browser; missing feature)
+   No `readOnly` input.
+2. `cbx-25` **should prevent deletion when readOnly** (browser; missing feature)
+   No `readOnly` input.
+3. `cbx-26` **should prevent navigation when readOnly and also prevent deletion** (browser; missing feature)
+   No `readOnly` input.
+4. `cbx-27` **moves focus to the input when a chip is pressed while readOnly** (browser; missing feature)
+   No `readOnly` input.
+
+### interaction behavior
+
+1. `cbx-28` **does not dismiss the popup when clicking a chip (outsidePress is blocked)** (browser; gap)
+2. `cbx-29` **closes the popup when a chip receives focus** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+3. `cbx-30` **should handle keyboard navigation when enabled** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+4. `cbx-31` **returns focus to the input for activation, vertical navigation, and text entry** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+5. `cbx-32` **focuses a conditional input when reopening from a chip with %s** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+6. `cbx-33` **leaves focus on a chip for modified printable keys** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+7. `cbx-34` **handles Delete as a chip removal key** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+8. `cbx-35` **focuses the next chip after removing a chip rendered from the value** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+9. `cbx-36` **mirrors chip keyboard navigation in RTL mode** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+10. `cbx-37` **should navigate through only rendered chips** (browser; missing feature)
+    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+11. `cbx-38` **should handle deletion when enabled** (browser; missing feature)
+    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+12. `cbx-39` **should focus input on mouse down when enabled** (browser; missing feature)
+    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+
+## ComboboxChips.test.tsx
+
+1. `cbx-40` **does not set role="toolbar" when there are no chips** (browser; missing feature)
+   No Chips container part in brain: `hlm-combobox-chips` only styles.
+2. `cbx-41` **sets role="toolbar" when there is at least one chip** (browser; missing feature)
+   No Chips container part in brain: `hlm-combobox-chips` only styles.
+3. `cbx-42` **focuses the input when clicking anywhere in the Chips area** (browser; missing feature)
+   No Chips container part in brain: `hlm-combobox-chips` only styles.
+4. `cbx-43` **does not focus the input when pressing content in a nested React portal** (browser; not applicable)
+   Not applicable: a React portal inside the content.
+5. `cbx-44` **lets onMouseDown prevent the built-in focus and open behavior** (react-only: `event.preventBaseUIHandler`)
+6. `cbx-45` **lets nested chip onMouseDown prevent the built-in focus and open behavior** (react-only: `event.preventBaseUIHandler`)
+7. `cbx-46` **lets nested chip onContextMenu call preventBaseUIHandler** (react-only: `event.preventBaseUIHandler`)
+8. `cbx-47` **does not treat chip remove presses as chips-area presses** (browser; missing feature)
+   No Chips container part in brain: `hlm-combobox-chips` only styles.
+9. `cbx-48` **does not focus or open when disabled by Field.Root** (browser; missing feature)
+   No Chips container part in brain: `hlm-combobox-chips` only styles.
+10. `cbx-49` **focuses the input and opens when readOnly** (browser; missing feature)
+    No `readOnly` input.
+11. `cbx-50` **opens and focuses an input rendered inside the popup when the chips area is pressed** (browser; missing feature)
+    No Chips container part in brain: `hlm-combobox-chips` only styles.
+12. `cbx-51` **clears the highlighted chip when the popup opens** (browser; missing feature)
+    No Chips container part in brain: `hlm-combobox-chips` only styles.
+
+## ComboboxClear.test.tsx
+
+1. `cbx-52` **renders in single mode when a value is selected** (browser; gap)
+2. `cbx-53` **does not render without a value by default** (browser; gap)
+3. `cbx-54` **renders and clears the typed value in no-selection mode** (browser; gap)
+   Ours clears the search in popup mode.
+4. `cbx-55` **renders and clears chips in multiple mode** (browser; gap)
+5. `cbx-56` **click clears selected value and focuses input** (browser; gap)
+6. `cbx-57` **clears after pointer interaction marks keyboard navigation inactive** (browser; gap)
+7. `cbx-58` **does not dismiss the popup on click (outsidePress is blocked)** (browser; gap)
+8. `cbx-59` **does not dismiss a popup input when the clear button is rendered outside it** (browser; gap)
+9. `cbx-60` **is disabled when root disabled and does nothing on click** (browser; gap)
+10. `cbx-61` **when root is readOnly it does nothing on click** (browser; missing feature)
+    No `readOnly` input.
+11. `cbx-62` **clears selection without closing and restores popup input focus** (browser; gap)
+
+### animations
+
+1. `cbx-63` **triggers enter animation via data-starting-style when becoming visible** (browser; missing feature)
+   The clear button has no enter or exit animation attributes.
+2. `cbx-64` **triggers exit animation via data-ending-style before unmount** (browser; missing feature)
+   The clear button has no enter or exit animation attributes.
+
+## ComboboxCollection.test.tsx
+
+1. `cbx-65` **renders filtered items** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+2. `cbx-66` **renders nothing when a nested group does not provide items** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+
+## ComboboxEmpty.test.tsx
+
+1. `cbx-67` **renders when there are no filtered items** (browser; gap)
+2. `cbx-68` **does not render when there are items** (browser; gap)
+3. `cbx-69` **renders when the search query matches no items** (browser; gap)
+4. `cbx-70` **does not render when the search query matches an item** (browser; gap)
+
+### a11y
+
+1. `cbx-71` **removes the initial text mutation after the reset delay** (browser; missing feature)
+   No reset delay for the live region: the status and empty parts are plain `role="status"` elements.
+2. `cbx-72` **updates the live region immediately when the empty content appears after mount** (browser; missing feature)
+   No reset delay for the live region: the status and empty parts are plain `role="status"` elements.
+3. `cbx-73` **preserves a custom render prop on the visible element** (react-only: the `render` prop)
+
+## ComboboxGroupLabel.test.tsx
+
+### a11y attributes
+
+1. `cbx-74` **wires to group aria-labelledby** (browser; gap)
+2. `cbx-75` **is hidden from the accessibility tree by default** (browser; gap)
+   Ours sets no `aria-hidden` on a group label.
+3. `cbx-76` **allows overriding aria-hidden** (browser; gap)
+4. `cbx-77` **uses provided id in aria-labelledby** (browser; gap)
+5. `cbx-78` **does not let an older label cleanup clear a newer label** (browser; gap)
+
+### prop: render
+
+1. `cbx-79` **labels the group with the id of the render element** (react-only: the `render` prop)
+2. `cbx-80` **does not reference a missing id when the render element removes it** (react-only: the `render` prop)
+
+## ComboboxGroup.test.tsx
+
+1. `cbx-81` **should render group with label** (browser; gap)
+2. `cbx-82` **should associate label with group** (browser; gap)
+
+## ComboboxGroupContext.test.tsx
+
+1. `cbx-83` **throws a descriptive error when used outside <Combobox.Group>** (react-only: a React context hook used outside its provider)
+
+## ComboboxInputGroup.test.tsx
+
+1. `cbx-84` **should not dismiss the popup when clicking inside the input group** (browser; missing feature)
+   No input group part: the popover is anchored with `brnComboboxAnchor`.
+2. `cbx-85` **focuses the input and opens when clicking input-group padding around chips** (browser; missing feature)
+   No input group part: the popover is anchored with `brnComboboxAnchor`.
+3. `cbx-86` **does not focus the input when pressing content in a nested React portal** (browser; not applicable)
+   Not applicable: a React portal inside the content.
+4. `cbx-87` **does not handle chip presses a second time when chips are nested inside the input group** (browser; missing feature)
+   No input group part: the popover is anchored with `brnComboboxAnchor`.
+5. `cbx-88` **focuses the input without opening when openOnInputClick is false** (browser; missing feature)
+   No `openOnInputClick` option: a press on the input always opens the list.
+6. `cbx-89` **does not focus or open when disabled by Field.Root** (browser; missing feature)
+   No input group part: the popover is anchored with `brnComboboxAnchor`.
+7. `cbx-90` **focuses the input and opens when readOnly** (browser; missing feature)
+   No `readOnly` input.
+8. `cbx-91` **has role prop** (browser; missing feature)
+   No input group part: the popover is anchored with `brnComboboxAnchor`.
+
+## ComboboxInput.android.test.tsx
+
+1. `cbx-92` **propagates changes during Android composition** (browser; not applicable)
+   Not applicable: the test fakes an Android or Gecko browser to check how Base UI reads its input events.
+
+## ComboboxInput.gecko.test.tsx
+
+1. `cbx-93` **uses Gecko RTL caret positions for Home and End** (browser; not applicable)
+   Not applicable: the test fakes an Android or Gecko browser to check how Base UI reads its input events.
+
+## ComboboxInput.test.tsx
+
+### prop: disabled
+
+1. `cbx-94` **should render aria-disabled attribute when disabled** (browser; gap)
+   Ours sets the native `disabled` attribute.
+2. `cbx-95` **should inherit disabled state from ComboboxRoot** (browser; gap)
+3. `cbx-96` **should inherit disabled state from Field.Root** (browser; gap)
+   Reading: `BrnField` passes no disabled state; the form control does.
+4. `cbx-97` **should not open popup when disabled** (browser; gap)
+5. `cbx-98` **should prioritize local disabled over root disabled** (browser; missing feature)
+   The input has no `disabled` input of its own; it takes the state of the root.
+
+### rendering as a different element
+
+1. `cbx-99` **renders as a <textarea> without an invalid `type` attribute and stays editable** (browser; missing feature)
+   The input is always an `input` element (`input[brnComboboxInput]`).
+2. `cbx-100` **applies combobox aria attributes to a <textarea> only while the popup is open** (browser; missing feature)
+   The input is always an `input` element (`input[brnComboboxInput]`).
+3. `cbx-101` **applies combobox aria attributes to an inline <textarea> before it is interacted with** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+
+### prop: readOnly
+
+1. `cbx-102` **should render aria-readonly and readonly attributes when readOnly** (browser; missing feature)
+   No `readOnly` input.
+2. `cbx-103` **should open popup when readOnly** (browser; missing feature)
+   No `readOnly` input.
+3. `cbx-104` **should not change the input value when typing while readOnly** (browser; missing feature)
+   No `readOnly` input.
+4. `cbx-105` **allows interactions when readOnly={false}** (browser; missing feature)
+   No `readOnly` input.
+
+### prop: required
+
+1. `cbx-106` **sets aria-required attribute when required** (browser; missing feature)
+   No `required` input: nothing gets `aria-required`.
+
+### onOpenChange reason
+
+1. `cbx-107` **fires with reason input-press when Input is clicked** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+
+### interaction behavior
+
+1. `cbx-108` **clears selected value when input text is cleared (single selection)** (browser; gap)
+2. `cbx-109` **should open popup on typing when enabled** (browser; gap)
+3. `cbx-110` **should handle multiple selection with chips when disabled** (browser; missing feature)
+   Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+4. `cbx-111` **should handle multiple selection with chips when readOnly** (browser; missing feature)
+   No `readOnly` input.
+5. `cbx-112` **should move focus to clear button when pressing Escape and popup is closed** (browser; gap)
+   Ours clears the value on Escape while closed.
+6. `cbx-113` **pressing Home moves caret to start** (browser; gap)
+   Ours moves the active option on Home and End (`withHomeAndEnd()`), so the caret does not move.
+7. `cbx-114` **pressing End moves caret to end** (browser; gap)
+   Ours moves the active option on Home and End (`withHomeAndEnd()`), so the caret does not move.
+8. `cbx-115` **scrolls to the start and end when pressing Home/End on overflowing input** (browser; gap)
+   Ours moves the active option on Home and End (`withHomeAndEnd()`), so the caret does not move.
+9. `cbx-116` **preserves caret position when controlled and inserting in the middle** (browser; gap)
+10. `cbx-117` **clears the chip highlight when focus returns to the input** (browser; missing feature)
+    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+11. `cbx-118` **removes the last chip after clicking from a chip back to the input** (browser; missing feature)
+    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+12. `cbx-119` **removes the last chip after leaving a chip and tabbing back to the input** (browser; missing feature)
+    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+13. `cbx-120` **keeps focus on the input when navigating toward chips but none are rendered** (browser; missing feature)
+    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+14. `cbx-121` **treats a null selectionStart as the beginning of a custom input** (browser; gap)
+15. `cbx-122` **keeps the popup open after modified keyboard navigation** (browser; gap)
+16. `cbx-123` **toggles the highlighted item with Space in multiple mode while keeping the popup open** (browser; missing feature)
+    Space types a space in the input; only Enter selects.
+17. `cbx-124` **ignores Space in an empty input without a highlighted item** (browser; gap)
+18. `cbx-125` **types Space into a non-empty input with a highlighted item** (browser; gap)
+19. `cbx-126` **does not select an item for an IME keydown without a highlight** (browser; gap)
+    Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
+20. `cbx-127` **does not restore an inline highlight after the highlighted slot is removed** (browser; missing feature)
+    No inline list: the list always sits in the popover content.
+21. `cbx-128` **clears a closed multiple value on Escape and stops propagation** (browser; covered)
+    brain chip input: "clears the selection and prevents default on Escape when collapsed". The brain test drives the part against a stubbed combobox.
+22. `cbx-129` **lets Escape propagate when a closed multiple value is already empty** (browser; covered)
+    brain chip input: "leaves Escape to outer handlers when there is nothing to clear". The brain test drives the part against a stubbed combobox.
+23. `cbx-130` **lets Escape propagate from a closed inline combobox** (browser; missing feature)
+    No inline list: the list always sits in the popover content.
+24. `cbx-131` **closes on an empty composition update when input clicks do not open the popup** (browser; gap)
+25. `cbx-132` **clears the highlight on an empty composition update while staying open** (browser; gap)
+26. `cbx-133` **removes the last rendered chip when pressing Backspace in an empty input** (browser; covered)
+    brain chip input: "removes the last selected chip on Backspace when the search is empty". The brain test drives the part against a stubbed combobox.
+27. `cbx-134` **removes the last chip after tabbing from a chip back to the input** (browser; missing feature)
+    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+28. `cbx-135` **focuses the last chip with ArrowLeft after tabbing from a chip back to the input** (browser; missing feature)
+    Chips are not navigable: a chip has `tabindex="-1"` and no keys; the chip input only removes the last chip with Backspace.
+29. `cbx-136` **removes the last selected value when no chips are rendered** (browser; gap)
+30. `cbx-137` **closes the popup when tabbing out** (browser; covered)
+    brain input: "closes without selecting on Tab". The brain test drives the part against a stubbed combobox.
+
+### data state attributes
+
+1. `cbx-138` **sets data-popup-side to the current popup side** (browser; missing feature)
+   No `data-popup-side` attribute.
+2. `cbx-139` **toggles data-list-empty when the filtered list is empty** (browser; gap)
+   Ours sets `data-empty` on the content and the list, not on the input.
+
+## ComboboxItemIndicator.test.tsx
+
+1. `cbx-140` **hides the indicator when the item comparator returns undefined** (browser; gap)
+2. `cbx-141` **updates a mounted indicator when its item becomes unselected** (browser; gap)
+3. `cbx-142` **mounts only while selected when keepMounted is false** (browser; missing feature)
+   No `keepMounted`: the content is destroyed when it closes.
+4. `cbx-143` **preserves the kept-mounted element across selection changes** (browser; missing feature)
+   No `keepMounted`: the content is destroyed when it closes.
+
+## ComboboxItem.test.tsx
+
+1. `cbx-144` **selects item and closes in single mode** (browser; covered)
+   e2e: "click on combobox should open, click on Angular option should closed".
+
+### prop: onClick
+
+1. `cbx-145` **calls onClick when clicked with a pointer** (browser; gap)
+   Ours binds `(click)` on the item.
+2. `cbx-146` **calls onClick when selected with Enter key (via root interaction)** (browser; gap)
+   Ours binds `(click)` on the item.
+3. `cbx-147` **does not select the item when onClick prevents Base UI handler** (browser; gap)
+   Ours binds `(click)` on the item.
+
+4. `cbx-148` **does not select disabled item** (browser; gap)
+5. `cbx-149` **inherits the disabled state from the root** (browser; gap)
+6. `cbx-150` **Enter selects highlighted item** (browser; covered)
+   brain chip input: "selects the active item on Enter". The brain test drives the part against a stubbed combobox.
+7. `cbx-151` **keeps the input focused after selecting an item with touch** (browser; missing feature)
+   No touch-specific focus, positioning or scroll lock.
+8. `cbx-152` **prevents default on mousedown so pointer selection does not steal input focus** (browser; gap)
+9. `cbx-153` **multiple mode toggles selection and stays open** (browser; gap)
+10. `cbx-154` **reflects selected value with aria-selected when reopening** (browser; gap)
+
+### link handling
+
+1. `cbx-155` **clicking a link inside an item does not select or close (anchor with href)** (browser; missing feature)
+   No link handling inside an item: any click on an item selects it.
+2. `cbx-156` **clicking a hash link inside an item does not select and closes popup (anchor with #hash)** (browser; missing feature)
+   No link handling inside an item: any click on an item selects it.
+3. `cbx-157` **clicking an anchor without href behaves like normal item (selects and closes)** (browser; missing feature)
+   No link handling inside an item: any click on an item selects it.
+
+### virtualized without explicit index
+
+1. `cbx-158` **selects the highlighted filtered item with the keyboard after filtering** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+2. `cbx-159` **selects the clicked filtered item after filtering** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+3. `cbx-160` **registers a rendered window at its filtered indexes** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+4. `cbx-161` **does not register an item missing from the filtered values** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+
+### virtualized with explicit index
+
+1. `cbx-162` **selects the highlighted filtered item with the keyboard after filtering** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+
+### item re-renders on keystroke
+
+1. `cbx-163` **does not re-render still-mounted items when filtering keeps the same membership** (react-only: React re-render counts)
+
+### prop: index
+
+1. `cbx-164` **updates the highlight on hover in a non-virtualized list** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+2. `cbx-165` **does not assign an id to an explicitly unregistered item** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+
+## ComboboxItemContext.test.tsx
+
+1. `cbx-166` **throws a descriptive error when used outside <Combobox.Item>** (react-only: a React context hook used outside its provider)
+
+## createItems.test.tsx
+
+### collection
+
+1. `cbx-167` **rejects an items object that is not a collection** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+2. `cbx-168` **treats undefined data as the absence of items rather than as an empty list** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+
+### integration
+
+1. `cbx-169` **uses the derived value for selection and resolves the label while closed** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+2. `cbx-170` **supports rich API-loaded items with primitive ID values end to end** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+3. `cbx-171` **keeps separately fetched selected metadata outside paginated search results** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+4. `cbx-172` **falls back to the raw selected ID when API results are cleared** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+5. `cbx-173` **keeps nullish entries out of the accessors and out of filtered results** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+6. `cbx-174` **treats a non-array items field as item data rather than as a group** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+7. `cbx-175` **treats an array-valued items field as a group when its declared type is unknown** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+8. `cbx-176` **renders a sentinel item for the empty selection like any other item** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+9. `cbx-177` **resolves the label of an initially selected value** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+10. `cbx-178` **renders an empty list while the data is undefined and fills in once it loads** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+11. `cbx-179` **resolves and degrades the selected label as the data loads and shrinks** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+12. `cbx-180` **highlights an initially selected derived value when opened** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+13. `cbx-181` **highlights an initially selected derived value on mount when inline** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+14. `cbx-182` **renders the selected label via Combobox.Value** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+15. `cbx-183` **filters items by their derived labels** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+16. `cbx-184` **keeps filtering on the collection label when itemToStringLabel is provided** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+17. `cbx-185` **falls back to itemToStringLabel only for values the collection cannot resolve** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+18. `cbx-186` **uses the root locale for filtering** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+19. `cbx-187` **updates a selected label when a stable accessor returns a new result** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+20. `cbx-188` **resolves a value that only a custom comparer matches from the collection** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+21. `cbx-189` **passes source items to a custom root filter** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+22. `cbx-190` **labels a derived selection when useFilter receives its value** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+23. `cbx-191` **lets a custom root filter match source fields that are neither the value nor the label** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+24. `cbx-192` **labels a selected value that is not in the collection as itself** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+25. `cbx-193` **uses the default label fallback outside the collection** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+26. `cbx-194` **uses derived labels for closed trigger typeahead** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+27. `cbx-195` **does not stringify null when no value is selected** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+28. `cbx-196` **does not treat source value fields as derived selections** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+29. `cbx-197` **toggles derived values in multiple mode** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+30. `cbx-198` **serializes derived values in multiple mode** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+31. `cbx-199` **serializes a derived value in single mode** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+32. `cbx-200` **serializes the derived value with itemToStringValue** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+33. `cbx-201` **matches browser autofill against %s** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+34. `cbx-202` **passes the derived value to the Combobox.Value render prop** (react-only: the `render` prop)
+35. `cbx-203` **renders every selected label via Combobox.Value in multiple mode** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+36. `cbx-204` **labels a selection that arrives together with its externally filtered item** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+37. `cbx-205` **re-labels an unchanged selection when its item arrives in a later external window** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+38. `cbx-206` **labels a defaultValue whose item only exists in the externally filtered window** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+39. `cbx-207` **uses the custom comparer to label a value from the externally filtered window** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+40. `cbx-208` **keeps an external result visible when the selected item is absent from known data** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+41. `cbx-209` **projects externally filtered source items into the derived value domain** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+42. `cbx-210` **degrades the label of an externally filtered item after its window is gone** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+43. `cbx-211` **relabels a borrowed value when a later window carries a fresher item** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+44. `cbx-212` **resolves each root against its own external window when the collection is shared** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+45. `cbx-213` **labels multiple selected values from the current external window** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+46. `cbx-214` **resolves a server-rendered defaultValue label from the external window** (react-only: React server rendering and hydration)
+47. `cbx-215` **opens a reordered external list at the selected value in rendered-list coordinates** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+48. `cbx-216` **resolves virtualized collection items to their derived value** (browser; missing feature)
+    No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+49. `cbx-217` **resolves $label as a primitive selection** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+50. `cbx-218` **resolves a duplicated derived value to the same label regardless of lookup order** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+51. `cbx-219` **selects the derived value with the keyboard** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+52. `cbx-220` **resolves externally virtualized item indexes and callbacks in the derived value domain** (browser; missing feature)
+    No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+53. `cbx-221` **uses explicit item values in the derived value domain** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+54. `cbx-222` **stops filtering when the limit is reached** (browser; missing feature)
+    No `limit` input.
+
+### lazy normalization
+
+1. `cbx-223` **does not call the accessors when creating a flat collection** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+2. `cbx-224` **does not call the accessors when creating a grouped collection** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+3. `cbx-225` **only projects the leaf items of the data** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+4. `cbx-226` **resolves labels only for the values that need them** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+
+### grouped items
+
+1. `cbx-227` **uses the derived value for selection and resolves the label while closed** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+2. `cbx-228` **resolves the label of an initially selected value** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+3. `cbx-229` **filters items by their derived labels and drops empty groups** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+4. `cbx-230` **passes leaf source items to a custom root filter** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+5. `cbx-231` **applies the limit across groups and drops the emptied ones** (browser; missing feature)
+   No `limit` input.
+6. `cbx-232` **projects externally filtered grouped source items into the derived value domain** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+7. `cbx-233` **resets an emptied external result when reopening a grouped selection** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+8. `cbx-234` **resets an initially empty external result when opening a grouped selection** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+9. `cbx-235` **only applies accessors to group items** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+
+## ComboboxLabel.test.tsx
+
+1. `cbx-236` **warns without relying on React.captureOwnerStack when labeling an external input** (react-only: React development warnings and owner stacks)
+2. `cbx-237` **does not run the development warning in production** (react-only: React development warnings and owner stacks)
+
+### prop: render
+
+1. `cbx-238` **labels the trigger with the id of the render element** (react-only: the `render` prop)
+2. `cbx-239` **does not reference a missing id when the render element removes it** (react-only: the `render` prop)
+
+## ComboboxList.test.tsx
+
+1. `cbx-240` **sets role=listbox and aria-multiselectable in multiple mode** (browser; missing feature)
+   The list sets no `aria-multiselectable`.
+2. `cbx-241` **sets aria-readonly on the listbox when the root is readOnly** (browser; missing feature)
+   No `readOnly` input.
+3. `cbx-242` **does not set aria-readonly on the grid when the root is readOnly** (browser; missing feature)
+   No `readOnly` input.
+4. `cbx-243` **does not set aria-readonly on the listbox by default** (browser; missing feature)
+   No `readOnly` input.
+5. `cbx-244` **sets aria-readonly on the Autocomplete listbox when the root is readOnly** (browser; missing feature)
+   No `readOnly` input.
+6. `cbx-245` **does not prevent Enter when no item is highlighted** (browser; gap)
+7. `cbx-246` **selects the highlighted item with Enter** (browser; gap)
+8. `cbx-247` **ignores Enter when interaction is disabled: %o** (browser; gap)
+
+## ComboboxPopup.test.tsx
+
+1. `cbx-248` **exposes open state via data attributes mapping** (browser; gap)
+   Ours sets `data-state` on the content.
+2. `cbx-249` **sets role to presentation when input renders outside the popup** (browser; gap)
+   Reading: the content (`brnComboboxContent`) has no role; the list is the listbox.
+3. `cbx-250` **sets role to dialog when input renders inside the popup** (browser; gap)
+   Reading: the content has no role in popup mode; the trigger says `aria-haspopup="dialog"`.
+4. `cbx-251` **focuses the popup instead of its input when opened by touch** (browser; missing feature)
+   No touch-specific focus, positioning or scroll lock.
+5. `cbx-252` **honors initialFocus={false}** (browser; missing feature)
+   No `initialFocus` or `finalFocus` input.
+6. `cbx-253` **passes the close type of an item press to a finalFocus function** (browser; missing feature)
+   No `initialFocus` or `finalFocus` input.
+7. `cbx-254` **returns focus to an explicitly provided element when the popup closes** (browser; gap)
+
+### data-instant
+
+1. `cbx-255` **is "dismiss" when Escape closes the popup** (browser; missing feature)
+   No `data-instant` attribute.
+2. `cbx-256` **stays "dismiss" on the popup while the exit animation runs** (browser; missing feature)
+   No `data-instant` attribute.
+3. `cbx-257` **is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup** (browser; missing feature)
+   No `data-instant` attribute.
+4. `cbx-258` **is "click" on the popup and the positioner when an arrow key on the trigger opens the popup** (browser; missing feature)
+   No `data-instant` attribute.
+5. `cbx-259` **is "click" on the popup and the positioner when an arrow key on the input opens the popup** (browser; missing feature)
+   No `data-instant` attribute.
+6. `cbx-260` **is "click" when Enter selects the highlighted item** (browser; missing feature)
+   No `data-instant` attribute.
+7. `cbx-261` **is absent when a mouse press on an item closes the popup** (browser; missing feature)
+   No `data-instant` attribute.
+8. `cbx-262` **is removed when a controlled `open` reopens the popup after a dismissal** (browser; missing feature)
+   No `data-instant` attribute.
+
+### data-instant › controlled `open` prop
+
+1. `cbx-263` **stays "dismiss" when the parent accepts an Escape close** (browser; missing feature)
+   No `data-instant` attribute.
+2. `cbx-264` **is removed when the prop closes a popup that a keyboard press opened** (browser; missing feature)
+   No `data-instant` attribute.
+3. `cbx-265` **is removed when the prop reopens the popup during a dismissal** (browser; missing feature)
+   No `data-instant` attribute.
+
+## ComboboxPortalContext.test.tsx
+
+1. `cbx-266` **throws a descriptive error when used outside <Combobox.Portal>** (react-only: a React context hook used outside its provider)
+
+## ComboboxPositioner.test.tsx
+
+1. `cbx-267` **should not lock body scroll when controlled value={[]} triggers a re-render** (react-only: React re-render counts)
+2. `cbx-268` **keeps the popup on the preferred side when its capped height fits below tall content** (browser; gap)
+
+### default anchor
+
+1. `cbx-269` **uses the input when input group is absent** (browser; missing feature)
+   No input group part: the popover is anchored with `brnComboboxAnchor`.
+2. `cbx-270` **uses the input group when present** (browser; missing feature)
+   No input group part: the popover is anchored with `brnComboboxAnchor`.
+
+## ComboboxPositionerContext.test.tsx
+
+1. `cbx-271` **throws a descriptive error when a required consumer is outside the positioner** (react-only: a React context hook used outside its provider)
+
+## ComboboxRoot.test.tsx
+
+### closing before the popup attaches
+
+1. `cbx-272` **unmounts the popup when a layout effect closes it on mount** (react-only: React layout effects closing the popup on mount)
+2. `cbx-273` **finishes closing when a layout effect closes it right after a press opens it** (react-only: React layout effects closing the popup on mount)
+
+3. `cbx-274` **exposes the orientation attribute rendered by Separator** (browser; gap)
+
+### IME composition
+
+1. `cbx-275` **does not select the highlighted item with an Enter that commits IME text** (browser; gap)
+   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
+2. `cbx-276` **does not move the highlight with arrow keys that pick an IME candidate** (browser; gap)
+   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
+
+3. `cbx-277` **calls onOpenChangeComplete after the closed popup resets the input** (browser; missing feature)
+   No `onOpenChangeComplete`.
+
+### manual unmount lifecycle
+
+1. `cbx-278` **automatically unmounts with an actions ref and completes closing once** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+2. `cbx-279` **keeps the popup mounted until the unmount action completes closing** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+3. `cbx-280` **clears the opt-out when a controlled reopen interrupts a pending unmount** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+4. `cbx-281` **ignores an opt-out on a canceled close** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+5. `cbx-282` **keeps the opt-out when a controlled close is applied in a transition** (react-only: React transitions)
+6. `cbx-283` **closes through the `close` action so `onOpenChange` can opt out** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+7. `cbx-284` **ignores `unmount` while the popup is open** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+8. `cbx-285` **unmounts when `close` and `unmount` are called in one batch** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+9. `cbx-286` **still unmounts on a later close after `unmount` was called while open** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+10. `cbx-287` **still unmounts on a later close after `unmount` and a reopen in one batch** (browser; missing feature)
+    No `actionsRef` and no manual unmount.
+11. `cbx-288` **completes closing once when `unmount` is called twice in one batch** (browser; missing feature)
+    No `actionsRef` and no manual unmount.
+
+### server-side rendering
+
+1. `cbx-289` **sets combobox aria attributes on the input** (react-only: React server rendering and hydration)
+2. `cbx-290` **sets combobox aria attributes on the trigger when input is inside popup** (react-only: React server rendering and hydration)
+3. `cbx-291` **does not link Combobox.Label to trigger before hydration** (react-only: React server rendering and hydration)
+
+4. `cbx-292` **does not focus input when closing via trigger click (input inside popup)** (browser; gap)
+
+### input inside popup composition
+
+1. `cbx-293` **selects with the keyboard, restores focus, and resets the query on reopen** (browser; gap)
+2. `cbx-294` **discards an uncommitted query on Escape and preserves the selection** (browser; gap)
+3. `cbx-295` **keeps filtering responsive when the selection close is canceled** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+4. `cbx-296` **clears a single-select query and restores the selection when reopening during the close animation** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+5. `cbx-297` **preserves a typed query when input reopens single-select during the close animation** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+
+6. `cbx-298` **does not aria-hide the input group when the input is outside the popup** (browser; gap)
+7. `cbx-299` **does not aria-hide a label pointing to the input when the input is outside the popup** (browser; gap)
+8. `cbx-300` **dismisses the popup when clicking a plain wrapper around the input** (browser; gap)
+9. `cbx-301` **does not dismiss when pressing portalled content inside the popup but outside the list** (browser; gap)
+10. `cbx-302` **does not navigate the list with arrow keys from portalled controls inside the popup** (browser; gap)
+11. `cbx-303` **does not dismiss when pressing content inside a nested popover** (browser; gap)
+12. `cbx-304` **wraps modal focus from popup controls back to the input** (browser; missing feature)
+    No modal combobox.
+13. `cbx-305` **does not cause infinite re-renders when items becomes undefined** (react-only: React re-render counts)
+14. `cbx-306` **hides the trigger when popup is open with input outside the popup** (browser; gap)
+15. `cbx-307` **does not render the start dismiss button while closed** (browser; missing feature)
+    No hidden dismiss buttons for screen readers around the input and the content.
+16. `cbx-308` **renders internal dismiss buttons before the input and after the popup** (browser; missing feature)
+    No hidden dismiss buttons for screen readers around the input and the content.
+17. `cbx-309` **renders an internal dismiss button for the input-outside-popup pattern** (browser; missing feature)
+    No hidden dismiss buttons for screen readers around the input and the content.
+
+### selection behavior › single
+
+1. `cbx-310` **fires onOpenChange once with reason item-press on mouse click** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+2. `cbx-311` **fires onOpenChange once with reason item-press on Enter selection** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+3. `cbx-312` **should auto-close popup after selection when open state is uncontrolled** (browser; gap)
+4. `cbx-313` **syncs selected index when items change after close** (browser; gap)
+5. `cbx-314` **should not auto-close popup when open state is controlled** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+6. `cbx-315` **should show all items when query is empty with enhanced filter** (browser; gap)
+7. `cbx-316` **should show all items when query matches current selection** (browser; gap)
+8. `cbx-317` **should reset input value to selected value when popup closes without selection** (browser; gap)
+9. `cbx-318` **should not auto-close during browser autofill** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+10. `cbx-319` **highlights and scrolls the selected item into view on first open (no items prop)** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+11. `cbx-320` **highlights and scrolls the selected item into view on mount when inline (items prop)** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+12. `cbx-321` **does not restore the initial highlight after focus leaves an inline input (items prop)** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+13. `cbx-322` **does not apply the initial highlight when a selection resolves after blur (items prop)** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+14. `cbx-323` **does not snap the highlight to a stale index while filtering an inline list (items prop)** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+15. `cbx-324` **does not transfer a stale highlight when clearing an inline list without a selection (items prop)** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+16. `cbx-325` **waits for a controlled query clear to commit before restoring the selection (items prop)** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+17. `cbx-326` **highlights the first selected item on mount and keeps the highlight when toggling in a multiple inline list (items prop)** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+18. `cbx-327` **does not highlight a non-selected item when an initial input value pre-filters the inline list (items prop)** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+19. `cbx-328` **does not replace a pointer highlight when the initial selection resolves after mount (items prop)** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+20. `cbx-329` **does not restore the initial highlight after pointer navigation is cleared (items prop)** (browser; missing feature)
+    No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+21. `cbx-330` **emits the selected item index to onItemHighlighted on mount when inline and virtualized (items prop)** (browser; missing feature)
+    No `onItemHighlighted` output.
+22. `cbx-331` **restores the highlight and scroll to the selected item when the query is cleared** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+23. `cbx-332` **restores the selected direct item after its registration index changes** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+24. `cbx-333` **does not navigate kept-mounted items while controlled closed** (browser; missing feature)
+    No `keepMounted`: the content is destroyed when it closes.
+25. `cbx-334` **restores the selected item with the input outside the popup** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+26. `cbx-335` **scrolls to programmatic highlights after the filtered list changes** (browser; gap)
+27. `cbx-336` **restores the selected item instead of the first item when clearing with autoHighlight** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+28. `cbx-337` **emits onItemHighlighted for the selected item when the query is cleared** (browser; missing feature)
+    No `onItemHighlighted` output.
+29. `cbx-338` **restores the selected item through an externally virtualized list** (browser; missing feature)
+    No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+30. `cbx-339` **consumes a query-clear restore when the selected item is absent** (browser; gap)
+31. `cbx-340` **clears selectedIndex when the value is cleared externally while closed (no items prop)** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+32. `cbx-341` **clears selectedIndex when the value is set to an unmatched value while closed (no items prop)** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+33. `cbx-342` **registers selectedIndex before opening with a keepMounted portal (no items prop)** (browser; missing feature)
+    No `keepMounted`: the content is destroyed when it closes.
+34. `cbx-343` **does not highlight the previous item after the value changes while open (no items prop)** (browser; gap)
+35. `cbx-344` **re-highlights the selection on reopen when the value object is recreated with equal contents (no items prop)** (browser; gap)
+
+### selection behavior › multiple
+
+1. `cbx-345` **should handle multiple selection** (browser; gap)
+2. `cbx-346` **opens with an empty input and highlights the first selected item (input inside popup)** (browser; gap)
+3. `cbx-347` **anchors the highlight to the first selected item in rendered order regardless of value order** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+4. `cbx-348` **anchors the highlight to the first selected item with individually rendered items** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+5. `cbx-349` **anchors to the first selected item in rendered order across groups** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+6. `cbx-350` **keeps the highlight on an item a controlled value refused to select** (browser; missing feature)
+   `value` is a `model()`: a selection updates it even when the parent does not take the change.
+7. `cbx-351` **anchors to the first selected item when opened with the keyboard** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+8. `cbx-352` **continues arrow navigation from the anchor rather than the top of the list** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+9. `cbx-353` **keeps the toggled item highlighted when selecting with the keyboard while filtering** (browser; gap)
+10. `cbx-354` **moves the anchor when the anchor item value changes** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+11. `cbx-355` **moves the anchor to the next selected item when the anchor item leaves the list** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+12. `cbx-356` **restores the anchor rather than the toggled item when deselecting while filtering** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+13. `cbx-357` **restores the highlight to the first selected item when clearing (input inside popup)** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+14. `cbx-358` **keeps the popup open and highlights the newly selected item after clearing its query** (browser; gap)
+15. `cbx-359` **keeps the toggled item highlighted when deselecting a selected item** (browser; gap)
+16. `cbx-360` **clears the highlight when filtering deselects the only selected item** (browser; gap)
+17. `cbx-361` **clears a closing query and restores the first selected item on reopen** (browser; gap)
+18. `cbx-362` **scrolls the first selected item into view when clearing (input inside popup)** (browser; gap)
+19. `cbx-363` **restores the highlight when clearing with the input outside the popup** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+20. `cbx-364` **resets selectedIndex when clearing all selections while open** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+21. `cbx-365` **re-syncs selectedIndex after an external controlled update when closing** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+22. `cbx-366` **clears selectedIndex when all values are removed externally while closed (no items prop)** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+23. `cbx-367` **should create multiple hidden inputs for form submission** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+24. `cbx-368` **does not submit multiple values when disabled** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+25. `cbx-369` **should handle disabled state with chips** (browser; gap)
+26. `cbx-370` **should handle readOnly state with chips** (browser; missing feature)
+    No `readOnly` input.
+
+### keyboard interaction
+
+1. `cbx-371` **focuses first item on ArrowDown and last item on ArrowUp** (browser; gap)
+2. `cbx-372` **opens, navigates with ArrowDown, and Enter selects** (browser; gap)
+3. `cbx-373` **Enter selects with manual indices provided to items** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+4. `cbx-374` **clicking on "listbox" keeps the focus on the input** (browser; gap)
+5. `cbx-375` **Escape closes the popup without committing when nothing highlighted** (browser; gap)
+6. `cbx-376` **bubbles Escape key when rendered inline without Positioner/Popup** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+7. `cbx-377` **keeps input value on Enter when inline and no item is highlighted** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+8. `cbx-378` **bubbles Escape key when list is empty and popup hidden with CSS** (browser; gap)
+9. `cbx-379` **does not bubble Escape key when Empty component is present** (browser; gap)
+
+### aria attributes
+
+1. `cbx-380` **sets all aria attributes on the input when closed** (browser; gap)
+2. `cbx-381` **sets all aria attributes on the input when open** (browser; gap)
+3. `cbx-382` **sets aria-expanded on the input when rendered inline and open** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+4. `cbx-383` **sets the popup type on the input when rendered inline as a grid** (browser; missing feature)
+   No grid layout (`grid`).
+5. `cbx-384` **keeps the input expanded when rendered inline without the `open` prop** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+6. `cbx-385` **sets correct attributes on the item when highlighted** (browser; gap)
+7. `cbx-386` **sets aria-controls to the dialog popup on trigger** (browser; gap)
+8. `cbx-387` **points aria-controls at a custom popup id on the trigger** (browser; gap)
+9. `cbx-388` **points aria-controls at a popup id supplied through the render prop** (react-only: the `render` prop)
+
+10. `cbx-389` **should handle browser autofill** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+11. `cbx-390` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+12. `cbx-391` **shows all items when opening after browser autofill** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+13. `cbx-392` **does not open or filter the popup on browser autofill with insertReplacementText** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+14. `cbx-393` **should handle browser autofill with object values** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+15. `cbx-394` **should handle browser autofill with object values when autofill uses the label** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+16. `cbx-395` **matches browser autofill against an item rendered label for primitive values regardless of case** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+17. `cbx-396` **matches browser autofill by serialized value before an earlier rendered label** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+18. `cbx-397` **matches browser autofill when an earlier item has no rendered label** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+19. `cbx-398` **matches browser autofill against an item rendered label when using the items prop** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+20. `cbx-399` **does not force-mount the list when autofill matches a serialized value with the items prop** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+21. `cbx-400` **marks the field dirty and validates after successful autofill** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+22. `cbx-401` **does not update field state when autofill is canceled** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+23. `cbx-402` **does not mark the field dirty when input autofill is canceled** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+24. `cbx-403` **should pass autoComplete to the hidden input** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+
+### scroll locking › touch scroll lock
+
+1. `cbx-404` **applies scroll lock when a touch-opened popup covers the viewport width** (browser; missing feature)
+   No touch-specific focus, positioning or scroll lock.
+2. `cbx-405` **does not apply scroll lock when a touch-opened popup is narrower than the viewport** (browser; missing feature)
+   No touch-specific focus, positioning or scroll lock.
+
+3. `cbx-406` **does not open on programmatic input events** (browser; gap)
+4. `cbx-407` **opens on paste input events** (browser; gap)
+
+### prop: id
+
+1. `cbx-408` **sets the id on the input when it is outside the popup** (browser; gap)
+   Ours takes `id` on the input.
+2. `cbx-409` **sets the id on the trigger when the input is inside the popup** (browser; gap)
+   Ours takes `id` on the input.
+
+### prop: disabled
+
+1. `cbx-410` **should render disabled state on all interactive components** (browser; gap)
+2. `cbx-411` **should not open popup when disabled** (browser; gap)
+3. `cbx-412` **should prevent keyboard interactions when disabled** (browser; gap)
+4. `cbx-413` **should set disabled attribute on hidden input** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+
+### prop: required
+
+1. `cbx-414` **does not mark the hidden input as required when selection exists in multiple mode** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `cbx-415` **keeps the hidden input required when no selection exists in multiple mode** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+
+### prop: readOnly
+
+1. `cbx-416` **should render readOnly state on the input** (browser; missing feature)
+   No `readOnly` input.
+2. `cbx-417` **should expose aria-autocomplete="none" when readOnly** (browser; missing feature)
+   No `readOnly` input.
+3. `cbx-418` **should open the popup from the input and the trigger when readOnly** (browser; missing feature)
+   No `readOnly` input.
+4. `cbx-419` **should browse the items with the arrow keys when readOnly** (browser; missing feature)
+   No `readOnly` input.
+5. `cbx-420` **should not change the input value when typing while readOnly** (browser; missing feature)
+   No `readOnly` input.
+6. `cbx-421` **should set readOnly attribute on hidden input** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+7. `cbx-422` **should prevent value changes when readOnly with items** (browser; missing feature)
+   No `readOnly` input.
+8. `cbx-423` **should not submit the form with Enter on a highlighted item when readOnly** (browser; missing feature)
+   No `readOnly` input.
+9. `cbx-424` **should report arrow-key highlights as keyboard-driven when readOnly** (browser; missing feature)
+   No `readOnly` input.
+10. `cbx-425` **should not commit a value with Enter on a highlighted item when readOnly** (browser; missing feature)
+    No `readOnly` input.
+
+### prop: itemToStringLabel
+
+1. `cbx-426` **uses itemToStringLabel for input value synchronization** (browser; gap)
+   Ours takes `itemToString`.
+2. `cbx-427` **shows the label for a controlled object value not in items** (browser; gap)
+   Ours takes `itemToString`.
+
+### prop: itemToStringValue
+
+1. `cbx-428` **uses itemToStringValue for form submission** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `cbx-429` **uses itemToStringValue for multiple selection form submission** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+
+### initial input value derivation
+
+1. `cbx-430` **derives input from defaultValue on first mount when unspecified** (browser; gap)
+   Ours shows the label of the initial `value` in the input.
+2. `cbx-431` **derives input from defaultValue on first mount with items prop** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+3. `cbx-432` **derives input from controlled value on first mount when unspecified** (browser; gap)
+4. `cbx-433` **defaultInputValue overrides derivation when provided** (browser; missing feature)
+   No separate default for the query: `search` is one `model()`.
+5. `cbx-434` **inputValue overrides derivation when provided** (browser; gap)
+   Ours takes the query from `search`.
+6. `cbx-435` **multiple mode initial input remains empty** (browser; gap)
+7. `cbx-436` **does not set input value for input-inside-popup pattern** (browser; gap)
+
+### input value synchronization
+
+1. `cbx-437` **updates derived input when controlled value changes externally** (browser; gap)
+2. `cbx-438` **does not force-mount the list when controlled value changes externally (strict: %s)** (react-only: Strict Mode)
+3. `cbx-439` **re-derives input when items array changes** (browser; gap)
+4. `cbx-440` **restores the selected label after a one-step clear and items reload** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+5. `cbx-441` **reports a single input value change when the controlled value changes** (browser; gap)
+6. `cbx-442` **syncs again after a canceled sync to the same label** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+7. `cbx-443` **reports a single input value change when the selection is remapped** (browser; gap)
+8. `cbx-444` **re-syncs the input when the resolved label of an unchanged value changes** (browser; gap)
+9. `cbx-445` **restores derived input after items load asynchronously** (browser; gap)
+
+### reopening during the close animation
+
+1. `cbx-446` **shows every item when a controlled reopen interrupts a canceled mirrored-selection clear** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+2. `cbx-447` **keeps the typed filter when items change afterwards (input outside popup)** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+3. `cbx-448` **keeps filtering when typing reopens the popup (input outside popup)** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+4. `cbx-449` **does not re-emit a clear when closing again without typing (multiple, input outside popup)** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+5. `cbx-450` **keeps a keystroke typed into an empty input when items refresh synchronously** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+6. `cbx-451` **releases the frozen query when controlled open reopens the popup** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+7. `cbx-452` **unfreezes filtering when a controlled open ignores the close request (multiple, input outside popup)** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+8. `cbx-453` **opens blank when the input only mirrors the selection (single, input inside popup)** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+9. `cbx-454` **keeps an input value set in the same batch as a controlled reopen (input inside popup)** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+10. `cbx-455` **shows every item when selection reopens the popup** (browser; gap)
+    Ours has no close animation of its own; the CDK overlay detaches at once.
+
+11. `cbx-456` **does not render aria-orientation on the listbox role** (browser; gap)
+
+### prop: grid
+
+1. `cbx-457` **sets grid roles when grid is enabled and rows are used** (browser; missing feature)
+   No grid layout (`grid`).
+2. `cbx-458` **arrow keys navigate across rows and columns in grid mode** (browser; missing feature)
+   No grid layout (`grid`).
+3. `cbx-459` **does not re-report the highlight on keys the grid does not handle** (browser; missing feature)
+   No grid layout (`grid`).
+4. `cbx-460` **moves the input caret on ArrowLeft when no item is highlighted in grid mode** (browser; missing feature)
+   No grid layout (`grid`).
+5. `cbx-461` **moves the input caret on ArrowRight when no item is highlighted in grid mode** (browser; missing feature)
+   No grid layout (`grid`).
+6. `cbx-462` **keeps grid navigation when autoHighlight surfaces an item before typing arrow keys** (browser; missing feature)
+   No grid layout (`grid`).
+7. `cbx-463` **mirrors horizontal grid navigation in RTL mode** (browser; missing feature)
+   No grid layout (`grid`).
+8. `cbx-464` **supports uneven rows navigation** (browser; missing feature)
+   No grid layout (`grid`).
+9. `cbx-465` **supports uneven rows navigation within groups** (browser; missing feature)
+   No grid layout (`grid`).
+10. `cbx-466` **does not render aria-orientation on the grid role** (browser; missing feature)
+    No grid layout (`grid`).
+11. `cbx-467` **renders groups with the rowgroup role** (browser; missing feature)
+    No grid layout (`grid`).
+
+### prop: multiple
+
+1. `cbx-468` **"single" selects and closes, then reopens with selection focused** (browser; gap)
+2. `cbx-469` **"single" keeps the popup open when selection is canceled** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+3. `cbx-470` **"multiple" clears uncontrolled input after select when filtering** (browser; gap)
+4. `cbx-471` **keeps the active item when the post-selection input clear is canceled** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+5. `cbx-472` **keeps the filter text when the "item-press" close is canceled (input outside popup)** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+6. `cbx-473` **marks the close-path clear as an item press only when an item press closed the popup (input outside popup)** (browser; gap)
+7. `cbx-474` **keeps the filter text when the selection clear is canceled (input inside popup)** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+8. `cbx-475` **keeps the filter text in an inline list when the selection clear is canceled** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+9. `cbx-476` **still clears the kept filter text once the popup closes** (browser; gap)
+10. `cbx-477` **clears the input with the "input-clear" reason and the item click event on pointer selection** (browser; missing feature)
+    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+11. `cbx-478` **clears the input with the "input-clear" reason and the originating keydown event on keyboard selection** (browser; missing feature)
+    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+12. `cbx-479` **keeps the filter text when a drag-select release commits the selection** (browser; missing feature)
+    No drag-to-select: a press that starts on the trigger and ends on an item does not select it.
+13. `cbx-480` **clears the pending filter with the "input-clear" reason when reopening interrupts the close animation** (browser; missing feature)
+    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+14. `cbx-481` **releases the frozen query when reopening during the close animation with the input outside the popup** (browser; gap)
+    Ours has no close animation of its own; the CDK overlay detaches at once.
+15. `cbx-482` **does not close popup when filtering with input inside popup in multiple mode** (browser; gap)
+16. `cbx-483` **keeps the popup input focused through keyboard selection and restores the last selection** (browser; gap)
+17. `cbx-484` **keeps filtered popup content stable while closing with input inside popup** (browser; gap)
+18. `cbx-485` **keeps filtered popup content stable when input changes during the close animation** (browser; gap)
+    Ours has no close animation of its own; the CDK overlay detaches at once.
+19. `cbx-486` **clears the deferred popup input when reopening during close animation** (browser; gap)
+20. `cbx-487` **does not emit another clear when controlled input is already empty on interrupted close** (browser; gap)
+21. `cbx-488` **"multiple" clears typed input on close when no selection made** (browser; gap)
+22. `cbx-489` **does not clear popup input after canceled multiple value changes** (browser; missing feature)
+    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+23. `cbx-490` **"single" clears typed input on close when no selection made (input outside popup)** (browser; gap)
+
+### prop: filter
+
+1. `cbx-491` **uses custom filter to narrow results** (browser; gap)
+   Ours takes `filter` (`comboboxContainsFilter` and two more come with it).
+2. `cbx-492` **resets filtered results after selecting when using a custom search stringifier** (browser; gap)
+   Ours takes `filter` (`comboboxContainsFilter` and two more come with it).
+
+### prop: filteredItems
+
+1. `cbx-493` **resets external filteredItems when reopening after a selection** (browser; missing feature)
+   No `filteredItems` input: our items filter themselves with `filter`.
+2. `cbx-494` **uses filteredItems when items prop is omitted** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+3. `cbx-495` **highlights the externally filtered item order when filtering reorders items** (browser; missing feature)
+   No `filteredItems` input: our items filter themselves with `filter`.
+4. `cbx-496` **opens a reordered external list at the selected value in rendered-list coordinates** (browser; missing feature)
+   No `filteredItems` input: our items filter themselves with `filter`.
+5. `cbx-497` **resets an initially empty external result when opening a grouped selection** (browser; missing feature)
+   No `filteredItems` input: our items filter themselves with `filter`.
+6. `cbx-498` **does not re-render the list while typing when the external result is unchanged** (react-only: React re-render counts)
+
+### prop: openOnInputClick
+
+1. `cbx-499` **keeps the popup open on a second input click by default** (browser; missing feature)
+   No `openOnInputClick` option: a press on the input always opens the list.
+2. `cbx-500` **does not open on input click when false, but opens on typing** (browser; missing feature)
+   No `openOnInputClick` option: a press on the input always opens the list.
+
+### scroll reset on input value change
+
+1. `cbx-501` **resets the list scroll position to the top when the query changes** (browser; gap)
+   Reading: nothing resets the scroll of the list when the query changes.
+2. `cbx-502` **resets manually filtered children without deferring the reset until hover** (browser; gap)
+   Reading: nothing resets the scroll of the list when the query changes.
+3. `cbx-503` **resets the scroll position of a scrollable wrapper around the list** (browser; gap)
+   Reading: nothing resets the scroll of the list when the query changes.
+4. `cbx-504` **skips clipping ancestors when finding the scroll container** (browser; gap)
+   Reading: nothing resets the scroll of the list when the query changes.
+5. `cbx-505` **keeps the auto-highlighted first item in view after the query changes** (browser; gap)
+   Reading: nothing resets the scroll of the list when the query changes.
+6. `cbx-506` **resets the scroll container when filtering reorders retained items** (browser; gap)
+   Reading: nothing resets the scroll of the list when the query changes.
+7. `cbx-507` **resets only the nearest scrollable wrapper when composed in a scrollable dialog** (browser; gap)
+   Reading: nothing resets the scroll of the list when the query changes.
+8. `cbx-508` **does not reset a surrounding dialog** (browser; gap)
+   Reading: nothing resets the scroll of the list when the query changes.
+
+### prop: autoHighlight
+
+1. `cbx-509` **keeps the first highlight when typing opens a kept-mounted list** (browser; missing feature)
+   No `keepMounted`: the content is destroyed when it closes.
+
+### prop: autoHighlight › asynchronous items
+
+1. `cbx-510` **highlights a candidate arriving after typing with %s** (browser; gap)
+2. `cbx-511` **waits for a controlled popup to open** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+3. `cbx-512` **discards the request when a rejected typed open is followed by a controlled open** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+4. `cbx-513` **keeps a hovered item highlighted when individually rendered items arrive** (browser; gap)
+5. `cbx-514` **highlights the first result when typing filters out individually rendered items** (browser; gap)
+6. `cbx-515` **discards the request when an ignored typed open is followed by another open** (browser; gap)
+7. `cbx-516` **discards the request when a rejected typed open is followed by opening with %s** (browser; gap)
+8. `cbx-517` **discards the request when the controlled input is cleared** (browser; gap)
+9. `cbx-518` **discards the request when a controlled close is interrupted** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+10. `cbx-519` **does not reset keyboard navigation when candidates change** (browser; gap)
+11. `cbx-520` **discards the request when autoHighlight is disabled** (browser; gap)
+
+### prop: autoHighlight
+
+1. `cbx-521` **does not auto-highlight on initial open when no selection** (browser; gap)
+2. `cbx-522` **shows the selected item as selected on initial open (no active highlight)** (browser; gap)
+3. `cbx-523` **highlights the first matching item after typing (single mode)** (browser; gap)
+4. `cbx-524` **highlights the first matching item after IME composition** (browser; gap)
+   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
+5. `cbx-525` **highlights the first matching item for a static list without the items prop** (browser; gap)
+6. `cbx-526` **keeps gridcell typeahead active across Space in row mode without selecting** (browser; missing feature)
+   No grid layout (`grid`).
+7. `cbx-527` **does not run follow-up state changes after canceled input value changes** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+8. `cbx-528` **retains highlight when query is cleared back to empty** (browser; gap)
+9. `cbx-529` **retains highlight when clearing the query with input-change behavior** (browser; gap)
+10. `cbx-530` **highlights the first matching item after typing (multiple mode)** (browser; gap)
+11. `cbx-531` **clears highlight after removing the highlighted chip while filtering (multiple mode)** (browser; gap)
+12. `cbx-532` **keeps the active item highlighted after clearing the last selected value** (browser; gap)
+13. `cbx-533` **does not shift highlight to the previous selected item on Enter deselect** (browser; gap)
+14. `cbx-534` **continues ArrowDown navigation from the Enter-selected item (multiple mode)** (browser; gap)
+15. `cbx-535` **clears active highlight when removing the highlighted chip item** (browser; gap)
+16. `cbx-536` **keeps highlight in sync after selecting then backspacing to a single match** (browser; gap)
+17. `cbx-537` **navigates on first ArrowDown after editing selection to a new matching query** (browser; gap)
+18. `cbx-538` **updates highlighted callback with newly filtered first item** (browser; missing feature)
+    No `onItemHighlighted` output.
+19. `cbx-539` **fires a single clearing highlight on Enter selection** (browser; gap)
+
+### prop: onItemHighlighted
+
+1. `cbx-540` **fires on keyboard navigation** (browser; missing feature)
+   No `onItemHighlighted` output.
+2. `cbx-541` **passes native mouse and pointer events for pointer highlights** (browser; missing feature)
+   No `onItemHighlighted` output.
+3. `cbx-542` **reports a pointer highlight after keyboard navigation** (browser; missing feature)
+   No `onItemHighlighted` output.
+4. `cbx-543` **reports no keyboard reason when typing clears the highlight** (browser; missing feature)
+   No `onItemHighlighted` output.
+5. `cbx-544` **reports no keyboard reason when the clear button clears the highlight** (browser; missing feature)
+   No `onItemHighlighted` output.
+
+### highlight restoration when clearing the query
+
+1. `cbx-545` **returns the highlight to the selected item when the input is cleared** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+2. `cbx-546` **returns the highlight to the selected item without the items prop** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+3. `cbx-547` **restores an array-valued single selection when the query is cleared** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+4. `cbx-548` **does not highlight anything when there is no selected item** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+
+### prop: open
+
+1. `cbx-549` **controls the open state** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+2. `cbx-550` **keeps filtering responsive after selection when inline and open is controlled** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+3. `cbx-551` **releases filtering when a controlled popup ignores a close request** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+4. `cbx-552` **keeps filtered content stable when a controlled close is deferred** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+
+### prop: defaultOpen
+
+1. `cbx-553` **mounts the popup on the first render** (browser; gap)
+   Ours opens initially with `state="open"` on the popover.
+
+### prop: onOpenChange
+
+1. `cbx-554` **fires when opening and closing** (browser; gap)
+   Ours reports it through `stateChanged` on the popover.
+2. `cbx-555` **ignores a request to open an open popup before anything is notified** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+
+### prop: limit
+
+1. `cbx-556` **keeps the selected index unset when the selected item is outside the rendered limit** (browser; missing feature)
+   No `limit` input.
+2. `cbx-557` **limits the number of items displayed when no groups are used** (browser; missing feature)
+   No `limit` input.
+3. `cbx-558` **limits the number of items displayed when groups are used** (browser; missing feature)
+   No `limit` input.
+4. `cbx-559` **respects limit when filtering items** (browser; missing feature)
+   No `limit` input.
+5. `cbx-560` **stops filtering grouped items once the limit is reached** (browser; missing feature)
+   No `limit` input.
+6. `cbx-561` **shows all items when limit is -1 (default)** (browser; missing feature)
+   No `limit` input.
+7. `cbx-562` **handles limit of 0 gracefully** (browser; missing feature)
+   No `limit` input.
+8. `cbx-563` **preserves order of items when applying limit across groups** (browser; missing feature)
+   No `limit` input.
+9. `cbx-564` **does not limit items when not using items prop** (browser; missing feature)
+   No `limit` input.
+10. `cbx-565` **updates displayed items when limit changes** (browser; missing feature)
+    No `limit` input.
+
+### dialog pattern
+
+1. `cbx-566` **clears the highlight when a keepMounted dialog closes (multiple=%s, query="%s")** (browser; missing feature)
+   No `keepMounted`: the content is destroyed when it closes.
+2. `cbx-567` **clears the highlight when an inline list in an unbound dialog unmounts** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+3. `cbx-568` **does not let pending dialog initial focus steal focus from an async-enabled combobox** (browser; gap)
+
+### dialog pattern › multiple
+
+1. `cbx-569` **clears input after filtering, removes filter and highlight** (browser; gap)
+2. `cbx-570` **still filters after selecting an item** (browser; gap)
+3. `cbx-571` **retains highlight on selected item when not filtering** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+
+### dialog pattern › single
+
+1. `cbx-572` **closes the dialog after selecting an item and updates the trigger value** (browser; gap)
+2. `cbx-573` **clears the filter input when re-opening after a selection** (browser; gap)
+3. `cbx-574` **restores highlight when the input regains focus** (browser; gap)
+   Reading: ours does not make the selected option active when the list opens.
+
+### Form
+
+1. `cbx-575` **submits stringified value to onFormSubmit when itemToStringValue is provided** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `cbx-576` **submits to an external form when `form` is provided** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `cbx-577` **submits multiple values to an external form when `form` is provided** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+
+### Form › serialization for object values
+
+1. `cbx-578` **serializes {value,label} objects using their value field** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `cbx-579` **serializes multiple {value,label} objects into multiple hidden inputs** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `cbx-580` **falls back to itemToStringValue when object lacks value** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+
+### Form
+
+1. `cbx-581` **triggers native HTML validation on submit** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `cbx-582` **focuses trigger and surfaces errors when input is inside popup** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `cbx-583` **submits when input renders a field-aware input** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+4. `cbx-584` **submits when input inside popup renders a field-aware input** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+5. `cbx-585` **clears external errors on change** (browser; not applicable)
+   Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
+6. `cbx-586` **submits on Enter when no item is highlighted (does not prevent)** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+7. `cbx-587` **prevents submit on Enter when an item is highlighted** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+
+### Field
+
+1. `cbx-588` **should receive disabled prop from Field.Root** (browser; gap)
+   Reading: `BrnField` passes no disabled state; the form control does.
+2. `cbx-589` **should receive name prop from Field.Root** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `cbx-590` **Field.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id** (browser; gap)
+4. `cbx-591` **does not apply validation ARIA attributes to input inside popup** (browser; covered)
+   brain input: "does not set aria-invalid or data-invalid even when the control is invalid". The brain test drives the part against a stubbed combobox. Ours suppresses the form-state attributes on an input inside the content.
+5. `cbx-592` **Combobox.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id** (browser; gap)
+   Reading: `brnComboboxLabel` labels a group, not the input.
+6. `cbx-593` **Combobox.Label focuses trigger without opening when input is inside popup** (browser; gap)
+   Reading: `brnComboboxLabel` labels a group, not the input.
+7. `cbx-594` **[data-touched]** (browser; covered)
+   brain input: "sets data-touched when the control is touched". The brain test drives the part against a stubbed combobox.
+8. `cbx-595` **[data-dirty]** (browser; covered)
+   brain input: "sets data-dirty when the control is dirty". The brain test drives the part against a stubbed combobox.
+9. `cbx-596` **removes [data-dirty] in multiple mode after returning to the initial value** (browser; not applicable)
+   Not applicable: Angular forms keep a control dirty once its value changes, even if it returns to its initial value.
+10. `cbx-597` **removes [data-dirty] when an equal object value is reselected (different reference)** (browser; not applicable)
+    Not applicable: Angular forms keep a control dirty once its value changes, even if it returns to its initial value.
+11. `cbx-598` **keeps [data-dirty] when the same values are reselected in a different order** (browser; gap)
+
+### Field › [data-filled]
+
+1. `cbx-599` **adds [data-filled] attribute when filled** (browser; missing feature)
+   No `data-filled` attribute.
+2. `cbx-600` **adds [data-filled] attribute when already filled** (browser; missing feature)
+   No `data-filled` attribute.
+
+### Field
+
+1. `cbx-601` **[data-focused]** (browser; missing feature)
+   No `data-focused` attribute.
+
+### Field › [data-focused] without a blur event
+
+1. `cbx-602` **is removed when the focused input becomes disabled** (browser; missing feature)
+   No `data-focused` attribute.
+2. `cbx-603` **is removed when the focused input unmounts** (browser; missing feature)
+   No `data-focused` attribute.
+3. `cbx-604` **is removed when the focused trigger becomes disabled** (browser; missing feature)
+   No `data-focused` attribute.
+4. `cbx-605` **is removed when the focused trigger unmounts** (browser; missing feature)
+   No `data-focused` attribute.
+
+### Field
+
+1. `cbx-606` **does not mark as touched when focus moves into the popup** (browser; gap)
+   Ours marks the control touched when focus leaves the combobox and its content.
+2. `cbx-607` **validates when the popup is blurred** (browser; gap)
+   Ours marks the control touched when focus leaves the combobox and its content.
+3. `cbx-608` **[data-invalid]** (browser; covered)
+   brain input: "sets only data-invalid while the error state matcher does not report the error". The brain test drives the part against a stubbed combobox.
+4. `cbx-609` **[data-valid]** (browser; missing feature)
+   No `data-valid` attribute.
+5. `cbx-610` **prop: validate** (browser; not applicable)
+   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
+6. `cbx-611` **passes raw value to validate when itemToStringValue is provided** (browser; not applicable)
+   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
+7. `cbx-612` **prop: validationMode=onSubmit** (browser; not applicable)
+   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
+8. `cbx-613` **prop: validationMode=onChange** (browser; not applicable)
+   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
+9. `cbx-614` **prop: validationMode=onBlur** (browser; not applicable)
+   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
+10. `cbx-615` **Field.Label** (browser; gap)
+11. `cbx-616` **Combobox.Label does not label Combobox.Input and warns when input is the form control** (browser; gap)
+    Reading: `brnComboboxLabel` labels a group, not the input.
+12. `cbx-617` **does not set fallback aria-labelledby when no label is rendered** (browser; gap)
+13. `cbx-618` **updates Combobox.Label linkage when root id changes** (browser; gap)
+    Reading: `brnComboboxLabel` labels a group, not the input.
+14. `cbx-619` **Field.Description** (browser; gap)
+
+### prop: isItemEqualToValue
+
+1. `cbx-620` **matches object values using the provided comparator** (browser; gap)
+2. `cbx-621` **properly deselects object values using the provided comparator** (browser; gap)
+3. `cbx-622` **passes item as the first comparator argument in multiple mode** (browser; gap)
+4. `cbx-623` **does not call comparator with null when clearing the value** (browser; gap)
+5. `cbx-624` **does not call comparator with undefined when items load asynchronously after opening** (browser; gap)
+6. `cbx-625` **keeps showing items after selecting in controlled input-inside-popup async load flow** (browser; gap)
+
+### prop: highlightItemOnHover
+
+1. `cbx-626` **highlights an item on mouse move by default** (browser; gap)
+2. `cbx-627` **does not highlight items from mouse movement when disabled** (browser; missing feature)
+   No `highlightItemOnHover` option: hovering an item always highlights it.
+
+### prop: loopFocus
+
+1. `cbx-628` **loops focus from last to first item with ArrowDown by default** (browser; missing feature)
+   No `loopFocus` option: the active option always wraps (`withWrap()`).
+2. `cbx-629` **loops focus from first to last item with ArrowUp by default** (browser; missing feature)
+   No `loopFocus` option: the active option always wraps (`withWrap()`).
+3. `cbx-630` **does not loop focus from last to first with ArrowDown when loopFocus={false}** (browser; missing feature)
+   No `loopFocus` option: the active option always wraps (`withWrap()`).
+4. `cbx-631` **does not loop focus from first to last with ArrowUp when loopFocus={false}** (browser; missing feature)
+   No `loopFocus` option: the active option always wraps (`withWrap()`).
+
+### coverage edge cases
+
+1. `cbx-632` **allows an attempted open to be canceled** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+2. `cbx-633` **handles closing after a changed query is cleared** (browser; gap)
+3. `cbx-634` **clears a multiple inline query on close** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+4. `cbx-635` **normalizes a controlled null value when selecting in multiple mode** (browser; gap)
+5. `cbx-636` **normalizes a controlled null value while closed in multiple mode** (browser; gap)
+6. `cbx-637` **does not seed an initial highlight for an unmatched inline value** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+7. `cbx-638` **seeds the initial highlight for a matched inline value** (browser; missing feature)
+   No inline list: the list always sits in the popover content.
+8. `cbx-639` **restores the first highlight after an always-highlighted query becomes empty** (browser; missing feature)
+   `autoHighlight` is a boolean: no `'always'` mode.
+9. `cbx-640` **omits groups with no matching items** (browser; gap)
+   Ours hides a group with `data-hidden` when none of its items is visible.
+10. `cbx-641` **exposes an unmount action that is ignored while open** (browser; missing feature)
+    No `actionsRef` and no manual unmount.
+11. `cbx-642` **moves focus from the hidden control to an external input** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+12. `cbx-643` **falls back to the trigger when the hidden control is focused** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+13. `cbx-644` **falls back to the trigger after an external input unmounts** (browser; gap)
+14. `cbx-645` **moves hidden-control focus to the trigger when the input is inside the popup** (browser; gap)
+15. `cbx-646` **safely handles hidden-control focus without a visible control** (browser; gap)
+16. `cbx-647` **ignores scalar browser autofill in multiple mode** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+17. `cbx-648` **ignores unmatched browser autofill in single mode** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+18. `cbx-649` **does not request form submission when no form owns the autocomplete** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+19. `cbx-650` **does not request form submission when requestSubmit is unavailable** (browser; missing feature)
+    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+20. `cbx-651` **validates the autocomplete input when focus leaves its popup** (browser; not applicable)
+    Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
+
+### within Composite
+
+1. `cbx-652` **should navigate between combobox and composite items** (browser; not applicable)
+   Not applicable: Base UI `Composite` has no counterpart in spartan.
+
+## ComboboxRootContext.test.tsx
+
+1. `cbx-653` **$name throws when its provider is missing** (react-only: a React context hook used outside its provider)
+
+## useFilter.test.tsx
+
+1. `cbx-654` **uses default options when called without arguments** (browser; gap)
+   Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
+2. `cbx-655` **matches the start and end of an item label** (browser; gap)
+   Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
+3. `cbx-656` **filters selected and unselected items in single and multiple modes** (browser; gap)
+   Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
+
+## ComboboxStatus.iOS.test.tsx
+
+1. `cbx-657` **skips the initial text mutation** (browser; missing feature)
+   No reset delay for the live region: the status and empty parts are plain `role="status"` elements.
+
+## ComboboxStatus.test.tsx
+
+1. `cbx-658` **renders only when open** (browser; gap)
+
+### a11y
+
+1. `cbx-659` **removes the initial text mutation after the reset delay** (browser; missing feature)
+   No reset delay for the live region: the status and empty parts are plain `role="status"` elements.
+2. `cbx-660` **updates content immediately after the live region has mounted** (browser; missing feature)
+   No reset delay for the live region: the status and empty parts are plain `role="status"` elements.
+3. `cbx-661` **preserves a custom render prop on the visible element** (react-only: the `render` prop)
+4. `cbx-662` **restores the marker before unmounting during the reset delay** (browser; missing feature)
+   No reset delay for the live region: the status and empty parts are plain `role="status"` elements.
+
+## store.test.tsx
+
+1. `cbx-663` **publishes an inline transition in a single store transaction** (react-only: the internal React store and its transactions)
+2. `cbx-664` **settles inputOwnsFormValue through the useStore path when inline is set** (react-only: the internal React store and its transactions)
+3. `cbx-665` **exposes real commands to a descendant ref callback on the first commit** (react-only: the internal React store and its transactions)
+4. `cbx-666` **gives form value ownership to the hidden input when the input is inside the popup** (react-only: the internal React store and its transactions)
+5. `cbx-667` **keeps form value ownership across hydration** (react-only: React server rendering and hydration)
+
+### interaction anchor
+
+1. `cbx-668` **follows the input, and returns to it after a trigger press or a change of open state** (react-only: the internal React store and its transactions)
+
+## ComboboxTrigger.test.tsx
+
+1. `cbx-669` **sets tabIndex to -1 when not used as the main anchor** (browser; gap)
+
+### prop: disabled
+
+1. `cbx-670` **should render aria-disabled attribute when disabled** (browser; gap)
+2. `cbx-671` **should inherit disabled state from ComboboxRoot** (browser; gap)
+3. `cbx-672` **should inherit disabled state from Field.Root** (browser; gap)
+   Reading: `BrnField` passes no disabled state; the form control does.
+4. `cbx-673` **should not open popup when disabled** (browser; covered)
+   brain popover trigger: "does nothing on click when the combobox is disabled". The brain test drives the part against a stubbed combobox.
+5. `cbx-674` **ignores native keydown events on a disabled non-native trigger** (browser; not applicable)
+   Not applicable: the trigger is always a native `button` (`button[brnComboboxTrigger]`).
+6. `cbx-675` **should prioritize local disabled over root disabled** (browser; missing feature)
+   The trigger has no `disabled` input of its own; it takes the state of the root.
+
+7. `cbx-676` **validates the $name value when blurred** (browser; not applicable)
+   Not applicable: Base UI Field validation (`validate`, `validationMode`); in Angular the form control runs its validators, and spartan only reflects its state.
+8. `cbx-677` **ignores a pending mouseup after the trigger unmounts** (browser; missing feature)
+   No drag-to-select: a press that starts on the trigger and ends on an item does not select it.
+9. `cbx-678` **does not select when closed typeahead matches a sparse label without a value** (browser; missing feature)
+   No typeahead on the trigger.
+
+### prop: readOnly
+
+1. `cbx-679` **applies the data-readonly style hook only when readOnly** (browser; missing feature)
+   No `readOnly` input.
+2. `cbx-680` **opens the popup when readOnly** (browser; missing feature)
+   No `readOnly` input.
+3. `cbx-681` **opens on $name when readOnly** (browser; missing feature)
+   No `readOnly` input.
+4. `cbx-682` **does not commit a value with typeahead on a closed trigger** (browser; missing feature)
+   No `readOnly` input.
+5. `cbx-683` **should not toggle when readOnly=false (control)** (browser; missing feature)
+   No `readOnly` input.
+
+### interaction behavior
+
+1. `cbx-684` **should toggle popup when enabled** (browser; covered)
+   brain popover trigger: "toggles the overlay on click when closeOnTriggerClick is true (button trigger)". e2e: "clicking the button trigger again should close the content (closeOnTriggerClick is true)".
+2. `cbx-685` **closes a popup opened with an arrow key** (browser; gap)
+3. `cbx-686` **should call onOpenChange when toggling** (browser; gap)
+   Ours reports it through `stateChanged` on the popover.
+4. `cbx-687` **opens popup when pressing ArrowDown or ArrowUp** (browser; gap)
+5. `cbx-688` **does not open on ArrowDown/ArrowUp when reference is a textarea** (browser; missing feature)
+   The input is always an `input` element (`input[brnComboboxInput]`).
+6. `cbx-689` **fires with reason trigger-press when Trigger is clicked** (browser; gap)
+7. `cbx-690` **keeps focus on the input after a screen reader press** (browser; gap)
+
+### drag selection
+
+1. `cbx-691` **commits selection when the input is outside the popup** (browser; missing feature)
+   No drag-to-select: a press that starts on the trigger and ends on an item does not select it.
+2. `cbx-692` **commits selection when the input is inside the popup and the pointer is released over an item** (browser; missing feature)
+   No drag-to-select: a press that starts on the trigger and ends on an item does not select it.
+3. `cbx-693` **does not double-commit when a non-primary touch lands on another item** (browser; missing feature)
+   No drag-to-select: a press that starts on the trigger and ends on an item does not select it.
+4. `cbx-694` **commits a later drag-select onto an item whose earlier pointerdown never released** (browser; missing feature)
+   No drag-to-select: a press that starts on the trigger and ends on an item does not select it.
+5. `cbx-695` **does not commit selection if the pointer never hovers the item** (browser; missing feature)
+   No drag-to-select: a press that starts on the trigger and ends on an item does not select it.
+
+### cancel-open
+
+1. `cbx-696` **closes the popup when mouseup occurs outside the trigger bounds** (browser; missing feature)
+   No drag-to-select: a press that starts on the trigger and ends on an item does not select it.
+2. `cbx-697` **keeps the popup open when mouseup remains near the trigger bounds** (browser; missing feature)
+   No drag-to-select: a press that starts on the trigger and ends on an item does not select it.
+3. `cbx-698` **closes the popup when the release is more than 5px outside the trigger bounds** (browser; missing feature)
+   No drag-to-select: a press that starts on the trigger and ends on an item does not select it.
+
+### aria attributes
+
+1. `cbx-699` **sets aria-required attribute when required (input inside popup)** (browser; missing feature)
+   No `required` input: nothing gets `aria-required`.
+2. `cbx-700` **does not set aria-required attribute when the input is outside the popup** (browser; missing feature)
+   No `required` input: nothing gets `aria-required`.
+3. `cbx-701` **sets aria-readonly attribute when readOnly (input inside popup)** (browser; missing feature)
+   No `readOnly` input.
+4. `cbx-702` **does not set aria-readonly attribute when the input is outside the popup** (browser; missing feature)
+   No `readOnly` input.
+5. `cbx-703` **sets all aria attributes on the input when closed** (browser; gap)
+6. `cbx-704` **sets all aria attributes on the trigger when open** (browser; gap)
+
+### typeahead
+
+1. `cbx-705` **selects item when typing on focused trigger (input inside popup)** (browser; missing feature)
+   No typeahead on the trigger.
+2. `cbx-706` **selects item when typing after the popup has been opened and closed (items prop, strict: %s)** (react-only: Strict Mode)
+3. `cbx-707` **cycles to the next matching item when typing after open/close (no items prop, keepMounted %s)** (browser; missing feature)
+   No `keepMounted`: the content is destroyed when it closes.
+4. `cbx-708` **cycles from the selected item after reordering items while closed (no items prop)** (browser; missing feature)
+   No typeahead on the trigger.
+5. `cbx-709` **only matches mounted indexed item labels when typing on the focused trigger** (browser; missing feature)
+   No typeahead on the trigger.
+
+### data state attributes
+
+1. `cbx-710` **sets data-popup-side to the current popup side** (browser; missing feature)
+   No `data-popup-side` attribute.
+2. `cbx-711` **toggles data-list-empty when the filtered list is empty** (browser; gap)
+   Ours sets `data-empty` on the content and the list, not on the trigger.
+3. `cbx-712` **has data-placeholder when no value is selected** (browser; gap)
+4. `cbx-713` **does not have data-placeholder when value is selected** (browser; gap)
+5. `cbx-714` **has data-placeholder when multiple mode has empty array** (browser; gap)
+6. `cbx-715` **does not have data-placeholder when multiple mode has a default value** (browser; gap)
+
+## ComboboxValue.test.tsx
+
+### prop: children
+
+1. `cbx-716` **renders current selected value via function child** (browser; gap)
+   Ours renders a template: `brnComboboxValueTemplate` (single) or `brnComboboxValues` (multiple).
+2. `cbx-717` **renders function child with null when no value selected** (browser; gap)
+   Ours renders a template: `brnComboboxValueTemplate` (single) or `brnComboboxValues` (multiple). A template is cleared while there is no value.
+3. `cbx-718` **renders function child with complex objects** (browser; gap)
+   Ours renders a template: `brnComboboxValueTemplate` (single) or `brnComboboxValues` (multiple). A template is cleared while there is no value.
+4. `cbx-719` **overrides the value display when children is a static ReactNode** (browser; gap)
+   Ours renders a template (`brnComboboxValueTemplate`) for rich content.
+5. `cbx-720` **renders complex ReactNode children** (browser; gap)
+   Ours renders a template (`brnComboboxValueTemplate`) for rich content.
+
+### selected value with label property
+
+1. `cbx-721` **renders label from selected value object** (browser; gap)
+   Ours reads `label`, then `value`, from an object (`stringifyAsLabel`).
+2. `cbx-722` **renders ReactNode label from selected value object** (browser; gap)
+   Ours renders a template (`brnComboboxValueTemplate`) for rich content.
+3. `cbx-723` **handles selected value with null label** (browser; gap)
+   Ours reads `label`, then `value`, from an object (`stringifyAsLabel`).
+
+### items array format
+
+1. `cbx-724` **renders null item label from items array when no value selected** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+2. `cbx-725` **renders null item label when input is inside popup and no defaultValue** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+3. `cbx-726` **displays the label from items array when value is selected** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+4. `cbx-727` **updates the label when value changes with items array** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+5. `cbx-728` **supports ReactNode labels in items array** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+6. `cbx-729` **handles duplicate values in items array (uses first match)** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+7. `cbx-730` **is not stale after items are updated** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+
+### grouped items
+
+1. `cbx-731` **handles grouped items correctly** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+2. `cbx-732` **handles null items in grouped structure** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+
+### multiple selection
+
+1. `cbx-733` **displays comma-separated labels from items array** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+2. `cbx-734` **supports ReactNode labels for multiple selections** (browser; gap)
+   Ours renders a template (`brnComboboxValueTemplate`) for rich content.
+3. `cbx-735` **falls back to raw values when items are not provided** (browser; gap)
+
+### primitive values
+
+1. `cbx-736` **handles string values correctly** (browser; gap)
+2. `cbx-737` **handles number values correctly** (browser; gap)
+3. `cbx-738` **handles boolean values correctly** (browser; gap)
+
+### prop: itemToStringLabel
+
+1. `cbx-739` **uses custom itemToStringLabel function** (browser; gap)
+
+### prop: placeholder
+
+1. `cbx-740` **displays placeholder when no value is selected** (browser; gap)
+2. `cbx-741` **does not display placeholder when value is selected** (browser; gap)
+3. `cbx-742` **children prop takes precedence over placeholder** (browser; gap)
+   Ours renders a template (`brnComboboxValueTemplate`) in place of the text.
+4. `cbx-743` **children function takes precedence over placeholder** (browser; gap)
+   Ours renders a template (`brnComboboxValueTemplate`) in place of the text.
+5. `cbx-744` **null item label in items takes precedence over placeholder** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+6. `cbx-745` **uses placeholder when items have null value without label** (browser; missing feature)
+   No `items` input and no item collection (`createItems`): the items are the projected `brnComboboxItem` children.
+7. `cbx-746` **supports ReactNode as placeholder** (browser; gap)
+   Ours renders a template (`brnComboboxValueTemplate`) for rich content.
+8. `cbx-747` **displays placeholder when multiple mode has empty array** (browser; gap)
+
+## Shared suite: popupConformanceTests
+
+Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the role `listbox`, `combobox: true` and `exitAnimation: false`.
+
+### IME dismissal
+
+1. `cbx-748` **dismisses after a composition is dropped without compositionend** (browser; gap)
+   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
+2. `cbx-749` **preserves the popup for an IME Escape identified by $name** (browser; gap)
+   Reading: the key manager reads every keydown; nothing checks `isComposing` or keyCode 229.
+
+### controlled mode
+
+1. `cbx-750` **opens the popup with the `open` prop** (browser; gap)
+   Ours opens with `state="open"` on the popover.
+2. `cbx-751` **reports every close request while `open={true}` keeps the popup open** (browser; missing feature)
+   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+
+### prop: defaultOpen
+
+1. `cbx-752` **opens initially and remains uncontrolled** (browser; gap)
+   Ours opens initially with `state="open"`.
+2. `cbx-753` **is ignored when `open={false}` is passed** (browser; missing feature)
+   No separate `defaultOpen`: `state` is one input.
+3. `cbx-754` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; missing feature)
+   No separate `defaultOpen`: `state` is one input.
+
+### prop: onOpenChange
+
+1. `cbx-755` **is called with the new open state and the change details** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+2. `cbx-756` **keeps the popup closed when the open change is canceled** (browser; missing feature)
+   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+3. `cbx-757` **is not called when the `close` action is called while closed** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+4. `cbx-758` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+5. `cbx-759` **is called when the `close` action is called while open** (browser; missing feature)
+   No `actionsRef` and no manual unmount.
+6. `cbx-760` **cancels a pending hover open when the `close` action is called** (browser; not applicable)
+   Not applicable: the suite runs this only for a hover trigger; the combobox opens on a press on the input.
+7. `cbx-761` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; not applicable)
+   Not applicable: the suite runs this only for a hover trigger; the combobox opens on a press on the input.
+8. `cbx-762` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; not applicable)
+   Not applicable: the suite runs this only for a hover trigger; the combobox opens on a press on the input.
+9. `cbx-763` **is not called when the pointer leaves the trigger before the hover delay ends** (browser; not applicable)
+   Not applicable: the suite runs this only for a hover trigger; the combobox opens on a press on the input.
+10. `cbx-764` **opens once the hover delay ends without a `close` action** (browser; not applicable)
+    Not applicable: the suite runs this only for a hover trigger; the combobox opens on a press on the input.
+11. `cbx-765` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
+    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+12. `cbx-766` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; missing feature)
+    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+
+### trigger DOM node
+
+1. `cbx-767` **keeps the same node from the first commit through open and close** (react-only: React keeping the same DOM node between renders)
+2. `cbx-768` **keeps the same node when the `id` prop changes** (react-only: React keeping the same DOM node between renders)
+
+### ARIA attributes
+
+1. `cbx-769` **has the listbox role on the popup** (browser; gap)
+2. `cbx-770` **has the `aria-controls` attribute on the trigger** (browser; covered)
+   brain chip input: "links the input to the listbox via aria-controls while expanded". The brain test drives the part against a stubbed combobox.
+3. `cbx-771` **opens on trigger click and sets `aria-expanded` on the trigger** (browser; gap)
+4. `cbx-772` **has the `aria-haspopup` attribute on the trigger** (browser; gap)
+   Ours sets `aria-haspopup="listbox"` on the input.
+5. `cbx-773` **allows a custom `id` prop** (browser; gap)
+   Ours takes `id` on the input and on the list.
+
+### prop: onOpenChangeComplete without animations
+
+1. `cbx-774` **is called on open in the commit that mounts the popup** (browser; missing feature)
+   No `onOpenChangeComplete`.
+
+### prop: onOpenChangeComplete
+
+1. `cbx-775` **is not called on mount when closed** (browser; missing feature)
+   No `onOpenChangeComplete`.
+2. `cbx-776` **is called on open when there is no enter animation** (browser; missing feature)
+   No `onOpenChangeComplete`.
+3. `cbx-777` **is called on close when there is no exit animation** (browser; missing feature)
+   No `onOpenChangeComplete`.
+4. `cbx-778` **is not called on close when onOpenChange prevents unmounting after an await** (browser; missing feature)
+   No `onOpenChangeComplete`.
+5. `cbx-779` **is called on open once the enter animation finishes** (browser; missing feature)
+   No `onOpenChangeComplete`.
+6. `cbx-780` **is called on close once the exit animation finishes** (browser; missing feature)
+   No `onOpenChangeComplete`.
+
+### animations
+
+1. `cbx-781` **removes the popup when there is no exit animation defined** (browser; gap)
+2. `cbx-782` **hides the kept-mounted popup once the exit animation finishes** (browser; missing feature)
+   No `keepMounted`: the content is destroyed when it closes.
+
+## Shared suite: popupListConformanceTests
+
+Called from ComboboxRoot.test.tsx with virtual focus, `selectable`, no Home and End, no typeahead, no Enter or Space opening, a non-modal popup, an input press that does not close, and `listEnd: 'escape'`.
+
+### pointer
+
+1. `cbx-783` **highlights and focuses the hovered item** (browser; gap)
+   Ours makes the hovered option active; focus stays on the input.
+2. `cbx-784` **clears the highlight when the pointer leaves the list without leaving focus on an item** (browser; gap)
+   Ours keeps the active option when the pointer leaves it.
+3. `cbx-785` **continues keyboard navigation from the hovered item** (browser; gap)
+4. `cbx-786` **activates the hovered item with Enter** (browser; gap)
+5. `cbx-787` **lets the pointer take the highlight back after keyboard navigation** (browser; gap)
+6. `cbx-788` **keeps the highlight when a touch scroll starts on the highlighted item** (browser; gap)
+7. `cbx-789` **keeps the highlight when the pointer moves straight onto content inside another item** (browser; gap)
+8. `cbx-790` **clears the highlight when the pointer leaves an item to outside the document** (browser; gap)
+   Ours keeps the active option when the pointer leaves it.
+9. `cbx-791` **does not activate a disabled item** (browser; gap)
+10. `cbx-792` **ignores right clicks on the trigger and on items** (browser; gap)
+11. `cbx-793` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; gap)
+12. `cbx-794` **does not scroll the list when hovering a partially visible item at either edge** (browser; gap)
+
+### opening
+
+1. `cbx-795` **starts without a highlight after a pointer opening** (browser; gap)
+2. `cbx-796` **opens on the first item with ArrowDown** (browser; gap)
+3. `cbx-797` **opens on the last item with ArrowUp** (browser; gap)
+4. `cbx-798` **scrolls the last item into view when opening with ArrowUp** (browser; gap)
+5. `cbx-799` **opens past a disabled first item** (browser; gap)
+6. `cbx-800` **opens with %s without activating an item** (browser; not applicable)
+   Not applicable: the combobox calls the suite with `enterSpaceOpen: false`.
+7. `cbx-801` **starts fresh when reopened after Escape** (browser; gap)
+8. `cbx-802` **opens on the selected item with %s** (browser; gap)
+9. `cbx-803` **marks only the selected item as selected** (browser; gap)
+10. `cbx-804` **reveals and highlights the selected item when opening** (browser; gap)
+
+### keyboard
+
+1. `cbx-805` **moves the highlight one item at a time with the arrow keys** (browser; gap)
+2. `cbx-806` **moves focus along with the highlight** (browser; gap)
+   Focus stays on the input; the active option is named by `aria-activedescendant`, as Base UI does here.
+3. `cbx-807` **activates the highlighted item once with %s** (browser; gap)
+4. `cbx-808` **does not submit a surrounding form** (browser; gap)
+5. `cbx-809` **stops on a disabled item while navigating** (browser; gap)
+6. `cbx-810` **moves the highlight to the last and first items with End and Home** (browser; not applicable)
+   Not applicable: the combobox calls the suite with `homeEnd: false`: Home and End belong to the caret.
+7. `cbx-811` **scrolls the last and first items into view with End and Home** (browser; not applicable)
+   Not applicable: the combobox calls the suite with `homeEnd: false`: Home and End belong to the caret.
+8. `cbx-812` **moves to disabled ends with End and Home** (browser; not applicable)
+   Not applicable: the combobox calls the suite with `homeEnd: false`: Home and End belong to the caret.
+9. `cbx-813` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; gap)
+10. `cbx-814` **reveals an item reached by typing its label** (browser; not applicable)
+    Not applicable: the combobox calls the suite with `typeahead: false`: typing goes into the input.
+11. `cbx-815` **starts a new typeahead search after a pause** (browser; not applicable)
+    Not applicable: the combobox calls the suite with `typeahead: false`: typing goes into the input.
+12. `cbx-816` **prevents the default scrolling of navigation keys** (browser; gap)
+
+### list boundaries
+
+1. `cbx-817` **leaves the list past the first item** (browser; gap)
+   Ours wraps from the last option to the first (`withWrap()`).
+2. `cbx-818` **leaves the list past the last item** (browser; gap)
+   Ours wraps from the last option to the first (`withWrap()`).
+3. `cbx-819` **scrolls the first item into view when wrapping past the last item** (browser; not applicable)
+   Not applicable: the suite runs this only for a list that wraps; Base UI's combobox leaves the list at the ends.
+4. `cbx-820` **keeps a single item reachable** (browser; gap)
+5. `cbx-821` **opens and handles keys without losing focus when the list is empty** (browser; gap)
+6. `cbx-822` **does not activate anything when every item is disabled** (browser; gap)
+
+### dismissal
+
+1. `cbx-823` **closes on Escape without committing, and keeps focus on the trigger** (browser; gap)
+2. `cbx-824` **closes on Tab without committing, and moves focus past the trigger** (browser; gap)
+3. `cbx-825` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser; gap)
+4. `cbx-826` **closes on an outside press without committing** (browser; covered)
+   e2e manual: "clicking outside should close the content". The test checks that the list closes; it does not check the value.
+5. `cbx-827` **closes on a real outside click that reaches the page underneath** (browser; gap)
+6. `cbx-828` **closes when the trigger is clicked again** (browser; not applicable)
+   Not applicable: the combobox calls the suite with `triggerClickCloses: false`: a press on the input keeps the list open.
+7. `cbx-829` **closes only itself on Escape inside a dialog** (browser; gap)
+
+## Shared suites: hiddenInputTypeTests and hiddenInputSizeTests
+
+Called from ComboboxRoot.test.tsx.
+
+1. `cbx-830` **is hidden when the control takes no part in a form** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `cbx-831` **is a text input when $name is set** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `cbx-832` **is a text input inside Field.Root** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+4. `cbx-833` **stays focusable through inputRef** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+5. `cbx-834` **grows from zero size to an on-screen 1px box when reported invalid** (browser; missing feature)
+   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+
+## Shared suite: positionerConformanceTests
+
+Called from ComboboxPositioner.test.tsx with `stableState: false` and no Viewport.
+
+### prop: $prop
+
+1. `cbx-835` **offsets the positioner when a number is specified** (browser; gap)
+   Ours takes `sideOffset` on the popover.
+2. `cbx-836` **offsets the positioner when a function is specified** (browser; missing feature)
+   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
+3. `cbx-837` **reads $description inside the function** (browser; missing feature)
+   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
+
+4. `cbx-838` **rests exactly at collisionPadding from the colliding edge** (browser; missing feature)
+   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
+5. `cbx-839` **places the popup on the default side when it fits** (browser; gap)
+
+### prop: collisionAvoidance
+
+1. `cbx-840` **uses the dropdown default when the prop is not set** (browser; missing feature)
+   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
+2. `cbx-841` **uses the prop over the default** (browser; missing feature)
+   The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
+
+3. `cbx-842` **passes the same state object while nothing it holds changes** (browser; not applicable)
+   Not applicable: the combobox calls the suite with `stableState: false`, which skips it.
+4. `cbx-843` **uses transform positioning without Viewport** (browser; not applicable)
+   Not applicable: positioning is the CDK overlay's, which writes its own styles.
+5. `cbx-844` **uses top/left positioning with Viewport** (browser; not applicable)
+   Not applicable: the suite runs this only with a Viewport part; the combobox has none.
+6. `cbx-845` **updates positioning when Viewport mounts and unmounts** (browser; not applicable)
+   Not applicable: the suite runs this only with a Viewport part; the combobox has none.
+
+# ng-primitives combobox tests
+
+ng-primitives' combobox can work without an input, can hold a list part beside other content in its dropdown, and supports virtual scrolling; ours has none of these.
+
+## combobox-list.test.ts
+
+1. `ngcbx-1` **should make the list the listbox and leave the dropdown without a role** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+2. `ngcbx-2` **should put aria-multiselectable on the list rather than the dropdown** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+3. `ngcbx-3` **should keep the other dropdown content outside the listbox** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+4. `ngcbx-4` **should point the input and the button aria-controls at the list** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+5. `ngcbx-5` **should navigate and select options inside the list with the keyboard** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+6. `ngcbx-6` **should leave the dropdown as the listbox when there is no list** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+7. `ngcbx-7` **should make the dropdown the listbox again when the list is removed** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+8. `ngcbx-8` **should keep the list registered when an earlier list is removed** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+9. `ngcbx-9` **should fall back to the remaining list when the list created last is removed** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+10. `ngcbx-10` **should keep the dropdown without a role while the mounted list is empty** (browser; missing feature)
+    No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+
+### a mouse press in a dropdown with a list
+
+1. `ngcbx-11` **should keep focus on the input and the keys working after a press on a group label inside the list** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+2. `ngcbx-12` **should keep focus on the input and the keys working after a press on text beside the list** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+3. `ngcbx-13` **should keep focus on the input after a press on text inside an element with a tabindex of -1** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+4. `ngcbx-14` **should keep focus on the input after a press on a control whose role is the first token of its role attribute: %s** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+5. `ngcbx-15` **should keep focus on the input and the keys working after a press on a control with a tabindex of -1 inside a focusable region: %s** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+6. `ngcbx-16` **should click a button beside the list and keep focus on the input** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+7. `ngcbx-17` **should let a pressed text field in the dropdown take focus and stay open** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+
+### a mouse press in a dropdown without a list
+
+1. `ngcbx-18` **should keep focus on the input when a button in the dropdown is pressed** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+
+### content beside the list, in a dropdown rendered inside the combobox
+
+1. `ngcbx-19` **should leave Enter to a button in the dropdown** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+2. `ngcbx-20` **should not move the active option on an arrow key pressed on a button in the dropdown** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+3. `ngcbx-21` **should close the dropdown on Escape pressed on a button in the dropdown** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+4. `ngcbx-22` **should move focus from the input to a button in the dropdown on Tab and stay open** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+5. `ngcbx-23` **should skip a list that scrolls on Tab from the input** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+6. `ngcbx-24` **should keep focus on the input and the keys working after a press on the list beside its options** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+7. `ngcbx-25` **should leave Enter to a button in the dropdown when the combobox sits inside an option of another widget** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+8. `ngcbx-26` **should leave the keys of an option of another widget in the dropdown alone** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+
+### controls in a dropdown rendered inside a combobox without an input
+
+1. `ngcbx-27` **should navigate and select options inside the list from a text field** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+2. `ngcbx-28` **should move the active option back on ArrowUp from a text field** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+3. `ngcbx-29` **should close the dropdown on Escape from a text field** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+4. `ngcbx-30` **should leave %s to a text field** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+5. `ngcbx-31` **should select the active option on Enter from a text field that prevents it** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+6. `ngcbx-32` **should move the active option on ArrowDown from a text field with the role "%s"** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+7. `ngcbx-33` **should step a spin button on ArrowDown and not move the active option** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+8. `ngcbx-34` **should leave Enter to a spin button and not select the active option** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+9. `ngcbx-35` **should type a space into a text field and stay open** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+10. `ngcbx-36` **should leave Home and End to the caret of a text field** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+11. `ngcbx-37` **should leave the keys of %s alone (%s, %s)** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+12. `ngcbx-38` **should leave the keys of a field inside a web component alone** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+13. `ngcbx-39` **should let a pressed field inside a web component take focus** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+14. `ngcbx-40` **should let a pressed select take focus** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+15. `ngcbx-41` **should let editable content take focus when a child of it is pressed** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+16. `ngcbx-42` **should let a custom widget take focus when a child of it is pressed** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+17. `ngcbx-43` **should let a pressed link take focus** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+18. `ngcbx-44` **should let a pressed video with controls take focus** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+19. `ngcbx-45` **should move a range slider on a press** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+
+### a dropdown rendered inside the combobox without a list
+
+1. `ngcbx-46` **should navigate and select options from a field in the dropdown** (browser; missing feature)
+   No separate list part in a dropdown with other content: `brnComboboxList` is always the listbox.
+
+## combobox-component.test.ts
+
+1. `ngcbx-47` **renders the input with role combobox** (browser; gap)
+2. `ngcbx-48` **opens the dropdown when the toggle button is clicked** (browser; gap)
+3. `ngcbx-49` **selects an option on click and closes the dropdown** (browser; gap)
+4. `ngcbx-50` **filters the visible options as the user types** (browser; gap)
+5. `ngcbx-51` **shows the empty message when no options match the filter** (browser; gap)
+6. `ngcbx-52` **supports keyboard selection with arrow keys and Enter** (browser; gap)
+7. `ngcbx-53` **does not open the dropdown when disabled** (browser; gap)
+8. `ngcbx-54` **renders the placeholder on the input** (browser; gap)
+
+## combobox-composition.test.ts
+
+1. `ngcbx-55` **forwards aliased inputs and outputs for selection and open state** (browser; not applicable)
+   Not applicable: ng-primitives' reusable component re-exports its inputs under other names; spartan's helm parts pass inputs through `hostDirectives`.
+2. `ngcbx-56` **marks an option selected when the value is an equal but distinct object** (browser; gap)
+3. `ngcbx-57` **deselects by comparator in multiple mode** (browser; gap)
+4. `ngcbx-58` **does not select or emit activated when a disabled option is clicked** (browser; missing feature)
+   No `activated` output.
+5. `ngcbx-59` **skips disabled options during keyboard navigation** (browser; gap)
+6. `ngcbx-60` **opens, closes and toggles the dropdown, emitting openChange each time** (browser; gap)
+   Ours reports it through `stateChanged` on the popover.
+7. `ngcbx-61` **exposes the active option through activeDescendantManager index, id and reset** (browser; missing feature)
+   No public active-descendant manager on the combobox state.
+8. `ngcbx-62` **selects the programmatically activated option on Enter** (browser; gap)
+9. `ngcbx-63` **ignores pointerenter shortly after a keyboard-origin activation** (browser; gap)
+10. `ngcbx-64` **activates on pointerenter and clears the active option on pointerleave** (browser; gap)
+    Ours keeps the active option when the pointer leaves it.
+11. `ngcbx-65` **exposes width, available height and transform origin as CSS variables** (browser; missing feature)
+    Only `--brn-combobox-width` is set; no available height or transform origin variables.
+12. `ngcbx-66` **places the dropdown above the combobox for a top placement** (browser; not applicable)
+    Not applicable: the placement is the CDK overlay's.
+13. `ngcbx-67` **keeps the root and the button out of the tab order when an input is present** (browser; gap)
+14. `ngcbx-68` **focuses the input after the button toggles the dropdown** (browser; gap)
+15. `ngcbx-69` **selects the whole input text on programmatic focus but not on pointer focus** (browser; missing feature)
+    Reading: nothing selects the input text on focus.
+16. `ngcbx-70` **opens the dropdown on Backspace when the input has text** (browser; gap)
+    Reading: Backspace does not open the list unless the text changes.
+17. `ngcbx-71` **supports arrow navigation and Enter selection on a readonly input** (browser; missing feature)
+    No `readOnly` input.
+18. `ngcbx-72` **stays open when focus moves from the input into the dropdown** (browser; gap)
+19. `ngcbx-73` **closes when focus leaves the input for an element outside the combobox** (browser; gap)
+
+## combobox-dropdown-press.test.ts
+
+1. `ngcbx-74` **stays open and keeps focus on the input when non-focusable content is pressed** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+2. `ngcbx-75` **stays open when the press lands between two buttons** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+3. `ngcbx-76` **runs a button and stays open, with focus still on the input** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+4. `ngcbx-77` **keeps focus on the input when an option is pressed** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+5. `ngcbx-78` **toggles a checkbox and stays open, with focus still on the input** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+6. `ngcbx-79` **lets a text field inside the dropdown take focus** (browser; gap)
+   Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+7. `ngcbx-80` **stays open when the dropdown is rendered inside the combobox** (browser; missing feature)
+   No container input: the content always moves to the CDK overlay container.
+8. `ngcbx-81` **leaves the keys of a text field to the field when rendered inside the combobox** (browser; missing feature)
+   No container input: the content always moves to the CDK overlay container.
+9. `ngcbx-82` **stays open and keeps focus on the combobox without an input** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+10. `ngcbx-83` **still closes on an outside click** (browser; gap)
+    Reading: nothing hands keys or focus to other controls in the content; the input keeps the keys.
+
+## combobox-forms.test.ts
+
+1. `ngcbx-84` **reflects the initial [(ngModel)] value** (browser; gap)
+2. `ngcbx-85` **binds with [(ngModel)] two-way on selection** (browser; gap)
+3. `ngcbx-86` **reflects the initial form control value** (browser; gap)
+4. `ngcbx-87` **updates the form control on selection and the DOM on setValue** (browser; gap)
+5. `ngcbx-88` **reflects the disabled state from the form control** (browser; gap)
+6. `ngcbx-89` **marks the control as touched on blur** (browser; gap)
+   Ours marks the control touched when focus leaves the combobox and its content.
+7. `ngcbx-90` **clears the value when the control is reset** (browser; gap)
+8. `ngcbx-91` **clears the form control when the input is emptied then closed** (browser; gap)
+9. `ngcbx-92` **does not mark the control dirty when opened and closed without a change** (browser; gap)
+10. `ngcbx-93` **does not loop writeValue back through onChange (regression)** (browser; gap)
+
+## combobox-primitive.test.ts
+
+### roles & attributes
+
+1. `ngcbx-94` **should initialize correctly** (browser; gap)
+2. `ngcbx-95` **should have appropriate ARIA attributes on the input** (browser; gap)
+3. `ngcbx-96` **should render the dropdown with role="listbox"** (browser; gap)
+4. `ngcbx-97` **should set aria-multiselectable="false" on the dropdown in single selection mode** (browser; missing feature)
+   The list sets no `aria-multiselectable`.
+5. `ngcbx-98` **should render options with role="option"** (browser; gap)
+6. `ngcbx-99` **should set aria-selected on the selected option** (browser; gap)
+
+### open / close
+
+1. `ngcbx-100` **should open the dropdown when button is clicked** (browser; gap)
+2. `ngcbx-101` **should emit open/close events** (browser; gap)
+3. `ngcbx-102` **should close dropdown when clicking outside** (browser; covered)
+   e2e manual: "clicking outside should close the content".
+4. `ngcbx-103` **should close dropdown when pressing Escape key** (browser; gap)
+
+### open / close › reopening while the dropdown is closing
+
+1. `ngcbx-104` **should stay open when an openChange(false) handler reopens it** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+2. `ngcbx-105` **should open without waiting a microtask once the exit animation has ended** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+3. `ngcbx-106` **should reopen the dropdown when a character is typed during the exit animation** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+4. `ngcbx-107` **should reopen the dropdown when ArrowDown is pressed during the exit animation** (browser; gap)
+   Ours has no close animation of its own; the CDK overlay detaches at once.
+
+### selection
+
+1. `ngcbx-108` **should select an option when clicked** (browser; gap)
+2. `ngcbx-109` **should apply active state to the currently selected option** (browser; gap)
+
+### filtering
+
+1. `ngcbx-110` **should filter options based on input** (browser; covered)
+   e2e: "should open the framework dropdown, type "Vue", and ensure "Angular" is hidden".
+2. `ngcbx-111` **should allow typing and filtering in the input** (browser; gap)
+3. `ngcbx-112` **should display "No options found" when filter has no matches** (browser; gap)
+4. `ngcbx-113` **should validate aria-activedescendant when the active option is filtered out while open** (browser; gap)
+5. `ngcbx-114` **should clear aria-activedescendant when filtering to no options while open** (browser; gap)
+6. `ngcbx-115` **should not validate changed options while closed** (browser; gap)
+
+### keyboard navigation
+
+1. `ngcbx-116` **should support keyboard navigation** (browser; gap)
+2. `ngcbx-117` **should navigate options with keyboard up/down and select with Enter** (browser; gap)
+3. `ngcbx-118` **should wrap keyboard navigation when reaching end of options** (browser; gap)
+4. `ngcbx-119` **should allow caret navigation with Home and End keys when dropdown is closed** (browser; gap)
+   Ours moves the active option on Home and End (`withHomeAndEnd()`), so the caret does not move.
+
+### keyboard focus ring
+
+1. `ngcbx-120` **should set data-focus-visible on the option the keyboard makes active** (browser; missing feature)
+   No `data-focus-visible` on options.
+2. `ngcbx-121` **should clear data-focus-visible when the pointer makes another option active** (browser; missing feature)
+   No `data-focus-visible` on options.
+3. `ngcbx-122` **should set data-focus-visible again on a keyboard move after the pointer** (browser; missing feature)
+   No `data-focus-visible` on options.
+
+### disabled
+
+1. `ngcbx-123` **should respect disabled state** (browser; gap)
+
+2. `ngcbx-124` **should set aria-multiselectable="true" on the dropdown** (browser; missing feature)
+   The list sets no `aria-multiselectable`.
+3. `ngcbx-125` **should allow multiple selections** (browser; gap)
+4. `ngcbx-126` **should toggle selections when clicking on already selected options** (browser; gap)
+5. `ngcbx-127` **should support keyboard navigation with multi-select** (browser; gap)
+6. `ngcbx-128` **should close multi-select dropdown with Escape key** (browser; gap)
+7. `ngcbx-129` **should deselect an already selected option when pressing Enter key** (browser; gap)
+8. `ngcbx-130` **should render custom content inside option** (browser; gap)
+9. `ngcbx-131` **should not throw when text in entered that does not match any options and committed with enter** (browser; gap)
+10. `ngcbx-132` **should not throw when a synthetic keydown omits key (browser autofill)** (browser; gap)
+11. `ngcbx-133` **should render the dropdown in a portal outside the component** (browser; gap)
+12. `ngcbx-134` **should display "Select All" option** (browser; missing feature)
+    No "select all" option.
+13. `ngcbx-135` **should select all options when "Select All" is clicked** (browser; missing feature)
+    No "select all" option.
+14. `ngcbx-136` **should deselect all options when "Select All" is clicked while all are selected** (browser; missing feature)
+    No "select all" option.
+15. `ngcbx-137` **should show "Select All" as selected when all individual options are selected** (browser; missing feature)
+    No "select all" option.
+16. `ngcbx-138` **should not show "Select All" as selected when only some options are selected** (browser; missing feature)
+    No "select all" option.
+17. `ngcbx-139` **should work with keyboard navigation** (browser; missing feature)
+    No "select all" option.
+18. `ngcbx-140` **should handle filtering correctly with "Select All"** (browser; missing feature)
+    No "select all" option.
+19. `ngcbx-141` **should not allow "Select All" in single selection mode** (browser; missing feature)
+    No "select all" option.
+20. `ngcbx-142` **should handle empty options list gracefully** (browser; missing feature)
+    No "select all" option.
+
+### Virtual Scrolling Integration
+
+1. `ngcbx-143` **should use allOptions for active descendant count instead of DOM options** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+2. `ngcbx-144` **should call custom scroll function when opening dropdown with selected item** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+3. `ngcbx-145` **should handle keyboard navigation with virtual indices** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+4. `ngcbx-146` **should select options by index when virtual scrolling is used** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+5. `ngcbx-147` **should support option selection with Enter key using virtual indices** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+6. `ngcbx-148` **should maintain virtual scroll position when filtering** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+7. `ngcbx-149` **should handle pointer events correctly with virtual indices** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+8. `ngcbx-150` **should find selected option from allOptions when opening dropdown** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+
+### Virtual Scrolling with Multiple Selection
+
+1. `ngcbx-151` **should support multiple selection with virtual scrolling** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+2. `ngcbx-152` **should toggle virtual options in multi-select mode** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+3. `ngcbx-153` **should show selected state for virtual options** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+
+### Custom Scroll Function Integration
+
+1. `ngcbx-154` **should call custom scroll function during keyboard navigation** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+2. `ngcbx-155` **should not call default scrollIntoView when custom scroll function is provided** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+3. `ngcbx-156` **should handle Home and End keys with virtual scrolling** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+
+### Edge Cases and Error Handling
+
+1. `ngcbx-157` **should handle empty allOptions gracefully** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+2. `ngcbx-158` **should fall back to DOM options when allOptions is not provided** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+3. `ngcbx-159` **should handle mismatched allOptions and rendered options** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+4. `ngcbx-160` **should handle selection state correctly with virtual options** (browser; missing feature)
+   No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+
+5. `ngcbx-161` **should have proper tabindex when no input is present** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+6. `ngcbx-162` **should focus combobox element when focus() is called without input** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+7. `ngcbx-163` **should handle keyboard navigation without input** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+8. `ngcbx-164` **should open dropdown with arrow up and select last item** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+9. `ngcbx-165` **should navigate to first item with Home key** (browser; missing feature)
+   No combobox without an input: in popup mode the input sits in the content and the button opens it.
+10. `ngcbx-166` **should navigate to last item with End key** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+11. `ngcbx-167` **should close dropdown with Escape key** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+12. `ngcbx-168` **should handle blur events correctly without input** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+13. `ngcbx-169` **should not close dropdown when focus moves to button** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+14. `ngcbx-170` **should have tabindex -1 when disabled** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+15. `ngcbx-171` **should open the dropdown when pressing Space on focused combobox without input** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+16. `ngcbx-172` **should emit activated when option with value is clicked** (browser; missing feature)
+    No `activated` output.
+17. `ngcbx-173` **should emit activated when option without value is clicked** (browser; missing feature)
+    No `activated` output.
+18. `ngcbx-174` **should emit activated when Enter is pressed on option with value** (browser; missing feature)
+    No `activated` output.
+19. `ngcbx-175` **should emit activated when Enter is pressed on option without value** (browser; missing feature)
+    No `activated` output.
+20. `ngcbx-176` **should emit activated for each click on the same option** (browser; missing feature)
+    No `activated` output.
+21. `ngcbx-177` **should emit when clicking outside** (browser; gap)
+22. `ngcbx-178` **should emit when pressing Escape key** (browser; gap)
+23. `ngcbx-179` **should emit on outside click after selecting an option in multi-select** (browser; gap)
+24. `ngcbx-180` **should emit on Escape key after selecting an option in multi-select** (browser; gap)
+25. `ngcbx-181` **should emit openChange false when destroyed while open** (browser; gap)
+26. `ngcbx-182` **should not emit when destroyed when already closed** (browser; gap)
+27. `ngcbx-183` **should not yank focus from the combobox input inside the dialog's dropdown** (browser; gap)
+28. `ngcbx-184` **should let the user type into the combobox input inside the dialog** (browser; gap)
+29. `ngcbx-185` **should apply data-invalid to the combobox when the form control is invalid** (browser; covered)
+    brain input: "sets only data-invalid while the error state matcher does not report the error". The brain test drives the part against a stubbed combobox.
+30. `ngcbx-186` **should apply data-invalid to the combobox without an input when the form control is invalid** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+31. `ngcbx-187` **should apply data-valid to the combobox without an input when the form control is valid** (browser; missing feature)
+    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+32. `ngcbx-188` **should render dropdown into updated container when [ngpComboboxDropdownContainer] changes between opens** (browser; missing feature)
+    No container input: the content always moves to the CDK overlay container.
+33. `ngcbx-189` **ArrowUp opens dropdown and activates last option (input)** (browser; gap)
+    Reading: ours opens on ArrowUp and makes no option active until the next key.
+34. `ngcbx-190` **ArrowUp opens dropdown and preserves selected option (input)** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+35. `ngcbx-191` **ArrowUp scrolls last option into view** (browser; gap)
+    Reading: ours opens on ArrowUp and makes no option active until the next key.
+36. `ngcbx-192` **ArrowUp scrolls last option into view only once** (browser; gap)
+    Reading: ours opens on ArrowUp and makes no option active until the next key.
+37. `ngcbx-193` **Preselected option scrolls into view only once** (browser; gap)
+    Reading: ours does not make the selected option active when the list opens.
+38. `ngcbx-194` **ArrowUp on empty dropdown does not scroll or activate** (browser; gap)
+39. `ngcbx-195` **ArrowUp on all-disabled options does not scroll or activate** (browser; gap)
+40. `ngcbx-196` **Virtual scrolling with TanStack Virtualizer (@tanstack/angular-virtual)** (browser; missing feature)
+    No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+41. `ngcbx-197` **Virtual scrolling with 100,000 items activates the last option and scrolls correctly** (browser; missing feature)
+    No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
+
+## combobox-signal-forms.test.ts
+
+1. `ngcbx-198` **reflects the initial field value** (browser; gap)
+2. `ngcbx-199` **updates the model on selection and the DOM on a model change** (browser; gap)
+3. `ngcbx-200` **reflects the disabled state from the field** (browser; gap)
+4. `ngcbx-201` **marks the field as touched on blur** (browser; gap)
+   Ours marks the control touched when focus leaves the combobox and its content.
+5. `ngcbx-202` **clears the value when the model is cleared** (browser; gap)
+6. `ngcbx-203` **clears the model when the input is emptied then closed** (browser; gap)
+7. `ngcbx-204` **reports validation errors from the field** (browser; gap)
+
+# Our own Angular cases
+
+## Angular forms and the input
+
+1. `cbng-1` **writes a value from the form control to the input as its label** (browser; gap)
+2. `cbng-2` **reports a selection to the form control** (browser; gap)
+3. `cbng-3` **takes the disabled state from the form control** (browser; gap)
+4. `cbng-4` **reflects the state of the form control in data attributes and aria-invalid on the input** (browser; covered)
+   brain input: "sets aria-invalid once the error state matcher reports the error". brain input: "omits aria-invalid and data-invalid when the control is valid". brain input: "sets data-matches-spartan-invalid when spartanInvalid is true". brain input: "omits data-matches-spartan-invalid when spartanInvalid is false". brain input: "omits data-touched when the control is not touched". brain input: "omits data-dirty when the control is not dirty". brain input: "omits all form-state attributes when controlState is null". The brain test drives the part against a stubbed combobox.
+5. `cbng-5` **reflects the state of the form control on the chip input** (browser; covered)
+   brain chip input: "sets only data-invalid while the error state matcher does not report the error". brain chip input: "sets aria-invalid once the error state matcher reports the error". brain chip input: "omits aria-invalid and data-invalid when the control is valid". brain chip input: "sets data-matches-spartan-invalid when spartanInvalid is true". brain chip input: "sets data-touched and data-dirty when the control is touched/dirty". The brain test drives the part against a stubbed combobox.
+6. `cbng-6` **announces aria-invalid once the error state matcher reports the error** (browser; covered)
+   helm aria-invalid: "is not announced while the error state matcher does not report the error". helm aria-invalid: "is announced once the error state matcher reports the error". helm form: "sets aria-invalid on the input when form is invalid and touched".
+7. `cbng-7` **lets the consumer set aria-invalid, and an explicit false wins over the error state matcher** (browser; covered)
+   helm aria-invalid: "can be set by the consumer". helm aria-invalid: "keeps an explicit false from the consumer over the error state matcher".
+8. `cbng-8` **suppresses the form-state attributes on an input inside the content** (browser; covered)
+   brain input: "does not set data-matches-spartan-invalid even when spartanInvalid is true". brain input: "does not set data-touched even when the control is touched". brain input: "does not set data-dirty even when the control is dirty". The brain test drives the part against a stubbed combobox.
+9. `cbng-9` **adds the description and error ids of its field to aria-describedby** (browser; covered)
+   helm form: "renders description/error ids on the input".
+10. `cbng-10` **shows the label of a falsy value such as 0 or false, and none for null or undefined** (browser; covered)
+    brain input: "displays the label of a string value". brain input: "displays the label of a numeric value (including 0)". brain input: "displays the label of a boolean false value". brain input: "does not display a label for null value". brain input: "does not display a label for undefined value". The brain test drives the part against a stubbed combobox.
+11. `cbng-11` **does not reopen the list on the Enter that selects an item and closes it** (browser; covered)
+    brain input: "does not re-open the popover on the Enter that selects and closes an item". The brain test drives the part against a stubbed combobox.
+12. `cbng-12` **leaves Escape to outer handlers when there is nothing to clear** (browser; covered)
+    brain input: "leaves Escape to outer handlers when there is nothing to clear". The brain test drives the part against a stubbed combobox.
+13. `cbng-13` **does not commit a disabled active option on Enter** (browser; covered)
+    helm disabled: "does not commit a disabled active option on Enter".
+14. `cbng-14` **does not toggle a disabled active option on Enter when multiple** (browser; covered)
+    helm disabled: "does not toggle a disabled active option on Enter when multiple".
+15. `cbng-15` **toggles the content from a button trigger and only opens it from the input** (browser; covered)
+    brain popover trigger: "only opens the overlay on click when closeOnTriggerClick is false (input trigger)". brain popover trigger: "keeps the behavior in sync with the closeOnTriggerClick input". e2e: "clicking the input while open keeps it open (closeOnTriggerClick is false)".
+16. `cbng-16` **does nothing on a press while disabled** (browser; gap)
+17. `cbng-17` **renders on the server without touching the DOM** (server; gap)
+    Reading: the item scrolls itself into view only in a browser (`isPlatformBrowser`).
+18. `cbng-18` **opens the list on Enter while it is collapsed** (browser; covered)
+    brain input: "opens a collapsed combobox on Enter". The brain test drives the part against a stubbed combobox.
+19. `cbng-19` **closes on Tab without selecting, and keeps focus in an input inside the content** (browser; covered)
+    brain input: "closes without selecting and prevents default on Tab in popup mode". The brain test drives the part against a stubbed combobox.
+20. `cbng-20` **omits aria-controls and aria-activedescendant while collapsed** (browser; covered)
+    brain chip input: "omits aria-controls while collapsed". brain chip input: "omits aria-activedescendant while collapsed". The brain test drives the part against a stubbed combobox.
+21. `cbng-21` **names the active option with aria-activedescendant and follows the highlight** (browser; covered)
+    brain chip input: "exposes the active option via aria-activedescendant while expanded". brain chip input: "updates aria-activedescendant as the highlight moves". helm multiple: "links the chip input to the listbox and exposes the active option". helm multiple: "updates aria-activedescendant as the highlight moves".

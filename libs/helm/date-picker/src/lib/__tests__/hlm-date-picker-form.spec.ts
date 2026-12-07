@@ -59,7 +59,7 @@ describe('HlmDatePicker form integration', () => {
 		fixture.detectChanges();
 	});
 
-	it('propagates description/error ids to the date picker', () => {
+	it('propagates description/error ids to the date picker [ng-dp-16]', () => {
 		const host = fixture.componentInstance as HlmDatePickerHost;
 		host.form.markAllAsTouched();
 		host.form.get('date')?.updateValueAndValidity();
@@ -78,7 +78,7 @@ describe('HlmDatePicker form integration', () => {
 		expect(describedBy.split(' ')).toContain(error!.id);
 	});
 
-	it('does not mark the calendar month/year selects as invalid when the date picker is invalid', async () => {
+	it('does not mark the calendar month/year selects as invalid when the date picker is invalid [ng-dp-17]', async () => {
 		const dropdownFixture = TestBed.createComponent(HlmDatePickerDropdownHost);
 		dropdownFixture.detectChanges();
 		await dropdownFixture.whenStable();
@@ -107,7 +107,7 @@ describe('HlmDatePicker form integration', () => {
 		}
 	});
 
-	it('marks the field host as invalid when the trigger is opened then closed', async () => {
+	it('marks the field host as invalid when the trigger is opened then closed [ng-dp-18]', async () => {
 		fixture.detectChanges();
 		await fixture.whenStable();
 

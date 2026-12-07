@@ -17,7 +17,7 @@ test.describe('command', () => {
 			await gotoStory(page, 'command--dynamic-options');
 		});
 
-		test('should show items based on input value without error.', async ({ page }) => {
+		test('should show items based on input value without error. [cmd-14, cmd-15]', async ({ page }) => {
 			await checkA11y(page, STORY_ROOT, {
 				rules: {
 					'page-has-heading-one': { enabled: false },

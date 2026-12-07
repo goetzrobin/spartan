@@ -76,17 +76,17 @@ describe('BrnCollapsibleComponent', () => {
 		await validateAttributes({ root, trigger, content, id });
 	};
 
-	it('not given id on content should create id and set it to aria-described. by default collapsible is closed', async () => {
+	it('not given id on content should create id and set it to aria-described. by default collapsible is closed [col-37, ngcol-1, ngcol-6]', async () => {
 		await setup();
 		await validateClosed();
 	});
 
-	it('given id on content should use id and set it to aria-described. by default collapsible is closed', async () => {
+	it('given id on content should use id and set it to aria-described. by default collapsible is closed [col-38]', async () => {
 		await setup('hello-world');
 		await validateClosed('hello-world');
 	});
 
-	it('mouse click on element toggles collapsible', async () => {
+	it('mouse click on element toggles collapsible [col-3, col-37, col-48, ngcol-7, ngcol-8, ngcol-25]', async () => {
 		const { user, container, triggerElement } = await setup();
 		await validateClosed();
 		await user.click(triggerElement);
@@ -97,7 +97,7 @@ describe('BrnCollapsibleComponent', () => {
 		await validateClosed();
 	});
 
-	it('focus with tab and enter toggles collapsible', async () => {
+	it('focus with tab and enter toggles collapsible [col-51, ngcol-9]', async () => {
 		const { user, container } = await setup();
 		await validateClosed();
 		await user.keyboard('[Tab][Enter]');
@@ -111,7 +111,7 @@ describe('BrnCollapsibleComponent', () => {
 		await validateOpen();
 	});
 
-	it('focus with tab and space toggles collapsible', async () => {
+	it('focus with tab and space toggles collapsible [col-51, ngcol-10]', async () => {
 		const { user, container } = await setup();
 		await validateClosed();
 		await user.keyboard('[Tab][Space]');
@@ -125,7 +125,7 @@ describe('BrnCollapsibleComponent', () => {
 		await validateOpen();
 	});
 
-	it('disabled adds correct aria attributes and prevents toggle', async () => {
+	it('disabled adds correct aria attributes and prevents toggle [col-40, col-41, col-50, col-54, ngcol-11]', async () => {
 		const { user, container, triggerElement } = await setup(undefined, true);
 		const root = await screen.findByTestId('root');
 

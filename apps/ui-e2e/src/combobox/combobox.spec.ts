@@ -6,7 +6,7 @@ test.describe('combobox--default', () => {
 			await gotoStory(page, 'combobox--default');
 		});
 
-		test('click on combobox should open, click on Angular option should closed', async ({ page }) => {
+		test('click on combobox should open, click on Angular option should closed [cbx-144]', async ({ page }) => {
 			await expect(page.locator('input[placeholder="Select framework..."]')).toBeVisible();
 			await checkA11y(page, STORY_ROOT, {
 				rules: {
@@ -23,14 +23,16 @@ test.describe('combobox--default', () => {
 			await expect(byText(page, 'Angular')).toHaveCount(0);
 		});
 
-		test('should open the framework dropdown, type "Vue", and ensure "Angular" is hidden', async ({ page }) => {
+		test('should open the framework dropdown, type "Vue", and ensure "Angular" is hidden [ngcbx-110]', async ({
+			page,
+		}) => {
 			await expect(byText(page, /Angular/i)).toHaveCount(0);
 			await expect(page.locator('input[placeholder="Select framework..."]')).toBeVisible();
 			await page.getByRole('combobox').pressSequentially('Vue');
 			await expect(byText(page, 'Angular')).toBeHidden();
 		});
 
-		test('clicking the input while open keeps it open (closeOnTriggerClick is false)', async ({ page }) => {
+		test('clicking the input while open keeps it open (closeOnTriggerClick is false) [cbng-15]', async ({ page }) => {
 			await expect(page.locator('input[placeholder="Select framework..."]')).toBeVisible();
 			await page.locator('input[placeholder="Select framework..."]').click({ force: true });
 			await expect(byText(page, 'Angular')).toBeVisible();
@@ -60,7 +62,9 @@ test.describe('combobox--popup', () => {
 		await gotoStory(page, 'combobox--popup');
 	});
 
-	test('clicking the button trigger again should close the content (closeOnTriggerClick is true)', async ({ page }) => {
+	test('clicking the button trigger again should close the content (closeOnTriggerClick is true) [cbx-684]', async ({
+		page,
+	}) => {
 		await expect(byText(page, /Angular/i)).toHaveCount(0);
 		await page.locator('hlm-combobox-trigger button').click({ force: true });
 		await expect(byText(page, 'Angular')).toBeVisible();

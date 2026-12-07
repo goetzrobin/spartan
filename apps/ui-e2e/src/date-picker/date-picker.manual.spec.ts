@@ -43,7 +43,7 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-picker--default');
 		});
 
-		test('opens the calendar and selects a date', async ({ page }) => {
+		test('opens the calendar and selects a date [ng-dp-1]', async ({ page }) => {
 			await expect(page.locator('#date')).toHaveAttribute('data-placeholder');
 			await page.locator('#date').click();
 			await expect(page.locator('hlm-calendar')).not.toHaveCount(0);
@@ -59,7 +59,7 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-picker--preselected-end-of-month');
 		});
 
-		test('keeps the focused month when navigating to a shorter month via the dropdown', async ({ page }) => {
+		test('keeps the focused month when navigating to a shorter month via the dropdown [ng-dp-13]', async ({ page }) => {
 			await expect(page.locator('#date')).not.toHaveAttribute('data-placeholder');
 			await page.locator('#date').click();
 			await expect(page.locator('hlm-calendar')).not.toHaveCount(0);
@@ -81,7 +81,9 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-picker--preselected-with-min-date');
 		});
 
-		test('shows the picked month and focuses the min date instead of staying on the old month', async ({ page }) => {
+		test('shows the picked month and focuses the min date instead of staying on the old month [ng-dp-14]', async ({
+			page,
+		}) => {
 			await page.locator('#date').click();
 			await expect(page.locator('hlm-calendar')).not.toHaveCount(0);
 
@@ -108,21 +110,21 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-picker--input');
 		});
 
-		test('keeps the caret position while editing in the middle', async ({ page }) => {
+		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
 			await type(page, '15/06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('915/06/2024');
 			expect(await selectionStart(page)).toBe(1);
 		});
 
-		test('commits a typed date on blur and shows the display format', async ({ page }) => {
+		test('commits a typed date on blur and shows the display format [ng-dp-7]', async ({ page }) => {
 			await type(page, '15/06/2024');
 			await blurInput(page);
 			await expect(page.locator('#date-input')).toHaveValue('Sat Jun 15 2024');
 			await modelIsSet(page);
 		});
 
-		test('commits on Enter and keeps focus, then blur shows the display format', async ({ page }) => {
+		test('commits on Enter and keeps focus, then blur shows the display format [ng-dp-8]', async ({ page }) => {
 			await page.locator('#date-input').focus();
 			await page.locator('#date-input').press('ArrowDown');
 			await expect(page.locator('hlm-calendar')).not.toHaveCount(0);
@@ -135,7 +137,7 @@ test.describe('date picker', () => {
 			await modelIsSet(page);
 		});
 
-		test('keeps the value when blurring after Enter (regression)', async ({ page }) => {
+		test('keeps the value when blurring after Enter (regression) [ng-dp-9]', async ({ page }) => {
 			await type(page, '15/06/2024{enter}');
 			await expect(page.locator('#date-input')).toHaveValue('15/06/2024');
 			await blurInput(page);
@@ -143,7 +145,7 @@ test.describe('date picker', () => {
 			await modelIsSet(page);
 		});
 
-		test('clears the value with the clear button', async ({ page }) => {
+		test('clears the value with the clear button [ng-dp-10]', async ({ page }) => {
 			await type(page, '15/06/2024');
 			await blurInput(page);
 			await modelIsSet(page);
@@ -152,7 +154,7 @@ test.describe('date picker', () => {
 			await modelIsEmpty(page);
 		});
 
-		test('keeps invalid text but leaves the model empty', async ({ page }) => {
+		test('keeps invalid text but leaves the model empty [ng-dp-11]', async ({ page }) => {
 			await type(page, 'not a date');
 			await blurInput(page);
 			await expect(page.locator('#date-input')).toHaveValue('not a date');
@@ -165,7 +167,7 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-picker-multi--default');
 		});
 
-		test('opens the calendar and selects a date', async ({ page }) => {
+		test('opens the calendar and selects a date [ng-dp-2]', async ({ page }) => {
 			await page.locator('#date').click();
 			await expect(page.locator('hlm-calendar-multi')).not.toHaveCount(0);
 			await dayCell(page, '15').first().click();
@@ -178,21 +180,21 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-picker-multi--input');
 		});
 
-		test('keeps the caret position while editing in the middle', async ({ page }) => {
+		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
 			await type(page, '15/06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('915/06/2024');
 			expect(await selectionStart(page)).toBe(1);
 		});
 
-		test('commits typed dates on blur and shows the display format', async ({ page }) => {
+		test('commits typed dates on blur and shows the display format [ng-dp-7]', async ({ page }) => {
 			await type(page, '15/06/2024');
 			await blurInput(page);
 			await expect(page.locator('#date-input')).toHaveValue('Sat Jun 15 2024');
 			await modelIsSet(page);
 		});
 
-		test('keeps the value when blurring after Enter (regression)', async ({ page }) => {
+		test('keeps the value when blurring after Enter (regression) [ng-dp-9]', async ({ page }) => {
 			await type(page, '15/06/2024{enter}');
 			await expect(page.locator('#date-input')).toHaveValue('15/06/2024');
 			await blurInput(page);
@@ -200,7 +202,7 @@ test.describe('date picker', () => {
 			await modelIsSet(page);
 		});
 
-		test('keeps invalid text but leaves the model empty', async ({ page }) => {
+		test('keeps invalid text but leaves the model empty [ng-dp-11]', async ({ page }) => {
 			await type(page, 'not a date');
 			await blurInput(page);
 			await expect(page.locator('#date-input')).toHaveValue('not a date');
@@ -213,7 +215,7 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-range-picker--default');
 		});
 
-		test('opens the calendar and selects a range', async ({ page }) => {
+		test('opens the calendar and selects a range [ng-dp-3]', async ({ page }) => {
 			await page.locator('#date').click();
 			await expect(page.locator('hlm-calendar-range')).not.toHaveCount(0);
 
@@ -229,21 +231,21 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-range-picker--input');
 		});
 
-		test('keeps the caret position while editing in the middle', async ({ page }) => {
+		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
 			await type(page, '15/06/2024 - 20/06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('915/06/2024 - 20/06/2024');
 			expect(await selectionStart(page)).toBe(1);
 		});
 
-		test('commits a typed range on blur and shows the display format', async ({ page }) => {
+		test('commits a typed range on blur and shows the display format [ng-dp-7]', async ({ page }) => {
 			await type(page, '15/06/2024 - 20/06/2024');
 			await blurInput(page);
 			await expect(page.locator('#date-input')).toHaveValue('Sat Jun 15 2024 to Thu Jun 20 2024');
 			await modelIsSet(page);
 		});
 
-		test('keeps the value when blurring after Enter (regression)', async ({ page }) => {
+		test('keeps the value when blurring after Enter (regression) [ng-dp-9]', async ({ page }) => {
 			await type(page, '15/06/2024 - 20/06/2024{enter}');
 			await expect(page.locator('#date-input')).toHaveValue('15/06/2024 - 20/06/2024');
 			await blurInput(page);
@@ -251,7 +253,7 @@ test.describe('date picker', () => {
 			await modelIsSet(page);
 		});
 
-		test('keeps invalid text but leaves the model empty', async ({ page }) => {
+		test('keeps invalid text but leaves the model empty [ng-dp-11]', async ({ page }) => {
 			await type(page, 'not a range');
 			await blurInput(page);
 			await expect(page.locator('#date-input')).toHaveValue('not a range');
@@ -264,21 +266,21 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'month-year-picker--input');
 		});
 
-		test('keeps the caret position while editing in the middle', async ({ page }) => {
+		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
 			await type(page, '06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('906/2024');
 			expect(await selectionStart(page)).toBe(1);
 		});
 
-		test('commits a typed month/year on blur and shows the display format', async ({ page }) => {
+		test('commits a typed month/year on blur and shows the display format [ng-dp-7]', async ({ page }) => {
 			await type(page, '06/2024');
 			await blurInput(page);
 			await expect(page.locator('#date-input')).toHaveValue('06.2024');
 			await modelIsSet(page);
 		});
 
-		test('keeps the value when blurring after Enter (regression)', async ({ page }) => {
+		test('keeps the value when blurring after Enter (regression) [ng-dp-9]', async ({ page }) => {
 			await type(page, '06/2024{enter}');
 			await expect(page.locator('#date-input')).toHaveValue('06/2024');
 			await blurInput(page);
@@ -286,7 +288,7 @@ test.describe('date picker', () => {
 			await modelIsSet(page);
 		});
 
-		test('keeps invalid text but leaves the model empty', async ({ page }) => {
+		test('keeps invalid text but leaves the model empty [ng-dp-11]', async ({ page }) => {
 			await type(page, '13/2024');
 			await blurInput(page);
 			await expect(page.locator('#date-input')).toHaveValue('13/2024');

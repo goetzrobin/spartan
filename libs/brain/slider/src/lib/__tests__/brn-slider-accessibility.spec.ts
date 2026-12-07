@@ -67,21 +67,21 @@ class SliderWithDefaultAriaLabels {}
 class TwoSliders {}
 
 describe('Slider Accessibility', () => {
-	it('should forward aria-labelledby from slider to thumb', async () => {
+	it('should forward aria-labelledby from slider to thumb [sld-154]', async () => {
 		const { container } = await render(SliderWithAriaLabelledby);
 		const thumb = container.querySelector('[role="slider"]') as HTMLElement;
 
 		expect(thumb.getAttribute('aria-labelledby')).toBe('volume-label');
 	});
 
-	it('should forward aria-label from slider to thumb', async () => {
+	it('should forward aria-label from slider to thumb [ngsld-108]', async () => {
 		const { container } = await render(SliderWithAriaLabel);
 		const thumb = container.querySelector('[role="slider"]') as HTMLElement;
 
 		expect(thumb.getAttribute('aria-label')).toBe('Volume');
 	});
 
-	it('should generate default positional aria-labels for multiple thumbs', async () => {
+	it('should generate default positional aria-labels for multiple thumbs [ngsld-1, ng-sld-6]', async () => {
 		const { container } = await render(SliderWithDefaultAriaLabels);
 		const thumbs = container.querySelectorAll('[role="slider"]');
 
@@ -93,14 +93,14 @@ describe('Slider Accessibility', () => {
 		expect(secondThumb.getAttribute('aria-label')).toBe('Value 2 of 2');
 	});
 
-	it('should not set aria-labelledby when not provided', async () => {
+	it('should not set aria-labelledby when not provided [sld-158]', async () => {
 		const { container } = await render(SliderWithDefaultAriaLabels);
 		const thumb = container.querySelector('[role="slider"]') as HTMLElement;
 
 		expect(thumb.getAttribute('aria-labelledby')).toBeNull();
 	});
 
-	it('should generate unique IDs for multiple slider instances', async () => {
+	it('should generate unique IDs for multiple slider instances [ngsld-119]', async () => {
 		const { container } = await render(TwoSliders);
 		const sliders = container.querySelectorAll('[data-slot="slider"]');
 		const firstSlider = sliders[0];

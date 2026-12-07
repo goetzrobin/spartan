@@ -30,7 +30,7 @@ class HlmCheckboxHost {
 const setup = () => render(HlmCheckboxHost, { providers: [provideZonelessChangeDetection()] });
 
 describe('HlmCheckbox form integration', () => {
-	it('merges consumer and Field descriptions on the checkbox button', async () => {
+	it('merges consumer and Field descriptions on the checkbox button [cb-83]', async () => {
 		const view = await setup();
 		const host = view.fixture.componentInstance;
 
@@ -53,7 +53,7 @@ describe('HlmCheckbox form integration', () => {
 		expect(checkbox).toHaveAttribute('aria-describedby', `agreement-hint ${description!.id} ${error!.id}`);
 	});
 
-	it('associates the field label with the checkbox button when no id is provided', async () => {
+	it('associates the field label with the checkbox button when no id is provided [cb-40, cb-81, cb-82]', async () => {
 		const view = await setup();
 
 		const checkbox = view.container.querySelector('button[role="checkbox"]');

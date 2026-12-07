@@ -46,7 +46,7 @@ describe('HlmTabsPaginatedList manual activation', () => {
 		return { ...result, user: userEvent.setup() };
 	};
 
-	it('should activate the focused tab on Enter', async () => {
+	it('should activate the focused tab on Enter [tab-146]', async () => {
 		const { fixture, user } = await setup();
 
 		await user.keyboard('[Enter]');
@@ -55,7 +55,7 @@ describe('HlmTabsPaginatedList manual activation', () => {
 		expect(fixture.componentInstance.active()).toBe('B');
 	});
 
-	it('should activate the focused tab on Space', async () => {
+	it('should activate the focused tab on Space [tab-146]', async () => {
 		const { fixture, user } = await setup();
 
 		await user.keyboard('[Space]');
@@ -64,7 +64,7 @@ describe('HlmTabsPaginatedList manual activation', () => {
 		expect(fixture.componentInstance.active()).toBe('B');
 	});
 
-	it('should emit selectFocusedIndex when activating the first tab with no selection', async () => {
+	it('should emit selectFocusedIndex when activating the first tab with no selection [ng-tab-6]', async () => {
 		const { fixture } = await render(HlmPaginatedTabsSpec);
 		fixture.componentInstance.active.set(undefined);
 		fixture.detectChanges();

@@ -48,7 +48,7 @@ describe('HlmSelect form integration', () => {
 		fixture.detectChanges();
 	});
 
-	it('assigns description/error ids to the trigger', () => {
+	it('assigns description/error ids to the trigger [sel-290, selng-8]', () => {
 		const host = fixture.componentInstance as HlmSelectHost;
 		host.form.markAllAsTouched();
 		host.form.get('fruit')?.updateValueAndValidity();

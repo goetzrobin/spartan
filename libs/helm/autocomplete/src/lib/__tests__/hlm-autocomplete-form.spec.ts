@@ -67,7 +67,7 @@ describe('HlmAutocomplete form integration', () => {
 		fixture.detectChanges();
 	});
 
-	it('adds description and error ids to aria-describedby', () => {
+	it('adds description and error ids to aria-describedby [acng-7]', () => {
 		const host = fixture.componentInstance as HlmAutocompleteHost;
 		host.form.markAllAsTouched();
 		host.form.get('framework')?.updateValueAndValidity();

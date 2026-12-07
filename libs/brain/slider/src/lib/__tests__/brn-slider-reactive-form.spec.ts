@@ -17,7 +17,7 @@ async function setupSlider() {
 }
 
 describe('Reactive Form Slider State', () => {
-	it('should reflect correct initial values', async () => {
+	it('should reflect correct initial values [sld-34, sld-54, ngsld-113]', async () => {
 		const { thumb, valueIndicatorPre } = await setupSlider();
 
 		expect(valueIndicatorPre.textContent?.trim()).toBe('Temperature: 46');
@@ -26,7 +26,7 @@ describe('Reactive Form Slider State', () => {
 		expect(thumb.getAttribute('aria-valuemax')?.trim()).toBe('100');
 	});
 
-	it('should update correctly when selecting a value within bounds', async () => {
+	it('should update correctly when selecting a value within bounds [sld-35]', async () => {
 		const { fixture, thumb, valueIndicatorPre } = await setupSlider();
 
 		expect(valueIndicatorPre.textContent?.trim()).toBe('Temperature: 46');
@@ -39,7 +39,7 @@ describe('Reactive Form Slider State', () => {
 		expect(thumb.getAttribute('aria-valuenow')?.trim()).toBe('25');
 	});
 
-	it('should clamp thumb to min when selecting a value below min', async () => {
+	it('should clamp thumb to min when selecting a value below min [sld-60, sld-208]', async () => {
 		const { fixture, thumb, valueIndicatorPre } = await setupSlider();
 
 		expect(valueIndicatorPre.textContent?.trim()).toBe('Temperature: 46');
@@ -52,7 +52,7 @@ describe('Reactive Form Slider State', () => {
 		expect(thumb.getAttribute('aria-valuenow')?.trim()).toBe('0'); // Clamped thumb
 	});
 
-	it('should clamp thumb to max when selecting a value above max', async () => {
+	it('should clamp thumb to max when selecting a value above max [sld-179, ng-sld-2]', async () => {
 		const { fixture, thumb, valueIndicatorPre } = await setupSlider();
 
 		expect(valueIndicatorPre.textContent?.trim()).toBe('Temperature: 46');
@@ -65,7 +65,7 @@ describe('Reactive Form Slider State', () => {
 		expect(thumb.getAttribute('aria-valuenow')?.trim()).toBe('100'); // Clamped thumb
 	});
 
-	it('should update via button click and clamp thumb accordingly', async () => {
+	it('should update via button click and clamp thumb accordingly [ng-sld-5]', async () => {
 		const { fixture, thumb, valueIndicatorPre, changeValueBtn } = await setupSlider();
 
 		expect(valueIndicatorPre.textContent?.trim()).toBe('Temperature: 46');

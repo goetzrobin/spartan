@@ -59,7 +59,7 @@ describe('HlmCombobox disabled active item', () => {
 
 	// Regression (#1747): setActiveItem() ignores skipPredicate, so a disabled option can be the
 	// active item and committing it on Enter must be a no-op.
-	it('does not commit a disabled active option on Enter', async () => {
+	it('does not commit a disabled active option on Enter [cbng-13]', async () => {
 		const fixture = TestBed.createComponent(HlmComboboxDisabledHost);
 		fixture.detectChanges();
 
@@ -78,7 +78,7 @@ describe('HlmCombobox disabled active item', () => {
 		fixture.destroy();
 	});
 
-	it('does not toggle a disabled active option on Enter when multiple', async () => {
+	it('does not toggle a disabled active option on Enter when multiple [cbng-14]', async () => {
 		const fixture = TestBed.createComponent(HlmComboboxMultipleDisabledHost);
 		fixture.detectChanges();
 

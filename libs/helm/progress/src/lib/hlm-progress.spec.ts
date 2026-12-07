@@ -21,13 +21,13 @@ describe('HlmProgressIndicator', () => {
 		expect(indicator.style.width).toBe('75%');
 	});
 
-	it('fills the indicator relative to the default max', async () => {
+	it('fills the indicator relative to the default max [prg-2, ngprg-4]', async () => {
 		const { indicator } = await setup(60);
 
 		expect(indicator.style.width).toBe('60%');
 	});
 
-	it('keeps the indicator full width while indeterminate', async () => {
+	it('keeps the indicator full width while indeterminate [ng-prg-1]', async () => {
 		const { indicator } = await setup(null);
 
 		expect(indicator.style.width).toBe('100%');

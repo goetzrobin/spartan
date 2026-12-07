@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { BrnRadioGroupImports } from '../index';
 
 describe('BrnRadioComponent', () => {
-	it('should focus the first radio when tabbing into a group reset to no selected value', async () => {
+	it('should focus the first radio when tabbing into a group reset to no selected value [rg-48, ngrg-17, ngrg-27, ngrg-50, ngrg-54]', async () => {
 		const user = userEvent.setup();
 		const { getAllByRole, getByText, rerender } = await render(
 			`
@@ -43,7 +43,7 @@ describe('BrnRadioComponent', () => {
 		expect(getByText('after')).toHaveFocus();
 	});
 
-	it('should focus the first enabled radio when tabbing into a reset group with a disabled first radio', async () => {
+	it('should focus the first enabled radio when tabbing into a reset group with a disabled first radio [ng-rg-4]', async () => {
 		const user = userEvent.setup();
 		const { getAllByRole, getByText, rerender } = await render(
 			`
@@ -82,7 +82,7 @@ describe('BrnRadioComponent', () => {
 		expect(getByText('after')).toHaveFocus();
 	});
 
-	it('should disable the radio button when disabled is true (reactive forms)', async () => {
+	it('should disable the radio button when disabled is true (reactive forms) [rg-13, ngrg-9, ngrg-63]', async () => {
 		const form = new FormGroup({
 			radioGroup: new FormControl('16.1.4'),
 		});

@@ -35,7 +35,7 @@ function selectStub() {
 class SelectTriggerHost {}
 
 describe('BrnSelectTrigger', () => {
-	it('focuses itself when clicked, so keyboard navigation reaches it', async () => {
+	it('focuses itself when clicked, so keyboard navigation reaches it [selng-10]', async () => {
 		const select = selectStub();
 		await render(SelectTriggerHost, { providers: [{ provide: BrnSelectBaseToken, useValue: select }] });
 		const trigger = screen.getByLabelText('Test');
