@@ -64,6 +64,33 @@ class OutsideHost {
 	public readonly wrapped = signal(false);
 }
 
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div style="margin: 150px; display: flex; gap: 32px">
+			<button brnTooltipTrigger type="button" [handle]="handle" delay="0" payload="1" data-testid="a">Trigger 1</button>
+			<button
+				brnTooltipTrigger
+				type="button"
+				[attr.disabled]="''"
+				[handle]="handle"
+				delay="0"
+				payload="2"
+				data-testid="b"
+			>
+				Trigger 2
+			</button>
+		</div>
+		<span brnTooltip [handle]="handle">
+			<span brnTooltipContent *brnTooltipPortal="let tip; handle: handle" data-testid="content">{{ tip.payload }}</span>
+		</span>
+	`,
+})
+class NativeDisabledHost {
+	public readonly handle = createBrnTooltipHandle<string>();
+}
+
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 }
@@ -311,6 +338,23 @@ describe('BrnTooltip with triggers outside it', () => {
 			await leave(fixture, 'b');
 			expect(find('content')).toBeNull();
 		}
+	});
+});
+
+describe('BrnTooltip with a natively disabled button as a trigger', () => {
+	it('moves to the disabled button the real pointer moves onto and shows its payload [tt-91]', async () => {
+		const fixture = TestBed.createComponent(NativeDisabledHost);
+		await settle(fixture);
+		expect((get('b') as HTMLButtonElement).disabled).toBe(true);
+		await userEvent.hover(get('a'));
+		await settle(fixture, 20);
+		expect(get('content').textContent.trim()).toBe('1');
+		await userEvent.hover(get('b'));
+		await settle(fixture, 20);
+		expect(get('content').textContent.trim()).toBe('2');
+		expect(get('b').hasAttribute('data-popup-open')).toBe(true);
+		expect(get('a').hasAttribute('data-popup-open')).toBe(false);
+		fixture.destroy();
 	});
 });
 

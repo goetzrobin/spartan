@@ -187,6 +187,27 @@ describe('BrnTooltip parts and inputs', () => {
 		expect(arrow.hasAttribute('data-uncentered')).toBe(false);
 	});
 
+	it('opens at full opacity without starting an opacity transition from its own styles [tt-19]', async () => {
+		style.textContent = '.tip { transition: opacity 200ms !important; opacity: 1; }';
+		document.head.append(style);
+		const started: string[] = [];
+		const record = (event: TransitionEvent) => started.push(event.propertyName);
+		document.addEventListener('transitionrun', record, true);
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 20);
+		const content = get('content');
+		const running = content
+			.getAnimations()
+			.filter((animation) => (animation as CSSTransition).transitionProperty === 'opacity');
+		expect({ opacity: Number(getComputedStyle(content).opacity), running: running.length }).toEqual({
+			opacity: 1,
+			running: 0,
+		});
+		await wait(250);
+		document.removeEventListener('transitionrun', record, true);
+		expect(started.filter((name) => name === 'opacity')).toEqual([]);
+	});
+
 	it('does not open for a touch pointer [tt-5]', async () => {
 		pointer('pointerenter', get('trigger'), null, 'touch');
 		await settle(fixture, 30);

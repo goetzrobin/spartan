@@ -89,8 +89,8 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
     brain (`brn-tooltip-group.spec.ts`): "opens a neighbour at once and marks it data-instant delay while the first is still open".
 18. `tt-18` **unmounts an exiting tooltip when another tooltip opens** (browser; covered)
     brain (`brn-tooltip-group.spec.ts`): "removes a tooltip in its exit animation at once when another one in its group opens".
-19. `tt-19` **inline opacity: 0 is removed before user CSS transitions run** (browser; gap)
-    Missing: content with `transition: opacity` and `opacity: 1`; no opacity transition runs when it opens. The e2e side tests wait for `getAnimations()` to be empty, which does not show this.
+19. `tt-19` **inline opacity: 0 is removed before user CSS transitions run** (browser; covered)
+    brain (`brn-tooltip-features.spec.ts`): "opens at full opacity without starting an opacity transition from its own styles". The engine writes no inline opacity, so the content's own `transition: opacity` has nothing to run from.
 
 ### prop: disabled
 
@@ -286,8 +286,8 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
     brain (`brn-tooltip-close.spec.ts`): "closes when the active trigger is removed and marks no other trigger".
 11. `tt-90` **should close when hovering a disabled trigger while another trigger is open** (browser; covered)
     brain (`brn-tooltip-triggers.spec.ts`): "closes when the pointer moves to a disabled trigger".
-12. `tt-91` **should switch to a rendered disabled button trigger when trigger hover is enabled** (browser; gap)
-    Missing: trigger 2 is a `<button disabled>` whose tooltip trigger is not disabled; hovering it shows its payload. Not checked whether the browser sends our `pointerenter` to a disabled button.
+12. `tt-91` **should switch to a rendered disabled button trigger when trigger hover is enabled** (browser; covered)
+    brain (`brn-tooltip-triggers.spec.ts`): "moves to the disabled button the real pointer moves onto and shows its payload". The button is disabled with `[attr.disabled]`; a plain `disabled` attribute would also set the trigger's own `disabled` input.
 
 ## TooltipProvider.test.tsx
 
