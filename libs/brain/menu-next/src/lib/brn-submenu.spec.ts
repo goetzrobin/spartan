@@ -36,7 +36,9 @@ import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 					</ng-container>
 					<div brnMenuItem data-testid="print">Print</div>
 					<ng-container brnSubmenu>
-						<div brnSubmenuTrigger data-testid="recent" [delay]="40" [openOnHover]="recentOnHover()">Recent</div>
+						<div brnSubmenuTrigger data-testid="recent" label="Archive" [delay]="40" [openOnHover]="recentOnHover()">
+							Recent
+						</div>
 						<div brnMenuContent *brnMenuPortal data-testid="recent-menu">
 							<div brnMenuItem data-testid="notes">Notes</div>
 						</div>
@@ -244,6 +246,22 @@ describe('BrnSubmenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
+		it.each([
+			['ltr', '{ArrowRight}'],
+			['rtl', '{ArrowLeft}'],
+		] as const)('opens the submenu in %s with %s and highlights a single item [menu-532]', async (dir, key) => {
+			host.dir.set(dir);
+			await settle(fixture);
+			await openRoot();
+			await press('{ArrowDown}');
+			await press(key);
+			expect(focused()).toBe('mail');
+			const highlighted = [...document.querySelectorAll('[data-highlighted]')].map((item) =>
+				item.getAttribute('data-testid'),
+			);
+			expect(highlighted).toEqual(['mail']);
+		});
+
 		it('does not open with ArrowRight from an ordinary item, nor close the root with ArrowLeft', async () => {
 			await openRoot();
 			await press('{ArrowRight}{ArrowLeft}');
@@ -305,6 +323,13 @@ describe('BrnSubmenu', () => {
 	});
 
 	describe('typing', () => {
+		it('uses the label input of a submenu trigger for text navigation [menu-534]', async () => {
+			await openRoot();
+			await press('a');
+			expect(focused()).toBe('recent');
+			expect(find('recent-menu')).toBeNull();
+		});
+
 		it('highlights a submenu trigger by its first letter without opening it, and Space while typing does not open it either [menu-25, ngmenu-265]', async () => {
 			await openRoot();
 			await press('s');

@@ -3,6 +3,7 @@ import { brnMs } from '@spartan-ng/brain/core';
 import { BrnPopover, type BrnReleaseTiming } from '@spartan-ng/brain/popover-next';
 import { brnRevealInList } from './brn-menu-reveal';
 import {
+	type BrnMenuEdge,
 	type BrnMenuItemFocusability,
 	type BrnMenuMove,
 	type BrnMenuOrientation,
@@ -153,7 +154,7 @@ export class BrnMenuState {
 		items[index]?.element.focus();
 	}
 
-	public enter(edge: 'first' | 'last'): void {
+	public enter(edge: BrnMenuEdge): void {
 		const items = this.items();
 		const item =
 			items[
@@ -188,7 +189,7 @@ export class BrnMenuState {
 		this.content()?.focus({ preventScroll: true });
 	}
 
-	public highlightOnOpen(highlight: 'first' | 'last' | null): void {
+	public highlightOnOpen(highlight: BrnMenuEdge | null): void {
 		this._pendingHighlight = highlight ?? 'none';
 	}
 

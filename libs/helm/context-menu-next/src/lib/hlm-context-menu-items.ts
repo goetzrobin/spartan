@@ -15,7 +15,9 @@ export type HlmContextMenuItemVariant = 'default' | 'destructive';
 @Directive({
 	selector: '[hlmContextMenuItem],hlm-context-menu-item',
 	exportAs: 'hlmContextMenuItem',
-	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'closeOnClick', 'label'] }],
+	hostDirectives: [
+		{ directive: BrnMenuItem, inputs: ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'] },
+	],
 	host: {
 		'data-slot': 'context-menu-item',
 		'[attr.data-variant]': 'variant()',

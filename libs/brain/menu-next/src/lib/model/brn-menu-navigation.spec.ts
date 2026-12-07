@@ -6,6 +6,7 @@ import {
 	brnMenuNextIndex,
 	brnMenuReachable,
 	brnMenuRevealScrollTop,
+	brnMenuTriggerOpenEdge,
 	brnPointerMoved,
 } from './brn-menu-navigation';
 
@@ -161,5 +162,40 @@ describe('brnMenuReachable', () => {
 		['native-disabled', 'pointer', false],
 	] as const)('an %s item is reachable by %s: %s', (focusability, via, reachable) => {
 		expect(brnMenuReachable(focusability, via)).toBe(reachable);
+	});
+});
+
+describe('brnMenuTriggerOpenEdge', () => {
+	const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'];
+	const edges = (
+		side: 'top' | 'right' | 'bottom' | 'left',
+		rtl = false,
+		orientation: 'vertical' | 'horizontal' = 'vertical',
+	) => keys.map((key) => brnMenuTriggerOpenEdge(key, { side, rtl, orientation }));
+
+	it('opens a menu above or below on its first item with Down and its last with Up', () => {
+		expect(edges('bottom')).toEqual(['last', 'first', null, null, null]);
+		expect(edges('top')).toEqual(['last', 'first', null, null, null]);
+		expect(edges('bottom', true)).toEqual(['last', 'first', null, null, null]);
+	});
+
+	it('uses the inline arrows of a horizontal menu above or below', () => {
+		expect(edges('bottom', false, 'horizontal')).toEqual([null, null, 'last', 'first', null]);
+		expect(edges('bottom', true, 'horizontal')).toEqual([null, null, 'first', 'last', null]);
+	});
+
+	it('opens a menu to the side on its first item with the arrow that points at it', () => {
+		expect(edges('right')).toEqual([null, null, null, 'first', null]);
+		expect(edges('left')).toEqual([null, null, 'first', null, null]);
+	});
+
+	it('swaps the side arrows in a right-to-left page', () => {
+		expect(edges('right', true)).toEqual([null, null, 'first', null, null]);
+		expect(edges('left', true)).toEqual([null, null, null, 'first', null]);
+	});
+
+	it('opens a menu to the side the same way whatever its orientation', () => {
+		expect(edges('right', false, 'horizontal')).toEqual(edges('right'));
+		expect(edges('left', true, 'horizontal')).toEqual(edges('left', true));
 	});
 });

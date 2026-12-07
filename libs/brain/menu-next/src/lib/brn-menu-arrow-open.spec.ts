@@ -19,7 +19,11 @@ class DelegatesFocus {
 	imports: [BrnMenuImports, DelegatesFocus],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div style="padding: 200px 0 0 200px">
+		<div
+			style="width: 120px; margin-top: 200px"
+			[style.margin-left.px]="side() === 'right' ? 40 : 240"
+			[attr.dir]="dir()"
+		>
 			<div brnMenu [side]="side()">
 				<button brnMenuTrigger data-testid="trigger">Actions</button>
 				<div brnMenuContent *brnMenuPortal data-testid="menu">
@@ -48,7 +52,8 @@ class DelegatesFocus {
 	`,
 })
 class ArrowHost {
-	public readonly side = signal<'top' | 'bottom'>('bottom');
+	public readonly side = signal<'top' | 'right' | 'bottom' | 'left'>('bottom');
+	public readonly dir = signal<'ltr' | 'rtl'>('ltr');
 	public readonly lastDisabled = signal(false);
 	public readonly lastHidden = signal(false);
 	public readonly noneEnabled = signal(false);
@@ -162,5 +167,42 @@ describe('BrnMenu opened with an arrow key', () => {
 		const archive = get('archive');
 		expect(document.activeElement).toBe(archive);
 		expect(archive.shadowRoot?.activeElement).toBe(archive.shadowRoot?.querySelector('button'));
+	});
+
+	async function openSideways(side: 'right' | 'left', dir: 'ltr' | 'rtl', key: string): Promise<void> {
+		host.side.set(side);
+		host.dir.set(dir);
+		await settle(fixture);
+		await press(key);
+		expect(get('menu').getAttribute('data-side')).toBe(side);
+	}
+
+	it('keeps Up and Down closed for a menu to the side [ngmenu-42]', async () => {
+		host.side.set('right');
+		await settle(fixture);
+		await press('ArrowUp');
+		await press('ArrowDown');
+		await settle(fixture, 50);
+		expect(find('menu')).toBeNull();
+	});
+
+	it('opens a menu to the right on its first item on Right Arrow [ngmenu-43]', async () => {
+		await openSideways('right', 'ltr', 'ArrowRight');
+		expect(focused()).toBe('rename');
+	});
+
+	it('opens a menu to the left on its first item on Left Arrow [ngmenu-44]', async () => {
+		await openSideways('left', 'ltr', 'ArrowLeft');
+		expect(focused()).toBe('rename');
+	});
+
+	it('opens a menu to the right on Left Arrow in RTL [ngmenu-45]', async () => {
+		await openSideways('right', 'rtl', 'ArrowLeft');
+		expect(focused()).toBe('rename');
+	});
+
+	it('opens a menu to the left on Right Arrow in RTL [ngmenu-46]', async () => {
+		await openSideways('left', 'rtl', 'ArrowRight');
+		expect(focused()).toBe('rename');
 	});
 });
