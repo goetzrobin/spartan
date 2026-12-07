@@ -780,6 +780,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnAlertDialogTrigger]",
       },
+      "BrnAlertDialogViewport": {
+        "exportAs": "brnAlertDialogViewport",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnAlertDialogViewport]",
+      },
     },
     "helm": {
       "HlmAlertDialog": {
@@ -4447,6 +4454,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-keyshortcuts",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -4545,7 +4562,18 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmContextMenuShortcut": {
         "exportAs": "hlmContextMenuShortcut",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "keys",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmContextMenuShortcut],hlm-context-menu-shortcut",
@@ -5904,6 +5932,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnDialogTrigger]",
       },
+      "BrnDialogViewport": {
+        "exportAs": "brnDialogViewport",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnDialogViewport]",
+      },
     },
     "helm": {
       "HlmDialog": {
@@ -6735,6 +6770,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-keyshortcuts",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -6833,7 +6878,18 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmDropdownMenuShortcut": {
         "exportAs": "hlmDropdownMenuShortcut",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "keys",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmDropdownMenuShortcut],hlm-dropdown-menu-shortcut",
@@ -6931,6 +6987,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "'button' | 'submit' | 'reset'",
           },
         ],
         "models": [],
@@ -7358,6 +7419,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnHoverCardArrow]",
+      },
+      "BrnHoverCardBackdrop": {
+        "exportAs": "brnHoverCardBackdrop",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnHoverCardBackdrop]",
       },
       "BrnHoverCardContent": {
         "exportAs": "brnHoverCardContent",
@@ -8111,6 +8179,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "disabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "open",
             "required": false,
             "type": "boolean | undefined",
@@ -8248,6 +8321,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-hidden",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -8262,6 +8340,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "focusableWhenDisabled",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "closeOnClick",
             "required": false,
             "type": "boolean | undefined",
@@ -8271,10 +8354,38 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-keyshortcuts",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
         "selector": "[brnMenuItem]",
+      },
+      "BrnMenuItemShortcut": {
+        "exportAs": "brnMenuItemShortcut",
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "brnMenuItemShortcutKeys",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnMenuItemShortcut]",
       },
       "BrnMenuPortal": {
         "inputs": [
@@ -8361,6 +8472,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "type",
+            "required": false,
+            "type": "'button' | 'submit' | 'reset'",
           },
         ],
         "models": [],
@@ -8480,6 +8596,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "label",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-keyshortcuts",
+            "required": false,
+            "type": "string | null",
           },
         ],
         "models": [],
@@ -8754,6 +8880,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
+          {
+            "name": "aria-keyshortcuts",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -8870,7 +9006,18 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmMenubarShortcut": {
         "exportAs": "hlmMenubarShortcut",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "keys",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmMenubarShortcut],hlm-menubar-shortcut",
@@ -9587,6 +9734,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "number",
           },
           {
+            "name": "value",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "unknown",
+          },
+          {
             "name": "side",
             "required": false,
             "type": "BrnSide | undefined",
@@ -9646,7 +9803,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnNavigationMenuArrow]",
       },
       "BrnNavigationMenuContent": {
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "ng-template[brnNavigationMenuContent]",
@@ -9671,6 +9834,23 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnNavigationMenuItem]",
       },
+      "BrnNavigationMenuKeptPanel": {
+        "inputs": [
+          {
+            "name": "template",
+            "required": true,
+            "type": "() => TemplateRef<unknown> | null",
+          },
+          {
+            "name": "hidden",
+            "required": true,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-navigation-menu-kept-panel",
+      },
       "BrnNavigationMenuLink": {
         "exportAs": "brnNavigationMenuLink",
         "inputs": [
@@ -9681,6 +9861,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "closeOnClick",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "disabled",
             "required": false,
             "type": "boolean",
           },
@@ -9746,7 +9931,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "selector": "[brnNavigationMenuTrigger]",
       },
       "BrnNavigationMenuViewport": {
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "loopFocus",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "brn-navigation-menu-viewport",
@@ -9771,6 +9962,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "number",
           },
+          {
+            "name": "value",
+            "required": false,
+            "type": "unknown",
+          },
+          {
+            "name": "defaultValue",
+            "required": false,
+            "type": "unknown",
+          },
         ],
         "models": [],
         "outputs": [
@@ -9783,6 +9984,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmNavigationMenuContent": {
         "inputs": [
+          {
+            "name": "keepMounted",
+            "required": false,
+            "type": "boolean",
+          },
           {
             "name": "class",
             "required": false,
@@ -10704,6 +10910,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "'follow' | 'close'",
           },
+          {
+            "name": "triggerRemoved",
+            "required": false,
+            "type": "BrnOwnerRemoved | undefined",
+          },
         ],
         "models": [],
         "outputs": [
@@ -10779,6 +10990,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "brnPopoverPortalHandle",
             "required": false,
             "type": "BrnPopoverHandle<TPayload> | undefined",
+          },
+          {
+            "name": "brnPopoverPortalContainer",
+            "required": false,
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
