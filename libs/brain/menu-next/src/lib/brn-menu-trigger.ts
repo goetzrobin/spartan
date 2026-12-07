@@ -77,10 +77,11 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (this._disabled()) return;
+		if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') this._menu.readDirection();
 		const edge = brnMenuTriggerOpenEdge(event.key, {
 			orientation: this._menu.orientation(),
 			side: this._menu.popover.api.settings.side(),
-			rtl: getComputedStyle(this._element).direction === 'rtl',
+			rtl: this._menu.direction() === 'rtl',
 		});
 		if (edge !== null) {
 			event.preventDefault();

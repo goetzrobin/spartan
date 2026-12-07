@@ -114,6 +114,10 @@ describe('BrnMenu disabled', () => {
 						<div brnMenuGroupLabel id="new-label">New</div>
 					}
 				</div>
+				<div brnMenuRadioGroup data-testid="unnamed-radio-group">
+					<span brnMenuGroupLabel data-testid="unnamed-radio-label">Unnamed</span>
+					<div brnMenuRadioItem value="two">Two</div>
+				</div>
 				<div brnMenuGroup data-testid="outer-group">
 					<div brnMenuGroupLabel id="outer-label">Outer</div>
 					<div brnMenuGroup data-testid="inner-group">
@@ -180,6 +184,13 @@ describe('BrnMenu parts', () => {
 		host.labels.set('new');
 		await settle(fixture);
 		expect(get('swapped-group').getAttribute('aria-labelledby')).toBe('new-label');
+	});
+
+	it('labels a radio group, which is a group, with the generated id of its label [menu-392]', () => {
+		const id = get('unnamed-radio-label').id;
+		expect(id).not.toBe('');
+		expect(get('unnamed-radio-group').getAttribute('role')).toBe('group');
+		expect(get('unnamed-radio-group').getAttribute('aria-labelledby')).toBe(id);
 	});
 
 	it('labels each of two nested groups with its own label', () => {

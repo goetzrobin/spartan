@@ -1099,8 +1099,8 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "gives radio items their role and state inside a labelled group".
 7. `menu-391` **should reference the provided id in RadioGroup's `aria-labelledby`** (browser; covered)
    parts: "references the provided id in the radio group's aria-labelledby".
-8. `menu-392` **should support GroupLabel when RadioGroup is rendered as Group** (browser; not applicable)
-   React `render` composition of two parts on one element. `brnMenuRadioGroup` already is a group (`BrnMenuGroup` is its host directive); adding `brnMenuGroup` to it is a duplicate directive in Angular.
+8. `menu-392` **should support GroupLabel when RadioGroup is rendered as Group** (browser; covered)
+   parts: "labels a radio group, which is a group, with the generated id of its label".
 9. `menu-393` **does not let an older label cleanup clear a newer label** (browser; covered)
    parts: "does not let an older label clear a newer label when it goes".
 
@@ -2311,8 +2311,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-item-shortcut.test.ts
 
-1. `ngmenu-136` **describes nothing without an id** (browser; not applicable)
-   A shortcut always has an id here: `BrnMenuItemShortcut` generates one. The upstream case builds a shortcut from the state function alone (`ngpMenuItemShortcut({})`), an API spartan does not offer.
+1. `ngmenu-136` **describes nothing without an id** (browser; covered)
+   shortcut: "describes nothing without an id".
 2. `ngmenu-137` **describes its item and leaves the item named by its label** (browser; covered)
    shortcut: "describes its item and leaves the item named by its label".
 3. `ngmenu-138` **sets the keys on the item as aria-keyshortcuts** (browser; covered)
