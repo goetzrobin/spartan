@@ -8,7 +8,7 @@ export type BrnPopoverOutcome =
 	| { readonly kind: 'refused'; readonly requested: BrnPopoverChange; readonly fallback: BrnPopoverRefusal['kind'] };
 
 export interface BrnPopoverTransition {
-	readonly popover: HTMLElement;
+	readonly popover: HTMLElement | Comment;
 	readonly event: BrnPopoverEvent['type'];
 	readonly from: BrnPopoverState['kind'];
 	readonly to: BrnPopoverState['kind'];
@@ -32,7 +32,7 @@ export class BrnPopoverReporter {
 	) {}
 
 	public report(
-		popover: HTMLElement,
+		popover: HTMLElement | Comment,
 		event: BrnPopoverEvent,
 		before: BrnPopoverState,
 		after: BrnPopoverState,
@@ -56,7 +56,7 @@ export function injectBrnPopoverReporter(): BrnPopoverReporter {
 }
 
 export function brnPopoverTransition(
-	popover: HTMLElement,
+	popover: HTMLElement | Comment,
 	event: BrnPopoverEvent,
 	before: BrnPopoverState,
 	after: BrnPopoverState,
