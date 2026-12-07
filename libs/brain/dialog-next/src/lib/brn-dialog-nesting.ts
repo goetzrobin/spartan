@@ -1,16 +1,16 @@
-import { DestroyRef, Directive, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Directive, type Provider, computed, inject, signal } from '@angular/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 
 @Directive()
 export class BrnDialogNesting {
 	private readonly _parent = inject(BrnDialogNesting, { skipSelf: true, optional: true });
-	private readonly _popover = inject(BrnPopover);
+	public readonly popover = inject(BrnPopover);
 	private readonly _children = signal<readonly BrnDialogNesting[]>([]);
 
 	public readonly nested = this._parent !== null;
 	public readonly count = computed((): number =>
 		this._children()
-			.filter((child) => child._popover.isOpen())
+			.filter((child) => child.popover.isOpen())
 			.reduce((sum, child) => sum + 1 + child.count(), 0),
 	);
 
@@ -33,4 +33,8 @@ export class BrnDialogNesting {
 })
 export class BrnDialogNestingHooks {
 	protected readonly _nesting = inject(BrnDialogNesting);
+}
+
+export function provideBrnDialogPopover(): Provider {
+	return { provide: BrnPopover, useFactory: () => inject(BrnDialogNesting, { optional: true })?.popover ?? null };
 }

@@ -1,5 +1,5 @@
 import { Directive, type Provider, inject, input } from '@angular/core';
-import { BrnDialogNesting, BrnDialogNestingHooks } from '@spartan-ng/brain/dialog-next';
+import { BrnDialogNesting, BrnDialogNestingHooks, provideBrnDialogPopover } from '@spartan-ng/brain/dialog-next';
 import {
 	BRN_POPOVER_SURFACE,
 	type BrnInitialFocus,
@@ -82,7 +82,7 @@ export class BrnAlertDialogContent {}
 @Directive({
 	selector: '[brnAlertDialogClose]',
 	exportAs: 'brnAlertDialogClose',
-	providers: [family],
+	providers: [family, provideBrnDialogPopover()],
 	hostDirectives: [{ directive: BrnPopoverClose, inputs: ['disabled'] }],
 })
 export class BrnAlertDialogClose {}

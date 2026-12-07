@@ -29,7 +29,7 @@ export {
 	type BrnDialogConfig,
 	type BrnDialogRole,
 } from './lib/brn-dialog-config';
-export { BrnDialogNesting, BrnDialogNestingHooks } from './lib/brn-dialog-nesting';
+export { BrnDialogNesting, BrnDialogNestingHooks, provideBrnDialogPopover } from './lib/brn-dialog-nesting';
 
 export {
 	BRN_DIALOG_CONTEXT,

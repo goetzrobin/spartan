@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
+import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnAlertDialogImports, createBrnAlertDialogHandle } from '../index';
 
@@ -212,6 +213,42 @@ describe('BrnAlertDialog', () => {
 		await press('close-details');
 		expect(get('content').style.getPropertyValue('--nested-dialogs')).toBe('0');
 		expect(get('content').hasAttribute('data-nested-dialog-open')).toBe(false);
+	});
+
+	it('closes from a Close part inside a popover open in it, and the popover with it', async () => {
+		@Component({
+			imports: [BrnAlertDialogImports, BrnPopoverImports],
+			changeDetection: ChangeDetectionStrategy.OnPush,
+			template: `
+				<div brnAlertDialog defaultOpen>
+					<div
+						brnAlertDialogContent
+						*brnAlertDialogPortal
+						data-testid="alert"
+						style="position: fixed; top: 100px; left: 100px"
+					>
+						<div brnPopover>
+							<button brnPopoverTrigger data-testid="open-popover">More</button>
+							<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+								<button brnAlertDialogClose data-testid="close-all">Cancel</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			`,
+		})
+		class PopoverInAlert {}
+		const popoverFixture = TestBed.createComponent(PopoverInAlert);
+		await settle(popoverFixture);
+		await userEvent.click(get('open-popover'));
+		await settle(popoverFixture);
+		expect(get('popover')).toBeTruthy();
+
+		await userEvent.click(get('close-all'));
+		await settle(popoverFixture);
+		expect(find('popover')).toBeNull();
+		expect(find('alert')).toBeNull();
+		popoverFixture.destroy();
 	});
 
 	it('names the alert dialog in the error of a part used outside one', () => {
