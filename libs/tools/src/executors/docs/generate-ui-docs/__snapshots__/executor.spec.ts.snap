@@ -800,7 +800,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[hlmAlertDialog],hlm-alert-dialog",
+        "selector": "[hlmAlertDialog]",
       },
       "HlmAlertDialogAction": {
         "exportAs": "hlmAlertDialogAction",
@@ -4369,7 +4369,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[hlmContextMenu],hlm-context-menu",
+        "selector": "[hlmContextMenu]",
       },
       "HlmContextMenuCheckboxItem": {
         "exportAs": "hlmContextMenuCheckboxItem",
@@ -5967,7 +5967,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[hlmDialog],hlm-dialog",
+        "selector": "[hlmDialog]",
       },
       "HlmDialogClose": {
         "exportAs": "hlmDialogClose",
@@ -6685,7 +6685,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "models": [],
         "outputs": [],
-        "selector": "[hlmDropdownMenu],hlm-dropdown-menu",
+        "selector": "[hlmDropdownMenu]",
       },
       "HlmDropdownMenuCheckboxItem": {
         "exportAs": "hlmDropdownMenuCheckboxItem",
@@ -7502,7 +7502,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "inputs": [],
         "models": [],
         "outputs": [],
-        "selector": "[hlmHoverCard],hlm-hover-card",
+        "selector": "[hlmHoverCard]",
       },
       "HlmHoverCardContent": {
         "exportAs": "hlmHoverCardContent",
@@ -11158,7 +11158,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
         ],
-        "selector": "[hlmPopover],hlm-popover",
+        "selector": "[hlmPopover]",
       },
       "HlmPopoverClose": {
         "exportAs": "hlmPopoverClose",
@@ -15298,7 +15298,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
         ],
-        "selector": "[hlmTooltip],hlm-tooltip",
+        "selector": "[hlmTooltip]",
       },
       "HlmTooltipArrow": {
         "exportAs": "hlmTooltipArrow",
