@@ -1,4 +1,5 @@
 import { brnDefaultContext } from './brn-popover-context';
+import { brnPopoverPresent } from './brn-popover-derived';
 import { type BrnPopoverEvent, type BrnPopoverState, toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
@@ -60,5 +61,25 @@ describe('a close asked to keep the popup mounted', () => {
 		const open = run(initialBrnPopoverState(false, free), free, { type: 'trigger-press', trigger: T1, input: 'mouse' });
 		const held = run(open.state, free, { type: 'hold' });
 		expect(held.state).toBe(open.state);
+	});
+});
+
+describe('brnPopoverPresent', () => {
+	it('is true while the popup is open or closing, and false once closed, kept or not', () => {
+		const keeping = { ...free, keepMounted: true };
+		const open = run(initialBrnPopoverState(false, keeping), keeping, {
+			type: 'trigger-press',
+			trigger: T1,
+			input: 'mouse',
+		}).state;
+		const closing = run(open, keeping, { type: 'escape-key' }).state;
+		const kept = run(closing, keeping, { type: 'exit-finished' }).state;
+		expect([open, closing, kept].map((state) => [state.kind, brnPopoverPresent(state)])).toEqual([
+			['open', true],
+			['closing', true],
+			['closed', false],
+		]);
+		expect(kept.kind === 'closed' && kept.kept).toBe(true);
+		expect(brnPopoverPresent({ kind: 'destroyed' })).toBe(false);
 	});
 });
