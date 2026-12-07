@@ -425,3 +425,103 @@ describe('BrnNavigationMenu popup size', () => {
 		expect(Math.abs(get('positioner').getBoundingClientRect().left - first)).toBeGreaterThan(20);
 	});
 });
+
+@Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<nav brnNavigationMenu [keepMounted]="keepPopup()" style="display: block; width: max-content; margin: 40px 200px">
+			<ul brnNavigationMenuList style="display: flex; gap: 8px; list-style: none; margin: 0">
+				<li brnNavigationMenuItem value="kept" data-testid="kept-item">
+					<button brnNavigationMenuTrigger data-testid="kept">Kept</button>
+					<ng-template brnNavigationMenuContent keepMounted>
+						<p data-testid="kept-content">
+							<a brnNavigationMenuLink href="#kept" data-testid="kept-link">Kept link</a>
+						</p>
+					</ng-template>
+				</li>
+				<li brnNavigationMenuItem value="plain" data-testid="plain-item">
+					<button brnNavigationMenuTrigger data-testid="plain">Plain</button>
+					<ng-template brnNavigationMenuContent>
+						<p data-testid="plain-content">Plain</p>
+					</ng-template>
+				</li>
+			</ul>
+			<div *brnNavigationMenuPortal brnNavigationMenuPopup data-testid="popup" style="display: block">
+				<brn-navigation-menu-viewport data-testid="viewport" />
+			</div>
+		</nav>
+	`,
+})
+class KeptHost {
+	public readonly keepPopup = signal(false);
+}
+
+describe('BrnNavigationMenu content keepMounted', () => {
+	let fixture: ComponentFixture<KeptHost>;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(KeptHost);
+		await settle(fixture);
+	});
+
+	afterEach(async () => {
+		await userEvent.unhover(document.body);
+		fixture.destroy();
+	});
+
+	async function click(id: string): Promise<void> {
+		await userEvent.click(get(id));
+		await settle(fixture, 50);
+	}
+
+	it('renders kept content hidden in its item while the popup is not mounted, and moves it into the popup when shown', async () => {
+		expect(find('popup')).toBeNull();
+		expect(get('kept-item').contains(get('kept-content'))).toBe(true);
+		expect(get('kept-content').hidden).toBe(true);
+		expect(find('plain-content')).toBeNull();
+
+		await click('kept');
+		expect(get('viewport').contains(get('kept-content'))).toBe(true);
+		expect(get('kept-content').hidden).toBe(false);
+		expect(document.querySelectorAll('[data-testid="kept-content"]').length).toBe(1);
+
+		await click('plain');
+		expect(get('viewport').contains(get('kept-content'))).toBe(true);
+		expect(get('kept-content').hidden).toBe(true);
+		expect(get('plain-content').hidden).toBe(false);
+
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture, 50);
+		expect(find('popup')).toBeNull();
+		expect(find('plain-content')).toBeNull();
+		expect(get('kept-item').contains(get('kept-content'))).toBe(true);
+		expect(get('kept-content').hidden).toBe(true);
+	});
+
+	it('keeps kept content hidden inside the popup after it closes when the popup is kept mounted [nav-7]', async () => {
+		fixture.componentInstance.keepPopup.set(true);
+		await settle(fixture);
+		await click('kept');
+		expect(get('viewport').contains(get('kept-content'))).toBe(true);
+		expect(get('kept-content').hidden).toBe(false);
+
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture, 50);
+		expect(get('popup').hidden).toBe(true);
+		expect(get('kept-content').hidden).toBe(true);
+		expect(get('viewport').contains(get('kept-content'))).toBe(true);
+		expect(document.querySelectorAll('[data-testid="kept-content"]').length).toBe(1);
+	});
+
+	it('leaves the link of kept content rendered in its item out of the arrow keys of the list', async () => {
+		get('kept').focus();
+		await userEvent.keyboard('{ArrowRight}');
+		await settle(fixture);
+		expect(focused()).toBe('plain');
+		await userEvent.keyboard('{ArrowLeft}');
+		await settle(fixture);
+		expect(focused()).toBe('kept');
+		expect(find('popup')).toBeNull();
+	});
+});

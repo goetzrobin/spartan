@@ -7,7 +7,7 @@ Sources, each test listed once:
 
 The navigation menu (`libs/brain/navigation-menu-next`) is one popover of `libs/brain/popover-next` with a trigger per item. The popup is shared: it shows the content of the item whose trigger opened it.
 
-Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`.
+Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `server` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.server.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -15,7 +15,7 @@ Each note holds the layer and one status:
 - **gap**: we have the behaviour, or should, and no test proves it.
 - **missing feature**: upstream has an API or behaviour we do not have.
 
-Layers: **browser** (real DOM).
+Layers: **browser** (real DOM), **server** (Angular's server platform in Node).
 
 A family (`describe.for`, `it.each`) is one line.
 
@@ -41,10 +41,10 @@ Where we differ from both on purpose:
 
 ### server-side rendering
 
-1. `nav-2` **keeps the content mounted (hidden) in the DOM when keepMounted is true** (browser; gap)
-   Missing: no server spec renders the navigation menu.
-2. `nav-3` **does not keep the content mounted in the DOM when keepMounted is false** (browser; gap)
-   Missing: no server spec renders the navigation menu.
+1. `nav-2` **keeps the content mounted (hidden) in the DOM when keepMounted is true** (server; covered)
+   server: "renders content with keepMounted hidden in the closed menu".
+2. `nav-3` **does not keep the content mounted in the DOM when keepMounted is false** (server; covered)
+   server: "renders no content without keepMounted in the closed menu".
 
 3. `nav-4` **keeps the content mounted (hidden) post-hydration when keepMounted is true** (browser; covered)
    brain: "removes the popup when closed, and keeps it hidden in the DOM with keepMounted".
@@ -52,8 +52,8 @@ Where we differ from both on purpose:
    brain: "removes the popup when closed, and keeps it hidden in the DOM with keepMounted".
 5. `nav-6` **moves content into the popup and keeps it there when switching triggers** (browser; covered)
    brain: "keeps one popup and renders the content of the open item inside it when the trigger changes".
-6. `nav-7` **keeps content mounted inside the popup when closed if the portal is kept mounted** (browser; missing feature)
-   Not done yet, navigation-menu work rather than an engine change: an item's content is a template rendered only while it is shown, and there is no content-level `keepMounted` yet; the popup's `keepMounted` keeps the popup, not the item content. Adding it means rendering the template hidden inline, as Base UI does.
+6. `nav-7` **keeps content mounted inside the popup when closed if the portal is kept mounted** (browser; covered)
+   features: "keeps kept content hidden inside the popup after it closes when the popup is kept mounted".
 
 ## NavigationMenuIcon.test.tsx
 
@@ -93,8 +93,8 @@ Where we differ from both on purpose:
 
 ## NavigationMenuPositioner.test.tsx
 
-1. `nav-17` **uses the layout viewport** (browser; gap)
-   Missing: no test pins the popup against the layout viewport.
+1. `nav-17` **uses the layout viewport** (browser; missing feature)
+   Engine change needed in popover-next: Base UI passes `rootBoundary: 'layoutViewport'` to the shift middleware, and the engine's positioning (`brnFloatMiddleware`) takes no root boundary option.
 2. `nav-18` **throws a descriptive error when rendered outside <NavigationMenu.Portal>** (browser; covered)
    features: "a popup outside the portal throws an error that names both".
 
@@ -137,8 +137,8 @@ Where we differ from both on purpose:
     nested: "opens on hover again after a touch press on a nested trigger and a press outside".
 17. `nav-34` **restores hover open after a quick click then trigger switch** (browser; covered)
     parity: "opens on hover again after a quick click, a hover switch and a leave".
-18. `nav-35` **closes after pointerdown on a link in a hover-open popup when pointer leaves** (browser; gap)
-    Missing: no test presses a link in a hover-opened popup and then leaves.
+18. `nav-35` **closes after pointerdown on a link in a hover-open popup when pointer leaves** (browser; missing feature)
+    A press inside the popup pins a hover-opened popover (the popover engine sends `popup-press`, and the hover model sticks), so leaving afterwards keeps the menu open. Base UI keeps hover mode for the navigation menu; that needs a popover-next option to not pin on a popup press.
 19. `nav-36` **does not close menu when clicking a different trigger with mouse** (browser; covered)
     brain: "a click on another trigger switches the content without closing". e2e: "opens on click below its trigger, switches on a click on another trigger, and closes on a second click".
 20. `nav-37` **does not close menu when clicking a different trigger on touch** (browser; covered)

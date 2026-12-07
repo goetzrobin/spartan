@@ -50,6 +50,7 @@ export interface BrnNavigationMenuItemRef {
 	value(): unknown;
 	trigger(): BrnTriggerId | null;
 	template(): TemplateRef<unknown> | null;
+	keepMounted(): boolean;
 }
 
 function orientationInput(value: unknown): BrnNavigationMenuOrientation {
@@ -109,6 +110,9 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly isOpen = this.popover.isOpen;
 	public readonly landmark: BrnNavigationMenuLandmark = brnNavigationMenuLandmark(this.level, this.popover.element);
 	private readonly _items = signal<readonly BrnNavigationMenuItemRef[]>([]);
+	public readonly items = this._items.asReadonly();
+	private readonly _viewports = signal(0);
+	public readonly hasViewport = computed(() => this._viewports() > 0);
 	private readonly _value = signal(initialBrnNavigationMenuValue());
 	private readonly _stops = signal<readonly BrnNavigationMenuStop[]>([]);
 	public readonly stops = this._stops.asReadonly();
@@ -154,6 +158,13 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		this._items.update((items) => [...items, item]);
 		return () => {
 			this._items.update((items) => items.filter((other) => other !== item));
+		};
+	}
+
+	public attachViewport(): () => void {
+		this._viewports.update((count) => count + 1);
+		return () => {
+			this._viewports.update((count) => count - 1);
 		};
 	}
 

@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
 	ChangeDetectionStrategy,
 	Component,
@@ -21,6 +20,7 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
+import { BrnNavigationMenuPanelOutlet } from './brn-navigation-menu-panel-view';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
 
 interface BrnNavigationMenuSize {
@@ -81,7 +81,7 @@ export class BrnNavigationMenuPopup {
 
 @Component({
 	selector: 'brn-navigation-menu-viewport',
-	imports: [NgTemplateOutlet],
+	imports: [BrnNavigationMenuPanelOutlet],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		'[style.display]': '"block"',
@@ -90,7 +90,9 @@ export class BrnNavigationMenuPopup {
 		'(pointerleave)': 'onPointerLeave($event)',
 	},
 	template: `
-		<ng-container [ngTemplateOutlet]="_template()" />
+		@for (panel of _panels(); track panel) {
+			<ng-container [brnNavigationMenuPanelOutlet]="panel" [brnNavigationMenuPanelOutletHidden]="panel !== _shown()" />
+		}
 	`,
 })
 export class BrnNavigationMenuViewport {
@@ -104,10 +106,16 @@ export class BrnNavigationMenuViewport {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _popup = inject(BrnNavigationMenuPopup, { optional: true });
 	private readonly _inline = this._popup === null;
-	protected readonly _template = computed(() => this._menu.shown()?.template() ?? null);
+	protected readonly _shown = computed(() => this._menu.shown());
+	protected readonly _panels = computed(() => {
+		const shown = this._shown();
+		return this._menu.items().filter((item) => item === shown || item.keepMounted());
+	});
 
 	constructor() {
-		if (this._popup !== null) inject(DestroyRef).onDestroy(this._popup.measure(injectElementSize()));
+		const destroyRef = inject(DestroyRef);
+		destroyRef.onDestroy(this._menu.attachViewport());
+		if (this._popup !== null) destroyRef.onDestroy(this._popup.measure(injectElementSize()));
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
