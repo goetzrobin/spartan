@@ -68,9 +68,9 @@ function after(context: BrnPopoverContext, ...sent: BrnPopoverEvent[]): Start {
 }
 
 const press: EventOf<'trigger-press'> = { type: 'trigger-press', trigger: T1, input: 'mouse' };
-const enter: EventOf<'hover-enter'> = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover' };
+const enter: EventOf<'hover-enter'> = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const hoverOpen: EventOf<'timer-elapsed'> = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
-const leave: EventOf<'hover-leave'> = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' } };
+const leave: EventOf<'hover-leave'> = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
 const popupPress: EventOf<'popup-press'> = { type: 'popup-press' };
 const programOpen: EventOf<'program-open'> = { type: 'program-open', trigger: T1 };
 

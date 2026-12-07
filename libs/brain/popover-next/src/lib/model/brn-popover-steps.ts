@@ -3,6 +3,7 @@ import type {
 	BrnDismissReason,
 	BrnFocusScope,
 	BrnFocusTarget,
+	BrnHoverReason,
 	BrnPinnedSince,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -18,7 +19,7 @@ import type {
 	BrnTriggerGesture,
 	BrnTriggerId,
 } from './brn-popover-model';
-import { brnHoverEndReason, ownerInput, ownerTrigger, programOwner } from './brn-popover-owner';
+import { ownerInput, ownerTrigger, programOwner } from './brn-popover-owner';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
@@ -41,8 +42,8 @@ export {
 	programOwner,
 } from './brn-popover-owner';
 
-export function opensAtOnce(enter: { delay: number }, context: BrnPopoverContext): boolean {
-	return enter.delay === 0 || context.groupWarm;
+export function opensAtOnce(enter: { delay: number; warm: boolean }): boolean {
+	return enter.delay === 0 || enter.warm;
 }
 
 export function unchanged(state: BrnPopoverState): BrnPopoverStep {
@@ -216,8 +217,12 @@ export function requestClose(
 	return requestCloseFor(state, { reason, focus, cause: 'dismissed' }, context);
 }
 
-export function requestHoverClose(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	return requestCloseFor(state, { reason: brnHoverEndReason(state.owner), focus: null, cause: 'hover-ended' }, context);
+export function requestHoverClose(
+	state: OpenState,
+	reason: BrnHoverReason,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	return requestCloseFor(state, { reason, focus: null, cause: 'hover-ended' }, context);
 }
 
 export function requestDismiss(state: OpenState, reason: BrnDismissReason, context: BrnPopoverContext): BrnPopoverStep {

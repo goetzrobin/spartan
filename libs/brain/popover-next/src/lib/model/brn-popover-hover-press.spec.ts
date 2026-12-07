@@ -19,18 +19,23 @@ const context: BrnPopoverContext = {
 	closeOnOutsidePress: true,
 	closeOnFocusOut: true,
 	hoverReleasesProgramPin: false,
-	groupWarm: false,
 	triggerRenamed: 'follow',
 };
 
-const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({ type: 'hover-enter', trigger, delay, via: 'hover' });
+const enter = (trigger = T1, delay = 300): BrnPopoverEvent => ({
+	type: 'hover-enter',
+	trigger,
+	delay,
+	via: 'hover',
+	warm: false,
+});
 const openTimer = (trigger = T1): BrnPopoverEvent => ({ type: 'timer-elapsed', timer: 'hover-open', trigger });
 const press = (trigger = T1, input: 'mouse' | 'touch' = 'mouse'): BrnPopoverEvent => ({
 	type: 'trigger-press',
 	trigger,
 	input,
 });
-const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' } };
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 const patient: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
 

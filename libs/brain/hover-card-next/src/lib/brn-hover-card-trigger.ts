@@ -61,6 +61,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		element: this._element,
 		disabled: () => this.disabled(),
 		payload: () => this.payload(),
+		closeDelay: () => this.closeDelay(),
 	};
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
@@ -75,8 +76,8 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		}
 		const from = this._registered();
 		const owner = this._owner();
-		if (changes.disabled !== undefined && this.disabled() && this._active() && from !== null) {
-			this._popover()?.send({ type: 'hover-leave', closeDelay: 0, from: { kind: 'trigger', trigger: from } });
+		if (changes.disabled !== undefined && this.disabled() && from !== null) {
+			this._popover()?.hover.triggerDisabled(from);
 		}
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);
@@ -139,7 +140,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const content = this._element.ownerDocument.getElementById(popover.contentId());
 		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
 		const trigger = this._registered();
-		if (trigger !== null) popover.hover.triggerLeftNow(trigger, this.closeDelay());
+		if (trigger !== null) popover.hover.triggerLeftNow(trigger, this.closeDelay(), 'focus');
 	}
 
 	private _holds(target: EventTarget | null): boolean {
@@ -148,7 +149,6 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 
 	private _enter(via: BrnHoverVia): void {
 		const trigger = this._registered();
-		if (trigger !== null && !this.disabled())
-			this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay(), via);
+		if (trigger !== null && !this.disabled()) this._popover()?.hover.triggerEntered(trigger, this.delay(), via, false);
 	}
 }

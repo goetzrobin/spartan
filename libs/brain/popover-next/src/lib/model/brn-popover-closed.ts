@@ -63,7 +63,7 @@ function forgetHover(state: ClosedState): BrnPopoverStep {
 }
 
 function openByHover(state: ClosedState, pending: BrnPendingOpen, context: BrnPopoverContext): BrnPopoverStep {
-	const owner = brnHoverOwner(pending.trigger, pending.via);
+	const owner = brnHoverOwner(pending);
 	return requestOpen({ ...state, pendingOpen: null }, owner, brnHoverReason(pending.via), context);
 }
 
@@ -71,8 +71,8 @@ function hoverWhileClosed(state: ClosedState, event: HoverEvent, context: BrnPop
 	switch (event.type) {
 		case 'hover-enter': {
 			if (context.disabledTriggers.has(event.trigger)) return unchanged(state);
-			const pendingOpen = { trigger: event.trigger, via: event.via };
-			if (opensAtOnce(event, context)) return withoutPendingHover(state, openByHover(state, pendingOpen, context));
+			const pendingOpen = { trigger: event.trigger, via: event.via, warm: event.warm };
+			if (opensAtOnce(event)) return withoutPendingHover(state, openByHover(state, pendingOpen, context));
 			const timer: BrnPopoverCommand = {
 				type: 'start-timer',
 				timer: 'hover-open',

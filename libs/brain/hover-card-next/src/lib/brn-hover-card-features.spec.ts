@@ -107,7 +107,7 @@ describe('BrnHoverCard features', () => {
 			expect(get('trigger').getAttribute('data-disabled')).toBe('');
 		});
 
-		it('closes when its trigger becomes disabled while open', async () => {
+		it('closes with the reason disabled when its trigger becomes disabled while open', async () => {
 			const { componentInstance } = await create(Host);
 			pointer('pointerenter', get('trigger'));
 			await settle(fixture, 40);
@@ -115,6 +115,7 @@ describe('BrnHoverCard features', () => {
 			componentInstance.disabled.set(true);
 			await settle(fixture, 40);
 			expect(isOpen('content')).toBe(false);
+			expect(componentInstance.reasons).toEqual(['trigger-hover', 'disabled']);
 		});
 	});
 

@@ -11,7 +11,8 @@ export type BrnHoverVia = 'hover' | 'focus';
 
 export type BrnPopoverInput = BrnPressInput | BrnHoverVia;
 
-export type BrnTriggerGesture = { kind: 'press'; input: BrnPressInput } | { kind: 'hover'; via: BrnHoverVia };
+export type BrnTriggerGesture =
+	{ kind: 'press'; input: BrnPressInput } | { kind: 'hover'; via: BrnHoverVia; warm: boolean };
 
 export type BrnHoverSource = { kind: 'trigger'; trigger: BrnTriggerId } | { kind: 'popup' };
 
@@ -32,6 +33,7 @@ export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | '
 export interface BrnPendingOpen {
 	trigger: BrnTriggerId;
 	via: BrnHoverVia;
+	warm: boolean;
 }
 
 export interface BrnPopoverModality {
@@ -49,12 +51,16 @@ export type BrnPopoverReason =
 	| 'focus-out'
 	| 'imperative-action'
 	| 'disabled'
+	| 'sibling-opened'
 	| 'none'
 	| 'scroll';
 
 export type BrnHoverReason = Extract<BrnPopoverReason, 'trigger-hover' | 'trigger-focus'>;
 
-export type BrnDismissReason = Extract<BrnPopoverReason, 'trigger-press' | 'trigger-focus' | 'disabled' | 'none'>;
+export type BrnDismissReason = Extract<
+	BrnPopoverReason,
+	'trigger-press' | 'trigger-focus' | 'disabled' | 'sibling-opened' | 'none'
+>;
 
 export type BrnPopoverOwner =
 	| { kind: 'trigger'; trigger: BrnTriggerId; gesture: BrnTriggerGesture }
@@ -68,7 +74,7 @@ export type BrnPopoverOwner =
 
 export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: Exclude<BrnHoverPhase, 'leaving'> }
-	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnLeavingReturn }
+	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnLeavingReturn; endReason: BrnHoverReason }
 	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null };
 
 export type BrnPopoverState =
@@ -128,10 +134,10 @@ export type BrnPopoverEvent =
 	| { type: 'enter-finished' }
 	| { type: 'exit-finished' }
 	| { type: 'close-parts-changed' }
-	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; via: BrnHoverVia }
+	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; via: BrnHoverVia; warm: boolean }
 	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
 	| { type: 'popup-press' }
-	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource }
+	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource; via: BrnHoverVia }
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
 	| { type: 'parent-released'; timing: BrnReleaseTiming }
@@ -183,7 +189,6 @@ export interface BrnPopoverContext {
 	closeOnOutsidePress: boolean;
 	closeOnFocusOut: boolean;
 	hoverReleasesProgramPin: boolean;
-	groupWarm: boolean;
 }
 
 export interface BrnPopoverStep {

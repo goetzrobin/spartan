@@ -13,7 +13,9 @@ export function brnRegisterMenuTrigger(
 	disabled: () => boolean,
 ): BrnMenuTriggerEntry {
 	const trigger = toBrnTriggerId(id);
-	const unregister = popover.owner().registerTrigger(trigger, { element, disabled, payload: () => undefined });
+	const unregister = popover
+		.owner()
+		.registerTrigger(trigger, { element, disabled, payload: () => undefined, closeDelay: () => 0 });
 	return { id: trigger, unregister };
 }
 

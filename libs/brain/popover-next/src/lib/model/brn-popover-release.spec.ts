@@ -6,7 +6,7 @@ import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-trans
 const T1 = toBrnTriggerId('t1');
 const plain = brnDefaultContext(false);
 
-const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover' };
+const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
@@ -91,6 +91,7 @@ describe('a popover that hover releases from a program pin', () => {
 		type: 'hover-leave',
 		closeDelay: 200,
 		from: from === 'popup' ? { kind: 'popup' } : { kind: 'trigger', trigger: toBrnTriggerId(from) },
+		via: 'hover',
 	});
 
 	it('stays open on focus-out', () => {

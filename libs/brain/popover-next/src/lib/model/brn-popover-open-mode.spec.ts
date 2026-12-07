@@ -23,6 +23,7 @@ const enter = (trigger = T1, via: BrnHoverVia = 'hover'): BrnPopoverEvent => ({
 	trigger,
 	delay: 100,
 	via,
+	warm: false,
 });
 const openTimer = (trigger = T1): BrnPopoverEvent => ({ type: 'timer-elapsed', timer: 'hover-open', trigger });
 const press = (trigger = T1, input: 'mouse' | 'keyboard' = 'mouse'): BrnPopoverEvent => ({
@@ -30,8 +31,13 @@ const press = (trigger = T1, input: 'mouse' | 'keyboard' = 'mouse'): BrnPopoverE
 	trigger,
 	input,
 });
-const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' } };
-const leaveTrigger: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'trigger', trigger: T1 } };
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' }, via: 'hover' };
+const leaveTrigger: BrnPopoverEvent = {
+	type: 'hover-leave',
+	closeDelay: 50,
+	from: { kind: 'trigger', trigger: T1 },
+	via: 'hover',
+};
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 const patient: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
 const popupPress: BrnPopoverEvent = { type: 'popup-press' };
@@ -479,7 +485,7 @@ describe('BrnPopover model, the mode an open popover is in', () => {
 		expect(steps.slice(1).map((step) => (step.state.kind === 'open' ? step.state.mode : null))).toEqual([
 			{ kind: 'hovering', phase: 'impatient' },
 			{ kind: 'hovering', phase: 'patient' },
-			{ kind: 'hovering', phase: 'leaving', returnsTo: 'following' },
+			{ kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason: 'trigger-hover' },
 			{ kind: 'hovering', phase: 'impatient' },
 		]);
 	});

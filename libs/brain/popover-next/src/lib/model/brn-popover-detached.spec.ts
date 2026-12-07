@@ -13,7 +13,13 @@ const press = (trigger = T1, input: 'mouse' | 'touch' = 'mouse'): BrnPopoverEven
 	trigger,
 	input,
 });
-const enter = (trigger = T1): BrnPopoverEvent => ({ type: 'hover-enter', trigger, delay: 300, via: 'hover' });
+const enter = (trigger = T1): BrnPopoverEvent => ({
+	type: 'hover-enter',
+	trigger,
+	delay: 300,
+	via: 'hover',
+	warm: false,
+});
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const patient: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'patient-click', trigger: null };
 const escape: BrnPopoverEvent = { type: 'escape-key' };
@@ -51,7 +57,7 @@ describe('BrnPopover model, several triggers', () => {
 			enter(),
 			openTimer,
 			patient,
-			{ type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' } },
+			{ type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' },
 			{ type: 'program-close' },
 		]);
 		expect(steps[1].state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'impatient' } });

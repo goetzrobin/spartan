@@ -6,7 +6,7 @@ import type {
 	BrnPopoverStep,
 	BrnReleaseTiming,
 } from './brn-popover-model';
-import { requestClose, requestDismiss, requestHoverClose, unchanged } from './brn-popover-steps';
+import { brnHoverEndReason, requestClose, requestDismiss, requestHoverClose, unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type HoveringMode = Extract<OpenState['mode'], { kind: 'hovering' }>;
@@ -50,10 +50,10 @@ function releaseHovering(
 ): BrnPopoverStep {
 	switch (timing.kind) {
 		case 'now': {
-			return requestHoverClose(state, context);
+			return requestHoverClose(state, brnHoverEndReason(state.owner), context);
 		}
 		case 'after-delay': {
-			return leaveHovering(state, mode, timing.closeDelay);
+			return leaveHovering(state, mode, timing.closeDelay, brnHoverEndReason(state.owner));
 		}
 	}
 }

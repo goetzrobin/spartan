@@ -1,13 +1,14 @@
 import type { SimpleChange } from '@angular/core';
 import type { BrnInitialFocus } from './brn-popover-api';
-import type { BrnPopoverContext } from './model/brn-popover-model';
+import type { BrnPopoverContext, BrnPopoverState } from './model/brn-popover-model';
 
 export interface BrnPopoverBehavior {
 	closeOnEscape(): boolean;
 	closeOnOutsidePress(): boolean;
 	closeOnFocusOut(): boolean;
 	hoverReleasesProgramPin(): boolean;
-	groupWarm(): boolean;
+	opensByDefault(): boolean;
+	transitioned(before: BrnPopoverState, after: BrnPopoverState): void;
 	initialFocus(): BrnInitialFocus;
 	role(): 'dialog' | 'alertdialog';
 }
@@ -35,8 +36,12 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.hoverReleasesProgramPin?.() ?? false;
 	}
 
-	public groupWarm(): boolean {
-		return this._source.groupWarm?.() ?? false;
+	public opensByDefault(): boolean {
+		return this._source.opensByDefault?.() ?? true;
+	}
+
+	public transitioned(before: BrnPopoverState, after: BrnPopoverState): void {
+		if (before !== after) this._source.transitioned?.(before, after);
 	}
 
 	public initialFocus(): BrnInitialFocus {
@@ -49,14 +54,13 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public dismissal(): Pick<
 		BrnPopoverContext,
-		'closeOnEscape' | 'closeOnOutsidePress' | 'closeOnFocusOut' | 'hoverReleasesProgramPin' | 'groupWarm'
+		'closeOnEscape' | 'closeOnOutsidePress' | 'closeOnFocusOut' | 'hoverReleasesProgramPin'
 	> {
 		return {
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),
 			closeOnFocusOut: this.closeOnFocusOut(),
 			hoverReleasesProgramPin: this.hoverReleasesProgramPin(),
-			groupWarm: this.groupWarm(),
 		};
 	}
 }

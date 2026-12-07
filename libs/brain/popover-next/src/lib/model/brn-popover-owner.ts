@@ -1,6 +1,7 @@
 import type {
 	BrnHoverReason,
 	BrnHoverVia,
+	BrnPendingOpen,
 	BrnPopoverInput,
 	BrnPopoverOwner,
 	BrnPressInput,
@@ -38,8 +39,12 @@ export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput): BrnP
 	return { kind: 'trigger', trigger, gesture: { kind: 'press', input } };
 }
 
-export function brnHoverOwner(trigger: BrnTriggerId, via: BrnHoverVia): BrnPopoverOwner {
-	return { kind: 'trigger', trigger, gesture: { kind: 'hover', via } };
+export function brnHoverOwner(pending: BrnPendingOpen): BrnPopoverOwner {
+	return {
+		kind: 'trigger',
+		trigger: pending.trigger,
+		gesture: { kind: 'hover', via: pending.via, warm: pending.warm },
+	};
 }
 
 export function brnHoverReason(via: BrnHoverVia): BrnHoverReason {

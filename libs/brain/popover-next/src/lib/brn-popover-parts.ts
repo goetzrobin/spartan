@@ -71,7 +71,9 @@ export class BrnPopoverContent implements OnDestroy {
 
 	protected onPointerLeave(event: PointerEvent): void {
 		if (event.pointerType !== 'mouse') return;
-		this._popover.hover.popupLeft(this._popover.parts.triggerElement(this._popover.hover.owner()), event);
+		const owner = this._popover.hover.owner();
+		const closeDelay = this._popover.owner().closeDelayOf(owner);
+		this._popover.hover.popupLeft(this._popover.parts.triggerElement(owner), event, closeDelay);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

@@ -73,6 +73,7 @@ function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null
 		case 'escape-key':
 		case 'imperative-action':
 		case 'disabled':
+		case 'sibling-opened':
 		case 'none': {
 			return 'dismiss';
 		}

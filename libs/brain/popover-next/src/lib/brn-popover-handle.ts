@@ -19,6 +19,7 @@ export interface BrnHandleTrigger<Payload> {
 	readonly element: HTMLElement;
 	readonly disabled: () => boolean;
 	readonly payload: () => Payload | undefined;
+	readonly closeDelay: () => number;
 }
 
 export class BrnPopoverHandle<Payload = unknown> {
@@ -56,6 +57,10 @@ export class BrnPopoverHandle<Payload = unknown> {
 
 	public close(): void {
 		this._targetFor('close')?.send({ type: 'program-close' });
+	}
+
+	public closeDelayOf(trigger: BrnTriggerId | null): number {
+		return (trigger === null ? undefined : this._triggers().get(trigger)?.closeDelay()) ?? 0;
 	}
 
 	public attach(target: BrnHandleTarget): () => void {

@@ -81,6 +81,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		element: this._element,
 		disabled: () => this.disabled(),
 		payload: () => this.payload(),
+		closeDelay: () => this.closeDelay(),
 	};
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
@@ -135,7 +136,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	protected onPointerEnter(event: PointerEvent): void {
 		const trigger = this._registered();
 		if (trigger === null || !this.openOnHover() || event.pointerType !== 'mouse') return;
-		this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay(), 'hover');
+		this._popover()?.hover.triggerEntered(trigger, this.delay(), 'hover', false);
 	}
 
 	protected onPointerMove(event: PointerEvent): void {

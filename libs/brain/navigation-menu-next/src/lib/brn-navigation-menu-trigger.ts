@@ -66,6 +66,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 			element: this._element,
 			disabled: () => this.disabled(),
 			payload: () => undefined,
+			closeDelay: () => this._menu.closeDelay(),
 		});
 		this._item.trigger.set(trigger);
 	}
@@ -84,7 +85,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	protected onPointerEnter(event: PointerEvent): void {
 		const trigger = this._usable();
 		if (trigger === null || event.pointerType !== 'mouse') return;
-		this._menu.popover.hover.triggerEntered(trigger, this._menu.delay(), this._menu.closeDelay(), 'hover');
+		this._menu.popover.hover.triggerEntered(trigger, this._menu.delay(), 'hover', false);
 	}
 
 	protected onPointerMove(event: PointerEvent): void {

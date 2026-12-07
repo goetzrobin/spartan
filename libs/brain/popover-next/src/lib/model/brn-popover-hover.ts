@@ -1,4 +1,5 @@
 import type {
+	BrnHoverReason,
 	BrnLeavingReturn,
 	BrnPendingOpen,
 	BrnPinnedSince,
@@ -10,7 +11,6 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnPressInput,
-	BrnTriggerId,
 } from './brn-popover-model';
 import {
 	BRN_PATIENT_CLICK_MS,
@@ -47,14 +47,10 @@ function step(state: BrnPopoverState, ...commands: BrnPopoverCommand[]): BrnPopo
 	return { state, commands, request: null };
 }
 
-function switchTo(
-	state: OpenState,
-	trigger: BrnTriggerId,
-	context: BrnPopoverContext,
-	via: BrnPendingOpen['via'],
-): BrnPopoverStep {
-	const owner = brnHoverOwner(trigger, via);
-	const request: BrnPopoverChange = { open: true, reason: brnHoverReason(via), trigger };
+function switchTo(state: OpenState, pending: BrnPendingOpen, context: BrnPopoverContext): BrnPopoverStep {
+	const { trigger } = pending;
+	const owner = brnHoverOwner(pending);
+	const request: BrnPopoverChange = { open: true, reason: brnHoverReason(pending.via), trigger };
 	if (context.controlled) return { state, commands: [], request };
 	return {
 		state: { ...state, owner, switchedFrom: ownerTrigger(state.owner), mode: { kind: 'hovering', phase: 'impatient' } },
@@ -81,17 +77,17 @@ export function brnStick(state: OpenState, input: BrnPressInput | null, since: B
 function enterAnotherTrigger(state: OpenState, event: EnterEvent, context: BrnPopoverContext): BrnPopoverStep {
 	if (!brnHandsOverOnHover(state.owner)) return unchanged(state);
 	if (context.disabledTriggers.has(event.trigger)) return unchanged(state);
-	const via = event.via;
+	const pending: BrnPendingOpen = { trigger: event.trigger, via: event.via, warm: event.warm };
 	switch (state.mode.kind) {
 		case 'hovering': {
-			return switchTo(state, event.trigger, context, via);
+			return switchTo(state, pending, context);
 		}
 		case 'pinned': {
-			if (opensAtOnce(event, context)) {
-				return switchTo({ ...state, mode: { ...state.mode, pendingOpen: null } }, event.trigger, context, via);
+			if (opensAtOnce(event)) {
+				return switchTo({ ...state, mode: { ...state.mode, pendingOpen: null } }, pending, context);
 			}
 			return step(
-				{ ...state, mode: { ...state.mode, pendingOpen: { trigger: event.trigger, via } } },
+				{ ...state, mode: { ...state.mode, pendingOpen: pending } },
 				{ type: 'start-timer', timer: 'hover-open', ms: event.delay, trigger: event.trigger },
 			);
 		}
@@ -165,7 +161,15 @@ function releasesProgramPin(state: OpenState, event: LeaveEvent, context: BrnPop
 
 function leaveProgramPin(state: OpenState, event: LeaveEvent): BrnPopoverStep {
 	return step(
-		{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'pinned-by-program' } },
+		{
+			...state,
+			mode: {
+				kind: 'hovering',
+				phase: 'leaving',
+				returnsTo: 'pinned-by-program',
+				endReason: brnHoverReason(event.via),
+			},
+		},
 		cancelSwitch,
 		...unpinCommands(state.modality),
 		{ type: 'start-timer', timer: 'hover-close', ms: event.closeDelay, trigger: null },
@@ -179,24 +183,33 @@ function leaveWhileOpen(state: OpenState, event: LeaveEvent, context: BrnPopover
 			return leavePinned(state, mode, event, context);
 		}
 		case 'hovering': {
-			return leaveHovering(state, mode, event.closeDelay);
+			return leaveHovering(state, mode, event.closeDelay, brnHoverReason(event.via));
 		}
 	}
 }
 
-export function leaveHovering(state: OpenState, mode: HoveringMode, closeDelay: number): BrnPopoverStep {
+export function leaveHovering(
+	state: OpenState,
+	mode: HoveringMode,
+	closeDelay: number,
+	endReason: BrnHoverReason,
+): BrnPopoverStep {
 	switch (mode.phase) {
 		case 'leaving': {
 			return step(state, cancelSwitch);
 		}
 		case 'impatient':
 		case 'patient': {
-			return step({ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following' } }, cancelSwitch, {
-				type: 'start-timer',
-				timer: 'hover-close',
-				ms: closeDelay,
-				trigger: null,
-			});
+			return step(
+				{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason } },
+				cancelSwitch,
+				{
+					type: 'start-timer',
+					timer: 'hover-close',
+					ms: closeDelay,
+					trigger: null,
+				},
+			);
 		}
 	}
 }
@@ -214,7 +227,7 @@ function switchWhenPending(state: OpenState, event: TimerEvent, context: BrnPopo
 			const settled = { ...state, mode: { ...mode, pendingOpen: null } };
 			if (pending.trigger === ownerTrigger(state.owner)) return unchanged(settled);
 			if (context.disabledTriggers.has(pending.trigger)) return unchanged(settled);
-			return switchTo(settled, pending.trigger, context, pending.via);
+			return switchTo(settled, pending, context);
 		}
 	}
 }
@@ -224,7 +237,7 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 	switch (event.timer) {
 		case 'hover-close': {
 			return mode.kind === 'hovering' && mode.phase === 'leaving'
-				? requestHoverClose(state, context)
+				? requestHoverClose(state, mode.endReason, context)
 				: unchanged(state);
 		}
 		case 'patient-click': {

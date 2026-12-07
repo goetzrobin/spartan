@@ -221,7 +221,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._handle.update((own) => this.handle() ?? own);
 		this._detach = this._handle().attach(this);
 		brnCheckPopoverInputs(undefined, this.open(), this.defaultOpen());
-		this._initialOpen = this.open() === true || this.defaultOpen();
+		this._initialOpen = this.open() === true || (this.defaultOpen() && this.behavior.opensByDefault());
 		if (this._initialOpen) {
 			queueMicrotask(() => {
 				this._zone.run(() => {
@@ -247,6 +247,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		const step = nextBrnPopoverState(before, event, this._context());
 		if (step.request !== null && !this._allowed(step.request.open, step.request.reason, step.request.trigger)) return;
 		this._state.set(step.state);
+		this.behavior.transitioned(before, step.state);
 		this._runner.run(step.commands);
 		if (step.request !== null) this.openChange.emit(step.request.open);
 		brnWatchAnimations(this._animationHost, before, step.state);
