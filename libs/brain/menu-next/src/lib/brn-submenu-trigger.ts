@@ -25,7 +25,7 @@ function parentMenu(): BrnMenuState {
 	selector: '[brnSubmenuTrigger]',
 	exportAs: 'brnSubmenuTrigger',
 	providers: [{ provide: BRN_MENU_ITEM_LIST, useFactory: parentMenu }],
-	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'label'] }],
+	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'label', 'aria-describedby', 'aria-keyshortcuts'] }],
 	host: {
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'menu',

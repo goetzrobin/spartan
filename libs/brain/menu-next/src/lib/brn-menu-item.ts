@@ -1,14 +1,17 @@
 import {
 	Directive,
 	ElementRef,
+	HostAttributeToken,
 	InjectionToken,
 	type OnDestroy,
 	booleanAttribute,
 	computed,
+	contentChildren,
 	inject,
 	input,
 	signal,
 } from '@angular/core';
+import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
 import {
 	type BrnMenuItemFocusability,
 	type BrnMenuItemRef,
@@ -17,6 +20,7 @@ import {
 } from './brn-menu-state';
 import { type BrnMenuFocusedControl, brnMenuTextEntryFocused } from './model/brn-menu-hover';
 import { brnMenuReachable, brnPointerMoved } from './model/brn-menu-navigation';
+import { brnMenuMergeTokens } from './model/brn-menu-tokens';
 
 export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemList');
 
@@ -26,6 +30,10 @@ function spokenText(node: Node): string {
 	if (node instanceof Element && node.getAttribute('aria-hidden') === 'true') return '';
 	if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
 	return Array.from(node.childNodes, spokenText).join('');
+}
+
+function staticAttribute(name: string): string | null {
+	return inject(new HostAttributeToken(name), { optional: true });
 }
 
 function optionalBoolean(value: unknown): boolean | undefined {
@@ -42,6 +50,8 @@ function optionalBoolean(value: unknown): boolean | undefined {
 		'[attr.aria-disabled]': '_focusability() === "enabled" ? null : "true"',
 		'[attr.data-disabled]': '_focusability() === "enabled" ? null : ""',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
+		'[attr.aria-describedby]': '_describedBy()',
+		'[attr.aria-keyshortcuts]': '_keyShortcuts()',
 		'(focus)': 'onFocus()',
 		'(blur)': 'onBlur()',
 		'(click)': 'onClick()',
@@ -56,6 +66,12 @@ export class BrnMenuItem implements OnDestroy {
 	public readonly focusableWhenDisabled = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly closeOnClick = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 	public readonly label = input<string | undefined>(undefined);
+	public readonly ariaDescribedBy = input<string | null>(staticAttribute('aria-describedby'), {
+		alias: 'aria-describedby',
+	});
+	public readonly ariaKeyShortcuts = input<string | null>(staticAttribute('aria-keyshortcuts'), {
+		alias: 'aria-keyshortcuts',
+	});
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _native = this.element instanceof HTMLButtonElement;
@@ -77,6 +93,19 @@ export class BrnMenuItem implements OnDestroy {
 		submenu: () => this.submenu,
 	};
 	public readonly highlighted = computed(() => this.menu.highlighted() === this.ref);
+	private readonly _shortcuts = contentChildren(BrnMenuItemShortcut, { descendants: true });
+	protected readonly _describedBy = computed(() =>
+		brnMenuMergeTokens(
+			this.ariaDescribedBy(),
+			this._shortcuts().map((shortcut) => shortcut.shortcutId()),
+		),
+	);
+	protected readonly _keyShortcuts = computed(() =>
+		brnMenuMergeTokens(
+			this.ariaKeyShortcuts(),
+			this._shortcuts().flatMap((shortcut) => shortcut.keys() ?? []),
+		),
+	);
 	private readonly _unregister = this.menu.register(this.ref);
 
 	constructor() {

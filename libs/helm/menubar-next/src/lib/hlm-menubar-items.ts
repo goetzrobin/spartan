@@ -15,7 +15,9 @@ export type HlmMenubarItemVariant = 'default' | 'destructive';
 @Directive({
 	selector: '[hlmMenubarItem],hlm-menubar-item',
 	exportAs: 'hlmMenubarItem',
-	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'closeOnClick', 'label'] }],
+	hostDirectives: [
+		{ directive: BrnMenuItem, inputs: ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'] },
+	],
 	host: {
 		'data-slot': 'menubar-item',
 		'[attr.data-variant]': 'variant()',

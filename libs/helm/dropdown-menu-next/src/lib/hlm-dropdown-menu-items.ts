@@ -15,7 +15,9 @@ export type HlmDropdownMenuItemVariant = 'default' | 'destructive';
 @Directive({
 	selector: '[hlmDropdownMenuItem],hlm-dropdown-menu-item',
 	exportAs: 'hlmDropdownMenuItem',
-	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'closeOnClick', 'label'] }],
+	hostDirectives: [
+		{ directive: BrnMenuItem, inputs: ['disabled', 'closeOnClick', 'label', 'aria-describedby', 'aria-keyshortcuts'] },
+	],
 	host: {
 		'data-slot': 'dropdown-menu-item',
 		'[attr.data-variant]': 'variant()',
