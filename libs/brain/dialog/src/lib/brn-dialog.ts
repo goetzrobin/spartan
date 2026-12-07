@@ -40,7 +40,6 @@ type DialogContentRegistration<TContext> = {
 export class BrnDialog<TResult = unknown, TContext extends Record<string, unknown> = Record<string, unknown>> {
 	private readonly _dialogService = inject(BrnDialogService);
 	private readonly _destroyRef = inject(DestroyRef);
-	private readonly _vcr = inject(ViewContainerRef);
 	protected readonly _positionBuilder = inject(OverlayPositionBuilder);
 	private readonly _scrollStrategies = inject(ScrollStrategyOptions);
 	private readonly _injector = inject(Injector);
@@ -159,7 +158,7 @@ export class BrnDialog<TResult = unknown, TContext extends Record<string, unknow
 
 		const dialogRef = this._dialogService.open<TContext, TResult>(
 			this._content.template,
-			this._vcr,
+			this._injector.get(ViewContainerRef),
 			this._content.context() ?? ({} as TContext),
 			this._options(),
 		);
