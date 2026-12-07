@@ -13,7 +13,8 @@
 	"by": {
 		"nothing": "Works unchanged.",
 		"script": "A mechanical rewrite; a codemod can do it.",
-		"agent": "Needs a decision or a rewrite; follow the step."
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
 	},
 	"rows": [
 		{
@@ -416,6 +417,15 @@
 			"by": "nothing",
 			"note": "Same names. The lists now also hold the Close, Title, Description and Arrow parts.",
 			"aliases": ["HlmPopoverImports"]
+		},
+		{
+			"id": "behaviour-outside-press-nested",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an outside press closes only the innermost open popover",
+			"to": "an outside press closes every open popover it is outside of",
+			"by": "notice",
+			"note": "As in Base UI, where outside presses bubble up the nested popovers. A press inside the parent but outside the child still closes only the child."
 		}
 	]
 }

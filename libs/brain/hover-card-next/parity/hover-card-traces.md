@@ -4,6 +4,7 @@ Sources, each test listed once:
 
 - Base UI `packages/react/src/preview-card`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `pc-<n>`.
 - ng-primitives `packages/ng-primitives/preview-card`, commit 9c4c57d. Ids `ngpc-<n>`.
+- 1.x tests of the hover card, commit 2e76e127. Ids `old-hc-<n>`.
 
 The hover card is a thin layer over the popover engine (`libs/brain/popover-next`), so many traces are already proven there. Each note holds the layer and one status:
 
@@ -465,3 +466,19 @@ ng-primitives, its own API:
 18. `ngpc-22` **should log an error and stay closed when no preview card content is provided** (preview-card-primitive.test.ts: the content is an input there; ours is a structural directive in the template)
 19. `ngpc-36` **should update the padding imperatively via setPadding()** (preview-card-arrow.test.ts: ng-primitives' writable state API)
 20. `ngpc-37` **should render a component set through setPreviewCard** (preview-card-component.test.ts: ng-primitives' writable state API; the file has no other test)
+
+## 1.x
+
+### libs/brain/hover-card/src/lib/brn-hover-card.spec.ts
+
+1. `old-hc-1` **creates the overlay with the ambient rtl direction** (browser; shared popover:old-pop-3)
+   The hover card is placed by the popover engine, which reads the text direction of the trigger, not the `Directionality` service.
+2. `old-hc-2` **creates the overlay with ltr by default** (browser; shared popover:old-pop-4)
+3. `old-hc-3` **updates the open overlay direction when the ambient direction changes** (browser; gap)
+   A test should change the text direction while the card is open and check that it is placed again for the new direction.
+
+<!-- prettier-ignore -->
+### libs/helm/hover-card/src/lib/__tests__/hlm-hover-card-nested.spec.ts
+
+1. `old-hc-4` **closes only the nested content and keeps the parent content open** (browser; covered)
+   nested: "closes the outer card on leave while a kept-mounted inner card is closed". Its first half moves the pointer from the inner trigger onto the outer card: the inner card closes and the outer one stays open.

@@ -13,7 +13,7 @@ test.describe('dropdown-menu-next', () => {
 		await gotoStory(page, 'dropdown-menu-next--default');
 	});
 
-	test('opens on click below the start of the trigger, with the menu roles and no item highlighted', async ({
+	test('opens on click below the start of the trigger, with the menu roles and no item highlighted [old-menu-4]', async ({
 		page,
 	}) => {
 		const trigger = page.locator('#account');
@@ -38,7 +38,7 @@ test.describe('dropdown-menu-next', () => {
 		expect(Math.abs(box.y - (triggerBox.y + triggerBox.height) - 4)).toBeLessThanOrEqual(1);
 	});
 
-	test('opens with Enter on the first item and with ArrowUp on the last, and Escape returns focus to the trigger', async ({
+	test('opens with Enter on the first item and with ArrowUp on the last, and Escape returns focus to the trigger [old-menu-5]', async ({
 		page,
 	}) => {
 		const trigger = page.locator('#account');
@@ -174,7 +174,7 @@ test.describe('dropdown-menu-next items', () => {
 });
 
 test.describe('dropdown-menu-next submenus', () => {
-	test('a submenu opens on hover beside its trigger, stays open on the way to it and closes with the whole menu on an item click', async ({
+	test('a submenu opens on hover beside its trigger, stays open on the way to it and closes with the whole menu on an item click [old-menu-4, old-menu-7]', async ({
 		page,
 	}) => {
 		await gotoStory(page, 'dropdown-menu-next--submenu');
@@ -205,7 +205,7 @@ test.describe('dropdown-menu-next submenus', () => {
 		await expect(page.locator('#team-menu')).toHaveCount(0);
 	});
 
-	test('a sibling item closes the submenu when the pointer moves onto it', async ({ page }) => {
+	test('a sibling item closes the submenu when the pointer moves onto it [old-menu-8]', async ({ page }) => {
 		await gotoStory(page, 'dropdown-menu-next--submenu');
 		await page.locator('#team').click();
 		await page.locator('#invite').hover();
@@ -215,7 +215,7 @@ test.describe('dropdown-menu-next submenus', () => {
 		await expect(page.locator('#team-menu')).toBeVisible();
 	});
 
-	test('ArrowRight opens a submenu on its first item, ArrowLeft closes it, and Escape closes one level', async ({
+	test('ArrowRight opens a submenu on its first item, ArrowLeft closes it, and Escape closes one level [old-menu-5]', async ({
 		page,
 	}) => {
 		await gotoStory(page, 'dropdown-menu-next--nested-submenus');

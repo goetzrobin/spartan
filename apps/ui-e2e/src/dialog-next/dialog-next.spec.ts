@@ -38,7 +38,7 @@ test.describe('dialog-next', () => {
 		expect(await page.locator('#edit-profile').evaluate((element) => element.closest('[inert]') !== null)).toBe(true);
 	});
 
-	test('closes on Escape, on the backdrop, and from its close buttons, and gives focus back [dlg-109, dlg-173, ngdlg-17, ngdlg-41, ngdlg-147]', async ({
+	test('closes on Escape, on the backdrop, and from its close buttons, and gives focus back [dlg-109, dlg-173, ngdlg-17, ngdlg-41, ngdlg-147, old-dlg-21]', async ({
 		page,
 	}) => {
 		const dialog = page.getByRole('dialog');
@@ -125,7 +125,7 @@ test.describe('dialog-next from a context menu', () => {
 		await gotoStory(page, 'dialog-next--context-menu');
 	});
 
-	test('a menu item opens the dialog, and the dialog outlives the menu [ngdlg-35, ngdlg-116, ngdlg-140]', async ({
+	test('a menu item opens the dialog, and the dialog outlives the menu [ngdlg-35, ngdlg-116, ngdlg-140, old-dlg-25]', async ({
 		page,
 	}) => {
 		await checkA11y(page, undefined, a11yRules);
@@ -156,7 +156,9 @@ test.describe('dialog-next opened from code', () => {
 		await gotoStory(page, 'dialog-next--dynamic-component');
 	});
 
-	test('opens the component, closes from the close button and the backdrop, and gives focus back', async ({ page }) => {
+	test('opens the component, closes from the close button and the backdrop, and gives focus back [old-dlg-6, old-dlg-21, old-dlg-26]', async ({
+		page,
+	}) => {
 		const opener = page.locator('#select-user');
 		const dialog = page.getByRole('dialog', { name: 'Select user' });
 
@@ -187,7 +189,7 @@ test.describe('dialog-next opened from code', () => {
 		await expect(page.locator('#selected')).toHaveText('Selected: Josie Crane');
 	});
 
-	test('can leave the close button out', async ({ page }) => {
+	test('can leave the close button out [old-dlg-27]', async ({ page }) => {
 		await page.locator('#select-team').click();
 		const dialog = page.getByRole('dialog');
 		await expect(dialog).toBeVisible();

@@ -64,7 +64,7 @@ describe('BrnDialog title and description', () => {
 		expect(describedBy()).toBe(get('first-description').id);
 	});
 
-	it('swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it [dlg-5, ngdlg-8, ngdlg-9]', async () => {
+	it('swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it [dlg-5, ngdlg-8, ngdlg-9, old-dlg-2]', async () => {
 		fixture.componentInstance.first.set(false);
 		fixture.componentInstance.second.set(true);
 		await settle(fixture);

@@ -128,7 +128,7 @@ test.describe('context-menu-next items and submenus', () => {
 		await expect(menu).toBeVisible();
 	});
 
-	test('a submenu opens on hover and an item in it closes the whole menu', async ({ page }) => {
+	test('a submenu opens on hover and an item in it closes the whole menu [old-ctx-1]', async ({ page }) => {
 		await gotoStory(page, 'context-menu-next--submenu');
 		await rightClickAt(page, 'team', 40, 30);
 		await expect(page.locator('#team-menu')).not.toHaveAttribute('data-starting-style');

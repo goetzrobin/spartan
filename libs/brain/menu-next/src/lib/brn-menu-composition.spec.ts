@@ -220,7 +220,7 @@ describe('BrnMenu items inside a submenu', () => {
 		expect(bothOpen()).toBe(true);
 	});
 
-	it('closes the whole chain when the root trigger is clicked again [ngmenu-269]', async () => {
+	it('closes the whole chain when the root trigger is clicked again [ngmenu-269, old-menu-7]', async () => {
 		await openSubmenu();
 		await userEvent.click(get('trigger'));
 		await settle(fixture, 30);

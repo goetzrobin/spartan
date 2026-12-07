@@ -144,7 +144,7 @@ describe('BrnNavigationMenu', () => {
 			expect(get('list').getAttribute('data-orientation')).toBe('vertical');
 		});
 
-		it('the trigger says whether its content is open and names the popup it controls [ngnav-6, ngnav-12, ngnav-38]', async () => {
+		it('the trigger says whether its content is open and names the popup it controls [ngnav-6, ngnav-12, ngnav-38, old-nav-1, old-nav-2, old-nav-22]', async () => {
 			expect(get('products').getAttribute('aria-expanded')).toBe('false');
 			expect(get('products').getAttribute('aria-controls')).toBeNull();
 			expect(get('products').hasAttribute('data-popup-open')).toBe(false);
@@ -190,7 +190,7 @@ describe('BrnNavigationMenu', () => {
 	});
 
 	describe('press', () => {
-		it('opens on click, shows the content of that item and closes on a second click [nav-28, ngnav-9, ngnav-10]', async () => {
+		it('opens on click, shows the content of that item and closes on a second click [nav-28, ngnav-9, ngnav-10, old-nav-4]', async () => {
 			expect(find('popup')).toBeNull();
 			await click('products');
 			expect(find('products-content')).not.toBeNull();
@@ -366,7 +366,7 @@ describe('BrnNavigationMenu', () => {
 			expect(focused()).toBe('about');
 		});
 
-		it('Enter, Space and ArrowDown open the content and move focus into it [ngnav-16, ngnav-17, ngnav-18, ngnav-19]', async () => {
+		it('Enter, Space and ArrowDown open the content and move focus into it [ngnav-16, ngnav-17, ngnav-18, ngnav-19, old-nav-10, old-nav-12]', async () => {
 			for (const key of ['{Enter}', ' ', '{ArrowDown}']) {
 				await focus('products');
 				await press(key);
@@ -377,7 +377,7 @@ describe('BrnNavigationMenu', () => {
 			}
 		});
 
-		it('Escape closes it and returns focus to the trigger [nav-38, ngnav-20, ngnav-42]', async () => {
+		it('Escape closes it and returns focus to the trigger [nav-38, ngnav-20, ngnav-42, old-nav-5]', async () => {
 			await focus('docs');
 			await press('{Enter}');
 			await press('{Escape}');
@@ -419,7 +419,7 @@ describe('BrnNavigationMenu', () => {
 			expect(focused()).toBe('products');
 		});
 
-		it('Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on [nav-69, nav-70]', async () => {
+		it('Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on [nav-69, nav-70, old-nav-9, old-nav-14, old-nav-17]', async () => {
 			await click('products');
 			await focus('products');
 			await press('{Tab}');
@@ -431,7 +431,7 @@ describe('BrnNavigationMenu', () => {
 			expect(focused()).toBe('docs');
 		});
 
-		it('Shift+Tab from the first link returns to the trigger and closes the menu [nav-74]', async () => {
+		it('Shift+Tab from the first link returns to the trigger and closes the menu [nav-74, old-nav-16, old-nav-27]', async () => {
 			await click('products');
 			await focus('one');
 			await press('{Shift>}{Tab}{/Shift}');

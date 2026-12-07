@@ -31,7 +31,7 @@ describe('HlmDialogService', () => {
 		document.querySelectorAll('[data-brn-dialog-host]').forEach((host) => host.remove());
 	});
 
-	it('opens the component in styled dialog content with a close button, and returns the result', async () => {
+	it('opens the component in styled dialog content with a close button, and returns the result [old-dlg-19]', async () => {
 		const results: unknown[] = [];
 		const ref = TestBed.inject(HlmDialogService).open<string, { user: string }>(SelectUser, {
 			context: { user: 'ada' },
@@ -57,7 +57,7 @@ describe('HlmDialogService', () => {
 		expect(dialog()).toBeNull();
 	});
 
-	it('leaves the close button out, or labels it, when asked', async () => {
+	it('leaves the close button out, or labels it, when asked [old-dlg-17]', async () => {
 		const service = TestBed.inject(HlmDialogService);
 		const first = service.open(SelectUser, { context: { user: 'ada' }, showCloseButton: false });
 		await settled();

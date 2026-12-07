@@ -204,7 +204,7 @@ describe('BrnDialog open and close requests', () => {
 		expect(host.completed).toEqual([false]);
 	});
 
-	it('marks the trigger closed as soon as the close starts, while the content is still animating out [ngdlg-128]', async () => {
+	it('marks the trigger closed as soon as the close starts, while the content is still animating out [ngdlg-128, old-dlg-11]', async () => {
 		host.contentClass.set('slow');
 		await open();
 		await wait(250);
@@ -223,7 +223,7 @@ describe('BrnDialog open and close requests', () => {
 		expect(backdrops()[0].getAttribute('role')).toBe('presentation');
 	});
 
-	it('gives the content tabindex -1 [ngdlg-5]', async () => {
+	it('gives the content tabindex -1 [ngdlg-5, old-dlg-21, old-dlg-26]', async () => {
 		await open();
 		expect(get('content').getAttribute('tabindex')).toBe('-1');
 	});

@@ -1,0 +1,41 @@
+{
+	"component": "navigation-menu",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/navigation-menu",
+		"helm": "@spartan-ng/helm/navigation-menu"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/navigation-menu-next",
+		"helm": "@spartan-ng/helm/navigation-menu-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "root-aria-label",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the root sets aria-label=\"Main\"",
+			"to": "the root sets no label",
+			"by": "agent",
+			"note": "As in Base UI, where the app names the nav landmark.",
+			"step": "Add aria-label (for example \"Main\") on the navigation menu root when the page has more than one nav landmark."
+		},
+		{
+			"id": "trigger-icon",
+			"kind": "template",
+			"lib": "helm",
+			"from": "the trigger renders its own chevron",
+			"to": "hlmNavigationMenuTriggerIcon",
+			"by": "agent",
+			"note": "As in Base UI's NavigationMenu.Icon part: the app places the icon.",
+			"step": "Add the chevron inside the trigger with hlmNavigationMenuTriggerIcon."
+		}
+	]
+}

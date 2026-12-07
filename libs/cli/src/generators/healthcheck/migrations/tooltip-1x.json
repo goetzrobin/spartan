@@ -1,0 +1,50 @@
+{
+	"component": "tooltip",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/tooltip",
+		"helm": "@spartan-ng/helm/tooltip"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/tooltip-next",
+		"helm": "@spartan-ng/helm/tooltip-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "text-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "brnTooltip / hlmTooltip (the text or template bound on the trigger)",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. The tooltip is a root, a trigger and portaled content, as in Base UI.",
+			"step": "Wrap the trigger in a tooltip root and move the text into the tooltip content part. A signal in the content updates while the tooltip is open."
+		},
+		{
+			"id": "default-options",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "provideBrnTooltipDefaultOptions",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. Delays go to provideBrnTooltipConfig; side and sideOffset go to the inputs or to provideBrnPopoverConfig.",
+			"step": "Move showDelay and hideDelay to provideBrnTooltipConfig, and position and sideOffset to the root's inputs or to provideBrnPopoverConfig. Classes set through the options go on the content part."
+		},
+		{
+			"id": "default-gap",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "sideOffset defaults to 8px",
+			"to": "sideOffset defaults to 4px",
+			"by": "notice",
+			"note": "As in shadcn's Base UI tooltip (sideOffset = 4). Base UI itself defaults to 0. Set sideOffset to 8 to keep the 1.x gap."
+		}
+	]
+}

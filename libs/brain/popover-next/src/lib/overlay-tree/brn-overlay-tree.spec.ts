@@ -335,7 +335,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(log).toEqual(['a outside']);
 		});
 
-		it('opening a nested popover from inside keeps the outer one: its trigger and popup count as inside [ngp-48]', () => {
+		it('opening a nested popover from inside keeps the outer one: its trigger and popup count as inside [ngp-48, old-pop-5]', () => {
 			const log: string[] = [];
 			const outer = overlay(tree, log, 'outer');
 			const nestedTrigger = element('button', outer.popup);

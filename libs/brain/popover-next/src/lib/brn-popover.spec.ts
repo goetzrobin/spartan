@@ -105,7 +105,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0);
 	});
 
-	it('opens on a trigger press, in the body, and closes on the second press with focus back on the trigger [conformance-20]', async () => {
+	it('opens on a trigger press, in the body, and closes on the second press with focus back on the trigger [conformance-20, old-pop-1, old-pop-19]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		const content = get('content');
@@ -126,7 +126,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
-	it('closes on a press outside, with the reason', async () => {
+	it('closes on a press outside, with the reason [old-pop-18]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		await click(fixture, 'outside');
@@ -135,7 +135,7 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
-	it('keeps the parent open when pressing inside a nested popover [ngp-48]', async () => {
+	it('keeps the parent open when pressing inside a nested popover [ngp-48, old-pop-13]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		await click(fixture, 'child-trigger');

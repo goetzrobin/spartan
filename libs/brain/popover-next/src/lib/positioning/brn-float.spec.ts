@@ -86,7 +86,7 @@ describe('brn float', () => {
 		expect([floating.style.left, floating.style.top]).toEqual(['210px', '128px']);
 	});
 
-	it('lines up the end edges for end, and mirrors start when the trigger is in right-to-left text', async () => {
+	it('lines up the end edges for end, and mirrors start when the trigger is in right-to-left text [old-pop-3, old-pop-4]', async () => {
 		expect((await place(middle, { align: 'end' })).style.left).toBe('200px');
 		expect((await place({ ...middle, width: 160 }, { align: 'start' }, 'rtl')).style.left).toBe('260px');
 	});

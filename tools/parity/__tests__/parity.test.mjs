@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
+	checkLegacy,
 	collectTags,
 	discoverComponents,
 	drift,
@@ -11,6 +12,7 @@ import {
 	libraryOf,
 	parseIdSources,
 	parseTraces,
+	readMigrations,
 	renderMap,
 	score,
 	scoreAll,
@@ -181,12 +183,12 @@ describe('parity scoreboard', () => {
 		);
 		const results = scoreAll(inventories({ 'hover-card/a.spec.ts': "it('opens [pc-1]')" }, {}));
 		assert.deepEqual(summarize(results['hover-card'], prefixes).libraries, {
-			'Base UI': { done: 1, total: 5, open: 4, waits: 0 },
-			'ng-primitives': { done: 0, total: 2, open: 2, waits: 0 },
+			'Base UI': { done: 1, total: 5, open: 4, waits: 0, breaking: 0 },
+			'ng-primitives': { done: 0, total: 2, open: 2, waits: 0, breaking: 0 },
 		});
 		assert.deepEqual(summarize(results.popover).libraries, {
-			own: { done: 0, total: 2, open: 2, waits: 1 },
-			'ng-primitives': { done: 0, total: 1, open: 1, waits: 0 },
+			own: { done: 0, total: 2, open: 2, waits: 1, breaking: 0 },
+			'ng-primitives': { done: 0, total: 1, open: 1, waits: 0, breaking: 0 },
 		});
 	});
 
@@ -266,6 +268,7 @@ describe('parity scoreboard', () => {
 			'State',
 			'Base UI',
 			'ng-primitives',
+			'1.x',
 			'shadcn third-party lib',
 			'Notes',
 		]);
@@ -276,13 +279,14 @@ describe('parity scoreboard', () => {
 				'done',
 				'none listed',
 				'0/1 (0%), 1 open',
+				'unknown',
 				'-',
 				'own traces: 0/2 (0%), 2 open; 1 wait for another rewrite',
 			],
-			['2', 'Hover card', 'on the engine', '1/5 (20%), 4 open', '0/2 (0%), 2 open', '-', 'thin'],
-			['2', 'Tooltip', 'on the engine', 'unknown', 'unknown', '-', 'no inventory yet'],
-			['-', 'Drawer', 'not started', 'unknown', 'unknown', 'vaul', '-'],
-			['-', 'Menubar', 'not started', 'unknown', 'not applicable', '-', '-'],
+			['2', 'Hover card', 'on the engine', '1/5 (20%), 4 open', '0/2 (0%), 2 open', 'unknown', '-', 'thin'],
+			['2', 'Tooltip', 'on the engine', 'unknown', 'unknown', 'unknown', '-', 'no inventory yet'],
+			['-', 'Drawer', 'not started', 'unknown', 'unknown', '-', 'vaul', '-'],
+			['-', 'Menubar', 'not started', 'unknown', 'not applicable', '-', '-', '-'],
 		]);
 		const widths = new Set(
 			map
@@ -291,5 +295,85 @@ describe('parity scoreboard', () => {
 				.map((line) => line.length),
 		);
 		assert.equal(widths.size, 1);
+	});
+});
+
+describe('1.x traces', () => {
+	const legacy = [
+		'- 1.x tests of the popover, commit abc1234. Ids `old-pop-<n>`.',
+		'## 1.x',
+		'### libs/helm/popover/src/lib/hlm-popover.spec.ts',
+		'1. `old-pop-1` **closes on Escape** (browser)',
+		'2. `old-pop-2` **renders the hlm-popover element** (browser; breaking popover-1x:root-element)',
+		'3. `old-pop-3` **keeps the \\*star\\* title** (browser)',
+	].join('\n');
+
+	const setup = (spec) => {
+		const root = mkdtempSync(path.join(tmpdir(), 'parity-1x-'));
+		const migrations = path.join(root, 'libs/cli/src/generators/healthcheck/migrations');
+		mkdirSync(migrations, { recursive: true });
+		writeFileSync(path.join(migrations, 'popover-1x.json'), JSON.stringify({ rows: [{ id: 'root-element' }] }));
+		if (spec !== undefined) {
+			const file = path.join(root, 'libs/helm/popover/src/lib/hlm-popover.spec.ts');
+			mkdirSync(path.dirname(file), { recursive: true });
+			writeFileSync(file, spec);
+		}
+		return root;
+	};
+
+	it('counts a breaking change with a migration row as done and scores 1.x as its own library', () => {
+		const prefixes = parseIdSources(legacy);
+		assert.deepEqual(prefixes, { 'old-pop': '1.x' });
+		const results = score(parseTraces(legacy), [{ id: 'old-pop-1', file: 'x.spec.ts', layer: 'browser' }]);
+		assert.deepEqual(
+			results.map((result) => [result.id, result.result]),
+			[
+				['old-pop-1', 'done'],
+				['old-pop-2', 'done'],
+				['old-pop-3', 'open'],
+			],
+		);
+		assert.deepEqual(summarize(results, prefixes).libraries, {
+			'1.x': { done: 2, total: 3, open: 1, waits: 0, breaking: 1 },
+		});
+	});
+
+	it('fails when a 1.x spec file is deleted while one of its traces is open', () => {
+		const root = setup(undefined);
+		try {
+			const prefixes = parseIdSources(legacy);
+			const results = score(parseTraces(legacy), []);
+			assert.deepEqual(checkLegacy(results, prefixes, readMigrations(root), root).errors, [
+				'libs/helm/popover/src/lib/hlm-popover.spec.ts was deleted, but its 1.x trace old-pop-1 is open',
+				'libs/helm/popover/src/lib/hlm-popover.spec.ts was deleted, but its 1.x trace old-pop-3 is open',
+			]);
+			const covered = score(parseTraces(legacy), [
+				{ id: 'old-pop-1', file: 'x.spec.ts', layer: 'browser' },
+				{ id: 'old-pop-3', file: 'x.spec.ts', layer: 'browser' },
+			]);
+			assert.deepEqual(checkLegacy(covered, prefixes, readMigrations(root), root).errors, []);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('fails on a breaking note without a migration row or outside 1.x, and warns on a renamed 1.x test', () => {
+		const root = setup("it('closes on Escape', () => {});\nit('keeps the *star* title', () => {});");
+		try {
+			const markdown =
+				legacy.replace('popover-1x:root-element', 'popover-1x:gone') +
+				'\n4. `ng-1` **own** (browser; breaking popover-1x:root-element)';
+			const prefixes = parseIdSources(markdown);
+			const { errors, warnings } = checkLegacy(score(parseTraces(markdown), []), prefixes, readMigrations(root), root);
+			assert.deepEqual(errors, [
+				'old-pop-2 says breaking popover-1x:gone, which no migration row has',
+				'ng-1 says breaking, but only a 1.x trace can',
+			]);
+			assert.deepEqual(warnings, [
+				'old-pop-2: libs/helm/popover/src/lib/hlm-popover.spec.ts no longer has "renders the hlm-popover element"',
+			]);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
 	});
 });

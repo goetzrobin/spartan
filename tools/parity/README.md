@@ -57,7 +57,35 @@ prefixes in list lines that start with the library and contain the word "ids":
 - ng-primitives: ids `ngpc-<n>`.
 ```
 
-A prefix that no line declares is ng-primitives when it starts with `ngp`, and our own otherwise.
+A prefix that no line declares is ng-primitives when it starts with `ngp`, and our own otherwise. A line
+that starts with `1.x` declares the prefixes of our own 1.x tests (see below).
+
+## 1.x tests of a rewritten primitive
+
+A rewrite (`popover-next` and the rest) replaces a 1.x primitive, and the 1.x tests go when the 1.x
+code goes. So that nothing they proved is lost by accident, the rewrite's inventory lists every 1.x
+test once, under a `## 1.x` section with one `###` subsection per 1.x spec file, named by its path
+from the repo root. The titles are the 1.x test titles, word for word:
+
+```md
+- 1.x tests of the popover, commit 3cdf121. Ids `old-pop-<n>`.
+
+## 1.x
+
+### libs/helm/popover/src/lib/hlm-popover.spec.ts
+
+1. `old-pop-1` **should close on escape** (browser)
+2. `old-pop-2` **should render the hlm-popover element** (browser; breaking popover-1x:root-element)
+```
+
+A 1.x trace is done when a test of the rewrite carries its id, or when its note says
+`breaking <migration>:<row>`: an intended change from 1.x, with that row in
+`libs/cli/src/generators/healthcheck/migrations/<migration>.json` saying what users do about it. A
+`breaking` note on any other trace, or one naming no row, fails the run.
+
+**Deleting 1.x code.** The run also fails when a 1.x spec file is gone while one of its traces is
+still open. So a 1.x primitive can be deleted only once every one of its tests is covered by the
+rewrite or is a written-down breaking change. A 1.x title its file no longer has prints a warning.
 
 ## The map
 

@@ -125,7 +125,7 @@ describe('BrnHoverCard inside a hover card', () => {
 		expect(find('outer')).toBeNull();
 	});
 
-	it('closes the outer card on leave while a kept-mounted inner card is closed [pc-27]', async () => {
+	it('closes the outer card on leave while a kept-mounted inner card is closed [pc-27, old-hc-4]', async () => {
 		fixture.componentInstance.keepInner.set(true);
 		await settle(fixture);
 		await openOuter();

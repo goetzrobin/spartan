@@ -4,6 +4,7 @@ Sources, each test listed once:
 
 - Base UI `packages/react/src/tooltip`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `tt-<n>`.
 - ng-primitives `packages/ng-primitives/tooltip`, commit 9c4c57d. Ids `ngtt-<n>`.
+- 1.x tests of the tooltip, commit 2e76e127. Ids `old-tip-<n>`.
 
 The tooltip is a thin layer over the popover engine (`libs/brain/popover-next`), so many traces are already proven there. Each note holds the layer and one status:
 
@@ -819,3 +820,65 @@ ng-primitives, its own API:
 52. `ngtt-130` **should keep the tooltip open on content hover once setHoverableContent is enabled** (tooltip-primitive.test.ts, injected state setters: ng-primitives' writable state API)
 53. `ngtt-131` **should render and update the context set through the state while open** (tooltip-wrapper.test.ts: ng-primitives' writable state API)
 54. `ngtt-132` **accepts any element, including an svg one** (tooltip-trigger.test-d.ts: a type check of the `anchor` input, not a test run)
+
+## 1.x
+
+### libs/brain/tooltip/src/lib/brn-tooltip.spec.ts
+
+1. `old-tip-1` **still hides on trigger leave after the content was hovered while closing** (browser; gap)
+   A test should move the pointer onto the tooltip during its exit, hover the trigger again, and check that leaving the trigger still closes it. "opens again in the same element on a hover during its exit animation, then closes and opens as usual" does not hover the tooltip during the exit.
+2. `old-tip-2` **stays open when revived during its exit animation and then hovered** (browser; gap)
+   Reopening during the exit is covered by "opens again in the same element on a hover during its exit animation, then closes and opens as usual", and the trip to the tooltip by "survives the trip from the trigger to the tooltip and closes after the pointer leaves it". Missing: one test that does both in turn, then checks the tooltip stays open past the old exit and closes when the pointer leaves it.
+3. `old-tip-3` **opens on keyboard focus but not on focus moved by script after a mouse click** (browser; gap)
+   The Tab half is covered by "opens at once on keyboard focus and closes on blur, without moving focus". Missing: a test that clicks another element, moves focus to the trigger by script and checks the tooltip stays closed. The rewrite decides this with `:focus-visible`.
+
+### libs/brain/tooltip/src/lib/brn-tooltip-position.spec.ts
+
+1. `old-tip-4` **offsets each placement along its own axis** (browser; gap)
+   `getTooltipSideOffset` is gone; the popover engine places the tooltip. A test should check the `sideOffset` gap on all four sides. Only the top and bottom gaps are measured now.
+2. `old-tip-5` **keeps explicit and negative offsets** (browser; gap)
+   A test should check that `sideOffset` 0 puts the tooltip against the trigger and that a negative `sideOffset` moves it over the trigger.
+
+### libs/helm/tooltip/src/lib/hlm-tooltip-animation.spec.ts
+
+1. `old-tip-6` **keeps the tooltip mounted while the exit animation runs, then disposes it** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "opens again in the same element on a hover during its exit animation, then closes and opens as usual".
+2. `old-tip-7` **revives the tooltip when re-hovered mid-animation** (browser; shared popover:old-pop-8)
+   The tooltip reopens through the popover engine. "opens again in the same element on a hover during its exit animation, then closes and opens as usual" covers the revive, but not the wait past the old exit end.
+3. `old-tip-8` **reflects a programmatic text change when revived mid-animation** (browser; breaking tooltip-1x:text-input)
+   A test should change a binding inside the content during the exit, hover again and check the new text.
+4. `old-tip-9` **detaches promptly when there is no exit animation** (browser; covered)
+   brain: "closes when the pointer leaves".
+5. `old-tip-10` **updates the tooltip text when the bound string signal changes while the tooltip is open** (browser; breaking tooltip-1x:text-input)
+   A test should change a binding inside the open content and check the new text.
+6. `old-tip-11` **cancels a pending open, so the tooltip never appears once the delay elapses** (browser; gap)
+   A test should press Escape during the open delay and check that the tooltip stays closed after it. From reading the code this may be a regression: the popover model ignores `escape-key` while closed, and the overlay tree only sends Escape to open overlays, so nothing seems to cancel the hover timer.
+
+### libs/helm/tooltip/src/lib/hlm-tooltip-default-options.spec.ts
+
+1. `old-tip-12` **keeps options provided by a parent component, with its own classes** (browser; breaking tooltip-1x:default-options)
+   The side now comes from the `side` input or `provideBrnPopoverConfig`. The helm classes are covered by "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". Missing: a test that sets the side in `provideBrnPopoverConfig` on a parent component.
+2. `old-tip-13` **keeps options provided in the application config, with its own classes** (browser; breaking tooltip-1x:default-options)
+   Missing: a test that sets the side in an application-wide `provideBrnPopoverConfig`.
+
+### libs/helm/tooltip/src/lib/hlm-tooltip-group.spec.ts
+
+1. `old-tip-14` **opens the first tooltip delayed, then the next instantly within the skip window** (browser; covered)
+   brain (`brn-tooltip-group.spec.ts`): "opens a neighbour at once and marks it data-instant delay while the first is still open". `data-state="instant-open"` became `data-instant="delay"`.
+2. `old-tip-15` **restores the delay once the skip window elapses after the group closes** (browser; covered)
+   brain: "opens the next tooltip at once after one has just closed, and waits again later".
+
+### libs/helm/tooltip/src/lib/hlm-tooltip-side-offset.spec.ts
+
+1. `old-tip-16` **defaults to 8px** (browser; breaking tooltip-1x:default-gap)
+   "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap" checks the new default.
+2. `old-tip-17` **uses the sideOffset input** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from".
+3. `old-tip-18` **uses the sideOffset default option** (browser; breaking tooltip-1x:default-options)
+   Missing: a test that sets `sideOffset` in `provideBrnPopoverConfig` and measures the gap.
+4. `old-tip-19` **repositions an open tooltip when sideOffset changes** (browser; gap)
+   A test should change `sideOffset` while the tooltip is open and measure the new gap.
+5. `old-tip-20` **supports an explicit 0 offset** (browser; gap)
+   A test should set `sideOffset` 0 on the helm tooltip, which defaults to 4, and check that the tooltip touches the trigger.
+6. `old-tip-21` **keeps the gap on the correct side in RTL** (browser; gap)
+   A test should open a tooltip on the right side in a right-to-left page and check that the gap still points away from the trigger.

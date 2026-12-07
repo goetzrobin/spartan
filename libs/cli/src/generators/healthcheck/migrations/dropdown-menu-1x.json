@@ -1,0 +1,30 @@
+{
+	"component": "dropdown-menu",
+	"from": {
+		"version": "1.x",
+		"brain": null,
+		"helm": "@spartan-ng/helm/dropdown-menu"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/menu-next",
+		"helm": "@spartan-ng/helm/dropdown-menu-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "item-disabled",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "a disabled item gets the native disabled attribute and cannot take focus",
+			"to": "a disabled item gets aria-disabled and stays focusable",
+			"by": "notice",
+			"note": "As in Base UI (focusableWhenDisabled). Keyboard users can reach a disabled item and hear that it is disabled; it still cannot be chosen."
+		}
+	]
+}

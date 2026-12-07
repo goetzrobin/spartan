@@ -216,7 +216,7 @@ describe('BrnAlertDialog', () => {
 		expect(get('content').hasAttribute('data-open')).toBe(true);
 	});
 
-	it('counts nested dialogs of both kinds and marks them', async () => {
+	it('counts nested dialogs of both kinds and marks them [old-adlg-1]', async () => {
 		await press('trigger');
 		await press('open-details');
 		expect(get('content').style.getPropertyValue('--nested-dialogs')).toBe('1');

@@ -287,7 +287,7 @@ describe('BrnTooltip parts and inputs', () => {
 		expect(get('trigger').hasAttribute('aria-describedby')).toBe(false);
 	});
 
-	it('opens again in the same element on a hover during its exit animation, then closes and opens as usual [ngtt-58, ngtt-59]', async () => {
+	it('opens again in the same element on a hover during its exit animation, then closes and opens as usual [ngtt-58, ngtt-59, old-tip-6]', async () => {
 		animate();
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 20);
@@ -358,7 +358,7 @@ describe('BrnTooltip parts and inputs', () => {
 		expect(find('wrapped-content')).toBeNull();
 	});
 
-	it('keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from [tt-170, ngtt-51, ngtt-97]', async () => {
+	it('keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from [tt-170, ngtt-51, ngtt-97, old-tip-17]', async () => {
 		host.sideOffset.set(12);
 		host.align.set('start');
 		host.alignOffset.set(10);
