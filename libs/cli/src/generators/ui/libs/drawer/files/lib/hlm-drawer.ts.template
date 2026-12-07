@@ -1,12 +1,11 @@
-import { ChangeDetectionStrategy, Component, forwardRef } from '@angular/core';
+import { Directive, forwardRef } from '@angular/core';
 import { BrnDialog, provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';
 import { BrnDrawer } from '@spartan-ng/brain/drawer';
 import { HlmDrawerOverlay } from './hlm-drawer-overlay';
 
-@Component({
-	selector: 'hlm-drawer',
+@Directive({
+	selector: 'hlm-drawer,[hlmDrawer]',
 	exportAs: 'hlmDrawer',
-	imports: [HlmDrawerOverlay],
 	providers: [
 		{
 			provide: BrnDialog,
@@ -20,10 +19,6 @@ import { HlmDrawerOverlay } from './hlm-drawer-overlay';
 			// add custom options here
 		}),
 	],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<hlm-drawer-overlay />
-		<ng-content />
-	`,
+	hostDirectives: [HlmDrawerOverlay],
 })
 export class HlmDrawer extends BrnDrawer {}

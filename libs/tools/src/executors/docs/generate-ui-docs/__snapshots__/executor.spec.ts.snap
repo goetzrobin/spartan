@@ -468,7 +468,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnDialogState",
           },
         ],
-        "selector": "hlm-alert-dialog",
+        "selector": "hlm-alert-dialog,[hlmAlertDialog]",
       },
       "HlmAlertDialogAction": {
         "exportAs": "hlmAlertDialogAction",
@@ -5629,7 +5629,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnDialogState",
           },
         ],
-        "selector": "hlm-dialog",
+        "selector": "hlm-dialog,[hlmDialog]",
       },
       "HlmDialogClose": {
         "exportAs": "hlmDialogClose",
@@ -6354,7 +6354,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnDialogState",
           },
         ],
-        "selector": "hlm-drawer",
+        "selector": "hlm-drawer,[hlmDrawer]",
       },
       "HlmDrawerClose": {
         "exportAs": "hlmDrawerClose",
@@ -13209,7 +13209,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnDialogState",
           },
         ],
-        "selector": "hlm-sheet",
+        "selector": "hlm-sheet,[hlmSheet]",
       },
       "HlmSheetClose": {
         "exportAs": "hlmSheetClose",

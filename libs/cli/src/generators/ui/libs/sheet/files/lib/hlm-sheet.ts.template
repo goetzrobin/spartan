@@ -1,12 +1,11 @@
-import { ChangeDetectionStrategy, Component, forwardRef } from '@angular/core';
+import { Directive, forwardRef } from '@angular/core';
 import { BrnDialog, provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';
 import { BrnSheet } from '@spartan-ng/brain/sheet';
 import { HlmSheetOverlay } from './hlm-sheet-overlay';
 
-@Component({
-	selector: 'hlm-sheet',
+@Directive({
+	selector: 'hlm-sheet,[hlmSheet]',
 	exportAs: 'hlmSheet',
-	imports: [HlmSheetOverlay],
 	providers: [
 		{
 			provide: BrnDialog,
@@ -20,10 +19,6 @@ import { HlmSheetOverlay } from './hlm-sheet-overlay';
 			// add custom options here
 		}),
 	],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<hlm-sheet-overlay />
-		<ng-content />
-	`,
+	hostDirectives: [HlmSheetOverlay],
 })
 export class HlmSheet extends BrnSheet {}
