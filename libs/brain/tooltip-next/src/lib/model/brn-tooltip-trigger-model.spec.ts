@@ -257,6 +257,29 @@ const textTable: { readonly [K in TextKind]: (column: Column) => readonly string
 	read: readRow,
 };
 
+const overAndFocused: BrnTooltipTriggerState<Target> = {
+	...idle,
+	pointer: { kind: 'over' },
+	focus: { kind: 'focused', shows: true },
+};
+
+const overAndFocusedRow: { readonly [C in Column]: readonly string[] } = {
+	'pointer-over/covered': ['covered|focused|unmeasured|unread', 'withdraw-hover'],
+	'pointer-over/uncovered': ['over|focused|unmeasured|unread'],
+	'pointer-entered': ['over|focused|unmeasured|unread', 'show:hover'],
+	'pointer-left': ['away|focused|unmeasured|unread', 'leave'],
+	'focused/visible': ['over|focused|unmeasured|unread', 'show:focus'],
+	'focused/handed-back': ['over|focused|unmeasured|unread'],
+	blurred: ['over|blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+	'blurred/still-active': ['over|window-blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+	enabled: ['over|focused|unmeasured|unread', 'show:focus'],
+	'show-requested': ['over|focused|unmeasured|unread', 'show:program'],
+	'text-read/some': ['over|focused|unmeasured|read', 'show:hover'],
+	'text-read/blank': ['over|focused|unmeasured|read'],
+	'overflow-measured/overflowing': ['over|focused|measured|unread', 'show:hover'],
+	'overflow-measured/fits': ['over|focused|measured|unread'],
+};
+
 describe('tooltip trigger transition tables', () => {
 	it('has a column for every event type', () => {
 		const types = new Set(Object.values(sent).map((event) => event.type));
@@ -273,6 +296,10 @@ describe('tooltip trigger transition tables', () => {
 				'overflow-measured',
 			].sort(),
 		);
+	});
+
+	it.each(columns)('pointer over with focus that shows × %s gives the listed state and commands', (column) => {
+		expect(describeStep(overAndFocused, sent[column])).toEqual(overAndFocusedRow[column]);
 	});
 
 	it.each(

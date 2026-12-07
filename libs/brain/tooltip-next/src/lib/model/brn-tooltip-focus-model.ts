@@ -1,7 +1,7 @@
 export type BrnTooltipFocusState<Trigger> = { kind: 'not-kept' } | { kind: 'kept'; trigger: Trigger };
 
 export type BrnTooltipFocusEvent<Trigger> =
-	{ type: 'focus-showed'; trigger: Trigger } | { type: 'focus-left'; trigger: Trigger } | { type: 'tooltip-closed' };
+	{ type: 'focus-entered'; trigger: Trigger } | { type: 'focus-left'; trigger: Trigger } | { type: 'tooltip-closed' };
 
 export function brnTooltipNotKept<Trigger>(): BrnTooltipFocusState<Trigger> {
 	return { kind: 'not-kept' };
@@ -23,7 +23,7 @@ export function nextBrnTooltipFocusState<Trigger>(
 	event: BrnTooltipFocusEvent<Trigger>,
 ): BrnTooltipFocusState<Trigger> {
 	switch (event.type) {
-		case 'focus-showed': {
+		case 'focus-entered': {
 			return { kind: 'kept', trigger: event.trigger };
 		}
 		case 'focus-left': {

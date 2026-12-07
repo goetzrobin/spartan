@@ -17,7 +17,7 @@ const starts: { readonly [K in Kind]: BrnTooltipFocusState<Trigger> } = {
 };
 
 const sent: { readonly [C in Column]: BrnTooltipFocusEvent<Trigger> } = {
-	'focus-showed': { type: 'focus-showed', trigger: 'b' },
+	'focus-entered': { type: 'focus-entered', trigger: 'b' },
 	'focus-left': { type: 'focus-left', trigger: 'a' },
 	'focus-left/other': { type: 'focus-left', trigger: 'b' },
 	'tooltip-closed': { type: 'tooltip-closed' },
@@ -25,13 +25,13 @@ const sent: { readonly [C in Column]: BrnTooltipFocusEvent<Trigger> } = {
 
 const table: { readonly [K in Kind]: { readonly [C in Column]: BrnTooltipFocusState<Trigger> } } = {
 	'not-kept': {
-		'focus-showed': { kind: 'kept', trigger: 'b' },
+		'focus-entered': { kind: 'kept', trigger: 'b' },
 		'focus-left': { kind: 'not-kept' },
 		'focus-left/other': { kind: 'not-kept' },
 		'tooltip-closed': { kind: 'not-kept' },
 	},
 	kept: {
-		'focus-showed': { kind: 'kept', trigger: 'b' },
+		'focus-entered': { kind: 'kept', trigger: 'b' },
 		'focus-left': { kind: 'not-kept' },
 		'focus-left/other': { kind: 'kept', trigger: 'a' },
 		'tooltip-closed': { kind: 'not-kept' },

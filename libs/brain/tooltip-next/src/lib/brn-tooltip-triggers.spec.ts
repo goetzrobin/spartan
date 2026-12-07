@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
-import { BrnTooltipImports, createBrnTooltipHandle, provideBrnTooltipConfig } from '../index';
+import { BrnTooltip, BrnTooltipImports, createBrnTooltipHandle, provideBrnTooltipConfig } from '../index';
 
 @Component({
 	imports: [BrnTooltipImports],
@@ -24,6 +24,7 @@ import { BrnTooltipImports, createBrnTooltipHandle, provideBrnTooltipConfig } fr
 	`,
 })
 class InsideHost {
+	public readonly tooltip = viewChild.required<BrnTooltip>('tip');
 	public readonly bDisabled = signal(false);
 	public readonly details: string[] = [];
 }
@@ -156,6 +157,15 @@ describe('BrnTooltip with several triggers inside it', () => {
 
 	afterEach(() => {
 		fixture.destroy();
+	});
+
+	it('reports no trigger in the change details when code opens and closes it', async () => {
+		const host = fixture.componentInstance;
+		host.tooltip().api.open();
+		await settle(fixture, 20);
+		host.tooltip().api.close();
+		await settle(fixture, 20);
+		expect(host.details).toEqual(['open imperative-action null', 'close imperative-action null']);
 	});
 
 	it('opens for the hovered trigger, marks only that one and shows its payload [tt-143, ngtt-3]', async () => {
