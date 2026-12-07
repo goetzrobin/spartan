@@ -215,6 +215,26 @@ test.describe('dropdown-menu-next submenus', () => {
 		await expect(page.locator('#team-menu')).toBeVisible();
 	});
 
+	test('a submenu opened with ArrowRight closes, and the menu stays open, when the pointer moves onto a sibling item [old-menu-9]', async ({
+		page,
+	}) => {
+		await gotoStory(page, 'dropdown-menu-next--submenu');
+		await page.locator('#team').focus();
+		await page.keyboard.press('Enter');
+		await expect(page.locator('#members')).toBeFocused();
+		await page.keyboard.press('ArrowDown');
+		await expect(page.locator('#invite')).toBeFocused();
+		await page.keyboard.press('ArrowRight');
+		await expect(page.locator('#email')).toBeFocused();
+		await expect(page.locator('#invite-menu')).not.toHaveAttribute('data-starting-style');
+
+		await page.locator('#new-team').hover();
+		await expect(page.locator('#invite-menu')).toHaveCount(0);
+		await expect(page.locator('#team-menu')).toBeVisible();
+		await expect(page.locator('#team')).toHaveAttribute('aria-expanded', 'true');
+		await expect(page.locator('#new-team')).toBeFocused();
+	});
+
 	test('ArrowRight opens a submenu on its first item, ArrowLeft closes it, and Escape closes one level [old-menu-5]', async ({
 		page,
 	}) => {

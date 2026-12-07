@@ -50,6 +50,21 @@ class Host {
 	public readonly values: unknown[] = [];
 }
 
+@Component({
+	imports: [HlmDropdownMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<ng-container hlmDropdownMenu>
+			<button hlmDropdownMenuTrigger data-testid="trigger">Open</button>
+			<hlm-dropdown-menu-content *hlmDropdownMenuPortal data-testid="content">
+				<button hlmDropdownMenuItem [disabled]="false" data-testid="github">GitHub</button>
+				<button hlmDropdownMenuItem [disabled]="true" data-testid="support">Support</button>
+			</hlm-dropdown-menu-content>
+		</ng-container>
+	`,
+})
+class BoundDisabledHost {}
+
 function get(id: string): HTMLElement {
 	const element = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 	if (element === null) throw new Error(`no element with data-testid="${id}"`);
@@ -154,6 +169,21 @@ describe('HlmDropdownMenu', () => {
 		await settle(fixture);
 		expect(document.querySelector('[data-testid="sub-content"]')).toBeNull();
 		expect(document.activeElement).toBe(get('sub-trigger'));
+		fixture.destroy();
+	});
+
+	it('leaves an item bound to [disabled]="false" enabled, and marks one bound to true with aria-disabled [old-menu-6]', async () => {
+		const fixture = TestBed.createComponent(BoundDisabledHost);
+		await settle(fixture);
+		get('trigger').click();
+		await settle(fixture);
+
+		expect(get('github').hasAttribute('disabled')).toBe(false);
+		expect(get('github').hasAttribute('aria-disabled')).toBe(false);
+		expect(get('github').hasAttribute('data-disabled')).toBe(false);
+		expect(get('support').hasAttribute('disabled')).toBe(false);
+		expect(get('support').getAttribute('aria-disabled')).toBe('true');
+		expect(get('support').hasAttribute('data-disabled')).toBe(true);
 		fixture.destroy();
 	});
 });

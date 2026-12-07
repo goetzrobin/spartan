@@ -179,5 +179,5 @@ Where we differ from Base UI on purpose:
 
 ### apps/ui-e2e/src/menu/menubar.spec.ts
 
-1. `old-mbar-2` **click on file should open menu and hovering around should open/close appropriate menus** (browser; gap)
-   The click, the hover switches and the submenu on hover are proven by e2e: "once a menu is open, hovering another trigger opens its menu and closes the first" and "a submenu opens on hover, and hovering another trigger closes the menu with its submenu". Missing: the last step, a click on another trigger while a menu is open, after which 1.x has every menu closed. No -next test clicks a trigger other than the one of the open menu.
+1. `old-mbar-2` **click on file should open menu and hovering around should open/close appropriate menus** (browser; covered)
+   The click, the hover switches and the submenu on hover are proven by e2e: "once a menu is open, hovering another trigger opens its menu and closes the first" and "a submenu opens on hover, and hovering another trigger closes the menu with its submenu". The last step, e2e: "a click on another trigger while a menu is open closes every menu". Base UI agrees with 1.x: the pointer on the way opens that trigger's menu by hover, and in a menubar a click on the trigger of the open menu toggles it closed (`stickIfOpen` is off in a menubar).
