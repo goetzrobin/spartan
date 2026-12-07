@@ -1,6 +1,6 @@
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
-import { brnPopoverFollowsHover } from './brn-popover-derived';
+import { brnClosesOnScroll, brnPopoverFollowsHover } from './brn-popover-derived';
 import { hoverWhileOpen, pressOwnTrigger } from './brn-popover-hover';
 import type {
 	BrnPopoverChange,
@@ -190,15 +190,7 @@ function focusOutWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPop
 }
 
 function scrollWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
-	switch (context.scrollBehavior) {
-		case 'close': {
-			return requestClose(state, 'scroll', null, context);
-		}
-		case 'block':
-		case 'reposition': {
-			return unchanged(state);
-		}
-	}
+	return brnClosesOnScroll(context.scrollBehavior) ? requestClose(state, 'scroll', null, context) : unchanged(state);
 }
 
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {

@@ -34,7 +34,7 @@ import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } 
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
-import { brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived';
+import { brnClosesOnScroll, brnPopoverMounted, brnPopoverReason } from './model/brn-popover-derived';
 import {
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
@@ -171,7 +171,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		stopPositioning: () => {
 			this._positioning.stop();
 		},
-		closesOnScroll: () => this._settings.scrollBehavior() === 'close',
+		closesOnScroll: () => brnClosesOnScroll(this._settings.scrollBehavior()),
 		emit: (event) => {
 			this._zone.run(() => {
 				this.send(event);
