@@ -33,6 +33,7 @@ type OverlayContentRegistration<TContext> = {
 	template: TemplateRef<unknown>;
 	context: Signal<TContext | undefined>;
 	panelClass: Signal<string | null | undefined>;
+	viewContainer: ViewContainerRef;
 };
 
 @Directive({
@@ -42,7 +43,6 @@ type OverlayContentRegistration<TContext> = {
 export class BrnOverlay<TResult = unknown, TContext extends Record<string, unknown> = Record<string, unknown>> {
 	private readonly _overlayService = inject(BrnOverlayService);
 	private readonly _destroyRef = inject(DestroyRef);
-	private readonly _vcr = inject(ViewContainerRef);
 	protected readonly _positionBuilder = inject(OverlayPositionBuilder);
 	private readonly _scrollStrategies = inject(ScrollStrategyOptions);
 	private readonly _injector = inject(Injector);
@@ -165,7 +165,7 @@ export class BrnOverlay<TResult = unknown, TContext extends Record<string, unkno
 
 		const overlayRef = this._overlayService.open<TContext, TResult>(
 			this._content.template,
-			this._vcr,
+			this._content.viewContainer,
 			this._content.context() ?? ({} as TContext),
 			this._options(),
 		);
@@ -193,8 +193,9 @@ export class BrnOverlay<TResult = unknown, TContext extends Record<string, unkno
 		template: TemplateRef<unknown>,
 		context: Signal<TContext | undefined>,
 		panelClass: Signal<string | null | undefined>,
+		viewContainer: ViewContainerRef,
 	): void {
-		this._content = { template, context, panelClass };
+		this._content = { template, context, panelClass, viewContainer };
 	}
 
 	public setOrigin(origin: BrnOverlayOptions['attachTo']): void {
