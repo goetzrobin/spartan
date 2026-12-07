@@ -69,7 +69,7 @@ function scrollLock(context: BrnPopoverContext): BrnScrollLock {
 		}
 		case 'reposition':
 		case 'close': {
-			return context.modal === true ? 'when-covering' : 'none';
+			return context.modal === true ? 'cover-on-touch' : 'none';
 		}
 	}
 }
@@ -86,7 +86,7 @@ function lockCommands(scroll: BrnScrollLock, input: BrnPopoverInput | null): Brn
 		case 'immediate': {
 			return [{ type: 'lock-scroll', when: 'immediate' }];
 		}
-		case 'when-covering': {
+		case 'cover-on-touch': {
 			return [{ type: 'lock-scroll', when: input === 'touch' ? 'when-covering' : 'immediate' }];
 		}
 	}

@@ -22,9 +22,9 @@ export interface BrnPendingOpen {
 
 export type BrnScrollBehavior = 'reposition' | 'block' | 'close';
 
-export type BrnScrollLock = 'none' | 'immediate' | 'when-covering';
+export type BrnScrollLock = 'none' | 'immediate' | 'cover-on-touch';
 
-export type BrnScrollLockTiming = Exclude<BrnScrollLock, 'none'>;
+export type BrnScrollLockTiming = 'immediate' | 'when-covering';
 
 export interface BrnPopoverModality {
 	focus: BrnFocusScope;

@@ -275,7 +275,7 @@ function explore(context: BrnPopoverContext, limit = 20_000): { states: number; 
 const setups = [false, true].flatMap((controlled) =>
 	[false, true].flatMap((keepMounted) =>
 		[false, true, 'trap-focus' as const].flatMap((modal) =>
-			(['reposition', 'block'] as const).map((scrollBehavior): BrnPopoverContext => ({
+			(['reposition', 'block', 'close'] as const).map((scrollBehavior): BrnPopoverContext => ({
 				controlled,
 				triggerId: null,
 				modal,
