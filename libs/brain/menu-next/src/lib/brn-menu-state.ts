@@ -1,6 +1,12 @@
 import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
-import { type BrnMenuMove, type BrnMenuOrientation, brnMenuNextIndex } from './model/brn-menu-navigation';
+import { brnRevealInList } from './brn-menu-reveal';
+import {
+	type BrnMenuMove,
+	type BrnMenuOrientation,
+	brnMenuEntryIndex,
+	brnMenuNextIndex,
+} from './model/brn-menu-navigation';
 import {
 	type BrnPoint,
 	type BrnPolygonSide,
@@ -135,6 +141,31 @@ export class BrnMenuState {
 		items[index]?.element.focus();
 	}
 
+	public entryItem(edge: 'first' | 'last'): BrnMenuItemRef | null {
+		const items = this.items();
+		const index = brnMenuEntryIndex(
+			items.map((item) => item.disabled()),
+			edge,
+		);
+		return items[index] ?? null;
+	}
+
+	public enter(edge: 'first' | 'last'): void {
+		const item = this.entryItem(edge);
+		if (item === null) {
+			this.focusContent();
+			return;
+		}
+		item.element.focus({ preventScroll: true });
+		brnRevealInList(this.content(), item.element);
+	}
+
+	public initialFocus(): HTMLElement | true {
+		const pending = this._pendingHighlight;
+		if (pending !== 'first' && pending !== 'last') return true;
+		return this.entryItem(pending)?.element ?? true;
+	}
+
 	public type(key: string): void {
 		const items = this.items();
 		const current = this.highlighted();
@@ -176,7 +207,7 @@ export class BrnMenuState {
 					this._pendingHighlight = null;
 					this._typeahead = BRN_TYPEAHEAD_IDLE;
 					if (pending === null || !this.popover.isOpen()) return;
-					if (pending !== 'none') this.move(pending);
+					if (pending !== 'none') this.enter(pending);
 					else if (this.highlighted() !== null) this.focusContent();
 				},
 			},

@@ -32,6 +32,21 @@ export function brnMenuNextIndex(count: number, current: number, move: BrnMenuMo
 	}
 }
 
+export function brnMenuEntryIndex(disabled: readonly boolean[], edge: 'first' | 'last'): number {
+	return edge === 'first' ? disabled.indexOf(false) : disabled.lastIndexOf(false);
+}
+
+export interface BrnMenuSpan {
+	readonly top: number;
+	readonly bottom: number;
+}
+
+export function brnMenuRevealScrollTop(item: BrnMenuSpan, view: BrnMenuSpan, scrollTop: number): number {
+	if (item.top < view.top) return scrollTop - (view.top - item.top);
+	if (item.bottom > view.bottom) return scrollTop + Math.min(item.bottom - view.bottom, item.top - view.top);
+	return scrollTop;
+}
+
 function submenuKeys(orientation: BrnMenuOrientation, rtl: boolean): { open: string; close: string } {
 	if (orientation === 'horizontal') return { open: 'ArrowDown', close: 'ArrowUp' };
 	return rtl ? { open: 'ArrowLeft', close: 'ArrowRight' } : { open: 'ArrowRight', close: 'ArrowLeft' };

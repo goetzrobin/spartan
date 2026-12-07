@@ -28,6 +28,7 @@ import { BrnMenuState } from './brn-menu-state';
 		'[attr.disabled]': 'disabled() && _native ? "" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[attr.role]': '_native ? null : "button"',
+		'[attr.type]': '_type',
 		'[attr.tabindex]': '_native ? null : disabled() ? "-1" : "0"',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(click)': 'onClick($event)',
@@ -47,6 +48,7 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 	private _lastPointer: BrnPointerType = 'mouse';
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
+	protected readonly _type = this._native && !this._element.hasAttribute('type') ? 'button' : null;
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
 	protected readonly _active = computed(() => {
 		const state = this._menu.popover.api.state();

@@ -1,4 +1,10 @@
-import { type BrnMenuKeyContext, brnMenuKeyAction, brnMenuNextIndex } from './brn-menu-navigation';
+import {
+	type BrnMenuKeyContext,
+	brnMenuEntryIndex,
+	brnMenuKeyAction,
+	brnMenuNextIndex,
+	brnMenuRevealScrollTop,
+} from './brn-menu-navigation';
 
 const vertical: BrnMenuKeyContext = { orientation: 'vertical', parentOrientation: null, rtl: false };
 
@@ -70,5 +76,38 @@ describe('brnMenuKeyAction', () => {
 		expect(brnMenuKeyAction('ArrowRight', false, vertical)).toBeNull();
 		expect(brnMenuKeyAction('ArrowLeft', false, vertical)).toBeNull();
 		expect(brnMenuKeyAction('ArrowLeft', false, { ...vertical, parentOrientation: 'vertical' })).toBe('close-submenu');
+	});
+});
+
+describe('brnMenuEntryIndex', () => {
+	it('enters at the first or the last enabled item', () => {
+		expect(brnMenuEntryIndex([true, false, false, true], 'first')).toBe(1);
+		expect(brnMenuEntryIndex([true, false, false, true], 'last')).toBe(2);
+		expect(brnMenuEntryIndex([false, false], 'first')).toBe(0);
+	});
+
+	it('has nowhere to enter when every item is disabled, or there is none', () => {
+		expect(brnMenuEntryIndex([true, true], 'first')).toBe(-1);
+		expect(brnMenuEntryIndex([], 'last')).toBe(-1);
+	});
+});
+
+describe('brnMenuRevealScrollTop', () => {
+	const view = { top: 100, bottom: 200 };
+
+	it('leaves the scroll alone for an item already in view', () => {
+		expect(brnMenuRevealScrollTop({ top: 120, bottom: 150 }, view, 40)).toBe(40);
+	});
+
+	it('scrolls up just far enough to show an item above the view', () => {
+		expect(brnMenuRevealScrollTop({ top: 80, bottom: 110 }, view, 40)).toBe(20);
+	});
+
+	it('scrolls down just far enough to show an item below the view', () => {
+		expect(brnMenuRevealScrollTop({ top: 190, bottom: 220 }, view, 40)).toBe(60);
+	});
+
+	it('shows the top of an item taller than the view', () => {
+		expect(brnMenuRevealScrollTop({ top: 150, bottom: 400 }, view, 0)).toBe(50);
 	});
 });

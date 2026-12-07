@@ -7,7 +7,7 @@ Sources, each test listed once:
 
 The menu (`libs/brain/menu-next`) sits on the popover engine (`libs/brain/popover-next`). The dropdown menu is this menu with a button trigger; the context menu has its own file, `libs/brain/context-menu-next/parity/context-menu-traces.md`.
 
-Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
+Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list` is `brn-menu-list.spec.ts` and `arrow` is `brn-menu-arrow-open.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -1693,24 +1693,24 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
    brain: "highlights the item under the pointer and clears it when the pointer leaves the menu".
 3. `menu-597` **continues keyboard navigation from the hovered item** (browser; covered)
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
-4. `menu-598` **activates the hovered item with Enter** (browser; gap)
-   Missing: no menu test for this yet. Hovers an item of a menu opened by a click; no `openOnHover` needed.
+4. `menu-598` **activates the hovered item with Enter** (browser; covered)
+   list: "activates the hovered item with Enter".
 5. `menu-599` **lets the pointer take the highlight back after keyboard navigation** (browser; covered)
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
-6. `menu-600` **keeps the highlight when a touch scroll starts on the highlighted item** (browser; gap)
-   Missing: no menu test for this yet.
-7. `menu-601` **keeps the highlight when the pointer moves straight onto content inside another item** (browser; gap)
-   Missing: no menu test for this yet.
-8. `menu-602` **clears the highlight when the pointer leaves an item to outside the document** (browser; gap)
-   Missing: no menu test for this yet.
+6. `menu-600` **keeps the highlight when a touch scroll starts on the highlighted item** (browser; covered)
+   list: "keeps the highlight when a touch scroll starts on the highlighted item".
+7. `menu-601` **keeps the highlight when the pointer moves straight onto content inside another item** (browser; covered)
+   list: "keeps the highlight when the pointer moves straight onto content inside another item".
+8. `menu-602` **clears the highlight when the pointer leaves an item to outside the document** (browser; covered)
+   list: "clears the highlight when the pointer leaves an item to outside the document".
 9. `menu-603` **does not activate a disabled item** (browser; covered)
    brain: "can highlight a disabled item but not activate it".
 10. `menu-604` **ignores right clicks on the trigger and on items** (browser; covered)
     brain: "ignores a right click on the trigger and on an item".
-11. `menu-605` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; gap)
-    Missing: no menu test for this yet.
-12. `menu-606` **does not scroll the list when hovering a partially visible item at either edge** (browser; gap)
-    Missing: no menu test for this yet. Hovers an item of a menu opened by a click; no `openOnHover` needed.
+11. `menu-605` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; covered)
+    list: "keeps the keyboard highlight while the list scrolls under a resting pointer".
+12. `menu-606` **does not scroll the list when hovering a partially visible item at either edge** (browser; covered)
+    list: "does not scroll the list when hovering a partially visible item at either edge".
 
 ### opening
 
@@ -1720,12 +1720,12 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
     brain: "opens with the %s key and highlights the first item".
 15. `menu-609` **opens on the last item with ArrowUp** (browser; covered)
     brain: "opens with ArrowUp and highlights the last item".
-16. `menu-610` **scrolls the last item into view when opening with ArrowUp** (browser; gap)
-    Missing: no menu test for this yet.
-17. `menu-611` **opens past a disabled first item** (browser; gap)
-    Missing: no menu test for this yet.
-18. `menu-612` **opens with %s without activating an item** (browser; gap)
-    Missing: no menu test for this yet.
+16. `menu-610` **scrolls the last item into view when opening with ArrowUp** (browser; covered)
+    list: "scrolls the last item into view when opening with ArrowUp".
+17. `menu-611` **opens past a disabled first item** (browser; covered)
+    list: "opens past a disabled first item".
+18. `menu-612` **opens with %s without activating an item** (browser; covered)
+    list: "opens with %s without activating an item".
 19. `menu-613` **starts fresh when reopened after Escape** (browser; covered)
     brain: "starts without a highlight when the pointer reopens it after Escape, and is removed while closed".
 20. `menu-614` **opens on the selected item with %s** (browser; not applicable)
@@ -1743,20 +1743,20 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
     brain: "moves the highlight with the arrow keys, disabled items included".
 25. `menu-619` **activates the highlighted item once with %s** (browser; covered)
     brain: "activates a native button item once per key press".
-26. `menu-620` **does not submit a surrounding form** (browser; gap)
-    Missing: no menu test for this yet.
+26. `menu-620` **does not submit a surrounding form** (browser; covered)
+    list: "does not submit a surrounding form".
 27. `menu-621` **stops on a disabled item while navigating** (browser; covered)
     brain: "moves the highlight with the arrow keys, disabled items included".
 28. `menu-622` **moves the highlight to the last and first items with End and Home** (browser; covered)
     brain: "jumps with Home and End".
-29. `menu-623` **scrolls the last and first items into view with End and Home** (browser; gap)
-    Missing: no menu test for this yet.
-30. `menu-624` **moves to disabled ends with End and Home** (browser; gap)
-    Missing: no menu test for this yet.
-31. `menu-625` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; gap)
-    Missing: no menu test for this yet.
-32. `menu-626` **reveals an item reached by typing its label** (browser; gap)
-    Missing: no menu test for this yet.
+29. `menu-623` **scrolls the last and first items into view with End and Home** (browser; covered)
+    list: "scrolls the last and first items into view with End and Home".
+30. `menu-624` **moves to disabled ends with End and Home** (browser; covered)
+    list: "moves to disabled ends with End and Home".
+31. `menu-625` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; covered)
+    list: "scrolls the highlighted item into view in both directions, only as far as needed".
+32. `menu-626` **reveals an item reached by typing its label** (browser; covered)
+    list: "reveals an item reached by typing its label".
 33. `menu-627` **starts a new typeahead search after a pause** (unit; covered)
     typeahead: "starts a new search once the reset time has passed".
 34. `menu-628` **prevents the default scrolling of navigation keys** (browser; covered)
@@ -1768,14 +1768,14 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
     brain: "wraps around at the ends". brain: "stops at the ends when loopFocus is off".
 36. `menu-630` **${pastEndVerb} past the last item** (browser; covered)
     brain: "wraps around at the ends". brain: "stops at the ends when loopFocus is off".
-37. `menu-631` **scrolls the first item into view when wrapping past the last item** (browser; gap)
-    Missing: no menu test for this yet.
-38. `menu-632` **keeps a single item reachable** (browser; gap)
-    Missing: no menu test for this yet.
-39. `menu-633` **opens and handles keys without losing focus when the list is empty** (browser; gap)
-    Missing: no menu test for this yet.
-40. `menu-634` **does not activate anything when every item is disabled** (browser; gap)
-    Missing: no menu test for this yet.
+37. `menu-631` **scrolls the first item into view when wrapping past the last item** (browser; covered)
+    list: "scrolls the first item into view when wrapping past the last item".
+38. `menu-632` **keeps a single item reachable** (browser; covered)
+    list: "keeps a single item reachable".
+39. `menu-633` **opens and handles keys without losing focus when the list is empty** (browser; covered)
+    list: "opens and handles keys without losing focus when the list is empty".
+40. `menu-634` **does not activate anything when every item is disabled** (browser; covered)
+    list: "does not activate anything when every item is disabled".
 
 ### dismissal
 
@@ -1783,12 +1783,12 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
     brain: "closes on Escape and returns focus to the trigger".
 42. `menu-636` **closes on Tab without committing, and moves focus past the trigger** (browser; covered)
     brain: "closes on Tab and moves focus to the element after the trigger".
-43. `menu-637` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser; gap)
-    Missing: no menu test for this yet.
+43. `menu-637` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser; covered)
+    list: "closes on Shift+Tab without committing, and moves focus to the trigger".
 44. `menu-638` **closes on an outside press without committing** (browser; covered)
     brain: "closes on a press outside".
-45. `menu-639` **closes on a real outside click ${modal ? 'that the page underneath does not receive' : 'that reaches the page underneath'}** (browser; gap)
-    Missing: no menu test for this yet.
+45. `menu-639` **closes on a real outside click ${modal ? 'that the page underneath does not receive' : 'that reaches the page underneath'}** (browser; covered)
+    list: "closes on a real outside click that the page underneath does not receive".
 46. `menu-640` **closes when the trigger is clicked again** (browser; covered)
     brain: "closes again on a second click of the trigger".
 47. `menu-641` **closes only itself on Escape inside a dialog** (browser; covered)
@@ -2065,18 +2065,18 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-arrow-open.test.ts
 
-1. `ngmenu-36` **opens a menu below the trigger on its last item on Up Arrow** (browser; gap)
-   Missing: no menu test for this yet.
-2. `ngmenu-37` **opens a menu below the trigger on its first item on Down Arrow** (browser; gap)
-   Missing: no menu test for this yet.
-3. `ngmenu-38` **opens a menu above the trigger on its first item on Down Arrow** (browser; gap)
-   Missing: no menu test for this yet.
-4. `ngmenu-39` **opens a menu above the trigger on its last item on Up Arrow** (browser; gap)
-   Missing: no menu test for this yet.
-5. `ngmenu-40` **keeps the arrow that opens the menu from scrolling the page** (browser; gap)
-   Missing: no menu test for this yet.
-6. `ngmenu-41` **skips a disabled last item** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-36` **opens a menu below the trigger on its last item on Up Arrow** (browser; covered)
+   arrow: "opens a menu below the trigger on its last item on Up Arrow".
+2. `ngmenu-37` **opens a menu below the trigger on its first item on Down Arrow** (browser; covered)
+   arrow: "opens a menu below the trigger on its first item on Down Arrow".
+3. `ngmenu-38` **opens a menu above the trigger on its first item on Down Arrow** (browser; covered)
+   arrow: "opens a menu above the trigger on its first item on Down Arrow".
+4. `ngmenu-39` **opens a menu above the trigger on its last item on Up Arrow** (browser; covered)
+   arrow: "opens a menu above the trigger on its last item on Up Arrow".
+5. `ngmenu-40` **keeps the arrow that opens the menu from scrolling the page** (browser; covered)
+   arrow: "keeps the arrow that opens the menu from scrolling the page".
+6. `ngmenu-41` **skips a disabled last item** (browser; covered)
+   arrow: "skips a disabled last item".
 7. `ngmenu-42` **keeps Up and Down closed for a menu to the side** (browser; gap)
    Missing: no menu test for this yet.
 8. `ngmenu-43` **opens a menu to the right on its first item on Right Arrow** (browser; gap)
@@ -2087,20 +2087,20 @@ Called from MenuFilterRoot.test.tsx.
     Missing: no menu test for this yet.
 11. `ngmenu-46` **opens a menu to the left on Right Arrow in RTL** (browser; gap)
     Missing: no menu test for this yet.
-12. `ngmenu-47` **opens on the first item again after a menu opened on its last** (browser; gap)
-    Missing: no menu test for this yet.
-13. `ngmenu-48` **moves focus straight to the last item** (browser; gap)
-    Missing: no menu test for this yet.
-14. `ngmenu-49` **does not scroll the page to reach the last item** (browser; gap)
-    Missing: no menu test for this yet.
+12. `ngmenu-47` **opens on the first item again after a menu opened on its last** (browser; covered)
+    arrow: "opens on the first item again after a menu opened on its last".
+13. `ngmenu-48` **moves focus straight to the last item** (browser; covered)
+    arrow: "moves focus straight to the last item".
+14. `ngmenu-49` **does not scroll the page to reach the last item** (browser; covered)
+    arrow: "does not scroll the page to reach the last item".
 15. `ngmenu-50` **lets an autofocus element in the menu take focus** (browser; gap)
     Missing: no menu test for this yet.
-16. `ngmenu-51` **focuses the first item when the last one cannot take focus** (browser; gap)
-    Missing: no menu test for this yet.
-17. `ngmenu-52` **opens a menu with no enabled item without focusing a disabled one** (browser; gap)
-    Missing: no menu test for this yet.
-18. `ngmenu-53` **keeps focus in a last item that delegates it to its shadow root** (browser; gap)
-    Missing: no menu test for this yet.
+16. `ngmenu-51` **focuses the first item when the last one cannot take focus** (browser; covered)
+    arrow: "focuses the first item when the last one cannot take focus".
+17. `ngmenu-52` **opens a menu with no enabled item without focusing a disabled one** (browser; covered)
+    arrow: "opens a menu with no enabled item without focusing a disabled one".
+18. `ngmenu-53` **keeps focus in a last item that delegates it to its shadow root** (browser; covered)
+    arrow: "keeps focus in a last item that delegates it to its shadow root".
 
 ## menu-component.test.ts
 
