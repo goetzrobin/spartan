@@ -54,7 +54,8 @@ function explorerChange(change: { readonly open: boolean; readonly reason: strin
 	return { open: change.open, reason: change.reason };
 }
 
-function describePopover(element: HTMLElement): string {
+function describePopover(element: HTMLElement | Comment): string {
+	if (!(element instanceof HTMLElement)) return 'ng-container';
 	const name = element.getAttribute('data-slot') ?? element.localName;
 	return element.id === '' ? name : `${name}#${element.id}`;
 }
