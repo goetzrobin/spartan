@@ -77,7 +77,7 @@ A family (`describe.for`, `it.each`) is one line.
 18. `menu-18` **skips items hidden with CSS in text navigation** (browser; covered)
     brain: "does not find an item hidden with CSS by typing, and stays put when nothing matches".
 19. `menu-19` **skips natively disabled items in text navigation** (browser; covered)
-    list: "skips a natively disabled item when typing", with an item marked `nativeDisabled`. A `fieldset[disabled]` ancestor is not detected yet (gap).
+    list: "skips natively disabled items and items in a disabled fieldset when typing" (a disabled item with `focusableWhenDisabled` off, and a button in a disabled `<fieldset>`).
 20. `menu-20` **changes the highlighted item using text navigation on label prop** (browser; covered)
     brain: "uses the label input instead of the text".
 21. `menu-21` **skips the non-stringifiable items** (unit; covered)
@@ -1145,7 +1145,7 @@ A family (`describe.for`, `it.each`) is one line.
 10. `menu-406` **can be focused but not interacted with when disabled** (browser; covered)
     brain: "can highlight a disabled item but not activate it".
 11. `menu-407` **skips a natively disabled item during keyboard navigation** (browser; covered)
-    list: "skips a natively disabled item with the arrow keys", with an item marked `nativeDisabled`. A `fieldset[disabled]` ancestor is not detected yet (gap).
+    list: "skips a natively disabled item with the arrow keys" (a disabled item with `focusableWhenDisabled` off); list: "skips a last item disabled by a fieldset when ArrowUp wraps".
 
 ## MenuLinkItem.test.tsx
 
@@ -2271,7 +2271,7 @@ Called from MenuFilterRoot.test.tsx.
 7. `ngmenu-120` **leaves focus in a submenu while the pointer crosses a sibling toward it** (browser; covered)
    hover: "leaves focus in a submenu while the pointer crosses a sibling toward it".
 8. `ngmenu-121` **does not focus a disabled item** (browser; covered)
-   list: "does not focus a natively disabled item under the pointer", for an item marked `nativeDisabled`. An aria-disabled item is still highlighted by the pointer, as Base UI does (menu-603).
+   list: "does not focus a natively disabled item under the pointer" (a disabled item with `focusableWhenDisabled` off). An item that stays focusable when disabled is still highlighted by the pointer, as Base UI does (menu-603).
 9. `ngmenu-122` **does not focus an item a touch passes over** (browser; covered)
    hover: "does not focus an item a touch passes over".
 10. `ngmenu-123` **keeps focus in an open submenu when the pointer goes back over its trigger** (browser; gap)
@@ -2359,7 +2359,7 @@ Called from MenuFilterRoot.test.tsx.
 1. `ngmenu-156` **opens from the trigger with %s and focuses the first item** (browser; covered)
    brain: "opens with the %s key and highlights the first item".
 2. `ngmenu-157` **skips disabled items with ArrowDown and wraps to the last enabled item with ArrowUp** (browser; covered)
-   list: "skips a natively disabled item with the arrow keys"; list: "skips a natively disabled last item when ArrowUp wraps", for items marked `nativeDisabled`. aria-disabled items take part in keyboard navigation, as in Base UI (menu-15).
+   list: "skips a natively disabled item with the arrow keys"; list: "skips a last item disabled by a fieldset when ArrowUp wraps". An item that stays focusable when disabled takes part in keyboard navigation, as in Base UI (menu-15).
 3. `ngmenu-158` **activates the focused item with Enter, closes, and returns focus to the trigger** (browser; covered)
    brain: "activates the highlighted item with the %s key".
 
@@ -2650,7 +2650,7 @@ Called from MenuFilterRoot.test.tsx.
 5. `ngmenu-254` **ignores case** (unit; covered)
    typeahead: "finds the first item that starts with the typed letter, whatever its case".
 6. `ngmenu-255` **skips disabled items** (browser; covered)
-   list: "skips a natively disabled item when typing", for an item marked `nativeDisabled`. Typing still finds an aria-disabled item, as in Base UI (menu-17).
+   list: "skips natively disabled items and items in a disabled fieldset when typing". Typing still finds an item that stays focusable when disabled, as in Base UI (menu-17).
 7. `ngmenu-256` **starts a new search after a pause** (unit; covered)
    typeahead: "starts a new search once the reset time has passed".
 8. `ngmenu-257` **leaves focus where it is when nothing matches** (browser; covered)
@@ -2785,6 +2785,16 @@ Called from MenuFilterRoot.test.tsx.
    Missing: the popover reports the reason of the latest open change; no menu test yet.
 4. `menu-748` **places a submenu in its parent menu's tree and follows that tree** (browser; gap)
    Missing: a submenu attaches to its parent menu state and the overlay tree and follows its parent; no test that checks the placement yet (menu-107 covers the detach).
+5. `menu-744` **moves the same node to the active trigger's location and back when the trigger is gone** (browser; missing feature)
+   Missing: spartan has no detached triggers, so a menu never moves between trigger locations (see the detached-trigger traces).
+6. `menu-745` **keeps the trigger's missing parent instead of the Root's** (browser; missing feature)
+   Missing: needs detached triggers, which spartan does not have.
+7. `menu-746` **stays in its own tree while the active trigger sits outside any tree** (browser; missing feature)
+   Missing: needs detached triggers, which spartan does not have.
+8. `menu-747` **updates the parent in place when the active trigger moves within the same tree** (browser; missing feature)
+   Missing: needs detached triggers, which spartan does not have.
+9. `menu-749` **removes the node and stops following the location once unregistered** (browser; covered)
+   submenu: "is no longer told about its parent once it is destroyed".
 
 ## MenuTrigger.react17.test.tsx
 
@@ -2792,6 +2802,8 @@ Called from MenuFilterRoot.test.tsx.
 
 1. `menu-752` **opens on hover** (browser; missing feature)
    Duplicates menu-67 (a root trigger that opens on hover); parity only shares across inventories, so it is marked like menu-67.
+2. `menu-753` **keeps the server-rendered trigger and opens the popup on hover after hydration** (browser; missing feature)
+   Like menu-752: a root trigger that opens on hover (menu-67) is not offered; hydration keeping the trigger node is not tested either.
 
 ## menuTreeEvents.test.ts
 
@@ -2802,11 +2814,18 @@ Called from MenuFilterRoot.test.tsx.
 2. `menu-756` **keeps the events of different popup trees apart** (browser; gap)
    Missing: the events of two separate menu trees should stay apart; no test yet.
 
+## MenuFilterRoot.react17.test.tsx
+
+### Moved from Not applicable
+
+1. `menu-726` **omits partial ids during SSR and wires relationships after hydration** (browser; gap)
+   Missing: with Angular SSR, the menu ids and the relations between its parts should be wired after hydration; no test yet.
+
 ## Not applicable
 
 Base UI, React itself:
 
-3. `menu-701` **does not emit the nested modal warning in production** (react-only: MenuRoot.test.tsx, React rendering)
+3. `menu-701` **does not emit the nested modal warning in production** (react-only: MenuRoot.test.tsx, React rendering; a development warning's production build, as menu-751)
 4. `menu-703` **does not re-render the trigger while navigating the list** (react-only: MenuRoot.test.tsx, React rendering)
 5. `menu-704` **releases them under StrictMode** (react-only: MenuRoot.test.tsx, React rendering)
 6. `menu-705` **notifies submenu subscribers when shared parent state changes under StrictMode** (react-only: MenuRoot.test.tsx, React rendering)
@@ -2830,30 +2849,24 @@ Base UI, React itself:
 24. `menu-723` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
 25. `menu-724` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
 26. `menu-725` **describeConformance in MenuFilterParts.test.tsx** (react-only: MenuFilterParts.test.tsx, ref type and render prop)
-27. `menu-726` **omits partial ids during SSR and wires relationships after hydration** (react-only: MenuFilterRoot.react17.test.tsx, React 17 rendering)
-28. `menu-727` **registers a submenu trigger after fallback ids resolve** (react-only: MenuFilterRoot.react17.test.tsx, React 17 rendering)
-29. `menu-728` **describeConformance in MenuGroupLabel.test.tsx** (react-only: MenuGroupLabel.test.tsx, ref type and render prop)
-30. `menu-729` **describeConformance in MenuGroup.test.tsx** (react-only: MenuGroup.test.tsx, ref type and render prop)
-31. `menu-730` **describeConformance in MenuItem.test.tsx** (react-only: MenuItem.test.tsx, ref type and render prop)
-32. `menu-731` **describeConformance in MenuLinkItem.test.tsx** (react-only: MenuLinkItem.test.tsx, ref type and render prop)
-33. `menu-732` **describeConformance in MenuList.test.tsx** (react-only: MenuList.test.tsx, ref type and render prop)
-34. `menu-733` **does not re-render an inactive trigger when the list mounts** (react-only: MenuList.test.tsx, React rendering)
-35. `menu-734` **describeConformance in MenuPopup.test.tsx** (react-only: MenuPopup.test.tsx, ref type and render prop)
-36. `menu-735` **describeConformance in MenuPortal.test.tsx** (react-only: MenuPortal.test.tsx, ref type and render prop)
-37. `menu-736` **describeConformance in MenuPositioner.test.tsx** (react-only: MenuPositioner.test.tsx, ref type and render prop)
-38. `menu-737` **describeConformance in MenuRadioGroup.test.tsx** (react-only: MenuRadioGroup.test.tsx, ref type and render prop)
-39. `menu-738` **describeConformance in MenuRadioItemIndicator.test.tsx** (react-only: MenuRadioItemIndicator.test.tsx, ref type and render prop)
-40. `menu-739` **describeConformance in MenuRadioItem.test.tsx** (react-only: MenuRadioItem.test.tsx, ref type and render prop)
-41. `menu-743` **registers one node in the menu's own tree, under the node the Root renders in** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-42. `menu-744` **moves the same node to the active trigger's location and back when the trigger is gone** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-43. `menu-745` **keeps the trigger's missing parent instead of the Root's** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-44. `menu-746` **stays in its own tree while the active trigger sits outside any tree** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-45. `menu-747` **updates the parent in place when the active trigger moves within the same tree** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-46. `menu-749` **removes the node and stops following the location once unregistered** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
-47. `menu-750` **describeConformance in MenuSubmenuTrigger.test.tsx** (react-only: MenuSubmenuTrigger.test.tsx, ref type and render prop)
-48. `menu-751` **does not inspect rendered disabled elements in production** (react-only: MenuSubmenuTrigger.test.tsx, React rendering)
-49. `menu-753` **keeps the server-rendered trigger and opens the popup on hover after hydration** (react-only: MenuTrigger.react17.test.tsx, React 17 rendering)
-50. `menu-754` **describeConformance in MenuTrigger.test.tsx** (react-only: MenuTrigger.test.tsx, ref type and render prop)
-51. `menu-757` **describeConformance in MenuViewport.test.tsx** (react-only: MenuViewport.test.tsx, ref type and render prop)
-52. `menu-758` **is called on open in the commit that mounts the popup** (react-only: Shared suite: popupConformanceTests, React rendering)
-53. `menu-759` **passes the same state object while nothing it holds changes** (react-only: Shared suite: positionerConformanceTests, React rendering)
+27. `menu-727` **registers a submenu trigger after fallback ids resolve** (react-only: MenuFilterRoot.react17.test.tsx, React 17 rendering)
+28. `menu-728` **describeConformance in MenuGroupLabel.test.tsx** (react-only: MenuGroupLabel.test.tsx, ref type and render prop)
+29. `menu-729` **describeConformance in MenuGroup.test.tsx** (react-only: MenuGroup.test.tsx, ref type and render prop)
+30. `menu-730` **describeConformance in MenuItem.test.tsx** (react-only: MenuItem.test.tsx, ref type and render prop)
+31. `menu-731` **describeConformance in MenuLinkItem.test.tsx** (react-only: MenuLinkItem.test.tsx, ref type and render prop)
+32. `menu-732` **describeConformance in MenuList.test.tsx** (react-only: MenuList.test.tsx, ref type and render prop)
+33. `menu-733` **does not re-render an inactive trigger when the list mounts** (react-only: MenuList.test.tsx, React rendering)
+34. `menu-734` **describeConformance in MenuPopup.test.tsx** (react-only: MenuPopup.test.tsx, ref type and render prop)
+35. `menu-735` **describeConformance in MenuPortal.test.tsx** (react-only: MenuPortal.test.tsx, ref type and render prop)
+36. `menu-736` **describeConformance in MenuPositioner.test.tsx** (react-only: MenuPositioner.test.tsx, ref type and render prop)
+37. `menu-737` **describeConformance in MenuRadioGroup.test.tsx** (react-only: MenuRadioGroup.test.tsx, ref type and render prop)
+38. `menu-738` **describeConformance in MenuRadioItemIndicator.test.tsx** (react-only: MenuRadioItemIndicator.test.tsx, ref type and render prop)
+39. `menu-739` **describeConformance in MenuRadioItem.test.tsx** (react-only: MenuRadioItem.test.tsx, ref type and render prop)
+40. `menu-743` **registers one node in the menu's own tree, under the node the Root renders in** (react-only: MenuStore.test.ts, Base UI's store and its floating tree nodes)
+    submenu: "is no longer told about its parent once it is destroyed".
+41. `menu-750` **describeConformance in MenuSubmenuTrigger.test.tsx** (react-only: MenuSubmenuTrigger.test.tsx, ref type and render prop)
+42. `menu-751` **does not inspect rendered disabled elements in production** (react-only: MenuSubmenuTrigger.test.tsx, React rendering)
+43. `menu-754` **describeConformance in MenuTrigger.test.tsx** (react-only: MenuTrigger.test.tsx, ref type and render prop)
+44. `menu-757` **describeConformance in MenuViewport.test.tsx** (react-only: MenuViewport.test.tsx, ref type and render prop)
+45. `menu-758` **is called on open in the commit that mounts the popup** (react-only: Shared suite: popupConformanceTests, React rendering)
+46. `menu-759` **passes the same state object while nothing it holds changes** (react-only: Shared suite: positionerConformanceTests, React rendering)

@@ -106,13 +106,13 @@ describe('brnMenuNextFocusable', () => {
 
 describe('brnMenuEntryIndex', () => {
 	it('enters at the first or the last enabled item', () => {
-		expect(brnMenuEntryIndex([true, false, false, true], 'first')).toBe(1);
-		expect(brnMenuEntryIndex([true, false, false, true], 'last')).toBe(2);
-		expect(brnMenuEntryIndex([false, false], 'first')).toBe(0);
+		expect(brnMenuEntryIndex([false, true, true, false], 'first')).toBe(1);
+		expect(brnMenuEntryIndex([false, true, true, false], 'last')).toBe(2);
+		expect(brnMenuEntryIndex([true, true], 'first')).toBe(0);
 	});
 
 	it('has nowhere to enter when every item is disabled, or there is none', () => {
-		expect(brnMenuEntryIndex([true, true], 'first')).toBe(-1);
+		expect(brnMenuEntryIndex([false, false], 'first')).toBe(-1);
 		expect(brnMenuEntryIndex([], 'last')).toBe(-1);
 	});
 });

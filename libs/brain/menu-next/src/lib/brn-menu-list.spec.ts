@@ -437,3 +437,42 @@ describe('BrnMenu natively disabled items', () => {
 		expect(get('banana').hasAttribute('data-highlighted')).toBe(false);
 	});
 });
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu>
+			<button brnMenuTrigger data-testid="trigger">Fruit</button>
+			<div brnMenuContent *brnMenuPortal data-testid="menu">
+				<button brnMenuItem data-testid="apple">Apple</button>
+				<fieldset disabled style="border: 0; margin: 0; padding: 0">
+					<legend><button brnMenuItem data-testid="date">Date</button></legend>
+					<button brnMenuItem data-testid="elder">Elder</button>
+				</fieldset>
+			</div>
+		</div>
+	`,
+})
+class LegendHost {}
+
+describe('BrnMenu items in the first legend of a disabled fieldset', () => {
+	it('keeps an item in the legend reachable and marks the rest of the fieldset disabled', async () => {
+		const fixture = TestBed.createComponent(LegendHost);
+		await settle(fixture);
+		get('trigger').focus();
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+		expect(focused()).toBe('apple');
+		await userEvent.keyboard('{ArrowDown}');
+		await settle(fixture);
+		expect(focused()).toBe('date');
+		expect(get('date').hasAttribute('aria-disabled')).toBe(false);
+		await userEvent.keyboard('{ArrowDown}');
+		await settle(fixture);
+		expect(focused()).toBe('apple');
+		expect(get('elder').getAttribute('aria-disabled')).toBe('true');
+		expect(get('elder').hasAttribute('data-disabled')).toBe(true);
+		fixture.destroy();
+	});
+});

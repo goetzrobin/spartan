@@ -38,9 +38,9 @@ function optionalBoolean(value: unknown): boolean | undefined {
 	host: {
 		'[attr.role]': 'role()',
 		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
-		'[attr.disabled]': 'isDisabled() && _native && !focusableWhenDisabled() ? "" : null',
-		'[attr.aria-disabled]': 'isDisabled() ? "true" : null',
-		'[attr.data-disabled]': 'isDisabled() ? "" : null',
+		'[attr.disabled]': '_ownFocusability() === "native-disabled" ? "" : null',
+		'[attr.aria-disabled]': '_focusability() === "enabled" ? null : "true"',
+		'[attr.data-disabled]': '_focusability() === "enabled" ? null : ""',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
 		'(focus)': 'onFocus()',
 		'(blur)': 'onBlur()',
@@ -66,6 +66,10 @@ export class BrnMenuItem implements OnDestroy {
 	public submenu: BrnSubmenuControl | null = null;
 
 	public readonly isDisabled = computed(() => this.disabled() || this.groupDisabled()());
+	protected readonly _ownFocusability = computed<BrnMenuItemFocusability>(() => {
+		if (!this.isDisabled()) return 'enabled';
+		return this._native && !this.focusableWhenDisabled() ? 'native-disabled' : 'aria-disabled';
+	});
 	public readonly ref: BrnMenuItemRef = {
 		element: this.element,
 		focusability: () => this._focusability(),
@@ -120,10 +124,10 @@ export class BrnMenuItem implements OnDestroy {
 		this.element.focus({ preventScroll: true });
 	}
 
-	private _focusability(): BrnMenuItemFocusability {
-		const inDisabledFieldset = this._native && this.element.matches('fieldset:disabled *');
-		if (!this.isDisabled() && !inDisabledFieldset) return 'enabled';
-		return this._native && (inDisabledFieldset || !this.focusableWhenDisabled()) ? 'native-disabled' : 'aria-disabled';
+	protected _focusability(): BrnMenuItemFocusability {
+		const own = this._ownFocusability();
+		if (own !== 'native-disabled' && this._native && this.element.matches(':disabled')) return 'native-disabled';
+		return own;
 	}
 
 	private _typingInMenu(): boolean {
@@ -139,7 +143,7 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	private _blockWhenDisabled(event: MouseEvent): void {
-		if (!this.isDisabled()) return;
+		if (this._focusability() === 'enabled') return;
 		event.preventDefault();
 		event.stopImmediatePropagation();
 	}

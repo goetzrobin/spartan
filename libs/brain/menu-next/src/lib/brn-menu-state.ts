@@ -150,7 +150,7 @@ export class BrnMenuState {
 		const item =
 			items[
 				brnMenuEntryIndex(
-					items.map((entry) => !brnMenuReachable(entry.focusability(), 'entry')),
+					items.map((entry) => brnMenuReachable(entry.focusability(), 'entry')),
 					edge,
 				)
 			];

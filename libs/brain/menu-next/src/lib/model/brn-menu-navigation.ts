@@ -78,8 +78,8 @@ export function brnMenuNextFocusable(
 	return index !== -1 && focusable[index] ? index : current;
 }
 
-export function brnMenuEntryIndex(disabled: readonly boolean[], edge: 'first' | 'last'): number {
-	return edge === 'first' ? disabled.indexOf(false) : disabled.lastIndexOf(false);
+export function brnMenuEntryIndex(reachable: readonly boolean[], edge: 'first' | 'last'): number {
+	return edge === 'first' ? reachable.indexOf(true) : reachable.lastIndexOf(true);
 }
 
 export interface BrnMenuSpan {

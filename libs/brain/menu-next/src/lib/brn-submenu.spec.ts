@@ -426,7 +426,7 @@ class RemovableSubmenuHost {
 }
 
 describe('BrnSubmenu removed from its menu', () => {
-	it('is no longer told about its parent once it is destroyed [menu-107]', async () => {
+	it('is no longer told about its parent once it is destroyed [menu-107, menu-749]', async () => {
 		const fixture = TestBed.createComponent(RemovableSubmenuHost);
 		await settle(fixture);
 		await userEvent.click(get('trigger'));
