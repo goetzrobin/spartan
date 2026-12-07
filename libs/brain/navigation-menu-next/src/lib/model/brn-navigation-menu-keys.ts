@@ -24,6 +24,12 @@ export function brnNavigationMenuListKey(
 	return key === inline.backward ? 'previous' : null;
 }
 
+export function brnNavigationMenuContentKey(key: string, rtl: boolean): BrnNavigationMenuMove | null {
+	if (key === 'ArrowDown') return 'next';
+	if (key === 'ArrowUp') return 'previous';
+	return brnNavigationMenuListKey(key, { orientation: 'horizontal', rtl });
+}
+
 export function brnNavigationMenuOpenKey(key: string, context: BrnNavigationMenuKeyContext): boolean {
 	if (context.orientation === 'horizontal') return key === 'ArrowDown';
 	return key === inlineKeys(context.rtl).forward;

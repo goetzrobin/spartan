@@ -11,7 +11,6 @@ import {
 import { BrnPopoverIds, type BrnTriggerId, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuItem } from './brn-navigation-menu-item';
-import { BrnNavigationMenuList } from './brn-navigation-menu-list';
 import { brnNavigationMenuOpenKey } from './model/brn-navigation-menu-keys';
 
 type PointerInput = 'mouse' | 'touch' | 'pen';
@@ -51,7 +50,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	private readonly _generatedId = inject(BrnPopoverIds).next('navigation-menu-trigger');
 	private _lastPointer: PointerInput = 'mouse';
 	private _unregister: (() => void) | null = null;
-	private readonly _leaveList = inject(BrnNavigationMenuList, { optional: true })?.register({
+	private readonly _leaveStops = this._menu.root().registerStop({
 		element: this._element,
 		disabled: () => this.disabled(),
 	});
@@ -72,7 +71,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 
 	ngOnDestroy(): void {
 		this._unregister?.();
-		this._leaveList?.();
+		this._leaveStops();
 		this._item.trigger.set(null);
 	}
 
@@ -103,12 +102,15 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (this.disabled()) return;
-		if (event.key === 'Tab') {
+		if (this._menu.parent === null && event.key === 'Tab') {
 			this._tab(event);
 			return;
 		}
 		const rtl = getComputedStyle(this._element).direction === 'rtl';
-		if (brnNavigationMenuOpenKey(event.key, { orientation: this._menu.orientation(), rtl })) {
+		if (
+			this._menu.parent === null &&
+			brnNavigationMenuOpenKey(event.key, { orientation: this._menu.orientation(), rtl })
+		) {
 			event.preventDefault();
 			event.stopPropagation();
 			if (this._active()) this._menu.popover.send({ type: 'focus-guard', guard: 'after-trigger' });

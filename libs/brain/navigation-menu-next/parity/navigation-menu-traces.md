@@ -7,7 +7,7 @@ Sources, each test listed once:
 
 The navigation menu (`libs/brain/navigation-menu-next`) is one popover of `libs/brain/popover-next` with a trigger per item. The popup is shared: it shows the content of the item whose trigger opened it.
 
-Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`.
+Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -102,8 +102,8 @@ Where we differ from both on purpose:
 
 1. `nav-19` **does not apply aria-orientation to the top-level list or root element** (browser; covered)
    brain: "is a navigation landmark whose triggers are plain buttons, without menu roles or aria-orientation". e2e: "is a navigation landmark with button triggers and no menu roles, and passes the accessibility check closed and open".
-2. `nav-20` **does not apply aria-orientation to nested lists or root elements** (browser; missing feature)
-   No nested navigation menu: a menu inside the content of another is not supported yet.
+2. `nav-20` **does not apply aria-orientation to nested lists or root elements** (browser; covered)
+   nested: "the nested root is no landmark and neither it nor its list carries aria-orientation".
 3. `nav-116` **suppresses the positioner transition for the first frame while initially open** (browser; missing feature)
    The popup takes the size of its content. There are no popup or positioner size variables and no size transition.
 
@@ -133,8 +133,8 @@ Where we differ from both on purpose:
     parity: "opens on a touch press".
 15. `nav-32` **restores hover open after a touch click closes outside** (browser; covered)
     parity: "opens on hover again after a touch press opened it and a press outside closed it".
-16. `nav-33` **restores hover open after touching a nested submenu trigger and closing outside** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+16. `nav-33` **restores hover open after touching a nested submenu trigger and closing outside** (browser; covered)
+    nested: "opens on hover again after a touch press on a nested trigger and a press outside".
 17. `nav-34` **restores hover open after a quick click then trigger switch** (browser; covered)
     parity: "opens on hover again after a quick click, a hover switch and a leave".
 18. `nav-35` **closes after pointerdown on a link in a hover-open popup when pointer leaves** (browser; gap)
@@ -241,7 +241,7 @@ Where we differ from both on purpose:
 55. `nav-72` **returns focus to the trigger when no viewport focus guard is rendered** (browser; gap)
     Missing: no test tabs out of a popup that has no viewport.
 56. `nav-73` **returns to the last submenu item when shift+tabbing after tabbing out of it** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+    Nested menus work, but tabbing through inline nested content relies on the popover focus guards, which only know positioned content; registering inline content needs a popover-next change.
 57. `nav-74` **closes the menu when tabbing back out** (browser; covered)
     brain: "Shift+Tab from the first link returns to the trigger and closes the menu".
 
@@ -261,51 +261,51 @@ Where we differ from both on purpose:
 
 ### nested menus
 
-62. `nav-79` **renders a nested menu as a div and keeps it open on hover** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-63. `nav-80` **handles inline nested menu without positioner/popup correctly** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-64. `nav-81` **keeps parent menu open when hovering inline nested triggers without defaultValue** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-65. `nav-82` **closes the parent menu after a nested submenu closes on delayed hover-out** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-66. `nav-83` **closes the parent menu when a nested link with closeOnClick is clicked** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-67. `nav-84` **calls onValueChange on the parent root when nested closeOnClick link is clicked** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-68. `nav-85` **closes all levels when a deeply nested link with closeOnClick is clicked** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+62. `nav-79` **renders a nested menu as a div and keeps it open on hover** (browser; covered)
+    nested: "renders the nested root as a div and keeps both open on hover".
+63. `nav-80` **handles inline nested menu without positioner/popup correctly** (browser; covered)
+    nested: "shows the nested content in the inline viewport without a popup of its own".
+64. `nav-81` **keeps parent menu open when hovering inline nested triggers without defaultValue** (browser; covered)
+    nested: "keeps the parent open while the nested triggers are hovered without a default value".
+65. `nav-82` **closes the parent menu after a nested submenu closes on delayed hover-out** (browser; covered)
+    nested: "closes the parent after the nested popup closes when the pointer leaves both".
+66. `nav-83` **closes the parent menu when a nested link with closeOnClick is clicked** (browser; covered)
+    nested: "closes the parent and reports a null value when a nested link that closes on click is pressed".
+67. `nav-84` **calls onValueChange on the parent root when nested closeOnClick link is clicked** (browser; covered)
+    nested: "closes the parent and reports a null value when a nested link that closes on click is pressed".
+68. `nav-85` **closes all levels when a deeply nested link with closeOnClick is clicked** (browser; covered)
+    nested: "closes every level when a link of the deepest level that closes on click is pressed".
 
 ### nested menus › inline nested viewport
 
-69. `nav-86` **renders viewport content correctly for inline nested menu** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-70. `nav-87` **switches content in viewport when hovering different nested triggers** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+69. `nav-86` **renders viewport content correctly for inline nested menu** (browser; covered)
+    nested: "shows the nested content in the inline viewport without a popup of its own".
+70. `nav-87` **switches content in viewport when hovering different nested triggers** (browser; covered)
+    nested: "switches the inline viewport content when other nested triggers are hovered".
 71. `nav-88` **scopes inline safePolygon pointer events to the submenu list while traversing to the viewport** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+    Nested menus work, but the popover engine has no safe-polygon pointer-events lock on the list while the pointer travels to the content; that needs a popover-next change.
 72. `nav-89` **keeps an inline submenu open while traversing toward a viewport on the %s** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+    Nested menus work, but the popover engine has no safe-polygon pointer-events lock on the list while the pointer travels to the content; that needs a popover-next change.
 73. `nav-90` **clears inline safePolygon pointer events when the pointer leaves the traversal path** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+    Nested menus work, but the popover engine has no safe-polygon pointer-events lock on the list while the pointer travels to the content; that needs a popover-next change.
 74. `nav-91` **keeps inline safePolygon pointer events when returning to the original trigger before traversing again** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-75. `nav-92` **closes inline nested viewport when parent menu closes** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-76. `nav-93` **maintains inline viewport state when hovering between triggers and content** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-77. `nav-94` **handles click interactions on inline nested menu triggers** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+    Nested menus work, but the popover engine has no safe-polygon pointer-events lock on the list while the pointer travels to the content; that needs a popover-next change.
+75. `nav-92` **closes inline nested viewport when parent menu closes** (browser; covered)
+    nested: "removes the inline nested content when the parent closes".
+76. `nav-93` **maintains inline viewport state when hovering between triggers and content** (browser; covered)
+    nested: "keeps the nested content open while the pointer moves from a nested trigger into it".
+77. `nav-94` **handles click interactions on inline nested menu triggers** (browser; covered)
+    nested: "opens and closes the nested content with presses on the nested triggers".
 78. `nav-95` **adds popup-open data attributes to the active icon** (browser; covered)
     brain: "the popup is a group with data-open, and the icon of the open item carries data-popup-open".
-79. `nav-96` **treats a falsy value (%s) as open for inline nested trigger interactions** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-80. `nav-97` **propagates a nested close with a falsy open value to the parent root** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-81. `nav-98` **allows arrow key navigation to submenu triggers** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
-82. `nav-99` **allows arrow key navigation with 3+ levels of nesting** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+79. `nav-96` **treats a falsy value (%s) as open for inline nested trigger interactions** (browser; covered)
+    nested: "treats the falsy value 0, "" or false as open for nested trigger presses".
+80. `nav-97` **propagates a nested close with a falsy open value to the parent root** (browser; covered)
+    nested: "a nested link that closes on click closes the root while the nested value is falsy".
+81. `nav-98` **allows arrow key navigation to submenu triggers** (browser; covered)
+    nested: "moves through the links and the nested triggers of the content with the arrow keys".
+82. `nav-99` **allows arrow key navigation with 3+ levels of nesting** (browser; covered)
+    nested: "moves with the arrow keys within each level of content".
 83. `nav-100` **updates popup sizing when inline nested content is inserted while active** (browser; missing feature)
     The popup takes the size of its content. There are no popup or positioner size variables and no size transition.
 84. `nav-101` **does not animate popup sizing when nested default content mounts during opening** (browser; missing feature)
@@ -333,11 +333,11 @@ Where we differ from both on purpose:
 95. `nav-112` **does not collapse auto-sized popup to zero on close if measurement temporarily returns 0** (browser; missing feature)
     The popup takes the size of its content. There are no popup or positioner size variables and no size transition.
 96. `nav-113` **tabs from the last link of the last nested panel to the next top-level trigger** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+    Nested menus work, but tabbing through inline nested content relies on the popover focus guards, which only know positioned content; registering inline content needs a popover-next change.
 97. `nav-114` **tabs between nested triggers and links without opening inactive panels** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+    Nested menus work, but tabbing through inline nested content relies on the popover focus guards, which only know positioned content; registering inline content needs a popover-next change.
 98. `nav-115` **returns to the last inline submenu item when shift+tabbing after leaving it** (browser; missing feature)
-    No nested navigation menu: a menu inside the content of another is not supported yet.
+    Nested menus work, but tabbing through inline nested content relies on the popover focus guards, which only know positioned content; registering inline content needs a popover-next change.
 
 ## NavigationMenuRoot.webkit.test.tsx
 

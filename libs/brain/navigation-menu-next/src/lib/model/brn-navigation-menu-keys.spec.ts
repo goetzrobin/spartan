@@ -1,4 +1,5 @@
 import {
+	brnNavigationMenuContentKey,
 	brnNavigationMenuListKey,
 	brnNavigationMenuOpenKey,
 	brnNavigationMenuTarget,
@@ -22,6 +23,16 @@ describe('navigation menu keys', () => {
 		expect(brnNavigationMenuListKey('ArrowDown', vertical)).toBe('next');
 		expect(brnNavigationMenuListKey('ArrowUp', vertical)).toBe('previous');
 		expect(brnNavigationMenuListKey('ArrowRight', vertical)).toBeNull();
+	});
+
+	it('content moves with the arrow keys of both axes, the inline ones mirrored in right-to-left', () => {
+		expect(brnNavigationMenuContentKey('ArrowDown', false)).toBe('next');
+		expect(brnNavigationMenuContentKey('ArrowUp', true)).toBe('previous');
+		expect(brnNavigationMenuContentKey('ArrowRight', false)).toBe('next');
+		expect(brnNavigationMenuContentKey('ArrowRight', true)).toBe('previous');
+		expect(brnNavigationMenuContentKey('Home', false)).toBe('first');
+		expect(brnNavigationMenuContentKey('End', false)).toBe('last');
+		expect(brnNavigationMenuContentKey('Enter', false)).toBeNull();
 	});
 
 	it('the open key is ArrowDown in a horizontal list and the inline forward key in a vertical one', () => {

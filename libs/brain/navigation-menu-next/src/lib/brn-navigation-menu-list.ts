@@ -1,13 +1,10 @@
 import { Directive, ElementRef, booleanAttribute, inject, input } from '@angular/core';
-import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
+import { BrnNavigationMenu, type BrnNavigationMenuStop, brnNavigationMenuParent } from './brn-navigation-menu';
 import { brnNavigationMenuListKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
 
-export interface BrnNavigationMenuStop {
-	readonly element: HTMLElement;
-	disabled(): boolean;
-}
+export type { BrnNavigationMenuStop } from './brn-navigation-menu';
 
-function inDocumentOrder(a: BrnNavigationMenuStop, b: BrnNavigationMenuStop): number {
+export function brnNavigationMenuInDocumentOrder(a: BrnNavigationMenuStop, b: BrnNavigationMenuStop): number {
 	return a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
@@ -29,17 +26,13 @@ export class BrnNavigationMenuList {
 		'brnNavigationMenu',
 	);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private _stops: BrnNavigationMenuStop[] = [];
-
-	public register(stop: BrnNavigationMenuStop): () => void {
-		this._stops.push(stop);
-		return () => {
-			this._stops = this._stops.filter((other) => other !== stop);
-		};
-	}
-
 	protected onKeyDown(event: KeyboardEvent): void {
-		const stops = this._stops.filter((stop) => this._element.contains(stop.element)).sort(inDocumentOrder);
+		if (this._menu.parent !== null) return;
+		const stops = this._menu
+			.root()
+			.stops()
+			.filter((stop) => this._element.contains(stop.element))
+			.sort(brnNavigationMenuInDocumentOrder);
 		const current = stops.findIndex((stop) => stop.element === event.target);
 		if (current === -1) return;
 		const rtl = getComputedStyle(this._menu.popover.element).direction === 'rtl';

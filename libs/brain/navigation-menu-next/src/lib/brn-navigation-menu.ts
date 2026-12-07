@@ -29,6 +29,11 @@ export type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config'
 
 export type BrnNavigationMenuDirection = 'left' | 'right' | 'up' | 'down';
 
+export interface BrnNavigationMenuStop {
+	readonly element: HTMLElement;
+	disabled(): boolean;
+}
+
 export interface BrnNavigationMenuItemRef {
 	readonly element: HTMLElement;
 	value(): unknown;
@@ -62,7 +67,7 @@ export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs
 		},
 	],
 	host: {
-		'[attr.role]': '_landmark ? null : "navigation"',
+		'[attr.role]': '_landmark || parent !== null ? null : "navigation"',
 		'[attr.data-orientation]': 'orientation()',
 	},
 })
@@ -81,12 +86,15 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly defaultValue = input<unknown>(null);
 	public readonly valueChange = output<unknown>();
 
+	public readonly parent = inject(BrnNavigationMenu, { skipSelf: true, optional: true });
 	public readonly popover = inject(BrnPopover);
 	public readonly api = this.popover.api;
 	public readonly isOpen = this.popover.isOpen;
 	protected readonly _landmark = this.popover.element.localName === 'nav';
 	private readonly _items = signal<readonly BrnNavigationMenuItemRef[]>([]);
 	private readonly _reported = signal(initialBrnNavigationMenuValue());
+	private readonly _stops = signal<readonly BrnNavigationMenuStop[]>([]);
+	public readonly stops = this._stops.asReadonly();
 
 	public readonly active = computed(() => {
 		const state = this.popover.api.state();
@@ -130,6 +138,17 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		return () => {
 			this._items.update((items) => items.filter((other) => other !== item));
 		};
+	}
+
+	public registerStop(stop: BrnNavigationMenuStop): () => void {
+		this._stops.update((stops) => [...stops, stop]);
+		return () => {
+			this._stops.update((stops) => stops.filter((other) => other !== stop));
+		};
+	}
+
+	public root(): BrnNavigationMenu {
+		return this.parent?.root() ?? this;
 	}
 
 	public close(): void {

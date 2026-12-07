@@ -17,7 +17,8 @@ import {
 	brnPopoverInstant,
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
-import { BrnNavigationMenuList } from './brn-navigation-menu-list';
+import { brnNavigationMenuInDocumentOrder } from './brn-navigation-menu-list';
+import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
 
 @Directive({
 	selector: '[brnNavigationMenuPortal]',
@@ -52,6 +53,11 @@ export class BrnNavigationMenuPopup {
 	selector: 'brn-navigation-menu-viewport',
 	imports: [NgTemplateOutlet],
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	host: {
+		'(keydown)': 'onKeyDown($event)',
+		'(pointerenter)': 'onPointerEnter($event)',
+		'(pointerleave)': 'onPointerLeave($event)',
+	},
 	template: `
 		<ng-container [ngTemplateOutlet]="_template()" />
 	`,
@@ -62,7 +68,40 @@ export class BrnNavigationMenuViewport {
 		'brn-navigation-menu-viewport',
 		'brnNavigationMenu',
 	);
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _inline = inject(BrnNavigationMenuPopup, { optional: true }) === null;
 	protected readonly _template = computed(() => this._menu.shown()?.template() ?? null);
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		const stops = this._menu
+			.root()
+			.stops()
+			.filter((stop) => stop.element.parentElement?.closest('brn-navigation-menu-viewport') === this._element)
+			.sort(brnNavigationMenuInDocumentOrder);
+		const current = stops.findIndex((stop) => stop.element === event.target);
+		if (current === -1) return;
+		const move = brnNavigationMenuContentKey(event.key, getComputedStyle(this._element).direction === 'rtl');
+		if (move === null) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const index = brnNavigationMenuTarget(
+			stops.map((stop) => stop.disabled()),
+			current,
+			move,
+			true,
+		);
+		stops[index]?.element.focus();
+	}
+
+	protected onPointerEnter(event: PointerEvent): void {
+		if (this._inline && event.pointerType === 'mouse') this._menu.popover.hover.popupEntered();
+	}
+
+	protected onPointerLeave(event: PointerEvent): void {
+		if (!this._inline || event.pointerType !== 'mouse') return;
+		const hover = this._menu.popover.hover;
+		hover.popupLeft(this._menu.popover.parts.triggerElement(hover.owner()), event);
+	}
 }
 
 @Directive({
@@ -101,10 +140,8 @@ export class BrnNavigationMenuLink {
 	);
 
 	constructor() {
-		const list = inject(BrnNavigationMenuList, { optional: true });
-		if (list === null) return;
 		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-		inject(DestroyRef).onDestroy(list.register({ element, disabled: () => this.disabled() }));
+		inject(DestroyRef).onDestroy(this._menu.root().registerStop({ element, disabled: () => this.disabled() }));
 	}
 
 	protected onClick(event: MouseEvent): void {
@@ -112,6 +149,8 @@ export class BrnNavigationMenuLink {
 			event.preventDefault();
 			return;
 		}
-		if (this.closeOnClick()) this._menu.popover.send({ type: 'close-press' });
+		if (!this.closeOnClick()) return;
+		if (this._menu.parent === null) this._menu.popover.send({ type: 'close-press' });
+		else this._menu.root().close();
 	}
 }
