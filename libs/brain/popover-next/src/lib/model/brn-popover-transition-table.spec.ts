@@ -645,7 +645,14 @@ const requestedTable: { readonly [Key in RequestedRow]: { readonly [Type in Even
 	},
 	'requested/held': {
 		...stays('open/pinned/program/free/requested/held'),
+		'trigger-press': ['open/pinned/program/free/requested'],
+		'outside-press': ['open/pinned/program/free/requested'],
+		'close-press': ['open/pinned/program/free/requested'],
+		'focus-out': ['open/pinned/program/free/requested'],
+		'focus-guard': ['open/pinned/program/free/requested'],
+		'program-close': ['open/pinned/program/free/requested'],
 		'open-input': ['closing/held', 'leave-tree', 'focus'],
+		'content-removed': ['open/pinned/program/free/requested'],
 	},
 };
 

@@ -78,7 +78,7 @@ export class BrnMenuState {
 	}
 
 	public disabled(): boolean {
-		return this._options.disabled() || (this.parent?.disabled() ?? false);
+		return this._options.disabled();
 	}
 
 	public loopFocus(): boolean {

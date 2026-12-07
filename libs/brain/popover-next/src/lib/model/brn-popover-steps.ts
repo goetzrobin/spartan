@@ -193,7 +193,8 @@ export function requestClose(
 ): BrnPopoverStep {
 	const request: BrnPopoverChange = { open: false, reason, trigger: ownerTrigger(state.owner) };
 	if (context.controlled) {
-		const held = state.closeRequested?.held ?? false;
+		const previous = state.closeRequested;
+		const held = previous?.reason === reason && previous.held;
 		return { state: { ...state, closeRequested: { reason, focus, held } }, commands: [], request };
 	}
 	return closeFrom(state, reason, focus, context, request, false);
