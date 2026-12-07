@@ -5,7 +5,8 @@ export type BrnNavigationMenuValueEvent =
 	| { readonly type: 'items-ready'; readonly value: unknown; readonly defaultValue: unknown }
 	| { readonly type: 'value-input'; readonly value: unknown }
 	| { readonly type: 'shown'; readonly value: unknown }
-	| { readonly type: 'show-settled'; readonly value: unknown; readonly shown: unknown };
+	| { readonly type: 'show-settled'; readonly value: unknown; readonly shown: unknown }
+	| { readonly type: 'show-unmatched'; readonly value: unknown; readonly shown: unknown };
 
 export type BrnNavigationMenuValueCommand =
 	{ readonly type: 'show'; readonly value: unknown } | { readonly type: 'emit-value'; readonly value: unknown };
@@ -62,6 +63,9 @@ function fromReported(
 		case 'show-settled': {
 			return stay(state);
 		}
+		case 'show-unmatched': {
+			return stay(state);
+		}
 	}
 }
 
@@ -81,6 +85,9 @@ function fromRequested(
 			return reported(event.value, !Object.is(event.value, state.value));
 		}
 		case 'show-settled': {
+			return Object.is(event.value, state.value) ? reported(event.shown, false) : stay(state);
+		}
+		case 'show-unmatched': {
 			return Object.is(event.value, state.value) ? reported(event.shown, false) : stay(state);
 		}
 	}

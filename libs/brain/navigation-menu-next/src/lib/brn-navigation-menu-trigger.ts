@@ -54,6 +54,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		element: this._element,
 		menu: this._menu,
 		item: this._item.ref,
+		place: 'list',
 		panel: injectBrnNavigationMenuPanel(),
 		disabled: () => this.disabled(),
 	});

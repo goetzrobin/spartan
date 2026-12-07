@@ -63,15 +63,18 @@ export class BrnNavigationMenuPopup {
 		'*brnNavigationMenuPortal',
 	);
 	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state()));
-	private readonly _measured = signal<readonly Signal<BrnNavigationMenuSize | undefined>[]>([]);
-	private readonly _size = computed(() => this._measured()[0]?.() ?? null);
+	private readonly _measured = signal<Signal<BrnNavigationMenuSize | undefined> | null>(null);
+	private readonly _size = computed(() => this._measured()?.() ?? null);
 	protected readonly _width = computed(() => brnNavigationMenuPixels(this._size()?.width));
 	protected readonly _height = computed(() => brnNavigationMenuPixels(this._size()?.height));
 
 	public measure(size: Signal<BrnNavigationMenuSize | undefined>): () => void {
-		this._measured.update((sizes) => [...sizes, size]);
+		if (this._measured() !== null) {
+			throw new Error('BrnNavigationMenuPopup: a popup holds one brn-navigation-menu-viewport, found a second one.');
+		}
+		this._measured.set(size);
 		return () => {
-			this._measured.update((sizes) => sizes.filter((other) => other !== size));
+			this._measured.set(null);
 		};
 	}
 }
@@ -187,7 +190,14 @@ export class BrnNavigationMenuLink {
 		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 		const panel = injectBrnNavigationMenuPanel();
 		inject(DestroyRef).onDestroy(
-			this._menu.root().registerStop({ element, menu: this._menu, item: null, panel, disabled: () => this.disabled() }),
+			this._menu.root().registerStop({
+				element,
+				menu: this._menu,
+				item: null,
+				place: panel === null ? 'list' : 'panel',
+				panel,
+				disabled: () => this.disabled(),
+			}),
 		);
 	}
 

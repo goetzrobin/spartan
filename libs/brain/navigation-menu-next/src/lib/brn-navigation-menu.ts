@@ -34,11 +34,16 @@ export interface BrnNavigationMenuStop {
 	readonly element: HTMLElement;
 	readonly menu: BrnNavigationMenu;
 	readonly item: BrnNavigationMenuItemRef | null;
+	readonly place: BrnNavigationMenuStopPlace;
 	readonly panel: BrnNavigationMenuItemRef | null;
 	disabled(): boolean;
 }
 
+export type BrnNavigationMenuStopPlace = 'list' | 'panel';
+
 export type BrnNavigationMenuLevel = 'root' | 'nested';
+
+export type BrnNavigationMenuLandmark = 'own' | 'host-nav' | 'none';
 
 export interface BrnNavigationMenuItemRef {
 	readonly element: HTMLElement;
@@ -54,6 +59,11 @@ function orientationInput(value: unknown): BrnNavigationMenuOrientation {
 
 function follows(a: Element, b: Element): boolean {
 	return (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+function brnNavigationMenuLandmark(level: BrnNavigationMenuLevel, element: HTMLElement): BrnNavigationMenuLandmark {
+	if (level === 'nested') return 'none';
+	return element.localName === 'nav' ? 'host-nav' : 'own';
 }
 
 export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs: string): T {
@@ -73,7 +83,7 @@ export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs
 		},
 	],
 	host: {
-		'[attr.role]': '_landmark || level === "nested" ? null : "navigation"',
+		'[attr.role]': 'landmark === "own" ? "navigation" : null',
 		'[attr.data-orientation]': 'orientation()',
 	},
 })
@@ -97,7 +107,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly popover = inject(BrnPopover);
 	public readonly api = this.popover.api;
 	public readonly isOpen = this.popover.isOpen;
-	protected readonly _landmark = this.popover.element.localName === 'nav';
+	public readonly landmark: BrnNavigationMenuLandmark = brnNavigationMenuLandmark(this.level, this.popover.element);
 	private readonly _items = signal<readonly BrnNavigationMenuItemRef[]>([]);
 	private readonly _value = signal(initialBrnNavigationMenuValue());
 	private readonly _stops = signal<readonly BrnNavigationMenuStop[]>([]);
@@ -155,8 +165,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	}
 
 	public listStops(): BrnNavigationMenuStop[] {
-		const items = this._items();
-		return this._ordered((stop) => stop.menu === this && (stop.panel === null || !items.includes(stop.panel)));
+		return this._ordered((stop) => stop.menu === this && stop.place === 'list');
 	}
 
 	public panelStops(panel: BrnNavigationMenuItemRef | null): BrnNavigationMenuStop[] {
@@ -165,13 +174,15 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 
 	public tabTarget(from: EventTarget | null, shift: boolean): HTMLElement | null {
 		const owner = this.active();
-		const stops = [...this.listStops(), ...this.panelStops(owner)];
+		const list = this.listStops();
+		const panel = this.panelStops(owner);
+		const stops = [...list, ...panel];
 		const ownerIndex = stops.findIndex((stop) => owner !== null && stop.item === owner);
 		const index = brnNavigationMenuTabTarget({
-			entries: stops.map((stop) => ({
-				place: stop.panel === owner && owner !== null ? 'panel' : 'list',
-				disabled: stop.disabled(),
-			})),
+			entries: [
+				...list.map((stop) => ({ place: 'list' as const, disabled: stop.disabled() })),
+				...panel.map((stop) => ({ place: 'panel' as const, disabled: stop.disabled() })),
+			],
 			current: stops.findIndex((stop) => stop.element === from),
 			owner: ownerIndex === -1 ? null : ownerIndex,
 			shift,
@@ -217,8 +228,12 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			this._items()
 				.find((item) => Object.is(item.value(), value))
 				?.trigger() ?? null;
-		if (value === null) owner.close();
-		else if (trigger !== null) owner.open(trigger);
+		if (value !== null && trigger === null) {
+			this._dispatch({ type: 'show-unmatched', value, shown: this._activeValue() });
+			return;
+		}
+		if (trigger === null) owner.close();
+		else owner.open(trigger);
 		this._dispatch({ type: 'show-settled', value, shown: this._activeValue() });
 	}
 
