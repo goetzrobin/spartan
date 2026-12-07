@@ -84,7 +84,7 @@ describe('BrnMenubar with touch', () => {
 	it.each([
 		{ name: 'unmounted while closed', keepMounted: false },
 		{ name: 'kept mounted while closed', keepMounted: true },
-	])('locks page scroll when a touch-opened menu $name covers the viewport width [mb-26]', async ({ keepMounted }) => {
+	])('locks page scroll when a touch-opened menu $name covers the viewport width', async ({ keepMounted }) => {
 		host.keepMounted.set(keepMounted);
 		await settle(fixture);
 

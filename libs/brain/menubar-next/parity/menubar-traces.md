@@ -38,7 +38,7 @@ Where we differ from Base UI on purpose:
 4. `mb-4` **closes on a touch item click immediately after focus opens another menu** (browser; missing feature)
    A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
 5. `mb-5` **keeps focus on an outside target when a triggerless menubar menu closes** (browser; covered)
-   brn-menubar-touch.spec.ts: "closes on a press outside and leaves focus on what was pressed". The menu is not modal there: Base UI's user-event press reaches the outside button under the backdrop, a real browser press does not.
+   brn-menubar-touch.spec.ts: "closes on a press outside and leaves focus on what was pressed". The menu is not modal there: Base UI's user-event press reaches the outside button under the backdrop, a real browser press does not. The modal case, where the backdrop takes the press, is not tested.
 
 ### when using $name › click interactions
 
@@ -103,12 +103,12 @@ Where we differ from Base UI on purpose:
 
 ### when using $name › scroll locking
 
-26. `mb-26` **applies scroll lock when a touch-opened submenu $name covers the viewport width** (browser; covered)
-    brn-menubar-touch.spec.ts: "locks page scroll when a touch-opened menu $name covers the viewport width". The lock is the popover's. Base UI also counts a menu up to 20px narrower than the page as covering it; spartan locks only from the full width, because moving that rule needs the scroll-lock decision in the popover model.
+26. `mb-26` **applies scroll lock when a touch-opened submenu $name covers the viewport width** (browser; gap)
+    Waits for scroll lock as a popover-model decision. Base UI's test opens a top-level menu 10px narrower than the page and counts it as covering it, as it does any menu up to 20px narrower; spartan locks only from the full width. brn-menubar-touch.spec.ts: "locks page scroll when a touch-opened menu $name covers the viewport width" uses a full-width menu, so it is not tagged. Neither test opens a submenu.
 27. `mb-27` **does not apply scroll lock when a touch-opened submenu is narrower than the viewport** (browser; covered)
-    brn-menubar-touch.spec.ts: "does not lock page scroll when a touch-opened menu is narrower than the viewport".
+    brn-menubar-touch.spec.ts: "does not lock page scroll when a touch-opened menu is narrower than the viewport". It opens a top-level menu, as Base UI's test does; no submenu is tested.
 28. `mb-28` **updates scroll lock when handing off between top-level touch-opened menus** (browser; covered)
-    brn-menubar-touch.spec.ts: "updates the scroll lock when a touch hands over from a wide menu to a narrow one".
+    brn-menubar-touch.spec.ts: "updates the scroll lock when a touch hands over from a wide menu to a narrow one". It hands over between top-level menus only.
 
 ### when using $name › prop: loopFocus
 
