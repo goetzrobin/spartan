@@ -1,6 +1,7 @@
 import { InjectionToken, type Injector, type Provider, inject } from '@angular/core';
+import type { BrnPopoverBehavior } from '@spartan-ng/brain/popover-next';
 
-export type BrnDialogRole = 'dialog' | 'alertdialog';
+export type BrnDialogRole = ReturnType<BrnPopoverBehavior['role']>;
 
 export interface BrnDialogConfig {
 	readonly modal: boolean | 'trap-focus';
