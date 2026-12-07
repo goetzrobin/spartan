@@ -30,12 +30,6 @@ const BRAIN_WRAPPERS = new Set([
 	'BrnContextMenu',
 ]);
 
-/**
- * Brain roots that inject ViewContainerRef in their constructor. On an ng-container the
- * container's anchor comment moves, so hydrating server-rendered children fails with NG0500.
- */
-const VIEW_CONTAINER_ROOTS = new Set(['popover:BrnPopover']);
-
 /** The brain entry points of the dialog roots that were components in spartan 1.x. */
 const LEGACY_DIALOG_ENTRIES = new Set(['dialog', 'alert-dialog', 'sheet', 'drawer']);
 
@@ -48,6 +42,7 @@ const BRAIN_2_ROOTS = new Set([
 	'alert-dialog:BrnAlertDialog',
 	'sheet:BrnSheet',
 	'drawer:BrnDrawer',
+	'popover:BrnPopover',
 ]);
 
 /** Helm overlay parts a root may pull in: they only hand the backdrop class to the brain root. */
@@ -399,12 +394,6 @@ function problemOf(
 	}
 	const pulled = pulledBy(hostDirectives).filter((name) => !HELM_OVERLAYS.has(name));
 	const brainBase = BRAIN_INHERITED[`${brainEntryOf(text, decorator.base)}:${decorator.base}`] !== undefined;
-	const hydrating = [...pulled, decorator.base].find((name) =>
-		VIEW_CONTAINER_ROOTS.has(`${brainEntryOf(text, name)}:${name}`),
-	);
-	if (hydrating !== undefined) {
-		return `${where} pulls in ${hydrating}, which injects ViewContainerRef; on an ng-container server-side hydration fails (NG0500)`;
-	}
 	const unknown = pulled.find((name) => !BRAIN_WRAPPERS.has(name));
 	if (unknown !== undefined) {
 		return `${where} pulls in ${unknown} as a host directive, which may need an element`;

@@ -259,18 +259,30 @@ export class Menu {}
 		]);
 	});
 
-	it('leaves the legacy popover, whose brain root injects ViewContainerRef and breaks hydration', async () => {
+	it.each([
+		['^1.11.2', false],
+		['^2.0.0', true],
+	])('with @spartan-ng/brain %s, moves the legacy popover: %s', async (range, moves) => {
+		tree.write('package.json', JSON.stringify({ dependencies: { '@spartan-ng/brain': range } }));
 		const legacy = component(
 			`<hlm-popover><button hlmPopoverTrigger>Open</button></hlm-popover>`,
 			`import { HlmPopoverImports } from '@spartan-ng/helm/popover';`,
 		);
 		tree.write(FILE, legacy);
 
-		expect(reasons()).toEqual([
-			'hlm-popover: HlmPopover pulls in BrnPopover, which injects ViewContainerRef; ' +
-				'on an ng-container server-side hydration fails (NG0500) (libs/ui/popover/src/lib/hlm-popover.ts)',
-		]);
-		expect(await migrate()).toBe(legacy);
+		expect(reasons()).toEqual(
+			moves
+				? []
+				: [
+						`hlm-popover: HlmPopover needs @spartan-ng/brain 2.0 or later on an ng-container (found ${range}); older brain fails server-side hydration there (NG0500)`,
+					],
+		);
+		const result = await migrate();
+		expect(result).toContain(
+			moves
+				? '<ng-container hlmPopover><button hlmPopoverTrigger>Open</button></ng-container>'
+				: '<hlm-popover><button hlmPopoverTrigger>Open</button></hlm-popover>',
+		);
 	});
 
 	it('counts the inputs a brain root exposes through its own host directives', async () => {
