@@ -7,7 +7,7 @@ Sources, each test listed once:
 
 The menu (`libs/brain/menu-next`) sits on the popover engine (`libs/brain/popover-next`). The dropdown menu is this menu with a button trigger; the context menu has its own file, `libs/brain/context-menu-next/parity/context-menu-traces.md`.
 
-Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition`, `errors` and `hover` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts`, `brn-menu-errors.spec.ts` and `brn-menu-hover.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
+Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition`, `errors`, `hover`, `shortcut` and `parts` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts`, `brn-menu-errors.spec.ts`, `brn-menu-hover.spec.ts`, `brn-menu-shortcut.spec.ts` and `brn-menu-parts.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts` and `helm shortcut` is `hlm-dropdown-menu-shortcut.spec.ts` next to it; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -290,14 +290,14 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: disabled
 
-94. `menu-94` **marks items as disabled when controlled open** (browser; missing feature)
-    No `disabled` input on the menu root.
-95. `menu-95` **does not highlight items with text navigation when controlled open** (browser; missing feature)
-    No `disabled` input on the menu root.
-96. `menu-96` **does not close or activate items when controlled open** (browser; missing feature)
-    No `disabled` input on the menu root.
-97. `menu-97` **disables submenu triggers when controlled open** (browser; missing feature)
-    No `disabled` input on the menu root.
+94. `menu-94` **marks items as disabled when controlled open** (browser; covered)
+    parts: "marks items as disabled when controlled open".
+95. `menu-95` **does not highlight items with text navigation when controlled open** (browser; covered)
+    parts: "does not highlight items with text navigation when controlled open".
+96. `menu-96` **does not close or activate items when controlled open** (browser; covered)
+    parts: "does not close or activate items when controlled open".
+97. `menu-97` **disables submenu triggers when controlled open** (browser; covered)
+    parts: "disables submenu triggers when controlled open".
 
 ### dynamic items
 
@@ -1087,27 +1087,27 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### a11y attributes
 
-2. `menu-386` **is hidden from the accessibility tree by default** (browser; gap)
-   Missing: no menu test for this yet.
-3. `menu-387` **allows overriding aria-hidden** (browser; gap)
-   Missing: no menu test for this yet.
+2. `menu-386` **is hidden from the accessibility tree by default** (browser; covered)
+   parts: "hides a group label from the accessibility tree by default".
+3. `menu-387` **allows overriding aria-hidden** (browser; covered)
+   parts: "lets a consumer remove aria-hidden from a group label".
 4. `menu-388` **should reference the generated id in Group's `aria-labelledby`** (browser; covered)
    brain: "gives items, groups and separators their roles".
-5. `menu-389` **should reference the provided id in Group's `aria-labelledby`** (browser; gap)
-   Missing: no menu test for this yet.
+5. `menu-389` **should reference the provided id in Group's `aria-labelledby`** (browser; covered)
+   parts: "references the provided id in the group's aria-labelledby".
 6. `menu-390` **should reference the generated id in RadioGroup's `aria-labelledby`** (browser; covered)
    brain: "gives radio items their role and state inside a labelled group".
-7. `menu-391` **should reference the provided id in RadioGroup's `aria-labelledby`** (browser; gap)
-   Missing: no menu test for this yet.
-8. `menu-392` **should support GroupLabel when RadioGroup is rendered as Group** (browser; gap)
-   Missing: no menu test for this yet.
-9. `menu-393` **does not let an older label cleanup clear a newer label** (browser; gap)
-   Missing: no menu test for this yet.
+7. `menu-391` **should reference the provided id in RadioGroup's `aria-labelledby`** (browser; covered)
+   parts: "references the provided id in the radio group's aria-labelledby".
+8. `menu-392` **should support GroupLabel when RadioGroup is rendered as Group** (browser; not applicable)
+   React `render` composition of two parts on one element. `brnMenuRadioGroup` already is a group (`BrnMenuGroup` is its host directive); adding `brnMenuGroup` to it is a duplicate directive in Angular.
+9. `menu-393` **does not let an older label cleanup clear a newer label** (browser; covered)
+   parts: "does not let an older label clear a newer label when it goes".
 
 ### prop: render
 
-10. `menu-394` **labels the group with the id of the render element** (browser; gap)
-    Missing: a consumer id on the group label host should name the group, as menu-389; no test yet.
+10. `menu-394` **labels the group with the id of the render element** (browser; covered)
+    parts: "labels the group with the id bound on the label host and follows it".
 11. `menu-395` **does not reference a missing id when the render element removes it** (browser; gap)
     Missing: no test yet that a group's `aria-labelledby` never names an id that is not in the document.
 
@@ -1371,8 +1371,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuRadioGroup.test.tsx
 
-1. `menu-486` **renders a div with the `group` role** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-486` **renders a div with the `group` role** (browser; covered)
+   parts: "renders a radio group as a group".
 
 ## MenuRadioItemIndicator.test.tsx
 
@@ -1505,17 +1505,17 @@ A family (`describe.for`, `it.each`) is one line.
    errors: "throws for a submenu trigger outside a submenu".
 7. `menu-531` **throws when Menu.SubmenuRoot is rendered outside a menu** (browser; covered)
    errors: "throws for a submenu outside a menu".
-8. `menu-532` **opens the submenu with $openKey and highlights a single item in $direction direction** (browser; gap)
-   Missing: no menu test for this yet.
+8. `menu-532` **opens the submenu with $openKey and highlights a single item in $direction direction** (browser; covered)
+   submenu: "opens the submenu in %s with %s and highlights a single item".
 9. `menu-533` **sets tabIndex to 0 on the submenu trigger after opening the submenu with a keydown event** (browser; gap)
    Missing: no menu test for this yet.
-10. `menu-534` **uses the label prop for text navigation** (browser; gap)
-    Missing: no menu test for this yet.
+10. `menu-534` **uses the label prop for text navigation** (browser; covered)
+    submenu: "uses the label input of a submenu trigger for text navigation".
 
 ### prop: disabled
 
-11. `menu-535` **should render with disabled attributes when disabled prop is set** (browser; gap)
-    Missing: no menu test for this yet.
+11. `menu-535` **should render with disabled attributes when disabled prop is set** (browser; covered)
+    parts: "renders a disabled submenu trigger with the disabled attributes".
 12. `menu-536` **does not open on hover when disabled** (browser; covered)
     submenu: "does not open from a disabled trigger".
 13. `menu-537` **should warn when a disabled element is detected via render prop with JSX element** (browser; gap)
@@ -1544,8 +1544,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: disabled
 
-3. `menu-544` **should render a disabled button** (browser; gap)
-   Missing: no menu test for this yet.
+3. `menu-544` **should render a disabled button** (browser; covered)
+   parts: "renders a disabled trigger as a disabled button".
 4. `menu-545` **should not open the menu when clicked** (browser; covered)
    brain: "does not open from a disabled trigger".
 
@@ -2077,16 +2077,16 @@ Called from MenuFilterRoot.test.tsx.
    arrow: "keeps the arrow that opens the menu from scrolling the page".
 6. `ngmenu-41` **skips a disabled last item** (browser; covered)
    arrow: "skips a disabled last item".
-7. `ngmenu-42` **keeps Up and Down closed for a menu to the side** (browser; gap)
-   Missing: no menu test for this yet.
-8. `ngmenu-43` **opens a menu to the right on its first item on Right Arrow** (browser; gap)
-   Missing: no menu test for this yet.
-9. `ngmenu-44` **opens a menu to the left on its first item on Left Arrow** (browser; gap)
-   Missing: no menu test for this yet.
-10. `ngmenu-45` **opens a menu to the right on Left Arrow in RTL** (browser; gap)
-    Missing: no menu test for this yet.
-11. `ngmenu-46` **opens a menu to the left on Right Arrow in RTL** (browser; gap)
-    Missing: no menu test for this yet.
+7. `ngmenu-42` **keeps Up and Down closed for a menu to the side** (browser; covered)
+   arrow: "keeps Up and Down closed for a menu to the side".
+8. `ngmenu-43` **opens a menu to the right on its first item on Right Arrow** (browser; covered)
+   arrow: "opens a menu to the right on its first item on Right Arrow".
+9. `ngmenu-44` **opens a menu to the left on its first item on Left Arrow** (browser; covered)
+   arrow: "opens a menu to the left on its first item on Left Arrow".
+10. `ngmenu-45` **opens a menu to the right on Left Arrow in RTL** (browser; covered)
+    arrow: "opens a menu to the right on Left Arrow in RTL".
+11. `ngmenu-46` **opens a menu to the left on Right Arrow in RTL** (browser; covered)
+    arrow: "opens a menu to the left on Right Arrow in RTL".
 12. `ngmenu-47` **opens on the first item again after a menu opened on its last** (browser; covered)
     arrow: "opens on the first item again after a menu opened on its last".
 13. `ngmenu-48` **moves focus straight to the last item** (browser; gap)
@@ -2094,7 +2094,7 @@ Called from MenuFilterRoot.test.tsx.
 14. `ngmenu-49` **does not scroll the page to reach the last item** (browser; covered)
     arrow: "does not scroll the page to reach the last item".
 15. `ngmenu-50` **lets an autofocus element in the menu take focus** (browser; gap)
-    Missing: no menu test for this yet.
+    Missing: the popover focuses the `autofocus` element, then the menu moves focus to its entry item after render. Letting the autofocus element keep it means the entry item has to be the popover's initial focus, the engine change ngmenu-48 waits for.
 16. `ngmenu-51` **focuses the first item when the last one cannot take focus** (browser; covered)
     arrow: "focuses the first item when the last one cannot take focus".
 17. `ngmenu-52` **opens a menu with no enabled item without focusing a disabled one** (browser; covered)
@@ -2311,46 +2311,46 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-item-shortcut.test.ts
 
-1. `ngmenu-136` **describes nothing without an id** (browser; missing feature)
-   No shortcut part that runs a key combination.
-2. `ngmenu-137` **describes its item and leaves the item named by its label** (browser; missing feature)
-   No shortcut part that runs a key combination.
-3. `ngmenu-138` **sets the keys on the item as aria-keyshortcuts** (browser; missing feature)
-   No shortcut part that runs a key combination.
-4. `ngmenu-139` **follows a change of keys and drops them with the shortcut** (browser; missing feature)
-   No shortcut part that runs a key combination.
-5. `ngmenu-140` **drops each of the alternative keys a shortcut no longer has** (browser; missing feature)
-   No shortcut part that runs a key combination.
-6. `ngmenu-141` **keeps keys set on the item when a shortcut with the same keys changes** (browser; missing feature)
-   No shortcut part that runs a key combination.
-7. `ngmenu-142` **keeps an aria-keyshortcuts set on the item** (browser; missing feature)
-   No shortcut part that runs a key combination.
-8. `ngmenu-143` **keeps the keys of the shortcut that remains when another one goes** (browser; missing feature)
-   No shortcut part that runs a key combination.
-9. `ngmenu-144` **leaves the aria attributes a consumer binds on an item without a shortcut** (browser; missing feature)
-   No shortcut part that runs a key combination.
-10. `ngmenu-145` **leaves the value set on an item without a shortcut exactly as written** (browser; missing feature)
-    No shortcut part that runs a key combination.
-11. `ngmenu-146` **adds the shortcut to an aria-describedby the consumer binds** (browser; missing feature)
-    No shortcut part that runs a key combination.
-12. `ngmenu-147` **keeps the shortcut when the aria-describedby the consumer binds changes** (browser; missing feature)
-    No shortcut part that runs a key combination.
-13. `ngmenu-148` **lists keys two shortcuts share once and keeps them when one goes** (browser; missing feature)
-    No shortcut part that runs a key combination.
-14. `ngmenu-149` **keeps an aria-describedby set on the item** (browser; missing feature)
-    No shortcut part that runs a key combination.
-15. `ngmenu-150` **works in checkbox and radio items** (browser; missing feature)
-    No shortcut part that runs a key combination.
-16. `ngmenu-151` **describes its own item in a submenu** (browser; missing feature)
-    No shortcut part that runs a key combination.
-17. `ngmenu-152` **sets the keys of a submenu item on that item** (browser; missing feature)
-    No shortcut part that runs a key combination.
-18. `ngmenu-153` **sets the keys of a submenu checkbox item on that item** (browser; missing feature)
-    No shortcut part that runs a key combination.
-19. `ngmenu-154` **works in a context menu item** (browser; missing feature)
-    No shortcut part that runs a key combination.
-20. `ngmenu-155` **sets the keys of a context submenu item on that item** (browser; missing feature)
-    No shortcut part that runs a key combination.
+1. `ngmenu-136` **describes nothing without an id** (browser; not applicable)
+   A shortcut always has an id here: `BrnMenuItemShortcut` generates one. The upstream case builds a shortcut from the state function alone (`ngpMenuItemShortcut({})`), an API spartan does not offer.
+2. `ngmenu-137` **describes its item and leaves the item named by its label** (browser; covered)
+   shortcut: "describes its item and leaves the item named by its label".
+3. `ngmenu-138` **sets the keys on the item as aria-keyshortcuts** (browser; covered)
+   shortcut: "sets the keys on the item as aria-keyshortcuts".
+4. `ngmenu-139` **follows a change of keys and drops them with the shortcut** (browser; covered)
+   shortcut: "follows a change of keys and drops them with the shortcut".
+5. `ngmenu-140` **drops each of the alternative keys a shortcut no longer has** (browser; covered)
+   shortcut: "drops each of the alternative keys a shortcut no longer has".
+6. `ngmenu-141` **keeps keys set on the item when a shortcut with the same keys changes** (browser; covered)
+   shortcut: "keeps keys set on the item when a shortcut with the same keys changes".
+7. `ngmenu-142` **keeps an aria-keyshortcuts set on the item** (browser; covered)
+   shortcut: "keeps an aria-keyshortcuts set on the item".
+8. `ngmenu-143` **keeps the keys of the shortcut that remains when another one goes** (browser; covered)
+   shortcut: "keeps the keys of the shortcut that remains when another one goes".
+9. `ngmenu-144` **leaves the aria attributes a consumer binds on an item without a shortcut** (browser; covered)
+   shortcut: "leaves the aria attributes a consumer binds on an item without a shortcut".
+10. `ngmenu-145` **leaves the value set on an item without a shortcut exactly as written** (browser; covered)
+    shortcut: "leaves the value set on an item without a shortcut exactly as written".
+11. `ngmenu-146` **adds the shortcut to an aria-describedby the consumer binds** (browser; covered)
+    shortcut: "adds the shortcut to an aria-describedby the consumer binds".
+12. `ngmenu-147` **keeps the shortcut when the aria-describedby the consumer binds changes** (browser; covered)
+    shortcut: "keeps the shortcut when the aria-describedby the consumer binds changes".
+13. `ngmenu-148` **lists keys two shortcuts share once and keeps them when one goes** (browser; covered)
+    shortcut: "lists keys two shortcuts share once and keeps them when one goes".
+14. `ngmenu-149` **keeps an aria-describedby set on the item** (browser; covered)
+    shortcut: "keeps an aria-describedby set on the item".
+15. `ngmenu-150` **works in checkbox and radio items** (browser; covered)
+    shortcut: "works in checkbox and radio items".
+16. `ngmenu-151` **describes its own item in a submenu** (browser; covered)
+    shortcut: "describes its own item in a submenu".
+17. `ngmenu-152` **sets the keys of a submenu item on that item** (browser; covered)
+    shortcut: "sets the keys of a submenu item on that item".
+18. `ngmenu-153` **sets the keys of a submenu checkbox item on that item** (browser; covered)
+    shortcut: "sets the keys of a submenu checkbox item on that item".
+19. `ngmenu-154` **works in a context menu item** (browser; covered)
+    helm shortcut: "works in a context menu item".
+20. `ngmenu-155` **sets the keys of a context submenu item on that item** (browser; covered)
+    helm shortcut: "sets the keys of a context submenu item on that item".
 
 ## menu-keyboard-interaction.test.ts
 
