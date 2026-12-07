@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { NgZone, type Signal, inject } from '@angular/core';
 import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
 import type {
+	BrnFocusDestination,
 	BrnHoverSource,
 	BrnHoverVia,
 	BrnPopoverEvent,
@@ -92,12 +93,12 @@ export class BrnHoverGlue {
 		const content = this._host.content();
 		const from: BrnHoverSource = { kind: 'trigger', trigger };
 		if (content === null) {
-			this._leave(from, closeDelay, 'hover');
+			this._leave(from, closeDelay);
 			return;
 		}
 		if (event.relatedTarget instanceof Node && this._inside(content, event.relatedTarget)) return;
 		if (!hasBox(content)) {
-			this._leave(from, closeDelay, 'hover');
+			this._leave(from, closeDelay);
 			return;
 		}
 		this._follow(from, content, element, closeDelay);
@@ -112,7 +113,7 @@ export class BrnHoverGlue {
 		const content = this._host.content();
 		if (to instanceof Node && (trigger?.contains(to) === true || (content !== null && this._inside(content, to))))
 			return;
-		this._leave({ kind: 'popup' }, this._host.closeDelayOf(this._host.activeTrigger()), 'focus');
+		this._blur({ kind: 'popup' }, this._host.closeDelayOf(this._host.activeTrigger()), { kind: 'elsewhere' });
 	}
 
 	public popupEntered(): void {
@@ -130,7 +131,7 @@ export class BrnHoverGlue {
 			this._follow({ kind: 'popup' }, content, null, closeDelay);
 			return;
 		}
-		this._leave({ kind: 'popup' }, closeDelay, 'hover');
+		this._leave({ kind: 'popup' }, closeDelay);
 	}
 
 	public triggerDisabled(trigger: BrnTriggerId): void {
@@ -149,8 +150,12 @@ export class BrnHoverGlue {
 		return content.contains(node) || this._host.holds?.(node) === true;
 	}
 
-	public triggerLeftNow(trigger: BrnTriggerId, wait: BrnLeaveWait, via: BrnHoverVia): void {
-		this._leave({ kind: 'trigger', trigger }, this._waitOf(trigger, wait), via);
+	public triggerLeftNow(trigger: BrnTriggerId, wait: BrnLeaveWait): void {
+		this._leave({ kind: 'trigger', trigger }, this._waitOf(trigger, wait));
+	}
+
+	public triggerBlurred(trigger: BrnTriggerId, wait: BrnLeaveWait, to: BrnFocusDestination): void {
+		this._blur({ kind: 'trigger', trigger }, this._waitOf(trigger, wait), to);
 	}
 
 	private _waitOf(trigger: BrnTriggerId, wait: BrnLeaveWait): number {
@@ -164,8 +169,12 @@ export class BrnHoverGlue {
 		}
 	}
 
-	private _leave(from: BrnHoverSource, closeDelay: number, via: BrnHoverVia): void {
-		this._host.send({ type: 'hover-leave', closeDelay, from, via });
+	private _leave(from: BrnHoverSource, closeDelay: number): void {
+		this._host.send({ type: 'hover-leave', closeDelay, from, via: 'hover' });
+	}
+
+	private _blur(from: BrnHoverSource, closeDelay: number, to: BrnFocusDestination): void {
+		this._host.send({ type: 'hover-leave', closeDelay, from, via: 'focus', to });
 	}
 
 	private _follow(from: BrnHoverSource, content: HTMLElement, trigger: HTMLElement | null, closeDelay: number): void {
@@ -193,7 +202,7 @@ export class BrnHoverGlue {
 		const gone = () => {
 			stop();
 			this._host.zone.run(() => {
-				this._leave(from, closeDelay, 'hover');
+				this._leave(from, closeDelay);
 			});
 		};
 		const stop = () => {

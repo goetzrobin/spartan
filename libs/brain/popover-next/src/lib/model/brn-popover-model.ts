@@ -61,7 +61,13 @@ export type BrnHoverReason = Extract<BrnPopoverReason, 'trigger-hover' | 'trigge
 
 export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverReason, 'none'>;
 
-export type BrnDismissReason = Extract<BrnPopoverReason, 'trigger-focus' | 'disabled' | 'sibling-opened'>;
+export type BrnDismissReason = Extract<BrnPopoverReason, 'disabled' | 'sibling-opened'>;
+
+export type BrnDismissal = BrnDismissReason | Extract<BrnPopoverReason, 'trigger-focus'>;
+
+export type BrnFocusDestination = { kind: 'trigger'; trigger: BrnTriggerId } | { kind: 'elsewhere' };
+
+export type BrnFocusLeaveElsewhere = 'ends-hover' | 'dismisses';
 
 export type BrnTriggerPress = 'toggles' | 'closes' | 'ignored';
 
@@ -145,7 +151,8 @@ export type BrnPopoverEvent =
 	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; via: BrnHoverVia; warm: boolean }
 	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
 	| { type: 'popup-press' }
-	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource; via: BrnHoverVia }
+	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource; via: 'hover' }
+	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource; via: 'focus'; to: BrnFocusDestination }
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
 	| { type: 'parent-released'; timing: BrnReleaseTiming }
@@ -197,6 +204,7 @@ export interface BrnPopoverContext {
 	disabledTriggers: ReadonlySet<BrnTriggerId>;
 	triggerPress: ReadonlyMap<BrnTriggerId, BrnTriggerPress>;
 	unlistedTriggerPress: BrnTriggerPress;
+	focusLeaveElsewhere: BrnFocusLeaveElsewhere;
 	ownerRemoved: BrnOwnerRemoved;
 	announces: boolean;
 	finalFocus: 'trigger' | 'custom' | 'none';

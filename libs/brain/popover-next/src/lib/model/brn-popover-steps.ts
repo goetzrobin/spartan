@@ -1,11 +1,9 @@
 import type {
 	BrnCloseRequest,
-	BrnDismissReason,
+	BrnDismissal,
 	BrnFocusScope,
 	BrnFocusTarget,
 	BrnHoverEndReason,
-	BrnHoverSource,
-	BrnPendingOpen,
 	BrnPinnedSince,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -46,17 +44,6 @@ export {
 	ownerTrigger,
 	programOwner,
 } from './brn-popover-owner';
-
-export function brnLeavesPending(pending: BrnPendingOpen | null, from: BrnHoverSource): boolean {
-	switch (from.kind) {
-		case 'popup': {
-			return true;
-		}
-		case 'trigger': {
-			return pending === null || pending.trigger === from.trigger;
-		}
-	}
-}
 
 export function opensAtOnce(enter: { delay: number; warm: boolean }): boolean {
 	return enter.delay === 0 || enter.warm;
@@ -254,7 +241,7 @@ export function requestHoverClose(
 
 export function requestDismiss(
 	state: OpenState,
-	reason: BrnDismissReason | 'trigger-press' | 'none',
+	reason: BrnDismissal | 'trigger-press' | 'none',
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	return requestCloseFor(state, { reason, focus: null, cause: 'dismissed' }, context);

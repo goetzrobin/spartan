@@ -110,6 +110,7 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 			opensByDefault: () => !this.disabled(),
 			ownerRemoved: () => 'close',
 			unlistedTriggerPress: () => 'ignored',
+			focusLeaveElsewhere: () => 'dismisses',
 			announces: () => true,
 			announced: (announcement) => {
 				this._announced(announcement);
@@ -158,7 +159,7 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 	}
 
 	public leaveTrigger(trigger: BrnTriggerId, element: HTMLElement, event: PointerEvent): void {
-		if (this.inert()) this._popover.hover.triggerLeftNow(trigger, 'close-delay', 'hover');
+		if (this.inert()) this._popover.hover.triggerLeftNow(trigger, 'close-delay');
 		else this._popover.hover.triggerLeft(trigger, element, event);
 	}
 
@@ -175,7 +176,7 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 	public cancelPending(trigger: BrnTriggerId): void {
 		const state = this._popover.api.state();
 		if (!this._destroyRef.destroyed && state.kind !== 'open') {
-			this._popover.hover.triggerLeftNow(trigger, 'none', 'hover');
+			this._popover.hover.triggerLeftNow(trigger, 'none');
 		}
 	}
 

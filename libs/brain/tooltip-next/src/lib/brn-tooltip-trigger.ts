@@ -12,6 +12,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import {
+	type BrnFocusDestination,
 	type BrnHoverVia,
 	brnMilliseconds,
 	BrnPopover,
@@ -149,7 +150,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const tooltip = this._tooltip();
 		if (trigger === null || tooltip === null) return;
 		tooltip.cancelPending(trigger);
-		if (this._active() && tooltip.openedByHover()) this._popover()?.hover.triggerLeftNow(trigger, 'none', 'hover');
+		if (this._active() && tooltip.openedByHover()) this._popover()?.hover.triggerLeftNow(trigger, 'none');
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -211,11 +212,9 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		tooltip.releaseFocus(trigger);
 		if (this._disabled() || !this._active()) return;
 		const next = event.relatedTarget instanceof Element ? TRIGGERS.get(event.relatedTarget) : undefined;
-		if (next?._tooltip() !== tooltip || next._disabled()) {
-			tooltip.closeNow('trigger-focus');
-			return;
-		}
-		this._popover()?.hover.triggerLeftNow(trigger, 'none', 'focus');
+		const sibling = next?._tooltip() === tooltip ? next._registered() : null;
+		const to: BrnFocusDestination = sibling === null ? { kind: 'elsewhere' } : { kind: 'trigger', trigger: sibling };
+		this._popover()?.hover.triggerBlurred(trigger, 'none', to);
 	}
 
 	private _innermost(target: EventTarget | null): BrnTooltipTrigger | null {

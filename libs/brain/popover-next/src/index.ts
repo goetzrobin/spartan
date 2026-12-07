@@ -20,6 +20,7 @@ export { BrnPopoverTrigger } from './lib/brn-popover-trigger';
 export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-popover';
 export type {
 	BrnDismissReason,
+	BrnFocusDestination,
 	BrnHoverVia,
 	BrnPopoverOpenedBy,
 	BrnPopoverReason,

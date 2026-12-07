@@ -1,6 +1,7 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
 import type {
+	BrnFocusLeaveElsewhere,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -23,6 +24,7 @@ export interface BrnPopoverBehavior {
 	opensByDefault(): boolean;
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
+	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
@@ -64,6 +66,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.unlistedTriggerPress?.() ?? 'toggles';
 	}
 
+	public focusLeaveElsewhere(): BrnFocusLeaveElsewhere {
+		return this._source.focusLeaveElsewhere?.() ?? 'ends-hover';
+	}
+
 	public announces(): boolean {
 		return this._source.announces?.() ?? false;
 	}
@@ -88,11 +94,13 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		| 'programPinReleasedBy'
 		| 'ownerRemoved'
 		| 'unlistedTriggerPress'
+		| 'focusLeaveElsewhere'
 		| 'announces'
 	> {
 		return {
 			ownerRemoved: this.ownerRemoved(),
 			unlistedTriggerPress: this.unlistedTriggerPress(),
+			focusLeaveElsewhere: this.focusLeaveElsewhere(),
 			announces: this.announces(),
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),

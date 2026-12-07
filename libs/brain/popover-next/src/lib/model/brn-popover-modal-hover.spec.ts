@@ -14,6 +14,7 @@ const modal: BrnPopoverContext = {
 	disabledTriggers: new Set(),
 	triggerPress: new Map(),
 	unlistedTriggerPress: 'toggles',
+	focusLeaveElsewhere: 'ends-hover',
 	ownerRemoved: 'detach',
 	announces: false,
 	finalFocus: 'trigger',

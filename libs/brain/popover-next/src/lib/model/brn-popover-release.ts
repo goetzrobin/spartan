@@ -1,6 +1,6 @@
 import { leaveHovering } from './brn-popover-hover';
 import type {
-	BrnDismissReason,
+	BrnDismissal,
 	BrnPopoverContext,
 	BrnPopoverState,
 	BrnPopoverStep,
@@ -34,11 +34,7 @@ export function focusOutWhileOpen(state: OpenState, context: BrnPopoverContext):
 	}
 }
 
-export function dismissWhileOpen(
-	state: OpenState,
-	reason: BrnDismissReason,
-	context: BrnPopoverContext,
-): BrnPopoverStep {
+export function dismissWhileOpen(state: OpenState, reason: BrnDismissal, context: BrnPopoverContext): BrnPopoverStep {
 	return requestDismiss(state, reason, context);
 }
 

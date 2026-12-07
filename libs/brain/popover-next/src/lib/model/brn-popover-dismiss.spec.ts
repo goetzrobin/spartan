@@ -10,13 +10,19 @@ import { toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const T1 = toBrnTriggerId('t1');
-const plain = brnDefaultContext(false);
+const plain: BrnPopoverContext = { ...brnDefaultContext(false), focusLeaveElsewhere: 'dismisses' };
 const controlled: BrnPopoverContext = { ...plain, controlled: true };
 
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
-const dismiss: BrnPopoverEvent = { type: 'dismiss', reason: 'trigger-focus' };
+const dismiss: BrnPopoverEvent = {
+	type: 'hover-leave',
+	closeDelay: 0,
+	from: { kind: 'trigger', trigger: T1 },
+	via: 'focus',
+	to: { kind: 'elsewhere' },
+};
 const enterAt = (delay: number): BrnPopoverEvent => ({
 	type: 'hover-enter',
 	trigger: T1,
@@ -58,7 +64,7 @@ describe('dismiss', () => {
 
 	it('closes a pinned popover that traps focus too', () => {
 		const modal: BrnPopoverContext = { ...plain, modal: 'trap-focus' };
-		const { state } = run(modal, [press, { type: 'dismiss', reason: 'trigger-focus' }]);
+		const { state } = run(modal, [press, dismiss]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-focus', cause: 'dismissed' });
 	});
 

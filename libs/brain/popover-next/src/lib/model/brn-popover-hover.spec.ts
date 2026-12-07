@@ -17,6 +17,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		disabledTriggers: new Set(),
 		triggerPress: new Map(),
 		unlistedTriggerPress: 'toggles',
+		focusLeaveElsewhere: 'ends-hover',
 		ownerRemoved: 'detach',
 		announces: false,
 		finalFocus: 'trigger',
@@ -281,7 +282,13 @@ describe('BrnPopover model, hover on a popup that no hover opened', () => {
 describe('BrnPopover model, opened by focus on a hover trigger', () => {
 	const focus: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'focus', warm: false };
 
-	const focusLeave: BrnPopoverEvent = { ...leave, via: 'focus' };
+	const focusLeave: BrnPopoverEvent = {
+		type: 'hover-leave',
+		closeDelay: 50,
+		from: { kind: 'popup' },
+		via: 'focus',
+		to: { kind: 'elsewhere' },
+	};
 
 	it('reports trigger-focus for the open and for the close after focus leaves, and follows hover like a hover open', () => {
 		const { state, steps } = run([focus, openTimer, focusLeave, closeTimer]);

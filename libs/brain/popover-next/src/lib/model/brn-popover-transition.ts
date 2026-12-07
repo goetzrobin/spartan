@@ -1,6 +1,7 @@
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { hoverWhileOpen } from './brn-popover-hover';
+import { brnFocusLeaveDismisses } from './brn-popover-leave';
 import type {
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -255,8 +256,12 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'trigger-id-input': {
 			return moveOwner(state, event.trigger, null);
 		}
+		case 'hover-leave': {
+			return brnFocusLeaveDismisses(event, context)
+				? dismissWhileOpen(state, 'trigger-focus', context)
+				: hoverWhileOpen(state, event, context);
+		}
 		case 'hover-enter':
-		case 'hover-leave':
 		case 'timer-elapsed':
 		case 'popup-press': {
 			return hoverWhileOpen(state, event, context);
