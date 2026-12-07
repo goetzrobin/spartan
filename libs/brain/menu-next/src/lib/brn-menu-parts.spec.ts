@@ -114,6 +114,12 @@ describe('BrnMenu disabled', () => {
 						<div brnMenuGroupLabel id="new-label">New</div>
 					}
 				</div>
+				<div brnMenuGroup data-testid="outer-group">
+					<div brnMenuGroupLabel id="outer-label">Outer</div>
+					<div brnMenuGroup data-testid="inner-group">
+						<div brnMenuGroupLabel id="inner-label">Inner</div>
+					</div>
+				</div>
 				<ng-container brnSubmenu>
 					<div brnSubmenuTrigger disabled data-testid="submenu-trigger">Open submenu</div>
 					<div brnMenuContent *brnMenuPortal data-testid="submenu-popup">
@@ -174,6 +180,11 @@ describe('BrnMenu parts', () => {
 		host.labels.set('new');
 		await settle(fixture);
 		expect(get('swapped-group').getAttribute('aria-labelledby')).toBe('new-label');
+	});
+
+	it('labels each of two nested groups with its own label', () => {
+		expect(get('outer-group').getAttribute('aria-labelledby')).toBe('outer-label');
+		expect(get('inner-group').getAttribute('aria-labelledby')).toBe('inner-label');
 	});
 
 	it('renders a radio group as a group [menu-486]', () => {

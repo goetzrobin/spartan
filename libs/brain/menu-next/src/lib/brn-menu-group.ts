@@ -15,6 +15,7 @@ export class BrnMenuGroupLabel {
 	public readonly ariaHidden = input<string | null>('true', { alias: 'aria-hidden' });
 
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-group-label');
+	public readonly group = inject(BrnMenuGroup, { optional: true });
 	public readonly labelId = computed(() => this.id() ?? this._generatedId);
 }
 
@@ -28,7 +29,13 @@ export class BrnMenuGroupLabel {
 })
 export class BrnMenuGroup {
 	private readonly _labels = contentChildren(BrnMenuGroupLabel, { descendants: true });
-	public readonly labelId = computed(() => this._labels().at(-1)?.labelId() ?? null);
+	public readonly labelId = computed(
+		() =>
+			this._labels()
+				.filter((label) => label.group === this)
+				.at(-1)
+				?.labelId() ?? null,
+	);
 }
 
 @Directive({
