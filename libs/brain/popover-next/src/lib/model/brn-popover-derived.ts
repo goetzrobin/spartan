@@ -3,6 +3,7 @@ import type {
 	BrnPopoverInput,
 	BrnPopoverReason,
 	BrnPopoverState,
+	BrnScrollBehavior,
 	BrnTriggerId,
 } from './brn-popover-model';
 import { anchorTrigger, ownerInput, ownerTrigger } from './brn-popover-steps';
@@ -138,4 +139,16 @@ export function brnPopoverReason(state: BrnPopoverState): BrnPopoverReason | nul
 	if (state.kind === 'closing') return state.reason;
 	if (state.kind === 'closed') return state.lastReason;
 	return null;
+}
+
+export function brnClosesOnScroll(scrollBehavior: BrnScrollBehavior): boolean {
+	switch (scrollBehavior) {
+		case 'close': {
+			return true;
+		}
+		case 'block':
+		case 'reposition': {
+			return false;
+		}
+	}
 }

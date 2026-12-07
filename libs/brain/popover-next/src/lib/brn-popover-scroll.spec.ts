@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
-import { provideBrnPopoverConfig } from './settings/brn-popover-settings';
+import { type BrnScrollBehavior, provideBrnPopoverConfig } from './settings/brn-popover-settings';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -25,7 +25,7 @@ import { provideBrnPopoverConfig } from './settings/brn-popover-settings';
 	`,
 })
 class ScrollHost {
-	public readonly scrollBehavior = signal<'reposition' | 'close' | undefined>(undefined);
+	public readonly scrollBehavior = signal<BrnScrollBehavior | undefined>(undefined);
 	public readonly changes: BrnPopoverChangeDetails[] = [];
 }
 
@@ -53,7 +53,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover scroll behavior (%s)', (_mode
 		TestBed.configureTestingModule({ providers });
 	});
 
-	async function openWith(behavior: 'reposition' | 'close' | undefined): Promise<ComponentFixture<ScrollHost>> {
+	async function openWith(behavior: BrnScrollBehavior | undefined): Promise<ComponentFixture<ScrollHost>> {
 		const fixture = TestBed.createComponent(ScrollHost);
 		fixture.componentInstance.scrollBehavior.set(behavior);
 		await frames(fixture);
@@ -93,6 +93,30 @@ describe.each(brnChangeDetectionModes)('BrnPopover scroll behavior (%s)', (_mode
 		await scroll(fixture, byTestId('list') as HTMLElement);
 		expect(byTestId('content')).not.toBeNull();
 	});
+
+	it('locks page scroll while open with scrollBehavior block, without a backdrop', async () => {
+		const fixture = await openWith('block');
+		expect(document.documentElement.style.overflow).toBe('hidden');
+		expect(document.querySelector('[data-brn-popover-backdrop]')).toBeNull();
+		expect(document.querySelector('[inert]')).toBeNull();
+		byTestId('trigger')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+		byTestId('trigger')?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		await frames(fixture);
+		expect(byTestId('content')).toBeNull();
+		expect(document.documentElement.style.overflow).toBe('');
+	});
+
+	it('does not lock page scroll by default', async () => {
+		await openWith('reposition');
+		expect(document.documentElement.style.overflow).toBe('');
+	});
+
+	it('restores page scroll when a blocking popover is destroyed while open', async () => {
+		const fixture = await openWith('block');
+		expect(document.documentElement.style.overflow).toBe('hidden');
+		fixture.destroy();
+		expect(document.documentElement.style.overflow).toBe('');
+	});
 });
 
 describe.each(brnChangeDetectionModes)('BrnPopover scroll behavior from the config (%s)', (_mode, providers) => {
@@ -108,7 +132,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover scroll behavior from the conf
 		window.scrollTo(0, 0);
 	});
 
-	async function open(behavior: 'reposition' | 'close' | undefined): Promise<ComponentFixture<ScrollHost>> {
+	async function open(behavior: BrnScrollBehavior | undefined): Promise<ComponentFixture<ScrollHost>> {
 		const fixture = TestBed.createComponent(ScrollHost);
 		fixture.componentInstance.scrollBehavior.set(behavior);
 		await frames(fixture);

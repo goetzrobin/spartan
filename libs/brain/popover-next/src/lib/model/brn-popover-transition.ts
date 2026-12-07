@@ -1,5 +1,6 @@
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
+import { brnClosesOnScroll } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
 import { brnFocusLeaveDismisses } from './brn-popover-leave';
 import type {
@@ -204,6 +205,10 @@ function guardWhileOpen(state: OpenState, guard: Guard, context: BrnPopoverConte
 	}
 }
 
+function scrollWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
+	return brnClosesOnScroll(context.scrollBehavior) ? requestClose(state, 'scroll', null, context) : unchanged(state);
+}
+
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -226,7 +231,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return guardWhileOpen(state, event.guard, context);
 		}
 		case 'scroll': {
-			return context.scrollBehavior === 'close' ? requestClose(state, 'scroll', null, context) : unchanged(state);
+			return scrollWhileOpen(state, context);
 		}
 		case 'program-close': {
 			return requestClose(state, 'imperative-action', 'final', context);

@@ -197,8 +197,9 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 				? 'is closed but still in the overlay tree'
 				: null,
 		(_before, _event, step, after) =>
-			after.scrollLocked !== (context.modal === true && pinned(step.state))
-				? 'locks scroll, or leaves it unlocked, against the modal rule'
+			after.scrollLocked !==
+			(step.state.kind === 'open' && step.state.modality.scrollLock !== 'none' && pinned(step.state))
+				? 'locks scroll, or leaves it unlocked, against the scroll lock of its modality'
 				: null,
 		(_before, _event, step, after) =>
 			after.backdrop !== (context.modal === true && pinned(step.state))
@@ -273,26 +274,28 @@ function explore(context: BrnPopoverContext, limit = 20_000): { states: number; 
 
 const setups = [false, true].flatMap((controlled) =>
 	[false, true].flatMap((keepMounted) =>
-		[false, true, 'trap-focus' as const].map((modal): BrnPopoverContext => ({
-			controlled,
-			triggerId: null,
-			modal,
-			closePart: modal === true,
-			keepMounted,
-			scrollBehavior: 'reposition',
-			disabledTriggers: new Set(),
-			triggerPress: new Map(),
-			unlistedTriggerPress: 'toggles',
-			focusLeaveElsewhere: 'ends-hover',
-			ownerRemoved: 'detach',
-			announces: false,
-			finalFocus: 'trigger',
-			closeOnEscape: true,
-			closeOnOutsidePress: true,
-			closeOnFocusOut: true,
-			programPinReleasedBy: 'owner-leave',
-			triggerRenamed: 'follow',
-		})),
+		[false, true, 'trap-focus' as const].flatMap((modal) =>
+			(['reposition', 'block', 'close'] as const).map((scrollBehavior): BrnPopoverContext => ({
+				controlled,
+				triggerId: null,
+				modal,
+				closePart: modal === true,
+				keepMounted,
+				scrollBehavior,
+				disabledTriggers: new Set(),
+				triggerPress: new Map(),
+				unlistedTriggerPress: 'toggles',
+				focusLeaveElsewhere: 'ends-hover',
+				ownerRemoved: 'detach',
+				announces: false,
+				finalFocus: 'trigger',
+				closeOnEscape: true,
+				closeOnOutsidePress: true,
+				closeOnFocusOut: true,
+				programPinReleasedBy: 'owner-leave',
+				triggerRenamed: 'follow',
+			})),
+		),
 	),
 );
 

@@ -38,9 +38,16 @@ export interface BrnPendingOpen {
 	warm: boolean;
 }
 
+export type BrnScrollBehavior = 'reposition' | 'block' | 'close';
+
+export type BrnScrollLock = 'none' | 'immediate' | 'cover-on-touch';
+
+export type BrnScrollLockTiming = 'immediate' | 'when-covering';
+
 export interface BrnPopoverModality {
 	focus: BrnFocusScope;
 	blocksPage: boolean;
+	scrollLock: BrnScrollLock;
 }
 
 export type BrnPopoverReason =
@@ -171,7 +178,7 @@ export type BrnPopoverCommand =
 	| { type: 'unmount-view' }
 	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; input: BrnPopoverInput | null }
 	| { type: 'focus-final'; reason: BrnPopoverReason; trigger: BrnTriggerId | null }
-	| { type: 'lock-scroll'; input: BrnPopoverInput | null }
+	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
 	| { type: 'unlock-scroll' }
 	| { type: 'show-backdrop'; cutout: BrnTriggerId | null }
 	| { type: 'hide-backdrop' }
@@ -201,7 +208,7 @@ export interface BrnPopoverContext {
 	modal: boolean | 'trap-focus';
 	closePart: boolean;
 	keepMounted: boolean;
-	scrollBehavior: 'reposition' | 'block' | 'close';
+	scrollBehavior: BrnScrollBehavior;
 	disabledTriggers: ReadonlySet<BrnTriggerId>;
 	triggerPress: ReadonlyMap<BrnTriggerId, BrnTriggerPress>;
 	unlistedTriggerPress: BrnTriggerPress;

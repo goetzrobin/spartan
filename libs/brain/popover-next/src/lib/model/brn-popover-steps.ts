@@ -22,6 +22,7 @@ import type {
 	BrnTriggerPress,
 } from './brn-popover-model';
 import { ownerInput, ownerTrigger, programOwner } from './brn-popover-owner';
+import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
@@ -71,7 +72,7 @@ function focusScope(context: BrnPopoverContext): BrnFocusScope {
 }
 
 export function brnModality(context: BrnPopoverContext): BrnPopoverModality {
-	return { focus: focusScope(context), blocksPage: context.modal === true };
+	return { focus: focusScope(context), blocksPage: context.modal === true, scrollLock: brnScrollLock(context) };
 }
 
 export function pinned(since: BrnPinnedSince): PinnedMode {
@@ -118,17 +119,16 @@ export function pinCommands(
 	owner: BrnPopoverOwner,
 	input: BrnPopoverInput | null,
 ): BrnPopoverCommand[] {
-	const commands: BrnPopoverCommand[] = [];
-	if (modality.blocksPage) {
-		commands.push({ type: 'lock-scroll', input }, { type: 'show-backdrop', cutout: ownerTrigger(owner) });
-	}
+	const commands: BrnPopoverCommand[] = brnLockCommands(modality.scrollLock, input);
+	if (modality.blocksPage) commands.push({ type: 'show-backdrop', cutout: ownerTrigger(owner) });
 	if (modality.focus === 'trapped') commands.push({ type: 'make-outside-inert' });
 	return commands;
 }
 
 export function unpinCommands(modality: BrnPopoverModality): BrnPopoverCommand[] {
 	const commands: BrnPopoverCommand[] = [];
-	if (modality.blocksPage) commands.push({ type: 'unlock-scroll' }, { type: 'hide-backdrop' });
+	if (modality.scrollLock !== 'none') commands.push({ type: 'unlock-scroll' });
+	if (modality.blocksPage) commands.push({ type: 'hide-backdrop' });
 	if (modality.focus === 'trapped') commands.push({ type: 'restore-outside' });
 	return commands;
 }

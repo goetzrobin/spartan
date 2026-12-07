@@ -61,6 +61,22 @@ describe('popover 2.0 healthcheck', () => {
 		expect(report.issues?.[0].details).toContain('[root-close-on-outside]');
 	});
 
+	it('points a CDK block scroll strategy at scrollBehavior block and leaves the binding alone', async () => {
+		const template = `<hlm-popover [scrollStrategy]="blockScroll"></hlm-popover>`;
+		tree.write(FILE, template);
+
+		const report = await run();
+
+		expect(report.fixable).toBe(false);
+		expect(report.issues).toHaveLength(1);
+		expect(report.issues?.[0].details).toContain(`${FILE}:1 [scrollStrategy] becomes scrollBehavior.`);
+		expect(report.issues?.[0].details).toContain('For a CDK block strategy');
+		expect(report.issues?.[0].details).toContain('use scrollBehavior="block"');
+		expect(report.issues?.[0].details).not.toContain('[modal]');
+		expect(report.issues?.[0].details).toContain('[root-scroll-strategy]');
+		expect(await fix()).toBe(template);
+	});
+
 	it('makes the mechanical changes and leaves a file with nothing more to report', async () => {
 		tree.write(
 			FILE,

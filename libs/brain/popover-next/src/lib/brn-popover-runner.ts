@@ -72,7 +72,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'lock-scroll': {
-				this._page.lockScroll(command.input);
+				this._page.lockScroll(command.when);
 				return;
 			}
 			case 'unlock-scroll': {
