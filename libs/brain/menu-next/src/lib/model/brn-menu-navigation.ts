@@ -39,6 +39,24 @@ const STEP_AFTER: Readonly<Record<BrnMenuMove, BrnMenuMove>> = {
 	previous: 'previous',
 };
 
+export type BrnMenuItemFocusability = 'enabled' | 'aria-disabled' | 'native-disabled';
+
+export type BrnMenuReachVia = 'entry' | 'arrow' | 'typeahead' | 'pointer';
+
+export function brnMenuReachable(focusability: BrnMenuItemFocusability, via: BrnMenuReachVia): boolean {
+	switch (focusability) {
+		case 'enabled': {
+			return true;
+		}
+		case 'aria-disabled': {
+			return via !== 'entry';
+		}
+		case 'native-disabled': {
+			return false;
+		}
+	}
+}
+
 export function brnPointerMoved(event: { readonly movementX: number; readonly movementY: number }): boolean {
 	return event.movementX !== 0 || event.movementY !== 0;
 }

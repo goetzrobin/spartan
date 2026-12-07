@@ -4,6 +4,7 @@ import {
 	brnMenuKeyAction,
 	brnMenuNextFocusable,
 	brnMenuNextIndex,
+	brnMenuReachable,
 	brnMenuRevealScrollTop,
 	brnPointerMoved,
 } from './brn-menu-navigation';
@@ -141,5 +142,24 @@ describe('brnPointerMoved', () => {
 		expect(brnPointerMoved({ movementX: 0, movementY: 0 })).toBe(false);
 		expect(brnPointerMoved({ movementX: 0, movementY: -2 })).toBe(true);
 		expect(brnPointerMoved({ movementX: 3, movementY: 0 })).toBe(true);
+	});
+});
+
+describe('brnMenuReachable', () => {
+	it.each([
+		['enabled', 'entry', true],
+		['enabled', 'arrow', true],
+		['enabled', 'typeahead', true],
+		['enabled', 'pointer', true],
+		['aria-disabled', 'entry', false],
+		['aria-disabled', 'arrow', true],
+		['aria-disabled', 'typeahead', true],
+		['aria-disabled', 'pointer', true],
+		['native-disabled', 'entry', false],
+		['native-disabled', 'arrow', false],
+		['native-disabled', 'typeahead', false],
+		['native-disabled', 'pointer', false],
+	] as const)('an %s item is reachable by %s: %s', (focusability, via, reachable) => {
+		expect(brnMenuReachable(focusability, via)).toBe(reachable);
 	});
 });

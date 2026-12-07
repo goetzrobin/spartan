@@ -16,7 +16,7 @@ import {
 	type BrnSubmenuControl,
 } from './brn-menu-state';
 import { type BrnMenuFocusedControl, brnMenuTypingInMenu } from './model/brn-menu-hover';
-import { brnPointerMoved } from './model/brn-menu-navigation';
+import { brnMenuReachable, brnPointerMoved } from './model/brn-menu-navigation';
 
 export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemList');
 
@@ -38,7 +38,7 @@ function optionalBoolean(value: unknown): boolean | undefined {
 	host: {
 		'[attr.role]': 'role()',
 		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
-		'[attr.disabled]': 'nativeDisabled() ? "" : null',
+		'[attr.disabled]': 'isDisabled() && _native && !focusableWhenDisabled() ? "" : null',
 		'[attr.aria-disabled]': 'isDisabled() ? "true" : null',
 		'[attr.data-disabled]': 'isDisabled() ? "" : null',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
@@ -53,11 +53,12 @@ function optionalBoolean(value: unknown): boolean | undefined {
 })
 export class BrnMenuItem implements OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly nativeDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly focusableWhenDisabled = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly closeOnClick = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 	public readonly label = input<string | undefined>(undefined);
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	protected readonly _native = this.element instanceof HTMLButtonElement;
 	public readonly menu = inject(BRN_MENU_ITEM_LIST, { optional: true, self: true }) ?? inject(BrnMenuState);
 	public readonly role = signal<BrnMenuItemRole>('menuitem');
 	public readonly groupDisabled = signal<() => boolean>(() => false);
@@ -115,13 +116,14 @@ export class BrnMenuItem implements OnDestroy {
 		if (event.pointerType === 'touch' || !this.menu.highlightItemOnHover()) return;
 		if (!brnPointerMoved(event)) return;
 		if (this.menu.inGrace({ x: event.clientX, y: event.clientY }, this.ref)) return;
-		if (this.highlighted() || this._typingInMenu() || this._focusability() === 'native-disabled') return;
+		if (this.highlighted() || this._typingInMenu() || !brnMenuReachable(this._focusability(), 'pointer')) return;
 		this.element.focus({ preventScroll: true });
 	}
 
 	private _focusability(): BrnMenuItemFocusability {
-		if (this.nativeDisabled()) return 'native-disabled';
-		return this.isDisabled() ? 'aria-disabled' : 'enabled';
+		const inDisabledFieldset = this._native && this.element.matches('fieldset:disabled *');
+		if (!this.isDisabled() && !inDisabledFieldset) return 'enabled';
+		return this._native && (inDisabledFieldset || !this.focusableWhenDisabled()) ? 'native-disabled' : 'aria-disabled';
 	}
 
 	private _typingInMenu(): boolean {

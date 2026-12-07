@@ -2,10 +2,12 @@ import { Injectable, type Injector, afterNextRender, inject, signal } from '@ang
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnRevealInList } from './brn-menu-reveal';
 import {
+	type BrnMenuItemFocusability,
 	type BrnMenuMove,
 	type BrnMenuOrientation,
 	brnMenuEntryIndex,
 	brnMenuNextFocusable,
+	brnMenuReachable,
 } from './model/brn-menu-navigation';
 import {
 	type BrnPoint,
@@ -24,7 +26,7 @@ export interface BrnSubmenuControl {
 	pointerRested(): void;
 }
 
-export type BrnMenuItemFocusability = 'enabled' | 'aria-disabled' | 'native-disabled';
+export type { BrnMenuItemFocusability };
 
 export interface BrnMenuItemRef {
 	readonly element: HTMLElement;
@@ -135,7 +137,7 @@ export class BrnMenuState {
 		const items = this.items();
 		const current = this.highlighted();
 		const index = brnMenuNextFocusable(
-			items.map((item) => item.focusability() !== 'native-disabled'),
+			items.map((item) => brnMenuReachable(item.focusability(), 'arrow')),
 			current === null ? -1 : items.indexOf(current),
 			move,
 			this.loopFocus(),
@@ -148,7 +150,7 @@ export class BrnMenuState {
 		const item =
 			items[
 				brnMenuEntryIndex(
-					items.map((entry) => entry.focusability() !== 'enabled'),
+					items.map((entry) => !brnMenuReachable(entry.focusability(), 'entry')),
 					edge,
 				)
 			];
@@ -163,7 +165,7 @@ export class BrnMenuState {
 	public type(key: string): void {
 		const items = this.items();
 		const current = this.highlighted();
-		const labels = items.map((item) => (item.focusability() === 'native-disabled' ? null : item.label()));
+		const labels = items.map((item) => (brnMenuReachable(item.focusability(), 'typeahead') ? item.label() : null));
 		const active = current === null ? -1 : items.indexOf(current);
 		const step = brnTypeahead(this._typeahead, key, performance.now(), labels, active);
 		this._typeahead = step.state;

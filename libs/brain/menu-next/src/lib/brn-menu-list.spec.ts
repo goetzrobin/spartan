@@ -306,6 +306,16 @@ describe('BrnMenu as a popup list', () => {
 			expect(host.clicks).toEqual([]);
 		});
 
+		it('keeps the same trigger node from the first render through open and close [menu-580]', async () => {
+			const trigger = get('trigger');
+			await openWithMouse();
+			expect(get('trigger')).toBe(trigger);
+			await press('{Escape}');
+			expect(find('menu')).toBeNull();
+			expect(get('trigger')).toBe(trigger);
+			expect(trigger.isConnected).toBe(true);
+		});
+
 		it('closes on a real outside click that the page underneath does not receive [menu-639]', async () => {
 			await openWithMouse();
 			await userEvent.click(get('after'), { force: true });
@@ -357,9 +367,11 @@ describe('BrnMenu trigger type', () => {
 			<button brnMenuTrigger data-testid="trigger">Fruit</button>
 			<div brnMenuContent *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="apple">Apple</button>
-				<button brnMenuItem nativeDisabled data-testid="banana">Banana</button>
+				<button brnMenuItem disabled [focusableWhenDisabled]="false" data-testid="banana">Banana</button>
 				<button brnMenuItem data-testid="blueberry">Blueberry</button>
-				<button brnMenuItem nativeDisabled data-testid="cherry">Cherry</button>
+				<fieldset disabled style="border: 0; margin: 0; padding: 0">
+					<button brnMenuItem data-testid="cherry">Cherry</button>
+				</fieldset>
 			</div>
 		</div>
 	`,
@@ -391,7 +403,7 @@ describe('BrnMenu natively disabled items', () => {
 		expect(focused()).toBe('apple');
 	});
 
-	it('skips a natively disabled last item when ArrowUp wraps [ngmenu-157]', async () => {
+	it('skips a last item disabled by a fieldset when ArrowUp wraps [menu-407, ngmenu-157]', async () => {
 		await userEvent.keyboard('{ArrowUp}');
 		await settle(fixture);
 		expect(focused()).toBe('blueberry');
@@ -414,7 +426,11 @@ describe('BrnMenu natively disabled items', () => {
 		expect(get('banana').hasAttribute('data-highlighted')).toBe(false);
 	});
 
-	it('skips a natively disabled item when typing [menu-19, ngmenu-255]', async () => {
+	it('skips natively disabled items and items in a disabled fieldset when typing [menu-19, ngmenu-255]', async () => {
+		await userEvent.keyboard('c');
+		await settle(fixture);
+		expect(focused()).toBe('apple');
+		await new Promise((resolve) => setTimeout(resolve, 600));
 		await userEvent.keyboard('b');
 		await settle(fixture);
 		expect(focused()).toBe('blueberry');
