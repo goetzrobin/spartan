@@ -9,7 +9,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 	imports: [HlmDialogImports, HlmFieldImports, HlmInputImports, HlmButtonImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dialog>
+		<ng-container hlmDialog>
 			<button hlmDialogTrigger hlmBtn variant="outline">Open Dialog</button>
 			<hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-sm">
 				<hlm-dialog-header>
@@ -31,7 +31,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 					<button hlmBtn type="submit">Save changes</button>
 				</hlm-dialog-footer>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class DialogPreview {}
@@ -41,7 +41,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 `;
 
 export const defaultSkeleton = `
-<hlm-dialog>
+<ng-container hlmDialog>
   <button hlmDialogTrigger hlmBtn variant="outline">Open Dialog</button>
   <hlm-dialog-content *hlmDialogPortal="let ctx">
     <hlm-dialog-header>
@@ -53,5 +53,5 @@ export const defaultSkeleton = `
       <button hlmBtn type="submit">Save changes</button>
     </hlm-dialog-footer>
   </hlm-dialog-content>
-</hlm-dialog>
+</ng-container>
 `;

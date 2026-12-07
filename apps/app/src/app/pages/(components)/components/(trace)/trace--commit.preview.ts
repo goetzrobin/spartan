@@ -23,7 +23,7 @@ import { HlmTraceImports } from '@spartan-ng/helm/trace';
 				<hlm-trace-collapsible-content>
 					<hlm-trace>
 						@for (file of _files; track file.path) {
-							<hlm-sheet>
+							<ng-container hlmSheet>
 								<button hlmSheetTrigger side="right" hlmTraceLine>
 									<hlm-trace-icon>
 										<ng-icon [name]="file.icon" />
@@ -40,7 +40,7 @@ import { HlmTraceImports } from '@spartan-ng/helm/trace';
 										class="bg-muted text-foreground mx-6 overflow-x-auto rounded-md p-3 font-mono text-xs"
 									><code>{{ file.diff }}</code></pre>
 								</hlm-sheet-content>
-							</hlm-sheet>
+							</ng-container>
 						}
 					</hlm-trace>
 				</hlm-trace-collapsible-content>

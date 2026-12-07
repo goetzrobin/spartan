@@ -7,7 +7,7 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 	imports: [HlmSheetImports, HlmButtonImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-sheet side="right">
+		<ng-container hlmSheet side="right">
 			<button variant="outline" hlmSheetTrigger hlmBtn>Open</button>
 			<hlm-sheet-content *hlmSheetPortal="let ctx" [showCloseButton]="false">
 				<hlm-sheet-header>
@@ -17,7 +17,7 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 					</p>
 				</hlm-sheet-header>
 			</hlm-sheet-content>
-		</hlm-sheet>
+		</ng-container>
 	`,
 })
 export class SheetNoClose {}

@@ -8,7 +8,7 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 	selector: 'spartan-dialog-close-preview',
 	imports: [HlmDialogImports, HlmLabelImports, HlmButtonImports],
 	template: `
-		<hlm-dialog #dialogRef>
+		<ng-container hlmDialog #dialogRef="hlmDialog">
 			<button id="edit-profile" hlmDialogTrigger hlmBtn>Open</button>
 			<hlm-dialog-content class="sm:max-w-[425px]" *hlmDialogPortal="let ctx">
 				<hlm-dialog-header>
@@ -29,7 +29,7 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 					</div>
 				</div>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class DialogClosePreview {

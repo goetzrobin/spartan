@@ -7,7 +7,7 @@ import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 	imports: [HlmDrawerImports, HlmButtonImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-drawer>
+		<ng-container hlmDrawer>
 			<div class="flex flex-wrap gap-2">
 				<button id="bottom" hlmDrawerTrigger direction="bottom" hlmBtn variant="outline">Bottom</button>
 				<button id="top" hlmDrawerTrigger direction="top" hlmBtn variant="outline">Top</button>
@@ -32,7 +32,7 @@ import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 					<button hlmBtn variant="outline" hlmDrawerClose>Cancel</button>
 				</hlm-drawer-footer>
 			</hlm-drawer-content>
-		</hlm-drawer>
+		</ng-container>
 	`,
 })
 export class DrawerDirectionPreview {

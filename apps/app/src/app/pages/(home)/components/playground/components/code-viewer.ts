@@ -7,7 +7,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 	imports: [HlmDialogImports, HlmButton],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dialog>
+		<ng-container hlmDialog>
 			<button id="save-presets" hlmDialogTrigger hlmBtn variant="secondary">View code</button>
 			<hlm-dialog-content class="" *hlmDialogPortal="let ctx">
 				<hlm-dialog-header>
@@ -81,7 +81,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 					</div>
 				</div>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class CodeViewer {}

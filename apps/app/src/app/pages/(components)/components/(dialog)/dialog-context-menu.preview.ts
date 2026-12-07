@@ -36,7 +36,7 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 			</hlm-dropdown-menu>
 		</ng-template>
 
-		<hlm-dialog #dialog>
+		<ng-container hlmDialog #dialog="hlmDialog">
 			<hlm-dialog-content class="sm:max-w-[425px]" *hlmDialogPortal="let ctx">
 				<hlm-dialog-header>
 					<h3 hlmDialogTitle>Print this page</h3>
@@ -50,7 +50,7 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 					<button hlmBtn>Print</button>
 				</hlm-dialog-footer>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class DialogContextMenuPreview {}

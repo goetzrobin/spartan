@@ -11,7 +11,7 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 		<button hlmBtn variant="outline" [hlmDropdownMenuTrigger]="menu">Options</button>
 
 		<!-- Keep the sheet outside the dropdown's ng-template so closing the menu does not destroy it. -->
-		<hlm-sheet #sheet="hlmSheet" side="right">
+		<ng-container hlmSheet #sheet="hlmSheet" side="right">
 			<hlm-sheet-content *hlmSheetPortal="let ctx">
 				<hlm-sheet-header>
 					<h3 hlmSheetTitle>Edit Profile</h3>
@@ -22,7 +22,7 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 					<button hlmSheetClose hlmBtn variant="outline">Close</button>
 				</hlm-sheet-footer>
 			</hlm-sheet-content>
-		</hlm-sheet>
+		</ng-container>
 
 		<ng-template #menu>
 			<hlm-dropdown-menu class="w-40">

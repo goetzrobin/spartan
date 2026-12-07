@@ -10,7 +10,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 	providers: [provideIcons({ lucideBluetooth })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-alert-dialog>
+		<ng-container hlmAlertDialog>
 			<button hlmAlertDialogTrigger hlmBtn variant="outline">Show Dialog</button>
 			<hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm">
 				<hlm-alert-dialog-header>
@@ -25,7 +25,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 					<button hlmAlertDialogAction>Allow</button>
 				</hlm-alert-dialog-footer>
 			</hlm-alert-dialog-content>
-		</hlm-alert-dialog>
+		</ng-container>
 	`,
 })
 export class AlertDialogSmallMedia {}

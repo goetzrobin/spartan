@@ -18,7 +18,7 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmSheetImports, HlmButtonImports, HlmInputImports],
 	template: `
 		<spartan-test-shell>
-			<hlm-sheet [side]="side">
+			<ng-container hlmSheet [side]="side">
 				<button id="edit-profile" variant="outline" hlmSheetTrigger hlmBtn>Edit Profile</button>
 				<hlm-sheet-content *hlmSheetPortal="let ctx">
 					<hlm-sheet-header>
@@ -39,7 +39,7 @@ export const routeMeta: RouteMeta = {
 						<button hlmBtn type="submit">Save Changes</button>
 					</hlm-sheet-footer>
 				</hlm-sheet-content>
-			</hlm-sheet>
+			</ng-container>
 		</spartan-test-shell>
 	`,
 })

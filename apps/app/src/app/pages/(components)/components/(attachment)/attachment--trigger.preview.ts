@@ -13,7 +13,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 		class: 'w-full max-w-sm py-12',
 	},
 	template: `
-		<hlm-dialog>
+		<ng-container hlmDialog>
 			<div hlmAttachment class="w-full">
 				<div hlmAttachmentMedia>
 					<ng-icon name="lucideFileSearch" />
@@ -41,7 +41,7 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 					</p>
 				</hlm-dialog-header>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class AttachmentTriggerPreview {}

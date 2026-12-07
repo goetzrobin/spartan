@@ -16,7 +16,7 @@ export const Default: Story<SheetProps> = {
 	render: ({ ...args }) => ({
 		props: args,
 		template: `
-    <hlm-sheet ${argsToTemplate(args)}>
+    <ng-container hlmSheet ${argsToTemplate(args)}>
     <button id='edit-profile' variant='outline' hlmSheetTrigger hlmBtn>Edit Profile</button>
     <hlm-sheet-content *hlmSheetPortal='let ctx'>
          <hlm-sheet-header>
@@ -43,7 +43,7 @@ export const Default: Story<SheetProps> = {
           <button hlmBtn type='submit'>Save Changes</button>
         </hlm-sheet-footer>
     </hlm-sheet-content>
-    </hlm-sheet>
+    </ng-container>
     `,
 	}),
 };

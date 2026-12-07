@@ -27,14 +27,14 @@ import { debounceTime, map } from 'rxjs/operators';
 				<p hlmMuted class="px-1">Hint: It's sparta</p>
 			</div>
 		</div>
-		<hlm-dialog [state]="_state()" (closed)="_passphrase.set('')">
+		<ng-container hlmDialog [state]="_state()" (closed)="_passphrase.set('')">
 			<hlm-dialog-content *hlmDialogPortal="let ctx">
 				<hlm-dialog-header class="w-[250px]">
 					<h3 hlmDialogTitle>Welcome to Sparta</h3>
 					<p hlmDialogDescription>Enjoy declarative dialogs.</p>
 				</hlm-dialog-header>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class DialogDeclarativePreview {

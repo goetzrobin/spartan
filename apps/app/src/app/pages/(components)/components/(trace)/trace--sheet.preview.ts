@@ -11,7 +11,7 @@ import { HlmTraceImports } from '@spartan-ng/helm/trace';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<hlm-trace class="max-w-sm">
-			<hlm-sheet>
+			<ng-container hlmSheet>
 				<button hlmSheetTrigger side="right" hlmTraceLine>
 					<hlm-trace-icon>
 						<ng-icon name="lucideFolderSearch" />
@@ -34,7 +34,7 @@ import { HlmTraceImports } from '@spartan-ng/helm/trace';
 						<li>apps/v4/package.json</li>
 					</ul>
 				</hlm-sheet-content>
-			</hlm-sheet>
+			</ng-container>
 		</hlm-trace>
 	`,
 })

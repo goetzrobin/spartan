@@ -11,7 +11,7 @@ import { HlmTraceImports } from '@spartan-ng/helm/trace';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<hlm-trace class="max-w-sm">
-			<hlm-dialog>
+			<ng-container hlmDialog>
 				<button hlmDialogTrigger hlmTraceLine>
 					<hlm-trace-icon>
 						<ng-icon name="lucideGlobe" />
@@ -44,7 +44,7 @@ import { HlmTraceImports } from '@spartan-ng/helm/trace';
 						}
 					</hlm-trace>
 				</hlm-dialog-content>
-			</hlm-dialog>
+			</ng-container>
 		</hlm-trace>
 	`,
 })

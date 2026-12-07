@@ -7,7 +7,7 @@ import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 	imports: [HlmDrawerImports, HlmButtonImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-drawer>
+		<ng-container hlmDrawer>
 			<button hlmDrawerTrigger hlmBtn variant="outline">Open Drawer</button>
 			<hlm-drawer-content *hlmDrawerPortal="let ctx">
 				<hlm-drawer-header>
@@ -16,7 +16,7 @@ import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 				</hlm-drawer-header>
 				<div class="px-4">
 					<p class="mb-4 leading-normal">This is the first drawer. You can open another drawer on top of this one.</p>
-					<hlm-drawer>
+					<ng-container hlmDrawer>
 						<button hlmDrawerTrigger hlmBtn variant="outline">Open Nested</button>
 						<hlm-drawer-content *hlmDrawerPortal="let nestedCtx">
 							<hlm-drawer-header>
@@ -30,13 +30,13 @@ import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 								<button hlmDrawerClose hlmBtn variant="outline">Close</button>
 							</hlm-drawer-footer>
 						</hlm-drawer-content>
-					</hlm-drawer>
+					</ng-container>
 				</div>
 				<hlm-drawer-footer>
 					<button hlmDrawerClose hlmBtn variant="outline">Close</button>
 				</hlm-drawer-footer>
 			</hlm-drawer-content>
-		</hlm-drawer>
+		</ng-container>
 	`,
 })
 export class DrawerNestedPreview {}

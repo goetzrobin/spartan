@@ -9,7 +9,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 	imports: [HlmDrawerImports, HlmButtonImports, HlmFieldImports, HlmInputImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-drawer>
+		<ng-container hlmDrawer>
 			<button id="edit-profile" hlmDrawerTrigger hlmBtn variant="outline">Open Drawer</button>
 			<hlm-drawer-content *hlmDrawerPortal="let ctx">
 				<hlm-drawer-header>
@@ -31,7 +31,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 					<button hlmDrawerClose hlmBtn variant="outline">Cancel</button>
 				</hlm-drawer-footer>
 			</hlm-drawer-content>
-		</hlm-drawer>
+		</ng-container>
 	`,
 })
 export class DrawerPreview {}
@@ -41,7 +41,7 @@ import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 `;
 
 export const defaultSkeleton = `
-<hlm-drawer>
+<ng-container hlmDrawer>
   <button hlmDrawerTrigger hlmBtn variant="outline">Open</button>
   <hlm-drawer-content *hlmDrawerPortal="let ctx">
     <hlm-drawer-header>
@@ -49,5 +49,5 @@ export const defaultSkeleton = `
       <p hlmDrawerDescription>This action cannot be undone.</p>
     </hlm-drawer-header>
   </hlm-drawer-content>
-</hlm-drawer>
+</ng-container>
 `;

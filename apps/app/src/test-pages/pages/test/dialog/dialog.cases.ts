@@ -15,7 +15,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 	selector: 'nested-dialog-story',
 	imports: [HlmDialogImports, HlmButtonImports],
 	template: `
-		<hlm-dialog>
+		<ng-container hlmDialog>
 			<button hlmDialogTrigger hlmBtn>Open Dialog</button>
 			<hlm-dialog-content *hlmDialogPortal>
 				<hlm-dialog-header>
@@ -23,7 +23,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 					<p hlmDialogDescription>Click the button below to open a nested dialog.</p>
 				</hlm-dialog-header>
 
-				<hlm-dialog>
+				<ng-container hlmDialog>
 					<button hlmDialogTrigger hlmBtn class="w-full">Open Nested Dialog</button>
 					<hlm-dialog-content *hlmDialogPortal="let ctx">
 						<hlm-dialog-header>
@@ -33,9 +33,9 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 
 						<button hlmBtn (click)="ctx.close()">Close Nested Dialog</button>
 					</hlm-dialog-content>
-				</hlm-dialog>
+				</ng-container>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class NestedDialogStory {}
@@ -72,7 +72,7 @@ export class NestedDialogStory {}
 			</hlm-dropdown-menu>
 		</ng-template>
 
-		<hlm-dialog #dialog>
+		<ng-container hlmDialog #dialog="hlmDialog">
 			<hlm-dialog-content class="sm:max-w-[425px]" *hlmDialogPortal="let ctx">
 				<hlm-dialog-header>
 					<h3 hlmDialogTitle>Print this page</h3>
@@ -83,7 +83,7 @@ export class NestedDialogStory {}
 					<button hlmBtn>Print</button>
 				</hlm-dialog-footer>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class DialogContextMenuStory {}

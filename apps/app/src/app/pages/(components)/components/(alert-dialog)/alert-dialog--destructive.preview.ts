@@ -10,7 +10,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 	providers: [provideIcons({ lucideTrash2 })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-alert-dialog>
+		<ng-container hlmAlertDialog>
 			<button hlmAlertDialogTrigger hlmBtn variant="destructive">Delete Chat</button>
 			<hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm">
 				<hlm-alert-dialog-header>
@@ -31,7 +31,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 					<button hlmAlertDialogAction variant="destructive">Delete</button>
 				</hlm-alert-dialog-footer>
 			</hlm-alert-dialog-content>
-		</hlm-alert-dialog>
+		</ng-container>
 	`,
 })
 export class AlertDialogDestructive {}

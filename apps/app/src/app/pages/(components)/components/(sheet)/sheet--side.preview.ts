@@ -7,7 +7,7 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 	imports: [HlmSheetImports, HlmButtonImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-sheet>
+		<ng-container hlmSheet>
 			<div class="flex flex-wrap gap-2">
 				<button id="top" hlmSheetTrigger side="top" hlmBtn variant="outline">Top</button>
 				<button id="right" hlmSheetTrigger side="right" hlmBtn variant="outline">Right</button>
@@ -35,7 +35,7 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 					<button hlmBtn variant="outline" hlmSheetClose>Cancel</button>
 				</hlm-sheet-footer>
 			</hlm-sheet-content>
-		</hlm-sheet>
+		</ng-container>
 	`,
 })
 export class SheetSidePreview {

@@ -84,6 +84,15 @@ export const routeMeta: RouteMeta = {
 				<spartan-code [code]="_defaultImports" />
 				<spartan-code [code]="_defaultSkeleton" />
 			</div>
+			<p class="${hlmP}">
+				The root only holds state, so it sits on an
+				<code class="${hlmCode}">ng-container</code>
+				and adds no element to the page. The element form
+				<code class="${hlmCode}">&lt;hlm-alert-dialog&gt;</code>
+				still works; use it when you need a node to style, to query or to carry
+				<code class="${hlmCode}">dir</code>
+				for its content.
+			</p>
 
 			<spartan-section-sub-heading id="examples">Examples</spartan-section-sub-heading>
 

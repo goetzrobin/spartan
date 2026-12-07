@@ -10,7 +10,7 @@ import { HlmTextarea } from '@spartan-ng/helm/textarea';
 	imports: [HlmDialogImports, HlmInput, HlmTextarea, HlmButton, HlmLabel],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dialog>
+		<ng-container hlmDialog>
 			<button id="save-presets" hlmDialogTrigger hlmBtn variant="secondary">Save</button>
 			<hlm-dialog-content class="sm:max-w-[425px]" *hlmDialogPortal="let ctx">
 				<hlm-dialog-header>
@@ -33,7 +33,7 @@ import { HlmTextarea } from '@spartan-ng/helm/textarea';
 					<button hlmBtn type="submit">Save changes</button>
 				</hlm-dialog-footer>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class PresetSave {}

@@ -16,7 +16,7 @@ import { answerLabel } from './questionnaire.shared';
 		class: 'flex w-full justify-center py-6',
 	},
 	template: `
-		<hlm-dialog>
+		<ng-container hlmDialog>
 			<button hlmDialogTrigger hlmBtn variant="outline">Open clarification</button>
 			<hlm-dialog-content *hlmDialogPortal="let ctx">
 				<form hlmQuestionnaire [formRoot]="form" [items]="items" defaultItem="scope">
@@ -62,7 +62,7 @@ import { answerLabel } from './questionnaire.shared';
 					</hlm-dialog-footer>
 				</form>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class QuestionnaireDialogPreview {

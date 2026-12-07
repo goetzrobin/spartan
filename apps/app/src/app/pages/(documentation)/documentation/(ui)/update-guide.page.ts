@@ -139,6 +139,79 @@ export const routeMeta: RouteMeta = {
 				</li>
 			</ol>
 
+			<spartan-section-sub-heading id="breaking-changes-2">Breaking Changes in 2.0</spartan-section-sub-heading>
+
+			<h3 class="mt-6 text-lg font-semibold" id="dialog-roots-are-directives">
+				Dialog, alert dialog, sheet and drawer roots are directives
+			</h3>
+
+			<p class="${hlmP}">
+				The roots of dialog, alert dialog, sheet and drawer were components that rendered an overlay element and
+				projected their content. They are directives now, with selectors such as
+				<code class="${hlmCode}">hlm-dialog,[hlmDialog]</code>
+				so that the root can sit on an
+				<code class="${hlmCode}">ng-container</code>
+				and add no element to the page. Class names, inputs, outputs and exports are unchanged, and the element form
+				still works.
+			</p>
+
+			<ul class="my-6 ml-6 list-disc [&>li]:mt-2">
+				<li>
+					<strong>Bare template refs:</strong>
+					a ref without a value such as
+					<code class="${hlmCode}">&lt;hlm-dialog #dialog&gt;</code>
+					gave the dialog and now gives the element, which is a comment node on an
+					<code class="${hlmCode}">ng-container</code>
+					so name the export as in
+					<code class="${hlmCode}">#dialog="hlmDialog"</code>
+					and likewise with
+					<code class="${hlmCode}">hlmAlertDialog</code>
+					or
+					<code class="${hlmCode}">hlmSheet</code>
+					or
+					<code class="${hlmCode}">hlmDrawer</code>
+					on the other roots. The
+					<code class="${hlmCode}">Helm dialog roots 2.0</code>
+					health check does this for you.
+				</li>
+				<li>
+					<strong>Overlay:</strong>
+					the root applies the overlay class itself and no longer renders an
+					<code class="${hlmCode}">&lt;hlm-dialog-overlay&gt;</code>
+					element inside it. An empty overlay you wrote inside the root is redundant and the health check removes it;
+					one with a
+					<code class="${hlmCode}">class</code>
+					still sets the backdrop class. Selectors and tests that looked for the overlay element inside the root find
+					nothing.
+				</li>
+				<li>
+					<strong>Components:</strong>
+					code that created a root as a component, for example with
+					<code class="${hlmCode}">TestBed.createComponent(HlmDialog)</code>
+					must host it in a template instead.
+				</li>
+				<li>
+					<strong>Helm and brain together:</strong>
+					regenerate the four roots with the
+					<code class="${hlmCode}">ui</code>
+					generator or copy the change into your own copies. Put a root on an
+					<code class="${hlmCode}">ng-container</code>
+					only with brain 2: earlier brain dialogs read their view container when they are created and fail server-side
+					hydration there with NG0500.
+				</li>
+				<li>
+					<strong>Optional:</strong>
+					<code class="${hlmCode}">ng g &#64;spartan-ng/cli:migrate-root-ng-container</code>
+					moves roots onto an
+					<code class="${hlmCode}">ng-container</code>
+					where that is safe and lists the ones it left with the reason. A root that carries
+					<code class="${hlmCode}">dir</code>
+					stays an element, because on an
+					<code class="${hlmCode}">ng-container</code>
+					the direction no longer reaches the content.
+				</li>
+			</ul>
+
 			<spartan-section-sub-heading id="version-compatibility">Version Compatibility</spartan-section-sub-heading>
 
 			<p class="${hlmP}">

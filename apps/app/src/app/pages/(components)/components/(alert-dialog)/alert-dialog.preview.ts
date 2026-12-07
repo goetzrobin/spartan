@@ -7,7 +7,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 	imports: [HlmAlertDialogImports, HlmButtonImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-alert-dialog>
+		<ng-container hlmAlertDialog>
 			<button hlmAlertDialogTrigger hlmBtn variant="outline">Show Dialog</button>
 			<hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
 				<hlm-alert-dialog-header>
@@ -21,7 +21,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 					<button hlmAlertDialogAction>Continue</button>
 				</hlm-alert-dialog-footer>
 			</hlm-alert-dialog-content>
-		</hlm-alert-dialog>
+		</ng-container>
 	`,
 })
 export class AlertDialogPreview {}
@@ -31,7 +31,7 @@ import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 `;
 
 export const defaultSkeleton = `
-<hlm-alert-dialog>
+<ng-container hlmAlertDialog>
   <button hlmAlertDialogTrigger hlmBtn variant="outline">Show Dialog</button>
   <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
     <hlm-alert-dialog-header>
@@ -43,5 +43,5 @@ export const defaultSkeleton = `
       <button hlmAlertDialogAction>Continue</button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>
-</hlm-alert-dialog>
+</ng-container>
 `;

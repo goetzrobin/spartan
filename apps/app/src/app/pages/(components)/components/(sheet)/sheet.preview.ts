@@ -9,7 +9,7 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 	imports: [HlmSheetImports, HlmFieldImports, HlmButtonImports, HlmInputImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-sheet side="right">
+		<ng-container hlmSheet side="right">
 			<button id="edit-profile" hlmSheetTrigger hlmBtn variant="outline">Open</button>
 			<hlm-sheet-content *hlmSheetPortal="let ctx">
 				<hlm-sheet-header>
@@ -31,7 +31,7 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 					<button hlmSheetClose hlmBtn variant="outline">Close</button>
 				</hlm-sheet-footer>
 			</hlm-sheet-content>
-		</hlm-sheet>
+		</ng-container>
 	`,
 })
 export class SheetPreview {}
@@ -41,7 +41,7 @@ import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 `;
 
 export const defaultSkeleton = `
-<hlm-sheet>
+<ng-container hlmSheet>
   <button hlmSheetTrigger hlmBtn variant="outline">Open</button>
   <hlm-sheet-content *hlmSheetPortal="let ctx">
     <hlm-sheet-header>
@@ -49,5 +49,5 @@ export const defaultSkeleton = `
       <p hlmSheetDescription>This action cannot be undone. This will permanently delete your account and remove your data from our servers.</p>
     </hlm-sheet-header>
   </hlm-sheet-content>
-</hlm-sheet>
+</ng-container>
 `;

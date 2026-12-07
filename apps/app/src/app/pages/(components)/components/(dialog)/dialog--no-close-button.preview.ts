@@ -9,7 +9,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 	imports: [HlmDialogImports, HlmFieldImports, HlmInputImports, HlmButtonImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dialog>
+		<ng-container hlmDialog>
 			<button hlmDialogTrigger hlmBtn variant="outline">No Close Button</button>
 			<hlm-dialog-content [showCloseButton]="false" *hlmDialogPortal="let ctx" class="sm:max-w-sm">
 				<hlm-dialog-header>
@@ -17,7 +17,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 					<p hlmDialogDescription>This dialog does not have a close button in the header.</p>
 				</hlm-dialog-header>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class DialogNoCloseButton {}

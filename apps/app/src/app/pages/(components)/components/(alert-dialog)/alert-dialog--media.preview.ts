@@ -10,7 +10,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 	providers: [provideIcons({ lucideCircleFadingPlus })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-alert-dialog>
+		<ng-container hlmAlertDialog>
 			<button hlmAlertDialogTrigger hlmBtn variant="outline">Share Project</button>
 			<hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
 				<hlm-alert-dialog-header>
@@ -25,7 +25,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 					<button hlmAlertDialogAction>Share</button>
 				</hlm-alert-dialog-footer>
 			</hlm-alert-dialog-content>
-		</hlm-alert-dialog>
+		</ng-container>
 	`,
 })
 export class AlertDialogMedia {}

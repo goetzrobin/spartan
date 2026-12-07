@@ -21,7 +21,7 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 			</hlm-dropdown-menu>
 		</ng-template>
 
-		<hlm-alert-dialog #deleteDialog="hlmAlertDialog">
+		<ng-container hlmAlertDialog #deleteDialog="hlmAlertDialog">
 			<hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
 				<hlm-alert-dialog-header>
 					<h2 hlmAlertDialogTitle>Are you absolutely sure?</h2>
@@ -32,7 +32,7 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 					<button hlmAlertDialogAction variant="destructive">Delete</button>
 				</hlm-alert-dialog-footer>
 			</hlm-alert-dialog-content>
-		</hlm-alert-dialog>
+		</ng-container>
 	`,
 })
 export class AlertDialogDropdown {}

@@ -9,7 +9,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 	imports: [HlmDialogImports, HlmFieldImports, HlmInputImports, HlmButtonImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dialog>
+		<ng-container hlmDialog>
 			<button hlmDialogTrigger hlmBtn variant="outline">Scrollable Content</button>
 			<hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-sm">
 				<hlm-dialog-header>
@@ -28,7 +28,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 					}
 				</div>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class DialogScrollableContent {

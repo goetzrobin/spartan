@@ -16,7 +16,7 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmAlertDialogImports, HlmButton],
 	template: `
 		<spartan-test-shell>
-			<hlm-alert-dialog>
+			<ng-container hlmAlertDialog>
 				<button id="delete-account" variant="outline" hlmAlertDialogTrigger hlmBtn>Delete Account</button>
 				<hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
 					<hlm-alert-dialog-header>
@@ -31,7 +31,7 @@ export const routeMeta: RouteMeta = {
 						<button hlmAlertDialogAction type="submit">Delete account</button>
 					</hlm-alert-dialog-footer>
 				</hlm-alert-dialog-content>
-			</hlm-alert-dialog>
+			</ng-container>
 		</spartan-test-shell>
 	`,
 })

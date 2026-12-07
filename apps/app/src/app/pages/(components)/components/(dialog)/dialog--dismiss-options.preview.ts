@@ -37,7 +37,11 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 				</div>
 			</ng-template>
 
-			<hlm-dialog [disableClose]="_disableClose()" [closeOnOutsidePointerEvents]="_closeOnOutsidePointerEvents()">
+			<ng-container
+				hlmDialog
+				[disableClose]="_disableClose()"
+				[closeOnOutsidePointerEvents]="_closeOnOutsidePointerEvents()"
+			>
 				<button hlmDialogTrigger hlmBtn variant="outline" class="w-fit">Open Dialog</button>
 				<hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-md">
 					<hlm-dialog-header>
@@ -50,7 +54,7 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 						<button hlmBtn hlmDialogClose>Close</button>
 					</hlm-dialog-footer>
 				</hlm-dialog-content>
-			</hlm-dialog>
+			</ng-container>
 		</div>
 	`,
 })

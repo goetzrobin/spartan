@@ -29,7 +29,7 @@ import { HlmSwitch } from '@spartan-ng/helm/switch';
 				</hlm-dropdown-menu-group>
 			</hlm-dropdown-menu>
 		</ng-template>
-		<hlm-dialog>
+		<ng-container hlmDialog>
 			<button id="filter" hlmDialogTrigger class="hidden" #contentFilter>Save</button>
 			<hlm-dialog-content class="sm:max-w-[512px]" *hlmDialogPortal="let ctx">
 				<hlm-dialog-header>
@@ -55,8 +55,8 @@ import { HlmSwitch } from '@spartan-ng/helm/switch';
 					<button hlmBtn type="submit" variant="secondary" (click)="ctx.close()">Close</button>
 				</hlm-dialog-footer>
 			</hlm-dialog-content>
-		</hlm-dialog>
-		<hlm-dialog>
+		</ng-container>
+		<ng-container hlmDialog>
 			<button id="delete" hlmDialogTrigger class="hidden" #delete>Save</button>
 			<hlm-dialog-content class="sm:max-w-[512px]" *hlmDialogPortal="let ctx">
 				<hlm-dialog-header>
@@ -72,7 +72,7 @@ import { HlmSwitch } from '@spartan-ng/helm/switch';
 					<button hlmBtn type="submit" variant="destructive" (click)="ctx.close()">Delete</button>
 				</hlm-dialog-footer>
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 export class PresetActions {}

@@ -19,7 +19,7 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmDialogImports, HlmLabel, HlmButton, HlmInput, NgIcon],
 	template: `
 		<spartan-test-shell>
-			<hlm-dialog>
+			<ng-container hlmDialog>
 				<button id="edit-profile" hlmDialogTrigger hlmBtn>Edit Profile</button>
 				<hlm-dialog-content class="sm:max-w-[425px]" *hlmDialogPortal="let ctx">
 					<hlm-dialog-header>
@@ -40,7 +40,7 @@ export const routeMeta: RouteMeta = {
 						<button hlmBtn type="submit">Save changes</button>
 					</hlm-dialog-footer>
 				</hlm-dialog-content>
-			</hlm-dialog>
+			</ng-container>
 		</spartan-test-shell>
 	`,
 })

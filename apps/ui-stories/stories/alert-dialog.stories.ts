@@ -12,7 +12,7 @@ export default defineStories<HlmAlertDialog>({
 export const Default: Story<HlmAlertDialog> = {
 	render: () => ({
 		template: `
-    <hlm-alert-dialog>
+    <ng-container hlmAlertDialog>
       <button id="delete-account" variant="outline" hlmAlertDialogTrigger hlmBtn>Delete Account</button>
       <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
            <hlm-alert-dialog-header>
@@ -27,7 +27,7 @@ export const Default: Story<HlmAlertDialog> = {
             <button hlmAlertDialogAction type="submit">Delete account</button>
           </hlm-alert-dialog-footer>
       </hlm-alert-dialog-content>
-    </hlm-alert-dialog>
+    </ng-container>
     `,
 	}),
 };

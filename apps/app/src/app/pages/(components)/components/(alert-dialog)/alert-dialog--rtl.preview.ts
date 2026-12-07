@@ -12,7 +12,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="flex gap-4" [dir]="_dir()">
-			<hlm-alert-dialog>
+			<ng-container hlmAlertDialog>
 				<button hlmAlertDialogTrigger hlmBtn variant="outline">{{ _t()['showDialog'] }}</button>
 				<hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" [dir]="_dir()">
 					<hlm-alert-dialog-header>
@@ -26,8 +26,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 						<button hlmAlertDialogAction>{{ _t()['continue'] }}</button>
 					</hlm-alert-dialog-footer>
 				</hlm-alert-dialog-content>
-			</hlm-alert-dialog>
-			<hlm-alert-dialog>
+			</ng-container>
+			<ng-container hlmAlertDialog>
 				<button hlmAlertDialogTrigger hlmBtn variant="outline">{{ _t()['showDialogSm'] }}</button>
 				<hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm" [dir]="_dir()">
 					<hlm-alert-dialog-header>
@@ -44,7 +44,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 						<button hlmAlertDialogAction>{{ _t()['allow'] }}</button>
 					</hlm-alert-dialog-footer>
 				</hlm-alert-dialog-content>
-			</hlm-alert-dialog>
+			</ng-container>
 		</div>
 	`,
 })

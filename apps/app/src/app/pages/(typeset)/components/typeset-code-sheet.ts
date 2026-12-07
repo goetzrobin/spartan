@@ -17,7 +17,7 @@ import { TypesetStore } from '../typeset.store';
 		class: 'block',
 	},
 	template: `
-		<hlm-sheet (stateChanged)="_onSheetState($event)">
+		<ng-container hlmSheet (stateChanged)="_onSheetState($event)">
 			<button hlmSheetTrigger side="right" hlmBtn variant="outline" type="button" class="w-full gap-2">
 				<ng-icon name="lucideCode" />
 				Get code
@@ -159,7 +159,7 @@ import { TypesetStore } from '../typeset.store';
 					</hlm-tabs>
 				</div>
 			</hlm-sheet-content>
-		</hlm-sheet>
+		</ng-container>
 	`,
 })
 export class TypesetCodeSheet {
