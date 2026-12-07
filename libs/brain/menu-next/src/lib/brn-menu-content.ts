@@ -59,6 +59,7 @@ export class BrnMenuContent implements OnDestroy {
 			this._menu.tabOut(event.shiftKey);
 			return;
 		}
+		if (this._menu.disabled()) return;
 		const submenu = this._menu.highlighted()?.submenu() ?? null;
 		const action = brnMenuKeyAction(event.key, submenu !== null, {
 			orientation: this._menu.orientation(),

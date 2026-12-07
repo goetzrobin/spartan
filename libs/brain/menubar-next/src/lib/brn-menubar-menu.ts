@@ -43,6 +43,7 @@ export class BrnMenubarMenu {
 		this._state.configure({
 			loopFocus: this.loopFocus,
 			highlightItemOnHover: this.highlightItemOnHover,
+			disabled: () => false,
 			orientation: () => 'vertical',
 		});
 		this._popover.parts.cutout.set(menubar.element);

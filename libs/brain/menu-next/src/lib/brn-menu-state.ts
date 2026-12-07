@@ -2,6 +2,7 @@ import { Injectable, type Injector, afterNextRender, inject, signal } from '@ang
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnRevealInList } from './brn-menu-reveal';
 import {
+	type BrnMenuEdge,
 	type BrnMenuItemFocusability,
 	type BrnMenuMove,
 	type BrnMenuOrientation,
@@ -39,6 +40,7 @@ export interface BrnMenuOptions {
 	loopFocus(): boolean;
 	orientation(): BrnMenuOrientation;
 	highlightItemOnHover(): boolean;
+	disabled(): boolean;
 }
 
 interface BrnMenuGrace {
@@ -71,6 +73,7 @@ export class BrnMenuState {
 		loopFocus: () => true,
 		orientation: () => 'vertical',
 		highlightItemOnHover: () => true,
+		disabled: () => false,
 	};
 
 	public closeDelay: () => number = () => 0;
@@ -91,6 +94,10 @@ export class BrnMenuState {
 
 	public highlightItemOnHover(): boolean {
 		return this._options.highlightItemOnHover();
+	}
+
+	public disabled(): boolean {
+		return this._options.disabled() || (this.parent?.disabled() ?? false);
 	}
 
 	public root(): BrnMenuState {
@@ -145,7 +152,7 @@ export class BrnMenuState {
 		items[index]?.element.focus();
 	}
 
-	public enter(edge: 'first' | 'last'): void {
+	public enter(edge: BrnMenuEdge): void {
 		const items = this.items();
 		const item =
 			items[
@@ -180,7 +187,7 @@ export class BrnMenuState {
 		this.content()?.focus({ preventScroll: true });
 	}
 
-	public highlightOnOpen(highlight: 'first' | 'last' | null): void {
+	public highlightOnOpen(highlight: BrnMenuEdge | null): void {
 		this._pendingHighlight = highlight ?? 'none';
 	}
 

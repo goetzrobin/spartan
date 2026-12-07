@@ -37,6 +37,7 @@ export class BrnContextMenu {
 		this._state.configure({
 			loopFocus: this.loopFocus,
 			highlightItemOnHover: this.highlightItemOnHover,
+			disabled: () => false,
 			orientation: () => 'vertical',
 		});
 		injectBrnPopover(

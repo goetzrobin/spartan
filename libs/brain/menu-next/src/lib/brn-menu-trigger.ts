@@ -14,6 +14,7 @@ import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { type BrnMenuTriggerEntry, brnPointerInput, brnRegisterMenuTrigger } from './brn-menu-registration';
 import { BrnMenuState } from './brn-menu-state';
+import { type BrnMenuEdge, brnMenuTriggerOpenEdge } from './model/brn-menu-navigation';
 
 @Directive({
 	selector: '[brnMenuTrigger]',
@@ -24,12 +25,12 @@ import { BrnMenuState } from './brn-menu-state';
 		'[attr.aria-expanded]': '_active()',
 		'[attr.aria-controls]': '_active() ? _menu.popover.contentId() : null',
 		'[attr.data-popup-open]': '_active() ? "" : null',
-		'[attr.aria-disabled]': 'disabled() && !_native ? "true" : null',
-		'[attr.disabled]': 'disabled() && _native ? "" : null',
-		'[attr.data-disabled]': 'disabled() ? "" : null',
+		'[attr.aria-disabled]': '_disabled() && !_native ? "true" : null',
+		'[attr.disabled]': '_disabled() && _native ? "" : null',
+		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.role]': '_native ? null : "button"',
 		'[attr.type]': '_native ? type() : null',
-		'[attr.tabindex]': '_native ? null : disabled() ? "-1" : "0"',
+		'[attr.tabindex]': '_native ? null : _disabled() ? "-1" : "0"',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(click)': 'onClick($event)',
 		'(keydown)': 'onKeyDown($event)',
@@ -49,6 +50,7 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 	private _lastPointer: BrnPointerType = 'mouse';
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
+	protected readonly _disabled = computed(() => this.disabled() || this._menu.disabled());
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
 	protected readonly _active = computed(() => {
 		const state = this._menu.popover.api.state();
@@ -56,7 +58,7 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 	});
 
 	ngOnInit(): void {
-		this._entry = brnRegisterMenuTrigger(this._menu.popover, this._element, this.triggerId(), () => this.disabled());
+		this._entry = brnRegisterMenuTrigger(this._menu.popover, this._element, this.triggerId(), () => this._disabled());
 		this._registered.set(this._entry.id);
 	}
 
@@ -74,14 +76,16 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		if (this.disabled()) return;
-		const vertical = this._menu.orientation() === 'vertical';
-		const opensFirst = event.key === (vertical ? 'ArrowDown' : this._inlineKey('next'));
-		const opensLast = event.key === (vertical ? 'ArrowUp' : this._inlineKey('previous'));
-		if (opensFirst || opensLast) {
+		if (this._disabled()) return;
+		const edge = brnMenuTriggerOpenEdge(event.key, {
+			orientation: this._menu.orientation(),
+			side: this._menu.popover.api.settings.side(),
+			rtl: getComputedStyle(this._element).direction === 'rtl',
+		});
+		if (edge !== null) {
 			event.preventDefault();
-			if (this._menu.popover.isOpen()) this._menu.move(opensFirst ? 'first' : 'last');
-			else this._press('keyboard', opensFirst ? 'first' : 'last');
+			if (this._menu.popover.isOpen()) this._menu.move(edge);
+			else this._press('keyboard', edge);
 			return;
 		}
 		if (this._native || (event.key !== 'Enter' && event.key !== ' ')) return;
@@ -89,14 +93,9 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 		this._press('keyboard', 'first');
 	}
 
-	private _inlineKey(move: 'next' | 'previous'): string {
-		const rtl = getComputedStyle(this._element).direction === 'rtl';
-		return (move === 'next') === rtl ? 'ArrowLeft' : 'ArrowRight';
-	}
-
-	private _press(input: BrnPointerType | 'keyboard', highlight: 'first' | 'last' | null): void {
+	private _press(input: BrnPointerType | 'keyboard', highlight: BrnMenuEdge | null): void {
 		const trigger = this._registered();
-		if (trigger === null || this.disabled()) return;
+		if (trigger === null || this._disabled()) return;
 		this._menu.highlightOnOpen(this._menu.popover.isOpen() ? null : highlight);
 		this._menu.readDirection();
 		this._menu.popover.send({ type: 'trigger-press', trigger, input });
