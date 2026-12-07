@@ -149,10 +149,11 @@ export class BrnHoverCardViewport {
 		current: HTMLElement | null,
 		popup: HTMLElement | null,
 	): void {
-		if (shown === null || current === null || popup === null) {
+		if (shown === null) {
 			this._dispatch({ type: 'content-closed' });
 			return;
 		}
+		if (current === null || popup === null) return;
 		this._dispatch({
 			type: 'content-rendered',
 			trigger: shown.trigger,
