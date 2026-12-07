@@ -8,7 +8,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 	selector: 'spartan-popover-preview',
 	imports: [HlmPopoverImports, HlmButtonImports, HlmLabelImports, HlmInputImports],
 	template: `
-		<hlm-popover sideOffset="5">
+		<ng-container hlmPopover sideOffset="5">
 			<button hlmPopoverTrigger hlmBtn variant="outline">Open Popover</button>
 			<hlm-popover-content class="grid w-80 gap-4" *hlmPopoverPortal="let ctx">
 				<div class="space-y-2">
@@ -34,7 +34,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 					</div>
 				</div>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class PopoverPreview {}
@@ -44,8 +44,8 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 `;
 
 export const defaultSkeleton = `
-<hlm-popover>
+<ng-container hlmPopover>
   <button hlmPopoverTrigger>Open Popover</button>
   <hlm-popover-content *hlmPopoverPortal="let ctx"></hlm-popover-content>
-</hlm-popover>
+</ng-container>
 `;

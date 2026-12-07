@@ -12,7 +12,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 	imports: [HlmInputImports, HlmButtonImports, HlmButtonGroupImports, HlmPopoverImports, NgIcon],
 	providers: [provideIcons({ lucideChevronDown, lucideBot })],
 	template: `
-		<hlm-popover sideOffset="5" align="end">
+		<ng-container hlmPopover sideOffset="5" align="end">
 			<div hlmButtonGroup>
 				<button hlmBtn variant="outline">
 					<ng-icon name="lucideBot" />
@@ -39,7 +39,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 					</div>
 				</hlm-popover-content>
 			</div>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class ButtonGroupPopover {}

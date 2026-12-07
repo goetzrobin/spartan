@@ -39,7 +39,7 @@ import { HlmSeparator } from '@spartan-ng/helm/separator';
 				</hlm-select-content>
 			</hlm-select>
 
-			<hlm-popover align="end">
+			<ng-container hlmPopover align="end">
 				<button hlmPopoverTrigger hlmBtn variant="ghost">
 					<ng-icon name="lucideInfo" />
 				</button>
@@ -57,7 +57,7 @@ import { HlmSeparator } from '@spartan-ng/helm/separator';
 						השתמשתי בבינה מלאכותית כדי לתרגם את הטקסט למטרות הדגמה. זה לא מושלם ויכול להכיל שגיאות.
 					</div>
 				</hlm-popover-content>
-			</hlm-popover>
+			</ng-container>
 		</div>
 		<div
 			class="preview flex min-h-[350px] w-full justify-center px-4 py-10 lg:px-10"

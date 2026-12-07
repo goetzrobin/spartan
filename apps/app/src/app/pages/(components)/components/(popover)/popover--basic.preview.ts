@@ -6,7 +6,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 	selector: 'spartan-popover-basic',
 	imports: [HlmPopoverImports, HlmButtonImports],
 	template: `
-		<hlm-popover sideOffset="5" align="start">
+		<ng-container hlmPopover sideOffset="5" align="start">
 			<button hlmPopoverTrigger hlmBtn variant="outline">Open Popover</button>
 			<hlm-popover-content *hlmPopoverPortal="let ctx">
 				<hlm-popover-header>
@@ -14,7 +14,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 					<p hlmPopoverDescription>Set the dimensions for the layer.</p>
 				</hlm-popover-header>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class PopoverBasic {}

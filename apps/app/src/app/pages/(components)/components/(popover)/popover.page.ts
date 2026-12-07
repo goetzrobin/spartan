@@ -73,6 +73,13 @@ export const routeMeta: RouteMeta = {
 				<spartan-code [code]="_defaultImports" />
 				<spartan-code [code]="_defaultSkeleton" />
 			</div>
+			<p class="${hlmP}">
+				The root only holds state, so it sits on an
+				<code class="${hlmCode}">ng-container</code>
+				and adds no element to the page. The element form
+				<code class="${hlmCode}">&lt;hlm-popover&gt;</code>
+				still works; use it when you need a node to style or to query.
+			</p>
 
 			<spartan-section-sub-heading id="examples">Examples</spartan-section-sub-heading>
 			<h3 id="basic" spartanH4>Basic</h3>
@@ -141,6 +148,6 @@ export default class PopoverPage {
 
 @Component({
   providers: [provideBrnPopoverDefaultOptions({ restoreFocus: false })],
-  template: \`<hlm-popover [restoreFocus]="false">...</hlm-popover>\`,
+  template: \`<ng-container hlmPopover [restoreFocus]="false">...</ng-container>\`,
 })`;
 }

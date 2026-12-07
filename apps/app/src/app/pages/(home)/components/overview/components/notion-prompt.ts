@@ -69,7 +69,7 @@ type GroupedItems = {
 	template: `
 		<div hlmInputGroup class="[--radius:1.2rem]">
 			<div hlmInputGroupAddon align="block-start">
-				<hlm-popover sideOffset="5">
+				<ng-container hlmPopover sideOffset="5">
 					<button
 						hlmInputGroupButton
 						hlmPopoverTrigger
@@ -105,7 +105,7 @@ type GroupedItems = {
 							<div *hlmCommandEmptyState hlmCommandEmpty>No results found.</div>
 						</hlm-command>
 					</hlm-popover-content>
-				</hlm-popover>
+				</ng-container>
 				<div class="no-scrollbar -m-1.5 flex gap-1 overflow-y-auto p-1.5">
 					@for (mention of _mentions(); track mention) {
 						<button

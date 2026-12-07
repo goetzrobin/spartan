@@ -76,7 +76,13 @@ import { TasksExample } from '../tasks';
 				<input hlmInput class="h-8 w-full md:w-80" placeholder="Filter tasks..." (input)="taskFilterChange($event)" />
 
 				<!-- STATUS FILTER -->
-				<hlm-popover [state]="_statusState()" (stateChanged)="statusStateChanged($event)" sideOffset="5" align="start">
+				<ng-container
+					hlmPopover
+					[state]="_statusState()"
+					(stateChanged)="statusStateChanged($event)"
+					sideOffset="5"
+					align="start"
+				>
 					<button hlmBtn hlmPopoverTrigger variant="outline" size="sm" class="border-dashed">
 						<ng-icon name="lucideCirclePlus" class="mr-2" />
 						Status
@@ -108,10 +114,11 @@ import { TasksExample } from '../tasks';
 							</hlm-command-group>
 						</hlm-command-list>
 					</hlm-command>
-				</hlm-popover>
+				</ng-container>
 
 				<!-- PRIORITY FILTER -->
-				<hlm-popover
+				<ng-container
+					hlmPopover
 					[state]="_priorityState()"
 					(stateChanged)="priorityStateChanged($event)"
 					sideOffset="5"
@@ -148,7 +155,7 @@ import { TasksExample } from '../tasks';
 							</hlm-command-group>
 						</hlm-command-list>
 					</hlm-command>
-				</hlm-popover>
+				</ng-container>
 
 				@if (_statusFilter().length || _priorityFilter().length) {
 					<button hlmBtn variant="ghost" size="sm" align="end" (click)="resetFilters()">

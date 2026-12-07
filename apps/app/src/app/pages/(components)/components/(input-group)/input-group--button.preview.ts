@@ -54,12 +54,12 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 			</hlm-input-group-addon>
 		</hlm-input-group>
 
-		<hlm-popover sideOffset="10" align="start" #brnPopover="brnPopover">
+		<ng-container hlmPopover sideOffset="10" align="start" #brnPopover="brnPopover">
 			<hlm-popover-content class="flex flex-col gap-1 rounded-xl text-sm" *hlmPopoverPortal="let ctx">
 				<p class="font-medium">Your connection is not secure.</p>
 				<p>You should not enter any sensitive information on this site.</p>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class InputGroupButtonPreview {

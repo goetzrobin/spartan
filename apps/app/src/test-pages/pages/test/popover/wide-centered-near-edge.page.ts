@@ -20,14 +20,14 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmPopoverImports, HlmButton, HlmLabel, HlmInput, NgIcon],
 	template: `
 		<spartan-test-shell>
-			<hlm-popover [align]="align" [sideOffset]="sideOffset">
+			<ng-container hlmPopover [align]="align" [sideOffset]="sideOffset">
 				<div class="flex justify-end py-40 pr-2">
 					<button id="wide-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Pick dates</button>
 				</div>
 				<hlm-popover-content class="w-[560px] max-w-none" *hlmPopoverPortal="let ctx">
 					<p id="wide-content" class="text-sm">A range picker is about this wide.</p>
 				</hlm-popover-content>
-			</hlm-popover>
+			</ng-container>
 		</spartan-test-shell>
 	`,
 })

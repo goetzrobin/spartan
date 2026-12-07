@@ -20,14 +20,14 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmPopoverImports, HlmButton, HlmLabel, HlmInput, NgIcon],
 	template: `
 		<spartan-test-shell>
-			<hlm-popover [align]="align" [sideOffset]="sideOffset" scrollStrategy="close">
+			<ng-container hlmPopover [align]="align" [sideOffset]="sideOffset" scrollStrategy="close">
 				<div class="flex justify-center py-[900px]">
 					<button id="closing-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Closes on scroll</button>
 				</div>
 				<hlm-popover-content class="w-80" *hlmPopoverPortal="let ctx">
 					<p id="closing-content" class="text-sm">Dismissed as soon as the page scrolls.</p>
 				</hlm-popover-content>
-			</hlm-popover>
+			</ng-container>
 		</spartan-test-shell>
 	`,
 })

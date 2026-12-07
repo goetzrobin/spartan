@@ -12,7 +12,7 @@ import { Preset } from '../data/presets';
 	providers: [provideIcons({ lucideSearch, lucideCheck, lucideChevronsUpDown })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-popover sideOffset="5">
+		<ng-container hlmPopover sideOffset="5">
 			<button
 				id="select-preset"
 				hlmPopoverTrigger
@@ -52,7 +52,7 @@ import { Preset } from '../data/presets';
 					<div *hlmCommandEmptyState hlmCommandEmpty>No results found.</div>
 				</hlm-command>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class PresetSelector {

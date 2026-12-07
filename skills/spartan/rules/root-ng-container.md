@@ -17,10 +17,9 @@ The element form (`<hlm-popover>`) still works and still renders `<hlm-popover d
 
 A root can sit on an `ng-container` when your project's helm declaration of it is a `@Directive`
 whose selector includes the attribute (`[hlmPopover]`), with no host bindings other than static
-attributes and no `classes()` call, and whose brain root does not inject `ViewContainerRef`. In
-current helm that is:
+attributes and no `classes()` call. In current helm that is:
 
-- `popover-next`: `hlmPopover`
+- `popover-next`: `hlmPopover`; legacy `popover`: `hlmPopover` (needs brain 2, see below)
 - `hover-card`, `hover-card-next`: `hlmHoverCard`
 - `tooltip-next`: `hlmTooltip`
 - `dialog-next`: `hlmDialog`; `alert-dialog-next`: `hlmAlertDialog`
@@ -32,10 +31,11 @@ Not these, their element matters:
 
 - `dialog`, `alert-dialog`, `sheet`, `drawer` in spartan 1.x helm are `@Component`s; a component
   cannot sit on an `ng-container`. Regenerate them with the 2.0 `ui` generator first.
-- Legacy `popover` (from `@spartan-ng/helm/popover`): its brain root `BrnPopover` injects
-  `ViewContainerRef`. On an `ng-container` that breaks server-side rendering: hydration fails with
-  `NG0500` ("expected a comment node but found <button>") and the app does not hydrate. Keep
-  `<hlm-popover>`, or move to `popover-next` first.
+- Legacy `popover` with brain below 2.0: brain 1.x `BrnPopover` injects `ViewContainerRef` on the
+  root. On an `ng-container` that breaks server-side rendering: hydration fails with `NG0500`
+  ("expected a comment node but found <button>"). Brain 2 opens the popover in the view container
+  of its content template, like the dialog. The generator reads `@spartan-ng/brain` from
+  `package.json` and leaves legacy popover roots as elements below 2.0.
 - Legacy `hlm-dropdown-menu` (from `dropdown-menu`) is the menu panel, not a root.
 - `select`, `combobox`, `autocomplete` (block box), `collapsible` (`data-state` on the root),
   `menubar`, `navigation-menu`, `tabs`, `command`, `toggle-group`, `radio-group`: visual roots.
@@ -109,7 +109,7 @@ Then handle the skipped roots by hand, by reason:
 | ref queried with `{ read }`                                | Read the trigger's `ElementRef` instead, or keep the element form.                                                                                                               |
 | the project selects the tag or its `data-slot`             | Point the selector at a part (`[data-slot=popover-trigger]`, `hlm-popover-content`) or at your own wrapper, then run the generator again. Until then all roots of that tag stay. |
 | renders N children in place                                | Decide by the parent layout: wrap the children in one element, or keep the element form.                                                                                         |
-| injects ViewContainerRef (legacy popover)                  | Keep the element form, or move to `popover-next` and run the generator again.                                                                                                    |
+| needs @spartan-ng/brain 2.0 or later                       | Update brain (and helm) to 2.0 and run the generator again, or keep the element form.                                                                                            |
 | is a `@Component` / has no `[hlmX]` selector               | Not supported by that declaration. For a missing selector, regenerate the component with `ui`.                                                                                   |
 | declared in several entry points                           | Import the root from its entry point (`.../dropdown-menu-next`) in the component that uses it.                                                                                   |
 

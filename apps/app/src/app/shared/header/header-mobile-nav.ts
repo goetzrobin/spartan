@@ -12,7 +12,7 @@ import { NgScrollbarModule } from 'ngx-scrollbar';
 	selector: 'spartan-mobile-nav',
 	imports: [HlmButton, NgScrollbarModule, RouterLink, HlmPopoverImports, HlmBadgeImports, SpartanNewMarker],
 	template: `
-		<hlm-popover align="start" (closed)="_closePopover()" offsetX="-24" sideOffset="12">
+		<ng-container hlmPopover align="start" (closed)="_closePopover()" offsetX="-24" sideOffset="12">
 			<button
 				(click)="_toggleOpen()"
 				hlmPopoverTrigger
@@ -75,7 +75,7 @@ import { NgScrollbarModule } from 'ngx-scrollbar';
 					}
 				</div>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class HeaderMobileNav {

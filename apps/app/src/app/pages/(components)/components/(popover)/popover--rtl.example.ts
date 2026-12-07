@@ -15,7 +15,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 		'[dir]': '_dir()',
 	},
 	template: `
-		<hlm-popover sideOffset="5">
+		<ng-container hlmPopover sideOffset="5">
 			<button hlmPopoverTrigger hlmBtn variant="outline">{{ _t()['open'] }}</button>
 			<hlm-popover-content class="grid w-80 gap-4" *hlmPopoverPortal="let ctx">
 				<div class="space-y-2">
@@ -33,7 +33,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 					</div>
 				</div>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class PopoverRtlPreview {

@@ -20,7 +20,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 		<div hlmBubble variant="destructive">
 			<div hlmBubbleContent>Failed to run the command.</div>
 			<div hlmBubbleReactions>
-				<hlm-popover sideOffset="5">
+				<ng-container hlmPopover sideOffset="5">
 					<button
 						hlmPopoverTrigger
 						hlmBtn
@@ -37,7 +37,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 							<p hlmPopoverDescription>ENOENT: no such file or directory, open pnpm-lock.yaml</p>
 						</hlm-popover-header>
 					</hlm-popover-content>
-				</hlm-popover>
+				</ng-container>
 			</div>
 		</div>
 	`,

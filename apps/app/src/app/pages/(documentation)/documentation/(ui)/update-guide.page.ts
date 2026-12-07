@@ -212,7 +212,11 @@ export const routeMeta: RouteMeta = {
 					generator or copy the change into your own copies. Put a root on an
 					<code class="${hlmCode}">ng-container</code>
 					only with brain 2: earlier brain dialogs read their view container when they are created and fail server-side
-					hydration there with NG0500.
+					hydration there with NG0500. The same holds for the legacy
+					<code class="${hlmCode}">hlmPopover</code>
+					root: from brain 2 it can sit on an
+					<code class="${hlmCode}">ng-container</code>
+					as well.
 				</li>
 				<li>
 					<strong>Optional:</strong>

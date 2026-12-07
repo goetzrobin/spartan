@@ -21,7 +21,7 @@ export const Default: Story<BrnPopover> = {
 	render: ({ ...args }) => ({
 		props: { ...args, outsideClicks: 0 },
 		template: `
-	    <hlm-popover ${argsToTemplate(args)}>
+	    <ng-container hlmPopover ${argsToTemplate(args)}>
 	    <div class='flex flex-col items-center justify-center gap-4 py-80'>
 	        <div class='flex items-center gap-4'>
 	            <button id='edit-profile' variant='outline' hlmPopoverTrigger hlmBtn>Open Popover</button>
@@ -71,7 +71,7 @@ export const Default: Story<BrnPopover> = {
             </div>
           </div>
       </hlm-popover-content>
-    </hlm-popover>
+    </ng-container>
     `,
 	}),
 };
@@ -89,14 +89,14 @@ export const NearViewportEdge: Story<BrnPopover> = {
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
-    <hlm-popover ${argsToTemplate(args)}>
+    <ng-container hlmPopover ${argsToTemplate(args)}>
       <div class='flex justify-end py-[900px]'>
         <button id='edge-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Edge</button>
       </div>
       <hlm-popover-content class='w-80' *hlmPopoverPortal='let ctx'>
         <p id='edge-content' class='text-sm'>Content wider than its trigger.</p>
       </hlm-popover-content>
-    </hlm-popover>
+    </ng-container>
     `,
 	}),
 };
@@ -111,14 +111,14 @@ export const CloseOnScroll: Story<BrnPopover> = {
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
-    <hlm-popover ${argsToTemplate(args)} scrollStrategy='close'>
+    <ng-container hlmPopover ${argsToTemplate(args)} scrollStrategy='close'>
       <div class='flex justify-center py-[900px]'>
         <button id='closing-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Closes on scroll</button>
       </div>
       <hlm-popover-content class='w-80' *hlmPopoverPortal='let ctx'>
         <p id='closing-content' class='text-sm'>Dismissed as soon as the page scrolls.</p>
       </hlm-popover-content>
-    </hlm-popover>
+    </ng-container>
     `,
 	}),
 };
@@ -142,12 +142,12 @@ export const ScrollContainer: Story<BrnPopover> = {
     <div id='scroll-container' class='h-64 w-full overflow-y-auto rounded-md border'>
       <div class='h-[180px]'></div>
       <div class='flex justify-center'>
-        <hlm-popover ${argsToTemplate(args)}>
+        <ng-container hlmPopover ${argsToTemplate(args)}>
           <button id='scroll-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Open Popover</button>
           <hlm-popover-content class='w-80' *hlmPopoverPortal='let ctx'>
             <p id='scroll-content' class='text-sm'>This panel follows its trigger while the container scrolls.</p>
           </hlm-popover-content>
-        </hlm-popover>
+        </ng-container>
       </div>
       <div class='h-[180px]'></div>
     </div>
@@ -167,14 +167,14 @@ export const WideCenteredNearEdge: Story<BrnPopover> = {
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
-    <hlm-popover ${argsToTemplate(args)}>
+    <ng-container hlmPopover ${argsToTemplate(args)}>
       <div class='flex justify-end py-40 pr-2'>
         <button id='wide-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Pick dates</button>
       </div>
       <hlm-popover-content class='w-[560px] max-w-none' *hlmPopoverPortal='let ctx'>
         <p id='wide-content' class='text-sm'>A range picker is about this wide.</p>
       </hlm-popover-content>
-    </hlm-popover>
+    </ng-container>
     `,
 	}),
 };
@@ -187,14 +187,14 @@ export const NonButtonTrigger: Story<BrnPopover> = {
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
-    <hlm-popover ${argsToTemplate(args)}>
+    <ng-container hlmPopover ${argsToTemplate(args)}>
       <div class='flex justify-center py-40'>
         <div id='card-trigger' tabindex='0' hlmPopoverTrigger class='rounded-md border p-4'>Ada Lovelace</div>
       </div>
       <hlm-popover-content class='w-64' *hlmPopoverPortal='let ctx'>
         <p id='card-content' class='text-sm'>Opened from a card.</p>
       </hlm-popover-content>
-    </hlm-popover>
+    </ng-container>
     `,
 	}),
 };

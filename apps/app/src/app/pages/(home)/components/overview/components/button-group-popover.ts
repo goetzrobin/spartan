@@ -12,7 +12,7 @@ import { HlmTextarea } from '@spartan-ng/helm/textarea';
 	providers: [provideIcons({ lucideBot, lucideChevronDown })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-popover sideOffset="5" align="end">
+		<ng-container hlmPopover sideOffset="5" align="end">
 			<div hlmButtonGroup>
 				<button hlmBtn variant="outline" size="sm">
 					<ng-icon name="lucideBot" />
@@ -39,7 +39,7 @@ import { HlmTextarea } from '@spartan-ng/helm/textarea';
 					</div>
 				</hlm-popover-content>
 			</div>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class ButtonGroupPopover {}

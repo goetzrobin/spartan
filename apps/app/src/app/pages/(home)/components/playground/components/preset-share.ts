@@ -12,7 +12,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 	providers: [provideIcons({ lucideCopy })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-popover sideOffset="5" align="end">
+		<ng-container hlmPopover sideOffset="5" align="end">
 			<button id="save-presets" hlmPopoverTrigger hlmBtn variant="secondary">Share</button>
 
 			<hlm-popover-content class="flex w-[520px] flex-col gap-4" *hlmPopoverPortal="let ctx">
@@ -37,7 +37,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 					</button>
 				</div>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class PresetShare {}

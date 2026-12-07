@@ -17,7 +17,7 @@ import { Model, ModelType } from '../data/models';
 	},
 	template: `
 		<span hlmLabel>Model</span>
-		<hlm-popover sideOffset="5">
+		<ng-container hlmPopover sideOffset="5">
 			<button id="select-preset" variant="outline" hlmPopoverTrigger hlmBtn class="w-full flex-1 justify-between">
 				{{ selectedModel() ? selectedModel()?.name : 'Load a model...' }}
 				<ng-icon name="lucideChevronsUpDown" />
@@ -49,7 +49,7 @@ import { Model, ModelType } from '../data/models';
 					<div *hlmCommandEmptyState hlmCommandEmpty>No results found.</div>
 				</hlm-command>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class ModelSelector {
