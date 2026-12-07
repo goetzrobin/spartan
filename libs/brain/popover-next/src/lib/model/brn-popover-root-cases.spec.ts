@@ -152,3 +152,27 @@ describe('content-removed', () => {
 		]);
 	});
 });
+
+describe('reopening a kept-mounted popover', () => {
+	it('shows the kept view, makes the page inert and moves focus in again, in that order [ngp-30]', () => {
+		const trapping: BrnPopoverContext = { ...plain, keepMounted: true, modal: 'trap-focus' };
+		const { state, steps } = run(trapping, [press, press, { type: 'exit-finished' }, press]);
+		expect(steps[2]?.commands).toContainEqual({ type: 'hide-view' });
+		expect(state).toMatchObject({ kind: 'open', modality: { focus: 'trapped' } });
+		const types = steps[3]?.commands.map((command) => command.type) ?? [];
+		expect(types).toEqual(['show-view', 'start-positioning', 'enter-tree', 'make-outside-inert', 'focus']);
+		expect(steps[3]?.commands.at(-1)).toEqual({ type: 'focus', target: 'popup-initial', trigger: T1, input: 'mouse' });
+	});
+});
+
+describe('the parent opens it and a user closes it in the same tick', () => {
+	it('gives one defined result: the close is asked for, and applied once the parent agrees [ng-3]', () => {
+		const { state, steps } = run(controlled, [{ type: 'open-input', open: true }, { type: 'escape-key' }]);
+		expect(steps[0]?.request).toBeNull();
+		expect(steps[1]?.request).toEqual({ open: false, reason: 'escape-key', trigger: null });
+		expect(state).toMatchObject({ kind: 'open', closeRequested: { reason: 'escape-key' } });
+		const closed = nextBrnPopoverState(state, { type: 'open-input', open: false }, controlled);
+		expect(closed.state).toMatchObject({ kind: 'closing', reason: 'escape-key' });
+		expect(closed.request).toBeNull();
+	});
+});

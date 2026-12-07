@@ -71,6 +71,21 @@ class OpenerHost {
 })
 class NestedHost {}
 
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [open]="open()" (openChange)="open.set($event); changes.push($event)">
+			<button brnPopoverTrigger id="trigger">Open</button>
+			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">Popup</div>
+		</div>
+	`,
+})
+class ControlledHost {
+	public readonly open = signal(false);
+	public readonly changes: boolean[] = [];
+}
+
 const byId = (id: string) => document.getElementById(id);
 const content = (name = 'content') => document.querySelector<HTMLElement>(`[data-testid="${name}"]`);
 
@@ -162,6 +177,19 @@ describe.each(brnChangeDetectionModes)('BrnPopover lifetime and placement inputs
 			await press(fixture, 'before');
 			expect(content()).toBeNull();
 		});
+	});
+
+	it('the consumer opens it and Escape closes it in the same tick: one result, no error [ng-3]', async () => {
+		const fixture = TestBed.createComponent(ControlledHost);
+		await settle(fixture);
+		fixture.componentInstance.open.set(true);
+		fixture.detectChanges();
+		document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await settle(fixture);
+		expect(fixture.componentInstance.changes).toEqual([false]);
+		expect(fixture.componentInstance.open()).toBe(false);
+		expect(content()).toBeNull();
+		expect(byId('trigger')?.getAttribute('aria-expanded')).toBe('false');
 	});
 
 	describe('focus when the opener is gone', () => {
