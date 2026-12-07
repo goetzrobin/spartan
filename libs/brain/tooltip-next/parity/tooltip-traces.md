@@ -852,7 +852,7 @@ ng-primitives, its own API:
 5. `old-tip-10` **updates the tooltip text when the bound string signal changes while the tooltip is open** (browser; breaking tooltip-1x:text-input)
    A test should change a binding inside the open content and check the new text.
 6. `old-tip-11` **cancels a pending open, so the tooltip never appears once the delay elapses** (browser; breaking tooltip-1x:escape-pending-open)
-   A test should press Escape during the open delay and check that the tooltip stays closed after it. From reading the code this may be a regression: the popover model ignores `escape-key` while closed, and the overlay tree only sends Escape to open overlays, so nothing seems to cancel the hover timer.
+   Follows Base UI on purpose: Escape is ignored while the tooltip is still closed, so the pending open goes ahead. The `escape-pending-open` row in `tooltip-1x.json` records the change.
 
 ### libs/helm/tooltip/src/lib/hlm-tooltip-default-options.spec.ts
 

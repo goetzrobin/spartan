@@ -599,7 +599,7 @@ Where we differ from both on purpose:
 1. `old-nav-22` **has no a11y violations and wires aria-expanded/controls only while open** (browser; covered)
    e2e: "is a navigation landmark with button triggers and no menu roles, and passes the accessibility check closed and open". brain: "the trigger says whether its content is open and names the popup it controls" checks that `aria-controls` is absent while closed.
 2. `old-nav-23` **enters the panel with ArrowDown** (browser; breaking navigation-menu-1x:arrow-down-hover-open)
-   Missing: the -next tests press ArrowDown on a closed trigger. A test would open the menu on hover, focus the trigger, press ArrowDown and check that focus is on the first link.
+   Follows Base UI on purpose: ArrowDown on the trigger of a hover-opened menu keeps focus on the trigger. The `arrow-down-hover-open` row in `navigation-menu-1x.json` records the change.
 3. `old-nav-24` **enters the panel when tabbing from the trigger** (browser; covered)
    e2e: "Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger".
 4. `old-nav-25` **walks through the panel items with Tab / Shift+Tab** (browser; covered)
