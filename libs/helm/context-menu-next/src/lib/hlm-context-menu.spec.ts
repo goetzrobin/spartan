@@ -7,7 +7,7 @@ import { HlmContextMenuImports } from '../index';
 	imports: [HlmContextMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-context-menu (openChange)="opens.push($event)">
+		<ng-container hlmContextMenu (openChange)="opens.push($event)">
 			<div
 				hlmContextMenuTrigger
 				data-testid="area"
@@ -24,7 +24,7 @@ import { HlmContextMenuImports } from '../index';
 					</hlm-context-menu-sub-content>
 				</ng-container>
 			</hlm-context-menu-content>
-		</hlm-context-menu>
+		</ng-container>
 	`,
 })
 class Host {

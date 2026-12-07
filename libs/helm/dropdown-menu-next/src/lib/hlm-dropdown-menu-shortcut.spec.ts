@@ -30,7 +30,7 @@ function hover(element: HTMLElement): void {
 	imports: [HlmDropdownMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dropdown-menu>
+		<ng-container hlmDropdownMenu>
 			<button hlmDropdownMenuTrigger data-testid="trigger">Edit</button>
 			<hlm-dropdown-menu-content *hlmDropdownMenuPortal data-testid="content">
 				<button hlmDropdownMenuItem aria-describedby="copy-hint" data-testid="copy">
@@ -47,7 +47,7 @@ function hover(element: HTMLElement): void {
 					<button hlmDropdownMenuRadioItem aria-describedby="list-hint" value="list" data-testid="list">List</button>
 				</hlm-dropdown-menu-radio-group>
 			</hlm-dropdown-menu-content>
-		</hlm-dropdown-menu>
+		</ng-container>
 	`,
 })
 class DropdownHost {}
@@ -56,7 +56,7 @@ class DropdownHost {}
 	imports: [HlmContextMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-context-menu>
+		<ng-container hlmContextMenu>
 			<div
 				hlmContextMenuTrigger
 				data-testid="area"
@@ -90,7 +90,7 @@ class DropdownHost {}
 					</hlm-context-menu-sub-content>
 				</ng-container>
 			</hlm-context-menu-content>
-		</hlm-context-menu>
+		</ng-container>
 	`,
 })
 class ContextHost {

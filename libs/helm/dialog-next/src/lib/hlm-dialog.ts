@@ -3,13 +3,12 @@ import { BrnDialog, BrnDialogTrigger, provideBrnDialogBackdrop } from '@spartan-
 import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
 
 @Directive({
-	selector: '[hlmDialog],hlm-dialog',
+	selector: '[hlmDialog]',
 	exportAs: 'hlmDialog',
 	providers: [provideBrnDialogBackdrop('spartan-dialog-overlay fixed inset-0 isolate z-50')],
 	hostDirectives: [
 		{ directive: BrnDialog, inputs: ['disablePointerDismissal', 'closeOnEscape', 'initialFocus', 'dialogRole'] },
 	],
-	host: { 'data-slot': 'dialog' },
 })
 export class HlmDialog {}
 
