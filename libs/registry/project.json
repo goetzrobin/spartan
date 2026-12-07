@@ -4,6 +4,7 @@
 	"sourceRoot": "libs/registry/src",
 	"projectType": "library",
 	"tags": [],
+	"implicitDependencies": ["helm"],
 	"targets": {
 		"test": {
 			"executor": "@nx/vitest:test",
