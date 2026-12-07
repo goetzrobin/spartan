@@ -108,7 +108,7 @@ const events: { readonly [Type in EventType]: EventOf<Type> } = {
 	'program-close': { type: 'program-close' },
 	'open-input': { type: 'open-input', open: false },
 	'trigger-id-input': { type: 'trigger-id-input', trigger: T2 },
-	hold: { type: 'hold' },
+	hold: { type: 'hold', reason: 'escape-key' },
 	'enter-started': { type: 'enter-started' },
 	'enter-finished': { type: 'enter-finished' },
 	'exit-finished': { type: 'exit-finished' },
@@ -576,6 +576,85 @@ const table: { readonly [Key in Row]: { readonly [Type in EventType]: Outcome } 
 	},
 };
 
+type RequestedRow = 'requested' | 'requested/held';
+type RequestedLabel = Row | `${Row}/requested` | `${Row}/requested/held` | 'closing/held';
+type RequestedOutcome = readonly [RequestedLabel, ...CommandType[]];
+
+const controlled = brnDefaultContext(true);
+const escapeKey: EventOf<'escape-key'> = { type: 'escape-key' };
+const inputOpen: EventOf<'open-input'> = { type: 'open-input', open: true };
+const requestedStarts: { readonly [Key in RequestedRow]: Start } = {
+	requested: after(controlled, inputOpen, escapeKey),
+	'requested/held': after(controlled, inputOpen, escapeKey, { type: 'hold', reason: 'escape-key' }),
+};
+
+function requestedLabelOf(state: BrnPopoverState): RequestedLabel {
+	switch (state.kind) {
+		case 'open': {
+			const requested = state.closeRequested;
+			if (requested === null) return rowOf(state);
+			return requested.held ? `${rowOf(state)}/requested/held` : `${rowOf(state)}/requested`;
+		}
+		case 'closing': {
+			return state.held ? 'closing/held' : 'closing';
+		}
+		case 'closed':
+		case 'destroyed': {
+			return state.kind;
+		}
+	}
+}
+
+function stays(label: RequestedLabel): { readonly [Type in EventType]: RequestedOutcome } {
+	return {
+		'trigger-press': [label],
+		'outside-press': [label],
+		'escape-key': [label],
+		'close-press': [label],
+		'focus-out': [label],
+		'focus-guard': [label],
+		scroll: [label],
+		'trigger-removed': [label],
+		'owner-gone': [label],
+		'trigger-renamed': [label],
+		'trigger-recycled': [label],
+		'program-open': [label],
+		'program-close': [label],
+		'open-input': [label],
+		'trigger-id-input': [label, 'start-positioning'],
+		hold: ['open/pinned/program/free/requested/held'],
+		'enter-started': [label],
+		'enter-finished': [label, 'emit-change-complete'],
+		'exit-finished': [label],
+		'close-parts-changed': [label, 'restore-outside'],
+		'hover-enter': [label, 'start-timer'],
+		'hover-move': [label],
+		'popup-press': [label],
+		'hover-leave': [label, 'cancel-timer'],
+		'timer-elapsed': [label],
+		unmount: [label],
+		'content-removed': [label],
+		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
+	};
+}
+
+const requestedTable: { readonly [Key in RequestedRow]: { readonly [Type in EventType]: RequestedOutcome } } = {
+	requested: {
+		...stays('open/pinned/program/free/requested'),
+		'open-input': ['closing', 'leave-tree', 'focus'],
+	},
+	'requested/held': {
+		...stays('open/pinned/program/free/requested/held'),
+		'open-input': ['closing/held', 'leave-tree', 'focus'],
+	},
+};
+
+function requestedOutcome(row: RequestedRow, type: EventType): RequestedOutcome {
+	const { state, context } = requestedStarts[row];
+	const step = nextBrnPopoverState(state, events[type], context);
+	return [requestedLabelOf(step.state), ...step.commands.map((command) => command.type)];
+}
+
 function outcome(row: Row, type: EventType): Outcome {
 	const { state, context } = starts[row];
 	const step = nextBrnPopoverState(state, events[type], context);
@@ -661,5 +740,33 @@ describe('popover transition table', () => {
 		it.each(Object.keys(events) as EventType[])('%s gives the listed state, mode and commands', (type) => {
 			expect(outcome(row, type)).toEqual(table[row][type]);
 		});
+	});
+});
+
+describe('controlled popover transition table, with a close requested', () => {
+	it('starts from an open popover whose close was requested, held or not', () => {
+		expect(Object.entries(requestedStarts).map(([row, start]) => [row, requestedLabelOf(start.state)])).toEqual([
+			['requested', 'open/pinned/program/free/requested'],
+			['requested/held', 'open/pinned/program/free/requested/held'],
+		]);
+	});
+
+	describe.each(Object.keys(requestedStarts) as RequestedRow[])('from %s', (row) => {
+		it('decides every event type, and no other', () => {
+			expect(Object.keys(requestedTable[row]).sort()).toEqual(Object.keys(events).sort());
+		});
+
+		it.each(Object.keys(events) as EventType[])('%s gives the listed state, hold and commands', (type) => {
+			expect(requestedOutcome(row, type)).toEqual(requestedTable[row][type]);
+		});
+	});
+
+	it('ignores a hold that names another close, while requested and while closing', () => {
+		const other: EventOf<'hold'> = { type: 'hold', reason: 'outside-press' };
+		const { state } = requestedStarts.requested;
+		expect(nextBrnPopoverState(state, other, controlled).state).toBe(state);
+		const closing = nextBrnPopoverState(state, { type: 'open-input', open: false }, controlled).state;
+		expect(requestedLabelOf(nextBrnPopoverState(closing, other, controlled).state)).toBe('closing');
+		expect(requestedLabelOf(nextBrnPopoverState(closing, events.hold, controlled).state)).toBe('closing/held');
 	});
 });

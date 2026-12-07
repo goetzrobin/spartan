@@ -261,7 +261,10 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'hold': {
 			const requested = state.closeRequested;
-			return unchanged(requested === null ? state : { ...state, closeRequested: { ...requested, held: true } });
+			if (requested?.reason !== event.reason) {
+				return unchanged(state);
+			}
+			return unchanged({ ...state, closeRequested: { ...requested, held: true } });
 		}
 		case 'hover-move':
 		case 'exit-finished':

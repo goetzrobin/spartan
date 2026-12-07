@@ -1,5 +1,5 @@
 import type { BrnChangeVerdict, BrnPopoverChangeDetails } from './brn-popover-api';
-import type { BrnPopoverChange, BrnPopoverContext, BrnPopoverStep } from './model/brn-popover-model';
+import type { BrnPopoverChange, BrnPopoverContext, BrnPopoverEvent, BrnPopoverStep } from './model/brn-popover-model';
 import { nextBrnPopoverState } from './model/brn-popover-transition';
 
 type BrnChangeAsk = 'cancel' | 'hold' | 'decided';
@@ -9,7 +9,10 @@ export interface BrnChangeDecision {
 	decide(): BrnChangeVerdict;
 }
 
-export function brnChangeDecision(request: BrnPopoverChange, holdLater: () => void): BrnChangeDecision {
+export function brnChangeDecision(
+	request: BrnPopoverChange,
+	holdLater: (event: BrnPopoverEvent) => void,
+): BrnChangeDecision {
 	const asked = new Set<BrnChangeAsk>();
 	return {
 		details: {
@@ -21,7 +24,7 @@ export function brnChangeDecision(request: BrnPopoverChange, holdLater: () => vo
 			},
 			preventUnmountOnClose: () => {
 				if (request.open) return;
-				if (asked.has('decided')) holdLater();
+				if (asked.has('decided')) holdLater({ type: 'hold', reason: request.reason });
 				else asked.add('hold');
 			},
 		},
@@ -33,7 +36,11 @@ export function brnChangeDecision(request: BrnPopoverChange, holdLater: () => vo
 	};
 }
 
-export function brnThenHold(step: BrnPopoverStep, context: BrnPopoverContext): BrnPopoverStep {
-	const held = nextBrnPopoverState(step.state, { type: 'hold' }, context);
+export function brnThenHold(
+	step: BrnPopoverStep,
+	request: BrnPopoverChange,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	const held = nextBrnPopoverState(step.state, { type: 'hold', reason: request.reason }, context);
 	return { state: held.state, commands: [...step.commands, ...held.commands], request: step.request };
 }

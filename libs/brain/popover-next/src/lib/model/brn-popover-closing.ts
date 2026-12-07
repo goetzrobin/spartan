@@ -102,7 +102,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 			return finishClose(state, context, true);
 		}
 		case 'hold': {
-			return unchanged({ ...state, held: true });
+			return unchanged(state.reason === event.reason ? { ...state, held: true } : state);
 		}
 		case 'trigger-press': {
 			if (context.disabledTriggers.has(event.trigger)) {

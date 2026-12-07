@@ -97,7 +97,7 @@ export type BrnPopoverEvent =
 	| { type: 'program-close' }
 	| { type: 'open-input'; open: boolean }
 	| { type: 'trigger-id-input'; trigger: BrnTriggerId | null }
-	| { type: 'hold' }
+	| { type: 'hold'; reason: BrnPopoverReason }
 	| { type: 'enter-started' }
 	| { type: 'enter-finished' }
 	| { type: 'exit-finished' }

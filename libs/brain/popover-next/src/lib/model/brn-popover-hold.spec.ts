@@ -34,7 +34,7 @@ describe('a close asked to keep the popup mounted', () => {
 				openOn(),
 				controlled,
 				escapes[0] ?? { type: 'escape-key' },
-				{ type: 'hold' },
+				{ type: 'hold', reason: 'escape-key' },
 				...escapes.slice(1),
 			);
 			expect(held.state.kind === 'open' && held.state.closeRequested?.held).toBe(true);
@@ -59,7 +59,7 @@ describe('a close asked to keep the popup mounted', () => {
 
 	it('ignores a hold on an open popover with no close requested', () => {
 		const open = run(initialBrnPopoverState(false, free), free, { type: 'trigger-press', trigger: T1, input: 'mouse' });
-		const held = run(open.state, free, { type: 'hold' });
+		const held = run(open.state, free, { type: 'hold', reason: 'escape-key' });
 		expect(held.state).toBe(open.state);
 	});
 });

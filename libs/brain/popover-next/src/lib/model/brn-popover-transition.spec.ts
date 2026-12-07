@@ -113,7 +113,7 @@ describe('BrnPopover model', () => {
 			const { state, steps } = run([
 				press(),
 				press(),
-				{ type: 'hold' },
+				{ type: 'hold', reason: 'trigger-press' },
 				{ type: 'exit-finished' },
 				{ type: 'program-open', trigger: null },
 				press(),
@@ -202,7 +202,7 @@ describe('BrnPopover model', () => {
 			const { steps } = run([
 				press(),
 				{ type: 'program-close' },
-				{ type: 'hold' },
+				{ type: 'hold', reason: 'imperative-action' },
 				{ type: 'unmount' },
 				{ type: 'unmount' },
 			]);
@@ -234,7 +234,12 @@ describe('BrnPopover model', () => {
 		it('a controlled close with a hold, then unmount [root-52]', () => {
 			const ctx = context({ controlled: true });
 			const { steps, state } = run(
-				[{ type: 'program-close' }, { type: 'open-input', open: false }, { type: 'hold' }, { type: 'unmount' }],
+				[
+					{ type: 'program-close' },
+					{ type: 'open-input', open: false },
+					{ type: 'hold', reason: 'imperative-action' },
+					{ type: 'unmount' },
+				],
 				ctx,
 				initialBrnPopoverState(true, ctx),
 			);
@@ -247,7 +252,7 @@ describe('BrnPopover model', () => {
 			const { commands } = run([
 				press(),
 				press(),
-				{ type: 'hold' },
+				{ type: 'hold', reason: 'trigger-press' },
 				{ type: 'unmount' },
 				{ type: 'program-open', trigger: null },
 				press(),
@@ -306,7 +311,7 @@ describe('BrnPopover model', () => {
 			const { state, steps } = run([
 				press(),
 				{ type: 'program-close' },
-				{ type: 'hold' },
+				{ type: 'hold', reason: 'imperative-action' },
 				{ type: 'program-open', trigger: null },
 				{ type: 'program-close' },
 				{ type: 'exit-finished' },
@@ -316,7 +321,12 @@ describe('BrnPopover model', () => {
 		});
 
 		it('destroying a held popover removes the view; the next instance starts open with defaultOpen [root-78]', () => {
-			const { state, steps } = run([press(), press(), { type: 'hold' }, { type: 'destroyed' }]);
+			const { state, steps } = run([
+				press(),
+				press(),
+				{ type: 'hold', reason: 'trigger-press' },
+				{ type: 'destroyed' },
+			]);
 			expect(state.kind).toBe('destroyed');
 			expect(lastStep(steps).commands).toContainEqual({ type: 'unmount-view' });
 			expect(initialBrnPopoverState(true, context()).kind).toBe('open');
@@ -508,7 +518,12 @@ describe('BrnPopover model', () => {
 		});
 
 		it('a hold that arrives after the close started still keeps the view [conformance-15-17]', () => {
-			const { state, commands } = run([press(), { type: 'escape-key' }, { type: 'hold' }, { type: 'exit-finished' }]);
+			const { state, commands } = run([
+				press(),
+				{ type: 'escape-key' },
+				{ type: 'hold', reason: 'escape-key' },
+				{ type: 'exit-finished' },
+			]);
 			expect(state).toMatchObject({ kind: 'closing', held: true });
 			expect(commands).not.toContain('emit-change-complete');
 		});

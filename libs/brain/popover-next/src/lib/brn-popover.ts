@@ -250,9 +250,10 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		const before = this._state();
 		const context = this._context();
 		const proposed = nextBrnPopoverState(before, event, context);
-		const verdict = proposed.request === null ? 'allow' : this._decide(proposed.request);
+		const request = proposed.request;
+		const verdict = request === null ? 'allow' : this._decide(request);
 		if (verdict === 'cancel') return;
-		const step = verdict === 'hold' ? brnThenHold(proposed, context) : proposed;
+		const step = verdict === 'hold' && request !== null ? brnThenHold(proposed, request, context) : proposed;
 		this._state.set(step.state);
 		this._runner.run(step.commands);
 		if (step.request !== null) this.openChange.emit(step.request.open);
@@ -270,8 +271,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	private _decide(request: BrnPopoverChange): BrnChangeVerdict {
-		const decision = brnChangeDecision(request, () => {
-			this.send({ type: 'hold' });
+		const decision = brnChangeDecision(request, (event) => {
+			this.send(event);
 		});
 		this.openChangeDetails.emit(decision.details);
 		return decision.decide();
