@@ -68,6 +68,8 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'unmount' },
 	{ type: 'content-removed' },
 	{ type: 'content-replaced' },
+	{ type: 'created-open' },
+	{ type: 'parts-settled', trigger: T1 },
 	{ type: 'destroyed' },
 ];
 
@@ -151,12 +153,9 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 				next = { ...next, backdrop: false };
 				break;
 			}
-			case 'make-outside-inert': {
-				next = { ...next, outsideInert: true };
-				break;
-			}
+			case 'make-outside-inert':
 			case 'restore-outside': {
-				next = { ...next, outsideInert: false };
+				next = { ...next, outsideInert: command.type === 'make-outside-inert' };
 				break;
 			}
 			case 'unlock-scroll': {

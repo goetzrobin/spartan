@@ -13,8 +13,8 @@ const itemPress: BrnPopoverEvent = { type: 'item-press' };
 const releasedOutside: BrnPopoverEvent = { type: 'press-released-outside' };
 const areaPress = (input: 'mouse' | 'touch' | 'keyboard'): BrnPopoverEvent => ({ type: 'area-press', input });
 
-function run(context: BrnPopoverContext, events: readonly BrnPopoverEvent[]) {
-	let state: BrnPopoverState = initialBrnPopoverState(false, context);
+function run(context: BrnPopoverContext, events: readonly BrnPopoverEvent[], from?: BrnPopoverState) {
+	let state: BrnPopoverState = from ?? initialBrnPopoverState(false, context);
 	const steps: BrnPopoverStep[] = [];
 	for (const event of events) {
 		const step = nextBrnPopoverState(state, event, context);
@@ -193,5 +193,82 @@ describe('a controlled reopen asked for while closing', () => {
 		expect(closed.state).toMatchObject({ kind: 'closed', openRequested: { kind: 'area', input: 'touch' } });
 		const opened = nextBrnPopoverState(closed.state, { type: 'open-input', open: true }, controlled);
 		expect(opened.state).toMatchObject({ kind: 'open', owner: { kind: 'area', input: 'touch' } });
+	});
+});
+
+describe('a recorded request that no longer holds', () => {
+	const T2 = toBrnTriggerId('t2');
+	const askedWhileClosed = run(controlled, [press]).state;
+	const askedWhileClosing = run(controlled, [
+		{ type: 'open-input', open: true },
+		{ type: 'escape-key' },
+		{ type: 'open-input', open: false },
+		press,
+	]).state;
+
+	describe.each([
+		['closed', askedWhileClosed],
+		['closing', askedWhileClosing],
+	] as const)('while %s', (kind, asked) => {
+		const after = (event: BrnPopoverEvent) => nextBrnPopoverState(asked, event, controlled).state;
+
+		it('is recorded for the pressed trigger', () => {
+			expect(asked).toMatchObject({ kind, openRequested: { kind: 'trigger', trigger: T1 } });
+		});
+
+		it('is dropped by close(), so a later [open]=true opens without that trigger', () => {
+			const closed = after({ type: 'program-close' });
+			expect(closed).toMatchObject({ kind, openRequested: null });
+			const opened = nextBrnPopoverState(closed, { type: 'open-input', open: true }, controlled).state;
+			expect(opened).toMatchObject({ kind: 'open', owner: { kind: 'program', trigger: null } });
+		});
+
+		it('is dropped when the parent answers no', () => {
+			expect(after({ type: 'open-input', open: false })).toMatchObject({ kind, openRequested: null });
+		});
+
+		it('is dropped when its trigger is removed, disabled or recycled for another row', () => {
+			expect(after({ type: 'trigger-removed', trigger: T1 })).toMatchObject({ openRequested: null });
+			expect(after({ type: 'trigger-disabled', trigger: T1 })).toMatchObject({ openRequested: null });
+			expect(after({ type: 'trigger-recycled', trigger: T1, kept: false })).toMatchObject({ openRequested: null });
+		});
+
+		it('stays when another trigger goes, or its own element is kept for the same row', () => {
+			expect(after({ type: 'trigger-removed', trigger: T2 })).toMatchObject({ openRequested: { trigger: T1 } });
+			expect(after({ type: 'trigger-disabled', trigger: T2 })).toMatchObject({ openRequested: { trigger: T1 } });
+			expect(after({ type: 'trigger-recycled', trigger: T1, kept: true })).toMatchObject({
+				openRequested: { trigger: T1 },
+			});
+		});
+
+		it('follows its trigger when the trigger is renamed', () => {
+			const renamed = after({ type: 'trigger-renamed', from: T1, to: T2 });
+			expect(renamed).toMatchObject({ kind, openRequested: { kind: 'trigger', trigger: T2 } });
+		});
+	});
+});
+
+describe('a popover created open', () => {
+	const created = run(plain, [{ type: 'created-open' }]).state;
+
+	it('records the open and opens once its parts have settled, on the trigger it is given', () => {
+		expect(created).toMatchObject({ kind: 'closed', openRequested: { kind: 'program', trigger: null } });
+		const step = nextBrnPopoverState(created, { type: 'parts-settled', trigger: T1 }, plain);
+		expect(step.state).toMatchObject({ kind: 'open', owner: { kind: 'program', trigger: T1 } });
+		expect(step.request).toBeNull();
+		expect(step.commands[0]).toEqual({ type: 'mount-view' });
+	});
+
+	it('stays closed when the parent sets open to false, or close() runs, before the parts settle [root-2]', () => {
+		const settled = { type: 'parts-settled', trigger: T1 } as const;
+		for (const event of [{ type: 'open-input', open: false }, { type: 'program-close' }] as const) {
+			const { state, steps } = run(plain, [event, settled], created);
+			expect(state).toMatchObject({ kind: 'closed', openRequested: null });
+			expect(steps[1]).toMatchObject({ commands: [], request: null });
+		}
+	});
+
+	it('does nothing on parts-settled when no open was recorded', () => {
+		expect(run(plain, [{ type: 'parts-settled', trigger: T1 }]).steps[0]).toMatchObject({ commands: [] });
 	});
 });

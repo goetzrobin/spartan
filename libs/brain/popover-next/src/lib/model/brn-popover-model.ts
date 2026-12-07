@@ -166,6 +166,8 @@ export type BrnPopoverEvent =
 	| { type: 'unmount' }
 	| { type: 'content-removed' }
 	| { type: 'content-replaced' }
+	| { type: 'created-open' }
+	| { type: 'parts-settled'; trigger: BrnTriggerId | null }
 	| { type: 'destroyed' };
 
 export type BrnFocusTarget =

@@ -106,8 +106,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	);
 	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, brnDefaultContext(false)));
 	private _settled = false;
-	private _initialTrigger: string | undefined = undefined;
-	private _initialOpen = false;
 	public readonly behavior = new BrnPopoverBehaviors();
 
 	private readonly _settings = brnSettingSignals(this._config, this._layers, {
@@ -219,16 +217,11 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._handle.update((own) => this.handle() ?? own);
 		this._detach = this._handle().attach(this);
 		brnCheckPopoverInputs(undefined, this.open(), this.defaultOpen());
-		this._initialOpen = this.open() === true || (this.defaultOpen() && this.behavior.opensByDefault());
-		if (this._initialOpen) {
-			queueMicrotask(() => {
-				this._zone.run(() => {
-					if (!this._initialOpen) return;
-					this._initialTrigger = this.defaultTriggerId();
-					this.send({ type: 'open-input', open: true });
-					this._initialTrigger = undefined;
-				});
-			});
+		if (this.open() === true) {
+			this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
+		} else if (this.defaultOpen() && this.behavior.opensByDefault()) {
+			this.send({ type: 'created-open' });
+			this._runner.defer(() => ({ type: 'parts-settled', trigger: this._initialTrigger() }));
 		}
 	}
 
@@ -240,9 +233,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	send(event: BrnPopoverEvent): void {
-		if (event.type === 'program-close' || event.type === 'destroyed' || event.type === 'open-input') {
-			this._initialOpen = false;
-		}
 		const before = this._state();
 		const step = brnStepTaken(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()));
 		if (step === null) return;
@@ -279,7 +269,12 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	}
 
 	private _controlledTrigger(): BrnTriggerId | null {
-		const id = this.triggerId() ?? this._initialTrigger ?? this.parts.soleTrigger();
+		const id = this.triggerId() ?? this.parts.soleTrigger();
+		return id === undefined ? null : toBrnTriggerId(id);
+	}
+
+	private _initialTrigger(): BrnTriggerId | null {
+		const id = this.triggerId() ?? this.defaultTriggerId() ?? this.parts.soleTrigger();
 		return id === undefined ? null : toBrnTriggerId(id);
 	}
 }

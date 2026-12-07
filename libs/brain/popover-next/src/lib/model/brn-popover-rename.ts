@@ -7,6 +7,7 @@ import type {
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
+import { brnWithoutRequestFrom } from './brn-popover-owner';
 import { ownerTrigger, programOwner, requestClose, unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -32,6 +33,10 @@ function renameOwner(owner: BrnPopoverOwner, from: BrnTriggerId, to: BrnTriggerI
 			return owner;
 		}
 	}
+}
+
+function renameRequest(owner: BrnPopoverOwner | null, from: BrnTriggerId, to: BrnTriggerId): BrnPopoverOwner | null {
+	return owner === null ? null : renameOwner(owner, from, to);
 }
 
 function renamePending(pending: BrnPendingOpen | null, from: BrnTriggerId, to: BrnTriggerId): BrnPendingOpen | null {
@@ -71,6 +76,7 @@ export function brnRenameTrigger(
 		case 'closed': {
 			return unchanged({
 				...state,
+				openRequested: renameRequest(state.openRequested, from, to),
 				lastTrigger: renamed(state.lastTrigger, from, to),
 				pendingOpen: renamePending(state.pendingOpen, from, to),
 			});
@@ -89,6 +95,7 @@ export function brnRenameTrigger(
 			return unchanged({
 				...state,
 				owner: renameOwner(state.owner, from, to),
+				openRequested: renameRequest(state.openRequested, from, to),
 				pendingOpen: renamePending(state.pendingOpen, from, to),
 			});
 		}
@@ -105,6 +112,9 @@ export function brnRecycleTrigger(
 	kept: boolean,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
+	if (state.kind === 'closed' || state.kind === 'closing') {
+		return unchanged(kept ? state : brnWithoutRequestFrom(state, trigger));
+	}
 	if (state.kind !== 'open' || ownerTrigger(state.owner) !== trigger) return unchanged(state);
 	if (context.triggerRenamed === 'close') return requestClose(state, 'none', 'final', context);
 	return unchanged(kept ? state : { ...state, owner: programOwner(null, null, trigger) });

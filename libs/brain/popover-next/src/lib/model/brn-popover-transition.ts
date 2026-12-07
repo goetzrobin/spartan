@@ -228,6 +228,8 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnTeardown(state);
 		}
 		case 'area-press':
+		case 'created-open':
+		case 'parts-settled':
 		case 'hover-move':
 		case 'hold':
 		case 'exit-finished':
