@@ -36,6 +36,15 @@
 			"by": "agent",
 			"note": "As in Base UI's NavigationMenu.Icon part: the app places the icon.",
 			"step": "Add the chevron inside the trigger with hlmNavigationMenuTriggerIcon."
+		},
+		{
+			"id": "arrow-down-hover-open",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "ArrowDown on the trigger of a menu that hover opened moves focus into the panel",
+			"to": "focus stays on the trigger; the arrow keys move between items",
+			"by": "notice",
+			"note": "As in Base UI, where the arrow keys only change which item is open and do not move focus into the content. Tab moves into the panel."
 		}
 	]
 }

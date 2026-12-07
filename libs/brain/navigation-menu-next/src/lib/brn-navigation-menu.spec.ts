@@ -42,7 +42,7 @@ import { find, focused, get, settle } from './brn-navigation-menu-testing';
 					</ng-template>
 				</li>
 				<li brnNavigationMenuItem value="docs">
-					<button brnNavigationMenuTrigger data-testid="docs">Docs</button>
+					<button brnNavigationMenuTrigger data-testid="docs" [disabled]="docsDisabled()">Docs</button>
 					<ng-template brnNavigationMenuContent>
 						<ul data-testid="docs-content" style="margin: 0; padding: 8px; width: 260px">
 							<li><a brnNavigationMenuLink href="#guide" data-testid="guide">Guide</a></li>
@@ -72,6 +72,7 @@ class Host {
 	public readonly closeDelay = signal(50);
 	public readonly keepMounted = signal(false);
 	public readonly productsDisabled = signal(false);
+	public readonly docsDisabled = signal(false);
 	public readonly aboutActive = signal(false);
 	public readonly dir = signal<'ltr' | 'rtl' | null>(null);
 	public readonly values: unknown[] = [];
@@ -122,6 +123,16 @@ describe('BrnNavigationMenu', () => {
 	async function focus(id: string): Promise<void> {
 		get(id).focus();
 		await settle(fixture);
+	}
+
+	async function escapeHandled(): Promise<boolean> {
+		const seen: KeyboardEvent[] = [];
+		const record = (event: KeyboardEvent) => seen.push(event);
+		window.addEventListener('keydown', record);
+		await press('{Escape}');
+		window.removeEventListener('keydown', record);
+		expect(seen.length).toBe(1);
+		return seen[0].defaultPrevented;
 	}
 
 	describe('semantics', () => {
@@ -385,6 +396,49 @@ describe('BrnNavigationMenu', () => {
 			expect(focused()).toBe('docs');
 		});
 
+		it('Escape on the open trigger closes the menu and marks the event handled [old-nav-6]', async () => {
+			await click('products');
+			await focus('products');
+			expect(await escapeHandled()).toBe(true);
+			expect(find('popup')).toBeNull();
+			expect(get('products').getAttribute('aria-expanded')).toBe('false');
+		});
+
+		it('Escape on another trigger closes the open item and marks the event handled [old-nav-7]', async () => {
+			await click('products');
+			await focus('docs');
+			expect(find('popup')).not.toBeNull();
+			expect(await escapeHandled()).toBe(true);
+			expect(find('popup')).toBeNull();
+			expect(get('products').getAttribute('aria-expanded')).toBe('false');
+		});
+
+		it('Escape while the menu is closed is left to outer handlers [old-nav-8]', async () => {
+			await focus('products');
+			expect(await escapeHandled()).toBe(false);
+			expect(focused()).toBe('products');
+		});
+
+		it('Escape after a hover open closes it and returns focus from the content to the trigger [old-nav-28]', async () => {
+			await hover('products');
+			await focus('one');
+			await press('{Escape}');
+			expect(find('popup')).toBeNull();
+			expect(focused()).toBe('products');
+		});
+
+		it('in a vertical menu ArrowRight on the open trigger moves focus to the first link [old-nav-11, old-nav-13]', async () => {
+			host.orientation.set('vertical');
+			await settle(fixture);
+			await click('products');
+			await focus('products');
+			await press('{ArrowRight}');
+			expect(focused()).toBe('one');
+			await press('{Escape}');
+			await press('{ArrowRight}');
+			expect(focused()).toBe('one');
+		});
+
 		it('in a vertical menu ArrowDown moves and ArrowRight opens [ngnav-22, ngnav-23]', async () => {
 			host.orientation.set('vertical');
 			await settle(fixture);
@@ -429,6 +483,16 @@ describe('BrnNavigationMenu', () => {
 			await press('{Tab}');
 			expect(find('popup')).toBeNull();
 			expect(focused()).toBe('docs');
+		});
+
+		it('Tab past the end of the content skips a disabled next trigger [old-nav-18]', async () => {
+			host.docsDisabled.set(true);
+			await settle(fixture);
+			await click('products');
+			await focus('two');
+			await press('{Tab}');
+			expect(find('popup')).toBeNull();
+			expect(focused()).toBe('about');
 		});
 
 		it('Shift+Tab from the first link returns to the trigger and closes the menu [nav-74, old-nav-16, old-nav-27]', async () => {

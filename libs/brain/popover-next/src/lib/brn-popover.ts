@@ -34,7 +34,7 @@ import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } 
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
-import { brnTakeDecision } from './model/brn-popover-decision';
+import { type BrnPopoverDecision, brnTakeDecision } from './model/brn-popover-decision';
 import {
 	brnClosesOnScroll,
 	brnPopoverActiveTrigger,
@@ -173,11 +173,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			this._positioning.stop();
 		},
 		closesOnScroll: () => brnClosesOnScroll(this._settings.scrollBehavior()),
-		emit: (event) => {
-			this._zone.run(() => {
-				this.send(event);
-			});
-		},
+		emit: (event) => this._zone.run(() => this.send(event)),
 		completeChange: (open) => {
 			this.openChangeComplete.emit(open);
 		},
@@ -240,7 +236,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this.hover.stop();
 	}
 
-	send(event: BrnPopoverEvent): void {
+	send(event: BrnPopoverEvent): BrnPopoverDecision {
 		const before = this._state();
 		const decision = brnStepDecided(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()));
 		brnTakeDecision(decision, {
@@ -259,6 +255,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 				brnWatchAnimations(this._animationHost, before, state);
 			},
 		});
+		return decision;
 	}
 
 	addLayer(layer: BrnPopoverLayer, from: HTMLElement | Comment): void {
