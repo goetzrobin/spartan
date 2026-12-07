@@ -600,16 +600,24 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
 
 ### showOnOverflow
 
-39. `ngtt-39` **should not show tooltip when showOnOverflow is true and element is not overflowing** (browser; missing feature)
-40. `ngtt-40` **should show tooltip when showOnOverflow is true and element is overflowing** (browser; missing feature)
-41. `ngtt-41` **should not show tooltip when showOnOverflow is true, not overflowing, and triggered via focus** (browser; missing feature)
-42. `ngtt-42` **should show tooltip when showOnOverflow is true, overflowing, and triggered via focus** (browser; missing feature)
-43. `ngtt-43` **should not show the tooltip via show() when showOnOverflow is true and the element is not overflowing** (browser; missing feature)
-44. `ngtt-44` **should show the tooltip via show() when showOnOverflow is true and the element is overflowing** (browser; missing feature)
-45. `ngtt-45` **should re-evaluate overflow on every show attempt instead of relying on a stale measurement** (browser; missing feature)
-46. `ngtt-46` **should report the measurement taken at the last show attempt** (browser; missing feature)
-47. `ngtt-47` **should stay false while showOnOverflow is disabled, even when overflowing** (browser; missing feature)
-    All nine: No `showOnOverflow`.
+39. `ngtt-39` **should not show tooltip when showOnOverflow is true and element is not overflowing** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "stays closed on hover while the text fits".
+40. `ngtt-40` **should show tooltip when showOnOverflow is true and element is overflowing** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "opens on hover while the text overflows".
+41. `ngtt-41` **should not show tooltip when showOnOverflow is true, not overflowing, and triggered via focus** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "stays closed on keyboard focus while the text fits".
+42. `ngtt-42` **should show tooltip when showOnOverflow is true, overflowing, and triggered via focus** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "opens on keyboard focus while the text overflows".
+43. `ngtt-43` **should not show the tooltip via show() when showOnOverflow is true and the element is not overflowing** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "stays closed when code calls show() on the trigger while the text fits".
+44. `ngtt-44` **should show the tooltip via show() when showOnOverflow is true and the element is overflowing** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "opens when code calls show() on the trigger while the text overflows".
+45. `ngtt-45` **should re-evaluate overflow on every show attempt instead of relying on a stale measurement** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "measures again at every attempt, though the box keeps its size".
+46. `ngtt-46` **should report the measurement taken at the last show attempt** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "reports the measurement of the last attempt in hasOverflow".
+47. `ngtt-47` **should stay false while showOnOverflow is disabled, even when overflowing** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "never measures, and reports no overflow, while showOnOverflow is off".
 
 ### cooldown
 
@@ -619,9 +627,9 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
 ### container
 
 49. `ngtt-49` **should attach the tooltip to a custom container when provided** (browser; missing feature)
-    No container option; the tooltip is always appended to `<body>`.
+    No container option; the tooltip is always appended to `<body>`. Needs an engine change: a container input on `BrnPopoverPortal` (`brn-popover-portal.ts` appends the view to `document.body` in `mount`).
 50. `ngtt-50` **should render tooltip into updated container when [ngpTooltipTriggerContainer] changes between opens** (browser; missing feature)
-    No container option.
+    As `ngtt-49`, read at each mount.
 
 ### offset / flip / shift config
 
@@ -745,10 +753,10 @@ One button is a tooltip trigger and also opens a dialog, a popover or a menu. Wh
 
 ## tooltip-overflow-scale.test.ts
 
-1. `ngtt-93` **should not force a layout read per trigger while rendering** (browser; missing feature)
-   No `showOnOverflow`.
-2. `ngtt-94` **should not construct a ResizeObserver or MutationObserver while rendering** (browser; missing feature)
-   No `showOnOverflow`.
+1. `ngtt-93` **should not force a layout read per trigger while rendering** (browser; covered)
+   brain (`brn-tooltip-overflow.spec.ts`): "reads no layout while it renders two hundred triggers".
+2. `ngtt-94` **should not construct a ResizeObserver or MutationObserver while rendering** (browser; covered)
+   brain (`brn-tooltip-overflow.spec.ts`): "creates no ResizeObserver or MutationObserver while it renders two hundred triggers".
 
 ## tooltip-wrapper.test.ts
 
