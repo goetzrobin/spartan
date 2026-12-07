@@ -1,13 +1,12 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
+import { type BrnPopoverDecision, brnPopoverDecision } from './model/brn-popover-decision';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
-	BrnPopoverRefusal,
-	BrnPopoverState,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
 	BrnTriggerPress,
@@ -136,35 +135,9 @@ function brnRequestAllowed(details: OutputEmitterRef<BrnPopoverChangeDetails>, r
 	return !cancelled;
 }
 
-export type BrnPopoverDecision =
-	| { readonly kind: 'no-request'; readonly state: BrnPopoverState; readonly commands: readonly BrnPopoverCommand[] }
-	| {
-			readonly kind: 'granted';
-			readonly change: BrnPopoverChange;
-			readonly state: BrnPopoverState;
-			readonly commands: readonly BrnPopoverCommand[];
-	  }
-	| { readonly kind: 'refused'; readonly requested: BrnPopoverChange; readonly refusal: BrnPopoverRefusal };
-
 export function brnStepDecided(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	step: BrnPopoverStep,
 ): BrnPopoverDecision {
-	if (step.request === null) return { kind: 'no-request', state: step.state, commands: step.commands };
-	if (brnRequestAllowed(details, step.request)) {
-		return { kind: 'granted', change: step.request, state: step.state, commands: step.commands };
-	}
-	return { kind: 'refused', requested: step.request, refusal: step.refused };
-}
-
-export function brnDecisionTaken(decision: BrnPopoverDecision): BrnPopoverRefusal {
-	switch (decision.kind) {
-		case 'no-request':
-		case 'granted': {
-			return { kind: 'step', state: decision.state, commands: decision.commands };
-		}
-		case 'refused': {
-			return decision.refusal;
-		}
-	}
+	return brnPopoverDecision(step, (request) => brnRequestAllowed(details, request));
 }

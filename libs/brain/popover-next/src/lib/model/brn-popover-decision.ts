@@ -1,0 +1,69 @@
+import type {
+	BrnPopoverChange,
+	BrnPopoverCommand,
+	BrnPopoverRefusal,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
+
+export type BrnPopoverDecision =
+	| { readonly kind: 'no-request'; readonly state: BrnPopoverState; readonly commands: readonly BrnPopoverCommand[] }
+	| {
+			readonly kind: 'granted';
+			readonly change: BrnPopoverChange;
+			readonly state: BrnPopoverState;
+			readonly commands: readonly BrnPopoverCommand[];
+	  }
+	| { readonly kind: 'refused'; readonly requested: BrnPopoverChange; readonly refusal: BrnPopoverRefusal };
+
+export function brnPopoverDecision(
+	step: BrnPopoverStep,
+	allowed: (request: BrnPopoverChange) => boolean,
+): BrnPopoverDecision {
+	if (step.request === null) return { kind: 'no-request', state: step.state, commands: step.commands };
+	if (allowed(step.request)) {
+		return { kind: 'granted', change: step.request, state: step.state, commands: step.commands };
+	}
+	return { kind: 'refused', requested: step.request, refusal: step.refused };
+}
+
+export interface BrnDecisionSteps {
+	take(state: BrnPopoverState, commands: readonly BrnPopoverCommand[]): void;
+	keep(): void;
+	emit(open: boolean): void;
+	settle(state: BrnPopoverState): void;
+}
+
+export function brnTakeDecision(decision: BrnPopoverDecision, steps: BrnDecisionSteps): void {
+	switch (decision.kind) {
+		case 'no-request': {
+			steps.take(decision.state, decision.commands);
+			steps.settle(decision.state);
+			return;
+		}
+		case 'granted': {
+			steps.take(decision.state, decision.commands);
+			steps.emit(decision.change.open);
+			steps.settle(decision.state);
+			return;
+		}
+		case 'refused': {
+			brnTakeRefusal(decision.refusal, steps);
+			return;
+		}
+	}
+}
+
+function brnTakeRefusal(refusal: BrnPopoverRefusal, steps: BrnDecisionSteps): void {
+	switch (refusal.kind) {
+		case 'unchanged': {
+			steps.keep();
+			return;
+		}
+		case 'step': {
+			steps.take(refusal.state, refusal.commands);
+			steps.settle(refusal.state);
+			return;
+		}
+	}
+}

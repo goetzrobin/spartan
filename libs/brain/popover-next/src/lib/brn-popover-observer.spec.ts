@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnPopoverImports, provideBrnPopoverObserver, type BrnPopoverTransition } from '../index';
 
@@ -119,6 +119,26 @@ describe('BrnPopover observer', () => {
 		const closed = seen.findIndex((transition) => transition.event === 'program-close');
 		expect(opened).toBeGreaterThanOrEqual(0);
 		expect(closed).toBeGreaterThan(opened);
+	});
+
+	it('hands an error the observer throws to the ErrorHandler and still takes the step', async () => {
+		const handled: unknown[] = [];
+		TestBed.configureTestingModule({
+			providers: [
+				provideBrnPopoverObserver(() => () => {
+					throw new Error('observer failed');
+				}),
+				{ provide: ErrorHandler, useValue: { handleError: (error: unknown) => handled.push(error) } },
+			],
+		});
+		const fixture = TestBed.createComponent(ObservedHost);
+		await fixture.whenStable();
+
+		press(document.getElementById('trigger') as HTMLElement);
+		await fixture.whenStable();
+
+		expect(document.querySelector('[data-testid="content"]')).not.toBeNull();
+		expect(handled.length).toBeGreaterThan(0);
 	});
 
 	it('reports nothing when the factory returns null', async () => {

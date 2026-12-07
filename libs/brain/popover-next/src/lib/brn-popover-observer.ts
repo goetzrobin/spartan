@@ -1,5 +1,5 @@
-import { InjectionToken, type Provider, inject } from '@angular/core';
-import type { BrnPopoverDecision } from './brn-popover-behavior';
+import { ErrorHandler, InjectionToken, type Provider, inject } from '@angular/core';
+import type { BrnPopoverDecision } from './model/brn-popover-decision';
 import type { BrnPopoverChange, BrnPopoverEvent, BrnPopoverRefusal, BrnPopoverState } from './model/brn-popover-model';
 
 export type BrnPopoverOutcome =
@@ -25,8 +25,34 @@ export function provideBrnPopoverObserver(observer: () => BrnPopoverObserver | n
 	return { provide: BRN_POPOVER_OBSERVER, useFactory: observer };
 }
 
-export function injectBrnPopoverObserver(): BrnPopoverObserver | null {
-	return inject(BRN_POPOVER_OBSERVER);
+export class BrnPopoverReporter {
+	constructor(
+		private readonly _observer: BrnPopoverObserver | null,
+		private readonly _errors: ErrorHandler,
+	) {}
+
+	public report(
+		popover: HTMLElement,
+		event: BrnPopoverEvent,
+		before: BrnPopoverState,
+		after: BrnPopoverState,
+		decision: BrnPopoverDecision,
+	): void {
+		const observer = this._observer;
+		if (observer === null) return;
+		const transition = brnPopoverTransition(popover, event, before, after, decision);
+		queueMicrotask(() => {
+			try {
+				observer(transition);
+			} catch (error) {
+				this._errors.handleError(error);
+			}
+		});
+	}
+}
+
+export function injectBrnPopoverReporter(): BrnPopoverReporter {
+	return new BrnPopoverReporter(inject(BRN_POPOVER_OBSERVER), inject(ErrorHandler));
 }
 
 export function brnPopoverTransition(
