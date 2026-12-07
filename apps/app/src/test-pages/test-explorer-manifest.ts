@@ -152,7 +152,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/accordion.stories.ts',
 			group: 'other',
 			docs: '/components/accordion',
-			parity: null,
+			parity: 'accordion',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'multiple', name: 'Multiple', args: [] },
@@ -210,7 +210,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/autocomplete.stories.ts',
 			group: 'other',
 			docs: '/components/autocomplete',
-			parity: null,
+			parity: 'autocomplete',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'async', name: 'Async', args: [] },
@@ -229,7 +229,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/avatar.stories.ts',
 			group: 'other',
 			docs: '/components/avatar',
-			parity: null,
+			parity: 'avatar',
 			stories: [{ id: 'default', name: 'Default', args: [] }],
 		},
 		{
@@ -306,7 +306,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/calendar.stories.ts',
 			group: 'other',
 			docs: '/components/calendar',
-			parity: null,
+			parity: 'date-picker',
 			stories: [
 				{ id: 'default', name: 'Default', args: ['date', 'min', 'max'] },
 				{ id: 'range-multiple-months', name: 'Range Multiple Months', args: [] },
@@ -330,7 +330,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/carousel.stories.ts',
 			group: 'other',
 			docs: '/components/carousel',
-			parity: null,
+			parity: 'carousel',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'sizes', name: 'Sizes', args: [] },
@@ -345,7 +345,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/checkbox.stories.ts',
 			group: 'other',
 			docs: '/components/checkbox',
-			parity: null,
+			parity: 'checkbox',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'inside-label', name: 'Inside Label', args: [] },
@@ -381,7 +381,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/collapsible.stories.ts',
 			group: 'other',
 			docs: '/components/collapsible',
-			parity: null,
+			parity: 'collapsible',
 			stories: [{ id: 'default', name: 'Default', args: ['disabled'] }],
 		},
 		{
@@ -390,7 +390,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/combobox.stories.ts',
 			group: 'other',
 			docs: '/components/combobox',
-			parity: null,
+			parity: 'combobox',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'popup', name: 'Popup', args: [] },
@@ -406,7 +406,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/command.stories.ts',
 			group: 'other',
 			docs: '/components/command',
-			parity: null,
+			parity: 'command',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'dialog', name: 'Dialog', args: [] },
@@ -430,7 +430,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/date-picker.stories.ts',
 			group: 'other',
 			docs: '/components/date-picker',
-			parity: null,
+			parity: 'date-picker',
 			stories: [
 				{ id: 'default', name: 'Default', args: ['captionLayout', 'minDate', 'maxDate'] },
 				{ id: 'input', name: 'Input', args: ['captionLayout', 'minDate', 'maxDate'] },
@@ -530,7 +530,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/field.stories.ts',
 			group: 'other',
 			docs: '/components/field',
-			parity: null,
+			parity: 'field',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'with-input', name: 'With Input', args: [] },
@@ -562,7 +562,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/input.stories.ts',
 			group: 'other',
 			docs: '/components/input',
-			parity: null,
+			parity: 'input',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'file', name: 'File', args: [] },
@@ -588,7 +588,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/input-otp.stories.ts',
 			group: 'other',
 			docs: '/components/input-otp',
-			parity: null,
+			parity: 'input-otp',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'masked', name: 'Masked', args: [] },
@@ -744,7 +744,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/progress.stories.ts',
 			group: 'other',
 			docs: '/components/progress',
-			parity: null,
+			parity: 'progress',
 			stories: [
 				{ id: 'loading-not-started', name: 'Loading Not Started', args: ['value'] },
 				{ id: 'loading-started', name: 'Loading Started', args: ['value'] },
@@ -771,7 +771,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/radio-group.stories.ts',
 			group: 'other',
 			docs: '/components/radio-group',
-			parity: null,
+			parity: 'radio-group',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'label-for', name: 'Label For', args: [] },
@@ -785,7 +785,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/resizable.stories.ts',
 			group: 'other',
 			docs: '/components/resizable',
-			parity: null,
+			parity: 'resizable',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'dynamic-panels', name: 'Dynamic Panels', args: [] },
@@ -809,7 +809,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/select.stories.ts',
 			group: 'other',
 			docs: '/components/select',
-			parity: null,
+			parity: 'select',
 			stories: [
 				{ id: 'default', name: 'Default', args: ['disabled', 'value', 'placeholder'] },
 				{ id: 'multiple', name: 'Multiple', args: ['disabled', 'value', 'placeholder'] },
@@ -861,7 +861,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/separator.stories.ts',
 			group: 'other',
 			docs: '/components/separator',
-			parity: null,
+			parity: 'separator',
 			stories: [{ id: 'default', name: 'Default', args: ['orientation', 'decorative'] }],
 		},
 		{
@@ -900,7 +900,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/slider.stories.ts',
 			group: 'other',
 			docs: '/components/slider',
-			parity: null,
+			parity: 'slider',
 			stories: [
 				{
 					id: 'default',
@@ -1252,7 +1252,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/sonner.stories.ts',
 			group: 'other',
 			docs: '/components/sonner',
-			parity: null,
+			parity: 'sonner',
 			stories: [{ id: 'default', name: 'Default', args: [] }],
 		},
 		{
@@ -1270,7 +1270,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/switch.stories.ts',
 			group: 'other',
 			docs: '/components/switch',
-			parity: null,
+			parity: 'switch',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'inside-label', name: 'Inside Label', args: [] },
@@ -1296,7 +1296,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/tabs.stories.ts',
 			group: 'other',
 			docs: '/components/tabs',
-			parity: null,
+			parity: 'tabs',
 			stories: [
 				{ id: 'default', name: 'Default', args: ['activationMode', 'disabled'] },
 				{ id: 'vertical', name: 'Vertical', args: ['activationMode'] },
@@ -1328,7 +1328,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/toggle.stories.ts',
 			group: 'other',
 			docs: '/components/toggle',
-			parity: null,
+			parity: 'toggle',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'with-text', name: 'With Text', args: [] },
@@ -1340,7 +1340,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/toggle-group.stories.ts',
 			group: 'other',
 			docs: '/components/toggle-group',
-			parity: null,
+			parity: 'toggle-group',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'outline', name: 'Outline', args: [] },
