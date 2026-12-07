@@ -241,7 +241,7 @@ Where we differ from both on purpose:
 55. `nav-72` **returns focus to the trigger when no viewport focus guard is rendered** (browser; gap)
     Missing: no test tabs out of a popup that has no viewport.
 56. `nav-73` **returns to the last submenu item when shift+tabbing after tabbing out of it** (browser; missing feature)
-    Nested menus work, but tabbing through inline nested content relies on the popover focus guards, which only know positioned content; registering inline content needs a popover-next change.
+    Tab from the content onto the next top-level trigger closes the menu: the popover engine closes on focus leaving trigger and content, while Base UI keeps it open until focus leaves the whole menu. That needs a popover-next change.
 57. `nav-74` **closes the menu when tabbing back out** (browser; covered)
     brain: "Shift+Tab from the first link returns to the trigger and closes the menu".
 
@@ -333,11 +333,11 @@ Where we differ from both on purpose:
 95. `nav-112` **does not collapse auto-sized popup to zero on close if measurement temporarily returns 0** (browser; missing feature)
     The popup takes the size of its content. There are no popup or positioner size variables and no size transition.
 96. `nav-113` **tabs from the last link of the last nested panel to the next top-level trigger** (browser; missing feature)
-    Nested menus work, but tabbing through inline nested content relies on the popover focus guards, which only know positioned content; registering inline content needs a popover-next change.
-97. `nav-114` **tabs between nested triggers and links without opening inactive panels** (browser; missing feature)
-    Nested menus work, but tabbing through inline nested content relies on the popover focus guards, which only know positioned content; registering inline content needs a popover-next change.
-98. `nav-115` **returns to the last inline submenu item when shift+tabbing after leaving it** (browser; missing feature)
-    Nested menus work, but tabbing through inline nested content relies on the popover focus guards, which only know positioned content; registering inline content needs a popover-next change.
+    Tab from the content onto the next top-level trigger closes the menu: the popover engine closes on focus leaving trigger and content, while Base UI keeps it open until focus leaves the whole menu. That needs a popover-next change.
+97. `nav-114` **tabs between nested triggers and links without opening inactive panels** (browser; covered)
+    nested: "tabs between nested triggers and links without opening inactive panels".
+98. `nav-115` **returns to the last inline submenu item when shift+tabbing after leaving it** (browser; covered)
+    nested: "returns to the last link of the open nested panel when shift+tabbing after leaving it".
 
 ## NavigationMenuRoot.webkit.test.tsx
 

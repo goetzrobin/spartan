@@ -207,6 +207,66 @@ class DeepHost {
 	public readonly values: unknown[] = [];
 }
 
+@Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<nav brnNavigationMenu [style]="_rootStyle">
+			<ul brnNavigationMenuList [style]="_listStyle">
+				<li brnNavigationMenuItem value="item-1">
+					<button brnNavigationMenuTrigger data-testid="trigger-product">Product</button>
+					<ng-template brnNavigationMenuContent>
+						<div style="padding: 8px; width: 320px">
+							<div brnNavigationMenu orientation="vertical" defaultValue="developers">
+								<ul brnNavigationMenuList style="list-style: none; margin: 0; padding: 0">
+									<li brnNavigationMenuItem value="developers">
+										<button brnNavigationMenuTrigger data-testid="nested-trigger-developers">Developers</button>
+										<ng-template brnNavigationMenuContent>
+											<a brnNavigationMenuLink href="#get-started" data-testid="nested-link-get-started">Get started</a>
+											<a brnNavigationMenuLink href="#composition" data-testid="nested-link-composition">Composition</a>
+										</ng-template>
+									</li>
+									<li brnNavigationMenuItem value="design-systems">
+										<button brnNavigationMenuTrigger data-testid="nested-trigger-design-systems">Design Systems</button>
+										<ng-template brnNavigationMenuContent>
+											<div data-testid="nested-popup-design-systems">
+												<a brnNavigationMenuLink href="#styling">Styling</a>
+											</div>
+										</ng-template>
+									</li>
+									<li brnNavigationMenuItem value="engineering-leads">
+										<button brnNavigationMenuTrigger data-testid="nested-trigger-engineering-leads">
+											Engineering Leads
+										</button>
+										<ng-template brnNavigationMenuContent>
+											<a brnNavigationMenuLink href="#releases" data-testid="nested-last-link">Releases</a>
+										</ng-template>
+									</li>
+								</ul>
+								<brn-navigation-menu-viewport />
+							</div>
+						</div>
+					</ng-template>
+				</li>
+				<li brnNavigationMenuItem value="item-2">
+					<button brnNavigationMenuTrigger data-testid="trigger-learn">Learn</button>
+					<ng-template brnNavigationMenuContent>
+						<a brnNavigationMenuLink href="#learn">Learn link</a>
+					</ng-template>
+				</li>
+			</ul>
+			<div *brnNavigationMenuPortal brnNavigationMenuPopup data-testid="popup-root" [style]="_popupStyle">
+				<brn-navigation-menu-viewport />
+			</div>
+		</nav>
+	`,
+})
+class TabFlowHost {
+	protected readonly _rootStyle = rootStyle;
+	protected readonly _listStyle = listStyle;
+	protected readonly _popupStyle = popupStyle;
+}
+
 function expanded(id: string): string | null {
 	return get(id).getAttribute('aria-expanded');
 }
@@ -495,5 +555,57 @@ describe('BrnNavigationMenu with three levels', () => {
 		expect(focused()).toBe('level3-trigger-1');
 		await press('{ArrowUp}');
 		expect(focused()).toBe('level2-link-1');
+	});
+});
+
+describe('BrnNavigationMenu tabbing through an inline nested menu', () => {
+	let fixture: ComponentFixture<TabFlowHost>;
+
+	beforeEach(() => {
+		fixture = TestBed.createComponent(TabFlowHost);
+	});
+
+	async function tab(shift = false): Promise<void> {
+		await userEvent.keyboard(shift ? '{Shift>}{Tab}{/Shift}' : '{Tab}');
+		await settle(fixture);
+	}
+
+	async function open(): Promise<void> {
+		await settle(fixture);
+		await userEvent.click(get('trigger-product'));
+		await settle(fixture);
+	}
+
+	it('tabs between nested triggers and links without opening inactive panels [nav-114]', async () => {
+		await open();
+		get('nested-trigger-developers').focus();
+		await tab();
+		expect(focused()).toBe('nested-link-get-started');
+		await tab(true);
+		expect(focused()).toBe('nested-trigger-developers');
+		await tab();
+		expect(focused()).toBe('nested-link-get-started');
+		await tab();
+		expect(focused()).toBe('nested-link-composition');
+		await tab();
+		expect(focused()).toBe('nested-trigger-design-systems');
+		expect(find('nested-popup-design-systems')).toBeNull();
+		await tab();
+		expect(focused()).toBe('nested-trigger-engineering-leads');
+	});
+
+	it('returns to the last link of the open nested panel when shift+tabbing after leaving it [nav-115]', async () => {
+		await open();
+		get('trigger-product').focus();
+		await tab();
+		expect(focused()).toBe('nested-trigger-developers');
+		await tab();
+		expect(focused()).toBe('nested-link-get-started');
+		await tab();
+		expect(focused()).toBe('nested-link-composition');
+		await tab();
+		expect(focused()).toBe('nested-trigger-design-systems');
+		await tab(true);
+		expect(focused()).toBe('nested-link-composition');
 	});
 });

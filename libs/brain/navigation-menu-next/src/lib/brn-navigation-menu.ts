@@ -95,6 +95,8 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	private readonly _reported = signal(initialBrnNavigationMenuValue());
 	private readonly _stops = signal<readonly BrnNavigationMenuStop[]>([]);
 	public readonly stops = this._stops.asReadonly();
+	private readonly _inlineViewport = signal<HTMLElement | null>(null);
+	public readonly inlineViewport = this._inlineViewport.asReadonly();
 
 	public readonly active = computed(() => {
 		const state = this.popover.api.state();
@@ -145,6 +147,20 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		return () => {
 			this._stops.update((stops) => stops.filter((other) => other !== stop));
 		};
+	}
+
+	public attachInlineViewport(element: HTMLElement): () => void {
+		this._inlineViewport.set(element);
+		return () => {
+			this._inlineViewport.update((current) => (current === element ? null : current));
+		};
+	}
+
+	public tabStopsWithin(element: HTMLElement): BrnNavigationMenuStop[] {
+		return this.root()
+			.stops()
+			.filter((stop) => !stop.disabled() && element.contains(stop.element))
+			.sort((a, b) => (follows(a.element, b.element) ? -1 : 1));
 	}
 
 	public root(): BrnNavigationMenu {

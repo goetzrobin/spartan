@@ -72,7 +72,15 @@ export class BrnNavigationMenuViewport {
 	private readonly _inline = inject(BrnNavigationMenuPopup, { optional: true }) === null;
 	protected readonly _template = computed(() => this._menu.shown()?.template() ?? null);
 
+	constructor() {
+		if (this._inline) inject(DestroyRef).onDestroy(this._menu.attachInlineViewport(this._element));
+	}
+
 	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.key === 'Tab') {
+			this._tab(event);
+			return;
+		}
 		const stops = this._menu
 			.root()
 			.stops()
@@ -91,6 +99,24 @@ export class BrnNavigationMenuViewport {
 			true,
 		);
 		stops[index]?.element.focus();
+	}
+
+	private _tab(event: KeyboardEvent): void {
+		if (!this._inline) return;
+		const inside = this._menu.tabStopsWithin(this._element);
+		const edge = event.shiftKey ? inside[0] : inside.at(-1);
+		if (edge?.element !== event.target) return;
+		const active = this._menu.active()?.element;
+		if (active === undefined) return;
+		const triggers = this._menu
+			.tabStopsWithin(this._menu.popover.element)
+			.filter((stop) => !this._element.contains(stop.element));
+		const owner = triggers.findIndex((stop) => active.contains(stop.element));
+		const target = triggers[event.shiftKey ? owner : owner + 1];
+		if (owner === -1 || target === undefined) return;
+		event.preventDefault();
+		event.stopPropagation();
+		target.element.focus();
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {

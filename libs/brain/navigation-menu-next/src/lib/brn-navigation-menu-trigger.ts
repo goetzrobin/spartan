@@ -9,7 +9,7 @@ import {
 	input,
 } from '@angular/core';
 import { BrnPopoverIds, type BrnTriggerId, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
-import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
+import { BrnNavigationMenu, type BrnNavigationMenuStop, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuItem } from './brn-navigation-menu-item';
 import { brnNavigationMenuOpenKey } from './model/brn-navigation-menu-keys';
 
@@ -102,8 +102,9 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (this.disabled()) return;
-		if (this._menu.parent === null && event.key === 'Tab') {
-			this._tab(event);
+		if (event.key === 'Tab') {
+			if (this._menu.parent === null) this._tab(event);
+			else this._nestedTab(event);
 			return;
 		}
 		const rtl = getComputedStyle(this._element).direction === 'rtl';
@@ -128,6 +129,30 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		if (state.mode.kind === 'hovering') return;
 		event.preventDefault();
 		this._menu.popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
+	}
+
+	private _nestedTab(event: KeyboardEvent): void {
+		const viewport = this._menu.inlineViewport();
+		if (viewport === null) return;
+		const inside = this._menu.tabStopsWithin(viewport);
+		const forward = this._active() ? inside[0] : undefined;
+		const target = event.shiftKey ? this._afterActive(viewport, inside) : forward;
+		if (target === undefined) return;
+		event.preventDefault();
+		target.element.focus();
+	}
+
+	private _afterActive(
+		viewport: HTMLElement,
+		inside: readonly BrnNavigationMenuStop[],
+	): BrnNavigationMenuStop | undefined {
+		const active = this._menu.active()?.element;
+		if (active === undefined) return undefined;
+		const triggers = this._menu
+			.tabStopsWithin(this._menu.popover.element)
+			.filter((stop) => !viewport.contains(stop.element));
+		const previous = triggers[triggers.findIndex((stop) => stop.element === this._element) - 1];
+		return previous !== undefined && active.contains(previous.element) ? inside.at(-1) : undefined;
 	}
 
 	private _usable(): BrnTriggerId | null {
