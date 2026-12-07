@@ -52,5 +52,5 @@ export { brnMilliseconds } from './lib/brn-popover-inputs';
 export { provideBrnPopoverFamily } from './lib/brn-popover-parent';
 export { BRN_POPOVER_MODAL, BRN_POPOVER_SURFACE, type BrnPopoverSurface } from './lib/brn-popover-positioning';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
-export { brnPopoverInstant, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
+export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
 export { toBrnTriggerId, type BrnTriggerId } from './lib/model/brn-popover-model';

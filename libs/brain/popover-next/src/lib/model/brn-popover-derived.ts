@@ -84,6 +84,19 @@ function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null
 	}
 }
 
+export function brnPopoverPresent(state: BrnPopoverState): boolean {
+	switch (state.kind) {
+		case 'open':
+		case 'closing': {
+			return true;
+		}
+		case 'closed':
+		case 'destroyed': {
+			return false;
+		}
+	}
+}
+
 export function brnPopoverInstant(state: BrnPopoverState): BrnPopoverInstant | null {
 	switch (state.kind) {
 		case 'open': {

@@ -9,6 +9,7 @@ import {
 	BrnPopoverPortal,
 	BrnPopoverTitle,
 	BrnPopoverTrigger,
+	brnPopoverPresent,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { BrnDialogNesting, BrnDialogNestingHooks } from './brn-dialog-nesting';
@@ -120,5 +121,5 @@ export class BrnDialogDescription {}
 })
 export class BrnDialogViewport {
 	protected readonly _popover = inject(BrnPopover);
-	protected readonly _shown = computed(() => this._popover.isOpen() || this._popover.endingStyle());
+	protected readonly _shown = computed(() => brnPopoverPresent(this._popover.api.state()));
 }
