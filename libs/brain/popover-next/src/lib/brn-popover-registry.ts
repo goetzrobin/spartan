@@ -3,7 +3,10 @@ import type { BrnPopoverHandle } from './brn-popover-handle';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnTriggerId, BrnTriggerPress } from './model/brn-popover-model';
 
-export type BrnPopoverPartEvent = Extract<BrnPopoverEvent, { type: 'close-parts-changed' | 'content-removed' }>;
+export type BrnPopoverPartEvent = Extract<
+	BrnPopoverEvent,
+	{ type: 'close-parts-changed' | 'content-removed' | 'content-replaced' }
+>;
 
 export interface BrnPopoverPortalRef {
 	mount(close: () => void): void;
@@ -39,7 +42,7 @@ export class BrnPopoverRegistry {
 
 	constructor(
 		private readonly _handle: () => BrnPopoverHandle,
-		private readonly _notify: (event: BrnPopoverPartEvent) => void,
+		private readonly _defer: (event: () => BrnPopoverPartEvent) => void,
 	) {}
 
 	public triggerSettings(): Pick<BrnPopoverContext, 'disabledTriggers' | 'triggerPress'> {
@@ -106,8 +109,8 @@ export class BrnPopoverRegistry {
 		};
 	}
 
-	public contentRemoved(): void {
-		this._notify({ type: 'content-removed' });
+	public contentGone(): void {
+		this._defer(() => ({ type: this._portal === null ? 'content-removed' : 'content-replaced' }));
 	}
 
 	public registerTitle(id: Signal<string>): () => void {
@@ -126,10 +129,10 @@ export class BrnPopoverRegistry {
 
 	public registerClose(): () => void {
 		this._closeParts.update((count) => count + 1);
-		this._notify({ type: 'close-parts-changed' });
+		this._defer(() => ({ type: 'close-parts-changed' }));
 		return () => {
 			this._closeParts.update((count) => count - 1);
-			this._notify({ type: 'close-parts-changed' });
+			this._defer(() => ({ type: 'close-parts-changed' }));
 		};
 	}
 }

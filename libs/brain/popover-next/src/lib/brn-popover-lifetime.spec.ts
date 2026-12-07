@@ -193,7 +193,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover lifetime and placement inputs
 	});
 
 	describe('focus when the opener is gone', () => {
-		it('an outside press closes the nested pair while focus is inside: focus goes to the outer trigger [ngp-16]', async () => {
+		it('an outside press closes the nested pair while focus is inside: focus goes to the outer trigger', async () => {
 			const fixture = TestBed.createComponent(NestedHost);
 			await settle(fixture);
 			await press(fixture, 'outer-trigger');
@@ -205,7 +205,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover lifetime and placement inputs
 			expect(document.activeElement?.id).toBe('outer-trigger');
 		});
 
-		it('goes back along the openers to the outer trigger once the opener has been removed', async () => {
+		it('goes back along the openers to the outer trigger once the opener has been removed [ngp-16]', async () => {
 			const fixture = TestBed.createComponent(OpenerHost);
 			await settle(fixture);
 			await press(fixture, 'outer-trigger');

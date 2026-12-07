@@ -26,7 +26,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	public readonly container = input<BrnPopoverContainer>(null, { alias: 'brnPopoverPortalContainer' });
 
 	private readonly _template = inject<TemplateRef<BrnPopoverPortalContext<TContext, TPayload>>>(TemplateRef);
-	private readonly _container = inject(ViewContainerRef);
+	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _document = inject(DOCUMENT);
 	private readonly _popover = injectBrnPopoverParent('*brnPopoverPortal');
 	private _view: EmbeddedViewRef<BrnPopoverPortalContext<TContext, TPayload>> | null = null;
@@ -44,10 +44,9 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	}
 
 	ngOnDestroy(): void {
-		const shown = this._view !== null;
 		this.unmount();
 		this._unregister?.();
-		if (shown) this._popover.parts.contentRemoved();
+		this._popover.parts.contentGone();
 	}
 
 	mount(close: () => void): void {
@@ -58,7 +57,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 				return handle?.payload() ?? null;
 			},
 		};
-		const view = this._container.createEmbeddedView(this._template, {
+		const view = this._viewContainer.createEmbeddedView(this._template, {
 			$implicit: Object.assign(payload, this.context(), { close }),
 		});
 		if (isDevMode() && view.rootNodes.filter((node) => node instanceof Element).length > 1) {
@@ -81,6 +80,10 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	private _containerElement(): Element {
 		const container = this.container();
 		if (typeof container !== 'string') return container ?? this._document.body;
-		return this._document.querySelector(container) ?? this._document.body;
+		const found = this._document.querySelector(container);
+		if (found === null && isDevMode()) {
+			console.warn(`BrnPopover: no element matches the portal container "${container}", so <body> is used.`);
+		}
+		return found ?? this._document.body;
 	}
 }

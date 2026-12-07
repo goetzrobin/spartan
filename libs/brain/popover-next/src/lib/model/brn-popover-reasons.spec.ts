@@ -160,3 +160,38 @@ describe('trigger removal, by the triggerRemoved option', () => {
 		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T1 } });
 	});
 });
+
+describe('a controlled reopen asked for while closing', () => {
+	const closing = run(controlled, [
+		{ type: 'open-input', open: true },
+		{ type: 'escape-key' },
+		{ type: 'open-input', open: false },
+	]).state;
+
+	it('remembers the area that asked, and opens owned by it once the parent agrees', () => {
+		expect(closing).toMatchObject({ kind: 'closing', openRequested: null });
+		const asked = nextBrnPopoverState(closing, areaPress('touch'), controlled);
+		expect(asked.request).toEqual({ open: true, reason: 'trigger-press', trigger: null });
+		expect(asked.state).toMatchObject({ kind: 'closing', openRequested: { kind: 'area', input: 'touch' } });
+		const opened = nextBrnPopoverState(asked.state, { type: 'open-input', open: true }, controlled);
+		expect(opened.state).toMatchObject({ kind: 'open', owner: { kind: 'area', input: 'touch' } });
+		expect(opened.commands).toContainEqual({ type: 'focus', target: 'popup-initial', trigger: null, input: 'touch' });
+	});
+
+	it('remembers the trigger and the input that pressed it', () => {
+		const keyboard: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'keyboard' };
+		const asked = nextBrnPopoverState(closing, keyboard, controlled);
+		expect(asked.state).toMatchObject({ kind: 'closing', openRequested: { kind: 'trigger', trigger: T1 } });
+		const opened = nextBrnPopoverState(asked.state, { type: 'open-input', open: true }, controlled);
+		expect(opened.state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T1 } });
+		expect(opened.commands).toContainEqual({ type: 'focus', target: 'popup-initial', trigger: T1, input: 'keyboard' });
+	});
+
+	it('keeps the request when the exit ends before the parent answers', () => {
+		const asked = nextBrnPopoverState(closing, areaPress('touch'), controlled);
+		const closed = nextBrnPopoverState(asked.state, { type: 'exit-finished' }, controlled);
+		expect(closed.state).toMatchObject({ kind: 'closed', openRequested: { kind: 'area', input: 'touch' } });
+		const opened = nextBrnPopoverState(closed.state, { type: 'open-input', open: true }, controlled);
+		expect(opened.state).toMatchObject({ kind: 'open', owner: { kind: 'area', input: 'touch' } });
+	});
+});

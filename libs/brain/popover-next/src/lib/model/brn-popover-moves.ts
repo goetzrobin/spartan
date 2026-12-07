@@ -12,6 +12,7 @@ import {
 	anchorTrigger,
 	brnAsked,
 	leaveModeCommands,
+	ownerInput,
 	ownerTrigger,
 	pinCommands,
 	pinned,
@@ -62,6 +63,21 @@ export function brnTeardown(state: OpenState): BrnPopoverStep {
 		{ type: 'unmount-view' },
 	];
 	return { state: { kind: 'destroyed' }, commands, request: null };
+}
+
+export function brnContentReplaced(state: OpenState): BrnPopoverStep {
+	const anchor = ownerTrigger(state.owner);
+	const commands: BrnPopoverCommand[] = [{ type: 'remount-view' }, { type: 'start-positioning', anchor }];
+	switch (state.mode.kind) {
+		case 'hovering': {
+			return { state, commands, request: null };
+		}
+		case 'pinned': {
+			const input = ownerInput(state.owner);
+			commands.push({ type: 'focus', target: 'popup-initial', trigger: anchor, input });
+			return { state, commands, request: null };
+		}
+	}
 }
 
 function focusWithCloseParts(modality: BrnPopoverModality, closePart: boolean): BrnFocusScope {

@@ -119,6 +119,22 @@ describe.each(brnChangeDetectionModes)('BrnPopover content templates (%s)', (_mo
 		expect(shown('second')?.textContent).toBe('Second');
 	});
 
+	it('content swapped while open: the new content shows, it stays open and takes focus [ngp-44]', async () => {
+		const fixture = await create();
+		await press(fixture, 'trigger');
+		byId('first-button')?.focus();
+		fixture.componentInstance.template.set('second');
+		await settle(fixture);
+		expect(shown('first')).toBeNull();
+		expect(shown('second')?.textContent).toBe('Second');
+		expect(fixture.componentInstance.changes).toEqual([true]);
+		expect(byId('trigger')?.getAttribute('aria-expanded')).toBe('true');
+		expect(shown('second')?.contains(document.activeElement)).toBe(true);
+		await press(fixture, 'blank');
+		expect(shown('second')).toBeNull();
+		expect(fixture.componentInstance.changes).toEqual([true, false]);
+	});
+
 	it('a kept view is discarded when the template changes while hidden [ngp-32]', async () => {
 		const fixture = await create((host) => host.keepMounted.set(true));
 		await press(fixture, 'trigger');

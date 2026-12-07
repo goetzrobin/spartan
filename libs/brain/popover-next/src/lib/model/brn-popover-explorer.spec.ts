@@ -67,6 +67,7 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'timer-elapsed', timer: 'patient-click', trigger: null },
 	{ type: 'unmount' },
 	{ type: 'content-removed' },
+	{ type: 'content-replaced' },
 	{ type: 'destroyed' },
 ];
 
@@ -92,7 +93,8 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 				next = { ...next, mounted: true, shown: true };
 				break;
 			}
-			case 'show-view': {
+			case 'show-view':
+			case 'remount-view': {
 				if (!next.mounted) problems.push('shows a view that is not mounted');
 				next = { ...next, shown: true };
 				break;

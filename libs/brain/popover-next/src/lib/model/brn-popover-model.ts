@@ -114,6 +114,7 @@ export type BrnPopoverState =
 	| {
 			kind: 'closing';
 			owner: BrnPopoverOwner;
+			openRequested: BrnPopoverOwner | null;
 			reason: BrnPopoverReason;
 			cause: BrnCloseCause;
 			held: boolean;
@@ -164,6 +165,7 @@ export type BrnPopoverEvent =
 	| { type: 'parent-released'; timing: BrnReleaseTiming }
 	| { type: 'unmount' }
 	| { type: 'content-removed' }
+	| { type: 'content-replaced' }
 	| { type: 'destroyed' };
 
 export type BrnFocusTarget =
@@ -174,6 +176,7 @@ export type BrnPopoverCommand =
 	| { type: 'show-view' }
 	| { type: 'hide-view' }
 	| { type: 'unmount-view' }
+	| { type: 'remount-view' }
 	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; input: BrnPopoverInput | null }
 	| { type: 'focus-final'; reason: BrnPopoverReason; trigger: BrnTriggerId | null }
 	| { type: 'lock-scroll'; input: BrnPopoverInput | null }

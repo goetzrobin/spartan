@@ -1,6 +1,5 @@
 import { DOCUMENT } from '@angular/common';
 import {
-	DestroyRef,
 	Directive,
 	ElementRef,
 	Injector,
@@ -93,7 +92,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly contentId = computed(() => this.parts.ownContentId() ?? this._generatedContentId);
 
 	private readonly _injector = inject(Injector);
-	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _zone = inject(NgZone);
 	private readonly _config = injectBrnPopoverConfig();
 	private readonly _layers = signal<readonly BrnPopoverLayer[]>([]);
@@ -103,12 +101,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly parts = new BrnPopoverRegistry(
 		() => this._handle(),
 		(event) => {
-			queueMicrotask(() => {
-				if (this._destroyRef.destroyed) return;
-				this._zone.run(() => {
-					this.send(event);
-				});
-			});
+			this._runner.defer(event);
 		},
 	);
 	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, brnDefaultContext(false)));

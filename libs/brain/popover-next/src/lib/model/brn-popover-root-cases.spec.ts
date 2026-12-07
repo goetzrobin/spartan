@@ -176,3 +176,32 @@ describe('the parent opens it and a user closes it in the same tick', () => {
 		expect(closed.request).toBeNull();
 	});
 });
+
+describe('content-replaced', () => {
+	it('remounts the view while open, and positions and focuses it again [ngp-44]', () => {
+		const { state, steps } = run(plain, [press, { type: 'content-replaced' }]);
+		expect(steps[1]?.state).toBe(steps[0]?.state);
+		expect(state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T1 } });
+		expect(steps[1]).toMatchObject({ request: null });
+		expect(steps[1]?.commands).toEqual([
+			{ type: 'remount-view' },
+			{ type: 'start-positioning', anchor: T1 },
+			{ type: 'focus', target: 'popup-initial', trigger: T1, input: 'mouse' },
+		]);
+	});
+
+	it('does not move focus into a popup a hover opened', () => {
+		const { steps } = run(plain, [hoverNow, { type: 'content-replaced' }]);
+		expect(steps[1]?.commands.map((command) => command.type)).toEqual(['remount-view', 'start-positioning']);
+	});
+
+	it('discards a kept view while closed, and finishes a close at once', () => {
+		const kept: BrnPopoverContext = { ...plain, keepMounted: true };
+		const closed = run(kept, [press, press, { type: 'exit-finished' }, { type: 'content-replaced' }]);
+		expect(closed.state).toMatchObject({ kind: 'closed', kept: false });
+		expect(closed.steps[3]?.commands).toEqual([{ type: 'unmount-view' }]);
+		const closing = run(kept, [press, press, { type: 'content-replaced' }]);
+		expect(closing.state).toMatchObject({ kind: 'closed', kept: false });
+		expect(run(plain, [{ type: 'content-replaced' }]).steps[0]).toMatchObject({ commands: [], request: null });
+	});
+});

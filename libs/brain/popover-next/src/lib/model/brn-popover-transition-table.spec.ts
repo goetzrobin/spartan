@@ -188,6 +188,7 @@ const columns: { readonly [Key in Column]: Sent } = {
 	'parent-released/now': { event: { type: 'parent-released', timing: { kind: 'now' } }, context: {} },
 	unmount: { event: { type: 'unmount' }, context: {} },
 	'content-removed': { event: { type: 'content-removed' }, context: {} },
+	'content-replaced': { event: { type: 'content-replaced' }, context: {} },
 	destroyed: { event: { type: 'destroyed' }, context: {} },
 };
 
@@ -236,6 +237,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closed', 'cancel-timer'],
 		unmount: ['closed'],
 		'content-removed': ['closed'],
+		'content-replaced': ['closed'],
 		destroyed: ['destroyed'],
 	},
 	'open/hovering/impatient': {
@@ -282,6 +284,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/hover-ended', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		unmount: ['open/hovering/impatient'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		'content-replaced': ['open/hovering/impatient', 'remount-view', 'start-positioning'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
 	},
 	'open/hovering/patient': {
@@ -328,6 +331,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/hover-ended', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		unmount: ['open/hovering/patient'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		'content-replaced': ['open/hovering/patient', 'remount-view', 'start-positioning'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
 	},
 	'open/hovering/leaving/following': {
@@ -374,6 +378,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/hover-ended', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		unmount: ['open/hovering/leaving/following'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		'content-replaced': ['open/hovering/leaving/following', 'remount-view', 'start-positioning'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
 	},
 	'open/hovering/leaving/pinned-by-program': {
@@ -420,6 +425,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/hover-ended', 'leave-tree', 'cancel-timer', 'cancel-timer'],
 		unmount: ['open/hovering/leaving/pinned-by-program'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus', 'cancel-timer', 'cancel-timer'],
+		'content-replaced': ['open/hovering/leaving/pinned-by-program', 'remount-view', 'start-positioning'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view', 'cancel-timer', 'cancel-timer'],
 	},
 	'open/pinned/trigger-press/free': {
@@ -466,6 +472,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/dismissed', 'leave-tree'],
 		unmount: ['open/pinned/trigger-press/free'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus'],
+		'content-replaced': ['open/pinned/trigger-press/free', 'remount-view', 'start-positioning', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
 	},
 	'open/pinned/trigger-press/trapped': {
@@ -512,6 +519,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		unmount: ['open/pinned/trigger-press/trapped'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus'],
+		'content-replaced': ['open/pinned/trigger-press/trapped', 'remount-view', 'start-positioning', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
 	},
 	'open/pinned/early-click/free': {
@@ -558,6 +566,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/dismissed', 'leave-tree'],
 		unmount: ['open/pinned/early-click/free'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus'],
+		'content-replaced': ['open/pinned/early-click/free', 'remount-view', 'start-positioning', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
 	},
 	'open/pinned/early-click/trapped': {
@@ -604,6 +613,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		unmount: ['open/pinned/early-click/trapped'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus'],
+		'content-replaced': ['open/pinned/early-click/trapped', 'remount-view', 'start-positioning', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
 	},
 	'open/pinned/popup-press/free': {
@@ -650,6 +660,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/dismissed', 'leave-tree'],
 		unmount: ['open/pinned/popup-press/free'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus'],
+		'content-replaced': ['open/pinned/popup-press/free', 'remount-view', 'start-positioning', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
 	},
 	'open/pinned/popup-press/trapped': {
@@ -696,6 +707,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		unmount: ['open/pinned/popup-press/trapped'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus'],
+		'content-replaced': ['open/pinned/popup-press/trapped', 'remount-view', 'start-positioning', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
 	},
 	'open/pinned/program/free': {
@@ -742,6 +754,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/dismissed', 'leave-tree'],
 		unmount: ['open/pinned/program/free'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus'],
+		'content-replaced': ['open/pinned/program/free', 'remount-view', 'start-positioning', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
 	},
 	'open/pinned/program/trapped': {
@@ -803,6 +816,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		unmount: ['open/pinned/program/trapped'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus'],
+		'content-replaced': ['open/pinned/program/trapped', 'remount-view', 'start-positioning', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
 	},
 	'closing/hover-ended': {
@@ -849,6 +863,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/hover-ended'],
 		unmount: ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		'content-removed': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
+		'content-replaced': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view'],
 	},
 	'closing/dismissed': {
@@ -895,6 +910,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['closing/dismissed'],
 		unmount: ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		'content-removed': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
+		'content-replaced': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view'],
 	},
 	destroyed: {
@@ -941,6 +957,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'parent-released/now': ['destroyed'],
 		unmount: ['destroyed'],
 		'content-removed': ['destroyed'],
+		'content-replaced': ['destroyed'],
 		destroyed: ['destroyed'],
 	},
 };
@@ -1188,6 +1205,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'parent-released/now': ['closing/dismissed', 'leave-tree'],
 		unmount: ['open/pinned/trigger-press/free'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'focus'],
+		'content-replaced': ['open/pinned/trigger-press/free', 'remount-view', 'start-positioning', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'stop-positioning', 'unmount-view'],
 	},
 	'area/open/trapped': {
@@ -1234,6 +1252,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'parent-released/now': ['closing/dismissed', 'leave-tree', 'restore-outside'],
 		unmount: ['open/pinned/trigger-press/trapped'],
 		'content-removed': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus'],
+		'content-replaced': ['open/pinned/trigger-press/trapped', 'remount-view', 'start-positioning', 'focus'],
 		destroyed: ['destroyed', 'leave-tree', 'restore-outside', 'stop-positioning', 'unmount-view'],
 	},
 	'area/closing/dismissed': {
@@ -1280,6 +1299,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'parent-released/now': ['closing/dismissed'],
 		unmount: ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		'content-removed': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
+		'content-replaced': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
 		destroyed: ['destroyed', 'stop-positioning', 'unmount-view'],
 	},
 };

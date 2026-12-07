@@ -5,6 +5,7 @@ import { brnFocusLeaveDismisses } from './brn-popover-leave';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import {
 	brnClosePartsChanged,
+	brnContentReplaced,
 	brnOwnerGone,
 	brnProgramMove,
 	brnTeardown,
@@ -175,6 +176,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'content-removed': {
 			return requestClose(state, 'none', 'final', context);
+		}
+		case 'content-replaced': {
+			return brnContentReplaced(state);
 		}
 		case 'open-input': {
 			if (event.open) {

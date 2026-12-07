@@ -4,7 +4,15 @@ import type { BrnPopoverAnnouncement } from './brn-popover-behavior';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
-import type { BrnOverlayRegistration, BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
+import type {
+	BrnOverlayMembership,
+	BrnOverlayOrigin,
+	BrnOverlayRegistration,
+	BrnOverlayTree,
+} from './overlay-tree/brn-overlay-tree';
+
+type BrnTreePlace =
+	{ kind: 'outside'; origin: BrnOverlayOrigin | null } | { kind: 'inside'; membership: BrnOverlayMembership };
 
 export interface BrnPopoverRunnerHost {
 	readonly injector: Injector;
@@ -28,20 +36,57 @@ export interface BrnPopoverRunnerHost {
 }
 
 export class BrnPopoverRunner {
-	private _leaveTree: (() => void) | null = null;
+	private _tree: BrnTreePlace = { kind: 'outside', origin: null };
 	private _unwatchScroll: (() => void) | null = null;
 	private readonly _timers = new Map<BrnHoverTimer, ReturnType<typeof setTimeout>>();
 
 	private readonly _page: BrnPageBlock;
 	private readonly _focus: BrnFocusMover;
 
+	private readonly _registration: BrnOverlayRegistration = {
+		elements: () => {
+			const content = this._host.content();
+			return content === null ? this._host.triggerElements() : [content, ...this._host.triggerElements()];
+		},
+		backdrop: () => this._page.backdrop,
+		popup: () => this._host.content(),
+		opener: () => {
+			const trigger = this._host.activeTrigger();
+			return trigger === null ? this._focus.beforeOpen() : this._host.triggerElement(trigger);
+		},
+		origin: () => this._origin(),
+		onOutsidePress: (press) => {
+			this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
+		},
+		onEscape: () => {
+			this._host.emit({ type: 'escape-key' });
+		},
+		onFocusOut: () => {
+			this._host.emit({ type: 'focus-out' });
+		},
+	};
+
 	constructor(private readonly _host: BrnPopoverRunnerHost) {
 		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.content());
-		this._focus = new BrnFocusMover(_host);
+		this._focus = new BrnFocusMover({
+			injector: _host.injector,
+			document: _host.document,
+			content: () => _host.content(),
+			triggerElement: (trigger) => _host.triggerElement(trigger),
+			finalFocus: () => _host.finalFocus(),
+			initialFocus: () => _host.initialFocus(),
+			returnTarget: () => _host.tree.returnTarget(this._origin()),
+		});
 	}
 
-	run(commands: readonly BrnPopoverCommand[]): void {
+	public run(commands: readonly BrnPopoverCommand[]): void {
 		for (const command of commands) this._runOne(command);
+	}
+
+	public defer(event: () => BrnPopoverEvent): void {
+		queueMicrotask(() => {
+			this._host.emit(event());
+		});
 	}
 
 	private _runOne(command: BrnPopoverCommand): void {
@@ -62,6 +107,11 @@ export class BrnPopoverRunner {
 			}
 			case 'unmount-view': {
 				this._host.unmountView();
+				return;
+			}
+			case 'remount-view': {
+				this._host.unmountView();
+				this._host.mountView();
 				return;
 			}
 			case 'focus': {
@@ -148,35 +198,19 @@ export class BrnPopoverRunner {
 		if (content !== null) content.hidden = hidden;
 	}
 
+	private _origin(): BrnOverlayOrigin | null {
+		return this._tree.kind === 'inside' ? this._tree.membership.origin : this._tree.origin;
+	}
+
 	private _leave(): void {
-		this._leaveTree?.();
-		this._leaveTree = null;
+		if (this._tree.kind === 'outside') return;
+		this._tree.membership.leave();
+		this._tree = { kind: 'outside', origin: this._tree.membership.origin };
 	}
 
 	private _enterTree(): void {
-		if (this._leaveTree !== null) return;
-		const registration: BrnOverlayRegistration = {
-			elements: () => {
-				const content = this._host.content();
-				return content === null ? this._host.triggerElements() : [content, ...this._host.triggerElements()];
-			},
-			backdrop: () => this._page.backdrop,
-			popup: () => this._host.content(),
-			opener: () => {
-				const trigger = this._host.activeTrigger();
-				return trigger === null ? this._focus.opener() : this._host.triggerElement(trigger);
-			},
-			onOutsidePress: (press) => {
-				this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
-			},
-			onEscape: () => {
-				this._host.emit({ type: 'escape-key' });
-			},
-			onFocusOut: () => {
-				this._host.emit({ type: 'focus-out' });
-			},
-		};
-		this._leaveTree = this._host.tree.register(registration);
+		if (this._tree.kind === 'inside') return;
+		this._tree = { kind: 'inside', membership: this._host.tree.register(this._registration) };
 	}
 
 	private _watchScroll(): void {
@@ -212,7 +246,7 @@ export class BrnPopoverRunner {
 		this._timers.delete(timer);
 	}
 
-	destroy(): void {
+	public destroy(): void {
 		this._leave();
 		this._stopWatchingScroll();
 		this._page.destroy();

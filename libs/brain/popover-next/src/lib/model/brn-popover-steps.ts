@@ -211,6 +211,7 @@ export function closeFrom(
 		state: {
 			kind: 'closing',
 			owner: state.owner,
+			openRequested: null,
 			reason: close.reason,
 			cause: close.cause,
 			held: false,
@@ -262,7 +263,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 	return {
 		state: {
 			kind: 'closed',
-			openRequested: null,
+			openRequested: state.openRequested,
 			lastReason: state.reason,
 			lastTrigger: brnLastTrigger(state.owner),
 			kept: keep,

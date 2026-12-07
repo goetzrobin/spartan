@@ -10,10 +10,21 @@ export interface BrnOverlayRegistration {
 	elements: () => readonly Element[];
 	backdrop?: () => Element | null;
 	popup?: () => Element | null;
-	opener?: () => HTMLElement | null;
+	opener: () => HTMLElement | null;
+	origin: () => BrnOverlayOrigin | null;
 	onOutsidePress: (press: BrnOutsidePress) => void;
 	onEscape: () => void;
 	onFocusOut: () => void;
+}
+
+export interface BrnOverlayOrigin {
+	readonly opener: HTMLElement | null;
+	readonly parent: BrnOverlayOrigin | null;
+}
+
+export interface BrnOverlayMembership {
+	readonly leave: () => void;
+	readonly origin: BrnOverlayOrigin;
 }
 
 export interface BrnEscapeClaim {
@@ -108,14 +119,21 @@ export class BrnOverlayTree {
 		}
 	};
 
-	register(overlay: BrnOverlayRegistration): () => void {
+	public register(overlay: BrnOverlayRegistration): BrnOverlayMembership {
 		if (this._stack.length === 0) {
 			this._listen();
 		}
+		const opener = overlay.opener();
+		const holders = opener === null ? [] : this._stack.filter((other) => other.popup?.()?.contains(opener));
+		const origin: BrnOverlayOrigin = Object.freeze({ opener, parent: holders.at(-1)?.origin() ?? null });
+		this._pressSeen.delete(overlay);
 		this._stack.push(overlay);
-		return () => {
-			this._unregister(overlay);
-		};
+		return Object.freeze({
+			leave: () => {
+				this._unregister(overlay);
+			},
+			origin,
+		});
 	}
 
 	within(popup: Element, node: Node): boolean {
@@ -133,15 +151,11 @@ export class BrnOverlayTree {
 		return false;
 	}
 
-	openersOf(node: Element): HTMLElement[] {
-		const openers: HTMLElement[] = [];
-		for (const overlay of [...this._stack].reverse()) {
-			const from = openers.at(-1) ?? node;
-			if (!overlay.popup?.()?.contains(from)) continue;
-			const opener = overlay.opener?.() ?? null;
-			if (opener !== null) openers.push(opener);
+	public returnTarget(origin: BrnOverlayOrigin | null): HTMLElement | null {
+		for (let step = origin; step !== null; step = step.parent) {
+			if (step.opener?.isConnected) return step.opener;
 		}
-		return openers;
+		return null;
 	}
 
 	claimEscape(claim: BrnEscapeClaim): () => void {

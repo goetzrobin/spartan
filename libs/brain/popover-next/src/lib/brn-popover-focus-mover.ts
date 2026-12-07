@@ -2,13 +2,12 @@ import { type Injector, afterNextRender } from '@angular/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import { brnTabbables } from './brn-popover-tabbables';
 import type { BrnFocusTarget, BrnPopoverInput, BrnPopoverReason, BrnTriggerId } from './model/brn-popover-model';
-import type { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 
 export interface BrnFocusHost {
 	readonly injector: Injector;
 	readonly document: Document;
-	readonly tree: BrnOverlayTree;
 	content(): HTMLElement | null;
+	returnTarget(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus?(): BrnInitialFocus;
@@ -33,17 +32,17 @@ function popupElement(content: HTMLElement, target: BrnPopupFocusTarget, input: 
 }
 
 export class BrnFocusMover {
-	private _beforeOpen: readonly HTMLElement[] = [];
+	private _beforeOpen: HTMLElement | null = null;
 
 	constructor(private readonly _host: BrnFocusHost) {}
 
-	remember(): void {
+	public remember(): void {
 		const active = this._host.document.activeElement;
-		this._beforeOpen = active instanceof HTMLElement ? [active, ...this._host.tree.openersOf(active)] : [];
+		this._beforeOpen = active instanceof HTMLElement ? active : null;
 	}
 
-	opener(): HTMLElement | null {
-		return this._beforeOpen[0] ?? null;
+	public beforeOpen(): HTMLElement | null {
+		return this._beforeOpen;
 	}
 
 	move(target: BrnFocusTarget, trigger: BrnTriggerId | null, input: BrnPopoverInput | null): void {
@@ -86,11 +85,11 @@ export class BrnFocusMover {
 				return;
 			}
 			case 'trigger': {
-				(triggerElement?.isConnected ? triggerElement : this._connectedBeforeOpen())?.focus();
+				(triggerElement?.isConnected ? triggerElement : this._returnTarget())?.focus();
 				return;
 			}
 			case 'before-open': {
-				(this._connectedBeforeOpen() ?? triggerElement)?.focus();
+				(this._returnTarget() ?? triggerElement)?.focus();
 				return;
 			}
 			case 'after-trigger':
@@ -101,8 +100,8 @@ export class BrnFocusMover {
 		}
 	}
 
-	private _connectedBeforeOpen(): HTMLElement | null {
-		return this._beforeOpen.find((element) => element.isConnected) ?? null;
+	private _returnTarget(): HTMLElement | null {
+		return this._beforeOpen?.isConnected ? this._beforeOpen : this._host.returnTarget();
 	}
 
 	private _focusPopup(target: BrnPopupFocusTarget, input: BrnPopoverInput | null): void {

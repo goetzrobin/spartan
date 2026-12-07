@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { brnChangeDetectionModes } from '../brn-popover-test-modes';
-import { type BrnOutsidePress, BrnOverlayTree } from './brn-overlay-tree';
+import { type BrnOutsidePress, type BrnOverlayOrigin, BrnOverlayTree } from './brn-overlay-tree';
 
 interface TestOverlay {
 	popup: HTMLElement;
@@ -8,6 +8,7 @@ interface TestOverlay {
 	outside: BrnOutsidePress[];
 	escapes: number;
 	focusOuts: number;
+	origin: BrnOverlayOrigin | null;
 	unregister: () => void;
 }
 
@@ -17,14 +18,23 @@ function element(tag = 'div', parent: Element = document.body): HTMLElement {
 	return node;
 }
 
-function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay'): TestOverlay {
+function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay', openedIn?: Element): TestOverlay {
 	const popup = element();
-	const trigger = element('button');
-	const result: TestOverlay = { popup, trigger, outside: [], escapes: 0, focusOuts: 0, unregister: () => undefined };
-	result.unregister = tree.register({
+	const trigger = element('button', openedIn);
+	const result: TestOverlay = {
+		popup,
+		trigger,
+		outside: [],
+		escapes: 0,
+		focusOuts: 0,
+		origin: null,
+		unregister: () => undefined,
+	};
+	const membership = tree.register({
 		elements: () => [popup, trigger],
 		popup: () => popup,
 		opener: () => trigger,
+		origin: () => result.origin,
 		onOutsidePress: (press) => {
 			result.outside.push(press);
 			log.push(`${name} outside`);
@@ -38,6 +48,8 @@ function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay'): Te
 			log.push(`${name} focus-out`);
 		},
 	});
+	result.origin = membership.origin;
+	result.unregister = membership.leave;
 	return result;
 }
 
@@ -145,8 +157,10 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const anchor = element();
 			let elements = [popup];
 			const outside: BrnOutsidePress[] = [];
-			const unregister = tree.register({
+			const { leave } = tree.register({
 				elements: () => elements,
+				opener: () => null,
+				origin: () => null,
 				onOutsidePress: (pressed) => outside.push(pressed),
 				onEscape: () => undefined,
 				onFocusOut: () => undefined,
@@ -156,7 +170,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			elements = [popup, anchor];
 			press(anchor);
 			expect(outside).toHaveLength(1);
-			unregister();
+			leave();
 		});
 
 		it('closes on the click, not on pointer down [root-37, root-38]', () => {
@@ -197,6 +211,8 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			tree.register({
 				elements: () => [],
 				backdrop: () => backdrop,
+				opener: () => null,
+				origin: () => null,
 				onOutsidePress: () => log.push('child outside'),
 				onEscape: none,
 				onFocusOut: none,
@@ -229,6 +245,8 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const outside: BrnOutsidePress[] = [];
 			tree.register({
 				elements: () => [popup],
+				opener: () => null,
+				origin: () => null,
 				onOutsidePress: (p) => outside.push(p),
 				onEscape: () => undefined,
 				onFocusOut: () => undefined,
@@ -363,6 +381,8 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			tree.register({
 				elements: () => popups.slice(-1),
 				popup: () => popups.at(-1) ?? null,
+				opener: () => null,
+				origin: () => null,
 				onOutsidePress: () => outside.push('outside'),
 				onEscape: none,
 				onFocusOut: none,
@@ -376,22 +396,33 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 	});
 
 	describe('the way back to an opener', () => {
-		it('leads from a node in a nested popup through every opener to the outermost trigger [ngp-16]', () => {
+		it('records each opener when it registers, and leads past removed ones to the outermost trigger [ngp-16]', () => {
 			const outer = overlay(tree);
-			const nested = overlay(tree);
-			outer.popup.append(nested.trigger);
-			const button = element('button', nested.popup);
-			expect(tree.openersOf(button)).toEqual([nested.trigger, outer.trigger]);
-			expect(tree.openersOf(nested.trigger)).toEqual([outer.trigger]);
+			const nested = overlay(tree, [], 'nested', outer.popup);
+			expect(tree.returnTarget(nested.origin)).toBe(nested.trigger);
+			nested.trigger.remove();
+			expect(tree.returnTarget(nested.origin)).toBe(outer.trigger);
+			outer.unregister();
+			nested.unregister();
+			expect(tree.returnTarget(nested.origin)).toBe(outer.trigger);
+			outer.trigger.remove();
+			expect(tree.returnTarget(nested.origin)).toBeNull();
 		});
 
-		it('is empty for a node outside every popup, and stops where an overlay has left the tree', () => {
+		it('links no parent when the opener sits outside every popup', () => {
+			const first = overlay(tree);
+			const second = overlay(tree);
+			second.trigger.remove();
+			expect(tree.returnTarget(first.origin)).toBe(first.trigger);
+			expect(tree.returnTarget(second.origin)).toBeNull();
+		});
+
+		it('keeps the parent it recorded, even if the opener is moved into a popup later', () => {
 			const outer = overlay(tree);
 			const nested = overlay(tree);
 			outer.popup.append(nested.trigger);
-			expect(tree.openersOf(element('button'))).toEqual([]);
-			outer.unregister();
-			expect(tree.openersOf(element('button', nested.popup))).toEqual([nested.trigger]);
+			nested.trigger.remove();
+			expect(tree.returnTarget(nested.origin)).toBeNull();
 		});
 	});
 

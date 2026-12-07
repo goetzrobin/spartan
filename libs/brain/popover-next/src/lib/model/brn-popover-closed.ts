@@ -158,7 +158,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			const owner = state.openRequested ?? programOwner(context.triggerId, state.lastTrigger);
 			return openFromClosed(state, owner, context, null);
 		}
-		case 'content-removed': {
+		case 'content-removed':
+		case 'content-replaced': {
 			if (!state.kept) return unchanged(state);
 			return { state: { ...state, kept: false }, commands: [{ type: 'unmount-view' }], request: null };
 		}
