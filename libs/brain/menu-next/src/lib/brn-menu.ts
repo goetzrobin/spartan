@@ -43,7 +43,12 @@ export class BrnMenu {
 	public readonly isOpen = this._popover.isOpen;
 
 	constructor() {
-		this._state.configure(this);
+		this._state.configure({
+			loopFocus: this.loopFocus,
+			orientation: this.orientation,
+			highlightItemOnHover: this.highlightItemOnHover,
+			disabled: () => false,
+		});
 	}
 }
 
@@ -71,7 +76,12 @@ export class BrnSubmenu {
 	public readonly isOpen = this._popover.isOpen;
 
 	constructor() {
-		this._state.configure(this);
+		this._state.configure({
+			loopFocus: this.loopFocus,
+			orientation: this.orientation,
+			highlightItemOnHover: this.highlightItemOnHover,
+			disabled: () => false,
+		});
 		const parent = inject(BrnMenuState, { skipSelf: true, optional: true });
 		if (parent === null) throw new Error('BrnMenu: brnSubmenu must be placed inside the content of a menu.');
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
