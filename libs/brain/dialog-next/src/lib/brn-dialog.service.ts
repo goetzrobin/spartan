@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, Location } from '@angular/common';
 import {
 	ApplicationRef,
 	ChangeDetectionStrategy,
@@ -21,6 +21,7 @@ import {
 import type { BrnFinalFocus, BrnInitialFocus } from '@spartan-ng/brain/popover-next';
 import { type Observable, Subject } from 'rxjs';
 import { BrnDialog, BrnDialogContent, BrnDialogPortal } from './brn-dialog';
+import { type BrnDialogRole, brnDialogConfigOf } from './brn-dialog-config';
 import { BRN_DIALOG_CONTEXT, type BrnDialogContext, BrnDialogRef } from './brn-dialog-ref';
 
 export interface BrnDialogServiceOptions<Context = unknown> {
@@ -30,7 +31,8 @@ export interface BrnDialogServiceOptions<Context = unknown> {
 	initialFocus?: BrnInitialFocus;
 	disablePointerDismissal?: boolean;
 	closeOnEscape?: boolean;
-	role?: 'dialog' | 'alertdialog';
+	closeOnNavigation?: boolean;
+	role?: BrnDialogRole;
 	contentClass?: string;
 	providers?: Provider[];
 	injector?: Injector;
@@ -42,6 +44,9 @@ export interface BrnDialogHostData {
 	context: BrnDialogContext<unknown>;
 	modal: boolean | 'trap-focus';
 	finalFocus: BrnFinalFocus;
+	closeOnEscape: boolean;
+	disablePointerDismissal: boolean;
+	role: BrnDialogRole;
 	options: BrnDialogServiceOptions;
 }
 
@@ -79,9 +84,9 @@ export class BrnDialogOutlet {
 			[modal]="_data.modal"
 			[finalFocus]="_data.finalFocus"
 			[initialFocus]="_data.options.initialFocus ?? true"
-			[disablePointerDismissal]="_data.options.disablePointerDismissal ?? false"
-			[closeOnEscape]="_data.options.closeOnEscape ?? true"
-			[dialogRole]="_data.options.role ?? 'dialog'"
+			[disablePointerDismissal]="_data.disablePointerDismissal"
+			[closeOnEscape]="_data.closeOnEscape"
+			[dialogRole]="_data.role"
 			(openChange)="$event || _data.ref.close()"
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>
@@ -111,6 +116,7 @@ export class BrnDialogService {
 	private readonly _application = inject(ApplicationRef);
 	private readonly _environment = inject(EnvironmentInjector);
 	private readonly _injector = inject(Injector);
+	private readonly _location = inject(Location);
 	private readonly _openDialogs = signal<readonly BrnDialogRef[]>([]);
 	private readonly _afterAllClosed = new Subject<void>();
 
@@ -135,6 +141,8 @@ export class BrnDialogService {
 	): BrnDialogRef<Result> {
 		const ref = new BrnDialogRef<Result>();
 		const focused = this._document.activeElement;
+		const parent = options.injector ?? this._injector;
+		const config = brnDialogConfigOf(parent);
 		const data: BrnDialogHostData = {
 			ref: ref as BrnDialogRef,
 			content,
@@ -144,8 +152,11 @@ export class BrnDialogService {
 					ref.close(result as Result);
 				},
 			},
-			modal: options.modal ?? true,
+			modal: options.modal ?? config.modal,
 			finalFocus: options.finalFocus ?? (focused instanceof HTMLElement ? focused : true),
+			closeOnEscape: options.closeOnEscape ?? config.closeOnEscape,
+			disablePointerDismissal: options.disablePointerDismissal ?? config.disablePointerDismissal,
+			role: options.role ?? config.role,
 			options,
 		};
 		const element = this._document.createElement('div');
@@ -155,13 +166,20 @@ export class BrnDialogService {
 			environmentInjector: this._environment,
 			elementInjector: Injector.create({
 				providers: [{ provide: BRN_DIALOG_HOST_DATA, useValue: data }],
-				parent: options.injector ?? this._injector,
+				parent,
 			}),
 		});
 		this._application.attachView(view.hostView);
 		this._document.body.appendChild(element);
 		this._openDialogs.update((open) => [...open, ref as BrnDialogRef]);
+		const stopFollowingUrl =
+			(options.closeOnNavigation ?? config.closeOnNavigation)
+				? this._location.onUrlChange(() => {
+						ref.close();
+					})
+				: () => undefined;
 		ref.closed$.subscribe(() => {
+			stopFollowingUrl();
 			this._application.detachView(view.hostView);
 			view.destroy();
 			element.remove();

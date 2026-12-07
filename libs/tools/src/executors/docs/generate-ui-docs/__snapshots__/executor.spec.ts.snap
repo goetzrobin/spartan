@@ -5735,7 +5735,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "dialogRole",
             "required": false,
-            "type": "'dialog' | 'alertdialog'",
+            "type": "BrnDialogRole",
           },
           {
             "name": "open",
@@ -5927,7 +5927,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "dialogRole",
             "required": false,
-            "type": "'dialog' | 'alertdialog'",
+            "type": "BrnDialogRole",
           },
         ],
         "models": [],

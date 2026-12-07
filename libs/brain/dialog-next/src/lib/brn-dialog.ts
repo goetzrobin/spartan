@@ -1,5 +1,6 @@
 import { Directive, type Provider, booleanAttribute, inject, input } from '@angular/core';
 import {
+	BRN_POPOVER_MODAL,
 	BRN_POPOVER_SURFACE,
 	type BrnInitialFocus,
 	BrnPopover,
@@ -11,6 +12,7 @@ import {
 	BrnPopoverTrigger,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
+import { type BrnDialogRole, injectBrnDialogConfig } from './brn-dialog-config';
 import { BrnDialogNesting, BrnDialogNestingHooks } from './brn-dialog-nesting';
 
 export function provideBrnDialogBackdrop(backdropClass: string): Provider {
@@ -22,7 +24,10 @@ const family = provideBrnPopoverFamily('brnDialog');
 @Directive({
 	selector: '[brnDialog],brn-dialog',
 	exportAs: 'brnDialog',
-	providers: [provideBrnDialogBackdrop('')],
+	providers: [
+		provideBrnDialogBackdrop(''),
+		{ provide: BRN_POPOVER_MODAL, useFactory: () => injectBrnDialogConfig().modal },
+	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -34,10 +39,13 @@ const family = provideBrnPopoverFamily('brnDialog');
 })
 export class BrnDialog {
 	private readonly _popover = inject(BrnPopover);
-	public readonly disablePointerDismissal = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly closeOnEscape = input<boolean, unknown>(true, { transform: booleanAttribute });
+	private readonly _config = injectBrnDialogConfig();
+	public readonly disablePointerDismissal = input<boolean, unknown>(this._config.disablePointerDismissal, {
+		transform: booleanAttribute,
+	});
+	public readonly closeOnEscape = input<boolean, unknown>(this._config.closeOnEscape, { transform: booleanAttribute });
 	public readonly initialFocus = input<BrnInitialFocus>(true);
-	public readonly dialogRole = input<'dialog' | 'alertdialog'>('dialog');
+	public readonly dialogRole = input<BrnDialogRole>(this._config.role);
 
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
