@@ -20,6 +20,7 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 		'[attr.data-closed]': '_menu.popover.isOpen() ? null : ""',
 		'[attr.data-starting-style]': '_menu.popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_menu.popover.endingStyle() ? "" : null',
+		'[style.position]': '"fixed"',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerleave)': 'onPointerLeave()',
 	},
