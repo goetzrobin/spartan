@@ -205,12 +205,12 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
    brn-dialog-escape-order.spec.ts: "closes a non-modal dialog on Escape from its other trigger inside a popover, every time, and leaves the popover open".
 4. `dlg-63` **opens a handle-backed dialog as topmost over a dialog that opened while it was closed** (browser; covered)
    brn-dialog-stack.spec.ts: "a dialog declared first and opened from inside a later one is on top: Escape and a backdrop press close it alone".
-5. `dlg-64` **resets nested state recorded while open when a handle-backed dialog closes** (browser; missing feature)
-   No `data-nested`, `data-nested-dialog-open` or `--nested-dialogs` on `brnDialogContent`.
-6. `dlg-65` **updates the parent nested state each time a handle-backed nested dialog opens and closes** (browser; missing feature)
-   No `data-nested`, `data-nested-dialog-open` or `--nested-dialogs` on `brnDialogContent`.
-7. `dlg-66` **keeps the parent nested state when a closed handle-backed nested dialog mounts** (browser; missing feature)
-   No `data-nested`, `data-nested-dialog-open` or `--nested-dialogs` on `brnDialogContent`.
+5. `dlg-64` **resets nested state recorded while open when a handle-backed dialog closes** (browser; gap)
+   Ours differs: nesting is computed from which nested dialogs are open, so a help dialog reopened while its nested section dialog is still open is marked `data-nested-dialog-open`; Base UI forgets the count it recorded. Missing: a decision. Base UI opens with `handle.open(null)`; `api.open()` on the directive does the same here.
+6. `dlg-65` **updates the parent nested state each time a handle-backed nested dialog opens and closes** (browser; covered)
+   brn-dialog-nested-handles.spec.ts: "updates the parent each time a nested dialog on a handle opens and closes". Nesting follows where the root is declared, here in the parent's content, whatever handle it uses.
+7. `dlg-66` **keeps the parent nested state when a closed handle-backed nested dialog mounts** (browser; gap)
+   Ran a probe: the parent keeps `data-nested-dialog-open` when a closed dialog on a handle is created after an open nested one, but a press dispatched straight onto the parent's backdrop closes the parent though the nested dialog is on top. With a real pointer the nested dialog's backdrop covers it, so only a synthetic event gets there; whether the overlay tree should ignore it is a change to `libs/brain/popover-next`.
 
 ### handle-backed root ownership
 
@@ -293,10 +293,10 @@ The file also calls `popupFocusPropsTests` twice, modal and non-modal, listed fu
 
 ### prop: finalFocus
 
-6. `dlg-92` **respects finalFocus when initialFocus points outside the popup** (browser; missing feature)
-   No `initialFocus` input.
-7. `dlg-93` **moves final focus to trigger if initialFocus points outside the popup and finalFocus is not specified** (browser; missing feature)
-   No `initialFocus` input.
+6. `dlg-92` **respects finalFocus when initialFocus points outside the popup** (browser; covered)
+   brn-dialog-final-focus.spec.ts: "gives focus to finalFocus". Ours differs before the close: a modal dialog makes the page `inert`, so an `initialFocus` outside the popup cannot take focus, where Base UI focuses it. The test pins that, then the final focus the title is about.
+7. `dlg-93` **moves final focus to trigger if initialFocus points outside the popup and finalFocus is not specified** (browser; covered)
+   brn-dialog-final-focus.spec.ts: "gives focus to the trigger when finalFocus is not set". As the trace before.
 
 ### return focus when opened from a popup item
 
@@ -333,7 +333,7 @@ Ours has no Backdrop part. The engine creates one backdrop element per modal dia
 ### prop: forceRender
 
 2. `dlg-103` **renders only the root backdrop by default** (browser; missing feature)
-   Ours gives every nested modal dialog its own backdrop, so two dialogs dim the page twice.
+   Ours gives every nested modal dialog its own backdrop, so two dialogs dim the page twice. The engine creates the backdrop element for each modal surface (`BrnPageBlock` in `libs/brain/popover-next`); rendering only the root one needs a surface option there.
 3. `dlg-104` **always renders by default when not nested** (browser; covered)
    brain: "makes the rest of the page inert, locks scrolling and covers the trigger with a backdrop".
 4. `dlg-105` **renders only the root backdrop with multiple nesting levels** (browser; missing feature)
