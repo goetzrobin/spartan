@@ -108,7 +108,11 @@ test.describe('hover-card-next placement', () => {
 });
 
 test.describe('hover-card-next with a real pointer', () => {
+	// A card that is still animating in has not reached its place yet, so measure once it has.
 	const centre = async (page: import('@playwright/test').Page, selector: string) => {
+		await page.evaluate(() =>
+			Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined))),
+		);
 		const box = await page.locator(selector).boundingBox();
 		if (box === null) throw new Error(`no box for ${selector}`);
 		return { x: box.x + box.width / 2, y: box.y + box.height / 2, box };
