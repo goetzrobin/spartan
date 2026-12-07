@@ -156,9 +156,9 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 		this._popover.hover.triggerEntered(trigger, delay, via, this._warm());
 	}
 
-	public leaveTrigger(trigger: BrnTriggerId, element: HTMLElement, event: PointerEvent, closeDelay: number): void {
-		if (this.inert()) this._popover.hover.triggerLeftNow(trigger, closeDelay, 'hover');
-		else this._popover.hover.triggerLeft(trigger, element, event, closeDelay);
+	public leaveTrigger(trigger: BrnTriggerId, element: HTMLElement, event: PointerEvent): void {
+		if (this.inert()) this._popover.hover.triggerLeftNow(trigger, 'close-delay', 'hover');
+		else this._popover.hover.triggerLeft(trigger, element, event);
 	}
 
 	public enterContent(): void {
@@ -168,14 +168,13 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 	public leaveContent(event: PointerEvent): void {
 		if (this.keptByFocus() || this.inert()) return;
 		const trigger = this.activeTrigger();
-		const closeDelay = this._popover.owner().closeDelayOf(trigger);
-		this._popover.hover.popupLeft(this._popover.parts.triggerElement(trigger), event, closeDelay);
+		this._popover.hover.popupLeft(this._popover.parts.triggerElement(trigger), event);
 	}
 
 	public cancelPending(trigger: BrnTriggerId): void {
 		const state = this._popover.api.state();
 		if (!this._destroyRef.destroyed && state.kind === 'closed' && state.pendingOpen?.trigger === trigger) {
-			this._popover.hover.triggerLeftNow(trigger, 0, 'hover');
+			this._popover.hover.triggerLeftNow(trigger, 'none', 'hover');
 		}
 	}
 

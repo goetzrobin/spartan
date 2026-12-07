@@ -47,15 +47,11 @@ export class BrnHoverCardContent implements OnDestroy {
 	protected onPointerLeave(event: PointerEvent): void {
 		if (event.pointerType !== 'mouse') return;
 		this._hovered = false;
-		this._popover.hover.popupLeft(this._trigger(), event, this._closeDelay());
+		this._popover.hover.popupLeft(this._trigger(), event);
 	}
 
 	protected onFocusOut(event: FocusEvent): void {
-		if (!this._hovered) this._popover.hover.popupBlurred(this._trigger(), event, this._closeDelay());
-	}
-
-	private _closeDelay(): number {
-		return this._popover.owner().closeDelayOf(this._popover.hover.owner());
+		if (!this._hovered) this._popover.hover.popupBlurred(this._trigger(), event);
 	}
 
 	private _trigger(): HTMLElement | null {

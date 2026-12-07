@@ -11,6 +11,7 @@ export interface BrnTooltipChangeDetails {
 }
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
+type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 
 export function brnTooltipFollowsHover(state: OpenState): boolean {
 	return state.mode.kind === 'hovering';
@@ -23,7 +24,7 @@ function openInstant(state: OpenState): BrnTooltipInstant | null {
 	return owner.gesture.warm ? 'delay' : null;
 }
 
-function closeInstant(reason: BrnTooltipReason): BrnTooltipInstant | null {
+function dismissInstant(reason: BrnTooltipReason): BrnTooltipInstant | null {
 	switch (reason) {
 		case 'escape-key':
 		case 'trigger-press': {
@@ -46,13 +47,24 @@ function closeInstant(reason: BrnTooltipReason): BrnTooltipInstant | null {
 	}
 }
 
+function closeInstant(state: ClosingState): BrnTooltipInstant | null {
+	switch (state.cause) {
+		case 'hover-ended': {
+			return null;
+		}
+		case 'dismissed': {
+			return dismissInstant(state.reason);
+		}
+	}
+}
+
 export function brnTooltipInstant(state: BrnPopoverState): BrnTooltipInstant | null {
 	switch (state.kind) {
 		case 'open': {
 			return openInstant(state);
 		}
 		case 'closing': {
-			return closeInstant(state.reason);
+			return closeInstant(state);
 		}
 		case 'closed':
 		case 'destroyed': {

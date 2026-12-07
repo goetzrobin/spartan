@@ -148,7 +148,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const tooltip = this._tooltip();
 		if (trigger === null || tooltip === null) return;
 		tooltip.cancelPending(trigger);
-		if (this._active() && tooltip.openedByHover()) this._popover()?.hover.triggerLeftNow(trigger, 0, 'hover');
+		if (this._active() && tooltip.openedByHover()) this._popover()?.hover.triggerLeftNow(trigger, 'none', 'hover');
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -172,7 +172,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (this._active() && tooltip.keptByFocus()) return;
 		const trigger = this._registered();
 		if (trigger === null) return;
-		tooltip.leaveTrigger(trigger, this._element, event, this.closeDelay() ?? this._config.closeDelay);
+		tooltip.leaveTrigger(trigger, this._element, event);
 	}
 
 	protected onPress(event: MouseEvent): void {
@@ -206,7 +206,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			tooltip.closeNow('trigger-focus');
 			return;
 		}
-		this._popover()?.hover.triggerLeftNow(trigger, 0, 'focus');
+		this._popover()?.hover.triggerLeftNow(trigger, 'none', 'focus');
 	}
 
 	private _innermost(target: EventTarget | null): BrnTooltipTrigger | null {

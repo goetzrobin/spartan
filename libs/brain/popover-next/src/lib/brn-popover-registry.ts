@@ -55,6 +55,12 @@ export class BrnPopoverRegistry {
 		return first?.element ?? null;
 	}
 
+	public closeDelayOf(trigger: BrnTriggerId | null): number {
+		if (trigger === null) return 0;
+		const entry = this._handle().triggers().get(trigger);
+		return entry === undefined ? 0 : entry.closeDelay();
+	}
+
 	public soleTrigger(): BrnTriggerId | undefined {
 		const ids = [...this._handle().triggers().keys()];
 		return ids.length === 1 ? ids[0] : undefined;

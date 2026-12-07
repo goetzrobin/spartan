@@ -135,7 +135,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	protected onPointerLeave(event: PointerEvent): void {
 		if (!this.openOnHover() || event.pointerType !== 'mouse') return;
 		const trigger = this._registered();
-		if (trigger !== null) this._popover()?.hover.triggerLeft(trigger, this._element, event, this.closeDelay());
+		if (trigger !== null) this._popover()?.hover.triggerLeft(trigger, this._element, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

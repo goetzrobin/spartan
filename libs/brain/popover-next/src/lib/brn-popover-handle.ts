@@ -61,10 +61,6 @@ export class BrnPopoverHandle<Payload = unknown> {
 		this._targetFor('close')?.send({ type: 'program-close' });
 	}
 
-	public closeDelayOf(trigger: BrnTriggerId | null): number {
-		return (trigger === null ? undefined : this._triggers().get(trigger)?.closeDelay()) ?? 0;
-	}
-
 	public attach(target: BrnHandleTarget): () => void {
 		this._attached.update((attached) => [...attached, target]);
 		return () => {

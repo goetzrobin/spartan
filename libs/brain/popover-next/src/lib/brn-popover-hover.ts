@@ -15,6 +15,7 @@ export interface BrnHoverHost {
 	readonly zone: NgZone;
 	content(): HTMLElement | null;
 	activeTrigger(): BrnTriggerId | null;
+	closeDelayOf(trigger: BrnTriggerId | null): number;
 	send(event: BrnPopoverEvent): void;
 	holds?(node: Node): boolean;
 }
@@ -22,7 +23,10 @@ export interface BrnHoverHost {
 export interface BrnHoverParts {
 	content(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
+	closeDelayOf(trigger: BrnTriggerId | null): number;
 }
+
+export type BrnLeaveWait = 'close-delay' | 'none';
 
 type Point = readonly [number, number];
 
@@ -83,7 +87,8 @@ export class BrnHoverGlue {
 		this._host.send({ type: 'hover-enter', trigger, delay, via, warm });
 	}
 
-	public triggerLeft(trigger: BrnTriggerId, element: HTMLElement, event: PointerEvent, closeDelay: number): void {
+	public triggerLeft(trigger: BrnTriggerId, element: HTMLElement, event: PointerEvent): void {
+		const closeDelay = this._host.closeDelayOf(trigger);
 		const content = this._host.content();
 		const from: BrnHoverSource = { kind: 'trigger', trigger };
 		if (content === null) {
@@ -102,12 +107,12 @@ export class BrnHoverGlue {
 		this._host.send({ type: 'hover-move', trigger, delay });
 	}
 
-	public popupBlurred(trigger: HTMLElement | null, event: FocusEvent, closeDelay: number): void {
+	public popupBlurred(trigger: HTMLElement | null, event: FocusEvent): void {
 		const to = event.relatedTarget;
 		const content = this._host.content();
 		if (to instanceof Node && (trigger?.contains(to) === true || (content !== null && this._inside(content, to))))
 			return;
-		this._leave({ kind: 'popup' }, closeDelay, 'focus');
+		this._leave({ kind: 'popup' }, this._host.closeDelayOf(this._host.activeTrigger()), 'focus');
 	}
 
 	public popupEntered(): void {
@@ -116,7 +121,8 @@ export class BrnHoverGlue {
 		if (trigger !== null) this._host.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover', warm: false });
 	}
 
-	public popupLeft(trigger: HTMLElement | null, event: PointerEvent, closeDelay: number): void {
+	public popupLeft(trigger: HTMLElement | null, event: PointerEvent): void {
+		const closeDelay = this._host.closeDelayOf(this._host.activeTrigger());
 		const to = event.relatedTarget;
 		if (to instanceof Node && trigger?.contains(to)) return;
 		const content = this._host.content();
@@ -143,8 +149,19 @@ export class BrnHoverGlue {
 		return content.contains(node) || this._host.holds?.(node) === true;
 	}
 
-	public triggerLeftNow(trigger: BrnTriggerId, closeDelay: number, via: BrnHoverVia): void {
-		this._leave({ kind: 'trigger', trigger }, closeDelay, via);
+	public triggerLeftNow(trigger: BrnTriggerId, wait: BrnLeaveWait, via: BrnHoverVia): void {
+		this._leave({ kind: 'trigger', trigger }, this._waitOf(trigger, wait), via);
+	}
+
+	private _waitOf(trigger: BrnTriggerId, wait: BrnLeaveWait): number {
+		switch (wait) {
+			case 'close-delay': {
+				return this._host.closeDelayOf(trigger);
+			}
+			case 'none': {
+				return 0;
+			}
+		}
 	}
 
 	private _leave(from: BrnHoverSource, closeDelay: number, via: BrnHoverVia): void {
@@ -203,6 +220,7 @@ export function injectBrnHoverGlue(
 		zone: inject(NgZone),
 		content: () => parts.content(),
 		activeTrigger: () => brnPopoverActiveTrigger(state()),
+		closeDelayOf: (trigger) => parts.closeDelayOf(trigger),
 		send,
 		holds: (node) => {
 			const content = parts.content();
