@@ -238,7 +238,8 @@ export interface SubmenuFrame {
 	readonly triggerRight: number;
 }
 
-// Samples on every animation frame, from the first frame a submenu shows until `ms` later, where it is
+// Samples every frame as it was painted (after its animation-frame callbacks, where a zoneless app
+// renders), from the first frame a submenu shows until `ms` later, where it is
 // laid out (its computed `left`, which leaves out the enter animation's transform) against the right
 // edge of its trigger.
 export async function recordSubmenuFrames(page: Page, submenu: string, trigger: string, ms = 300): Promise<void> {
@@ -259,10 +260,11 @@ export async function recordSubmenuFrames(page: Page, submenu: string, trigger: 
 						triggerRight: Math.round(anchor.getBoundingClientRect().right),
 					});
 				}
-				if (shownAt === null || performance.now() - shownAt < ms) requestAnimationFrame(sample);
+				if (shownAt === null || performance.now() - shownAt < ms) afterPaint(sample);
 				else record.done = true;
 			};
-			requestAnimationFrame(sample);
+			const afterPaint = (read: () => void) => requestAnimationFrame(() => setTimeout(read));
+			afterPaint(sample);
 		},
 		{ submenu, trigger, ms },
 	);
