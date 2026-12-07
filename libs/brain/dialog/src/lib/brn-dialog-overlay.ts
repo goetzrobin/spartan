@@ -9,13 +9,14 @@ import { BrnDialog } from './brn-dialog';
 })
 export class BrnDialogOverlay {
 	private readonly _brnDialog = inject(BrnDialog);
+	private readonly _placement = inject(BrnDialog, { self: true, optional: true }) === null ? 'part' : 'root';
 	private readonly _customClass = signal<string | undefined>(undefined);
 
 	public readonly className = input<string | null | undefined>(undefined, { alias: 'class' });
 	private readonly _resolvedClass = computed(() => this._customClass() ?? this.className());
 
 	constructor() {
-		this._brnDialog.registerOverlayClass(this._resolvedClass);
+		this._brnDialog.registerOverlayClass(this._resolvedClass, this._placement);
 	}
 
 	public setClassToCustomElement(newClass: string): void {
