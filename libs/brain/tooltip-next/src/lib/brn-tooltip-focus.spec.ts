@@ -98,6 +98,7 @@ describe('BrnTooltip and focus', () => {
 		expect(state.kind === 'open' && state.owner.kind === 'trigger' ? state.owner.gesture : null).toEqual({
 			kind: 'hover',
 			via: 'focus',
+			warm: false,
 		});
 	});
 

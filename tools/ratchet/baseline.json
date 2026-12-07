@@ -104,8 +104,8 @@
 			"menu-next": 16,
 			"menubar-next": 2,
 			"navigation-menu-next": 4,
-			"popover-next": 34,
-			"tooltip-next": 10
+			"popover-next": 33,
+			"tooltip-next": 9
 		},
 		"@nx/workspace-overlay-no-closure-state": {
 			"alert-dialog-next": 0,
@@ -160,7 +160,7 @@
 			"menubar-next": 2,
 			"navigation-menu-next": 4,
 			"popover-next": 0,
-			"tooltip-next": 6
+			"tooltip-next": 5
 		},
 		"@nx/workspace-overlay-pure-model": {
 			"alert-dialog-next": 0,

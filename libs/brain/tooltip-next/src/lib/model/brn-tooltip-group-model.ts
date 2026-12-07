@@ -1,59 +1,179 @@
-export type BrnTooltipGroupState = { kind: 'cold' } | { kind: 'warm' };
+export type BrnTooltipOpenedBy = 'hover' | 'press' | 'program';
 
-export type BrnTooltipGroupEvent =
-	{ type: 'member-opened' } | { type: 'member-closed'; timeout: number } | { type: 'warm-window-elapsed' };
-
-export type BrnTooltipGroupCommand =
-	{ type: 'start-timer'; timer: 'warm-window'; ms: number } | { type: 'cancel-timer'; timer: 'warm-window' };
-
-export interface BrnTooltipGroupStep {
-	state: BrnTooltipGroupState;
-	commands: readonly BrnTooltipGroupCommand[];
+export interface BrnTooltipGroupOpen<Member> {
+	readonly member: Member;
+	readonly by: BrnTooltipOpenedBy;
 }
 
-export const BRN_TOOLTIP_GROUP_COLD: BrnTooltipGroupState = { kind: 'cold' };
+export type BrnTooltipGroupState<Member> =
+	| { kind: 'cold'; fading: readonly Member[] }
+	| { kind: 'showing'; open: readonly BrnTooltipGroupOpen<Member>[]; fading: readonly Member[] }
+	| { kind: 'warm'; fading: readonly Member[] };
 
-const cancelWindow: BrnTooltipGroupCommand = { type: 'cancel-timer', timer: 'warm-window' };
+export type BrnTooltipGroupEvent<Member> =
+	| { type: 'member-opened'; member: Member; by: BrnTooltipOpenedBy }
+	| { type: 'member-closed'; member: Member; timeout: number }
+	| { type: 'member-hidden'; member: Member }
+	| { type: 'warm-window-elapsed' };
 
-function cool(state: BrnTooltipGroupState): BrnTooltipGroupStep {
+export type BrnTooltipGroupCommand<Member> =
+	| { type: 'start-timer'; timer: 'warm-window'; ms: number }
+	| { type: 'cancel-timer'; timer: 'warm-window' }
+	| { type: 'close-member'; member: Member; reason: 'sibling-opened' };
+
+export interface BrnTooltipGroupStep<Member> {
+	state: BrnTooltipGroupState<Member>;
+	commands: readonly BrnTooltipGroupCommand<Member>[];
+}
+
+export function brnTooltipGroupCold<Member>(): BrnTooltipGroupState<Member> {
+	return { kind: 'cold', fading: [] };
+}
+
+function without<Member>(members: readonly Member[], member: Member): Member[] {
+	return members.filter((other) => other !== member);
+}
+
+function closeAll<Member>(members: readonly Member[]): BrnTooltipGroupCommand<Member>[] {
+	return members.map((member) => ({ type: 'close-member', member, reason: 'sibling-opened' }));
+}
+
+function closesSiblings(by: BrnTooltipOpenedBy): boolean {
+	switch (by) {
+		case 'hover': {
+			return true;
+		}
+		case 'press':
+		case 'program': {
+			return false;
+		}
+	}
+}
+
+function closable<Member>(open: BrnTooltipGroupOpen<Member>): boolean {
+	switch (open.by) {
+		case 'hover':
+		case 'press': {
+			return true;
+		}
+		case 'program': {
+			return false;
+		}
+	}
+}
+
+function show<Member>(
+	open: readonly BrnTooltipGroupOpen<Member>[],
+	fading: readonly Member[],
+	event: Extract<BrnTooltipGroupEvent<Member>, { type: 'member-opened' }>,
+): BrnTooltipGroupStep<Member> {
+	const others = open.filter((entry) => entry.member !== event.member);
+	const stillFading = without(fading, event.member);
+	const state: BrnTooltipGroupState<Member> = {
+		kind: 'showing',
+		open: [...others, { member: event.member, by: event.by }],
+		fading: stillFading,
+	};
+	if (!closesSiblings(event.by)) return { state, commands: [] };
+	const siblings = [...others.filter(closable).map((entry) => entry.member), ...stillFading];
+	return { state, commands: closeAll(siblings) };
+}
+
+function memberOpened<Member>(
+	state: BrnTooltipGroupState<Member>,
+	event: Extract<BrnTooltipGroupEvent<Member>, { type: 'member-opened' }>,
+): BrnTooltipGroupStep<Member> {
 	switch (state.kind) {
 		case 'cold': {
+			return show([], state.fading, event);
+		}
+		case 'showing': {
+			return show(state.open, state.fading, event);
+		}
+		case 'warm': {
+			const step = show([], state.fading, event);
+			return { state: step.state, commands: [{ type: 'cancel-timer', timer: 'warm-window' }, ...step.commands] };
+		}
+	}
+}
+
+function lastClosed<Member>(fading: readonly Member[], timeout: number): BrnTooltipGroupStep<Member> {
+	if (timeout <= 0) return { state: { kind: 'cold', fading }, commands: [] };
+	return { state: { kind: 'warm', fading }, commands: [{ type: 'start-timer', timer: 'warm-window', ms: timeout }] };
+}
+
+function memberClosed<Member>(
+	state: BrnTooltipGroupState<Member>,
+	member: Member,
+	timeout: number,
+): BrnTooltipGroupStep<Member> {
+	const fading = [...without(state.fading, member), member];
+	switch (state.kind) {
+		case 'cold':
+		case 'warm': {
+			return { state: { ...state, fading }, commands: [] };
+		}
+		case 'showing': {
+			const open = state.open.filter((entry) => entry.member !== member);
+			if (open.length > 0) return { state: { kind: 'showing', open, fading }, commands: [] };
+			return lastClosed(fading, timeout);
+		}
+	}
+}
+
+function memberHidden<Member>(state: BrnTooltipGroupState<Member>, member: Member): BrnTooltipGroupStep<Member> {
+	const fading = without(state.fading, member);
+	switch (state.kind) {
+		case 'cold':
+		case 'warm': {
+			return { state: { ...state, fading }, commands: [] };
+		}
+		case 'showing': {
+			const open = state.open.filter((entry) => entry.member !== member);
+			if (open.length > 0) return { state: { kind: 'showing', open, fading }, commands: [] };
+			return { state: { kind: 'cold', fading }, commands: [] };
+		}
+	}
+}
+
+function windowElapsed<Member>(state: BrnTooltipGroupState<Member>): BrnTooltipGroupStep<Member> {
+	switch (state.kind) {
+		case 'cold':
+		case 'showing': {
 			return { state, commands: [] };
 		}
 		case 'warm': {
-			return { state: BRN_TOOLTIP_GROUP_COLD, commands: [cancelWindow] };
+			return { state: { kind: 'cold', fading: state.fading }, commands: [] };
 		}
 	}
 }
 
-function memberClosed(state: BrnTooltipGroupState, timeout: number): BrnTooltipGroupStep {
-	if (timeout <= 0) return cool(state);
-	return { state: { kind: 'warm' }, commands: [{ type: 'start-timer', timer: 'warm-window', ms: timeout }] };
-}
-
-export function nextBrnTooltipGroupState(
-	state: BrnTooltipGroupState,
-	event: BrnTooltipGroupEvent,
-): BrnTooltipGroupStep {
+export function nextBrnTooltipGroupState<Member>(
+	state: BrnTooltipGroupState<Member>,
+	event: BrnTooltipGroupEvent<Member>,
+): BrnTooltipGroupStep<Member> {
 	switch (event.type) {
 		case 'member-opened': {
-			return cool(state);
+			return memberOpened(state, event);
 		}
 		case 'member-closed': {
-			return memberClosed(state, event.timeout);
+			return memberClosed(state, event.member, event.timeout);
+		}
+		case 'member-hidden': {
+			return memberHidden(state, event.member);
 		}
 		case 'warm-window-elapsed': {
-			return { state: BRN_TOOLTIP_GROUP_COLD, commands: [] };
+			return windowElapsed(state);
 		}
 	}
 }
 
-export function brnTooltipGroupWarm(state: BrnTooltipGroupState, memberOpen: boolean): boolean {
-	if (memberOpen) return true;
+export function brnTooltipGroupWarm<Member>(state: BrnTooltipGroupState<Member>): boolean {
 	switch (state.kind) {
 		case 'cold': {
 			return false;
 		}
+		case 'showing':
 		case 'warm': {
 			return true;
 		}

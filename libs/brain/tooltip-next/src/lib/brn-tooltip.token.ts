@@ -5,15 +5,15 @@ import {
 	NgZone,
 	type OnDestroy,
 	type Provider,
-	type Signal,
 	computed,
 	inject,
 	signal,
 } from '@angular/core';
 import {
-	BRN_TOOLTIP_GROUP_COLD,
 	type BrnTooltipGroupCommand,
 	type BrnTooltipGroupEvent,
+	type BrnTooltipGroupState,
+	brnTooltipGroupCold,
 	brnTooltipGroupWarm,
 	nextBrnTooltipGroupState,
 } from './model/brn-tooltip-group-model';
@@ -43,36 +43,16 @@ const BRN_TOOLTIP_CONFIG = new InjectionToken<BrnTooltipConfig>('BrnTooltipConfi
 });
 
 export interface BrnTooltipGroupMember {
-	readonly isOpen: Signal<boolean>;
-	closeForSibling(): void;
+	closeForSibling(reason: 'sibling-opened'): void;
 }
 
 @Injectable()
 export class BrnTooltipGroup implements OnDestroy {
-	private readonly _members = signal<readonly BrnTooltipGroupMember[]>([]);
-	private readonly _state = signal(BRN_TOOLTIP_GROUP_COLD);
+	private readonly _state = signal<BrnTooltipGroupState<BrnTooltipGroupMember>>(brnTooltipGroupCold());
 	private readonly _timers = new Map<'warm-window', ReturnType<typeof setTimeout>>();
-	public readonly warm = computed(() =>
-		brnTooltipGroupWarm(
-			this._state(),
-			this._members().some((member) => member.isOpen()),
-		),
-	);
+	public readonly warm = computed(() => brnTooltipGroupWarm(this._state()));
 
-	public add(tooltip: BrnTooltipGroupMember): () => void {
-		this._members.update((members) => [...members, tooltip]);
-		return () => {
-			this._members.update((members) => members.filter((member) => member !== tooltip));
-		};
-	}
-
-	public opened(tooltip: BrnTooltipGroupMember): void {
-		for (const other of this._members()) {
-			if (other !== tooltip) other.closeForSibling();
-		}
-	}
-
-	public send(event: BrnTooltipGroupEvent): void {
+	public send(event: BrnTooltipGroupEvent<BrnTooltipGroupMember>): void {
 		const step = nextBrnTooltipGroupState(this._state(), event);
 		this._state.set(step.state);
 		for (const command of step.commands) this._run(command);
@@ -82,22 +62,29 @@ export class BrnTooltipGroup implements OnDestroy {
 		this._run({ type: 'cancel-timer', timer: 'warm-window' });
 	}
 
-	private _run(command: BrnTooltipGroupCommand): void {
-		clearTimeout(this._timers.get(command.timer));
-		this._timers.delete(command.timer);
+	private _run(command: BrnTooltipGroupCommand<BrnTooltipGroupMember>): void {
 		switch (command.type) {
-			case 'start-timer': {
-				const elapse = () => {
-					this._timers.delete(command.timer);
-					this.send({ type: 'warm-window-elapsed' });
-				};
-				this._timers.set(command.timer, setTimeout(elapse, command.ms));
+			case 'close-member': {
+				command.member.closeForSibling(command.reason);
 				return;
 			}
+			case 'start-timer':
 			case 'cancel-timer': {
+				this._timer(command);
 				return;
 			}
 		}
+	}
+
+	private _timer(command: Exclude<BrnTooltipGroupCommand<BrnTooltipGroupMember>, { type: 'close-member' }>): void {
+		clearTimeout(this._timers.get(command.timer));
+		this._timers.delete(command.timer);
+		if (command.type === 'cancel-timer') return;
+		const elapse = () => {
+			this._timers.delete(command.timer);
+			this.send({ type: 'warm-window-elapsed' });
+		};
+		this._timers.set(command.timer, setTimeout(elapse, command.ms));
 	}
 }
 
