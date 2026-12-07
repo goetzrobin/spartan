@@ -87,6 +87,8 @@ function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null
 		case 'outside-press':
 		case 'close-press':
 		case 'scroll':
+		case 'cancel-open':
+		case 'item-press':
 		case null: {
 			return null;
 		}

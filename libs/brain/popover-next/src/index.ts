@@ -10,6 +10,7 @@ export type {
 	BrnInitialFocus,
 	BrnPopoverApi,
 	BrnPopoverChangeDetails,
+	BrnPopoverContainer,
 	BrnPopoverPortalContext,
 } from './lib/brn-popover-api';
 export { BrnPopoverArrow } from './lib/brn-popover-arrow';
@@ -22,6 +23,7 @@ export type {
 	BrnDismissReason,
 	BrnFocusDestination,
 	BrnHoverVia,
+	BrnOwnerRemoved,
 	BrnPopoverOpenedBy,
 	BrnPopoverReason,
 	BrnPopoverState,

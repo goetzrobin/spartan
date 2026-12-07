@@ -30,7 +30,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		triggerPress: new Map(),
 		unlistedTriggerPress: 'toggles',
 		focusLeaveElsewhere: 'ends-hover',
-		ownerRemoved: 'detach',
+		ownerRemoved: 'keep',
 		announces: false,
 		finalFocus: 'trigger',
 		closeOnEscape: true,

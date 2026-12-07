@@ -11,7 +11,9 @@ import type {
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
+import { brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
 import {
+	brnAreaOwner,
 	brnAsked,
 	brnHoverOwner,
 	brnHoverReason,
@@ -44,6 +46,10 @@ function reopen(
 	return { state: opened, commands, ...brnAsked(request) };
 }
 
+function askToReopen(state: ClosingState, owner: BrnPopoverOwner, request: BrnPopoverChange): BrnPopoverStep {
+	return { state: { ...state, openRequested: owner }, commands: [], ...brnAsked(request) };
+}
+
 function forgetPendingHover(state: ClosingState): BrnPopoverStep {
 	if (state.pendingOpen === null) return unchanged(state);
 	return {
@@ -74,9 +80,7 @@ function hoverOpen(state: ClosingState, pending: BrnPendingOpen, context: BrnPop
 	const owner = brnHoverOwner(pending);
 	const request: BrnPopoverChange = { open: true, reason: brnHoverReason(pending.via), trigger: pending.trigger };
 	const cleared = { ...state, pendingOpen: null };
-	return context.controlled
-		? { state: cleared, commands: [], ...brnAsked(request) }
-		: reopen(cleared, owner, context, request);
+	return context.controlled ? askToReopen(cleared, owner, request) : reopen(cleared, owner, context, request);
 }
 
 function enterWhileClosing(state: ClosingState, event: EnterEvent, context: BrnPopoverContext): BrnPopoverStep {
@@ -155,9 +159,7 @@ function pressWhileClosing(
 		case 'toggles': {
 			const owner = brnPressOwner(press.trigger, press.input);
 			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: press.trigger };
-			return context.controlled
-				? { state, commands: [], ...brnAsked(request) }
-				: reopen(state, owner, context, request);
+			return context.controlled ? askToReopen(state, owner, request) : reopen(state, owner, context, request);
 		}
 	}
 }
@@ -167,7 +169,9 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'exit-finished': {
 			return finishClose(state, context, false);
 		}
-		case 'unmount': {
+		case 'unmount':
+		case 'content-removed':
+		case 'content-replaced': {
 			return finishClose(state, context, true);
 		}
 		case 'hold': {
@@ -176,19 +180,27 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'trigger-press': {
 			return pressWhileClosing(state, event, context);
 		}
+		case 'area-press': {
+			const owner = brnAreaOwner(event.input);
+			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: null };
+			return context.controlled ? askToReopen(state, owner, request) : reopen(state, owner, context, request);
+		}
 		case 'hover-leave':
 		case 'hover-enter':
 		case 'hover-move':
 		case 'timer-elapsed': {
 			return hoverWhileClosing(state, event, context);
 		}
-		case 'program-close':
+		case 'program-close': {
+			return forgetPendingHover(brnWithoutRequest(state));
+		}
 		case 'parent-released': {
 			return forgetPendingHover(state);
 		}
 		case 'trigger-removed':
 		case 'trigger-disabled': {
-			return state.pendingOpen?.trigger === event.trigger ? forgetPendingHover(state) : unchanged(state);
+			const forgotten = brnWithoutRequestFrom(state, event.trigger);
+			return state.pendingOpen?.trigger === event.trigger ? forgetPendingHover(forgotten) : unchanged(forgotten);
 		}
 		case 'dismiss': {
 			return dismissWhileClosing(state, event.reason, context);
@@ -196,14 +208,12 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'program-open': {
 			const owner = programOwner(event.trigger, ownerTrigger(state.owner));
 			const request: BrnPopoverChange = { open: true, reason: 'imperative-action', trigger: event.trigger };
-			return context.controlled
-				? { state, commands: [], ...brnAsked(request) }
-				: reopen(state, owner, context, request);
+			return context.controlled ? askToReopen(state, owner, request) : reopen(state, owner, context, request);
 		}
 		case 'open-input': {
-			return event.open
-				? reopen(state, programOwner(context.triggerId, ownerTrigger(state.owner)), context, null)
-				: unchanged(state);
+			if (!event.open) return unchanged(brnWithoutRequest(state));
+			const owner = state.openRequested ?? programOwner(context.triggerId, ownerTrigger(state.owner));
+			return reopen(state, owner, context, null);
 		}
 		case 'trigger-id-input': {
 			return unchanged({ ...state, owner: programOwner(event.trigger, null) });
@@ -226,7 +236,10 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'enter-finished':
 		case 'close-parts-changed':
 		case 'popup-press':
-		case 'content-removed': {
+		case 'item-press':
+		case 'press-released-outside':
+		case 'created-open':
+		case 'parts-settled': {
 			return unchanged(state);
 		}
 	}

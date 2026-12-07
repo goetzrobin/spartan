@@ -1,3 +1,4 @@
+import { brnDefaultContext } from './brn-popover-context';
 import { brnPopoverFollowsHover } from './brn-popover-derived';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
@@ -31,6 +32,9 @@ const T2 = toBrnTriggerId('t2');
 const events: readonly BrnPopoverEvent[] = [
 	{ type: 'trigger-press', trigger: T1, input: 'mouse' },
 	{ type: 'trigger-press', trigger: T2, input: 'keyboard' },
+	{ type: 'area-press', input: 'touch' },
+	{ type: 'item-press' },
+	{ type: 'press-released-outside' },
 	{ type: 'outside-press', onFocusable: false },
 	{ type: 'outside-press', onFocusable: true },
 	{ type: 'escape-key' },
@@ -63,6 +67,9 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'timer-elapsed', timer: 'patient-click', trigger: null },
 	{ type: 'unmount' },
 	{ type: 'content-removed' },
+	{ type: 'content-replaced' },
+	{ type: 'created-open' },
+	{ type: 'parts-settled', trigger: T1 },
 	{ type: 'destroyed' },
 ];
 
@@ -88,7 +95,8 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 				next = { ...next, mounted: true, shown: true };
 				break;
 			}
-			case 'show-view': {
+			case 'show-view':
+			case 'remount-view': {
 				if (!next.mounted) problems.push('shows a view that is not mounted');
 				next = { ...next, shown: true };
 				break;
@@ -145,12 +153,9 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 				next = { ...next, backdrop: false };
 				break;
 			}
-			case 'make-outside-inert': {
-				next = { ...next, outsideInert: true };
-				break;
-			}
+			case 'make-outside-inert':
 			case 'restore-outside': {
-				next = { ...next, outsideInert: false };
+				next = { ...next, outsideInert: command.type === 'make-outside-inert' };
 				break;
 			}
 			case 'unlock-scroll': {
@@ -276,24 +281,11 @@ const setups = [false, true].flatMap((controlled) =>
 	[false, true].flatMap((keepMounted) =>
 		[false, true, 'trap-focus' as const].flatMap((modal) =>
 			(['reposition', 'block', 'close'] as const).map((scrollBehavior): BrnPopoverContext => ({
-				controlled,
-				triggerId: null,
+				...brnDefaultContext(controlled),
 				modal,
 				closePart: modal === true,
 				keepMounted,
 				scrollBehavior,
-				disabledTriggers: new Set(),
-				triggerPress: new Map(),
-				unlistedTriggerPress: 'toggles',
-				focusLeaveElsewhere: 'ends-hover',
-				ownerRemoved: 'detach',
-				announces: false,
-				finalFocus: 'trigger',
-				closeOnEscape: true,
-				closeOnOutsidePress: true,
-				closeOnFocusOut: true,
-				programPinReleasedBy: 'owner-leave',
-				triggerRenamed: 'follow',
 			})),
 		),
 	),

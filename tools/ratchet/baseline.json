@@ -104,7 +104,7 @@
 			"menu-next": 16,
 			"menubar-next": 2,
 			"navigation-menu-next": 2,
-			"popover-next": 33,
+			"popover-next": 31,
 			"tooltip-next": 9
 		},
 		"@nx/workspace-overlay-no-closure-state": {

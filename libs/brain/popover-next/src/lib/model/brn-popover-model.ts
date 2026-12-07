@@ -62,7 +62,9 @@ export type BrnPopoverReason =
 	| 'disabled'
 	| 'sibling-opened'
 	| 'none'
-	| 'scroll';
+	| 'scroll'
+	| 'cancel-open'
+	| 'item-press';
 
 export type BrnHoverReason = Extract<BrnPopoverReason, 'trigger-hover' | 'trigger-focus'>;
 
@@ -78,7 +80,7 @@ export type BrnFocusLeaveElsewhere = 'ends-hover' | 'dismisses';
 
 export type BrnTriggerPress = 'toggles' | 'closes' | 'ignored';
 
-export type BrnOwnerRemoved = 'detach' | 'close';
+export type BrnOwnerRemoved = 'keep' | 'close';
 
 export type BrnPopoverOpenedBy = 'hover' | 'press' | 'program';
 
@@ -90,7 +92,8 @@ export type BrnPopoverOwner =
 			fallback: BrnTriggerId | null;
 			/** The owning trigger was removed. The popup stays anchored to a new element with this id. */
 			removed: BrnTriggerId | null;
-	  };
+	  }
+	| { kind: 'area'; trigger: null; input: BrnPressInput };
 
 export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: Exclude<BrnHoverPhase, 'leaving'> }
@@ -118,6 +121,7 @@ export type BrnPopoverState =
 	| {
 			kind: 'closing';
 			owner: BrnPopoverOwner;
+			openRequested: BrnPopoverOwner | null;
 			reason: BrnPopoverReason;
 			cause: BrnCloseCause;
 			held: boolean;
@@ -135,6 +139,9 @@ export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' 
 
 export type BrnPopoverEvent =
 	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPressInput }
+	| { type: 'area-press'; input: BrnPressInput }
+	| { type: 'item-press' }
+	| { type: 'press-released-outside' }
 	| { type: 'outside-press'; onFocusable: boolean }
 	| { type: 'escape-key' }
 	| { type: 'close-press' }
@@ -166,6 +173,9 @@ export type BrnPopoverEvent =
 	| { type: 'parent-released'; timing: BrnReleaseTiming }
 	| { type: 'unmount' }
 	| { type: 'content-removed' }
+	| { type: 'content-replaced' }
+	| { type: 'created-open' }
+	| { type: 'parts-settled'; trigger: BrnTriggerId | null }
 	| { type: 'destroyed' };
 
 export type BrnFocusTarget =
@@ -176,6 +186,7 @@ export type BrnPopoverCommand =
 	| { type: 'show-view' }
 	| { type: 'hide-view' }
 	| { type: 'unmount-view' }
+	| { type: 'remount-view' }
 	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; input: BrnPopoverInput | null }
 	| { type: 'focus-final'; reason: BrnPopoverReason; trigger: BrnTriggerId | null }
 	| { type: 'lock-scroll'; when: BrnScrollLockTiming }

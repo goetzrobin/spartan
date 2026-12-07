@@ -14,6 +14,20 @@ export function ownerTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
 	return owner.trigger;
 }
 
+export function brnWithoutRequest<State extends { readonly openRequested: BrnPopoverOwner | null }>(
+	state: State,
+): State {
+	return state.openRequested === null ? state : { ...state, openRequested: null };
+}
+
+export function brnWithoutRequestFrom<State extends { readonly openRequested: BrnPopoverOwner | null }>(
+	state: State,
+	trigger: BrnTriggerId,
+): State {
+	if (state.openRequested === null || ownerTrigger(state.openRequested) !== trigger) return state;
+	return brnWithoutRequest(state);
+}
+
 function gestureInput(gesture: BrnTriggerGesture): BrnPopoverInput {
 	switch (gesture.kind) {
 		case 'press': {
@@ -33,7 +47,14 @@ export function ownerInput(owner: BrnPopoverOwner): BrnPopoverInput | null {
 		case 'program': {
 			return null;
 		}
+		case 'area': {
+			return owner.input;
+		}
 	}
+}
+
+export function brnAreaOwner(input: BrnPressInput): BrnPopoverOwner {
+	return { kind: 'area', trigger: null, input };
 }
 
 export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput): BrnPopoverOwner {
@@ -75,7 +96,8 @@ export function brnHoverEndReason(owner: BrnPopoverOwner): BrnHoverEndReason {
 		case 'trigger': {
 			return gestureHoverEndReason(owner.gesture);
 		}
-		case 'program': {
+		case 'program':
+		case 'area': {
 			return 'none';
 		}
 	}
@@ -99,6 +121,9 @@ export function brnHandsOverOnHover(owner: BrnPopoverOwner): boolean {
 		case 'program': {
 			return anchorTrigger(owner) !== null;
 		}
+		case 'area': {
+			return false;
+		}
 		case 'trigger': {
 			switch (owner.gesture.kind) {
 				case 'hover': {
@@ -120,6 +145,18 @@ export function programOwner(
 	return { kind: 'program', trigger, fallback, removed };
 }
 
+export function brnSettledOwner(requested: BrnPopoverOwner, trigger: BrnTriggerId | null): BrnPopoverOwner {
+	switch (requested.kind) {
+		case 'program': {
+			return requested.trigger === null ? { ...requested, trigger } : requested;
+		}
+		case 'trigger':
+		case 'area': {
+			return requested;
+		}
+	}
+}
+
 export function anchorTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
 	switch (owner.kind) {
 		case 'trigger': {
@@ -127,6 +164,23 @@ export function anchorTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
 		}
 		case 'program': {
 			return owner.trigger ?? owner.removed;
+		}
+		case 'area': {
+			return null;
+		}
+	}
+}
+
+export function brnLastTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
+	switch (owner.kind) {
+		case 'trigger': {
+			return owner.trigger;
+		}
+		case 'program': {
+			return owner.trigger ?? owner.fallback;
+		}
+		case 'area': {
+			return null;
 		}
 	}
 }

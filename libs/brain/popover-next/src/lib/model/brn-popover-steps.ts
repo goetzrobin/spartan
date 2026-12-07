@@ -21,7 +21,7 @@ import type {
 	BrnTriggerId,
 	BrnTriggerPress,
 } from './brn-popover-model';
-import { ownerInput, ownerTrigger, programOwner } from './brn-popover-owner';
+import { brnLastTrigger, ownerInput, ownerTrigger, programOwner } from './brn-popover-owner';
 import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -36,6 +36,7 @@ export const BRN_PATIENT_CLICK_MS = 500;
 
 export {
 	anchorTrigger,
+	brnAreaOwner,
 	brnHandsOverOnHover,
 	brnHoverEndReason,
 	brnHoverOwner,
@@ -97,6 +98,9 @@ function modeAtOpen(owner: BrnPopoverOwner): BrnPopoverMode {
 		}
 		case 'program': {
 			return pinned('program');
+		}
+		case 'area': {
+			return pinned('trigger-press');
 		}
 	}
 }
@@ -174,6 +178,9 @@ function finalFocus(owner: BrnPopoverOwner, reason: BrnPopoverReason, context: B
 		case 'program': {
 			return [{ type: 'focus', target: 'before-open', trigger: owner.trigger ?? owner.fallback, input: null }];
 		}
+		case 'area': {
+			return [{ type: 'focus', target: 'before-open', trigger: null, input: owner.input }];
+		}
 	}
 }
 
@@ -204,6 +211,7 @@ export function closeFrom(
 		state: {
 			kind: 'closing',
 			owner: state.owner,
+			openRequested: null,
 			reason: close.reason,
 			cause: close.cause,
 			held: false,
@@ -255,9 +263,9 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 	return {
 		state: {
 			kind: 'closed',
-			openRequested: null,
+			openRequested: state.openRequested,
 			lastReason: state.reason,
-			lastTrigger: ownerTrigger(state.owner) ?? (state.owner.kind === 'program' ? state.owner.fallback : null),
+			lastTrigger: brnLastTrigger(state.owner),
 			kept: keep,
 			pendingOpen: state.pendingOpen,
 		},

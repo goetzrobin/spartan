@@ -41,7 +41,9 @@ function dismissInstant(reason: BrnTooltipReason): BrnTooltipInstant | null {
 		case 'focus-out':
 		case 'imperative-action':
 		case 'disabled':
-		case 'scroll': {
+		case 'scroll':
+		case 'cancel-open':
+		case 'item-press': {
 			return null;
 		}
 	}
