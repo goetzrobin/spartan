@@ -229,7 +229,7 @@ function oldBrainOf(tree: Tree): string | null {
 	const range = manifest['dependencies']?.['@spartan-ng/brain'] ?? manifest['devDependencies']?.['@spartan-ng/brain'];
 	if (range === undefined || semver.validRange(range) === null) return null;
 	const lowest = semver.minVersion(range);
-	if (lowest === null || semver.gte(lowest, BRAIN_FOR_CONTAINER_ROOTS, { includePrerelease: true })) return null;
+	if (lowest === null || semver.gte(lowest, BRAIN_FOR_CONTAINER_ROOTS)) return null;
 	return range;
 }
 
