@@ -62,7 +62,7 @@ import { find, focused, get, settle } from './brn-navigation-menu-testing';
 })
 class Host {
 	public readonly menu = viewChild.required(BrnNavigationMenu);
-	public readonly value = signal<unknown>(null);
+	public readonly value = signal<unknown>(undefined);
 	public readonly initial = signal<unknown>(null);
 	public readonly keepMounted = signal(false);
 	public readonly fading = signal(false);
@@ -139,6 +139,25 @@ describe('BrnNavigationMenu features', () => {
 	});
 
 	describe('actions', () => {
+		it('a bound value of null keeps it closed even with a defaultValue', async () => {
+			host.value.set(null);
+			host.initial.set('products');
+			await settle(fixture);
+			expect(find('popup')).toBeNull();
+			expect(get('products').getAttribute('aria-expanded')).toBe('false');
+			expect(host.values).toEqual([]);
+		});
+
+		it('a bound value without a matching item opens nothing and emits nothing', async () => {
+			host.value.set('missing');
+			await settle(fixture);
+			expect(find('popup')).toBeNull();
+			host.value.set('docs');
+			await settle(fixture);
+			expect(get('docs').getAttribute('aria-expanded')).toBe('true');
+			expect(host.values).toEqual([]);
+		});
+
 		it('close() closes with the reason imperative-action and emits valueChange null [nav-62]', async () => {
 			host.initial.set('products');
 			await settle(fixture);

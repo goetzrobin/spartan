@@ -2,6 +2,7 @@ import {
 	brnNavigationMenuContentKey,
 	brnNavigationMenuListKey,
 	brnNavigationMenuOpenKey,
+	brnNavigationMenuTabTarget,
 	brnNavigationMenuTarget,
 } from './brn-navigation-menu-keys';
 
@@ -50,5 +51,34 @@ describe('navigation menu keys', () => {
 		expect(brnNavigationMenuTarget([false, false, true], 0, 'previous', true)).toBe(1);
 		expect(brnNavigationMenuTarget([true, false, false], 2, 'first', false)).toBe(1);
 		expect(brnNavigationMenuTarget([false, false, true], 0, 'last', false)).toBe(1);
+	});
+
+	it('Tab enters the panel of the open list entry and leaves it to the next list entry', () => {
+		const list = { place: 'list', disabled: false } as const;
+		const panel = { place: 'panel', disabled: false } as const;
+		const entries = [list, list, list, panel, panel];
+		const target = (current: number, shift: boolean, owner: number | null = 0) =>
+			brnNavigationMenuTabTarget({ entries, current, owner, shift });
+		expect(target(0, false)).toBe(3);
+		expect(target(1, false)).toBeNull();
+		expect(target(4, false)).toBe(1);
+		expect(target(3, false)).toBeNull();
+		expect(target(3, true)).toBe(0);
+		expect(target(4, true)).toBeNull();
+		expect(target(1, true)).toBe(4);
+		expect(target(2, true)).toBeNull();
+		expect(target(4, false, 2)).toBeNull();
+		expect(target(0, false, null)).toBeNull();
+		expect(target(-1, false)).toBeNull();
+	});
+
+	it('Tab skips disabled panel entries and returns nothing when the panel has none', () => {
+		const entries = [
+			{ place: 'list', disabled: false },
+			{ place: 'list', disabled: false },
+			{ place: 'panel', disabled: true },
+		] as const;
+		expect(brnNavigationMenuTabTarget({ entries, current: 0, owner: 0, shift: false })).toBeNull();
+		expect(brnNavigationMenuTabTarget({ entries, current: 1, owner: 0, shift: true })).toBeNull();
 	});
 });

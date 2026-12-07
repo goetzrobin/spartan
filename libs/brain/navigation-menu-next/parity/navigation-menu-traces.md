@@ -24,7 +24,7 @@ Where the two libraries differ, and what was chosen:
 - Semantics. ng-primitives builds a menu: the list is `role="menubar"`, the trigger has `aria-haspopup="menu"`, the content is `role="menu"` and its items are `role="menuitem"`. Base UI builds a navigation landmark with plain buttons and links and no menu roles. The Base UI model is used: site navigation is not an application menu, and menu roles change how a screen reader reads the links.
 - Arrow keys in the list. ng-primitives wraps from the last trigger to the first by default; Base UI does not. Not wrapping is the default here, and `loopFocus` on the list turns it on.
 - Focus on open. Base UI leaves focus on the trigger when the keyboard opens the content. ng-primitives moves focus to the first item. The engine moves focus into the popup on a keyboard or pointer press, so the ng-primitives behaviour is the one here. Opening on hover never moves focus in either library, nor here.
-- Value. Both libraries let the consumer set the open item. Here `value` and `defaultValue` are inputs of the root and `valueChange` reports the changes the user makes; a change of the `value` input is not reported back. `close()` and `unmount()` on the root are the Base UI `actionsRef` actions.
+- Value. Both libraries let the consumer set the open item. Here `value` and `defaultValue` are inputs of the root and `valueChange` reports the changes the user makes; a change of the `value` input is not reported back. Binding `value`, even to null, makes the root controlled and `defaultValue` is then ignored; user interaction still opens and closes the popup, because the engine's controlled mode is set only by the popover's own `open` input, which the root cannot pass (engine change needed in popover-next). `close()` on the root is the Base UI `actionsRef` close action; there is no `unmount()` yet.
 
 Where we differ from both on purpose:
 
@@ -352,8 +352,8 @@ Where we differ from both on purpose:
    brain: "a disabled trigger does not open on click, hover or the keyboard".
 2. `nav-122` **opens a vertical menu with the mirrored arrow key in RTL mode** (browser; covered)
    brain: "in a vertical right-to-left menu ArrowLeft opens".
-3. `nav-123` **keeps focus on the trigger when opened with %s** (browser; not applicable)
-   Not offered on purpose: the two libraries differ here, and the ng-primitives behaviour was chosen. A keyboard or pointer press moves focus into the popup (ngnav-16 to ngnav-19); Base UI leaves it on the trigger.
+3. `nav-123` **keeps focus on the trigger when opened with %s** (browser; missing feature)
+   Spartan differs here on purpose: the two libraries disagree, and the ng-primitives behaviour was chosen. A keyboard or pointer press moves focus into the popup (ngnav-16 to ngnav-19); Base UI leaves it on the trigger.
 4. `nav-124` **handles focus and positioner height** (browser; covered)
    features: "follows the height of the open content and keeps the focus flow between trigger and content".
 5. `nav-125` **handles positioner width correctly** (browser; covered)
@@ -379,12 +379,12 @@ Where we differ from both on purpose:
    features: "a root that is not a nav element gets the navigation role".
 2. `ngnav-2` **should have data-orientation attribute on root menu** (browser; covered)
    brain: "puts data-orientation on the root and the list and follows the input".
-3. `ngnav-3` **should render list with role="menubar" and aria-orientation** (browser; not applicable)
-   Not offered on purpose: this is the Base UI model, a navigation landmark with plain buttons and links. Menu roles change how a screen reader reads the links, and site navigation is not an application menu.
-4. `ngnav-4` **should update list aria-orientation when menu orientation changes** (browser; not applicable)
-   Not offered on purpose: this is the Base UI model, a navigation landmark with plain buttons and links. Menu roles change how a screen reader reads the links, and site navigation is not an application menu.
-5. `ngnav-5` **should render trigger with proper ARIA attributes** (browser; not applicable)
-   The trigger has `aria-expanded` and `aria-controls` (ngnav-6, ngnav-38), but no `aria-haspopup="menu"`. Not offered on purpose: this is the Base UI model, a navigation landmark with plain buttons and links. Menu roles change how a screen reader reads the links, and site navigation is not an application menu.
+3. `ngnav-3` **should render list with role="menubar" and aria-orientation** (browser; missing feature)
+   Spartan differs here on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles are offered.
+4. `ngnav-4` **should update list aria-orientation when menu orientation changes** (browser; missing feature)
+   Spartan differs here on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles are offered.
+5. `ngnav-5` **should render trigger with proper ARIA attributes** (browser; gap)
+   Missing: the trigger's `aria-expanded` and `aria-controls` are tested under ngnav-6 and ngnav-38, but the trace also asks for `aria-haspopup="menu"`, which spartan leaves out on purpose (navigation landmark with plain buttons, as in Base UI), so no test covers the whole trace.
 6. `ngnav-6` **should update trigger aria-expanded when open** (browser; covered)
    brain: "the trigger says whether its content is open and names the popup it controls".
 7. `ngnav-7` **should render link with aria-current when active** (browser; covered)
@@ -469,8 +469,8 @@ Where we differ from both on purpose:
 
 ### Content Panel
 
-36. `ngnav-36` **should have role="menu" on content** (browser; not applicable)
-    Not offered on purpose: this is the Base UI model, a navigation landmark with plain buttons and links. Menu roles change how a screen reader reads the links, and site navigation is not an application menu.
+36. `ngnav-36` **should have role="menu" on content** (browser; missing feature)
+    Spartan differs here on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles are offered.
 37. `ngnav-37` **should have aria-labelledby pointing to trigger** (browser; covered)
     features: "is labelled by the trigger of the open item".
 38. `ngnav-38` **should update trigger aria-controls with content id** (browser; covered)
@@ -480,8 +480,8 @@ Where we differ from both on purpose:
 
 ### Content Item
 
-40. `ngnav-40` **should have role="menuitem" on content items** (browser; not applicable)
-    Not offered on purpose: this is the Base UI model, a navigation landmark with plain buttons and links. Menu roles change how a screen reader reads the links, and site navigation is not an application menu.
+40. `ngnav-40` **should have role="menuitem" on content items** (browser; missing feature)
+    Spartan differs here on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles are offered.
 41. `ngnav-41` **should have data-disabled when item is disabled** (browser; covered)
     features: "a disabled link in the content is marked, its click is cancelled and the arrow keys skip a disabled link".
 

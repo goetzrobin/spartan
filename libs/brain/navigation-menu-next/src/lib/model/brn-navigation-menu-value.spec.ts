@@ -1,5 +1,6 @@
 import {
 	type BrnNavigationMenuValueCommand,
+	type BrnNavigationMenuValueContext,
 	type BrnNavigationMenuValueEvent,
 	type BrnNavigationMenuValueState,
 	nextBrnNavigationMenuValue,
@@ -7,65 +8,176 @@ import {
 
 const products: BrnNavigationMenuValueState = { kind: 'reported', value: 'products' };
 const none: BrnNavigationMenuValueState = { kind: 'reported', value: null };
+const wantsDocs: BrnNavigationMenuValueState = { kind: 'requested', value: 'docs' };
+const free: BrnNavigationMenuValueContext = { controlled: false };
+const bound: BrnNavigationMenuValueContext = { controlled: true };
 
 const table: readonly [
 	string,
 	BrnNavigationMenuValueState,
 	BrnNavigationMenuValueEvent,
-	unknown,
+	BrnNavigationMenuValueContext,
+	BrnNavigationMenuValueState,
 	readonly BrnNavigationMenuValueCommand[],
 ][] = [
 	[
-		'items-ready with a value shows it',
+		'reported, items-ready uncontrolled requests the default value',
 		none,
-		{ type: 'items-ready', value: 'docs' },
-		'docs',
+		{ type: 'items-ready', value: null, defaultValue: 'docs' },
+		free,
+		wantsDocs,
 		[{ type: 'show', value: 'docs' }],
 	],
-	['items-ready without a value shows nothing', none, { type: 'items-ready', value: null }, null, []],
 	[
-		'value-input with the reported value does nothing',
-		products,
-		{ type: 'value-input', value: 'products' },
-		'products',
+		'reported, items-ready controlled requests the bound value and ignores the default',
+		none,
+		{ type: 'items-ready', value: 'docs', defaultValue: 'products' },
+		bound,
+		wantsDocs,
+		[{ type: 'show', value: 'docs' }],
+	],
+	[
+		'reported, items-ready controlled with null stays closed even with a default value',
+		none,
+		{ type: 'items-ready', value: null, defaultValue: 'products' },
+		bound,
+		none,
 		[],
 	],
 	[
-		'value-input with another value shows it',
+		'reported, items-ready uncontrolled without a default shows nothing',
+		none,
+		{ type: 'items-ready', value: null, defaultValue: null },
+		free,
+		none,
+		[],
+	],
+	[
+		'reported, value-input with the reported value does nothing',
+		products,
+		{ type: 'value-input', value: 'products' },
+		bound,
+		products,
+		[],
+	],
+	[
+		'reported, value-input with another value requests it',
 		products,
 		{ type: 'value-input', value: 'docs' },
-		'docs',
+		bound,
+		wantsDocs,
 		[{ type: 'show', value: 'docs' }],
 	],
 	[
-		'value-input null shows nothing',
+		'reported, value-input null requests closing',
 		products,
 		{ type: 'value-input', value: null },
-		null,
+		bound,
+		{ kind: 'requested', value: null },
 		[{ type: 'show', value: null }],
 	],
-	['shown with the reported value does not emit', products, { type: 'shown', value: 'products' }, 'products', []],
 	[
-		'shown with another value emits it',
+		'reported, shown with the reported value does not emit',
+		products,
+		{ type: 'shown', value: 'products' },
+		free,
+		products,
+		[],
+	],
+	[
+		'reported, shown with another value reports and emits it',
 		products,
 		{ type: 'shown', value: 'docs' },
-		'docs',
+		free,
+		{ kind: 'reported', value: 'docs' },
 		[{ type: 'emit-value', value: 'docs' }],
 	],
 	[
-		'shown null after a value emits null',
-		products,
-		{ type: 'shown', value: null },
-		null,
-		[{ type: 'emit-value', value: null }],
+		'reported, shown 0 after null emits 0',
+		none,
+		{ type: 'shown', value: 0 },
+		free,
+		{ kind: 'reported', value: 0 },
+		[{ type: 'emit-value', value: 0 }],
 	],
-	['shown 0 after null emits 0', none, { type: 'shown', value: 0 }, 0, [{ type: 'emit-value', value: 0 }]],
+	[
+		'reported, show-failed for an older request changes nothing',
+		products,
+		{ type: 'show-failed', value: 'docs', shown: 'products' },
+		free,
+		products,
+		[],
+	],
+	[
+		'requested, items-ready requests the initial value again',
+		wantsDocs,
+		{ type: 'items-ready', value: null, defaultValue: 'products' },
+		free,
+		{ kind: 'requested', value: 'products' },
+		[{ type: 'show', value: 'products' }],
+	],
+	[
+		'requested, items-ready controlled with null reports nothing shown',
+		wantsDocs,
+		{ type: 'items-ready', value: null, defaultValue: 'products' },
+		bound,
+		none,
+		[],
+	],
+	[
+		'requested, value-input with the requested value does nothing',
+		wantsDocs,
+		{ type: 'value-input', value: 'docs' },
+		bound,
+		wantsDocs,
+		[],
+	],
+	[
+		'requested, value-input with another value requests that instead',
+		wantsDocs,
+		{ type: 'value-input', value: 'products' },
+		bound,
+		{ kind: 'requested', value: 'products' },
+		[{ type: 'show', value: 'products' }],
+	],
+	[
+		'requested, shown with the requested value reports it without emitting',
+		wantsDocs,
+		{ type: 'shown', value: 'docs' },
+		free,
+		{ kind: 'reported', value: 'docs' },
+		[],
+	],
+	[
+		'requested, shown with another value reports and emits it',
+		wantsDocs,
+		{ type: 'shown', value: 'products' },
+		free,
+		products,
+		[{ type: 'emit-value', value: 'products' }],
+	],
+	[
+		'requested, show-failed for the request reports what is shown without emitting',
+		wantsDocs,
+		{ type: 'show-failed', value: 'docs', shown: null },
+		bound,
+		none,
+		[],
+	],
+	[
+		'requested, show-failed for an older request keeps waiting',
+		wantsDocs,
+		{ type: 'show-failed', value: 'products', shown: null },
+		bound,
+		wantsDocs,
+		[],
+	],
 ];
 
 describe('nextBrnNavigationMenuValue', () => {
-	it.each(table)('%s', (_name, state, event, value, commands) => {
-		const step = nextBrnNavigationMenuValue(state, event);
-		expect(step.state).toEqual({ kind: 'reported', value });
+	it.each(table)('%s', (_name, state, event, context, next, commands) => {
+		const step = nextBrnNavigationMenuValue(state, event, context);
+		expect(step.state).toEqual(next);
 		expect(step.commands).toEqual(commands);
 	});
 });

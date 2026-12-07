@@ -86,6 +86,7 @@ class InlineHost {
 			data-testid="root"
 			[closeDelay]="closeDelay()"
 			(valueChange)="values.push($event)"
+			(openChangeDetails)="reasons.push('root:' + $event.open + ':' + $event.reason)"
 			[style]="_rootStyle"
 		>
 			<ul brnNavigationMenuList [style]="_listStyle">
@@ -93,7 +94,13 @@ class InlineHost {
 					<button brnNavigationMenuTrigger data-testid="trigger-1">Item 1</button>
 					<ng-template brnNavigationMenuContent>
 						<div data-testid="popup-1" style="padding: 8px; width: 240px">
-							<div brnNavigationMenu data-testid="nested-root" orientation="vertical" [closeDelay]="closeDelay()">
+							<div
+								brnNavigationMenu
+								data-testid="nested-root"
+								orientation="vertical"
+								[closeDelay]="closeDelay()"
+								(openChangeDetails)="reasons.push('nested:' + $event.open + ':' + $event.reason)"
+							>
 								<ul brnNavigationMenuList data-testid="nested-list" style="list-style: none; margin: 0; padding: 0">
 									<li brnNavigationMenuItem value="nested-item-1">
 										<button brnNavigationMenuTrigger data-testid="nested-trigger-1">Nested Item 1</button>
@@ -132,6 +139,7 @@ class PopupHost {
 	protected readonly _popupStyle = popupStyle;
 	public readonly closeDelay = signal(50);
 	public readonly values: unknown[] = [];
+	public readonly reasons: string[] = [];
 }
 
 @Component({
@@ -503,6 +511,10 @@ describe('BrnNavigationMenu with a nested menu in its own popup', () => {
 		expect(find('popup-1')).toBeNull();
 		expect(expanded('trigger-1')).toBe('false');
 		expect(host.values).toEqual(['item-1', null]);
+		expect(host.reasons.filter((reason) => reason.includes(':false:'))).toEqual([
+			'nested:false:close-press',
+			'root:false:close-press',
+		]);
 	});
 });
 

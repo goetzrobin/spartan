@@ -20,7 +20,7 @@ import {
 	brnPopoverInstant,
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
-import { brnNavigationMenuInDocumentOrder } from './brn-navigation-menu-list';
+import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
 
 interface BrnNavigationMenuSize {
@@ -63,15 +63,15 @@ export class BrnNavigationMenuPopup {
 		'*brnNavigationMenuPortal',
 	);
 	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state()));
-	private readonly _measured = signal<Signal<BrnNavigationMenuSize | undefined> | null>(null);
-	private readonly _size = computed(() => this._measured()?.() ?? null);
+	private readonly _measured = signal<readonly Signal<BrnNavigationMenuSize | undefined>[]>([]);
+	private readonly _size = computed(() => this._measured()[0]?.() ?? null);
 	protected readonly _width = computed(() => brnNavigationMenuPixels(this._size()?.width));
 	protected readonly _height = computed(() => brnNavigationMenuPixels(this._size()?.height));
 
 	public measure(size: Signal<BrnNavigationMenuSize | undefined>): () => void {
-		this._measured.set(size);
+		this._measured.update((sizes) => [...sizes, size]);
 		return () => {
-			this._measured.update((current) => (current === size ? null : current));
+			this._measured.update((sizes) => sizes.filter((other) => other !== size));
 		};
 	}
 }
@@ -91,6 +91,8 @@ export class BrnNavigationMenuPopup {
 	`,
 })
 export class BrnNavigationMenuViewport {
+	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
+
 	private readonly _menu = brnNavigationMenuParent(
 		inject(BrnNavigationMenu, { optional: true }),
 		'brn-navigation-menu-viewport',
@@ -102,9 +104,7 @@ export class BrnNavigationMenuViewport {
 	protected readonly _template = computed(() => this._menu.shown()?.template() ?? null);
 
 	constructor() {
-		const destroyRef = inject(DestroyRef);
-		if (this._popup === null) destroyRef.onDestroy(this._menu.attachInlineViewport(this._element));
-		else destroyRef.onDestroy(this._popup.measure(injectElementSize()));
+		if (this._popup !== null) inject(DestroyRef).onDestroy(this._popup.measure(injectElementSize()));
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -112,11 +112,7 @@ export class BrnNavigationMenuViewport {
 			this._tab(event);
 			return;
 		}
-		const stops = this._menu
-			.root()
-			.stops()
-			.filter((stop) => stop.element.parentElement?.closest('brn-navigation-menu-viewport') === this._element)
-			.sort(brnNavigationMenuInDocumentOrder);
+		const stops = this._menu.panelStops(this._menu.shown());
 		const current = stops.findIndex((stop) => stop.element === event.target);
 		if (current === -1) return;
 		const move = brnNavigationMenuContentKey(event.key, getComputedStyle(this._element).direction === 'rtl');
@@ -127,27 +123,18 @@ export class BrnNavigationMenuViewport {
 			stops.map((stop) => stop.disabled()),
 			current,
 			move,
-			true,
+			this.loopFocus(),
 		);
 		stops[index]?.element.focus();
 	}
 
 	private _tab(event: KeyboardEvent): void {
 		if (!this._inline) return;
-		const inside = this._menu.tabStopsWithin(this._element);
-		const edge = event.shiftKey ? inside[0] : inside.at(-1);
-		if (edge?.element !== event.target) return;
-		const active = this._menu.active()?.element;
-		if (active === undefined) return;
-		const triggers = this._menu
-			.tabStopsWithin(this._menu.popover.element)
-			.filter((stop) => !this._element.contains(stop.element));
-		const owner = triggers.findIndex((stop) => active.contains(stop.element));
-		const target = triggers[event.shiftKey ? owner : owner + 1];
-		if (owner === -1 || target === undefined) return;
+		const target = this._menu.tabTarget(event.target, event.shiftKey);
+		if (target === null) return;
 		event.preventDefault();
 		event.stopPropagation();
-		target.element.focus();
+		target.focus();
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -198,7 +185,10 @@ export class BrnNavigationMenuLink {
 
 	constructor() {
 		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-		inject(DestroyRef).onDestroy(this._menu.root().registerStop({ element, disabled: () => this.disabled() }));
+		const panel = injectBrnNavigationMenuPanel();
+		inject(DestroyRef).onDestroy(
+			this._menu.root().registerStop({ element, menu: this._menu, item: null, panel, disabled: () => this.disabled() }),
+		);
 	}
 
 	protected onClick(event: MouseEvent): void {
@@ -206,8 +196,6 @@ export class BrnNavigationMenuLink {
 			event.preventDefault();
 			return;
 		}
-		if (!this.closeOnClick()) return;
-		if (this._menu.parent === null) this._menu.popover.send({ type: 'close-press' });
-		else this._menu.root().close();
+		if (this.closeOnClick()) this._menu.linkPressed();
 	}
 }

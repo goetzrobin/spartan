@@ -9,8 +9,8 @@ import {
 	input,
 } from '@angular/core';
 import { BrnPopoverIds, type BrnTriggerId, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
-import { BrnNavigationMenu, type BrnNavigationMenuStop, brnNavigationMenuParent } from './brn-navigation-menu';
-import { BrnNavigationMenuItem } from './brn-navigation-menu-item';
+import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
+import { BrnNavigationMenuItem, injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { brnNavigationMenuOpenKey } from './model/brn-navigation-menu-keys';
 
 type PointerInput = 'mouse' | 'touch' | 'pen';
@@ -52,6 +52,9 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	private _unregister: (() => void) | null = null;
 	private readonly _leaveStops = this._menu.root().registerStop({
 		element: this._element,
+		menu: this._menu,
+		item: this._item.ref,
+		panel: injectBrnNavigationMenuPanel(),
 		disabled: () => this.disabled(),
 	});
 
@@ -103,13 +106,13 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (this.disabled()) return;
 		if (event.key === 'Tab') {
-			if (this._menu.parent === null) this._tab(event);
+			if (this._menu.level === 'root') this._tab(event);
 			else this._nestedTab(event);
 			return;
 		}
 		const rtl = getComputedStyle(this._element).direction === 'rtl';
 		if (
-			this._menu.parent === null &&
+			this._menu.level === 'root' &&
 			brnNavigationMenuOpenKey(event.key, { orientation: this._menu.orientation(), rtl })
 		) {
 			event.preventDefault();
@@ -132,27 +135,10 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	}
 
 	private _nestedTab(event: KeyboardEvent): void {
-		const viewport = this._menu.inlineViewport();
-		if (viewport === null) return;
-		const inside = this._menu.tabStopsWithin(viewport);
-		const forward = this._active() ? inside[0] : undefined;
-		const target = event.shiftKey ? this._afterActive(viewport, inside) : forward;
-		if (target === undefined) return;
+		const target = this._menu.tabTarget(this._element, event.shiftKey);
+		if (target === null) return;
 		event.preventDefault();
-		target.element.focus();
-	}
-
-	private _afterActive(
-		viewport: HTMLElement,
-		inside: readonly BrnNavigationMenuStop[],
-	): BrnNavigationMenuStop | undefined {
-		const active = this._menu.active()?.element;
-		if (active === undefined) return undefined;
-		const triggers = this._menu
-			.tabStopsWithin(this._menu.popover.element)
-			.filter((stop) => !viewport.contains(stop.element));
-		const previous = triggers[triggers.findIndex((stop) => stop.element === this._element) - 1];
-		return previous !== undefined && active.contains(previous.element) ? inside.at(-1) : undefined;
+		target.focus();
 	}
 
 	private _usable(): BrnTriggerId | null {
