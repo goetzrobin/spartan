@@ -1,4 +1,12 @@
+import type { Locator } from '@playwright/test';
 import { checkA11y, expect, gotoStory, test } from '../support';
+
+// data-starting-style goes away when the enter animation starts, not when it ends. Colours and
+// boxes are only final once the menu's own fade, zoom and slide have finished.
+async function settled(menu: Locator): Promise<void> {
+	await expect(menu).toBeVisible();
+	await expect.poll(() => menu.evaluate((element) => element.getAnimations().length)).toBe(0);
+}
 
 const a11yRules = {
 	rules: {
@@ -36,8 +44,7 @@ test.describe('menubar-next', () => {
 		await expect(page.locator('#after')).toBeFocused();
 
 		await page.locator('#view').click();
-		await expect(page.locator('#view-menu')).toBeVisible();
-		await expect(page.locator('#view-menu')).not.toHaveAttribute('data-starting-style');
+		await settled(page.locator('#view-menu'));
 		await checkA11y(page, undefined, a11yRules);
 	});
 
@@ -47,8 +54,7 @@ test.describe('menubar-next', () => {
 		const trigger = page.locator('#file');
 		const menu = page.locator('#file-menu');
 		await trigger.click();
-		await expect(menu).toBeVisible();
-		await expect(menu).not.toHaveAttribute('data-starting-style');
+		await settled(menu);
 		await expect(menu).toHaveAttribute('role', 'menu');
 		await expect(menu).toHaveAttribute('data-side', 'bottom');
 		await expect(menu).toBeFocused();
@@ -290,6 +296,7 @@ test.describe('menubar-next variants', () => {
 		await expect(menu).toBeVisible();
 		await expect(menu).toHaveAttribute('data-side', 'right');
 		await expect(page.locator('#new-tab')).toBeFocused();
+		await settled(menu);
 		const triggerBox = await page.locator('#file').boundingBox();
 		const box = await menu.boundingBox();
 		if (!triggerBox || !box) throw new Error('No box');
