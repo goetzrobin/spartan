@@ -14,6 +14,7 @@ Each note holds the layer and one status:
 - **covered**: a test here proves it. The spec and test title follow; the test carries the id as a tag.
 - **gap**: we have the behaviour, or should, and no test proves it.
 - **missing feature**: upstream has an API or behaviour we do not have.
+- **not applicable**: spartan does not offer the behaviour on purpose; the reason follows. Not in the total.
 
 Layers: **browser** (real DOM), **server** (Angular's server platform in Node).
 
@@ -379,12 +380,12 @@ Where we differ from both on purpose:
    features: "a root that is not a nav element gets the navigation role".
 2. `ngnav-2` **should have data-orientation attribute on root menu** (browser; covered)
    brain: "puts data-orientation on the root and the list and follows the input".
-3. `ngnav-3` **should render list with role="menubar" and aria-orientation** (browser; missing feature)
-   Spartan differs here on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles are offered.
-4. `ngnav-4` **should update list aria-orientation when menu orientation changes** (browser; missing feature)
-   Spartan differs here on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles are offered.
-5. `ngnav-5` **should render trigger with proper ARIA attributes** (browser; gap)
-   Missing: the trigger's `aria-expanded` and `aria-controls` are tested under ngnav-6 and ngnav-38, but the trace also asks for `aria-haspopup="menu"`, which spartan leaves out on purpose (navigation landmark with plain buttons, as in Base UI), so no test covers the whole trace.
+3. `ngnav-3` **should render list with role="menubar" and aria-orientation** (browser; not applicable)
+   Spartan does not offer this on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles exist to test.
+4. `ngnav-4` **should update list aria-orientation when menu orientation changes** (browser; not applicable)
+   Spartan does not offer this on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles exist to test.
+5. `ngnav-5` **should render trigger with proper ARIA attributes** (browser; not applicable)
+   The trace asks for `aria-haspopup="menu"` on the trigger, which spartan leaves out on purpose (navigation landmark with plain buttons, as in Base UI). The trigger's `aria-expanded` and `aria-controls` are tested under ngnav-6 and ngnav-38.
 6. `ngnav-6` **should update trigger aria-expanded when open** (browser; covered)
    brain: "the trigger says whether its content is open and names the popup it controls".
 7. `ngnav-7` **should render link with aria-current when active** (browser; covered)
@@ -469,8 +470,8 @@ Where we differ from both on purpose:
 
 ### Content Panel
 
-36. `ngnav-36` **should have role="menu" on content** (browser; missing feature)
-    Spartan differs here on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles are offered.
+36. `ngnav-36` **should have role="menu" on content** (browser; not applicable)
+    Spartan does not offer this on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles exist to test.
 37. `ngnav-37` **should have aria-labelledby pointing to trigger** (browser; covered)
     features: "is labelled by the trigger of the open item".
 38. `ngnav-38` **should update trigger aria-controls with content id** (browser; covered)
@@ -480,8 +481,8 @@ Where we differ from both on purpose:
 
 ### Content Item
 
-40. `ngnav-40` **should have role="menuitem" on content items** (browser; missing feature)
-    Spartan differs here on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles are offered.
+40. `ngnav-40` **should have role="menuitem" on content items** (browser; not applicable)
+    Spartan does not offer this on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles exist to test.
 41. `ngnav-41` **should have data-disabled when item is disabled** (browser; covered)
     features: "a disabled link in the content is marked, its click is cancelled and the arrow keys skip a disabled link".
 
