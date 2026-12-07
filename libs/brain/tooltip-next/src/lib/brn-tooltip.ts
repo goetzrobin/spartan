@@ -43,6 +43,8 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 				'sideOffset',
 				'alignOffset',
 				'collisionPadding',
+				'sideCollision',
+				'alignCollision',
 				'keepMounted',
 				'scrollBehavior',
 				'handle',

@@ -489,9 +489,9 @@ Called from TooltipPositioner.test.tsx with a Viewport, `top` as the default sid
 6. `tt-174` **places the popup on the default side when it fits** (browser; covered)
    brain: "opens above the trigger after the delay and describes it". e2e: "opens on the ${side} with its arrow pointing at the trigger".
 7. `tt-175` **uses the popup default when the prop is not set** (browser; gap)
-   Missing: a tooltip that fits neither above nor below. Base UI moves it to the side. The hover card inventory says ours only flips to the opposite side; I did not check that again.
+   Missing: a tooltip that fits neither above nor below; Base UI moves it to the side (`fallbackAxisSide: end`). The engine has no fallback to the perpendicular axis: `BrnSideCollision` is `flip | none`. Needs an engine change: a fallback-axis option in the placement code (`positioning/`).
 8. `tt-176` **uses the prop over the default** (browser; missing feature)
-   No collision input on the tooltip; `sideCollision` and `alignCollision` come from `provideBrnPopoverConfig` only.
+   The tooltip passes `sideCollision` and `alignCollision` to the popover now, but neither can move the popup to the perpendicular axis. Needs the same engine change as `tt-175`.
 9. `tt-177` **uses top/left positioning with Viewport** (browser; missing feature)
    No Viewport part.
 10. `tt-178` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
@@ -627,10 +627,10 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
 
 51. `ngtt-51` **should accept the offset input** (browser; covered)
     brain (`brn-tooltip-features.spec.ts`): "keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from".
-52. `ngtt-52` **should accept the flip input** (browser; missing feature)
-    No collision input on the tooltip; `sideCollision` comes from `provideBrnPopoverConfig` only.
-53. `ngtt-53` **should accept the shift input** (browser; missing feature)
-    As the line above, for `alignCollision`.
+52. `ngtt-52` **should accept the flip input** (browser; covered)
+    brain (`brn-tooltip-positioning.spec.ts`): "flips to the other side near an edge by default and stays put with sideCollision none". The tooltip passes `sideCollision` to the popover.
+53. `ngtt-53` **should accept the shift input** (browser; covered)
+    brain (`brn-tooltip-positioning.spec.ts`): "shifts back into the viewport with alignCollision shift and overflows with none". The tooltip passes `alignCollision` to the popover.
 
 ### nested tooltips
 
@@ -662,16 +662,21 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
 
 ### position
 
-64. `ngtt-64` **should accept position input for programmatic positioning** (browser; missing feature)
-65. `ngtt-65` **should allow null position to use trigger element positioning** (browser; missing feature)
+64. `ngtt-64` **should accept position input for programmatic positioning** (browser; covered)
+    brain (`brn-tooltip-positioning.spec.ts`): "opens from code at the coordinates of a point anchor". Our `position` is the `anchor` input with `brnPointAnchor(x, y)`.
+65. `ngtt-65` **should allow null position to use trigger element positioning** (browser; covered)
+    brain (`brn-tooltip-positioning.spec.ts`): "places itself against the trigger when the anchor is null".
 66. `ngtt-66` **should work with trackPosition for smooth updates** (browser; missing feature)
-67. `ngtt-67` **should position tooltip at specified coordinates** (browser; missing feature)
+    No `trackPosition`: the engine follows the anchor with `autoUpdate` on scroll, resize and layout shift, not on every animation frame. Needs an engine change: an `animationFrame` option in `brn-popover-positioning.ts`.
+67. `ngtt-67` **should position tooltip at specified coordinates** (browser; covered)
+    brain (`brn-tooltip-positioning.spec.ts`): "opens from code at the coordinates of a point anchor".
 
 ### trackPosition
 
 68. `ngtt-68` **should accept trackPosition attribute** (browser; missing feature)
+    As `ngtt-66`: no `trackPosition`.
 69. `ngtt-69` **should use global config for trackPosition when not specified on element** (browser; missing feature)
-    All six in `position` and `trackPosition`: No `position` input for fixed coordinates, and no `trackPosition`.
+    As `ngtt-66`: no `trackPosition`, here from the tooltip configuration.
 
 ### scrollBehavior
 
