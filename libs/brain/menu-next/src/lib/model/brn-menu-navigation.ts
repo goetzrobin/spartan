@@ -39,6 +39,10 @@ const STEP_AFTER: Readonly<Record<BrnMenuMove, BrnMenuMove>> = {
 	previous: 'previous',
 };
 
+export function brnPointerMoved(event: { readonly movementX: number; readonly movementY: number }): boolean {
+	return event.movementX !== 0 || event.movementY !== 0;
+}
+
 export function brnMenuNextFocusable(
 	focusable: readonly boolean[],
 	current: number,

@@ -45,8 +45,8 @@ A family (`describe.for`, `it.each`) is one line.
 7. `menu-7` **keeps focus in the popup when a screen reader press moves it to another trigger** (browser; gap)
    Missing: a click with `detail === 0` and no key event, as screen readers send.
 
-8. `menu-8` **warns that nested menus ignore the modal prop** (browser; not applicable)
-   Not applicable: `brnSubmenu` has no `modal` input, so a nested menu with a modal setting cannot be written; there is nothing to warn about.
+8. `menu-8` **warns that nested menus ignore the modal prop** (browser; gap)
+   Missing: `brnSubmenu` has no `modal` input, but a `brnMenu` placed inside another menu's content could warn in dev mode that it is not a submenu; there is no such warning yet.
 
 ### contained and detached triggers
 
@@ -1106,10 +1106,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: render
 
-10. `menu-394` **labels the group with the id of the render element** (browser; not applicable)
-    Not applicable: the label's element comes from a React `render` prop. The Angular label is its own host element; a consumer id on it is menu-389.
-11. `menu-395` **does not reference a missing id when the render element removes it** (browser; not applicable)
-    Not applicable: a React `render` element that drops the id; an Angular host element keeps the id the directive binds (as dlg-196).
+10. `menu-394` **labels the group with the id of the render element** (browser; gap)
+    Missing: a consumer id on the group label host should name the group, as menu-389; no test yet.
+11. `menu-395` **does not reference a missing id when the render element removes it** (browser; gap)
+    Missing: no test yet that a group's `aria-labelledby` never names an id that is not in the document.
 
 ## MenuGroup.test.tsx
 
@@ -1644,8 +1644,8 @@ Called from MenuRoot.test.tsx with click triggers and `role="menu"`.
 
 20. `menu-580` **keeps the same node from the first commit through open and close** (browser; not applicable)
     Not applicable: React replacing the trigger's DOM node between renders; a directive cannot replace its host element (as dlg-207).
-21. `menu-581` **keeps the same node when the `id` prop changes** (browser; not applicable)
-    Not applicable: React replacing the trigger's DOM node between renders; a directive cannot replace its host element (as dlg-208).
+21. `menu-581` **keeps the same node when the `id` prop changes** (browser; gap)
+    Missing: `brnMenuTrigger` has an `id` input; no test yet that `aria-controls` and the content's `aria-labelledby` follow an id change.
 
 ### trigger DOM node › ARIA attributes
 
@@ -2270,8 +2270,8 @@ Called from MenuFilterRoot.test.tsx.
    hover: "takes focus from a control of the menu that is not a text field".
 7. `ngmenu-120` **leaves focus in a submenu while the pointer crosses a sibling toward it** (browser; covered)
    hover: "leaves focus in a submenu while the pointer crosses a sibling toward it".
-8. `ngmenu-121` **does not focus a disabled item** (browser; not applicable)
-   Not applicable: contradicts Base UI, whose menu navigates with no disabled indices, so the pointer highlights a disabled item; spartan follows Base UI (menu-603).
+8. `ngmenu-121` **does not focus a disabled item** (browser; covered)
+   list: "does not focus a natively disabled item under the pointer". Holds for natively disabled items only: an aria-disabled item is still highlighted by the pointer, as Base UI does (menu-603).
 9. `ngmenu-122` **does not focus an item a touch passes over** (browser; covered)
    hover: "does not focus an item a touch passes over".
 10. `ngmenu-123` **keeps focus in an open submenu when the pointer goes back over its trigger** (browser; gap)
@@ -2358,8 +2358,8 @@ Called from MenuFilterRoot.test.tsx.
 
 1. `ngmenu-156` **opens from the trigger with %s and focuses the first item** (browser; covered)
    brain: "opens with the %s key and highlights the first item".
-2. `ngmenu-157` **skips disabled items with ArrowDown and wraps to the last enabled item with ArrowUp** (browser; not applicable)
-   Not applicable: contradicts Base UI's menu-15 (disabled items take part in keyboard navigation), which spartan follows.
+2. `ngmenu-157` **skips disabled items with ArrowDown and wraps to the last enabled item with ArrowUp** (browser; covered)
+   list: "skips a natively disabled item with the arrow keys"; list: "skips a natively disabled last item when ArrowUp wraps". Holds for natively disabled items only: aria-disabled items take part in keyboard navigation, as in Base UI (menu-15).
 3. `ngmenu-158` **activates the focused item with Enter, closes, and returns focus to the trigger** (browser; covered)
    brain: "activates the highlighted item with the %s key".
 
@@ -2649,8 +2649,8 @@ Called from MenuFilterRoot.test.tsx.
    typeahead: "starts after the highlighted item and wraps around".
 5. `ngmenu-254` **ignores case** (unit; covered)
    typeahead: "finds the first item that starts with the typed letter, whatever its case".
-6. `ngmenu-255` **skips disabled items** (browser; not applicable)
-   Not applicable: contradicts Base UI, whose menu typeahead has no disabled indices; spartan finds a disabled item by typing, as Base UI does (menu-17).
+6. `ngmenu-255` **skips disabled items** (browser; covered)
+   list: "skips a natively disabled item when typing". Holds for natively disabled items only: typing still finds an aria-disabled item, as in Base UI (menu-17).
 7. `ngmenu-256` **starts a new search after a pause** (unit; covered)
    typeahead: "starts a new search once the reset time has passed".
 8. `ngmenu-257` **leaves focus where it is when nothing matches** (browser; covered)

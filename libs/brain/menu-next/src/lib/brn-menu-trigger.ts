@@ -97,9 +97,9 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 	private _press(input: BrnPointerType | 'keyboard', highlight: 'first' | 'last' | null): void {
 		const trigger = this._registered();
 		if (trigger === null || this.disabled()) return;
-		this._menu.highlightOnOpen(this._menu.popover.isOpen() ? null : highlight);
+		this._menu.requestOpen(highlight ?? 'none');
 		this._menu.readDirection();
 		this._menu.popover.send({ type: 'trigger-press', trigger, input });
-		this._menu.afterOpenRender(this._injector);
+		this._menu.revealAfterRender(this._injector);
 	}
 }

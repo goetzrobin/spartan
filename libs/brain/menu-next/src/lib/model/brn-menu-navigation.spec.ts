@@ -6,6 +6,7 @@ import {
 	brnMenuNextFocusable,
 	brnMenuNextIndex,
 	brnMenuRevealScrollTop,
+	brnPointerMoved,
 } from './brn-menu-navigation';
 
 const vertical: BrnMenuKeyContext = { orientation: 'vertical', parentOrientation: null, rtl: false };
@@ -130,10 +131,6 @@ describe('brnMenuEntryFocus', () => {
 	it('focuses the list, and no item, on a pointer open', () => {
 		expect(brnMenuEntryFocus('none', [false, false])).toEqual({ kind: 'content' });
 	});
-
-	it('leaves the choice to the popover when the menu did not prepare the open', () => {
-		expect(brnMenuEntryFocus(null, [false])).toEqual({ kind: 'engine' });
-	});
 });
 
 describe('brnMenuRevealScrollTop', () => {
@@ -153,5 +150,13 @@ describe('brnMenuRevealScrollTop', () => {
 
 	it('shows the top of an item taller than the view', () => {
 		expect(brnMenuRevealScrollTop({ top: 150, bottom: 400 }, view, 0)).toBe(50);
+	});
+});
+
+describe('brnPointerMoved', () => {
+	it('tells a pointer that moved from one that only rests', () => {
+		expect(brnPointerMoved({ movementX: 0, movementY: 0 })).toBe(false);
+		expect(brnPointerMoved({ movementX: 0, movementY: -2 })).toBe(true);
+		expect(brnPointerMoved({ movementX: 3, movementY: 0 })).toBe(true);
 	});
 });

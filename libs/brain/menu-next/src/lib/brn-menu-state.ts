@@ -1,6 +1,12 @@
-import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
+import { Injectable, type Injector, afterNextRender, inject, linkedSignal, signal } from '@angular/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnRevealInList } from './brn-menu-reveal';
+import {
+	BRN_MENU_ENTRY_IDLE,
+	type BrnMenuEntryState,
+	brnMenuEntryHighlight,
+	brnMenuEntryTransition,
+} from './model/brn-menu-entry';
 import {
 	type BrnMenuMove,
 	type BrnMenuOpenHighlight,
@@ -25,9 +31,11 @@ export interface BrnSubmenuControl {
 	pointerRested(): void;
 }
 
+export type BrnMenuItemFocusability = 'enabled' | 'aria-disabled' | 'native-disabled';
+
 export interface BrnMenuItemRef {
 	readonly element: HTMLElement;
-	disabled(): boolean;
+	focusability(): BrnMenuItemFocusability;
 	label(): string | null;
 	submenu(): BrnSubmenuControl | null;
 }
@@ -36,10 +44,6 @@ export interface BrnMenuOptions {
 	loopFocus(): boolean;
 	orientation(): BrnMenuOrientation;
 	highlightItemOnHover(): boolean;
-}
-
-interface BrnMenuPendingOpen {
-	readonly highlight: BrnMenuOpenHighlight;
 }
 
 interface BrnMenuGrace {
@@ -66,13 +70,20 @@ export class BrnMenuState {
 	private _items: BrnMenuItemRef[] = [];
 	private readonly _children = new Set<BrnMenuState>();
 	private _typeahead: BrnTypeaheadState = BRN_TYPEAHEAD_IDLE;
-	private _pendingOpen: BrnMenuPendingOpen | null = null;
 	private _grace: BrnMenuGrace | null = null;
 	private _options: BrnMenuOptions = {
 		loopFocus: () => true,
 		orientation: () => 'vertical',
 		highlightItemOnHover: () => true,
 	};
+
+	private readonly _entry = linkedSignal<boolean, BrnMenuEntryState>({
+		source: () => this.popover.isOpen(),
+		computation: (open, previous) =>
+			brnMenuEntryTransition(previous?.value ?? BRN_MENU_ENTRY_IDLE, {
+				type: open ? 'popover-opened' : 'popover-closed',
+			}),
+	});
 
 	public closeDelay: () => number = () => 0;
 	public directionSource: () => Element | null = () => this.popover.parts.triggerElement(null);
@@ -139,7 +150,7 @@ export class BrnMenuState {
 		const items = this.items();
 		const current = this.highlighted();
 		const index = brnMenuNextFocusable(
-			items.map((item) => !item.element.matches(':disabled')),
+			items.map((item) => item.focusability() !== 'native-disabled'),
 			current === null ? -1 : items.indexOf(current),
 			move,
 			this.loopFocus(),
@@ -150,26 +161,17 @@ export class BrnMenuState {
 	public initialFocus(): HTMLElement | true {
 		const items = this.items();
 		const entry = brnMenuEntryFocus(
-			this._pendingOpen?.highlight ?? null,
-			items.map((item) => item.disabled() || item.element.matches(':disabled')),
+			brnMenuEntryHighlight(this._entry()),
+			items.map((item) => item.focusability() !== 'enabled'),
 		);
-		switch (entry.kind) {
-			case 'item': {
-				return items[entry.index]?.element ?? true;
-			}
-			case 'content': {
-				return this.content() ?? true;
-			}
-			case 'engine': {
-				return true;
-			}
-		}
+		const element = entry.kind === 'item' ? items[entry.index]?.element : this.content();
+		return element ?? true;
 	}
 
 	public type(key: string): void {
 		const items = this.items();
 		const current = this.highlighted();
-		const labels = items.map((item) => (item.element.matches(':disabled') ? null : item.label()));
+		const labels = items.map((item) => (item.focusability() === 'native-disabled' ? null : item.label()));
 		const active = current === null ? -1 : items.indexOf(current);
 		const step = brnTypeahead(this._typeahead, key, performance.now(), labels, active);
 		this._typeahead = step.state;
@@ -184,14 +186,15 @@ export class BrnMenuState {
 		this.content()?.focus({ preventScroll: true });
 	}
 
-	public highlightOnOpen(highlight: 'first' | 'last' | null): void {
-		this._pendingOpen = { highlight: highlight ?? 'none' };
+	public requestOpen(highlight: BrnMenuOpenHighlight): void {
+		this._typeahead = BRN_TYPEAHEAD_IDLE;
+		this._entry.update((state) => brnMenuEntryTransition(state, { type: 'open-requested', highlight }));
 	}
 
 	public contentCreated(injector: Injector): void {
-		this._pendingOpen ??= { highlight: 'none' };
+		this._typeahead = BRN_TYPEAHEAD_IDLE;
 		this.readDirection();
-		this.afterOpenRender(injector);
+		this.revealAfterRender(injector);
 	}
 
 	public readDirection(): void {
@@ -199,12 +202,10 @@ export class BrnMenuState {
 		if (source !== null) this.direction.set(getComputedStyle(source).direction === 'rtl' ? 'rtl' : 'ltr');
 	}
 
-	public afterOpenRender(injector: Injector): void {
+	public revealAfterRender(injector: Injector): void {
 		afterNextRender(
 			{
 				read: () => {
-					this._pendingOpen = null;
-					this._typeahead = BRN_TYPEAHEAD_IDLE;
 					const highlighted = this.highlighted();
 					if (highlighted !== null && this.popover.isOpen()) brnRevealInList(this.content(), highlighted.element);
 				},

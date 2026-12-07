@@ -9,8 +9,14 @@ import {
 	input,
 	signal,
 } from '@angular/core';
-import { type BrnMenuItemRef, BrnMenuState, type BrnSubmenuControl } from './brn-menu-state';
+import {
+	type BrnMenuItemFocusability,
+	type BrnMenuItemRef,
+	BrnMenuState,
+	type BrnSubmenuControl,
+} from './brn-menu-state';
 import { type BrnMenuFocusedControl, brnMenuTypingInMenu } from './model/brn-menu-hover';
+import { brnPointerMoved } from './model/brn-menu-navigation';
 
 export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemList');
 
@@ -60,7 +66,7 @@ export class BrnMenuItem implements OnDestroy {
 	public readonly isDisabled = computed(() => this.disabled() || this.groupDisabled()());
 	public readonly ref: BrnMenuItemRef = {
 		element: this.element,
-		disabled: () => this.isDisabled(),
+		focusability: () => this._focusability(),
 		label: () => this.label() ?? spokenText(this.element),
 		submenu: () => this.submenu,
 	};
@@ -106,10 +112,15 @@ export class BrnMenuItem implements OnDestroy {
 
 	protected onPointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch' || !this.menu.highlightItemOnHover()) return;
-		if (event.movementX === 0 && event.movementY === 0) return;
+		if (!brnPointerMoved(event)) return;
 		if (this.menu.inGrace({ x: event.clientX, y: event.clientY }, this.ref)) return;
-		if (this.highlighted() || this._typingInMenu()) return;
+		if (this.highlighted() || this._typingInMenu() || this._focusability() === 'native-disabled') return;
 		this.element.focus({ preventScroll: true });
+	}
+
+	private _focusability(): BrnMenuItemFocusability {
+		if (this.element.matches(':disabled')) return 'native-disabled';
+		return this.isDisabled() ? 'aria-disabled' : 'enabled';
 	}
 
 	private _typingInMenu(): boolean {

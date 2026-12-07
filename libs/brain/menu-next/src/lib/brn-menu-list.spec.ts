@@ -361,6 +361,9 @@ describe('BrnMenu trigger type', () => {
 					<button brnMenuItem data-testid="banana">Banana</button>
 				</fieldset>
 				<button brnMenuItem data-testid="blueberry">Blueberry</button>
+				<fieldset disabled style="border: 0; margin: 0; padding: 0">
+					<button brnMenuItem data-testid="cherry">Cherry</button>
+				</fieldset>
 			</div>
 		</div>
 	`,
@@ -392,7 +395,30 @@ describe('BrnMenu items disabled by a fieldset', () => {
 		expect(focused()).toBe('apple');
 	});
 
-	it('skips a natively disabled item when typing [menu-19]', async () => {
+	it('skips a natively disabled last item when ArrowUp wraps [ngmenu-157]', async () => {
+		await userEvent.keyboard('{ArrowUp}');
+		await settle(fixture);
+		expect(focused()).toBe('blueberry');
+	});
+
+	it('does not focus a natively disabled item under the pointer [ngmenu-121]', async () => {
+		const box = get('banana').getBoundingClientRect();
+		get('banana').dispatchEvent(
+			new PointerEvent('pointermove', {
+				pointerType: 'mouse',
+				clientX: box.left + 5,
+				clientY: box.top + 5,
+				movementX: 2,
+				movementY: 2,
+				bubbles: true,
+			}),
+		);
+		await settle(fixture);
+		expect(focused()).toBe('apple');
+		expect(get('banana').hasAttribute('data-highlighted')).toBe(false);
+	});
+
+	it('skips a natively disabled item when typing [menu-19, ngmenu-255]', async () => {
 		await userEvent.keyboard('b');
 		await settle(fixture);
 		expect(focused()).toBe('blueberry');
