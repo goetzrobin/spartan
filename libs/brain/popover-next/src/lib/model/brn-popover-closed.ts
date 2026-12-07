@@ -118,6 +118,9 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'parent-released': {
 			return forgetHover(state);
 		}
+		case 'trigger-removed': {
+			return state.pendingOpen?.trigger === event.trigger ? forgetHover(state) : unchanged(state);
+		}
 		case 'program-open': {
 			return requestOpen(state, programOwner(event.trigger, state.lastTrigger), 'imperative-action', context);
 		}
@@ -143,7 +146,6 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'focus-out':
 		case 'focus-guard':
 		case 'scroll':
-		case 'trigger-removed':
 		case 'owner-gone':
 		case 'trigger-id-input':
 		case 'hold':

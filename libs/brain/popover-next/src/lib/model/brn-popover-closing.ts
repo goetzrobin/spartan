@@ -167,6 +167,9 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'parent-released': {
 			return forgetPendingHover(state);
 		}
+		case 'trigger-removed': {
+			return state.pendingOpen?.trigger === event.trigger ? forgetPendingHover(state) : unchanged(state);
+		}
 		case 'dismiss': {
 			return dismissWhileClosing(state, event.reason, context);
 		}
@@ -196,7 +199,6 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'focus-out':
 		case 'focus-guard':
 		case 'scroll':
-		case 'trigger-removed':
 		case 'owner-gone':
 		case 'enter-started':
 		case 'enter-finished':

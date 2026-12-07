@@ -10,7 +10,13 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
-import { brnClosePartsChanged, brnOwnerGone, brnProgramMove, brnTeardown } from './brn-popover-moves';
+import {
+	brnClosePartsChanged,
+	brnOwnerGone,
+	brnProgramMove,
+	brnTeardown,
+	brnTriggerRemoved,
+} from './brn-popover-moves';
 import { pressOwnTrigger } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
@@ -216,10 +222,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnOwnerGone(state, event.trigger, context);
 		}
 		case 'trigger-removed': {
-			if (ownerTrigger(state.owner) !== event.trigger) {
-				return unchanged(state);
-			}
-			return unchanged({ ...state, owner: programOwner(null, null, event.trigger) });
+			return brnTriggerRemoved(state, event.trigger);
 		}
 		case 'trigger-id-input': {
 			return moveOwner(state, event.trigger, null);

@@ -129,7 +129,6 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const tooltip = this._tooltip();
 		if (trigger !== null && tooltip !== null) {
 			tooltip.releaseFocus(trigger);
-			tooltip.cancelPending(trigger);
 			if (this._active()) tooltip.closeNow('none');
 		}
 		this._unregister?.();

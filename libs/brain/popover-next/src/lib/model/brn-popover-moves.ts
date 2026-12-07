@@ -80,3 +80,22 @@ export function brnClosePartsChanged(state: OpenState, context: BrnPopoverContex
 		}
 	}
 }
+
+function forgetRemovedPending(state: OpenState, trigger: BrnTriggerId): OpenState {
+	const mode = state.mode;
+	switch (mode.kind) {
+		case 'hovering': {
+			return state;
+		}
+		case 'pinned': {
+			return mode.pendingOpen?.trigger === trigger ? { ...state, mode: { ...mode, pendingOpen: null } } : state;
+		}
+	}
+}
+
+export function brnTriggerRemoved(state: OpenState, trigger: BrnTriggerId): BrnPopoverStep {
+	const settled = forgetRemovedPending(state, trigger);
+	const commands: BrnPopoverCommand[] = settled === state ? [] : [{ type: 'cancel-timer', timer: 'hover-open' }];
+	if (ownerTrigger(state.owner) !== trigger) return { state: settled, commands, request: null };
+	return { state: { ...settled, owner: programOwner(null, null, trigger) }, commands, request: null };
+}
