@@ -27,6 +27,18 @@ export function brnPopoverDecision(
 	return { kind: 'refused', requested: step.request, refusal: step.refused };
 }
 
+export function brnDecisionCloses(decision: BrnPopoverDecision): boolean {
+	switch (decision.kind) {
+		case 'granted': {
+			return !decision.change.open;
+		}
+		case 'no-request':
+		case 'refused': {
+			return false;
+		}
+	}
+}
+
 export interface BrnDecisionSteps {
 	take(state: BrnPopoverState, commands: readonly BrnPopoverCommand[]): void;
 	keep(): void;
