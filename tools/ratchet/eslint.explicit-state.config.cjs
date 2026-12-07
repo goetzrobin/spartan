@@ -17,10 +17,17 @@ const everywhere = {
 	'@nx/workspace-overlay-no-output-veto': 'error',
 	'@nx/workspace-overlay-true-events': ['error', { engineFiles: ENGINE_FILES }],
 	'@nx/workspace-overlay-shared-vocabulary': ['error', { vocabularies }],
+	'@nx/workspace-overlay-no-effect': 'error',
+};
+
+const outsideModels = {
+	'@nx/workspace-overlay-no-linked-signal': 'error',
+	'@nx/workspace-overlay-no-signal-fields': 'error',
 };
 
 const models = {
 	'@nx/workspace-overlay-pure-model': 'error',
+	'@nx/workspace-overlay-branded-units': 'error',
 	'@nx/workspace-overlay-no-default-case': 'error',
 	'@nx/workspace-overlay-explicit-state-types': 'error',
 	'@typescript-eslint/switch-exhaustiveness-check': [
@@ -66,9 +73,18 @@ module.exports = [
 		rules: everywhere,
 	},
 	{
+		files: ['libs/brain/*-next/src/**/*.ts'],
+		ignores: ['libs/brain/*-next/src/**/model/**'],
+		rules: outsideModels,
+	},
+	{
 		files: ['libs/brain/*-next/src/**/model/**/*.ts'],
 		rules: models,
 	},
 ];
 
-module.exports.EXPLICIT_STATE_RULES = [...Object.keys(everywhere), ...Object.keys(models)];
+module.exports.EXPLICIT_STATE_RULES = [
+	...Object.keys(everywhere),
+	...Object.keys(outsideModels),
+	...Object.keys(models),
+];
