@@ -1,12 +1,11 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { BrnTooltipImports, createBrnTooltipHandle, provideBrnTooltipConfig } from '../index';
 
 @Component({
 	imports: [BrnTooltipImports],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	providers: [provideBrnTooltipConfig({ delay: 100 })],
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button data-testid="after">After</button>
 		<div
@@ -34,9 +33,7 @@ class DetachedHost {
 }
 
 @Component({
-	selector: 'brn-test-shadow-nest',
 	imports: [BrnTooltipImports],
-	encapsulation: ViewEncapsulation.ShadowDom,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<span brnTooltip>
@@ -60,15 +57,6 @@ class ShadowNest {
 	public readonly outerDelay = signal(60);
 	public readonly innerDelay = signal(0);
 }
-
-@Component({
-	imports: [ShadowNest],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div style="margin: 150px"><brn-test-shadow-nest /></div>
-	`,
-})
-class ShadowHost {}
 
 function find(id: string, root: Document | ShadowRoot = document): HTMLElement | null {
 	return root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -125,19 +113,22 @@ describe('BrnTooltip with a trigger inside a trigger that uses a handle', () => 
 });
 
 describe('BrnTooltip with nested triggers in a shadow root', () => {
-	let fixture: ComponentFixture<ShadowHost>;
+	let fixture: ComponentFixture<ShadowNest>;
 	let root: ShadowRoot;
+	let host: HTMLElement;
 
 	beforeEach(async () => {
-		fixture = TestBed.createComponent(ShadowHost);
+		host = document.body.appendChild(document.createElement('div'));
+		host.style.margin = '150px';
+		root = host.attachShadow({ mode: 'open' });
+		fixture = TestBed.createComponent(ShadowNest);
+		root.appendChild(fixture.nativeElement as HTMLElement);
 		await settle(fixture);
-		const host = fixture.nativeElement.querySelector('brn-test-shadow-nest') as HTMLElement;
-		if (host.shadowRoot === null) throw new Error('no shadow root');
-		root = host.shadowRoot;
 	});
 
 	afterEach(() => {
 		fixture.destroy();
+		host.remove();
 	});
 
 	it('keeps the outer tooltip closed when the pointer is on a target in the shadow root of the inner trigger [tt-72]', async () => {
@@ -167,7 +158,7 @@ describe('BrnTooltip with nested triggers in a shadow root', () => {
 	});
 
 	it('does not let pointer moves over the inner trigger open the outer tooltip [tt-78]', async () => {
-		fixture.debugElement.query(By.directive(ShadowNest)).injector.get(ShadowNest).innerDelay.set(600);
+		fixture.componentInstance.innerDelay.set(600);
 		await settle(fixture);
 		enter(get('outer', root));
 		pointer('pointermove', get('outer', root), true);

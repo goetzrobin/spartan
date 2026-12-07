@@ -237,7 +237,7 @@ A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets
 71. `tt-71` **should allow the parent tooltip to open when a nested trigger is disabled** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "opens the outer tooltip when the pointer is on a disabled inner trigger".
 72. `tt-72` **should not open the outer tooltip when hovering over a nested trigger inside a shadow root** (browser; covered)
-    brain (`brn-tooltip-nested-detached.spec.ts`): "keeps the outer tooltip closed when the pointer is on a target in the shadow root of the inner trigger". Both triggers sit in a `ViewEncapsulation.ShadowDom` component; the browser retargets the event to the inner trigger, the shadow host.
+    brain (`brn-tooltip-nested-detached.spec.ts`): "keeps the outer tooltip closed when the pointer is on a target in the shadow root of the inner trigger". Both triggers render inside a shadow root, as in Base UI; the browser retargets the event to the inner trigger, the shadow host.
 73. `tt-73` **falls back to the event target when the composed path is empty** (browser; covered)
     brain (`brn-tooltip-nested-detached.spec.ts`): "keeps the outer tooltip closed for a pointerover whose composed path is empty". We read `event.target`, never `composedPath()`.
 74. `tt-74` **should open the outer tooltip when hovering over the non-nested area** (browser; covered)
