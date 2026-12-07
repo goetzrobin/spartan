@@ -183,7 +183,7 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 	}
 
 	private _warm(): boolean {
-		return this._config.timeout > 0 && this._group?.warm() === true;
+		return this._group?.warm() === true;
 	}
 
 	private _transitioned(before: BrnPopoverState, after: BrnPopoverState): void {
@@ -192,7 +192,7 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 		const group = this._group;
 		if (group === null) return;
 		if (membership.opened !== null) group.send({ type: 'member-opened', member: this, by: membership.opened });
-		if (membership.closed) group.send({ type: 'member-closed', member: this, timeout: this._config.timeout });
+		if (membership.closed) group.send({ type: 'member-closed', member: this });
 		if (membership.hidden) group.send({ type: 'member-hidden', member: this });
 	}
 

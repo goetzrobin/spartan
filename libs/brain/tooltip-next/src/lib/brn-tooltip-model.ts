@@ -86,9 +86,7 @@ function shows(state: BrnPopoverState): boolean {
 
 function openedNow(before: BrnPopoverState, after: OpenState): BrnTooltipOpenedBy | null {
 	const by = brnTooltipOpenedBy(after);
-	if (before.kind !== 'open') return by;
-	const same = before.owner.trigger === after.owner.trigger && brnTooltipOpenedBy(before) === by;
-	return same ? null : by;
+	return before.kind === 'open' && before.owner === after.owner ? null : by;
 }
 
 export function brnTooltipMembership(before: BrnPopoverState, after: BrnPopoverState): BrnTooltipMembership {

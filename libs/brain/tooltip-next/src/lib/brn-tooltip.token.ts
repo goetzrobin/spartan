@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import {
 	type BrnTooltipGroupCommand,
+	type BrnTooltipGroupContext,
 	type BrnTooltipGroupEvent,
 	type BrnTooltipGroupState,
 	brnTooltipGroupCold,
@@ -50,16 +51,21 @@ export interface BrnTooltipGroupMember {
 export class BrnTooltipGroup implements OnDestroy {
 	private readonly _state = signal<BrnTooltipGroupState<BrnTooltipGroupMember>>(brnTooltipGroupCold());
 	private readonly _timers = new Map<'warm-window', ReturnType<typeof setTimeout>>();
-	public readonly warm = computed(() => brnTooltipGroupWarm(this._state()));
+	private readonly _config = injectBrnTooltipConfig();
+	public readonly warm = computed(() => brnTooltipGroupWarm(this._state(), this._context()));
 
 	public send(event: BrnTooltipGroupEvent<BrnTooltipGroupMember>): void {
-		const step = nextBrnTooltipGroupState(this._state(), event);
+		const step = nextBrnTooltipGroupState(this._state(), event, this._context());
 		this._state.set(step.state);
 		for (const command of step.commands) this._run(command);
 	}
 
 	ngOnDestroy(): void {
 		this._run({ type: 'cancel-timer', timer: 'warm-window' });
+	}
+
+	private _context(): BrnTooltipGroupContext {
+		return { timeout: this._config.timeout };
 	}
 
 	private _run(command: BrnTooltipGroupCommand<BrnTooltipGroupMember>): void {

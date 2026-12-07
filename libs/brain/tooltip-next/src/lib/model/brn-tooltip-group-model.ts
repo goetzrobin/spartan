@@ -12,7 +12,7 @@ export type BrnTooltipGroupState<Member> =
 
 export type BrnTooltipGroupEvent<Member> =
 	| { type: 'member-opened'; member: Member; by: BrnTooltipOpenedBy }
-	| { type: 'member-closed'; member: Member; timeout: number }
+	| { type: 'member-closed'; member: Member }
 	| { type: 'member-hidden'; member: Member }
 	| { type: 'warm-window-elapsed' };
 
@@ -20,6 +20,10 @@ export type BrnTooltipGroupCommand<Member> =
 	| { type: 'start-timer'; timer: 'warm-window'; ms: number }
 	| { type: 'cancel-timer'; timer: 'warm-window' }
 	| { type: 'close-member'; member: Member; reason: 'sibling-opened' };
+
+export interface BrnTooltipGroupContext {
+	readonly timeout: number;
+}
 
 export interface BrnTooltipGroupStep<Member> {
 	state: BrnTooltipGroupState<Member>;
@@ -105,7 +109,7 @@ function lastClosed<Member>(fading: readonly Member[], timeout: number): BrnTool
 function memberClosed<Member>(
 	state: BrnTooltipGroupState<Member>,
 	member: Member,
-	timeout: number,
+	context: BrnTooltipGroupContext,
 ): BrnTooltipGroupStep<Member> {
 	const fading = [...without(state.fading, member), member];
 	switch (state.kind) {
@@ -116,7 +120,7 @@ function memberClosed<Member>(
 		case 'showing': {
 			const open = state.open.filter((entry) => entry.member !== member);
 			if (open.length > 0) return { state: { kind: 'showing', open, fading }, commands: [] };
-			return lastClosed(fading, timeout);
+			return lastClosed(fading, context.timeout);
 		}
 	}
 }
@@ -151,13 +155,14 @@ function windowElapsed<Member>(state: BrnTooltipGroupState<Member>): BrnTooltipG
 export function nextBrnTooltipGroupState<Member>(
 	state: BrnTooltipGroupState<Member>,
 	event: BrnTooltipGroupEvent<Member>,
+	context: BrnTooltipGroupContext,
 ): BrnTooltipGroupStep<Member> {
 	switch (event.type) {
 		case 'member-opened': {
 			return memberOpened(state, event);
 		}
 		case 'member-closed': {
-			return memberClosed(state, event.member, event.timeout);
+			return memberClosed(state, event.member, context);
 		}
 		case 'member-hidden': {
 			return memberHidden(state, event.member);
@@ -168,14 +173,17 @@ export function nextBrnTooltipGroupState<Member>(
 	}
 }
 
-export function brnTooltipGroupWarm<Member>(state: BrnTooltipGroupState<Member>): boolean {
+export function brnTooltipGroupWarm<Member>(
+	state: BrnTooltipGroupState<Member>,
+	context: BrnTooltipGroupContext,
+): boolean {
 	switch (state.kind) {
 		case 'cold': {
 			return false;
 		}
 		case 'showing':
 		case 'warm': {
-			return true;
+			return context.timeout > 0;
 		}
 	}
 }

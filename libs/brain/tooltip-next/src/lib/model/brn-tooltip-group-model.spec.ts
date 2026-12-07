@@ -1,4 +1,5 @@
 import {
+	type BrnTooltipGroupContext,
 	type BrnTooltipGroupEvent,
 	type BrnTooltipGroupState,
 	type BrnTooltipGroupStep,
@@ -10,48 +11,97 @@ import {
 
 type Member = 'a' | 'b' | 'c';
 
+const windowed: BrnTooltipGroupContext = { timeout: 400 };
+const instant: BrnTooltipGroupContext = { timeout: 0 };
+
 const opened = (member: Member, by: BrnTooltipOpenedBy = 'hover'): BrnTooltipGroupEvent<Member> => ({
 	type: 'member-opened',
 	member,
 	by,
 });
-const closed = (member: Member, timeout = 400): BrnTooltipGroupEvent<Member> => ({
-	type: 'member-closed',
-	member,
-	timeout,
-});
+const closed = (member: Member): BrnTooltipGroupEvent<Member> => ({ type: 'member-closed', member });
 const hidden = (member: Member): BrnTooltipGroupEvent<Member> => ({ type: 'member-hidden', member });
 const elapsed: BrnTooltipGroupEvent<Member> = { type: 'warm-window-elapsed' };
 
 function run(
 	events: readonly BrnTooltipGroupEvent<Member>[],
+	context: BrnTooltipGroupContext = windowed,
 	from: BrnTooltipGroupState<Member> = brnTooltipGroupCold(),
 ): { state: BrnTooltipGroupState<Member>; steps: BrnTooltipGroupStep<Member>[] } {
 	let state = from;
 	const steps: BrnTooltipGroupStep<Member>[] = [];
 	for (const event of events) {
-		const step = nextBrnTooltipGroupState(state, event);
+		const step = nextBrnTooltipGroupState(state, event, context);
 		steps.push(step);
 		state = step.state;
 	}
 	return { state, steps };
 }
 
+type Kind = BrnTooltipGroupState<Member>['kind'];
+type EventType = BrnTooltipGroupEvent<Member>['type'];
+
+const starts: { readonly [K in Kind]: BrnTooltipGroupState<Member> } = {
+	cold: { kind: 'cold', fading: ['c'] },
+	showing: { kind: 'showing', open: [{ member: 'a', by: 'hover' }], fading: ['c'] },
+	warm: { kind: 'warm', fading: ['c'] },
+};
+
+const sent: { readonly [T in EventType]: BrnTooltipGroupEvent<Member> } = {
+	'member-opened': opened('b'),
+	'member-closed': closed('a'),
+	'member-hidden': hidden('c'),
+	'warm-window-elapsed': elapsed,
+};
+
+const table: { readonly [K in Kind]: { readonly [T in EventType]: readonly string[] } } = {
+	cold: {
+		'member-opened': ['showing', 'close-member'],
+		'member-closed': ['cold'],
+		'member-hidden': ['cold'],
+		'warm-window-elapsed': ['cold'],
+	},
+	showing: {
+		'member-opened': ['showing', 'close-member', 'close-member'],
+		'member-closed': ['warm', 'start-timer'],
+		'member-hidden': ['showing'],
+		'warm-window-elapsed': ['showing'],
+	},
+	warm: {
+		'member-opened': ['showing', 'cancel-timer', 'close-member'],
+		'member-closed': ['warm'],
+		'member-hidden': ['warm'],
+		'warm-window-elapsed': ['cold'],
+	},
+};
+
+describe('tooltip group transition table', () => {
+	it.each(
+		(Object.keys(table) as Kind[]).flatMap((kind) =>
+			(Object.keys(sent) as EventType[]).map((type) => [kind, type] as const),
+		),
+	)('%s × %s gives the listed kind and commands', (kind, type) => {
+		const step = nextBrnTooltipGroupState(starts[kind], sent[type], windowed);
+		expect([step.state.kind, ...step.commands.map((command) => command.type)]).toEqual(table[kind][type]);
+	});
+});
+
 describe('tooltip group', () => {
-	it('is warm while a member is open', () => {
+	it('is warm while a member is open or the window runs, and only with a timeout', () => {
 		const { state } = run([opened('a')]);
 		expect(state).toEqual({ kind: 'showing', open: [{ member: 'a', by: 'hover' }], fading: [] });
-		expect(brnTooltipGroupWarm(state)).toBe(true);
-		expect(brnTooltipGroupWarm(brnTooltipGroupCold())).toBe(false);
+		expect(brnTooltipGroupWarm(state, windowed)).toBe(true);
+		expect(brnTooltipGroupWarm(state, instant)).toBe(false);
+		expect(brnTooltipGroupWarm(brnTooltipGroupCold(), windowed)).toBe(false);
 	});
 
 	it('opens a window of the timeout when the last open member closes, and cools when it elapses', () => {
 		const { state, steps } = run([opened('a'), closed('a')]);
 		expect(state).toEqual({ kind: 'warm', fading: ['a'] });
 		expect(steps[1]?.commands).toEqual([{ type: 'start-timer', timer: 'warm-window', ms: 400 }]);
-		const cooled = nextBrnTooltipGroupState(state, elapsed);
+		const cooled = nextBrnTooltipGroupState(state, elapsed, windowed);
 		expect(cooled.state).toEqual({ kind: 'cold', fading: ['a'] });
-		expect(brnTooltipGroupWarm(cooled.state)).toBe(false);
+		expect(brnTooltipGroupWarm(cooled.state, windowed)).toBe(false);
 	});
 
 	it('ends the window when a member opens inside it', () => {
@@ -63,13 +113,13 @@ describe('tooltip group', () => {
 	it('closes an open sibling when a member opens by hover, and stays showing without a window while it closes', () => {
 		const { state, steps } = run([opened('a'), opened('b')]);
 		expect(steps[1]?.commands).toEqual([{ type: 'close-member', member: 'a', reason: 'sibling-opened' }]);
-		const after = nextBrnTooltipGroupState(state, closed('a'));
+		const after = nextBrnTooltipGroupState(state, closed('a'), windowed);
 		expect(after.commands).toEqual([]);
 		expect(after.state).toEqual({ kind: 'showing', open: [{ member: 'b', by: 'hover' }], fading: ['a'] });
 	});
 
 	it('ends the exit of a fading sibling when a member opens by hover', () => {
-		const { steps } = run([opened('a'), closed('a', 0), opened('b')]);
+		const { steps } = run([opened('a'), closed('a'), opened('b')], instant);
 		expect(steps[1]?.state).toEqual({ kind: 'cold', fading: ['a'] });
 		expect(steps[2]?.commands).toEqual([{ type: 'close-member', member: 'a', reason: 'sibling-opened' }]);
 	});
@@ -90,7 +140,7 @@ describe('tooltip group', () => {
 	});
 
 	it('opens no window when the timeout is 0', () => {
-		const { state, steps } = run([opened('a'), closed('a', 0)]);
+		const { state, steps } = run([opened('a'), closed('a')], instant);
 		expect(steps[1]?.commands).toEqual([]);
 		expect(state).toEqual({ kind: 'cold', fading: ['a'] });
 	});
@@ -101,15 +151,6 @@ describe('tooltip group', () => {
 		expect(run([opened('a'), opened('c', 'program'), hidden('a')]).state).toEqual({
 			kind: 'showing',
 			open: [{ member: 'c', by: 'program' }],
-			fading: [],
-		});
-	});
-
-	it('ignores a window that elapses while cold or showing', () => {
-		expect(run([elapsed]).state).toEqual(brnTooltipGroupCold());
-		expect(run([opened('a'), elapsed]).state).toEqual({
-			kind: 'showing',
-			open: [{ member: 'a', by: 'hover' }],
 			fading: [],
 		});
 	});
