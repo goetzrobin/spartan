@@ -15,7 +15,8 @@ import * as path from 'node:path';
 export const RULE_NAME = 'story-format';
 
 const META_KEYS = ['title', 'component', 'args', 'imports', 'providers', 'routeProviders', 'render'];
-const STORY_KEYS = ['args', 'imports', 'providers', 'routeProviders', 'render'];
+const STORY_KEYS = ['args', 'imports', 'providers', 'routeProviders', 'render', 'notes'];
+const NOTES_KEYS = ['try', 'expect'];
 const RENDER_KEYS = ['props', 'template'];
 const KEY_HINTS: Record<string, string> = {
 	name: 'the id comes from the export name',
@@ -58,7 +59,8 @@ type Messages =
 	| 'renderShape'
 	| 'renderKey'
 	| 'templateString'
-	| 'storybookImport';
+	| 'storybookImport'
+	| 'notesShape';
 
 function keyName(property: TSESTree.ObjectLiteralElement): string | undefined {
 	if (property.type !== 'Property' || property.computed) return undefined;
@@ -96,6 +98,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<[], Messages>({
 			renderKey: '`render` returns only `props` and `template`, not `{{key}}`.',
 			templateString: 'The template is a string or a template literal.',
 			storybookImport: 'Import the story types from `../src/story`, not from Storybook.',
+			notesShape: '`notes` is `{ try: string, expect: string }` with string literals, which the generator copies.',
 		},
 	},
 	defaultOptions: [],
@@ -154,6 +157,24 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<[], Messages>({
 				if (!isString) context.report({ node: value, messageId: 'templateString' });
 			}
 			if (!hasTemplate) context.report({ node: result, messageId: 'renderShape' });
+		};
+
+		const checkNotes = (object: TSESTree.ObjectExpression) => {
+			const notes = object.properties.find((property) => keyName(property) === 'notes');
+			if (!notes || notes.type !== 'Property') return;
+			const value = notes.value;
+			const literal = (node: TSESTree.Node) =>
+				(node.type === 'Literal' && typeof node.value === 'string') ||
+				(node.type === 'TemplateLiteral' && node.expressions.length === 0);
+			const valid =
+				value.type === 'ObjectExpression' &&
+				value.properties.length === NOTES_KEYS.length &&
+				NOTES_KEYS.every((key) =>
+					value.properties.some(
+						(property) => property.type === 'Property' && keyName(property) === key && literal(property.value),
+					),
+				);
+			if (!valid) context.report({ node: value, messageId: 'notesShape' });
 		};
 
 		const checkMeta = (node: TSESTree.ExportDefaultDeclaration) => {
@@ -220,6 +241,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<[], Messages>({
 			else stories.set(id, name);
 			checkKeys(init, STORY_KEYS);
 			checkRender(init);
+			checkNotes(init);
 		};
 
 		return {

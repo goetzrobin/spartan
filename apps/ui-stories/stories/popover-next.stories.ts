@@ -324,6 +324,11 @@ class PopoverNextRecycledRows {
 }
 
 export const Default: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Open Popover, then Outside Action. Open it again with Enter and close it with Escape or Close.',
+		expect:
+			'It opens labelled by its title with focus moving inside. A press outside closes it and still reaches Outside Action (the count goes up). It fades out without flashing back, and focus returns to the trigger.',
+	},
 	render: ({ ...args }) => ({
 		props: { ...args, outsideClicks: 0 },
 		template: `
@@ -353,6 +358,10 @@ export const Default: Story<BrnPopover> = {
 
 /** Escape closes the popover while a tooltip inside it is open. */
 export const EscapeWithTooltip: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Settings, hover Hover me until its tooltip shows, then press Escape.',
+		expect: 'One Escape closes the popover even though the tooltip inside it is open.',
+	},
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
@@ -370,6 +379,10 @@ export const EscapeWithTooltip: Story<BrnPopover> = {
 
 /** Compared with `popover--wide-centered-near-edge` (spartan-ng/spartan#1866). */
 export const WideCenteredNearEdge: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Pick dates near the right edge.',
+		expect: 'The 560px content moves inward to stay in the viewport and keeps its width (spartan-ng/spartan#1866).',
+	},
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
@@ -387,6 +400,10 @@ export const WideCenteredNearEdge: Story<BrnPopover> = {
 
 /** Compared with `popover--non-button-trigger` (spartan-ng/spartan#1781). */
 export const NonButtonTrigger: Story<BrnPopover> = {
+	notes: {
+		try: 'Click the Ada Lovelace card, then focus it and press Enter.',
+		expect: 'A plain card works as a trigger from the mouse and from the keyboard (spartan-ng/spartan#1781).',
+	},
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
@@ -404,6 +421,10 @@ export const NonButtonTrigger: Story<BrnPopover> = {
 
 /** A popover inside a popover: pressing inside the inner one keeps both open, Escape closes the top one. */
 export const NestedPopover: Story<BrnPopover> = {
+	notes: {
+		try: 'Open Outer, then Inner, press the button inside the inner popover, then press Escape twice.',
+		expect: 'Pressing inside the inner popover keeps both open. Escape closes the inner one first, then the outer.',
+	},
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
@@ -430,6 +451,11 @@ export const NestedPopover: Story<BrnPopover> = {
  * cancelled; the Save button still closes. 1.x has no way to stop a close.
  */
 export const CancelClose: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Edit name, type in the field, then press outside or Escape. Then press Save.',
+		expect:
+			'With unsaved text the outside press and Escape are cancelled and it stays open. Save closes it (spartan-ng/spartan#1103).',
+	},
 	render: ({ ...args }) => ({
 		props: { ...args, dirty: false },
 		template: `
@@ -449,6 +475,11 @@ export const CancelClose: Story<BrnPopover> = {
 
 /** `CancelClose` with a signal form: `form().dirty()` decides whether a close is cancelled. */
 export const CancelCloseSignalForm: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Edit name, type, then press outside or Escape; then Save. Also try an outside press without typing.',
+		expect:
+			'A dirty signal form cancels the close; Save closes it. A pristine form closes on an outside press, also after a save.',
+	},
 	imports: [PopoverNextSignalForm],
 	render: () => ({
 		template: `<div class='flex justify-center py-40'><popover-next-signal-form /></div>`,
@@ -457,6 +488,11 @@ export const CancelCloseSignalForm: Story<BrnPopover> = {
 
 /** `CancelClose` with a reactive form: `FormGroup.dirty` decides. */
 export const CancelCloseReactiveForm: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Edit name, type, then press outside or Escape; then Save. Also try an outside press without typing.',
+		expect:
+			'A dirty FormGroup cancels the close; Save closes it. A pristine form closes on an outside press, also after a save.',
+	},
 	imports: [PopoverNextReactiveForm],
 	render: () => ({
 		template: `<div class='flex justify-center py-40'><popover-next-reactive-form /></div>`,
@@ -465,6 +501,11 @@ export const CancelCloseReactiveForm: Story<BrnPopover> = {
 
 /** `CancelClose` with a template-driven form: `NgForm.dirty` decides. */
 export const CancelCloseTemplateForm: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Edit name, type, then press outside or Escape; then Save. Also try an outside press without typing.',
+		expect:
+			'A dirty NgForm cancels the close; Save closes it. A pristine form closes on an outside press, also after a save.',
+	},
 	imports: [PopoverNextTemplateForm],
 	render: () => ({
 		template: `<div class='flex justify-center py-40'><popover-next-template-form /></div>`,
@@ -473,6 +514,11 @@ export const CancelCloseTemplateForm: Story<BrnPopover> = {
 
 /** Compared with `popover--near-viewport-edge`: shifted into the viewport, then follows its trigger. */
 export const NearViewportEdge: Story<BrnPopover> = {
+	notes: {
+		try: 'Scroll down to Edge, open it, then scroll so the trigger leaves the view.',
+		expect:
+			'The content keeps its own width, is shifted into the viewport, then follows its trigger out of view instead of sticking to the edge.',
+	},
 	args: {
 		align: 'start',
 	},
@@ -493,6 +539,10 @@ export const NearViewportEdge: Story<BrnPopover> = {
 
 /** Compared with `popover--close-on-scroll`: `scrollBehavior='close'` closes it when the page scrolls. */
 export const CloseOnScroll: Story<BrnPopover> = {
+	notes: {
+		try: 'Scroll down to Closes on scroll, open it, then scroll the page.',
+		expect: "scrollBehavior='close' closes the popover as soon as the page scrolls.",
+	},
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
@@ -510,6 +560,10 @@ export const CloseOnScroll: Story<BrnPopover> = {
 
 /** Compared with `popover--scroll-container`: follows a trigger inside a container that scrolls on its own. */
 export const ScrollContainer: Story<BrnPopover> = {
+	notes: {
+		try: 'Open the popover inside the bordered box, then scroll the box.',
+		expect: 'The panel stays on its trigger while the container scrolls.',
+	},
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
@@ -531,6 +585,11 @@ export const ScrollContainer: Story<BrnPopover> = {
 
 /** `openOnHover` opens after `delay` and closes `closeDelay` after the pointer leaves trigger and popup. */
 export const Hover: Story<BrnPopover> = {
+	notes: {
+		try: 'Rest the pointer on Hover me and move into the popup; then try Slow hover and leave it. Click a trigger and leave.',
+		expect:
+			'It opens after the delay, stays open while crossing into the popup and closes after closeDelay. A click keeps it open after the pointer leaves. A touch pointer does not open it.',
+	},
 	render: ({ ...args }) => ({
 		props: { ...args },
 		template: `
@@ -556,6 +615,10 @@ export const Hover: Story<BrnPopover> = {
 
 /** Triggers outside the popover share it through a handle; the popup opens next to whichever was pressed and shows its payload. */
 export const DetachedTriggers: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Bold, then Italic, then Link.',
+		expect: 'One popup opens next to whichever trigger was pressed and shows its payload.',
+	},
 	render: ({ ...args }) => ({
 		props: { ...args, toolbar: createBrnPopoverHandle() },
 		template: `
@@ -579,6 +642,10 @@ export const DetachedTriggers: Story<BrnPopover> = {
  * row. It hides while the row is out of view and comes back when you scroll back.
  */
 export const RecycledRowsFollow: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Edit Ada, then scroll the list down and back up.',
+		expect: "The popup stays with Ada's row: it hides while the row is scrolled out of view and comes back with it.",
+	},
 	imports: [PopoverNextRecycledRows],
 	render: () => ({
 		template: `<div class='flex justify-center py-20'><popover-next-recycled-rows mode='follow' /></div>`,
@@ -587,6 +654,10 @@ export const RecycledRowsFollow: Story<BrnPopover> = {
 
 /** Same rows, but scrolling closes the popup when its button moves to another row. */
 export const RecycledRowsClose: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Edit Ada, then scroll the list.',
+		expect: 'The popup closes when its button is reused for another row.',
+	},
 	imports: [PopoverNextRecycledRows],
 	render: () => ({
 		template: `<div class='flex justify-center py-20'><popover-next-recycled-rows mode='close' /></div>`,
@@ -602,6 +673,10 @@ export const RecycledRowsClose: Story<BrnPopover> = {
  * row at the top, and "Delete ... in 3s" in the menu removes the menu's own user while it is open.
  */
 export const TanstackKeyedByPositionFollow: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Sign someone up in 3s, then open Actions on the top row and wait. Also try a delete from the menu.',
+		expect: 'When the new user arrives the open menu moves down with its user. Deleting the open user hides the menu.',
+	},
 	imports: [PopoverNextTanstackUsers],
 	render: () => ({
 		template: `<div class='flex justify-center py-20'><popover-next-tanstack-users mode='follow' keyBy='index' /></div>`,
@@ -610,6 +685,10 @@ export const TanstackKeyedByPositionFollow: Story<BrnPopover> = {
 
 /** Same table, keyed by position, but the menu closes when its button moves to another user. */
 export const TanstackKeyedByPositionClose: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Sign someone up in 3s, then open Actions on the top row and wait.',
+		expect: "When the new user takes the top row's button the open menu closes.",
+	},
 	imports: [PopoverNextTanstackUsers],
 	render: () => ({
 		template: `<div class='flex justify-center py-20'><popover-next-tanstack-users mode='close' keyBy='index' /></div>`,
@@ -621,6 +700,10 @@ export const TanstackKeyedByPositionClose: Story<BrnPopover> = {
  * moves down with its user and keeps offering the right delete.
  */
 export const TanstackKeyedByUser: Story<BrnPopover> = {
+	notes: {
+		try: 'Press Sign someone up in 3s, then open Actions on the top row and wait.',
+		expect: 'Rows are keyed by user, so no id changes: the menu moves down with its user and keeps the right delete.',
+	},
 	imports: [PopoverNextTanstackUsers],
 	render: () => ({
 		template: `<div class='flex justify-center py-20'><popover-next-tanstack-users keyBy='id' /></div>`,

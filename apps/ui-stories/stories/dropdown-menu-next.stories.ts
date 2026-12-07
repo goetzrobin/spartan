@@ -12,6 +12,11 @@ export default defineStories<BrnMenu>({
 
 /** A button that opens a menu with a label, a shortcut, a disabled item and a destructive item. */
 export const Default: Story<BrnMenu> = {
+	notes: {
+		try: 'Press My account, then use the arrow keys, Home, End and typing. Try Enter on an item, a press outside and Tab.',
+		expect:
+			'The menu opens below the trigger with no item highlighted. The keys move through every item, the disabled API included, and wrap. An item or a press outside closes it; Escape returns focus to the trigger.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center gap-4 py-40'>
@@ -37,6 +42,10 @@ export const Default: Story<BrnMenu> = {
 
 /** Checkbox items keep the menu open and toggle. Radio items pick one value of their group. */
 export const CheckboxAndRadio: Story<BrnMenu> = {
+	notes: {
+		try: 'Press View, toggle Status bar and choose another panel position.',
+		expect: 'Checkbox and radio items change and the menu stays open. Activity bar is disabled.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
@@ -75,6 +84,11 @@ const inviteSubmenu = `
 
 /** An item that opens a second menu beside it, on hover, on click or with the arrow key. */
 export const Submenu: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Team and rest the pointer on Invite users, move into the submenu, then click Email.',
+		expect:
+			'The submenu opens on hover beside its item, stays open on the way to it, and an item in it closes the whole menu.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
@@ -93,6 +107,11 @@ export const Submenu: Story<BrnMenu> = {
 
 /** A submenu inside a submenu. */
 export const NestedSubmenus: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Team, then ArrowRight on each submenu item down to the third level, then ArrowLeft and Escape.',
+		expect:
+			'ArrowRight opens a submenu on its first item, ArrowLeft closes it, Escape closes one level. An item three levels deep closes every level.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
@@ -124,6 +143,10 @@ export const NestedSubmenus: Story<BrnMenu> = {
 
 /** In a right-to-left page the submenu opens to the left and the arrow keys swap. */
 export const RightToLeft: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Team and open Invite users with ArrowLeft, then close it with ArrowRight.',
+		expect: 'In this right-to-left page the submenu opens to the left and the arrow keys swap.',
+	},
 	render: () => ({
 		template: `
     <div dir='rtl' class='flex justify-center py-40'>
@@ -147,6 +170,10 @@ export const RightToLeft: Story<BrnMenu> = {
 
 /** A menu opened from inside a modal dialog. Escape closes the menu first, then the dialog. */
 export const InDialog: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Open dialog, open the menu inside it, then press Escape or choose an item.',
+		expect: 'Escape or an item closes only the menu; the dialog stays open.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
