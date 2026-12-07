@@ -7,8 +7,9 @@ export const hlmDialogRootRefsHealthcheck: Healthcheck = {
 		for (const usage of findRootUsages(tree)) {
 			if (usage.rewrites.length === 0) continue;
 			failure(
-				`${usage.path}:${usage.line} <${usage.tag}> is a directive in spartan 2: a bare template ref on it reads ` +
-					'the element, not the dialog, and the root renders its overlay itself.',
+				`${usage.path}:${usage.line} <${usage.tag}> is a directive in spartan 2: name the export of its bare ` +
+					'template refs (a bare ref reads the element, not the dialog) and remove the empty overlay written ' +
+					'inside it (the root applies the overlay itself).',
 				HealthcheckSeverity.Error,
 				true,
 			);

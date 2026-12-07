@@ -5,23 +5,18 @@ import { visitFiles } from '../../utils/visit-files';
 export interface RootPart {
 	tag: string;
 	attribute: string;
-	/**
-	 * The root was a component in spartan 1.x, so a bare template ref on it read the component. A bare ref
-	 * on a directive reads the element instead, so the migration names the export of every bare ref.
-	 */
-	wasComponent: boolean;
 }
 
 export const ROOT_PARTS: readonly RootPart[] = [
-	{ tag: 'hlm-popover', attribute: 'hlmPopover', wasComponent: false },
-	{ tag: 'hlm-tooltip', attribute: 'hlmTooltip', wasComponent: false },
-	{ tag: 'hlm-hover-card', attribute: 'hlmHoverCard', wasComponent: false },
-	{ tag: 'hlm-dialog', attribute: 'hlmDialog', wasComponent: true },
-	{ tag: 'hlm-alert-dialog', attribute: 'hlmAlertDialog', wasComponent: true },
-	{ tag: 'hlm-sheet', attribute: 'hlmSheet', wasComponent: true },
-	{ tag: 'hlm-drawer', attribute: 'hlmDrawer', wasComponent: true },
-	{ tag: 'hlm-dropdown-menu', attribute: 'hlmDropdownMenu', wasComponent: false },
-	{ tag: 'hlm-context-menu', attribute: 'hlmContextMenu', wasComponent: false },
+	{ tag: 'hlm-popover', attribute: 'hlmPopover' },
+	{ tag: 'hlm-tooltip', attribute: 'hlmTooltip' },
+	{ tag: 'hlm-hover-card', attribute: 'hlmHoverCard' },
+	{ tag: 'hlm-dialog', attribute: 'hlmDialog' },
+	{ tag: 'hlm-alert-dialog', attribute: 'hlmAlertDialog' },
+	{ tag: 'hlm-sheet', attribute: 'hlmSheet' },
+	{ tag: 'hlm-drawer', attribute: 'hlmDrawer' },
+	{ tag: 'hlm-dropdown-menu', attribute: 'hlmDropdownMenu' },
+	{ tag: 'hlm-context-menu', attribute: 'hlmContextMenu' },
 ];
 
 /** Brain directives that only hold state and never touch their host node. */
@@ -40,6 +35,20 @@ const BRAIN_WRAPPERS = new Set([
  * container's anchor comment moves, so hydrating server-rendered children fails with NG0500.
  */
 const VIEW_CONTAINER_ROOTS = new Set(['popover:BrnPopover']);
+
+/** The brain entry points of the dialog roots that were components in spartan 1.x. */
+const LEGACY_DIALOG_ENTRIES = new Set(['dialog', 'alert-dialog', 'sheet', 'drawer']);
+
+/**
+ * Brain roots that hydrate on an ng-container only from brain 2.0, which opens their content in the content
+ * template's view container. Older brain injects ViewContainerRef on the root and hydration fails (NG0500).
+ */
+const BRAIN_2_ROOTS = new Set([
+	'dialog:BrnDialog',
+	'alert-dialog:BrnAlertDialog',
+	'sheet:BrnSheet',
+	'drawer:BrnDrawer',
+]);
 
 /** Helm overlay parts a root may pull in: they only hand the backdrop class to the brain root. */
 const HELM_OVERLAYS = new Set(['HlmDialogOverlay', 'HlmAlertDialogOverlay', 'HlmSheetOverlay', 'HlmDrawerOverlay']);
@@ -176,6 +185,14 @@ export interface RootDeclaration {
 	/** Names a template may bind on the root: inputs, outputs and their aliases. */
 	bindings: ReadonlySet<string>;
 	exportAs: ReadonlySet<string>;
+	/**
+	 * It extends a brain dialog root that was a component in spartan 1.x (dialog, alert-dialog, sheet, drawer),
+	 * so a bare template ref on it read the component. On the 2.0 directive it reads the element, so the
+	 * migration names the export of every bare ref.
+	 */
+	legacyDialog: boolean;
+	/** It moves onto an ng-container only with @spartan-ng/brain 2.0 or later. */
+	needsBrain2: boolean;
 	/** Why the root cannot move onto an ng-container, or null when it can. */
 	problem: string | null;
 }
@@ -324,6 +341,10 @@ function declarationOf(
 		className: decorator.className,
 		bindings,
 		exportAs,
+		legacyDialog: LEGACY_DIALOG_ENTRIES.has(brainEntryOf(text, decorator.base) ?? ''),
+		needsBrain2: [...pulledBy(hostDirectives), decorator.base].some((name) =>
+			BRAIN_2_ROOTS.has(`${brainEntryOf(text, name)}:${name}`),
+		),
 		problem: problemOf(text, part, selectors, decorator, hostDirectives, host),
 	};
 }

@@ -1,4 +1,5 @@
 import type { Tree } from '@nx/devkit';
+import * as semver from 'semver';
 import { visitFiles } from '../../utils/visit-files';
 import { lineOf, scanTemplateTags, type TemplateAttribute } from '../healthcheck/utils/template-tags';
 import type { RootDeclaration, RootPart } from './declarations';
@@ -135,21 +136,45 @@ function shift(attributes: TemplateAttribute[], by: number): TemplateAttribute[]
 	}));
 }
 
-/** How many nodes the root's content renders in place, so how many layout items replace the root. */
-function renderedChildren(content: string, overlay: string): number {
+/** What the root's content renders in place, so what replaces the root in the parent layout. */
+interface RenderedChildren {
+	/** Elements and text runs at the top level. */
+	count: number;
+	/** A top-level `@for` block, which renders any number of nodes. */
+	repeats: boolean;
+}
+
+const CONTROL_FLOW =
+	/@(?:else\s+if|if|else|switch|case|default|defer|placeholder|loading|error|empty)\b\s*(?:\((?:[^()]|\([^()]*\))*\))?\s*(?:;[^{]*)?\{|@let\s[^;]*;|[{}]/g;
+
+function renderedChildren(content: string, overlay: string): RenderedChildren {
 	let depth = 0;
-	let rendered = 0;
+	let count = 0;
+	let text = '';
+	let last = 0;
 	for (const token of content.matchAll(/<(\/?)([A-Za-z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g)) {
+		if (depth === 0) text += content.slice(last, token.index);
+		last = token.index + token[0].length;
 		const [, closing, name, attributes, selfClosing] = token;
 		if (closing === '/') {
 			depth--;
 			continue;
 		}
 		const emptyOverlay = name === overlay && attributes.trim() === '';
-		if (depth === 0 && !emptyOverlay && name !== 'ng-template' && !/\*\w*Portal\b/.test(attributes)) rendered++;
+		if (depth === 0 && !emptyOverlay && name !== 'ng-template' && !/\*\w*Portal\b/.test(attributes)) count++;
 		if (selfClosing !== '/' && !VOID.has(name.toLowerCase())) depth++;
 	}
-	return rendered;
+	text += content.slice(last);
+	const withoutComments = text.replace(/<!--[\s\S]*?-->/g, '');
+	const repeats = /@for\b/.test(withoutComments);
+	if (
+		withoutComments
+			.replace(/@for\b\s*\((?:[^()]|\([^()]*\))*\)/g, '')
+			.replace(CONTROL_FLOW, '')
+			.trim() !== ''
+	)
+		count++;
+	return { count, repeats };
 }
 
 function attributeProblem(
@@ -160,11 +185,12 @@ function attributeProblem(
 	const { name, kind, raw, value } = attribute;
 	if (kind === 'star') return null;
 	if (kind === 'ref') {
-		if ((value === null || value === '') && !declaration.part.wasComponent) {
+		if ((value === null || value === '') && !declaration.legacyDialog) {
 			return `template ref ${raw} reads the element (a comment node on ng-container); use ${raw}="${[...declaration.exportAs][0] ?? declaration.part.attribute}"`;
 		}
 		const queried = new RegExp(
 			`(?:view|content)Child(?:ren)?\\s*(?:\\.required)?\\s*(?:<[^>]*>)?\\s*\\(\\s*['"]${name}['"][^)]*\\bread\\s*:`,
+			'i',
 		);
 		if (queried.test(componentText)) return `template ref ${raw} is queried with { read } in the component`;
 		return null;
@@ -187,6 +213,24 @@ export interface RootScanContext {
 	helmDirs: string[];
 	/** Selector references to a tag or its data-slot, by tag. */
 	references: Map<string, string[]>;
+	/** Why roots that need brain 2.0 stay elements, or null when the project's brain is new enough. */
+	oldBrain: string | null;
+}
+
+/** The first brain that opens dialog and popover content in the content template's view container. */
+export const BRAIN_FOR_CONTAINER_ROOTS = '2.0.0-0';
+
+/**
+ * Null when the workspace's `@spartan-ng/brain` is 2.0 or later, or is not an npm range (a workspace or path
+ * reference, or no dependency at all, as in the spartan repository); otherwise the version it found.
+ */
+function oldBrainOf(tree: Tree): string | null {
+	const manifest = JSON.parse(tree.read('package.json', 'utf-8') ?? '{}') as Record<string, Record<string, string>>;
+	const range = manifest['dependencies']?.['@spartan-ng/brain'] ?? manifest['devDependencies']?.['@spartan-ng/brain'];
+	if (range === undefined || semver.validRange(range) === null) return null;
+	const lowest = semver.minVersion(range);
+	if (lowest === null || semver.gte(lowest, BRAIN_FOR_CONTAINER_ROOTS, { includePrerelease: true })) return null;
+	return range;
 }
 
 export function scanContext(tree: Tree, declarations: RootDeclaration[], parts: readonly RootPart[]): RootScanContext {
@@ -205,7 +249,7 @@ export function scanContext(tree: Tree, declarations: RootDeclaration[], parts: 
 			}
 		}
 	});
-	return { declarations, helmDirs, references };
+	return { declarations, helmDirs, references, oldBrain: oldBrainOf(tree) };
 }
 
 /**
@@ -304,7 +348,7 @@ export function scanFile(tree: Tree, path: string, context: RootScanContext, par
 					tag: part.tag,
 					reason,
 					edits: reason === null ? editsFor(element, part) : [],
-					rewrites: part.wasComponent ? rewritesFor(text, element, part, context, componentText) : [],
+					rewrites: rewritesFor(text, element, part, context, componentText),
 				});
 			}
 		}
@@ -322,6 +366,9 @@ function reasonFor(
 	const declaration = declarationFor(part.tag, context.declarations, componentText);
 	if (typeof declaration === 'string') return declaration;
 	if (declaration.problem !== null) return `${declaration.problem} (${declaration.path})`;
+	if (declaration.needsBrain2 && context.oldBrain !== null) {
+		return `${declaration.className} needs @spartan-ng/brain 2.0 or later on an ng-container (found ${context.oldBrain}); older brain fails server-side hydration there (NG0500)`;
+	}
 	const references = context.references.get(part.tag) ?? [];
 	if (references.length > 0) {
 		const shown = references.slice(0, 3).join(', ');
@@ -332,11 +379,13 @@ function reasonFor(
 		const problem = attributeProblem(attribute, declaration, componentText);
 		if (problem !== null) return problem;
 	}
-	const children = element.selfClosing
-		? 0
-		: renderedChildren(text.slice(element.openEnd, element.close), `${part.tag}-overlay`);
-	if (children > 1) {
-		return `it renders ${children} children in place; without the wrapper they become separate items of the parent layout`;
+	if (element.selfClosing) return null;
+	const children = renderedChildren(text.slice(element.openEnd, element.close), `${part.tag}-overlay`);
+	if (children.repeats) {
+		return 'it renders a @for block in place; without the wrapper each repeated node becomes a separate item of the parent layout';
+	}
+	if (children.count > 1) {
+		return `it renders ${children.count} children in place (elements and text); without the wrapper they become separate items of the parent layout`;
 	}
 	return null;
 }
@@ -362,7 +411,8 @@ function rewritesFor(
 	componentText: string,
 ): RootEdit[] {
 	const declaration = declarationFor(part.tag, context.declarations, componentText);
-	const exportAs = typeof declaration === 'string' ? part.attribute : ([...declaration.exportAs][0] ?? part.attribute);
+	if (typeof declaration === 'string' || !declaration.legacyDialog) return [];
+	const exportAs = [...declaration.exportAs][0] ?? part.attribute;
 	const edits: RootEdit[] = element.attributes
 		.filter((attribute) => attribute.kind === 'ref' && (attribute.value === null || attribute.value === ''))
 		.map((attribute) => ({ start: attribute.nameEnd, end: attribute.end, text: `="${exportAs}"` }));

@@ -15,6 +15,7 @@ const DECLARATIONS: Record<string, string> = {
 	'libs/ui/popover-next/src/lib/hlm-popover.ts': helm('popover-next/src/lib/hlm-popover.ts'),
 	'libs/ui/dialog/src/lib/hlm-dialog.ts': helm('dialog/src/lib/hlm-dialog.ts'),
 	'libs/ui/dialog/src/lib/hlm-dialog-overlay.ts': helm('dialog/src/lib/hlm-dialog-overlay.ts'),
+	'libs/ui/dialog-next/src/lib/hlm-dialog.ts': helm('dialog-next/src/lib/hlm-dialog.ts'),
 	'libs/ui/alert-dialog/src/lib/hlm-alert-dialog.ts': helm('alert-dialog/src/lib/hlm-alert-dialog.ts'),
 	'libs/ui/sheet/src/lib/hlm-sheet.ts': helm('sheet/src/lib/hlm-sheet.ts'),
 	'libs/ui/drawer/src/lib/hlm-drawer.ts': helm('drawer/src/lib/hlm-drawer.ts'),
@@ -179,8 +180,8 @@ export class Menu {}
 		<hlm-popover><button hlmPopoverTrigger>c</button><hlm-popover-content *hlmPopoverPortal="let ctx">x</hlm-popover-content><ng-template>y</ng-template></hlm-popover>`),
 		);
 		expect(reasons()).toEqual([
-			'hlm-popover: it renders 2 children in place; without the wrapper they become separate items of the parent layout',
-			'hlm-popover: it renders 2 children in place; without the wrapper they become separate items of the parent layout',
+			'hlm-popover: it renders 2 children in place (elements and text); without the wrapper they become separate items of the parent layout',
+			'hlm-popover: it renders 2 children in place (elements and text); without the wrapper they become separate items of the parent layout',
 		]);
 	});
 
@@ -214,7 +215,7 @@ export class Menu {}
 			FILE,
 			component(
 				`<hlm-dialog><button>x</button></hlm-dialog><hlm-dropdown-menu><button>y</button></hlm-dropdown-menu>`,
-				`import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';`,
+				`${DIALOG_IMPORTS}\nimport { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';`,
 			),
 		);
 		expect(reasons()).toEqual([
@@ -363,7 +364,7 @@ export class Menu {}
 		expect(result).toContain('<ng-container hlmSheet><button>y</button></ng-container>');
 		expect(result).toContain('<hlm-drawer><hlm-drawer-overlay class="bg-black/80" /><button>z</button></hlm-drawer>');
 		expect(reasons()).toEqual([
-			'hlm-drawer: it renders 2 children in place; without the wrapper they become separate items of the parent layout',
+			'hlm-drawer: it renders 2 children in place (elements and text); without the wrapper they become separate items of the parent layout',
 		]);
 	});
 
@@ -378,6 +379,107 @@ export class Menu {}
 		expect(await migrate()).toContain(
 			'<ng-container hlmDialog #outer="hlmDialog"><hlm-dialog-content *hlmDialogPortal="let ctx"><ng-container hlmDialog #inner="hlmDialog"><button>x</button></ng-container></hlm-dialog-content></ng-container>',
 		);
+	});
+
+	it('leaves a bare ref on a next dialog root alone and the root an element, since it already read the element', async () => {
+		const next = component(
+			`<hlm-dialog #d><button>x</button></hlm-dialog>`,
+			`import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';`,
+		);
+		tree.write(FILE, next);
+		expect(reasons()).toEqual([
+			'hlm-dialog: template ref #d reads the element (a comment node on ng-container); use #d="hlmDialog"',
+		]);
+		expect(await migrate()).toBe(next);
+	});
+
+	it('does not name refs when it cannot tell which dialog declaration a component uses', async () => {
+		const unknown = component(
+			`<hlm-dialog #d><button>x</button></hlm-dialog>`,
+			`import { Something } from './somewhere';`,
+		);
+		tree.write(FILE, unknown);
+		expect(await migrate()).toBe(unknown);
+	});
+
+	it.each([
+		['@ViewChild', "@ViewChild('pop', { read: ElementRef }) pop!: ElementRef;"],
+		['@ViewChildren', "@ViewChildren('pop', { read: ElementRef }) pops!: QueryList<ElementRef>;"],
+		['@ContentChild', "@ContentChild('pop', { read: ElementRef }) pop!: ElementRef;"],
+	])('leaves a root whose ref a %s decorator reads with { read }', (_, query) => {
+		tree.write(
+			FILE,
+			component(`<hlm-popover #pop="hlmPopover"><button>x</button></hlm-popover>`).replace(
+				'export class App {}',
+				`export class App {\n\t${query}\n}`,
+			),
+		);
+		expect(reasons()).toEqual(['hlm-popover: template ref #pop is queried with { read } in the component']);
+	});
+
+	it.each([
+		[
+			'a @for block',
+			`@for (item of items; track item) {<button hlmPopoverTrigger>{{ item }}</button>}`,
+			'it renders a @for block in place; without the wrapper each repeated node becomes a separate item of the parent layout',
+		],
+		[
+			'text next to an element',
+			`Hi <button hlmPopoverTrigger>x</button>`,
+			'it renders 2 children in place (elements and text); without the wrapper they become separate items of the parent layout',
+		],
+		[
+			'an interpolation next to an element',
+			`{{ label }}<button hlmPopoverTrigger>x</button>`,
+			'it renders 2 children in place (elements and text); without the wrapper they become separate items of the parent layout',
+		],
+	])('leaves a root that renders %s in place', (_, content, reason) => {
+		tree.write(FILE, component(`<hlm-popover>${content}</hlm-popover>`));
+		expect(reasons()).toEqual([`hlm-popover: ${reason}`]);
+	});
+
+	it('moves a root whose only content sits in @if branches and comments', async () => {
+		tree.write(
+			FILE,
+			component(
+				`<hlm-popover><!-- note -->@if (ready) {<button hlmPopoverTrigger>a</button>} @else {<span>b</span>}</hlm-popover>`,
+			),
+		);
+		expect(reasons()).toEqual([
+			'hlm-popover: it renders 2 children in place (elements and text); without the wrapper they become separate items of the parent layout',
+		]);
+		tree.write(
+			FILE,
+			component(`<hlm-popover><!-- note -->@if (ready) {<button hlmPopoverTrigger>a</button>}</hlm-popover>`),
+		);
+		expect(reasons()).toEqual([]);
+	});
+
+	it.each([
+		['^1.11.2', false],
+		['~1.0.0-alpha.400', false],
+		['^2.0.0', true],
+		['2.0.0-alpha.3', true],
+		['workspace:*', true],
+	])('with @spartan-ng/brain %s, moves the dialog roots: %s, and names their refs either way', async (range, moves) => {
+		tree.write('package.json', JSON.stringify({ dependencies: { '@spartan-ng/brain': range } }));
+		tree.write(
+			FILE,
+			component(
+				`<hlm-dialog #d><button>x</button></hlm-dialog>\n<hlm-popover><button>y</button></hlm-popover>`,
+				`${DIALOG_IMPORTS}\nimport { HlmPopoverImports } from '@spartan-ng/helm/popover-next';`,
+			),
+		);
+		expect(reasons()).toEqual(
+			moves
+				? []
+				: [
+						`hlm-dialog: HlmDialog needs @spartan-ng/brain 2.0 or later on an ng-container (found ${range}); older brain fails server-side hydration there (NG0500)`,
+					],
+		);
+		const result = await migrate();
+		expect(result).toContain(moves ? '<ng-container hlmDialog #d="hlmDialog">' : '<hlm-dialog #d="hlmDialog">');
+		expect(result).toContain('<ng-container hlmPopover><button>y</button></ng-container>');
 	});
 
 	it.each(Object.entries(BRAIN_INHERITED))('knows what %s inherits', (key, names) => {

@@ -43,6 +43,21 @@ describe('hlm-dialog-root-refs healthcheck', () => {
 		);
 	});
 
+	it('passes for a next dialog root, whose bare ref already read the element', async () => {
+		tree.write(
+			'libs/ui/dialog-next/src/lib/hlm-dialog.ts',
+			readFileSync(join(HELM, 'dialog-next/src/lib/hlm-dialog.ts'), 'utf-8'),
+		);
+		tree.write(
+			'apps/app/src/app/next.ts',
+			"import { Component } from '@angular/core';\nimport { HlmDialogImports } from '@spartan-ng/helm/dialog-next';\n" +
+				'@Component({ imports: [HlmDialogImports], template: `<hlm-dialog #d><button>x</button></hlm-dialog>` })\n' +
+				'export class Next {}\n',
+		);
+		const report = await runHealthcheck(tree, hlmDialogRootRefsHealthcheck, '@spartan-ng/helm');
+		expect(report.status).toBe(HealthcheckStatus.Success);
+	});
+
 	it('passes when every ref names its export', async () => {
 		tree.write(FILE, `<hlm-dialog #dialog="hlmDialog"><button>x</button></hlm-dialog>\n`);
 		const report = await runHealthcheck(tree, hlmDialogRootRefsHealthcheck, '@spartan-ng/helm');
