@@ -277,6 +277,11 @@ Called from PreviewCardRoot.detached-triggers.test.tsx with hover and focus as t
 
 Called from PreviewCardViewport.test.tsx. The Viewport part animates the content between triggers. `brnHoverCardViewport` is that part; its decisions are the pure model `model/brn-hover-card-viewport.ts`, with a transition table in `model/brn-hover-card-viewport.spec.ts`. The test styles carry `!important`, as the brain test setup turns animations off.
 
+Two choices in that model, on purpose:
+
+- A late payload is guessed from identity: when the trigger changes and the payload is the same value as before, the model marks it pending and remounts the current container once when a different value arrives. This is Base UI's rule (`usePopupContentKey`); the engine has no "payload not ready yet" signal to read instead.
+- The view starts the morph in the render where the engine switched trigger, before the model hears of it. The previous content is the model's last snapshot, so the old and new containers appear together in one render and the new container never shows the new content without its starting style. The model confirms the morph after that render, when the new content is measured.
+
 1. `pc-104` **renders children in the `current` container by default** (browser; covered)
    viewport: "renders the content in the current container and nothing else".
 2. `pc-105` **remounts the `current` container when the active trigger changes** (browser; covered)
@@ -288,7 +293,7 @@ Called from PreviewCardViewport.test.tsx. The Viewport part animates the content
 5. `pc-108` **creates morphing containers during transitions** (browser; covered)
    viewport: "shows the previous content in a frozen container while the new content comes in".
 6. `pc-109` **sets `data-activation-direction` from the previous to the new trigger** (browser; covered)
-   viewport: "names the direction from the previous trigger to the new one". The direction comes from the engine's `switchedFrom`, as in the navigation menu.
+   viewport: "names the direction from the previous trigger to the new one". The trigger centres are measured in the render phase, carried on the `content-rendered` event, and the model works out the direction when it starts a morph.
 7. `pc-110` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; covered)
    viewport: "morphs again after a kept-mounted card closes and opens".
 8. `pc-111` **shows the latest content after rapid trigger changes** (browser; covered)
@@ -319,9 +324,9 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 8. `pc-121` **uses the collisionAvoidance prop over the default** (browser; covered)
    features: "flips to the other side by default and stays put with sideCollision none". The inputs are `sideCollision` (`flip`, `none`) and `alignCollision` (`flip`, `shift`, `none`), not Base UI's `collisionAvoidance` object.
 9. `pc-122` **uses top/left positioning with Viewport** (browser; covered)
-   viewport: "places the card with top and left when it holds a viewport".
+   viewport: "places the card with top and left, centred for the size of its viewport".
 10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; covered)
-    viewport: "keeps the card in place while a viewport is added and removed". The engine always places the card with top and left, never with a transform, so the check is that the card stays at the anchored top and left while a viewport comes and goes.
+    viewport: "centres the card again when a viewport is added and when it is removed". The viewport changes the card's width, and top and left follow after it mounts and after it unmounts. The engine always places the card with top and left, never with a transform, so Base UI's switch between the two does not exist here.
 
 # ng-primitives preview card tests
 

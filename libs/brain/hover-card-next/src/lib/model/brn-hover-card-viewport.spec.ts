@@ -4,19 +4,24 @@ import {
 	type BrnHoverCardViewportEvent,
 	type BrnHoverCardViewportState,
 	brnHoverCardActivationDirection,
-	brnHoverCardContentKey,
-	brnHoverCardViewportView,
 	initialBrnHoverCardViewportState,
 	nextBrnHoverCardViewportState,
 } from './brn-hover-card-viewport';
+import {
+	brnHoverCardAnchorTrigger,
+	brnHoverCardContentKey,
+	brnHoverCardViewportDirection,
+	brnHoverCardViewportView,
+} from './brn-hover-card-viewport-view';
 
 type State = BrnHoverCardViewportState<string>;
 type Event = BrnHoverCardViewportEvent<string>;
-type Row = 'empty' | 'still' | 'still/payload-pending' | 'morphing/starting' | 'morphing/ending';
+type Row = 'empty' | 'still' | 'still/payload-pending' | 'still/unanchored' | 'morphing/starting' | 'morphing/ending';
 type Column =
 	| 'content-rendered/same'
 	| 'content-rendered/new-payload'
 	| 'content-rendered/other-trigger'
+	| 'content-rendered/unanchored'
 	| 'content-closed'
 	| 'starting-style-committed/current'
 	| 'starting-style-committed/stale'
@@ -27,9 +32,15 @@ type Outcome = readonly [Row, ...BrnHoverCardViewportCommand['type'][]];
 const T1 = toBrnTriggerId('t1');
 const T2 = toBrnTriggerId('t2');
 const size = { width: 120, height: 40 };
+const centers = { t1: { x: 0, y: 0 }, t2: { x: 190, y: 90 } };
 
-function rendered(trigger = T1, payload: unknown = 'one', snapshot = `${trigger}:${String(payload)}`): Event {
-	return { type: 'content-rendered', trigger, payload, snapshot, size };
+function rendered(
+	trigger: typeof T1 | null = T1,
+	payload: unknown = 'one',
+	snapshot = `${trigger}:${String(payload)}`,
+): Event {
+	const center = trigger === null ? null : centers[trigger === T1 ? 't1' : 't2'];
+	return { type: 'content-rendered', trigger, center, payload, snapshot, size };
 }
 
 function after(...events: Event[]): State {
@@ -44,6 +55,7 @@ function rowOf(state: State): Row {
 			return 'empty';
 		}
 		case 'still': {
+			if (state.shown.trigger === null) return 'still/unanchored';
 			return state.shown.payloadPending ? 'still/payload-pending' : 'still';
 		}
 		case 'morphing': {
@@ -61,14 +73,15 @@ const starts: { readonly [Key in Row]: State } = {
 		{ type: 'starting-style-committed', morph: 1 },
 		{ type: 'animations-finished', morph: 1 },
 	),
+	'still/unanchored': after(rendered(null)),
 	'morphing/starting': after(rendered(), rendered(T2, 'two')),
 	'morphing/ending': after(rendered(), rendered(T2, 'two'), { type: 'starting-style-committed', morph: 1 }),
 };
 
 function eventFor(column: Column, state: State): Event {
 	const shown = state.kind === 'empty' ? null : state.shown;
-	const trigger = shown?.trigger ?? T1;
-	const payload = shown?.payload ?? 'one';
+	const trigger = shown === null ? T1 : shown.trigger;
+	const payload = shown === null ? 'one' : shown.payload;
 	switch (column) {
 		case 'content-rendered/same': {
 			return rendered(trigger, payload);
@@ -78,6 +91,9 @@ function eventFor(column: Column, state: State): Event {
 		}
 		case 'content-rendered/other-trigger': {
 			return rendered(trigger === T1 ? T2 : T1, 'other');
+		}
+		case 'content-rendered/unanchored': {
+			return rendered(null, payload);
 		}
 		case 'content-closed': {
 			return { type: 'content-closed' };
@@ -102,6 +118,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: Outcome } } = {
 		'content-rendered/same': ['still'],
 		'content-rendered/new-payload': ['still'],
 		'content-rendered/other-trigger': ['still'],
+		'content-rendered/unanchored': ['still/unanchored'],
 		'content-closed': ['empty'],
 		'starting-style-committed/current': ['empty'],
 		'starting-style-committed/stale': ['empty'],
@@ -112,6 +129,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: Outcome } } = {
 		'content-rendered/same': ['still'],
 		'content-rendered/new-payload': ['still'],
 		'content-rendered/other-trigger': ['morphing/starting', 'commit-starting-style'],
+		'content-rendered/unanchored': ['still/unanchored'],
 		'content-closed': ['empty'],
 		'starting-style-committed/current': ['still'],
 		'starting-style-committed/stale': ['still'],
@@ -122,16 +140,29 @@ const table: { readonly [R in Row]: { readonly [C in Column]: Outcome } } = {
 		'content-rendered/same': ['still/payload-pending'],
 		'content-rendered/new-payload': ['still'],
 		'content-rendered/other-trigger': ['morphing/starting', 'commit-starting-style'],
+		'content-rendered/unanchored': ['still/unanchored'],
 		'content-closed': ['empty'],
 		'starting-style-committed/current': ['still/payload-pending'],
 		'starting-style-committed/stale': ['still/payload-pending'],
 		'animations-finished/current': ['still/payload-pending'],
 		'animations-finished/stale': ['still/payload-pending'],
 	},
+	'still/unanchored': {
+		'content-rendered/same': ['still/unanchored'],
+		'content-rendered/new-payload': ['still/unanchored'],
+		'content-rendered/other-trigger': ['still'],
+		'content-rendered/unanchored': ['still/unanchored'],
+		'content-closed': ['empty'],
+		'starting-style-committed/current': ['still/unanchored'],
+		'starting-style-committed/stale': ['still/unanchored'],
+		'animations-finished/current': ['still/unanchored'],
+		'animations-finished/stale': ['still/unanchored'],
+	},
 	'morphing/starting': {
 		'content-rendered/same': ['morphing/starting'],
 		'content-rendered/new-payload': ['morphing/starting'],
 		'content-rendered/other-trigger': ['morphing/starting', 'commit-starting-style'],
+		'content-rendered/unanchored': ['still/unanchored'],
 		'content-closed': ['empty'],
 		'starting-style-committed/current': ['morphing/ending', 'await-animations'],
 		'starting-style-committed/stale': ['morphing/starting'],
@@ -142,6 +173,7 @@ const table: { readonly [R in Row]: { readonly [C in Column]: Outcome } } = {
 		'content-rendered/same': ['morphing/ending'],
 		'content-rendered/new-payload': ['morphing/ending'],
 		'content-rendered/other-trigger': ['morphing/starting', 'commit-starting-style'],
+		'content-rendered/unanchored': ['still/unanchored'],
 		'content-closed': ['empty'],
 		'starting-style-committed/current': ['morphing/ending'],
 		'starting-style-committed/stale': ['morphing/ending'],
@@ -197,10 +229,11 @@ describe('hover card viewport model', () => {
 		expect(brnHoverCardViewportView(still, null)).toEqual({ kind: 'plain' });
 		expect(brnHoverCardViewportView(still, T2)).toEqual({
 			kind: 'morph',
-			previous: { trigger: T1, payload: 'one', payloadPending: false, snapshot: 'first', size },
+			previous: { trigger: T1, center: centers.t1, payload: 'one', payloadPending: false, snapshot: 'first', size },
 			phase: 'starting',
 		});
 		expect(brnHoverCardViewportView(after(), T2)).toEqual({ kind: 'plain' });
+		expect(brnHoverCardViewportView(after(rendered(null)), T2)).toEqual({ kind: 'plain' });
 		const morphing = after(rendered(T1, 'one', 'first'), rendered(T2, 'two', 'second'));
 		expect(brnHoverCardViewportView(morphing, T2)).toEqual({
 			kind: 'morph',
@@ -208,6 +241,54 @@ describe('hover card viewport model', () => {
 			phase: 'starting',
 		});
 		expect(brnHoverCardViewportView(morphing, T1)).toMatchObject({ kind: 'morph', phase: 'starting' });
+	});
+
+	it('keeps the content when the card stays open without a trigger, and does not morph to or from it', () => {
+		const unanchored = after(rendered(T1, 'one', 'first'), rendered(null, 'one', 'kept'));
+		expect(unanchored.kind === 'still' && unanchored.shown.snapshot).toBe('kept');
+		expect(unanchored.remounts).toBe(0);
+		expect(nextBrnHoverCardViewportState(unanchored, rendered(T2)).state.kind).toBe('still');
+	});
+
+	it('measures the activation direction from the trigger centres and keeps it after the morph', () => {
+		const morphing = after(rendered(T1), rendered(T2, 'two'));
+		expect(brnHoverCardViewportDirection(morphing)).toBe('right down');
+		const settled = after(
+			rendered(T1),
+			rendered(T2, 'two'),
+			{ type: 'starting-style-committed', morph: 1 },
+			{
+				type: 'animations-finished',
+				morph: 1,
+			},
+		);
+		expect(brnHoverCardViewportDirection(settled)).toBe('right down');
+		expect(brnHoverCardViewportDirection(after(rendered(T1)))).toBeNull();
+		expect(brnHoverCardViewportDirection(after(rendered(T1), rendered(T2), { type: 'content-closed' }))).toBeNull();
+	});
+
+	it('anchors to the removed trigger while a program owner keeps the card open for it', () => {
+		const open = {
+			kind: 'open',
+			owner: { kind: 'program', trigger: null, fallback: null, removed: T1 },
+			closeRequested: null,
+			entering: false,
+			switchedFrom: null,
+			modality: { focus: 'free', blocksPage: false },
+			mode: { kind: 'pinned', since: 'program', pendingOpen: null },
+		} as const;
+		expect(brnHoverCardAnchorTrigger(open)).toBe(T1);
+		expect(brnHoverCardAnchorTrigger({ ...open, owner: { kind: 'trigger', trigger: T2, input: 'mouse' } })).toBe(T2);
+		expect(
+			brnHoverCardAnchorTrigger({
+				kind: 'closed',
+				openRequested: null,
+				lastReason: null,
+				lastTrigger: T1,
+				kept: false,
+				pendingOpen: null,
+			}),
+		).toBeNull();
 	});
 
 	it('keys the current container by trigger and late-payload remounts', () => {

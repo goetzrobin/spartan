@@ -21,12 +21,15 @@ import {
 	type BrnHoverCardPoint,
 	type BrnHoverCardViewportCommand,
 	type BrnHoverCardViewportEvent,
-	brnHoverCardActivationDirection,
-	brnHoverCardContentKey,
-	brnHoverCardViewportView,
 	initialBrnHoverCardViewportState,
 	nextBrnHoverCardViewportState,
 } from './model/brn-hover-card-viewport';
+import {
+	brnHoverCardAnchorTrigger,
+	brnHoverCardContentKey,
+	brnHoverCardViewportDirection,
+	brnHoverCardViewportView,
+} from './model/brn-hover-card-viewport-view';
 
 type BrnHoverCardSnapshot = readonly Node[];
 
@@ -35,11 +38,23 @@ function centerOf(element: HTMLElement): BrnHoverCardPoint {
 	return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
-function sameShown(
-	a: { readonly trigger: BrnTriggerId; readonly payload: unknown } | null,
-	b: { readonly trigger: BrnTriggerId; readonly payload: unknown } | null,
-): boolean {
+interface BrnHoverCardOpenShown {
+	readonly trigger: BrnTriggerId | null;
+	readonly payload: unknown;
+}
+
+function sameShown(a: BrnHoverCardOpenShown | null, b: BrnHoverCardOpenShown | null): boolean {
 	return a === b || (a !== null && b !== null && a.trigger === b.trigger && a.payload === b.payload);
+}
+
+function brnHoverCardViewportParents(
+	content: BrnHoverCardContent | null,
+	popover: BrnPopover | null,
+): { readonly content: BrnHoverCardContent; readonly popover: BrnPopover } {
+	if (content === null || popover === null) {
+		throw new Error('BrnHoverCard: brnHoverCardViewport must be placed inside an element with brnHoverCardContent.');
+	}
+	return { content, popover };
 }
 
 @Directive({ selector: '[brnHoverCardViewportSnapshot]' })
@@ -89,25 +104,26 @@ export class BrnHoverCardViewportSnapshot {
 	`,
 })
 export class BrnHoverCardViewport {
-	private readonly _content = inject(BrnHoverCardContent, { optional: true });
-	private readonly _popover = inject(BrnPopover);
+	private readonly _parents = brnHoverCardViewportParents(
+		inject(BrnHoverCardContent, { optional: true }),
+		inject(BrnPopover, { optional: true }),
+	);
+	private readonly _content = this._parents.content;
+	private readonly _popover = this._parents.popover;
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _injector = inject(Injector);
+	private readonly _size = injectElementSize();
 	private readonly _store = signal(initialBrnHoverCardViewportState<BrnHoverCardSnapshot>());
 	private readonly _current = viewChild<ElementRef<HTMLElement>>('current');
 
 	private readonly _openShown = computed(
 		() => {
 			const state = this._popover.api.state();
-			if (state.kind !== 'open' || state.owner.trigger === null) return null;
-			return { trigger: state.owner.trigger, payload: this._popover.owner().payload() };
+			if (state.kind !== 'open') return null;
+			return { trigger: brnHoverCardAnchorTrigger(state), payload: this._popover.owner().payload() };
 		},
 		{ equal: sameShown },
 	);
-	private readonly _anchorTrigger = computed(() => {
-		const state = this._popover.api.state();
-		return state.kind === 'open' || state.kind === 'closing' ? state.owner.trigger : null;
-	});
 
 	protected readonly _view = computed(() =>
 		brnHoverCardViewportView(this._store(), this._openShown()?.trigger ?? null),
@@ -116,47 +132,48 @@ export class BrnHoverCardViewport {
 		const view = this._view();
 		return view.kind === 'morph' && view.phase === 'starting';
 	});
-	protected readonly _keys = computed(() => [brnHoverCardContentKey(this._store(), this._anchorTrigger())]);
+	protected readonly _keys = computed(() => [
+		brnHoverCardContentKey(this._store(), brnHoverCardAnchorTrigger(this._popover.api.state())),
+	]);
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state()));
-	protected readonly _direction = computed(() => {
-		const state = this._popover.api.state();
-		if (state.kind !== 'open' || state.switchedFrom === null || state.owner.trigger === null) return null;
-		const from = this._popover.parts.triggerElement(state.switchedFrom);
-		const to = this._popover.parts.triggerElement(state.owner.trigger);
-		if (from === null || to === null) return null;
-		return brnHoverCardActivationDirection(centerOf(from), centerOf(to));
-	});
+	protected readonly _direction = computed(() => brnHoverCardViewportDirection(this._store()));
 
 	constructor() {
-		if (this._content === null) {
-			throw new Error('BrnHoverCard: brnHoverCardViewport must be placed inside an element with brnHoverCardContent.');
-		}
-		inject(DestroyRef).onDestroy(this._content.measure(injectElementSize()));
+		inject(DestroyRef).onDestroy(this._content.measure(this._size));
 		afterRenderEffect({
-			read: () => {
+			read: (onCleanup) => {
 				const shown = this._openShown();
 				const current = this._current()?.nativeElement ?? null;
 				const popup = this._popover.parts.content();
+				this._size();
 				untracked(() => {
 					this._observe(shown, current, popup);
+				});
+				if (shown === null || current === null || popup === null) return;
+				const observer = new MutationObserver((records) => {
+					if (records.some((record) => record.target !== current || record.type !== 'attributes')) {
+						this._observe(shown, current, popup);
+					}
+				});
+				observer.observe(current, { subtree: true, childList: true, characterData: true, attributes: true });
+				onCleanup(() => {
+					observer.disconnect();
 				});
 			},
 		});
 	}
 
-	private _observe(
-		shown: { readonly trigger: BrnTriggerId; readonly payload: unknown } | null,
-		current: HTMLElement | null,
-		popup: HTMLElement | null,
-	): void {
+	private _observe(shown: BrnHoverCardOpenShown | null, current: HTMLElement | null, popup: HTMLElement | null): void {
 		if (shown === null) {
 			this._dispatch({ type: 'content-closed' });
 			return;
 		}
 		if (current === null || popup === null) return;
+		const triggerElement = shown.trigger === null ? null : this._popover.parts.triggerElement(shown.trigger);
 		this._dispatch({
 			type: 'content-rendered',
 			trigger: shown.trigger,
+			center: triggerElement === null ? null : centerOf(triggerElement),
 			payload: shown.payload,
 			snapshot: Array.from(current.childNodes, (node) => node.cloneNode(true)),
 			size: { width: popup.offsetWidth, height: popup.offsetHeight },

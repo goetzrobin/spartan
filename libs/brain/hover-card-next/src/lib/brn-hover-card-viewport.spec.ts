@@ -64,6 +64,7 @@ const transitions = `
 						<img data-testid="payload-image-2" src="about:blank" alt="Preview 2" />
 					}
 					<span data-testid="content">Content {{ card.payload }}</span>
+					<i data-testid="late">{{ late() }}</i>
 				</div>
 			</div>
 		</div>
@@ -77,6 +78,7 @@ class Host {
 		{ key: 'c', id: 't3', payload: 2, top: 10, left: 400 },
 	]);
 	public readonly keep = signal(false);
+	public readonly late = signal('');
 	public readonly defaultOpen = signal(false);
 	public readonly changes: boolean[] = [];
 }
@@ -97,7 +99,16 @@ class Outside {}
 	imports: [BrnHoverCardImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnHoverCard [open]="true" style="position: fixed; top: 0; left: 0">
+		<div brnHoverCardViewport></div>
+	`,
+})
+class Alone {}
+
+@Component({
+	imports: [BrnHoverCardImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnHoverCard [open]="true" style="position: fixed; top: 0; left: 200px">
 			<a
 				brnHoverCardTrigger
 				href="#"
@@ -106,9 +117,11 @@ class Outside {}
 			>
 				Anchor
 			</a>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="positioner" style="width: 52px; height: 24px">
+			<div brnHoverCardContent *brnHoverCardPortal data-testid="positioner">
 				@if (viewport()) {
-					<div brnHoverCardViewport>Content</div>
+					<div brnHoverCardViewport style="width: 120px; height: 40px">Content</div>
+				} @else {
+					<div style="width: 52px; height: 24px"></div>
 				}
 			</div>
 		</div>
@@ -371,46 +384,94 @@ describe('BrnHoverCardViewport', () => {
 		activate('trigger1');
 		await until(fixture, () => find('content')?.textContent === 'Content 0');
 		activate('trigger2', 'trigger1');
-		await until(fixture, () => current()?.textContent.trim() === 'Content 1');
-		await until(fixture, () => previous() === null);
+		await until(fixture, () => previous() !== null);
+		expect(get('popup').style.scale).toBe('');
+		await until(fixture, () => previous()?.hasAttribute('data-ending-style') === true);
+		expect(get('popup').style.scale).toBe('');
+		await until(fixture, () => previous() === null && current()?.textContent.includes('Content 1') === true);
 		expect(fixture.componentInstance.changes).not.toContain(false);
 		expect(get('popup').style.scale).toBe('');
 		fixture.destroy();
 	});
 
 	it('throws when it is not inside brnHoverCardContent [pc-48]', async () => {
+		const message = 'BrnHoverCard: brnHoverCardViewport must be placed inside an element with brnHoverCardContent.';
 		expect(() => {
 			TestBed.createComponent(Outside).detectChanges();
-		}).toThrow('BrnHoverCard: brnHoverCardViewport must be placed inside an element with brnHoverCardContent.');
+		}).toThrow(message);
+		expect(() => {
+			TestBed.createComponent(Alone).detectChanges();
+		}).toThrow(message);
+	});
+
+	it('keeps its content and morph history when the open trigger is created again while open', async () => {
+		style.textContent = keyframes('0.2s');
+		const fixture = create();
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => find('content')?.textContent === 'Content 0');
+		const container = current();
+		fixture.componentInstance.triggers.update((triggers) =>
+			triggers.map((trigger) => (trigger.id === 't1' ? { ...trigger, key: 'again' } : trigger)),
+		);
+		await settle(fixture, 20);
+		expect(get('popup').hasAttribute('data-open')).toBe(true);
+		expect(current()).toBe(container);
+		expect(previous()).toBeNull();
+		expect(get('viewport').hasAttribute('data-transitioning')).toBe(false);
+
+		activate('trigger2', 'trigger1');
+		await until(fixture, () => previous() !== null);
+		expect(previous()?.textContent).toContain('Content 0');
+		fixture.destroy();
+	});
+
+	it('freezes the content as it was last shown, after it changed in place', async () => {
+		style.textContent = keyframes('0.3s');
+		const fixture = create();
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => find('content')?.textContent === 'Content 0');
+		fixture.componentInstance.late.set('loaded later');
+		await until(fixture, () => find('late')?.textContent === 'loaded later');
+		await settle(fixture);
+
+		activate('trigger2', 'trigger1');
+		await until(fixture, () => previous() !== null);
+		expect(previous()?.querySelector('[data-testid="late"]')?.textContent).toBe('loaded later');
+		fixture.destroy();
 	});
 
 	describe('positioning', () => {
-		async function placed(fixture: ComponentFixture<Positioned>): Promise<void> {
-			const anchor = get('anchor').getBoundingClientRect();
-			const left = `${anchor.left + (anchor.width - 52) / 2}px`;
-			const top = `${anchor.bottom}px`;
-			await until(fixture, () => get('positioner').style.left === left && get('positioner').style.top === top);
+		async function placed(fixture: ComponentFixture<Positioned>, left: number, width: number): Promise<void> {
+			await until(
+				fixture,
+				() =>
+					get('positioner').style.left === `${left}px` &&
+					get('positioner').style.top === '36px' &&
+					get('positioner').offsetWidth === width,
+			);
 			expect(get('positioner').style.transform).toBe('');
 		}
 
-		it('places the card with top and left when it holds a viewport [pc-122]', async () => {
+		it('places the card with top and left, centred for the size of its viewport [pc-122]', async () => {
 			const fixture = TestBed.createComponent(Positioned);
 			fixture.componentInstance.viewport.set(true);
 			await settle(fixture, 20);
-			await placed(fixture);
+			await placed(fixture, 176, 120);
 			fixture.destroy();
 		});
 
-		it('keeps the card in place while a viewport is added and removed [pc-123]', async () => {
+		it('centres the card again when a viewport is added and when it is removed [pc-123]', async () => {
 			const fixture = TestBed.createComponent(Positioned);
 			await settle(fixture, 20);
-			await placed(fixture);
+			await placed(fixture, 210, 52);
 			fixture.componentInstance.viewport.set(true);
 			await settle(fixture);
-			await placed(fixture);
+			await placed(fixture, 176, 120);
 			fixture.componentInstance.viewport.set(false);
 			await settle(fixture);
-			await placed(fixture);
+			await placed(fixture, 210, 52);
 			fixture.destroy();
 		});
 	});

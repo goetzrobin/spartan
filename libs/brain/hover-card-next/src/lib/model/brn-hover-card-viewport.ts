@@ -11,7 +11,8 @@ export interface BrnHoverCardPoint {
 }
 
 export interface BrnHoverCardShown<Snapshot> {
-	readonly trigger: BrnTriggerId;
+	readonly trigger: BrnTriggerId | null;
+	readonly center: BrnHoverCardPoint | null;
 	readonly payload: unknown;
 	readonly payloadPending: boolean;
 	readonly snapshot: Snapshot;
@@ -32,12 +33,14 @@ export type BrnHoverCardViewportState<Snapshot> =
 			readonly remounts: number;
 			readonly morphs: number;
 			readonly shown: BrnHoverCardShown<Snapshot>;
+			readonly direction: string | null;
 	  }
 	| {
 			readonly kind: 'morphing';
 			readonly remounts: number;
 			readonly morphs: number;
 			readonly shown: BrnHoverCardShown<Snapshot>;
+			readonly direction: string | null;
 			readonly previous: BrnHoverCardPrevious<Snapshot>;
 			readonly phase: BrnHoverCardMorphPhase;
 	  };
@@ -45,7 +48,8 @@ export type BrnHoverCardViewportState<Snapshot> =
 export type BrnHoverCardViewportEvent<Snapshot> =
 	| {
 			readonly type: 'content-rendered';
-			readonly trigger: BrnTriggerId;
+			readonly trigger: BrnTriggerId | null;
+			readonly center: BrnHoverCardPoint | null;
 			readonly payload: unknown;
 			readonly snapshot: Snapshot;
 			readonly size: BrnHoverCardSize;
@@ -63,14 +67,6 @@ export interface BrnHoverCardViewportStep<Snapshot> {
 	readonly commands: readonly BrnHoverCardViewportCommand[];
 }
 
-export type BrnHoverCardViewportView<Snapshot> =
-	| { readonly kind: 'plain' }
-	| {
-			readonly kind: 'morph';
-			readonly previous: BrnHoverCardPrevious<Snapshot>;
-			readonly phase: BrnHoverCardMorphPhase;
-	  };
-
 type Rendered<Snapshot> = Extract<BrnHoverCardViewportEvent<Snapshot>, { type: 'content-rendered' }>;
 type Showing<Snapshot> = Exclude<BrnHoverCardViewportState<Snapshot>, { kind: 'empty' }>;
 
@@ -87,6 +83,7 @@ function unchanged<Snapshot>(state: BrnHoverCardViewportState<Snapshot>): BrnHov
 function shownOf<Snapshot>(event: Rendered<Snapshot>, payloadPending: boolean): BrnHoverCardShown<Snapshot> {
 	return {
 		trigger: event.trigger,
+		center: event.center,
 		payload: event.payload,
 		payloadPending,
 		snapshot: event.snapshot,
@@ -99,19 +96,37 @@ function startMorph<Snapshot>(
 	previous: BrnHoverCardPrevious<Snapshot>,
 	shown: BrnHoverCardShown<Snapshot>,
 	remounts: number,
+	direction: string | null,
 ): BrnHoverCardViewportStep<Snapshot> {
 	const morph = state.morphs + 1;
 	return {
-		state: { kind: 'morphing', remounts, morphs: morph, shown, previous, phase: 'starting' },
+		state: { kind: 'morphing', remounts, morphs: morph, shown, previous, phase: 'starting', direction },
 		commands: [{ type: 'commit-starting-style', morph }],
 	};
+}
+
+function directionBetween(from: BrnHoverCardPoint | null, to: BrnHoverCardPoint | null): string | null {
+	return from === null || to === null ? null : brnHoverCardActivationDirection(from, to);
 }
 
 function rendered<Snapshot>(state: Showing<Snapshot>, event: Rendered<Snapshot>): BrnHoverCardViewportStep<Snapshot> {
 	const before = state.shown;
 	if (event.trigger !== before.trigger) {
+		if (event.trigger === null || before.trigger === null) {
+			return {
+				state: {
+					kind: 'still',
+					remounts: state.remounts,
+					morphs: state.morphs,
+					shown: shownOf(event, false),
+					direction: null,
+				},
+				commands: [],
+			};
+		}
 		const previous = { snapshot: before.snapshot, size: before.size };
-		return startMorph(state, previous, shownOf(event, event.payload === before.payload), state.remounts);
+		const shown = shownOf(event, event.payload === before.payload);
+		return startMorph(state, previous, shown, state.remounts, directionBetween(before.center, event.center));
 	}
 	const lagged = before.payloadPending && event.payload !== before.payload;
 	if (!lagged) return { state: { ...state, shown: shownOf(event, before.payloadPending) }, commands: [] };
@@ -121,7 +136,7 @@ function rendered<Snapshot>(state: Showing<Snapshot>, event: Rendered<Snapshot>)
 			return { state: { ...state, remounts: state.remounts + 1, shown }, commands: [] };
 		}
 		case 'morphing': {
-			return startMorph(state, state.previous, shown, state.remounts + 1);
+			return startMorph(state, state.previous, shown, state.remounts + 1, state.direction);
 		}
 	}
 }
@@ -141,7 +156,7 @@ function fromEmpty<Snapshot>(
 ): BrnHoverCardViewportStep<Snapshot> {
 	switch (event.type) {
 		case 'content-rendered': {
-			return { state: { ...state, kind: 'still', shown: shownOf(event, false) }, commands: [] };
+			return { state: { ...state, kind: 'still', shown: shownOf(event, false), direction: null }, commands: [] };
 		}
 		case 'content-closed':
 		case 'starting-style-committed':
@@ -190,7 +205,13 @@ function fromMorphing<Snapshot>(
 		case 'animations-finished': {
 			if (event.morph !== state.morphs || state.phase !== 'ending') return unchanged(state);
 			return {
-				state: { kind: 'still', remounts: state.remounts, morphs: state.morphs, shown: state.shown },
+				state: {
+					kind: 'still',
+					remounts: state.remounts,
+					morphs: state.morphs,
+					shown: state.shown,
+					direction: state.direction,
+				},
 				commands: [],
 			};
 		}
@@ -212,34 +233,6 @@ export function nextBrnHoverCardViewportState<Snapshot>(
 			return fromMorphing(state, event);
 		}
 	}
-}
-
-export function brnHoverCardViewportView<Snapshot>(
-	state: BrnHoverCardViewportState<Snapshot>,
-	openTrigger: BrnTriggerId | null,
-): BrnHoverCardViewportView<Snapshot> {
-	switch (state.kind) {
-		case 'empty': {
-			return { kind: 'plain' };
-		}
-		case 'still': {
-			if (openTrigger === null || openTrigger === state.shown.trigger) return { kind: 'plain' };
-			return { kind: 'morph', previous: state.shown, phase: 'starting' };
-		}
-		case 'morphing': {
-			if (openTrigger === null || openTrigger === state.shown.trigger) {
-				return { kind: 'morph', previous: state.previous, phase: state.phase };
-			}
-			return { kind: 'morph', previous: state.shown, phase: 'starting' };
-		}
-	}
-}
-
-export function brnHoverCardContentKey(
-	state: BrnHoverCardViewportState<unknown>,
-	anchorTrigger: BrnTriggerId | null,
-): string {
-	return `${anchorTrigger ?? ''}:${state.remounts}`;
 }
 
 function towards(value: number, positive: string, negative: string): string {
