@@ -45,7 +45,7 @@ export {
 	programOwner,
 } from './brn-popover-owner';
 
-export function opensAtOnce(enter: { delay: number; warm: boolean }): boolean {
+export function opensAtOnce(enter: Pick<Extract<BrnPopoverEvent, { type: 'hover-enter' }>, 'delay' | 'warm'>): boolean {
 	return enter.delay === 0 || enter.warm;
 }
 

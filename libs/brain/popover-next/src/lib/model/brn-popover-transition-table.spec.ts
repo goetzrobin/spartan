@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { commands } from 'vitest/browser';
 import { brnDefaultContext } from './brn-popover-context';
 import {
@@ -179,7 +180,7 @@ const columns: { readonly [Key in Column]: Sent } = {
 	dismiss: { event: { type: 'dismiss', reason: 'disabled' }, context: {} },
 	'dismiss/sibling-opened': { event: { type: 'dismiss', reason: 'sibling-opened' }, context: {} },
 	'parent-released': {
-		event: { type: 'parent-released', timing: { kind: 'after-delay', closeDelay: 0 } },
+		event: { type: 'parent-released', timing: { kind: 'after-delay', closeDelay: brnMs(0) } },
 		context: {},
 	},
 	'parent-released/now': { event: { type: 'parent-released', timing: { kind: 'now' } }, context: {} },

@@ -1,4 +1,4 @@
-import type { BrnPointerType } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
 
 declare const brand: unique symbol;
 type Brand<T, Name extends string> = T & { readonly [brand]: Name };
@@ -22,7 +22,7 @@ export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
 
 export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
 
-export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: number };
+export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
 export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving';
 
@@ -151,8 +151,9 @@ export type BrnPopoverEvent =
 	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; via: BrnHoverVia; warm: boolean }
 	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
 	| { type: 'popup-press' }
-	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource; via: 'hover' }
-	| { type: 'hover-leave'; closeDelay: number; from: BrnHoverSource; via: 'focus'; to: BrnFocusDestination }
+	| ({ type: 'hover-leave'; closeDelay: number; from: BrnHoverSource } & (
+			{ via: 'hover' } | { via: 'focus'; to: BrnFocusDestination }
+	  ))
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
 	| { type: 'parent-released'; timing: BrnReleaseTiming }

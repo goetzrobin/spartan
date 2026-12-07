@@ -9,6 +9,7 @@ import {
 	inject,
 	signal,
 } from '@angular/core';
+import { brnMs } from '@spartan-ng/brain/core';
 import {
 	type BrnTooltipGroupCommand,
 	type BrnTooltipGroupContext,
@@ -68,7 +69,7 @@ export class BrnTooltipGroup implements OnDestroy {
 	}
 
 	private _context(): BrnTooltipGroupContext {
-		return { timeout: this._config.timeout };
+		return { timeout: brnMs(this._config.timeout) };
 	}
 
 	private _runOne(command: BrnTooltipGroupCommand<BrnTooltipGroupMember>): void {

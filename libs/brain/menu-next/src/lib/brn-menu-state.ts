@@ -1,4 +1,5 @@
 import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
+import { brnMs } from '@spartan-ng/brain/core';
 import { BrnPopover, type BrnReleaseTiming } from '@spartan-ng/brain/popover-next';
 import { type BrnMenuMove, type BrnMenuOrientation, brnMenuNextIndex } from './model/brn-menu-navigation';
 import {
@@ -116,7 +117,7 @@ export class BrnMenuState {
 		this.highlighted.set(item);
 		const keep = item.submenu()?.state ?? null;
 		for (const child of this._children) {
-			if (child !== keep) child.parentReleased({ kind: 'after-delay', closeDelay: child.closeDelay() });
+			if (child !== keep) child.parentReleased({ kind: 'after-delay', closeDelay: brnMs(child.closeDelay()) });
 		}
 	}
 

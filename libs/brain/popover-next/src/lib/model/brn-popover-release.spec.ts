@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import { toBrnTriggerId } from './brn-popover-model';
@@ -12,7 +13,7 @@ const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
 const released = (closeDelay: number): BrnPopoverEvent => ({
 	type: 'parent-released',
-	timing: { kind: 'after-delay', closeDelay },
+	timing: { kind: 'after-delay', closeDelay: brnMs(closeDelay) },
 });
 const releasedNow: BrnPopoverEvent = { type: 'parent-released', timing: { kind: 'now' } };
 

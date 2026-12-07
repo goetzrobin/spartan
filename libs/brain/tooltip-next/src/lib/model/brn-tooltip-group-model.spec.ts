@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import type { BrnPopoverOpenedBy } from '@spartan-ng/brain/popover-next';
 import {
 	type BrnTooltipGroupContext,
@@ -11,8 +12,8 @@ import {
 
 type Member = 'a' | 'b' | 'c';
 
-const windowed: BrnTooltipGroupContext = { timeout: 400 };
-const instant: BrnTooltipGroupContext = { timeout: 0 };
+const windowed: BrnTooltipGroupContext = { timeout: brnMs(400) };
+const instant: BrnTooltipGroupContext = { timeout: brnMs(0) };
 
 const opened = (member: Member, by: BrnPopoverOpenedBy = 'hover'): BrnTooltipGroupEvent<Member> => ({
 	type: 'member-opened',
