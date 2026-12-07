@@ -14,6 +14,18 @@ import { BrnPopoverImports, provideBrnPopoverObserver, type BrnPopoverTransition
 })
 class ObservedHost {}
 
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover id="refusing" (openChangeDetails)="$event.cancel()">
+			<button brnPopoverTrigger id="trigger">Open</button>
+			<div brnPopoverContent *brnPopoverPortal="let ctx" data-testid="content">Content</div>
+		</div>
+	`,
+})
+class RefusingHost {}
+
 function press(element: HTMLElement): void {
 	element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
 	element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
@@ -55,6 +67,25 @@ describe('BrnPopover observer', () => {
 			[false, 'escape-key'],
 		]);
 		expect(seen.every((transition) => transition.popover === document.getElementById('observed'))).toBe(true);
+	});
+
+	it('reports a refused request with the change it asked for and none taken', async () => {
+		const seen: BrnPopoverTransition[] = [];
+		TestBed.configureTestingModule({
+			providers: [provideBrnPopoverObserver(() => (transition) => seen.push(transition))],
+		});
+		const fixture = TestBed.createComponent(RefusingHost);
+		await fixture.whenStable();
+
+		press(document.getElementById('trigger') as HTMLElement);
+		await fixture.whenStable();
+
+		const refused = seen.filter((transition) => transition.requested !== null);
+		expect(refused.map((transition) => [transition.event, transition.from, transition.to, transition.change])).toEqual([
+			['trigger-press', 'closed', 'closed', null],
+		]);
+		expect(refused[0].requested).toEqual(expect.objectContaining({ open: true, reason: 'trigger-press' }));
+		expect(document.querySelector('[data-testid="content"]')).toBeNull();
 	});
 
 	it('reports nothing when the factory returns null', async () => {

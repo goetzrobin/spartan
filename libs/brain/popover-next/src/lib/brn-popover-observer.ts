@@ -6,6 +6,7 @@ export interface BrnPopoverTransition {
 	readonly event: BrnPopoverEvent['type'];
 	readonly from: BrnPopoverState['kind'];
 	readonly to: BrnPopoverState['kind'];
+	readonly requested: BrnPopoverChange | null;
 	readonly change: BrnPopoverChange | null;
 }
 
@@ -27,7 +28,15 @@ export function brnPopoverTransition(
 	popover: HTMLElement,
 	event: BrnPopoverEvent,
 	before: BrnPopoverState,
-	step: Pick<BrnPopoverStep, 'state' | 'request'>,
+	proposed: Pick<BrnPopoverStep, 'request'>,
+	taken: Pick<BrnPopoverStep, 'state' | 'request'> | null,
 ): BrnPopoverTransition {
-	return { popover, event: event.type, from: before.kind, to: step.state.kind, change: step.request };
+	return {
+		popover,
+		event: event.type,
+		from: before.kind,
+		to: taken === null ? before.kind : taken.state.kind,
+		requested: proposed.request,
+		change: taken === null ? null : taken.request,
+	};
 }
