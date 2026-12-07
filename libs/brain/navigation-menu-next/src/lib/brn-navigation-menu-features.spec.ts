@@ -272,3 +272,109 @@ describe('BrnNavigationMenu parts', () => {
 		);
 	});
 });
+
+@Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<nav brnNavigationMenu style="display: block; width: max-content; margin: 40px 200px">
+			<ul brnNavigationMenuList style="display: flex; gap: 8px; list-style: none; margin: 0; padding: 0">
+				<li brnNavigationMenuItem>
+					<button brnNavigationMenuTrigger data-testid="no-content">noContent</button>
+				</li>
+				<li brnNavigationMenuItem>
+					<button brnNavigationMenuTrigger data-testid="overview">Overview</button>
+					<ng-template brnNavigationMenuContent>
+						<a brnNavigationMenuLink href="#" data-testid="overview-link" style="display: block; height: 18px">
+							Quick Start
+						</a>
+					</ng-template>
+				</li>
+				<li brnNavigationMenuItem>
+					<button brnNavigationMenuTrigger data-testid="handbook">Handbook</button>
+					<ng-template brnNavigationMenuContent>
+						<a
+							brnNavigationMenuLink
+							href="#"
+							data-testid="handbook-link"
+							style="display: block; height: 18px; width: 183px"
+						>
+							Styling Base UI components
+						</a>
+						<a brnNavigationMenuLink href="#" style="display: block; height: 18px">Second Link</a>
+					</ng-template>
+				</li>
+			</ul>
+			<div *brnNavigationMenuPortal brnNavigationMenuPopup data-testid="positioner">
+				<brn-navigation-menu-viewport />
+			</div>
+		</nav>
+	`,
+})
+class SizeHost {}
+
+describe('BrnNavigationMenu popup size', () => {
+	let fixture: ComponentFixture<SizeHost>;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(SizeHost);
+		await settle(fixture);
+	});
+
+	afterEach(async () => {
+		await userEvent.unhover(document.body);
+		fixture.destroy();
+	});
+
+	function pixels(name: string): number {
+		return parseInt(getComputedStyle(get('positioner')).getPropertyValue(name), 10);
+	}
+
+	async function press(keys: string): Promise<void> {
+		await userEvent.keyboard(keys);
+		await settle(fixture, 50);
+	}
+
+	it('follows the height of the open content and keeps the focus flow between trigger and content [nav-124]', async () => {
+		get('overview').focus();
+		await press('{ArrowDown}');
+		expect(Math.abs(pixels('--positioner-height') - 18)).toBeLessThanOrEqual(1);
+		expect(Math.abs(pixels('--popup-height') - 18)).toBeLessThanOrEqual(1);
+		expect(focused()).toBe('overview-link');
+		await press('{Shift>}{Tab}{/Shift}');
+		expect(focused()).toBe('overview');
+		await press('{ArrowRight}');
+		expect(focused()).toBe('handbook');
+		await press('{ArrowDown}');
+		expect(Math.abs(pixels('--positioner-height') - 36)).toBeLessThanOrEqual(1);
+		get('handbook').focus();
+		await press('{Tab}');
+		expect(focused()).toBe('handbook-link');
+		await press('{Shift>}{Tab}{/Shift}');
+		expect(focused()).toBe('handbook');
+		await press('{ArrowLeft}');
+		await press('{ArrowDown}');
+		expect(Math.abs(pixels('--positioner-height') - 18)).toBeLessThanOrEqual(1);
+	});
+
+	it('takes the width of the content after the pointer passes a trigger without content [nav-125]', async () => {
+		await userEvent.click(get('handbook'));
+		await userEvent.click(get('no-content'));
+		await userEvent.click(get('handbook'));
+		await settle(fixture, 50);
+		expect(find('handbook-link')).not.toBeNull();
+		expect(Math.abs(pixels('--positioner-width') - 183)).toBeLessThanOrEqual(1);
+		expect(Math.abs(pixels('--popup-width') - 183)).toBeLessThanOrEqual(1);
+	});
+
+	it('moves the popup to the trigger it switches to on hover [nav-126]', async () => {
+		await userEvent.hover(get('overview'));
+		await settle(fixture, 150);
+		expect(find('overview-link')).not.toBeNull();
+		const first = get('positioner').getBoundingClientRect().left;
+		await userEvent.hover(get('handbook'));
+		await settle(fixture, 150);
+		expect(find('handbook-link')).not.toBeNull();
+		expect(Math.abs(get('positioner').getBoundingClientRect().left - first)).toBeGreaterThan(20);
+	});
+});

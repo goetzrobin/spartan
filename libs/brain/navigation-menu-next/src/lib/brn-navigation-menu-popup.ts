@@ -9,7 +9,10 @@ import {
 	computed,
 	inject,
 	input,
+	signal,
+	type Signal,
 } from '@angular/core';
+import { injectElementSize } from '@spartan-ng/brain/core';
 import {
 	BrnPopoverArrow,
 	BrnPopoverContent,
@@ -19,6 +22,15 @@ import {
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { brnNavigationMenuInDocumentOrder } from './brn-navigation-menu-list';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
+
+interface BrnNavigationMenuSize {
+	readonly width: number;
+	readonly height: number;
+}
+
+function brnNavigationMenuPixels(value: number | undefined): string | null {
+	return value === undefined ? null : `${value}px`;
+}
 
 @Directive({
 	selector: '[brnNavigationMenuPortal]',
@@ -37,6 +49,10 @@ export class BrnNavigationMenuPortal {}
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
 		'[attr.data-instant]': '_instant()',
+		'[style.--popup-width]': '_width()',
+		'[style.--popup-height]': '_height()',
+		'[style.--positioner-width]': '_width()',
+		'[style.--positioner-height]': '_height()',
 	},
 })
 export class BrnNavigationMenuPopup {
@@ -47,6 +63,17 @@ export class BrnNavigationMenuPopup {
 		'*brnNavigationMenuPortal',
 	);
 	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state()));
+	private readonly _measured = signal<Signal<BrnNavigationMenuSize | undefined> | null>(null);
+	private readonly _size = computed(() => this._measured()?.() ?? null);
+	protected readonly _width = computed(() => brnNavigationMenuPixels(this._size()?.width));
+	protected readonly _height = computed(() => brnNavigationMenuPixels(this._size()?.height));
+
+	public measure(size: Signal<BrnNavigationMenuSize | undefined>): () => void {
+		this._measured.set(size);
+		return () => {
+			this._measured.update((current) => (current === size ? null : current));
+		};
+	}
 }
 
 @Component({
@@ -54,6 +81,7 @@ export class BrnNavigationMenuPopup {
 	imports: [NgTemplateOutlet],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
+		'[style.display]': '"block"',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
@@ -69,11 +97,14 @@ export class BrnNavigationMenuViewport {
 		'brnNavigationMenu',
 	);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _inline = inject(BrnNavigationMenuPopup, { optional: true }) === null;
+	private readonly _popup = inject(BrnNavigationMenuPopup, { optional: true });
+	private readonly _inline = this._popup === null;
 	protected readonly _template = computed(() => this._menu.shown()?.template() ?? null);
 
 	constructor() {
-		if (this._inline) inject(DestroyRef).onDestroy(this._menu.attachInlineViewport(this._element));
+		const destroyRef = inject(DestroyRef);
+		if (this._popup === null) destroyRef.onDestroy(this._menu.attachInlineViewport(this._element));
+		else destroyRef.onDestroy(this._popup.measure(injectElementSize()));
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
