@@ -116,7 +116,7 @@ describe('BrnContextMenu release of the right click', () => {
 	});
 
 	describe('over an item', () => {
-		it('selects the item it is released over and closes the open submenus with the menu [ctx-1]', async () => {
+		it('selects the item it is released over and closes the open submenus with the menu', async () => {
 			await rightClick(200, 150);
 			await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowRight}');
 			await settle();
@@ -177,7 +177,10 @@ describe('BrnContextMenu release of the right click', () => {
 		});
 
 		it('ignores the release on platforms other than macOS, where it ends the right click [ctx-12]', async () => {
+			fixture.destroy();
 			platform('Linux');
+			fixture = TestBed.createComponent(Host);
+			host = fixture.componentInstance;
 			host.alignOffset.set(0);
 			await settle();
 			await rightClick(200, 150);

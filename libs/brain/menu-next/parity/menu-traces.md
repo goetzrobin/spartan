@@ -2827,3 +2827,10 @@ Base UI, React itself:
 59. `menu-757` **describeConformance in MenuViewport.test.tsx** (react-only: MenuViewport.test.tsx, ref type and render prop)
 60. `menu-758` **is called on open in the commit that mounts the popup** (react-only: Shared suite: popupConformanceTests, React rendering)
 61. `menu-759` **passes the same state object while nothing it holds changes** (react-only: Shared suite: positionerConformanceTests, React rendering)
+
+# Angular cases
+
+## Submenu outputs
+
+1. `ng-1` **a hover-opened submenu emits openChange(false) when an item closes the whole tree** (browser; gap)
+   Missing: open a submenu by hovering its trigger, then click an item inside it. Both menus close, but the submenu emits only openChange(true), never openChange(false). A submenu opened with the keyboard emits both (see the context menu release spec).

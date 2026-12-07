@@ -8,7 +8,8 @@ import {
 	nextBrnContextMenuGesture,
 } from './brn-context-menu-gesture';
 
-const MAC: BrnContextMenuGestureContext = { disabled: false, mac: true };
+const MAC: BrnContextMenuGestureContext = { disabled: false, mac: true, open: true };
+const CLOSED: BrnContextMenuGestureContext = { ...MAC, open: false };
 const POINT = { x: 100, y: 100 };
 
 const STATES: Record<BrnContextMenuGesture['kind'], BrnContextMenuGesture> = {
@@ -97,6 +98,32 @@ describe('context menu gesture transition table', () => {
 	}
 });
 
+const RELEASES_WHILE_CLOSED: Record<BrnContextMenuGesture['kind'], BrnContextMenuGesture['kind']> = {
+	idle: 'idle',
+	'key-opened': 'key-opened',
+	'touch-pending': 'touch-pending',
+	'right-pressed': 'idle',
+};
+
+describe('context menu gesture transition table, mouse-up while the menu is closed', () => {
+	for (const [kind, next] of Object.entries(RELEASES_WHILE_CLOSED)) {
+		for (const over of ['item', 'submenu-trigger', 'menu', 'outside'] as const) {
+			it(`${kind} × mouse-up over ${over} → ${next}`, () => {
+				const event: BrnContextMenuGestureEvent = {
+					type: 'mouse-up',
+					point: { x: 110, y: 110 },
+					at: 2000,
+					button: 2,
+					over,
+				};
+				const result = step(STATES[kind as BrnContextMenuGesture['kind']], event, CLOSED);
+				expect(result.state.kind).toBe(next);
+				expect(result.commands).toEqual([]);
+			});
+		}
+	}
+});
+
 describe('context menu gesture', () => {
 	const pressed = STATES['right-pressed'];
 
@@ -105,7 +132,7 @@ describe('context menu gesture', () => {
 	}
 
 	it('ignores everything while disabled except the end of a gesture', () => {
-		const disabled = { disabled: true, mac: true };
+		const disabled = { disabled: true, mac: true, open: false };
 		expect(step(BRN_CONTEXT_MENU_IDLE, EVENTS['context-menu'], disabled)).toEqual({
 			state: BRN_CONTEXT_MENU_IDLE,
 			commands: [],
@@ -133,7 +160,7 @@ describe('context menu gesture', () => {
 
 	it('selects the item under the release only on macOS, with the right button, away from the origin', () => {
 		expect(step(pressed, release('item', 1010)).commands).toEqual([{ type: 'activate-item' }]);
-		expect(step(pressed, release('item', 1010), { disabled: false, mac: false }).commands).toEqual([]);
+		expect(step(pressed, release('item', 1010), { disabled: false, mac: false, open: true }).commands).toEqual([]);
 		expect(step(pressed, { ...release('item', 1010), button: 0 }).commands).toEqual([]);
 		expect(step(pressed, release('item', 1010, { x: 101, y: 99 })).commands).toEqual([]);
 		expect(step(pressed, release('item', 1010, { x: 102, y: 100 })).commands).toEqual([{ type: 'activate-item' }]);

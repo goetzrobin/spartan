@@ -46,6 +46,7 @@ export type BrnContextMenuGestureCommand =
 export interface BrnContextMenuGestureContext {
 	readonly disabled: boolean;
 	readonly mac: boolean;
+	readonly open: boolean;
 }
 
 export interface BrnContextMenuGestureStep {
@@ -121,6 +122,7 @@ function mouseUp(
 	context: BrnContextMenuGestureContext,
 ): BrnContextMenuGestureStep {
 	if (state.kind !== 'right-pressed') return stay(state);
+	if (!context.open) return idle();
 	switch (event.over) {
 		case 'item': {
 			const selects = context.mac && event.button === 2 && leftOrigin(state.point, event.point);

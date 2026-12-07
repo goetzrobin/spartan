@@ -26,8 +26,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### interactions
 
-1. `ctx-1` **closes nested submenus when releasing the context menu pointer over an item** (browser; covered)
-   release: "selects the item it is released over and closes the open submenus with the menu".
+1. `ctx-1` **closes nested submenus when releasing the context menu pointer over an item** (browser; gap)
+   Missing: Base UI reports both closes with the item-press reason; the root reports close-press and the submenu focus-out, and the engine has no item-press reason. The untagged release test "selects the item it is released over and closes the open submenus with the menu" proves the release selects the item and closes every level. It opens the submenu with the keyboard, because a hover-opened submenu does not emit openChange(false) when the tree closes (`ng-1` in `libs/brain/menu-next/parity/menu-traces.md`).
 2. `ctx-2` **does not activate a submenu trigger when releasing the context menu pointer over it** (browser; covered)
    release: "does not open a submenu trigger it is released over".
 3. `ctx-3` **ignores mouseup directly under the cursor when the context menu spawns there** (browser; covered)
@@ -76,7 +76,7 @@ A family (`describe.for`, `it.each`) is one line.
 5. `ctx-17` **does not cancel opening menu on mouseup after mousedown outside before 500ms** (browser; covered)
    release: "stays open when the right click is released outside before 500ms".
 6. `ctx-18` **cancels opening menu on mouseup after mousedown outside after 500ms** (browser; covered)
-   release: "closes when the right click is held for 500ms and released outside".
+   release: "closes when the right click is held for 500ms and released outside". Differs from Base UI: the reason is imperative-action until the engine has a cancel-open reason.
 7. `ctx-19` **keeps the menu open when the context-menu gesture ends inside its positioner** (browser; covered)
    release: "stays open when the held right click is released inside the menu".
 8. `ctx-20` **keeps the root menu open when the context-menu gesture ends in a portaled submenu** (browser; covered)

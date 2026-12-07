@@ -79,6 +79,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 	private readonly _zone = inject(NgZone);
 	private readonly _gesture = signal(BRN_CONTEXT_MENU_IDLE);
 	private readonly _awaitingRelease = computed(() => this._gesture().kind === 'right-pressed');
+	private readonly _mac = brnIsMacPlatform(platformOf(this._document.defaultView?.navigator));
 	private readonly _stopListening: () => void;
 
 	constructor() {
@@ -99,7 +100,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 		};
 	}
 
-	ngOnDestroy(): void {
+	public ngOnDestroy(): void {
 		this._stopListening();
 		this._send({ type: 'destroyed' }, null);
 	}
@@ -193,7 +194,8 @@ export class BrnContextMenuTrigger implements OnDestroy {
 	): void {
 		const step = nextBrnContextMenuGesture(this._gesture(), event, {
 			disabled: this.disabled(),
-			mac: brnIsMacPlatform(platformOf(this._document.defaultView?.navigator)),
+			mac: this._mac,
+			open: this._menu.popover.isOpen(),
 		});
 		this._gesture.set(step.state);
 		for (const command of step.commands) this._run(command, target, release);
