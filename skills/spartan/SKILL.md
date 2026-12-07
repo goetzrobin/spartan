@@ -90,6 +90,9 @@ Read the rule file before doing the related work:
 - **`rules/composition.md`** - items belong inside their group; dialogs/sheets need a title;
   full Card composition; tabs triggers inside `hlm-tabs-list`; avatar always has a fallback;
   use `Alert`/`Empty`/`Skeleton`/`Badge`/`Separator`/`Spinner` instead of custom markup.
+- **`rules/root-ng-container.md`** - roots that only hold state (next `hlmPopover`, `hlmHoverCard`,
+  `hlmTooltip`, next `hlmDialog` / menus) go on `<ng-container>`; which roots qualify, what the
+  element did, and how to finish `migrate-root-ng-container` by hand.
 - **`rules/icons.md`** - icons are `<ng-icon name="lucide...">`; register with `provideIcons`;
   no manual sizing classes inside components - use the `size` input.
 - **`rules/brain-vs-helm.md`** - the two-layer model (one headless library, Brain, plus the styled

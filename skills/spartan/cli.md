@@ -96,6 +96,10 @@ automatically. Invoke a single migration only when targeting a specific upgrade:
 npx nx g @spartan-ng/cli:migrate-helm-imports
 ```
 
+`migrate-root-ng-container` is optional and not run by `healthcheck`: it moves roots that render
+nothing (next `<hlm-popover>`, next `<hlm-dialog>`, ...) onto `<ng-container>` where that is safe, and
+prints every root it left with the reason. `rules/root-ng-container.md` says how to handle those.
+
 ## Typical sequence
 
 ```bash
