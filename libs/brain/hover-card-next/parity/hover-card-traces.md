@@ -326,7 +326,7 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 9. `pc-122` **uses top/left positioning with Viewport** (browser; covered)
    viewport: "places the card with top and left, centred for the size of its viewport".
 10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; covered)
-    viewport: "centres the card again when a viewport is added and when it is removed". The viewport changes the card's width, and top and left follow after it mounts and after it unmounts. The engine always places the card with top and left, never with a transform, so Base UI's switch between the two does not exist here.
+    viewport: "centres the card again when a viewport is added and when it is removed". The viewport changes the card's width, and top and left follow after it mounts and after it unmounts. Differs from Base UI, which places the positioner with a transform when there is no viewport and switches to top and left when one mounts: our engine always places the card with top and left, so that switch does not exist here.
 
 # ng-primitives preview card tests
 

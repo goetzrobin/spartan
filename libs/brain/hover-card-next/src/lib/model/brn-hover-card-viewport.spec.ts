@@ -34,13 +34,17 @@ const T2 = toBrnTriggerId('t2');
 const size = { width: 120, height: 40 };
 const centers = { t1: { x: 0, y: 0 }, t2: { x: 190, y: 90 } };
 
+function centerOf(trigger: typeof T1 | null) {
+	return trigger === null ? null : centers[trigger === T1 ? 't1' : 't2'];
+}
+
 function rendered(
 	trigger: typeof T1 | null = T1,
 	payload: unknown = 'one',
 	snapshot = `${trigger}:${String(payload)}`,
 ): Event {
-	const center = trigger === null ? null : centers[trigger === T1 ? 't1' : 't2'];
-	return { type: 'content-rendered', trigger, center, payload, snapshot, size };
+	const previousCenter = trigger === T2 ? centers.t1 : trigger === T1 ? centers.t2 : null;
+	return { type: 'content-rendered', trigger, center: centerOf(trigger), previousCenter, payload, snapshot, size };
 }
 
 function after(...events: Event[]): State {
@@ -229,7 +233,7 @@ describe('hover card viewport model', () => {
 		expect(brnHoverCardViewportView(still, null)).toEqual({ kind: 'plain' });
 		expect(brnHoverCardViewportView(still, T2)).toEqual({
 			kind: 'morph',
-			previous: { trigger: T1, center: centers.t1, payload: 'one', payloadPending: false, snapshot: 'first', size },
+			previous: { trigger: T1, payload: 'one', payloadPending: false, snapshot: 'first', size },
 			phase: 'starting',
 		});
 		expect(brnHoverCardViewportView(after(), T2)).toEqual({ kind: 'plain' });
@@ -248,6 +252,19 @@ describe('hover card viewport model', () => {
 		expect(unanchored.kind === 'still' && unanchored.shown.snapshot).toBe('kept');
 		expect(unanchored.remounts).toBe(0);
 		expect(nextBrnHoverCardViewportState(unanchored, rendered(T2)).state.kind).toBe('still');
+	});
+
+	it('takes the activation direction from the two centres measured in the same render', () => {
+		const state = after(rendered(T1), {
+			type: 'content-rendered',
+			trigger: T2,
+			center: { x: 190, y: 90 },
+			previousCenter: { x: 500, y: 500 },
+			payload: 'two',
+			snapshot: 'second',
+			size,
+		});
+		expect(brnHoverCardViewportDirection(state)).toBe('left up');
 	});
 
 	it('measures the activation direction from the trigger centres and keeps it after the morph', () => {

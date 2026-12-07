@@ -169,15 +169,22 @@ export class BrnHoverCardViewport {
 			return;
 		}
 		if (current === null || popup === null) return;
-		const triggerElement = shown.trigger === null ? null : this._popover.parts.triggerElement(shown.trigger);
+		const store = this._store();
+		const previousTrigger = store.kind === 'empty' ? null : store.shown.trigger;
 		this._dispatch({
 			type: 'content-rendered',
 			trigger: shown.trigger,
-			center: triggerElement === null ? null : centerOf(triggerElement),
+			center: this._centerOf(shown.trigger),
+			previousCenter: this._centerOf(previousTrigger),
 			payload: shown.payload,
 			snapshot: Array.from(current.childNodes, (node) => node.cloneNode(true)),
 			size: { width: popup.offsetWidth, height: popup.offsetHeight },
 		});
+	}
+
+	private _centerOf(trigger: BrnTriggerId | null): BrnHoverCardPoint | null {
+		const element = trigger === null ? null : this._popover.parts.triggerElement(trigger);
+		return element === null ? null : centerOf(element);
 	}
 
 	private _dispatch(event: BrnHoverCardViewportEvent<BrnHoverCardSnapshot>): void {

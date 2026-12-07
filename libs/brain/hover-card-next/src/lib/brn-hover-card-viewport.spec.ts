@@ -271,6 +271,29 @@ describe('BrnHoverCardViewport', () => {
 		fixture.destroy();
 	});
 
+	it('names the direction from where both triggers are now, after the page scrolled [pc-109]', async () => {
+		style.textContent = keyframes('0.2s');
+		const spacer = document.createElement('div');
+		spacer.style.height = '3000px';
+		document.body.append(spacer);
+		try {
+			const fixture = create();
+			await settle(fixture);
+			activate('trigger1');
+			await until(fixture, () => find('content')?.textContent === 'Content 0');
+			window.scrollTo(0, 300);
+			await settle(fixture, 20);
+			expect(window.scrollY).toBe(300);
+			expect(get('popup').hasAttribute('data-open')).toBe(true);
+			activate('trigger2', 'trigger1');
+			await until(fixture, () => tokens(get('viewport')).join(' ') === 'right down');
+			fixture.destroy();
+		} finally {
+			window.scrollTo(0, 0);
+			spacer.remove();
+		}
+	});
+
 	it('morphs again after a kept-mounted card closes and opens [pc-110]', async () => {
 		style.textContent = keyframes('0.2s');
 		const fixture = create((host) => {

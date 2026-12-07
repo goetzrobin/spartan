@@ -12,7 +12,6 @@ export interface BrnHoverCardPoint {
 
 export interface BrnHoverCardShown<Snapshot> {
 	readonly trigger: BrnTriggerId | null;
-	readonly center: BrnHoverCardPoint | null;
 	readonly payload: unknown;
 	readonly payloadPending: boolean;
 	readonly snapshot: Snapshot;
@@ -50,6 +49,7 @@ export type BrnHoverCardViewportEvent<Snapshot> =
 			readonly type: 'content-rendered';
 			readonly trigger: BrnTriggerId | null;
 			readonly center: BrnHoverCardPoint | null;
+			readonly previousCenter: BrnHoverCardPoint | null;
 			readonly payload: unknown;
 			readonly snapshot: Snapshot;
 			readonly size: BrnHoverCardSize;
@@ -83,7 +83,6 @@ function unchanged<Snapshot>(state: BrnHoverCardViewportState<Snapshot>): BrnHov
 function shownOf<Snapshot>(event: Rendered<Snapshot>, payloadPending: boolean): BrnHoverCardShown<Snapshot> {
 	return {
 		trigger: event.trigger,
-		center: event.center,
 		payload: event.payload,
 		payloadPending,
 		snapshot: event.snapshot,
@@ -126,7 +125,7 @@ function rendered<Snapshot>(state: Showing<Snapshot>, event: Rendered<Snapshot>)
 		}
 		const previous = { snapshot: before.snapshot, size: before.size };
 		const shown = shownOf(event, event.payload === before.payload);
-		return startMorph(state, previous, shown, state.remounts, directionBetween(before.center, event.center));
+		return startMorph(state, previous, shown, state.remounts, directionBetween(event.previousCenter, event.center));
 	}
 	const lagged = before.payloadPending && event.payload !== before.payload;
 	if (!lagged) return { state: { ...state, shown: shownOf(event, before.payloadPending) }, commands: [] };
