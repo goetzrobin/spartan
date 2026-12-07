@@ -11,6 +11,11 @@ export default defineStories<BrnAlertDialog>({
 
 /** A confirmation the user has to answer. A press outside does not close it; Escape and Cancel do. */
 export const Default: Story<BrnAlertDialog> = {
+	notes: {
+		try: 'Press Delete account, then press the dimmed page behind the dialog, then press Escape.',
+		expect:
+			'It opens centered with focus on Cancel. A press on the backdrop keeps it open and focus inside; Escape or Cancel closes it and focus goes back to Delete account.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
@@ -36,6 +41,10 @@ export const Default: Story<BrnAlertDialog> = {
 
 /** The small size puts the two buttons side by side. */
 export const Small: Story<BrnAlertDialog> = {
+	notes: {
+		try: 'Press Discard draft.',
+		expect: 'The small alert dialog opens with Keep and Discard side by side; either one closes it.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>

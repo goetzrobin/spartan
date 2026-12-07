@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
-import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepTaken } from './brn-popover-behavior';
+import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -29,10 +29,12 @@ import {
 	brnPositivePixels,
 	brnSideInput,
 } from './brn-popover-inputs';
+import { injectBrnPopoverReporter } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
+import { brnTakeDecision } from './model/brn-popover-decision';
 import {
 	brnClosesOnScroll,
 	brnPopoverActiveTrigger,
@@ -99,6 +101,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _injector = inject(Injector);
 	private readonly _zone = inject(NgZone);
 	private readonly _config = injectBrnPopoverConfig();
+	private readonly _reporter = injectBrnPopoverReporter();
 	private readonly _layers = signal<readonly BrnPopoverLayer[]>([]);
 	private readonly _handle = signal(new BrnPopoverHandle());
 	public readonly owner = this._handle.asReadonly();
@@ -239,12 +242,23 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 
 	send(event: BrnPopoverEvent): void {
 		const before = this._state();
-		const step = brnStepTaken(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()));
-		if (step === null) return;
-		this._state.set(step.state);
-		this._runner.run(step.commands);
-		if (step.request !== null) this.openChange.emit(step.request.open);
-		brnWatchAnimations(this._animationHost, before, step.state);
+		const decision = brnStepDecided(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()));
+		brnTakeDecision(decision, {
+			take: (state, commands) => {
+				this._state.set(state);
+				this._reporter.report(this.element, event, before, state, decision);
+				this._runner.run(commands);
+			},
+			keep: () => {
+				this._reporter.report(this.element, event, before, before, decision);
+			},
+			emit: (open) => {
+				this.openChange.emit(open);
+			},
+			settle: (state) => {
+				brnWatchAnimations(this._animationHost, before, state);
+			},
+		});
 	}
 
 	addLayer(layer: BrnPopoverLayer, from: HTMLElement | Comment): void {

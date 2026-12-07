@@ -11,6 +11,11 @@ export default defineStories<BrnTooltip>({
 
 /** One tooltip on each side, each with an arrow. */
 export const Default: Story<BrnTooltip> = {
+	notes: {
+		try: 'Hover each button, then Tab to one and press it.',
+		expect:
+			'Each tooltip opens on its side with its arrow pointing at the trigger and closes when the pointer leaves. Keyboard focus opens it; pressing the trigger closes it.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center gap-6 py-40'>

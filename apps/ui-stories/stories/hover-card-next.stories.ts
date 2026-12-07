@@ -10,6 +10,11 @@ export default defineStories<BrnHoverCard>({
 
 /** A link that shows a card after the pointer rests on it, or when it gets keyboard focus. */
 export const Default: Story<BrnHoverCard> = {
+	notes: {
+		try: 'Rest the pointer on @spartan, move into the card, then leave. Then Tab to the link and press Escape.',
+		expect:
+			'The card opens after a short delay, stays open while the pointer is over it and closes after leaving. Keyboard focus opens it without moving focus; Escape closes it.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
@@ -36,6 +41,10 @@ const link = (id: string, label: string, inputs = '') =>
 
 /** The card sits 16px from the link instead of the default 4px. */
 export const Gap: Story<BrnHoverCard> = {
+	notes: {
+		try: 'Rest the pointer on the link.',
+		expect: 'The card opens 16px away from the link instead of the default 4px.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
@@ -50,6 +59,10 @@ export const Gap: Story<BrnHoverCard> = {
 
 /** One card on each side of its link. */
 export const Sides: Story<BrnHoverCard> = {
+	notes: {
+		try: 'Rest the pointer on each link.',
+		expect: 'Each card opens on its own side of its link: top, right, bottom or left.',
+	},
 	render: () => ({
 		template: `
     <div class='grid grid-cols-2 place-items-center gap-x-[28rem] gap-y-56 px-72 py-48'>
@@ -69,6 +82,10 @@ export const Sides: Story<BrnHoverCard> = {
 
 /** The card lines up with the start, the center or the end of its link. */
 export const Alignment: Story<BrnHoverCard> = {
+	notes: {
+		try: 'Rest the pointer on each link.',
+		expect: 'The cards line up with the start, the center and the end of their links.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center gap-72 py-32'>
@@ -88,6 +105,11 @@ export const Alignment: Story<BrnHoverCard> = {
 
 /** The first link opens and closes its card at once; the second waits a second each way. */
 export const Delays: Story<BrnHoverCard> = {
+	notes: {
+		try: 'Rest the pointer on the first link, then on the second; leave each one.',
+		expect:
+			'The first card opens and closes at once. The second waits about a second before opening and before closing.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center gap-40 py-40'>
@@ -106,6 +128,11 @@ export const Delays: Story<BrnHoverCard> = {
 
 /** A card inside a card. The outer card stays open while the pointer is in the inner one. */
 export const Nested: Story<BrnHoverCard> = {
+	notes: {
+		try: 'Open the outer card, rest on the link inside it to open the inner card, then move back and away.',
+		expect:
+			'The outer card stays open while the pointer is in the inner one. Returning to the outer card keeps it; leaving both closes both.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
@@ -126,6 +153,10 @@ export const Nested: Story<BrnHoverCard> = {
 
 /** Two links share one card through a handle. The card moves at once, whatever the delay of the second link. */
 export const SharedCard: Story<BrnHoverCard> = {
+	notes: {
+		try: 'Open the card from the first link, then move straight to the second link.',
+		expect: "The one shared card moves to the second link at once, whatever that link's delay.",
+	},
 	render: () => ({
 		props: { people: createBrnHoverCardHandle<string>() },
 		template: `
@@ -144,6 +175,10 @@ export const SharedCard: Story<BrnHoverCard> = {
 
 /** A disabled link shows no card. */
 export const Disabled: Story<BrnHoverCard> = {
+	notes: {
+		try: 'Rest the pointer on the disabled link and Tab to it.',
+		expect: 'No card opens and the link carries data-disabled.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>

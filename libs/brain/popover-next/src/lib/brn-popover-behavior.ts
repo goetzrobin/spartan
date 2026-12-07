@@ -1,5 +1,6 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
+import { type BrnPopoverDecision, brnPopoverDecision } from './model/brn-popover-decision';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnOwnerRemoved,
@@ -134,17 +135,9 @@ function brnRequestAllowed(details: OutputEmitterRef<BrnPopoverChangeDetails>, r
 	return !cancelled;
 }
 
-export function brnStepTaken(
+export function brnStepDecided(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	step: BrnPopoverStep,
-): Pick<BrnPopoverStep, 'state' | 'commands' | 'request'> | null {
-	if (step.request === null || brnRequestAllowed(details, step.request)) return step;
-	switch (step.refused.kind) {
-		case 'unchanged': {
-			return null;
-		}
-		case 'step': {
-			return { state: step.refused.state, commands: step.refused.commands, request: null };
-		}
-	}
+): BrnPopoverDecision {
+	return brnPopoverDecision(step, (request) => brnRequestAllowed(details, request));
 }
