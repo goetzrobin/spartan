@@ -72,7 +72,7 @@ describe('HlmDropdownMenu', () => {
 		await page.viewport(1000, 700);
 	});
 
-	it('opens below the trigger, aligned to its start with a 4px gap, with the slots and classes on every part', async () => {
+	it('opens below the trigger, aligned to its start with a 4px gap, with the slots and classes on every part [old-menu-1]', async () => {
 		const fixture = TestBed.createComponent(Host);
 		await settle(fixture);
 		get('trigger').click();

@@ -23,6 +23,7 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the block `when u
 Where we differ from Base UI on purpose:
 
 - Base UI opens a menu when its trigger receives focus while another menu is open. Here focus alone opens nothing: the arrow keys and the pointer open the neighbouring menu themselves. After such a move focus sits on the menu with no item highlighted, where Base UI leaves it on the trigger.
+- 1.x tests of the menubar, commit 2e76e127. Ids `old-mbar-<n>`.
 - `modal` is an input of each menu (`brnMenubarMenu`), not of the bar.
 
 # Base UI menubar tests
@@ -168,3 +169,15 @@ Where we differ from Base UI on purpose:
 ## Not applicable
 
 1. `mb-46` **describeConformance in Menubar.test.tsx** (react-only: Menubar.test.tsx, ref type and render prop)
+
+## 1.x
+
+### apps/ui-e2e/src/menu/menubar.manual.spec.ts
+
+1. `old-mbar-1` **arrowdown on file should open menu and arrow left/right around should open/close appropriate menus** (browser; covered)
+   e2e: "is a menubar of menu items with one tab stop, and passes the accessibility check closed and open", "Enter and ArrowDown open on the first item, ArrowUp on the last, and Escape returns focus to the trigger", "ArrowRight and ArrowLeft in an open menu move to the neighbouring menu and wrap", "a submenu opens with ArrowRight and closes with ArrowLeft, and ArrowRight on its item opens the next menu" and "the arrow keys move between the triggers without opening, wrap, and Home and End jump to the ends".
+
+### apps/ui-e2e/src/menu/menubar.spec.ts
+
+1. `old-mbar-2` **click on file should open menu and hovering around should open/close appropriate menus** (browser; gap)
+   The click, the hover switches and the submenu on hover are proven by e2e: "once a menu is open, hovering another trigger opens its menu and closes the first" and "a submenu opens on hover, and hovering another trigger closes the menu with its submenu". Missing: the last step, a click on another trigger while a menu is open, after which 1.x has every menu closed. No -next test clicks a trigger other than the one of the open menu.

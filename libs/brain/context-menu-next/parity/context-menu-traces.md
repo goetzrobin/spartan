@@ -4,6 +4,7 @@ Sources, each test listed once:
 
 - Base UI `packages/react/src/context-menu`, commit c89b313. Ids `ctx-<n>`.
 - ng-primitives `packages/ng-primitives/context-menu`, commit 9c4c57d. Ids `ngctx-<n>`.
+- 1.x tests of the context menu, commit 2e76e127. Ids `old-ctx-<n>`.
 
 The context menu (`libs/brain/context-menu-next`) is the menu of `libs/brain/menu-next` opened from an area at the pointer. Everything inside the menu is listed in `libs/brain/menu-next/parity/menu-traces.md`; a `shared menu-<n>` or `shared ngmenu-<n>` status points there.
 
@@ -293,3 +294,10 @@ A family (`describe.for`, `it.each`) is one line.
 Base UI, React itself:
 
 1. `ctx-35` **describeConformance in ContextMenuTrigger.test.tsx** (react-only: ContextMenuTrigger.test.tsx, ref type and render prop)
+
+## 1.x
+
+### apps/ui-e2e/src/menu/context-menu.spec.ts
+
+1. `old-ctx-1` **right click on area should open, hover over sub menu should open submenu, and click on open button again should close** (browser; covered)
+   e2e: "a submenu opens on hover and an item in it closes the whole menu".

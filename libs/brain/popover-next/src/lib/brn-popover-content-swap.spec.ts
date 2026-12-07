@@ -98,7 +98,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover content templates (%s)', (_mo
 		expect(fixture.componentInstance.changes).toEqual([]);
 	});
 
-	it('completes the open and the close at once without animations, and removes the popup [conformance-25, conformance-26, conformance-30]', async () => {
+	it('completes the open and the close at once without animations, and removes the popup [conformance-25, conformance-26, conformance-30, old-pop-9]', async () => {
 		const fixture = await create();
 		await press(fixture, 'trigger');
 		expect(shown('first')).not.toBeNull();

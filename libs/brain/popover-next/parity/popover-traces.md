@@ -11,6 +11,7 @@ Ids by source, read by `tools/parity` to split the score by library (any other p
 
 - Base UI: ids `root-<n>`, `detached-<n>`, `trigger-<n>`, `popup-<n>`, `close-<n>`, `backdrop-<n>`, `title-<n>`, `transition-<n>`, `positioner-<n>`, `conformance-<n>`, `detached-conformance-<n>`, `viewport-conformance-<n>`.
 - ng-primitives: ids `ngp-<n>`.
+- 1.x tests of the popover, commit 2e76e127. Ids `old-pop-<n>`.
 
 Notation: `state —event→ state [commands]`. `T`, `T2` are triggers. Times in ms come from the injected clock.
 Tests inside `describe.for` run for contained, detached and multiple detached triggers; the trace is written once and runs for each.
@@ -619,3 +620,85 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 
 25. `ng-25` **two Angular apps on one page each have their own tree** (browser): Escape in one app does not close the other app's popover.
 26. `ng-26` **the tree adds its document listeners with the first open overlay and removes them with the last** (browser)
+
+## 1.x
+
+### libs/brain/popover/src/lib/brn-popover.spec.ts
+
+1. `old-pop-1` **restores focus to the trigger by default** (browser; covered)
+   brain (`brn-popover.spec.ts`): "opens on a trigger press, in the body, and closes on the second press with focus back on the trigger".
+2. `old-pop-2` **does not restore focus when disabled through provideBrnPopoverDefaultOptions** (browser; breaking popover-1x:sym-default-options)
+   The app-wide option is gone. Each popover still takes `finalFocus`, and `finalFocus` false keeps focus where it is.
+
+### libs/helm/popover/src/lib/hlm-popover.spec.ts
+
+1. `old-pop-3` **passes the ambient rtl direction to the opened overlay** (browser; covered)
+   brain (`positioning/brn-float.spec.ts`): "lines up the end edges for end, and mirrors start when the trigger is in right-to-left text". The direction now comes from the text direction of the trigger, not from the `Directionality` service.
+2. `old-pop-4` **passes ltr to the overlay by default** (browser; covered)
+   brain (`positioning/brn-float.spec.ts`): the same test, whose first half places an end-aligned popup with the default left-to-right direction.
+
+### libs/helm/popover/src/lib/hlm-popover-nested.spec.ts
+
+1. `old-pop-5` **closes only the nested content and keeps the parent content open** (tree; covered)
+   `overlay-tree/brn-overlay-tree.spec.ts`: "opening a nested popover from inside keeps the outer one: its trigger and popup count as inside". A press on the nested trigger is not outside for the parent.
+
+### libs/helm/popover/src/lib/hlm-popover-animation.spec.ts
+
+1. `old-pop-6` **keeps the panel mounted while the exit animation runs, then disposes it** (browser; covered)
+   brain (`brn-popover-animations.spec.ts`): "keeps the popup with data-ending-style until the exit transition ends, then removes it".
+2. `old-pop-7` **pins the exit animation to its final frame so it cannot snap back before disposal** (browser; covered)
+   brain (`brn-popover-animations.spec.ts`): "holds the last exit keyframe while closing and restores the fill mode on reopen".
+3. `old-pop-8` **cancels the pending teardown when reopened mid-animation** (browser; covered)
+   brain (`brn-popover-animations.spec.ts`): "keeps the popup open when it is reopened during the exit transition".
+4. `old-pop-9` **disposes the panel promptly when there is no exit animation** (browser; covered)
+   brain (`brn-popover-content-swap.spec.ts`): "completes the open and the close at once without animations, and removes the popup".
+
+### libs/helm/popover/src/lib/hlm-popover-focus.spec.ts
+
+1. `old-pop-10` **moves focus to the first tabbable element in the content on open** (browser; covered)
+   e2e (`popover-next.spec.ts`): "Enter opens it, focus moves inside, Escape closes it". The first field of the story gets focus.
+2. `old-pop-11` **restores focus to the trigger when dismissed with Escape** (browser; covered)
+   e2e (`popover-next.spec.ts`): the same test.
+3. `old-pop-12` **leaves focus on the trigger when the content has no tabbable element** (browser; breaking popover-1x:root-auto-focus)
+   With nothing tabbable inside, the popup itself takes focus.
+4. `old-pop-13` **keeps the parent open while the nested child is the topmost overlay** (browser; covered)
+   brain (`brn-popover.spec.ts`): "keeps the parent open when pressing inside a nested popover".
+5. `old-pop-14` **dismisses the topmost (child) overlay first on an outside pointer event** (browser; gap; intended change: an outside press closes the whole nested pair, not only the child)
+   1.x kept the parent open. The rewrite closes the child and then the parent, as Base UI and ng-primitives do (`ngp-15`). No migration row says so yet.
+
+### libs/helm/popover/src/lib/hlm-popover-overlay.spec.ts
+
+1. `old-pop-15` **is non-modal: opens without a backdrop (issue #3)** (browser; covered)
+   brain (`brn-popover-modal.spec.ts`): "renders no internal backdrop when modal is %s".
+2. `old-pop-16` **does not move focus into the content when autoFocus is disabled** (browser; breaking popover-1x:root-auto-focus)
+3. `old-pop-17` **does not dismiss on outside pointer events when closeOnOutsidePointerEvents is false** (browser; breaking popover-1x:root-close-on-outside)
+4. `old-pop-18` **dismisses on a true outside pointer event** (browser; covered)
+   brain (`brn-popover.spec.ts`): "closes on a press outside, with the reason".
+5. `old-pop-19` **closes without re-opening when an open trigger is clicked (no outside-dismiss race)** (browser; covered)
+   brain (`brn-popover.spec.ts`): "opens on a trigger press, in the body, and closes on the second press with focus back on the trigger".
+6. `old-pop-20` **assigns a unique overlay id per instance (no duplicate-id collision)** (browser; gap)
+   A test should open two popovers at once and check that their popups have different ids.
+7. `old-pop-21` **does not emit on the closed output after the host is destroyed (NG0953 guard)** (browser; covered)
+   brain (`brn-popover-angular.spec.ts`): "no output fires after destroy, even mid-close".
+
+### apps/ui-e2e/src/popover/popover.manual.spec.ts
+
+1. `old-pop-22` **keeps content at its own width rather than squeezing it into the space left** (browser; covered)
+   e2e (`popover-next.scroll.spec.ts`): the same title.
+2. `old-pop-23` **follows a trigger that scrolls out of view instead of holding itself against the edge** (browser; covered)
+   e2e (`popover-next.scroll.spec.ts`): the same title.
+3. `old-pop-24` **honours the scroll strategy the wrapper now forwards** (browser; covered)
+   e2e (`popover-next.scroll.spec.ts`): "closes when the page scrolls".
+4. `old-pop-25` **keeps the panel on its trigger when the enclosing container scrolls** (browser; covered)
+   e2e (`popover-next.scroll.spec.ts`): the same title.
+
+### apps/ui-e2e/src/popover/popover.spec.ts
+
+1. `old-pop-26` **click on trigger should open, click on close should close, click outside should close** (browser; gap)
+   Covered in parts: the axe scan, `aria-haspopup` and the dialog role by the e2e test "opens from the trigger, is labelled by its title, and returns focus when closed", and focus back on the trigger after a press on the page by "returns focus to the trigger after a press on the page root". Missing: no -next test checks that a non-modal popup has `tabindex="-1"` and no `aria-modal`. 1.x also checked that the popup had no `aria-labelledby`; the rewrite labels it by its title, or else by its trigger, on purpose.
+2. `old-pop-27` **clicking an outside button should close the popover and activate the button** (browser; covered)
+   e2e (`popover-next.spec.ts`): "a press outside closes it and still reaches the button underneath".
+3. `old-pop-28` **tab and enter on trigger should open, escape should close** (browser; gap)
+   Enter, Escape and focus back on the trigger are covered by the e2e test "Enter opens it, focus moves inside, Escape closes it". Missing: the same `tabindex="-1"` and no `aria-modal` checks as `old-pop-26`.
+4. `old-pop-29` **tab and space on trigger should open, tab through content, escape should close** (browser; gap)
+   No -next test opens a button trigger with Space, tabs through the content without leaving it, closes with Escape and opens again with Space. `trigger-20` covers Space only on a non-button trigger. Also missing: the `tabindex="-1"` and no `aria-modal` checks.

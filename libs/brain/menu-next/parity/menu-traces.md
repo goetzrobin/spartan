@@ -4,6 +4,7 @@ Sources, each test listed once:
 
 - Base UI `packages/react/src/menu`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `menu-<n>`.
 - ng-primitives `packages/ng-primitives/menu`, commit 9c4c57d. Ids `ngmenu-<n>`.
+- 1.x tests of the dropdown menu, commit 2e76e127. Ids `old-menu-<n>`.
 
 The menu (`libs/brain/menu-next`) sits on the popover engine (`libs/brain/popover-next`). The dropdown menu is this menu with a button trigger; the context menu has its own file, `libs/brain/context-menu-next/parity/context-menu-traces.md`.
 
@@ -2870,3 +2871,35 @@ Base UI, React itself:
 44. `menu-757` **describeConformance in MenuViewport.test.tsx** (react-only: MenuViewport.test.tsx, ref type and render prop)
 45. `menu-758` **is called on open in the commit that mounts the popup** (react-only: Shared suite: popupConformanceTests, React rendering)
 46. `menu-759` **passes the same state object while nothing it holds changes** (react-only: Shared suite: positionerConformanceTests, React rendering)
+
+## 1.x
+
+### libs/helm/dropdown-menu/src/lib/hlm-dropdown-menu.spec.ts
+
+1. `old-menu-1` **derives a vertical data-side for a vertically placed menu** (browser; covered)
+   helm: "opens below the trigger, aligned to its start with a 4px gap, with the slots and classes on every part".
+2. `old-menu-2` **derives a horizontal data-side from the trigger side** (browser; covered)
+   arrow: "opens a menu to the right on its first item on Right Arrow".
+3. `old-menu-3` **repositions a reused overlay when side changes between opens** (browser; gap)
+   Missing: every -next test sets the side before the first opening. A test would open the menu, close it, set `side` to top, open it again and check `data-side="top"` and the place above the trigger.
+
+### apps/ui-e2e/src/menu/dropdown-menu-data-side.spec.ts
+
+1. `old-menu-4` **derives data-side for the root menu and submenu from the resolved position** (browser; covered)
+   e2e: "opens on click below the start of the trigger, with the menu roles and no item highlighted" checks the root menu, and "a submenu opens on hover beside its trigger, stays open on the way to it and closes with the whole menu on an item click" the submenu.
+
+### apps/ui-e2e/src/menu/dropdown-menu.manual.spec.ts
+
+1. `old-menu-5` **down on open button should open, up and down should navigate, right over sub menu should open submenu, and left on sub should close it, and escape open should close dropdown completely** (browser; covered)
+   e2e: "opens with Enter on the first item and with ArrowUp on the last, and Escape returns focus to the trigger" opens with ArrowDown and returns focus on Escape; "ArrowRight opens a submenu on its first item, ArrowLeft closes it, and Escape closes one level" moves, opens and closes the submenu.
+
+### apps/ui-e2e/src/menu/dropdown-menu.spec.ts
+
+1. `old-menu-6` **click on open button should open, menu item GitHub that has [disabled]="false" should not be disabled. Support that has [disabled]="true" should be disabled** (browser; gap)
+   Intended change: a disabled item that is a native button gets `aria-disabled="true"` and stays focusable, where 1.x set the native `disabled` attribute (brain: "can highlight a disabled item that is a native button"). Missing: no -next test checks that an item bound to `[disabled]="false"` has neither `disabled` nor `aria-disabled`.
+2. `old-menu-7` **click on open button should open, hover over sub menu should open submenu, and click on open button again should close** (browser; covered)
+   e2e: "a submenu opens on hover beside its trigger, stays open on the way to it and closes with the whole menu on an item click". composition: "closes the whole chain when the root trigger is clicked again".
+3. `old-menu-8` **hovering from an open submenu to a sibling item closes only the submenu, not the dropdown** (browser; covered)
+   e2e: "a sibling item closes the submenu when the pointer moves onto it".
+4. `old-menu-9` **opening a submenu with the keyboard then moving the mouse keeps the dropdown open** (browser; gap)
+   Missing: the -next sibling hover tests open the submenu by hover. A test would open the submenu with ArrowRight, focus in it, then move the pointer onto a sibling item of the root and check that only the submenu closes (issue #1333).

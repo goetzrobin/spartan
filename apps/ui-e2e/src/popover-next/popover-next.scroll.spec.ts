@@ -27,7 +27,7 @@ test.describe('popover-next--near-viewport-edge', () => {
 		await settled(page.locator('hlm-popover-content'));
 	});
 
-	test('keeps content at its own width rather than squeezing it into the space left', async ({ page }) => {
+	test('keeps content at its own width rather than squeezing it into the space left [old-pop-22]', async ({ page }) => {
 		const { trigger, content, innerWidth } = await boxes(page, '#edge-trigger');
 
 		expect(content.width).toBeGreaterThan(innerWidth - trigger.left);
@@ -35,7 +35,9 @@ test.describe('popover-next--near-viewport-edge', () => {
 		expect(content.left).toBeGreaterThanOrEqual(0);
 	});
 
-	test('follows a trigger that scrolls out of view instead of holding itself against the edge', async ({ page }) => {
+	test('follows a trigger that scrolls out of view instead of holding itself against the edge [old-pop-23]', async ({
+		page,
+	}) => {
 		for (const y of [400, 900, 1400]) {
 			await page.evaluate((top) => window.scrollTo(0, top), y);
 		}
@@ -57,7 +59,7 @@ test.describe('popover-next--close-on-scroll', () => {
 		await settled(page.locator('hlm-popover-content'));
 	});
 
-	test('closes when the page scrolls [ngp-60]', async ({ page }) => {
+	test('closes when the page scrolls [ngp-60, old-pop-24]', async ({ page }) => {
 		await page.evaluate(() => window.scrollBy(0, 400));
 
 		await expect(page.locator('hlm-popover-content')).toHaveCount(0);
@@ -81,7 +83,7 @@ test.describe('popover-next--scroll-container', () => {
 		return content.top - trigger.bottom;
 	};
 
-	test('keeps the panel on its trigger when the enclosing container scrolls', async ({ page }) => {
+	test('keeps the panel on its trigger when the enclosing container scrolls [old-pop-25]', async ({ page }) => {
 		await scrollContainer(page, 0);
 		await expect(async () => {
 			expect(Math.abs(await gap(page)), 'the panel should sit at its offset').toBeLessThan(12);

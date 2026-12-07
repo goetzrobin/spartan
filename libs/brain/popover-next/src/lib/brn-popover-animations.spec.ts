@@ -101,7 +101,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		watcher.stop();
 	});
 
-	it('keeps the popup with data-ending-style until the exit transition ends, then removes it [root-1, conformance-29]', async () => {
+	it('keeps the popup with data-ending-style until the exit transition ends, then removes it [root-1, conformance-29, old-pop-6]', async () => {
 		const fixture = await create();
 		await pressTrigger(fixture);
 		await wait(150);
@@ -144,7 +144,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		expect(fixture.componentInstance.completed).toEqual([true, false]);
 	});
 
-	it('holds the last exit keyframe while closing and restores the fill mode on reopen', async () => {
+	it('holds the last exit keyframe while closing and restores the fill mode on reopen [old-pop-7]', async () => {
 		const fixture = await create();
 		await pressTrigger(fixture);
 		await wait(150);
@@ -158,7 +158,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover animations (%s)', (_mode, pro
 		expect(content()?.style.animationFillMode).toBe('backwards');
 	});
 
-	it('keeps the popup open when it is reopened during the exit transition', async () => {
+	it('keeps the popup open when it is reopened during the exit transition [old-pop-8]', async () => {
 		const fixture = await create();
 		await pressTrigger(fixture);
 		await wait(150);

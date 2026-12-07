@@ -89,7 +89,7 @@ describe('BrnDialog', () => {
 		await settle(fixture);
 	}
 
-	it('opens as a modal dialog that is labelled and described by its parts [dlg-4, dlg-134, dlg-136, dlg-137, ngdlg-1, ngdlg-6, ngdlg-7, ngdlg-37, ngdlg-38, ngdlg-39, ngdlg-126, ngdlg-127]', async () => {
+	it('opens as a modal dialog that is labelled and described by its parts [dlg-4, dlg-134, dlg-136, dlg-137, ngdlg-1, ngdlg-6, ngdlg-7, ngdlg-37, ngdlg-38, ngdlg-39, ngdlg-126, ngdlg-127, old-dlg-1, old-dlg-21]', async () => {
 		expect(get('trigger').getAttribute('aria-haspopup')).toBe('dialog');
 		expect(get('trigger').getAttribute('aria-expanded')).toBe('false');
 		await open();
@@ -138,7 +138,7 @@ describe('BrnDialog', () => {
 		expect(backdrop()).toBeNull();
 	});
 
-	it('closes on Escape and gives focus back to the trigger [dlg-11, dlg-127, dlg-145, ngdlg-25, ngdlg-42]', async () => {
+	it('closes on Escape and gives focus back to the trigger [dlg-11, dlg-127, dlg-145, ngdlg-25, ngdlg-42, old-dlg-13]', async () => {
 		await open();
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);

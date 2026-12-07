@@ -164,7 +164,7 @@ describe('BrnTooltip groups', () => {
 		expect(isOpen('two-content')).toBe(true);
 	});
 
-	it('opens a neighbour at once and marks it data-instant delay while the first is still open [tt-17, ngtt-48]', async () => {
+	it('opens a neighbour at once and marks it data-instant delay while the first is still open [tt-17, ngtt-48, old-tip-14]', async () => {
 		host.delay.set(150);
 		await settle(fixture);
 		pointer('pointerenter', get('one'));

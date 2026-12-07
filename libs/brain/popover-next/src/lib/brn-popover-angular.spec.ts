@@ -171,7 +171,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover in Angular apps (%s)', (_mode
 		expect(again instanceof HTMLInputElement ? again.value : null).toBe('typed');
 	});
 
-	it('no output fires after destroy, even mid-close [ng-4]', async () => {
+	it('no output fires after destroy, even mid-close [ng-4, old-pop-21]', async () => {
 		const fixture = await create();
 		await press(fixture, 'trigger');
 		const before = fixture.componentInstance.completed.length;

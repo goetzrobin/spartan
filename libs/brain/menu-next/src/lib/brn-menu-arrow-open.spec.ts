@@ -186,7 +186,7 @@ describe('BrnMenu opened with an arrow key', () => {
 		expect(find('menu')).toBeNull();
 	});
 
-	it('opens a menu to the right on its first item on Right Arrow [ngmenu-43]', async () => {
+	it('opens a menu to the right on its first item on Right Arrow [ngmenu-43, old-menu-2]', async () => {
 		await openSideways('right', 'ltr', 'ArrowRight');
 		expect(focused()).toBe('rename');
 	});

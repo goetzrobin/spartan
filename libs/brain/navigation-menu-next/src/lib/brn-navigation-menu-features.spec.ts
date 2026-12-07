@@ -198,7 +198,7 @@ describe('BrnNavigationMenu features', () => {
 	});
 
 	describe('popup', () => {
-		it('is labelled by the trigger of the open item [ngnav-37]', async () => {
+		it('is labelled by the trigger of the open item [ngnav-37, old-nav-2]', async () => {
 			await settle(fixture);
 			await click('products');
 			expect(get('popup').getAttribute('aria-labelledby')).toBe(get('products').id);

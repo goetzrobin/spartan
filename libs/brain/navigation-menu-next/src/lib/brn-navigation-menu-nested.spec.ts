@@ -322,7 +322,7 @@ describe('BrnNavigationMenu with an inline nested menu', () => {
 		expect(get('nested-root').getAttribute('data-orientation')).toBe('vertical');
 	});
 
-	it('shows the nested content in the inline viewport without a popup of its own [nav-80, nav-86]', async () => {
+	it('shows the nested content in the inline viewport without a popup of its own [nav-80, nav-86, old-nav-19]', async () => {
 		await settle(fixture);
 		await click('trigger-1');
 		expect(find('popup-1')).not.toBeNull();
@@ -379,7 +379,7 @@ describe('BrnNavigationMenu with an inline nested menu', () => {
 		expect(find('popup-1')).not.toBeNull();
 	});
 
-	it('opens and closes the nested content with presses on the nested triggers [nav-94]', async () => {
+	it('opens and closes the nested content with presses on the nested triggers [nav-94, old-nav-20]', async () => {
 		host.nestedDefault.set(null);
 		await settle(fixture);
 		await click('trigger-1');
@@ -588,7 +588,7 @@ describe('BrnNavigationMenu tabbing through an inline nested menu', () => {
 		await settle(fixture);
 	}
 
-	it('tabs between nested triggers and links without opening inactive panels [nav-114]', async () => {
+	it('tabs between nested triggers and links without opening inactive panels [nav-114, old-nav-15, old-nav-21, old-nav-25]', async () => {
 		await open();
 		get('nested-trigger-developers').focus();
 		await tab();

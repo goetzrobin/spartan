@@ -67,7 +67,7 @@ test.describe('popover-next--default', () => {
 		await expect(trigger).toBeFocused();
 	});
 
-	test('a press outside closes it and still reaches the button underneath', async ({ page }) => {
+	test('a press outside closes it and still reaches the button underneath [old-pop-27]', async ({ page }) => {
 		await page.locator('#edit-profile').click();
 		await page.locator('#outside-action').click();
 		await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -117,7 +117,7 @@ test.describe('popover-next--default', () => {
 		expect(fading.at(-1)).toBeLessThan(0.1);
 	});
 
-	test('Enter opens it, focus moves inside, Escape closes it [ng-6]', async ({ page }) => {
+	test('Enter opens it, focus moves inside, Escape closes it [ng-6, old-pop-10, old-pop-11]', async ({ page }) => {
 		await page.locator('#edit-profile').focus();
 		await page.keyboard.press('Enter');
 		await expect(page.getByRole('dialog')).toBeVisible();

@@ -36,7 +36,7 @@ test.describe('navigation-menu-next', () => {
 		await gotoStory(page, 'navigation-menu-next--default');
 	});
 
-	test('is a navigation landmark with button triggers and no menu roles, and passes the accessibility check closed and open [nav-19]', async ({
+	test('is a navigation landmark with button triggers and no menu roles, and passes the accessibility check closed and open [nav-19, old-nav-22]', async ({
 		page,
 	}) => {
 		const nav = page.locator('#nav');
@@ -59,7 +59,7 @@ test.describe('navigation-menu-next', () => {
 		await checkA11y(page, undefined, a11yRules);
 	});
 
-	test('opens on click below its trigger, switches on a click on another trigger, and closes on a second click [nav-28, nav-36]', async ({
+	test('opens on click below its trigger, switches on a click on another trigger, and closes on a second click [nav-28, nav-36, old-nav-30]', async ({
 		page,
 	}) => {
 		await page.locator('#products').click();
@@ -126,7 +126,7 @@ test.describe('navigation-menu-next', () => {
 		await expect(page.locator('#analytics')).toBeVisible();
 	});
 
-	test('Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger [nav-69, nav-70]', async ({
+	test('Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger [nav-69, nav-70, old-nav-24, old-nav-25, old-nav-26]', async ({
 		page,
 	}) => {
 		await page.locator('#products').click();
