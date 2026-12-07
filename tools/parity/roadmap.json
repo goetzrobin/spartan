@@ -39,7 +39,7 @@
 		"primitive": "Navigation menu",
 		"state": "on the engine",
 		"inventory": "navigation-menu",
-		"notes": "No nested menus, no settable value and no popup size transition yet."
+		"notes": "No nested menus, no unmount action and no popup size transition yet."
 	},
 	{ "step": 8, "primitive": "Select", "state": "not started" },
 	{ "step": 8, "primitive": "Combobox", "state": "not started" },

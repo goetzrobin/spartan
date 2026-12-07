@@ -20,7 +20,7 @@ import type { ClassValue } from 'cn';
 	hostDirectives: [
 		{
 			directive: BrnNavigationMenu,
-			inputs: ['orientation', 'delay', 'closeDelay'],
+			inputs: ['orientation', 'delay', 'closeDelay', 'value', 'defaultValue'],
 			outputs: ['valueChange'],
 		},
 	],

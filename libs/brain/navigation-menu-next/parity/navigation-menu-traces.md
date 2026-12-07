@@ -7,7 +7,7 @@ Sources, each test listed once:
 
 The navigation menu (`libs/brain/navigation-menu-next`) is one popover of `libs/brain/popover-next` with a trigger per item. The popup is shared: it shows the content of the item whose trigger opened it.
 
-Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`.
+Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -24,7 +24,7 @@ Where the two libraries differ, and what was chosen:
 - Semantics. ng-primitives builds a menu: the list is `role="menubar"`, the trigger has `aria-haspopup="menu"`, the content is `role="menu"` and its items are `role="menuitem"`. Base UI builds a navigation landmark with plain buttons and links and no menu roles. The Base UI model is used: site navigation is not an application menu, and menu roles change how a screen reader reads the links.
 - Arrow keys in the list. ng-primitives wraps from the last trigger to the first by default; Base UI does not. Not wrapping is the default here, and `loopFocus` on the list turns it on.
 - Focus on open. Base UI leaves focus on the trigger when the keyboard opens the content. ng-primitives moves focus to the first item. The engine moves focus into the popup on a keyboard or pointer press, so the ng-primitives behaviour is the one here. Opening on hover never moves focus in either library, nor here.
-- Value. Both libraries let the consumer set the open item (`value`, `defaultValue`). Here the open item can only be read, through `valueChange`.
+- Value. Both libraries let the consumer set the open item. Here `value` and `defaultValue` are inputs of the root and `valueChange` reports the changes the user makes; a change of the `value` input is not reported back. `close()` and `unmount()` on the root are the Base UI `actionsRef` actions.
 
 Where we differ from both on purpose:
 
@@ -34,8 +34,8 @@ Where we differ from both on purpose:
 
 ## NavigationMenuArrow.test.tsx
 
-1. `nav-1` **throws a descriptive error when rendered outside <NavigationMenu.Positioner>** (browser; missing feature)
-   There is no positioner part: the popup is the positioned element, and the engine reports a popup outside its popover itself.
+1. `nav-1` **throws a descriptive error when rendered outside <NavigationMenu.Positioner>** (browser; covered)
+   features: "an arrow outside the popup throws an error that names both".
 
 ## NavigationMenuContent.test.tsx
 
@@ -95,8 +95,8 @@ Where we differ from both on purpose:
 
 1. `nav-17` **uses the layout viewport** (browser; gap)
    Missing: no test pins the popup against the layout viewport.
-2. `nav-18` **throws a descriptive error when rendered outside <NavigationMenu.Portal>** (browser; missing feature)
-   There is no positioner part: the popup is the positioned element, and the engine reports a popup outside its popover itself.
+2. `nav-18` **throws a descriptive error when rendered outside <NavigationMenu.Portal>** (browser; covered)
+   features: "a popup outside the portal throws an error that names both".
 
 ## NavigationMenuRoot.test.tsx
 
@@ -161,8 +161,8 @@ Where we differ from both on purpose:
 
 ### prop: defaultValue
 
-27. `nav-44` **should respect defaultValue** (browser; missing feature)
-    The open item is not an input: there is no `value` or `defaultValue`, only the `valueChange` output.
+27. `nav-44` **should respect defaultValue** (browser; covered)
+    features: "opens the item of defaultValue without moving focus or emitting valueChange".
 28. `nav-45` **disables popup and arrow transitions while a kept portal opens** (browser; missing feature)
     The open item is not an input: there is no `value` or `defaultValue`, only the `valueChange` output.
 
@@ -176,14 +176,14 @@ Where we differ from both on purpose:
     parity: "moving to another trigger with the keyboard does not emit, opening it emits once".
 32. `nav-49` **treats a falsy item value (%s) as a valid open value** (browser; covered)
     parity: "treats a falsy item value (%s) as a valid open value".
-33. `nav-50` **should be controlled by value prop** (browser; missing feature)
-    The open item is not an input: there is no `value` or `defaultValue`, only the `valueChange` output.
+33. `nav-50` **should be controlled by value prop** (browser; covered)
+    features: "opens, switches and closes with the value input, without emitting valueChange".
 34. `nav-51` **preserves popup size when controlled value closes externally** (browser; missing feature)
     The open item is not an input: there is no `value` or `defaultValue`, only the `valueChange` output.
 35. `nav-52` **preserves popup size when controlled value closes externally with keepMounted portal** (browser; missing feature)
     The open item is not an input: there is no `value` or `defaultValue`, only the `valueChange` output.
-36. `nav-53` **clears activation direction when controlled value closes externally after switching triggers** (browser; missing feature)
-    The open item is not an input: there is no `value` or `defaultValue`, only the `valueChange` output.
+36. `nav-53` **clears activation direction when controlled value closes externally after switching triggers** (browser; covered)
+    features: "clears the activation direction when the value input closes it after a switch".
 
 ### prop: delay
 
@@ -209,21 +209,21 @@ Where we differ from both on purpose:
 ### prop: actionsRef
 
 43. `nav-60` **automatically unmounts with an actions ref and completes closing once** (browser; missing feature)
-    No actions object: there is no imperative `close` or `unmount`.
+    The root has `close()`, but no `unmount()`: the popover engine has no public unmount action yet (engine change needed in popover-next).
 44. `nav-61` **keeps the popup mounted until the unmount action completes closing** (browser; missing feature)
-    No actions object: there is no imperative `close` or `unmount`.
-45. `nav-62` **closes through the `close` action so `onValueChange` can opt out** (browser; missing feature)
-    No actions object: there is no imperative `close` or `unmount`.
+    The root has `close()`, but no `unmount()` and no way to keep the popup mounted after a close (`preventUnmountOnClose`): the popover engine has neither as a public action yet (engine change needed in popover-next).
+45. `nav-62` **closes through the `close` action so `onValueChange` can opt out** (browser; covered)
+    features: "close() closes with the reason imperative-action and emits valueChange null".
 46. `nav-63` **keeps the opt-out when the `close` action is called again while closed** (browser; missing feature)
-    No actions object: there is no imperative `close` or `unmount`.
+    The root has `close()`, but no `unmount()` and no way to keep the popup mounted after a close (`preventUnmountOnClose`): the popover engine has neither as a public action yet (engine change needed in popover-next).
 47. `nav-64` **keeps the opt-out when focus leaves the trigger during a manual exit** (browser; missing feature)
-    No actions object: there is no imperative `close` or `unmount`.
+    The root has `close()`, but no `unmount()` and no way to keep the popup mounted after a close (`preventUnmountOnClose`): the popover engine has neither as a public action yet (engine change needed in popover-next).
 48. `nav-65` **ignores `unmount` while the popup is open** (browser; missing feature)
-    No actions object: there is no imperative `close` or `unmount`.
+    The root has `close()`, but no `unmount()`: the popover engine has no public unmount action yet (engine change needed in popover-next).
 49. `nav-66` **still unmounts on a later close after `unmount` was called while open** (browser; missing feature)
-    No actions object: there is no imperative `close` or `unmount`.
+    The root has `close()`, but no `unmount()`: the popover engine has no public unmount action yet (engine change needed in popover-next).
 50. `nav-67` **unmounts immediately when called while the popup is closing** (browser; missing feature)
-    No actions object: there is no imperative `close` or `unmount`.
+    The root has `close()`, but no `unmount()` and no way to keep the popup mounted after a close (`preventUnmountOnClose`): the popover engine has neither as a public action yet (engine change needed in popover-next).
 
 ### prop: side
 
@@ -352,8 +352,8 @@ Where we differ from both on purpose:
    brain: "a disabled trigger does not open on click, hover or the keyboard".
 2. `nav-122` **opens a vertical menu with the mirrored arrow key in RTL mode** (browser; covered)
    brain: "in a vertical right-to-left menu ArrowLeft opens".
-3. `nav-123` **keeps focus on the trigger when opened with %s** (browser; missing feature)
-   On purpose: the engine moves focus into the popup when the keyboard or a press opens it, as ng-primitives does. Base UI leaves focus on the trigger.
+3. `nav-123` **keeps focus on the trigger when opened with %s** (browser; not applicable)
+   Not offered on purpose: the two libraries differ here, and the ng-primitives behaviour was chosen. A keyboard or pointer press moves focus into the popup (ngnav-16 to ngnav-19); Base UI leaves it on the trigger.
 4. `nav-124` **handles focus and positioner height** (browser; missing feature)
    The popup takes the size of its content. There are no popup or positioner size variables and no size transition.
 5. `nav-125` **handles positioner width correctly** (browser; missing feature)
@@ -375,22 +375,22 @@ Where we differ from both on purpose:
 
 ### Basic Rendering & ARIA Attributes
 
-1. `ngnav-1` **should render navigation menu with role="navigation"** (browser; missing feature)
-   The root sets no role: put `brnNavigationMenu` on a `nav` element. On purpose: this is the Base UI model, a navigation landmark with plain buttons and links, not a menu.
+1. `ngnav-1` **should render navigation menu with role="navigation"** (browser; covered)
+   features: "a root that is not a nav element gets the navigation role".
 2. `ngnav-2` **should have data-orientation attribute on root menu** (browser; covered)
    brain: "puts data-orientation on the root and the list and follows the input".
-3. `ngnav-3` **should render list with role="menubar" and aria-orientation** (browser; missing feature)
-   On purpose: this is the Base UI model, a navigation landmark with plain buttons and links, not a menu.
-4. `ngnav-4` **should update list aria-orientation when menu orientation changes** (browser; missing feature)
-   On purpose: this is the Base UI model, a navigation landmark with plain buttons and links, not a menu.
-5. `ngnav-5` **should render trigger with proper ARIA attributes** (browser; missing feature)
-   `aria-expanded` and `aria-controls` are covered by ngnav-6 and ngnav-38. The trigger has no `aria-haspopup="menu"`. On purpose: this is the Base UI model, a navigation landmark with plain buttons and links, not a menu.
+3. `ngnav-3` **should render list with role="menubar" and aria-orientation** (browser; not applicable)
+   Not offered on purpose: this is the Base UI model, a navigation landmark with plain buttons and links. Menu roles change how a screen reader reads the links, and site navigation is not an application menu.
+4. `ngnav-4` **should update list aria-orientation when menu orientation changes** (browser; not applicable)
+   Not offered on purpose: this is the Base UI model, a navigation landmark with plain buttons and links. Menu roles change how a screen reader reads the links, and site navigation is not an application menu.
+5. `ngnav-5` **should render trigger with proper ARIA attributes** (browser; not applicable)
+   The trigger has `aria-expanded` and `aria-controls` (ngnav-6, ngnav-38), but no `aria-haspopup="menu"`. Not offered on purpose: this is the Base UI model, a navigation landmark with plain buttons and links. Menu roles change how a screen reader reads the links, and site navigation is not an application menu.
 6. `ngnav-6` **should update trigger aria-expanded when open** (browser; covered)
    brain: "the trigger says whether its content is open and names the popup it controls".
 7. `ngnav-7` **should render link with aria-current when active** (browser; covered)
    brain: "an active link has aria-current="page" and data-active, another link has neither".
-8. `ngnav-8` **should render link with aria-disabled when disabled** (browser; missing feature)
-   A link or content item cannot be disabled.
+8. `ngnav-8` **should render link with aria-disabled when disabled** (browser; covered)
+   features: "is marked disabled and its click is cancelled".
 
 ### Trigger Interactions
 
@@ -444,10 +444,10 @@ Where we differ from both on purpose:
 
 27. `ngnav-27` **should have data-active when active** (browser; covered)
     brain: "an active link has aria-current="page" and data-active, another link has neither".
-28. `ngnav-28` **should have data-disabled when disabled** (browser; missing feature)
-    A link or content item cannot be disabled.
-29. `ngnav-29` **should prevent click when disabled** (browser; missing feature)
-    A link or content item cannot be disabled.
+28. `ngnav-28` **should have data-disabled when disabled** (browser; covered)
+    features: "is marked disabled and its click is cancelled".
+29. `ngnav-29` **should prevent click when disabled** (browser; covered)
+    features: "is marked disabled and its click is cancelled".
 30. `ngnav-30` **should not prevent click when enabled** (browser; covered)
     parity: "a click on a link is not cancelled".
 
@@ -462,17 +462,17 @@ Where we differ from both on purpose:
 
 ### Configuration
 
-34. `ngnav-34` **should use default config values** (browser; missing feature)
-    No navigation menu config provider: the delays are inputs of the root.
-35. `ngnav-35` **should allow custom config via provideNavigationMenuConfig** (browser; missing feature)
-    No navigation menu config provider: the delays are inputs of the root.
+34. `ngnav-34` **should use default config values** (browser; covered)
+    features: "defaults to a horizontal menu with 50ms delays".
+35. `ngnav-35` **should allow custom config via provideNavigationMenuConfig** (browser; covered)
+    features: "takes its orientation and delays from provideBrnNavigationMenuConfig".
 
 ### Content Panel
 
-36. `ngnav-36` **should have role="menu" on content** (browser; missing feature)
-    On purpose: this is the Base UI model, a navigation landmark with plain buttons and links, not a menu.
-37. `ngnav-37` **should have aria-labelledby pointing to trigger** (browser; missing feature)
-    The popup is shared by all items and is not labelled by the open trigger.
+36. `ngnav-36` **should have role="menu" on content** (browser; not applicable)
+    Not offered on purpose: this is the Base UI model, a navigation landmark with plain buttons and links. Menu roles change how a screen reader reads the links, and site navigation is not an application menu.
+37. `ngnav-37` **should have aria-labelledby pointing to trigger** (browser; covered)
+    features: "is labelled by the trigger of the open item".
 38. `ngnav-38` **should update trigger aria-controls with content id** (browser; covered)
     brain: "the trigger says whether its content is open and names the popup it controls".
 39. `ngnav-39` **should have data-open attribute on content** (browser; covered)
@@ -480,10 +480,10 @@ Where we differ from both on purpose:
 
 ### Content Item
 
-40. `ngnav-40` **should have role="menuitem" on content items** (browser; missing feature)
-    On purpose: this is the Base UI model, a navigation landmark with plain buttons and links, not a menu.
-41. `ngnav-41` **should have data-disabled when item is disabled** (browser; missing feature)
-    A link or content item cannot be disabled.
+40. `ngnav-40` **should have role="menuitem" on content items** (browser; not applicable)
+    Not offered on purpose: this is the Base UI model, a navigation landmark with plain buttons and links. Menu roles change how a screen reader reads the links, and site navigation is not an application menu.
+41. `ngnav-41` **should have data-disabled when item is disabled** (browser; covered)
+    features: "a disabled link in the content is marked, its click is cancelled and the arrow keys skip a disabled link".
 
 ### Focus Management
 
@@ -504,8 +504,8 @@ Where we differ from both on purpose:
 
 ### Initial Value
 
-46. `ngnav-46` **should respect initial value by setting it programmatically** (browser; missing feature)
-    The open item is not an input: there is no `value` or `defaultValue`, only the `valueChange` output.
+46. `ngnav-46` **should respect initial value by setting it programmatically** (browser; covered)
+    features: "opens, switches and closes with the value input, without emitting valueChange".
 
 47. `ngnav-47` **should use wrap configuration from list** (browser; covered)
     brain: "wraps when the list has loopFocus".
@@ -513,8 +513,8 @@ Where we differ from both on purpose:
     brain: "the popup is a group with data-open, and the icon of the open item carries data-popup-open".
 49. `ngnav-49` **should update content orientation when changed** (browser; covered)
     parity: "follows a change of orientation while open".
-50. `ngnav-50` **should set data-instant attribute when switching within cooldown period** (browser; missing feature)
-    No `data-instant` attribute on a quick switch.
+50. `ngnav-50` **should set data-instant attribute when switching within cooldown period** (browser; covered)
+    features: "carries data-instant when another trigger takes over the open popup".
 51. `ngnav-51` **should expose container on the injected state so it can be set programmatically** (browser; missing feature)
     The popup is rendered through the portal of the engine; a trigger cannot name its own container.
 52. `ngnav-52` **should render content into updated container when [ngpNavigationMenuTriggerContainer] changes between opens** (browser; missing feature)

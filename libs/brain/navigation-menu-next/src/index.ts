@@ -16,6 +16,11 @@ export {
 	type BrnNavigationMenuItemRef,
 	type BrnNavigationMenuOrientation,
 } from './lib/brn-navigation-menu';
+export {
+	BRN_NAVIGATION_MENU_DEFAULTS,
+	provideBrnNavigationMenuConfig,
+	type BrnNavigationMenuConfig,
+} from './lib/brn-navigation-menu-config';
 export { BrnNavigationMenuContent, BrnNavigationMenuIcon, BrnNavigationMenuItem } from './lib/brn-navigation-menu-item';
 export { BrnNavigationMenuList, type BrnNavigationMenuStop } from './lib/brn-navigation-menu-list';
 export {

@@ -10,7 +10,12 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { BrnPopoverArrow, BrnPopoverContent, BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import {
+	BrnPopoverArrow,
+	BrnPopoverContent,
+	BrnPopoverPortal,
+	brnPopoverInstant,
+} from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuList } from './brn-navigation-menu-list';
 
@@ -30,10 +35,17 @@ export class BrnNavigationMenuPortal {}
 		'[attr.role]': '"group"',
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
+		'[attr.data-instant]': '_instant()',
 	},
 })
 export class BrnNavigationMenuPopup {
 	protected readonly _menu = inject(BrnNavigationMenu);
+	protected readonly _portal = brnNavigationMenuParent(
+		inject(BrnPopoverPortal, { optional: true }),
+		'brnNavigationMenuPopup',
+		'*brnNavigationMenuPortal',
+	);
+	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state()));
 }
 
 @Component({
@@ -58,7 +70,13 @@ export class BrnNavigationMenuViewport {
 	exportAs: 'brnNavigationMenuArrow',
 	hostDirectives: [BrnPopoverArrow],
 })
-export class BrnNavigationMenuArrow {}
+export class BrnNavigationMenuArrow {
+	protected readonly _popup = brnNavigationMenuParent(
+		inject(BrnNavigationMenuPopup, { optional: true }),
+		'brnNavigationMenuArrow',
+		'brnNavigationMenuPopup',
+	);
+}
 
 @Directive({
 	selector: '[brnNavigationMenuLink]',
@@ -66,12 +84,15 @@ export class BrnNavigationMenuArrow {}
 	host: {
 		'[attr.aria-current]': 'active() ? "page" : null',
 		'[attr.data-active]': 'active() ? "true" : null',
-		'(click)': 'onClick()',
+		'[attr.aria-disabled]': 'disabled() ? "true" : null',
+		'[attr.data-disabled]': 'disabled() ? "" : null',
+		'(click)': 'onClick($event)',
 	},
 })
 export class BrnNavigationMenuLink {
 	public readonly active = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly closeOnClick = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _menu = brnNavigationMenuParent(
 		inject(BrnNavigationMenu, { optional: true }),
@@ -83,10 +104,14 @@ export class BrnNavigationMenuLink {
 		const list = inject(BrnNavigationMenuList, { optional: true });
 		if (list === null) return;
 		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-		inject(DestroyRef).onDestroy(list.register({ element, disabled: () => false }));
+		inject(DestroyRef).onDestroy(list.register({ element, disabled: () => this.disabled() }));
 	}
 
-	protected onClick(): void {
+	protected onClick(event: MouseEvent): void {
+		if (this.disabled()) {
+			event.preventDefault();
+			return;
+		}
 		if (this.closeOnClick()) this._menu.popover.send({ type: 'close-press' });
 	}
 }
