@@ -29,6 +29,7 @@ import {
 	brnPositivePixels,
 	brnSideInput,
 } from './brn-popover-inputs';
+import { brnPopoverTransition, injectBrnPopoverObserver } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
@@ -99,6 +100,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private readonly _injector = inject(Injector);
 	private readonly _zone = inject(NgZone);
 	private readonly _config = injectBrnPopoverConfig();
+	private readonly _observer = injectBrnPopoverObserver();
 	private readonly _layers = signal<readonly BrnPopoverLayer[]>([]);
 	private readonly _handle = signal(new BrnPopoverHandle());
 	public readonly owner = this._handle.asReadonly();
@@ -242,6 +244,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		const step = brnStepTaken(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()));
 		if (step === null) return;
 		this._state.set(step.state);
+		this._observer?.(brnPopoverTransition(this.element, event, before, step));
 		this._runner.run(step.commands);
 		if (step.request !== null) this.openChange.emit(step.request.open);
 		brnWatchAnimations(this._animationHost, before, step.state);
