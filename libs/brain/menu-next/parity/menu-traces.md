@@ -2880,8 +2880,8 @@ Base UI, React itself:
    helm: "opens below the trigger, aligned to its start with a 4px gap, with the slots and classes on every part".
 2. `old-menu-2` **derives a horizontal data-side from the trigger side** (browser; covered)
    arrow: "opens a menu to the right on its first item on Right Arrow".
-3. `old-menu-3` **repositions a reused overlay when side changes between opens** (browser; gap)
-   Missing: every -next test sets the side before the first opening. A test would open the menu, close it, set `side` to top, open it again and check `data-side="top"` and the place above the trigger.
+3. `old-menu-3` **repositions a reused overlay when side changes between opens** (browser; covered)
+   brain: "places the kept menu on the new side when the side changes between openings" (a kept-mounted menu opened below, closed, set to `side="top"` and opened above its trigger; the styled dropdown menu has no `side` input, so the test is on `brnMenu`).
 
 ### apps/ui-e2e/src/menu/dropdown-menu-data-side.spec.ts
 
@@ -2895,11 +2895,11 @@ Base UI, React itself:
 
 ### apps/ui-e2e/src/menu/dropdown-menu.spec.ts
 
-1. `old-menu-6` **click on open button should open, menu item GitHub that has [disabled]="false" should not be disabled. Support that has [disabled]="true" should be disabled** (browser; gap; the disabled half is the change in dropdown-menu-1x:item-disabled; missing: a -next test that an item bound to [disabled]="false" has neither disabled nor aria-disabled)
-   Intended change: a disabled item that is a native button gets `aria-disabled="true"` and stays focusable, where 1.x set the native `disabled` attribute (brain: "can highlight a disabled item that is a native button"). Missing: no -next test checks that an item bound to `[disabled]="false"` has neither `disabled` nor `aria-disabled`.
+1. `old-menu-6` **click on open button should open, menu item GitHub that has [disabled]="false" should not be disabled. Support that has [disabled]="true" should be disabled** (browser; breaking dropdown-menu-1x:item-disabled)
+   Intended change: a disabled item that is a native button gets `aria-disabled="true"` and stays focusable, where 1.x set the native `disabled` attribute (brain: "can highlight a disabled item that is a native button"). The rest, helm: "leaves an item bound to [disabled]="false" enabled, and marks one bound to true with aria-disabled".
 2. `old-menu-7` **click on open button should open, hover over sub menu should open submenu, and click on open button again should close** (browser; covered)
    e2e: "a submenu opens on hover beside its trigger, stays open on the way to it and closes with the whole menu on an item click". composition: "closes the whole chain when the root trigger is clicked again".
 3. `old-menu-8` **hovering from an open submenu to a sibling item closes only the submenu, not the dropdown** (browser; covered)
    e2e: "a sibling item closes the submenu when the pointer moves onto it".
-4. `old-menu-9` **opening a submenu with the keyboard then moving the mouse keeps the dropdown open** (browser; gap)
-   Missing: the -next sibling hover tests open the submenu by hover. A test would open the submenu with ArrowRight, focus in it, then move the pointer onto a sibling item of the root and check that only the submenu closes (issue #1333).
+4. `old-menu-9` **opening a submenu with the keyboard then moving the mouse keeps the dropdown open** (browser; covered)
+   e2e: "a submenu opened with ArrowRight closes, and the menu stays open, when the pointer moves onto a sibling item" (issue #1333).

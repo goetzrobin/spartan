@@ -23,6 +23,7 @@ function injectHoverCard(part: string): BrnPopover {
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
+		'[style.position]': '"fixed"',
 		'[attr.data-instant]': '_instant()',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
