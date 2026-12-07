@@ -29,6 +29,7 @@ export interface BrnMenuOptions {
 	loopFocus(): boolean;
 	orientation(): BrnMenuOrientation;
 	highlightItemOnHover(): boolean;
+	disabled(): boolean;
 }
 
 interface BrnMenuGrace {
@@ -61,6 +62,7 @@ export class BrnMenuState {
 		loopFocus: () => true,
 		orientation: () => 'vertical',
 		highlightItemOnHover: () => true,
+		disabled: () => false,
 	};
 
 	public closeDelay: () => number = () => 0;
@@ -73,6 +75,10 @@ export class BrnMenuState {
 
 	public orientation(): BrnMenuOrientation {
 		return this._options.orientation();
+	}
+
+	public disabled(): boolean {
+		return this._options.disabled();
 	}
 
 	public loopFocus(): boolean {

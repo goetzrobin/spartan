@@ -157,8 +157,8 @@ Where we differ from Base UI on purpose:
 
 43. `mb-43` **keeps the menubar reachable when the first trigger is disabled** (browser; covered)
     brain: "skips a disabled first trigger and keeps the bar reachable with Tab".
-44. `mb-44` **disables menu items while the menubar is disabled** (browser; missing feature)
-    A disabled bar disables its triggers. The items of a menu that is held open with `open` stay enabled.
+44. `mb-44` **disables menu items while the menubar is disabled** (browser; covered)
+    brn-menubar-disabled.spec.ts: "disables the items of a menu held open while the bar is disabled". The menu state gets a `disabled` option; the bar passes its own, and a submenu asks its parent menu.
 
 ### filterable menubar menus
 

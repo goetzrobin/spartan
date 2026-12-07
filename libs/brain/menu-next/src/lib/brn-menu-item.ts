@@ -50,7 +50,7 @@ export class BrnMenuItem implements OnDestroy {
 	public closesByDefault = true;
 	public submenu: BrnSubmenuControl | null = null;
 
-	public readonly isDisabled = computed(() => this.disabled() || this.groupDisabled()());
+	public readonly isDisabled = computed(() => this.disabled() || this.groupDisabled()() || this.menu.disabled());
 	public readonly ref: BrnMenuItemRef = {
 		element: this.element,
 		disabled: () => this.isDisabled(),
