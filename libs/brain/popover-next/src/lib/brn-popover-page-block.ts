@@ -5,8 +5,6 @@ import { brnLockPageScroll, brnMakeInert, brnRestoreInert, brnUnlockPageScroll }
 import { BRN_POPOVER_SURFACE } from './brn-popover-positioning';
 import type { BrnPopoverInput } from './model/brn-popover-model';
 
-const FULL_WIDTH_TOLERANCE = 20;
-
 function topLevel(element: Element, body: HTMLElement): Element {
 	let own = element;
 	while (own.parentElement !== null && own.parentElement !== body) own = own.parentElement;
@@ -123,9 +121,7 @@ export class BrnPageBlock {
 	private _lockWhenCovering(): void {
 		const content = this._content();
 		if (!this._lockWanted || content === null) return;
-		if (content.getBoundingClientRect().width >= this._document.documentElement.clientWidth - FULL_WIDTH_TOLERANCE) {
-			this._lock();
-		}
+		if (content.getBoundingClientRect().width >= this._document.documentElement.clientWidth) this._lock();
 	}
 
 	private _placeBackdrop(backdrop: HTMLElement, cutout: HTMLElement | null): void {

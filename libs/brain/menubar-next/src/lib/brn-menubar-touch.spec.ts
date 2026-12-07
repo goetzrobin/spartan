@@ -34,7 +34,7 @@ const MENU = 'display: block; background: white; border: 1px solid black';
 })
 class Host {
 	public readonly keepMounted = signal(false);
-	public readonly fileWidth = signal('calc(100vw - 10px)');
+	public readonly fileWidth = signal('100vw');
 }
 
 @Component({

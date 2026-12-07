@@ -104,7 +104,7 @@ Where we differ from Base UI on purpose:
 ### when using $name › scroll locking
 
 26. `mb-26` **applies scroll lock when a touch-opened submenu $name covers the viewport width** (browser; covered)
-    brn-menubar-touch.spec.ts: "locks page scroll when a touch-opened menu $name covers the viewport width". The lock is the popover's; like Base UI it counts a menu up to 20px narrower than the page as covering it.
+    brn-menubar-touch.spec.ts: "locks page scroll when a touch-opened menu $name covers the viewport width". The lock is the popover's. Base UI also counts a menu up to 20px narrower than the page as covering it; spartan locks only from the full width, because moving that rule needs the scroll-lock decision in the popover model.
 27. `mb-27` **does not apply scroll lock when a touch-opened submenu is narrower than the viewport** (browser; covered)
     brn-menubar-touch.spec.ts: "does not lock page scroll when a touch-opened menu is narrower than the viewport".
 28. `mb-28` **updates scroll lock when handing off between top-level touch-opened menus** (browser; covered)
