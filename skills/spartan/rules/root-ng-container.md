@@ -55,13 +55,20 @@ Fix these in every project, whether or not you move anything onto `ng-container`
 - A bare ref read the component; it now reads the element. Write `#d="hlmDialog"`
   (`hlmAlertDialog`, `hlmSheet`, `hlmDrawer`). The `Helm dialog roots 2.0` health check and
   `migrate-root-ng-container` both do this.
-- An empty `<hlm-dialog-overlay />` written inside the root is redundant: both tools remove it. One
-  with a `class` still sets the backdrop class; it renders an empty element, so on an
-  `ng-container` it counts as a child.
+- An empty `<hlm-dialog-overlay />` written inside the root is redundant: both tools remove it.
+- Changed precedence: an overlay with a `class` written inside the root now sets the backdrop class,
+  over the root's own overlay. In 1.x the root's internal overlay won and such a class was ignored.
+  Brain decides it by where the overlay sits (on the root or inside it), not by creation order. It
+  still renders an empty element, so on an `ng-container` it counts as a child.
+- `id`, `role` and `aria-*` written on the root are inputs of the dialog and still reach the dialog
+  panel. As attributes they also appeared on the `<hlm-dialog>` element; on an `ng-container` they
+  do not, so CSS or tests that read them from a wrapper element find nothing.
 - `TestBed.createComponent(HlmDialog)` and other code that treats the root as a component must
   host it in a template.
 - On an `ng-container` these roots need brain 2: older `BrnDialog` injects `ViewContainerRef` on
-  creation and server-side hydration fails with `NG0500`.
+  the root and server-side hydration fails with `NG0500`. Brain 2 opens the dialog in the view
+  container of its content template instead. `migrate-root-ng-container` reads `@spartan-ng/brain`
+  from `package.json` and leaves these roots as elements below 2.0 (it still names their refs).
 - `dir` on the root (`<hlm-dialog dir="rtl">`, `[dir]`) set the direction for the dialog. On an
   `ng-container` it has no element to sit on (CDK `Dir` would even throw); keep the element form or
   move `dir` to an element you own around the root.

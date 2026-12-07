@@ -178,11 +178,26 @@ export const routeMeta: RouteMeta = {
 					<strong>Overlay:</strong>
 					the root applies the overlay class itself and no longer renders an
 					<code class="${hlmCode}">&lt;hlm-dialog-overlay&gt;</code>
-					element inside it. An empty overlay you wrote inside the root is redundant and the health check removes it;
-					one with a
+					element inside it. An empty overlay you wrote inside the root is redundant and the health check removes it.
+					Selectors and tests that looked for the overlay element inside the root find nothing.
+				</li>
+				<li>
+					<strong>Overlay class precedence:</strong>
+					an overlay with a
 					<code class="${hlmCode}">class</code>
-					still sets the backdrop class. Selectors and tests that looked for the overlay element inside the root find
-					nothing.
+					that you wrote inside the root now sets the backdrop class, over the root's own overlay. In 1.x the root's
+					internal overlay won and that class was ignored.
+				</li>
+				<li>
+					<strong>Attributes on the root:</strong>
+					<code class="${hlmCode}">id</code>
+					and
+					<code class="${hlmCode}">role</code>
+					and the
+					<code class="${hlmCode}">aria-*</code>
+					inputs still reach the dialog panel, but on an
+					<code class="${hlmCode}">ng-container</code>
+					they no longer appear on a wrapper element.
 				</li>
 				<li>
 					<strong>Components:</strong>
