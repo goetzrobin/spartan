@@ -10,6 +10,7 @@ import type {
 } from './brn-popover-model';
 import {
 	anchorTrigger,
+	brnAsked,
 	leaveModeCommands,
 	ownerTrigger,
 	pinCommands,
@@ -26,7 +27,7 @@ export function brnProgramMove(state: OpenState, trigger: BrnTriggerId, context:
 	const current = ownerTrigger(state.owner);
 	if (trigger === current) return unchanged(state);
 	const request: BrnPopoverChange = { open: true, reason: 'imperative-action', trigger };
-	if (context.controlled) return { state, commands: [], request };
+	if (context.controlled) return { state, commands: [], ...brnAsked(request) };
 	const owner = programOwner(trigger, current);
 	const reposition: BrnPopoverCommand = { type: 'start-positioning', anchor: trigger };
 	switch (state.mode.kind) {
@@ -34,14 +35,14 @@ export function brnProgramMove(state: OpenState, trigger: BrnTriggerId, context:
 			return {
 				state: { ...state, owner, switchedFrom: current, mode: pinned('program') },
 				commands: [reposition, ...pinCommands(state.modality, owner, null)],
-				request,
+				...brnAsked(request),
 			};
 		}
 		case 'pinned': {
 			return {
 				state: { ...state, owner, switchedFrom: current, mode: pinned('program') },
 				commands: [reposition],
-				request,
+				...brnAsked(request),
 			};
 		}
 	}
@@ -82,40 +83,48 @@ export function brnClosePartsChanged(state: OpenState, context: BrnPopoverContex
 	}
 }
 
-function forgetPendingOf(state: OpenState, trigger: BrnTriggerId): OpenState {
+interface Forgotten {
+	readonly state: OpenState;
+	readonly commands: readonly BrnPopoverCommand[];
+}
+
+function forgetPendingOf(state: OpenState, trigger: BrnTriggerId): Forgotten {
 	const mode = state.mode;
 	switch (mode.kind) {
 		case 'hovering': {
-			return state;
+			return { state, commands: [] };
 		}
 		case 'pinned': {
-			return mode.pendingOpen?.trigger === trigger ? { ...state, mode: { ...mode, pendingOpen: null } } : state;
+			if (mode.pendingOpen?.trigger !== trigger) return { state, commands: [] };
+			return {
+				state: { ...state, mode: { ...mode, pendingOpen: null } },
+				commands: [{ type: 'cancel-timer', timer: 'hover-open' }],
+			};
 		}
 	}
 }
 
 function closeAfterForgetting(
-	state: OpenState,
-	settled: OpenState,
+	forgotten: Forgotten,
 	reason: 'disabled' | 'none',
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	const step = requestDismiss(settled, reason, context);
-	if (settled === state) return step;
-	return { ...step, commands: [{ type: 'cancel-timer', timer: 'hover-open' }, ...step.commands] };
+	const step = requestDismiss(forgotten.state, reason, context);
+	return { ...step, commands: [...forgotten.commands, ...step.commands] };
 }
 
 export function brnTriggerRemoved(state: OpenState, trigger: BrnTriggerId, context: BrnPopoverContext): BrnPopoverStep {
-	const settled = forgetPendingOf(state, trigger);
-	const commands: BrnPopoverCommand[] = settled === state ? [] : [{ type: 'cancel-timer', timer: 'hover-open' }];
-	if (ownerTrigger(state.owner) !== trigger) return { state: settled, commands, request: null };
-	const detached: OpenState = { ...settled, owner: programOwner(null, null, trigger) };
+	const forgotten = forgetPendingOf(state, trigger);
+	if (ownerTrigger(state.owner) !== trigger) return { ...forgotten, request: null };
+	const detached: OpenState = { ...forgotten.state, owner: programOwner(null, null, trigger) };
 	switch (context.ownerRemoved) {
 		case 'detach': {
-			return { state: detached, commands, request: null };
+			return { state: detached, commands: forgotten.commands, request: null };
 		}
 		case 'close': {
-			return { ...closeAfterForgetting(state, settled, 'none', context), refused: detached };
+			const step = closeAfterForgetting(forgotten, 'none', context);
+			if (step.request === null) return step;
+			return { ...step, refused: { kind: 'step', state: detached, commands: forgotten.commands } };
 		}
 	}
 }
@@ -125,8 +134,7 @@ export function brnTriggerDisabled(
 	trigger: BrnTriggerId,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	const settled = forgetPendingOf(state, trigger);
-	if (ownerTrigger(state.owner) === trigger) return closeAfterForgetting(state, settled, 'disabled', context);
-	if (settled === state) return unchanged(state);
-	return { state: settled, commands: [{ type: 'cancel-timer', timer: 'hover-open' }], request: null };
+	const forgotten = forgetPendingOf(state, trigger);
+	if (ownerTrigger(state.owner) === trigger) return closeAfterForgetting(forgotten, 'disabled', context);
+	return { ...forgotten, request: null };
 }

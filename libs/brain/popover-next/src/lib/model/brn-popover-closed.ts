@@ -10,7 +10,7 @@ import type {
 	BrnPopoverStep,
 } from './brn-popover-model';
 import {
-	type BrnStateEvent,
+	brnAsked,
 	brnHoverOwner,
 	brnHoverReason,
 	brnPressOf,
@@ -21,6 +21,7 @@ import {
 	ownerTrigger,
 	programOwner,
 	unchanged,
+	type BrnStateEvent,
 } from './brn-popover-steps';
 
 type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
@@ -33,7 +34,11 @@ function openFromClosed(
 	request: BrnPopoverChange | null,
 ): BrnPopoverStep {
 	const opened = openState(owner, true, context);
-	return { state: opened, commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view'), request };
+	return {
+		state: opened,
+		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view'),
+		...brnAsked(request),
+	};
 }
 
 function requestOpen(
@@ -44,7 +49,7 @@ function requestOpen(
 ): BrnPopoverStep {
 	const request: BrnPopoverChange = { open: true, reason, trigger: ownerTrigger(owner) };
 	if (context.controlled) {
-		return { state: { ...state, openRequested: owner }, commands: [], request };
+		return { state: { ...state, openRequested: owner }, commands: [], ...brnAsked(request) };
 	}
 	return openFromClosed(state, owner, context, request);
 }

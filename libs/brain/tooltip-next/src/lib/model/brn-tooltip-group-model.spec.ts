@@ -1,9 +1,9 @@
+import type { BrnPopoverOpenedBy } from '@spartan-ng/brain/popover-next';
 import {
 	type BrnTooltipGroupContext,
 	type BrnTooltipGroupEvent,
 	type BrnTooltipGroupState,
 	type BrnTooltipGroupStep,
-	type BrnTooltipOpenedBy,
 	brnTooltipGroupCold,
 	brnTooltipGroupWarm,
 	nextBrnTooltipGroupState,
@@ -14,7 +14,7 @@ type Member = 'a' | 'b' | 'c';
 const windowed: BrnTooltipGroupContext = { timeout: 400 };
 const instant: BrnTooltipGroupContext = { timeout: 0 };
 
-const opened = (member: Member, by: BrnTooltipOpenedBy = 'hover'): BrnTooltipGroupEvent<Member> => ({
+const opened = (member: Member, by: BrnPopoverOpenedBy = 'hover'): BrnTooltipGroupEvent<Member> => ({
 	type: 'member-opened',
 	member,
 	by,

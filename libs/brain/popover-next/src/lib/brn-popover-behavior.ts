@@ -5,6 +5,7 @@ import type {
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
+	BrnPopoverStep,
 } from './model/brn-popover-model';
 
 export type BrnPopoverAnnouncement = Extract<
@@ -19,6 +20,7 @@ export interface BrnPopoverBehavior {
 	hoverReleasesProgramPin(): boolean;
 	opensByDefault(): boolean;
 	ownerRemoved(): BrnOwnerRemoved;
+	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
 	role(): 'dialog' | 'alertdialog';
@@ -55,6 +57,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.ownerRemoved?.() ?? 'detach';
 	}
 
+	public announces(): boolean {
+		return this._source.announces?.() ?? false;
+	}
+
 	public announced(announcement: BrnPopoverAnnouncement): void {
 		this._source.announced?.(announcement);
 	}
@@ -78,7 +84,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	> {
 		return {
 			ownerRemoved: this.ownerRemoved(),
-			announces: this._source.announced !== undefined,
+			announces: this.announces(),
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),
 			closeOnFocusOut: this.closeOnFocusOut(),
@@ -100,11 +106,7 @@ export function brnCheckPopoverInputs(
 	}
 }
 
-export function brnRequestAllowed(
-	details: OutputEmitterRef<BrnPopoverChangeDetails>,
-	request: BrnPopoverChange | null,
-): boolean {
-	if (request === null) return true;
+function brnRequestAllowed(details: OutputEmitterRef<BrnPopoverChangeDetails>, request: BrnPopoverChange): boolean {
 	let cancelled = false;
 	details.emit({
 		...request,
@@ -113,4 +115,19 @@ export function brnRequestAllowed(
 		},
 	});
 	return !cancelled;
+}
+
+export function brnStepTaken(
+	details: OutputEmitterRef<BrnPopoverChangeDetails>,
+	step: BrnPopoverStep,
+): Pick<BrnPopoverStep, 'state' | 'commands' | 'request'> | null {
+	if (step.request === null || brnRequestAllowed(details, step.request)) return step;
+	switch (step.refused.kind) {
+		case 'unchanged': {
+			return null;
+		}
+		case 'step': {
+			return { state: step.refused.state, commands: step.refused.commands, request: null };
+		}
+	}
 }

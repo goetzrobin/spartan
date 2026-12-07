@@ -14,24 +14,10 @@ import {
 import { BrnPopover } from './brn-popover';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverIds } from './brn-popover-ids';
-import { brnMilliseconds } from './brn-popover-inputs';
+import { brnMilliseconds, brnPressInput } from './brn-popover-inputs';
 import { brnPopoverFamilyMessage } from './brn-popover-parent';
 import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
 import { type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
-
-function pointerInput(event: PointerEvent): BrnPressInput {
-	switch (event.pointerType) {
-		case 'touch': {
-			return 'touch';
-		}
-		case 'pen': {
-			return 'pen';
-		}
-		default: {
-			return 'mouse';
-		}
-	}
-}
 
 @Directive({
 	selector: '[brnPopoverTrigger]',
@@ -126,7 +112,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		this._lastPointer = pointerInput(event);
+		this._lastPointer = brnPressInput(event);
 	}
 
 	protected onClick(event: MouseEvent): void {

@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
-import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnRequestAllowed } from './brn-popover-behavior';
+import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepTaken } from './brn-popover-behavior';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -246,11 +246,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	send(event: BrnPopoverEvent): void {
 		if (event.type === 'program-close' || event.type === 'destroyed') this._initialOpen = false;
 		const before = this._state();
-		const step = nextBrnPopoverState(before, event, this._context());
-		if (!brnRequestAllowed(this.openChangeDetails, step.request)) {
-			this._state.set(step.refused ?? before);
-			return;
-		}
+		const step = brnStepTaken(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()));
+		if (step === null) return;
 		this._state.set(step.state);
 		this._runner.run(step.commands);
 		if (step.request !== null) this.openChange.emit(step.request.open);

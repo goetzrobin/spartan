@@ -1,4 +1,5 @@
 import type {
+	BrnHoverEndReason,
 	BrnHoverReason,
 	BrnHoverVia,
 	BrnPendingOpen,
@@ -58,24 +59,24 @@ export function brnHoverReason(via: BrnHoverVia): BrnHoverReason {
 	}
 }
 
-function gestureHoverEndReason(gesture: BrnTriggerGesture): BrnHoverReason {
+function gestureHoverEndReason(gesture: BrnTriggerGesture): BrnHoverEndReason {
 	switch (gesture.kind) {
 		case 'hover': {
 			return brnHoverReason(gesture.via);
 		}
 		case 'press': {
-			return 'trigger-hover';
+			return 'none';
 		}
 	}
 }
 
-export function brnHoverEndReason(owner: BrnPopoverOwner): BrnHoverReason {
+export function brnHoverEndReason(owner: BrnPopoverOwner): BrnHoverEndReason {
 	switch (owner.kind) {
 		case 'trigger': {
 			return gestureHoverEndReason(owner.gesture);
 		}
 		case 'program': {
-			return 'trigger-hover';
+			return 'none';
 		}
 	}
 }

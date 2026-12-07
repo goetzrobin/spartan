@@ -1,8 +1,8 @@
-export type BrnTooltipOpenedBy = 'hover' | 'press' | 'program';
+import type { BrnPopoverOpenedBy } from '@spartan-ng/brain/popover-next';
 
 export interface BrnTooltipGroupOpen<Member> {
 	readonly member: Member;
-	readonly by: BrnTooltipOpenedBy;
+	readonly by: BrnPopoverOpenedBy;
 }
 
 export type BrnTooltipGroupState<Member> =
@@ -11,7 +11,7 @@ export type BrnTooltipGroupState<Member> =
 	| { kind: 'warm'; fading: readonly Member[] };
 
 export type BrnTooltipGroupEvent<Member> =
-	| { type: 'member-opened'; member: Member; by: BrnTooltipOpenedBy }
+	| { type: 'member-opened'; member: Member; by: BrnPopoverOpenedBy }
 	| { type: 'member-closed'; member: Member }
 	| { type: 'member-hidden'; member: Member }
 	| { type: 'warm-window-elapsed' };
@@ -42,7 +42,7 @@ function closeAll<Member>(members: readonly Member[]): BrnTooltipGroupCommand<Me
 	return members.map((member) => ({ type: 'close-member', member, reason: 'sibling-opened' }));
 }
 
-function closesSiblings(by: BrnTooltipOpenedBy): boolean {
+function closesSiblings(by: BrnPopoverOpenedBy): boolean {
 	switch (by) {
 		case 'hover': {
 			return true;

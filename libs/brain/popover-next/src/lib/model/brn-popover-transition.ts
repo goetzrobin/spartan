@@ -23,8 +23,8 @@ import { pressOwnTrigger } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import {
-	type BrnStateEvent,
 	anchorTrigger,
+	brnAsked,
 	brnPressOf,
 	brnPressOwner,
 	closeFrom,
@@ -37,6 +37,7 @@ import {
 	requestClose,
 	requestDismiss,
 	unchanged,
+	type BrnStateEvent,
 } from './brn-popover-steps';
 
 export { brnPopoverEntering } from './brn-popover-derived';
@@ -101,7 +102,7 @@ function pressWhileOpen(
 	}
 	const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger };
 	if (context.controlled) {
-		return { state, commands: [], request };
+		return { state, commands: [], ...brnAsked(request) };
 	}
 	const owner = brnPressOwner(trigger, input);
 	const reposition: BrnPopoverCommand = { type: 'start-positioning', anchor: trigger };
@@ -111,13 +112,13 @@ function pressWhileOpen(
 			return {
 				state: next,
 				commands: [reposition, ...pinCommands(state.modality, owner, input)],
-				request,
+				...brnAsked(request),
 			};
 		}
 		case 'pinned': {
 			const pending: BrnPopoverCommand[] =
 				state.mode.pendingOpen === null ? [] : [{ type: 'cancel-timer', timer: 'hover-open' }];
-			return { state: next, commands: [reposition, ...pending], request };
+			return { state: next, commands: [reposition, ...pending], ...brnAsked(request) };
 		}
 	}
 }

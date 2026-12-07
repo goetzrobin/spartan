@@ -11,7 +11,7 @@ import type {
 	BrnTriggerId,
 } from './brn-popover-model';
 import {
-	type BrnStateEvent,
+	brnAsked,
 	brnHoverOwner,
 	brnHoverReason,
 	brnPressOf,
@@ -23,6 +23,7 @@ import {
 	ownerTrigger,
 	programOwner,
 	unchanged,
+	type BrnStateEvent,
 } from './brn-popover-steps';
 
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
@@ -39,7 +40,7 @@ function reopen(
 		anchor === ownerTrigger(state.owner) ? [] : [{ type: 'start-positioning', anchor }];
 	const opened = openState(owner, false, context);
 	commands.push(...openingCommands(opened, null));
-	return { state: opened, commands, request };
+	return { state: opened, commands, ...brnAsked(request) };
 }
 
 function forgetPendingHover(state: ClosingState): BrnPopoverStep {
@@ -72,7 +73,9 @@ function hoverOpen(state: ClosingState, pending: BrnPendingOpen, context: BrnPop
 	const owner = brnHoverOwner(pending);
 	const request: BrnPopoverChange = { open: true, reason: brnHoverReason(pending.via), trigger: pending.trigger };
 	const cleared = { ...state, pendingOpen: null };
-	return context.controlled ? { state: cleared, commands: [], request } : reopen(cleared, owner, context, request);
+	return context.controlled
+		? { state: cleared, commands: [], ...brnAsked(request) }
+		: reopen(cleared, owner, context, request);
 }
 
 function enterWhileClosing(state: ClosingState, event: EnterEvent, context: BrnPopoverContext): BrnPopoverStep {
@@ -152,7 +155,9 @@ function pressWhileClosing(
 		case 'toggles': {
 			const owner = brnPressOwner(press.trigger, press.input);
 			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: press.trigger };
-			return context.controlled ? { state, commands: [], request } : reopen(state, owner, context, request);
+			return context.controlled
+				? { state, commands: [], ...brnAsked(request) }
+				: reopen(state, owner, context, request);
 		}
 	}
 }
@@ -191,7 +196,9 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'program-open': {
 			const owner = programOwner(event.trigger, ownerTrigger(state.owner));
 			const request: BrnPopoverChange = { open: true, reason: 'imperative-action', trigger: event.trigger };
-			return context.controlled ? { state, commands: [], request } : reopen(state, owner, context, request);
+			return context.controlled
+				? { state, commands: [], ...brnAsked(request) }
+				: reopen(state, owner, context, request);
 		}
 		case 'open-input': {
 			return event.open

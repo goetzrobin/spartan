@@ -109,6 +109,7 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 			hoverReleasesProgramPin: () => true,
 			opensByDefault: () => !this.disabled(),
 			ownerRemoved: () => 'close',
+			announces: () => true,
 			announced: (announcement) => {
 				this._announced(announcement);
 			},

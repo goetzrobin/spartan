@@ -1,4 +1,5 @@
 import type { BrnPopoverCommand, BrnPopoverOpenedBy, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import { ownerTrigger } from './brn-popover-owner';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
@@ -27,9 +28,15 @@ function shows(state: BrnPopoverState): boolean {
 	}
 }
 
+function sameOpening(before: OpenState, after: OpenState): boolean {
+	return (
+		ownerTrigger(before.owner) === ownerTrigger(after.owner) && brnPopoverOpenedBy(before) === brnPopoverOpenedBy(after)
+	);
+}
+
 function opened(before: BrnPopoverState, after: BrnPopoverState): BrnPopoverCommand[] {
 	if (after.kind !== 'open') return [];
-	if (before.kind === 'open' && before.owner === after.owner) return [];
+	if (before.kind === 'open' && sameOpening(before, after)) return [];
 	return [{ type: 'announce-opened', by: brnPopoverOpenedBy(after) }];
 }
 

@@ -72,6 +72,17 @@ describe('parent-released', () => {
 		expect(steps[3]?.commands).not.toContainEqual(expect.objectContaining({ type: 'start-timer' }));
 	});
 
+	it('gives the reason none, not a hover reason, when it releases a hovering popover code opened', () => {
+		const leave: BrnPopoverEvent = {
+			type: 'hover-leave',
+			closeDelay: 0,
+			from: { kind: 'trigger', trigger: T1 },
+			via: 'hover',
+		};
+		const { state } = run(plain, [{ type: 'program-open', trigger: T1 }, leave, releasedNow]);
+		expect(state).toMatchObject({ kind: 'closing', reason: 'none', cause: 'hover-ended' });
+	});
+
 	it('closes a pinned popover at once when released now', () => {
 		const { state } = run(plain, [press, releasedNow]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'none', cause: 'dismissed' });

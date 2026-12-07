@@ -57,6 +57,8 @@ export type BrnPopoverReason =
 
 export type BrnHoverReason = Extract<BrnPopoverReason, 'trigger-hover' | 'trigger-focus'>;
 
+export type BrnHoverEndReason = BrnHoverReason | Extract<BrnPopoverReason, 'none'>;
+
 export type BrnDismissReason = Extract<BrnPopoverReason, 'trigger-focus' | 'disabled' | 'sibling-opened'>;
 
 export type BrnTriggerPress = 'toggles' | 'closes' | 'ignored';
@@ -77,7 +79,7 @@ export type BrnPopoverOwner =
 
 export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: Exclude<BrnHoverPhase, 'leaving'> }
-	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnLeavingReturn; endReason: BrnHoverReason }
+	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnLeavingReturn; endReason: BrnHoverEndReason }
 	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null };
 
 export type BrnPopoverState =
@@ -201,12 +203,17 @@ export interface BrnPopoverContext {
 	hoverReleasesProgramPin: boolean;
 }
 
-export interface BrnPopoverStep {
-	state: BrnPopoverState;
-	commands: readonly BrnPopoverCommand[];
-	request: BrnPopoverChange | null;
-	refused?: BrnPopoverState;
-}
+export type BrnPopoverStep =
+	| { state: BrnPopoverState; commands: readonly BrnPopoverCommand[]; request: null }
+	| {
+			state: BrnPopoverState;
+			commands: readonly BrnPopoverCommand[];
+			request: BrnPopoverChange;
+			refused: BrnPopoverRefusal;
+	  };
+
+export type BrnPopoverRefusal =
+	{ kind: 'unchanged' } | { kind: 'step'; state: BrnPopoverState; commands: readonly BrnPopoverCommand[] };
 
 export function isBrnTriggerId(value: string): value is BrnTriggerId {
 	return value.length > 0 && !/\s/.test(value);

@@ -57,7 +57,7 @@ export const BrnPopoverImports = [
 
 export type { BrnPopoverAnnouncement, BrnPopoverBehavior } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
-export { brnMilliseconds } from './lib/brn-popover-inputs';
+export { brnMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
 export { provideBrnPopoverFamily } from './lib/brn-popover-parent';
 export { BRN_POPOVER_MODAL, BRN_POPOVER_SURFACE, type BrnPopoverSurface } from './lib/brn-popover-positioning';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';

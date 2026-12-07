@@ -1,5 +1,5 @@
 import type {
-	BrnHoverReason,
+	BrnHoverEndReason,
 	BrnLeavingReturn,
 	BrnPendingOpen,
 	BrnPinnedSince,
@@ -15,6 +15,7 @@ import type {
 import {
 	BRN_PATIENT_CLICK_MS,
 	type PinnedMode,
+	brnAsked,
 	brnHandsOverOnHover,
 	brnHoverOwner,
 	brnHoverReason,
@@ -51,7 +52,7 @@ function switchTo(state: OpenState, pending: BrnPendingOpen, context: BrnPopover
 	const { trigger } = pending;
 	const owner = brnHoverOwner(pending);
 	const request: BrnPopoverChange = { open: true, reason: brnHoverReason(pending.via), trigger };
-	if (context.controlled) return { state, commands: [], request };
+	if (context.controlled) return { state, commands: [], ...brnAsked(request) };
 	return {
 		state: { ...state, owner, switchedFrom: ownerTrigger(state.owner), mode: { kind: 'hovering', phase: 'impatient' } },
 		commands: [
@@ -61,7 +62,7 @@ function switchTo(state: OpenState, pending: BrnPendingOpen, context: BrnPopover
 			{ type: 'start-positioning', anchor: trigger },
 			patientTimer,
 		],
-		request,
+		...brnAsked(request),
 	};
 }
 
@@ -192,7 +193,7 @@ export function leaveHovering(
 	state: OpenState,
 	mode: HoveringMode,
 	closeDelay: number,
-	endReason: BrnHoverReason,
+	endReason: BrnHoverEndReason,
 ): BrnPopoverStep {
 	switch (mode.phase) {
 		case 'leaving': {

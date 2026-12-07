@@ -3,7 +3,7 @@ import type {
 	BrnDismissReason,
 	BrnFocusScope,
 	BrnFocusTarget,
-	BrnHoverReason,
+	BrnHoverEndReason,
 	BrnPinnedSince,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -14,6 +14,7 @@ import type {
 	BrnPopoverMode,
 	BrnPopoverOwner,
 	BrnPopoverReason,
+	BrnPopoverRefusal,
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnTriggerGesture,
@@ -45,6 +46,12 @@ export {
 
 export function opensAtOnce(enter: { delay: number; warm: boolean }): boolean {
 	return enter.delay === 0 || enter.warm;
+}
+
+export function brnAsked(
+	request: BrnPopoverChange | null,
+): { request: null } | { request: BrnPopoverChange; refused: BrnPopoverRefusal } {
+	return request === null ? { request } : { request, refused: { kind: 'unchanged' } };
 }
 
 export function brnPressOf(context: BrnPopoverContext, trigger: BrnTriggerId): BrnTriggerPress {
@@ -202,14 +209,14 @@ export function closeFrom(
 			pendingOpen: null,
 		},
 		commands,
-		request,
+		...brnAsked(request),
 	};
 }
 
 function requestCloseFor(state: OpenState, close: BrnCloseRequest, context: BrnPopoverContext): BrnPopoverStep {
 	const request: BrnPopoverChange = { open: false, reason: close.reason, trigger: ownerTrigger(state.owner) };
 	if (context.controlled) {
-		return { state: { ...state, closeRequested: close }, commands: [], request };
+		return { state: { ...state, closeRequested: close }, commands: [], ...brnAsked(request) };
 	}
 	return closeFrom(state, close, context, request);
 }
@@ -225,7 +232,7 @@ export function requestClose(
 
 export function requestHoverClose(
 	state: OpenState,
-	reason: BrnHoverReason,
+	reason: BrnHoverEndReason,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	return requestCloseFor(state, { reason, focus: null, cause: 'hover-ended' }, context);
@@ -272,7 +279,7 @@ export function moveOwner(
 	return {
 		state: { ...state, owner: programOwner(trigger, null), switchedFrom: current },
 		commands: [{ type: 'start-positioning', anchor: trigger }],
-		request,
+		...brnAsked(request),
 	};
 }
 

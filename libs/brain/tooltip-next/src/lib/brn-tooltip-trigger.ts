@@ -17,7 +17,7 @@ import {
 	BrnPopover,
 	type BrnPopoverHandle,
 	BrnPopoverIds,
-	type BrnPressInput,
+	brnPressInput,
 	type BrnTriggerId,
 	type BrnTriggerPress,
 	toBrnTriggerId,
@@ -26,22 +26,6 @@ import { brnTooltipOf } from './brn-tooltip';
 import { BrnTooltipFocusOrigin, injectBrnTooltipConfig } from './brn-tooltip.token';
 
 const TRIGGERS = new WeakMap<Element, BrnTooltipTrigger>();
-
-function pressInput(event: MouseEvent): BrnPressInput {
-	if (event.type === 'click' && event.detail === 0) return 'keyboard';
-	if (!(event instanceof PointerEvent)) return 'mouse';
-	switch (event.pointerType) {
-		case 'touch': {
-			return 'touch';
-		}
-		case 'pen': {
-			return 'pen';
-		}
-		default: {
-			return 'mouse';
-		}
-	}
-}
 
 @Directive({
 	selector: '[brnTooltipTrigger]',
@@ -193,7 +177,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 
 	protected onPress(event: MouseEvent): void {
 		const trigger = this._registered();
-		if (trigger !== null) this._popover()?.send({ type: 'trigger-press', trigger, input: pressInput(event) });
+		if (trigger !== null) this._popover()?.send({ type: 'trigger-press', trigger, input: brnPressInput(event) });
 	}
 
 	protected onFocus(): void {
