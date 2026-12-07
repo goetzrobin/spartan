@@ -1,5 +1,10 @@
 import type { BrnPointerType } from '@spartan-ng/brain/core';
-import { type BrnPopover, type BrnTriggerId, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
+import {
+	type BrnPopover,
+	type BrnTriggerId,
+	type BrnTriggerPress,
+	toBrnTriggerId,
+} from '@spartan-ng/brain/popover-next';
 
 export interface BrnMenuTriggerEntry {
 	readonly id: BrnTriggerId;
@@ -13,7 +18,13 @@ export function brnRegisterMenuTrigger(
 	disabled: () => boolean,
 ): BrnMenuTriggerEntry {
 	const trigger = toBrnTriggerId(id);
-	const unregister = popover.owner().registerTrigger(trigger, { element, disabled, payload: () => undefined });
+	const unregister = popover.owner().registerTrigger(trigger, {
+		element,
+		disabled,
+		payload: () => undefined,
+		closeDelay: () => 0,
+		press: (): BrnTriggerPress => 'toggles',
+	});
 	return { id: trigger, unregister };
 }
 

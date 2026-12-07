@@ -3,7 +3,7 @@ import { autoUpdate } from '@floating-ui/dom';
 import { brnCutoutPath } from './brn-popover-cutout';
 import { brnLockPageScroll, brnMakeInert, brnRestoreInert, brnUnlockPageScroll } from './brn-popover-page-state';
 import { BRN_POPOVER_SURFACE } from './brn-popover-positioning';
-import type { BrnPopoverInput } from './model/brn-popover-model';
+import type { BrnScrollLockTiming } from './model/brn-popover-model';
 
 function topLevel(element: Element, body: HTMLElement): Element {
 	let own = element;
@@ -28,20 +28,25 @@ export class BrnPageBlock {
 		return this._backdrop;
 	}
 
-	lockScroll(input: BrnPopoverInput | null): void {
+	lockScroll(when: BrnScrollLockTiming): void {
 		this._lockWanted = true;
-		if (input !== 'touch') {
-			this._lock();
-			return;
+		switch (when) {
+			case 'immediate': {
+				this._lock();
+				return;
+			}
+			case 'when-covering': {
+				afterNextRender(
+					{
+						read: () => {
+							this._lockWhenCovering();
+						},
+					},
+					{ injector: this._injector },
+				);
+				return;
+			}
 		}
-		afterNextRender(
-			{
-				read: () => {
-					this._lockWhenCovering();
-				},
-			},
-			{ injector: this._injector },
-		);
 	}
 
 	unlockScroll(): void {

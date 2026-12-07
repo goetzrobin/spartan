@@ -1,0 +1,19 @@
+import { brnAnnounced } from './brn-popover-announce';
+import { brnPopoverFollowsHover } from './brn-popover-derived';
+import type { BrnPopoverCommand, BrnPopoverContext, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+
+type Move = Pick<BrnPopoverStep, 'state' | 'commands'>;
+
+function withHoverTimersCancelled<M extends Move>(state: BrnPopoverState, move: M): M {
+	if (!brnPopoverFollowsHover(state) || brnPopoverFollowsHover(move.state)) return move;
+	const cancel: BrnPopoverCommand[] = [
+		{ type: 'cancel-timer', timer: 'hover-close' },
+		{ type: 'cancel-timer', timer: 'patient-click' },
+	];
+	return { ...move, commands: [...move.commands, ...cancel] };
+}
+
+export function brnSettled<M extends Move>(before: BrnPopoverState, move: M, context: BrnPopoverContext): M {
+	const cancelled = withHoverTimersCancelled(before, move);
+	return context.announces ? brnAnnounced(before, cancelled) : cancelled;
+}

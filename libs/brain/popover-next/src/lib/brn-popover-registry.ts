@@ -1,7 +1,12 @@
 import { type Signal, computed, signal } from '@angular/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
-import type { BrnTriggerId } from './model/brn-popover-model';
+import type { BrnPopoverContext, BrnPopoverEvent, BrnTriggerId, BrnTriggerPress } from './model/brn-popover-model';
+
+export type BrnPopoverPartEvent = Extract<
+	BrnPopoverEvent,
+	{ type: 'close-parts-changed' | 'content-removed' | 'content-replaced' }
+>;
 
 export interface BrnPopoverPortalRef {
 	mount(close: () => void): void;
@@ -29,10 +34,20 @@ export class BrnPopoverRegistry {
 		() => new Set([...this._handle().triggers()].filter(([, entry]) => entry.disabled()).map(([id]) => id)),
 	);
 
+	public readonly triggerPresses = computed(() => {
+		const presses = new Map<BrnTriggerId, BrnTriggerPress>();
+		for (const [id, entry] of this._handle().triggers()) presses.set(id, entry.press());
+		return presses;
+	});
+
 	constructor(
 		private readonly _handle: () => BrnPopoverHandle,
-		private readonly _onClosePartsChanged: () => void,
+		private readonly _defer: (event: () => BrnPopoverPartEvent) => void,
 	) {}
+
+	public triggerSettings(): Pick<BrnPopoverContext, 'disabledTriggers' | 'triggerPress'> {
+		return { disabledTriggers: this.disabledTriggers(), triggerPress: this.triggerPresses() };
+	}
 
 	public portal(): BrnPopoverPortalRef | null {
 		return this._portal;
@@ -43,6 +58,22 @@ export class BrnPopoverRegistry {
 		if (trigger !== null) return triggers.get(trigger)?.element ?? null;
 		const [first] = triggers.values();
 		return first?.element ?? null;
+	}
+
+	public closeDelayOf(trigger: BrnTriggerId | null): number {
+		if (trigger === null) return 0;
+		const entry = this._handle().triggers().get(trigger);
+		return entry === undefined ? 0 : entry.closeDelay();
+	}
+
+	public triggerAt(node: EventTarget | null): BrnTriggerId | null {
+		if (!(node instanceof Node)) return null;
+		let found: { id: BrnTriggerId; element: HTMLElement } | null = null;
+		for (const [id, entry] of this._handle().triggers()) {
+			if (!entry.element.contains(node)) continue;
+			if (found === null || found.element.contains(entry.element)) found = { id, element: entry.element };
+		}
+		return found === null ? null : found.id;
 	}
 
 	public soleTrigger(): BrnTriggerId | undefined {
@@ -78,6 +109,10 @@ export class BrnPopoverRegistry {
 		};
 	}
 
+	public contentGone(): void {
+		this._defer(() => ({ type: this._portal === null ? 'content-removed' : 'content-replaced' }));
+	}
+
 	public registerTitle(id: Signal<string>): () => void {
 		this._titles.update((ids) => [...ids, id]);
 		return () => {
@@ -94,10 +129,10 @@ export class BrnPopoverRegistry {
 
 	public registerClose(): () => void {
 		this._closeParts.update((count) => count + 1);
-		this._onClosePartsChanged();
+		this._defer(() => ({ type: 'close-parts-changed' }));
 		return () => {
 			this._closeParts.update((count) => count - 1);
-			this._onClosePartsChanged();
+			this._defer(() => ({ type: 'close-parts-changed' }));
 		};
 	}
 }

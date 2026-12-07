@@ -58,6 +58,7 @@ export function brnWatchAnimations(host: BrnAnimationHost, before: BrnPopoverSta
 	const closing = before.kind === 'open' && after.kind === 'closing';
 	if (!opened && !closing) return;
 	const destroyRef = host.injector.get(DestroyRef);
+	if (destroyRef.destroyed) return;
 	afterNextRender(
 		{
 			write: () => {

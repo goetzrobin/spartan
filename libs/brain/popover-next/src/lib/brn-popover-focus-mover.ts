@@ -7,6 +7,7 @@ export interface BrnFocusHost {
 	readonly injector: Injector;
 	readonly document: Document;
 	content(): HTMLElement | null;
+	returnTarget(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus?(): BrnInitialFocus;
@@ -35,9 +36,13 @@ export class BrnFocusMover {
 
 	constructor(private readonly _host: BrnFocusHost) {}
 
-	remember(): void {
+	public remember(): void {
 		const active = this._host.document.activeElement;
 		this._beforeOpen = active instanceof HTMLElement ? active : null;
+	}
+
+	public beforeOpen(): HTMLElement | null {
+		return this._beforeOpen;
 	}
 
 	move(target: BrnFocusTarget, trigger: BrnTriggerId | null, input: BrnPopoverInput | null): void {
@@ -80,11 +85,11 @@ export class BrnFocusMover {
 				return;
 			}
 			case 'trigger': {
-				(triggerElement?.isConnected ? triggerElement : this._connectedBeforeOpen())?.focus();
+				(triggerElement?.isConnected ? triggerElement : this._returnTarget())?.focus();
 				return;
 			}
 			case 'before-open': {
-				(this._connectedBeforeOpen() ?? triggerElement)?.focus();
+				(this._returnTarget() ?? triggerElement)?.focus();
 				return;
 			}
 			case 'after-trigger':
@@ -95,8 +100,8 @@ export class BrnFocusMover {
 		}
 	}
 
-	private _connectedBeforeOpen(): HTMLElement | null {
-		return this._beforeOpen?.isConnected ? this._beforeOpen : null;
+	private _returnTarget(): HTMLElement | null {
+		return this._beforeOpen?.isConnected ? this._beforeOpen : this._host.returnTarget();
 	}
 
 	private _focusPopup(target: BrnPopupFocusTarget, input: BrnPopoverInput | null): void {

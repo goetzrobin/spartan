@@ -44,15 +44,15 @@ describe('BrnPopover model, focus after close', () => {
 	});
 
 	it('returns focus to the trigger after a click that came before the hover delay [popup-7]', () => {
-		const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300 };
+		const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 		const steps = run([enter, press, { type: 'close-press' }]);
 		expect(focusOf(steps[2])).toEqual([{ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' }]);
 	});
 
 	it('moves no focus on a hover open, nor when that hover open closes [root-25, root-26]', () => {
-		const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0 };
+		const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false };
 		const opened: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
-		const left: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0 };
+		const left: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
 		const closed: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 		const steps = run([enter, opened, left, closed]);
 		expect(steps[3]?.state.kind).toBe('closing');

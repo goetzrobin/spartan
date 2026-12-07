@@ -14,10 +14,26 @@ export {
 	BrnNavigationMenu,
 	type BrnNavigationMenuDirection,
 	type BrnNavigationMenuItemRef,
+	type BrnNavigationMenuLandmark,
+	type BrnNavigationMenuLevel,
 	type BrnNavigationMenuOrientation,
+	type BrnNavigationMenuStop,
+	type BrnNavigationMenuStopPlace,
 } from './lib/brn-navigation-menu';
-export { BrnNavigationMenuContent, BrnNavigationMenuIcon, BrnNavigationMenuItem } from './lib/brn-navigation-menu-item';
-export { BrnNavigationMenuList, type BrnNavigationMenuStop } from './lib/brn-navigation-menu-list';
+export {
+	BRN_NAVIGATION_MENU_DEFAULTS,
+	provideBrnNavigationMenuConfig,
+	type BrnNavigationMenuConfig,
+} from './lib/brn-navigation-menu-config';
+export {
+	BRN_NAVIGATION_MENU_PANEL,
+	BrnNavigationMenuContent,
+	BrnNavigationMenuIcon,
+	BrnNavigationMenuItem,
+	injectBrnNavigationMenuPanel,
+	provideBrnNavigationMenuPanel,
+} from './lib/brn-navigation-menu-item';
+export { BrnNavigationMenuList } from './lib/brn-navigation-menu-list';
 export {
 	BrnNavigationMenuArrow,
 	BrnNavigationMenuLink,

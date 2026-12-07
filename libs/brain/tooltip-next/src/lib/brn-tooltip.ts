@@ -3,23 +3,22 @@ import {
 	Directive,
 	type OnChanges,
 	type OnDestroy,
-	type OnInit,
 	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
 	input,
 	output,
-	signal,
 } from '@angular/core';
-import { BrnPopover, type BrnPopoverReason, type BrnTriggerId, injectBrnPopover } from '@spartan-ng/brain/popover-next';
 import {
-	type BrnTooltipChangeDetails,
-	type BrnTooltipInstant,
-	type BrnTooltipReason,
-	brnTooltipFollowsHover,
-	brnTooltipInstantFor,
-} from './brn-tooltip-model';
+	type BrnDismissReason,
+	type BrnHoverVia,
+	BrnPopover,
+	type BrnPopoverAnnouncement,
+	type BrnTriggerId,
+	injectBrnPopover,
+} from '@spartan-ng/brain/popover-next';
+import { type BrnTooltipChangeDetails, brnTooltipFollowsHover, brnTooltipInstant } from './brn-tooltip-model';
 import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipConfig } from './brn-tooltip.token';
 
 const TOOLTIPS = new WeakMap<object, BrnTooltip>();
@@ -52,7 +51,7 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 		},
 	],
 })
-export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroupMember {
+export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disableHoverablePopup = input<boolean | undefined, unknown>(undefined, {
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
@@ -66,27 +65,12 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _group = inject(BrnTooltipGroup, { optional: true });
 	private readonly _config = injectBrnTooltipConfig();
-	private readonly _leaveGroup = this._group?.add(this);
-	private readonly _instant = signal<BrnTooltipInstant | null>(null);
-	private _cause: BrnTooltipReason | null = null;
-	private _entered: { reason: BrnTooltipReason; warm: boolean } | null = null;
-	private _request: { reason: BrnTooltipReason; warm: boolean } | null = null;
-	private _sticky: BrnTooltipReason | null = null;
-	private _muted = false;
-	private _closeTimer: ReturnType<typeof setTimeout> | null = null;
 	private _focusKeeper: BrnTriggerId | null = null;
 	private readonly _subscriptions = [
 		this._popover.openChangeDetails.subscribe((details) => {
-			if (details.reason === 'focus-out' && this._cause === null) {
-				details.cancel();
-				return;
-			}
-			const reason = this._reasonOf(details.open, details.reason);
-			this._request = { reason, warm: details.open && this._entered?.warm === true };
-			if (this._muted) return;
 			this.openChangeDetails.emit({
 				open: details.open,
-				reason,
+				reason: details.reason,
 				trigger: details.trigger ?? this.activeTrigger(),
 				cancel: () => {
 					details.cancel();
@@ -94,26 +78,16 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 			});
 		}),
 		this._popover.openChange.subscribe((open) => {
-			const request = this._request;
-			this._request = null;
-			if (request !== null) this._instant.set(brnTooltipInstantFor(open, request.reason, request.warm));
-			if (open && (request?.reason === 'trigger-hover' || request?.reason === 'trigger-focus')) {
-				this._group?.opened(this);
-			}
-			if (!open) {
-				this._focusKeeper = null;
-				this._group?.closed();
-			}
-			if (!this._muted) this.openChange.emit(open);
+			this.openChange.emit(open);
 		}),
 		this._popover.openChangeComplete.subscribe((open) => {
-			if (!this._muted) this.openChangeComplete.emit(open);
+			this.openChangeComplete.emit(open);
 		}),
 	];
 
 	public readonly api = injectBrnPopover({ side: () => 'top' }, { name: 'BrnTooltip' });
 	public readonly isOpen = this._popover.isOpen;
-	public readonly instant = this._instant.asReadonly();
+	public readonly instant = computed(() => brnTooltipInstant(this._popover.api.state()));
 	public readonly inert = computed(() => this.disableHoverablePopup() ?? this._config.disableHoverablePopup);
 	public readonly activeTrigger = computed<BrnTriggerId | null>(() => {
 		const state = this._popover.api.state();
@@ -130,6 +104,18 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 
 	constructor() {
 		TOOLTIPS.set(this._popover, this);
+		this._popover.behavior.use({
+			closeOnFocusOut: () => false,
+			programPinReleasedBy: () => 'any-leave',
+			opensByDefault: () => !this.disabled(),
+			ownerRemoved: () => 'close',
+			unlistedTriggerPress: () => 'ignored',
+			focusLeaveElsewhere: () => 'dismisses',
+			announces: () => true,
+			announced: (announcement) => {
+				this._announced(announcement);
+			},
+		});
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnTooltip>): void {
@@ -143,30 +129,12 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 		}
 	}
 
-	ngOnInit(): void {
-		if (!this.disabled() || !this._popover.defaultOpen()) return;
-		queueMicrotask(() => {
-			this._muted = true;
-			this._popover.send({ type: 'open-input', open: false });
-			this._popover.send({ type: 'unmount' });
-			this._muted = false;
-		});
-	}
-
 	ngOnDestroy(): void {
-		this._stopCloseTimer();
 		for (const subscription of this._subscriptions) subscription.unsubscribe();
-		this._leaveGroup?.();
 	}
 
-	public warm(timeout: number): boolean {
-		return this._group?.warm(timeout) === true;
-	}
-
-	public closeForSibling(): void {
-		const state = this._popover.api.state();
-		if (state.kind === 'closing') this._popover.send({ type: 'unmount' });
-		if (state.kind === 'open' && state.owner.kind === 'trigger') this.closeNow('none');
+	public closeForSibling(reason: 'sibling-opened'): void {
+		this.closeNow(reason);
 	}
 
 	public keptByFocus(): boolean {
@@ -186,108 +154,55 @@ export class BrnTooltip implements OnChanges, OnInit, OnDestroy, BrnTooltipGroup
 		return state.kind === 'open' && brnTooltipFollowsHover(state) && !this.keptByFocus();
 	}
 
-	public enter(
-		trigger: BrnTriggerId,
-		delay: number,
-		closeDelay: number,
-		reason: 'trigger-hover' | 'trigger-focus',
-		warm: boolean,
-	): void {
-		this._stopCloseTimer();
-		const state = this._popover.api.state();
-		if (state.kind === 'open' && state.owner.trigger === null && this.activeTrigger() === trigger) return;
-		if (state.kind === 'closing' && (state.reason !== 'trigger-hover' || state.owner.trigger !== trigger)) {
-			this._popover.send({ type: 'unmount' });
-		}
-		this._entered = { reason, warm };
-		this._sticky = null;
-		this._popover.hover.triggerEntered(trigger, delay, closeDelay);
-		if (delay === 0 && this._popover.open() === undefined)
-			this._popover.send({ type: 'timer-elapsed', timer: 'hover-open', trigger });
+	public enter(trigger: BrnTriggerId, delay: number, via: BrnHoverVia): void {
+		this._popover.hover.triggerEntered(trigger, delay, via, this._warm());
 	}
 
-	public leaveTrigger(element: HTMLElement, event: PointerEvent, closeDelay: number): void {
-		const state = this._popover.api.state();
-		if (state.kind === 'open' && !brnTooltipFollowsHover(state)) {
-			if (this._towards(this._popover.parts.content(), event)) return;
-			this._closeAfter(closeDelay);
-			return;
-		}
-		if (this.inert()) this._popover.send({ type: 'hover-leave', closeDelay });
-		else this._popover.hover.triggerLeft(element, event);
+	public leaveTrigger(trigger: BrnTriggerId, element: HTMLElement, event: PointerEvent): void {
+		if (this.inert()) this._popover.hover.triggerLeftNow(trigger, 'close-delay');
+		else this._popover.hover.triggerLeft(trigger, element, event);
 	}
 
 	public enterContent(): void {
-		if (this.inert()) return;
-		this._stopCloseTimer();
-		this._popover.hover.popupEntered();
+		if (!this.inert()) this._popover.hover.popupEntered();
 	}
 
 	public leaveContent(event: PointerEvent): void {
 		if (this.keptByFocus() || this.inert()) return;
-		const trigger = this._popover.parts.triggerElement(this.activeTrigger());
-		const state = this._popover.api.state();
-		if (state.kind === 'open' && !brnTooltipFollowsHover(state)) {
-			if (!this._towards(trigger, event)) this._closeAfter(0);
-			return;
-		}
-		this._popover.hover.popupLeft(trigger, event);
+		const trigger = this.activeTrigger();
+		this._popover.hover.popupLeft(this._popover.parts.triggerElement(trigger), event);
 	}
 
 	public cancelPending(trigger: BrnTriggerId): void {
 		const state = this._popover.api.state();
-		if (!this._destroyRef.destroyed && state.kind === 'closed' && state.pendingOpen?.trigger === trigger) {
-			this._popover.send({ type: 'hover-leave', closeDelay: 0 });
+		if (!this._destroyRef.destroyed && state.kind !== 'open') {
+			this._popover.hover.triggerLeftNow(trigger, 'none');
 		}
 	}
 
-	public closeNow(reason: BrnTooltipReason): void {
-		this._stopCloseTimer();
-		const state = this._popover.api.state();
-		if (state.kind === 'closed' && state.pendingOpen !== null && !this._destroyRef.destroyed) {
-			this._popover.send({ type: 'hover-leave', closeDelay: 0 });
+	private _warm(): boolean {
+		return this._group?.warm() === true;
+	}
+
+	private _announced(announcement: BrnPopoverAnnouncement): void {
+		switch (announcement.type) {
+			case 'announce-opened': {
+				this._group?.send({ type: 'member-opened', member: this, by: announcement.by });
+				return;
+			}
+			case 'announce-closed': {
+				this._focusKeeper = null;
+				this._group?.send({ type: 'member-closed', member: this });
+				return;
+			}
+			case 'announce-hidden': {
+				this._group?.send({ type: 'member-hidden', member: this });
+				return;
+			}
 		}
-		if (state.kind !== 'open' || this._destroyRef.destroyed) return;
-		this._cause = reason;
-		if (brnTooltipFollowsHover(state)) {
-			const controlled = this._popover.open() !== undefined;
-			const trigger = state.owner.trigger;
-			const leaving = state.mode.kind === 'hovering' && state.mode.phase === 'leaving';
-			if (leaving && trigger !== null) this._popover.send({ type: 'hover-enter', trigger, delay: 0 });
-			this._sticky = controlled ? reason : null;
-			this._popover.send({ type: 'hover-leave', closeDelay: 0 });
-			if (!controlled) this._popover.send({ type: 'timer-elapsed', timer: 'hover-close', trigger: null });
-		} else {
-			this._popover.send({ type: 'focus-out' });
-		}
-		this._cause = null;
 	}
 
-	private _reasonOf(open: boolean, reason: BrnPopoverReason): BrnTooltipReason {
-		if (this._cause !== null) return this._cause;
-		if (!open && reason === 'trigger-hover' && this._sticky !== null) return this._sticky;
-		return open && reason === 'trigger-hover' ? (this._entered?.reason ?? reason) : reason;
-	}
-
-	private _towards(element: HTMLElement | null, event: PointerEvent): boolean {
-		if (this.inert()) return false;
-		return event.relatedTarget instanceof Node && element?.contains(event.relatedTarget) === true;
-	}
-
-	private _closeAfter(closeDelay: number): void {
-		this._stopCloseTimer();
-		if (closeDelay <= 0) {
-			this.closeNow('trigger-hover');
-			return;
-		}
-		this._closeTimer = setTimeout(() => {
-			this._closeTimer = null;
-			this.closeNow('trigger-hover');
-		}, closeDelay);
-	}
-
-	private _stopCloseTimer(): void {
-		if (this._closeTimer !== null) clearTimeout(this._closeTimer);
-		this._closeTimer = null;
+	public closeNow(reason: BrnDismissReason): void {
+		if (!this._destroyRef.destroyed) this._popover.send({ type: 'dismiss', reason });
 	}
 }

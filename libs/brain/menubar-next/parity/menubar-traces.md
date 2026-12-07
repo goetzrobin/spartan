@@ -37,8 +37,8 @@ Where we differ from Base UI on purpose:
    A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
 4. `mb-4` **closes on a touch item click immediately after focus opens another menu** (browser; missing feature)
    A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
-5. `mb-5` **keeps focus on an outside target when a triggerless menubar menu closes** (browser; gap)
-   Missing: no test opens a menu of the bar that has no trigger.
+5. `mb-5` **keeps focus on an outside target when a triggerless menubar menu closes** (browser; covered)
+   brn-menubar-touch.spec.ts: "closes on a press outside and leaves focus on what was pressed". The menu is not modal there: Base UI's user-event press reaches the outside button under the backdrop, a real browser press does not. The modal case, where the backdrop takes the press, is not tested.
 
 ### when using $name › click interactions
 
@@ -104,11 +104,11 @@ Where we differ from Base UI on purpose:
 ### when using $name › scroll locking
 
 26. `mb-26` **applies scroll lock when a touch-opened submenu $name covers the viewport width** (browser; gap)
-    Missing: no menubar test opens a menu with touch. The lock itself is the popover's.
-27. `mb-27` **does not apply scroll lock when a touch-opened submenu is narrower than the viewport** (browser; gap)
-    Missing: no menubar test opens a menu with touch. The lock itself is the popover's.
-28. `mb-28` **updates scroll lock when handing off between top-level touch-opened menus** (browser; gap)
-    Missing: no menubar test opens a menu with touch. brain "locks page scroll while a modal menu is open, across a switch, and releases it on close" proves the hand-over for a mouse.
+    Waits for scroll lock as a popover-model decision. Base UI's test opens a top-level menu 10px narrower than the page and counts it as covering it, as it does any menu up to 20px narrower; spartan locks only from the full width. brn-menubar-touch.spec.ts: "locks page scroll when a touch-opened menu $name covers the viewport width" uses a full-width menu, so it is not tagged. Neither test opens a submenu.
+27. `mb-27` **does not apply scroll lock when a touch-opened submenu is narrower than the viewport** (browser; covered)
+    brn-menubar-touch.spec.ts: "does not lock page scroll when a touch-opened menu is narrower than the viewport". It opens a top-level menu, as Base UI's test does; no submenu is tested.
+28. `mb-28` **updates scroll lock when handing off between top-level touch-opened menus** (browser; covered)
+    brn-menubar-touch.spec.ts: "updates the scroll lock when a touch hands over from a wide menu to a narrow one". It hands over between top-level menus only.
 
 ### when using $name › prop: loopFocus
 
@@ -157,8 +157,8 @@ Where we differ from Base UI on purpose:
 
 43. `mb-43` **keeps the menubar reachable when the first trigger is disabled** (browser; covered)
     brain: "skips a disabled first trigger and keeps the bar reachable with Tab".
-44. `mb-44` **disables menu items while the menubar is disabled** (browser; missing feature)
-    A disabled bar disables its triggers. The items of a menu that is held open with `open` stay enabled.
+44. `mb-44` **disables menu items while the menubar is disabled** (browser; covered)
+    brn-menubar-disabled.spec.ts: "disables the items of a menu held open while the bar is disabled". The menu state gets a `disabled` option; the bar passes its own, and a submenu asks its parent menu.
 
 ### filterable menubar menus
 

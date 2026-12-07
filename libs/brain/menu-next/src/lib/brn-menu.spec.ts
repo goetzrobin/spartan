@@ -125,7 +125,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('accessibility', () => {
-		it('marks the trigger as a menu button and points it at the open menu [menu-583, menu-584, menu-585, ngmenu-56, ngmenu-200, ngmenu-201]', async () => {
+		it('marks the trigger as a menu button and points it at the open menu [menu-583, menu-584, menu-585, ngmenu-56, ngmenu-199, ngmenu-200, ngmenu-201]', async () => {
 			const trigger = get('trigger');
 			expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
 			expect(trigger.getAttribute('aria-expanded')).toBe('false');
@@ -257,7 +257,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('items', () => {
-		it('runs the click handler, closes and returns focus to the trigger on a click [menu-45, menu-398, menu-404, ngmenu-58, ngmenu-63, ngmenu-102]', async () => {
+		it('runs the click handler, closes and returns focus to the trigger on a click [menu-45, menu-398, menu-404, ngmenu-58, ngmenu-63, ngmenu-102, ngmenu-215]', async () => {
 			await openWithMouse();
 			await userEvent.click(get('apple'));
 			await settle(fixture);
@@ -267,7 +267,7 @@ describe('BrnMenu', () => {
 			expect(host.opens).toEqual([true, false]);
 		});
 
-		it.each(['{Enter}', ' '])('activates the highlighted item with the %s key', async (key) => {
+		it.each(['{Enter}', ' '])('activates the highlighted item with the %s key [ngmenu-158]', async (key) => {
 			await openWithKey();
 			await press(key);
 			expect(host.clicks).toEqual(['apple']);
@@ -303,7 +303,7 @@ describe('BrnMenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('highlights the item under the pointer and clears it when the pointer leaves the menu [menu-91, menu-596]', async () => {
+		it('highlights the item under the pointer and clears it when the pointer leaves the menu [menu-91, menu-595, menu-596]', async () => {
 			await openWithMouse();
 			hover(get('apple'));
 			await settle(fixture);
@@ -435,7 +435,7 @@ describe('BrnMenu', () => {
 			expect(focused()).toBe('cherry');
 		});
 
-		it('lets the pointer take the highlight after the keyboard, and the arrow keys go on from there [menu-599, ngmenu-115, ngmenu-116]', async () => {
+		it('lets the pointer take the highlight after the keyboard, and the arrow keys go on from there [menu-597, menu-599, ngmenu-115, ngmenu-116]', async () => {
 			await openWithKey();
 			await press('{ArrowDown}');
 			expect(focused()).toBe('banana');

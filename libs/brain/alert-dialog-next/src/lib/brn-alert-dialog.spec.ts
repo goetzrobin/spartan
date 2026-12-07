@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
+import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnAlertDialogImports, createBrnAlertDialogHandle } from '../index';
 
@@ -62,6 +63,25 @@ class Host {
 	public readonly reasons: string[] = [];
 	public readonly completed: boolean[] = [];
 }
+
+@Component({
+	imports: [BrnAlertDialogImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAlertDialog [defaultOpen]="true">
+			<div brnAlertDialogViewport *brnAlertDialogPortal data-testid="alert-viewport" style="position: fixed; inset: 0">
+				<div
+					brnAlertDialogContent
+					data-testid="alert-popup"
+					style="position: fixed; top: 100px; left: 100px; width: 200px"
+				>
+					<button brnAlertDialogClose>Cancel</button>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class WithViewport {}
 
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -212,6 +232,56 @@ describe('BrnAlertDialog', () => {
 		await press('close-details');
 		expect(get('content').style.getPropertyValue('--nested-dialogs')).toBe('0');
 		expect(get('content').hasAttribute('data-nested-dialog-open')).toBe(false);
+	});
+
+	it('renders a viewport around the alert dialog, and a press on it does not close [adlg-8]', async () => {
+		const own = TestBed.createComponent(WithViewport);
+		await settle(own);
+		const viewport = get('alert-viewport');
+		expect(viewport.contains(get('alert-popup'))).toBe(true);
+		expect(get('alert-popup').getAttribute('role')).toBe('alertdialog');
+		expect(viewport.getAttribute('role')).toBe('presentation');
+
+		await userEvent.click(viewport, { position: { x: 10, y: 10 } });
+		await settle(own);
+		expect(get('alert-popup').hasAttribute('data-open')).toBe(true);
+		own.destroy();
+	});
+
+	it('closes from a Close part inside a popover open in it, and the popover with it', async () => {
+		@Component({
+			imports: [BrnAlertDialogImports, BrnPopoverImports],
+			changeDetection: ChangeDetectionStrategy.OnPush,
+			template: `
+				<div brnAlertDialog defaultOpen>
+					<div
+						brnAlertDialogContent
+						*brnAlertDialogPortal
+						data-testid="alert"
+						style="position: fixed; top: 100px; left: 100px"
+					>
+						<div brnPopover>
+							<button brnPopoverTrigger data-testid="open-popover">More</button>
+							<div brnPopoverContent *brnPopoverPortal data-testid="popover">
+								<button brnAlertDialogClose data-testid="close-all">Cancel</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			`,
+		})
+		class PopoverInAlert {}
+		const popoverFixture = TestBed.createComponent(PopoverInAlert);
+		await settle(popoverFixture);
+		await userEvent.click(get('open-popover'));
+		await settle(popoverFixture);
+		expect(get('popover')).toBeTruthy();
+
+		await userEvent.click(get('close-all'));
+		await settle(popoverFixture);
+		expect(find('popover')).toBeNull();
+		expect(find('alert')).toBeNull();
+		popoverFixture.destroy();
 	});
 
 	it('names the alert dialog in the error of a part used outside one', () => {

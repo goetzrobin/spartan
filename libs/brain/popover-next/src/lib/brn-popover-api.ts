@@ -33,3 +33,5 @@ export interface BrnPopoverChangeDetails {
 export interface BrnPopoverPortalContext<TContext extends object, TPayload = unknown> {
 	readonly $implicit: TContext & { readonly close: (result?: unknown) => void; readonly payload: TPayload | null };
 }
+
+export type BrnPopoverContainer = HTMLElement | string | null;

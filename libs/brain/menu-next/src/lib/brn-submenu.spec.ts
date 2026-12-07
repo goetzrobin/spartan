@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, getDebugNode, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { page, userEvent } from 'vitest/browser';
-import { BrnMenuImports } from '../index';
+import { BrnMenu, BrnMenuImports } from '../index';
+import { BrnMenuState } from './brn-menu-state';
 import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 
 @Component({
@@ -34,7 +36,9 @@ import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 					</ng-container>
 					<div brnMenuItem data-testid="print">Print</div>
 					<ng-container brnSubmenu>
-						<div brnSubmenuTrigger data-testid="recent" [delay]="40" [openOnHover]="recentOnHover()">Recent</div>
+						<div brnSubmenuTrigger data-testid="recent" label="Archive" [delay]="40" [openOnHover]="recentOnHover()">
+							Recent
+						</div>
 						<div brnMenuContent *brnMenuPortal data-testid="recent-menu">
 							<div brnMenuItem data-testid="notes">Notes</div>
 						</div>
@@ -132,7 +136,7 @@ describe('BrnSubmenu', () => {
 			expect(get('share-menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('places the submenu beside its trigger, aligned with its top', async () => {
+		it('places the submenu beside its trigger, aligned with its top [ngmenu-274]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			const share = get('share').getBoundingClientRect();
@@ -142,7 +146,7 @@ describe('BrnSubmenu', () => {
 			expect(Math.abs(submenu.top - share.top)).toBeLessThanOrEqual(1);
 		});
 
-		it('closes the submenu when the pointer moves on to a sibling item [menu-77]', async () => {
+		it('closes the submenu when the pointer moves on to a sibling item [menu-77, ngmenu-85]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			hover(get('new'), get('share'));
@@ -152,7 +156,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('new');
 		});
 
-		it('keeps the submenu open while the pointer crosses a sibling item on its way to the submenu', async () => {
+		it('keeps the submenu open while the pointer crosses a sibling item on its way to the submenu [ngmenu-81, ngmenu-84, ngmenu-90]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			const share = get('share').getBoundingClientRect();
@@ -172,7 +176,7 @@ describe('BrnSubmenu', () => {
 			expect(get('share').hasAttribute('data-popup-open')).toBe(true);
 		});
 
-		it('closes the submenu when the pointer leaves the path to it', async () => {
+		it('closes the submenu when the pointer leaves the path to it [ngmenu-81]', async () => {
 			await openRoot();
 			await hoverOpen('share');
 			const share = get('share').getBoundingClientRect();
@@ -197,7 +201,7 @@ describe('BrnSubmenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('opens on a click, and only on a click when openOnHover is off [menu-31]', async () => {
+		it('opens on a click, and only on a click when openOnHover is off [menu-31, ngmenu-216]', async () => {
 			host.recentOnHover.set(false);
 			await openRoot();
 			await hoverOpen('recent');
@@ -220,7 +224,7 @@ describe('BrnSubmenu', () => {
 	});
 
 	describe('with the keyboard', () => {
-		it('opens with ArrowRight and highlights the first item, closes with ArrowLeft and returns to the trigger [menu-30, menu-38, ngmenu-212]', async () => {
+		it('opens with ArrowRight and highlights the first item, closes with ArrowLeft and returns to the trigger [menu-30, menu-38, ngmenu-212, ngmenu-217, ngmenu-218]', async () => {
 			await openRoot();
 			await press('{ArrowDown}');
 			expect(focused()).toBe('share');
@@ -240,6 +244,22 @@ describe('BrnSubmenu', () => {
 			await press(key);
 			expect(focused()).toBe('mail');
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
+		});
+
+		it.each([
+			['ltr', '{ArrowRight}'],
+			['rtl', '{ArrowLeft}'],
+		] as const)('opens the submenu in %s with %s and highlights a single item [menu-532]', async (dir, key) => {
+			host.dir.set(dir);
+			await settle(fixture);
+			await openRoot();
+			await press('{ArrowDown}');
+			await press(key);
+			expect(focused()).toBe('mail');
+			const highlighted = [...document.querySelectorAll('[data-highlighted]')].map((item) =>
+				item.getAttribute('data-testid'),
+			);
+			expect(highlighted).toEqual(['mail']);
 		});
 
 		it('does not open with ArrowRight from an ordinary item, nor close the root with ArrowLeft', async () => {
@@ -303,6 +323,13 @@ describe('BrnSubmenu', () => {
 	});
 
 	describe('typing', () => {
+		it('uses the label input of a submenu trigger for text navigation [menu-534]', async () => {
+			await openRoot();
+			await press('a');
+			expect(focused()).toBe('recent');
+			expect(find('recent-menu')).toBeNull();
+		});
+
 		it('highlights a submenu trigger by its first letter without opening it, and Space while typing does not open it either [menu-25, ngmenu-265]', async () => {
 			await openRoot();
 			await press('s');
@@ -333,7 +360,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('share');
 		});
 
-		it('closes the parent too on Escape with closeParentOnEsc [menu-52]', async () => {
+		it('closes the parent too on Escape with closeParentOnEsc [menu-52, ngmenu-196, ngmenu-197]', async () => {
 			host.escapeClosesAll.set(true);
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
@@ -343,7 +370,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('trigger');
 		});
 
-		it('closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger [menu-37, ngmenu-107, ngmenu-194, ngmenu-270]', async () => {
+		it('closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger [menu-37, ngmenu-107, ngmenu-194, ngmenu-222, ngmenu-270]', async () => {
 			await openRoot();
 			await press('{ArrowDown}{ArrowRight}');
 			await press('{ArrowDown}{ArrowDown}{ArrowRight}');
@@ -355,7 +382,29 @@ describe('BrnSubmenu', () => {
 			expect(find('share-menu')).toBeNull();
 			expect(find('menu')).toBeNull();
 			expect(focused()).toBe('trigger');
-			expect([...host.changes].sort()).toEqual(['root:false', 'share:false', 'social:false']);
+			expect(host.changes).toEqual(['social:false', 'share:false', 'root:false']);
+		});
+
+		it('closes the deepest level first when the root closes with two levels open by hover', async () => {
+			await openRoot();
+			await hoverOpen('share');
+			await hoverOpen('social', 'share');
+			host.changes.length = 0;
+			fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenuState).closeTree();
+			expect(host.changes).toEqual(['social:false', 'share:false', 'root:false']);
+		});
+
+		it('closes an open child at once when its children are closed and a sibling is highlighted in the same task', async () => {
+			await openRoot();
+			await hoverOpen('share');
+			host.changes.length = 0;
+			fixture.debugElement.query(By.directive(BrnMenu)).injector.get(BrnMenuState).closeChildren();
+			get('new').focus();
+			expect(host.changes).toEqual(['share:false']);
+			await settle(fixture, 30);
+			expect(find('share-menu')).toBeNull();
+			expect(host.changes).toEqual(['share:false']);
+			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
 		it('closes every level on a press outside the deepest submenu [menu-36, ngmenu-172, ngmenu-195]', async () => {
@@ -398,5 +447,51 @@ describe('BrnSubmenu', () => {
 			expect(find('menu')).toBeNull();
 			expect(focused()).toBe('trigger');
 		});
+	});
+});
+
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu [modal]="false">
+			<button brnMenuTrigger data-testid="trigger">File</button>
+			<div brnMenuContent *brnMenuPortal data-testid="menu">
+				<button brnMenuItem data-testid="new">New</button>
+				@if (withSubmenu()) {
+					<ng-container brnSubmenu>
+						<div brnSubmenuTrigger data-testid="recent">Recent</div>
+						<div brnMenuContent *brnMenuPortal><button brnMenuItem>Notes</button></div>
+					</ng-container>
+				}
+				<button brnMenuItem data-testid="save">Save</button>
+			</div>
+		</div>
+	`,
+})
+class RemovableSubmenuHost {
+	public readonly withSubmenu = signal(true);
+}
+
+describe('BrnSubmenu removed from its menu', () => {
+	it('is no longer told about its parent once it is destroyed [menu-107, menu-749]', async () => {
+		const fixture = TestBed.createComponent(RemovableSubmenuHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		const state = getDebugNode(get('recent'))?.injector.get(BrnMenuState);
+		if (state === undefined) throw new Error('no submenu state');
+		const closed = vi.spyOn(state, 'parentReleased');
+		get('new').focus();
+		await settle(fixture);
+		expect(closed).toHaveBeenCalled();
+		closed.mockClear();
+		fixture.componentInstance.withSubmenu.set(false);
+		await settle(fixture);
+		expect(find('recent')).toBeNull();
+		get('save').focus();
+		await settle(fixture);
+		expect(closed).not.toHaveBeenCalled();
+		fixture.destroy();
 	});
 });

@@ -20,6 +20,25 @@ class AnchorHost {
 	public readonly useAnchor = signal(true);
 }
 
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [keepMounted]="keepMounted()" [anchor]="useAnchor() ? anchor : null">
+			<button brnPopoverTrigger id="moving" [style.margin-top.px]="top()" style="width: 100px; height: 40px">
+				Open
+			</button>
+			<div brnPopoverContent *brnPopoverPortal data-testid="content" style="width: 80px">Popup</div>
+		</div>
+		<div #anchor id="custom-anchor" style="width: 50px; height: 50px">Anchor</div>
+	`,
+})
+class MovingHost {
+	public readonly top = signal(0);
+	public readonly keepMounted = signal(false);
+	public readonly useAnchor = signal(false);
+}
+
 const byId = (id: string) => document.getElementById(id);
 const content = () => document.querySelector<HTMLElement>('[data-testid="content"]');
 
@@ -76,5 +95,35 @@ describe.each(brnChangeDetectionModes)('BrnPopover anchor (%s)', (_mode, provide
 		await press(fixture, 'anchor');
 		expect(content()).not.toBeNull();
 		expect(byId('trigger')?.getAttribute('aria-expanded')).toBe('true');
+	});
+
+	describe.each([false, true])('with keepMounted %s', (keepMounted) => {
+		it('stays anchored when the trigger moves while open [positioner-3-4]', async () => {
+			const fixture = TestBed.createComponent(MovingHost);
+			fixture.componentInstance.keepMounted.set(keepMounted);
+			await settle(fixture);
+			await press(fixture, 'moving');
+			expect(placedBelow('moving')).toBe(true);
+			const before = content()?.getBoundingClientRect().top ?? 0;
+			fixture.componentInstance.top.set(100);
+			await settle(fixture);
+			await settle(fixture);
+			expect(placedBelow('moving')).toBe(true);
+			expect((content()?.getBoundingClientRect().top ?? 0) - before).toBeCloseTo(100, 0);
+		});
+	});
+
+	it('watches the size of a custom anchor of a kept-mounted popover [positioner-6]', async () => {
+		const observe = vi.spyOn(ResizeObserver.prototype, 'observe');
+		try {
+			const fixture = TestBed.createComponent(MovingHost);
+			fixture.componentInstance.keepMounted.set(true);
+			fixture.componentInstance.useAnchor.set(true);
+			await settle(fixture);
+			await press(fixture, 'moving');
+			expect(observe.mock.calls.map(([target]) => target)).toContain(byId('custom-anchor'));
+		} finally {
+			observe.mockRestore();
+		}
 	});
 });

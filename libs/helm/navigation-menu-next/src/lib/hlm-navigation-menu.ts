@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, booleanAttribute, computed, input } from '@angular/core';
 import {
 	BrnNavigationMenu,
 	BrnNavigationMenuContent,
@@ -9,6 +9,7 @@ import {
 	BrnNavigationMenuPopup,
 	BrnNavigationMenuTrigger,
 	BrnNavigationMenuViewport,
+	provideBrnNavigationMenuPanel,
 } from '@spartan-ng/brain/navigation-menu-next';
 import { BrnPopoverPortal, injectBrnPopover } from '@spartan-ng/brain/popover-next';
 import { classes, hlm } from '@spartan-ng/helm/utils';
@@ -20,7 +21,7 @@ import type { ClassValue } from 'cn';
 	hostDirectives: [
 		{
 			directive: BrnNavigationMenu,
-			inputs: ['orientation', 'delay', 'closeDelay'],
+			inputs: ['orientation', 'delay', 'closeDelay', 'value', 'defaultValue'],
 			outputs: ['valueChange'],
 		},
 	],
@@ -93,10 +94,11 @@ export class HlmNavigationMenuTriggerIcon {
 @Component({
 	selector: 'hlm-navigation-menu-content',
 	imports: [BrnNavigationMenuContent],
+	providers: [provideBrnNavigationMenuPanel()],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { class: 'hidden' },
 	template: `
-		<ng-template brnNavigationMenuContent>
+		<ng-template brnNavigationMenuContent [keepMounted]="keepMounted()">
 			<div data-slot="navigation-menu-content" [class]="_class()">
 				<ng-content />
 			</div>
@@ -104,6 +106,7 @@ export class HlmNavigationMenuTriggerIcon {
 	`,
 })
 export class HlmNavigationMenuContent {
+	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly userClass = input<ClassValue>('', { alias: 'class' });
 	protected readonly _class = computed(() =>
 		hlm(

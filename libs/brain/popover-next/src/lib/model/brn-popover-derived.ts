@@ -1,5 +1,12 @@
-import type { BrnPinnedSince, BrnPopoverReason, BrnPopoverState, BrnTriggerId } from './brn-popover-model';
-import { anchorTrigger, ownerTrigger } from './brn-popover-steps';
+import type {
+	BrnPinnedSince,
+	BrnPopoverInput,
+	BrnPopoverReason,
+	BrnPopoverState,
+	BrnScrollBehavior,
+	BrnTriggerId,
+} from './brn-popover-model';
+import { anchorTrigger, ownerInput, ownerTrigger } from './brn-popover-steps';
 
 export type BrnPopoverInstant = 'click' | 'dismiss' | 'focus' | 'trigger-change';
 
@@ -66,6 +73,8 @@ function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null
 	switch (reason) {
 		case 'escape-key':
 		case 'imperative-action':
+		case 'disabled':
+		case 'sibling-opened':
 		case 'none': {
 			return 'dismiss';
 		}
@@ -78,8 +87,41 @@ function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null
 		case 'outside-press':
 		case 'close-press':
 		case 'scroll':
+		case 'cancel-open':
+		case 'item-press':
 		case null: {
 			return null;
+		}
+	}
+}
+
+function openInstant(input: BrnPopoverInput | null): BrnPopoverInstant | null {
+	switch (input) {
+		case 'focus': {
+			return 'focus';
+		}
+		case 'keyboard': {
+			return 'click';
+		}
+		case 'mouse':
+		case 'touch':
+		case 'pen':
+		case 'hover':
+		case null: {
+			return null;
+		}
+	}
+}
+
+export function brnPopoverPresent(state: BrnPopoverState): boolean {
+	switch (state.kind) {
+		case 'open':
+		case 'closing': {
+			return true;
+		}
+		case 'closed':
+		case 'destroyed': {
+			return false;
 		}
 	}
 }
@@ -90,9 +132,7 @@ export function brnPopoverInstant(state: BrnPopoverState): BrnPopoverInstant | n
 			if (state.switchedFrom !== null) {
 				return 'trigger-change';
 			}
-			if (state.owner.kind !== 'trigger') return null;
-			if (state.owner.input === 'focus') return 'focus';
-			return state.owner.input === 'keyboard' ? 'click' : null;
+			return openInstant(ownerInput(state.owner));
 		}
 		case 'closing': {
 			return closeInstant(state.reason);
@@ -114,4 +154,16 @@ export function brnPopoverReason(state: BrnPopoverState): BrnPopoverReason | nul
 	if (state.kind === 'closing') return state.reason;
 	if (state.kind === 'closed') return state.lastReason;
 	return null;
+}
+
+export function brnClosesOnScroll(scrollBehavior: BrnScrollBehavior): boolean {
+	switch (scrollBehavior) {
+		case 'close': {
+			return true;
+		}
+		case 'block':
+		case 'reposition': {
+			return false;
+		}
+	}
 }

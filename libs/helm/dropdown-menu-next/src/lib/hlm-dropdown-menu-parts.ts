@@ -3,6 +3,7 @@ import {
 	BrnMenuContent,
 	BrnMenuGroup,
 	BrnMenuGroupLabel,
+	BrnMenuItemShortcut,
 	BrnMenuSeparator,
 	BrnMenuTrigger,
 } from '@spartan-ng/brain/menu-next';
@@ -12,7 +13,7 @@ import { classes } from '@spartan-ng/helm/utils';
 @Directive({
 	selector: '[hlmDropdownMenuTrigger]',
 	exportAs: 'hlmDropdownMenuTrigger',
-	hostDirectives: [{ directive: BrnMenuTrigger, inputs: ['id', 'disabled'] }],
+	hostDirectives: [{ directive: BrnMenuTrigger, inputs: ['id', 'disabled', 'type'] }],
 	host: { 'data-slot': 'dropdown-menu-trigger' },
 })
 export class HlmDropdownMenuTrigger {}
@@ -98,6 +99,7 @@ export class HlmDropdownMenuSeparator {
 @Directive({
 	selector: '[hlmDropdownMenuShortcut],hlm-dropdown-menu-shortcut',
 	exportAs: 'hlmDropdownMenuShortcut',
+	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'brnMenuItemShortcutKeys: keys'] }],
 	host: { 'data-slot': 'dropdown-menu-shortcut' },
 })
 export class HlmDropdownMenuShortcut {

@@ -12,11 +12,13 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import {
+	type BrnHoverVia,
 	brnMilliseconds,
 	BrnPopover,
 	type BrnPopoverHandle,
 	BrnPopoverIds,
 	type BrnTriggerId,
+	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { injectBrnHoverCardConfig } from './brn-hover-card-config';
@@ -60,6 +62,8 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		element: this._element,
 		disabled: () => this.disabled(),
 		payload: () => this.payload(),
+		closeDelay: () => this.closeDelay(),
+		press: (): BrnTriggerPress => 'toggles',
 	};
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
@@ -74,8 +78,8 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		}
 		const from = this._registered();
 		const owner = this._owner();
-		if (changes.disabled !== undefined && this.disabled() && this._active()) {
-			this._popover()?.send({ type: 'hover-leave', closeDelay: 0, from: 'trigger' });
+		if (changes.disabled !== undefined && this.disabled() && from !== null) {
+			this._popover()?.hover.triggerDisabled(from);
 		}
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);
@@ -108,7 +112,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
-		if (event.pointerType === 'mouse') this._enter();
+		if (event.pointerType === 'mouse') this._enter('hover');
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
@@ -118,14 +122,16 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
-		if (event.pointerType === 'mouse') this._popover()?.hover.triggerLeft(this._element, event);
+		const trigger = this._registered();
+		if (trigger !== null && event.pointerType === 'mouse')
+			this._popover()?.hover.triggerLeft(trigger, this._element, event);
 	}
 
 	protected onFocusIn(event: FocusEvent): void {
 		const returned = this._keptFocus;
 		this._keptFocus = false;
 		if (returned || this._holds(event.relatedTarget)) return;
-		if (event.target instanceof Element && event.target.matches(':focus-visible')) this._enter(true);
+		if (event.target instanceof Element && event.target.matches(':focus-visible')) this._enter('focus');
 	}
 
 	protected onFocusOut(event: FocusEvent): void {
@@ -135,16 +141,16 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (popover === null) return;
 		const content = this._element.ownerDocument.getElementById(popover.contentId());
 		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
-		popover.hover.triggerBlurred(this._element, this.closeDelay());
+		const trigger = this._registered();
+		if (trigger !== null) popover.hover.triggerBlurred(trigger, 'close-delay', event.relatedTarget);
 	}
 
 	private _holds(target: EventTarget | null): boolean {
 		return target instanceof Node && this._element.contains(target);
 	}
 
-	private _enter(focus = false): void {
+	private _enter(via: BrnHoverVia): void {
 		const trigger = this._registered();
-		if (trigger !== null && !this.disabled())
-			this._popover()?.hover.triggerEntered(trigger, this.delay(), this.closeDelay(), focus);
+		if (trigger !== null && !this.disabled()) this._popover()?.hover.triggerEntered(trigger, this.delay(), via, false);
 	}
 }

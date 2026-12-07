@@ -18,8 +18,9 @@
 				"default",
 				"{workspaceRoot}/.eslintrc.json",
 				"{workspaceRoot}/.eslintignore",
-				"{workspaceRoot}/eslint.config.js",
-				"{workspaceRoot}/tools/eslint-rules/**/*"
+				"{workspaceRoot}/eslint.config.cjs",
+				"{workspaceRoot}/tools/eslint-rules/**/*",
+				"{workspaceRoot}/tools/eslint/**/*"
 			],
 			"cache": true
 		},
@@ -29,8 +30,9 @@
 				"^default",
 				"{workspaceRoot}/.eslintrc.json",
 				"{workspaceRoot}/.eslintignore",
-				"{workspaceRoot}/eslint.config.js",
-				"{workspaceRoot}/tools/eslint-rules/**/*"
+				"{workspaceRoot}/eslint.config.cjs",
+				"{workspaceRoot}/tools/eslint-rules/**/*",
+				"{workspaceRoot}/tools/eslint/**/*"
 			],
 			"cache": true
 		},

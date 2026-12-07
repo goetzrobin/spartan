@@ -1,7 +1,9 @@
 import type {
+	BrnCloseRequest,
+	BrnDismissal,
 	BrnFocusScope,
 	BrnFocusTarget,
-	BrnPendingOpen,
+	BrnHoverEndReason,
 	BrnPinnedSince,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -12,10 +14,15 @@ import type {
 	BrnPopoverMode,
 	BrnPopoverOwner,
 	BrnPopoverReason,
+	BrnPopoverRefusal,
 	BrnPopoverState,
 	BrnPopoverStep,
+	BrnTriggerGesture,
 	BrnTriggerId,
+	BrnTriggerPress,
 } from './brn-popover-model';
+import { brnLastTrigger, ownerInput, ownerTrigger, programOwner } from './brn-popover-owner';
+import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
@@ -27,32 +34,36 @@ export type BrnCloseFocus = BrnFocusTarget | 'final' | null;
 
 export const BRN_PATIENT_CLICK_MS = 500;
 
+export {
+	anchorTrigger,
+	brnAreaOwner,
+	brnHandsOverOnHover,
+	brnHoverEndReason,
+	brnHoverOwner,
+	brnHoverReason,
+	brnPressOwner,
+	ownerInput,
+	ownerTrigger,
+	programOwner,
+} from './brn-popover-owner';
+
+export function opensAtOnce(enter: Pick<Extract<BrnPopoverEvent, { type: 'hover-enter' }>, 'delay' | 'warm'>): boolean {
+	return enter.delay === 0 || enter.warm;
+}
+
+export function brnAsked(
+	request: BrnPopoverChange | null,
+): { request: null } | { request: BrnPopoverChange; refused: BrnPopoverRefusal } {
+	return request === null ? { request } : { request, refused: { kind: 'unchanged' } };
+}
+
+export function brnPressOf(context: BrnPopoverContext, trigger: BrnTriggerId): BrnTriggerPress {
+	if (context.disabledTriggers.has(trigger)) return 'ignored';
+	return context.triggerPress.get(trigger) ?? context.unlistedTriggerPress;
+}
+
 export function unchanged(state: BrnPopoverState): BrnPopoverStep {
 	return { state, commands: [], request: null };
-}
-
-export function ownerTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
-	return owner.trigger;
-}
-
-export function ownerInput(owner: BrnPopoverOwner): BrnPopoverInput | null {
-	return owner.kind === 'trigger' ? owner.input : null;
-}
-
-export function brnHoverVia(focus: boolean | undefined): BrnPendingOpen['via'] {
-	return focus === true ? 'focus' : 'hover';
-}
-
-export function brnHovering(owner: BrnPopoverOwner): owner is Extract<BrnPopoverOwner, { kind: 'trigger' }> {
-	return owner.kind === 'trigger' && (owner.input === 'hover' || owner.input === 'focus');
-}
-
-export function brnHoverOwner(trigger: BrnTriggerId, via: BrnPendingOpen['via']): BrnPopoverOwner {
-	return { kind: 'trigger', trigger, input: via };
-}
-
-export function brnHoverReason(owner: BrnPopoverOwner): 'trigger-hover' | 'trigger-focus' {
-	return ownerInput(owner) === 'focus' ? 'trigger-focus' : 'trigger-hover';
 }
 
 function focusScope(context: BrnPopoverContext): BrnFocusScope {
@@ -62,26 +73,40 @@ function focusScope(context: BrnPopoverContext): BrnFocusScope {
 }
 
 export function brnModality(context: BrnPopoverContext): BrnPopoverModality {
-	return { focus: focusScope(context), blocksPage: context.modal === true };
+	return { focus: focusScope(context), blocksPage: context.modal === true, scrollLock: brnScrollLock(context) };
 }
 
 export function pinned(since: BrnPinnedSince): PinnedMode {
 	return { kind: 'pinned', since, pendingOpen: null };
 }
 
-function pinnedAtOpen(owner: BrnPopoverOwner): PinnedMode {
+function gestureModeAtOpen(gesture: BrnTriggerGesture): BrnPopoverMode {
+	switch (gesture.kind) {
+		case 'hover': {
+			return { kind: 'hovering', phase: 'impatient' };
+		}
+		case 'press': {
+			return pinned('trigger-press');
+		}
+	}
+}
+
+function modeAtOpen(owner: BrnPopoverOwner): BrnPopoverMode {
 	switch (owner.kind) {
 		case 'trigger': {
-			return pinned('trigger-press');
+			return gestureModeAtOpen(owner.gesture);
 		}
 		case 'program': {
 			return pinned('program');
+		}
+		case 'area': {
+			return pinned('trigger-press');
 		}
 	}
 }
 
 export function openState(owner: BrnPopoverOwner, entering: boolean, context: BrnPopoverContext): OpenState {
-	const mode: BrnPopoverMode = brnHovering(owner) ? { kind: 'hovering', phase: 'impatient' } : pinnedAtOpen(owner);
+	const mode = modeAtOpen(owner);
 	return {
 		kind: 'open',
 		owner,
@@ -98,17 +123,16 @@ export function pinCommands(
 	owner: BrnPopoverOwner,
 	input: BrnPopoverInput | null,
 ): BrnPopoverCommand[] {
-	const commands: BrnPopoverCommand[] = [];
-	if (modality.blocksPage) {
-		commands.push({ type: 'lock-scroll', input }, { type: 'show-backdrop', cutout: ownerTrigger(owner) });
-	}
+	const commands: BrnPopoverCommand[] = brnLockCommands(modality.scrollLock, input);
+	if (modality.blocksPage) commands.push({ type: 'show-backdrop', cutout: ownerTrigger(owner) });
 	if (modality.focus === 'trapped') commands.push({ type: 'make-outside-inert' });
 	return commands;
 }
 
 export function unpinCommands(modality: BrnPopoverModality): BrnPopoverCommand[] {
 	const commands: BrnPopoverCommand[] = [];
-	if (modality.blocksPage) commands.push({ type: 'unlock-scroll' }, { type: 'hide-backdrop' });
+	if (modality.scrollLock !== 'none') commands.push({ type: 'unlock-scroll' });
+	if (modality.blocksPage) commands.push({ type: 'hide-backdrop' });
 	if (modality.focus === 'trapped') commands.push({ type: 'restore-outside' });
 	return commands;
 }
@@ -147,10 +171,17 @@ export function openingCommands(state: OpenState, view: 'mount-view' | 'show-vie
 function finalFocus(owner: BrnPopoverOwner, reason: BrnPopoverReason, context: BrnPopoverContext): BrnPopoverCommand[] {
 	if (context.finalFocus === 'none') return [];
 	if (context.finalFocus === 'custom') return [{ type: 'focus-final', reason, trigger: ownerTrigger(owner) }];
-	if (owner.kind === 'trigger') {
-		return [{ type: 'focus', target: 'trigger', trigger: owner.trigger, input: owner.input }];
+	switch (owner.kind) {
+		case 'trigger': {
+			return [{ type: 'focus', target: 'trigger', trigger: owner.trigger, input: ownerInput(owner) }];
+		}
+		case 'program': {
+			return [{ type: 'focus', target: 'before-open', trigger: owner.trigger ?? owner.fallback, input: null }];
+		}
+		case 'area': {
+			return [{ type: 'focus', target: 'before-open', trigger: null, input: owner.input }];
+		}
 	}
-	return [{ type: 'focus', target: 'before-open', trigger: owner.trigger ?? owner.fallback, input: null }];
 }
 
 function focusCommand(
@@ -170,18 +201,33 @@ function focusCommand(
 
 export function closeFrom(
 	state: OpenState,
-	reason: BrnPopoverReason,
-	focus: BrnCloseFocus,
+	close: BrnCloseRequest,
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
 ): BrnPopoverStep {
 	const commands: BrnPopoverCommand[] = [{ type: 'leave-tree' }, ...leaveModeCommands(state)];
-	commands.push(...focusCommand(state.owner, focus, reason, context));
+	commands.push(...focusCommand(state.owner, close.focus, close.reason, context));
 	return {
-		state: { kind: 'closing', owner: state.owner, reason, held: false, pendingOpen: null },
+		state: {
+			kind: 'closing',
+			owner: state.owner,
+			openRequested: null,
+			reason: close.reason,
+			cause: close.cause,
+			held: false,
+			pendingOpen: null,
+		},
 		commands,
-		request,
+		...brnAsked(request),
 	};
+}
+
+function requestCloseFor(state: OpenState, close: BrnCloseRequest, context: BrnPopoverContext): BrnPopoverStep {
+	const request: BrnPopoverChange = { open: false, reason: close.reason, trigger: ownerTrigger(state.owner) };
+	if (context.controlled) {
+		return { state: { ...state, closeRequested: close }, commands: [], ...brnAsked(request) };
+	}
+	return closeFrom(state, close, context, request);
 }
 
 export function requestClose(
@@ -190,11 +236,23 @@ export function requestClose(
 	focus: BrnCloseFocus,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	const request: BrnPopoverChange = { open: false, reason, trigger: ownerTrigger(state.owner) };
-	if (context.controlled) {
-		return { state: { ...state, closeRequested: { reason, focus } }, commands: [], request };
-	}
-	return closeFrom(state, reason, focus, context, request);
+	return requestCloseFor(state, { reason, focus, cause: 'dismissed' }, context);
+}
+
+export function requestHoverClose(
+	state: OpenState,
+	reason: BrnHoverEndReason,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	return requestCloseFor(state, { reason, focus: null, cause: 'hover-ended' }, context);
+}
+
+export function requestDismiss(
+	state: OpenState,
+	reason: BrnDismissal | 'trigger-press' | 'none',
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	return requestCloseFor(state, { reason, focus: null, cause: 'dismissed' }, context);
 }
 
 export function finishClose(state: ClosingState, context: BrnPopoverContext, force: boolean): BrnPopoverStep {
@@ -205,9 +263,9 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 	return {
 		state: {
 			kind: 'closed',
-			openRequested: null,
+			openRequested: state.openRequested,
 			lastReason: state.reason,
-			lastTrigger: ownerTrigger(state.owner) ?? (state.owner.kind === 'program' ? state.owner.fallback : null),
+			lastTrigger: brnLastTrigger(state.owner),
 			kept: keep,
 			pendingOpen: state.pendingOpen,
 		},
@@ -230,19 +288,6 @@ export function moveOwner(
 	return {
 		state: { ...state, owner: programOwner(trigger, null), switchedFrom: current },
 		commands: [{ type: 'start-positioning', anchor: trigger }],
-		request,
+		...brnAsked(request),
 	};
-}
-
-export function programOwner(
-	trigger: BrnTriggerId | null,
-	fallback: BrnTriggerId | null,
-	removed: BrnTriggerId | null = null,
-): BrnPopoverOwner {
-	return { kind: 'program', trigger, fallback, removed };
-}
-
-/** The trigger the popup is anchored to: the owner, or the owner that was removed. */
-export function anchorTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
-	return owner.trigger ?? (owner.kind === 'program' ? owner.removed : null);
 }

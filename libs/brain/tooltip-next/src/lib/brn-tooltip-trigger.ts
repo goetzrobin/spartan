@@ -12,11 +12,15 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import {
+	type BrnHoverVia,
 	brnMilliseconds,
 	BrnPopover,
 	type BrnPopoverHandle,
 	BrnPopoverIds,
+	brnPressInput,
+	type BrnPressInput,
 	type BrnTriggerId,
+	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { brnTooltipOf } from './brn-tooltip';
@@ -36,8 +40,8 @@ const TRIGGERS = new WeakMap<Element, BrnTooltipTrigger>();
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
-		'(pointerdown)': 'onPress()',
-		'(click)': 'onPress()',
+		'(pointerdown)': 'onPointerDown($event)',
+		'(click)': 'onClick($event)',
 		'(focus)': 'onFocus()',
 		'(blur)': 'onBlur($event)',
 	},
@@ -75,6 +79,8 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		element: this._element,
 		disabled: () => this._disabled(),
 		payload: () => this.payload(),
+		closeDelay: () => this.closeDelay() ?? this._config.closeDelay,
+		press: (): BrnTriggerPress => (this.closeOnClick() ? 'closes' : 'ignored'),
 		enabled: () => {
 			this._enabled();
 		},
@@ -97,8 +103,9 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			throw new Error("BrnTooltip: a trigger's handle cannot change once it is set.");
 		}
 		if (changes.disabled !== undefined && !changes.disabled.firstChange) {
+			const trigger = this._registered();
 			if (!this.disabled()) this._enabled();
-			else if (this._active()) this._tooltip()?.closeNow('disabled');
+			else if (trigger !== null) this._popover()?.hover.triggerDisabled(trigger);
 		}
 		const from = this._registered();
 		const owner = this._owner();
@@ -125,11 +132,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		TRIGGERS.delete(this._element);
 		const trigger = this._registered();
 		const tooltip = this._tooltip();
-		if (trigger !== null && tooltip !== null) {
-			tooltip.releaseFocus(trigger);
-			tooltip.cancelPending(trigger);
-			if (this._active()) tooltip.closeNow('none');
-		}
+		if (trigger !== null && tooltip !== null) tooltip.releaseFocus(trigger);
 		this._unregister?.();
 	}
 
@@ -146,7 +149,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const tooltip = this._tooltip();
 		if (trigger === null || tooltip === null) return;
 		tooltip.cancelPending(trigger);
-		if (this._active() && tooltip.openedByHover()) tooltip.closeNow('trigger-hover');
+		if (this._active() && tooltip.openedByHover()) this._popover()?.hover.triggerLeftNow(trigger, 'none');
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -168,11 +171,22 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const tooltip = this._tooltip();
 		if (tooltip === null || this._disabled()) return;
 		if (this._active() && tooltip.keptByFocus()) return;
-		tooltip.leaveTrigger(this._element, event, this.closeDelay() ?? this._config.closeDelay);
+		const trigger = this._registered();
+		if (trigger === null) return;
+		tooltip.leaveTrigger(trigger, this._element, event);
 	}
 
-	protected onPress(): void {
-		if (this.closeOnClick() && !this._disabled()) this._tooltip()?.closeNow('trigger-press');
+	protected onPointerDown(event: PointerEvent): void {
+		if (event.button === 0) this._press(brnPressInput(event));
+	}
+
+	protected onClick(event: MouseEvent): void {
+		if (event.detail === 0) this._press(brnPressInput(event));
+	}
+
+	private _press(input: BrnPressInput): void {
+		const trigger = this._registered();
+		if (trigger !== null) this._popover()?.send({ type: 'trigger-press', trigger, input });
 	}
 
 	protected onFocus(): void {
@@ -184,7 +198,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		}
 		if (!this._element.matches(':focus-visible') || this._origin.handedBack(leftTo)) return;
 		this._focusShows = true;
-		this._enter(0, 'trigger-focus', false);
+		this._enter(0, 'focus');
 	}
 
 	protected onBlur(event: FocusEvent): void {
@@ -196,14 +210,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (trigger === null || tooltip === null) return;
 		tooltip.releaseFocus(trigger);
 		if (this._disabled() || !this._active()) return;
-		const next = event.relatedTarget instanceof Element ? TRIGGERS.get(event.relatedTarget) : undefined;
-		if (next?._tooltip() !== tooltip || next._disabled()) {
-			tooltip.closeNow('trigger-focus');
-			return;
-		}
-		setTimeout(() => {
-			if (tooltip.activeTrigger() === trigger) tooltip.closeNow('trigger-focus');
-		});
+		this._popover()?.hover.triggerBlurred(trigger, 'none', event.relatedTarget);
 	}
 
 	private _innermost(target: EventTarget | null): BrnTooltipTrigger | null {
@@ -218,20 +225,19 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	private _enabled(): void {
-		if (this._focusShows) this._enter(0, 'trigger-focus', false);
+		if (this._focusShows) this._enter(0, 'focus');
 		else if (this._hovering && !this._covered) this._hoverEnter();
 	}
 
 	private _hoverEnter(): void {
-		const warm = this._tooltip()?.warm(this._config.timeout) === true;
-		this._enter(warm ? 0 : (this.delay() ?? this._config.delay), 'trigger-hover', warm);
+		this._enter(this.delay() ?? this._config.delay, 'hover');
 	}
 
-	private _enter(delay: number, reason: 'trigger-hover' | 'trigger-focus', warm: boolean): void {
+	private _enter(delay: number, via: BrnHoverVia): void {
 		const trigger = this._registered();
 		const tooltip = this._tooltip();
 		if (trigger === null || tooltip === null || this._disabled()) return;
-		if (reason === 'trigger-focus') tooltip.keepByFocus(trigger);
-		tooltip.enter(trigger, delay, this.closeDelay() ?? this._config.closeDelay, reason, warm);
+		if (via === 'focus') tooltip.keepByFocus(trigger);
+		tooltip.enter(trigger, delay, via);
 	}
 }
