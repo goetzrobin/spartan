@@ -10,8 +10,7 @@ import {
 } from '@angular/core';
 import { BrnPopoverIds, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
-import { BrnNavigationMenuItem } from './brn-navigation-menu-item';
-import { BrnNavigationMenuList } from './brn-navigation-menu-list';
+import { BrnNavigationMenuItem, injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { brnNavigationMenuOpenKey } from './model/brn-navigation-menu-keys';
 
 type PointerInput = 'mouse' | 'touch' | 'pen';
@@ -51,8 +50,12 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	private readonly _generatedId = inject(BrnPopoverIds).next('navigation-menu-trigger');
 	private _lastPointer: PointerInput = 'mouse';
 	private _unregister: (() => void) | null = null;
-	private readonly _leaveList = inject(BrnNavigationMenuList, { optional: true })?.register({
+	private readonly _leaveStops = this._menu.root().registerStop({
 		element: this._element,
+		menu: this._menu,
+		item: this._item.ref,
+		place: 'list',
+		panel: injectBrnNavigationMenuPanel(),
 		disabled: () => this.disabled(),
 	});
 
@@ -74,7 +77,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 
 	ngOnDestroy(): void {
 		this._unregister?.();
-		this._leaveList?.();
+		this._leaveStops();
 		this._item.trigger.set(null);
 	}
 
@@ -107,11 +110,15 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (this.disabled()) return;
 		if (event.key === 'Tab') {
-			this._tab(event);
+			if (this._menu.level === 'root') this._tab(event);
+			else this._nestedTab(event);
 			return;
 		}
 		const rtl = getComputedStyle(this._element).direction === 'rtl';
-		if (brnNavigationMenuOpenKey(event.key, { orientation: this._menu.orientation(), rtl })) {
+		if (
+			this._menu.level === 'root' &&
+			brnNavigationMenuOpenKey(event.key, { orientation: this._menu.orientation(), rtl })
+		) {
 			event.preventDefault();
 			event.stopPropagation();
 			if (this._active()) this._menu.popover.send({ type: 'focus-guard', guard: 'after-trigger' });
@@ -129,6 +136,13 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		if (state.mode.kind === 'hovering') return;
 		event.preventDefault();
 		this._menu.popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
+	}
+
+	private _nestedTab(event: KeyboardEvent): void {
+		const target = this._menu.tabTarget(this._element, event.shiftKey);
+		if (target === null) return;
+		event.preventDefault();
+		target.focus();
 	}
 
 	private _usable(): BrnTriggerId | null {

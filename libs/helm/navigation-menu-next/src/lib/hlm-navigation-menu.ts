@@ -9,6 +9,7 @@ import {
 	BrnNavigationMenuPopup,
 	BrnNavigationMenuTrigger,
 	BrnNavigationMenuViewport,
+	provideBrnNavigationMenuPanel,
 } from '@spartan-ng/brain/navigation-menu-next';
 import { BrnPopoverPortal, injectBrnPopover } from '@spartan-ng/brain/popover-next';
 import { classes, hlm } from '@spartan-ng/helm/utils';
@@ -20,7 +21,7 @@ import type { ClassValue } from 'cn';
 	hostDirectives: [
 		{
 			directive: BrnNavigationMenu,
-			inputs: ['orientation', 'delay', 'closeDelay'],
+			inputs: ['orientation', 'delay', 'closeDelay', 'value', 'defaultValue'],
 			outputs: ['valueChange'],
 		},
 	],
@@ -93,6 +94,7 @@ export class HlmNavigationMenuTriggerIcon {
 @Component({
 	selector: 'hlm-navigation-menu-content',
 	imports: [BrnNavigationMenuContent],
+	providers: [provideBrnNavigationMenuPanel()],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { class: 'hidden' },
 	template: `

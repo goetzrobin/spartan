@@ -39,7 +39,7 @@
 		"primitive": "Navigation menu",
 		"state": "on the engine",
 		"inventory": "navigation-menu",
-		"notes": "No nested menus, no settable value and no popup size transition yet."
+		"notes": "No unmount action, no safe-polygon pointer lock and no popup size transition yet (size variables exist)."
 	},
 	{ "step": 8, "primitive": "Select", "state": "not started" },
 	{ "step": 8, "primitive": "Combobox", "state": "not started" },

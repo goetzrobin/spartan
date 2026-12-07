@@ -1,4 +1,15 @@
-import { Directive, ElementRef, type OnDestroy, TemplateRef, computed, inject, input, signal } from '@angular/core';
+import {
+	Directive,
+	ElementRef,
+	InjectionToken,
+	type OnDestroy,
+	type Provider,
+	TemplateRef,
+	computed,
+	inject,
+	input,
+	signal,
+} from '@angular/core';
 import { BrnPopoverIds, type BrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, type BrnNavigationMenuItemRef, brnNavigationMenuParent } from './brn-navigation-menu';
 
@@ -31,7 +42,17 @@ export class BrnNavigationMenuItem implements OnDestroy {
 	}
 }
 
-@Directive({ selector: 'ng-template[brnNavigationMenuContent]' })
+export const BRN_NAVIGATION_MENU_PANEL = new InjectionToken<BrnNavigationMenuItemRef>('BrnNavigationMenuPanel');
+
+export function provideBrnNavigationMenuPanel(): Provider {
+	return { provide: BRN_NAVIGATION_MENU_PANEL, useFactory: () => inject(BrnNavigationMenuItem).ref };
+}
+
+export function injectBrnNavigationMenuPanel(): BrnNavigationMenuItemRef | null {
+	return inject(BRN_NAVIGATION_MENU_PANEL, { optional: true });
+}
+
+@Directive({ selector: 'ng-template[brnNavigationMenuContent]', providers: [provideBrnNavigationMenuPanel()] })
 export class BrnNavigationMenuContent implements OnDestroy {
 	private readonly _item = brnNavigationMenuParent(
 		inject(BrnNavigationMenuItem, { optional: true }),
