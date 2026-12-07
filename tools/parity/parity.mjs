@@ -9,13 +9,15 @@ const ROADMAP_FILE = 'tools/parity/roadmap.json';
 const TRACES_SUFFIX = '-traces.md';
 
 const LAYERS = ['model', 'tree', 'browser', 'unit', 'server'];
-const LIBRARIES = ['Base UI', 'ng-primitives', 'own'];
+const LIBRARIES = ['Base UI', 'ng-primitives', '1.x', 'own'];
+const MIGRATIONS_DIR = 'libs/cli/src/generators/healthcheck/migrations';
 const ID = '[a-z-]+-\\d+(?:-\\d+)?';
 const ITEM = new RegExp(`^\\d+\\. \`(${ID})\` \\*\\*(.+?)\\*\\*(?: \\(([^)]*)\\))?`);
 const ANY_ITEM = new RegExp(`\\d+\\. \`${ID}\` \\*\\*`, 'g');
 const TAGS = new RegExp(`\\[((?:${ID})(?:, ${ID})*)\\]`, 'g');
 const SHARED = new RegExp(`^shared (?:([a-z-]+):)?(${ID})$`);
-const ID_SOURCE = /^- (Base UI|ng-primitives)\b.*?\bids\b(.*)$/i;
+const BREAKING = /^breaking ([a-z0-9-]+):([a-z0-9-]+)$/;
+const ID_SOURCE = /^- (Base UI|ng-primitives|1\.x)(?=[\s:,]).*?\bids\b(.*)$/i;
 const ID_PATTERN = /`([a-z-]+)-<n>`/g;
 const DECLARED = { covered: 'covered', gap: 'gap', 'missing feature': 'missing' };
 
@@ -55,6 +57,8 @@ function statusOf(note, inScope) {
 	for (const part of parts) {
 		const shared = SHARED.exec(part);
 		if (shared !== null) return { status: 'shared', shared: { component: shared[1], id: shared[2] } };
+		const breaking = BREAKING.exec(part);
+		if (breaking !== null) return { status: 'breaking', breaking: { file: breaking[1], row: breaking[2] } };
 	}
 	const declared = parts.map((part) => DECLARED[part]).find((value) => value !== undefined);
 	return declared === undefined ? { status: 'open' } : { status: 'open', declared };
@@ -157,6 +161,7 @@ export function score(traces, tags, sharedDone = () => false) {
 		if (trace.status === 'shared') {
 			return { ...trace, covered: [...covered], result: sharedDone(trace) ? 'done' : 'open' };
 		}
+		if (trace.status === 'breaking') return { ...trace, covered: [...covered], result: 'done' };
 		if (trace.status !== 'open') return { ...trace, covered: [...covered], result: trace.status };
 		const met = trace.layers.filter((layer) => satisfies(layer, covered));
 		const result =
@@ -207,6 +212,61 @@ export function scoreAll(inventories) {
 	);
 }
 
+/** The row ids of each 1.x migration file, `{ 'popover-1x': Set }`, read from `MIGRATIONS_DIR`. */
+export function readMigrations(root = ROOT) {
+	const dir = path.join(root, MIGRATIONS_DIR);
+	if (!existsSync(dir)) return {};
+	return Object.fromEntries(
+		readdirSync(dir)
+			.filter((file) => file.endsWith('.json'))
+			.map((file) => {
+				const rows = JSON.parse(readFileSync(path.join(dir, file), 'utf8')).rows ?? [];
+				return [file.slice(0, -'.json'.length), new Set(rows.map((row) => row.id))];
+			}),
+	);
+}
+
+/** The 1.x spec file a trace was listed from: the subsection it sits under, when that is a spec path. */
+export function legacyFile(trace) {
+	const file = trace.area.split(' › ')[1];
+	return file !== undefined && file.endsWith('.spec.ts') ? file : undefined;
+}
+
+/**
+ * Checks the 1.x traces of one inventory. Errors: a `breaking` note on a trace that is not 1.x, a
+ * `breaking` note naming no migration row, a 1.x trace outside a spec file subsection, and a 1.x spec
+ * file deleted while one of its traces is still open. Warnings: a 1.x title its file no longer has.
+ */
+export function checkLegacy(results, prefixes, migrations, root = ROOT) {
+	const errors = [];
+	const warnings = [];
+	for (const result of results) {
+		const legacy = libraryOf(result.id, prefixes) === '1.x';
+		if (result.status === 'breaking') {
+			const { file, row } = result.breaking;
+			if (!legacy) errors.push(`${result.id} says breaking, but only a 1.x trace can`);
+			else if (!migrations[file]?.has(row))
+				errors.push(`${result.id} says breaking ${file}:${row}, which no migration row has`);
+		}
+		if (!legacy || result.result === 'out') continue;
+		const file = legacyFile(result);
+		if (file === undefined) {
+			errors.push(`${result.id} is a 1.x trace, so it needs a subsection naming its spec file`);
+			continue;
+		}
+		const absolute = path.join(root, file);
+		if (!existsSync(absolute)) {
+			if (result.result !== 'done')
+				errors.push(`${file} was deleted, but its 1.x trace ${result.id} is ${result.result}`);
+			continue;
+		}
+		const title = result.title.replace(/\\([*_`\\])/g, '$1');
+		if (!readFileSync(absolute, 'utf8').includes(title))
+			warnings.push(`${result.id}: ${file} no longer has "${title}"`);
+	}
+	return { errors, warnings };
+}
+
 /** Notes that no longer match the tests: "covered" without a tagged test, "gap" or "missing feature" with one. */
 export function drift(results) {
 	return results.flatMap((result) => {
@@ -230,7 +290,8 @@ export function summarize(results, prefixes = {}) {
 		area[result.result] += 1;
 		areas.set(result.area, area);
 		const name = libraryOf(result.id, prefixes);
-		const library = (libraries[name] ??= { done: 0, total: 0, open: 0, waits: 0 });
+		const library = (libraries[name] ??= { done: 0, total: 0, open: 0, waits: 0, breaking: 0 });
+		if (result.status === 'breaking') library.breaking += 1;
 		if (result.result === 'waits') {
 			library.waits += 1;
 			continue;
@@ -249,11 +310,13 @@ function percent(done, total) {
 
 function libraryCell(library) {
 	if (library === undefined || library.total === 0) return 'none listed';
-	return `${library.done}/${library.total} (${percent(library.done, library.total)}%), ${library.open} open`;
+	const cell = `${library.done}/${library.total} (${percent(library.done, library.total)}%), ${library.open} open`;
+	return library.breaking > 0 ? `${cell}, ${library.breaking} breaking` : cell;
 }
 
 function libraryColumn(row, summary, name) {
 	if ((row.notApplicable ?? []).includes(name)) return 'not applicable';
+	if (name === '1.x' && summary?.libraries[name] === undefined) return row.step === undefined ? '-' : 'unknown';
 	return summary === undefined ? 'unknown' : libraryCell(summary.libraries[name]);
 }
 
@@ -304,11 +367,12 @@ export function renderMap(roadmap, summaries) {
 			row.state,
 			libraryColumn(row, summary, 'Base UI'),
 			libraryColumn(row, summary, 'ng-primitives'),
+			libraryColumn(row, summary, '1.x'),
 			row.thirdParty ?? '-',
 			notes.join('; ') || '-',
 		];
 	});
-	const header = ['Step', 'Primitive', 'State', 'Base UI', 'ng-primitives', 'shadcn third-party lib', 'Notes'];
+	const header = ['Step', 'Primitive', 'State', 'Base UI', 'ng-primitives', '1.x', 'shadcn third-party lib', 'Notes'];
 	return [
 		'# Parity map',
 		'',
@@ -321,6 +385,10 @@ export function renderMap(roadmap, summaries) {
 		'A cell reads done/total (percent), then how many are still open: partly covered, untested, or a feature we',
 		'do not have. Tests of React itself and traces that wait for another rewrite are not in the total.',
 		'`unknown` means nobody has listed the upstream tests for that primitive yet.',
+		'',
+		'The 1.x column lists our own 1.x tests for a primitive that gets rewritten: each is done when a test of the',
+		'rewrite covers it or when it is a breaking change with a row in the 1.x migration. `-` means the primitive',
+		'keeps its 1.x code and tests.',
 		'',
 		...pad([header, ...rows]),
 		'',
@@ -338,10 +406,17 @@ function load(root = ROOT) {
 		inventories[name] = { traces: parseTraces(markdown), tags: collectTags(files) };
 	}
 	const results = scoreAll(inventories);
+	const migrations = readMigrations(root);
+	const warnings = {};
+	for (const name of Object.keys(components)) {
+		const legacy = checkLegacy(results[name], prefixes[name], migrations, root);
+		if (legacy.errors.length > 0) throw new Error(`${name}: ${legacy.errors.join('; ')}`);
+		warnings[name] = legacy.warnings;
+	}
 	const summaries = Object.fromEntries(
 		Object.keys(components).map((name) => [name, summarize(results[name], prefixes[name])]),
 	);
-	return { components, results, summaries };
+	return { components, results, summaries, warnings };
 }
 
 function checkBaseline(name, component, done, update) {
@@ -364,7 +439,7 @@ function checkBaseline(name, component, done, update) {
 
 function main() {
 	const args = process.argv.slice(2);
-	const { components, results, summaries } = load();
+	const { components, results, summaries, warnings } = load();
 	const check = args.includes('--check');
 	const update = args.includes('--update');
 
@@ -403,7 +478,7 @@ function main() {
 		for (const name of names) {
 			if (all) console.log(`\n## ${name}\n`);
 			console.log(table(summaries[name]));
-			for (const line of drift(results[name])) console.error(`parity: ${name}: ${line}`);
+			for (const line of [...drift(results[name]), ...warnings[name]]) console.error(`parity: ${name}: ${line}`);
 		}
 	}
 	if (!check && !update) return;
