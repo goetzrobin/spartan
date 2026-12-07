@@ -15,16 +15,14 @@ const OPEN: ExplorerTransition = {
 	event: 'trigger-press',
 	from: 'closed',
 	to: 'open',
-	requested: { open: true, reason: 'trigger-press' },
-	change: { open: true, reason: 'trigger-press' },
+	outcome: { kind: 'granted', change: { open: true, reason: 'trigger-press' } },
 };
 const HOVER: ExplorerTransition = {
 	popover: 'tooltip',
 	event: 'pointer-enter',
 	from: 'closed',
 	to: 'closed',
-	requested: null,
-	change: null,
+	outcome: { kind: 'no-request' },
 };
 
 function loaded(src = '/test/popover-next/default?explorer=1', at = 1000): ExplorerState {
@@ -126,9 +124,15 @@ describe('explorerExpanded', () => {
 describe('explorerLogLabel', () => {
 	it('names the change and its reason, or the event when nothing opened or closed', () => {
 		expect(explorerLogLabel(OPEN)).toBe('open · trigger-press');
-		expect(explorerLogLabel({ ...OPEN, change: { open: false, reason: 'escape-key' } })).toBe('close · escape-key');
+		expect(
+			explorerLogLabel({ ...OPEN, outcome: { kind: 'granted', change: { open: false, reason: 'escape-key' } } }),
+		).toBe('close · escape-key');
 		expect(explorerLogLabel(HOVER)).toBe('pointer-enter');
-		const refused = { ...OPEN, to: 'closed', change: null };
+		const refused: ExplorerTransition = {
+			...OPEN,
+			to: 'closed',
+			outcome: { kind: 'refused', requested: { open: true, reason: 'trigger-press' }, fallback: 'unchanged' },
+		};
 		expect(explorerLogLabel(refused)).toBe('refused open · trigger-press');
 		expect(explorerOpenChange(refused)).toBeNull();
 	});
@@ -141,8 +145,7 @@ describe('explorerOpenChange', () => {
 			event: 'open-input',
 			from: 'closed',
 			to: 'open',
-			requested: null,
-			change: null,
+			outcome: { kind: 'no-request' },
 		};
 		expect(explorerOpenChange(byInput)).toEqual({ open: true, reason: 'open-input' });
 		expect(explorerOpenChange({ ...byInput, from: 'open', to: 'closing' })).toEqual({

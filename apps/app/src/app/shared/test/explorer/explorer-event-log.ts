@@ -1,12 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { HlmBadge } from '@spartan-ng/helm/badge';
-import {
-	type ExplorerLogEntry,
-	explorerLogLabel,
-	explorerOpenChange,
-	explorerRefused,
-	explorerTime,
-} from './explorer-state';
+import { type ExplorerLogEntry, explorerLogLabel, explorerOpenChange, explorerTime } from './explorer-state';
 
 /** The popover transitions the preview reported, newest first. */
 @Component({
@@ -56,7 +50,8 @@ export class ExplorerEventLog {
 		const shown = limit === null ? reversed : reversed.slice(0, limit);
 		return shown.map((entry) => {
 			const change = explorerOpenChange(entry);
-			const badge = explorerRefused(entry) ? 'refused' : change === null ? entry.event : change.open ? 'open' : 'close';
+			const badge =
+				entry.outcome.kind === 'refused' ? 'refused' : change === null ? entry.event : change.open ? 'open' : 'close';
 			return { entry, change, badge };
 		});
 	});

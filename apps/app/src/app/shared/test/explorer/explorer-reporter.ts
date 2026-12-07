@@ -2,11 +2,11 @@ import { DOCUMENT } from '@angular/common';
 import { inject, type Provider } from '@angular/core';
 import {
 	type BrnPopoverObserver,
-	type BrnPopoverTransition,
+	type BrnPopoverOutcome,
 	provideBrnPopoverObserver,
 } from '@spartan-ng/brain/popover-next';
 import { EXPLORER_EMBED_FLAG, EXPLORER_TRANSITION_MESSAGE } from './explorer-selection';
-import type { ExplorerChange, ExplorerTransition } from './explorer-state';
+import type { ExplorerChange, ExplorerOutcome, ExplorerTransition } from './explorer-state';
 
 /**
  * Reports every popover transition of a test page to the test explorer around it. It observes
@@ -33,15 +33,25 @@ function explorerObserver(): BrnPopoverObserver | null {
 			event: transition.event,
 			from: transition.from,
 			to: transition.to,
-			requested: explorerChange(transition.requested),
-			change: explorerChange(transition.change),
+			outcome: explorerOutcome(transition.outcome),
 		};
 		parent.postMessage({ type: EXPLORER_TRANSITION_MESSAGE, transition: message }, origin);
 	};
 }
 
-function explorerChange(change: BrnPopoverTransition['change']): ExplorerChange | null {
-	return change === null ? null : { open: change.open, reason: change.reason };
+function explorerOutcome(outcome: BrnPopoverOutcome): ExplorerOutcome {
+	switch (outcome.kind) {
+		case 'no-request':
+			return { kind: 'no-request' };
+		case 'granted':
+			return { kind: 'granted', change: explorerChange(outcome.change) };
+		case 'refused':
+			return { kind: 'refused', requested: explorerChange(outcome.requested), fallback: outcome.fallback };
+	}
+}
+
+function explorerChange(change: { readonly open: boolean; readonly reason: string }): ExplorerChange {
+	return { open: change.open, reason: change.reason };
 }
 
 function describePopover(element: HTMLElement): string {

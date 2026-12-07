@@ -32,16 +32,19 @@ export interface ExplorerTransition {
 	readonly event: string;
 	readonly from: string;
 	readonly to: string;
-	/** The change the event asked for, which a listener may have refused. */
-	readonly requested: ExplorerChange | null;
-	/** The change that was taken. */
-	readonly change: ExplorerChange | null;
+	readonly outcome: ExplorerOutcome;
 }
 
 export interface ExplorerChange {
 	readonly open: boolean;
 	readonly reason: string;
 }
+
+/** Whether the event asked to open or close the popover, and whether a listener let it. */
+export type ExplorerOutcome =
+	| { readonly kind: 'no-request' }
+	| { readonly kind: 'granted'; readonly change: ExplorerChange }
+	| { readonly kind: 'refused'; readonly requested: ExplorerChange; readonly fallback: string };
 
 export interface ExplorerLogEntry extends ExplorerTransition {
 	readonly id: number;
@@ -202,7 +205,7 @@ export function explorerExpanded(
  * nothing, so its state kinds tell, and the event is the reason.
  */
 export function explorerOpenChange(entry: ExplorerTransition): ExplorerChange | null {
-	if (entry.change !== null) return entry.change;
+	if (entry.outcome.kind === 'granted') return entry.outcome.change;
 	const opened = entry.from !== 'open' && entry.to === 'open';
 	const closed = entry.from === 'open' && entry.to !== 'open';
 	return opened || closed ? { open: opened, reason: entry.event } : null;
@@ -218,18 +221,14 @@ export function explorerVisibleLog(state: ExplorerState): readonly ExplorerLogEn
 	return state.logScope === 'all' ? state.log : explorerOpenChanges(state.log);
 }
 
-/** Whether a listener refused the change the event asked for. */
-export function explorerRefused(entry: ExplorerTransition): boolean {
-	return entry.requested !== null && entry.change === null;
-}
-
 /**
  * `close · escape-key`, `open · trigger-press`, `refused open · trigger-press`, or the event of a
  * transition that asked for no change.
  */
 export function explorerLogLabel(entry: ExplorerTransition): string {
-	if (entry.requested !== null && explorerRefused(entry)) {
-		return `refused ${entry.requested.open ? 'open' : 'close'} · ${entry.requested.reason}`;
+	if (entry.outcome.kind === 'refused') {
+		const { requested } = entry.outcome;
+		return `refused ${requested.open ? 'open' : 'close'} · ${requested.reason}`;
 	}
 	const change = explorerOpenChange(entry);
 	return change === null ? entry.event : `${change.open ? 'open' : 'close'} · ${change.reason}`;
