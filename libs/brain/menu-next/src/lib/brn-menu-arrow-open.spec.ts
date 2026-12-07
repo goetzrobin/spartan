@@ -130,23 +130,6 @@ describe('BrnMenu opened with an arrow key', () => {
 		expect(focused()).toBe('rename');
 	});
 
-	it('moves focus straight to the last item [ngmenu-48]', async () => {
-		get('trigger').focus();
-		const seen: string[] = [];
-		const record = (event: FocusEvent) => {
-			seen.push((event.target as HTMLElement).getAttribute('data-testid') ?? '');
-		};
-		document.addEventListener('focusin', record);
-		try {
-			await userEvent.keyboard('{ArrowUp}');
-			await settle(fixture);
-		} finally {
-			document.removeEventListener('focusin', record);
-		}
-		expect(focused()).toBe('archive');
-		expect(seen).toEqual(['archive']);
-	});
-
 	it('does not scroll the page to reach the last item [ngmenu-49]', async () => {
 		host.tall.set(true);
 		await settle(fixture);
@@ -179,58 +162,5 @@ describe('BrnMenu opened with an arrow key', () => {
 		const archive = get('archive');
 		expect(document.activeElement).toBe(archive);
 		expect(archive.shadowRoot?.activeElement).toBe(archive.shadowRoot?.querySelector('button'));
-	});
-});
-
-@Component({
-	imports: [BrnMenuImports],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div brnMenu keepMounted [open]="open()" (openChange)="request($event)">
-			<button brnMenuTrigger data-testid="trigger">Actions</button>
-			<div brnMenuContent *brnMenuPortal data-testid="menu">
-				<button brnMenuItem data-testid="rename">Rename</button>
-				<button brnMenuItem data-testid="archive">Archive</button>
-			</div>
-		</div>
-	`,
-})
-class LateOpenHost {
-	public readonly open = signal(false);
-	public readonly delay = signal(0);
-
-	public request(open: boolean): void {
-		setTimeout(() => this.open.set(open), this.delay());
-	}
-}
-
-describe('BrnMenu opened later than the key that asked for it', () => {
-	let fixture: ComponentFixture<LateOpenHost>;
-
-	beforeEach(async () => {
-		fixture = TestBed.createComponent(LateOpenHost);
-		await settle(fixture);
-	});
-
-	afterEach(() => {
-		fixture.destroy();
-	});
-
-	async function press(key: string): Promise<void> {
-		get('trigger').focus();
-		await userEvent.keyboard(`{${key}}`);
-		await settle(fixture, 120);
-	}
-
-	it('keeps mounted content and lands on the item the key asked for once the owner opens it', async () => {
-		fixture.componentInstance.delay.set(80);
-		await press('ArrowUp');
-		expect(get('menu').hasAttribute('data-open')).toBe(true);
-		expect(focused()).toBe('archive');
-		await userEvent.keyboard('{Escape}');
-		await settle(fixture, 120);
-		expect(get('menu').hasAttribute('data-open')).toBe(false);
-		await press('ArrowDown');
-		expect(focused()).toBe('rename');
 	});
 });

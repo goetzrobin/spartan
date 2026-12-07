@@ -125,7 +125,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('accessibility', () => {
-		it('marks the trigger as a menu button and points it at the open menu [menu-583, menu-584, menu-585, ngmenu-56, ngmenu-200, ngmenu-201]', async () => {
+		it('marks the trigger as a menu button and points it at the open menu [menu-583, menu-584, menu-585, ngmenu-56, ngmenu-199, ngmenu-200, ngmenu-201]', async () => {
 			const trigger = get('trigger');
 			expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
 			expect(trigger.getAttribute('aria-expanded')).toBe('false');

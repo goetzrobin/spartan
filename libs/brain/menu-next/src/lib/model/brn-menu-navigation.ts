@@ -64,21 +64,6 @@ export function brnMenuEntryIndex(disabled: readonly boolean[], edge: 'first' | 
 	return edge === 'first' ? disabled.indexOf(false) : disabled.lastIndexOf(false);
 }
 
-export type BrnMenuOpenHighlight = 'first' | 'last' | 'none';
-
-export type BrnMenuEntryFocus =
-	{ readonly kind: 'item'; readonly index: number } | { readonly kind: 'content' } | { readonly kind: 'engine' };
-
-export function brnMenuEntryFocus(
-	highlight: BrnMenuOpenHighlight | null,
-	disabled: readonly boolean[],
-): BrnMenuEntryFocus {
-	if (highlight === null) return { kind: 'engine' };
-	if (highlight === 'none') return { kind: 'content' };
-	const index = brnMenuEntryIndex(disabled, highlight);
-	return index === -1 ? { kind: 'content' } : { kind: 'item', index };
-}
-
 export interface BrnMenuSpan {
 	readonly top: number;
 	readonly bottom: number;

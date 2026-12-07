@@ -77,7 +77,7 @@ A family (`describe.for`, `it.each`) is one line.
 18. `menu-18` **skips items hidden with CSS in text navigation** (browser; covered)
     brain: "does not find an item hidden with CSS by typing, and stays put when nothing matches".
 19. `menu-19` **skips natively disabled items in text navigation** (browser; covered)
-    list: "skips a natively disabled item when typing".
+    list: "skips a natively disabled item when typing", with an item marked `nativeDisabled`. A `fieldset[disabled]` ancestor is not detected yet (gap).
 20. `menu-20` **changes the highlighted item using text navigation on label prop** (browser; covered)
     brain: "uses the label input instead of the text".
 21. `menu-21` **skips the non-stringifiable items** (unit; covered)
@@ -1145,7 +1145,7 @@ A family (`describe.for`, `it.each`) is one line.
 10. `menu-406` **can be focused but not interacted with when disabled** (browser; covered)
     brain: "can highlight a disabled item but not activate it".
 11. `menu-407` **skips a natively disabled item during keyboard navigation** (browser; covered)
-    list: "skips a natively disabled item with the arrow keys".
+    list: "skips a natively disabled item with the arrow keys", with an item marked `nativeDisabled`. A `fieldset[disabled]` ancestor is not detected yet (gap).
 
 ## MenuLinkItem.test.tsx
 
@@ -2089,8 +2089,8 @@ Called from MenuFilterRoot.test.tsx.
     Missing: no menu test for this yet.
 12. `ngmenu-47` **opens on the first item again after a menu opened on its last** (browser; covered)
     arrow: "opens on the first item again after a menu opened on its last".
-13. `ngmenu-48` **moves focus straight to the last item** (browser; covered)
-    arrow: "moves focus straight to the last item".
+13. `ngmenu-48` **moves focus straight to the last item** (browser; gap)
+    Missing: the popover first focuses its default target and the menu then moves focus to the last item after render. Landing straight on it needs the open event to carry the highlight, which waits for a popover engine change.
 14. `ngmenu-49` **does not scroll the page to reach the last item** (browser; covered)
     arrow: "does not scroll the page to reach the last item".
 15. `ngmenu-50` **lets an autofocus element in the menu take focus** (browser; gap)
@@ -2271,7 +2271,7 @@ Called from MenuFilterRoot.test.tsx.
 7. `ngmenu-120` **leaves focus in a submenu while the pointer crosses a sibling toward it** (browser; covered)
    hover: "leaves focus in a submenu while the pointer crosses a sibling toward it".
 8. `ngmenu-121` **does not focus a disabled item** (browser; covered)
-   list: "does not focus a natively disabled item under the pointer". Holds for natively disabled items only: an aria-disabled item is still highlighted by the pointer, as Base UI does (menu-603).
+   list: "does not focus a natively disabled item under the pointer", for an item marked `nativeDisabled`. An aria-disabled item is still highlighted by the pointer, as Base UI does (menu-603).
 9. `ngmenu-122` **does not focus an item a touch passes over** (browser; covered)
    hover: "does not focus an item a touch passes over".
 10. `ngmenu-123` **keeps focus in an open submenu when the pointer goes back over its trigger** (browser; gap)
@@ -2359,7 +2359,7 @@ Called from MenuFilterRoot.test.tsx.
 1. `ngmenu-156` **opens from the trigger with %s and focuses the first item** (browser; covered)
    brain: "opens with the %s key and highlights the first item".
 2. `ngmenu-157` **skips disabled items with ArrowDown and wraps to the last enabled item with ArrowUp** (browser; covered)
-   list: "skips a natively disabled item with the arrow keys"; list: "skips a natively disabled last item when ArrowUp wraps". Holds for natively disabled items only: aria-disabled items take part in keyboard navigation, as in Base UI (menu-15).
+   list: "skips a natively disabled item with the arrow keys"; list: "skips a natively disabled last item when ArrowUp wraps", for items marked `nativeDisabled`. aria-disabled items take part in keyboard navigation, as in Base UI (menu-15).
 3. `ngmenu-158` **activates the focused item with Enter, closes, and returns focus to the trigger** (browser; covered)
    brain: "activates the highlighted item with the %s key".
 
@@ -2472,8 +2472,8 @@ Called from MenuFilterRoot.test.tsx.
 
 ### NgpMenuTrigger › ARIA attributes
 
-14. `ngmenu-199` **should have aria-haspopup="true"** (browser; not applicable)
-    Not applicable: spartan sets `aria-haspopup="menu"` as Base UI does (menu-583); ARIA reads `true` as `menu`, so the value differs by design.
+14. `ngmenu-199` **should have aria-haspopup="true"** (browser; covered)
+    brain: "marks the trigger as a menu button and points it at the open menu". The value differs by design: spartan sets `aria-haspopup="menu"` as Base UI does (menu-583), which ARIA reads the same as `true`.
 15. `ngmenu-200` **should have aria-expanded="false" when menu is closed** (browser; covered)
     brain: "marks the trigger as a menu button and points it at the open menu".
 16. `ngmenu-201` **should have aria-expanded="true" when menu is open** (browser; covered)
@@ -2650,7 +2650,7 @@ Called from MenuFilterRoot.test.tsx.
 5. `ngmenu-254` **ignores case** (unit; covered)
    typeahead: "finds the first item that starts with the typed letter, whatever its case".
 6. `ngmenu-255` **skips disabled items** (browser; covered)
-   list: "skips a natively disabled item when typing". Holds for natively disabled items only: typing still finds an aria-disabled item, as in Base UI (menu-17).
+   list: "skips a natively disabled item when typing", for an item marked `nativeDisabled`. Typing still finds an aria-disabled item, as in Base UI (menu-17).
 7. `ngmenu-256` **starts a new search after a pause** (unit; covered)
    typeahead: "starts a new search once the reset time has passed".
 8. `ngmenu-257` **leaves focus where it is when nothing matches** (browser; covered)

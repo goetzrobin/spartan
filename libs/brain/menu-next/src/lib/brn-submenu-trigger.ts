@@ -129,9 +129,9 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 			if (highlight !== null) this._submenu.move(highlight);
 			return;
 		}
-		this._submenu.requestOpen(highlight ?? 'none');
+		this._submenu.highlightOnOpen(highlight);
 		this._submenu.readDirection();
 		this._submenu.popover.send({ type: 'trigger-press', trigger, input: 'keyboard' });
-		this._submenu.revealAfterRender(this._injector);
+		this._submenu.highlightAfterRender(this._injector);
 	}
 }

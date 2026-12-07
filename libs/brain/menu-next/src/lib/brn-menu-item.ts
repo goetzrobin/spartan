@@ -38,7 +38,7 @@ function optionalBoolean(value: unknown): boolean | undefined {
 	host: {
 		'[attr.role]': 'role()',
 		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
-		'[attr.disabled]': 'null',
+		'[attr.disabled]': 'nativeDisabled() ? "" : null',
 		'[attr.aria-disabled]': 'isDisabled() ? "true" : null',
 		'[attr.data-disabled]': 'isDisabled() ? "" : null',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
@@ -53,6 +53,7 @@ function optionalBoolean(value: unknown): boolean | undefined {
 })
 export class BrnMenuItem implements OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly nativeDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly closeOnClick = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 	public readonly label = input<string | undefined>(undefined);
 
@@ -119,7 +120,7 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	private _focusability(): BrnMenuItemFocusability {
-		if (this.element.matches(':disabled')) return 'native-disabled';
+		if (this.nativeDisabled()) return 'native-disabled';
 		return this.isDisabled() ? 'aria-disabled' : 'enabled';
 	}
 

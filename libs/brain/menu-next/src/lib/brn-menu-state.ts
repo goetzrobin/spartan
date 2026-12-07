@@ -1,17 +1,10 @@
-import { Injectable, type Injector, afterNextRender, inject, linkedSignal, signal } from '@angular/core';
+import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnRevealInList } from './brn-menu-reveal';
 import {
-	BRN_MENU_ENTRY_IDLE,
-	type BrnMenuEntryState,
-	brnMenuEntryHighlight,
-	brnMenuEntryTransition,
-} from './model/brn-menu-entry';
-import {
 	type BrnMenuMove,
-	type BrnMenuOpenHighlight,
 	type BrnMenuOrientation,
-	brnMenuEntryFocus,
+	brnMenuEntryIndex,
 	brnMenuNextFocusable,
 } from './model/brn-menu-navigation';
 import {
@@ -70,6 +63,7 @@ export class BrnMenuState {
 	private _items: BrnMenuItemRef[] = [];
 	private readonly _children = new Set<BrnMenuState>();
 	private _typeahead: BrnTypeaheadState = BRN_TYPEAHEAD_IDLE;
+	private _pendingHighlight: 'first' | 'last' | 'none' | null = null;
 	private _grace: BrnMenuGrace | null = null;
 	private _options: BrnMenuOptions = {
 		loopFocus: () => true,
@@ -77,21 +71,12 @@ export class BrnMenuState {
 		highlightItemOnHover: () => true,
 	};
 
-	private readonly _entry = linkedSignal<boolean, BrnMenuEntryState>({
-		source: () => this.popover.isOpen(),
-		computation: (open, previous) =>
-			brnMenuEntryTransition(previous?.value ?? BRN_MENU_ENTRY_IDLE, {
-				type: open ? 'popover-opened' : 'popover-closed',
-			}),
-	});
-
 	public closeDelay: () => number = () => 0;
 	public directionSource: () => Element | null = () => this.popover.parts.triggerElement(null);
 	public keyFallback: (event: KeyboardEvent) => void = () => undefined;
 
 	public configure(options: BrnMenuOptions): void {
 		this._options = options;
-		this.popover.behavior.use({ initialFocus: () => this.initialFocus() });
 	}
 
 	public orientation(): BrnMenuOrientation {
@@ -158,14 +143,21 @@ export class BrnMenuState {
 		items[index]?.element.focus();
 	}
 
-	public initialFocus(): HTMLElement | true {
+	public enter(edge: 'first' | 'last'): void {
 		const items = this.items();
-		const entry = brnMenuEntryFocus(
-			brnMenuEntryHighlight(this._entry()),
-			items.map((item) => item.focusability() !== 'enabled'),
-		);
-		const element = entry.kind === 'item' ? items[entry.index]?.element : this.content();
-		return element ?? true;
+		const item =
+			items[
+				brnMenuEntryIndex(
+					items.map((entry) => entry.focusability() !== 'enabled'),
+					edge,
+				)
+			];
+		if (item === undefined) {
+			this.focusContent();
+			return;
+		}
+		item.element.focus({ preventScroll: true });
+		brnRevealInList(this.content(), item.element);
 	}
 
 	public type(key: string): void {
@@ -186,15 +178,14 @@ export class BrnMenuState {
 		this.content()?.focus({ preventScroll: true });
 	}
 
-	public requestOpen(highlight: BrnMenuOpenHighlight): void {
-		this._typeahead = BRN_TYPEAHEAD_IDLE;
-		this._entry.update((state) => brnMenuEntryTransition(state, { type: 'open-requested', highlight }));
+	public highlightOnOpen(highlight: 'first' | 'last' | null): void {
+		this._pendingHighlight = highlight ?? 'none';
 	}
 
 	public contentCreated(injector: Injector): void {
-		this._typeahead = BRN_TYPEAHEAD_IDLE;
+		this._pendingHighlight ??= 'none';
 		this.readDirection();
-		this.revealAfterRender(injector);
+		this.highlightAfterRender(injector);
 	}
 
 	public readDirection(): void {
@@ -202,12 +193,16 @@ export class BrnMenuState {
 		if (source !== null) this.direction.set(getComputedStyle(source).direction === 'rtl' ? 'rtl' : 'ltr');
 	}
 
-	public revealAfterRender(injector: Injector): void {
+	public highlightAfterRender(injector: Injector): void {
 		afterNextRender(
 			{
 				read: () => {
-					const highlighted = this.highlighted();
-					if (highlighted !== null && this.popover.isOpen()) brnRevealInList(this.content(), highlighted.element);
+					const pending = this._pendingHighlight;
+					this._pendingHighlight = null;
+					this._typeahead = BRN_TYPEAHEAD_IDLE;
+					if (pending === null || !this.popover.isOpen()) return;
+					if (pending !== 'none') this.enter(pending);
+					else if (this.highlighted() !== null) this.focusContent();
 				},
 			},
 			{ injector },

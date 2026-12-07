@@ -1,6 +1,5 @@
 import {
 	type BrnMenuKeyContext,
-	brnMenuEntryFocus,
 	brnMenuEntryIndex,
 	brnMenuKeyAction,
 	brnMenuNextFocusable,
@@ -114,22 +113,6 @@ describe('brnMenuEntryIndex', () => {
 	it('has nowhere to enter when every item is disabled, or there is none', () => {
 		expect(brnMenuEntryIndex([true, true], 'first')).toBe(-1);
 		expect(brnMenuEntryIndex([], 'last')).toBe(-1);
-	});
-});
-
-describe('brnMenuEntryFocus', () => {
-	it('focuses the first or the last enabled item of a keyboard open', () => {
-		expect(brnMenuEntryFocus('first', [true, false, false])).toEqual({ kind: 'item', index: 1 });
-		expect(brnMenuEntryFocus('last', [false, false, true])).toEqual({ kind: 'item', index: 1 });
-	});
-
-	it('focuses the list when a keyboard open has no enabled item to land on', () => {
-		expect(brnMenuEntryFocus('first', [true])).toEqual({ kind: 'content' });
-		expect(brnMenuEntryFocus('last', [])).toEqual({ kind: 'content' });
-	});
-
-	it('focuses the list, and no item, on a pointer open', () => {
-		expect(brnMenuEntryFocus('none', [false, false])).toEqual({ kind: 'content' });
 	});
 });
 

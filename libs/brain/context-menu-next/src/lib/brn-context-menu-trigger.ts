@@ -149,8 +149,8 @@ export class BrnContextMenuTrigger implements OnDestroy {
 			if (highlight !== null) this._menu.move(highlight);
 			return;
 		}
-		this._menu.requestOpen(highlight ?? 'none');
+		this._menu.highlightOnOpen(highlight);
 		popover.send({ type: 'program-open', trigger: null });
-		this._menu.revealAfterRender(this._injector);
+		this._menu.highlightAfterRender(this._injector);
 	}
 }

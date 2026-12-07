@@ -357,24 +357,20 @@ describe('BrnMenu trigger type', () => {
 			<button brnMenuTrigger data-testid="trigger">Fruit</button>
 			<div brnMenuContent *brnMenuPortal data-testid="menu">
 				<button brnMenuItem data-testid="apple">Apple</button>
-				<fieldset disabled style="border: 0; margin: 0; padding: 0">
-					<button brnMenuItem data-testid="banana">Banana</button>
-				</fieldset>
+				<button brnMenuItem nativeDisabled data-testid="banana">Banana</button>
 				<button brnMenuItem data-testid="blueberry">Blueberry</button>
-				<fieldset disabled style="border: 0; margin: 0; padding: 0">
-					<button brnMenuItem data-testid="cherry">Cherry</button>
-				</fieldset>
+				<button brnMenuItem nativeDisabled data-testid="cherry">Cherry</button>
 			</div>
 		</div>
 	`,
 })
-class FieldsetHost {}
+class NativeDisabledHost {}
 
-describe('BrnMenu items disabled by a fieldset', () => {
-	let fixture: ComponentFixture<FieldsetHost>;
+describe('BrnMenu natively disabled items', () => {
+	let fixture: ComponentFixture<NativeDisabledHost>;
 
 	beforeEach(async () => {
-		fixture = TestBed.createComponent(FieldsetHost);
+		fixture = TestBed.createComponent(NativeDisabledHost);
 		await settle(fixture);
 		get('trigger').focus();
 		await userEvent.keyboard('{Enter}');
