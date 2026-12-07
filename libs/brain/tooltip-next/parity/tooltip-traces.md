@@ -196,7 +196,7 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 
 ### nested tooltips
 
-A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets only the innermost hovered trigger open, and opens the outer one again when the pointer goes back to its own area. `brnTooltipTrigger` does the same from `pointerover`: the innermost enabled trigger under the pointer wins. Shadow roots and the safe polygon are not handled.
+A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets only the innermost hovered trigger open, and opens the outer one again when the pointer goes back to its own area. `brnTooltipTrigger` does the same from `pointerover`: the innermost enabled trigger under the pointer wins. Inside a shadow root the browser retargets the event to the shadow host, so the same walk finds the inner trigger.
 
 53. `tt-53` **should not open the outer tooltip when hovering over a nested tooltip trigger** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "opens only the inner tooltip when the pointer goes straight to the inner trigger".
@@ -212,7 +212,8 @@ A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets
     brain (`brn-tooltip-nested.spec.ts`): "waits for the full delay of the outer tooltip after the pointer moves back to its area".
 59. `tt-59` **should not re-announce an open outer tooltip when the pending reopen fires** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "does not report an open outer tooltip again when the pointer comes back to its area".
-60. `tt-60` **should support nested triggers inside a detached parent trigger** (browser; missing feature)
+60. `tt-60` **should support nested triggers inside a detached parent trigger** (browser; covered)
+    brain (`brn-tooltip-nested-detached.spec.ts`): "opens only the inner tooltip on the inner trigger, and the outer one with its payload on its area".
 61. `tt-61` **should not reopen the outer tooltip when rapidly moving back to a nested trigger** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "does not open the outer tooltip when the pointer goes back to the inner trigger before the delay ends".
 62. `tt-62` **should not reopen the outer tooltip when hovering the nested tooltip popup** (browser; covered)
@@ -235,8 +236,10 @@ A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets
     brain (`brn-tooltip-nested.spec.ts`): "opens only the inner tooltip when keyboard focus lands on the inner trigger, and closes it when focus moves on".
 71. `tt-71` **should allow the parent tooltip to open when a nested trigger is disabled** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "opens the outer tooltip when the pointer is on a disabled inner trigger".
-72. `tt-72` **should not open the outer tooltip when hovering over a nested trigger inside a shadow root** (browser; missing feature)
-73. `tt-73` **falls back to the event target when the composed path is empty** (browser; missing feature)
+72. `tt-72` **should not open the outer tooltip when hovering over a nested trigger inside a shadow root** (browser; covered)
+    brain (`brn-tooltip-nested-detached.spec.ts`): "keeps the outer tooltip closed when the pointer is on a target in the shadow root of the inner trigger". Both triggers sit in a `ViewEncapsulation.ShadowDom` component; the browser retargets the event to the inner trigger, the shadow host.
+73. `tt-73` **falls back to the event target when the composed path is empty** (browser; covered)
+    brain (`brn-tooltip-nested-detached.spec.ts`): "keeps the outer tooltip closed for a pointerover whose composed path is empty". We read `event.target`, never `composedPath()`.
 74. `tt-74` **should open the outer tooltip when hovering over the non-nested area** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "opens only the outer tooltip when the pointer is on the outer area".
 75. `tt-75` **should not reopen the outer tooltip via the local reopen path for touch pointers** (browser; covered)
@@ -245,7 +248,8 @@ A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets
     brain (`brn-tooltip-nested.spec.ts`): "ignores a touch pointer on the inner trigger and the outer area, and follows the mouse afterwards".
 77. `tt-77` **should not open the outer tooltip when moving from the outer popup to a nested trigger** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "closes the outer tooltip for good when the pointer goes from its tooltip to the inner trigger".
-78. `tt-78` **should suppress the safePolygon-driven open while a nested trigger is hovered** (browser; missing feature)
+78. `tt-78` **should suppress the safePolygon-driven open while a nested trigger is hovered** (browser; covered)
+    brain (`brn-tooltip-nested-detached.spec.ts`): "does not let pointer moves over the inner trigger open the outer tooltip". Ours has no safe polygon on the trigger; a `pointermove` while a nested trigger covers it starts nothing.
 79. `tt-79` **should support nested triggers with a Provider delay={0}** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "opens only the tooltip of the innermost trigger".
 
