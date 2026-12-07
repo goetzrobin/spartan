@@ -98,7 +98,7 @@
 	"explicitState": {
 		"@nx/workspace-overlay-no-mutable-fields": {
 			"alert-dialog-next": 0,
-			"context-menu-next": 3,
+			"context-menu-next": 0,
 			"dialog-next": 2,
 			"hover-card-next": 3,
 			"menu-next": 16,
@@ -131,7 +131,7 @@
 		},
 		"@nx/workspace-overlay-no-raw-timers": {
 			"alert-dialog-next": 0,
-			"context-menu-next": 2,
+			"context-menu-next": 1,
 			"dialog-next": 2,
 			"hover-card-next": 2,
 			"menu-next": 5,
