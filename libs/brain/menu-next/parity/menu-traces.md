@@ -7,7 +7,7 @@ Sources, each test listed once:
 
 The menu (`libs/brain/menu-next`) sits on the popover engine (`libs/brain/popover-next`). The dropdown menu is this menu with a button trigger; the context menu has its own file, `libs/brain/context-menu-next/parity/context-menu-traces.md`.
 
-Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list` is `brn-menu-list.spec.ts` and `arrow` is `brn-menu-arrow-open.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
+Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition` and `errors` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts` and `brn-menu-errors.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -390,8 +390,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuCheckboxItemIndicator.test.tsx
 
-1. `menu-129` **throws when rendered outside Menu.CheckboxItem** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-129` **throws when rendered outside Menu.CheckboxItem** (browser; covered)
+   errors: "throws for a checkbox item indicator outside a checkbox item".
 2. `menu-130` **should remove the indicator when there is no exit animation defined** (browser; gap)
    Missing: no menu test for this yet.
 3. `menu-131` **should remove the indicator when the animation finishes** (browser; gap)
@@ -412,10 +412,10 @@ A family (`describe.for`, `it.each`) is one line.
    brain: "toggles a checkbox item on a click and keeps the menu open".
 4. `menu-136` **toggles the checked state when Space is pressed** (browser; covered)
    brain: "toggles the highlighted checkbox item with the %s key".
-5. `menu-137` **toggles with Space after closing during typeahead and reopening** (browser; gap)
-   Missing: no menu test for this yet.
-6. `menu-138` **does not toggle when Space is pressed during an active typeahead session** (browser; gap)
-   Missing: no menu test for this yet.
+5. `menu-137` **toggles with Space after closing during typeahead and reopening** (browser; covered)
+   composition: "toggles with Space after closing during typeahead and reopening".
+6. `menu-138` **does not toggle when Space is pressed during an active typeahead session** (browser; covered)
+   composition: "does not select a radio item or toggle a checkbox item with Space while typing".
 7. `menu-139` **toggles the checked state when Enter is pressed** (browser; covered)
    brain: "toggles the highlighted checkbox item with the %s key".
 8. `menu-140` **calls `onCheckedChange` when the item is clicked** (browser; covered)
@@ -1118,8 +1118,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuItem.test.tsx
 
-1. `menu-397` **throws when rendered outside Menu.Root** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-397` **throws when rendered outside Menu.Root** (browser; covered)
+   errors: "throws for an item outside a menu".
 2. `menu-398` **calls the onClick handler when clicked** (browser; covered)
    brain: "runs the click handler, closes and returns focus to the trigger on a click".
 3. `menu-399` **native press focuses a $name item before mouseup and click without hover focus** (browser; gap)
@@ -1376,8 +1376,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuRadioItemIndicator.test.tsx
 
-1. `menu-487` **throws when rendered outside Menu.RadioItem** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-487` **throws when rendered outside Menu.RadioItem** (browser; covered)
+   errors: "throws for a radio item indicator outside a radio item".
 2. `menu-488` **should remove the indicator when there is no exit animation defined** (browser; gap)
    Missing: no menu test for this yet.
 3. `menu-489` **should remove the indicator when the animation finishes** (browser; gap)
@@ -1387,8 +1387,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuRadioItem.test.tsx
 
-1. `menu-491` **throws when rendered outside Menu.RadioGroup** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-491` **throws when rendered outside Menu.RadioGroup** (browser; covered)
+   errors: "throws for a radio item outside a radio group".
 2. `menu-492` **perf: does not rerender menu items unnecessarily** (browser; not applicable)
    Not applicable: counts React renders of the items; Angular directives have no render function to count (as menu-703).
 
@@ -1396,10 +1396,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 3. `menu-493` **adds the state and ARIA attributes when selected** (browser; covered)
    brain: "gives radio items their role and state inside a labelled group".
-4. `menu-494` **selects the item when $key is pressed** (browser; gap)
-   Missing: no menu test for this yet.
-5. `menu-495` **does not select when Space is pressed during an active typeahead session** (browser; gap)
-   Missing: no menu test for this yet.
+4. `menu-494` **selects the item when $key is pressed** (browser; covered)
+   composition: "selects the highlighted radio item with %s and keeps the menu open".
+5. `menu-495` **does not select when Space is pressed during an active typeahead session** (browser; covered)
+   composition: "does not select a radio item or toggle a checkbox item with Space while typing".
 6. `menu-496` **calls `onValueChange` when the item is clicked** (browser; covered)
    brain: "selects a radio item on a click and keeps the menu open".
 7. `menu-497` **does not select when `onValueChange` cancels the event** (browser; gap)
@@ -1409,8 +1409,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: closeOnClick
 
-9. `menu-499` **when `closeOnClick=true`, closes the menu when the item is clicked** (browser; gap)
-   Missing: no menu test for this yet.
+9. `menu-499` **when `closeOnClick=true`, closes the menu when the item is clicked** (browser; covered)
+   composition: "closes the menu when a radio item with closeOnClick is clicked".
 10. `menu-500` **does not close the menu when the item is clicked by default** (browser; covered)
     brain: "selects a radio item on a click and keeps the menu open".
 
@@ -1501,10 +1501,10 @@ A family (`describe.for`, `it.each`) is one line.
    Missing: no menu test for this yet.
 5. `menu-529` **follows a submenu trigger id change** (browser; gap)
    Missing: no menu test for this yet.
-6. `menu-530` **throws when rendered outside Menu.SubmenuRoot** (browser; gap)
-   Missing: no menu test for this yet.
-7. `menu-531` **throws when Menu.SubmenuRoot is rendered outside a menu** (browser; gap)
-   Missing: no menu test for this yet.
+6. `menu-530` **throws when rendered outside Menu.SubmenuRoot** (browser; covered)
+   errors: "throws for a submenu trigger outside a submenu".
+7. `menu-531` **throws when Menu.SubmenuRoot is rendered outside a menu** (browser; covered)
+   errors: "throws for a submenu outside a menu".
 8. `menu-532` **opens the submenu with $openKey and highlights a single item in $direction direction** (browser; gap)
    Missing: no menu test for this yet.
 9. `menu-533` **sets tabIndex to 0 on the submenu trigger after opening the submenu with a keydown event** (browser; gap)
@@ -1534,8 +1534,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuTrigger.test.tsx
 
-1. `menu-542` **throws without Menu.Root or a handle** (browser; gap)
-   Missing: no menu test for this yet.
+1. `menu-542` **throws without Menu.Root or a handle** (browser; covered)
+   errors: "throws for a trigger outside a menu".
 
 ### tabbing backward from the open trigger
 
@@ -2230,27 +2230,27 @@ Called from MenuFilterRoot.test.tsx.
    brain: "runs the click handler, closes and returns focus to the trigger on a click".
 7. `ngmenu-103` **should not toggle when disabled** (browser; covered)
    brain: "does not toggle a disabled checkbox item".
-8. `ngmenu-104` **should show indicator with data-checked when checked** (browser; gap)
-   Missing: no menu test for this yet.
+8. `ngmenu-104` **should show indicator with data-checked when checked** (browser; covered)
+   composition: "marks the indicator checked once the checkbox item is checked".
 
 ### NgpMenuItemCheckbox in submenu
 
-9. `ngmenu-105` **should NOT close the menu when checkbox in submenu is clicked** (browser; gap)
-   Missing: no menu test for this yet.
-10. `ngmenu-106` **should toggle checkbox state without closing submenu** (browser; gap)
-    Missing: no menu test for this yet.
+9. `ngmenu-105` **should NOT close the menu when checkbox in submenu is clicked** (browser; covered)
+   composition: "toggles a checkbox item in a submenu on a click and keeps both menus open".
+10. `ngmenu-106` **should toggle checkbox state without closing submenu** (browser; covered)
+    composition: "toggles a checkbox item in a submenu on a click and keeps both menus open".
 11. `ngmenu-107` **should close all menus when regular item in submenu is clicked** (browser; covered)
     submenu: "closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger".
-12. `ngmenu-108` **should NOT close the menu when checkbox in submenu is activated via Enter key** (browser; gap)
-    Missing: no menu test for this yet.
-13. `ngmenu-109` **should close all menus when regular item in submenu is activated via Enter key** (browser; gap)
-    Missing: no menu test for this yet.
+12. `ngmenu-108` **should NOT close the menu when checkbox in submenu is activated via Enter key** (browser; covered)
+    composition: "toggles a checkbox item in a submenu with Enter and keeps both menus open".
+13. `ngmenu-109` **should close all menus when regular item in submenu is activated via Enter key** (browser; covered)
+    composition: "closes every menu when an ordinary item in a submenu is activated with Enter".
 14. `ngmenu-110` **should close all menus when Escape is pressed on checkbox in submenu** (browser; gap)
     Missing: no menu test for this yet.
-15. `ngmenu-111` **should close only the submenu on Left Arrow from checkbox item** (browser; gap)
-    Missing: no menu test for this yet.
-16. `ngmenu-112` **should emit checkedChange on click but not update the DOM when controlled without round-trip** (browser; gap)
-    Missing: no menu test for this yet.
+15. `ngmenu-111` **should close only the submenu on Left Arrow from checkbox item** (browser; covered)
+    composition: "closes only the submenu on ArrowLeft from a checkbox item".
+16. `ngmenu-112` **should emit checkedChange on click but not update the DOM when controlled without round-trip** (browser; covered)
+    composition: "emits a change but keeps the checkbox and radio items as bound when the owner does not write it back".
 17. `ngmenu-113` **should start checked from ngpMenuItemCheckboxDefaultChecked and toggle uncontrolled** (browser; covered)
     brain: "starts from the default, toggles on each click and keeps the state across close and reopen".
 
@@ -2291,12 +2291,12 @@ Called from MenuFilterRoot.test.tsx.
    brain: "selects a radio item on a click and keeps the menu open".
 4. `ngmenu-128` **should NOT close the menu on click** (browser; covered)
    brain: "selects a radio item on a click and keeps the menu open".
-5. `ngmenu-129` **should close the menu when regular item is clicked** (browser; gap)
-   Missing: no menu test for this yet.
+5. `ngmenu-129` **should close the menu when regular item is clicked** (browser; covered)
+   composition: "closes every menu on a click on an ordinary item, next to radio items that keep it open".
 6. `ngmenu-130` **should not select when disabled** (browser; covered)
    brain: "does not select a disabled radio item, or any item of a disabled group".
-7. `ngmenu-131` **should show indicator with data-checked for selected item** (browser; gap)
-   Missing: no menu test for this yet.
+7. `ngmenu-131` **should show indicator with data-checked for selected item** (browser; covered)
+   composition: "marks only the indicator of the selected radio item".
 
 ### NgpMenuItemRadioGroup
 
@@ -2304,8 +2304,8 @@ Called from MenuFilterRoot.test.tsx.
    brain: "gives radio items their role and state inside a labelled group".
 9. `ngmenu-133` **should not re-emit when selecting already selected value** (browser; covered)
    brain: "does not emit again when the selected radio item is picked a second time".
-10. `ngmenu-134` **should emit valueChange on select but not update the DOM when controlled without round-trip** (browser; gap)
-    Missing: no menu test for this yet.
+10. `ngmenu-134` **should emit valueChange on select but not update the DOM when controlled without round-trip** (browser; covered)
+    composition: "emits a change but keeps the checkbox and radio items as bound when the owner does not write it back".
 11. `ngmenu-135` **should start from ngpMenuItemRadioGroupDefaultValue and select uncontrolled** (browser; covered)
     brain: "starts from the default, toggles on each click and keeps the state across close and reopen".
 
@@ -2367,8 +2367,8 @@ Called from MenuFilterRoot.test.tsx.
 
 4. `ngmenu-159` **moves focus with arrow keys without selecting** (browser; covered)
    brain: "moves the highlight with the arrow keys, disabled items included".
-5. `ngmenu-160` **selects the focused radio with %s and keeps the menu open** (browser; gap)
-   Missing: no menu test for this yet.
+5. `ngmenu-160` **selects the focused radio with %s and keeps the menu open** (browser; covered)
+   composition: "selects the highlighted radio item with %s and keeps the menu open".
 6. `ngmenu-161` **marks only the radio row that is also a submenu trigger as having a popup** (browser; gap)
    Missing: no menu test for this yet.
 7. `ngmenu-162` **opens the submenu of a radio row on hover without selecting it** (browser; gap)
@@ -2379,8 +2379,8 @@ Called from MenuFilterRoot.test.tsx.
    Missing: no menu test for this yet.
 10. `ngmenu-165` **checks a radio row that is also a submenu trigger once it is selected** (browser; gap)
     Missing: no menu test for this yet.
-11. `ngmenu-166` **selects a radio inside a submenu while both panels stay open** (browser; gap)
-    Missing: no menu test for this yet.
+11. `ngmenu-166` **selects a radio inside a submenu while both panels stay open** (browser; covered)
+    composition: "selects the highlighted radio item with %s and keeps the menu open".
 
 ## menu-modal.test.ts
 
@@ -2450,10 +2450,10 @@ Called from MenuFilterRoot.test.tsx.
 
 ### NgpMenu › keyboard navigation
 
-6. `ngmenu-191` **should NOT close menu on ArrowUp for bottom-placed menu** (browser; gap)
-   Missing: no menu test for this yet.
-7. `ngmenu-192` **should NOT close menu on ArrowDown for top-placed menu** (browser; gap)
-   Missing: no menu test for this yet.
+6. `ngmenu-191` **should NOT close menu on ArrowUp for bottom-placed menu** (browser; covered)
+   composition: "does not close a menu below the trigger on ArrowUp".
+7. `ngmenu-192` **should NOT close menu on ArrowDown for top-placed menu** (browser; covered)
+   composition: "does not close a menu above the trigger on ArrowDown".
 8. `ngmenu-193` **should close menu on Escape** (browser; covered)
    brain: "closes on Escape and returns focus to the trigger".
 
@@ -2467,8 +2467,8 @@ Called from MenuFilterRoot.test.tsx.
     submenu: "closes the parent too on Escape with closeParentOnEsc". Escape closes one level by default, as in Base UI (menu-50); `closeParentOnEsc` gives this behaviour.
 12. `ngmenu-197` **should restore focus to root trigger when Escape is pressed in submenu (keyboard opened)** (browser; covered)
     submenu: "closes the parent too on Escape with closeParentOnEsc". Escape closes one level by default, as in Base UI (menu-50); `closeParentOnEsc` gives this behaviour.
-13. `ngmenu-198` **should restore focus to root trigger when Enter is pressed on submenu item (keyboard opened)** (browser; gap)
-    Missing: no menu test for this yet.
+13. `ngmenu-198` **should restore focus to root trigger when Enter is pressed on submenu item (keyboard opened)** (browser; covered)
+    composition: "closes every menu when an ordinary item in a submenu is activated with Enter".
 
 ### NgpMenuTrigger › ARIA attributes
 
@@ -2552,8 +2552,8 @@ Called from MenuFilterRoot.test.tsx.
 
 35. `ngmenu-220` **should NOT close menus when clicking item with closeOnSelect=false (mouse)** (browser; covered)
     brain: "stays open when the item has closeOnClick off".
-36. `ngmenu-221` **should NOT close menus when activating item with closeOnSelect=false via keyboard** (browser; gap)
-    Missing: no menu test for this yet.
+36. `ngmenu-221` **should NOT close menus when activating item with closeOnSelect=false via keyboard** (browser; covered)
+    composition: "keeps the menus open when an item with closeOnClick off is activated with Enter".
 37. `ngmenu-222` **should close all menus when clicking regular item in same submenu** (browser; covered)
     submenu: "closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger".
 38. `ngmenu-223` **should still close all menus on Escape even with closeOnSelect=false items** (browser; gap)
@@ -2680,8 +2680,8 @@ Called from MenuFilterRoot.test.tsx.
    Missing: no menu test for this yet.
 2. `ngmenu-268` **keeps the level-1 submenu open while the pointer moves within its panel** (browser; gap)
    Missing: no menu test for this yet.
-3. `ngmenu-269` **closes the whole chain when the root menu closes** (browser; gap)
-   Missing: no menu test for this yet.
+3. `ngmenu-269` **closes the whole chain when the root menu closes** (browser; covered)
+   composition: "closes the whole chain when the root trigger is clicked again".
 4. `ngmenu-270` **closes the whole chain when an item in the nested submenu is selected** (browser; covered)
    submenu: "closes every level once when an item in the deepest submenu is clicked, and focuses the root trigger".
 5. `ngmenu-271` **closes the whole chain when Escape is pressed inside the nested submenu** (browser; gap)
