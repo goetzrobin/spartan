@@ -1,0 +1,42 @@
+import { InjectionToken, type Injector, type Provider, inject } from '@angular/core';
+
+export type BrnDialogRole = 'dialog' | 'alertdialog';
+
+export interface BrnDialogConfig {
+	readonly modal: boolean | 'trap-focus';
+	readonly closeOnEscape: boolean;
+	readonly disablePointerDismissal: boolean;
+	readonly role: BrnDialogRole;
+	readonly closeOnNavigation: boolean;
+}
+
+export const BRN_DIALOG_DEFAULTS: BrnDialogConfig = {
+	modal: true,
+	closeOnEscape: true,
+	disablePointerDismissal: false,
+	role: 'dialog',
+	closeOnNavigation: true,
+};
+
+const BRN_DIALOG_CONFIG = new InjectionToken<BrnDialogConfig>('BrnDialogConfig', {
+	providedIn: 'root',
+	factory: () => BRN_DIALOG_DEFAULTS,
+});
+
+export function provideBrnDialogConfig(config: Partial<BrnDialogConfig>): Provider {
+	return {
+		provide: BRN_DIALOG_CONFIG,
+		useFactory: () => ({
+			...(inject(BRN_DIALOG_CONFIG, { skipSelf: true, optional: true }) ?? BRN_DIALOG_DEFAULTS),
+			...config,
+		}),
+	};
+}
+
+export function injectBrnDialogConfig(): BrnDialogConfig {
+	return inject(BRN_DIALOG_CONFIG);
+}
+
+export function brnDialogConfigOf(injector: Injector): BrnDialogConfig {
+	return injector.get(BRN_DIALOG_CONFIG);
+}

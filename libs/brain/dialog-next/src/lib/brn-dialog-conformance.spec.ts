@@ -14,7 +14,10 @@ import { backdrops, find, get, settle } from './brn-dialog-testing';
 			brnDialog
 			#dialog="brnDialog"
 			[modal]="modal()"
-			(openChangeDetails)="changes.push($event.open + ':' + $event.reason + ':' + $event.trigger)"
+			(openChangeDetails)="
+				changes.push($event.open + ':' + $event.reason + ':' + $event.trigger);
+				refuseClose() && !$event.open && $event.cancel()
+			"
 			(openChangeComplete)="completed.push($event)"
 		>
 			<button brnDialogTrigger id="first-trigger" data-testid="first-trigger">First</button>
@@ -32,6 +35,7 @@ class Host {
 	public readonly dialog = viewChild.required<BrnDialog>('dialog');
 	public readonly modal = signal<boolean | 'trap-focus'>(false);
 	public readonly secondTrigger = signal(true);
+	public readonly refuseClose = signal(false);
 	public readonly changes: string[] = [];
 	public readonly completed: boolean[] = [];
 }
@@ -105,6 +109,14 @@ describe('BrnDialog conformance', () => {
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);
 		expect(host.completed).toEqual([true, false]);
+	});
+
+	it('stays open when its trigger is pressed again and every close is refused [ngdlg-74]', async () => {
+		host.refuseClose.set(true);
+		await press('first-trigger');
+		await press('first-trigger');
+		expect(get('content').hasAttribute('data-open')).toBe(true);
+		expect(host.changes).toEqual(['true:trigger-press:first-trigger', 'false:trigger-press:first-trigger']);
 	});
 
 	it('stays open when the trigger that opened it is removed, and focus lands on an element still in the page on close [ngdlg-136]', async () => {

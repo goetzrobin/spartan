@@ -25,9 +25,9 @@ export interface HlmDialogOptions<Context = unknown> extends BrnDialogServiceOpt
 			[modal]="_data.modal"
 			[finalFocus]="_data.finalFocus"
 			[initialFocus]="_options.initialFocus ?? true"
-			[disablePointerDismissal]="_options.disablePointerDismissal ?? false"
-			[closeOnEscape]="_options.closeOnEscape ?? true"
-			[dialogRole]="_options.role ?? 'dialog'"
+			[disablePointerDismissal]="_data.disablePointerDismissal"
+			[closeOnEscape]="_data.closeOnEscape"
+			[dialogRole]="_data.role"
 			(openChange)="$event || _data.ref.close()"
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>

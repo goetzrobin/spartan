@@ -22,6 +22,13 @@ export {
 	BrnDialogTrigger,
 	provideBrnDialogBackdrop,
 } from './lib/brn-dialog';
+export {
+	BRN_DIALOG_DEFAULTS,
+	injectBrnDialogConfig,
+	provideBrnDialogConfig,
+	type BrnDialogConfig,
+	type BrnDialogRole,
+} from './lib/brn-dialog-config';
 export { BrnDialogNesting, BrnDialogNestingHooks } from './lib/brn-dialog-nesting';
 
 export {

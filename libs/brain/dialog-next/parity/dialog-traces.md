@@ -118,8 +118,8 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 
 ### prop: onOpenChangeComplete
 
-34. `dlg-34` **waits for a restarted enter animation to finish** (browser; gap)
-    Missing: the enter animation is swapped for another one while it runs; `openChangeComplete` fires once, after the second.
+34. `dlg-34` **waits for a restarted enter animation to finish** (browser; covered)
+    brn-dialog-exit.spec.ts: "waits for an enter animation that was swapped for another while it ran". The first animation would end before the second; `openChangeComplete` fires once, after the second.
 35. `dlg-35` **does not get called on open when dismissed during the enter animation** (browser; covered)
     brn-dialog-requests.spec.ts: "reports one completed change, the close, when it is dismissed during its enter animation".
 
@@ -147,12 +147,12 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
     brn-dialog-requests.spec.ts: "with modal %s and so no backdrop, a touch tap outside closes it". The dialog closes on the click that follows the tap, not on touchstart.
 43. `dlg-43` **closes a trap-focus dialog without a backdrop** (browser; covered)
     brn-dialog-requests.spec.ts: "with modal %s and so no backdrop, a touch tap outside closes it". The dialog closes on the click that follows the tap, not on touchstart.
-44. `dlg-44` **does not close when another touch is still active on touchend** (browser; gap)
-    Missing: two fingers down, one lifted; the dialog stays open.
-45. `dlg-45` **does not close when two touches are lifted simultaneously on touchend** (browser; gap)
-    Missing: a two-finger tap leaves the dialog open.
-46. `dlg-46` **does not close when multiple touches move past the drag dismissal threshold** (browser; gap)
-    Missing: a two-finger drag outside leaves the dialog open.
+44. `dlg-44` **does not close when another touch is still active on touchend** (browser; covered)
+    brn-dialog-touch.spec.ts: "stays open when one of two fingers is lifted while the other is still down". Real touches through the Chrome DevTools protocol; a one-finger tap in the same file closes it.
+45. `dlg-45` **does not close when two touches are lifted simultaneously on touchend** (browser; covered)
+    brn-dialog-touch.spec.ts: "stays open when two fingers are lifted together".
+46. `dlg-46` **does not close when multiple touches move past the drag dismissal threshold** (browser; covered)
+    brn-dialog-touch.spec.ts: "stays open when two fingers drag past the dismissal distance".
 47. `dlg-47` **closes as soon as a single touch moves past the drag dismissal threshold** (browser; missing feature)
     No close on a drag that starts outside; ours closes on `click` only.
 
@@ -679,12 +679,12 @@ ng-primitives opens every dialog through `NgpDialogManager`; its trigger opens a
 
 ### NgpDialogManager router integration
 
-8. `ngdlg-53` **should close the dialog on route navigation** (browser; missing feature)
-   No `closeOnNavigation`: a dialog from `BrnDialogService` stays open across a navigation.
-9. `ngdlg-54` **should not close the dialog when closeOnNavigation is false** (browser; missing feature)
-   As the trace before.
-10. `ngdlg-55` **should only close dialogs with closeOnNavigation enabled** (browser; missing feature)
-    As the trace before.
+8. `ngdlg-53` **should close the dialog on route navigation** (browser; covered)
+   brn-dialog-config.spec.ts: "closes a dialog when the route changes". `BrnDialogService` closes on a URL change seen by `Location`, a router navigation or the history; `closeOnNavigation` is true by default, as in ng-primitives and the CDK.
+9. `ngdlg-54` **should not close the dialog when closeOnNavigation is false** (browser; covered)
+   brn-dialog-config.spec.ts: "keeps a dialog open across a route change with closeOnNavigation false".
+10. `ngdlg-55` **should only close dialogs with closeOnNavigation enabled** (browser; covered)
+    brn-dialog-config.spec.ts: "closes only the dialogs that close on navigation".
 
 ### NgpDialogManager container
 
@@ -720,8 +720,8 @@ ng-primitives hides the rest of the page with `aria-hidden`; ours sets `inert` o
     brn-dialog-page.spec.ts: "keeps the page blocked under the second dialog when the first closes first, and frees it when both are gone". Scroll lock and `inert` are counted per document in `brn-popover-page-state.ts`.
 25. `ngdlg-70` **should not hide a nested dialog while it is closing** (browser; covered)
     brn-dialog-page.spec.ts: "frees the lower dialog and keeps the page blocked when the upper dialog closes".
-26. `ngdlg-71` **should not hide a closing dialog when another closing dialog finishes first** (browser; gap)
-    Missing: two dialogs closing at once with exit animations of different length.
+26. `ngdlg-71` **should not hide a closing dialog when another closing dialog finishes first** (browser; covered)
+    brn-dialog-exit.spec.ts: "keeps a closing dialog usable while a dialog above it finishes closing first". Ours marks covered dialogs `inert`, not `aria-hidden`; the test checks both.
 27. `ngdlg-72` **should release a closing dialog once it has detached** (browser; covered)
     brn-dialog-page.spec.ts: "frees the lower dialog and keeps the page blocked when the upper dialog closes".
 28. `ngdlg-73` **should hide content added to the body when another dialog opens** (browser; covered)
@@ -731,8 +731,8 @@ ng-primitives hides the rest of the page with `aria-hidden`; ours sets `inert` o
 
 A non-modal dialog here is the popover's behaviour: it closes when focus leaves it, as Base UI's does. ng-primitives keeps a non-modal dialog open while focus is elsewhere, which several of these tests rely on.
 
-1. `ngdlg-74` **stays open when its trigger is clicked again and it cannot be closed** (browser; missing feature)
-   No `disableClose`.
+1. `ngdlg-74` **stays open when its trigger is clicked again and it cannot be closed** (browser; covered)
+   brn-dialog-conformance.spec.ts: "stays open when its trigger is pressed again and every close is refused". Ours has no `disableClose`: `cancel()` on `openChangeDetails` refuses the close, the trigger press included.
 2. `ngdlg-75` **returns focus to the trigger when it closes with focus in a popover opened from it** (browser; covered)
    brn-dialog-stack.spec.ts: "gives focus back to the dialog trigger when it is closed by code while focus is in a popover inside it".
 3. `ngdlg-76` **leaves focus in a dialog opened from it that stays open** (browser; covered)
@@ -765,20 +765,20 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
     brn-dialog-stack.spec.ts: "a non-modal dialog opened from a modal one is usable, and the page behind both stays out of reach".
 18. `ngdlg-91` **hides a non-modal dialog between two modal dialogs** (browser; covered)
     brn-dialog-stack.spec.ts: "a non-modal dialog between two modal ones is inert until the top one closes". Lower dialogs are `inert` under a modal one whatever their own `modal` value.
-19. `ngdlg-92` **keeps a non-modal dialog over a modal dialog exposed while it animates out** (browser; gap)
-    Missing: the same during an exit animation.
-20. `ngdlg-93` **keeps a non-modal dialog between two modal dialogs hidden while it animates out** (browser; gap)
-    Missing: the same during an exit animation.
-21. `ngdlg-94` **opens non-modal from the global configuration** (browser; missing feature)
-    No dialog configuration: `provideBrnPopoverConfig` holds placement settings only.
-22. `ngdlg-95` **falls back to the global configuration when open() is given an undefined modal** (browser; missing feature)
-    No dialog configuration.
+19. `ngdlg-92` **keeps a non-modal dialog over a modal dialog exposed while it animates out** (browser; covered)
+    brn-dialog-exit.spec.ts: "keeps a non-modal dialog over a modal one usable while it animates out and another opens".
+20. `ngdlg-93` **keeps a non-modal dialog between two modal dialogs hidden while it animates out** (browser; covered)
+    brn-dialog-exit.spec.ts: "keeps a non-modal dialog between two modal ones out of reach while it animates out and another opens".
+21. `ngdlg-94` **opens non-modal from the global configuration** (browser; covered)
+    brn-dialog-config.spec.ts: "opens non-modal from the global configuration". `provideBrnDialogConfig` sets the defaults of `modal`, `closeOnEscape`, `disablePointerDismissal`, the role and `closeOnNavigation`.
+22. `ngdlg-95` **falls back to the global configuration when open() is given an undefined modal** (browser; covered)
+    brn-dialog-config.spec.ts: "falls back to the global configuration when open() is given an undefined modal".
 23. `ngdlg-96` **opens a modal dialog from a trigger inside it** (browser; covered)
     brn-dialog-stack.spec.ts: "a modal dialog over a non-modal one makes the page and that dialog inert and locks scrolling, until it closes".
-24. `ngdlg-97` **opens non-modal from a configuration provided by a component** (browser; missing feature)
-    No dialog configuration.
-25. `ngdlg-98` **opens a dialog from inside it with the configuration it was opened from** (browser; missing feature)
-    No dialog configuration.
+24. `ngdlg-97` **opens non-modal from a configuration provided by a component** (browser; covered)
+    brn-dialog-config.spec.ts: "opens non-modal from a configuration provided by a component".
+25. `ngdlg-98` **opens a dialog from inside it with the configuration it was opened from** (browser; covered)
+    brn-dialog-config.spec.ts: "opens a dialog from inside it with the configuration it was opened from". The inner dialog is declared in the content of the outer one, so it reads the same configuration.
 26. `ngdlg-99` **releases the scroll block when the last modal dialog closes through a nested manager** (browser; covered)
     brn-dialog-page.spec.ts: "keeps the page blocked under the second dialog when the first closes first, and frees it when both are gone".
 27. `ngdlg-100` **blocks scrolling through the root manager when a nested manager opens the first modal** (browser; covered)
@@ -819,8 +819,8 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
     No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
 13. `ngdlg-114` **should close the dialog when the open overlay does not close on outside click** (browser; missing feature)
     No option that turns the outside press off for a popover.
-14. `ngdlg-115` **should close the dialog when only a tooltip is open in it** (browser; gap)
-    Missing: with a tooltip open on a control in the dialog, a backdrop press closes the dialog.
+14. `ngdlg-115` **should close the dialog when only a tooltip is open in it** (browser; covered)
+    brn-dialog-exit.spec.ts: "closes on a backdrop press while only a tooltip is open in it".
 
 ## dialog-from-overlay.test.ts
 
