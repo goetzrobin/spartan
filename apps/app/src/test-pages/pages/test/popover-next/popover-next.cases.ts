@@ -35,14 +35,17 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
 	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, FormField],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-popover (openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()">
+		<ng-container
+			hlmPopover
+			(openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()"
+		>
 			<button id="edit-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Edit name</button>
 			<hlm-popover-content class="w-72 gap-3" *hlmPopoverPortal="let ctx">
 				<label hlmLabel for="name">Name</label>
 				<input hlmInput id="name" [formField]="profile.name" />
 				<button id="save" variant="outline" hlmPopoverClose hlmBtn (click)="profile().reset()">Save</button>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class PopoverNextSignalForm {
@@ -55,7 +58,10 @@ export class PopoverNextSignalForm {
 	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, ReactiveFormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-popover (openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()">
+		<ng-container
+			hlmPopover
+			(openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()"
+		>
 			<button id="edit-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Edit name</button>
 			<hlm-popover-content class="w-72 gap-3" *hlmPopoverPortal="let ctx">
 				<form [formGroup]="profile" class="contents">
@@ -66,7 +72,7 @@ export class PopoverNextSignalForm {
 					</button>
 				</form>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class PopoverNextReactiveForm {
@@ -79,7 +85,10 @@ export class PopoverNextReactiveForm {
 	imports: [HlmPopoverImports, HlmButton, HlmLabel, HlmInput, FormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-popover (openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()">
+		<ng-container
+			hlmPopover
+			(openChangeDetails)="dirty() && !$event.open && $event.reason !== 'close-press' && $event.cancel()"
+		>
 			<button id="edit-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Edit name</button>
 			<hlm-popover-content class="w-72 gap-3" *hlmPopoverPortal="let ctx">
 				<form #profile="ngForm" class="contents">
@@ -97,7 +106,7 @@ export class PopoverNextReactiveForm {
 					</button>
 				</form>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class PopoverNextTemplateForm {
@@ -197,7 +206,7 @@ export const tanstackLayouts: readonly { readonly value: TanstackLayout; readonl
 				</div>
 			</div>
 		</div>
-		<hlm-popover [handle]="actions" [triggerRenamed]="layout() === 'position-close' ? 'close' : 'follow'">
+		<ng-container hlmPopover [handle]="actions" [triggerRenamed]="layout() === 'position-close' ? 'close' : 'follow'">
 			<hlm-popover-content class="w-56 gap-2" *hlmPopoverPortal="let ctx; handle: actions">
 				@if (ctx.payload; as user) {
 					<button id="tanstack-delete" hlmBtn size="sm" variant="destructive" (click)="remove(user)">
@@ -208,7 +217,7 @@ export const tanstackLayouts: readonly { readonly value: TanstackLayout; readonl
 					</button>
 				}
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class PopoverNextTanstackUsers {
@@ -309,11 +318,11 @@ export const recycledRows = ['Ada', 'Grace', 'Linus', 'Margaret', 'Alan', 'Barba
 				</div>
 			</div>
 		</div>
-		<hlm-popover [handle]="rows" [triggerRenamed]="mode()">
+		<ng-container hlmPopover [handle]="rows" [triggerRenamed]="mode()">
 			<hlm-popover-content class="w-56" *hlmPopoverPortal="let ctx; handle: rows">
 				<p id="row-content" class="text-sm">Editing {{ ctx.payload }}</p>
 			</hlm-popover-content>
-		</hlm-popover>
+		</ng-container>
 	`,
 })
 export class PopoverNextRecycledRows {

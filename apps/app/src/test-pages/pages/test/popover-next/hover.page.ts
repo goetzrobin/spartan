@@ -21,7 +21,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex justify-center gap-24 py-40">
-				<hlm-popover [side]="side" [align]="align">
+				<ng-container hlmPopover [side]="side" [align]="align">
 					<button id="hover-trigger" variant="outline" hlmPopoverTrigger openOnHover hlmBtn>Hover me</button>
 					<hlm-popover-content class="w-64" *hlmPopoverPortal="let ctx">
 						<p class="text-sm">
@@ -29,8 +29,8 @@ export const routeMeta: RouteMeta = {
 							<a id="hover-link" href="#hover" class="underline">A link</a>
 						</p>
 					</hlm-popover-content>
-				</hlm-popover>
-				<hlm-popover [side]="side" [align]="align">
+				</ng-container>
+				<ng-container hlmPopover [side]="side" [align]="align">
 					<button
 						id="slow-trigger"
 						variant="outline"
@@ -45,7 +45,7 @@ export const routeMeta: RouteMeta = {
 					<hlm-popover-content class="w-64" *hlmPopoverPortal="let ctx">
 						<p id="slow-content" class="text-sm">Opens after a second, closes half a second after you leave.</p>
 					</hlm-popover-content>
-				</hlm-popover>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,

@@ -14,7 +14,7 @@ export const Default: Story<BrnAlertDialog> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-alert-dialog>
+      <ng-container hlmAlertDialog>
         <button id='delete-account' variant='outline' hlmAlertDialogTrigger hlmBtn>Delete account</button>
         <hlm-alert-dialog-content id='delete-dialog' *hlmAlertDialogPortal>
           <hlm-alert-dialog-header>
@@ -28,7 +28,7 @@ export const Default: Story<BrnAlertDialog> = {
             <button id='confirm' hlmAlertDialogAction>Delete account</button>
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
-      </hlm-alert-dialog>
+      </ng-container>
     </div>
     `,
 	}),
@@ -39,7 +39,7 @@ export const Small: Story<BrnAlertDialog> = {
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-alert-dialog>
+      <ng-container hlmAlertDialog>
         <button id='discard-draft' variant='outline' hlmAlertDialogTrigger hlmBtn>Discard draft</button>
         <hlm-alert-dialog-content id='discard-dialog' size='sm' *hlmAlertDialogPortal>
           <hlm-alert-dialog-header>
@@ -51,7 +51,7 @@ export const Small: Story<BrnAlertDialog> = {
             <button id='discard' hlmAlertDialogAction>Discard</button>
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
-      </hlm-alert-dialog>
+      </ng-container>
     </div>
     `,
 	}),
