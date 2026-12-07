@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
-import { find, get, settle } from './brn-navigation-menu-testing';
+import { find, get, settle, visible } from './brn-navigation-menu-testing';
 
 const fadingStyle = '.fading { transition: opacity 400ms !important } .fading[data-ending-style] { opacity: 0 }';
 
@@ -176,8 +176,8 @@ describe('BrnNavigationMenu popup size', () => {
 		expect(size()).toEqual([300, 100, 300, 100]);
 		await userEvent.click(get('learn'));
 		await settle(fixture);
-		expect(get('learn-panel').hidden).toBe(false);
-		expect(get('product-panel').hidden).toBe(true);
+		expect(visible('learn-panel')).toBe(true);
+		expect(visible('product-panel')).toBe(false);
 		expect(size()).toEqual([200, 50, 200, 50]);
 	});
 
@@ -283,7 +283,7 @@ describe('BrnNavigationMenu popup size with an inline nested menu', () => {
 		fixture.componentInstance.keepNested.set(true);
 		await settle(fixture);
 		const heights = await open();
-		expect(get('nested-popup-1').hidden).toBe(false);
+		expect(visible('nested-popup-1')).toBe(true);
 		expect(size()).toEqual([250, 140, 250, 140]);
 		expect(heights.values.filter((value) => value !== '')).toEqual(['140px']);
 	});
@@ -294,8 +294,8 @@ describe('BrnNavigationMenu popup size with an inline nested menu', () => {
 		await open();
 		await userEvent.click(get('nested-trigger-2'));
 		await settle(fixture, 50);
-		expect(get('nested-popup-1').hidden).toBe(true);
-		expect(get('nested-popup-2').hidden).toBe(false);
+		expect(visible('nested-popup-1')).toBe(false);
+		expect(visible('nested-popup-2')).toBe(true);
 		expect(size()).toEqual([250, 220, 250, 220]);
 	});
 

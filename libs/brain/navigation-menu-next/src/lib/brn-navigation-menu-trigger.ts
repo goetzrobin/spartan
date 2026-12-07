@@ -1,6 +1,7 @@
 import {
 	Directive,
 	ElementRef,
+	HostAttributeToken,
 	type OnDestroy,
 	type OnInit,
 	booleanAttribute,
@@ -27,6 +28,7 @@ type PointerInput = 'mouse' | 'touch' | 'pen';
 		'[attr.disabled]': 'disabled() && _native ? "" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[attr.role]': '_native ? null : "button"',
+		'[attr.type]': '_native ? _type : null',
 		'[attr.tabindex]': '_native ? null : disabled() ? "-1" : "0"',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
@@ -60,6 +62,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	});
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
+	protected readonly _type = inject(new HostAttributeToken('type'), { optional: true }) ?? 'button';
 	public readonly triggerId = computed(() => this._item.trigger() ?? this.id() ?? this._generatedId);
 	protected readonly _active = computed(() => this._item.isActive());
 

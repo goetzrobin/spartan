@@ -308,9 +308,9 @@ Where we differ from both on purpose:
 82. `nav-99` **allows arrow key navigation with 3+ levels of nesting** (browser; covered)
     nested: "moves with the arrow keys within each level of content".
 83. `nav-100` **updates popup sizing when inline nested content is inserted while active** (browser; covered)
-    size: "follows content inserted while the popup is open".
+    size: "follows content inserted while the popup is open". A regression guard: it also held before the size model was added.
 84. `nav-101` **does not animate popup sizing when nested default content mounts during opening** (browser; covered)
-    size: "takes the size with the nested default content at once, without a smaller step first".
+    size: "takes the size with the nested default content at once, without a smaller step first". A regression guard: it also held before the size model was added.
 85. `nav-102` **does not animate popup sizing when kept nested default content first moves into the portal** (browser; covered)
     size: "takes the size with kept nested default content at once, without a smaller step first".
 86. `nav-103` **updates popup sizing when switching kept inline nested content** (browser; covered)
@@ -362,9 +362,9 @@ Where we differ from both on purpose:
 6. `nav-126` **repositions the positioner when switching triggers via hover** (browser; covered)
    features: "moves the popup to the trigger it switches to on hover".
 7. `nav-127` **does not let a previously hovered trigger reapply popup sizes after a later switch** (browser; covered)
-   size: "does not apply the size of a previously hovered trigger after a later switch".
+   size: "does not apply the size of a previously hovered trigger after a later switch". A regression guard: it also held before the size model was added.
 8. `nav-128` **does not let interrupted mutation resizing reapply popup sizes after a later switch** (browser; covered)
-   size: "does not apply the size of a content change of the previous trigger after a later switch".
+   size: "does not apply the size of a content change of the previous trigger after a later switch". A regression guard: it also held before the size model was added.
 9. `nav-129` **releases the pointer-events lock on the list when the open trigger unmounts** (browser; gap)
    Missing: no test removes the open trigger.
 10. `nav-130` **releases the pointer-events lock when the pointer sweeps across a trigger without the menu opening** (browser; missing feature)
@@ -384,8 +384,8 @@ Where we differ from both on purpose:
    Spartan does not offer this on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles exist to test.
 4. `ngnav-4` **should update list aria-orientation when menu orientation changes** (browser; not applicable)
    Spartan does not offer this on purpose: it follows the Base UI model, a navigation landmark with plain buttons and links, because menu roles change how a screen reader reads the links and site navigation is not an application menu. No menu roles exist to test.
-5. `ngnav-5` **should render trigger with proper ARIA attributes** (browser; not applicable)
-   The trace asks for `aria-haspopup="menu"` on the trigger, which spartan leaves out on purpose (navigation landmark with plain buttons, as in Base UI). The trigger's `aria-expanded` and `aria-controls` are tested under ngnav-6 and ngnav-38.
+5. `ngnav-5` **should render trigger with proper ARIA attributes** (browser; covered)
+   features: "a button trigger is a closed, non-submitting button with no menu popup role". It checks `aria-expanded="false"` and `type="button"` (a `type` the consumer sets is kept). `aria-haspopup="menu"` is left out on purpose (navigation landmark with plain buttons, as in Base UI), and the test asserts it is absent.
 6. `ngnav-6` **should update trigger aria-expanded when open** (browser; covered)
    brain: "the trigger says whether its content is open and names the popup it controls".
 7. `ngnav-7` **should render link with aria-current when active** (browser; covered)

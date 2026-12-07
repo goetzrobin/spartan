@@ -8,7 +8,7 @@ import {
 	BrnNavigationMenuImports,
 	provideBrnNavigationMenuConfig,
 } from '../index';
-import { find, focused, get, settle } from './brn-navigation-menu-testing';
+import { find, focused, get, settle, visible } from './brn-navigation-menu-testing';
 
 @Component({
 	imports: [BrnNavigationMenuImports],
@@ -446,6 +446,13 @@ describe('BrnNavigationMenu popup size', () => {
 						<p data-testid="plain-content">Plain</p>
 					</ng-template>
 				</li>
+				<li brnNavigationMenuItem value="loose" data-testid="loose-item">
+					<button brnNavigationMenuTrigger data-testid="loose" type="submit">Loose</button>
+					<ng-template brnNavigationMenuContent keepMounted>
+						Stray words
+						<span data-testid="consumer-hidden" hidden>Consumer hidden</span>
+					</ng-template>
+				</li>
 			</ul>
 			<div *brnNavigationMenuPortal brnNavigationMenuPopup data-testid="popup" style="display: block">
 				<brn-navigation-menu-viewport data-testid="viewport" />
@@ -478,25 +485,25 @@ describe('BrnNavigationMenu content keepMounted', () => {
 	it('renders kept content hidden in its item while the popup is not mounted, and moves it into the popup when shown', async () => {
 		expect(find('popup')).toBeNull();
 		expect(get('kept-item').contains(get('kept-content'))).toBe(true);
-		expect(get('kept-content').hidden).toBe(true);
+		expect(visible('kept-content')).toBe(false);
 		expect(find('plain-content')).toBeNull();
 
 		await click('kept');
 		expect(get('viewport').contains(get('kept-content'))).toBe(true);
-		expect(get('kept-content').hidden).toBe(false);
+		expect(visible('kept-content')).toBe(true);
 		expect(document.querySelectorAll('[data-testid="kept-content"]').length).toBe(1);
 
 		await click('plain');
 		expect(get('viewport').contains(get('kept-content'))).toBe(true);
-		expect(get('kept-content').hidden).toBe(true);
-		expect(get('plain-content').hidden).toBe(false);
+		expect(visible('kept-content')).toBe(false);
+		expect(visible('plain-content')).toBe(true);
 
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture, 50);
 		expect(find('popup')).toBeNull();
 		expect(find('plain-content')).toBeNull();
 		expect(get('kept-item').contains(get('kept-content'))).toBe(true);
-		expect(get('kept-content').hidden).toBe(true);
+		expect(visible('kept-content')).toBe(false);
 	});
 
 	it('keeps kept content hidden inside the popup after it closes when the popup is kept mounted [nav-7]', async () => {
@@ -504,12 +511,13 @@ describe('BrnNavigationMenu content keepMounted', () => {
 		await settle(fixture);
 		await click('kept');
 		expect(get('viewport').contains(get('kept-content'))).toBe(true);
-		expect(get('kept-content').hidden).toBe(false);
+		expect(visible('kept-content')).toBe(true);
 
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture, 50);
 		expect(get('popup').hidden).toBe(true);
-		expect(get('kept-content').hidden).toBe(true);
+		expect(get('kept-content').closest('brn-navigation-menu-kept-panel')?.hasAttribute('hidden')).toBe(true);
+		expect(visible('kept-content')).toBe(false);
 		expect(get('viewport').contains(get('kept-content'))).toBe(true);
 		expect(document.querySelectorAll('[data-testid="kept-content"]').length).toBe(1);
 	});
@@ -523,5 +531,32 @@ describe('BrnNavigationMenu content keepMounted', () => {
 		await settle(fixture);
 		expect(focused()).toBe('kept');
 		expect(find('popup')).toBeNull();
+	});
+
+	it('hides the text root nodes of kept content that is not shown, in its item and in the popup', async () => {
+		expect(get('loose-item').textContent).toContain('Stray words');
+		expect(get('loose-item').innerText).not.toContain('Stray words');
+		await click('plain');
+		expect(get('viewport').textContent).toContain('Stray words');
+		expect(get('viewport').innerText).not.toContain('Stray words');
+		await click('loose');
+		expect(get('viewport').innerText).toContain('Stray words');
+	});
+
+	it('leaves a hidden attribute the consumer put on kept content as it is', async () => {
+		await click('loose');
+		expect(get('consumer-hidden').hidden).toBe(true);
+		expect(visible('consumer-hidden')).toBe(false);
+		await click('kept');
+		await click('loose');
+		expect(get('consumer-hidden').hidden).toBe(true);
+	});
+
+	it('a button trigger is a closed, non-submitting button with no menu popup role [ngnav-5]', () => {
+		const trigger = get('kept');
+		expect(trigger.getAttribute('aria-expanded')).toBe('false');
+		expect(trigger.getAttribute('type')).toBe('button');
+		expect(trigger.hasAttribute('aria-haspopup')).toBe(false);
+		expect(get('loose').getAttribute('type')).toBe('submit');
 	});
 });

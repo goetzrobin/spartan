@@ -47,13 +47,14 @@ describe('BrnNavigationMenu on the server', () => {
 	it('renders content with keepMounted hidden in the closed menu [nav-2]', async () => {
 		const html = await render();
 		expect(html.match(/id="kept-content"/g)?.length).toBe(1);
-		expect(html).toMatch(/<p id="kept-content"[^>]*hidden=""/);
+		expect(html).toMatch(/<brn-navigation-menu-kept-panel hidden=""[^>]*><p id="kept-content"/);
 		expect(html).toContain('Kept link');
 		expect(html).not.toContain('id="popup"');
 	});
 
 	it('renders no content without keepMounted in the closed menu [nav-3]', async () => {
 		const html = await render();
+		expect(html).toContain('id="kept-content"');
 		expect(html).not.toContain('plain-content');
 		expect(html).not.toContain('Plain link');
 	});

@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { BrnPopoverIds, type BrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, type BrnNavigationMenuItemRef, brnNavigationMenuParent } from './brn-navigation-menu';
-import { brnNavigationMenuPanelView } from './brn-navigation-menu-panel-view';
+import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
 
 @Directive({
 	selector: '[brnNavigationMenuItem]',
@@ -67,15 +67,13 @@ export class BrnNavigationMenuContent implements OnDestroy {
 	);
 	private readonly _menu = inject(BrnNavigationMenu);
 	public readonly template = inject<TemplateRef<unknown>>(TemplateRef);
-	private readonly _inline = computed(() => this.keepMounted() && !this._menu.hasViewport());
+	private readonly _inline = computed(() => this.keepMounted() && this._menu.keptHost() === null);
 
 	constructor() {
 		this._item.content.set(this);
-		brnNavigationMenuPanelView(
-			inject(ViewContainerRef),
-			() => (this._inline() ? this.template : null),
-			() => true,
-		);
+		const panel = inject(ViewContainerRef).createComponent(BrnNavigationMenuKeptPanel);
+		panel.setInput('template', () => (this._inline() ? this.template : null));
+		panel.setInput('hidden', true);
 	}
 
 	ngOnDestroy(): void {
