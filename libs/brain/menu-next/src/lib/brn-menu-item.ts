@@ -15,6 +15,25 @@ export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemL
 
 export type BrnMenuItemRole = 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';
 
+const NON_TEXT_INPUTS: readonly string[] = [
+	'button',
+	'checkbox',
+	'color',
+	'file',
+	'hidden',
+	'image',
+	'radio',
+	'range',
+	'reset',
+	'submit',
+];
+
+function editsText(node: Element | null): boolean {
+	if (node instanceof HTMLTextAreaElement) return true;
+	if (node instanceof HTMLInputElement) return !NON_TEXT_INPUTS.includes(node.type);
+	return node instanceof HTMLElement && node.isContentEditable;
+}
+
 function optionalBoolean(value: unknown): boolean | undefined {
 	return value === undefined ? undefined : booleanAttribute(value);
 }
@@ -99,8 +118,15 @@ export class BrnMenuItem implements OnDestroy {
 
 	protected onPointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch' || !this.menu.highlightItemOnHover()) return;
+		if (event.movementX === 0 && event.movementY === 0) return;
 		if (this.menu.inGrace({ x: event.clientX, y: event.clientY }, this.ref)) return;
-		if (!this.highlighted()) this.element.focus({ preventScroll: true });
+		if (this.highlighted() || this._typingInMenu()) return;
+		this.element.focus({ preventScroll: true });
+	}
+
+	private _typingInMenu(): boolean {
+		const active = this.element.ownerDocument.activeElement;
+		return this.menu.content()?.contains(active) === true && editsText(active);
 	}
 
 	private _blockWhenDisabled(event: MouseEvent): void {

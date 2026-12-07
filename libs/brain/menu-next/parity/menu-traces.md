@@ -7,7 +7,7 @@ Sources, each test listed once:
 
 The menu (`libs/brain/menu-next`) sits on the popover engine (`libs/brain/popover-next`). The dropdown menu is this menu with a button trigger; the context menu has its own file, `libs/brain/context-menu-next/parity/context-menu-traces.md`.
 
-Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition` and `errors` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts` and `brn-menu-errors.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
+Spec files: `nav`, `typeahead`, `polygon` are the pure specs in `libs/brain/menu-next/src/lib/model`; `brain` is `libs/brain/menu-next/src/lib/brn-menu.spec.ts`, `submenu` is `brn-submenu.spec.ts` next to it, `list`, `arrow`, `composition`, `errors` and `hover` are `brn-menu-list.spec.ts`, `brn-menu-arrow-open.spec.ts`, `brn-menu-composition.spec.ts`, `brn-menu-errors.spec.ts` and `brn-menu-hover.spec.ts`; `helm` is `libs/helm/dropdown-menu-next/src/lib/hlm-dropdown-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -2256,24 +2256,24 @@ Called from MenuFilterRoot.test.tsx.
 
 ## menu-item-hover.test.ts
 
-1. `ngmenu-114` **focuses the hovered item without a focus ring** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-114` **focuses the hovered item without a focus ring** (browser; covered)
+   hover: "focuses the hovered item without a focus ring".
 2. `ngmenu-115` **moves the arrow keys on from the hovered item** (browser; covered)
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
 3. `ngmenu-116` **follows the mouse again after the keyboard was used** (browser; covered)
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
-4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; gap)
-   Missing: no menu test for this yet.
-5. `ngmenu-118` **leaves focus in the text field %s of the menu** (browser; gap)
-   Missing: no menu test for this yet.
-6. `ngmenu-119` **takes focus from a control of the menu that is not a text field** (browser; gap)
-   Missing: no menu test for this yet.
-7. `ngmenu-120` **leaves focus in a submenu while the pointer crosses a sibling toward it** (browser; gap)
-   Missing: no menu test for this yet.
+4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; covered)
+   hover: "does not focus an item under a pointer that has not moved".
+5. `ngmenu-118` **leaves focus in the text field %s of the menu** (browser; covered)
+   hover: "leaves focus in the text field %s of the menu".
+6. `ngmenu-119` **takes focus from a control of the menu that is not a text field** (browser; covered)
+   hover: "takes focus from a control of the menu that is not a text field".
+7. `ngmenu-120` **leaves focus in a submenu while the pointer crosses a sibling toward it** (browser; covered)
+   hover: "leaves focus in a submenu while the pointer crosses a sibling toward it".
 8. `ngmenu-121` **does not focus a disabled item** (browser; not applicable)
    Not applicable: contradicts Base UI, whose menu navigates with no disabled indices, so the pointer highlights a disabled item; spartan follows Base UI (menu-603).
-9. `ngmenu-122` **does not focus an item a touch passes over** (browser; gap)
-   Missing: no menu test for this yet.
+9. `ngmenu-122` **does not focus an item a touch passes over** (browser; covered)
+   hover: "does not focus an item a touch passes over".
 10. `ngmenu-123` **keeps focus in an open submenu when the pointer goes back over its trigger** (browser; gap)
     Missing: no menu test for this yet.
 11. `ngmenu-124` **focuses the hovered item of a context menu** (browser; gap)
