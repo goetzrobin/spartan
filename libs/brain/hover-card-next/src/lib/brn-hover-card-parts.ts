@@ -79,3 +79,22 @@ export class BrnHoverCardPortal {}
 	hostDirectives: [BrnPopoverArrow],
 })
 export class BrnHoverCardArrow {}
+
+@Directive({
+	selector: '[brnHoverCardBackdrop]',
+	exportAs: 'brnHoverCardBackdrop',
+	host: {
+		role: 'presentation',
+		'[attr.hidden]': '_shown() ? null : ""',
+		'[style.pointer-events]': '"none"',
+		'[style.user-select]': '"none"',
+		'[attr.data-open]': '_popover.isOpen() ? "" : null',
+		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
+		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
+		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
+	},
+})
+export class BrnHoverCardBackdrop {
+	protected readonly _popover = injectHoverCard('brnHoverCardBackdrop');
+	protected readonly _shown = computed(() => this._popover.isOpen() || this._popover.endingStyle());
+}
