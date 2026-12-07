@@ -24,12 +24,14 @@ current helm that is:
 - `hover-card`, `hover-card-next`: `hlmHoverCard`
 - `tooltip-next`: `hlmTooltip`
 - `dialog-next`: `hlmDialog`; `alert-dialog-next`: `hlmAlertDialog`
+- From spartan 2: `dialog`: `hlmDialog`; `alert-dialog`: `hlmAlertDialog`; `sheet`: `hlmSheet`;
+  `drawer`: `hlmDrawer` (see below; needs brain 2 and the 2.0 helm roots)
 - `dropdown-menu-next`: `hlmDropdownMenu`; `context-menu-next`: `hlmContextMenu`
 
 Not these, their element matters:
 
-- `dialog`, `alert-dialog`, `sheet`, `drawer` (the non-next ones) are `@Component`s; a component
-  cannot sit on an `ng-container`.
+- `dialog`, `alert-dialog`, `sheet`, `drawer` in spartan 1.x helm are `@Component`s; a component
+  cannot sit on an `ng-container`. Regenerate them with the 2.0 `ui` generator first.
 - Legacy `popover` (from `@spartan-ng/helm/popover`): its brain root `BrnPopover` injects
   `ViewContainerRef`. On an `ng-container` that breaks server-side rendering: hydration fails with
   `NG0500` ("expected a comment node but found <button>") and the app does not hydrate. Keep
@@ -40,6 +42,29 @@ Not these, their element matters:
 
 Angular rejects `[attr.*]` host bindings on an `ng-container` and throws, and `classes()` throws too;
 `class`, `style`, `data-slot` and host listeners are dropped without a word.
+
+## Spartan 2: dialog, alert-dialog, sheet and drawer roots became directives (breaking)
+
+`HlmDialog`, `HlmAlertDialog`, `HlmSheet` and `HlmDrawer` are `@Directive`s with the selectors
+`hlm-dialog,[hlmDialog]` and so on. Class names, inputs, outputs and `exportAs` did not change. The
+root applies the overlay class itself (its `Hlm*Overlay` is a host directive), so no
+`<hlm-*-overlay>` element is rendered inside it.
+
+Fix these in every project, whether or not you move anything onto `ng-container`:
+
+- A bare ref read the component; it now reads the element. Write `#d="hlmDialog"`
+  (`hlmAlertDialog`, `hlmSheet`, `hlmDrawer`). The `Helm dialog roots 2.0` health check and
+  `migrate-root-ng-container` both do this.
+- An empty `<hlm-dialog-overlay />` written inside the root is redundant: both tools remove it. One
+  with a `class` still sets the backdrop class; it renders an empty element, so on an
+  `ng-container` it counts as a child.
+- `TestBed.createComponent(HlmDialog)` and other code that treats the root as a component must
+  host it in a template.
+- On an `ng-container` these roots need brain 2: older `BrnDialog` injects `ViewContainerRef` on
+  creation and server-side hydration fails with `NG0500`.
+- `dir` on the root (`<hlm-dialog dir="rtl">`, `[dir]`) set the direction for the dialog. On an
+  `ng-container` it has no element to sit on (CDK `Dir` would even throw); keep the element form or
+  move `dir` to an element you own around the root.
 
 ## What the extra element did, and what changes without it
 
@@ -70,7 +95,8 @@ Then handle the skipped roots by hand, by reason:
 | Reason                                                     | What to do                                                                                                                                                                       |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `class` / `style` / `[class.x]` / `[ngClass]` / `[attr.x]` | Move the styling to the trigger, or wrap the trigger in an element you own, or keep the element form.                                                                            |
-| `id`, `data-testid`, `dir`, ... is not an input            | Move it to the trigger or a wrapper. Tests: query the trigger, or `By.directive(HlmPopover)`.                                                                                    |
+| `id`, `data-testid`, ... is not an input                   | Move it to the trigger or a wrapper. Tests: query the trigger, or `By.directive(HlmPopover)`.                                                                                    |
+| `dir` sets the direction of the root's children            | Keep the element form, or put `dir` on an element you own around the root.                                                                                                       |
 | `(event)` listens on the root element                      | Listen on the trigger or a wrapper element.                                                                                                                                      |
 | template ref `#x` reads the element                        | If the code calls methods on it, write `#x="hlmPopover"`. If it measures or focuses the element, keep the element form or use the trigger's element.                             |
 | ref queried with `{ read }`                                | Read the trigger's `ElementRef` instead, or keep the element form.                                                                                                               |

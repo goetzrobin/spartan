@@ -97,8 +97,13 @@ npx nx g @spartan-ng/cli:migrate-helm-imports
 ```
 
 `migrate-root-ng-container` is optional and not run by `healthcheck`: it moves roots that render
-nothing (next `<hlm-popover>`, next `<hlm-dialog>`, ...) onto `<ng-container>` where that is safe, and
+nothing (next `<hlm-popover>`, `<hlm-dialog>`, `<hlm-sheet>`, ...) onto `<ng-container>` where that is safe, and
 prints every root it left with the reason. `rules/root-ng-container.md` says how to handle those.
+
+Spartan 2 made the dialog, alert-dialog, sheet and drawer roots directives. The `Helm dialog roots
+2.0` health check (fixable) names the export of bare template refs on them (`#d` becomes
+`#d="hlmDialog"`, because a bare ref now reads the element) and removes empty `<hlm-*-overlay />`
+written inside them; `migrate-root-ng-container` makes the same rewrites.
 
 ## Typical sequence
 
