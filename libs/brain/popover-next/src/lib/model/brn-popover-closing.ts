@@ -14,6 +14,7 @@ import {
 	brnAsked,
 	brnHoverOwner,
 	brnHoverReason,
+	brnLeavesPending,
 	brnPressOf,
 	brnPressOwner,
 	finishClose,
@@ -110,7 +111,7 @@ function hoverWhileClosing(
 			return { state, commands: [timer(event.trigger, event.delay)], request: null };
 		}
 		case 'hover-leave': {
-			return forgetPendingHover(state);
+			return brnLeavesPending(state.pendingOpen, event.from) ? forgetPendingHover(state) : unchanged(state);
 		}
 		case 'timer-elapsed': {
 			const pending = state.pendingOpen;

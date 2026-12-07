@@ -7,6 +7,7 @@ import type {
 	BrnPopoverContext,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
+	BrnTriggerPress,
 } from './model/brn-popover-model';
 
 export type BrnPopoverAnnouncement = Extract<
@@ -21,6 +22,7 @@ export interface BrnPopoverBehavior {
 	programPinReleasedBy(): BrnProgramPinRelease;
 	opensByDefault(): boolean;
 	ownerRemoved(): BrnOwnerRemoved;
+	unlistedTriggerPress(): BrnTriggerPress;
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
@@ -58,6 +60,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.ownerRemoved?.() ?? 'detach';
 	}
 
+	public unlistedTriggerPress(): BrnTriggerPress {
+		return this._source.unlistedTriggerPress?.() ?? 'toggles';
+	}
+
 	public announces(): boolean {
 		return this._source.announces?.() ?? false;
 	}
@@ -76,10 +82,17 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public dismissal(): Pick<
 		BrnPopoverContext,
-		'closeOnEscape' | 'closeOnOutsidePress' | 'closeOnFocusOut' | 'programPinReleasedBy' | 'ownerRemoved' | 'announces'
+		| 'closeOnEscape'
+		| 'closeOnOutsidePress'
+		| 'closeOnFocusOut'
+		| 'programPinReleasedBy'
+		| 'ownerRemoved'
+		| 'unlistedTriggerPress'
+		| 'announces'
 	> {
 		return {
 			ownerRemoved: this.ownerRemoved(),
+			unlistedTriggerPress: this.unlistedTriggerPress(),
 			announces: this.announces(),
 			closeOnEscape: this.closeOnEscape(),
 			closeOnOutsidePress: this.closeOnOutsidePress(),

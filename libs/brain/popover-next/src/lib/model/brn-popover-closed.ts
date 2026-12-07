@@ -13,6 +13,7 @@ import {
 	brnAsked,
 	brnHoverOwner,
 	brnHoverReason,
+	brnLeavesPending,
 	brnPressOf,
 	brnPressOwner,
 	openState,
@@ -96,7 +97,7 @@ function hoverWhileClosed(state: ClosedState, event: HoverEvent, context: BrnPop
 			};
 		}
 		case 'hover-leave': {
-			return forgetHover(state);
+			return brnLeavesPending(state.pendingOpen, event.from) ? forgetHover(state) : unchanged(state);
 		}
 		case 'timer-elapsed': {
 			const pending = state.pendingOpen;

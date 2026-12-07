@@ -252,3 +252,33 @@ describe('BrnPopover model, a trigger whose press only closes', () => {
 		expect(nextBrnPopoverState(closed, press(), brnDefaultContext(false)).state).toMatchObject({ kind: 'open' });
 	});
 });
+
+describe('BrnPopover model, a hover leave while closed or closing', () => {
+	const leaveFrom = (trigger: typeof T1): BrnPopoverEvent => ({
+		type: 'hover-leave',
+		closeDelay: 0,
+		from: { kind: 'trigger', trigger },
+		via: 'hover',
+	});
+
+	it('forgets a pending open only when the trigger it waits on is left', () => {
+		const pending = run([enter()]).state;
+		expect(nextBrnPopoverState(pending, leaveFrom(T2), brnDefaultContext(false))).toEqual({
+			state: pending,
+			commands: [],
+			request: null,
+		});
+		const left = nextBrnPopoverState(pending, leaveFrom(T1), brnDefaultContext(false));
+		expect(left.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(left.state).toMatchObject({ kind: 'closed', pendingOpen: null });
+	});
+
+	it('forgets a pending reopen of a closing popover only when its trigger is left', () => {
+		const closing = run([press(), { type: 'escape-key' }, enter()]).state;
+		expect(nextBrnPopoverState(closing, leaveFrom(T2), brnDefaultContext(false)).state).toBe(closing);
+		expect(nextBrnPopoverState(closing, leaveFrom(T1), brnDefaultContext(false)).state).toMatchObject({
+			kind: 'closing',
+			pendingOpen: null,
+		});
+	});
+});

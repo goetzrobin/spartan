@@ -109,6 +109,7 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 			programPinReleasedBy: () => 'any-leave',
 			opensByDefault: () => !this.disabled(),
 			ownerRemoved: () => 'close',
+			unlistedTriggerPress: () => 'ignored',
 			announces: () => true,
 			announced: (announcement) => {
 				this._announced(announcement);
@@ -173,7 +174,7 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 
 	public cancelPending(trigger: BrnTriggerId): void {
 		const state = this._popover.api.state();
-		if (!this._destroyRef.destroyed && state.kind === 'closed' && state.pendingOpen?.trigger === trigger) {
+		if (!this._destroyRef.destroyed && state.kind !== 'open') {
 			this._popover.hover.triggerLeftNow(trigger, 'none', 'hover');
 		}
 	}
