@@ -122,4 +122,10 @@ export class BrnDialogDescription {}
 export class BrnDialogViewport {
 	protected readonly _popover = inject(BrnPopover);
 	protected readonly _shown = computed(() => brnPopoverPresent(this._popover.api.state()));
+
+	constructor() {
+		if (inject(BrnPopoverPortal, { optional: true }) === null) {
+			throw new Error('BrnDialog: brnDialogViewport must be inside the *brnDialogPortal template.');
+		}
+	}
 }

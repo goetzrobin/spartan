@@ -96,3 +96,24 @@ describe('BrnDialogViewport', () => {
 		expect(host.open()).toBe(false);
 	});
 });
+
+@Component({
+	imports: [BrnDialogImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDialog [open]="true">
+			<div brnDialogViewport>
+				<div brnDialogContent>Content</div>
+			</div>
+		</div>
+	`,
+})
+class ViewportWithoutPortal {}
+
+describe('BrnDialogViewport outside the portal', () => {
+	it('throws a descriptive error [dlg-203]', () => {
+		expect(() => TestBed.createComponent(ViewportWithoutPortal)).toThrow(
+			'BrnDialog: brnDialogViewport must be inside the *brnDialogPortal template.',
+		);
+	});
+});
