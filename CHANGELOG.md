@@ -1,3 +1,22 @@
+## <small>1.11.3 (2026-12-07)</small>
+
+- Merge pull request #1957 from spartan-ng/beta ([fee03dc](https://github.com/spartan-ng/spartan/commit/fee03dc)), closes [#1957](https://github.com/spartan-ng/spartan/issues/1957)
+- chore(release): 1.11.2-beta.1 ([3b0e3b6](https://github.com/spartan-ng/spartan/commit/3b0e3b6))
+- chore(release): 1.11.2-beta.2 ([9ea1202](https://github.com/spartan-ng/spartan/commit/9ea1202))
+- chore(release): 1.11.2-beta.3 ([21cb0a6](https://github.com/spartan-ng/spartan/commit/21cb0a6))
+- chore(release): 1.11.3-beta.1 ([7946224](https://github.com/spartan-ng/spartan/commit/7946224))
+- chore(release): 1.11.3-beta.2 ([b1ee93a](https://github.com/spartan-ng/spartan/commit/b1ee93a))
+- chore(release): backmerge main into beta ([cbc8678](https://github.com/spartan-ng/spartan/commit/cbc8678))
+- chore(release): backmerge main into beta ([a7d7584](https://github.com/spartan-ng/spartan/commit/a7d7584))
+- chore(release): backmerge main into beta ([d74a80e](https://github.com/spartan-ng/spartan/commit/d74a80e))
+- chore(release): backmerge main into beta ([2ed5e3c](https://github.com/spartan-ng/spartan/commit/2ed5e3c))
+- fix(date-picker): add missing numberOfMonths input to date range picker (#1924) ([94b0dec](https://github.com/spartan-ng/spartan/commit/94b0dec)), closes [#1924](https://github.com/spartan-ng/spartan/issues/1924)
+- fix(hover-card): dispose the overlay on destroy (#1949) ([1ddf587](https://github.com/spartan-ng/spartan/commit/1ddf587)), closes [#1949](https://github.com/spartan-ng/spartan/issues/1949)
+- fix(hover-card): lazy overlay and flicker-free close (#1952) ([1e8083e](https://github.com/spartan-ng/spartan/commit/1e8083e)), closes [#1952](https://github.com/spartan-ng/spartan/issues/1952)
+- fix(select): keep highlighted item clear of the sticky scroll buttons (#1869) ([f9ddff9](https://github.com/spartan-ng/spartan/commit/f9ddff9)), closes [#1869](https://github.com/spartan-ng/spartan/issues/1869) [#1868](https://github.com/spartan-ng/spartan/issues/1868) [#1868](https://github.com/spartan-ng/spartan/issues/1868)
+- fix(select): keep Space in an open type-ahead search (#1849) ([5aeed95](https://github.com/spartan-ng/spartan/commit/5aeed95)), closes [#1849](https://github.com/spartan-ng/spartan/issues/1849) [#1766](https://github.com/spartan-ng/spartan/issues/1766)
+- docs: add a mobile search button (#1938) ([0d36f3f](https://github.com/spartan-ng/spartan/commit/0d36f3f)), closes [#1938](https://github.com/spartan-ng/spartan/issues/1938)
+
 ## <small>1.11.3-beta.2 (2026-12-04)</small>
 
 - fix(hover-card): lazy overlay and flicker-free close (#1952) ([1e8083e](https://github.com/spartan-ng/spartan/commit/1e8083e)), closes [#1952](https://github.com/spartan-ng/spartan/issues/1952)
