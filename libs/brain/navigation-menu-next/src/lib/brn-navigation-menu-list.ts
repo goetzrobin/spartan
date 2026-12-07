@@ -46,6 +46,7 @@ export class BrnNavigationMenuList {
 		const move = brnNavigationMenuListKey(event.key, { orientation: this._menu.orientation(), rtl });
 		if (move === null) return;
 		event.preventDefault();
+		event.stopPropagation();
 		const index = brnNavigationMenuTarget(
 			stops.map((stop) => stop.disabled()),
 			current,

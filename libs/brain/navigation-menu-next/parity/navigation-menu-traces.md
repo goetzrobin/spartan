@@ -7,7 +7,7 @@ Sources, each test listed once:
 
 The navigation menu (`libs/brain/navigation-menu-next`) is one popover of `libs/brain/popover-next` with a trigger per item. The popup is shared: it shows the content of the item whose trigger opened it.
 
-Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`.
+Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -76,20 +76,20 @@ Where we differ from both on purpose:
 4. `nav-12` **when `false`, does not render with aria-current="page"** (browser; covered)
    brain: "an active link has aria-current="page" and data-active, another link has neither".
 
-5. `nav-13` **keeps the menu open when a link loses focus without a related target** (browser; gap)
-   Missing: no test blurs a link without a related target.
+5. `nav-13` **keeps the menu open when a link loses focus without a related target** (browser; covered)
+   parity: "stays open when a link loses focus without a related target".
 
 ## NavigationMenuList.test.tsx
 
 1. `nav-14` **throws a descriptive error when rendered outside <NavigationMenu.Root>** (browser; covered)
    brain: "a part outside the part it needs throws an error that names both".
-2. `nav-15` **stops vertical navigation keys from escaping the list** (browser; gap)
-   Missing: no test presses the vertical arrow keys in a horizontal list inside a scrollable page.
+2. `nav-15` **stops vertical navigation keys from escaping the list** (browser; covered)
+   parity: "keeps the arrow keys it handles inside the list, and lets other keys through".
 
 ### item removal
 
-3. `nav-16` **navigates from the focused trigger after an earlier item is removed** (browser; gap)
-   Missing: no test removes an item and then moves with the arrow keys.
+3. `nav-16` **navigates from the focused trigger after an earlier item is removed** (browser; covered)
+   parity: "moves from the focused trigger after an earlier item is removed".
 
 ## NavigationMenuPositioner.test.tsx
 
@@ -125,28 +125,28 @@ Where we differ from both on purpose:
     No pointer-events lock: the engine keeps the popup open while the pointer travels to it, without blocking the elements on the way.
 11. `nav-28` **opens on click with mouse input** (browser; covered)
     brain: "opens on click, shows the content of that item and closes on a second click". e2e: "opens on click below its trigger, switches on a click on another trigger, and closes on a second click".
-12. `nav-29` **does not open on hover with touch input** (browser; gap)
-    Missing: no test drives the menu with touch input.
+12. `nav-29` **does not open on hover with touch input** (browser; covered)
+    parity: "does not open when a touch pointer enters a trigger".
 13. `nav-30` **reports %s activation direction when switching in either direction** (browser; covered)
     brain: "reports the direction of a switch on the popup".
-14. `nav-31` **opens on click with touch input** (browser; gap)
-    Missing: no test drives the menu with touch input.
-15. `nav-32` **restores hover open after a touch click closes outside** (browser; gap)
-    Missing: no test drives the menu with touch input.
+14. `nav-31` **opens on click with touch input** (browser; covered)
+    parity: "opens on a touch press".
+15. `nav-32` **restores hover open after a touch click closes outside** (browser; covered)
+    parity: "opens on hover again after a touch press opened it and a press outside closed it".
 16. `nav-33` **restores hover open after touching a nested submenu trigger and closing outside** (browser; missing feature)
     No nested navigation menu: a menu inside the content of another is not supported yet.
-17. `nav-34` **restores hover open after a quick click then trigger switch** (browser; gap)
-    Missing: no test drives the menu with touch input.
+17. `nav-34` **restores hover open after a quick click then trigger switch** (browser; covered)
+    parity: "opens on hover again after a quick click, a hover switch and a leave".
 18. `nav-35` **closes after pointerdown on a link in a hover-open popup when pointer leaves** (browser; gap)
     Missing: no test presses a link in a hover-opened popup and then leaves.
 19. `nav-36` **does not close menu when clicking a different trigger with mouse** (browser; covered)
     brain: "a click on another trigger switches the content without closing". e2e: "opens on click below its trigger, switches on a click on another trigger, and closes on a second click".
-20. `nav-37` **does not close menu when clicking a different trigger on touch** (browser; gap)
-    Missing: no test drives the menu with touch input.
+20. `nav-37` **does not close menu when clicking a different trigger on touch** (browser; covered)
+    parity: "a touch press on another trigger switches the content without closing".
 21. `nav-38` **returns focus to trigger when closing menu** (browser; covered)
     brain: "Escape closes it and returns focus to the trigger". e2e: "the arrow keys move along the list without wrapping, Enter opens and moves focus inside, Escape returns it to the trigger".
-22. `nav-39` **respects focus outside when clicking menu** (browser; gap)
-    Missing: no test clicks outside onto another focusable element and checks where focus ends.
+22. `nav-39` **respects focus outside when clicking menu** (browser; covered)
+    parity: "a press outside on a focusable element closes it and leaves focus there".
 23. `nav-40` **does not restore focus to the trigger when closed via hover** (browser; covered)
     brain: "does not move focus when it opens on hover, and does not return focus to the trigger when it closes".
 24. `nav-41` **does not restore focus to the trigger when focus moves outside** (browser; covered)
@@ -170,12 +170,12 @@ Where we differ from both on purpose:
 
 29. `nav-46` **should call onValueChange when value changes** (browser; covered)
     brain: "emits valueChange with the value of the open item, and null when it closes".
-30. `nav-47` **does not open when onValueChange cancels the interaction** (browser; gap)
-    Missing: no test cancels a change through `openChangeDetails`.
-31. `nav-48` **does not emit a duplicate onValueChange when switching items via keyboard** (browser; gap)
-    Missing: no test counts the `valueChange` emissions of a keyboard switch.
-32. `nav-49` **treats a falsy item value (%s) as a valid open value** (browser; gap)
-    Missing: no test uses a falsy item value.
+30. `nav-47` **does not open when onValueChange cancels the interaction** (browser; covered)
+    parity: "does not open when openChangeDetails cancels the change".
+31. `nav-48` **does not emit a duplicate onValueChange when switching items via keyboard** (browser; covered)
+    parity: "moving to another trigger with the keyboard does not emit, opening it emits once".
+32. `nav-49` **treats a falsy item value (%s) as a valid open value** (browser; covered)
+    parity: "treats a falsy item value (%s) as a valid open value".
 33. `nav-50` **should be controlled by value prop** (browser; missing feature)
     The open item is not an input: there is no `value` or `defaultValue`, only the `valueChange` output.
 34. `nav-51` **preserves popup size when controlled value closes externally** (browser; missing feature)
@@ -201,8 +201,8 @@ Where we differ from both on purpose:
     brain: "a disabled trigger does not open on click, hover or the keyboard". e2e: "a disabled trigger opens nothing and is skipped by the arrow keys".
 40. `nav-57` **does not open on click when the trigger is disabled** (browser; covered)
     brain: "a disabled trigger does not open on click, hover or the keyboard". e2e: "a disabled trigger opens nothing and is skipped by the arrow keys".
-41. `nav-58` **does not open on touch when the trigger is disabled** (browser; gap)
-    Missing: no test drives the menu with touch input.
+41. `nav-58` **does not open on touch when the trigger is disabled** (browser; covered)
+    parity: "a disabled trigger does not open on a touch press".
 42. `nav-59` **does not open via keyboard when the trigger is disabled** (browser; covered)
     brain: "a disabled trigger does not open on click, hover or the keyboard".
 
@@ -236,8 +236,8 @@ Where we differ from both on purpose:
     brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on". e2e: "Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger".
 53. `nav-70` **closes the menu when tabbing forward out** (browser; covered)
     brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on". e2e: "Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger".
-54. `nav-71` **closes after tabbing out of arbitrary tabbable content** (browser; gap)
-    Missing: no test tabs out of content that holds other tabbable elements than links.
+54. `nav-71` **closes after tabbing out of arbitrary tabbable content** (browser; covered)
+    parity: "closes after tabbing out of content that holds other tabbable elements than links".
 55. `nav-72` **returns focus to the trigger when no viewport focus guard is rendered** (browser; gap)
     Missing: no test tabs out of a popup that has no viewport.
 56. `nav-73` **returns to the last submenu item when shift+tabbing after tabbing out of it** (browser; missing feature)
@@ -247,17 +247,17 @@ Where we differ from both on purpose:
 
 ### inside another popup
 
-58. `nav-75` **renders a navigation landmark with working links inside $name** (browser; gap)
-    Missing: no test puts a navigation menu inside a dialog or popover.
+58. `nav-75` **renders a navigation landmark with working links inside $name** (browser; covered)
+    parity: "renders a navigation landmark with working links inside a popover".
 
 ### nested popups
 
-59. `nav-76` **keeps a hover-open menu open when pointerdown happens on a nested dialog trigger** (browser; gap)
-    Missing: no test opens a dialog or popover from inside the content.
-60. `nav-77` **keeps the menu open when interacting with a nested dialog** (browser; gap)
-    Missing: no test opens a dialog or popover from inside the content.
-61. `nav-78` **keeps the menu open when interacting with a nested popover** (browser; gap)
-    Missing: no test opens a dialog or popover from inside the content.
+59. `nav-76` **keeps a hover-open menu open when pointerdown happens on a nested dialog trigger** (browser; covered)
+    parity: "stays open when a press on a dialog trigger in a hover-opened popup opens the dialog".
+60. `nav-77` **keeps the menu open when interacting with a nested dialog** (browser; covered)
+    parity: "stays open while a dialog opened from its content is used".
+61. `nav-78` **keeps the menu open when interacting with a nested popover** (browser; covered)
+    parity: "stays open while a popover opened from its content is used".
 
 ### nested menus
 
@@ -406,8 +406,8 @@ Where we differ from both on purpose:
     brain: "opens on hover with the mouse after the delay and closes after the pointer leaves".
 14. `ngnav-14` **should close on pointer leave after hideDelay** (browser; covered)
     brain: "opens on hover with the mouse after the delay and closes after the pointer leaves".
-15. `ngnav-15` **should open immediately when showDelay is 0** (browser; gap)
-    Missing: no test sets the delay to 0.
+15. `ngnav-15` **should open immediately when showDelay is 0** (browser; covered)
+    parity: "opens at once when the delay is 0".
 
 ### Keyboard Navigation - Horizontal Menu
 
@@ -448,8 +448,8 @@ Where we differ from both on purpose:
     A link or content item cannot be disabled.
 29. `ngnav-29` **should prevent click when disabled** (browser; missing feature)
     A link or content item cannot be disabled.
-30. `ngnav-30` **should not prevent click when enabled** (browser; gap)
-    Missing: no test checks that a link click is not cancelled.
+30. `ngnav-30` **should not prevent click when enabled** (browser; covered)
+    parity: "a click on a link is not cancelled".
 
 ### Disabled States
 
@@ -497,8 +497,8 @@ Where we differ from both on purpose:
 
 ### Hide Timeout Cancellation
 
-44. `ngnav-44` **should cancel hide timeout when pointer enters trigger again** (browser; gap)
-    Missing: no test re-enters the trigger while the close delay runs.
+44. `ngnav-44` **should cancel hide timeout when pointer enters trigger again** (browser; covered)
+    parity: "entering the trigger again while the close delay runs keeps it open".
 45. `ngnav-45` **should cancel show timeout on pointer leave** (browser; covered)
     brain: "leaving before the delay ends does not open it".
 
@@ -511,21 +511,21 @@ Where we differ from both on purpose:
     brain: "wraps when the list has loopFocus".
 48. `ngnav-48` **should set content orientation** (browser; covered)
     brain: "the popup is a group with data-open, and the icon of the open item carries data-popup-open".
-49. `ngnav-49` **should update content orientation when changed** (browser; gap)
-    Missing: no test changes the orientation while the popup is open.
+49. `ngnav-49` **should update content orientation when changed** (browser; covered)
+    parity: "follows a change of orientation while open".
 50. `ngnav-50` **should set data-instant attribute when switching within cooldown period** (browser; missing feature)
     No `data-instant` attribute on a quick switch.
 51. `ngnav-51` **should expose container on the injected state so it can be set programmatically** (browser; missing feature)
     The popup is rendered through the portal of the engine; a trigger cannot name its own container.
 52. `ngnav-52` **should render content into updated container when [ngpNavigationMenuTriggerContainer] changes between opens** (browser; missing feature)
     The popup is rendered through the portal of the engine; a trigger cannot name its own container.
-53. `ngnav-53` **should swap the open content when the reference changes** (browser; gap)
-    Missing: no test replaces the content template of the open item.
+53. `ngnav-53` **should swap the open content when the reference changes** (browser; covered)
+    parity: "shows the new content when the content of the open item is replaced".
 
 ## navigation-menu-reference-hidden.test.ts
 
-1. `ngnav-54` **flags the content while its trigger is scrolled out of view** (browser; gap)
-   Missing: no test scrolls the open trigger out of view.
+1. `ngnav-54` **flags the content while its trigger is scrolled out of view** (browser; covered)
+   parity: "flags the popup while its trigger is scrolled out of view".
 
 ## Not applicable
 
