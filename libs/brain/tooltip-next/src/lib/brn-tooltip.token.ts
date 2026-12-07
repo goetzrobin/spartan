@@ -69,7 +69,8 @@ export class BrnTooltipGroup implements OnDestroy {
 	}
 
 	private _context(): BrnTooltipGroupContext {
-		return { timeout: brnMs(this._config.timeout) };
+		const timeout = this._config.timeout;
+		return { timeout: brnMs(Number.isFinite(timeout) && timeout > 0 ? timeout : 0) };
 	}
 
 	private _runOne(command: BrnTooltipGroupCommand<BrnTooltipGroupMember>): void {
