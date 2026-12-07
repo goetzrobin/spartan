@@ -1008,8 +1008,8 @@ ng-primitives, its own API:
    Declared dialogs are covered by dialog-next.spec.ts: "a press on the backdrop closes one dialog at a time". Missing: two dialogs opened with `BrnDialogService`, a press on the top backdrop closes only the top one.
 3. `old-dlg-8` **keeps the lower dialog open after clicking the top backdrop (select open: %s)** (browser; gap)
    The case without a select is covered by dialog-next.spec.ts: "a press on the backdrop closes one dialog at a time". Missing: a select or popover open in the nested dialog; a press on the top backdrop closes the nested dialog and the select, and the lower dialog stays open.
-4. `old-dlg-9` **closes a dialog on Escape and marks the event as handled** (browser; gap; Base UI marks the Escape that closes a popup as handled with preventDefault, and the -next dialog does not: a regression to fix)
-   The closing half is covered by brn-dialog.service.spec.ts: "closes with no result on Escape, on the close part and from the ref". The overlay tree does not call `preventDefault` on that Escape.
+4. `old-dlg-9` **closes a dialog on Escape and marks the event as handled** (browser; covered)
+   brn-dialog.service.spec.ts: "closes a dialog on Escape and marks the event as handled". The overlay tree calls `preventDefault` on an Escape that closes the overlay on top, as Base UI's useDismiss does, and not on one that is claimed, ignored or cancelled (brn-overlay-tree.spec.ts, brn-popover.spec.ts).
 5. `old-dlg-10` **stays open on an Escape that was already handled inside it** (browser; breaking dialog-1x:escape-claim)
    The claim is tested for the tree alone in `libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-tree.spec.ts`. A dialog test would claim Escape from a field in the dialog and check it stays open.
 

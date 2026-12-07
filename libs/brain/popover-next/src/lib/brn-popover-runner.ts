@@ -3,6 +3,7 @@ import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import type { BrnPopoverAnnouncement } from './brn-popover-behavior';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
+import { type BrnPopoverDecision, brnDecisionCloses } from './model/brn-popover-decision';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
 import type {
 	BrnOverlayMembership,
@@ -30,7 +31,7 @@ export interface BrnPopoverRunnerHost {
 	startPositioning(): void;
 	stopPositioning(): void;
 	closesOnScroll(): boolean;
-	emit(event: BrnPopoverEvent): void;
+	emit(event: BrnPopoverEvent): BrnPopoverDecision;
 	completeChange(open: boolean): void;
 	announce(announcement: BrnPopoverAnnouncement): void;
 }
@@ -58,9 +59,7 @@ export class BrnPopoverRunner {
 		onOutsidePress: (press) => {
 			this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
 		},
-		onEscape: () => {
-			this._host.emit({ type: 'escape-key' });
-		},
+		onEscape: () => (brnDecisionCloses(this._host.emit({ type: 'escape-key' })) ? 'dismissed' : 'kept'),
 		onFocusOut: () => {
 			this._host.emit({ type: 'focus-out' });
 		},

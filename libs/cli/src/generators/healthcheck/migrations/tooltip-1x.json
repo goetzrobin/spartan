@@ -45,6 +45,15 @@
 			"to": "sideOffset defaults to 4px",
 			"by": "notice",
 			"note": "As in shadcn's Base UI tooltip (sideOffset = 4). Base UI itself defaults to 0. Set sideOffset to 8 to keep the 1.x gap."
+		},
+		{
+			"id": "escape-pending-open",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Escape during the open delay cancels the pending open",
+			"to": "Escape does nothing while the tooltip is closed; the open still happens after the delay",
+			"by": "notice",
+			"note": "As in Base UI, where Escape only dismisses an open popup. Leaving the trigger or pressing it still cancels a pending open."
 		}
 	]
 }

@@ -13,9 +13,11 @@ export interface BrnOverlayRegistration {
 	opener: () => HTMLElement | null;
 	origin: () => BrnOverlayOrigin | null;
 	onOutsidePress: (press: BrnOutsidePress) => void;
-	onEscape: () => void;
+	onEscape: () => BrnEscapeOutcome;
 	onFocusOut: () => void;
 }
+
+export type BrnEscapeOutcome = 'dismissed' | 'kept';
 
 export interface BrnOverlayOrigin {
 	readonly opener: HTMLElement | null;
@@ -104,8 +106,8 @@ export class BrnOverlayTree {
 		}
 		const path = pathElements(event);
 		const claimed = [...this._claims].some((claim) => path.includes(claim.element) && claim.handles(event));
-		if (!claimed) {
-			top.onEscape();
+		if (!claimed && top.onEscape() === 'dismissed') {
+			event.preventDefault();
 		}
 	};
 

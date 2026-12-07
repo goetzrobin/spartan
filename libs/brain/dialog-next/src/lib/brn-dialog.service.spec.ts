@@ -137,6 +137,19 @@ describe('BrnDialogService', () => {
 		expect(dialog()).toBeNull();
 	});
 
+	it('closes a dialog on Escape and marks the event as handled [old-dlg-9]', async () => {
+		const ref = openPicker();
+		await settled();
+		const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+
+		(document.activeElement ?? document.body).dispatchEvent(escape);
+		await settled();
+
+		expect(escape.defaultPrevented).toBe(true);
+		expect(ref.open()).toBe(false);
+		expect(results).toEqual([undefined]);
+	});
+
 	it('gives focus back to the element that had it before the dialog opened [dlg-174]', async () => {
 		const fixture = TestBed.createComponent(Page);
 		await fixture.whenStable();

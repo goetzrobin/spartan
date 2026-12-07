@@ -181,6 +181,25 @@ describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
 		fixture.destroy();
 	});
 
+	it('marks an Escape handled when it closes the popover, and not when the close is cancelled', async () => {
+		const fixture = await create(BasicHost);
+		await click(fixture, 'trigger');
+		const pressEscape = () => {
+			const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+			document.activeElement?.dispatchEvent(event);
+			return event;
+		};
+		fixture.componentInstance.cancelNext = true;
+		const cancelled = pressEscape();
+		await settle(fixture);
+		expect([cancelled.defaultPrevented, byTestId('content') === null]).toEqual([false, false]);
+		fixture.componentInstance.cancelNext = false;
+		const closing = pressEscape();
+		await settle(fixture);
+		expect([closing.defaultPrevented, byTestId('content') === null]).toEqual([true, true]);
+		fixture.destroy();
+	});
+
 	it('labels the popup with its title [title-2]', async () => {
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
