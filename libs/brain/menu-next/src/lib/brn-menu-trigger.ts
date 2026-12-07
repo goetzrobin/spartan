@@ -28,6 +28,7 @@ import { BrnMenuState } from './brn-menu-state';
 		'[attr.disabled]': 'disabled() && _native ? "" : null',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[attr.role]': '_native ? null : "button"',
+		'[attr.type]': '_native ? type() : null',
 		'[attr.tabindex]': '_native ? null : disabled() ? "-1" : "0"',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(click)': 'onClick($event)',
@@ -37,6 +38,7 @@ import { BrnMenuState } from './brn-menu-state';
 export class BrnMenuTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly type = input<'button' | 'submit' | 'reset'>('button');
 
 	protected readonly _menu = inject(BrnMenuState);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

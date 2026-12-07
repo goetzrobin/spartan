@@ -9,11 +9,24 @@ import {
 	input,
 	signal,
 } from '@angular/core';
-import { type BrnMenuItemRef, BrnMenuState, type BrnSubmenuControl } from './brn-menu-state';
+import {
+	type BrnMenuItemFocusability,
+	type BrnMenuItemRef,
+	BrnMenuState,
+	type BrnSubmenuControl,
+} from './brn-menu-state';
+import { type BrnMenuFocusedControl, brnMenuTextEntryFocused } from './model/brn-menu-hover';
+import { brnMenuReachable, brnPointerMoved } from './model/brn-menu-navigation';
 
 export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuState>('BrnMenuItemList');
 
 export type BrnMenuItemRole = 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';
+
+function spokenText(node: Node): string {
+	if (node instanceof Element && node.getAttribute('aria-hidden') === 'true') return '';
+	if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+	return Array.from(node.childNodes, spokenText).join('');
+}
 
 function optionalBoolean(value: unknown): boolean | undefined {
 	return value === undefined ? undefined : booleanAttribute(value);
@@ -25,9 +38,9 @@ function optionalBoolean(value: unknown): boolean | undefined {
 	host: {
 		'[attr.role]': 'role()',
 		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
-		'[attr.disabled]': 'null',
-		'[attr.aria-disabled]': 'isDisabled() ? "true" : null',
-		'[attr.data-disabled]': 'isDisabled() ? "" : null',
+		'[attr.disabled]': '_focusability() === "native-disabled" ? "" : null',
+		'[attr.aria-disabled]': '_focusability() === "enabled" ? null : "true"',
+		'[attr.data-disabled]': '_focusability() === "enabled" ? null : ""',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
 		'(focus)': 'onFocus()',
 		'(blur)': 'onBlur()',
@@ -40,10 +53,12 @@ function optionalBoolean(value: unknown): boolean | undefined {
 })
 export class BrnMenuItem implements OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly focusableWhenDisabled = input<boolean, unknown>(true, { transform: booleanAttribute });
 	public readonly closeOnClick = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
 	public readonly label = input<string | undefined>(undefined);
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	protected readonly _native = this.element instanceof HTMLButtonElement;
 	public readonly menu = inject(BRN_MENU_ITEM_LIST, { optional: true, self: true }) ?? inject(BrnMenuState);
 	public readonly role = signal<BrnMenuItemRole>('menuitem');
 	public readonly groupDisabled = signal<() => boolean>(() => false);
@@ -51,10 +66,14 @@ export class BrnMenuItem implements OnDestroy {
 	public submenu: BrnSubmenuControl | null = null;
 
 	public readonly isDisabled = computed(() => this.disabled() || this.groupDisabled()());
+	protected readonly _focusability = computed<BrnMenuItemFocusability>(() => {
+		if (!this.isDisabled()) return 'enabled';
+		return this._native && !this.focusableWhenDisabled() ? 'native-disabled' : 'aria-disabled';
+	});
 	public readonly ref: BrnMenuItemRef = {
 		element: this.element,
-		disabled: () => this.isDisabled(),
-		label: () => this.label() ?? this.element.textContent,
+		focusability: () => this._focusability(),
+		label: () => this.label() ?? spokenText(this.element),
 		submenu: () => this.submenu,
 	};
 	public readonly highlighted = computed(() => this.menu.highlighted() === this.ref);
@@ -83,7 +102,7 @@ export class BrnMenuItem implements OnDestroy {
 	}
 
 	protected onClick(): void {
-		if (!this.isDisabled() && (this.closeOnClick() ?? this.closesByDefault)) this.menu.closeTree();
+		if (this._focusability() === 'enabled' && (this.closeOnClick() ?? this.closesByDefault)) this.menu.closeTree();
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -99,12 +118,26 @@ export class BrnMenuItem implements OnDestroy {
 
 	protected onPointerMove(event: PointerEvent): void {
 		if (event.pointerType === 'touch' || !this.menu.highlightItemOnHover()) return;
+		if (!brnPointerMoved(event)) return;
 		if (this.menu.inGrace({ x: event.clientX, y: event.clientY }, this.ref)) return;
-		if (!this.highlighted()) this.element.focus({ preventScroll: true });
+		if (this.highlighted() || this._textEntryFocused() || !brnMenuReachable(this._focusability(), 'pointer')) return;
+		this.element.focus({ preventScroll: true });
+	}
+
+	private _textEntryFocused(): boolean {
+		return brnMenuTextEntryFocused(this._focusedControl());
+	}
+
+	private _focusedControl(): BrnMenuFocusedControl {
+		const active = this.element.ownerDocument.activeElement;
+		if (this.menu.content()?.contains(active) !== true) return { kind: 'outside-menu' };
+		if (active instanceof HTMLTextAreaElement) return { kind: 'textarea' };
+		if (active instanceof HTMLInputElement) return { kind: 'input', type: active.type };
+		return active instanceof HTMLElement && active.isContentEditable ? { kind: 'editable' } : { kind: 'other' };
 	}
 
 	private _blockWhenDisabled(event: MouseEvent): void {
-		if (!this.isDisabled()) return;
+		if (this._focusability() === 'enabled') return;
 		event.preventDefault();
 		event.stopImmediatePropagation();
 	}
