@@ -3,6 +3,8 @@ import { bootstrapApplication, provideClientHydration } from '@angular/platform-
 import { userEvent } from 'vitest/browser';
 import { BrnRootHydrationApp } from './__tests__/brn-root-hydration-app';
 
+const ROOTS = ['popover-container', 'popover-span', 'dialog-container', 'dialog-span'];
+
 async function serverRenderedPage(): Promise<ChildNode[]> {
 	const response = await fetch(new URL('./__tests__/brn-root-hydration.html', import.meta.url));
 	const template = document.createElement('template');
@@ -43,19 +45,16 @@ describe('Popover and dialog roots hydrating server-rendered markup', () => {
 		expect(String(errors)).not.toContain('NG0500');
 		expect(errors).toEqual([]);
 		const served = page.find((node) => node.nodeName === 'BRN-ROOT-HYDRATION-APP') as HTMLElement;
-		expect(served.querySelector('#popover-container-trigger')).toBe(
-			document.getElementById('popover-container-trigger'),
-		);
+		for (const root of ROOTS) {
+			expect(served.querySelector(`#${root}-trigger`)).toBe(document.getElementById(`${root}-trigger`));
+		}
 	});
 
-	it.each(['popover-container', 'popover-span', 'dialog-container', 'dialog-span'])(
-		'opens the %s root after hydration',
-		async (root) => {
-			await userEvent.click(document.getElementById(`${root}-trigger`) as HTMLElement);
-			await app?.whenStable();
-			await expect.poll(() => document.getElementById(`${root}-content`)).not.toBeNull();
-			expect(errors).toEqual([]);
-			expect(hydrationWarnings).toEqual([]);
-		},
-	);
+	it.each(ROOTS)('opens the %s root after hydration', async (root) => {
+		await userEvent.click(document.getElementById(`${root}-trigger`) as HTMLElement);
+		await app?.whenStable();
+		await expect.poll(() => document.getElementById(`${root}-content`)).not.toBeNull();
+		expect(errors).toEqual([]);
+		expect(hydrationWarnings).toEqual([]);
+	});
 });

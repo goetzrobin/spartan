@@ -67,7 +67,7 @@ describe.each(forms)('HlmHoverCard as $form', ({ host, node }) => {
 		expect(fixture.componentInstance.byRef()).toBe(fixture.componentInstance.byClass());
 	});
 
-	it('opens on hover with its inputs and outputs and closes when the pointer leaves', async () => {
+	it('opens on hover with its outputs and closes when the pointer leaves', async () => {
 		await userEvent.hover(get('trigger') as HTMLElement);
 		await settle(fixture);
 		expect(get('content')).not.toBeNull();

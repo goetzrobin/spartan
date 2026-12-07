@@ -26,7 +26,7 @@ describe('Popover and dialog roots on the server', () => {
 	});
 
 	it('keeps the page the hydration spec hydrates up to date', async () => {
-		const body = /<body>([\s\S]*)<\/body>/.exec(await render())?.[1] ?? '';
+		const body = (/<body>([\s\S]*)<\/body>/.exec(await render())?.[1] ?? '').replace(/ ng-version="[^"]*"/, '');
 		await expect(body).toMatchFileSnapshot('./__tests__/brn-root-hydration.html');
 	});
 });

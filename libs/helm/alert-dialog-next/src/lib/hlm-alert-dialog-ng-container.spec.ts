@@ -70,7 +70,7 @@ describe.each(forms)('HlmAlertDialog as $form', ({ host, node }) => {
 		expect(fixture.componentInstance.byRef()).toBe(fixture.componentInstance.byClass());
 	});
 
-	it('opens on the trigger with its inputs and outputs, closes on Escape and returns focus', async () => {
+	it('opens on the trigger with its outputs, closes on Escape and returns focus', async () => {
 		await userEvent.click(get('trigger') as HTMLElement);
 		await settle(fixture);
 		expect(get('content')).not.toBeNull();
