@@ -15,6 +15,7 @@ const OPEN: ExplorerTransition = {
 	event: 'trigger-press',
 	from: 'closed',
 	to: 'open',
+	requested: { open: true, reason: 'trigger-press' },
 	change: { open: true, reason: 'trigger-press' },
 };
 const HOVER: ExplorerTransition = {
@@ -22,6 +23,7 @@ const HOVER: ExplorerTransition = {
 	event: 'pointer-enter',
 	from: 'closed',
 	to: 'closed',
+	requested: null,
 	change: null,
 };
 
@@ -126,6 +128,9 @@ describe('explorerLogLabel', () => {
 		expect(explorerLogLabel(OPEN)).toBe('open · trigger-press');
 		expect(explorerLogLabel({ ...OPEN, change: { open: false, reason: 'escape-key' } })).toBe('close · escape-key');
 		expect(explorerLogLabel(HOVER)).toBe('pointer-enter');
+		const refused = { ...OPEN, to: 'closed', change: null };
+		expect(explorerLogLabel(refused)).toBe('refused open · trigger-press');
+		expect(explorerOpenChange(refused)).toBeNull();
 	});
 });
 
@@ -136,6 +141,7 @@ describe('explorerOpenChange', () => {
 			event: 'open-input',
 			from: 'closed',
 			to: 'open',
+			requested: null,
 			change: null,
 		};
 		expect(explorerOpenChange(byInput)).toEqual({ open: true, reason: 'open-input' });

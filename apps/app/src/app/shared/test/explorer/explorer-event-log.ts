@@ -1,6 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { HlmBadge } from '@spartan-ng/helm/badge';
-import { type ExplorerLogEntry, explorerLogLabel, explorerOpenChange, explorerTime } from './explorer-state';
+import {
+	type ExplorerLogEntry,
+	explorerLogLabel,
+	explorerOpenChange,
+	explorerRefused,
+	explorerTime,
+} from './explorer-state';
 
 /** The popover transitions the preview reported, newest first. */
 @Component({
@@ -25,7 +31,7 @@ import { type ExplorerLogEntry, explorerLogLabel, explorerOpenChange, explorerTi
 							class="h-4 min-w-11 justify-center px-1.5 font-mono text-[10px]"
 							[variant]="row.change === null ? 'outline' : row.change.open ? 'default' : 'secondary'"
 						>
-							{{ row.change === null ? entry.event : row.change.open ? 'open' : 'close' }}
+							{{ row.badge }}
 						</span>
 						<span class="truncate font-mono" [title]="entry.popover">{{ _label(entry) }}</span>
 						<span class="text-muted-foreground font-mono text-[10px] tabular-nums">{{ _time(entry.at) }}</span>
@@ -48,7 +54,11 @@ export class ExplorerEventLog {
 		const reversed = [...this.entries()].reverse();
 		const limit = this.limit();
 		const shown = limit === null ? reversed : reversed.slice(0, limit);
-		return shown.map((entry) => ({ entry, change: explorerOpenChange(entry) }));
+		return shown.map((entry) => {
+			const change = explorerOpenChange(entry);
+			const badge = explorerRefused(entry) ? 'refused' : change === null ? entry.event : change.open ? 'open' : 'close';
+			return { entry, change, badge };
+		});
 	});
 
 	protected readonly _label = explorerLogLabel;

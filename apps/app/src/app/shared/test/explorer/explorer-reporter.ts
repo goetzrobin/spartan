@@ -1,8 +1,12 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, type Provider } from '@angular/core';
-import { type BrnPopoverObserver, provideBrnPopoverObserver } from '@spartan-ng/brain/popover-next';
+import {
+	type BrnPopoverObserver,
+	type BrnPopoverTransition,
+	provideBrnPopoverObserver,
+} from '@spartan-ng/brain/popover-next';
 import { EXPLORER_EMBED_FLAG, EXPLORER_TRANSITION_MESSAGE } from './explorer-selection';
-import type { ExplorerTransition } from './explorer-state';
+import type { ExplorerChange, ExplorerTransition } from './explorer-state';
 
 /**
  * Reports every popover transition of a test page to the test explorer around it. It observes
@@ -29,10 +33,15 @@ function explorerObserver(): BrnPopoverObserver | null {
 			event: transition.event,
 			from: transition.from,
 			to: transition.to,
-			change: transition.change === null ? null : { open: transition.change.open, reason: transition.change.reason },
+			requested: explorerChange(transition.requested),
+			change: explorerChange(transition.change),
 		};
 		parent.postMessage({ type: EXPLORER_TRANSITION_MESSAGE, transition: message }, origin);
 	};
+}
+
+function explorerChange(change: BrnPopoverTransition['change']): ExplorerChange | null {
+	return change === null ? null : { open: change.open, reason: change.reason };
 }
 
 function describePopover(element: HTMLElement): string {

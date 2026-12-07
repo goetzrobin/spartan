@@ -1,23 +1,12 @@
+import type { ExplorerParity, ExplorerTrace } from 'virtual:spartan-parity-traces';
 import type { ExplorerTraceFilter } from './explorer-state';
 
-/** What `pnpm parity` reports for one trace: `done` once every layer it needs has a tagged test. */
-export type ExplorerTraceResult = 'done' | 'partial' | 'open' | 'waits' | 'out';
-
-export interface ExplorerTrace {
-	readonly id: string;
-	readonly title: string;
-	readonly area: string;
-	readonly result: ExplorerTraceResult;
-}
-
-export interface ExplorerInventory {
-	readonly done: number;
-	readonly total: number;
-	readonly traces: readonly ExplorerTrace[];
-}
-
-/** Every parity inventory by name, as the `virtual:spartan-parity-traces` module serves it. */
-export type ExplorerParity = Readonly<Record<string, ExplorerInventory>>;
+export type {
+	ExplorerInventory,
+	ExplorerParity,
+	ExplorerTrace,
+	ExplorerTraceResult,
+} from 'virtual:spartan-parity-traces';
 
 export function filterExplorerTraces(
 	traces: readonly ExplorerTrace[],

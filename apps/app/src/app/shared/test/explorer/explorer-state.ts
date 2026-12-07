@@ -32,7 +32,15 @@ export interface ExplorerTransition {
 	readonly event: string;
 	readonly from: string;
 	readonly to: string;
-	readonly change: { readonly open: boolean; readonly reason: string } | null;
+	/** The change the event asked for, which a listener may have refused. */
+	readonly requested: ExplorerChange | null;
+	/** The change that was taken. */
+	readonly change: ExplorerChange | null;
+}
+
+export interface ExplorerChange {
+	readonly open: boolean;
+	readonly reason: string;
 }
 
 export interface ExplorerLogEntry extends ExplorerTransition {
@@ -193,7 +201,7 @@ export function explorerExpanded(
  * a popover opened or closed from code (its `open` input, as `HlmDialogService` does) requests
  * nothing, so its state kinds tell, and the event is the reason.
  */
-export function explorerOpenChange(entry: ExplorerTransition): ExplorerTransition['change'] {
+export function explorerOpenChange(entry: ExplorerTransition): ExplorerChange | null {
 	if (entry.change !== null) return entry.change;
 	const opened = entry.from !== 'open' && entry.to === 'open';
 	const closed = entry.from === 'open' && entry.to !== 'open';
@@ -210,8 +218,19 @@ export function explorerVisibleLog(state: ExplorerState): readonly ExplorerLogEn
 	return state.logScope === 'all' ? state.log : explorerOpenChanges(state.log);
 }
 
-/** `close · escape-key`, `open · trigger-press`, or the event of a transition that opened or closed nothing. */
+/** Whether a listener refused the change the event asked for. */
+export function explorerRefused(entry: ExplorerTransition): boolean {
+	return entry.requested !== null && entry.change === null;
+}
+
+/**
+ * `close · escape-key`, `open · trigger-press`, `refused open · trigger-press`, or the event of a
+ * transition that asked for no change.
+ */
 export function explorerLogLabel(entry: ExplorerTransition): string {
+	if (entry.requested !== null && explorerRefused(entry)) {
+		return `refused ${entry.requested.open ? 'open' : 'close'} · ${entry.requested.reason}`;
+	}
 	const change = explorerOpenChange(entry);
 	return change === null ? entry.event : `${change.open ? 'open' : 'close'} · ${change.reason}`;
 }

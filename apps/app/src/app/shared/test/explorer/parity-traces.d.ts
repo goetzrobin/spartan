@@ -1,7 +1,26 @@
-/** Served by `parityTraces()` in `apps/app/vite.config.ts` (src/utils/parity-traces). */
+/**
+ * Served by `parityTraces()` in `apps/app/vite.config.ts` (src/utils/parity-traces): every parity
+ * inventory by name, with its traces.
+ */
 declare module 'virtual:spartan-parity-traces' {
-	// An ambient module cannot `import type` a relative path, so the type is imported inline.
-	// eslint-disable-next-line @typescript-eslint/consistent-type-imports
-	const inventories: import('./explorer-parity').ExplorerParity;
+	/** What `pnpm parity` reports for one trace: `done` once every layer it needs has a tagged test. */
+	export type ExplorerTraceResult = 'done' | 'partial' | 'open' | 'waits' | 'out';
+
+	export interface ExplorerTrace {
+		readonly id: string;
+		readonly title: string;
+		readonly area: string;
+		readonly result: ExplorerTraceResult;
+	}
+
+	export interface ExplorerInventory {
+		readonly done: number;
+		readonly total: number;
+		readonly traces: readonly ExplorerTrace[];
+	}
+
+	export type ExplorerParity = Readonly<Record<string, ExplorerInventory>>;
+
+	const inventories: ExplorerParity;
 	export default inventories;
 }
