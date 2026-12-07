@@ -1,12 +1,10 @@
 import {
 	type AfterContentInit,
 	Directive,
-	InjectionToken,
 	type OnChanges,
 	type SimpleChanges,
 	type TemplateRef,
 	computed,
-	contentChildren,
 	inject,
 	input,
 	output,
@@ -55,13 +53,7 @@ export interface BrnNavigationMenuItemRef {
 	keepMounted(): boolean;
 }
 
-export interface BrnNavigationMenuViewportRef {
-	readonly menu: BrnNavigationMenu;
-}
-
-export const BRN_NAVIGATION_MENU_VIEWPORT = new InjectionToken<BrnNavigationMenuViewportRef>(
-	'BrnNavigationMenuViewport',
-);
+export type BrnNavigationMenuViewportRef = object;
 
 function orientationInput(value: unknown): BrnNavigationMenuOrientation {
 	if (value === 'vertical' || value === 'horizontal') return value;
@@ -121,8 +113,8 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly landmark: BrnNavigationMenuLandmark = brnNavigationMenuLandmark(this.level, this.popover.element);
 	private readonly _items = signal<readonly BrnNavigationMenuItemRef[]>([]);
 	public readonly items = this._items.asReadonly();
-	private readonly _viewports = contentChildren(BRN_NAVIGATION_MENU_VIEWPORT, { descendants: true });
-	public readonly keptHost = computed(() => this._viewports().find((viewport) => viewport.menu === this) ?? null);
+	private readonly _viewports = signal<readonly BrnNavigationMenuViewportRef[]>([]);
+	public readonly keptHost = computed(() => this._viewports()[0] ?? null);
 	private readonly _value = signal(initialBrnNavigationMenuValue());
 	private readonly _stops = signal<readonly BrnNavigationMenuStop[]>([]);
 	public readonly stops = this._stops.asReadonly();
@@ -168,6 +160,13 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		this._items.update((items) => [...items, item]);
 		return () => {
 			this._items.update((items) => items.filter((other) => other !== item));
+		};
+	}
+
+	public registerViewport(viewport: BrnNavigationMenuViewportRef): () => void {
+		this._viewports.update((viewports) => [...viewports, viewport]);
+		return () => {
+			this._viewports.update((viewports) => viewports.filter((other) => other !== viewport));
 		};
 	}
 

@@ -559,4 +559,9 @@ describe('BrnNavigationMenu content keepMounted', () => {
 		expect(trigger.hasAttribute('aria-haspopup')).toBe(false);
 		expect(get('loose').getAttribute('type')).toBe('submit');
 	});
+
+	it('adds a hidden wrapper to an item only while its content is kept mounted', () => {
+		expect(get('kept-item').querySelectorAll('brn-navigation-menu-kept-panel').length).toBe(1);
+		expect(get('plain-item').querySelector('brn-navigation-menu-kept-panel')).toBeNull();
+	});
 });

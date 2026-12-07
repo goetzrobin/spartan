@@ -7,7 +7,6 @@ import {
 	ElementRef,
 	booleanAttribute,
 	computed,
-	forwardRef,
 	inject,
 	input,
 	signal,
@@ -19,12 +18,7 @@ import {
 	BrnPopoverPortal,
 	brnPopoverInstant,
 } from '@spartan-ng/brain/popover-next';
-import {
-	BRN_NAVIGATION_MENU_VIEWPORT,
-	BrnNavigationMenu,
-	type BrnNavigationMenuViewportRef,
-	brnNavigationMenuParent,
-} from './brn-navigation-menu';
+import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
@@ -97,7 +91,6 @@ export class BrnNavigationMenuPopup {
 @Component({
 	selector: 'brn-navigation-menu-viewport',
 	imports: [NgTemplateOutlet, BrnNavigationMenuKeptPanel],
-	providers: [{ provide: BRN_NAVIGATION_MENU_VIEWPORT, useExisting: forwardRef(() => BrnNavigationMenuViewport) }],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		'[style.display]': '"block"',
@@ -112,15 +105,14 @@ export class BrnNavigationMenuPopup {
 		<ng-container [ngTemplateOutlet]="_passing()?.template() ?? null" />
 	`,
 })
-export class BrnNavigationMenuViewport implements BrnNavigationMenuViewportRef {
+export class BrnNavigationMenuViewport {
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
 
-	public readonly menu = brnNavigationMenuParent(
+	private readonly _menu = brnNavigationMenuParent(
 		inject(BrnNavigationMenu, { optional: true }),
 		'brn-navigation-menu-viewport',
 		'brnNavigationMenu',
 	);
-	private readonly _menu = this.menu;
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _popup = inject(BrnNavigationMenuPopup, { optional: true });
 	private readonly _inline = this._popup === null;
@@ -134,6 +126,7 @@ export class BrnNavigationMenuViewport implements BrnNavigationMenuViewportRef {
 	});
 
 	constructor() {
+		inject(DestroyRef).onDestroy(this._menu.registerViewport(this));
 		const popup = this._popup;
 		if (popup === null) return;
 		injectElementSize({

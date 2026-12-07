@@ -2,8 +2,10 @@ import {
 	Directive,
 	ElementRef,
 	InjectionToken,
+	type OnChanges,
 	type OnDestroy,
 	type Provider,
+	type SimpleChanges,
 	TemplateRef,
 	ViewContainerRef,
 	booleanAttribute,
@@ -57,7 +59,7 @@ export function injectBrnNavigationMenuPanel(): BrnNavigationMenuItemRef | null 
 }
 
 @Directive({ selector: 'ng-template[brnNavigationMenuContent]', providers: [provideBrnNavigationMenuPanel()] })
-export class BrnNavigationMenuContent implements OnDestroy {
+export class BrnNavigationMenuContent implements OnChanges, OnDestroy {
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	private readonly _item = brnNavigationMenuParent(
@@ -67,11 +69,23 @@ export class BrnNavigationMenuContent implements OnDestroy {
 	);
 	private readonly _menu = inject(BrnNavigationMenu);
 	public readonly template = inject<TemplateRef<unknown>>(TemplateRef);
-	private readonly _inline = computed(() => this.keepMounted() && this._menu.keptHost() === null);
+	private readonly _container = inject(ViewContainerRef);
+	private readonly _inline = computed(() => this._menu.keptHost() === null);
 
 	constructor() {
 		this._item.content.set(this);
-		const panel = inject(ViewContainerRef).createComponent(BrnNavigationMenuKeptPanel);
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnNavigationMenuContent>): void {
+		const change = changes.keepMounted;
+		if (change === undefined) return;
+		const was = !change.firstChange && booleanAttribute(change.previousValue);
+		if (was === this.keepMounted()) return;
+		if (!this.keepMounted()) {
+			this._container.clear();
+			return;
+		}
+		const panel = this._container.createComponent(BrnNavigationMenuKeptPanel);
 		panel.setInput('template', () => (this._inline() ? this.template : null));
 		panel.setInput('hidden', true);
 	}
