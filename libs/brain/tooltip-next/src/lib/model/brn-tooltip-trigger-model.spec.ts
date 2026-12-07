@@ -1,26 +1,31 @@
 import {
+	brnTooltipTriggerCovered,
+	brnTooltipTriggerLeftTo,
+	brnTooltipTriggerOverflowing,
+	brnTooltipTriggerText,
+} from './brn-tooltip-trigger-derived';
+import {
 	type BrnTooltipTriggerContext,
 	type BrnTooltipTriggerEvent,
 	type BrnTooltipTriggerFocus,
 	type BrnTooltipTriggerOverflow,
 	type BrnTooltipTriggerPointer,
 	type BrnTooltipTriggerState,
-	brnTooltipTriggerCovered,
+	type BrnTooltipTriggerText,
 	brnTooltipTriggerIdle,
-	brnTooltipTriggerLeftTo,
-	brnTooltipTriggerOverflowing,
 	nextBrnTooltipTriggerState,
 } from './brn-tooltip-trigger-model';
 
 type Target = 'button' | 'gone';
 
-const plain: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: false };
-const disabled: BrnTooltipTriggerContext = { disabled: true, showOnOverflow: false };
-const onOverflow: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: true };
+const plain: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: false, textContent: false };
+const disabled: BrnTooltipTriggerContext = { disabled: true, showOnOverflow: false, textContent: false };
+const onOverflow: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: true, textContent: false };
+const fromText: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: false, textContent: true };
 
 type EventType = BrnTooltipTriggerEvent<Target>['type'];
 type Column =
-	| Exclude<EventType, 'pointer-over' | 'focused' | 'blurred' | 'overflow-measured'>
+	| Exclude<EventType, 'pointer-over' | 'focused' | 'blurred' | 'text-read' | 'overflow-measured'>
 	| 'pointer-over/covered'
 	| 'pointer-over/uncovered'
 	| 'focused/visible'
@@ -28,6 +33,8 @@ type Column =
 	| 'blurred'
 	| 'blurred/still-active'
 	| 'overflow-measured/overflowing'
+	| 'text-read/some'
+	| 'text-read/blank'
 	| 'overflow-measured/fits';
 
 const sent: { readonly [C in Column]: BrnTooltipTriggerEvent<Target> } = {
@@ -41,6 +48,8 @@ const sent: { readonly [C in Column]: BrnTooltipTriggerEvent<Target> } = {
 	'blurred/still-active': { type: 'blurred', to: null, stillActive: true },
 	enabled: { type: 'enabled' },
 	'show-requested': { type: 'show-requested' },
+	'text-read/some': { type: 'text-read', text: '  Save  ', via: 'hover' },
+	'text-read/blank': { type: 'text-read', text: ' ', via: 'hover' },
 	'overflow-measured/overflowing': { type: 'overflow-measured', overflowing: true, via: 'hover' },
 	'overflow-measured/fits': { type: 'overflow-measured', overflowing: false, via: 'hover' },
 };
@@ -51,7 +60,8 @@ const idle = brnTooltipTriggerIdle<Target>();
 function describeStep(state: BrnTooltipTriggerState<Target>, event: BrnTooltipTriggerEvent<Target>): string[] {
 	const step = nextBrnTooltipTriggerState(state, event, plain);
 	const shows = step.commands.map((command) => ('via' in command ? `${command.type}:${command.via}` : command.type));
-	return [`${step.state.pointer.kind}|${step.state.focus.kind}|${step.state.overflow.kind}`, ...shows];
+	const { pointer, focus, overflow, text } = step.state;
+	return [`${pointer.kind}|${focus.kind}|${overflow.kind}|${text.kind}`, ...shows];
 }
 
 type PointerKind = BrnTooltipTriggerPointer['kind'];
@@ -64,60 +74,68 @@ const pointers: { readonly [K in PointerKind]: BrnTooltipTriggerPointer } = {
 
 const pointerTable: { readonly [K in PointerKind]: { readonly [C in Column]: readonly string[] } } = {
 	away: {
-		'pointer-over/covered': ['arriving-covered|blurred|unmeasured', 'withdraw-hover'],
-		'pointer-over/uncovered': ['away|blurred|unmeasured'],
-		'pointer-entered': ['over|blurred|unmeasured', 'show:hover'],
-		'pointer-left': ['away|blurred|unmeasured', 'leave'],
-		'focused/visible': ['away|focused|unmeasured', 'show:focus'],
-		'focused/handed-back': ['away|focused|unmeasured'],
-		blurred: ['away|blurred|unmeasured', 'release-focus', 'end-focus'],
-		'blurred/still-active': ['away|window-blurred|unmeasured', 'release-focus', 'end-focus'],
-		enabled: ['away|blurred|unmeasured'],
-		'show-requested': ['away|blurred|unmeasured', 'show:program'],
-		'overflow-measured/overflowing': ['away|blurred|measured', 'show:hover'],
-		'overflow-measured/fits': ['away|blurred|measured'],
+		'pointer-over/covered': ['arriving-covered|blurred|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/uncovered': ['away|blurred|unmeasured|unread'],
+		'pointer-entered': ['over|blurred|unmeasured|unread', 'show:hover'],
+		'pointer-left': ['away|blurred|unmeasured|unread', 'leave'],
+		'focused/visible': ['away|focused|unmeasured|unread', 'show:focus'],
+		'focused/handed-back': ['away|focused|unmeasured|unread'],
+		blurred: ['away|blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		'blurred/still-active': ['away|window-blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		enabled: ['away|blurred|unmeasured|unread'],
+		'show-requested': ['away|blurred|unmeasured|unread', 'show:program'],
+		'text-read/some': ['away|blurred|unmeasured|read', 'show:hover'],
+		'text-read/blank': ['away|blurred|unmeasured|read'],
+		'overflow-measured/overflowing': ['away|blurred|measured|unread', 'show:hover'],
+		'overflow-measured/fits': ['away|blurred|measured|unread'],
 	},
 	'arriving-covered': {
-		'pointer-over/covered': ['arriving-covered|blurred|unmeasured'],
-		'pointer-over/uncovered': ['away|blurred|unmeasured'],
-		'pointer-entered': ['covered|blurred|unmeasured'],
-		'pointer-left': ['away|blurred|unmeasured', 'leave'],
-		'focused/visible': ['arriving-covered|focused|unmeasured', 'show:focus'],
-		'focused/handed-back': ['arriving-covered|focused|unmeasured'],
-		blurred: ['arriving-covered|blurred|unmeasured', 'release-focus', 'end-focus'],
-		'blurred/still-active': ['arriving-covered|window-blurred|unmeasured', 'release-focus', 'end-focus'],
-		enabled: ['arriving-covered|blurred|unmeasured'],
-		'show-requested': ['arriving-covered|blurred|unmeasured', 'show:program'],
-		'overflow-measured/overflowing': ['arriving-covered|blurred|measured', 'show:hover'],
-		'overflow-measured/fits': ['arriving-covered|blurred|measured'],
+		'pointer-over/covered': ['arriving-covered|blurred|unmeasured|unread'],
+		'pointer-over/uncovered': ['away|blurred|unmeasured|unread'],
+		'pointer-entered': ['covered|blurred|unmeasured|unread'],
+		'pointer-left': ['away|blurred|unmeasured|unread', 'leave'],
+		'focused/visible': ['arriving-covered|focused|unmeasured|unread', 'show:focus'],
+		'focused/handed-back': ['arriving-covered|focused|unmeasured|unread'],
+		blurred: ['arriving-covered|blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		'blurred/still-active': ['arriving-covered|window-blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		enabled: ['arriving-covered|blurred|unmeasured|unread'],
+		'show-requested': ['arriving-covered|blurred|unmeasured|unread', 'show:program'],
+		'text-read/some': ['arriving-covered|blurred|unmeasured|read', 'show:hover'],
+		'text-read/blank': ['arriving-covered|blurred|unmeasured|read'],
+		'overflow-measured/overflowing': ['arriving-covered|blurred|measured|unread', 'show:hover'],
+		'overflow-measured/fits': ['arriving-covered|blurred|measured|unread'],
 	},
 	over: {
-		'pointer-over/covered': ['covered|blurred|unmeasured', 'withdraw-hover'],
-		'pointer-over/uncovered': ['over|blurred|unmeasured'],
-		'pointer-entered': ['over|blurred|unmeasured', 'show:hover'],
-		'pointer-left': ['away|blurred|unmeasured', 'leave'],
-		'focused/visible': ['over|focused|unmeasured', 'show:focus'],
-		'focused/handed-back': ['over|focused|unmeasured'],
-		blurred: ['over|blurred|unmeasured', 'release-focus', 'end-focus'],
-		'blurred/still-active': ['over|window-blurred|unmeasured', 'release-focus', 'end-focus'],
-		enabled: ['over|blurred|unmeasured', 'show:hover'],
-		'show-requested': ['over|blurred|unmeasured', 'show:program'],
-		'overflow-measured/overflowing': ['over|blurred|measured', 'show:hover'],
-		'overflow-measured/fits': ['over|blurred|measured'],
+		'pointer-over/covered': ['covered|blurred|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/uncovered': ['over|blurred|unmeasured|unread'],
+		'pointer-entered': ['over|blurred|unmeasured|unread', 'show:hover'],
+		'pointer-left': ['away|blurred|unmeasured|unread', 'leave'],
+		'focused/visible': ['over|focused|unmeasured|unread', 'show:focus'],
+		'focused/handed-back': ['over|focused|unmeasured|unread'],
+		blurred: ['over|blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		'blurred/still-active': ['over|window-blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		enabled: ['over|blurred|unmeasured|unread', 'show:hover'],
+		'show-requested': ['over|blurred|unmeasured|unread', 'show:program'],
+		'text-read/some': ['over|blurred|unmeasured|read', 'show:hover'],
+		'text-read/blank': ['over|blurred|unmeasured|read'],
+		'overflow-measured/overflowing': ['over|blurred|measured|unread', 'show:hover'],
+		'overflow-measured/fits': ['over|blurred|measured|unread'],
 	},
 	covered: {
-		'pointer-over/covered': ['covered|blurred|unmeasured'],
-		'pointer-over/uncovered': ['over|blurred|unmeasured', 'show:hover'],
-		'pointer-entered': ['covered|blurred|unmeasured'],
-		'pointer-left': ['away|blurred|unmeasured', 'leave'],
-		'focused/visible': ['covered|focused|unmeasured', 'show:focus'],
-		'focused/handed-back': ['covered|focused|unmeasured'],
-		blurred: ['covered|blurred|unmeasured', 'release-focus', 'end-focus'],
-		'blurred/still-active': ['covered|window-blurred|unmeasured', 'release-focus', 'end-focus'],
-		enabled: ['covered|blurred|unmeasured'],
-		'show-requested': ['covered|blurred|unmeasured', 'show:program'],
-		'overflow-measured/overflowing': ['covered|blurred|measured', 'show:hover'],
-		'overflow-measured/fits': ['covered|blurred|measured'],
+		'pointer-over/covered': ['covered|blurred|unmeasured|unread'],
+		'pointer-over/uncovered': ['over|blurred|unmeasured|unread', 'show:hover'],
+		'pointer-entered': ['covered|blurred|unmeasured|unread'],
+		'pointer-left': ['away|blurred|unmeasured|unread', 'leave'],
+		'focused/visible': ['covered|focused|unmeasured|unread', 'show:focus'],
+		'focused/handed-back': ['covered|focused|unmeasured|unread'],
+		blurred: ['covered|blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		'blurred/still-active': ['covered|window-blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		enabled: ['covered|blurred|unmeasured|unread'],
+		'show-requested': ['covered|blurred|unmeasured|unread', 'show:program'],
+		'text-read/some': ['covered|blurred|unmeasured|read', 'show:hover'],
+		'text-read/blank': ['covered|blurred|unmeasured|read'],
+		'overflow-measured/overflowing': ['covered|blurred|measured|unread', 'show:hover'],
+		'overflow-measured/fits': ['covered|blurred|measured|unread'],
 	},
 };
 
@@ -131,60 +149,68 @@ const focuses: { readonly [K in FocusKind]: BrnTooltipTriggerFocus<Target> } = {
 
 const focusTable: { readonly [K in FocusKind]: { readonly [C in Column]: readonly string[] } } = {
 	blurred: {
-		'pointer-over/covered': ['arriving-covered|blurred|unmeasured', 'withdraw-hover'],
-		'pointer-over/uncovered': ['away|blurred|unmeasured'],
-		'pointer-entered': ['over|blurred|unmeasured', 'show:hover'],
-		'pointer-left': ['away|blurred|unmeasured', 'leave'],
-		'focused/visible': ['away|focused|unmeasured', 'show:focus'],
-		'focused/handed-back': ['away|focused|unmeasured'],
-		blurred: ['away|blurred|unmeasured', 'release-focus', 'end-focus'],
-		'blurred/still-active': ['away|window-blurred|unmeasured', 'release-focus', 'end-focus'],
-		enabled: ['away|blurred|unmeasured'],
-		'show-requested': ['away|blurred|unmeasured', 'show:program'],
-		'overflow-measured/overflowing': ['away|blurred|measured', 'show:hover'],
-		'overflow-measured/fits': ['away|blurred|measured'],
+		'pointer-over/covered': ['arriving-covered|blurred|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/uncovered': ['away|blurred|unmeasured|unread'],
+		'pointer-entered': ['over|blurred|unmeasured|unread', 'show:hover'],
+		'pointer-left': ['away|blurred|unmeasured|unread', 'leave'],
+		'focused/visible': ['away|focused|unmeasured|unread', 'show:focus'],
+		'focused/handed-back': ['away|focused|unmeasured|unread'],
+		blurred: ['away|blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		'blurred/still-active': ['away|window-blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		enabled: ['away|blurred|unmeasured|unread'],
+		'show-requested': ['away|blurred|unmeasured|unread', 'show:program'],
+		'text-read/some': ['away|blurred|unmeasured|read', 'show:hover'],
+		'text-read/blank': ['away|blurred|unmeasured|read'],
+		'overflow-measured/overflowing': ['away|blurred|measured|unread', 'show:hover'],
+		'overflow-measured/fits': ['away|blurred|measured|unread'],
 	},
 	'window-blurred': {
-		'pointer-over/covered': ['arriving-covered|window-blurred|unmeasured', 'withdraw-hover'],
-		'pointer-over/uncovered': ['away|window-blurred|unmeasured'],
-		'pointer-entered': ['over|window-blurred|unmeasured', 'show:hover'],
-		'pointer-left': ['away|window-blurred|unmeasured', 'leave'],
-		'focused/visible': ['away|focused|unmeasured'],
-		'focused/handed-back': ['away|focused|unmeasured'],
-		blurred: ['away|blurred|unmeasured', 'release-focus', 'end-focus'],
-		'blurred/still-active': ['away|window-blurred|unmeasured', 'release-focus', 'end-focus'],
-		enabled: ['away|window-blurred|unmeasured'],
-		'show-requested': ['away|window-blurred|unmeasured', 'show:program'],
-		'overflow-measured/overflowing': ['away|window-blurred|measured', 'show:hover'],
-		'overflow-measured/fits': ['away|window-blurred|measured'],
+		'pointer-over/covered': ['arriving-covered|window-blurred|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/uncovered': ['away|window-blurred|unmeasured|unread'],
+		'pointer-entered': ['over|window-blurred|unmeasured|unread', 'show:hover'],
+		'pointer-left': ['away|window-blurred|unmeasured|unread', 'leave'],
+		'focused/visible': ['away|focused|unmeasured|unread'],
+		'focused/handed-back': ['away|focused|unmeasured|unread'],
+		blurred: ['away|blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		'blurred/still-active': ['away|window-blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		enabled: ['away|window-blurred|unmeasured|unread'],
+		'show-requested': ['away|window-blurred|unmeasured|unread', 'show:program'],
+		'text-read/some': ['away|window-blurred|unmeasured|read', 'show:hover'],
+		'text-read/blank': ['away|window-blurred|unmeasured|read'],
+		'overflow-measured/overflowing': ['away|window-blurred|measured|unread', 'show:hover'],
+		'overflow-measured/fits': ['away|window-blurred|measured|unread'],
 	},
 	focused: {
-		'pointer-over/covered': ['arriving-covered|focused|unmeasured', 'withdraw-hover'],
-		'pointer-over/uncovered': ['away|focused|unmeasured'],
-		'pointer-entered': ['over|focused|unmeasured', 'show:hover'],
-		'pointer-left': ['away|focused|unmeasured', 'leave'],
-		'focused/visible': ['away|focused|unmeasured', 'show:focus'],
-		'focused/handed-back': ['away|focused|unmeasured'],
-		blurred: ['away|blurred|unmeasured', 'release-focus', 'end-focus'],
-		'blurred/still-active': ['away|window-blurred|unmeasured', 'release-focus', 'end-focus'],
-		enabled: ['away|focused|unmeasured', 'show:focus'],
-		'show-requested': ['away|focused|unmeasured', 'show:program'],
-		'overflow-measured/overflowing': ['away|focused|measured', 'show:hover'],
-		'overflow-measured/fits': ['away|focused|measured'],
+		'pointer-over/covered': ['arriving-covered|focused|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/uncovered': ['away|focused|unmeasured|unread'],
+		'pointer-entered': ['over|focused|unmeasured|unread', 'show:hover'],
+		'pointer-left': ['away|focused|unmeasured|unread', 'leave'],
+		'focused/visible': ['away|focused|unmeasured|unread', 'show:focus'],
+		'focused/handed-back': ['away|focused|unmeasured|unread'],
+		blurred: ['away|blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		'blurred/still-active': ['away|window-blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		enabled: ['away|focused|unmeasured|unread', 'show:focus'],
+		'show-requested': ['away|focused|unmeasured|unread', 'show:program'],
+		'text-read/some': ['away|focused|unmeasured|read', 'show:hover'],
+		'text-read/blank': ['away|focused|unmeasured|read'],
+		'overflow-measured/overflowing': ['away|focused|measured|unread', 'show:hover'],
+		'overflow-measured/fits': ['away|focused|measured|unread'],
 	},
 	'focused/hidden': {
-		'pointer-over/covered': ['arriving-covered|focused|unmeasured', 'withdraw-hover'],
-		'pointer-over/uncovered': ['away|focused|unmeasured'],
-		'pointer-entered': ['over|focused|unmeasured', 'show:hover'],
-		'pointer-left': ['away|focused|unmeasured', 'leave'],
-		'focused/visible': ['away|focused|unmeasured', 'show:focus'],
-		'focused/handed-back': ['away|focused|unmeasured'],
-		blurred: ['away|blurred|unmeasured', 'release-focus', 'end-focus'],
-		'blurred/still-active': ['away|window-blurred|unmeasured', 'release-focus', 'end-focus'],
-		enabled: ['away|focused|unmeasured'],
-		'show-requested': ['away|focused|unmeasured', 'show:program'],
-		'overflow-measured/overflowing': ['away|focused|measured', 'show:hover'],
-		'overflow-measured/fits': ['away|focused|measured'],
+		'pointer-over/covered': ['arriving-covered|focused|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/uncovered': ['away|focused|unmeasured|unread'],
+		'pointer-entered': ['over|focused|unmeasured|unread', 'show:hover'],
+		'pointer-left': ['away|focused|unmeasured|unread', 'leave'],
+		'focused/visible': ['away|focused|unmeasured|unread', 'show:focus'],
+		'focused/handed-back': ['away|focused|unmeasured|unread'],
+		blurred: ['away|blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		'blurred/still-active': ['away|window-blurred|unmeasured|unread', 'release-focus', 'end-focus'],
+		enabled: ['away|focused|unmeasured|unread'],
+		'show-requested': ['away|focused|unmeasured|unread', 'show:program'],
+		'text-read/some': ['away|focused|unmeasured|read', 'show:hover'],
+		'text-read/blank': ['away|focused|unmeasured|read'],
+		'overflow-measured/overflowing': ['away|focused|measured|unread', 'show:hover'],
+		'overflow-measured/fits': ['away|focused|measured|unread'],
 	},
 };
 
@@ -197,19 +223,37 @@ const overflows: { readonly [K in OverflowKind]: BrnTooltipTriggerOverflow } = {
 const overflowTable: { readonly [K in OverflowKind]: { readonly [C in Column]: readonly string[] } } = {
 	unmeasured: focusTable.blurred,
 	measured: {
-		'pointer-over/covered': ['arriving-covered|blurred|measured', 'withdraw-hover'],
-		'pointer-over/uncovered': ['away|blurred|measured'],
-		'pointer-entered': ['over|blurred|measured', 'show:hover'],
-		'pointer-left': ['away|blurred|measured', 'leave'],
-		'focused/visible': ['away|focused|measured', 'show:focus'],
-		'focused/handed-back': ['away|focused|measured'],
-		blurred: ['away|blurred|measured', 'release-focus', 'end-focus'],
-		'blurred/still-active': ['away|window-blurred|measured', 'release-focus', 'end-focus'],
-		enabled: ['away|blurred|measured'],
-		'show-requested': ['away|blurred|measured', 'show:program'],
-		'overflow-measured/overflowing': ['away|blurred|measured', 'show:hover'],
-		'overflow-measured/fits': ['away|blurred|measured'],
+		'pointer-over/covered': ['arriving-covered|blurred|measured|unread', 'withdraw-hover'],
+		'pointer-over/uncovered': ['away|blurred|measured|unread'],
+		'pointer-entered': ['over|blurred|measured|unread', 'show:hover'],
+		'pointer-left': ['away|blurred|measured|unread', 'leave'],
+		'focused/visible': ['away|focused|measured|unread', 'show:focus'],
+		'focused/handed-back': ['away|focused|measured|unread'],
+		blurred: ['away|blurred|measured|unread', 'release-focus', 'end-focus'],
+		'blurred/still-active': ['away|window-blurred|measured|unread', 'release-focus', 'end-focus'],
+		enabled: ['away|blurred|measured|unread'],
+		'show-requested': ['away|blurred|measured|unread', 'show:program'],
+		'text-read/some': ['away|blurred|measured|read', 'show:hover'],
+		'text-read/blank': ['away|blurred|measured|read'],
+		'overflow-measured/overflowing': ['away|blurred|measured|unread', 'show:hover'],
+		'overflow-measured/fits': ['away|blurred|measured|unread'],
 	},
+};
+
+type TextKind = BrnTooltipTriggerText['kind'];
+const texts: { readonly [K in TextKind]: BrnTooltipTriggerText } = {
+	unread: { kind: 'unread' },
+	read: { kind: 'read', text: 'Save' },
+};
+
+const textTable: { readonly [K in TextKind]: { readonly [C in Column]: readonly string[] } } = {
+	unread: focusTable.blurred,
+	read: Object.fromEntries(
+		columns.map((column) => {
+			const [state = '', ...commands] = focusTable.blurred[column];
+			return [column, [state.replace(/\|unread$/, '|read'), ...commands]];
+		}),
+	) as { readonly [C in Column]: readonly string[] },
 };
 
 describe('tooltip trigger transition tables', () => {
@@ -224,6 +268,7 @@ describe('tooltip trigger transition tables', () => {
 				'blurred',
 				'enabled',
 				'show-requested',
+				'text-read',
 				'overflow-measured',
 			].sort(),
 		);
@@ -247,6 +292,13 @@ describe('tooltip trigger transition tables', () => {
 	)('overflow %s × %s gives the listed state and commands', (kind, column) => {
 		expect(describeStep({ ...idle, overflow: overflows[kind] }, sent[column])).toEqual(overflowTable[kind][column]);
 	});
+
+	it.each((Object.keys(textTable) as TextKind[]).flatMap((kind) => columns.map((column) => [kind, column] as const)))(
+		'text %s × %s gives the listed state and commands',
+		(kind, column) => {
+			expect(describeStep({ ...idle, text: texts[kind] }, sent[column])).toEqual(textTable[kind][column]);
+		},
+	);
 });
 
 describe('tooltip trigger', () => {
@@ -295,5 +347,23 @@ describe('tooltip trigger', () => {
 		expect(brnTooltipTriggerCovered({ ...idle, pointer: pointers.covered })).toBe(true);
 		expect(brnTooltipTriggerCovered({ ...idle, pointer: pointers.over })).toBe(false);
 		expect(brnTooltipTriggerCovered(idle)).toBe(false);
+	});
+
+	it('reads the trigger text before a show while the text is the content, and shows only when it has some', () => {
+		for (const column of ['pointer-entered', 'focused/visible', 'show-requested'] as const) {
+			const step = nextBrnTooltipTriggerState(idle, sent[column], fromText);
+			expect(step.commands.map((command) => command.type)).toEqual(['read-text']);
+		}
+		const read = nextBrnTooltipTriggerState(idle, sent['text-read/some'], fromText);
+		expect(read.commands).toEqual([{ type: 'show', via: 'hover' }]);
+		expect(brnTooltipTriggerText(read.state)).toBe('Save');
+		const blank = nextBrnTooltipTriggerState(read.state, sent['text-read/blank'], fromText);
+		expect(blank.commands).toEqual([]);
+		expect(brnTooltipTriggerText(blank.state)).toBeUndefined();
+		expect(brnTooltipTriggerText(idle)).toBeUndefined();
+		const both = { disabled: false, showOnOverflow: true, textContent: true };
+		expect(nextBrnTooltipTriggerState(idle, sent['text-read/some'], both).commands).toEqual([
+			{ type: 'measure-overflow', via: 'hover' },
+		]);
 	});
 });

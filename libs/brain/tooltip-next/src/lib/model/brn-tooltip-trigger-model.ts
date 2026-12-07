@@ -8,10 +8,13 @@ export type BrnTooltipTriggerFocus<Target> =
 
 export type BrnTooltipTriggerOverflow = { kind: 'unmeasured' } | { kind: 'measured'; overflowing: boolean };
 
+export type BrnTooltipTriggerText = { kind: 'unread' } | { kind: 'read'; text: string };
+
 export interface BrnTooltipTriggerState<Target> {
 	readonly pointer: BrnTooltipTriggerPointer;
 	readonly focus: BrnTooltipTriggerFocus<Target>;
 	readonly overflow: BrnTooltipTriggerOverflow;
+	readonly text: BrnTooltipTriggerText;
 }
 
 export type BrnTooltipTriggerEvent<Target> =
@@ -22,10 +25,12 @@ export type BrnTooltipTriggerEvent<Target> =
 	| { type: 'blurred'; to: Target | null; stillActive: boolean }
 	| { type: 'enabled' }
 	| { type: 'show-requested' }
+	| { type: 'text-read'; text: string; via: BrnTooltipShowVia }
 	| { type: 'overflow-measured'; overflowing: boolean; via: BrnTooltipShowVia };
 
 export type BrnTooltipTriggerCommand<Target> =
 	| { type: 'show'; via: BrnTooltipShowVia }
+	| { type: 'read-text'; via: BrnTooltipShowVia }
 	| { type: 'measure-overflow'; via: BrnTooltipShowVia }
 	| { type: 'withdraw-hover' }
 	| { type: 'leave' }
@@ -35,6 +40,7 @@ export type BrnTooltipTriggerCommand<Target> =
 export interface BrnTooltipTriggerContext {
 	readonly disabled: boolean;
 	readonly showOnOverflow: boolean;
+	readonly textContent: boolean;
 }
 
 export interface BrnTooltipTriggerStep<Target> {
@@ -43,7 +49,20 @@ export interface BrnTooltipTriggerStep<Target> {
 }
 
 export function brnTooltipTriggerIdle<Target>(): BrnTooltipTriggerState<Target> {
-	return { pointer: { kind: 'away' }, focus: { kind: 'blurred', to: null }, overflow: { kind: 'unmeasured' } };
+	return {
+		pointer: { kind: 'away' },
+		focus: { kind: 'blurred', to: null },
+		overflow: { kind: 'unmeasured' },
+		text: { kind: 'unread' },
+	};
+}
+
+function measureOrShow<Target>(
+	via: BrnTooltipShowVia,
+	context: BrnTooltipTriggerContext,
+): BrnTooltipTriggerCommand<Target>[] {
+	if (context.showOnOverflow) return [{ type: 'measure-overflow', via }];
+	return [{ type: 'show', via }];
 }
 
 function attempt<Target>(
@@ -51,8 +70,8 @@ function attempt<Target>(
 	context: BrnTooltipTriggerContext,
 ): BrnTooltipTriggerCommand<Target>[] {
 	if (via !== 'program' && context.disabled) return [];
-	if (context.showOnOverflow) return [{ type: 'measure-overflow', via }];
-	return [{ type: 'show', via }];
+	if (context.textContent) return [{ type: 'read-text', via }];
+	return measureOrShow(via, context);
 }
 
 function step<Target>(
@@ -183,6 +202,21 @@ function measured<Target>(
 	}
 }
 
+function textRead<Target>(
+	state: BrnTooltipTriggerState<Target>,
+	event: Extract<BrnTooltipTriggerEvent<Target>, { type: 'text-read' }>,
+	context: BrnTooltipTriggerContext,
+): BrnTooltipTriggerStep<Target> {
+	const text: BrnTooltipTriggerText = { kind: 'read', text: event.text.trim() };
+	const commands = text.text === '' ? [] : measureOrShow<Target>(event.via, context);
+	switch (state.text.kind) {
+		case 'unread':
+		case 'read': {
+			return step({ ...state, text }, commands);
+		}
+	}
+}
+
 export function nextBrnTooltipTriggerState<Target>(
 	state: BrnTooltipTriggerState<Target>,
 	event: BrnTooltipTriggerEvent<Target>,
@@ -210,44 +244,11 @@ export function nextBrnTooltipTriggerState<Target>(
 		case 'show-requested': {
 			return step(state, attempt('program', context));
 		}
+		case 'text-read': {
+			return textRead(state, event, context);
+		}
 		case 'overflow-measured': {
 			return measured(state, event);
-		}
-	}
-}
-
-export function brnTooltipTriggerCovered<Target>(state: BrnTooltipTriggerState<Target>): boolean {
-	switch (state.pointer.kind) {
-		case 'arriving-covered':
-		case 'covered': {
-			return true;
-		}
-		case 'away':
-		case 'over': {
-			return false;
-		}
-	}
-}
-
-export function brnTooltipTriggerLeftTo<Target>(state: BrnTooltipTriggerState<Target>): Target | null {
-	switch (state.focus.kind) {
-		case 'blurred': {
-			return state.focus.to;
-		}
-		case 'window-blurred':
-		case 'focused': {
-			return null;
-		}
-	}
-}
-
-export function brnTooltipTriggerOverflowing<Target>(state: BrnTooltipTriggerState<Target>): boolean {
-	switch (state.overflow.kind) {
-		case 'unmeasured': {
-			return false;
-		}
-		case 'measured': {
-			return state.overflow.overflowing;
 		}
 	}
 }

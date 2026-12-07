@@ -590,13 +590,18 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
 
 ### useTextContent
 
-33. `ngtt-33` **should show tooltip with trigger element text content when useTextContent is enabled** (browser; missing feature)
-34. `ngtt-34` **should not show tooltip when useTextContent is enabled but trigger has no text content** (browser; missing feature)
-35. `ngtt-35` **should prioritize tooltip template over useTextContent when both are provided** (browser; missing feature)
-36. `ngtt-36` **should use global config for useTextContent when not specified on element** (browser; missing feature)
-37. `ngtt-37` **should override global config when useTextContent is explicitly set to false** (browser; missing feature)
-38. `ngtt-38` **should trim whitespace from text content** (browser; missing feature)
-    All six: No `useTextContent`: the tooltip text is always the template.
+33. `ngtt-33` **should show tooltip with trigger element text content when useTextContent is enabled** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "shows the text of the trigger as its payload". Ours puts the trimmed text of the trigger in its payload when it has none, and the content shows the payload.
+34. `ngtt-34` **should not show tooltip when useTextContent is enabled but trigger has no text content** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "stays closed when the trigger has no text".
+35. `ngtt-35` **should prioritize tooltip template over useTextContent when both are provided** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "shows the payload of the trigger over its text". The payload is our per-trigger content, as the template is there.
+36. `ngtt-36` **should use global config for useTextContent when not specified on element** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "takes useTextContent from the configuration when the trigger does not set it".
+37. `ngtt-37` **should override global config when useTextContent is explicitly set to false** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "ignores the text when the trigger turns off what the configuration turns on".
+38. `ngtt-38` **should trim whitespace from text content** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "trims the whitespace around the text".
 
 ### showOnOverflow
 

@@ -239,7 +239,13 @@ describe('BrnTooltip groups', () => {
 	});
 
 	it('keeps the timeout of the outer configuration in an inner one that sets only a delay', () => {
-		expect(host.inner).toEqual({ delay: 5, closeDelay: 0, timeout: 300, disableHoverablePopup: false });
+		expect(host.inner).toEqual({
+			delay: 5,
+			closeDelay: 0,
+			timeout: 300,
+			disableHoverablePopup: false,
+			useTextContent: false,
+		});
 	});
 });
 
@@ -261,6 +267,7 @@ describe('BrnTooltip configuration', () => {
 			closeDelay: 0,
 			timeout: 400,
 			disableHoverablePopup: true,
+			useTextContent: false,
 		});
 	});
 
