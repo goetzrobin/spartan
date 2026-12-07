@@ -5,18 +5,23 @@ import { visitFiles } from '../../utils/visit-files';
 export interface RootPart {
 	tag: string;
 	attribute: string;
+	/**
+	 * The root was a component in spartan 1.x, so a bare template ref on it read the component. A bare ref
+	 * on a directive reads the element instead, so the migration names the export of every bare ref.
+	 */
+	wasComponent: boolean;
 }
 
 export const ROOT_PARTS: readonly RootPart[] = [
-	{ tag: 'hlm-popover', attribute: 'hlmPopover' },
-	{ tag: 'hlm-tooltip', attribute: 'hlmTooltip' },
-	{ tag: 'hlm-hover-card', attribute: 'hlmHoverCard' },
-	{ tag: 'hlm-dialog', attribute: 'hlmDialog' },
-	{ tag: 'hlm-alert-dialog', attribute: 'hlmAlertDialog' },
-	{ tag: 'hlm-sheet', attribute: 'hlmSheet' },
-	{ tag: 'hlm-drawer', attribute: 'hlmDrawer' },
-	{ tag: 'hlm-dropdown-menu', attribute: 'hlmDropdownMenu' },
-	{ tag: 'hlm-context-menu', attribute: 'hlmContextMenu' },
+	{ tag: 'hlm-popover', attribute: 'hlmPopover', wasComponent: false },
+	{ tag: 'hlm-tooltip', attribute: 'hlmTooltip', wasComponent: false },
+	{ tag: 'hlm-hover-card', attribute: 'hlmHoverCard', wasComponent: false },
+	{ tag: 'hlm-dialog', attribute: 'hlmDialog', wasComponent: true },
+	{ tag: 'hlm-alert-dialog', attribute: 'hlmAlertDialog', wasComponent: true },
+	{ tag: 'hlm-sheet', attribute: 'hlmSheet', wasComponent: true },
+	{ tag: 'hlm-drawer', attribute: 'hlmDrawer', wasComponent: true },
+	{ tag: 'hlm-dropdown-menu', attribute: 'hlmDropdownMenu', wasComponent: false },
+	{ tag: 'hlm-context-menu', attribute: 'hlmContextMenu', wasComponent: false },
 ];
 
 /** Brain directives that only hold state and never touch their host node. */
@@ -35,6 +40,41 @@ const BRAIN_WRAPPERS = new Set([
  * container's anchor comment moves, so hydrating server-rendered children fails with NG0500.
  */
 const VIEW_CONTAINER_ROOTS = new Set(['popover:BrnPopover']);
+
+/** Helm overlay parts a root may pull in: they only hand the backdrop class to the brain root. */
+const HELM_OVERLAYS = new Set(['HlmDialogOverlay', 'HlmAlertDialogOverlay', 'HlmSheetOverlay', 'HlmDrawerOverlay']);
+
+const DIALOG_INPUTS = [
+	'id',
+	'state',
+	'role',
+	'hasBackdrop',
+	'positionStrategy',
+	'scrollStrategy',
+	'restoreFocus',
+	'closeOnOutsidePointerEvents',
+	'attachTo',
+	'attachPositions',
+	'autoFocus',
+	'disableClose',
+	'aria-describedby',
+	'aria-labelledby',
+	'aria-label',
+	'aria-modal',
+	'closed',
+	'stateChanged',
+];
+
+/**
+ * What a brain root that a helm root extends declares, by `entry:Class`, base classes included. The spec
+ * checks this table against the brain sources.
+ */
+export const BRAIN_INHERITED: Readonly<Record<string, readonly string[]>> = {
+	'dialog:BrnDialog': DIALOG_INPUTS,
+	'alert-dialog:BrnAlertDialog': DIALOG_INPUTS,
+	'sheet:BrnSheet': [...DIALOG_INPUTS, 'side'],
+	'drawer:BrnDrawer': [...DIALOG_INPUTS, 'direction'],
+};
 
 const POPOVER_EVENTS = ['openChange', 'openChangeDetails', 'openChangeComplete'];
 
@@ -163,6 +203,8 @@ export interface Decorator {
 	kind: string;
 	metadata: string;
 	className: string;
+	/** The class it extends, or an empty string. */
+	base: string;
 	body: string;
 }
 
@@ -181,6 +223,7 @@ export function decoratorsOf(text: string): Decorator[] {
 			kind: match[1],
 			metadata: text.slice(open + 1, close),
 			className: name[1],
+			base: /\bextends\s+(\w+)/.exec(name[0])?.[1] ?? '',
 			body: bodyClose === -1 ? '' : text.slice(bodyOpen, bodyClose + 1),
 		});
 	}
@@ -263,13 +306,10 @@ function declarationOf(
 	for (const name of pulledBy(hostDirectives)) {
 		for (const exposed of BRAIN_EXPOSED[`${brainEntryOf(text, name)}:${name}`] ?? []) bindings.add(exposed);
 	}
-	for (const member of decorator.body.matchAll(
-		/(\w+)\s*=\s*(input|output|model)\b(?:\.required)?\s*(?:<[^;]*?>)?\s*\(([^;]*)\)/g,
-	)) {
-		const alias = /\balias\s*:\s*['"]([^'"]+)['"]/.exec(member[3])?.[1] ?? member[1];
-		bindings.add(alias);
-		if (member[2] === 'model') bindings.add(`${alias}Change`);
+	for (const exposed of BRAIN_INHERITED[`${brainEntryOf(text, decorator.base)}:${decorator.base}`] ?? []) {
+		bindings.add(exposed);
 	}
+	for (const name of membersOf(decorator.body)) bindings.add(name);
 	const exportAs = new Set(
 		stringProperty(decorator.metadata, 'exportAs')
 			.split(',')
@@ -286,6 +326,19 @@ function declarationOf(
 		exportAs,
 		problem: problemOf(text, part, selectors, decorator, hostDirectives, host),
 	};
+}
+
+/** The names a class body declares with input(), output() or model(), aliases applied. */
+export function membersOf(body: string): string[] {
+	const names: string[] = [];
+	for (const member of body.matchAll(
+		/(\w+)\s*=\s*(input|output|model)\b(?:\.required)?\s*(?:<[^;]*?>)?\s*\(([^;]*)\)/g,
+	)) {
+		const alias = /\balias\s*:\s*['"]([^'"]+)['"]/.exec(member[3])?.[1] ?? member[1];
+		names.push(alias);
+		if (member[2] === 'model') names.push(`${alias}Change`);
+	}
+	return names;
 }
 
 /** The classes a `hostDirectives` array pulls in. */
@@ -323,8 +376,11 @@ function problemOf(
 	if (/\bElementRef\b|\bRenderer2\b|@HostBinding|@HostListener/.test(decorator.body)) {
 		return `${where} uses its host element (ElementRef, Renderer2 or host decorators)`;
 	}
-	const pulled = pulledBy(hostDirectives);
-	const hydrating = pulled.find((name) => VIEW_CONTAINER_ROOTS.has(`${brainEntryOf(text, name)}:${name}`));
+	const pulled = pulledBy(hostDirectives).filter((name) => !HELM_OVERLAYS.has(name));
+	const brainBase = BRAIN_INHERITED[`${brainEntryOf(text, decorator.base)}:${decorator.base}`] !== undefined;
+	const hydrating = [...pulled, decorator.base].find((name) =>
+		VIEW_CONTAINER_ROOTS.has(`${brainEntryOf(text, name)}:${name}`),
+	);
 	if (hydrating !== undefined) {
 		return `${where} pulls in ${hydrating}, which injects ViewContainerRef; on an ng-container server-side hydration fails (NG0500)`;
 	}
@@ -332,7 +388,7 @@ function problemOf(
 	if (unknown !== undefined) {
 		return `${where} pulls in ${unknown} as a host directive, which may need an element`;
 	}
-	if (pulled.length === 0 || !/from\s+['"]@spartan-ng\/brain\//.test(text)) {
+	if ((pulled.length === 0 && !brainBase) || !/from\s+['"]@spartan-ng\/brain\//.test(text)) {
 		return `${where} hosts no spartan brain root`;
 	}
 	return null;

@@ -15,7 +15,10 @@ export interface RootUsage {
 	tag: string;
 	/** Null when the usage can move onto an ng-container. */
 	reason: string | null;
+	/** The edits that move the root onto an ng-container; empty when it stays an element. */
 	edits: RootEdit[];
+	/** Edits made whether or not the root moves: bare refs get the export name, empty overlays go. */
+	rewrites: RootEdit[];
 }
 
 interface Region {
@@ -133,7 +136,7 @@ function shift(attributes: TemplateAttribute[], by: number): TemplateAttribute[]
 }
 
 /** How many nodes the root's content renders in place, so how many layout items replace the root. */
-function renderedChildren(content: string): number {
+function renderedChildren(content: string, overlay: string): number {
 	let depth = 0;
 	let rendered = 0;
 	for (const token of content.matchAll(/<(\/?)([A-Za-z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g)) {
@@ -142,7 +145,8 @@ function renderedChildren(content: string): number {
 			depth--;
 			continue;
 		}
-		if (depth === 0 && name !== 'ng-template' && !/\*\w*Portal\b/.test(attributes)) rendered++;
+		const emptyOverlay = name === overlay && attributes.trim() === '';
+		if (depth === 0 && !emptyOverlay && name !== 'ng-template' && !/\*\w*Portal\b/.test(attributes)) rendered++;
 		if (selfClosing !== '/' && !VOID.has(name.toLowerCase())) depth++;
 	}
 	return rendered;
@@ -156,7 +160,7 @@ function attributeProblem(
 	const { name, kind, raw, value } = attribute;
 	if (kind === 'star') return null;
 	if (kind === 'ref') {
-		if (value === null || value === '') {
+		if ((value === null || value === '') && !declaration.part.wasComponent) {
 			return `template ref ${raw} reads the element (a comment node on ng-container); use ${raw}="${[...declaration.exportAs][0] ?? declaration.part.attribute}"`;
 		}
 		const queried = new RegExp(
@@ -166,6 +170,8 @@ function attributeProblem(
 		return null;
 	}
 	if (STYLING.test(name)) return `${raw} applies to the root element, which ng-container does not render`;
+	if (name === 'dir')
+		return `${raw} sets the direction of the root's children; on ng-container it reaches none of them`;
 	if (kind === 'output') {
 		return declaration.bindings.has(name)
 			? null
@@ -285,6 +291,7 @@ export function scanFile(tree: Tree, path: string, context: RootScanContext, par
 						tag: part.tag,
 						reason: `the <${part.tag}> tags in this template could not be paired up`,
 						edits: [],
+						rewrites: [],
 					});
 				}
 				continue;
@@ -297,6 +304,7 @@ export function scanFile(tree: Tree, path: string, context: RootScanContext, par
 					tag: part.tag,
 					reason,
 					edits: reason === null ? editsFor(element, part) : [],
+					rewrites: part.wasComponent ? rewritesFor(text, element, part, context, componentText) : [],
 				});
 			}
 		}
@@ -324,7 +332,9 @@ function reasonFor(
 		const problem = attributeProblem(attribute, declaration, componentText);
 		if (problem !== null) return problem;
 	}
-	const children = element.selfClosing ? 0 : renderedChildren(text.slice(element.openEnd, element.close));
+	const children = element.selfClosing
+		? 0
+		: renderedChildren(text.slice(element.openEnd, element.close), `${part.tag}-overlay`);
 	if (children > 1) {
 		return `it renders ${children} children in place; without the wrapper they become separate items of the parent layout`;
 	}
@@ -337,4 +347,69 @@ function editsFor(element: Element, part: RootPart): RootEdit[] {
 	];
 	if (!element.selfClosing) edits.push({ start: element.close, end: element.closeEnd, text: '</ng-container>' });
 	return edits;
+}
+
+/**
+ * The edits a root that was a component needs on any version: a bare `#ref` read the component, and on a
+ * directive it reads the element, so it gets the export name; an empty `<hlm-x-overlay />` written inside
+ * the root is dropped, because the root now applies the overlay itself.
+ */
+function rewritesFor(
+	text: string,
+	element: Element,
+	part: RootPart,
+	context: RootScanContext,
+	componentText: string,
+): RootEdit[] {
+	const declaration = declarationFor(part.tag, context.declarations, componentText);
+	const exportAs = typeof declaration === 'string' ? part.attribute : ([...declaration.exportAs][0] ?? part.attribute);
+	const edits: RootEdit[] = element.attributes
+		.filter((attribute) => attribute.kind === 'ref' && (attribute.value === null || attribute.value === ''))
+		.map((attribute) => ({ start: attribute.nameEnd, end: attribute.end, text: `="${exportAs}"` }));
+	if (!element.selfClosing) edits.push(...emptyOverlays(text, element.openEnd, element.close, `${part.tag}-overlay`));
+	return edits;
+}
+
+/** The direct children `<tag />` or `<tag></tag>` with no attributes, each with its own line when it has one. */
+function emptyOverlays(text: string, start: number, end: number, tag: string): RootEdit[] {
+	const edits: RootEdit[] = [];
+	let depth = 0;
+	const tokens = /<(\/?)([A-Za-z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;
+	tokens.lastIndex = start;
+	for (let token = tokens.exec(text); token !== null && token.index < end; token = tokens.exec(text)) {
+		const [whole, closing, name, attributes, selfClosing] = token;
+		if (closing === '/') {
+			depth--;
+			continue;
+		}
+		const opens = selfClosing !== '/' && !VOID.has(name.toLowerCase());
+		if (depth === 0 && name === tag && attributes.trim() === '') {
+			let to = token.index + whole.length;
+			if (opens) {
+				const close = new RegExp(`^\\s*</${tag}\\s*>`).exec(text.slice(to));
+				if (close === null) {
+					depth++;
+					continue;
+				}
+				to += close[0].length;
+				tokens.lastIndex = to;
+			}
+			edits.push(ownLine(text, token.index, to));
+			continue;
+		}
+		if (opens) depth++;
+	}
+	return edits;
+}
+
+/** Widens a removal to its whole line when nothing else is on that line. */
+function ownLine(text: string, start: number, end: number): RootEdit {
+	const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+	const lineEnd = text.indexOf('\n', end);
+	const before = text.slice(lineStart, start);
+	const after = text.slice(end, lineEnd === -1 ? text.length : lineEnd);
+	if (before.trim() === '' && after.trim() === '' && lineEnd !== -1) {
+		return { start: lineStart, end: lineEnd + 1, text: '' };
+	}
+	return { start, end, text: '' };
 }

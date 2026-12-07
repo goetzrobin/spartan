@@ -2,7 +2,7 @@ import { logger, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BRAIN_EXPOSED, decoratorsOf, exposedBy, hostDirectivesOf } from './declarations';
+import { BRAIN_EXPOSED, BRAIN_INHERITED, decoratorsOf, exposedBy, hostDirectivesOf, membersOf } from './declarations';
 import migrateRootNgContainerGenerator, { findRootUsages } from './generator';
 
 const HELM = join(__dirname, '../../../../helm');
@@ -14,11 +14,33 @@ const DECLARATIONS: Record<string, string> = {
 	'libs/ui/popover/src/lib/hlm-popover.ts': helm('popover/src/lib/hlm-popover.ts'),
 	'libs/ui/popover-next/src/lib/hlm-popover.ts': helm('popover-next/src/lib/hlm-popover.ts'),
 	'libs/ui/dialog/src/lib/hlm-dialog.ts': helm('dialog/src/lib/hlm-dialog.ts'),
+	'libs/ui/dialog/src/lib/hlm-dialog-overlay.ts': helm('dialog/src/lib/hlm-dialog-overlay.ts'),
+	'libs/ui/alert-dialog/src/lib/hlm-alert-dialog.ts': helm('alert-dialog/src/lib/hlm-alert-dialog.ts'),
+	'libs/ui/sheet/src/lib/hlm-sheet.ts': helm('sheet/src/lib/hlm-sheet.ts'),
+	'libs/ui/drawer/src/lib/hlm-drawer.ts': helm('drawer/src/lib/hlm-drawer.ts'),
 	'libs/ui/dropdown-menu/src/lib/hlm-dropdown-menu.ts': helm('dropdown-menu/src/lib/hlm-dropdown-menu.ts'),
 	'libs/ui/dropdown-menu-next/src/lib/hlm-dropdown-menu.ts': helm('dropdown-menu-next/src/lib/hlm-dropdown-menu.ts'),
 	'libs/ui/hover-card/src/lib/hlm-hover-card.ts': helm('hover-card/src/lib/hlm-hover-card.ts'),
 	'libs/ui/tooltip-next/src/lib/hlm-tooltip.ts': helm('tooltip-next/src/lib/hlm-tooltip.ts'),
 };
+
+/** The 1.x helm dialog root: a component that renders its overlay and projects its content. */
+const COMPONENT_DIALOG = `import { ChangeDetectionStrategy, Component, forwardRef } from '@angular/core';
+import { BrnDialog, provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';
+import { HlmDialogOverlay } from './hlm-dialog-overlay';
+
+@Component({
+	selector: 'hlm-dialog',
+	exportAs: 'hlmDialog',
+	imports: [HlmDialogOverlay],
+	providers: [{ provide: BrnDialog, useExisting: forwardRef(() => HlmDialog) }, provideBrnDialogDefaultOptions({})],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: \`<hlm-dialog-overlay /><ng-content />\`,
+})
+export class HlmDialog extends BrnDialog {}
+`;
+
+const DIALOG_IMPORTS = `import { HlmDialogImports } from '@spartan-ng/helm/dialog';`;
 
 const FILE = 'apps/app/src/app/app.ts';
 
@@ -187,6 +209,7 @@ export class Menu {}
 	});
 
 	it('leaves roots that are components or style their own element', () => {
+		tree.write('libs/ui/dialog/src/lib/hlm-dialog.ts', COMPONENT_DIALOG);
 		tree.write(
 			FILE,
 			component(
@@ -269,6 +292,101 @@ export class Menu {}
 			(found) => found.className === className,
 		);
 		expect(exposedBy(hostDirectivesOf(decorator?.metadata ?? ''))).toEqual(names);
+	});
+
+	it('moves the dialog-family roots, keeping the inputs and outputs they inherit from brain', async () => {
+		tree.write(
+			FILE,
+			component(
+				`
+		<hlm-dialog role="alertdialog" [state]="state" (closed)="done($event)"><button hlmDialogTrigger>a</button></hlm-dialog>
+		<hlm-alert-dialog aria-label="Delete" (stateChanged)="log($event)"><button>b</button></hlm-alert-dialog>
+		<hlm-sheet side="left" [restoreFocus]="false"><button>c</button></hlm-sheet>
+		<hlm-drawer direction="right"><button>d</button></hlm-drawer>`,
+				DIALOG_IMPORTS,
+			),
+		);
+		expect(reasons()).toEqual([]);
+		const result = await migrate();
+		expect(result).toContain(
+			'<ng-container hlmDialog role="alertdialog" [state]="state" (closed)="done($event)"><button hlmDialogTrigger>a</button></ng-container>',
+		);
+		expect(result).toContain('<ng-container hlmAlertDialog aria-label="Delete" (stateChanged)="log($event)">');
+		expect(result).toContain(
+			'<ng-container hlmSheet side="left" [restoreFocus]="false"><button>c</button></ng-container>',
+		);
+		expect(result).toContain('<ng-container hlmDrawer direction="right"><button>d</button></ng-container>');
+	});
+
+	it('names the export of a bare ref on a dialog-family root, and then moves it', async () => {
+		tree.write(FILE, component(`<hlm-dialog #dialog><button>x</button></hlm-dialog>`, DIALOG_IMPORTS));
+		const once = await migrate();
+		expect(once).toContain('<ng-container hlmDialog #dialog="hlmDialog"><button>x</button></ng-container>');
+		expect(await migrate()).toBe(once);
+	});
+
+	it('names the export of a bare ref on a 1.x component root it cannot move', async () => {
+		tree.write('libs/ui/dialog/src/lib/hlm-dialog.ts', COMPONENT_DIALOG);
+		tree.write(
+			FILE,
+			component(`<hlm-sheet #sheet><button>x</button></hlm-sheet>\n<hlm-dialog #d></hlm-dialog>`, DIALOG_IMPORTS),
+		);
+		const result = await migrate();
+		expect(result).toContain('<ng-container hlmSheet #sheet="hlmSheet"><button>x</button></ng-container>');
+		expect(result).toContain('<hlm-dialog #d="hlmDialog"></hlm-dialog>');
+	});
+
+	it('leaves a root with dir, whose direction would no longer reach the children, but names its ref', async () => {
+		tree.write(FILE, component(`<hlm-dialog dir="rtl" #d><button>x</button></hlm-dialog>`, DIALOG_IMPORTS));
+		expect(reasons()).toEqual([
+			"hlm-dialog: dir sets the direction of the root's children; on ng-container it reaches none of them",
+		]);
+		expect(await migrate()).toContain('<hlm-dialog dir="rtl" #d="hlmDialog"><button>x</button></hlm-dialog>');
+	});
+
+	it('drops an empty overlay written inside a dialog-family root and keeps one with a class', async () => {
+		tree.write(
+			FILE,
+			component(
+				`
+		<hlm-dialog>
+			<hlm-dialog-overlay />
+			<button>x</button>
+		</hlm-dialog>
+		<hlm-sheet><hlm-sheet-overlay></hlm-sheet-overlay><button>y</button></hlm-sheet>
+		<hlm-drawer><hlm-drawer-overlay class="bg-black/80" /><button>z</button></hlm-drawer>`,
+				DIALOG_IMPORTS,
+			),
+		);
+		const result = await migrate();
+		expect(result).toContain('<ng-container hlmDialog>\n\t\t\t<button>x</button>\n\t\t</ng-container>');
+		expect(result).toContain('<ng-container hlmSheet><button>y</button></ng-container>');
+		expect(result).toContain('<hlm-drawer><hlm-drawer-overlay class="bg-black/80" /><button>z</button></hlm-drawer>');
+		expect(reasons()).toEqual([
+			'hlm-drawer: it renders 2 children in place; without the wrapper they become separate items of the parent layout',
+		]);
+	});
+
+	it('edits nested dialog roots once each', async () => {
+		tree.write(
+			FILE,
+			component(
+				`<hlm-dialog #outer><hlm-dialog-overlay /><hlm-dialog-content *hlmDialogPortal="let ctx"><hlm-dialog #inner><hlm-dialog-overlay /><button>x</button></hlm-dialog></hlm-dialog-content></hlm-dialog>`,
+				DIALOG_IMPORTS,
+			),
+		);
+		expect(await migrate()).toContain(
+			'<ng-container hlmDialog #outer="hlmDialog"><hlm-dialog-content *hlmDialogPortal="let ctx"><ng-container hlmDialog #inner="hlmDialog"><button>x</button></ng-container></hlm-dialog-content></ng-container>',
+		);
+	});
+
+	it.each(Object.entries(BRAIN_INHERITED))('knows what %s inherits', (key, names) => {
+		const [entry, className] = key.split(':');
+		const read = (file: string, name: string) =>
+			decoratorsOf(readFileSync(join(BRAIN, file), 'utf-8')).find((found) => found.className === name);
+		const own = read(`${entry}/src/lib/brn-${entry}.ts`, className);
+		const base = own?.base === 'BrnDialog' ? read('dialog/src/lib/brn-dialog.ts', 'BrnDialog') : undefined;
+		expect([...membersOf(base?.body ?? ''), ...membersOf(own?.body ?? '')].sort()).toEqual([...names].sort());
 	});
 
 	it('prints the roots it left and why', async () => {

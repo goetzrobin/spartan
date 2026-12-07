@@ -2,7 +2,7 @@ import { formatFiles, logger, type Tree } from '@nx/devkit';
 import { visitFiles } from '../../utils/visit-files';
 import { findRootDeclarations, ROOT_PARTS } from './declarations';
 import type { MigrateRootNgContainerGeneratorSchema } from './schema';
-import { type RootUsage, scanContext, scanFile } from './usages';
+import { type RootEdit, type RootUsage, scanContext, scanFile } from './usages';
 
 /**
  * Lists every root part element (`<hlm-popover>`, `<hlm-dialog>`, ...) in the workspace's templates and
@@ -18,19 +18,31 @@ export function findRootUsages(tree: Tree): RootUsage[] {
 	return usages;
 }
 
-/** Applies the edits of the usages that can move, file by file, from the end so offsets stay valid. */
+/**
+ * Applies every usage's rewrites and the move edits of the usages that can move, file by file, from the end
+ * so offsets stay valid.
+ */
 export function applyRootUsages(tree: Tree, usages: RootUsage[]): void {
-	const byPath = new Map<string, RootUsage[]>();
+	const byPath = new Map<string, RootEdit[]>();
 	for (const usage of usages) {
-		if (usage.reason !== null) continue;
-		byPath.set(usage.path, [...(byPath.get(usage.path) ?? []), usage]);
+		const edits = [...usage.rewrites, ...usage.edits];
+		if (edits.length === 0) continue;
+		byPath.set(usage.path, [...(byPath.get(usage.path) ?? []), ...edits]);
 	}
-	for (const [path, moved] of byPath) {
+	for (const [path, found] of byPath) {
 		let text = tree.read(path, 'utf-8') ?? '';
-		const edits = moved.flatMap((usage) => usage.edits).sort((a, b) => b.start - a.start);
+		const edits = found.sort((a, b) => b.start - a.start);
 		for (const edit of edits) text = text.slice(0, edit.start) + edit.text + text.slice(edit.end);
 		tree.write(path, text);
 	}
+}
+
+/** Applies only the rewrites every usage needs on spartan 2: export names on bare refs, empty overlays gone. */
+export function applyRootRewrites(tree: Tree, usages: RootUsage[]): void {
+	applyRootUsages(
+		tree,
+		usages.map((usage) => ({ ...usage, edits: [] })),
+	);
 }
 
 export async function migrateRootNgContainerGenerator(
@@ -40,6 +52,13 @@ export async function migrateRootNgContainerGenerator(
 	const usages = findRootUsages(tree);
 	applyRootUsages(tree, usages);
 
+	const rewritten = usages.filter((usage) => usage.rewrites.length > 0);
+	if (rewritten.length > 0) {
+		logger.info(
+			`Named the export of bare template refs and dropped empty overlays on ${rewritten.length} dialog, ` +
+				'alert-dialog, sheet or drawer root(s): these roots are directives now, so a bare ref reads the element.',
+		);
+	}
 	const moved = usages.filter((usage) => usage.reason === null);
 	const skipped = usages.filter((usage) => usage.reason !== null);
 	logger.info(
