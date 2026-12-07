@@ -10,8 +10,8 @@ not styled. Write them as an attribute on an `ng-container`, so the page gets no
 </ng-container>
 ```
 
-These roots are attribute-only directives. There is no `<hlm-popover>` element: Angular does not
-match it, so the parts inside throw that they need a root.
+These roots are attribute-only directives. There is no `<hlm-popover>` element: the build reports
+it as an unknown element, and the parts inside have no root of their own.
 
 | Component       | Root              |
 | --------------- | ----------------- |
@@ -25,6 +25,8 @@ match it, so the parts inside throw that they need a root.
 
 This is the `-next` API (`@spartan-ng/helm/popover-next` and so on), which replaces the current
 components in spartan 2.
+
+The brain roots (`brnPopover`, `brnDialog`, ...) still match their element too; this covers helm.
 
 Visual roots stay elements: `select`, `combobox`, `autocomplete`, `collapsible`, `menubar`,
 `navigation-menu`, `tabs`, `command`, `toggle-group`, `radio-group`.
@@ -58,3 +60,12 @@ A `<span>` lays out like the old custom element did (both are inline). Use a `di
 The roots never inject `ViewContainerRef`: the portal part opens the overlay in its own view
 container. That is what keeps server-side rendering and hydration working on an `ng-container`
 (`NG0500` otherwise).
+
+## Migrating from 1.x
+
+The `Popover 2.0` health check (`npx nx g @spartan-ng/cli:healthcheck`) rewrites `<hlm-popover>`
+to `<ng-container hlmPopover>`, and a bare `#ref` on it to `#ref="hlmPopover"`. A root that needs
+a box (a class, a style, an attribute that is not an input, a DOM listener, or several children
+laid out in place) becomes `<span hlmPopover>` instead, and the report says why. Check those: if
+the box does nothing, write `<ng-container hlmPopover>`. CSS or tests that select `hlm-popover`
+are not rewritten; point them at a part or at the span.
