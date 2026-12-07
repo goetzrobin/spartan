@@ -92,7 +92,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly openChangeDetails = output<BrnPopoverChangeDetails>();
 	public readonly openChangeComplete = output<boolean>();
 
-	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly element: HTMLElement | Comment = inject<ElementRef<HTMLElement | Comment>>(ElementRef).nativeElement;
 	private readonly _generatedContentId = inject(BrnPopoverIds).next('content');
 	public readonly contentId = computed(() => this.parts.ownContentId() ?? this._generatedContentId);
 

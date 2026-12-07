@@ -24,7 +24,7 @@ export class BrnNavigationMenuList {
 		const stops = this._menu.listStops();
 		const current = stops.findIndex((stop) => stop.element === event.target);
 		if (current === -1) return;
-		const rtl = getComputedStyle(this._menu.popover.element).direction === 'rtl';
+		const rtl = getComputedStyle(this._menu.element).direction === 'rtl';
 		const move = brnNavigationMenuListKey(event.key, { orientation: this._menu.orientation(), rtl });
 		if (move === null) return;
 		event.preventDefault();
