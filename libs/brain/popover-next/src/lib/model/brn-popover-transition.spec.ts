@@ -599,7 +599,7 @@ describe('BrnPopover model', () => {
 
 		it('locks scroll on open and unlocks on close without a backdrop or an inert page', () => {
 			const { steps, commands } = run([press(T1, 'touch'), press(T1, 'touch')], block);
-			expect(steps[0].commands).toContainEqual({ type: 'lock-scroll', input: null });
+			expect(steps[0].commands).toContainEqual({ type: 'lock-scroll', when: 'immediate' });
 			expect(commands.filter((type) => type === 'lock-scroll')).toHaveLength(1);
 			expect(commands.filter((type) => type === 'unlock-scroll')).toHaveLength(1);
 			expect(commands).not.toContain('show-backdrop');
@@ -624,7 +624,7 @@ describe('BrnPopover model', () => {
 		it('locks scroll once and keeps the backdrop when the popover is also modal', () => {
 			const ctx = context({ modal: true, closePart: true, scrollBehavior: 'block' });
 			const { steps, commands } = run([press(T1, 'touch'), press(T1, 'touch')], ctx);
-			expect(steps[0].commands).toContainEqual({ type: 'lock-scroll', input: null });
+			expect(steps[0].commands).toContainEqual({ type: 'lock-scroll', when: 'immediate' });
 			expect(commands.filter((type) => type === 'lock-scroll')).toHaveLength(1);
 			expect(commands.filter((type) => type === 'unlock-scroll')).toHaveLength(1);
 			expect(commands).toContain('show-backdrop');
@@ -633,7 +633,21 @@ describe('BrnPopover model', () => {
 
 		it('keeps the touch lock of a modal popover waiting for the popup to cover the page', () => {
 			const ctx = context({ modal: true, closePart: true });
-			expect(run([press(T1, 'touch')], ctx).steps[0].commands).toContainEqual({ type: 'lock-scroll', input: 'touch' });
+			expect(run([press(T1, 'touch')], ctx).steps[0].commands).toContainEqual({
+				type: 'lock-scroll',
+				when: 'when-covering',
+			});
+		});
+
+		it('decides the lock timing in the model: only a modal touch open waits for the cover', () => {
+			const modal = context({ modal: true, closePart: true });
+			const lock = (ctx: BrnPopoverContext, input: BrnPopoverInput) =>
+				run([press(T1, input)], ctx).steps[0].commands.find((command) => command.type === 'lock-scroll');
+			expect(lock(modal, 'touch')).toEqual({ type: 'lock-scroll', when: 'when-covering' });
+			expect(lock(modal, 'mouse')).toEqual({ type: 'lock-scroll', when: 'immediate' });
+			expect(lock(modal, 'keyboard')).toEqual({ type: 'lock-scroll', when: 'immediate' });
+			expect(lock(block, 'touch')).toEqual({ type: 'lock-scroll', when: 'immediate' });
+			expect(lock(block, 'mouse')).toEqual({ type: 'lock-scroll', when: 'immediate' });
 		});
 
 		it('does not lock scroll while the popover only follows the hover', () => {

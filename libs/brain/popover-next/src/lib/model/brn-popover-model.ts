@@ -20,7 +20,11 @@ export interface BrnPendingOpen {
 	via: 'hover' | 'focus';
 }
 
+export type BrnScrollBehavior = 'reposition' | 'block' | 'close';
+
 export type BrnScrollLock = 'none' | 'immediate' | 'when-covering';
+
+export type BrnScrollLockTiming = Exclude<BrnScrollLock, 'none'>;
 
 export interface BrnPopoverModality {
 	focus: BrnFocusScope;
@@ -124,7 +128,7 @@ export type BrnPopoverCommand =
 	| { type: 'unmount-view' }
 	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; input: BrnPopoverInput | null }
 	| { type: 'focus-final'; reason: BrnPopoverReason; trigger: BrnTriggerId | null }
-	| { type: 'lock-scroll'; input: BrnPopoverInput | null }
+	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
 	| { type: 'unlock-scroll' }
 	| { type: 'show-backdrop'; cutout: BrnTriggerId | null }
 	| { type: 'hide-backdrop' }
@@ -151,7 +155,7 @@ export interface BrnPopoverContext {
 	modal: boolean | 'trap-focus';
 	closePart: boolean;
 	keepMounted: boolean;
-	scrollBehavior: 'reposition' | 'block' | 'close';
+	scrollBehavior: BrnScrollBehavior;
 	disabledTriggers: ReadonlySet<BrnTriggerId>;
 	finalFocus: 'trigger' | 'custom' | 'none';
 	closeOnEscape: boolean;

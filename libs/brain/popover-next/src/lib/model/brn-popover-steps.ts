@@ -84,10 +84,10 @@ function lockCommands(scroll: BrnScrollLock, input: BrnPopoverInput | null): Brn
 			return [];
 		}
 		case 'immediate': {
-			return [{ type: 'lock-scroll', input: null }];
+			return [{ type: 'lock-scroll', when: 'immediate' }];
 		}
 		case 'when-covering': {
-			return [{ type: 'lock-scroll', input }];
+			return [{ type: 'lock-scroll', when: input === 'touch' ? 'when-covering' : 'immediate' }];
 		}
 	}
 }

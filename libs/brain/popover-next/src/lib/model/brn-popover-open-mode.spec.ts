@@ -82,7 +82,7 @@ describe('BrnPopover model, how an open popover got pinned', () => {
 		expect(steps[2]?.commands).toEqual([
 			{ type: 'cancel-timer', timer: 'hover-close' },
 			{ type: 'cancel-timer', timer: 'patient-click' },
-			{ type: 'lock-scroll', input: null },
+			{ type: 'lock-scroll', when: 'immediate' },
 			{ type: 'show-backdrop', cutout: T1 },
 			{ type: 'make-outside-inert' },
 			{ type: 'cancel-timer', timer: 'hover-close' },
@@ -114,7 +114,7 @@ describe('BrnPopover model, leaving the trigger of a pinned popover', () => {
 		const { state, steps } = run(dialog, [programOpen(T1), leaveTrigger, enter()]);
 		expect(steps[2]?.commands).toEqual([
 			{ type: 'cancel-timer', timer: 'hover-close' },
-			{ type: 'lock-scroll', input: null },
+			{ type: 'lock-scroll', when: 'immediate' },
 			{ type: 'show-backdrop', cutout: T1 },
 			{ type: 'make-outside-inert' },
 			{ type: 'cancel-timer', timer: 'hover-close' },
@@ -194,7 +194,7 @@ describe('BrnPopover model, switching between hover and pinned', () => {
 		const { state, steps } = run(blocking, [enter(), openTimer(), press(T2, 'keyboard')]);
 		expect(steps[2]?.commands).toEqual([
 			{ type: 'start-positioning', anchor: T2 },
-			{ type: 'lock-scroll', input: 'keyboard' },
+			{ type: 'lock-scroll', when: 'immediate' },
 			{ type: 'show-backdrop', cutout: T2 },
 			{ type: 'cancel-timer', timer: 'hover-close' },
 			{ type: 'cancel-timer', timer: 'patient-click' },
@@ -252,7 +252,7 @@ describe('BrnPopover model, switching between hover and pinned', () => {
 		const { state, steps } = run(dialog, [enter(), openTimer(), programOpen(T2)]);
 		expect(steps[2]?.commands).toEqual([
 			{ type: 'start-positioning', anchor: T2 },
-			{ type: 'lock-scroll', input: null },
+			{ type: 'lock-scroll', when: 'immediate' },
 			{ type: 'show-backdrop', cutout: T2 },
 			{ type: 'make-outside-inert' },
 			{ type: 'cancel-timer', timer: 'hover-close' },
