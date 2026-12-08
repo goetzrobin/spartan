@@ -60,6 +60,7 @@ export class BrnPopoverPositioning {
 		private readonly _parts: BrnPositioningParts,
 		private readonly _customAnchor: Signal<BrnAnchor | null | undefined>,
 		private readonly _state: Signal<BrnPopoverState>,
+		private readonly _trackingDisabled: Signal<boolean>,
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
@@ -76,8 +77,9 @@ export class BrnPopoverPositioning {
 					if (started && anchor === null) content?.toggleAttribute('data-anchor-hidden', true);
 					const options = this._options();
 					const arrowElement = this._parts.arrow();
+					const tracking = !this._trackingDisabled();
 					if (!this._browser || anchor === null || content === null) return;
-					onCleanup(this._follow(anchor, content, options, arrowElement, trigger));
+					onCleanup(this._follow(anchor, content, options, arrowElement, trigger, tracking));
 				},
 			},
 			{ injector },
@@ -113,6 +115,7 @@ export class BrnPopoverPositioning {
 		options: BrnFloatOptions,
 		arrowElement: HTMLElement | null,
 		trigger: BrnTriggerId | null,
+		tracking: boolean,
 	): () => void {
 		let active = true;
 		const update = () => {
@@ -134,7 +137,8 @@ export class BrnPopoverPositioning {
 				this._shownFor = trigger;
 			});
 		};
-		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update));
+		const follows = { ancestorScroll: tracking, elementResize: tracking, layoutShift: tracking };
+		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update, follows));
 		return () => {
 			active = false;
 			stop();

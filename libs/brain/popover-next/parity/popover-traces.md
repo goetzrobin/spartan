@@ -411,9 +411,11 @@ Positioning is geometry, so these are browser tests. Popover-next imports `@floa
 2. `positionerConformanceTests(...)`: shared suite (browser), read separately.
 3. `positioner-3-4` **stays anchored with keepMounted off and on** (browser)
 4. `positioner-5` **does not follow the anchor when an ancestor scrolls** (browser)
+   `disableAnchorTracking` turns off Floating UI's ancestor-scroll, resize and layout-shift updates, as Base UI's prop does.
 5. `positioner-6` **observes a custom anchor for keepMounted updates** (browser)
 6. `positioner-7` **stays anchored to the trigger while closing from a tooltip-trigger Close part** (browser; waits for the tooltip rewrite)
-7. `positioner-8-22` **`--transform-origin`**: center, start and end alignment, start and end in right-to-left, horizontal sides, side offset (bottom and top), align offset, a narrow anchor with a virtual arrow, a flipped alignment, a 1 px shift, shifts on the cross axis (start, end, horizontal), with an arrow, and a popup shifted over the anchor. 15 tests (browser).
+7. `positioner-8-22` **`--transform-origin`** (browser): center, start and end alignment, start and end in right-to-left, horizontal sides, side offset (bottom and top), align offset, a narrow anchor with a virtual arrow, a flipped alignment, a 1 px shift, shifts on the cross axis (start, end, horizontal), with an arrow, and a popup shifted over the anchor. 15 tests.
+   Table-driven against `brn-float` (`brn-float-origin.spec.ts`), with Base UI's sizes. As in Base UI, an aligned arrowless popup grows from its aligned edge until a shift of more than 1 px; otherwise from a virtual arrow (no padding, so it cannot displace the popup); the side coordinate is `calc(100% + offset)` on top and left. `sideCollision: 'shift'` is added for the last case. Direction: Base UI reads the floating element's direction; the content here is portalled to the body, so a right-to-left anchor also counts.
 
 ## Shared suite: popupConformanceTests (run for the popover with click triggers)
 

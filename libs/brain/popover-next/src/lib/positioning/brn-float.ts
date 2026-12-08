@@ -4,7 +4,6 @@ import {
 	type MiddlewareState,
 	type Placement,
 	type Platform,
-	type Rect,
 	arrow,
 	flip,
 	hide,
@@ -49,70 +48,139 @@ export function brnPlacementOf(placement: Placement): BrnPlacement {
 	return placements[placement];
 }
 
-function clamp(value: number, max: number): number {
-	return Math.min(Math.max(value, 0), Math.max(0, max));
-}
+const SUBPIXEL_SHIFT = 1;
 
-export function brnTransformOrigin(
-	side: BrnSide,
-	rects: { readonly reference: Rect; readonly floating: Rect },
-	x: number,
-	y: number,
-	sideOffset: number,
-): string {
-	const { reference, floating } = rects;
-	const towardX = clamp(reference.x + reference.width / 2 - x, floating.width);
-	const towardY = clamp(reference.y + reference.height / 2 - y, floating.height);
+function isVertical(side: BrnSide): boolean {
 	switch (side) {
-		case 'top': {
-			return `${towardX}px ${floating.height + sideOffset}px`;
-		}
+		case 'top':
 		case 'bottom': {
-			return `${towardX}px ${-sideOffset}px`;
+			return true;
 		}
-		case 'left': {
-			return `${floating.width + sideOffset}px ${towardY}px`;
-		}
+		case 'left':
 		case 'right': {
-			return `${-sideOffset}px ${towardY}px`;
+			return false;
 		}
 	}
 }
 
-function writeSizes(sideOffset: number) {
+function alignedOrigin(align: Exclude<BrnAlign, 'center'>, flipsWithRtl: boolean): string {
+	switch (align) {
+		case 'start': {
+			return flipsWithRtl ? '100%' : '0%';
+		}
+		case 'end': {
+			return flipsWithRtl ? '0%' : '100%';
+		}
+	}
+}
+
+function crossOrigin(state: MiddlewareState, arrowElement: HTMLElement | null, rtl: boolean): string {
+	const { side, align } = brnPlacementOf(state.placement);
+	const vertical = isVertical(side);
+	const shifted = (vertical ? state.middlewareData.shift?.x : state.middlewareData.shift?.y) ?? 0;
+	if (arrowElement === null && align !== 'center' && Math.abs(shifted) <= SUBPIXEL_SHIFT) {
+		return alignedOrigin(align, vertical && rtl);
+	}
+	const arrowOffset = (vertical ? state.middlewareData.arrow?.x : state.middlewareData.arrow?.y) ?? 0;
+	const arrowSize = arrowElement === null ? 0 : vertical ? arrowElement.clientWidth : arrowElement.clientHeight;
+	return `${arrowOffset + arrowSize / 2}px`;
+}
+
+function sideOrigin(state: MiddlewareState, sideOffset: number, crossAxisShift: boolean): string {
+	const { side } = brnPlacementOf(state.placement);
+	const shiftedOver = Math.abs(state.middlewareData.shift?.y ?? 0) > sideOffset;
+	if (crossAxisShift && isVertical(side) && shiftedOver) {
+		const { reference } = state.rects;
+		return `${reference.y + reference.height / 2 - state.y}px`;
+	}
+	switch (side) {
+		case 'top':
+		case 'left': {
+			return `calc(100% + ${sideOffset}px)`;
+		}
+		case 'bottom':
+		case 'right': {
+			return `${-sideOffset}px`;
+		}
+	}
+}
+
+export function brnTransformOrigin(
+	state: MiddlewareState,
+	options: BrnFloatOptions,
+	arrowElement: HTMLElement | null,
+	rtl: boolean,
+): string {
+	const cross = crossOrigin(state, arrowElement, rtl);
+	const along = sideOrigin(state, options.sideOffset, options.sideCollision === 'shift');
+	return isVertical(brnPlacementOf(state.placement).side) ? `${cross} ${along}` : `${along} ${cross}`;
+}
+
+function transformOrigin(options: BrnFloatOptions, arrowElement: HTMLElement | null): Middleware {
+	return {
+		name: 'transformOrigin',
+		async fn(state) {
+			const floating = state.elements.floating;
+			const rtl = (await state.platform.isRTL?.(floating)) === true;
+			floating.style.setProperty('--transform-origin', brnTransformOrigin(state, options, arrowElement, rtl));
+			return {};
+		},
+	};
+}
+
+function writeSizes() {
 	return (state: MiddlewareState & { availableWidth: number; availableHeight: number }): void => {
 		const style = state.elements.floating.style;
-		const { side } = brnPlacementOf(state.placement);
 		style.setProperty('--available-width', `${state.availableWidth}px`);
 		style.setProperty('--available-height', `${state.availableHeight}px`);
 		style.setProperty('--anchor-width', `${state.rects.reference.width}px`);
 		style.setProperty('--anchor-height', `${state.rects.reference.height}px`);
-		style.setProperty('--transform-origin', brnTransformOrigin(side, state.rects, state.x, state.y, sideOffset));
 	};
 }
 
 const ARROW_PADDING = 5;
 
+function shiftsFirst(options: BrnFloatOptions): boolean {
+	return options.sideCollision === 'shift' || options.alignCollision === 'shift' || options.align === 'center';
+}
+
 export function brnFloatMiddleware(options: BrnFloatOptions, arrowElement: HTMLElement | null = null): Middleware[] {
 	const padding = options.collisionPadding;
 	const flipSide = options.sideCollision === 'flip';
 	const flipAlign = options.alignCollision === 'flip';
+	const shiftSide = options.sideCollision === 'shift';
+	const flipping =
+		flipSide || flipAlign ? [flip({ mainAxis: flipSide, crossAxis: flipAlign ? 'alignment' : false, padding })] : [];
+	const shifting =
+		options.alignCollision === 'none' && !shiftSide
+			? []
+			: [
+					shift({
+						padding,
+						mainAxis: options.alignCollision !== 'none',
+						crossAxis: shiftSide,
+						limiter: limitShift({ offset: -Math.abs(options.alignOffset) }),
+					}),
+				];
 	return [
 		offset({ mainAxis: options.sideOffset, alignmentAxis: options.alignOffset }),
-		...(flipSide || flipAlign
-			? [flip({ mainAxis: flipSide, crossAxis: flipAlign ? 'alignment' : false, padding })]
-			: []),
-		...(options.alignCollision === 'none'
-			? []
-			: [shift({ padding, limiter: limitShift({ offset: -Math.abs(options.alignOffset) }) })]),
-		...(arrowElement === null ? [] : [arrow({ element: arrowElement, padding: ARROW_PADDING })]),
-		size({ padding, apply: writeSizes(options.sideOffset) }),
+		...(shiftsFirst(options) ? [...shifting, ...flipping] : [...flipping, ...shifting]),
+		size({ padding, apply: writeSizes() }),
+		arrow((state) => ({
+			element: arrowElement ?? state.elements.floating.ownerDocument.createElement('div'),
+			padding: arrowElement === null ? 0 : ARROW_PADDING,
+		})),
+		transformOrigin(options, arrowElement),
 		hide({ padding }),
 	];
 }
 
+function isRtl(element: Element): boolean {
+	return getComputedStyle(element).direction === 'rtl';
+}
+
 export function brnFloatPlatform(anchor: Element): Platform {
-	return { ...platform, isRTL: () => getComputedStyle(anchor).direction === 'rtl' };
+	return { ...platform, isRTL: (element) => isRtl(element) || isRtl(anchor) };
 }
 
 function round(value: number, ratio: number): string {

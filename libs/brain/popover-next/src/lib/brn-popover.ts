@@ -87,6 +87,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
 	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
 	public readonly anchor = input<BrnAnchor | null | undefined>(undefined);
+	public readonly disableAnchorTracking = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly triggerRenamed = input<'follow' | 'close'>('follow');
 	public readonly triggerRemoved = input<BrnOwnerRemoved | undefined>(undefined);
 
@@ -142,6 +143,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this.parts,
 		this.anchor,
 		this._state,
+		this.disableAnchorTracking,
 	);
 
 	private readonly _runner = new BrnPopoverRunner({

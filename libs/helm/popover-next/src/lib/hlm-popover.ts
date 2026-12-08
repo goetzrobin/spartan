@@ -23,6 +23,7 @@ import { injectHlmPopoverConfig } from './hlm-popover.token';
 				'triggerId',
 				'defaultTriggerId',
 				'anchor',
+				'disableAnchorTracking',
 				'triggerRenamed',
 				'finalFocus',
 			],
