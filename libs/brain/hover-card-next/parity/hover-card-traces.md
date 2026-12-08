@@ -15,7 +15,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `backdrop` is `brn-hover-card-backdrop.spec.ts`, `viewport` is `brn-hover-card-viewport.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `backdrop` is `brn-hover-card-backdrop.spec.ts`, `viewport` is `brn-hover-card-viewport.spec.ts`, `portal` is `brn-hover-card-portal.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -265,8 +265,10 @@ Called from PreviewCardRoot.detached-triggers.test.tsx with hover and focus as t
 
 12. `pc-98` **opens by trigger id with its payload and closes** (model + browser; shared detached-conformance-11)
     `createBrnHoverCardHandle` is the popover's handle.
-13. `pc-99` **throws when opened with an unregistered trigger id** (browser; shared detached-conformance-12)
-14. `pc-100` **ignores imperative calls while no root is attached and follows the root across remounts** (model + browser; shared detached-conformance-14)
+13. `pc-99` **throws when opened with an unregistered trigger id** (browser; covered)
+    portal: "throws when the handle opens a trigger id that no trigger uses, and opens a known one". Was shared with the popover's detached-conformance-12, whose model half is still open there; the hover card's test is a browser test of the same handle.
+14. `pc-100` **ignores imperative calls while no root is attached and follows the root across remounts** (browser; covered)
+    portal: "does nothing and warns while no hover card uses the handle, and follows the card that does". Was shared with the popover's detached-conformance-14, whose model half is still open there; the hover card has no model of its own for the handle, so its part is the browser test.
 15. `pc-101` **drops a hover open pending when the root mounts and opens on the next hover** (browser; covered)
     parts: "forgets a hover made before a hover card used the handle, and opens on the next one".
 16. `pc-102` **registers a detached trigger declared after the root** (browser; covered)
@@ -398,8 +400,8 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 
 ### container
 
-22. `ngpc-23` **should attach the preview card to the element passed to setContainer** (browser; missing feature)
-    No container option; the card is always appended to `<body>`.
+22. `ngpc-23` **should attach the preview card to the element passed to setContainer** (browser; covered)
+    portal: "puts the card into the element given as its container". `*brnHoverCardPortal="let card; container: …"` takes an element or a selector, as the popover portal does.
 
 ### card pointer handling
 
