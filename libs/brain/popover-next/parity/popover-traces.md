@@ -220,8 +220,19 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 79. `root-79` **reports the active trigger for an outside press close** (model + browser)
     The tree only routes the press (`root-39`, `root-40`); the trigger in the change details comes from the popover, so the second half is a browser test.
     `open{T2 press}` —outside-press→ request-change(close, outside-press, trigger T2).
-80. `root-80` **marks a close without a reason as a dismissal** (model, derived)
-    `open` —program-close→ `closing{program}`: `data-instant="dismiss"`.
+80. `root-80` **marks a close without a reason as a dismissal** (not applicable)
+    Base UI's test calls the internal `store.setOpen` with an `undefined` reason through a cast. Every close in Spartan carries a reason (the handle's and the API's `close()` report `imperative-action`, which has no instant in Base UI's Popover either), so a reasonless close cannot be produced.
+
+### data-instant with a controlled `open` prop
+
+Base UI's Popover uses the press-popup rule (`getPressPopupInstantType`, plus `focus` for `focus-out`) and drops the instant when the `open` prop changes on its own. The model records how a close came (`by: request` with the pressing input, or `by: prop`), and `brnPopoverInstant(state, 'press-popup')` reads it. Base UI also sets `data-instant` on the Positioner and the Viewport; Spartan has no positioner part (the content is positioned itself) and no Viewport yet, so the attribute is on the content only.
+
+85. `root-85` **keeps the instant type of a close request the parent accepts** (model + browser)
+    controlled: keyboard press, accepted → `open` (`click`); escape → request; open-input(false) → `closing{escape, by request}` (`dismiss`).
+86. `root-86` **drops the instant type of the open request when the prop closes the popup** (model + browser)
+    `open{T keyboard}` (`click`) —open-input(false) with no request→ `closing{none, by prop}`: no `data-instant`.
+87. `root-87` **drops the instant type of a dismissal when the prop reopens the popup** (model + browser)
+    `closed{escape}` (`dismiss`) —open-input(true)→ `open{program}`: no `data-instant`.
 
 ### hover open after a dismissal
 
@@ -303,6 +314,7 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 20. `detached-20` **not on a parent-driven close after a switch, and not on the next open** (model, derived)
 21. `detached-21` **not restored when a controlled close is applied late** (model + browser): while the close request waits for the parent, it is still `trigger-change`; once closing, it is gone.
 22. `detached-22` **not restored after a hover close has started, even when the move animation ends later** (browser)
+    Base UI restores `trigger-change` from a timer when the move animation ends, so a late restore can race a close. Here the instant is derived from the state: only `open` carries `switchedFrom`, and `closing` has no field it could come back from, so the race cannot happen. The test samples the attribute through the whole exit.
     **Model correction:** `open` keeps `switchedFrom: TriggerId | null` until it closes, for `data-instant`; the viewport's own animation is a separate, shorter flag.
 
 ### focus guards and positioning
@@ -465,10 +477,10 @@ All 13 are model + browser: the `focus` command carries the input type so the ru
 ### detached triggers only (handle actions)
 
 11. `detached-conformance-11` **`handle.open(id)` opens with that trigger's payload; `handle.close()` closes** (model)
-12. `detached-conformance-12` **`handle.open` with an unknown trigger id throws** (browser): Base UI's popover throws here, matching the fail-early rule. The handle checks the id against its registered triggers before any event reaches the model, so this is a test of the handle, not of `next()`.
-13. `detached-conformance-13` **opening with an unknown id warns and opens without a trigger** (model; not applicable)
-    Base UI runs this test only for Dialog: the popover passes `throwOnMissingTrigger: true` and runs `detached-conformance-12` in its place.
-14. `detached-conformance-14` **calls with no popover attached do nothing and warn; the handle follows the popover across removal and re-creation** (browser): the handle drops the calls before any event exists, so there is no model half.
+12. `detached-conformance-12` **`handle.open` with an unknown trigger id throws** (browser): Base UI's popover throws here, matching the fail-early rule. The handle checks the id against its registered triggers before any event reaches the model, so this is a test of the handle, not of `next()`. The test also checks that the popover stays closed and no trigger is expanded after the throw.
+13. `detached-conformance-13` **opening with an unknown id warns and opens without a trigger** (not applicable)
+    Base UI runs this test only for Dialog and AlertDialog: the popover passes `throwOnMissingTrigger: true` and runs `detached-conformance-12` in its place.
+14. `detached-conformance-14` **calls with no popover attached do nothing and warn; the handle follows the popover across removal and re-creation** (browser): the handle drops the calls before any event exists, so there is no model half. The test checks `open()` and `close()` before any popover attaches and after removal, and that a re-created popover starts closed, with no active trigger and no payload, and reopens from the handle.
 15. `detached-conformance-15` **a trigger declared after the popover registers** (browser)
 16. `detached-conformance-16` **a trigger still registered to an old popover resolves during a brief overlap** (react-only: React mount ordering)
 17. `detached-conformance-17-20` **reparenting: opens and closes when wrappers are removed or added, and when the handle is re-created** (17–18 browser; 19–20 react-only: Fast Refresh)
@@ -698,7 +710,7 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 ### apps/ui-e2e/src/popover/popover.spec.ts
 
 1. `old-pop-26` **click on trigger should open, click on close should close, click outside should close** (browser; covered)
-   e2e (`popover-next.spec.ts`): "a non-modal popup takes focus with tabindex -1 and no aria-modal; Close, then a press outside, close it", with the axe scan and `aria-haspopup` in "opens from the trigger, is labelled by its title, and returns focus when closed". 1.x also checked that the popup had no `aria-labelledby`; the rewrite labels it by its title, or else by its trigger, as Base UI does: migration row `popover-1x:behaviour-content-labelled`.
+   e2e (`popover-next.spec.ts`): "a non-modal popup takes focus with tabindex -1 and no aria-modal; Close, then a press outside, close it", with the axe scan and `aria-haspopup` in "opens from the trigger, is labelled by its title, and returns focus when closed". 1.x also checked that the popup had no `aria-labelledby`; the rewrite labels it by its Title as in Base UI; the trigger fallback follows ng-primitives (`ngp-1`).
 2. `old-pop-27` **clicking an outside button should close the popover and activate the button** (browser; covered)
    e2e (`popover-next.spec.ts`): "a press outside closes it and still reaches the button underneath".
 3. `old-pop-28` **tab and enter on trigger should open, escape should close** (browser; covered)

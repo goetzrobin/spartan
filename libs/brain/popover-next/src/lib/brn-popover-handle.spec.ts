@@ -102,6 +102,11 @@ describe.each(brnChangeDetectionModes)('BrnPopover handle and detached triggers 
 	it('throws when opened with an id no trigger uses [detached-conformance-12, ng-20]', async () => {
 		const fixture = await create();
 		expect(() => fixture.componentInstance.handle.open('nope')).toThrow('BrnPopover: no trigger uses the id "nope".');
+		await settle(fixture);
+		expect(fixture.componentInstance.handle.isOpen()).toBe(false);
+		expect(content()).toBeNull();
+		expect(expanded('t1')).toBe(false);
+		expect(expanded('t2')).toBe(false);
 	});
 
 	it('does nothing and warns with no popover attached, then follows a new popover [detached-conformance-14]', async () => {
@@ -109,8 +114,10 @@ describe.each(brnChangeDetectionModes)('BrnPopover handle and detached triggers 
 		const { handle } = fixture.componentInstance;
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		handle.open('t1');
+		handle.close();
 		await settle(fixture);
 		expect(warn).toHaveBeenCalledWith('BrnPopover: handle.open() was called while no popover uses this handle.');
+		expect(warn).toHaveBeenCalledWith('BrnPopover: handle.close() was called while no popover uses this handle.');
 		expect(handle.isOpen()).toBe(false);
 		warn.mockRestore();
 		fixture.componentInstance.popover.set(true);
@@ -126,6 +133,16 @@ describe.each(brnChangeDetectionModes)('BrnPopover handle and detached triggers 
 		handle.close();
 		expect(again).toHaveBeenCalledWith('BrnPopover: handle.close() was called while no popover uses this handle.');
 		again.mockRestore();
+		fixture.componentInstance.popover.set(true);
+		await settle(fixture);
+		expect(handle.isOpen()).toBe(false);
+		expect(handle.triggerId()).toBeNull();
+		expect(handle.payload()).toBeNull();
+		expect(content()).toBeNull();
+		handle.open('t2');
+		await settle(fixture);
+		expect(expanded('t2')).toBe(true);
+		expect(content()).not.toBeNull();
 	});
 
 	it('a trigger declared after the popover registers [detached-conformance-15]', async () => {

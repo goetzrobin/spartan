@@ -320,31 +320,29 @@ describe('BrnPopover model, focus in each open mode', () => {
 		const { steps } = run(trapping, [enter(), openTimer(), guard('before-popup'), guard('after-popup')]);
 		expect(types(steps[1])).not.toContain('make-outside-inert');
 		expect(steps[2]?.commands).toEqual([
-			{ type: 'focus', target: 'popup-last', trigger: null, gesture: { kind: 'press', input: 'keyboard' } },
+			{ type: 'focus', target: 'popup-last', trigger: null, source: { kind: 'tab' } },
 		]);
 		expect(steps[3]?.commands).toEqual([
-			{ type: 'focus', target: 'popup-first', trigger: null, gesture: { kind: 'press', input: 'keyboard' } },
+			{ type: 'focus', target: 'popup-first', trigger: null, source: { kind: 'tab' } },
 		]);
 	});
 
 	it('a hover open without a trap returns focus to the trigger before the popup and closes after it', () => {
 		const { state, steps } = run(plain, [enter(), openTimer(), guard('before-popup'), guard('after-popup')]);
-		expect(steps[2]?.commands).toEqual([
-			{ type: 'focus', target: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'keyboard' } },
-		]);
+		expect(steps[2]?.commands).toEqual([{ type: 'focus', target: 'trigger', trigger: T1, source: { kind: 'tab' } }]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
 		expect(steps[3]?.commands[1]).toEqual({
 			type: 'focus',
 			target: 'after-trigger',
 			trigger: T1,
-			gesture: { kind: 'hover', via: 'hover', warm: false },
+			source: { kind: 'trigger', gesture: { kind: 'hover', via: 'hover', warm: false } },
 		});
 	});
 
 	it('a pinned popover moves focus into the popup after the trigger and closes before it', () => {
 		const { steps } = run(dialog, [press(), guard('after-trigger'), guard('before-trigger')]);
 		expect(steps[1]?.commands).toEqual([
-			{ type: 'focus', target: 'popup-initial', trigger: null, gesture: { kind: 'press', input: 'keyboard' } },
+			{ type: 'focus', target: 'popup-initial', trigger: null, source: { kind: 'tab' } },
 		]);
 		expect(steps[2]?.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
 		expect(types(steps[2])).toEqual(['leave-tree', 'unlock-scroll', 'hide-backdrop', 'restore-outside', 'focus']);
@@ -371,7 +369,7 @@ describe('BrnPopover model, close parts that come and go while open', () => {
 		const { steps } = run(blocking, [enter(), openTimer(), [closeParts, dialog], [guard('before-popup'), dialog]]);
 		expect(steps[2]?.commands).toEqual([]);
 		expect(steps[3]?.commands).toEqual([
-			{ type: 'focus', target: 'popup-last', trigger: null, gesture: { kind: 'press', input: 'keyboard' } },
+			{ type: 'focus', target: 'popup-last', trigger: null, source: { kind: 'tab' } },
 		]);
 		const pinned = nextBrnPopoverState(steps[3]?.state ?? { kind: 'destroyed' }, popupPress, dialog);
 		expect(types(pinned)).toContain('make-outside-inert');
@@ -390,7 +388,7 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 		const { steps } = run(dialog, [press(), [focusOut, plain], [guard('after-popup'), plain], [escape, plain]]);
 		expect(steps[1]?.state).toBe(steps[0]?.state);
 		expect(steps[2]?.commands).toEqual([
-			{ type: 'focus', target: 'popup-first', trigger: null, gesture: { kind: 'press', input: 'keyboard' } },
+			{ type: 'focus', target: 'popup-first', trigger: null, source: { kind: 'tab' } },
 		]);
 		expect(steps[3]?.state).toMatchObject({ kind: 'closing', reason: 'escape-key' });
 		expect(types(steps[3])).toEqual(['leave-tree', 'unlock-scroll', 'hide-backdrop', 'restore-outside', 'focus']);
@@ -430,7 +428,7 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 		const free = run(plain, [enter(), openTimer(), [press(), dialog], [guard('before-popup'), dialog]]);
 		expect(types(free.steps[2])).toEqual(['cancel-timer', 'cancel-timer', 'cancel-timer', 'cancel-timer']);
 		expect(free.steps[3]?.commands).toEqual([
-			{ type: 'focus', target: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'keyboard' } },
+			{ type: 'focus', target: 'trigger', trigger: T1, source: { kind: 'tab' } },
 		]);
 	});
 

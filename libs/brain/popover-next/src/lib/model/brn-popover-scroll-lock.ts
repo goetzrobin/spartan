@@ -1,4 +1,4 @@
-import type { BrnPopoverCommand, BrnPopoverContext, BrnScrollLock, BrnTriggerGesture } from './brn-popover-model';
+import type { BrnInputSource, BrnPopoverCommand, BrnPopoverContext, BrnScrollLock } from './brn-popover-model';
 import { brnByTouch } from './brn-popover-owner';
 
 export function brnScrollLock(context: BrnPopoverContext): BrnScrollLock {
@@ -13,7 +13,7 @@ export function brnScrollLock(context: BrnPopoverContext): BrnScrollLock {
 	}
 }
 
-export function brnLockCommands(scroll: BrnScrollLock, gesture: BrnTriggerGesture | null): BrnPopoverCommand[] {
+export function brnLockCommands(scroll: BrnScrollLock, source: BrnInputSource | null): BrnPopoverCommand[] {
 	switch (scroll) {
 		case 'none': {
 			return [];
@@ -22,7 +22,7 @@ export function brnLockCommands(scroll: BrnScrollLock, gesture: BrnTriggerGestur
 			return [{ type: 'lock-scroll', when: 'immediate' }];
 		}
 		case 'cover-on-touch': {
-			return [{ type: 'lock-scroll', when: brnByTouch(gesture) ? 'when-covering' : 'immediate' }];
+			return [{ type: 'lock-scroll', when: brnByTouch(source) ? 'when-covering' : 'immediate' }];
 		}
 	}
 }

@@ -9,6 +9,7 @@ const closing = (cause: ClosingState['cause'], reason: BrnPopoverReason): Closin
 	openRequested: null,
 	reason,
 	cause,
+	by: { kind: 'request', press: null },
 	held: false,
 	pendingOpen: null,
 });

@@ -33,10 +33,10 @@ describe('item-press', () => {
 			type: 'focus',
 			target: 'trigger',
 			trigger: T1,
-			gesture: { kind: 'press', input: 'mouse' },
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 		});
 		expect(brnPopoverReason(state)).toBe('item-press');
-		expect(brnPopoverInstant(state)).toBeNull();
+		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 	});
 
 	it('only asks to close while controlled, and closes with that reason once the parent agrees', () => {
@@ -64,9 +64,9 @@ describe('press-released-outside', () => {
 			type: 'focus',
 			target: 'trigger',
 			trigger: T1,
-			gesture: { kind: 'press', input: 'mouse' },
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 		});
-		expect(brnPopoverInstant(state)).toBeNull();
+		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 	});
 
 	it('closes a popover a hover opened, and stops its hover timers', () => {
@@ -94,7 +94,7 @@ describe('area-press', () => {
 			type: 'focus',
 			target: 'popup-initial',
 			trigger: null,
-			gesture: { kind: 'press', input: 'mouse' },
+			source: { kind: 'area', input: 'mouse' },
 		});
 		expect(brnPopoverActiveTrigger(state)).toBeNull();
 	});
@@ -105,7 +105,7 @@ describe('area-press', () => {
 			type: 'focus',
 			target: 'popup-initial',
 			trigger: null,
-			gesture: { kind: 'press', input: 'touch' },
+			source: { kind: 'area', input: 'touch' },
 		});
 	});
 
@@ -116,7 +116,7 @@ describe('area-press', () => {
 			type: 'focus',
 			target: 'before-open',
 			trigger: null,
-			gesture: { kind: 'press', input: 'keyboard' },
+			source: { kind: 'area', input: 'keyboard' },
 		});
 	});
 
@@ -153,7 +153,7 @@ describe('trigger removal, by the triggerRemoved option', () => {
 		expect(steps[1]).toMatchObject({ state: { kind: 'open' }, commands: [], request: null });
 		expect(steps[1]?.state).toMatchObject({ owner: { kind: 'program', trigger: null, removed: T1 } });
 		expect(state).toMatchObject({ kind: 'closing', reason: 'close-press' });
-		expect(steps[2]?.commands).toContainEqual({ type: 'focus', target: 'before-open', trigger: null, gesture: null });
+		expect(steps[2]?.commands).toContainEqual({ type: 'focus', target: 'before-open', trigger: null, source: null });
 	});
 
 	it('closes with the reason none when the owning trigger goes and the option is close', () => {
@@ -189,7 +189,7 @@ describe('a controlled reopen asked for while closing', () => {
 			type: 'focus',
 			target: 'popup-initial',
 			trigger: null,
-			gesture: { kind: 'press', input: 'touch' },
+			source: { kind: 'area', input: 'touch' },
 		});
 	});
 
@@ -203,7 +203,7 @@ describe('a controlled reopen asked for while closing', () => {
 			type: 'focus',
 			target: 'popup-initial',
 			trigger: T1,
-			gesture: { kind: 'press', input: 'keyboard' },
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'keyboard' } },
 		});
 	});
 

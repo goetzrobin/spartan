@@ -114,7 +114,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'focus': {
-				this._focus.move(command.target, command.trigger, command.gesture);
+				this._focus.move(command.target, command.trigger, command.source);
 				return;
 			}
 			case 'focus-final': {

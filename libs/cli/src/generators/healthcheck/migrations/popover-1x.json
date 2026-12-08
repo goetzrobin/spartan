@@ -434,7 +434,7 @@
 			"from": "the content has no aria-labelledby",
 			"to": "the content is labelled by its Title part, or by its trigger when it has no Title",
 			"by": "notice",
-			"note": "As in Base UI, so the dialog role always has an accessible name."
+			"note": "Title as in Base UI; the trigger fallback follows ng-primitives (ngp-1), so the dialog role always has an accessible name."
 		}
 	]
 }

@@ -10,7 +10,7 @@ import type {
 	BrnPopoverMode,
 	BrnPopoverState,
 	BrnPopoverStep,
-	BrnPressInput,
+	BrnTriggerGesture,
 } from './brn-popover-model';
 import {
 	BRN_PATIENT_CLICK_MS,
@@ -19,7 +19,6 @@ import {
 	brnHandsOverOnHover,
 	brnHoverOwner,
 	brnHoverReason,
-	brnPressGesture,
 	leaveModeCommands,
 	opensAtOnce,
 	ownerTrigger,
@@ -67,12 +66,12 @@ function switchTo(state: OpenState, pending: BrnPendingOpen, context: BrnPopover
 	};
 }
 
-export function brnStick(state: OpenState, input: BrnPressInput | null, since: BrnPinnedSince): BrnPopoverStep {
+export function brnStick(state: OpenState, gesture: BrnTriggerGesture | null, since: BrnPinnedSince): BrnPopoverStep {
 	return step(
 		{ ...state, mode: pinned(since) },
 		cancelClose,
 		{ type: 'cancel-timer', timer: 'patient-click' },
-		...pinCommands(state.modality, state.owner, input === null ? null : brnPressGesture(input)),
+		...pinCommands(state.modality, state.owner, gesture === null ? null : { kind: 'trigger', gesture }),
 	);
 }
 

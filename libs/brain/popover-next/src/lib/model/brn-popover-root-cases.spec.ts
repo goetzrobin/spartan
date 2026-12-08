@@ -165,7 +165,7 @@ describe('reopening a kept-mounted popover', () => {
 			type: 'focus',
 			target: 'popup-initial',
 			trigger: T1,
-			gesture: { kind: 'press', input: 'mouse' },
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 		});
 	});
 });
@@ -191,7 +191,12 @@ describe('content-replaced', () => {
 		expect(steps[1]?.commands).toEqual([
 			{ type: 'remount-view' },
 			{ type: 'start-positioning', anchor: T1 },
-			{ type: 'focus', target: 'popup-initial', trigger: T1, gesture: { kind: 'press', input: 'mouse' } },
+			{
+				type: 'focus',
+				target: 'popup-initial',
+				trigger: T1,
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			},
 		]);
 	});
 

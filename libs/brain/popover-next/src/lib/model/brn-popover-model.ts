@@ -14,9 +14,16 @@ export type BrnPopoverInput = BrnPressInput | BrnHoverVia;
 export type BrnTriggerGesture =
 	{ kind: 'press'; input: BrnPressInput } | { kind: 'hover'; via: BrnHoverVia; warm: boolean };
 
+export type BrnInputSource =
+	{ kind: 'trigger'; gesture: BrnTriggerGesture } | { kind: 'area'; input: BrnPressInput } | { kind: 'tab' };
+
 export type BrnHoverSource = { kind: 'trigger'; trigger: BrnTriggerId } | { kind: 'popup' };
 
 export type BrnCloseCause = 'hover-ended' | 'dismissed';
+
+export type BrnCloseBy = { kind: 'request'; press: BrnPressInput | null } | { kind: 'prop' };
+
+export type BrnInstantRule = 'press-popup' | 'hover-popup';
 
 export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
 
@@ -105,6 +112,7 @@ export type BrnPopoverState =
 			kind: 'closed';
 			openRequested: BrnPopoverOwner | null;
 			lastReason: BrnPopoverReason | null;
+			lastBy: BrnCloseBy | null;
 			lastTrigger: BrnTriggerId | null;
 			kept: boolean;
 			pendingOpen: BrnPendingOpen | null;
@@ -124,6 +132,7 @@ export type BrnPopoverState =
 			openRequested: BrnPopoverOwner | null;
 			reason: BrnPopoverReason;
 			cause: BrnCloseCause;
+			by: BrnCloseBy;
 			held: boolean;
 			pendingOpen: BrnPendingOpen | null;
 	  }
@@ -133,6 +142,7 @@ export interface BrnCloseRequest {
 	reason: BrnPopoverReason;
 	focus: BrnFocusTarget | 'final' | null;
 	cause: BrnCloseCause;
+	by: BrnCloseBy;
 }
 
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
@@ -187,7 +197,7 @@ export type BrnPopoverCommand =
 	| { type: 'hide-view' }
 	| { type: 'unmount-view' }
 	| { type: 'remount-view' }
-	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; gesture: BrnTriggerGesture | null }
+	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; source: BrnInputSource | null }
 	| { type: 'focus-final'; reason: BrnPopoverReason; trigger: BrnTriggerId | null }
 	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
 	| { type: 'unlock-scroll' }

@@ -54,7 +54,7 @@ export class BrnPopoverContent implements OnDestroy {
 					),
 				);
 
-	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state()));
+	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), 'press-popup'));
 
 	protected readonly _labelledBy = computed(() =>
 		brnPopoverLabelledBy(this._popover.api.state(), this._popover.parts.titleId()),

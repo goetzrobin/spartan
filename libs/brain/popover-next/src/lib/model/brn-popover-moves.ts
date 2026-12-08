@@ -8,11 +8,11 @@ import type {
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
+import { ownerSource } from './brn-popover-owner';
 import {
 	anchorTrigger,
 	brnAsked,
 	leaveModeCommands,
-	ownerGesture,
 	ownerTrigger,
 	pinCommands,
 	pinned,
@@ -73,7 +73,7 @@ export function brnContentReplaced(state: OpenState): BrnPopoverStep {
 			return { state, commands, request: null };
 		}
 		case 'pinned': {
-			commands.push({ type: 'focus', target: 'popup-initial', trigger: anchor, gesture: ownerGesture(state.owner) });
+			commands.push({ type: 'focus', target: 'popup-initial', trigger: anchor, source: ownerSource(state.owner) });
 			return { state, commands, request: null };
 		}
 	}

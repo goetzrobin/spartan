@@ -153,7 +153,7 @@ describe('BrnPopover model', () => {
 				type: 'focus',
 				target: 'trigger',
 				trigger: T1,
-				gesture: { kind: 'press', input: 'mouse' },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 			});
 			expect(steps[2].commands).toContainEqual({ type: 'hide-view' });
 		});
@@ -177,7 +177,7 @@ describe('BrnPopover model', () => {
 				type: 'focus',
 				target: 'after-trigger',
 				trigger: T1,
-				gesture: { kind: 'press', input: 'mouse' },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 			});
 		});
 
@@ -192,13 +192,13 @@ describe('BrnPopover model', () => {
 				type: 'focus',
 				target: 'trigger',
 				trigger: T1,
-				gesture: { kind: 'press', input: 'keyboard' },
+				source: { kind: 'tab' },
 			});
 			expect(steps[2].commands).toContainEqual({
 				type: 'focus',
 				target: 'popup-initial',
 				trigger: null,
-				gesture: { kind: 'press', input: 'keyboard' },
+				source: { kind: 'tab' },
 			});
 		});
 
@@ -209,7 +209,7 @@ describe('BrnPopover model', () => {
 				type: 'focus',
 				target: 'before-trigger',
 				trigger: T1,
-				gesture: { kind: 'press', input: 'mouse' },
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 			});
 		});
 
@@ -325,7 +325,7 @@ describe('BrnPopover model', () => {
 				type: 'focus',
 				target: 'before-open',
 				trigger: null,
-				gesture: null,
+				source: null,
 			});
 		});
 
@@ -355,11 +355,11 @@ describe('BrnPopover model', () => {
 			expect(step.request).toEqual({ open: false, reason: 'outside-press', trigger: T2 });
 		});
 
-		it('a close without a reason is a dismissal; the next open has no instant [root-80, root-81]', () => {
-			const { steps, state } = run([press(), { type: 'program-close' }, { type: 'exit-finished' }, press()]);
-			expect(brnPopoverInstant(steps[1].state)).toBe('dismiss');
-			expect(brnPopoverInstant(steps[2].state)).toBe('dismiss');
-			expect(brnPopoverInstant(state)).toBeNull();
+		it('an Escape close is a dismissal; the next open has no instant [root-81]', () => {
+			const { steps, state } = run([press(), { type: 'escape-key' }, { type: 'exit-finished' }, press()]);
+			expect(brnPopoverInstant(steps[1].state, 'press-popup')).toBe('dismiss');
+			expect(brnPopoverInstant(steps[2].state, 'press-popup')).toBe('dismiss');
+			expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 		});
 
 		it('after a controlled open without a trigger, pressing a trigger asks to close [root-83]', () => {
@@ -380,7 +380,7 @@ describe('BrnPopover model', () => {
 				type: 'focus',
 				target: 'before-open',
 				trigger: T1,
-				gesture: null,
+				source: null,
 			});
 		});
 	});
@@ -404,7 +404,7 @@ describe('BrnPopover model', () => {
 				type: 'focus',
 				target: 'before-open',
 				trigger: T2,
-				gesture: null,
+				source: null,
 			});
 		});
 
@@ -428,8 +428,10 @@ describe('BrnPopover model', () => {
 
 		it('the trigger-change instant shows only while open after a switch [detached-16, detached-17, detached-18, detached-19, detached-20]', () => {
 			const { steps } = run([press(T1), press(T2), { type: 'close-press' }, { type: 'exit-finished' }, press(T2)]);
-			expect(brnPopoverInstant(steps[1].state)).toBe('trigger-change');
-			expect(steps.slice(2).map((step) => brnPopoverInstant(step.state))).not.toContain('trigger-change');
+			expect(brnPopoverInstant(steps[1].state, 'press-popup')).toBe('trigger-change');
+			expect(steps.slice(2).map((step) => brnPopoverInstant(step.state, 'press-popup'))).not.toContain(
+				'trigger-change',
+			);
 		});
 
 		it('a controlled close keeps the trigger-change instant while it waits for the parent, not once closing [detached-21]', () => {
@@ -444,9 +446,9 @@ describe('BrnPopover model', () => {
 				ctx,
 			);
 			expect(steps[2].request).toMatchObject({ open: false, reason: 'escape-key' });
-			expect(brnPopoverInstant(steps[2].state)).toBe('trigger-change');
+			expect(brnPopoverInstant(steps[2].state, 'press-popup')).toBe('trigger-change');
 			expect(steps[3].state.kind).toBe('closing');
-			expect(brnPopoverInstant(steps[3].state)).not.toBe('trigger-change');
+			expect(brnPopoverInstant(steps[3].state, 'press-popup')).not.toBe('trigger-change');
 		});
 
 		it('the parent moves the open popup with triggerId, and closing keeps that trigger [detached-conformance-8, detached-conformance-9]', () => {
@@ -477,7 +479,7 @@ describe('BrnPopover model', () => {
 		it('keyboard activation opens like a press, with the click instant [trigger-20]', () => {
 			const { state } = run([press(T1, 'keyboard')]);
 			expect(state.kind).toBe('open');
-			expect(brnPopoverInstant(state)).toBe('click');
+			expect(brnPopoverInstant(state, 'press-popup')).toBe('click');
 		});
 
 		it('the Close part closes [close-3]', () => {

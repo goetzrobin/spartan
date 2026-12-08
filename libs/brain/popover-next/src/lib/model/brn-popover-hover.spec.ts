@@ -316,9 +316,9 @@ describe('BrnPopover model, opened by focus on a hover trigger', () => {
 
 	it('is instant "focus" while open and after that close, and a hover open is not instant', () => {
 		const opened = run([focus, openTimer]);
-		expect(brnPopoverInstant(opened.state)).toBe('focus');
-		expect(brnPopoverInstant(run([focus, openTimer, focusLeave, closeTimer]).state)).toBe('focus');
-		expect(brnPopoverInstant(run([enter, openTimer]).state)).toBeNull();
+		expect(brnPopoverInstant(opened.state, 'hover-popup')).toBe('focus');
+		expect(brnPopoverInstant(run([focus, openTimer, focusLeave, closeTimer]).state, 'hover-popup')).toBe('focus');
+		expect(brnPopoverInstant(run([enter, openTimer]).state, 'hover-popup')).toBeNull();
 	});
 
 	it('a pointer hover that follows a focus that has not opened yet opens as a hover', () => {
@@ -333,6 +333,6 @@ describe('BrnPopover model, opened by focus on a hover trigger', () => {
 		const second: BrnPopoverEvent = { type: 'hover-enter', trigger: T2, delay: 300, via: 'focus', warm: false };
 		const { state, steps } = run([enter, openTimer, second]);
 		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-focus', trigger: T2 });
-		expect(brnPopoverInstant(state)).toBe('trigger-change');
+		expect(brnPopoverInstant(state, 'hover-popup')).toBe('trigger-change');
 	});
 });

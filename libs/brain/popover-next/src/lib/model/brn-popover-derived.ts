@@ -1,12 +1,17 @@
 import type {
+	BrnCloseBy,
+	BrnHoverVia,
+	BrnInstantRule,
 	BrnPinnedSince,
+	BrnPopoverOwner,
 	BrnPopoverReason,
 	BrnPopoverState,
+	BrnPressInput,
 	BrnScrollBehavior,
 	BrnTriggerGesture,
 	BrnTriggerId,
 } from './brn-popover-model';
-import { anchorTrigger, ownerGesture, ownerTrigger } from './brn-popover-steps';
+import { anchorTrigger, ownerTrigger } from './brn-popover-steps';
 
 export type BrnPopoverInstant = 'click' | 'dismiss' | 'focus' | 'trigger-change';
 
@@ -69,7 +74,7 @@ export function brnPopoverMounted(state: BrnPopoverState): boolean {
 	}
 }
 
-function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null {
+function hoverPopupCloseInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null {
 	switch (reason) {
 		case 'escape-key':
 		case 'imperative-action':
@@ -95,14 +100,106 @@ function closeInstant(reason: BrnPopoverReason | null): BrnPopoverInstant | null
 	}
 }
 
-function openInstant(gesture: BrnTriggerGesture | null): BrnPopoverInstant | null {
-	if (gesture === null) return null;
-	switch (gesture.kind) {
-		case 'press': {
-			return gesture.input === 'keyboard' ? 'click' : null;
+function keyboardClick(input: BrnPressInput | null): BrnPopoverInstant | null {
+	switch (input) {
+		case 'keyboard': {
+			return 'click';
+		}
+		case 'mouse':
+		case 'touch':
+		case 'pen':
+		case null: {
+			return null;
+		}
+	}
+}
+
+function focusOpen(via: BrnHoverVia): BrnPopoverInstant | null {
+	switch (via) {
+		case 'focus': {
+			return 'focus';
 		}
 		case 'hover': {
-			return gesture.via === 'focus' ? 'focus' : null;
+			return null;
+		}
+	}
+}
+
+function gestureInstant(gesture: BrnTriggerGesture, rule: BrnInstantRule): BrnPopoverInstant | null {
+	switch (gesture.kind) {
+		case 'press': {
+			return keyboardClick(gesture.input);
+		}
+		case 'hover': {
+			switch (rule) {
+				case 'press-popup': {
+					return null;
+				}
+				case 'hover-popup': {
+					return focusOpen(gesture.via);
+				}
+			}
+		}
+	}
+}
+
+function openInstant(owner: BrnPopoverOwner, rule: BrnInstantRule): BrnPopoverInstant | null {
+	switch (owner.kind) {
+		case 'trigger': {
+			return gestureInstant(owner.gesture, rule);
+		}
+		case 'program':
+		case 'area': {
+			return null;
+		}
+	}
+}
+
+function pressPopupRequestInstant(reason: BrnPopoverReason, press: BrnPressInput | null): BrnPopoverInstant | null {
+	switch (reason) {
+		case 'focus-out': {
+			return 'focus';
+		}
+		case 'escape-key': {
+			return 'dismiss';
+		}
+		case 'trigger-press': {
+			return keyboardClick(press);
+		}
+		case 'trigger-hover':
+		case 'trigger-focus':
+		case 'outside-press':
+		case 'close-press':
+		case 'imperative-action':
+		case 'disabled':
+		case 'sibling-opened':
+		case 'none':
+		case 'scroll':
+		case 'cancel-open':
+		case 'item-press': {
+			return null;
+		}
+	}
+}
+
+function pressPopupCloseInstant(reason: BrnPopoverReason, by: BrnCloseBy): BrnPopoverInstant | null {
+	switch (by.kind) {
+		case 'request': {
+			return pressPopupRequestInstant(reason, by.press);
+		}
+		case 'prop': {
+			return null;
+		}
+	}
+}
+
+function closeInstant(reason: BrnPopoverReason, by: BrnCloseBy, rule: BrnInstantRule): BrnPopoverInstant | null {
+	switch (rule) {
+		case 'press-popup': {
+			return pressPopupCloseInstant(reason, by);
+		}
+		case 'hover-popup': {
+			return hoverPopupCloseInstant(reason);
 		}
 	}
 }
@@ -120,19 +217,20 @@ export function brnPopoverPresent(state: BrnPopoverState): boolean {
 	}
 }
 
-export function brnPopoverInstant(state: BrnPopoverState): BrnPopoverInstant | null {
+export function brnPopoverInstant(state: BrnPopoverState, rule: BrnInstantRule): BrnPopoverInstant | null {
 	switch (state.kind) {
 		case 'open': {
 			if (state.switchedFrom !== null) {
 				return 'trigger-change';
 			}
-			return openInstant(ownerGesture(state.owner));
+			return openInstant(state.owner, rule);
 		}
 		case 'closing': {
-			return closeInstant(state.reason);
+			return closeInstant(state.reason, state.by, rule);
 		}
 		case 'closed': {
-			return closeInstant(state.lastReason);
+			if (state.lastReason === null || state.lastBy === null) return null;
+			return closeInstant(state.lastReason, state.lastBy, rule);
 		}
 		case 'destroyed': {
 			return null;

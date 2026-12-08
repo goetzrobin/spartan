@@ -49,6 +49,20 @@ class LateCloseHost {
 	}
 }
 
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover keepMounted [open]="open()" (openChange)="open.set($event)">
+			<button brnPopoverTrigger data-testid="trigger">Trigger</button>
+			<div brnPopoverContent *brnPopoverPortal data-testid="content">Content</div>
+		</div>
+	`,
+})
+class ControlledHost {
+	public readonly open = signal(false);
+}
+
 const css = `
 	.slow-exit[data-ending-style] { animation: brn-slow-exit 10s linear forwards !important; }
 	@keyframes brn-slow-exit { from { opacity: 1; } to { opacity: 0.01; } }
@@ -163,6 +177,50 @@ describe.each(brnChangeDetectionModes)('BrnPopover data-instant (%s)', (_mode, p
 		}
 		expect(get('content').hasAttribute('data-ending-style')).toBe(true);
 		expect(samples.every((sample) => sample === null)).toBe(true);
+		fixture.destroy();
+	});
+
+	async function openedByKeyboard(): Promise<ComponentFixture<ControlledHost>> {
+		const fixture = TestBed.createComponent(ControlledHost);
+		await settle(fixture);
+		get('trigger').focus();
+		get('trigger').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		get('trigger').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+		await settle(fixture);
+		expect(get('content').hasAttribute('data-open')).toBe(true);
+		expect(instant()).toBe('click');
+		return fixture;
+	}
+
+	async function escape(fixture: ComponentFixture<ControlledHost>): Promise<void> {
+		get('content').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		await settle(fixture);
+		expect(get('content').hasAttribute('data-open')).toBe(false);
+	}
+
+	it('keeps the instant of a close request the parent accepts [root-85]', async () => {
+		const fixture = await openedByKeyboard();
+		await escape(fixture);
+		expect(instant()).toBe('dismiss');
+		fixture.destroy();
+	});
+
+	it('drops the instant of the open request when the prop closes the popup [root-86]', async () => {
+		const fixture = await openedByKeyboard();
+		fixture.componentInstance.open.set(false);
+		await settle(fixture);
+		expect(get('content').hasAttribute('data-open')).toBe(false);
+		expect(instant()).toBeNull();
+		fixture.destroy();
+	});
+
+	it('drops the instant of a dismissal when the prop reopens the popup [root-87]', async () => {
+		const fixture = await openedByKeyboard();
+		await escape(fixture);
+		fixture.componentInstance.open.set(true);
+		await settle(fixture);
+		expect(get('content').hasAttribute('data-open')).toBe(true);
+		expect(instant()).toBeNull();
 		fixture.destroy();
 	});
 });
