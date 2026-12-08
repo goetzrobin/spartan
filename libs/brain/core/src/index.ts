@@ -19,6 +19,7 @@ export * from './helpers/pointer-type';
 export * from './helpers/resolve-value-label';
 export * from './helpers/skip-delay';
 export * from './helpers/table-classes-settable';
+export * from './helpers/text-direction';
 export * from './helpers/transition-vocabulary';
 export * from './helpers/wait-for-element-animations';
 export * from './helpers/zone-free';

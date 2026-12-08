@@ -191,6 +191,17 @@
 			],
 			"skipped": []
 		},
+		"composite-next": {
+			"source": "apps/ui-stories/stories/composite-next.stories.ts",
+			"title": "composite-next",
+			"pages": [
+				"composite-next--default",
+				"composite-next--vertical",
+				"composite-next--right-to-left",
+				"composite-next--grid"
+			],
+			"skipped": []
+		},
 		"context-menu": {
 			"source": "apps/ui-stories/stories/context-menu.stories.ts",
 			"title": "context-menu",
@@ -734,5 +745,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 77, "pages": 319, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 78, "pages": 323, "skippedStories": 0, "skippedFiles": 0 }
 }

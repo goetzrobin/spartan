@@ -569,6 +569,34 @@
 			"args": []
 		},
 		{
+			"id": "composite-next--default",
+			"route": "/test/composite-next/default",
+			"source": "apps/ui-stories/stories/composite-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "composite-next--grid",
+			"route": "/test/composite-next/grid",
+			"source": "apps/ui-stories/stories/composite-next.stories.ts",
+			"story": "Grid",
+			"args": []
+		},
+		{
+			"id": "composite-next--right-to-left",
+			"route": "/test/composite-next/right-to-left",
+			"source": "apps/ui-stories/stories/composite-next.stories.ts",
+			"story": "RightToLeft",
+			"args": []
+		},
+		{
+			"id": "composite-next--vertical",
+			"route": "/test/composite-next/vertical",
+			"source": "apps/ui-stories/stories/composite-next.stories.ts",
+			"story": "Vertical",
+			"args": []
+		},
+		{
 			"id": "context-menu--default",
 			"route": "/test/context-menu/default",
 			"source": "apps/ui-stories/stories/context-menu.stories.ts",

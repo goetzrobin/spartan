@@ -91,6 +91,40 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [{ key: 'plugins', value: '[Autoplay({ delay: 3000 })]' }],
 	},
 	'collapsible/default': { description: null, notes: null, args: [{ key: 'disabled', value: 'false' }] },
+	'composite-next/default': {
+		description: 'A toolbar: one tab stop, the arrow keys move between the items.',
+		notes: {
+			try: 'Tab into the toolbar, press ArrowRight a few times, Home and End, then Tab out and Shift+Tab back.',
+			expect:
+				'Only one item is a tab stop. The arrows move focus and wrap, skipping Paste (disabled) but stopping on Redo (disabled, focusable). Coming back lands on the item that was left.',
+		},
+		args: [],
+	},
+	'composite-next/grid': {
+		description: 'A grid of three columns with one disabled cell.',
+		notes: {
+			try: 'Focus 1 and press ArrowDown, ArrowRight, ArrowDown, then ArrowLeft twice.',
+			expect:
+				'Focus moves by row and column. Cell 5 is disabled and is skipped. At the end of a row the arrows wrap inside the row.',
+		},
+		args: [],
+	},
+	'composite-next/right-to-left': {
+		description: 'A horizontal list in a right-to-left page.',
+		notes: {
+			try: 'Focus the first item and press ArrowLeft, then ArrowRight.',
+			expect: 'ArrowLeft moves to the next item and ArrowRight to the previous one.',
+		},
+		args: [],
+	},
+	'composite-next/vertical': {
+		description: 'A vertical list that does not wrap.',
+		notes: {
+			try: 'Focus the first item and press ArrowDown until the end, then ArrowRight.',
+			expect: 'ArrowDown and ArrowUp move focus and stop at the ends. ArrowLeft and ArrowRight do nothing.',
+		},
+		args: [],
+	},
 	'context-menu-next/checkbox-and-radio': {
 		description: 'Checkbox items keep the menu open and toggle. Radio items pick one value of their group.',
 		notes: {
