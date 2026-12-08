@@ -150,8 +150,8 @@ export type BrnCollapsibleAnyWait = BrnCollapsibleWait<
 export type BrnCollapsibleEvent<Panel, Presence, Source> =
 	| { readonly type: 'initialized'; readonly expanded: boolean }
 	| { readonly type: 'expanded-input-changed'; readonly expanded: boolean | undefined }
-	| { readonly type: 'trigger-pressed'; readonly source: Source }
-	| { readonly type: 'program-toggle' }
+	| { readonly type: 'trigger-pressed'; readonly source: Source; readonly triggerDisabled: boolean }
+	| { readonly type: 'program-toggle'; readonly triggerDisabled: boolean }
 	| { readonly type: 'match-found'; readonly panel: Panel; readonly source: Source }
 	| { readonly type: 'change-cancelled'; readonly proposal: number }
 	| { readonly type: 'change-announced'; readonly proposal: number }

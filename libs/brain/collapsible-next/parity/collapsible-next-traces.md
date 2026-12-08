@@ -308,6 +308,9 @@ Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collaps
    content.
 2. `ng-col-2` **measures content that starts with a text node** (browser)
    content.
+3. `ng-col-3` **a disabled trigger does not toggle, also through its toggle() method** (browser)
+   The model is told with every press and every `toggle()` whether the trigger that sent it is disabled
+   (`triggerDisabled`), so the check does not rest on the native button alone.
 
 ## Not applicable
 

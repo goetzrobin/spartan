@@ -57,9 +57,10 @@ export function brnCollapsibleToggled<P, R, S>(
 	state: Live<P, R, S>,
 	reason: BrnCollapsibleChangeReason,
 	source: S | null,
+	triggerDisabled: boolean,
 	context: BrnCollapsibleContext,
 ): Step<P, R, S> {
-	if (context.disabled || state.proposal.kind === 'pending') return brnCollapsibleKept(state);
+	if (context.disabled || triggerDisabled || state.proposal.kind === 'pending') return brnCollapsibleKept(state);
 	return proposed(state, !brnCollapsibleExpanded(state), reason, 'press', source);
 }
 
