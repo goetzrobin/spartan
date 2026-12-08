@@ -59,6 +59,8 @@ export type BrnNavigationMenuEvent<P> =
 	| { readonly type: 'mount-settled'; readonly step: number }
 	| { readonly type: 'resize-settled'; readonly step: number };
 
+export type BrnNavigationMenuOutsideEvent = never;
+
 export type BrnNavigationMenuCommand<P> =
 	BrnNavigationMenuValueCommand | BrnNavigationMenuPanelsCommand<P> | BrnNavigationMenuInstantCommand;
 
