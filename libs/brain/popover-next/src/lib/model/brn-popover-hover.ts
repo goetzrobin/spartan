@@ -19,6 +19,7 @@ import {
 	brnHandsOverOnHover,
 	brnHoverOwner,
 	brnHoverReason,
+	brnPressGesture,
 	leaveModeCommands,
 	opensAtOnce,
 	ownerTrigger,
@@ -71,7 +72,7 @@ export function brnStick(state: OpenState, input: BrnPressInput | null, since: B
 		{ ...state, mode: pinned(since) },
 		cancelClose,
 		{ type: 'cancel-timer', timer: 'patient-click' },
-		...pinCommands(state.modality, state.owner, input),
+		...pinCommands(state.modality, state.owner, input === null ? null : brnPressGesture(input)),
 	);
 }
 

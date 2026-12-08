@@ -161,7 +161,12 @@ describe('reopening a kept-mounted popover', () => {
 		expect(state).toMatchObject({ kind: 'open', modality: { focus: 'trapped' } });
 		const types = steps[3]?.commands.map((command) => command.type) ?? [];
 		expect(types).toEqual(['show-view', 'start-positioning', 'enter-tree', 'make-outside-inert', 'focus']);
-		expect(steps[3]?.commands.at(-1)).toEqual({ type: 'focus', target: 'popup-initial', trigger: T1, input: 'mouse' });
+		expect(steps[3]?.commands.at(-1)).toEqual({
+			type: 'focus',
+			target: 'popup-initial',
+			trigger: T1,
+			gesture: { kind: 'press', input: 'mouse' },
+		});
 	});
 });
 
@@ -186,7 +191,7 @@ describe('content-replaced', () => {
 		expect(steps[1]?.commands).toEqual([
 			{ type: 'remount-view' },
 			{ type: 'start-positioning', anchor: T1 },
-			{ type: 'focus', target: 'popup-initial', trigger: T1, input: 'mouse' },
+			{ type: 'focus', target: 'popup-initial', trigger: T1, gesture: { kind: 'press', input: 'mouse' } },
 		]);
 	});
 

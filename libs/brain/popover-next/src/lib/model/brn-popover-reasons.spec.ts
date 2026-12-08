@@ -29,7 +29,12 @@ describe('item-press', () => {
 		const { state, steps } = run(plain, [press, itemPress]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'item-press', cause: 'dismissed' });
 		expect(steps[1]?.request).toEqual({ open: false, reason: 'item-press', trigger: T1 });
-		expect(steps[1]?.commands).toContainEqual({ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' });
+		expect(steps[1]?.commands).toContainEqual({
+			type: 'focus',
+			target: 'trigger',
+			trigger: T1,
+			gesture: { kind: 'press', input: 'mouse' },
+		});
 		expect(brnPopoverReason(state)).toBe('item-press');
 		expect(brnPopoverInstant(state)).toBeNull();
 	});
@@ -55,7 +60,12 @@ describe('press-released-outside', () => {
 		const { state, steps } = run(plain, [press, releasedOutside]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'cancel-open', cause: 'dismissed' });
 		expect(steps[1]?.request).toEqual({ open: false, reason: 'cancel-open', trigger: T1 });
-		expect(steps[1]?.commands).toContainEqual({ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' });
+		expect(steps[1]?.commands).toContainEqual({
+			type: 'focus',
+			target: 'trigger',
+			trigger: T1,
+			gesture: { kind: 'press', input: 'mouse' },
+		});
 		expect(brnPopoverInstant(state)).toBeNull();
 	});
 
@@ -84,7 +94,7 @@ describe('area-press', () => {
 			type: 'focus',
 			target: 'popup-initial',
 			trigger: null,
-			input: 'mouse',
+			gesture: { kind: 'press', input: 'mouse' },
 		});
 		expect(brnPopoverActiveTrigger(state)).toBeNull();
 	});
@@ -95,7 +105,7 @@ describe('area-press', () => {
 			type: 'focus',
 			target: 'popup-initial',
 			trigger: null,
-			input: 'touch',
+			gesture: { kind: 'press', input: 'touch' },
 		});
 	});
 
@@ -106,7 +116,7 @@ describe('area-press', () => {
 			type: 'focus',
 			target: 'before-open',
 			trigger: null,
-			input: 'keyboard',
+			gesture: { kind: 'press', input: 'keyboard' },
 		});
 	});
 
@@ -143,7 +153,7 @@ describe('trigger removal, by the triggerRemoved option', () => {
 		expect(steps[1]).toMatchObject({ state: { kind: 'open' }, commands: [], request: null });
 		expect(steps[1]?.state).toMatchObject({ owner: { kind: 'program', trigger: null, removed: T1 } });
 		expect(state).toMatchObject({ kind: 'closing', reason: 'close-press' });
-		expect(steps[2]?.commands).toContainEqual({ type: 'focus', target: 'before-open', trigger: null, input: null });
+		expect(steps[2]?.commands).toContainEqual({ type: 'focus', target: 'before-open', trigger: null, gesture: null });
 	});
 
 	it('closes with the reason none when the owning trigger goes and the option is close', () => {
@@ -175,7 +185,12 @@ describe('a controlled reopen asked for while closing', () => {
 		expect(asked.state).toMatchObject({ kind: 'closing', openRequested: { kind: 'area', input: 'touch' } });
 		const opened = nextBrnPopoverState(asked.state, { type: 'open-input', open: true }, controlled);
 		expect(opened.state).toMatchObject({ kind: 'open', owner: { kind: 'area', input: 'touch' } });
-		expect(opened.commands).toContainEqual({ type: 'focus', target: 'popup-initial', trigger: null, input: 'touch' });
+		expect(opened.commands).toContainEqual({
+			type: 'focus',
+			target: 'popup-initial',
+			trigger: null,
+			gesture: { kind: 'press', input: 'touch' },
+		});
 	});
 
 	it('remembers the trigger and the input that pressed it', () => {
@@ -184,7 +199,12 @@ describe('a controlled reopen asked for while closing', () => {
 		expect(asked.state).toMatchObject({ kind: 'closing', openRequested: { kind: 'trigger', trigger: T1 } });
 		const opened = nextBrnPopoverState(asked.state, { type: 'open-input', open: true }, controlled);
 		expect(opened.state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T1 } });
-		expect(opened.commands).toContainEqual({ type: 'focus', target: 'popup-initial', trigger: T1, input: 'keyboard' });
+		expect(opened.commands).toContainEqual({
+			type: 'focus',
+			target: 'popup-initial',
+			trigger: T1,
+			gesture: { kind: 'press', input: 'keyboard' },
+		});
 	});
 
 	it('keeps the request when the exit ends before the parent answers', () => {

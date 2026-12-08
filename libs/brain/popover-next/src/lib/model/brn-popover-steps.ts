@@ -9,7 +9,6 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
-	BrnPopoverInput,
 	BrnPopoverModality,
 	BrnPopoverMode,
 	BrnPopoverOwner,
@@ -21,7 +20,7 @@ import type {
 	BrnTriggerId,
 	BrnTriggerPress,
 } from './brn-popover-model';
-import { brnLastTrigger, ownerInput, ownerTrigger, programOwner } from './brn-popover-owner';
+import { brnLastTrigger, brnPressGesture, ownerGesture, ownerTrigger, programOwner } from './brn-popover-owner';
 import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -41,8 +40,9 @@ export {
 	brnHoverEndReason,
 	brnHoverOwner,
 	brnHoverReason,
+	brnPressGesture,
 	brnPressOwner,
-	ownerInput,
+	ownerGesture,
 	ownerTrigger,
 	programOwner,
 } from './brn-popover-owner';
@@ -121,9 +121,9 @@ export function openState(owner: BrnPopoverOwner, entering: boolean, context: Br
 export function pinCommands(
 	modality: BrnPopoverModality,
 	owner: BrnPopoverOwner,
-	input: BrnPopoverInput | null,
+	gesture: BrnTriggerGesture | null,
 ): BrnPopoverCommand[] {
-	const commands: BrnPopoverCommand[] = brnLockCommands(modality.scrollLock, input);
+	const commands: BrnPopoverCommand[] = brnLockCommands(modality.scrollLock, gesture);
 	if (modality.blocksPage) commands.push({ type: 'show-backdrop', cutout: ownerTrigger(owner) });
 	if (modality.focus === 'trapped') commands.push({ type: 'make-outside-inert' });
 	return commands;
@@ -161,8 +161,13 @@ export function openingCommands(state: OpenState, view: 'mount-view' | 'show-vie
 			return commands;
 		}
 		case 'pinned': {
-			commands.push(...pinCommands(state.modality, owner, ownerInput(owner)));
-			commands.push({ type: 'focus', target: 'popup-initial', trigger: ownerTrigger(owner), input: ownerInput(owner) });
+			commands.push(...pinCommands(state.modality, owner, ownerGesture(owner)));
+			commands.push({
+				type: 'focus',
+				target: 'popup-initial',
+				trigger: ownerTrigger(owner),
+				gesture: ownerGesture(owner),
+			});
 			return commands;
 		}
 	}
@@ -173,13 +178,13 @@ function finalFocus(owner: BrnPopoverOwner, reason: BrnPopoverReason, context: B
 	if (context.finalFocus === 'custom') return [{ type: 'focus-final', reason, trigger: ownerTrigger(owner) }];
 	switch (owner.kind) {
 		case 'trigger': {
-			return [{ type: 'focus', target: 'trigger', trigger: owner.trigger, input: ownerInput(owner) }];
+			return [{ type: 'focus', target: 'trigger', trigger: owner.trigger, gesture: owner.gesture }];
 		}
 		case 'program': {
-			return [{ type: 'focus', target: 'before-open', trigger: owner.trigger ?? owner.fallback, input: null }];
+			return [{ type: 'focus', target: 'before-open', trigger: owner.trigger ?? owner.fallback, gesture: null }];
 		}
 		case 'area': {
-			return [{ type: 'focus', target: 'before-open', trigger: null, input: owner.input }];
+			return [{ type: 'focus', target: 'before-open', trigger: null, gesture: brnPressGesture(owner.input) }];
 		}
 	}
 }
@@ -196,7 +201,7 @@ function focusCommand(
 	if (focus === 'final') {
 		return finalFocus(owner, reason, context);
 	}
-	return [{ type: 'focus', target: focus, trigger: ownerTrigger(owner), input: ownerInput(owner) }];
+	return [{ type: 'focus', target: focus, trigger: ownerTrigger(owner), gesture: ownerGesture(owner) }];
 }
 
 export function closeFrom(

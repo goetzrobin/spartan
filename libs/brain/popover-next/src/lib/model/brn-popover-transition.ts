@@ -18,6 +18,7 @@ import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-pop
 import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import { brnSettled } from './brn-popover-settle';
 import {
+	brnPressGesture,
 	closeFrom,
 	moveOwner,
 	openState,
@@ -31,6 +32,8 @@ import {
 export { brnPopoverEntering } from './brn-popover-derived';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
+
+const KEYBOARD = brnPressGesture('keyboard');
 
 export function initialBrnPopoverState(open: boolean, context: BrnPopoverContext): BrnPopoverState {
 	if (!open) {
@@ -76,7 +79,7 @@ export function nextBrnPopoverState(
 }
 
 function focusStep(state: OpenState, target: 'popup-initial' | 'popup-first' | 'popup-last'): BrnPopoverStep {
-	return { state, commands: [{ type: 'focus', target, trigger: null, input: 'keyboard' }], request: null };
+	return { state, commands: [{ type: 'focus', target, trigger: null, gesture: KEYBOARD }], request: null };
 }
 
 type Guard = Extract<BrnPopoverEvent, { type: 'focus-guard' }>['guard'];
@@ -116,7 +119,7 @@ function popupGuard(
 			switch (guard) {
 				case 'before-popup': {
 					const trigger = ownerTrigger(state.owner);
-					return { state, commands: [{ type: 'focus', target: 'trigger', trigger, input: 'keyboard' }], request: null };
+					return { state, commands: [{ type: 'focus', target: 'trigger', trigger, gesture: KEYBOARD }], request: null };
 				}
 				case 'after-popup': {
 					return requestClose(state, 'focus-out', 'after-trigger', context);

@@ -149,7 +149,12 @@ describe('BrnPopover model', () => {
 		it('with keepMounted, a close press returns focus to the trigger and hides the view [root-23]', () => {
 			const ctx = context({ keepMounted: true });
 			const { steps } = run([press(), { type: 'close-press' }, { type: 'exit-finished' }], ctx);
-			expect(steps[1].commands).toContainEqual({ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' });
+			expect(steps[1].commands).toContainEqual({
+				type: 'focus',
+				target: 'trigger',
+				trigger: T1,
+				gesture: { kind: 'press', input: 'mouse' },
+			});
 			expect(steps[2].commands).toContainEqual({ type: 'hide-view' });
 		});
 
@@ -168,7 +173,12 @@ describe('BrnPopover model', () => {
 		it('tabbing out after the popup closes it and focuses the element after the trigger [root-27, root-32, root-35]', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'focus-guard', guard: 'after-popup' }, context());
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
-			expect(step.commands).toContainEqual({ type: 'focus', target: 'after-trigger', trigger: T1, input: 'mouse' });
+			expect(step.commands).toContainEqual({
+				type: 'focus',
+				target: 'after-trigger',
+				trigger: T1,
+				gesture: { kind: 'press', input: 'mouse' },
+			});
 		});
 
 		it('Shift+Tab from the popup focuses the trigger and keeps it open; Tab goes back in [root-30, root-33, root-36]', () => {
@@ -178,19 +188,29 @@ describe('BrnPopover model', () => {
 				{ type: 'focus-guard', guard: 'after-trigger' },
 			]);
 			expect(state.kind).toBe('open');
-			expect(steps[1].commands).toContainEqual({ type: 'focus', target: 'trigger', trigger: T1, input: 'keyboard' });
+			expect(steps[1].commands).toContainEqual({
+				type: 'focus',
+				target: 'trigger',
+				trigger: T1,
+				gesture: { kind: 'press', input: 'keyboard' },
+			});
 			expect(steps[2].commands).toContainEqual({
 				type: 'focus',
 				target: 'popup-initial',
 				trigger: null,
-				input: 'keyboard',
+				gesture: { kind: 'press', input: 'keyboard' },
 			});
 		});
 
 		it('Shift+Tab from the trigger closes it and focuses the element before the trigger [root-31, root-34]', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'focus-guard', guard: 'before-trigger' }, context());
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
-			expect(step.commands).toContainEqual({ type: 'focus', target: 'before-trigger', trigger: T1, input: 'mouse' });
+			expect(step.commands).toContainEqual({
+				type: 'focus',
+				target: 'before-trigger',
+				trigger: T1,
+				gesture: { kind: 'press', input: 'mouse' },
+			});
 		});
 
 		it('focus leaving a non-modal popup closes it without moving focus [root-41]', () => {
@@ -305,7 +325,7 @@ describe('BrnPopover model', () => {
 				type: 'focus',
 				target: 'before-open',
 				trigger: null,
-				input: null,
+				gesture: null,
 			});
 		});
 
@@ -360,7 +380,7 @@ describe('BrnPopover model', () => {
 				type: 'focus',
 				target: 'before-open',
 				trigger: T1,
-				input: null,
+				gesture: null,
 			});
 		});
 	});
@@ -384,7 +404,7 @@ describe('BrnPopover model', () => {
 				type: 'focus',
 				target: 'before-open',
 				trigger: T2,
-				input: null,
+				gesture: null,
 			});
 		});
 

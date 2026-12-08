@@ -12,6 +12,7 @@ import type {
 import {
 	anchorTrigger,
 	brnAsked,
+	brnPressGesture,
 	brnPressOf,
 	brnPressOwner,
 	ownerTrigger,
@@ -43,7 +44,7 @@ function pressWhileLeaving(
 				commands: [
 					{ type: 'cancel-timer', timer: 'hover-close' },
 					{ type: 'cancel-timer', timer: 'patient-click' },
-					...pinCommands(state.modality, owner, input),
+					...pinCommands(state.modality, owner, brnPressGesture(input)),
 				],
 				request: null,
 			};
@@ -96,7 +97,7 @@ function pressWhileOpen(
 		case 'hovering': {
 			return {
 				state: next,
-				commands: [reposition, ...pinCommands(state.modality, owner, input)],
+				commands: [reposition, ...pinCommands(state.modality, owner, brnPressGesture(input))],
 				...brnAsked(request),
 			};
 		}

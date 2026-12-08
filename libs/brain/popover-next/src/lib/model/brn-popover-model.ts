@@ -187,7 +187,7 @@ export type BrnPopoverCommand =
 	| { type: 'hide-view' }
 	| { type: 'unmount-view' }
 	| { type: 'remount-view' }
-	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; input: BrnPopoverInput | null }
+	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; gesture: BrnTriggerGesture | null }
 	| { type: 'focus-final'; reason: BrnPopoverReason; trigger: BrnTriggerId | null }
 	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
 	| { type: 'unlock-scroll' }

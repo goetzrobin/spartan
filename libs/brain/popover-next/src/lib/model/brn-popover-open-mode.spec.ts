@@ -319,20 +319,33 @@ describe('BrnPopover model, focus in each open mode', () => {
 	it('a hover open with a focus trap wraps Tab at the popup edges though the page is not inert', () => {
 		const { steps } = run(trapping, [enter(), openTimer(), guard('before-popup'), guard('after-popup')]);
 		expect(types(steps[1])).not.toContain('make-outside-inert');
-		expect(steps[2]?.commands).toEqual([{ type: 'focus', target: 'popup-last', trigger: null, input: 'keyboard' }]);
-		expect(steps[3]?.commands).toEqual([{ type: 'focus', target: 'popup-first', trigger: null, input: 'keyboard' }]);
+		expect(steps[2]?.commands).toEqual([
+			{ type: 'focus', target: 'popup-last', trigger: null, gesture: { kind: 'press', input: 'keyboard' } },
+		]);
+		expect(steps[3]?.commands).toEqual([
+			{ type: 'focus', target: 'popup-first', trigger: null, gesture: { kind: 'press', input: 'keyboard' } },
+		]);
 	});
 
 	it('a hover open without a trap returns focus to the trigger before the popup and closes after it', () => {
 		const { state, steps } = run(plain, [enter(), openTimer(), guard('before-popup'), guard('after-popup')]);
-		expect(steps[2]?.commands).toEqual([{ type: 'focus', target: 'trigger', trigger: T1, input: 'keyboard' }]);
+		expect(steps[2]?.commands).toEqual([
+			{ type: 'focus', target: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'keyboard' } },
+		]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
-		expect(steps[3]?.commands[1]).toEqual({ type: 'focus', target: 'after-trigger', trigger: T1, input: 'hover' });
+		expect(steps[3]?.commands[1]).toEqual({
+			type: 'focus',
+			target: 'after-trigger',
+			trigger: T1,
+			gesture: { kind: 'hover', via: 'hover', warm: false },
+		});
 	});
 
 	it('a pinned popover moves focus into the popup after the trigger and closes before it', () => {
 		const { steps } = run(dialog, [press(), guard('after-trigger'), guard('before-trigger')]);
-		expect(steps[1]?.commands).toEqual([{ type: 'focus', target: 'popup-initial', trigger: null, input: 'keyboard' }]);
+		expect(steps[1]?.commands).toEqual([
+			{ type: 'focus', target: 'popup-initial', trigger: null, gesture: { kind: 'press', input: 'keyboard' } },
+		]);
 		expect(steps[2]?.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
 		expect(types(steps[2])).toEqual(['leave-tree', 'unlock-scroll', 'hide-backdrop', 'restore-outside', 'focus']);
 	});
@@ -357,7 +370,9 @@ describe('BrnPopover model, close parts that come and go while open', () => {
 	it('a hover open runs nothing, and traps focus by the parts it has when it is pinned', () => {
 		const { steps } = run(blocking, [enter(), openTimer(), [closeParts, dialog], [guard('before-popup'), dialog]]);
 		expect(steps[2]?.commands).toEqual([]);
-		expect(steps[3]?.commands).toEqual([{ type: 'focus', target: 'popup-last', trigger: null, input: 'keyboard' }]);
+		expect(steps[3]?.commands).toEqual([
+			{ type: 'focus', target: 'popup-last', trigger: null, gesture: { kind: 'press', input: 'keyboard' } },
+		]);
 		const pinned = nextBrnPopoverState(steps[3]?.state ?? { kind: 'destroyed' }, popupPress, dialog);
 		expect(types(pinned)).toContain('make-outside-inert');
 	});
@@ -374,7 +389,9 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 	it('a modal popover stays modal: focus out is ignored and the close unblocks the page it blocked', () => {
 		const { steps } = run(dialog, [press(), [focusOut, plain], [guard('after-popup'), plain], [escape, plain]]);
 		expect(steps[1]?.state).toBe(steps[0]?.state);
-		expect(steps[2]?.commands).toEqual([{ type: 'focus', target: 'popup-first', trigger: null, input: 'keyboard' }]);
+		expect(steps[2]?.commands).toEqual([
+			{ type: 'focus', target: 'popup-first', trigger: null, gesture: { kind: 'press', input: 'keyboard' } },
+		]);
 		expect(steps[3]?.state).toMatchObject({ kind: 'closing', reason: 'escape-key' });
 		expect(types(steps[3])).toEqual(['leave-tree', 'unlock-scroll', 'hide-backdrop', 'restore-outside', 'focus']);
 	});
@@ -412,7 +429,9 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 		);
 		const free = run(plain, [enter(), openTimer(), [press(), dialog], [guard('before-popup'), dialog]]);
 		expect(types(free.steps[2])).toEqual(['cancel-timer', 'cancel-timer', 'cancel-timer', 'cancel-timer']);
-		expect(free.steps[3]?.commands).toEqual([{ type: 'focus', target: 'trigger', trigger: T1, input: 'keyboard' }]);
+		expect(free.steps[3]?.commands).toEqual([
+			{ type: 'focus', target: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'keyboard' } },
+		]);
 	});
 
 	it('the new setting applies at the next open, also when it reopens while closing', () => {
