@@ -86,6 +86,9 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	protected readonly _resizing = computed(() => brnDragging(this._group.state()));
 
 	constructor() {
+		inject(DestroyRef).onDestroy(() => {
+			this._group.send({ type: 'panel-removed', panel: this });
+		});
 		this._group.send({ type: 'panel-announced', panel: this });
 		afterNextRender(() => {
 			this._group.send({
@@ -95,9 +98,6 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 				metrics: brnPanelMetricsOf(this._document, this.element),
 				offsets: this._group.offsetsWith(this),
 			});
-		});
-		inject(DestroyRef).onDestroy(() => {
-			this._group.send({ type: 'panel-removed', panel: this });
 		});
 	}
 
