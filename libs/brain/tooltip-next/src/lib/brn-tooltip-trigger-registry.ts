@@ -4,7 +4,7 @@ export interface BrnTooltipTriggerRef {
 	readonly text: Signal<string | undefined>;
 	readonly isDisabled: Signal<boolean>;
 	readonly keepsFocus: Signal<boolean>;
-	enabled(): void;
+	tooltipEnabled(): void;
 	tooltipClosed(): void;
 }
 

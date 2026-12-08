@@ -133,7 +133,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 			this.closeNow('disabled');
 			return;
 		}
-		for (const trigger of this._triggerRefs()) trigger.enabled();
+		for (const trigger of this._triggerRefs()) trigger.tooltipEnabled();
 	}
 
 	public closeForSibling(reason: 'sibling-opened'): void {

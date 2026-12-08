@@ -75,6 +75,10 @@ export class BrnPopoverHandle<Payload = unknown> {
 		};
 	}
 
+	public unregisterTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): void {
+		this._unregister(id, trigger);
+	}
+
 	public renameTrigger(from: BrnTriggerId, to: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): () => void {
 		if (from === to)
 			return () => {

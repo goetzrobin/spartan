@@ -20,10 +20,18 @@ import {
 type Target = 'button' | 'gone';
 type Pointer = 'move';
 
-const plain: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: false, textContent: false };
-const disabled: BrnTooltipTriggerContext = { disabled: true, showOnOverflow: false, textContent: false };
-const onOverflow: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: true, textContent: false };
-const fromText: BrnTooltipTriggerContext = { disabled: false, showOnOverflow: false, textContent: true };
+const plain: BrnTooltipTriggerContext = {
+	disabled: false,
+	showOnOverflow: false,
+	textContent: false,
+	active: true,
+	openedByHover: true,
+};
+const disabled: BrnTooltipTriggerContext = { ...plain, disabled: true };
+const onOverflow: BrnTooltipTriggerContext = { ...plain, showOnOverflow: true };
+const fromText: BrnTooltipTriggerContext = { ...plain, textContent: true };
+const inactive: BrnTooltipTriggerContext = { ...plain, active: false };
+const openedOtherwise: BrnTooltipTriggerContext = { ...plain, openedByHover: false };
 
 type EventType = BrnTooltipTriggerEvent<Target, Pointer>['type'];
 type Column =
@@ -44,11 +52,13 @@ const sent: { readonly [C in Column]: BrnTooltipTriggerEvent<Target, Pointer> } 
 	'pointer-over/uncovered': { type: 'pointer-over', covered: false },
 	'pointer-entered': { type: 'pointer-entered' },
 	'pointer-left': { type: 'pointer-left', pointer: 'move' },
+	'pointer-moved': { type: 'pointer-moved', pointer: 'move' },
 	'focused/visible': { type: 'focused', visible: true, handedBack: false },
 	'focused/handed-back': { type: 'focused', visible: true, handedBack: true },
 	blurred: { type: 'blurred', to: 'button', stillActive: false },
 	'blurred/still-active': { type: 'blurred', to: null, stillActive: true },
-	enabled: { type: 'enabled' },
+	'trigger-enabled': { type: 'trigger-enabled' },
+	'tooltip-enabled': { type: 'tooltip-enabled' },
 	'tooltip-closed': { type: 'tooltip-closed' },
 	'show-requested': { type: 'show-requested' },
 	'text-read/some': { type: 'text-read', text: '  Save  ', via: 'hover' },
@@ -77,15 +87,17 @@ const pointers: { readonly [K in PointerKind]: BrnTooltipTriggerPointer } = {
 
 const pointerTable: { readonly [K in PointerKind]: { readonly [C in Column]: readonly string[] } } = {
 	away: {
-		'pointer-over/covered': ['arriving-covered|blurred|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/covered': ['arriving-covered|blurred|unmeasured|unread', 'cancel-pending', 'withdraw-hover'],
 		'pointer-over/uncovered': ['away|blurred|unmeasured|unread'],
 		'pointer-entered': ['over|blurred|unmeasured|unread', 'show:hover'],
 		'pointer-left': ['away|blurred|unmeasured|unread', 'leave'],
+		'pointer-moved': ['away|blurred|unmeasured|unread', 'hover-move'],
 		'focused/visible': ['away|focused|unmeasured|unread', 'show:focus'],
 		'focused/handed-back': ['away|focused|unmeasured|unread'],
 		blurred: ['away|blurred|unmeasured|unread', 'end-focus'],
 		'blurred/still-active': ['away|window-blurred|unmeasured|unread', 'end-focus'],
-		enabled: ['away|blurred|unmeasured|unread'],
+		'trigger-enabled': ['away|blurred|unmeasured|unread'],
+		'tooltip-enabled': ['away|blurred|unmeasured|unread'],
 		'tooltip-closed': ['away|blurred|unmeasured|unread'],
 		'show-requested': ['away|blurred|unmeasured|unread', 'show:program'],
 		'text-read/some': ['away|blurred|unmeasured|read', 'show:hover'],
@@ -98,11 +110,13 @@ const pointerTable: { readonly [K in PointerKind]: { readonly [C in Column]: rea
 		'pointer-over/uncovered': ['away|blurred|unmeasured|unread'],
 		'pointer-entered': ['covered|blurred|unmeasured|unread'],
 		'pointer-left': ['away|blurred|unmeasured|unread', 'leave'],
+		'pointer-moved': ['arriving-covered|blurred|unmeasured|unread'],
 		'focused/visible': ['arriving-covered|focused|unmeasured|unread', 'show:focus'],
 		'focused/handed-back': ['arriving-covered|focused|unmeasured|unread'],
 		blurred: ['arriving-covered|blurred|unmeasured|unread', 'end-focus'],
 		'blurred/still-active': ['arriving-covered|window-blurred|unmeasured|unread', 'end-focus'],
-		enabled: ['arriving-covered|blurred|unmeasured|unread'],
+		'trigger-enabled': ['arriving-covered|blurred|unmeasured|unread'],
+		'tooltip-enabled': ['arriving-covered|blurred|unmeasured|unread'],
 		'tooltip-closed': ['arriving-covered|blurred|unmeasured|unread'],
 		'show-requested': ['arriving-covered|blurred|unmeasured|unread', 'show:program'],
 		'text-read/some': ['arriving-covered|blurred|unmeasured|read', 'show:hover'],
@@ -111,15 +125,17 @@ const pointerTable: { readonly [K in PointerKind]: { readonly [C in Column]: rea
 		'overflow-measured/fits': ['arriving-covered|blurred|measured|unread'],
 	},
 	over: {
-		'pointer-over/covered': ['covered|blurred|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/covered': ['covered|blurred|unmeasured|unread', 'cancel-pending', 'withdraw-hover'],
 		'pointer-over/uncovered': ['over|blurred|unmeasured|unread'],
 		'pointer-entered': ['over|blurred|unmeasured|unread', 'show:hover'],
 		'pointer-left': ['away|blurred|unmeasured|unread', 'leave'],
+		'pointer-moved': ['over|blurred|unmeasured|unread', 'hover-move'],
 		'focused/visible': ['over|focused|unmeasured|unread', 'show:focus'],
 		'focused/handed-back': ['over|focused|unmeasured|unread'],
 		blurred: ['over|blurred|unmeasured|unread', 'end-focus'],
 		'blurred/still-active': ['over|window-blurred|unmeasured|unread', 'end-focus'],
-		enabled: ['over|blurred|unmeasured|unread', 'show:hover'],
+		'trigger-enabled': ['over|blurred|unmeasured|unread', 'show:hover'],
+		'tooltip-enabled': ['over|blurred|unmeasured|unread', 'show:hover'],
 		'tooltip-closed': ['over|blurred|unmeasured|unread'],
 		'show-requested': ['over|blurred|unmeasured|unread', 'show:program'],
 		'text-read/some': ['over|blurred|unmeasured|read', 'show:hover'],
@@ -132,11 +148,13 @@ const pointerTable: { readonly [K in PointerKind]: { readonly [C in Column]: rea
 		'pointer-over/uncovered': ['over|blurred|unmeasured|unread', 'show:hover'],
 		'pointer-entered': ['covered|blurred|unmeasured|unread'],
 		'pointer-left': ['away|blurred|unmeasured|unread', 'leave'],
+		'pointer-moved': ['covered|blurred|unmeasured|unread'],
 		'focused/visible': ['covered|focused|unmeasured|unread', 'show:focus'],
 		'focused/handed-back': ['covered|focused|unmeasured|unread'],
 		blurred: ['covered|blurred|unmeasured|unread', 'end-focus'],
 		'blurred/still-active': ['covered|window-blurred|unmeasured|unread', 'end-focus'],
-		enabled: ['covered|blurred|unmeasured|unread'],
+		'trigger-enabled': ['covered|blurred|unmeasured|unread'],
+		'tooltip-enabled': ['covered|blurred|unmeasured|unread'],
 		'tooltip-closed': ['covered|blurred|unmeasured|unread'],
 		'show-requested': ['covered|blurred|unmeasured|unread', 'show:program'],
 		'text-read/some': ['covered|blurred|unmeasured|read', 'show:hover'],
@@ -156,15 +174,17 @@ const focuses: { readonly [K in FocusKind]: BrnTooltipTriggerFocus<Target> } = {
 
 const focusTable: { readonly [K in FocusKind]: { readonly [C in Column]: readonly string[] } } = {
 	blurred: {
-		'pointer-over/covered': ['arriving-covered|blurred|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/covered': ['arriving-covered|blurred|unmeasured|unread', 'cancel-pending', 'withdraw-hover'],
 		'pointer-over/uncovered': ['away|blurred|unmeasured|unread'],
 		'pointer-entered': ['over|blurred|unmeasured|unread', 'show:hover'],
 		'pointer-left': ['away|blurred|unmeasured|unread', 'leave'],
+		'pointer-moved': ['away|blurred|unmeasured|unread', 'hover-move'],
 		'focused/visible': ['away|focused|unmeasured|unread', 'show:focus'],
 		'focused/handed-back': ['away|focused|unmeasured|unread'],
 		blurred: ['away|blurred|unmeasured|unread', 'end-focus'],
 		'blurred/still-active': ['away|window-blurred|unmeasured|unread', 'end-focus'],
-		enabled: ['away|blurred|unmeasured|unread'],
+		'trigger-enabled': ['away|blurred|unmeasured|unread'],
+		'tooltip-enabled': ['away|blurred|unmeasured|unread'],
 		'tooltip-closed': ['away|blurred|unmeasured|unread'],
 		'show-requested': ['away|blurred|unmeasured|unread', 'show:program'],
 		'text-read/some': ['away|blurred|unmeasured|read', 'show:hover'],
@@ -173,15 +193,17 @@ const focusTable: { readonly [K in FocusKind]: { readonly [C in Column]: readonl
 		'overflow-measured/fits': ['away|blurred|measured|unread'],
 	},
 	'window-blurred': {
-		'pointer-over/covered': ['arriving-covered|window-blurred|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/covered': ['arriving-covered|window-blurred|unmeasured|unread', 'cancel-pending', 'withdraw-hover'],
 		'pointer-over/uncovered': ['away|window-blurred|unmeasured|unread'],
 		'pointer-entered': ['over|window-blurred|unmeasured|unread', 'show:hover'],
 		'pointer-left': ['away|window-blurred|unmeasured|unread', 'leave'],
+		'pointer-moved': ['away|window-blurred|unmeasured|unread', 'hover-move'],
 		'focused/visible': ['away|focused|unmeasured|unread'],
 		'focused/handed-back': ['away|focused|unmeasured|unread'],
 		blurred: ['away|blurred|unmeasured|unread', 'end-focus'],
 		'blurred/still-active': ['away|window-blurred|unmeasured|unread', 'end-focus'],
-		enabled: ['away|window-blurred|unmeasured|unread'],
+		'trigger-enabled': ['away|window-blurred|unmeasured|unread'],
+		'tooltip-enabled': ['away|window-blurred|unmeasured|unread'],
 		'tooltip-closed': ['away|window-blurred|unmeasured|unread'],
 		'show-requested': ['away|window-blurred|unmeasured|unread', 'show:program'],
 		'text-read/some': ['away|window-blurred|unmeasured|read', 'show:hover'],
@@ -190,15 +212,17 @@ const focusTable: { readonly [K in FocusKind]: { readonly [C in Column]: readonl
 		'overflow-measured/fits': ['away|window-blurred|measured|unread'],
 	},
 	focused: {
-		'pointer-over/covered': ['arriving-covered|focused|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/covered': ['arriving-covered|focused|unmeasured|unread', 'cancel-pending', 'withdraw-hover'],
 		'pointer-over/uncovered': ['away|focused|unmeasured|unread'],
 		'pointer-entered': ['over|focused|unmeasured|unread', 'show:hover'],
-		'pointer-left': ['away|focused|unmeasured|unread', 'leave'],
+		'pointer-left': ['away|focused|unmeasured|unread'],
+		'pointer-moved': ['away|focused|unmeasured|unread', 'hover-move'],
 		'focused/visible': ['away|focused|unmeasured|unread', 'show:focus'],
 		'focused/handed-back': ['away|focused|unmeasured|unread'],
 		blurred: ['away|blurred|unmeasured|unread', 'end-focus'],
 		'blurred/still-active': ['away|window-blurred|unmeasured|unread', 'end-focus'],
-		enabled: ['away|focused|unmeasured|unread', 'show:focus'],
+		'trigger-enabled': ['away|focused|unmeasured|unread', 'show:focus'],
+		'tooltip-enabled': ['away|focused|unmeasured|unread', 'show:focus'],
 		'tooltip-closed': ['away|focused|unmeasured|unread'],
 		'show-requested': ['away|focused|unmeasured|unread', 'show:program'],
 		'text-read/some': ['away|focused|unmeasured|read', 'show:hover'],
@@ -207,15 +231,17 @@ const focusTable: { readonly [K in FocusKind]: { readonly [C in Column]: readonl
 		'overflow-measured/fits': ['away|focused|measured|unread'],
 	},
 	'focused/hidden': {
-		'pointer-over/covered': ['arriving-covered|focused|unmeasured|unread', 'withdraw-hover'],
+		'pointer-over/covered': ['arriving-covered|focused|unmeasured|unread', 'cancel-pending', 'withdraw-hover'],
 		'pointer-over/uncovered': ['away|focused|unmeasured|unread'],
 		'pointer-entered': ['over|focused|unmeasured|unread', 'show:hover'],
 		'pointer-left': ['away|focused|unmeasured|unread', 'leave'],
+		'pointer-moved': ['away|focused|unmeasured|unread', 'hover-move'],
 		'focused/visible': ['away|focused|unmeasured|unread', 'show:focus'],
 		'focused/handed-back': ['away|focused|unmeasured|unread'],
 		blurred: ['away|blurred|unmeasured|unread', 'end-focus'],
 		'blurred/still-active': ['away|window-blurred|unmeasured|unread', 'end-focus'],
-		enabled: ['away|focused|unmeasured|unread'],
+		'trigger-enabled': ['away|focused|unmeasured|unread'],
+		'tooltip-enabled': ['away|focused|unmeasured|unread'],
 		'tooltip-closed': ['away|focused|unmeasured|unread'],
 		'show-requested': ['away|focused|unmeasured|unread', 'show:program'],
 		'text-read/some': ['away|focused|unmeasured|read', 'show:hover'],
@@ -234,15 +260,17 @@ const overflows: { readonly [K in OverflowKind]: BrnTooltipTriggerOverflow } = {
 const overflowTable: { readonly [K in OverflowKind]: { readonly [C in Column]: readonly string[] } } = {
 	unmeasured: focusTable.blurred,
 	measured: {
-		'pointer-over/covered': ['arriving-covered|blurred|measured|unread', 'withdraw-hover'],
+		'pointer-over/covered': ['arriving-covered|blurred|measured|unread', 'cancel-pending', 'withdraw-hover'],
 		'pointer-over/uncovered': ['away|blurred|measured|unread'],
 		'pointer-entered': ['over|blurred|measured|unread', 'show:hover'],
 		'pointer-left': ['away|blurred|measured|unread', 'leave'],
+		'pointer-moved': ['away|blurred|measured|unread', 'hover-move'],
 		'focused/visible': ['away|focused|measured|unread', 'show:focus'],
 		'focused/handed-back': ['away|focused|measured|unread'],
 		blurred: ['away|blurred|measured|unread', 'end-focus'],
 		'blurred/still-active': ['away|window-blurred|measured|unread', 'end-focus'],
-		enabled: ['away|blurred|measured|unread'],
+		'trigger-enabled': ['away|blurred|measured|unread'],
+		'tooltip-enabled': ['away|blurred|measured|unread'],
 		'tooltip-closed': ['away|blurred|measured|unread'],
 		'show-requested': ['away|blurred|measured|unread', 'show:program'],
 		'text-read/some': ['away|blurred|measured|read', 'show:hover'],
@@ -275,15 +303,17 @@ const overAndFocused: BrnTooltipTriggerState<Target> = {
 };
 
 const overAndFocusedRow: { readonly [C in Column]: readonly string[] } = {
-	'pointer-over/covered': ['covered|focused|unmeasured|unread', 'withdraw-hover'],
+	'pointer-over/covered': ['covered|focused|unmeasured|unread', 'cancel-pending', 'withdraw-hover'],
 	'pointer-over/uncovered': ['over|focused|unmeasured|unread'],
 	'pointer-entered': ['over|focused|unmeasured|unread', 'show:hover'],
-	'pointer-left': ['away|focused|unmeasured|unread', 'leave'],
+	'pointer-left': ['away|focused|unmeasured|unread'],
+	'pointer-moved': ['over|focused|unmeasured|unread', 'hover-move'],
 	'focused/visible': ['over|focused|unmeasured|unread', 'show:focus'],
 	'focused/handed-back': ['over|focused|unmeasured|unread'],
 	blurred: ['over|blurred|unmeasured|unread', 'end-focus'],
 	'blurred/still-active': ['over|window-blurred|unmeasured|unread', 'end-focus'],
-	enabled: ['over|focused|unmeasured|unread', 'show:focus'],
+	'trigger-enabled': ['over|focused|unmeasured|unread', 'show:focus'],
+	'tooltip-enabled': ['over|focused|unmeasured|unread', 'show:focus'],
 	'tooltip-closed': ['over|focused|unmeasured|unread'],
 	'show-requested': ['over|focused|unmeasured|unread', 'show:program'],
 	'text-read/some': ['over|focused|unmeasured|read', 'show:hover'],
@@ -302,7 +332,9 @@ describe('tooltip trigger transition tables', () => {
 				'pointer-left',
 				'focused',
 				'blurred',
-				'enabled',
+				'pointer-moved',
+				'trigger-enabled',
+				'tooltip-enabled',
 				'tooltip-closed',
 				'show-requested',
 				'text-read',
@@ -360,7 +392,8 @@ describe('tooltip trigger', () => {
 		const over = { ...idle, pointer: pointers.over, focus: focuses.focused };
 		expect(nextBrnTooltipTriggerState(idle, sent['pointer-entered'], disabled).commands).toEqual([]);
 		expect(nextBrnTooltipTriggerState(idle, sent['focused/visible'], disabled).commands).toEqual([]);
-		expect(nextBrnTooltipTriggerState(over, sent.enabled, disabled).commands).toEqual([]);
+		expect(nextBrnTooltipTriggerState(over, sent['trigger-enabled'], disabled).commands).toEqual([]);
+		expect(nextBrnTooltipTriggerState(over, sent['tooltip-enabled'], disabled).commands).toEqual([]);
 		expect(nextBrnTooltipTriggerState(idle, sent['pointer-left'], disabled).commands).toEqual([]);
 		expect(nextBrnTooltipTriggerState(idle, sent.blurred, disabled).commands).toEqual([]);
 		expect(nextBrnTooltipTriggerState(idle, sent['show-requested'], disabled).commands).toEqual([
@@ -415,9 +448,54 @@ describe('tooltip trigger', () => {
 		expect(blank.commands).toEqual([]);
 		expect(brnTooltipTriggerText(blank.state)).toBeUndefined();
 		expect(brnTooltipTriggerText(idle)).toBeUndefined();
-		const both = { disabled: false, showOnOverflow: true, textContent: true };
+		const both = { ...plain, showOnOverflow: true, textContent: true };
 		expect(nextBrnTooltipTriggerState(idle, sent['text-read/some'], both).commands).toEqual([
 			{ type: 'measure-overflow', via: 'hover' },
 		]);
+	});
+});
+
+describe('tooltip trigger commands that depend on the tooltip', () => {
+	const covered = sent['pointer-over/covered'];
+	const shown: BrnTooltipTriggerState<Target> = { ...idle, pointer: pointers.over, focus: focuses.focused };
+
+	it('withdraws the hover only from an active tooltip that a hover opened', () => {
+		const over = { ...idle, pointer: pointers.over };
+		const types = (context: BrnTooltipTriggerContext) =>
+			nextBrnTooltipTriggerState(over, covered, context).commands.map((command) => command.type);
+		expect(types(plain)).toEqual(['cancel-pending', 'withdraw-hover']);
+		expect(types(inactive)).toEqual(['cancel-pending']);
+		expect(types(openedOtherwise)).toEqual(['cancel-pending']);
+	});
+
+	it('leaves on pointer leave unless this trigger keeps the active tooltip open by focus', () => {
+		expect(nextBrnTooltipTriggerState(shown, sent['pointer-left'], plain).commands).toEqual([]);
+		expect(nextBrnTooltipTriggerState(shown, sent['pointer-left'], inactive).commands).toEqual([
+			{ type: 'leave', pointer: 'move' },
+		]);
+	});
+
+	it('ends a focus only for the active tooltip', () => {
+		expect(nextBrnTooltipTriggerState(shown, sent.blurred, plain).commands).toEqual([
+			{ type: 'end-focus', to: 'button' },
+		]);
+		expect(nextBrnTooltipTriggerState(shown, sent.blurred, inactive).commands).toEqual([]);
+	});
+
+	it('moves the hover with the pointer unless the trigger is covered or disabled', () => {
+		const over = { ...idle, pointer: pointers.over };
+		expect(nextBrnTooltipTriggerState(over, sent['pointer-moved'], plain).commands).toEqual([
+			{ type: 'hover-move', pointer: 'move' },
+		]);
+		expect(nextBrnTooltipTriggerState(over, sent['pointer-moved'], disabled).commands).toEqual([]);
+		const hidden = { ...idle, pointer: pointers.covered };
+		expect(nextBrnTooltipTriggerState(hidden, sent['pointer-moved'], plain).commands).toEqual([]);
+	});
+
+	it('tries to show again when the trigger or its tooltip is enabled again', () => {
+		const over = { ...idle, pointer: pointers.over };
+		for (const column of ['trigger-enabled', 'tooltip-enabled'] as const) {
+			expect(nextBrnTooltipTriggerState(over, sent[column], plain).commands).toEqual([{ type: 'show', via: 'hover' }]);
+		}
 	});
 });

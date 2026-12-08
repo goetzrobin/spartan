@@ -1,3 +1,5 @@
+import { brnTooltipTriggerCovered, brnTooltipTriggerKeepsFocus } from './brn-tooltip-trigger-derived';
+
 export type BrnTooltipShowVia = 'hover' | 'focus' | 'program';
 
 export type BrnTooltipTriggerPointer =
@@ -21,9 +23,11 @@ export type BrnTooltipTriggerEvent<Target, Pointer> =
 	| { type: 'pointer-over'; covered: boolean }
 	| { type: 'pointer-entered' }
 	| { type: 'pointer-left'; pointer: Pointer }
+	| { type: 'pointer-moved'; pointer: Pointer }
 	| { type: 'focused'; visible: boolean; handedBack: boolean }
 	| { type: 'blurred'; to: Target | null; stillActive: boolean }
-	| { type: 'enabled' }
+	| { type: 'trigger-enabled' }
+	| { type: 'tooltip-enabled' }
 	| { type: 'tooltip-closed' }
 	| { type: 'show-requested' }
 	| { type: 'text-read'; text: string; via: BrnTooltipShowVia }
@@ -33,14 +37,18 @@ export type BrnTooltipTriggerCommand<Target, Pointer> =
 	| { type: 'show'; via: BrnTooltipShowVia }
 	| { type: 'read-text'; via: BrnTooltipShowVia }
 	| { type: 'measure-overflow'; via: BrnTooltipShowVia }
+	| { type: 'cancel-pending' }
 	| { type: 'withdraw-hover' }
 	| { type: 'leave'; pointer: Pointer }
-	| { type: 'end-focus'; to: Target | null };
+	| { type: 'end-focus'; to: Target | null }
+	| { type: 'hover-move'; pointer: Pointer };
 
 export interface BrnTooltipTriggerContext {
 	readonly disabled: boolean;
 	readonly showOnOverflow: boolean;
 	readonly textContent: boolean;
+	readonly active: boolean;
+	readonly openedByHover: boolean;
 }
 
 export interface BrnTooltipTriggerStep<Target, Pointer> {
@@ -81,6 +89,11 @@ function step<Target, Pointer>(
 	return { state, commands };
 }
 
+function withdraw<Target, Pointer>(context: BrnTooltipTriggerContext): BrnTooltipTriggerCommand<Target, Pointer>[] {
+	if (context.active && context.openedByHover) return [{ type: 'cancel-pending' }, { type: 'withdraw-hover' }];
+	return [{ type: 'cancel-pending' }];
+}
+
 function pointerOver<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
 	covered: boolean,
@@ -89,15 +102,13 @@ function pointerOver<Target, Pointer>(
 	const pointer = state.pointer;
 	switch (pointer.kind) {
 		case 'away': {
-			return covered
-				? step({ ...state, pointer: { kind: 'arriving-covered' } }, [{ type: 'withdraw-hover' }])
-				: step(state, []);
+			return covered ? step({ ...state, pointer: { kind: 'arriving-covered' } }, withdraw(context)) : step(state, []);
 		}
 		case 'arriving-covered': {
 			return covered ? step(state, []) : step({ ...state, pointer: { kind: 'away' } }, []);
 		}
 		case 'over': {
-			return covered ? step({ ...state, pointer: { kind: 'covered' } }, [{ type: 'withdraw-hover' }]) : step(state, []);
+			return covered ? step({ ...state, pointer: { kind: 'covered' } }, withdraw(context)) : step(state, []);
 		}
 		case 'covered': {
 			return covered ? step(state, []) : step({ ...state, pointer: { kind: 'over' } }, attempt('hover', context));
@@ -127,12 +138,13 @@ function pointerLeft<Target, Pointer>(
 	context: BrnTooltipTriggerContext,
 ): BrnTooltipTriggerStep<Target, Pointer> {
 	const left = { ...state, pointer: { kind: 'away' } } as const;
+	const kept = context.active && brnTooltipTriggerKeepsFocus(state);
 	switch (state.pointer.kind) {
 		case 'away':
 		case 'arriving-covered':
 		case 'over':
 		case 'covered': {
-			return step(left, context.disabled ? [] : [{ type: 'leave', pointer }]);
+			return step(left, context.disabled || kept ? [] : [{ type: 'leave', pointer }]);
 		}
 	}
 }
@@ -162,9 +174,8 @@ function blurred<Target, Pointer>(
 	const focus: BrnTooltipTriggerFocus<Target> = event.stillActive
 		? { kind: 'window-blurred' }
 		: { kind: 'blurred', to: event.to };
-	const commands: BrnTooltipTriggerCommand<Target, Pointer>[] = context.disabled
-		? []
-		: [{ type: 'end-focus', to: event.to }];
+	const commands: BrnTooltipTriggerCommand<Target, Pointer>[] =
+		context.disabled || !context.active ? [] : [{ type: 'end-focus', to: event.to }];
 	switch (state.focus.kind) {
 		case 'blurred':
 		case 'window-blurred':
@@ -189,6 +200,15 @@ function enabled<Target, Pointer>(
 			return step(state, []);
 		}
 	}
+}
+
+function pointerMoved<Target, Pointer>(
+	state: BrnTooltipTriggerState<Target>,
+	pointer: Pointer,
+	context: BrnTooltipTriggerContext,
+): BrnTooltipTriggerStep<Target, Pointer> {
+	if (context.disabled || brnTooltipTriggerCovered(state)) return step(state, []);
+	return step(state, [{ type: 'hover-move', pointer }]);
 }
 
 function tooltipClosed<Target, Pointer>(state: BrnTooltipTriggerState<Target>): BrnTooltipTriggerStep<Target, Pointer> {
@@ -246,13 +266,17 @@ export function nextBrnTooltipTriggerState<Target, Pointer>(
 		case 'pointer-left': {
 			return pointerLeft(state, event.pointer, context);
 		}
+		case 'pointer-moved': {
+			return pointerMoved(state, event.pointer, context);
+		}
 		case 'focused': {
 			return focused(state, event, context);
 		}
 		case 'blurred': {
 			return blurred(state, event, context);
 		}
-		case 'enabled': {
+		case 'trigger-enabled':
+		case 'tooltip-enabled': {
 			return enabled(state, context);
 		}
 		case 'tooltip-closed': {
