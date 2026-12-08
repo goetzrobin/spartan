@@ -51,6 +51,7 @@ export type BrnNavigationMenuEvent<P> =
 	| { readonly type: 'shown-changed'; readonly to: P | null }
 	| { readonly type: 'first-frame-painted'; readonly change: number }
 	| { readonly type: 'leave-finished'; readonly change: number }
+	| { readonly type: 'leave-interrupted'; readonly change: number }
 	| { readonly type: 'focus-entered'; readonly panel: P }
 	| { readonly type: 'focus-left'; readonly panel: P }
 	| { readonly type: 'popup-mounted'; readonly open: boolean }
@@ -156,7 +157,8 @@ export function nextBrnNavigationMenu<P>(
 		}
 		case 'menu-rendered':
 		case 'first-frame-painted':
-		case 'leave-finished': {
+		case 'leave-finished':
+		case 'leave-interrupted': {
 			return panels(state, event);
 		}
 		case 'focus-entered':

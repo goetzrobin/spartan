@@ -37,7 +37,8 @@ type Variant =
 	| 'hover-leave/focus-disabled-trigger/dismisses'
 	| 'hover-leave/focus-elsewhere/dismisses'
 	| 'dismiss/sibling-opened'
-	| 'parent-released/now';
+	| 'parent-released/now'
+	| 'payload-changed/other-trigger';
 type Column = EventType | Variant;
 type CommandType =
 	Exclude<BrnPopoverCommand['type'], 'owner-changed'> | `owner-changed/${BrnPopoverOwnerChange['kind']}`;
@@ -172,6 +173,8 @@ const columns: { readonly [Key in Column]: Sent } = {
 	'owner-gone': { event: { type: 'owner-gone', trigger: T1 }, context: {} },
 	'trigger-renamed': { event: { type: 'trigger-renamed', from: T1, to: T2 }, context: {} },
 	'trigger-recycled': { event: { type: 'trigger-recycled', trigger: T1, kept: false }, context: {} },
+	'payload-changed': { event: { type: 'payload-changed', trigger: T1 }, context: {} },
+	'payload-changed/other-trigger': { event: { type: 'payload-changed', trigger: T2 }, context: {} },
 	'program-open': { event: { type: 'program-open', trigger: T2 }, context: {} },
 	'program-close': { event: { type: 'program-close' }, context: {} },
 	'open-input': { event: { type: 'open-input', open: false }, context: {} },
@@ -252,6 +255,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closed'],
 		'trigger-renamed': ['closed'],
 		'trigger-recycled': ['closed'],
+		'payload-changed': ['closed'],
+		'payload-changed/other-trigger': ['closed'],
 		'program-open': [
 			'open/pinned/program/free/none',
 			'mount-view',
@@ -354,6 +359,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer', 'owner-changed/closing'],
 		'trigger-renamed': ['open/hovering/impatient', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/hovering/impatient', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/hovering/impatient', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/hovering/impatient'],
 		'program-open': [
 			'open/pinned/program/free/none',
 			'start-positioning',
@@ -508,6 +515,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer', 'owner-changed/closing'],
 		'trigger-renamed': ['open/hovering/patient', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/hovering/patient', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/hovering/patient', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/hovering/patient'],
 		'program-open': [
 			'open/pinned/program/free/none',
 			'start-positioning',
@@ -661,6 +670,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer', 'owner-changed/closing'],
 		'trigger-renamed': ['open/hovering/leaving/following', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/hovering/leaving/following', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/hovering/leaving/following', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/hovering/leaving/following'],
 		'program-open': [
 			'open/pinned/program/free/none',
 			'start-positioning',
@@ -814,6 +825,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'cancel-timer', 'cancel-timer', 'owner-changed/closing'],
 		'trigger-renamed': ['open/hovering/leaving/pinned-by-program', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/hovering/leaving/pinned-by-program', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/hovering/leaving/pinned-by-program', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/hovering/leaving/pinned-by-program'],
 		'program-open': [
 			'open/pinned/program/free/none',
 			'start-positioning',
@@ -921,6 +934,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/trigger-press/free/none', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/trigger-press/free/none', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/trigger-press/free/none', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/trigger-press/free/none'],
 		'program-open': ['open/pinned/program/free/none', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'focus', 'owner-changed/closing'],
@@ -970,6 +985,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'restore-outside', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/trigger-press/trapped/none', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/trigger-press/trapped/none', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/trigger-press/trapped/none', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/trigger-press/trapped/none'],
 		'program-open': ['open/pinned/program/trapped/none', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus', 'owner-changed/closing'],
@@ -1036,6 +1053,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/trigger-press/free/immediate', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/trigger-press/free/immediate', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/trigger-press/free/immediate', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/trigger-press/free/immediate'],
 		'program-open': ['open/pinned/program/free/immediate', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'focus', 'owner-changed/closing'],
@@ -1149,6 +1168,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'restore-outside', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/trigger-press/trapped/immediate', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/trigger-press/trapped/immediate', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/trigger-press/trapped/immediate', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/trigger-press/trapped/immediate'],
 		'program-open': ['open/pinned/program/trapped/immediate', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -1318,6 +1339,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'hide-backdrop', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/trigger-press/free/cover-on-touch', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/trigger-press/free/cover-on-touch', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/trigger-press/free/cover-on-touch', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/trigger-press/free/cover-on-touch'],
 		'program-open': ['open/pinned/program/free/cover-on-touch', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -1489,6 +1512,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 		'trigger-renamed': ['open/pinned/trigger-press/trapped/cover-on-touch', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/trigger-press/trapped/cover-on-touch', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/trigger-press/trapped/cover-on-touch', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/trigger-press/trapped/cover-on-touch'],
 		'program-open': ['open/pinned/program/trapped/cover-on-touch', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -1629,6 +1654,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/early-click/free/none', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/early-click/free/none', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/early-click/free/none', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/early-click/free/none'],
 		'program-open': ['open/pinned/program/free/none', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'focus', 'owner-changed/closing'],
@@ -1678,6 +1705,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'restore-outside', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/early-click/trapped/none', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/early-click/trapped/none', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/early-click/trapped/none', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/early-click/trapped/none'],
 		'program-open': ['open/pinned/program/trapped/none', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus', 'owner-changed/closing'],
@@ -1744,6 +1773,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/early-click/free/immediate', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/early-click/free/immediate', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/early-click/free/immediate', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/early-click/free/immediate'],
 		'program-open': ['open/pinned/program/free/immediate', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'focus', 'owner-changed/closing'],
@@ -1857,6 +1888,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'restore-outside', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/early-click/trapped/immediate', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/early-click/trapped/immediate', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/early-click/trapped/immediate', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/early-click/trapped/immediate'],
 		'program-open': ['open/pinned/program/trapped/immediate', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -2026,6 +2059,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'hide-backdrop', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/early-click/free/cover-on-touch', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/early-click/free/cover-on-touch', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/early-click/free/cover-on-touch', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/early-click/free/cover-on-touch'],
 		'program-open': ['open/pinned/program/free/cover-on-touch', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -2197,6 +2232,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 		'trigger-renamed': ['open/pinned/early-click/trapped/cover-on-touch', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/early-click/trapped/cover-on-touch', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/early-click/trapped/cover-on-touch', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/early-click/trapped/cover-on-touch'],
 		'program-open': ['open/pinned/program/trapped/cover-on-touch', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -2333,6 +2370,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/popup-press/free/none', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/popup-press/free/none', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/popup-press/free/none', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/popup-press/free/none'],
 		'program-open': ['open/pinned/program/free/none', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'focus', 'owner-changed/closing'],
@@ -2382,6 +2421,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'restore-outside', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/popup-press/trapped/none', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/popup-press/trapped/none', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/popup-press/trapped/none', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/popup-press/trapped/none'],
 		'program-open': ['open/pinned/program/trapped/none', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus', 'owner-changed/closing'],
@@ -2448,6 +2489,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/popup-press/free/immediate', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/popup-press/free/immediate', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/popup-press/free/immediate', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/popup-press/free/immediate'],
 		'program-open': ['open/pinned/program/free/immediate', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'focus', 'owner-changed/closing'],
@@ -2561,6 +2604,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'restore-outside', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/popup-press/trapped/immediate', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/popup-press/trapped/immediate', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/popup-press/trapped/immediate', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/popup-press/trapped/immediate'],
 		'program-open': ['open/pinned/program/trapped/immediate', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -2730,6 +2775,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'hide-backdrop', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/popup-press/free/cover-on-touch', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/popup-press/free/cover-on-touch', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/popup-press/free/cover-on-touch', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/popup-press/free/cover-on-touch'],
 		'program-open': ['open/pinned/program/free/cover-on-touch', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -2901,6 +2948,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 		'trigger-renamed': ['open/pinned/popup-press/trapped/cover-on-touch', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/popup-press/trapped/cover-on-touch', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/popup-press/trapped/cover-on-touch', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/popup-press/trapped/cover-on-touch'],
 		'program-open': ['open/pinned/program/trapped/cover-on-touch', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -3037,6 +3086,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/program/free/none', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/program/free/none', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/program/free/none', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/program/free/none'],
 		'program-open': ['open/pinned/program/free/none', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'focus', 'owner-changed/closing'],
@@ -3086,6 +3137,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'restore-outside', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/program/trapped/none', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/program/trapped/none', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/program/trapped/none', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/program/trapped/none'],
 		'program-open': ['open/pinned/program/trapped/none', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus', 'owner-changed/closing'],
@@ -3167,6 +3220,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/program/free/immediate', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/program/free/immediate', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/program/free/immediate', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/program/free/immediate'],
 		'program-open': ['open/pinned/program/free/immediate', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'focus', 'owner-changed/closing'],
@@ -3295,6 +3350,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'restore-outside', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/program/trapped/immediate', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/program/trapped/immediate', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/program/trapped/immediate', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/program/trapped/immediate'],
 		'program-open': ['open/pinned/program/trapped/immediate', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -3482,6 +3539,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed', 'leave-tree', 'unlock-scroll', 'hide-backdrop', 'owner-changed/closing'],
 		'trigger-renamed': ['open/pinned/program/free/cover-on-touch', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/program/free/cover-on-touch', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/program/free/cover-on-touch', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/program/free/cover-on-touch'],
 		'program-open': ['open/pinned/program/free/cover-on-touch', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -3671,6 +3730,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		],
 		'trigger-renamed': ['open/pinned/program/trapped/cover-on-touch', 'owner-changed/renamed'],
 		'trigger-recycled': ['open/pinned/program/trapped/cover-on-touch', 'owner-changed/unowned-open'],
+		'payload-changed': ['open/pinned/program/trapped/cover-on-touch', 'payload-changed'],
+		'payload-changed/other-trigger': ['open/pinned/program/trapped/cover-on-touch'],
 		'program-open': ['open/pinned/program/trapped/cover-on-touch', 'start-positioning', 'owner-changed/moved'],
 		'program-close': [
 			'closing/dismissed',
@@ -3829,6 +3890,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/hover-ended'],
 		'trigger-renamed': ['closing/hover-ended'],
 		'trigger-recycled': ['closing/hover-ended'],
+		'payload-changed': ['closing/hover-ended'],
+		'payload-changed/other-trigger': ['closing/hover-ended'],
 		'program-open': [
 			'open/pinned/program/free/none',
 			'start-positioning',
@@ -3896,6 +3959,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['closing/dismissed'],
 		'trigger-renamed': ['closing/dismissed'],
 		'trigger-recycled': ['closing/dismissed'],
+		'payload-changed': ['closing/dismissed'],
+		'payload-changed/other-trigger': ['closing/dismissed'],
 		'program-open': [
 			'open/pinned/program/free/none',
 			'start-positioning',
@@ -3957,6 +4022,8 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'owner-gone': ['destroyed'],
 		'trigger-renamed': ['destroyed'],
 		'trigger-recycled': ['destroyed'],
+		'payload-changed': ['destroyed'],
+		'payload-changed/other-trigger': ['destroyed'],
 		'program-open': ['destroyed'],
 		'program-close': ['destroyed'],
 		'open-input': ['destroyed'],
@@ -4120,6 +4187,53 @@ describe('popover transition table', () => {
 		expect(timings.sort()).toEqual(releaseTimings);
 	});
 
+	it('names in every owner move and rename the trigger shown before the step and the one shown after it', () => {
+		const shownBy = (state: BrnPopoverState) => (state.kind === 'open' ? state.owner.trigger : null);
+		const changes = (Object.keys(starts) as Row[]).flatMap((row) =>
+			(Object.keys(columns) as Column[]).flatMap((column) => {
+				const { state, context } = starts[row];
+				const sent = columns[column];
+				const step = nextBrnPopoverState(state, sent.event, { ...context, ...sent.context });
+				return step.commands.flatMap((command) =>
+					command.type === 'owner-changed' && (command.change.kind === 'moved' || command.change.kind === 'renamed')
+						? [
+								{
+									cell: `${row} x ${column}`,
+									from: command.change.from,
+									to: command.change.to,
+									before: shownBy(state),
+									after: shownBy(step.state),
+								},
+							]
+						: [],
+				);
+			}),
+		);
+		expect(changes.length).toBeGreaterThan(0);
+		expect(changes.filter((change) => change.from !== change.before || change.to !== change.after)).toEqual([]);
+	});
+
+	it('names in every payload change the trigger whose payload changed, which owns the open popup', () => {
+		const owner = (state: BrnPopoverState) => (state.kind === 'open' ? state.owner.trigger : null);
+		const reports = (Object.keys(starts) as Row[]).flatMap((row) =>
+			(Object.keys(columns) as Column[]).flatMap((column) => {
+				const { state, context } = starts[row];
+				const sent = columns[column];
+				const step = nextBrnPopoverState(state, sent.event, { ...context, ...sent.context });
+				const changed = sent.event.type === 'payload-changed' ? sent.event.trigger : null;
+				return step.commands.flatMap((command) =>
+					command.type === 'payload-changed'
+						? [{ cell: `${row} x ${column}`, trigger: command.trigger, changed, owner: owner(state) }]
+						: [],
+				);
+			}),
+		);
+		expect(reports.length).toBeGreaterThan(0);
+		expect(reports.filter((report) => report.trigger !== report.changed || report.trigger !== report.owner)).toEqual(
+			[],
+		);
+	});
+
 	it('puts the owner change last, after every other command of the step, in every row and column', () => {
 		const ownerChanges = (Object.keys(starts) as Row[]).flatMap((row) =>
 			(Object.keys(columns) as Column[]).flatMap((column) => {
@@ -4223,6 +4337,8 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'owner-gone': ['open/pinned/trigger-press/free/none'],
 		'trigger-renamed': ['open/pinned/trigger-press/free/none'],
 		'trigger-recycled': ['open/pinned/trigger-press/free/none'],
+		'payload-changed': ['open/pinned/trigger-press/free/none'],
+		'payload-changed/other-trigger': ['open/pinned/trigger-press/free/none'],
 		'program-open': ['open/pinned/program/free/none', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'focus', 'owner-changed/closing'],
@@ -4272,6 +4388,8 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'owner-gone': ['open/pinned/trigger-press/trapped/none'],
 		'trigger-renamed': ['open/pinned/trigger-press/trapped/none'],
 		'trigger-recycled': ['open/pinned/trigger-press/trapped/none'],
+		'payload-changed': ['open/pinned/trigger-press/trapped/none'],
+		'payload-changed/other-trigger': ['open/pinned/trigger-press/trapped/none'],
 		'program-open': ['open/pinned/program/trapped/none', 'start-positioning', 'owner-changed/moved'],
 		'program-close': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus', 'owner-changed/closing'],
 		'open-input': ['closing/dismissed', 'leave-tree', 'restore-outside', 'focus', 'owner-changed/closing'],
@@ -4344,6 +4462,8 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: Outcom
 		'owner-gone': ['closing/dismissed'],
 		'trigger-renamed': ['closing/dismissed'],
 		'trigger-recycled': ['closing/dismissed'],
+		'payload-changed': ['closing/dismissed'],
+		'payload-changed/other-trigger': ['closing/dismissed'],
 		'program-open': [
 			'open/pinned/program/free/none',
 			'start-positioning',
@@ -4450,6 +4570,8 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'owner-gone': ['closed +requested'],
 		'trigger-renamed': ['closed +requested'],
 		'trigger-recycled': ['closed'],
+		'payload-changed': ['closed +requested'],
+		'payload-changed/other-trigger': ['closed +requested'],
 		'program-open': ['closed +requested'],
 		'program-close': ['closed'],
 		'open-input': ['closed'],
@@ -4499,6 +4621,8 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'owner-gone': ['closing/dismissed +requested'],
 		'trigger-renamed': ['closing/dismissed +requested'],
 		'trigger-recycled': ['closing/dismissed'],
+		'payload-changed': ['closing/dismissed +requested'],
+		'payload-changed/other-trigger': ['closing/dismissed +requested'],
 		'program-open': ['closing/dismissed +requested'],
 		'program-close': ['closing/dismissed'],
 		'open-input': ['closing/dismissed'],
@@ -4586,6 +4710,8 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'owner-gone': ['closed +requested'],
 		'trigger-renamed': ['closed +requested'],
 		'trigger-recycled': ['closed +requested'],
+		'payload-changed': ['closed +requested'],
+		'payload-changed/other-trigger': ['closed +requested'],
 		'program-open': [
 			'open/pinned/program/free/none',
 			'mount-view',

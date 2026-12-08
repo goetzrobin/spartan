@@ -24,6 +24,12 @@ export interface BrnHandleTrigger<Payload> {
 	readonly press: () => BrnTriggerPress;
 }
 
+export interface BrnHandleRegistration {
+	readonly rename: (to: BrnTriggerId) => BrnHandleRegistration;
+	readonly payloadChanged: () => void;
+	readonly unregister: () => void;
+}
+
 export class BrnPopoverHandle<Payload = unknown> {
 	private readonly _triggers = signal<ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>>(new Map());
 	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
@@ -68,18 +74,25 @@ export class BrnPopoverHandle<Payload = unknown> {
 		};
 	}
 
-	public registerTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): () => void {
+	public registerTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
 		this._triggers.update((triggers) => new Map(triggers).set(id, trigger));
-		return () => {
-			this._unregister(id, trigger);
+		return this._registration(id, trigger);
+	}
+
+	private _registration(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
+		return {
+			rename: (to) => this._rename(id, to, trigger),
+			payloadChanged: () => {
+				if (this._triggers().get(id) === trigger) this.target()?.send({ type: 'payload-changed', trigger: id });
+			},
+			unregister: () => {
+				this._unregister(id, trigger);
+			},
 		};
 	}
 
-	public renameTrigger(from: BrnTriggerId, to: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): () => void {
-		if (from === to)
-			return () => {
-				this._unregister(to, trigger);
-			};
+	private _rename(from: BrnTriggerId, to: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
+		if (from === to) return this._registration(to, trigger);
 		this._startBatch();
 		this._renames.set(trigger, to);
 		this._triggers.update((triggers) => {
@@ -87,9 +100,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 			if (next.get(from) === trigger) next.delete(from);
 			return next.set(to, trigger);
 		});
-		return () => {
-			this._unregister(to, trigger);
-		};
+		return this._registration(to, trigger);
 	}
 
 	private _startBatch(): void {

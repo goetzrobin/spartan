@@ -19,6 +19,7 @@ import {
 	type BrnTriggerId,
 	brnMilliseconds,
 	injectBrnPopover,
+	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnNavigationMenuOrientation, injectBrnNavigationMenuConfig } from './brn-navigation-menu-config';
 import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
@@ -87,7 +88,7 @@ export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs
 @Directive({
 	selector: '[brnNavigationMenu],brn-navigation-menu',
 	exportAs: 'brnNavigationMenu',
-	providers: [{ provide: BRN_POPOVER_MODAL, useValue: false }],
+	providers: [provideBrnPopoverInstantRule('press-popup'), { provide: BRN_POPOVER_MODAL, useValue: false }],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -240,6 +241,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			case 'await-render':
 			case 'await-first-frame':
 			case 'await-leave':
+			case 'await-leave-animations':
 			case 'listen-resize':
 			case 'unlisten-resize':
 			case 'await-mount-settled':

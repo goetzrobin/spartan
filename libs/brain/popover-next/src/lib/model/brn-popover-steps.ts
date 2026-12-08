@@ -28,7 +28,10 @@ type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 export type PinnedMode = Extract<BrnPopoverMode, { kind: 'pinned' }>;
 
-export type BrnStateEvent = Exclude<BrnPopoverEvent, { type: 'trigger-renamed' | 'trigger-recycled' }>;
+export type BrnStateEvent = Exclude<
+	BrnPopoverEvent,
+	{ type: 'trigger-renamed' | 'trigger-recycled' | 'payload-changed' }
+>;
 
 export type BrnCloseFocus = BrnFocusTarget | 'final' | null;
 

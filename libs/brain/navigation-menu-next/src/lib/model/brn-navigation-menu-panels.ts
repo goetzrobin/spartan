@@ -25,12 +25,14 @@ export type BrnNavigationMenuPanelsEvent<P> =
 	| { readonly type: 'shown-changed'; readonly from: P | null; readonly to: P | null }
 	| { readonly type: 'first-frame-painted'; readonly change: number }
 	| { readonly type: 'leave-finished'; readonly change: number }
+	| { readonly type: 'leave-interrupted'; readonly change: number }
 	| { readonly type: 'viewport-detached' };
 
 export type BrnNavigationMenuPanelsCommand<P> =
 	| { readonly type: 'await-render' }
 	| { readonly type: 'await-first-frame'; readonly change: number }
-	| { readonly type: 'await-leave'; readonly panel: P; readonly change: number };
+	| { readonly type: 'await-leave'; readonly panel: P; readonly change: number }
+	| { readonly type: 'await-leave-animations'; readonly panel: P; readonly change: number };
 
 export interface BrnNavigationMenuPanelsStep<P> {
 	readonly state: BrnNavigationMenuPanelsState<P>;
@@ -107,6 +109,15 @@ function leaveFinished<P>(state: BrnNavigationMenuPanelsState<P>, change: number
 	};
 }
 
+function leaveInterrupted<P>(state: BrnNavigationMenuPanelsState<P>, change: number): BrnNavigationMenuPanelsStep<P> {
+	const interrupted = state.leaving.filter((entry) => entry.change === change);
+	return {
+		state,
+		commands: interrupted.map((entry) => ({ type: 'await-leave-animations', panel: entry.panel, change })),
+		removed: [],
+	};
+}
+
 function detached<P>(
 	state: BrnNavigationMenuPanelsState<P>,
 	entering: BrnNavigationMenuEntering<P>,
@@ -134,6 +145,9 @@ function beforeRender<P>(
 		}
 		case 'leave-finished': {
 			return leaveFinished(state, event.change);
+		}
+		case 'leave-interrupted': {
+			return leaveInterrupted(state, event.change);
 		}
 		case 'viewport-detached': {
 			return detached(state, { kind: 'unrendered' });
@@ -174,6 +188,9 @@ function afterRender<P>(
 		}
 		case 'leave-finished': {
 			return leaveFinished(state, event.change);
+		}
+		case 'leave-interrupted': {
+			return leaveInterrupted(state, event.change);
 		}
 		case 'viewport-detached': {
 			return detached(state, { kind: 'settled' });

@@ -22,7 +22,7 @@ import {
 } from './brn-popover-moves';
 import { brnPressWhileOpen } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
-import { brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
+import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import { brnSettled } from './brn-popover-settle';
 import {
 	closeFrom,
@@ -49,6 +49,7 @@ export function initialBrnPopoverState(open: boolean, context: BrnPopoverContext
 function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPopoverContext): BrnPopoverStep {
 	if (event.type === 'trigger-renamed') return brnRenameTrigger(state, event.from, event.to, context);
 	if (event.type === 'trigger-recycled') return brnRecycleTrigger(state, event.trigger, event.kept, context);
+	if (event.type === 'payload-changed') return brnPayloadChanged(state, event.trigger);
 	switch (state.kind) {
 		case 'closed': {
 			return fromClosed(state, event, context);

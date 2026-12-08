@@ -11,11 +11,33 @@ import type {
 
 export interface BrnPopoverViewportRef {
 	ownerChanged(change: BrnPopoverOwnerChange): void;
+	payloadChanged(trigger: BrnTriggerId): void;
 }
 
-interface BrnPopoverSurfaceParts {
-	readonly content: HTMLElement | null;
-	readonly contentId: Signal<string | undefined> | null;
+type BrnPopoverSurfaceParts =
+	| { readonly kind: 'none' }
+	| { readonly kind: 'registered'; readonly content: HTMLElement; readonly contentId: Signal<string | undefined> };
+
+function surfaceContent(surface: BrnPopoverSurfaceParts): HTMLElement | null {
+	switch (surface.kind) {
+		case 'none': {
+			return null;
+		}
+		case 'registered': {
+			return surface.content;
+		}
+	}
+}
+
+function surfaceContentId(surface: BrnPopoverSurfaceParts): string | undefined {
+	switch (surface.kind) {
+		case 'none': {
+			return undefined;
+		}
+		case 'registered': {
+			return surface.contentId();
+		}
+	}
 }
 
 export type BrnPopoverPartEvent = Extract<
@@ -29,7 +51,7 @@ export interface BrnPopoverPortalRef {
 }
 
 export class BrnPopoverRegistry {
-	private readonly _surface = signal<BrnPopoverSurfaceParts>({ content: null, contentId: null });
+	private readonly _surface = signal<BrnPopoverSurfaceParts>({ kind: 'none' });
 	private readonly _viewport = signal<BrnPopoverViewportRef | null>(null);
 	private readonly _titles = signal<readonly Signal<string>[]>([]);
 	private readonly _descriptions = signal<readonly Signal<string>[]>([]);
@@ -39,8 +61,8 @@ export class BrnPopoverRegistry {
 
 	public readonly anchor = signal<BrnAnchor | null>(null);
 	public readonly cutout = signal<HTMLElement | null>(null);
-	public readonly content = computed(() => this._surface().content);
-	public readonly ownContentId = computed(() => this._surface().contentId?.());
+	public readonly content = computed(() => surfaceContent(this._surface()));
+	public readonly ownContentId = computed(() => surfaceContentId(this._surface()));
 	public readonly viewport = this._viewport.asReadonly();
 	public readonly arrow = this._arrow.asReadonly();
 	public readonly titleId = computed(() => this._titles().at(-1)?.() ?? null);
@@ -109,9 +131,9 @@ export class BrnPopoverRegistry {
 	}
 
 	public registerContent(element: HTMLElement, id: Signal<string | undefined>): () => void {
-		this._surface.set({ content: element, contentId: id });
+		this._surface.set({ kind: 'registered', content: element, contentId: id });
 		return () => {
-			this._surface.set({ content: null, contentId: null });
+			this._surface.set({ kind: 'none' });
 		};
 	}
 

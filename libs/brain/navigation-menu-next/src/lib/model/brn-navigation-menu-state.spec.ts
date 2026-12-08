@@ -148,6 +148,12 @@ const table: readonly [string, State, Event, Step][] = [
 		{ state: { ...leavingA, panels: { ...leavingA.panels, leaving: [] }, focus: { kind: 'outside' } }, commands: [] },
 	],
 	[
+		'leave-interrupted goes to the panels model',
+		leavingA,
+		{ type: 'leave-interrupted', change: 2 },
+		{ state: leavingA, commands: [{ type: 'await-leave-animations', panel: 'a', change: 2 }] },
+	],
+	[
 		'focus-entered goes to the focus model',
 		openA,
 		{ type: 'focus-entered', panel: 'a' },
@@ -224,6 +230,7 @@ describe('nextBrnNavigationMenu', () => {
 				'shown-changed',
 				'first-frame-painted',
 				'leave-finished',
+				'leave-interrupted',
 				'focus-entered',
 				'focus-left',
 				'popup-mounted',

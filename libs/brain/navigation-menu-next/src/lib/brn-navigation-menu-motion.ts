@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, type Injector, NgZone, afterNextRender } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { brnMs } from '@spartan-ng/brain/core';
-import { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { BrnTimeExecutor, type BrnTimeOutcome } from '@spartan-ng/brain/popover-next';
 import { EMPTY, Subject, fromEvent } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import type { BrnNavigationMenuInstantCommand } from './model/brn-navigation-menu-instant';
@@ -18,7 +18,11 @@ export interface BrnNavigationMenuMotionHost<P> {
 }
 
 type BrnNavigationMenuWait<P> =
-	BrnNavigationMenuEvent<P> | { readonly type: 'leave-painted'; readonly panel: P; readonly change: number };
+	| { readonly type: 'first-frame-painted'; readonly change: number }
+	| { readonly type: 'mount-settled'; readonly step: number }
+	| { readonly type: 'resize-settled'; readonly step: number }
+	| { readonly type: 'leave-painted'; readonly panel: P; readonly change: number }
+	| { readonly type: 'leave-animations'; readonly change: number };
 
 export class BrnNavigationMenuMotion<P> {
 	private readonly _destroyRef: DestroyRef;
@@ -33,8 +37,8 @@ export class BrnNavigationMenuMotion<P> {
 		this._time = new BrnTimeExecutor<BrnNavigationMenuWait<P>>({
 			destroyRef: this._destroyRef,
 			zone: _injector.get(NgZone),
-			finished: (wait) => {
-				this._finished(wait);
+			finished: (wait, outcome) => {
+				this._finished(wait, outcome);
 			},
 		});
 		const view = _injector.get(DOCUMENT).defaultView;
@@ -74,6 +78,10 @@ export class BrnNavigationMenuMotion<P> {
 				});
 				return;
 			}
+			case 'await-leave-animations': {
+				this._awaitLeaveAnimations(command.panel, command.change);
+				return;
+			}
 			case 'listen-resize': {
 				this._listening.next(true);
 				return;
@@ -101,15 +109,24 @@ export class BrnNavigationMenuMotion<P> {
 		}
 	}
 
-	private _finished(wait: BrnNavigationMenuWait<P>): void {
-		if (wait.type !== 'leave-painted') {
-			this._host.send(wait);
+	private _finished(wait: BrnNavigationMenuWait<P>, outcome: BrnTimeOutcome): void {
+		if (wait.type === 'leave-painted') {
+			this._awaitLeaveAnimations(wait.panel, wait.change);
 			return;
 		}
+		if (wait.type === 'leave-animations') {
+			const ended = outcome === 'completed' ? 'leave-finished' : 'leave-interrupted';
+			this._host.send({ type: ended, change: wait.change });
+			return;
+		}
+		this._host.send(wait);
+	}
+
+	private _awaitLeaveAnimations(panel: P, change: number): void {
 		this._time.run({
 			type: 'after-animations',
-			element: () => this._host.contentElement(wait.panel),
-			token: { type: 'leave-finished', change: wait.change },
+			element: this._host.contentElement(panel),
+			token: { type: 'leave-animations', change },
 		});
 	}
 

@@ -338,9 +338,9 @@ describe('BrnPopover model', () => {
 
 		it('a close without a reason is a dismissal; the next open has no instant [root-80, root-81]', () => {
 			const { steps, state } = run([press(), { type: 'program-close' }, { type: 'exit-finished' }, press()]);
-			expect(brnPopoverInstant(steps[1].state)).toBe('dismiss');
-			expect(brnPopoverInstant(steps[2].state)).toBe('dismiss');
-			expect(brnPopoverInstant(state)).toBeNull();
+			expect(brnPopoverInstant(steps[1].state, 'press-popup')).toBe('dismiss');
+			expect(brnPopoverInstant(steps[2].state, 'press-popup')).toBe('dismiss');
+			expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 		});
 
 		it('after a controlled open without a trigger, pressing a trigger asks to close [root-83]', () => {
@@ -409,8 +409,10 @@ describe('BrnPopover model', () => {
 
 		it('the trigger-change instant shows only while open after a switch [detached-16, detached-17, detached-18, detached-19, detached-20]', () => {
 			const { steps } = run([press(T1), press(T2), { type: 'close-press' }, { type: 'exit-finished' }, press(T2)]);
-			expect(brnPopoverInstant(steps[1].state)).toBe('trigger-change');
-			expect(steps.slice(2).map((step) => brnPopoverInstant(step.state))).not.toContain('trigger-change');
+			expect(brnPopoverInstant(steps[1].state, 'press-popup')).toBe('trigger-change');
+			expect(steps.slice(2).map((step) => brnPopoverInstant(step.state, 'press-popup'))).not.toContain(
+				'trigger-change',
+			);
 		});
 
 		it('the parent moves the open popup with triggerId, and closing keeps that trigger [detached-conformance-8, detached-conformance-9]', () => {
@@ -444,7 +446,7 @@ describe('BrnPopover model', () => {
 		it('keyboard activation opens like a press, with the click instant [trigger-20]', () => {
 			const { state } = run([press(T1, 'keyboard')]);
 			expect(state.kind).toBe('open');
-			expect(brnPopoverInstant(state)).toBe('click');
+			expect(brnPopoverInstant(state, 'press-popup')).toBe('click');
 		});
 
 		it('the Close part closes [close-3]', () => {

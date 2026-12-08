@@ -3,7 +3,6 @@ import { BrnPopoverViewport, BrnPopoverViewportContent } from '@spartan-ng/brain
 
 @Directive({
 	selector: '[brnHoverCardViewport]',
-	exportAs: 'brnHoverCardViewport',
 	hostDirectives: [BrnPopoverViewport],
 })
 export class BrnHoverCardViewport {}

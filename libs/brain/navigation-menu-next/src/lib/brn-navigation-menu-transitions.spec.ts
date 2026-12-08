@@ -65,6 +65,8 @@ function addStyle(text: string): void {
 	style.textContent = text;
 }
 
+const REPLACEMENT_MS = 300;
+
 function wait(ms: number): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -119,6 +121,24 @@ describe('BrnNavigationMenu content transitions', () => {
 		await settle(fixture, 400);
 		expect(find('products-content')).toBeNull();
 		expect(get('docs-content').hasAttribute('data-ending-style')).toBe(false);
+	});
+
+	it('waits for the animation that replaces a cancelled leave before it removes the content [navsrc-1]', async () => {
+		addStyle(fadingContent);
+		await openProducts();
+		await settle(fixture, 450);
+		await userEvent.click(get('docs'));
+		fixture.detectChanges();
+		const leaving = get('products-content');
+		await nextFrame();
+		await nextFrame();
+		const replacement = leaving.animate([{ opacity: 0.5 }, { opacity: 0 }], { duration: REPLACEMENT_MS });
+		for (const animation of leaving.getAnimations()) if (animation !== replacement) animation.cancel();
+		await settle(fixture, REPLACEMENT_MS / 2);
+		expect(find('products-content'), 'kept while the replacement runs').toBe(leaving);
+		await replacement.finished;
+		await settle(fixture, 50);
+		expect(find('products-content')).toBeNull();
 	});
 
 	it('keeps a content switched away from during its enter transition until the shortened reverse ends [navsrc-1]', async () => {

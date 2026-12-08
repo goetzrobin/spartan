@@ -1,5 +1,10 @@
 import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular/core';
-import { BRN_POPOVER_MODAL, BrnPopover, injectBrnPopover } from '@spartan-ng/brain/popover-next';
+import {
+	BRN_POPOVER_MODAL,
+	BrnPopover,
+	injectBrnPopover,
+	provideBrnPopoverInstantRule,
+} from '@spartan-ng/brain/popover-next';
 import { BrnMenuState } from './brn-menu-state';
 import type { BrnMenuOrientation } from './model/brn-menu-navigation';
 
@@ -11,7 +16,11 @@ function orientationInput(value: unknown): BrnMenuOrientation {
 @Directive({
 	selector: '[brnMenu],brn-menu',
 	exportAs: 'brnMenu',
-	providers: [BrnMenuState, { provide: BRN_POPOVER_MODAL, useValue: true }],
+	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
+		BrnMenuState,
+		{ provide: BRN_POPOVER_MODAL, useValue: true },
+	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -56,7 +65,11 @@ export class BrnMenu {
 @Directive({
 	selector: '[brnSubmenu],brn-submenu',
 	exportAs: 'brnSubmenu',
-	providers: [BrnMenuState, { provide: BRN_POPOVER_MODAL, useValue: false }],
+	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
+		BrnMenuState,
+		{ provide: BRN_POPOVER_MODAL, useValue: false },
+	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,

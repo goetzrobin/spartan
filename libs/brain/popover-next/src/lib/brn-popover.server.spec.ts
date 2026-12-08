@@ -10,7 +10,10 @@ import { BrnPopoverImports } from '../index';
 	template: `
 		<div brnPopover defaultOpen>
 			<button brnPopoverTrigger id="trigger">Open</button>
-			<div brnPopoverContent *brnPopoverPortal id="popup">Rendered on the server</div>
+			<div brnPopoverContent *brnPopoverPortal id="popup">
+				Rendered on the server
+				<div brnPopoverViewport id="viewport"><span *brnPopoverViewportContent>Viewport content</span></div>
+			</div>
 		</div>
 		<div brnPopover>
 			<button brnPopoverTrigger id="closed-trigger">Closed</button>
@@ -38,6 +41,14 @@ describe('BrnPopover on the server', () => {
 		expect(html).toContain('Rendered on the server');
 		expect(html).not.toContain('Not rendered');
 		expect(html).toMatch(/<\/brn-test-server-app><div role="dialog"[^>]*id="popup"[^>]*data-open=""/);
+	});
+
+	it('renders the viewport content inside the viewport element, where the client creates it too', async () => {
+		const html = await render();
+		const viewport = html.slice(html.indexOf('id="viewport"'));
+		expect(viewport.slice(0, viewport.indexOf('</div></div>'))).toMatch(
+			/^id="viewport"[^>]*><brn-popover-viewport-frames[^>]*><!--container--><div data-current[^>]*><span>Viewport content<\/span>/,
+		);
 	});
 
 	it('renders in Node, where window and document globals do not exist [ng-24]', async () => {

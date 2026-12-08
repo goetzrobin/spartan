@@ -51,6 +51,12 @@ const table: readonly [string, State, Event, Step][] = [
 		same(unrendered),
 	],
 	['unrendered, leave-finished changes nothing', unrendered, { type: 'leave-finished', change: 0 }, same(unrendered)],
+	[
+		'unrendered, leave-interrupted changes nothing',
+		unrendered,
+		{ type: 'leave-interrupted', change: 0 },
+		same(unrendered),
+	],
 	['unrendered, viewport-detached changes nothing', unrendered, { type: 'viewport-detached' }, same(unrendered)],
 	[
 		'mounted-open, menu-rendered is settled with the panel shown',
@@ -77,6 +83,12 @@ const table: readonly [string, State, Event, Step][] = [
 		same(mountedA),
 	],
 	['mounted-open, leave-finished changes nothing', mountedA, { type: 'leave-finished', change: 1 }, same(mountedA)],
+	[
+		'mounted-open, leave-interrupted changes nothing',
+		mountedA,
+		{ type: 'leave-interrupted', change: 1 },
+		same(mountedA),
+	],
 	[
 		'mounted-open, viewport-detached is unrendered',
 		mountedA,
@@ -124,6 +136,12 @@ const table: readonly [string, State, Event, Step][] = [
 		same(shownA),
 	],
 	['settled, first-frame-painted changes nothing', shownA, { type: 'first-frame-painted', change: 1 }, same(shownA)],
+	[
+		'settled, leave-interrupted of no leaving panel changes nothing',
+		shownA,
+		{ type: 'leave-interrupted', change: 1 },
+		same(shownA),
+	],
 	[
 		'settled, leave-finished of no leaving panel changes nothing',
 		shownA,
@@ -178,6 +196,18 @@ const table: readonly [string, State, Event, Step][] = [
 		same(startingB),
 	],
 	[
+		"starting, leave-interrupted waits once more for the leaving panel's current animations",
+		startingB,
+		{ type: 'leave-interrupted', change: 2 },
+		{ state: startingB, commands: [{ type: 'await-leave-animations', panel: 'a', change: 2 }], removed: [] },
+	],
+	[
+		'starting, leave-interrupted of an older change changes nothing',
+		startingB,
+		{ type: 'leave-interrupted', change: 1 },
+		same(startingB),
+	],
+	[
 		'starting, leave-finished removes the panel that left with that change and reports it',
 		startingB,
 		{ type: 'leave-finished', change: 2 },
@@ -217,6 +247,12 @@ const table: readonly [string, State, Event, Step][] = [
 		same({ ...returningA, entering: { kind: 'settled' } }),
 	],
 	[
+		'returning, leave-interrupted of the change that took it out changes nothing',
+		returningA,
+		{ type: 'leave-interrupted', change: 2 },
+		same(returningA),
+	],
+	[
 		'returning, leave-finished of the change that took it out changes nothing',
 		returningA,
 		{ type: 'leave-finished', change: 2 },
@@ -247,7 +283,14 @@ describe('nextBrnNavigationMenuPanels', () => {
 	it('has a row for every entering kind and event', () => {
 		const pairs = new Set(table.map(([, state, event]) => `${state.entering.kind}×${event.type}`));
 		const kinds = ['unrendered', 'mounted-open', 'settled', 'starting', 'returning'];
-		const events = ['menu-rendered', 'shown-changed', 'first-frame-painted', 'leave-finished', 'viewport-detached'];
+		const events = [
+			'menu-rendered',
+			'shown-changed',
+			'first-frame-painted',
+			'leave-finished',
+			'leave-interrupted',
+			'viewport-detached',
+		];
 		expect([...pairs].sort()).toEqual(kinds.flatMap((kind) => events.map((event) => `${kind}×${event}`)).sort());
 	});
 

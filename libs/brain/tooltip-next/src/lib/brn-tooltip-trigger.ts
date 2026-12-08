@@ -12,6 +12,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import {
+	type BrnHandleRegistration,
 	type BrnHoverVia,
 	brnMilliseconds,
 	BrnPopover,
@@ -69,7 +70,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
-	private _unregister: (() => void) | null = null;
+	private _handleRegistration: BrnHandleRegistration | null = null;
 	private _hovering = false;
 	private _covered = false;
 	private _focusShows = false;
@@ -102,6 +103,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
 			throw new Error("BrnTooltip: a trigger's handle cannot change once it is set.");
 		}
+		if (changes.payload !== undefined && !changes.payload.firstChange) this._handleRegistration?.payloadChanged();
 		if (changes.disabled !== undefined && !changes.disabled.firstChange) {
 			const trigger = this._registered();
 			if (!this.disabled()) this._enabled();
@@ -111,7 +113,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const owner = this._owner();
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._unregister = owner.renameTrigger(from, to, this._entry);
+		this._handleRegistration = this._handleRegistration?.rename(to) ?? null;
 		this._registered.set(to);
 	}
 
@@ -125,7 +127,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
 		this._owner.set(owner);
 		this._registered.set(id);
-		this._unregister = owner.registerTrigger(id, this._entry);
+		this._handleRegistration = owner.registerTrigger(id, this._entry);
 	}
 
 	ngOnDestroy(): void {
@@ -133,7 +135,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const trigger = this._registered();
 		const tooltip = this._tooltip();
 		if (trigger !== null && tooltip !== null) tooltip.releaseFocus(trigger);
-		this._unregister?.();
+		this._handleRegistration?.unregister();
 	}
 
 	protected onPointerOver(event: PointerEvent): void {
