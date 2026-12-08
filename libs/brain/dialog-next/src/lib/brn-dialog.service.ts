@@ -14,10 +14,11 @@ import {
 	type Type,
 	ViewContainerRef,
 	afterNextRender,
+	computed,
 	createComponent,
 	inject,
-	signal,
 } from '@angular/core';
+import { brnProgram } from '@spartan-ng/brain/core';
 import {
 	type BrnFinalFocus,
 	type BrnInitialFocus,
@@ -29,6 +30,14 @@ import { BrnDialog, BrnDialogContent, BrnDialogPortal } from './brn-dialog';
 import { type BrnDialogRole, brnDialogConfigOf } from './brn-dialog-config';
 import { BRN_DIALOG_CONTEXT, type BrnDialogContext, BrnDialogRef } from './brn-dialog-ref';
 import { brnDialogTemplateInjector } from './brn-dialog-template-injector';
+import {
+	type BrnDialogStackCommand,
+	type BrnDialogStackEvent,
+	type BrnDialogStackState,
+	brnDialogStackEmpty,
+	brnDialogStackOpen,
+	nextBrnDialogStackState,
+} from './model/brn-dialog-stack-model';
 
 export interface BrnDialogServiceOptions<Context = unknown> {
 	context?: Context;
@@ -56,6 +65,11 @@ export interface BrnDialogHostData {
 	role: BrnDialogRole;
 	container: BrnPopoverContainer;
 	options: BrnDialogServiceOptions;
+}
+
+interface BrnOpenDialog {
+	readonly ref: BrnDialogRef;
+	readonly dispose: () => void;
 }
 
 export const BRN_DIALOG_HOST_DATA = new InjectionToken<BrnDialogHostData>('BrnDialogHostData');
@@ -130,21 +144,33 @@ export class BrnDialogService {
 	private readonly _injector = inject(Injector);
 	private readonly _location = inject(Location);
 	private readonly _tree = inject(BrnOverlayTree);
-	private readonly _openDialogs = signal<readonly BrnDialogRef[]>([]);
 	private readonly _afterAllClosed = new Subject<void>();
+	private readonly _program = brnProgram<
+		BrnDialogStackState<BrnOpenDialog>,
+		BrnDialogStackEvent<BrnOpenDialog>,
+		BrnDialogStackCommand<BrnOpenDialog>,
+		null
+	>({
+		initial: brnDialogStackEmpty(),
+		update: (state, event) => nextBrnDialogStackState(state, event),
+		run: (command) => {
+			this._run(command);
+		},
+	});
 
-	public readonly openDialogs = this._openDialogs.asReadonly();
+	public readonly openDialogs = computed((): readonly BrnDialogRef[] =>
+		brnDialogStackOpen(this._program.state()).map((dialog) => dialog.ref),
+	);
 	public readonly afterAllClosed: Observable<void> = this._afterAllClosed.asObservable();
 
 	constructor() {
 		inject(DestroyRef).onDestroy(() => {
-			for (const ref of this._openDialogs()) ref.finish();
-			this._afterAllClosed.complete();
+			this._program.send({ type: 'service-destroyed' });
 		});
 	}
 
 	public closeAll(): void {
-		for (const ref of [...this._openDialogs()].reverse()) ref.close();
+		this._program.send({ type: 'program-close-all' });
 	}
 
 	public open<Result = unknown, Context = unknown>(
@@ -185,22 +211,51 @@ export class BrnDialogService {
 		});
 		this._application.attachView(view.hostView);
 		this._document.body.appendChild(element);
-		this._openDialogs.update((open) => [...open, ref as BrnDialogRef]);
 		const stopFollowingUrl =
 			(options.closeOnNavigation ?? config.closeOnNavigation)
 				? this._location.onUrlChange(() => {
 						ref.close();
 					})
 				: () => undefined;
+		const dialog: BrnOpenDialog = {
+			ref: ref as BrnDialogRef,
+			dispose: () => {
+				stopFollowingUrl();
+				this._application.detachView(view.hostView);
+				view.destroy();
+				element.remove();
+			},
+		};
+		this._program.send({ type: 'dialog-opened', dialog });
 		ref.closed$.subscribe(() => {
-			stopFollowingUrl();
-			this._application.detachView(view.hostView);
-			view.destroy();
-			element.remove();
-			this._openDialogs.update((open) => open.filter((other) => other !== ref));
-			if (this._openDialogs().length === 0) this._afterAllClosed.next();
+			this._program.send({ type: 'dialog-closed', dialog });
 		});
 		return ref;
+	}
+
+	private _run(command: BrnDialogStackCommand<BrnOpenDialog>): void {
+		switch (command.type) {
+			case 'close': {
+				command.dialog.ref.close();
+				return;
+			}
+			case 'finish': {
+				command.dialog.ref.finish();
+				return;
+			}
+			case 'dispose': {
+				command.dialog.dispose();
+				return;
+			}
+			case 'announce-all-closed': {
+				this._afterAllClosed.next();
+				return;
+			}
+			case 'complete-all-closed': {
+				this._afterAllClosed.complete();
+				return;
+			}
+		}
 	}
 
 	private _returnFrom(focused: Element | null): BrnFinalFocus {
