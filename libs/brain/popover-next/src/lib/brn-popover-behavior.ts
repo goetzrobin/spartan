@@ -131,8 +131,10 @@ export function brnCheckPopoverInputs(
 	}
 }
 
-type BrnRequestAsking =
-	{ readonly phase: 'asking'; readonly answer: BrnRequestAnswer } | { readonly phase: 'answered' };
+interface BrnRequestAsking {
+	readonly phase: 'asking' | 'answered';
+	readonly answer: BrnRequestAnswer;
+}
 
 const BRN_ALLOWED: BrnRequestAnswer = { kind: 'allowed', exit: 'unmount' };
 
@@ -143,17 +145,6 @@ function brnHoldAnswer(answer: BrnRequestAnswer): BrnRequestAnswer {
 		}
 		case 'refused': {
 			return answer;
-		}
-	}
-}
-
-function brnAnswerOf(asking: BrnRequestAsking): BrnRequestAnswer {
-	switch (asking.phase) {
-		case 'asking': {
-			return asking.answer;
-		}
-		case 'answered': {
-			return BRN_ALLOWED;
 		}
 	}
 }
@@ -172,12 +163,11 @@ function brnRequestAnswered(
 		},
 		preventUnmountOnClose: () => {
 			if (asking.phase === 'asking') asking = { phase: 'asking', answer: brnHoldAnswer(asking.answer) };
-			else if (close !== null) holdLater(close);
+			else if (asking.answer.kind === 'allowed' && close !== null) holdLater(close);
 		},
 	});
-	const answer = brnAnswerOf(asking);
-	asking = { phase: 'answered' };
-	return answer;
+	asking = { phase: 'answered', answer: asking.answer };
+	return asking.answer;
 }
 
 export function brnStepDecided(

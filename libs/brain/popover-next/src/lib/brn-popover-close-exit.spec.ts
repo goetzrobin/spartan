@@ -16,11 +16,16 @@ import { BrnPopover, BrnPopoverImports } from '../index';
 class CloseExitHost {
 	public readonly popover = viewChild.required<BrnPopover>('popover');
 	public holdNow = false;
+	public cancelNext = false;
 	public readonly closes: BrnPopoverChangeDetails[] = [];
 
 	public details(details: BrnPopoverChangeDetails): void {
 		if (details.open) return;
 		this.closes.push(details);
+		if (this.cancelNext) {
+			this.cancelNext = false;
+			details.cancel();
+		}
 		if (this.holdNow) details.preventUnmountOnClose();
 	}
 }
@@ -77,6 +82,20 @@ describe('BrnPopover preventUnmountOnClose()', () => {
 		expect(content()).toBeNull();
 		host.popover().api.open();
 		await settle(fixture);
+		host.popover().api.close();
+		host.closes[0]?.preventUnmountOnClose();
+		await settle(fixture);
+		expect(host.popover().api.state()).toMatchObject({ kind: 'closed' });
+		expect(content()).toBeNull();
+	});
+
+	it('ignores a late call from a cancelled close, so the next close still unmounts', async () => {
+		host.popover().api.open();
+		await settle(fixture);
+		host.cancelNext = true;
+		host.popover().api.close();
+		await settle(fixture);
+		expect(host.popover().api.state()).toMatchObject({ kind: 'open' });
 		host.popover().api.close();
 		host.closes[0]?.preventUnmountOnClose();
 		await settle(fixture);
