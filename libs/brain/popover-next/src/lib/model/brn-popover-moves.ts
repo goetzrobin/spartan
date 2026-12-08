@@ -18,8 +18,9 @@ import {
 	pinned,
 	programOwner,
 	requestClose,
-	requestDismiss,
+	requestDismissOr,
 	unchanged,
+	type BrnCloseStay,
 } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -99,12 +100,7 @@ export function brnClosePartsChanged(state: OpenState, context: BrnPopoverContex
 	}
 }
 
-interface Forgotten {
-	readonly state: OpenState;
-	readonly commands: readonly BrnPopoverCommand[];
-}
-
-function forgetPendingOf(state: OpenState, trigger: BrnTriggerId): Forgotten {
+function forgetPendingOf(state: OpenState, trigger: BrnTriggerId): BrnCloseStay {
 	const mode = state.mode;
 	switch (mode.kind) {
 		case 'hovering': {
@@ -121,11 +117,12 @@ function forgetPendingOf(state: OpenState, trigger: BrnTriggerId): Forgotten {
 }
 
 function closeAfterForgetting(
-	forgotten: Forgotten,
+	forgotten: BrnCloseStay,
 	reason: 'disabled' | 'none',
 	context: BrnPopoverContext,
+	stay: BrnCloseStay,
 ): BrnPopoverStep {
-	const step = requestDismiss(forgotten.state, reason, context);
+	const step = requestDismissOr(forgotten.state, reason, context, stay);
 	return { ...step, commands: [...forgotten.commands, ...step.commands] };
 }
 
@@ -138,9 +135,7 @@ export function brnTriggerRemoved(state: OpenState, trigger: BrnTriggerId, conte
 			return { state: detached, commands: forgotten.commands, request: null };
 		}
 		case 'close': {
-			const step = closeAfterForgetting(forgotten, 'none', context);
-			if (step.request === null) return step;
-			return { ...step, refused: { kind: 'step', state: detached, commands: forgotten.commands } };
+			return closeAfterForgetting(forgotten, 'none', context, { state: detached, commands: forgotten.commands });
 		}
 	}
 }
@@ -151,6 +146,6 @@ export function brnTriggerDisabled(
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	const forgotten = forgetPendingOf(state, trigger);
-	if (ownerTrigger(state.owner) === trigger) return closeAfterForgetting(forgotten, 'disabled', context);
+	if (ownerTrigger(state.owner) === trigger) return closeAfterForgetting(forgotten, 'disabled', context, forgotten);
 	return { ...forgotten, request: null };
 }

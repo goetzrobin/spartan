@@ -3,6 +3,7 @@ import { commands } from 'vitest/browser';
 import { brnDefaultContext } from './brn-popover-context';
 import {
 	type BrnCloseCause,
+	type BrnCloseRequest,
 	type BrnFocusDestination,
 	type BrnFocusScope,
 	type BrnHoverPhase,
@@ -11,7 +12,9 @@ import {
 	type BrnPopoverCommand,
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
+	type BrnPopoverModality,
 	type BrnPopoverMode,
+	type BrnPopoverOwner,
 	type BrnPopoverState,
 	type BrnScrollLock,
 	toBrnTriggerId,
@@ -2752,7 +2755,15 @@ describe('a request to open that the parent has not answered yet', () => {
 type HeldRow =
 	'closing/dismissed/held' | 'closing/hover-ended/held' | 'open/close-requested' | 'open/close-requested/held';
 type HeldColumn = 'exit-finished' | 'program-unmount' | 'hold' | 'hold/stale' | 'open-input' | 'open-input/open';
-type HeldOutcome = readonly [string, ...CommandType[]];
+
+interface FullOutcome {
+	readonly state: BrnPopoverState;
+	readonly commands: readonly BrnPopoverCommand[];
+}
+
+type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
+type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
+type ClosedState = Extract<BrnPopoverState, { kind: 'closed' }>;
 
 const holdFirst: BrnPopoverEvent = { type: 'hold', close: 1 };
 
@@ -2761,6 +2772,105 @@ function fromOpen(context: BrnPopoverContext, ...sent: BrnPopoverEvent[]): Start
 	for (const event of sent) state = nextBrnPopoverState(state, event, context).state;
 	return { context, state };
 }
+
+const PRESS_OWNER: BrnPopoverOwner = { kind: 'trigger', trigger: T1, gesture: { kind: 'press', input: 'mouse' } };
+const HOVER_OWNER: BrnPopoverOwner = {
+	kind: 'trigger',
+	trigger: T1,
+	gesture: { kind: 'hover', via: 'hover', warm: false },
+};
+const NO_OWNER: BrnPopoverOwner = { kind: 'program', trigger: null, fallback: null, removed: null };
+const FREE: BrnPopoverModality = { focus: 'free', blocksPage: false, scrollLock: 'none' };
+const PROGRAM_PIN: BrnPopoverMode = { kind: 'pinned', since: 'program', pendingOpen: null };
+const ESCAPE_REQUEST: BrnCloseRequest = {
+	reason: 'escape-key',
+	focus: 'final',
+	cause: 'dismissed',
+	exit: 'unmount',
+	allowed: [1],
+};
+
+const HELD_DISMISSED: ClosingState = {
+	kind: 'closing',
+	owner: PRESS_OWNER,
+	openRequested: null,
+	reason: 'escape-key',
+	cause: 'dismissed',
+	exit: 'hold',
+	closes: 1,
+	allowed: [1],
+	pendingOpen: null,
+};
+const HELD_HOVER_ENDED: ClosingState = {
+	...HELD_DISMISSED,
+	owner: HOVER_OWNER,
+	reason: 'trigger-hover',
+	cause: 'hover-ended',
+};
+const CLOSE_REQUESTED: OpenState = {
+	kind: 'open',
+	owner: NO_OWNER,
+	closeRequested: ESCAPE_REQUEST,
+	entering: false,
+	switchedFrom: null,
+	modality: FREE,
+	mode: PROGRAM_PIN,
+	closes: 1,
+};
+const CLOSE_REQUESTED_HELD: OpenState = { ...CLOSE_REQUESTED, closeRequested: { ...ESCAPE_REQUEST, exit: 'hold' } };
+const REOPENED: OpenState = {
+	kind: 'open',
+	owner: { kind: 'program', trigger: null, fallback: T1, removed: null },
+	closeRequested: null,
+	entering: false,
+	switchedFrom: null,
+	modality: FREE,
+	mode: PROGRAM_PIN,
+	closes: 1,
+};
+const REQUESTED_CLOSING: ClosingState = {
+	kind: 'closing',
+	owner: NO_OWNER,
+	openRequested: null,
+	reason: 'escape-key',
+	cause: 'dismissed',
+	exit: 'unmount',
+	closes: 1,
+	allowed: [1],
+	pendingOpen: null,
+};
+
+function unmountedAfter(closing: ClosingState): ClosedState {
+	return {
+		kind: 'closed',
+		openRequested: null,
+		lastReason: closing.reason,
+		lastTrigger: T1,
+		kept: false,
+		pendingOpen: null,
+		closes: closing.closes,
+	};
+}
+
+const UNMOUNT: readonly BrnPopoverCommand[] = [
+	{ type: 'stop-positioning' },
+	{ type: 'unmount-view' },
+	{ type: 'emit-change-complete', open: false },
+];
+const REOPEN: readonly BrnPopoverCommand[] = [
+	{ type: 'start-positioning', anchor: null },
+	{ type: 'enter-tree' },
+	{ type: 'focus', target: 'popup-initial', trigger: null, input: null },
+];
+const LEAVE_TO_BEFORE_OPEN: readonly BrnPopoverCommand[] = [
+	{ type: 'leave-tree' },
+	{ type: 'focus', target: 'before-open', trigger: null, input: null },
+];
+
+function stays(state: BrnPopoverState): FullOutcome {
+	return { state, commands: [] };
+}
+
 const heldStarts: { readonly [Key in HeldRow]: Start } = {
 	'closing/dismissed/held': after(free, press, { type: 'escape-key' }, holdFirst),
 	'closing/hover-ended/held': after(
@@ -2775,6 +2885,13 @@ const heldStarts: { readonly [Key in HeldRow]: Start } = {
 	'open/close-requested/held': fromOpen(controlled, { type: 'escape-key' }, holdFirst),
 };
 
+const heldStates: { readonly [Key in HeldRow]: BrnPopoverState } = {
+	'closing/dismissed/held': HELD_DISMISSED,
+	'closing/hover-ended/held': HELD_HOVER_ENDED,
+	'open/close-requested': CLOSE_REQUESTED,
+	'open/close-requested/held': CLOSE_REQUESTED_HELD,
+};
+
 const heldColumns: { readonly [Key in HeldColumn]: BrnPopoverEvent } = {
 	'exit-finished': { type: 'exit-finished' },
 	'program-unmount': { type: 'program-unmount' },
@@ -2784,67 +2901,89 @@ const heldColumns: { readonly [Key in HeldColumn]: BrnPopoverEvent } = {
 	'open-input/open': { type: 'open-input', open: true },
 };
 
-function heldRowOf(state: BrnPopoverState): string {
-	switch (state.kind) {
-		case 'closing': {
-			return `closing/${state.cause}/${state.exit}`;
-		}
-		case 'open': {
-			const close = state.closeRequested;
-			return close === null ? 'open' : `open/close-requested/${close.exit}`;
-		}
-		case 'closed':
-		case 'destroyed': {
-			return state.kind;
-		}
-	}
+function heldClosingCells(closing: ClosingState): { readonly [Key in HeldColumn]: FullOutcome } {
+	return {
+		'exit-finished': stays(closing),
+		'program-unmount': { state: unmountedAfter(closing), commands: UNMOUNT },
+		hold: stays(closing),
+		'hold/stale': stays(closing),
+		'open-input': stays(closing),
+		'open-input/open': { state: REOPENED, commands: REOPEN },
+	};
 }
 
-const heldTable: { readonly [Key in HeldRow]: { readonly [Key in HeldColumn]: HeldOutcome } } = {
-	'closing/dismissed/held': {
-		'exit-finished': ['closing/dismissed/hold'],
-		'program-unmount': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
-		hold: ['closing/dismissed/hold'],
-		'hold/stale': ['closing/dismissed/hold'],
-		'open-input': ['closing/dismissed/hold'],
-		'open-input/open': ['open', 'start-positioning', 'enter-tree', 'focus'],
-	},
-	'closing/hover-ended/held': {
-		'exit-finished': ['closing/hover-ended/hold'],
-		'program-unmount': ['closed', 'stop-positioning', 'unmount-view', 'emit-change-complete'],
-		hold: ['closing/hover-ended/hold'],
-		'hold/stale': ['closing/hover-ended/hold'],
-		'open-input': ['closing/hover-ended/hold'],
-		'open-input/open': ['open', 'start-positioning', 'enter-tree', 'focus'],
-	},
+const heldTable: { readonly [Key in HeldRow]: { readonly [Key in HeldColumn]: FullOutcome } } = {
+	'closing/dismissed/held': heldClosingCells(HELD_DISMISSED),
+	'closing/hover-ended/held': heldClosingCells(HELD_HOVER_ENDED),
 	'open/close-requested': {
-		'exit-finished': ['open/close-requested/unmount'],
-		'program-unmount': ['open/close-requested/unmount'],
-		hold: ['open/close-requested/hold'],
-		'hold/stale': ['open/close-requested/unmount'],
-		'open-input': ['closing/dismissed/unmount', 'leave-tree', 'focus'],
-		'open-input/open': ['open/close-requested/unmount'],
+		'exit-finished': stays(CLOSE_REQUESTED),
+		'program-unmount': stays(CLOSE_REQUESTED),
+		hold: stays(CLOSE_REQUESTED_HELD),
+		'hold/stale': stays(CLOSE_REQUESTED),
+		'open-input': { state: REQUESTED_CLOSING, commands: LEAVE_TO_BEFORE_OPEN },
+		'open-input/open': stays(CLOSE_REQUESTED),
 	},
 	'open/close-requested/held': {
-		'exit-finished': ['open/close-requested/hold'],
-		'program-unmount': ['open/close-requested/hold'],
-		hold: ['open/close-requested/hold'],
-		'hold/stale': ['open/close-requested/hold'],
-		'open-input': ['closing/dismissed/hold', 'leave-tree', 'focus'],
-		'open-input/open': ['open/close-requested/hold'],
+		'exit-finished': stays(CLOSE_REQUESTED_HELD),
+		'program-unmount': stays(CLOSE_REQUESTED_HELD),
+		hold: stays(CLOSE_REQUESTED_HELD),
+		'hold/stale': stays(CLOSE_REQUESTED_HELD),
+		'open-input': { state: { ...REQUESTED_CLOSING, exit: 'hold' }, commands: LEAVE_TO_BEFORE_OPEN },
+		'open-input/open': stays(CLOSE_REQUESTED_HELD),
 	},
 };
 
 describe('a close that holds its popup mounted, or is asked to', () => {
 	describe.each(Object.keys(heldStarts) as HeldRow[])('from %s', (row) => {
+		it('starts at the listed state', () => {
+			expect(heldStarts[row].state).toEqual(heldStates[row]);
+		});
+
 		it.each(Object.keys(heldColumns) as HeldColumn[])('%s gives the listed state and commands', (column) => {
 			const { state, context } = heldStarts[row];
 			const step = nextBrnPopoverState(state, heldColumns[column], context);
-			const outcome = [heldRowOf(step.state), ...step.commands.map((command) => command.type)];
-			expect(outcome).toEqual(heldTable[row][column]);
+			expect({ state: step.state, commands: step.commands }).toEqual(heldTable[row][column]);
 		});
 	});
 });
+
+function canonical(value: unknown): string {
+	return JSON.stringify(value, (_key, inner: unknown) =>
+		inner !== null && typeof inner === 'object' && !Array.isArray(inner)
+			? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => a.localeCompare(b)))
+			: inner,
+	);
+}
+
+function fullOutcomeFrom(start: Start, column: Column): FullOutcome {
+	const sent = columns[column];
+	const step = nextBrnPopoverState(start.state, sent.event, { ...start.context, ...sent.context });
+	return { state: step.state, commands: step.commands };
+}
+
+function differingColumns(start: Start, twin: Start, lift: (state: BrnPopoverState) => BrnPopoverState): Column[] {
+	return (Object.keys(columns) as Column[]).filter((column) => {
+		const own = fullOutcomeFrom(start, column);
+		const twins = fullOutcomeFrom(twin, column);
+		return canonical(own) !== canonical({ ...twins, state: lift(twins.state) });
+	});
+}
+
+function held(state: BrnPopoverState): BrnPopoverState {
+	switch (state.kind) {
+		case 'closing': {
+			return { ...state, exit: 'hold' };
+		}
+		case 'open': {
+			const close = state.closeRequested;
+			return close === null ? state : { ...state, closeRequested: { ...close, exit: 'hold' } };
+		}
+		case 'closed':
+		case 'destroyed': {
+			return state;
+		}
+	}
+}
 
 type HeldTwin = Exclude<HeldRow, 'open/close-requested'>;
 
@@ -2860,22 +2999,15 @@ const heldDiffers: { readonly [Key in HeldTwin]: readonly Column[] } = {
 	'open/close-requested/held': [],
 };
 
-function outcomeFrom(start: Start, column: Column): Outcome {
-	const sent = columns[column];
-	const step = nextBrnPopoverState(start.state, sent.event, { ...start.context, ...sent.context });
-	return [rowOf(step.state), ...step.commands.map((command) => command.type)];
-}
-
 describe('a held close against every event of the main table', () => {
+	it.each(Object.keys(unheldTwins) as HeldTwin[])('%s is its unheld twin, held', (row) => {
+		expect(heldStarts[row].state).toEqual(held(unheldTwins[row].state));
+	});
+
 	it.each(Object.keys(unheldTwins) as HeldTwin[])(
-		'%s gives what its unheld twin gives, except the listed columns',
+		'%s gives what its unheld twin gives, still held, except the listed columns',
 		(row) => {
-			const differing = (Object.keys(columns) as Column[]).filter(
-				(column) =>
-					JSON.stringify(outcomeFrom(heldStarts[row], column)) !==
-					JSON.stringify(outcomeFrom(unheldTwins[row], column)),
-			);
-			expect(differing).toEqual(heldDiffers[row]);
+			expect(differingColumns(heldStarts[row], unheldTwins[row], held)).toEqual(heldDiffers[row]);
 		},
 	);
 });
@@ -2894,67 +3026,54 @@ const keptColumns: { readonly [Key in KeptColumn]: Sent } = {
 	'keep-mounted-input/off': { event: { type: 'keep-mounted-input', keep: false }, context: { keepMounted: false } },
 };
 
-function keptRowOf(state: BrnPopoverState): string {
-	return state.kind === 'closed' && state.kept ? 'closed/kept' : state.kind;
-}
+const UNMOUNTED: ClosedState = {
+	kind: 'closed',
+	openRequested: null,
+	lastReason: null,
+	lastTrigger: null,
+	kept: false,
+	pendingOpen: null,
+	closes: 0,
+};
+const KEPT: ClosedState = { ...UNMOUNTED, kept: true };
 
-const keptTable: { readonly [Key in KeptRow]: { readonly [Key in KeptColumn]: HeldOutcome } } = {
+const keptStates: { readonly [Key in KeptRow]: BrnPopoverState } = { closed: UNMOUNTED, 'closed/kept': KEPT };
+
+const keptTable: { readonly [Key in KeptRow]: { readonly [Key in KeptColumn]: FullOutcome } } = {
 	closed: {
-		'parts-settled': ['closed'],
-		'keep-mounted-input': ['closed/kept', 'mount-view', 'hide-view'],
-		'keep-mounted-input/off': ['closed'],
+		'parts-settled': stays(UNMOUNTED),
+		'keep-mounted-input': { state: KEPT, commands: [{ type: 'mount-view' }, { type: 'hide-view' }] },
+		'keep-mounted-input/off': stays(UNMOUNTED),
 	},
 	'closed/kept': {
-		'parts-settled': ['closed/kept'],
-		'keep-mounted-input': ['closed/kept'],
-		'keep-mounted-input/off': ['closed', 'unmount-view'],
+		'parts-settled': stays(KEPT),
+		'keep-mounted-input': stays(KEPT),
+		'keep-mounted-input/off': { state: UNMOUNTED, commands: [{ type: 'unmount-view' }] },
 	},
 };
 
 describe('a popover that keeps its popup mounted while closed, as its keepMounted input says', () => {
 	describe.each(Object.keys(keptStarts) as KeptRow[])('from %s', (row) => {
+		it('starts at the listed state', () => {
+			expect(keptStarts[row].state).toEqual(keptStates[row]);
+		});
+
 		it.each(Object.keys(keptColumns) as KeptColumn[])('%s gives the listed state and commands', (column) => {
 			const { state, context } = keptStarts[row];
 			const sent = keptColumns[column];
 			const step = nextBrnPopoverState(state, sent.event, { ...context, ...sent.context });
-			expect([keptRowOf(step.state), ...step.commands.map((command) => command.type)]).toEqual(keptTable[row][column]);
+			expect({ state: step.state, commands: step.commands }).toEqual(keptTable[row][column]);
 		});
 	});
 });
 
-function markOf(state: BrnPopoverState): string {
-	switch (state.kind) {
-		case 'closed': {
-			return state.kept ? 'kept' : 'unmounted';
-		}
-		case 'open': {
-			return state.closeRequested === null ? 'no-request' : `close-requested/${state.closeRequested.exit}`;
-		}
-		case 'closing':
-		case 'destroyed': {
-			return state.kind;
-		}
-	}
-}
-
-function markedOutcome(start: Start, column: Column, mark: (state: BrnPopoverState) => string): HeldOutcome {
-	const sent = columns[column];
-	const step = nextBrnPopoverState(start.state, sent.event, { ...start.context, ...sent.context });
-	return [`${rowOf(step.state)}/${mark(step.state)}`, ...step.commands.map((command) => command.type)];
-}
-
-function differingColumns(start: Start, twin: Start): Column[] {
-	const twinMark = (state: BrnPopoverState) =>
-		markOf(state) === markOf(twin.state) ? markOf(start.state) : markOf(state);
-	return (Object.keys(columns) as Column[]).filter(
-		(column) =>
-			JSON.stringify(markedOutcome(start, column, markOf)) !== JSON.stringify(markedOutcome(twin, column, twinMark)),
-	);
+function kept(state: BrnPopoverState): BrnPopoverState {
+	return state.kind === 'closed' && !state.kept ? { ...state, kept: true } : state;
 }
 
 describe('a kept closed popup against every event of the main table', () => {
 	it('gives what an unmounted closed popup gives, still kept, except the listed columns', () => {
-		expect(differingColumns(keptStarts['closed/kept'], starts.closed)).toEqual([
+		expect(differingColumns(keptStarts['closed/kept'], starts.closed, kept)).toEqual([
 			'trigger-press',
 			'area-press',
 			'program-open',
@@ -2967,8 +3086,36 @@ describe('a kept closed popup against every event of the main table', () => {
 	});
 });
 
+function withAllowed(earlier: readonly number[], allowed: readonly number[]): readonly number[] {
+	return [...earlier, ...allowed];
+}
+
+function stillAsking(request: BrnCloseRequest): (state: BrnPopoverState) => BrnPopoverState {
+	return (state) => {
+		switch (state.kind) {
+			case 'open': {
+				const close = state.closeRequested;
+				return {
+					...state,
+					closeRequested: close === null ? request : { ...close, allowed: withAllowed(request.allowed, close.allowed) },
+				};
+			}
+			case 'closing': {
+				return { ...state, allowed: withAllowed(request.allowed, state.allowed) };
+			}
+			case 'closed':
+			case 'destroyed': {
+				return state;
+			}
+		}
+	};
+}
+
 describe('an unanswered close request against every event of the main table', () => {
+	const requested = heldStarts['open/close-requested'];
+	const unasked: Start = { context: controlled, state: { ...CLOSE_REQUESTED, closeRequested: null } };
+
 	it('gives what the open popup it asks to close gives, still asking, except the listed columns', () => {
-		expect(differingColumns(heldStarts['open/close-requested'], fromOpen(controlled))).toEqual(['hold']);
+		expect(differingColumns(requested, unasked, stillAsking(ESCAPE_REQUEST))).toEqual(['open-input', 'hold']);
 	});
 });

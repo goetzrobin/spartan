@@ -41,7 +41,7 @@ function reopen(
 	const anchor = ownerTrigger(owner);
 	const commands: BrnPopoverCommand[] =
 		anchor === ownerTrigger(state.owner) ? [] : [{ type: 'start-positioning', anchor }];
-	const opened = openState(owner, false, context, state.close);
+	const opened = openState(owner, false, context, state.closes);
 	commands.push(...openingCommands(opened, null));
 	return { state: opened, commands, ...brnAsked(request) };
 }

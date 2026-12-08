@@ -4,7 +4,13 @@ import { fromClosing } from './brn-popover-closing';
 import { brnClosesOnScroll } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
 import { brnFocusLeaveDismisses } from './brn-popover-leave';
-import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import type {
+	BrnCloseRequest,
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
 import {
 	brnClosePartsChanged,
 	brnContentReplaced,
@@ -32,6 +38,14 @@ import {
 export { brnPopoverEntering } from './brn-popover-derived';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
+
+const BRN_UNASKED_CLOSE: Readonly<BrnCloseRequest> = {
+	reason: 'none',
+	focus: 'final',
+	cause: 'dismissed',
+	exit: 'unmount',
+	allowed: [],
+};
 
 export function initialBrnPopoverState(open: boolean, context: BrnPopoverContext): BrnPopoverState {
 	if (!open) {
@@ -198,7 +212,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			if (event.open) {
 				return unchanged(state);
 			}
-			const requested = state.closeRequested ?? { reason: 'none', focus: 'final', cause: 'dismissed', exit: 'unmount' };
+			const requested = state.closeRequested ?? BRN_UNASKED_CLOSE;
 			return closeFrom(state, requested, context, null);
 		}
 		case 'owner-gone': {

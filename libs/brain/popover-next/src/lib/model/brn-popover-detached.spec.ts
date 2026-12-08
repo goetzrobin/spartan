@@ -166,7 +166,7 @@ describe('BrnPopover model, a removed owner closes when the context says so', ()
 		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T1 } });
 	});
 
-	it('detaches the removed owner when the close is refused, and forgets a pending switch to it', () => {
+	it('detaches the removed owner, uses up its close number and forgets a pending switch when refused', () => {
 		const opened = run([press(), enter(T2)], closing).state;
 		const step = nextBrnPopoverState(opened, { type: 'trigger-removed', trigger: T1 }, closing);
 		expect(step.request).toEqual({ open: false, reason: 'none', trigger: T1 });
@@ -174,7 +174,7 @@ describe('BrnPopover model, a removed owner closes when the context says so', ()
 		expect(removedPending.request).toBeNull();
 		expect(step.request === null ? null : step.refused).toEqual({
 			kind: 'step',
-			state: { ...opened, owner: { kind: 'program', trigger: null, fallback: null, removed: T1 } },
+			state: { ...opened, owner: { kind: 'program', trigger: null, fallback: null, removed: T1 }, closes: 1 },
 			commands: [],
 		});
 	});
