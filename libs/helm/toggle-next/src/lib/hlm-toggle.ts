@@ -31,8 +31,7 @@ export type ToggleVariants = VariantProps<typeof toggleVariants>;
 	hostDirectives: [
 		{
 			directive: BrnToggle,
-			inputs: ['id', 'value', 'disabled', 'pressed', 'defaultPressed', 'aria-label', 'type'],
-			outputs: ['pressedChange', 'pressedChangeDetails'],
+			inputs: ['value', 'aria-label', 'type'],
 		},
 	],
 	host: {

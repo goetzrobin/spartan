@@ -14,21 +14,28 @@ is found by its file name.
 
 ## What the rewrite is
 
-`button[brnToggle]` on a native button, as in 1.x. Its state is a model (`src/lib/model`): `unbound`
-(before its inputs are bound), `resting`, and `asking` (a change was requested and its listeners are being
-asked). The API follows Base UI:
+`button[brnToggle]` on a native button, as in 1.x. Its pressed value, its disabled state and its forms
+binding are the shared form control (`BrnFormControl<boolean>` from `@spartan-ng/brain/form-control-next`, a
+host directive, the way `switch-next` is built); the toggle writes no `ControlValueAccessor` code. Its own
+model (`src/lib/model`) is thin: `live` and `destroyed`, and a click or `toggle()` becomes one proposal to
+the form control. The API follows Base UI:
 
 - `pressed` is the controlled value, `defaultPressed` the uncontrolled start. `pressed` left off, or bound
-  to `undefined` or `null`, is uncontrolled. `[(pressed)]` binds both ways.
-- A click (or `toggle()`) first emits `pressedChangeDetails` with the next value and `cancel()`. When
+  to `undefined`, is uncontrolled. `[(pressed)]` binds both ways.
+- A click (or `toggle()`) first emits `pressedChangeDetails` (`{ value, event, reason, cancel() }`, the
+  form control's change details) with the next value. When
   nobody cancels, the toggle changes (uncontrolled) and `pressedChange` emits the next value. This is Base
   UI's one `onPressedChange(pressed, details)` callback as two outputs, the way the popover has `openChange`
   and `openChangeDetails`.
 - `disabled` sets the native `disabled` attribute and `data-disabled`.
 - `aria-pressed` and Base UI's `data-pressed` follow the state. The 1.x `data-state="on|off"` stays, the
   helm styles read it.
-- It is a `ControlValueAccessor`, so `ngModel`, `formControl` and a signal forms `[formField]` bind it. Base
-  UI has no forms layer; ng-primitives tests one through its reusable component.
+- The form control makes it a `ControlValueAccessor`, so `ngModel`, `formControl` and a signal forms
+  `[formField]` bind it. Base UI has no forms layer; ng-primitives tests one through its reusable component.
+- A change proposed while another is being asked about waits for it, and is dropped when it asks for the
+  value the first one already brought (`toggle()` from inside a `pressedChangeDetails` handler). A form
+  write or a disable that arrives during the question does not cancel it; only `cancel()` does, as in
+  Base UI.
 
 Differences from an upstream library, each with a test of what we do:
 
