@@ -26,7 +26,7 @@ Where the two libraries differ, and what was chosen:
 
 - Semantics. ng-primitives builds a menu: the list is `role="menubar"`, the trigger has `aria-haspopup="menu"`, the content is `role="menu"` and its items are `role="menuitem"`. Base UI builds a navigation landmark with plain buttons and links and no menu roles. The Base UI model is used: site navigation is not an application menu, and menu roles change how a screen reader reads the links.
 - Arrow keys in the list. ng-primitives wraps from the last trigger to the first by default; Base UI does not. Not wrapping is the default here, and `loopFocus` on the list turns it on.
-- `data-instant`. ng-primitives sets it when another trigger takes over within its cooldown. Base UI sets it on the positioner only while a positioner that mounted open has not had a frame yet, and while the window resizes (until it has not resized for 100ms). The Base UI behaviour is the one here, on the popup, which is also the positioned element.
+- `data-instant`. ng-primitives sets it when another trigger takes over within its cooldown. Base UI sets it on the positioner only until a 0ms timeout after a positioner mounted open, and while the window resizes (until it has not resized for 100ms), listening for resizes only while open. The Base UI behaviour is the one here, on the popup, which is also the positioned element.
 - Focus on open. Base UI leaves focus on the trigger when the keyboard opens the content. ng-primitives moves focus to the first item. The engine moves focus into the popup on a keyboard or pointer press, so the ng-primitives behaviour is the one here. Opening on hover never moves focus in either library, nor here.
 - Value. Both libraries let the consumer set the open item. Here `value` and `defaultValue` are inputs of the root and `valueChange` reports the changes the user makes; a change of the `value` input is not reported back. Binding `value`, even to null, makes the root controlled and `defaultValue` is then ignored; user interaction still opens and closes the popup, because the engine's controlled mode is set only by the popover's own `open` input, which the root cannot pass (engine change needed in popover-next). `close()` on the root is the Base UI `actionsRef` close action; there is no `unmount()` yet.
 
@@ -109,7 +109,7 @@ Where we differ from both on purpose:
 2. `nav-20` **does not apply aria-orientation to nested lists or root elements** (browser; covered)
    nested: "the nested root is no landmark and neither it nor its list carries aria-orientation".
 3. `nav-116` **suppresses the positioner transition for the first frame while initially open** (browser; covered)
-   transitions: "is set on a popup that mounts open until its first frame is painted".
+   transitions: "is set on a popup that mounts open until a 0ms timeout".
 
 ### interactions
 
@@ -168,7 +168,7 @@ Where we differ from both on purpose:
 27. `nav-44` **should respect defaultValue** (browser; covered)
     features: "opens the item of defaultValue without moving focus or emitting valueChange".
 28. `nav-45` **disables popup and arrow transitions while a kept portal opens** (browser; missing feature)
-    A popup that mounts open carries `data-instant` for its first frame (nav-116), but a kept-mounted popup that opens again does not, and Base UI turns off every transition of the popup and the arrow (`transition: none`) while they carry `data-starting-style`, not only the positioner's. That needs a popover-next change: the engine owns the popup's starting state.
+    A popup that mounts open carries `data-instant` until a 0ms timeout (nav-116), but a kept-mounted popup that opens again does not, and Base UI turns off every transition of the popup and the arrow (`transition: none`) while they carry `data-starting-style`, not only the positioner's.
 
 ### prop: onValueChange
 
@@ -321,7 +321,7 @@ Where we differ from both on purpose:
 87. `nav-104` **updates popup sizing when a kept nested content hidden attribute changes** (browser; covered)
     size: "follows a change of the hidden attribute of kept nested content".
 88. `nav-105` **keeps inline mutation resize interruptible when content updates again mid-transition** (browser; missing feature)
-    No JavaScript size transition: the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes), which has no counterpart here yet.
+    No JavaScript size transition yet (nav-105, nav-109, nav-110 and nav-111 are open): the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes).
 89. `nav-106` **preserves the current size when an interrupted mutation temporarily measures zero** (browser; covered)
     size: "keeps the current size while a content change measures zero, then takes the new size".
 90. `nav-107` **updates popup sizing when the window is resized while the popup is open** (browser; covered)
@@ -329,11 +329,11 @@ Where we differ from both on purpose:
 91. `nav-108` **updates popup sizing immediately when switching to a keepMounted trigger** (browser; covered)
     size: "takes the size of kept content as soon as its trigger takes over".
 92. `nav-109` **ignores the initial open size reset once a trigger switch has started** (browser; missing feature)
-    No JavaScript size transition: the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes), which has no counterpart here yet.
+    No JavaScript size transition yet (nav-105, nav-109, nav-110 and nav-111 are open): the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes).
 93. `nav-110` **seeds the popup width from the exiting panel when reopening after hovering a top-level link** (browser; missing feature)
-    No JavaScript size transition: the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes), which has no counterpart here yet.
+    No JavaScript size transition yet (nav-105, nav-109, nav-110 and nav-111 are open): the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes).
 94. `nav-111` **closes on the short exit path after switching content** (browser; missing feature)
-    No JavaScript size transition: the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes), which has no counterpart here yet.
+    No JavaScript size transition yet (nav-105, nav-109, nav-110 and nav-111 are open): the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes).
 95. `nav-112` **does not collapse auto-sized popup to zero on close if measurement temporarily returns 0** (browser; covered)
     size: "keeps the last size of a kept-mounted popup after it closes instead of collapsing to zero".
 96. `nav-113` **tabs from the last link of the last nested panel to the next top-level trigger** (browser; missing feature)
@@ -380,29 +380,31 @@ Behaviour of the content and the positioner that Base UI has in its source and n
 ## NavigationMenuContent.tsx
 
 1. `navsrc-1` **keeps the leaving content mounted with data-ending-style until its animations and transitions finish, then unmounts it** (browser; covered)
-   transitions: "keeps the previous content mounted and ending until its transition ends, then removes it". switch: "switching triggers keeps the old content while it fades out and fades the new content in".
+   transitions: "keeps the previous content mounted and ending until its transition ends, then removes it", "keeps a content switched away from during its enter transition until the shortened reverse ends". switch: "switching triggers keeps the old content while it fades out and fades the new content in".
 2. `navsrc-2` **gives the entering content data-starting-style for its first frame** (browser; covered)
    transitions: "gives the new content data-starting-style for its first frame only". switch: "switching triggers keeps the old content while it fades out and fades the new content in".
 3. `navsrc-3` **puts the activation direction on every content, the leaving one included** (browser; covered)
    transitions: "puts the activation direction on each content, the leaving one too".
 4. `navsrc-4` **takes the leaving content out of the flow (absolute at the top left) and makes it inert unless focus is inside it** (browser; covered)
-   transitions: "keeps the previous content mounted and ending until its transition ends, then removes it", "keeps a leaving content focusable while focus is inside it".
+   transitions: "keeps the previous content mounted and ending until its transition ends, then removes it", "keeps a leaving content focusable while focus is inside it", "makes a leaving content inert again once focus that was inside it went away with the node".
 5. `navsrc-5` **lets a content whose exit the popup's unmount cut short enter again with data-starting-style** (browser; covered)
    transitions: "a content whose exit the closing popup cut short enters again with data-starting-style".
 6. `navsrc-6` **keeps a content shown again before its exit ends mounted, with data-ending-style for one more frame and no data-starting-style** (browser; covered)
    transitions: "a content shown again before its exit ends stays mounted, ending for one more frame, then shown".
 7. `navsrc-7` **marks the content of the open item data-open and every other content data-closed** (browser; covered)
    transitions: "marks the content of the open item data-open and every other content data-closed".
+8. `navsrc-10` **mounts a content that is open on the first render without data-starting-style** (browser; covered)
+   transitions: "mounts a content that is open on the first render without data-starting-style". `useTransitionStatus` starts with `mounted = open`, so a `defaultValue` content does not fade in on page load.
 
 ## NavigationMenuPositioner.tsx
 
-1. `navsrc-8` **sets data-instant only while a positioner that mounted open has not had a frame and while the window resizes, never on a trigger switch, press, focus or dismissal** (browser; covered)
+1. `navsrc-8` **sets data-instant only until a 0ms timeout after a positioner mounted open and while the window resizes (listening only while open), never on a trigger switch, press, focus or dismissal** (browser; covered)
    transitions: "is not set by a trigger switch, a click, focus or a dismissal".
 
 ## NavigationMenuPopup.tsx
 
 1. `navsrc-9` **turns off every transition of the popup and the arrow while they carry data-starting-style** (browser; missing feature)
-   Base UI sets `transition: none` on the popup and the arrow for the starting frame of every open (`getDisabledMountTransitionStyles`); nav-45 is the kept-mounted case, where it shows. The engine owns the popup's starting state, so this needs a popover-next change.
+   Base UI sets `transition: none` on the popup and the arrow for the starting frame of every open (`getDisabledMountTransitionStyles`); nav-45 is the kept-mounted case, where it shows.
 
 # ng-primitives navigation menu tests
 

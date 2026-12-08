@@ -46,7 +46,6 @@ export class BrnNavigationMenuPortal {}
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
 		'[attr.data-instant]': '_menu.instant() ? "" : null',
-		'(window:resize)': 'onWindowResize()',
 		'[style.--popup-width]': '_width()',
 		'[style.--popup-height]': '_height()',
 		'[style.--positioner-width]': '_width()',
@@ -65,10 +64,6 @@ export class BrnNavigationMenuPopup {
 
 	constructor() {
 		this._menu.send({ type: 'popup-mounted' });
-	}
-
-	protected onWindowResize(): void {
-		this._menu.send({ type: 'window-resized' });
 	}
 }
 

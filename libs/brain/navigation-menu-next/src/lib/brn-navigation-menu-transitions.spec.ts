@@ -17,6 +17,8 @@ const fadingContent =
 		<nav
 			brnNavigationMenu
 			[value]="value()"
+			[defaultValue]="defaultValue()"
+			[keepMounted]="kept()"
 			[delay]="delay()"
 			style="display: block; width: max-content; margin: 40px 200px"
 		>
@@ -43,6 +45,7 @@ const fadingContent =
 				</li>
 			</ul>
 			<div *brnNavigationMenuPortal brnNavigationMenuPopup data-testid="popup" style="display: block">
+				<div brnNavigationMenuArrow data-testid="arrow"></div>
 				<brn-navigation-menu-viewport style="position: relative" />
 			</div>
 		</nav>
@@ -52,6 +55,8 @@ class TransitionHost {
 	public readonly value = signal<unknown>(undefined);
 	public readonly marked = signal(true);
 	public readonly delay = signal(HOVER_NEVER_OPENS);
+	public readonly defaultValue = signal<unknown>(null);
+	public readonly kept = signal(false);
 }
 
 function addStyle(text: string): void {
@@ -114,6 +119,70 @@ describe('BrnNavigationMenu content transitions', () => {
 		await settle(fixture, 400);
 		expect(find('products-content')).toBeNull();
 		expect(get('docs-content').hasAttribute('data-ending-style')).toBe(false);
+	});
+
+	it('keeps a content switched away from during its enter transition until the shortened reverse ends [navsrc-1]', async () => {
+		addStyle(fadingContent);
+		await userEvent.click(get('products'));
+		await settle(fixture, 100);
+		const leaving = get('products-content');
+		const entered = Number(getComputedStyle(leaving).opacity);
+		expect(entered).toBeGreaterThan(0);
+		expect(entered).toBeLessThan(1);
+		await userEvent.click(get('docs'));
+		fixture.detectChanges();
+		expect(leaving.hasAttribute('data-ending-style')).toBe(true);
+		await nextFrame();
+		fixture.detectChanges();
+		expect(find('products-content'), 'not removed in the frame of the switch').toBe(leaving);
+		await nextFrame();
+		fixture.detectChanges();
+		expect(find('products-content')).toBe(leaving);
+		await settle(fixture, 250);
+		expect(find('products-content'), 'removed before a full 400ms exit would end').toBeNull();
+	});
+
+	it('mounts a content that is open on the first render without data-starting-style [navsrc-10]', async () => {
+		addStyle(fadingContent);
+		fixture.destroy();
+		fixture = TestBed.createComponent(TransitionHost);
+		host = fixture.componentInstance;
+		host.defaultValue.set('products');
+		const starting: boolean[] = [];
+		const observer = new MutationObserver(() => {
+			const content = find('products-content');
+			if (content !== null) starting.push(content.hasAttribute('data-starting-style'));
+		});
+		observer.observe(document.body, { attributes: true, childList: true, subtree: true });
+		fixture.detectChanges();
+		fixture.detectChanges();
+		const content = get('products-content');
+		starting.push(content.hasAttribute('data-starting-style'));
+		await settle(fixture);
+		observer.disconnect();
+		expect(content.hasAttribute('data-open')).toBe(true);
+		expect(starting.filter(Boolean)).toEqual([]);
+		host.value.set(null);
+		await settle(fixture, 450);
+		host.value.set('products');
+		fixture.detectChanges();
+		expect(get('products-content').hasAttribute('data-starting-style'), 'a later open still starts').toBe(true);
+	});
+
+	it('makes a leaving content inert again once focus that was inside it went away with the node [navsrc-4]', async () => {
+		addStyle(fadingContent);
+		host.value.set('products');
+		await settle(fixture, 450);
+		get('products-link').focus();
+		host.value.set('docs');
+		await settle(fixture, 450);
+		expect(find('products-content')).toBeNull();
+		host.value.set('products');
+		await settle(fixture, 450);
+		host.value.set('docs');
+		fixture.detectChanges();
+		expect(get('products-content').hasAttribute('data-ending-style')).toBe(true);
+		expect(get('products-content').hasAttribute('inert')).toBe(true);
 	});
 
 	it('gives the new content data-starting-style for its first frame only [navsrc-2]', async () => {
@@ -235,12 +304,11 @@ describe('BrnNavigationMenu content transitions', () => {
 	});
 
 	describe('data-instant', () => {
-		it('is set on a popup that mounts open until its first frame is painted [nav-116]', async () => {
+		it('is set on a popup that mounts open until a 0ms timeout [nav-116]', async () => {
 			host.value.set('products');
 			fixture.detectChanges();
 			expect(get('popup').getAttribute('data-instant')).toBe('');
-			await nextFrame();
-			await nextFrame();
+			await wait(0);
 			fixture.detectChanges();
 			expect(get('popup').hasAttribute('data-instant')).toBe(false);
 		});

@@ -1,4 +1,10 @@
 import {
+	type BrnNavigationMenuFocusState,
+	brnNavigationMenuFocusInside,
+	initialBrnNavigationMenuFocus,
+	nextBrnNavigationMenuFocus,
+} from './brn-navigation-menu-focus';
+import {
 	type BrnNavigationMenuInstantCommand,
 	type BrnNavigationMenuInstantEvent,
 	type BrnNavigationMenuInstantState,
@@ -6,13 +12,13 @@ import {
 	nextBrnNavigationMenuInstant,
 } from './brn-navigation-menu-instant';
 import {
-	type BrnNavigationMenuPanelView,
 	type BrnNavigationMenuPanelsCommand,
 	type BrnNavigationMenuPanelsEvent,
 	type BrnNavigationMenuPanelsState,
-	initialBrnNavigationMenuPanels,
+	type BrnNavigationMenuPanelsStep,
+	brnNavigationMenuPanelPhase,
 	nextBrnNavigationMenuPanels,
-	brnNavigationMenuPanelView as panelView,
+	startBrnNavigationMenuPanels,
 } from './brn-navigation-menu-panels';
 import {
 	type BrnNavigationMenuSizeState,
@@ -28,12 +34,11 @@ import {
 	nextBrnNavigationMenuValue,
 } from './brn-navigation-menu-value';
 
-export type { BrnNavigationMenuPanelView } from './brn-navigation-menu-panels';
-
 export interface BrnNavigationMenuState<P> {
 	readonly value: BrnNavigationMenuValueState;
 	readonly size: BrnNavigationMenuSizeState;
 	readonly panels: BrnNavigationMenuPanelsState<P>;
+	readonly focus: BrnNavigationMenuFocusState<P>;
 	readonly instant: BrnNavigationMenuInstantState;
 }
 
@@ -41,6 +46,7 @@ export type BrnNavigationMenuEvent<P> =
 	| BrnNavigationMenuValueEvent
 	| { readonly type: 'viewport-measured'; readonly width: number; readonly height: number }
 	| { readonly type: 'viewport-detached' }
+	| { readonly type: 'menu-rendered' }
 	| { readonly type: 'shown-changed'; readonly from: P | null; readonly to: P | null }
 	| { readonly type: 'first-frame-painted'; readonly change: number }
 	| { readonly type: 'leave-finished'; readonly change: number }
@@ -48,7 +54,7 @@ export type BrnNavigationMenuEvent<P> =
 	| { readonly type: 'focus-left'; readonly panel: P }
 	| { readonly type: 'popup-mounted' }
 	| { readonly type: 'window-resized' }
-	| { readonly type: 'frame-painted'; readonly step: number }
+	| { readonly type: 'mount-settled'; readonly step: number }
 	| { readonly type: 'resize-settled'; readonly step: number };
 
 export type BrnNavigationMenuCommand<P> =
@@ -61,21 +67,40 @@ export interface BrnNavigationMenuStep<P> {
 	readonly commands: readonly BrnNavigationMenuCommand<P>[];
 }
 
+export interface BrnNavigationMenuPanelView {
+	readonly startingStyle: boolean;
+	readonly endingStyle: boolean;
+	readonly outOfFlow: boolean;
+	readonly inert: boolean;
+}
+
 export function startBrnNavigationMenu<P>(): BrnNavigationMenuStep<P> {
+	const panels = startBrnNavigationMenuPanels<P>();
 	return {
 		state: {
 			value: initialBrnNavigationMenuValue(),
 			size: initialBrnNavigationMenuSize(),
-			panels: initialBrnNavigationMenuPanels(),
+			panels: panels.state,
+			focus: initialBrnNavigationMenuFocus(),
 			instant: initialBrnNavigationMenuInstant(),
 		},
-		commands: [],
+		commands: panels.commands,
 	};
 }
 
+function withPanels<P>(
+	state: BrnNavigationMenuState<P>,
+	step: BrnNavigationMenuPanelsStep<P>,
+): BrnNavigationMenuStep<P> {
+	const focus = step.removed.reduce(
+		(current, panel) => nextBrnNavigationMenuFocus(current, { type: 'panel-removed', panel }),
+		state.focus,
+	);
+	return { state: { ...state, panels: step.state, focus }, commands: step.commands };
+}
+
 function panels<P>(state: BrnNavigationMenuState<P>, event: BrnNavigationMenuPanelsEvent<P>): BrnNavigationMenuStep<P> {
-	const step = nextBrnNavigationMenuPanels(state.panels, event);
-	return { state: { ...state, panels: step.state }, commands: step.commands };
+	return withPanels(state, nextBrnNavigationMenuPanels(state.panels, event));
 }
 
 function instant<P>(state: BrnNavigationMenuState<P>, event: BrnNavigationMenuInstantEvent): BrnNavigationMenuStep<P> {
@@ -83,8 +108,15 @@ function instant<P>(state: BrnNavigationMenuState<P>, event: BrnNavigationMenuIn
 	return { state: { ...state, instant: step.state }, commands: step.commands };
 }
 
+function openingOf<P>(from: P | null, to: P | null): BrnNavigationMenuInstantEvent | null {
+	if (from === null && to !== null) return { type: 'opened' };
+	if (from !== null && to === null) return { type: 'closed' };
+	return null;
+}
+
 function shownChanged<P>(state: BrnNavigationMenuState<P>, from: P | null, to: P | null): BrnNavigationMenuStep<P> {
-	const afterInstant = instant(state, { type: 'shown-changed', to });
+	const opening = openingOf(from, to);
+	const afterInstant = opening === null ? { state, commands: [] } : instant(state, opening);
 	const afterPanels = panels(afterInstant.state, { type: 'shown-changed', from, to });
 	return { state: afterPanels.state, commands: [...afterInstant.commands, ...afterPanels.commands] };
 }
@@ -117,15 +149,18 @@ export function nextBrnNavigationMenu<P>(
 		case 'shown-changed': {
 			return shownChanged(state, event.from, event.to);
 		}
+		case 'menu-rendered':
 		case 'first-frame-painted':
-		case 'leave-finished':
+		case 'leave-finished': {
+			return panels(state, event);
+		}
 		case 'focus-entered':
 		case 'focus-left': {
-			return panels(state, event);
+			return { state: { ...state, focus: nextBrnNavigationMenuFocus(state.focus, event) }, commands: [] };
 		}
 		case 'popup-mounted':
 		case 'window-resized':
-		case 'frame-painted':
+		case 'mount-settled':
 		case 'resize-settled': {
 			return instant(state, event);
 		}
@@ -133,5 +168,12 @@ export function nextBrnNavigationMenu<P>(
 }
 
 export function brnNavigationMenuPanelView<P>(state: BrnNavigationMenuState<P>, panel: P): BrnNavigationMenuPanelView {
-	return panelView(state.panels, panel);
+	const phase = brnNavigationMenuPanelPhase(state.panels, panel);
+	const leaving = phase === 'ending';
+	return {
+		startingStyle: phase === 'starting',
+		endingStyle: leaving || phase === 'returning',
+		outOfFlow: leaving,
+		inert: leaving && !brnNavigationMenuFocusInside(state.focus, panel),
+	};
 }

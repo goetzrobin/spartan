@@ -233,9 +233,12 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 				this.valueChange.emit(command.value);
 				return;
 			}
+			case 'await-render':
 			case 'await-first-frame':
 			case 'await-leave':
-			case 'await-frame':
+			case 'listen-resize':
+			case 'unlisten-resize':
+			case 'await-mount-settled':
 			case 'await-resize-settled': {
 				this._motion.run(command);
 				return;

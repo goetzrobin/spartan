@@ -13,85 +13,115 @@ type Event = BrnNavigationMenuEvent<Panel>;
 type Step = BrnNavigationMenuStep<Panel>;
 
 const uncontrolled = { controlled: false };
-const outside = { kind: 'outside' } as const;
 const start = startBrnNavigationMenu<Panel>().state;
+const rendered: State = { ...start, panels: { ...start.panels, entering: { kind: 'settled' } } };
 const openA: State = {
-	...start,
+	...rendered,
 	size: { kind: 'measured', width: 200, height: 100 },
-	panels: { changes: 1, entering: { kind: 'settled' }, leaving: [], focus: outside },
+	panels: { changes: 1, entering: { kind: 'settled' }, leaving: [] },
 	instant: { kind: 'animated', step: 0 },
 };
 const leavingA: State = {
 	...openA,
-	panels: {
-		changes: 2,
-		entering: { kind: 'starting', panel: 'b', change: 2 },
-		leaving: [{ panel: 'a', change: 2 }],
-		focus: { kind: 'inside', panel: 'a' },
-	},
+	panels: { changes: 2, entering: { kind: 'starting', panel: 'b', change: 2 }, leaving: [{ panel: 'a', change: 2 }] },
+	focus: { kind: 'inside', panel: 'a' },
 };
 
 const table: readonly [string, State, Event, Step][] = [
 	[
 		'items-ready goes to the value model',
-		start,
+		rendered,
 		{ type: 'items-ready', value: null, defaultValue: 'a' },
-		{ state: { ...start, value: { kind: 'requested', value: 'a' } }, commands: [{ type: 'show', value: 'a' }] },
+		{ state: { ...rendered, value: { kind: 'requested', value: 'a' } }, commands: [{ type: 'show', value: 'a' }] },
 	],
 	[
 		'value-input goes to the value model',
-		start,
+		rendered,
 		{ type: 'value-input', value: 'b' },
-		{ state: { ...start, value: { kind: 'requested', value: 'b' } }, commands: [{ type: 'show', value: 'b' }] },
+		{ state: { ...rendered, value: { kind: 'requested', value: 'b' } }, commands: [{ type: 'show', value: 'b' }] },
 	],
 	[
 		'shown goes to the value model',
-		start,
+		rendered,
 		{ type: 'shown', value: 'a' },
-		{ state: { ...start, value: { kind: 'reported', value: 'a' } }, commands: [{ type: 'emit-value', value: 'a' }] },
+		{ state: { ...rendered, value: { kind: 'reported', value: 'a' } }, commands: [{ type: 'emit-value', value: 'a' }] },
 	],
 	[
 		'show-settled goes to the value model',
-		start,
+		rendered,
 		{ type: 'show-settled', value: 'a', shown: 'a' },
-		{ state: start, commands: [] },
+		{ state: rendered, commands: [] },
 	],
 	[
 		'show-unmatched goes to the value model',
-		start,
+		rendered,
 		{ type: 'show-unmatched', value: 'a', shown: null },
-		{ state: start, commands: [] },
+		{ state: rendered, commands: [] },
 	],
 	[
 		'viewport-measured goes to the size model',
-		start,
+		rendered,
 		{ type: 'viewport-measured', width: 200, height: 100 },
-		{ state: { ...start, size: { kind: 'measured', width: 200, height: 100 } }, commands: [] },
+		{ state: { ...rendered, size: { kind: 'measured', width: 200, height: 100 } }, commands: [] },
 	],
 	[
-		'viewport-detached forgets the size and drops the panels',
+		'viewport-detached forgets the size, drops the panels and moves focus out of a removed panel',
 		leavingA,
 		{ type: 'viewport-detached' },
 		{
 			state: {
 				...leavingA,
 				size: { kind: 'unmeasured' },
-				panels: { changes: 2, entering: { kind: 'settled' }, leaving: [], focus: outside },
+				panels: { changes: 2, entering: { kind: 'settled' }, leaving: [] },
+				focus: { kind: 'outside' },
 			},
 			commands: [],
 		},
 	],
+	['menu-rendered goes to the panels model', start, { type: 'menu-rendered' }, { state: rendered, commands: [] }],
 	[
-		'shown-changed goes to the instant model and then the panels model',
-		start,
+		'shown-changed from nothing opens the instant model and starts the panel',
+		rendered,
 		{ type: 'shown-changed', from: null, to: 'a' },
 		{
 			state: {
-				...start,
-				panels: { changes: 1, entering: { kind: 'starting', panel: 'a', change: 1 }, leaving: [], focus: outside },
+				...rendered,
+				panels: { changes: 1, entering: { kind: 'starting', panel: 'a', change: 1 }, leaving: [] },
 				instant: { kind: 'animated', step: 0 },
 			},
-			commands: [{ type: 'await-first-frame', change: 1 }],
+			commands: [{ type: 'listen-resize' }, { type: 'await-first-frame', change: 1 }],
+		},
+	],
+	[
+		'shown-changed between panels leaves the instant model alone',
+		openA,
+		{ type: 'shown-changed', from: 'a', to: 'b' },
+		{
+			state: {
+				...openA,
+				panels: {
+					changes: 2,
+					entering: { kind: 'starting', panel: 'b', change: 2 },
+					leaving: [{ panel: 'a', change: 2 }],
+				},
+			},
+			commands: [
+				{ type: 'await-first-frame', change: 2 },
+				{ type: 'await-leave', panel: 'a', change: 2 },
+			],
+		},
+	],
+	[
+		'shown-changed to nothing closes the instant model and keeps the panel leaving',
+		openA,
+		{ type: 'shown-changed', from: 'a', to: null },
+		{
+			state: {
+				...openA,
+				panels: { changes: 2, entering: { kind: 'settled' }, leaving: [{ panel: 'a', change: 2 }] },
+				instant: { kind: 'closed', step: 0 },
+			},
+			commands: [{ type: 'unlisten-resize' }, { type: 'await-leave', panel: 'a', change: 2 }],
 		},
 	],
 	[
@@ -101,28 +131,31 @@ const table: readonly [string, State, Event, Step][] = [
 		{ state: { ...leavingA, panels: { ...leavingA.panels, entering: { kind: 'settled' } } }, commands: [] },
 	],
 	[
-		'leave-finished goes to the panels model',
+		'leave-finished removes the panel and moves focus out of it',
 		leavingA,
 		{ type: 'leave-finished', change: 2 },
-		{ state: { ...leavingA, panels: { ...leavingA.panels, leaving: [] } }, commands: [] },
+		{ state: { ...leavingA, panels: { ...leavingA.panels, leaving: [] }, focus: { kind: 'outside' } }, commands: [] },
 	],
 	[
-		'focus-entered goes to the panels model',
+		'focus-entered goes to the focus model',
 		openA,
 		{ type: 'focus-entered', panel: 'a' },
-		{ state: { ...openA, panels: { ...openA.panels, focus: { kind: 'inside', panel: 'a' } } }, commands: [] },
+		{ state: { ...openA, focus: { kind: 'inside', panel: 'a' } }, commands: [] },
 	],
 	[
-		'focus-left goes to the panels model',
+		'focus-left goes to the focus model',
 		leavingA,
 		{ type: 'focus-left', panel: 'a' },
-		{ state: { ...leavingA, panels: { ...leavingA.panels, focus: outside } }, commands: [] },
+		{ state: { ...leavingA, focus: { kind: 'outside' } }, commands: [] },
 	],
 	[
 		'popup-mounted goes to the instant model',
 		openA,
 		{ type: 'popup-mounted' },
-		{ state: { ...openA, instant: { kind: 'mounting', step: 1 } }, commands: [{ type: 'await-frame', step: 1 }] },
+		{
+			state: { ...openA, instant: { kind: 'mounting', step: 1 } },
+			commands: [{ type: 'await-mount-settled', step: 1 }],
+		},
 	],
 	[
 		'window-resized goes to the instant model',
@@ -134,9 +167,9 @@ const table: readonly [string, State, Event, Step][] = [
 		},
 	],
 	[
-		'frame-painted goes to the instant model',
+		'mount-settled goes to the instant model',
 		{ ...openA, instant: { kind: 'mounting', step: 1 } },
-		{ type: 'frame-painted', step: 1 },
+		{ type: 'mount-settled', step: 1 },
 		{ state: { ...openA, instant: { kind: 'animated', step: 1 } }, commands: [] },
 	],
 	[
@@ -148,15 +181,16 @@ const table: readonly [string, State, Event, Step][] = [
 ];
 
 describe('nextBrnNavigationMenu', () => {
-	it('starts with every sub-model at its start', () => {
+	it('starts with every sub-model at its start and waits for the first render', () => {
 		expect(startBrnNavigationMenu<Panel>()).toEqual({
 			state: {
 				value: { kind: 'reported', value: null },
 				size: { kind: 'unmeasured' },
-				panels: { changes: 0, entering: { kind: 'settled' }, leaving: [], focus: outside },
+				panels: { changes: 0, entering: { kind: 'unrendered' }, leaving: [] },
+				focus: { kind: 'outside' },
 				instant: { kind: 'closed', step: 0 },
 			},
-			commands: [],
+			commands: [{ type: 'await-render' }],
 		});
 	});
 
@@ -174,6 +208,7 @@ describe('nextBrnNavigationMenu', () => {
 				'show-unmatched',
 				'viewport-measured',
 				'viewport-detached',
+				'menu-rendered',
 				'shown-changed',
 				'first-frame-painted',
 				'leave-finished',
@@ -181,18 +216,36 @@ describe('nextBrnNavigationMenu', () => {
 				'focus-left',
 				'popup-mounted',
 				'window-resized',
-				'frame-painted',
+				'mount-settled',
 				'resize-settled',
 			].sort(),
 		);
 	});
 
-	it('reads the panel view from the panels model', () => {
+	it('keeps a leaving panel out of the flow, and inert unless focus is inside it', () => {
+		expect(brnNavigationMenuPanelView({ ...leavingA, focus: { kind: 'outside' } }, 'a')).toEqual({
+			startingStyle: false,
+			endingStyle: true,
+			outOfFlow: true,
+			inert: true,
+		});
 		expect(brnNavigationMenuPanelView(leavingA, 'a')).toEqual({
 			startingStyle: false,
 			endingStyle: true,
 			outOfFlow: true,
 			inert: false,
 		});
+		expect(brnNavigationMenuPanelView(leavingA, 'b')).toEqual({
+			startingStyle: true,
+			endingStyle: false,
+			outOfFlow: false,
+			inert: false,
+		});
+		expect(
+			brnNavigationMenuPanelView(
+				{ ...openA, panels: { changes: 3, entering: { kind: 'returning', panel: 'a', change: 3 }, leaving: [] } },
+				'a',
+			),
+		).toEqual({ startingStyle: false, endingStyle: true, outOfFlow: false, inert: false });
 	});
 });

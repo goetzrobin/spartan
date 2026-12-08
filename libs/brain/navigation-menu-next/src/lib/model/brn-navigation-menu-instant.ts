@@ -5,14 +5,17 @@ export type BrnNavigationMenuInstantState =
 	| { readonly kind: 'resizing'; readonly step: number };
 
 export type BrnNavigationMenuInstantEvent =
-	| { readonly type: 'shown-changed'; readonly to: unknown }
+	| { readonly type: 'opened' }
+	| { readonly type: 'closed' }
 	| { readonly type: 'popup-mounted' }
 	| { readonly type: 'window-resized' }
-	| { readonly type: 'frame-painted'; readonly step: number }
+	| { readonly type: 'mount-settled'; readonly step: number }
 	| { readonly type: 'resize-settled'; readonly step: number };
 
 export type BrnNavigationMenuInstantCommand =
-	| { readonly type: 'await-frame'; readonly step: number }
+	| { readonly type: 'listen-resize' }
+	| { readonly type: 'unlisten-resize' }
+	| { readonly type: 'await-mount-settled'; readonly step: number }
 	| { readonly type: 'await-resize-settled'; readonly step: number };
 
 export interface BrnNavigationMenuInstantStep {
@@ -30,15 +33,22 @@ function unchanged(state: BrnNavigationMenuInstantState): BrnNavigationMenuInsta
 
 function mounting(state: BrnNavigationMenuInstantState): BrnNavigationMenuInstantStep {
 	const step = state.step + 1;
-	return { state: { kind: 'mounting', step }, commands: [{ type: 'await-frame', step }] };
+	return { state: { kind: 'mounting', step }, commands: [{ type: 'await-mount-settled', step }] };
 }
 
 function resizing(state: BrnNavigationMenuInstantState): BrnNavigationMenuInstantStep {
 	const step = state.step + 1;
-	return {
-		state: { kind: 'resizing', step },
-		commands: [{ type: 'await-resize-settled', step }],
-	};
+	return { state: { kind: 'resizing', step }, commands: [{ type: 'await-resize-settled', step }] };
+}
+
+function settled(
+	state: BrnNavigationMenuInstantState,
+	waiting: 'mounting' | 'resizing',
+	step: number,
+): BrnNavigationMenuInstantStep {
+	return state.kind === waiting && state.step === step
+		? unchanged({ kind: 'animated', step: state.step })
+		: unchanged(state);
 }
 
 function fromClosed(
@@ -46,12 +56,13 @@ function fromClosed(
 	event: BrnNavigationMenuInstantEvent,
 ): BrnNavigationMenuInstantStep {
 	switch (event.type) {
-		case 'shown-changed': {
-			return event.to === null ? unchanged(state) : unchanged({ kind: 'animated', step: state.step });
+		case 'opened': {
+			return { state: { kind: 'animated', step: state.step }, commands: [{ type: 'listen-resize' }] };
 		}
+		case 'closed':
 		case 'popup-mounted':
 		case 'window-resized':
-		case 'frame-painted':
+		case 'mount-settled':
 		case 'resize-settled': {
 			return unchanged(state);
 		}
@@ -63,8 +74,11 @@ function fromOpen(
 	event: BrnNavigationMenuInstantEvent,
 ): BrnNavigationMenuInstantStep {
 	switch (event.type) {
-		case 'shown-changed': {
-			return event.to === null ? unchanged({ kind: 'closed', step: state.step }) : unchanged(state);
+		case 'opened': {
+			return unchanged(state);
+		}
+		case 'closed': {
+			return { state: { kind: 'closed', step: state.step }, commands: [{ type: 'unlisten-resize' }] };
 		}
 		case 'popup-mounted': {
 			return mounting(state);
@@ -72,15 +86,11 @@ function fromOpen(
 		case 'window-resized': {
 			return resizing(state);
 		}
-		case 'frame-painted': {
-			return state.kind === 'mounting' && state.step === event.step
-				? unchanged({ kind: 'animated', step: state.step })
-				: unchanged(state);
+		case 'mount-settled': {
+			return settled(state, 'mounting', event.step);
 		}
 		case 'resize-settled': {
-			return state.kind === 'resizing' && state.step === event.step
-				? unchanged({ kind: 'animated', step: state.step })
-				: unchanged(state);
+			return settled(state, 'resizing', event.step);
 		}
 	}
 }
