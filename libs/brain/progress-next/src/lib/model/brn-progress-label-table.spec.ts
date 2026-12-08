@@ -18,8 +18,8 @@ type Row = keyof typeof starts;
 const columns = {
 	'label-added/same': { type: 'label-added', labelId: 'a' },
 	'label-added/other': { type: 'label-added', labelId: 'b' },
-	'label-id-changed/own': { type: 'label-id-changed', previousId: 'a', labelId: 'c' },
-	'label-id-changed/other': { type: 'label-id-changed', previousId: 'b', labelId: 'c' },
+	'label-id-changed/same': { type: 'label-id-changed', labelId: 'a' },
+	'label-id-changed/other': { type: 'label-id-changed', labelId: 'c' },
 	'label-removed/own': { type: 'label-removed', labelId: 'a' },
 	'label-removed/other': { type: 'label-removed', labelId: 'b' },
 } as const satisfies Record<string, BrnProgressLabelEvent>;
@@ -29,7 +29,7 @@ const table: Record<Row, Record<Column, BrnProgressLabelState>> = {
 	unlabelled: {
 		'label-added/same': A,
 		'label-added/other': B,
-		'label-id-changed/own': C,
+		'label-id-changed/same': A,
 		'label-id-changed/other': C,
 		'label-removed/own': UNLABELLED,
 		'label-removed/other': UNLABELLED,
@@ -37,7 +37,7 @@ const table: Record<Row, Record<Column, BrnProgressLabelState>> = {
 	labelled: {
 		'label-added/same': A,
 		'label-added/other': B,
-		'label-id-changed/own': C,
+		'label-id-changed/same': A,
 		'label-id-changed/other': C,
 		'label-removed/own': UNLABELLED,
 		'label-removed/other': A,

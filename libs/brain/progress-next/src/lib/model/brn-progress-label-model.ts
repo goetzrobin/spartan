@@ -3,7 +3,7 @@ export type BrnProgressLabelState =
 
 export type BrnProgressLabelEvent =
 	| { readonly type: 'label-added'; readonly labelId: string }
-	| { readonly type: 'label-id-changed'; readonly previousId: string; readonly labelId: string }
+	| { readonly type: 'label-id-changed'; readonly labelId: string }
 	| { readonly type: 'label-removed'; readonly labelId: string };
 
 export type BrnProgressLabelOutsideEvent = never;

@@ -47,10 +47,6 @@ export class BrnProgressLabel implements OnInit, OnChanges {
 	ngOnChanges(changes: SimpleChanges<BrnProgressLabel>): void {
 		const id = changes.id;
 		if (id === undefined || id.firstChange) return;
-		this._progress.send({
-			type: 'label-id-changed',
-			previousId: id.previousValue ?? this._generatedId,
-			labelId: this.labelId(),
-		});
+		this._progress.send({ type: 'label-id-changed', labelId: this.labelId() });
 	}
 }

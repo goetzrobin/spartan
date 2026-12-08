@@ -1,4 +1,4 @@
-import { type BrnProgressState, brnProgressRange } from './brn-progress-model';
+import type { BrnProgressState } from './brn-progress-model';
 import { BRN_PERCENT_FULL, type BrnRange } from './brn-progress-range';
 
 export const BRN_INDETERMINATE_PROGRESS_TEXT = 'indeterminate progress';
@@ -109,8 +109,13 @@ function determinateAriaValueText(range: BrnRange, spoken: BrnProgressSpoken): s
 }
 
 export function brnProgressAriaValueText(spoken: BrnProgressSpoken): string {
-	const range = brnProgressRange(spoken.state);
-	return range === null
-		? indeterminateAriaValueText(spoken.value, spoken.source)
-		: determinateAriaValueText(range, spoken);
+	switch (spoken.state.kind) {
+		case 'indeterminate': {
+			return indeterminateAriaValueText(spoken.value, spoken.source);
+		}
+		case 'progressing':
+		case 'complete': {
+			return determinateAriaValueText(spoken.state.range, spoken);
+		}
+	}
 }
