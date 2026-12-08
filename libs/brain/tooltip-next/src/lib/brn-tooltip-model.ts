@@ -8,8 +8,8 @@ export type BrnTooltipChangeDetails = BrnPopoverChangeDetails;
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 
-export function brnTooltipOpenedVia(state: BrnPopoverState): BrnTooltipOpenedVia {
-	if (state.kind !== 'open') return 'program';
+export function brnTooltipOpenedVia(state: BrnPopoverState): BrnTooltipOpenedVia | null {
+	if (state.kind !== 'open') return null;
 	const owner = state.owner;
 	switch (owner.kind) {
 		case 'trigger': {

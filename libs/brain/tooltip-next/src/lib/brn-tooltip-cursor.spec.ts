@@ -313,6 +313,35 @@ describe('BrnTooltip trackCursorAxis as a model', () => {
 		expect(Math.abs(contentCentre() - at(NEAR_X).clientX)).toBeLessThanOrEqual(TOLERANCE);
 	});
 
+	it('follows again from the trigger after code opened it and the cursor passed over the tooltip', async () => {
+		await create((f) => {
+			f.componentRef.setInput('delay', 0);
+		});
+		fixture.componentInstance.tooltip().api.open();
+		await settle(fixture, 20);
+		const content = get('content');
+		const inside = content.getBoundingClientRect();
+		content.dispatchEvent(
+			new PointerEvent('pointermove', {
+				pointerType: 'mouse',
+				clientX: inside.left + 1,
+				clientY: inside.top + 1,
+				bubbles: true,
+			}),
+		);
+		await settle(fixture, 20);
+		expect(listeners).toBe(0);
+
+		get('trigger').dispatchEvent(
+			new PointerEvent('pointermove', { pointerType: 'mouse', ...at(NEAR_X), bubbles: true }),
+		);
+		await settle(fixture, 20);
+		document.body.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', ...at(FAR_X), bubbles: true }));
+		await settle(fixture, 20);
+		expect(listeners).toBe(1);
+		expect(Math.abs(contentCentre() - at(FAR_X).clientX)).toBeLessThanOrEqual(TOLERANCE);
+	});
+
 	it('listens to the document only while it follows the cursor', async () => {
 		await create((f) => {
 			f.componentRef.setInput('delay', 0);

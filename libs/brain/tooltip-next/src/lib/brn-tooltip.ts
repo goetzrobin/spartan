@@ -141,12 +141,10 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 	}
 
 	private readonly _followCursor = (event: PointerEvent) => {
-		const element = this._popover.parts.triggerElement(this.activeTrigger());
-		if (element === null) return;
 		const content = this._popover.parts.content();
 		const overPopup = content !== null && event.target instanceof Node && content.contains(event.target);
-		const point = { element, x: event.clientX, y: event.clientY };
-		this._sendCursor({ type: 'pointer-moved', point, overPopup, mouse: event.pointerType === 'mouse' });
+		const mouse = event.pointerType === 'mouse';
+		this._sendCursor({ type: 'pointer-moved', x: event.clientX, y: event.clientY, overPopup, mouse });
 	};
 
 	ngOnChanges(changes: SimpleChanges<BrnTooltip>): void {
@@ -231,11 +229,12 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
-				this._sendCursor({ type: 'opened', via: brnTooltipOpenedVia(this._popover.api.state()) });
+				this._cursorOpened();
 				this._group?.send({ type: 'member-opened', member: this, by: announcement.by });
 				return;
 			}
 			case 'announce-closed': {
+				this._sendCursor({ type: 'close-started' });
 				for (const trigger of this._triggerRefs()) trigger.tooltipClosed();
 				this._group?.send({ type: 'member-closed', member: this });
 				return;
@@ -246,6 +245,12 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 				return;
 			}
 		}
+	}
+
+	private _cursorOpened(): void {
+		const via = brnTooltipOpenedVia(this._popover.api.state());
+		const element = this._popover.parts.triggerElement(this.activeTrigger());
+		if (via !== null) this._sendCursor({ type: 'opened', via, element });
 	}
 
 	public closeNow(reason: BrnDismissReason): void {
