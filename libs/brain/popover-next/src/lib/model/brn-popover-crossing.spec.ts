@@ -123,6 +123,22 @@ describe('BrnPopover model, the pointer crossing from the trigger to the popup',
 		expect(left.steps[2]?.commands).toContainEqual(stopTracking);
 	});
 
+	it('keeps tracking the pointer on a pinned popup when focus leaves the trigger, as only the pointer ends it', () => {
+		const blur: BrnPopoverEvent = {
+			type: 'hover-leave',
+			closeDelay: 0,
+			from: { kind: 'trigger', trigger: T1 },
+			via: 'focus',
+			to: { kind: 'elsewhere' },
+		};
+		const { state, steps } = run([press(), cross(), blur]);
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'trigger-press', exit: 'tracked' } });
+		expect(steps[2]?.commands).not.toContainEqual(stopTracking);
+		const left = run([press(), cross(), blur, leave]);
+		expect(left.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', exit: 'untracked' } });
+		expect(left.steps[3]?.commands).toContainEqual(stopTracking);
+	});
+
 	it('a crossing that the pointer abandons over another trigger ends the tracking', () => {
 		const { steps } = run([enter(), openTimer(), cross(), enter(toBrnTriggerId('t2'))]);
 		expect(steps[3]?.commands).toContainEqual(stopTracking);

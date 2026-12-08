@@ -440,7 +440,7 @@ The suite's five hover-only tests are skipped for the popover by the suite itsel
 13. `conformance-14` **a cancelled close that asked to stay mounted, then a second close, closes normally** (model): as 77 in the root file.
 14. `conformance-15-17` **a controlled close can hold removal after an `await`** (model + browser; three variants: one close, a second close during the wait, a synchronous hold plus a second close)
     The hold can arrive after the close has started: `closing` —hold→ `closing{exit: hold}`; exit-finished then leaves it mounted, with no completion.
-    **Model gap: a `hold` event during `closing`**, not only at the moment of the request.
+    The `hold` event names the close it belongs to (`brn-popover-hold.spec.ts`). `brn-popover-hold-await.spec.ts` ports the three variants: `openChangeDetails` waits 50 ms, then calls `preventUnmountOnClose()` and sets `open` to false; the popup stays and no `openChangeComplete(false)` comes.
 15. `conformance-18` **the popup has role `dialog`** (browser)
 16. `conformance-19` **the trigger has `aria-controls` pointing at the popup** (browser)
 17. `conformance-20` **a click opens it and sets `aria-expanded`** (model + browser)
@@ -450,7 +450,7 @@ The suite's five hover-only tests are skipped for the popover by the suite itsel
 21. `conformance-24` **completion is not reported on mount while closed** (model)
 22. `conformance-25` **completion on open with no enter animation** (model + browser): [emit-change-complete(true)] once.
 23. `conformance-26` **completion on close with no exit animation** (model + browser)
-24. `conformance-27` **no close completion when the hold came after an `await`** (model + browser): as 15.
+24. `conformance-27` **no close completion when the hold came after an `await`** (model + browser): as 15. The browser test is uncontrolled with a 200 ms exit animation and holds after `await Promise.resolve()`, as Base UI's.
 25. `conformance-28` **completion on open waits for the enter animation** (browser)
 26. `conformance-29` **completion on close waits for the exit animation** (browser)
 27. `conformance-30` **without an exit animation the popup is removed** (browser)
@@ -479,6 +479,7 @@ All 13 are model + browser: the `focus` command carries the input type so the ru
    Focus rule from 14 above and this test: return focus to the element focused before opening, unless that was the page body; then to the trigger.
 9. `detached-conformance-9` **while closing, it stays on the trigger a controlled `triggerId` moved it to** (model): `closing` keeps the owner from the last switch.
 10. `detached-conformance-10` **no inline `scale` style left on the popup after switching** (browser)
+    Base UI runs it only for popups with a Viewport, whose auto-resize sets `scale: 1` while it measures. `brn-popover-switch-scale.spec.ts` switches contained and detached triggers of a popup with `brnPopoverViewport` and a morph animation, and checks that `openChange` never reports a close and that the popup has no inline `scale` during and after the switch.
 
 ### detached triggers only (handle actions)
 
@@ -616,7 +617,7 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 ## Templates and structural directives
 
 8. `ng-8` **a binding written next to `*brnPopoverPortal` throws a clear error in dev mode** (browser)
-   Not done: the trace does not say which binding. Angular moves every attribute and binding written next to a `*` directive onto the element inside the template, so they already reach `brnPopoverContent`; only a misspelled portal input (`*brnPopoverPortal="let ctx; contianer: x"`) is lost, and Angular's own template checker already reports that at build time.
+   Not done. Angular moves every attribute and binding written next to a `*` directive onto the element inside the template, so they reach `brnPopoverContent`. A bound portal input written there (`[container]="x"`) is Angular's own build error NG8002, as the content has no such input. What fails silently is a static attribute with a portal input's name (`container="#host"`, `handle`, `context`): it lands on the content element and the portal never sees it. The check belongs in `BrnPopoverPortal.mount()` next to the one-top-level-element check (dev mode: the content root carries an attribute named after a portal input, so throw and name the `*brnPopoverPortal="let ctx; container: x"` form). That file is being rewritten by the positioner lane, so the check and its browser test wait for it.
 9. `ng-9` **more than one top-level element in the portal template throws in dev mode** (browser)
 10. `ng-10` **parts work whatever order the consumer's `imports` lists them in** (browser): the same template with two import orders.
 11. `ng-11` **the trigger inside an `@if` that flips while open** (model + browser): `trigger-removed`, still open, focus fallback on close.
@@ -643,13 +644,14 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 21. `ng-21` **`defaultOpen` renders the content on the server** (server)
 22. `ng-22` **ids match between server and browser, so `aria-controls` survives hydration** (server + browser)
 23. `ng-23` **`defaultOpen` content moved to the end of `<body>` hydrates without errors or flicker** (server + browser): open question; the answer may be to skip hydration for that content.
-    Not done, for want of a harness: the server project renders in Node and the browser project runs in Chromium, and nothing hands the server's HTML to a browser test that boots the same app with `provideClientHydration()`. Both traces need that (a fixture written by a server spec, or an e2e page served by SSR).
+    Server half: `brn-popover-hydration.server.spec.ts` renders with `provideClientHydration()`: the trigger's `aria-controls` names the popup's id, a second render repeats every id (the ids come from a counter per root injector, in creation order, so the browser repeats them too), and the popup is serialized after the app with the hydration state.
+    Browser half: the harness is the docs app, which serves the e2e test pages by SSR with `provideClientHydration()`. A `DefaultOpen` story page and a Playwright spec (kept as a patch, not committed, because it fails and `pages.spec.ts` would fail on the page too) show that hydration breaks today: Angular throws `Expecting instance of DOM Element` from `validateSiblingNodeExists` while hydrating the page's `<ng-container hlmPopover>`, because the portal's view is serialized as a dehydrated view of its anchor while its node sits at the end of `<body>`, and the page never becomes ready. The fix is in `BrnPopoverPortal` (positioner lane): keep the moved view out of the anchor's hydration data (create it outside the view container on the server and claim or replace the server node on the client) or skip server rendering of moved content. `ng-22`'s browser half needs the same page, so both wait for that change.
 24. `ng-24` **nothing touches `document` or `window` while the directives are created** (server)
 
 ## Overlay tree, per app
 
-25. `ng-25` **two Angular apps on one page each have their own tree** (browser): Escape in one app does not close the other app's popover.
-    Not done: each app's root injector has its own tree, but every tree listens on the shared `document`, so one Escape reaches both. Scoping a tree to its app's elements is a design change to the shared tree, and Base UI (one document listener per open popup, whatever React root it is in) closes both as well, so the trace would contradict Base UI.
+25. `ng-25` **two Angular apps on one page each have their own tree** (browser; deliberate difference; not applicable): Escape in one app does not close the other app's popover.
+    A deliberate difference from this trace, because Base UI wins: each app's root injector has its own tree (nesting and the top overlay are per app), but every tree listens on the shared `document`, so one Escape closes the top popover of each app. Base UI does the same: every open popup's dismiss hook listens on the document, whatever React root it is in. `brn-popover-two-apps.spec.ts` pins that: two bootstrapped apps, two trees, one Escape from inside app A closes A's nested popover and B's popover and leaves A's outer one open. No migration row: 1.x used the CDK keyboard dispatcher, one per root injector on the shared body, which also closes the top overlay of each app.
 26. `ng-26` **the tree adds its document listeners with the first open overlay and removes them with the last** (browser)
 
 ## 1.x

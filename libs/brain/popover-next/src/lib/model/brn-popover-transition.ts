@@ -1,7 +1,7 @@
 import { brnHeldRequest, brnUnaskedClose } from './brn-popover-close-exit';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
-import { brnCrossWhileOpen, brnUntracked } from './brn-popover-crossing';
+import { brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
 import { brnClosesOnScroll } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
 import { brnFocusLeaveDismisses } from './brn-popover-leave';
@@ -238,7 +238,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnTriggerMounted(state, event.trigger);
 		}
 		case 'hover-leave': {
-			const untracked = brnUntracked(state);
+			const untracked = brnUntrackedByPointer(state, event.via);
 			return brnFocusLeaveDismisses(event, context)
 				? dismissWhileOpen(untracked, 'trigger-focus', context)
 				: hoverWhileOpen(untracked, event, context);
