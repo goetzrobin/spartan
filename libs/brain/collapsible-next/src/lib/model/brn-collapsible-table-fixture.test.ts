@@ -1,4 +1,4 @@
-import { brnPx } from '@spartan-ng/brain/core';
+import { brnMs, brnPx } from '@spartan-ng/brain/core';
 import type {
 	BrnCollapsibleContext,
 	BrnCollapsibleEvent,
@@ -29,7 +29,7 @@ export const SUPPRESSED: BrnCollapsibleInlineStyle = { property: 'animation-name
 export const OVERRIDE: BrnCollapsibleInlineStyle = { property: 'transition-duration', value: '123ms', priority: '' };
 const MEASURED = { kind: 'measured', size: SIZE } as const;
 
-export const context: BrnCollapsibleContext = { disabled: false, controlled: false };
+export const context: BrnCollapsibleContext = { disabled: false, controlled: false, revealDecisionDelay: brnMs(0) };
 
 export const shared: BrnCollapsibleShared<Panel, Presence, Source> = {
 	change: CHANGE,
@@ -100,6 +100,11 @@ export type Row = keyof typeof starts;
 export interface Column {
 	readonly event: TestEvent;
 	readonly context?: Partial<BrnCollapsibleContext>;
+	readonly start?: (live: TestLive) => TestLive;
+}
+
+function withoutPanel(live: TestLive): TestLive {
+	return { ...live, panel: { kind: 'detached' } };
 }
 
 function measurement(change: Partial<BrnCollapsibleMeasurement>): BrnCollapsibleMeasurement {
@@ -126,10 +131,16 @@ export const columns = {
 		context: { controlled: true },
 	},
 	'change-announced/stale': { event: { type: 'change-announced', proposal: STALE } },
-	'panel-attached': { event: { type: 'panel-attached', panel: 'q', id: 'custom', hiddenUntilFound: false } },
+	'panel-attached': {
+		event: { type: 'panel-attached', panel: 'q', id: 'custom', hiddenUntilFound: false },
+		start: withoutPanel,
+	},
 	'panel-attached/hidden-until-found': {
 		event: { type: 'panel-attached', panel: 'q', id: null, hiddenUntilFound: true },
+		start: withoutPanel,
 	},
+	'panel-attached/second': { event: { type: 'panel-attached', panel: 'q', id: 'custom', hiddenUntilFound: false } },
+	'panel-attached/again': { event: { type: 'panel-attached', panel: PANEL, id: 'custom', hiddenUntilFound: false } },
 	'panel-input-changed': {
 		event: { type: 'panel-input-changed', panel: PANEL, id: 'renamed', hiddenUntilFound: false },
 	},
@@ -236,7 +247,8 @@ function changes(before: TestState, after: TestState): Record<string, unknown> {
 
 export function outcomeOf(row: Row, column: ColumnName): string {
 	const sent: Column = columns[column];
-	const before: TestState = starts[row];
+	const origin: TestState = starts[row];
+	const before = origin.kind !== 'destroyed' && sent.start !== undefined ? sent.start(origin) : origin;
 	const step = nextBrnCollapsibleState(before, sent.event, { ...context, ...sent.context });
 	return [rowOf(step.state), JSON.stringify(changes(before, step.state)), JSON.stringify(step.commands)].join(' | ');
 }

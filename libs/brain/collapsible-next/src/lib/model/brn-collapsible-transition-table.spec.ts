@@ -49,7 +49,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'match-found':
 			'closed+proposal | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"beforematch"}]',
 		'match-found/disabled':
-			'closed/deciding | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
+			'closed/deciding | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4},"delay":0}]',
 		'change-cancelled': 'closed | {} | []',
 		'change-cancelled/stale': 'closed | {} | []',
 		'change-announced': 'closed | {} | []',
@@ -58,6 +58,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached': 'closed | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'closed~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'closed | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'closed | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'closed | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed/hidden-until-found':
@@ -125,6 +128,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed+proposal | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'closed~found+proposal | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'closed+proposal | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'closed+proposal | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'closed+proposal | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed/hidden-until-found':
@@ -185,7 +191,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'match-found':
 			'closed~found+proposal | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"beforematch"}]',
 		'match-found/disabled':
-			'closed/deciding~found | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
+			'closed/deciding~found | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4},"delay":0}]',
 		'change-cancelled': 'closed~found | {} | []',
 		'change-cancelled/stale': 'closed~found | {} | []',
 		'change-announced': 'closed~found | {} | []',
@@ -194,6 +200,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached': 'closed | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'closed~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'closed~found | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'closed | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'closed | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed/hidden-until-found': 'closed~found | {} | []',
@@ -251,17 +260,21 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'match-found': 'closed~found+proposal | {} | []',
 		'match-found/disabled': 'closed~found+proposal | {} | []',
 		'change-cancelled':
-			'closed/deciding~found | {"change":4,"proposal":{"kind":"none"},"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
+			'closed/deciding~found | {"change":4,"proposal":{"kind":"none"},"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4},"delay":0}]',
 		'change-cancelled/stale': 'closed~found+proposal | {} | []',
 		'change-announced':
 			'opening/instant~found | {"change":4,"proposal":{"kind":"none"},"kind":"opening","instant":true} | [{"type":"emit-change","expanded":true},{"type":"reveal-panel","panel":"p"},{"type":"mount-panel","presence":"r"},{"type":"measure-panel","change":4,"purpose":"revealing"}]',
 		'change-announced/controlled':
-			'closed/deciding~found | {"change":4,"proposal":{"kind":"none"},"reveal":{"kind":"deciding","skipsMotion":true,"startingStyle":"dropped"}} | [{"type":"emit-change","expanded":true},{"type":"reveal-panel","panel":"p"},{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
+			'closed/deciding~found | {"change":4,"proposal":{"kind":"none"},"reveal":{"kind":"deciding","skipsMotion":true,"startingStyle":"dropped"}} | [{"type":"emit-change","expanded":true},{"type":"reveal-panel","panel":"p"},{"type":"await-delay","wait":{"kind":"reveal-decision","change":4},"delay":0}]',
 		'change-announced/stale': 'closed~found+proposal | {} | []',
 		'panel-attached':
 			'closed+proposal | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'closed~found+proposal | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second':
+			'closed~found+proposal | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'closed+proposal | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'closed+proposal | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed/hidden-until-found': 'closed~found+proposal | {} | []',
@@ -322,7 +335,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'match-found':
 			'closed/deciding~found+proposal | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"beforematch"}]',
 		'match-found/disabled':
-			'closed/deciding~found | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
+			'closed/deciding~found | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4},"delay":0}]',
 		'change-cancelled': 'closed/deciding~found | {} | []',
 		'change-cancelled/stale': 'closed/deciding~found | {} | []',
 		'change-announced': 'closed/deciding~found | {} | []',
@@ -332,6 +345,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed/deciding | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'closed/deciding~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second':
+			'closed/deciding~found | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'closed/deciding | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'closed/deciding | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed/hidden-until-found': 'closed/deciding~found | {} | []',
@@ -393,7 +410,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'match-found':
 			'closed/reverting~found+proposal | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"beforematch"}]',
 		'match-found/disabled':
-			'closed/deciding~found | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
+			'closed/deciding~found | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4},"delay":0}]',
 		'change-cancelled': 'closed/reverting~found | {} | []',
 		'change-cancelled/stale': 'closed/reverting~found | {} | []',
 		'change-announced': 'closed/reverting~found | {} | []',
@@ -403,6 +420,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed/reverting | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'closed/reverting~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second':
+			'closed/reverting~found | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'closed/reverting | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'closed/reverting | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed/hidden-until-found': 'closed/reverting~found | {} | []',
@@ -470,6 +491,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached': 'opening | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'opening~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'opening | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'opening | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'opening | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -543,6 +567,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'opening/instant | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'opening/instant~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'opening/instant | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'opening/instant | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'opening/instant | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -613,9 +640,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced/controlled': 'entering | {} | []',
 		'change-announced/stale': 'entering | {} | []',
 		'panel-attached':
-			'entering | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""}]}]',
+			'entering | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | []',
 		'panel-attached/hidden-until-found':
-			'entering~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""}]},{"type":"warn-kept-mounted"}]',
+			'entering~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'entering | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'entering | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false},"held":[]} | []',
 		'panel-input-changed':
 			'entering | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -682,9 +712,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced/controlled': 'settling | {} | []',
 		'change-announced/stale': 'settling | {} | []',
 		'panel-attached':
-			'settling | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"transition-duration","value":"123ms","priority":""}]}]',
+			'settling | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | []',
 		'panel-attached/hidden-until-found':
-			'settling~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"transition-duration","value":"123ms","priority":""}]},{"type":"warn-kept-mounted"}]',
+			'settling~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'settling | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'settling | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false},"held":[]} | []',
 		'panel-input-changed':
 			'settling | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -753,6 +786,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached': 'open | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'open~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'open | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'open | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'open | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -821,6 +857,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open/suppressed | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | [{"type":"suppress-animation","panel":"q"}]',
 		'panel-attached/hidden-until-found':
 			'open/suppressed~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"},{"type":"suppress-animation","panel":"q"}]',
+		'panel-attached/second': 'open/suppressed | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'open/suppressed | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | [{"type":"suppress-animation","panel":"p"}]',
 		'panel-input-changed':
 			'open/suppressed | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -885,9 +924,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced/controlled': 'open | {"proposal":{"kind":"none"}} | [{"type":"emit-change","expanded":false}]',
 		'change-announced/stale': 'open+proposal | {} | []',
 		'panel-attached':
-			'open+proposal | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"transition-duration","value":"123ms","priority":""}]}]',
+			'open+proposal | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | []',
 		'panel-attached/hidden-until-found':
-			'open~found+proposal | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"transition-duration","value":"123ms","priority":""}]},{"type":"warn-kept-mounted"}]',
+			'open~found+proposal | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'open+proposal | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'open+proposal | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false},"held":[]} | []',
 		'panel-input-changed':
 			'open+proposal | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -956,6 +998,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached': 'closing | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'closing~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'closing | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'closing | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'closing | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -1028,6 +1073,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached': 'leaving | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'leaving~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'leaving | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'leaving | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'leaving | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -1097,6 +1145,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ending/painting | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'ending/painting~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'ending/painting | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'ending/painting | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'ending/painting | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -1166,6 +1217,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ending/animating | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-attached/hidden-until-found':
 			'ending/animating~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second': 'ending/animating | {} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'ending/animating | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false}} | []',
 		'panel-input-changed':
 			'ending/animating | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -1230,6 +1284,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced/stale': 'destroyed | {} | []',
 		'panel-attached': 'destroyed | {} | []',
 		'panel-attached/hidden-until-found': 'destroyed | {} | []',
+		'panel-attached/second': 'destroyed | {} | []',
+		'panel-attached/again': 'destroyed | {} | []',
 		'panel-input-changed': 'destroyed | {} | []',
 		'panel-input-changed/hidden-until-found': 'destroyed | {} | []',
 		'panel-input-changed/other': 'destroyed | {} | []',

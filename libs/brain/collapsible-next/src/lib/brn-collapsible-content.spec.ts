@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnCollapsibleImports } from '../index';
-import { BRN_COLLAPSIBLE_KEPT_MOUNTED } from './brn-collapsible-dom';
+import { BRN_COLLAPSIBLE_KEPT_MOUNTED, BRN_COLLAPSIBLE_SECOND_PANEL } from './brn-collapsible-dom';
 import { PANEL_CONTENT, settle } from './brn-collapsible-testing.test';
 
 const imports = [...BrnCollapsibleImports];
@@ -101,6 +101,33 @@ describe('BrnCollapsibleContent', () => {
 			expect(screen.getByText(PANEL_CONTENT).getAttribute('hidden')).toBe('until-found');
 		} finally {
 			warn.mockRestore();
+		}
+	});
+
+	it('keeps the first content as the panel and reports a second one', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		try {
+			const view = await render(
+				`<brn-collapsible defaultExpanded>
+					<button brnCollapsibleTrigger>Trigger</button>
+					<div brnCollapsibleContent id="first">first</div>
+					@if (second) { <div brnCollapsibleContent id="second">second</div> }
+				</brn-collapsible>`,
+				{ imports, componentProperties: { second: true } },
+			);
+			await settle(view.fixture);
+			expect(error).toHaveBeenCalledWith(
+				BRN_COLLAPSIBLE_SECOND_PANEL,
+				screen.getByText('first'),
+				screen.getByText('second'),
+			);
+			expect(screen.getByRole('button')).toHaveAttribute('aria-controls', 'first');
+
+			await view.rerender({ componentProperties: { second: false }, partialUpdate: true });
+			await settle(view.fixture);
+			expect(screen.getByRole('button')).toHaveAttribute('aria-controls', 'first');
+		} finally {
+			error.mockRestore();
 		}
 	});
 

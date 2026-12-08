@@ -23,6 +23,7 @@ import {
 	brnRunCollapsibleCommand,
 } from './brn-collapsible-runner';
 import {
+	BRN_COLLAPSIBLE_REVEAL_DECISION_DELAY,
 	type BrnCollapsibleChangeDetails,
 	type BrnCollapsibleDataState,
 	type BrnCollapsibleEffect,
@@ -145,6 +146,10 @@ export class BrnCollapsible implements OnChanges, OnInit {
 	}
 
 	private _context(): BrnCollapsibleContext {
-		return { disabled: this.disabled(), controlled: this.expanded() !== undefined };
+		return {
+			disabled: this.disabled(),
+			controlled: this.expanded() !== undefined,
+			revealDecisionDelay: BRN_COLLAPSIBLE_REVEAL_DECISION_DELAY,
+		};
 	}
 }

@@ -13,6 +13,8 @@ const STARTING_STYLE = 'data-starting-style';
 const INSTANT = '0s';
 const MIXED_MOTION =
 	'BrnCollapsibleContent: CSS transitions and CSS animations both detected on a collapsible panel. Only one of either animation type should be used.';
+export const BRN_COLLAPSIBLE_SECOND_PANEL =
+	'BrnCollapsible: a collapsible has one content. The first element stays its panel and the second is ignored:';
 export const BRN_COLLAPSIBLE_KEPT_MOUNTED =
 	'BrnCollapsiblePresence: the panel stays in the DOM while closed because its content sets hiddenUntilFound, so unmounting it is ignored.';
 

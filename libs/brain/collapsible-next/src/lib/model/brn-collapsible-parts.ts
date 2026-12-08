@@ -1,6 +1,6 @@
-import { brnCollapsibleHeldStyles, brnCollapsibleMounted } from './brn-collapsible-derived';
+import { brnCollapsibleMounted } from './brn-collapsible-derived';
 import type { BrnCollapsibleInlineStyle, BrnCollapsibleLive, BrnCollapsibleStep } from './brn-collapsible-model';
-import { brnCollapsibleKept, brnMountCommands, brnRestoreCommands, brnUnmountCommands } from './brn-collapsible-moves';
+import { brnCollapsibleKept, brnMountCommands, brnUnmountCommands } from './brn-collapsible-moves';
 
 type Live<P, R, S> = BrnCollapsibleLive<P, R, S>;
 type Step<P, R, S> = BrnCollapsibleStep<P, R, S>;
@@ -21,11 +21,13 @@ export function brnCollapsiblePanelAttached<P, R, S>(
 	id: string | null,
 	hiddenUntilFound: boolean,
 ): Step<P, R, S> {
+	if (state.panel.kind === 'attached' && state.panel.panel !== panel) {
+		return { state, commands: [{ type: 'report-second-panel', attached: state.panel.panel, rejected: panel }] };
+	}
 	const suppressed = state.kind === 'open' && state.mountAnimation === 'suppressed';
 	return {
 		state: { ...withoutHeld(state), panel: { kind: 'attached', panel, id, hiddenUntilFound } },
 		commands: [
-			...brnRestoreCommands(state, brnCollapsibleHeldStyles(state)),
 			...(overridesPresence(state, hiddenUntilFound) ? [{ type: 'warn-kept-mounted' } as const] : []),
 			...(suppressed ? [{ type: 'suppress-animation', panel } as const] : []),
 		],

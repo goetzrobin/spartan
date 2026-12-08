@@ -1,8 +1,9 @@
 import { afterNextRender, type DestroyRef, type Injector, isDevMode } from '@angular/core';
-import { type BrnMs, brnMs } from '@spartan-ng/brain/core';
+import type { BrnMs } from '@spartan-ng/brain/core';
 import type { BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import {
 	BRN_COLLAPSIBLE_KEPT_MOUNTED,
+	BRN_COLLAPSIBLE_SECOND_PANEL,
 	brnMeasureCollapsibleNatural,
 	brnMeasureCollapsiblePanel,
 	brnRehideCollapsiblePanel,
@@ -22,8 +23,6 @@ import type {
 	BrnCollapsibleFrameWait,
 	BrnCollapsibleWait,
 } from './model/brn-collapsible-model';
-
-export const BRN_COLLAPSIBLE_REVEAL_DECISION = brnMs(0);
 
 export type BrnCollapsibleTimeCommand =
 	| { readonly type: 'after-frame'; readonly token: BrnCollapsibleWait<BrnCollapsibleFrameWait> }
@@ -140,7 +139,7 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 			return;
 		}
 		case 'await-delay': {
-			target.time.run({ type: 'after-delay', delay: BRN_COLLAPSIBLE_REVEAL_DECISION, token: command.wait });
+			target.time.run({ type: 'after-delay', delay: command.delay, token: command.wait });
 			return;
 		}
 		case 'await-animations': {
@@ -151,6 +150,10 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 					token: command.wait,
 				});
 			});
+			return;
+		}
+		case 'report-second-panel': {
+			if (isDevMode()) console.error(BRN_COLLAPSIBLE_SECOND_PANEL, command.attached.element, command.rejected.element);
 			return;
 		}
 		case 'warn-kept-mounted': {

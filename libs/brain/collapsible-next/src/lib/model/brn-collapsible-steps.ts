@@ -53,7 +53,7 @@ export function nextBrnCollapsibleState<P, R, S>(
 			return brnCollapsibleMatchFound(state, event.source, context);
 		}
 		case 'change-cancelled': {
-			return brnCollapsibleChangeCancelled(state, event.proposal);
+			return brnCollapsibleChangeCancelled(state, event.proposal, context);
 		}
 		case 'change-announced': {
 			return brnCollapsibleChangeAnnounced(state, event.proposal, context);

@@ -1,4 +1,4 @@
-import type { BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
 
 export type BrnCollapsibleMotion = 'transition' | 'animation' | 'none';
 export type BrnCollapsibleKnownMotion = BrnCollapsibleMotion | 'unknown';
@@ -118,6 +118,7 @@ export type BrnCollapsibleState<Panel, Presence, Source> =
 export interface BrnCollapsibleContext {
 	readonly disabled: boolean;
 	readonly controlled: boolean;
+	readonly revealDecisionDelay: BrnMs;
 }
 
 export type BrnCollapsibleFrameWait = 'opening-frame' | 'closing-frame' | 'ending-frame' | 'reveal-revert';
@@ -186,9 +187,14 @@ export type BrnCollapsibleCommand<Panel, Presence, Source> =
 	| { readonly type: 'suppress-animation'; readonly panel: Panel }
 	| { readonly type: 'rehide-panel'; readonly panel: Panel; readonly startingStyle: boolean }
 	| { readonly type: 'await-frame'; readonly wait: BrnCollapsibleWait<BrnCollapsibleFrameWait> }
-	| { readonly type: 'await-delay'; readonly wait: BrnCollapsibleWait<BrnCollapsibleDelayWait> }
+	| {
+			readonly type: 'await-delay';
+			readonly wait: BrnCollapsibleWait<BrnCollapsibleDelayWait>;
+			readonly delay: BrnMs;
+	  }
 	| { readonly type: 'await-animations'; readonly wait: BrnCollapsibleWait<BrnCollapsibleAnimationsWait> }
-	| { readonly type: 'warn-kept-mounted' };
+	| { readonly type: 'warn-kept-mounted' }
+	| { readonly type: 'report-second-panel'; readonly attached: Panel; readonly rejected: Panel };
 
 export interface BrnCollapsibleStep<Panel, Presence, Source> {
 	readonly state: BrnCollapsibleState<Panel, Presence, Source>;

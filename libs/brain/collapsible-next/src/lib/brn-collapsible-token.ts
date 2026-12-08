@@ -1,5 +1,5 @@
 import { type ExistingProvider, inject, InjectionToken, type Type } from '@angular/core';
-import type { BrnProgramOutcome } from '@spartan-ng/brain/core';
+import { brnMs, type BrnProgramOutcome } from '@spartan-ng/brain/core';
 import type { BrnCollapsible } from './brn-collapsible';
 import type {
 	BrnCollapsibleChangeReason,
@@ -21,6 +21,8 @@ export type BrnCollapsibleMachine = BrnCollapsibleState<BrnCollapsiblePanelRef, 
 export type BrnCollapsibleMessage = BrnCollapsibleEvent<BrnCollapsiblePanelRef, BrnCollapsiblePresenceRef, Event>;
 export type BrnCollapsibleEffect = BrnCollapsibleCommand<BrnCollapsiblePanelRef, BrnCollapsiblePresenceRef, Event>;
 export type BrnCollapsibleOutcome = BrnProgramOutcome<null>;
+
+export const BRN_COLLAPSIBLE_REVEAL_DECISION_DELAY = brnMs(0);
 
 export type BrnCollapsibleDataState = 'open' | 'closed';
 

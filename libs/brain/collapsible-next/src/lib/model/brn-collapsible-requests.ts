@@ -73,12 +73,16 @@ function decidingReveal<P, R, S>(
 	skipsMotion: boolean,
 	startingStyle: BrnCollapsibleStartingStyle,
 	commands: readonly Command<P, R, S>[],
+	context: BrnCollapsibleContext,
 ): Step<P, R, S> {
 	if (state.kind !== 'closed') return brnCollapsibleKept(state);
 	const change = state.change + 1;
 	return {
 		state: { ...state, change, proposal: { kind: 'none' }, reveal: { kind: 'deciding', skipsMotion, startingStyle } },
-		commands: [...commands, { type: 'await-delay', wait: { kind: 'reveal-decision', change } }],
+		commands: [
+			...commands,
+			{ type: 'await-delay', wait: { kind: 'reveal-decision', change }, delay: context.revealDecisionDelay },
+		],
 	};
 }
 
@@ -88,18 +92,22 @@ export function brnCollapsibleMatchFound<P, R, S>(
 	context: BrnCollapsibleContext,
 ): Step<P, R, S> {
 	if (state.kind !== 'closed' || state.proposal.kind === 'pending') return brnCollapsibleKept(state);
-	if (context.disabled) return decidingReveal(state, false, 'kept', []);
+	if (context.disabled) return decidingReveal(state, false, 'kept', [], context);
 	return proposed(state, true, 'none', 'match', source);
 }
 
-export function brnCollapsibleChangeCancelled<P, R, S>(state: Live<P, R, S>, proposal: number): Step<P, R, S> {
+export function brnCollapsibleChangeCancelled<P, R, S>(
+	state: Live<P, R, S>,
+	proposal: number,
+	context: BrnCollapsibleContext,
+): Step<P, R, S> {
 	if (state.proposal.kind !== 'pending' || state.proposal.id !== proposal) return brnCollapsibleKept(state);
 	switch (state.proposal.origin) {
 		case 'press': {
 			return { state: { ...state, proposal: { kind: 'none' } }, commands: [] };
 		}
 		case 'match': {
-			return decidingReveal(state, false, 'kept', []);
+			return decidingReveal(state, false, 'kept', [], context);
 		}
 	}
 }
@@ -129,7 +137,7 @@ export function brnCollapsibleChangeAnnounced<P, R, S>(
 			const revealed = revealCommands(settled);
 			if (context.controlled) {
 				const startingStyle = revealed.length > 0 ? 'dropped' : 'kept';
-				return decidingReveal(settled, true, startingStyle, [emitted, ...revealed]);
+				return decidingReveal(settled, true, startingStyle, [emitted, ...revealed], context);
 			}
 			const opened = brnCollapsibleOpened(settled, true);
 			return { state: opened.state, commands: [emitted, ...revealed, ...opened.commands] };
