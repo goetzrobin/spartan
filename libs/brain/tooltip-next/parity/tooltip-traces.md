@@ -133,8 +133,8 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 
 ### BaseUIChangeEventDetails
 
-33. `tt-33` **allowPropagation() prevents stopPropagation on Escape while still closing** (browser; covered)
-    brain (`brn-tooltip-close.spec.ts`): "lets the Escape that closes it reach listeners further up the page". There is no `allowPropagation()`: the engine never stops an Escape from propagating, it only marks the one that dismisses an overlay with `preventDefault()`, so every Escape already propagates. The test checks what Base UI checks: the tooltip closes and `stopPropagation` is never called.
+33. `tt-33` **allowPropagation() prevents stopPropagation on Escape while still closing** (browser; missing feature)
+    Base UI stops an Escape that dismisses a popup from propagating by default (`useDismiss.ts:218`) and `allowPropagation()` in the change details opts out. We have neither: the shared overlay tree only marks the Escape that dismisses an overlay with `preventDefault()` (#126) and lets every Escape propagate, so our default is Base UI's opt-out. brain (`brn-tooltip-close.spec.ts`) "lets the Escape that closes it reach listeners further up the page" proves our behaviour but does not carry the tag. Adding the default and the opt-out changes Escape for every overlay through the tree, so it waits for the owner of the overlay tree.
 
 ### dismissal
 

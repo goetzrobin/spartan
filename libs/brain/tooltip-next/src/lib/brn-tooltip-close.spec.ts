@@ -174,7 +174,7 @@ describe('BrnTooltip that code opened', () => {
 		expect(host.details).toEqual(['close escape-key save']);
 	});
 
-	it('lets the Escape that closes it reach listeners further up the page [tt-33]', async () => {
+	it('lets the Escape that closes it reach listeners further up the page', async () => {
 		await settle(fixture);
 		const stopPropagation = vi.spyOn(Event.prototype, 'stopPropagation');
 		const seen: string[] = [];
