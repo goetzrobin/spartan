@@ -15,6 +15,7 @@ export type Item = string;
 export type Field = 'field';
 export type State = BrnCompositeState<Item>;
 export type Event = BrnCompositeEvent<Item, Field>;
+type KeyEvent = Extract<Event, { type: 'key-pressed' }>;
 
 export const INPUTS: BrnCompositeItemInputs = {
 	index: null,
@@ -25,7 +26,6 @@ export const INPUTS: BrnCompositeItemInputs = {
 
 export const CONTEXT: BrnCompositeContext = {
 	orientation: 'both',
-	direction: 'ltr',
 	loopFocus: true,
 	enableHomeAndEndKeys: false,
 	stopEventPropagation: true,
@@ -130,9 +130,11 @@ export const starts = {
 	defaulted: state('defaulted', 0, items('abc')),
 	pointed: state('pointed', 1, items('abc')),
 	focused: state('focused', 1, items('abc')),
+	'defaulted/active': state('defaulted', 2, [entry('a'), entry('b'), entry('c', { active: true })]),
+	'defaulted/waiting': state('defaulted', 2, items('ab')),
 	asking: state('pointed', 2, items('abc'), {
 		pendingLoop: {
-			press: { key: 'ArrowDown', modifiers: [], caret: { kind: 'none' }, cancelled: false },
+			press: { key: 'ArrowDown', modifiers: [], caret: { kind: 'none' }, direction: 'ltr', cancelled: false },
 			asked: { key: 'ArrowDown', previousIndex: 2, nextIndex: 0 },
 			answers: [],
 		},
@@ -145,7 +147,9 @@ export type Row = keyof typeof starts;
 export function rowOf(shown: State): string {
 	if (shown.kind === 'destroyed') return 'destroyed';
 	if (shown.pendingLoop !== null) return 'asking';
-	return shown.entries.length === 0 ? 'empty' : shown.kind;
+	if (shown.entries.length === 0) return 'empty';
+	if (shown.kind !== 'defaulted' || shown.index === 0) return shown.kind;
+	return shown.entries.some((known) => known.inputs.active) ? 'defaulted/active' : 'defaulted/waiting';
 }
 
 interface Sent {
@@ -165,8 +169,8 @@ function seen(order: string, measures: Record<string, Partial<BrnCompositeMeasur
 	};
 }
 
-function key(name: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End'): Event {
-	return { type: 'key-pressed', key: name, modifiers: [], caret: { kind: 'none' }, cancelled: false };
+function key(name: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End'): KeyEvent {
+	return { type: 'key-pressed', key: name, modifiers: [], caret: { kind: 'none' }, direction: 'ltr', cancelled: false };
 }
 
 export const columns = {
@@ -204,7 +208,7 @@ export const columns = {
 	'key-pressed': sent(key('ArrowDown')),
 	'key-pressed/backward': sent(key('ArrowUp')),
 	'key-pressed/other-axis': sent(key('ArrowRight'), { orientation: 'vertical' }),
-	'key-pressed/rtl': sent(key('ArrowLeft'), { orientation: 'horizontal', direction: 'rtl' }),
+	'key-pressed/rtl': sent({ ...key('ArrowLeft'), direction: 'rtl' }, { orientation: 'horizontal' }),
 	'key-pressed/no-loop': sent(key('ArrowUp'), { loopFocus: false }),
 	'key-pressed/home-off': sent(key('Home')),
 	'key-pressed/end': sent(key('End'), { enableHomeAndEndKeys: true }),
@@ -213,10 +217,18 @@ export const columns = {
 		key: 'ArrowDown',
 		modifiers: ['Control'],
 		caret: { kind: 'none' },
+		direction: 'ltr',
 		cancelled: false,
 	}),
 	'key-pressed/allowed-modifier': sent(
-		{ type: 'key-pressed', key: 'ArrowDown', modifiers: ['Alt'], caret: { kind: 'none' }, cancelled: false },
+		{
+			type: 'key-pressed',
+			key: 'ArrowDown',
+			modifiers: ['Alt'],
+			caret: { kind: 'none' },
+			direction: 'ltr',
+			cancelled: false,
+		},
 		{ modifierKeys: ['Alt'] },
 	),
 	'key-pressed/in-field': sent({
@@ -224,6 +236,7 @@ export const columns = {
 		key: 'ArrowDown',
 		modifiers: [],
 		caret: { kind: 'field', start: 1, end: 1, length: 4 },
+		direction: 'ltr',
 		cancelled: false,
 	}),
 	'key-pressed/no-stop': sent(key('ArrowDown'), { stopEventPropagation: false }),
@@ -233,6 +246,7 @@ export const columns = {
 		key: 'ArrowDown',
 		modifiers: [],
 		caret: { kind: 'none' },
+		direction: 'ltr',
 		cancelled: true,
 	}),
 	'key-pressed/asks': sent(key('ArrowUp'), { asksLoopTarget: true }),

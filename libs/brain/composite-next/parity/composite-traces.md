@@ -52,6 +52,8 @@ Every upstream test is one trace, in file order, under its file and describe blo
   index to the active item too). A later change of the input points the highlight.
 - A root destroyed while its element stays in the page (a root-level component, a leave animation) can still report
   the tab stop moving as its `@for` items are destroyed before it; a root removed from the page with them does not.
+- A change of an item's `active`, `disabled` or `focusableWhenDisabled` re-syncs the tab stop to the active item unless
+  focus is on an item. Base UI leaves that call (`syncTabStop`) to each component; here every composing primitive gets it.
 - Until something points at an item (focus, a key, a click, the `highlightedIndex` input), the tab stop is the
   active item, or the item at the default index, recomputed whenever the items change. Base UI does the same on
   mount and on the first later change, then follows that element; ours keeps following the position until
@@ -531,5 +533,7 @@ ng-primitives defaults differ from Base UI and Base UI wins: the orientation is 
 210. `ng-cmp-39` **an overflowing list scrolls to its active item when it first renders** (browser)
      Base UI does this on mount.
 211. `ng-cmp-40` **an item passes on only the inputs that changed, so what a composing directive reported stays** (browser)
-212. `ng-cmp-32` **the stories have no accessibility violations** (browser)
+212. `ng-cmp-41` **a default tab stop does not stay on an empty slot when the list shrinks** (model)
+     It follows the item it was on, or falls back to the active or first item.
+213. `ng-cmp-32` **the stories have no accessibility violations** (browser)
      Playwright with axe.

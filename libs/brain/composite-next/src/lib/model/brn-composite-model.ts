@@ -61,6 +61,7 @@ export interface BrnCompositeKeyPress {
 	readonly key: BrnCompositeKey;
 	readonly modifiers: readonly BrnCompositeModifierKey[];
 	readonly caret: BrnCompositeCaret;
+	readonly direction: BrnTextDirection;
 	readonly cancelled: boolean;
 }
 
@@ -74,7 +75,6 @@ export type BrnCompositeLoopTarget = (loop: BrnCompositeLoop) => number;
 
 export interface BrnCompositeContext {
 	readonly orientation: BrnCompositeOrientation;
-	readonly direction: BrnTextDirection;
 	readonly loopFocus: boolean;
 	readonly enableHomeAndEndKeys: boolean;
 	readonly stopEventPropagation: boolean;
@@ -122,6 +122,7 @@ export type BrnCompositeEvent<Item, Field = never> =
 			readonly key: BrnCompositeKey;
 			readonly modifiers: readonly BrnCompositeModifierKey[];
 			readonly caret: BrnCompositeCaret;
+			readonly direction: BrnTextDirection;
 			readonly cancelled: boolean;
 	  }
 	| { readonly type: 'loop-target-resolved'; readonly index: number }

@@ -45,15 +45,26 @@ function replaced<Item>(state: State<Item>): State<Item> {
 	return brnCompositeSettled({ ...state, kind: 'pointed', index });
 }
 
+function defaultedAfter<Item>(state: State<Item>, next: State<Item>, heldIndex: number): State<Item> {
+	const synced = brnCompositeSynced(next);
+	const shrank = next.entries.length < state.entries.length;
+	const vacant = (brnCompositeSlots(synced.entries)[synced.index] ?? null) === null;
+	if (!shrank || !vacant) return synced;
+	const fallback = brnCompositeFallbackIndex(brnCompositeViewOf(synced), BRN_COMPOSITE_DEFAULT_INDEX);
+	return { ...synced, index: heldIndex === BRN_COMPOSITE_NO_INDEX ? fallback : heldIndex };
+}
+
 function relisted<Item>(state: State<Item>, entries: readonly BrnCompositeEntry<Item>[]): State<Item> {
 	const held = brnCompositeSlots(state.entries)[state.index] ?? null;
 	const next: State<Item> = { ...state, entries };
-	if (held === null) return state.kind === 'defaulted' ? brnCompositeSynced(next) : brnCompositeSettled(next);
+	if (held === null) {
+		return state.kind === 'defaulted' ? defaultedAfter(state, next, BRN_COMPOSITE_NO_INDEX) : brnCompositeSettled(next);
+	}
 	const index = brnCompositeSlotOf(brnCompositeSlots(entries), held.item);
 	if (index === BRN_COMPOSITE_NO_INDEX) return replaced(next);
 	switch (state.kind) {
 		case 'defaulted': {
-			return brnCompositeSynced(next);
+			return defaultedAfter(state, next, index);
 		}
 		case 'pointed':
 		case 'focused': {
@@ -107,7 +118,9 @@ export function brnCompositeChanged<Item>(
 	const inputs: BrnCompositeItemInputs = { ...known.inputs, ...patch };
 	if (sameInputs(known.inputs, inputs)) return state;
 	const entries = state.entries.map((entry) => (entry.item === item ? { ...entry, inputs } : entry));
-	return brnCompositeSynced(relisted(state, entries));
+	const moved = relisted(state, entries);
+	const eligibility = 'active' in patch || 'disabled' in patch || 'focusableWhenDisabled' in patch;
+	return eligibility ? brnCompositeSynced(moved) : moved;
 }
 
 export function brnCompositeObserved<Item>(

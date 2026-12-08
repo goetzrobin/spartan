@@ -60,7 +60,6 @@ type Event = BrnCompositeEvent<Item, BrnCompositeField>;
 type Command = BrnCompositeCommand<Item, BrnCompositeField>;
 
 const NO_GRID_COLS = 1;
-const DEFAULT_DIRECTION: BrnTextDirection = 'ltr';
 const NO_CONFIG: BrnCompositeConfig = {};
 
 @Directive({
@@ -106,7 +105,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 			nextBrnCompositeState(
 				state,
 				event,
-				untracked(() => this._context(event.type === 'key-pressed' || event.type === 'loop-target-resolved')),
+				untracked(() => this._context()),
 			),
 		run: (command) => {
 			brnRunCompositeCommand(command, {
@@ -207,6 +206,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 			key,
 			modifiers: brnCompositeModifiersOf(event),
 			caret: brnCompositeCaretOf(event),
+			direction: untracked(() => this._direction()),
 			cancelled: event.defaultPrevented,
 		});
 		if (outcome.kind === 'queued') return;
@@ -248,20 +248,20 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 		return brnCompositeItemAt(brnCompositeRegistered(untracked(() => this.state())), target);
 	}
 
-	private _setDirection(): BrnTextDirection | null {
-		return this._config().direction?.() ?? this.dir() ?? this._providedDirection?.() ?? null;
-	}
-
 	private _direction(): BrnTextDirection {
-		return this._setDirection() ?? brnCompositeTextDirectionOf(this._element);
+		return (
+			this._config().direction?.() ??
+			this.dir() ??
+			this._providedDirection?.() ??
+			brnCompositeTextDirectionOf(this._element)
+		);
 	}
 
-	private _context(readsPage: boolean): BrnCompositeContext {
+	private _context(): BrnCompositeContext {
 		const config = this._config();
 		const cols = config.cols?.() ?? this.cols();
 		return {
 			orientation: this._orientation(),
-			direction: readsPage ? this._direction() : (this._setDirection() ?? DEFAULT_DIRECTION),
 			loopFocus: config.loopFocus?.() ?? this.loopFocus(),
 			enableHomeAndEndKeys: config.enableHomeAndEndKeys?.() ?? this.enableHomeAndEndKeys(),
 			stopEventPropagation: config.stopEventPropagation?.() ?? this.stopEventPropagation(),

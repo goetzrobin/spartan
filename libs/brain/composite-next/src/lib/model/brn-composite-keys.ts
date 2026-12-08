@@ -38,8 +38,7 @@ interface Axis {
 
 const IGNORED: BrnCompositeKeyOutcome = { kind: 'ignored' };
 
-function axisOf(key: BrnCompositeKey, context: BrnCompositeContext): Axis {
-	const rtl = context.direction === 'rtl';
+function axisOf(key: BrnCompositeKey, rtl: boolean, context: BrnCompositeContext): Axis {
 	const horizontalForward: BrnCompositeKey = rtl ? 'ArrowLeft' : 'ArrowRight';
 	const horizontalBackward: BrnCompositeKey = rtl ? 'ArrowRight' : 'ArrowLeft';
 	const vertical = context.orientation === 'vertical';
@@ -93,9 +92,9 @@ function gridIndex<Item>(
 	key: BrnCompositeKey,
 	grid: BrnCompositeGrid,
 	context: BrnCompositeContext,
+	rtl: boolean,
 	loop: BrnCompositeGridLoop,
 ): BrnCompositeGridOutcome {
-	const rtl = context.direction === 'rtl';
 	const sizes = grid.itemSizes ?? brnCompositeUnitSizes(view.slots.length);
 	const cellMap = brnCompositeCellMap(sizes, grid.cols, grid.dense);
 	const blocked = cellMap.map((item) => item === null || brnCompositeBlocked(view, item));
@@ -144,14 +143,15 @@ export function brnCompositeKeyOutcome<Item>(
 	const edgeKey = press.key === 'Home' || press.key === 'End';
 	if (context.disabled || (edgeKey && !context.enableHomeAndEndKeys)) return IGNORED;
 	if (press.modifiers.some((modifier) => !context.modifierKeys.includes(modifier))) return IGNORED;
-	const axis = axisOf(press.key, context);
+	const rtl = press.direction === 'rtl';
+	const axis = axisOf(press.key, rtl, context);
 	if (keptByField(press, axis)) return IGNORED;
 	const loop = answering(press.key, context, answers);
 	const asks = (ask: { readonly previousIndex: number; readonly nextIndex: number }): BrnCompositeKeyOutcome => ({
 		kind: 'asks',
 		loop: { key: press.key, previousIndex: ask.previousIndex, nextIndex: ask.nextIndex },
 	});
-	const inGrid = context.grid === null ? index : gridIndex(view, index, press.key, context.grid, context, loop);
+	const inGrid = context.grid === null ? index : gridIndex(view, index, press.key, context.grid, context, rtl, loop);
 	if (typeof inGrid !== 'number') return asks(inGrid);
 	const placed = homeOrEnd(view, press.key, inGrid);
 	const stepped = axis.forward || axis.backward;

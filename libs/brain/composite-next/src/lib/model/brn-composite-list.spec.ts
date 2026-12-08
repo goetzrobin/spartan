@@ -153,6 +153,7 @@ describe('asking where a loop goes', () => {
 		key: 'ArrowDown',
 		modifiers: [],
 		caret: { kind: 'none' },
+		direction: 'ltr',
 		cancelled: false,
 	} as const;
 
@@ -200,5 +201,23 @@ describe('teardown', () => {
 		const start = state('focused', 2, items('abc'));
 		expect(run(start, { type: 'item-removed', item: 'c', rootConnected: false })).toBe('pointed@0 [a b] | - | -');
 		expect(run(start, { type: 'item-removed', item: 'c', rootConnected: true })).toBe('pointed@0 [a b] | - | report 0');
+	});
+});
+
+describe('a default tab stop', () => {
+	it('does not stay on an empty slot when the list shrinks [ng-cmp-41]', () => {
+		const cleared = steps(state('defaulted', 0, items('abc')), [
+			{ type: 'item-input-changed', item: 'c', inputs: { active: true } },
+			{ type: 'item-input-changed', item: 'c', inputs: { active: false } },
+		]);
+		expect(show(cleared)).toBe('defaulted@2 [a b c]');
+		expect(run(cleared, { type: 'item-removed', item: 'a', rootConnected: true })).toBe(
+			'defaulted@1 [b c] | - | report 1',
+		);
+		const waiting = state('defaulted', 2, items('ab'));
+		expect(run(waiting, { type: 'item-added', item: 'c', inputs: INPUTS })).toBe('defaulted@2 [a b c] | - | -');
+		expect(run(waiting, { type: 'item-removed', item: 'b', rootConnected: true })).toBe(
+			'defaulted@0 [a] | - | report 0',
+		);
 	});
 });
