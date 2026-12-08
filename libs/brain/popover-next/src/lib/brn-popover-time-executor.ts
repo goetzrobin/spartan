@@ -8,40 +8,46 @@ export type BrnTimeCommand<Token> =
 
 export type BrnTimeOutcome = 'completed' | 'interrupted';
 
-export interface BrnTimeExecutorHost<Token> {
+export type BrnTimeEnded<Command extends BrnTimeCommand<unknown>> = Command extends {
+	readonly type: 'after-animations';
+}
+	? { readonly command: 'after-animations'; readonly token: Command['token']; readonly outcome: BrnTimeOutcome }
+	: { readonly command: Command['type']; readonly token: Command['token']; readonly outcome: 'completed' };
+
+export interface BrnTimeExecutorHost<Command extends BrnTimeCommand<unknown>> {
 	readonly destroyRef: DestroyRef;
 	readonly zone: NgZone;
-	finished(token: Token, outcome: BrnTimeOutcome): void;
+	finished(ended: BrnTimeEnded<Command>): void;
 }
 
-interface BrnTimeWait<Token> {
-	readonly token: Token;
+interface BrnTimeWait<Command> {
+	readonly command: Command;
 	readonly stop: () => void;
 }
 
-export class BrnTimeExecutor<Token> {
-	private readonly _waits = new Map<object, BrnTimeWait<Token>>();
+export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
+	private readonly _waits = new Map<object, BrnTimeWait<Command>>();
 
-	constructor(private readonly _host: BrnTimeExecutorHost<Token>) {
+	constructor(private readonly _host: BrnTimeExecutorHost<Command>) {
 		if (_host.destroyRef.destroyed) return;
 		_host.destroyRef.onDestroy(() => {
 			this.cancelAll();
 		});
 	}
 
-	public run(command: BrnTimeCommand<Token>): void {
+	public run(command: Command): void {
 		if (this._host.destroyRef.destroyed) return;
 		const key = {};
 		const finish = (outcome: BrnTimeOutcome) => {
 			this._finish(key, outcome);
 		};
 		const stop = this._host.zone.runOutsideAngular(() => this._start(command, finish));
-		this._waits.set(key, { token: command.token, stop });
+		this._waits.set(key, { command, stop });
 	}
 
-	public cancel(token: Token): void {
+	public cancel(token: Command['token']): void {
 		for (const [key, wait] of this._waits) {
-			if (wait.token !== token) continue;
+			if (wait.command.token !== token) continue;
 			wait.stop();
 			this._waits.delete(key);
 		}
@@ -52,7 +58,7 @@ export class BrnTimeExecutor<Token> {
 		this._waits.clear();
 	}
 
-	private _start(command: BrnTimeCommand<Token>, finish: (outcome: BrnTimeOutcome) => void): () => void {
+	private _start(command: BrnTimeCommand<unknown>, finish: (outcome: BrnTimeOutcome) => void): () => void {
 		switch (command.type) {
 			case 'after-frame': {
 				const frame = requestAnimationFrame(() => {
@@ -90,8 +96,9 @@ export class BrnTimeExecutor<Token> {
 		if (wait === undefined) return;
 		this._waits.delete(key);
 		if (this._host.destroyRef.destroyed) return;
+		const ended = { command: wait.command.type, token: wait.command.token, outcome } as BrnTimeEnded<Command>;
 		this._host.zone.run(() => {
-			this._host.finished(wait.token, outcome);
+			this._host.finished(ended);
 		});
 	}
 }

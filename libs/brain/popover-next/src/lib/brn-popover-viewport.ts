@@ -22,7 +22,8 @@ import {
 import { type BrnTransitionPhase, brnPx } from '@spartan-ng/brain/core';
 import { injectBrnPopoverInstantRule } from './brn-popover-instant-rule';
 import { brnPopoverFamilyMessage, injectBrnPopoverParent } from './brn-popover-parent';
-import { BrnTimeExecutor } from './brn-popover-time-executor';
+import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
+import { brnPopoverViewportForSnapshot, brnPopoverViewportPointsBetween } from './brn-popover-viewport-dom';
 import { brnPopoverInstant } from './model/brn-popover-derived';
 import type { BrnPopoverOwnerChange, BrnTriggerId } from './model/brn-popover-model';
 import {
@@ -30,8 +31,6 @@ import {
 	type BrnPopoverViewportCommand,
 	type BrnPopoverViewportContext,
 	type BrnPopoverViewportEvent,
-	type BrnPopoverViewportPoint,
-	type BrnPopoverViewportPoints,
 	type BrnPopoverViewportPrevious,
 	type BrnPopoverViewportPreviousPayload,
 	brnPopoverViewportWaitEnded,
@@ -52,27 +51,7 @@ export type BrnPopoverViewportNodes = readonly Node[];
 const BRN_VIEWPORT_ACTIVATION_TOLERANCE = brnPx(5);
 const VIEWPORT_CONTEXT: BrnPopoverViewportContext = { activationTolerance: BRN_VIEWPORT_ACTIVATION_TOLERANCE };
 
-function centerOf(element: HTMLElement): BrnPopoverViewportPoint {
-	const rect = element.getBoundingClientRect();
-	return { x: brnPx(rect.left + rect.width / 2), y: brnPx(rect.top + rect.height / 2) };
-}
-
-function pointsBetween(from: HTMLElement | null, to: HTMLElement | null): BrnPopoverViewportPoints {
-	if (from === null || to === null) return { kind: 'unmeasured' };
-	return { kind: 'measured', from: centerOf(from), to: centerOf(to) };
-}
-
-const SNAPSHOT_FORM_CONTROLS = 'input, select, textarea, button';
-
-function forSnapshot(node: Node): Node {
-	const copy = node.cloneNode(true);
-	if (!(copy instanceof Element)) return copy;
-	for (const element of [copy, ...Array.from(copy.querySelectorAll('*'))]) {
-		element.removeAttribute('id');
-		if (element.matches(SNAPSHOT_FORM_CONTROLS)) element.removeAttribute('name');
-	}
-	return copy;
-}
+type BrnViewportWait = Exclude<BrnTimeCommand<number>, { readonly type: 'after-delay' }>;
 
 @Directive({ selector: '[brnPopoverViewportSnapshot]' })
 export class BrnPopoverViewportSnapshot implements OnChanges {
@@ -152,11 +131,20 @@ export class BrnPopoverViewport implements AfterContentInit {
 		'BrnPopover: brnPopoverViewport needs its content in an <ng-template brnPopoverViewportContent>.',
 	);
 	private readonly _state = signal(initialBrnPopoverViewportState<BrnPopoverViewportNodes>());
-	private readonly _time = new BrnTimeExecutor<BrnPopoverViewportCommand>({
+	private readonly _time = new BrnTimeExecutor<BrnViewportWait>({
 		destroyRef: this._destroyRef,
 		zone: inject(NgZone),
-		finished: (command, outcome) => {
-			this._dispatch(brnPopoverViewportWaitEnded(command, outcome));
+		finished: (ended) => {
+			switch (ended.command) {
+				case 'after-frame': {
+					this._dispatch({ type: 'frame-painted', run: ended.token });
+					return;
+				}
+				case 'after-animations': {
+					this._dispatch(brnPopoverViewportWaitEnded(ended.token, ended.outcome));
+					return;
+				}
+			}
 		},
 	});
 
@@ -246,11 +234,14 @@ export class BrnPopoverViewport implements AfterContentInit {
 		return {
 			kind: 'taken',
 			previous: {
-				snapshot: Array.from(current.childNodes, forSnapshot),
+				snapshot: Array.from(current.childNodes, brnPopoverViewportForSnapshot),
 				width: brnPx(popup.offsetWidth),
 				height: brnPx(popup.offsetHeight),
 			},
-			points: pointsBetween(this._popover.parts.triggerElement(from), this._popover.parts.triggerElement(to)),
+			points: brnPopoverViewportPointsBetween(
+				this._popover.parts.triggerElement(from),
+				this._popover.parts.triggerElement(to),
+			),
 		};
 	}
 
@@ -274,13 +265,13 @@ export class BrnPopoverViewport implements AfterContentInit {
 		switch (command.type) {
 			case 'await-frame': {
 				this._afterRender(() => {
-					this._time.run({ type: 'after-frame', token: command });
+					this._time.run({ type: 'after-frame', token: command.run });
 				});
 				return;
 			}
 			case 'await-animations': {
 				this._afterRender(() => {
-					this._time.run({ type: 'after-animations', element: this._currentElement(), token: command });
+					this._time.run({ type: 'after-animations', element: this._currentElement(), token: command.run });
 				});
 				return;
 			}

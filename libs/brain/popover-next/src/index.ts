@@ -89,6 +89,7 @@ export { BrnPopoverRoot } from './lib/brn-popover-root';
 export {
 	BrnTimeExecutor,
 	type BrnTimeCommand,
+	type BrnTimeEnded,
 	type BrnTimeExecutorHost,
 	type BrnTimeOutcome,
 } from './lib/brn-popover-time-executor';

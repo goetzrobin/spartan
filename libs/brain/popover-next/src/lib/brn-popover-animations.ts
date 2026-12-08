@@ -1,5 +1,5 @@
-import { DestroyRef, type Injector, type NgZone, afterNextRender } from '@angular/core';
-import { BrnTimeExecutor, type BrnTimeOutcome } from './brn-popover-time-executor';
+import { afterNextRender, DestroyRef, type Injector, type NgZone } from '@angular/core';
+import { BrnTimeExecutor, type BrnTimeEnded } from './brn-popover-time-executor';
 import type { BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 
 export interface BrnAnimationHost {
@@ -9,7 +9,13 @@ export interface BrnAnimationHost {
 	send(event: BrnPopoverEvent): void;
 }
 
-type BrnAnimationWait = 'enter-painted' | 'enter-finished' | 'exit-finished';
+type BrnAnimationWait =
+	| { readonly type: 'after-frame'; readonly token: 'enter-painted' }
+	| {
+			readonly type: 'after-animations';
+			readonly element: HTMLElement | null;
+			readonly token: 'enter-finished' | 'exit-finished';
+	  };
 
 const fillModeBeforeExit = new WeakMap<HTMLElement, string>();
 
@@ -34,8 +40,8 @@ export class BrnPopoverAnimations {
 		this._time = new BrnTimeExecutor<BrnAnimationWait>({
 			destroyRef: this._destroyRef,
 			zone: _host.zone,
-			finished: (wait, outcome) => {
-				this._finished(wait, outcome);
+			finished: (ended) => {
+				this._finished(ended);
 			},
 		});
 	}
@@ -64,9 +70,9 @@ export class BrnPopoverAnimations {
 		this._time.run({ type: 'after-animations', element: this._host.content(), token });
 	}
 
-	private _finished(wait: BrnAnimationWait, outcome: BrnTimeOutcome): void {
-		switch (wait) {
-			case 'enter-painted': {
+	private _finished(ended: BrnTimeEnded<BrnAnimationWait>): void {
+		switch (ended.command) {
+			case 'after-frame': {
 				this._host.send({ type: 'enter-started' });
 				afterNextRender(
 					{
@@ -78,14 +84,17 @@ export class BrnPopoverAnimations {
 				);
 				return;
 			}
-			case 'enter-finished':
-			case 'exit-finished': {
-				if (outcome === 'interrupted') {
-					this._awaitOwnAnimations(wait);
-					return;
+			case 'after-animations': {
+				switch (ended.outcome) {
+					case 'completed': {
+						this._host.send({ type: ended.token });
+						return;
+					}
+					case 'interrupted': {
+						this._awaitOwnAnimations(ended.token);
+						return;
+					}
 				}
-				this._host.send({ type: wait });
-				return;
 			}
 		}
 	}

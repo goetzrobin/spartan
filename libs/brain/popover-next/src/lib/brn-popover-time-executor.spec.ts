@@ -2,7 +2,12 @@ import type { Injector } from '@angular/core';
 import { createEnvironmentInjector, DestroyRef, EnvironmentInjector, NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { brnMs } from '@spartan-ng/brain/core';
-import { BrnTimeExecutor, type BrnTimeOutcome } from './brn-popover-time-executor';
+import {
+	type BrnTimeCommand,
+	type BrnTimeEnded,
+	BrnTimeExecutor,
+	type BrnTimeOutcome,
+} from './brn-popover-time-executor';
 
 type Token = { readonly type: 'done'; readonly id: number };
 
@@ -10,6 +15,7 @@ const DELAY = brnMs(20);
 const LONGER = brnMs(60);
 
 interface Finished {
+	readonly command: BrnTimeCommand<Token>['type'];
 	readonly token: Token;
 	readonly outcome: BrnTimeOutcome;
 	readonly inZone: boolean;
@@ -19,12 +25,12 @@ function executorIn(
 	injector: Injector,
 	finished: Finished[],
 	zone: NgZone = injector.get(NgZone),
-): BrnTimeExecutor<Token> {
-	return new BrnTimeExecutor<Token>({
+): BrnTimeExecutor<BrnTimeCommand<Token>> {
+	return new BrnTimeExecutor<BrnTimeCommand<Token>>({
 		destroyRef: injector.get(DestroyRef),
 		zone,
-		finished: (token, outcome) => {
-			finished.push({ token, outcome, inZone: NgZone.isInAngularZone() });
+		finished: (ended) => {
+			finished.push({ ...ended, inZone: NgZone.isInAngularZone() });
 		},
 	});
 }
@@ -50,8 +56,12 @@ describe('BrnTimeExecutor', () => {
 		await vi.waitFor(() => {
 			expect(finished).toHaveLength(4);
 		});
-		expect(ids(finished).sort()).toEqual([1, 2, 3, 4]);
-		expect(finished.every((entry) => entry.outcome === 'completed' && entry.inZone)).toBe(true);
+		expect([...finished].sort((a, b) => a.token.id - b.token.id)).toEqual([
+			{ command: 'after-frame', token: done(1), outcome: 'completed', inZone: true },
+			{ command: 'after-delay', token: done(2), outcome: 'completed', inZone: true },
+			{ command: 'after-animations', token: done(3), outcome: 'completed', inZone: true },
+			{ command: 'after-animations', token: done(4), outcome: 'completed', inZone: true },
+		]);
 		element.remove();
 	});
 
@@ -101,6 +111,26 @@ describe('BrnTimeExecutor', () => {
 		time.cancelAll();
 		await wait(LONGER);
 		expect(ids(finished)).toEqual([2]);
+	});
+
+	it('types the end of each wait by the commands the executor may run', async () => {
+		type Delay = Extract<BrnTimeCommand<number>, { type: 'after-delay' }>;
+		const ended: BrnTimeEnded<Delay>[] = [];
+		const time = new BrnTimeExecutor<Delay>({
+			destroyRef: child().get(DestroyRef),
+			zone: TestBed.inject(NgZone),
+			finished: (end) => {
+				const outcome: 'completed' = end.outcome;
+				ended.push({ ...end, outcome });
+			},
+		});
+		time.run({ type: 'after-delay', delay: DELAY, token: 7 });
+		// @ts-expect-error an executor of delays does not run animation waits
+		const animations = (): void => time.run({ type: 'after-animations', element: null, token: 8 });
+		expect(animations).toBeTypeOf('function');
+		await vi.waitFor(() => {
+			expect(ended).toEqual([{ command: 'after-delay', token: 7, outcome: 'completed' }]);
+		});
 	});
 
 	it('sends nothing once its injector is destroyed, and starts nothing after', async () => {
