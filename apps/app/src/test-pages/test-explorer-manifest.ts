@@ -138,6 +138,19 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
+			id: 'resizable-next',
+			title: 'Resizable Next',
+			source: 'apps/ui-stories/stories/resizable-next.stories.ts',
+			group: 'next',
+			docs: '/components/resizable',
+			parity: 'resizable-next',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'with-handle', name: 'With Handle', args: [] },
+				{ id: 'overlap', name: 'Overlap', args: [] },
+			],
+		},
+		{
 			id: 'tooltip-next',
 			title: 'Tooltip Next',
 			source: 'apps/ui-stories/stories/tooltip-next.stories.ts',

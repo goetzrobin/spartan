@@ -9,7 +9,8 @@ const ROADMAP_FILE = 'tools/parity/roadmap.json';
 const TRACES_SUFFIX = '-traces.md';
 
 const LAYERS = ['model', 'tree', 'browser', 'unit', 'server'];
-const LIBRARIES = ['Base UI', 'ng-primitives', '1.x', 'own'];
+const THIRD_PARTY = 'shadcn third-party lib';
+const LIBRARIES = ['Base UI', 'ng-primitives', '1.x', THIRD_PARTY, 'own'];
 const MIGRATIONS_DIR = 'libs/cli/src/generators/healthcheck/migrations';
 const ID = '[a-z-]+-\\d+(?:-\\d+)?';
 const ITEM = new RegExp(`^\\d+\\. \`(${ID})\` \\*\\*(.+?)\\*\\*(?: \\(([^)]*)\\))?`);
@@ -17,7 +18,7 @@ const ANY_ITEM = new RegExp(`\\d+\\. \`${ID}\` \\*\\*`, 'g');
 const TAGS = new RegExp(`\\[((?:${ID})(?:, ${ID})*)\\]`, 'g');
 const SHARED = new RegExp(`^shared (?:([a-z-]+):)?(${ID})$`);
 const BREAKING = /^breaking ([a-z0-9-]+):([a-z0-9-]+)$/;
-const ID_SOURCE = /^- (Base UI|ng-primitives|1\.x)(?=[\s:,]).*?\bids\b(.*)$/i;
+const ID_SOURCE = /^- (Base UI|ng-primitives|1\.x|shadcn third-party lib)(?=[\s:,]).*?\bids\b(.*)$/i;
 const ID_PATTERN = /`([a-z-]+)-<n>`/g;
 const DECLARED = { covered: 'covered', gap: 'gap', 'missing feature': 'missing' };
 
@@ -320,6 +321,12 @@ function libraryColumn(row, summary, name) {
 	return summary === undefined ? 'unknown' : libraryCell(summary.libraries[name]);
 }
 
+function thirdPartyColumn(row, summary) {
+	if (row.thirdParty === undefined) return '-';
+	const library = summary?.libraries[THIRD_PARTY];
+	return library === undefined ? row.thirdParty : `${row.thirdParty}: ${libraryCell(library)}`;
+}
+
 function table({ areas, total, libraries }) {
 	const rows = [...areas].map(
 		([area, count]) => `| ${area} | ${count.done} | ${count.partial} | ${count.open} | ${count.waits} |`,
@@ -368,7 +375,7 @@ export function renderMap(roadmap, summaries) {
 			libraryColumn(row, summary, 'Base UI'),
 			libraryColumn(row, summary, 'ng-primitives'),
 			libraryColumn(row, summary, '1.x'),
-			row.thirdParty ?? '-',
+			thirdPartyColumn(row, summary),
 			notes.join('; ') || '-',
 		];
 	});

@@ -46,12 +46,12 @@ Every test here runs in a browser, so the layer is always `browser`. Spec file: 
 
 ## Keyboard and accessibility
 
-11. `rsz-11` **arrow keys along the group direction resize by 1, with Shift by 10** (browser; gap)
-    No test.
+11. `rsz-11` **arrow keys along the group direction resize by 1, with Shift by 10** (browser; covered)
+    brn-resizable-group.spec.ts: "resizes by 1 with an arrow key and by 10 with Shift and an arrow key".
 12. `rsz-12` **Home and End move the handle to its extremes** (browser; gap)
     No test.
-13. `rsz-13` **Enter and Space collapse a collapsible panel next to the handle** (browser; gap)
-    No test.
+13. `rsz-13` **Enter and Space collapse a collapsible panel next to the handle** (browser; covered)
+    brn-resizable-group.spec.ts: "collapses the collapsible panel before the handle with %j".
 14. `rsz-14` **the handle is a focusable separator with aria-orientation; a disabled handle is not focusable and ignores keys** (browser; gap)
     No test.
 
