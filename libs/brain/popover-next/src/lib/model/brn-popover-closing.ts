@@ -1,3 +1,4 @@
+import { brnHeldClosing, finishClose } from './brn-popover-close-exit';
 import { brnLeavesPending } from './brn-popover-leave';
 import type {
 	BrnDismissReason,
@@ -19,7 +20,6 @@ import {
 	brnHoverReason,
 	brnPressOf,
 	brnPressOwner,
-	finishClose,
 	openState,
 	openingCommands,
 	opensAtOnce,
@@ -41,7 +41,7 @@ function reopen(
 	const anchor = ownerTrigger(owner);
 	const commands: BrnPopoverCommand[] =
 		anchor === ownerTrigger(state.owner) ? [] : [{ type: 'start-positioning', anchor }];
-	const opened = openState(owner, false, context);
+	const opened = openState(owner, false, context, state.close);
 	commands.push(...openingCommands(opened, null));
 	return { state: opened, commands, ...brnAsked(request) };
 }
@@ -169,13 +169,13 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'exit-finished': {
 			return finishClose(state, context, false);
 		}
-		case 'unmount':
+		case 'program-unmount':
 		case 'content-removed':
 		case 'content-replaced': {
 			return finishClose(state, context, true);
 		}
 		case 'hold': {
-			return unchanged({ ...state, held: true });
+			return unchanged(brnHeldClosing(state, event.close));
 		}
 		case 'trigger-press': {
 			return pressWhileClosing(state, event, context);

@@ -54,11 +54,11 @@ describe('a hover out of the popup', () => {
 
 describe('holding removal', () => {
 	it('unmounts on a later normal close after a held close and a reopen by the trigger [root-22]', () => {
-		const held = run(plain, [press, press, { type: 'hold' }]);
-		expect(held.state).toMatchObject({ kind: 'closing', reason: 'trigger-press', held: true });
+		const held = run(plain, [press, press, { type: 'hold', close: 1 }]);
+		expect(held.state).toMatchObject({ kind: 'closing', reason: 'trigger-press', exit: 'hold' });
 		const { state, steps } = run(plain, [press, press, { type: 'exit-finished' }], held.state);
 		expect(steps[0]?.state).toMatchObject({ kind: 'open', owner: { kind: 'trigger', trigger: T1 } });
-		expect(steps[1]?.state).toMatchObject({ kind: 'closing', held: false });
+		expect(steps[1]?.state).toMatchObject({ kind: 'closing', exit: 'unmount' });
 		expect(state).toMatchObject({ kind: 'closed' });
 		expect(steps[2]?.commands.map((command) => command.type)).toEqual([
 			'stop-positioning',
@@ -71,12 +71,12 @@ describe('holding removal', () => {
 		const { state, steps } = run(plain, [
 			{ type: 'program-open', trigger: null },
 			{ type: 'program-close' },
-			{ type: 'hold' },
-			{ type: 'unmount' },
+			{ type: 'hold', close: 1 },
+			{ type: 'program-unmount' },
 			{ type: 'exit-finished' },
 		]);
 		expect(steps[1]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: null });
-		expect(steps[2]?.state).toMatchObject({ kind: 'closing', held: true });
+		expect(steps[2]?.state).toMatchObject({ kind: 'closing', exit: 'hold' });
 		expect(steps[3]?.commands.map((command) => command.type)).toEqual([
 			'stop-positioning',
 			'unmount-view',
@@ -92,10 +92,14 @@ describe('holding removal', () => {
 		expect(refused.request).not.toBeNull();
 		if (refused.request === null) return;
 		expect(refused.refused).toEqual({ kind: 'unchanged' });
-		const events: BrnPopoverEvent[] = [{ type: 'hold' }, { type: 'program-close' }, { type: 'exit-finished' }];
+		const events: BrnPopoverEvent[] = [
+			{ type: 'hold', close: 1 },
+			{ type: 'program-close' },
+			{ type: 'exit-finished' },
+		];
 		const { state, steps } = run(plain, events, opened);
 		expect(steps[0]?.state).toBe(opened);
-		expect(steps[1]?.state).toMatchObject({ kind: 'closing', held: false });
+		expect(steps[1]?.state).toMatchObject({ kind: 'closing', exit: 'unmount' });
 		expect(state).toMatchObject({ kind: 'closed' });
 		expect(steps[2]?.commands).toContainEqual({ type: 'unmount-view' });
 	});

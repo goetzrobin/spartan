@@ -1,6 +1,7 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
-import { type BrnPopoverDecision, brnPopoverDecision } from './model/brn-popover-decision';
+import { brnCloseNumber } from './model/brn-popover-close-exit';
+import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnOwnerRemoved,
@@ -23,7 +24,6 @@ export interface BrnPopoverBehavior {
 	closeOnFocusOut(): boolean;
 	programPinReleasedBy(): BrnProgramPinRelease;
 	opensByDefault(): boolean;
-	mountsKeptAtStart(): boolean;
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
@@ -58,10 +58,6 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public opensByDefault(): boolean {
 		return this._source.opensByDefault?.() ?? true;
-	}
-
-	public mountsKeptAtStart(): boolean {
-		return this._source.mountsKeptAtStart?.() ?? false;
 	}
 
 	public ownerRemoved(): BrnOwnerRemoved {
@@ -129,26 +125,60 @@ export function brnCheckPopoverInputs(
 	}
 }
 
-function brnRequestAllowed(
+type BrnRequestAsking =
+	{ readonly phase: 'asking'; readonly answer: BrnRequestAnswer } | { readonly phase: 'answered' };
+
+const BRN_ALLOWED: BrnRequestAnswer = { kind: 'allowed', exit: 'unmount' };
+
+function brnHoldAnswer(answer: BrnRequestAnswer): BrnRequestAnswer {
+	switch (answer.kind) {
+		case 'allowed': {
+			return { kind: 'allowed', exit: 'hold' };
+		}
+		case 'refused': {
+			return answer;
+		}
+	}
+}
+
+function brnAnswerOf(asking: BrnRequestAsking): BrnRequestAnswer {
+	switch (asking.phase) {
+		case 'asking': {
+			return asking.answer;
+		}
+		case 'answered': {
+			return BRN_ALLOWED;
+		}
+	}
+}
+
+function brnRequestAnswered(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	request: BrnPopoverChange,
-	hold: () => void,
-): boolean {
-	let cancelled = false;
+	close: number | null,
+	holdLater: (close: number) => void,
+): BrnRequestAnswer {
+	let asking: BrnRequestAsking = { phase: 'asking', answer: BRN_ALLOWED };
 	details.emit({
 		...request,
 		cancel: () => {
-			cancelled = true;
+			if (asking.phase === 'asking') asking = { phase: 'asking', answer: { kind: 'refused' } };
 		},
-		preventUnmountOnClose: hold,
+		preventUnmountOnClose: () => {
+			if (asking.phase === 'asking') asking = { phase: 'asking', answer: brnHoldAnswer(asking.answer) };
+			else if (close !== null) holdLater(close);
+		},
 	});
-	return !cancelled;
+	const answer = brnAnswerOf(asking);
+	asking = { phase: 'answered' };
+	return answer;
 }
 
 export function brnStepDecided(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	step: BrnPopoverStep,
-	hold: () => void,
+	holdLater: (close: number) => void,
 ): BrnPopoverDecision {
-	return brnPopoverDecision(step, (request) => brnRequestAllowed(details, request, hold));
+	const close = step.request?.open === false ? brnCloseNumber(step.state) : null;
+	return brnPopoverDecision(step, (request) => brnRequestAnswered(details, request, close, holdLater));
 }

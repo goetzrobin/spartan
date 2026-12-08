@@ -1,4 +1,6 @@
+import { brnCloseNumber, brnHeldClose } from './brn-popover-close-exit';
 import type {
+	BrnCloseExit,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverRefusal,
@@ -16,15 +18,35 @@ export type BrnPopoverDecision =
 	  }
 	| { readonly kind: 'refused'; readonly requested: BrnPopoverChange; readonly refusal: BrnPopoverRefusal };
 
+export type BrnRequestAnswer = { readonly kind: 'refused' } | { readonly kind: 'allowed'; readonly exit: BrnCloseExit };
+
+function brnAnsweredState(state: BrnPopoverState, exit: BrnCloseExit): BrnPopoverState {
+	const close = brnCloseNumber(state);
+	switch (exit) {
+		case 'unmount': {
+			return state;
+		}
+		case 'hold': {
+			return close === null ? state : brnHeldClose(state, close);
+		}
+	}
+}
+
 export function brnPopoverDecision(
 	step: BrnPopoverStep,
-	allowed: (request: BrnPopoverChange) => boolean,
+	answer: (request: BrnPopoverChange) => BrnRequestAnswer,
 ): BrnPopoverDecision {
 	if (step.request === null) return { kind: 'no-request', state: step.state, commands: step.commands };
-	if (allowed(step.request)) {
-		return { kind: 'granted', change: step.request, state: step.state, commands: step.commands };
+	const answered = answer(step.request);
+	switch (answered.kind) {
+		case 'allowed': {
+			const state = brnAnsweredState(step.state, answered.exit);
+			return { kind: 'granted', change: step.request, state, commands: step.commands };
+		}
+		case 'refused': {
+			return { kind: 'refused', requested: step.request, refusal: step.refused };
+		}
 	}
-	return { kind: 'refused', requested: step.request, refusal: step.refused };
 }
 
 export function brnDecisionCloses(decision: BrnPopoverDecision): boolean {

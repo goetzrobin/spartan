@@ -36,7 +36,7 @@ function openFromClosed(
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
 ): BrnPopoverStep {
-	const opened = openState(owner, true, context);
+	const opened = openState(owner, true, context, state.closes);
 	return {
 		state: opened,
 		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view'),
@@ -206,7 +206,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'popup-press':
 		case 'item-press':
 		case 'press-released-outside':
-		case 'unmount': {
+		case 'program-unmount': {
 			return unchanged(state);
 		}
 	}

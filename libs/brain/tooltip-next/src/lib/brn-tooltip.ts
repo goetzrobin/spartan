@@ -107,7 +107,6 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 			closeOnFocusOut: () => false,
 			programPinReleasedBy: () => 'any-leave',
 			opensByDefault: () => !this.disabled(),
-			mountsKeptAtStart: () => true,
 			ownerRemoved: () => 'close',
 			unlistedTriggerPress: () => 'ignored',
 			focusLeaveElsewhere: () => 'dismisses',

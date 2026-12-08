@@ -1,3 +1,4 @@
+import { brnHeldRequest } from './brn-popover-close-exit';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { brnClosesOnScroll } from './brn-popover-derived';
@@ -34,9 +35,17 @@ type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
 export function initialBrnPopoverState(open: boolean, context: BrnPopoverContext): BrnPopoverState {
 	if (!open) {
-		return { kind: 'closed', openRequested: null, lastReason: null, lastTrigger: null, kept: false, pendingOpen: null };
+		return {
+			kind: 'closed',
+			openRequested: null,
+			lastReason: null,
+			lastTrigger: null,
+			kept: false,
+			pendingOpen: null,
+			closes: 0,
+		};
 	}
-	return openState(programOwner(context.triggerId, null), false, context);
+	return openState(programOwner(context.triggerId, null), false, context, 0);
 }
 
 function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPopoverContext): BrnPopoverStep {
@@ -189,7 +198,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			if (event.open) {
 				return unchanged(state);
 			}
-			const requested = state.closeRequested ?? { reason: 'none', focus: 'final', cause: 'dismissed', held: false };
+			const requested = state.closeRequested ?? { reason: 'none', focus: 'final', cause: 'dismissed', exit: 'unmount' };
 			return closeFrom(state, requested, context, null);
 		}
 		case 'owner-gone': {
@@ -233,15 +242,14 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnTeardown(state);
 		}
 		case 'hold': {
-			const close = state.closeRequested;
-			return close === null ? unchanged(state) : unchanged({ ...state, closeRequested: { ...close, held: true } });
+			return unchanged(brnHeldRequest(state, event.close));
 		}
 		case 'area-press':
 		case 'created-open':
 		case 'parts-settled':
 		case 'hover-move':
 		case 'exit-finished':
-		case 'unmount': {
+		case 'program-unmount': {
 			return unchanged(state);
 		}
 	}
