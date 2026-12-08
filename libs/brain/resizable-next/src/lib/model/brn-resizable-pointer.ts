@@ -62,7 +62,7 @@ export function pointerMoved<Panel, Handle>(
 			const stuck = brnLayoutsEqual(layout, current) && moved !== 0;
 			const edge = stuck ? edgeOf(moved) : 'none';
 			const next = edge === drag.edge ? live : withInteraction(live, { ...drag, edge });
-			return stay(withLayout(next, scene, layout, 'pointer'));
+			return stay(withLayout(next, scene, layout));
 		}
 	}
 }

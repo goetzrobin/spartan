@@ -3,13 +3,11 @@ import {
 	type BrnLayout,
 	brnLayoutOf,
 	type BrnPanelConstraints,
-	brnValidateLayout,
 	brnValidLayoutOr,
 } from './brn-resizable-layout';
 import {
 	BRN_RESIZABLE_STORAGE_PREFIX,
 	type BrnGroupOptions,
-	type BrnLayoutSource,
 	type BrnPendingInput,
 	type BrnResizableLive,
 	type BrnSavedLayout,
@@ -17,11 +15,6 @@ import {
 	type BrnStoredLayout,
 } from './brn-resizable-model';
 import { BRN_LAYOUT_TOTAL } from './brn-resizable-numbers';
-
-export interface BrnRequestedLayout {
-	readonly layout: BrnLayout;
-	readonly source: BrnLayoutSource;
-}
 
 export function brnLayoutKey(ids: readonly string[]): string {
 	return ids.join(',');
@@ -147,40 +140,32 @@ export function brnPendingFits(pending: BrnPendingInput, count: number): boolean
 export function brnRequestedLayout<Panel, Handle>(
 	live: BrnResizableLive<Panel, Handle>,
 	constraints: readonly BrnPanelConstraints[],
-): BrnRequestedLayout {
+): BrnLayout {
 	const ids = constraints.map((panel) => panel.panelId);
 	const stored = brnStoredLayout(live.layouts, brnLayoutKey(ids));
-	if (matches(stored, ids)) return { layout: stored, source: 'stored' };
+	if (matches(stored, ids)) return stored;
 	const saved = savedFor(live, ids);
-	if (matches(saved, ids)) return { layout: saved, source: 'saved' };
+	if (matches(saved, ids)) return saved;
 	const defaultLayout = live.options.defaultLayout;
-	if (matches(defaultLayout, ids)) return { layout: defaultLayout, source: 'default-layout' };
+	if (matches(defaultLayout, ids)) return defaultLayout;
 	const pending = brnPendingValues(live.pendingInput);
 	switch (live.layout.kind) {
 		case 'unmeasured': {
-			return { layout: initialLayout(constraints, pending), source: 'defaults' };
+			return initialLayout(constraints, pending);
 		}
 		case 'resolved': {
 			return brnPendingFits(live.pendingInput, constraints.length)
-				? { layout: brnLayoutOf(pending, constraints), source: 'input' }
-				: { layout: carriedOver(live.layout.layout, constraints), source: 'carried-over' };
+				? brnLayoutOf(pending, constraints)
+				: carriedOver(live.layout.layout, constraints);
 		}
 	}
 }
 
 export function brnSettledLayout(
-	requested: BrnRequestedLayout,
+	requested: BrnLayout,
 	constraints: readonly BrnPanelConstraints[],
 	pending: BrnPendingInput,
-): BrnRequestedLayout {
+): BrnLayout {
 	const fallback = brnValidLayoutOr(initialLayout(constraints, brnPendingValues(pending)), constraints, {});
-	const validation = brnValidateLayout(requested.layout, constraints);
-	switch (validation.kind) {
-		case 'valid': {
-			return { layout: validation.layout, source: requested.source };
-		}
-		case 'invalid': {
-			return { layout: fallback, source: 'defaults' };
-		}
-	}
+	return brnValidLayoutOr(requested, constraints, fallback);
 }

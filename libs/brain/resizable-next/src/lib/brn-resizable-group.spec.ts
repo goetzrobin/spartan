@@ -373,13 +373,13 @@ describe('Group › groupRef', () => {
 });
 
 describe('Group › setLayout from a layoutChange handler', () => {
-	it('queues the call, reports it as queued, and applies it right after the current step', async () => {
+	it('queues the call, reports it as queued, applies it after the current step, and the outer call returns its own layout [rrp-api-10]', async () => {
 		const { fixture, host } = await create(Reentrant);
 		expect(host.group().getLayout()).toEqual({ left: 50, right: 50 });
 		host.snapTo = { left: 20, right: 80 };
 		expect(host.group().setLayout({ left: 40, right: 60 })).toEqual({
 			kind: 'applied',
-			layout: { left: 20, right: 80 },
+			layout: { left: 40, right: 60 },
 		});
 		await settle(fixture);
 		expect(host.results).toEqual([{ kind: 'queued' }]);

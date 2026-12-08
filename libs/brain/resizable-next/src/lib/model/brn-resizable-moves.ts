@@ -9,7 +9,6 @@ import {
 } from './brn-resizable-layout';
 import type {
 	BrnGroupOptions,
-	BrnLayoutSource,
 	BrnOrientation,
 	BrnPivots,
 	BrnReadingDirection,
@@ -20,7 +19,6 @@ import type {
 	BrnResizableInteraction,
 	BrnResizableLive,
 	BrnResizableState,
-	BrnResizableStep,
 	BrnSeparation,
 } from './brn-resizable-model';
 import { brnLayoutKey, brnSavedKey, brnWithStoredLayout } from './brn-resizable-resolution';
@@ -29,7 +27,11 @@ export type Live<Panel, Handle> = BrnResizableLive<Panel, Handle>;
 export type State<Panel, Handle> = BrnResizableState<Panel, Handle>;
 export type Context<Handle> = BrnResizableContext<Handle>;
 export type Command<Handle> = BrnResizableCommand<Handle>;
-export type Step<Panel, Handle> = BrnResizableStep<Panel, Handle>;
+export interface Step<Panel, Handle> {
+	readonly state: State<Panel, Handle>;
+	readonly commands: readonly Command<Handle>[];
+	readonly result: BrnResizableDecision;
+}
 export type Event<Panel, Handle> = BrnResizableEvent<Panel, Handle>;
 
 export interface Scene<Panel> {
@@ -111,7 +113,6 @@ export function withLayout<Panel, Handle>(
 	live: Live<Panel, Handle>,
 	scene: Scene<Panel>,
 	layout: BrnLayout,
-	source: BrnLayoutSource,
 ): Live<Panel, Handle> {
 	switch (live.layout.kind) {
 		case 'unmeasured': {
@@ -122,7 +123,7 @@ export function withLayout<Panel, Handle>(
 			const key = brnLayoutKey(scene.constraints.map((panel) => panel.panelId));
 			return {
 				...live,
-				layout: { ...live.layout, layout, source },
+				layout: { ...live.layout, layout },
 				layouts: brnWithStoredLayout(live.layouts, key, layout),
 			};
 		}
@@ -176,7 +177,6 @@ export function resizeAt<Panel, Handle>(
 	scene: Scene<Panel>,
 	index: number,
 	size: number,
-	source: BrnLayoutSource,
 ): Live<Panel, Handle> {
 	const panel = scene.constraints[index];
 	if (panel === undefined || scene.constraints.length < 2) return live;
@@ -186,5 +186,5 @@ export function resizeAt<Panel, Handle>(
 	const last = index === scene.constraints.length - 1;
 	const pivots: BrnPivots = last ? [index - 1, index] : [index, index + 1];
 	const delta = last ? current - size : size - current;
-	return withLayout(live, scene, adjust(scene, layout, delta, pivots, 'imperative-api', layout), source);
+	return withLayout(live, scene, adjust(scene, layout, delta, pivots, 'imperative-api', layout));
 }

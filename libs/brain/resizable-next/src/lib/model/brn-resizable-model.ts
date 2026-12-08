@@ -50,15 +50,11 @@ export type BrnResizableInteraction<Panel, Handle> =
 			readonly edge: BrnCursorEdge;
 	  };
 
-export type BrnLayoutSource =
-	'stored' | 'saved' | 'default-layout' | 'input' | 'defaults' | 'carried-over' | 'program' | 'pointer' | 'keyboard';
-
 export type BrnLayoutState<Panel, Handle> =
 	| { readonly kind: 'unmeasured' }
 	| {
 			readonly kind: 'resolved';
 			readonly layout: BrnLayout;
-			readonly source: BrnLayoutSource;
 			readonly interaction: BrnResizableInteraction<Panel, Handle>;
 	  };
 
@@ -210,10 +206,15 @@ export type BrnResizableCommand<Handle> =
 			readonly previous: BrnPanelSizeReport | null;
 	  };
 
+export interface BrnResizableResult {
+	readonly decision: BrnResizableDecision;
+	readonly layout: BrnLayout;
+}
+
 export interface BrnResizableStep<Panel, Handle> {
 	readonly state: BrnResizableState<Panel, Handle>;
 	readonly commands: readonly BrnResizableCommand<Handle>[];
-	readonly result: BrnResizableDecision;
+	readonly result: BrnResizableResult;
 }
 
 export function brnInitialResizableState<Panel, Handle>(groupSize: BrnPx): BrnResizableState<Panel, Handle> {

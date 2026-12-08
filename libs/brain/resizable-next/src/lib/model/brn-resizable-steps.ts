@@ -1,4 +1,10 @@
-import { brnEntryPercent, brnLayoutStatesEqual, brnPanelSizeReport, brnResolvedLayout } from './brn-resizable-derived';
+import {
+	brnCurrentLayout,
+	brnEntryPercent,
+	brnLayoutStatesEqual,
+	brnPanelSizeReport,
+	brnResolvedLayout,
+} from './brn-resizable-derived';
 import { doubleClicked, focusCycled, keyPressed } from './brn-resizable-keyboard';
 import { type BrnLayout, brnLayoutOf, brnValidateLayout } from './brn-resizable-layout';
 import {
@@ -10,7 +16,7 @@ import {
 	panelInputChanged,
 	panelRemoved,
 } from './brn-resizable-membership';
-import type { BrnGroupOptions, BrnLayoutSource } from './brn-resizable-model';
+import type { BrnGroupOptions, BrnResizableStep } from './brn-resizable-model';
 import {
 	type Command,
 	completion,
@@ -45,12 +51,11 @@ function requestedLayout<Panel, Handle>(
 	live: Live<Panel, Handle>,
 	scene: Scene<Panel>,
 	layout: BrnLayout,
-	source: BrnLayoutSource,
 ): Live<Panel, Handle> {
 	const validation = brnValidateLayout(layout, scene.constraints);
 	switch (validation.kind) {
 		case 'valid': {
-			return withLayout(live, scene, validation.layout, source);
+			return withLayout(live, scene, validation.layout);
 		}
 		case 'invalid': {
 			return live;
@@ -68,7 +73,7 @@ function inputChanged<Panel, Handle>(live: Live<Panel, Handle>, value: readonly 
 			const scene = sceneOf(live);
 			if (value.length !== scene.constraints.length) return pending;
 			const applied = { ...live, pendingInput: { kind: 'none' } } satisfies Live<Panel, Handle>;
-			return requestedLayout(applied, scene, brnLayoutOf(value, scene.constraints), 'input');
+			return requestedLayout(applied, scene, brnLayoutOf(value, scene.constraints));
 		}
 	}
 }
@@ -81,7 +86,7 @@ function collapsed<Panel, Handle>(live: Live<Panel, Handle>, panel: Panel): Live
 	const size = currentLayout(live)[constraints.panelId] ?? 0;
 	if (size === constraints.collapsedSize) return live;
 	const remembered = { ...live, expanded: { ...live.expanded, [constraints.panelId]: size } };
-	return resizeAt(remembered, scene, index, constraints.collapsedSize, 'program');
+	return resizeAt(remembered, scene, index, constraints.collapsedSize);
 }
 
 function expanded<Panel, Handle>(live: Live<Panel, Handle>, panel: Panel): Live<Panel, Handle> {
@@ -92,7 +97,7 @@ function expanded<Panel, Handle>(live: Live<Panel, Handle>, panel: Panel): Live<
 	const size = currentLayout(live)[constraints.panelId] ?? 0;
 	if (size !== constraints.collapsedSize) return live;
 	const target = live.expanded[constraints.panelId] ?? constraints.minSize;
-	return resizeAt(live, scene, index, target === 0 ? BRN_MIN_EXPANDED_SIZE : target, 'program');
+	return resizeAt(live, scene, index, target === 0 ? BRN_MIN_EXPANDED_SIZE : target);
 }
 
 function resized<Panel, Handle>(
@@ -103,7 +108,7 @@ function resized<Panel, Handle>(
 	const index = indexOf(scene, event.panel);
 	const entry = live.panels.find((candidate) => candidate.panel === event.panel);
 	if (index === null || entry === undefined) return live;
-	return resizeAt(live, scene, index, brnEntryPercent(entry, event.size, live.groupSize), 'program');
+	return resizeAt(live, scene, index, brnEntryPercent(entry, event.size, live.groupSize));
 }
 
 function optionsEqual(first: BrnGroupOptions, second: BrnGroupOptions): boolean {
@@ -199,7 +204,7 @@ function liveStep<Panel, Handle>(
 			return stay(doubleClicked(live, context, event));
 		}
 		case 'program-layout': {
-			return stay(requestedLayout(live, sceneOf(live), event.layout, 'program'));
+			return stay(requestedLayout(live, sceneOf(live), event.layout));
 		}
 		case 'program-resize': {
 			return stay(resized(live, event));
@@ -236,6 +241,15 @@ function reports<Panel, Handle>(before: Live<Panel, Handle>, after: Live<Panel, 
 }
 
 export function nextBrnResizableState<Panel, Handle>(
+	state: State<Panel, Handle>,
+	event: Event<Panel, Handle>,
+	context: Context<Handle>,
+): BrnResizableStep<Panel, Handle> {
+	const step = reported(state, event, context);
+	return { ...step, result: { decision: step.result, layout: brnCurrentLayout(step.state) } };
+}
+
+function reported<Panel, Handle>(
 	state: State<Panel, Handle>,
 	event: Event<Panel, Handle>,
 	context: Context<Handle>,

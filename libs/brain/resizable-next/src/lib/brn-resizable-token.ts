@@ -4,10 +4,10 @@ import type { BrnPanelResize } from './brn-resizable-panel';
 import type { BrnLayout } from './model/brn-resizable-layout';
 import type {
 	BrnElementOffset,
-	BrnOrientation,
+	BrnGroupOptions,
 	BrnResizableContext,
-	BrnResizableDecision,
 	BrnResizableEvent,
+	BrnResizableResult,
 	BrnResizableState,
 	BrnSeparation,
 } from './model/brn-resizable-model';
@@ -26,14 +26,13 @@ export interface BrnResizableHandleRef {
 	readonly disabled: Signal<boolean>;
 }
 
-export type BrnResizableOutcome = BrnProgramOutcome<BrnResizableDecision>;
+export type BrnResizableOutcome = BrnProgramOutcome<BrnResizableResult>;
 
 export type BrnSetLayoutResult = { readonly kind: 'applied'; readonly layout: BrnLayout } | { readonly kind: 'queued' };
 
 export interface BrnResizableGroupRef {
 	readonly groupId: Signal<string>;
-	readonly orientation: Signal<BrnOrientation>;
-	readonly disabled: Signal<boolean>;
+	readonly options: Signal<BrnGroupOptions>;
 	readonly state: Signal<BrnResizableState<BrnResizablePanelRef, BrnResizableHandleRef>>;
 	readonly context: Signal<BrnResizableContext<BrnResizableHandleRef>>;
 	send(event: BrnResizableEvent<BrnResizablePanelRef, BrnResizableHandleRef>): BrnResizableOutcome;
@@ -47,7 +46,7 @@ export function brnConsumed(outcome: BrnResizableOutcome): boolean {
 			return false;
 		}
 		case 'stepped': {
-			return outcome.result === 'consumed';
+			return outcome.result.decision === 'consumed';
 		}
 	}
 }
