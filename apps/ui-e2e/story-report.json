@@ -178,6 +178,18 @@
 			"pages": ["collapsible--default"],
 			"skipped": []
 		},
+		"collapsible-next": {
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"title": "collapsible-next",
+			"pages": [
+				"collapsible-next--default",
+				"collapsible-next--animated",
+				"collapsible-next--unmounted",
+				"collapsible-next--hidden-until-found",
+				"collapsible-next--disabled"
+			],
+			"skipped": []
+		},
 		"combobox": {
 			"source": "apps/ui-stories/stories/combobox.stories.ts",
 			"title": "combobox",
@@ -778,5 +790,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 81, "pages": 338, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 82, "pages": 343, "skippedStories": 0, "skippedFiles": 0 }
 }
