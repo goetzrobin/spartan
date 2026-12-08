@@ -14,7 +14,12 @@ const fadingContent =
 	imports: [BrnNavigationMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<nav brnNavigationMenu [value]="value()" [delay]="delay()" style="display: block; width: max-content; margin: 40px 200px">
+		<nav
+			brnNavigationMenu
+			[value]="value()"
+			[delay]="delay()"
+			style="display: block; width: max-content; margin: 40px 200px"
+		>
 			<ul brnNavigationMenuList style="display: flex; gap: 8px; list-style: none; margin: 0">
 				<li brnNavigationMenuItem value="products">
 					<button brnNavigationMenuTrigger data-testid="products">Products</button>
@@ -171,7 +176,9 @@ describe('BrnNavigationMenu content transitions', () => {
 	it('a content shown again before its exit ends stays mounted, ending for one more frame, then shown [navsrc-6]', async () => {
 		addStyle(fadingContent);
 		await openProducts();
+		await settle(fixture, 450);
 		const products = get('products-content');
+		expect(getComputedStyle(products).opacity).toBe('1');
 		await userEvent.click(get('docs'));
 		await settle(fixture, 100);
 		expect(products.hasAttribute('data-ending-style')).toBe(true);
