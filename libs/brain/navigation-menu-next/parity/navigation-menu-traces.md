@@ -167,8 +167,8 @@ Where we differ from both on purpose:
 
 27. `nav-44` **should respect defaultValue** (browser; covered)
     features: "opens the item of defaultValue without moving focus or emitting valueChange".
-28. `nav-45` **disables popup and arrow transitions while a kept portal opens** (browser; missing feature)
-    A popup that mounts open carries `data-instant` until a 0ms timeout (nav-116), but a kept-mounted popup that opens again does not, and Base UI turns off every transition of the popup and the arrow (`transition: none`) while they carry `data-starting-style`, not only the positioner's.
+28. `nav-45` **disables popup and arrow transitions while a kept portal opens** (browser; covered)
+    transitions: "turns off the popup and arrow transitions while a kept popup starts to open".
 
 ### prop: onValueChange
 
@@ -403,8 +403,8 @@ Behaviour of the content and the positioner that Base UI has in its source and n
 
 ## NavigationMenuPopup.tsx
 
-1. `navsrc-9` **turns off every transition of the popup and the arrow while they carry data-starting-style** (browser; missing feature)
-   Base UI sets `transition: none` on the popup and the arrow for the starting frame of every open (`getDisabledMountTransitionStyles`); nav-45 is the kept-mounted case, where it shows.
+1. `navsrc-9` **turns off every transition of the popup and the arrow while they carry data-starting-style** (browser; covered)
+   transitions: "turns off the popup and arrow transitions while a kept popup starts to open". Base UI sets `transition: none` on the popup and the arrow for the starting frame of every open (`getDisabledMountTransitionStyles`); here both read the popover's starting state.
 
 # ng-primitives navigation menu tests
 

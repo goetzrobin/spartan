@@ -46,6 +46,7 @@ export class BrnNavigationMenuPortal {}
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
 		'[attr.data-instant]': '_menu.instant() ? "" : null',
+		'[style.transition]': '_menu.popover.startingStyle() ? "none" : null',
 		'[style.--popup-width]': '_width()',
 		'[style.--popup-height]': '_height()',
 		'[style.--positioner-width]': '_width()',
@@ -167,8 +168,12 @@ export class BrnNavigationMenuViewport {
 	selector: '[brnNavigationMenuArrow]',
 	exportAs: 'brnNavigationMenuArrow',
 	hostDirectives: [BrnPopoverArrow],
+	host: {
+		'[style.transition]': '_menu.popover.startingStyle() ? "none" : null',
+	},
 })
 export class BrnNavigationMenuArrow {
+	protected readonly _menu = inject(BrnNavigationMenu);
 	protected readonly _popup = brnNavigationMenuParent(
 		inject(BrnNavigationMenuPopup, { optional: true }),
 		'brnNavigationMenuArrow',

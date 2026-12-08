@@ -185,6 +185,18 @@ describe('BrnNavigationMenu content transitions', () => {
 		expect(get('products-content').hasAttribute('inert')).toBe(true);
 	});
 
+	it('turns off the popup and arrow transitions while a kept popup starts to open [nav-45, navsrc-9]', async () => {
+		host.kept.set(true);
+		await settle(fixture);
+		await userEvent.click(get('products'));
+		fixture.detectChanges();
+		expect(get('popup').style.transition).toBe('none');
+		expect(get('arrow').style.transition).toBe('none');
+		await settle(fixture);
+		expect(get('popup').style.transition).not.toBe('none');
+		expect(get('arrow').style.transition).not.toBe('none');
+	});
+
 	it('gives the new content data-starting-style for its first frame only [navsrc-2]', async () => {
 		addStyle(fadingContent);
 		await openProducts();
