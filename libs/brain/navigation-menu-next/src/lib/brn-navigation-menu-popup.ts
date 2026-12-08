@@ -16,6 +16,7 @@ import {
 	BrnPopoverContent,
 	BrnPopoverPortal,
 	brnPopoverInstant,
+	injectBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
@@ -64,7 +65,8 @@ export class BrnNavigationMenuPopup {
 		'brnNavigationMenuPopup',
 		'*brnNavigationMenuPortal',
 	);
-	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state(), 'press-popup'));
+	private readonly _rule = injectBrnPopoverInstantRule();
+	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state(), this._rule));
 	protected readonly _width = computed(() => brnNavigationMenuPixels(this._menu.size(), 'width'));
 	protected readonly _height = computed(() => brnNavigationMenuPixels(this._menu.size(), 'height'));
 }
