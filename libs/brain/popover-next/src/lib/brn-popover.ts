@@ -80,7 +80,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly align = input<Setting<'align'>, unknown>(undefined, { transform: brnAlignInput });
 	public readonly sideOffset = input<Setting<'sideOffset'>, unknown>(undefined, { transform: brnSideOffsetInput });
 	public readonly alignOffset = input<Setting<'alignOffset'>, unknown>(undefined, { transform: brnAlignOffsetInput });
-	public readonly collisionPadding = input<number | undefined, unknown>(undefined, {
+	public readonly collisionPadding = input<Setting<'collisionPadding'>, unknown>(undefined, {
 		transform: brnPositivePixels('collisionPadding'),
 	});
 	public readonly sideCollision = input<Setting<'sideCollision'>>(undefined);

@@ -17,7 +17,7 @@ export interface BrnPopoverSettings {
 	readonly align: BrnAlign;
 	readonly sideOffset: BrnOffset;
 	readonly alignOffset: BrnOffset;
-	readonly collisionPadding: number;
+	readonly collisionPadding: BrnPx;
 	readonly sideCollision: BrnSideCollision;
 	readonly alignCollision: BrnAlignCollision;
 	readonly fallbackAxisSide: BrnFallbackAxisSide;
@@ -51,7 +51,7 @@ export const BRN_POPOVER_DEFAULTS: BrnPopoverSettings = {
 	align: 'center',
 	sideOffset: 0,
 	alignOffset: 0,
-	collisionPadding: 5,
+	collisionPadding: brnPx(5),
 	sideCollision: 'flip',
 	alignCollision: 'flip',
 	fallbackAxisSide: 'none',

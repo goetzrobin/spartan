@@ -14,7 +14,7 @@ const defaults: BrnFloatOptions = {
 	align: 'center',
 	sideOffset: 0,
 	alignOffset: 0,
-	collisionPadding: 5,
+	collisionPadding: brnPx(5),
 	sideCollision: 'flip',
 	alignCollision: 'flip',
 	fallbackAxisSide: 'none',

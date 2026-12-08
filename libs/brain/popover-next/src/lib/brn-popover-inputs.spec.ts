@@ -11,8 +11,11 @@ import {
 	brnPositivePixels,
 	brnSideInput,
 } from './brn-popover-inputs';
+import type { BrnFloatOptions } from './positioning/brn-float';
 import { brnResolveOffset } from './positioning/brn-float';
 import { BRN_POPOVER_DEFAULTS } from './settings/brn-popover-settings';
+
+const brnFloatPadding = (options: BrnFloatOptions): BrnFloatOptions['collisionPadding'] => options.collisionPadding;
 
 describe('BrnPopover input checks', () => {
 	it('names the allowed values for an unknown side, align or modal [ng-16]', () => {
@@ -42,6 +45,12 @@ describe('BrnPopover input checks', () => {
 		const fromDefaults: BrnPx = BRN_POPOVER_DEFAULTS.arrowPadding;
 		const resolved: BrnPx = brnResolveOffset('sideOffset', brnPx(4), {} as MiddlewareState);
 		expect([fromInput, fromDefaults, resolved]).toEqual([brnPx(3), brnPx(5), brnPx(4)]);
+	});
+
+	it('measures collision padding in branded pixels', () => {
+		const padding: BrnPx = BRN_POPOVER_DEFAULTS.collisionPadding;
+		const options: BrnPx = brnFloatPadding({ ...BRN_POPOVER_DEFAULTS, collisionPadding: brnPx(7) });
+		expect([padding, options]).toEqual([brnPx(5), brnPx(7)]);
 	});
 });
 

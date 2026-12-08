@@ -30,7 +30,7 @@ export interface BrnFloatOptions {
 	readonly align: BrnAlign;
 	readonly sideOffset: BrnOffset;
 	readonly alignOffset: BrnOffset;
-	readonly collisionPadding: number;
+	readonly collisionPadding: BrnPx;
 	readonly sideCollision: BrnSideCollision;
 	readonly alignCollision: BrnAlignCollision;
 	readonly fallbackAxisSide: BrnFallbackAxisSide;
