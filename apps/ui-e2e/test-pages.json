@@ -184,6 +184,41 @@
 			"args": []
 		},
 		{
+			"id": "avatar-next--broken-image",
+			"route": "/test/avatar-next/broken-image",
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"story": "BrokenImage",
+			"args": ["size"]
+		},
+		{
+			"id": "avatar-next--default",
+			"route": "/test/avatar-next/default",
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"story": "Default",
+			"args": ["size"]
+		},
+		{
+			"id": "avatar-next--delayed-fallback",
+			"route": "/test/avatar-next/delayed-fallback",
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"story": "DelayedFallback",
+			"args": ["size"]
+		},
+		{
+			"id": "avatar-next--group",
+			"route": "/test/avatar-next/group",
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"story": "Group",
+			"args": ["size"]
+		},
+		{
+			"id": "avatar-next--source-change",
+			"route": "/test/avatar-next/source-change",
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"story": "SourceChange",
+			"args": ["size"]
+		},
+		{
 			"id": "badge--default",
 			"route": "/test/badge/default",
 			"source": "apps/ui-stories/stories/badge.stories.ts",

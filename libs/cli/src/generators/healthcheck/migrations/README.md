@@ -40,3 +40,7 @@ check reads them.
 rows are pointed at by a 1.x test (`keyboard-step`, `enter-collapses-primary`,
 `layout-numbers-rounded`); the others record changes that no 1.x test covers. No health check reads
 it yet.
+
+`avatar-1x.json` lists every intended change from 1.x to avatar-next. One row is pointed at by a 1.x
+test (`no-source-status`); the others record changes that no 1.x test covers. No health check reads it
+yet.

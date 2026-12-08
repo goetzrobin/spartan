@@ -24,6 +24,47 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'alert/default': { description: null, notes: null, args: [{ key: 'variant', value: "'default'" }] },
 	'alert/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'aspect-ratio/default': { description: null, notes: null, args: [{ key: 'ratio', value: "'16/9'" }] },
+	'avatar-next/broken-image': {
+		description: 'An avatar whose picture cannot be loaded.',
+		notes: {
+			try: 'Load the page.',
+			expect: 'The initials show. The broken picture is hidden, also from a screen reader.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/default': {
+		description: 'An avatar whose picture loads.',
+		notes: {
+			try: 'Load the page.',
+			expect: 'The picture shows and the initials are hidden. Nothing flashes in between.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/delayed-fallback': {
+		description: 'A fallback that waits before it shows, so a fast picture never flashes the initials.',
+		notes: {
+			try: 'Load the page and watch the avatar for a second.',
+			expect: 'The avatar is empty at first. The initials appear after 600 milliseconds.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/group': {
+		description: 'Avatars in a group, with a badge and a count.',
+		notes: {
+			try: 'Load the page.',
+			expect: 'Three overlapping avatars with a ring, one with a badge, followed by a count.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/source-change': {
+		description: 'A picture whose source changes, fails and is removed.',
+		notes: {
+			try: 'Press Other picture, then Missing picture, then Remove picture.',
+			expect:
+				'The initials show while the other picture loads, then the picture. The missing picture leaves the initials. The list after the buttons names each status as it is reported.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
 	'badge/default': { description: null, notes: null, args: [{ key: 'variant', value: "'default'" }] },
 	'badge/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'badge/outline': { description: null, notes: null, args: [{ key: 'variant', value: "'outline'" }] },
