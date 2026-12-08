@@ -41,6 +41,7 @@ export interface BrnPopoverRunnerHost {
 	cutout(): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus(): BrnInitialFocus;
+	holdsFocus(): boolean;
 	mountView(): void;
 	unmountView(): void;
 	startPositioning(): void;
@@ -75,6 +76,7 @@ export class BrnPopoverRunner {
 			return trigger === null ? this._focus.beforeOpen() : this._host.triggerElement(trigger);
 		},
 		origin: () => this._origin(),
+		holdsFocus: () => this._host.holdsFocus(),
 		roots: () => brnShadowRoots(this._host.content()),
 		onOutsidePress: (press) => {
 			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press) });
@@ -115,6 +117,7 @@ export class BrnPopoverRunner {
 			finalFocus: () => _host.finalFocus(),
 			initialFocus: () => _host.initialFocus(),
 			returnTarget: () => _host.tree.returnTarget(this._origin()),
+			heldFocus: () => _host.tree.heldFocus(),
 		});
 	}
 

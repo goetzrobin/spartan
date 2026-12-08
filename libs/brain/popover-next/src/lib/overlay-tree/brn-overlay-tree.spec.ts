@@ -38,6 +38,7 @@ function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay', ope
 		opener: () => trigger,
 		roots: () => [],
 		origin: () => result.origin,
+		holdsFocus: () => false,
 		onOutsidePress: (press) => {
 			result.outside.push(press);
 			log.push(`${name} outside`);
@@ -208,6 +209,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				opener: () => null,
 				roots: () => [],
 				origin: () => null,
+				holdsFocus: () => false,
 				onOutsidePress: (pressed) => outside.push(pressed),
 				onEscape: () => 'kept',
 				onFocusOut: () => undefined,
@@ -261,6 +263,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				opener: () => null,
 				roots: () => [],
 				origin: () => null,
+				holdsFocus: () => false,
 				onOutsidePress: () => log.push('child outside'),
 				onEscape: () => 'kept',
 				onFocusOut: none,
@@ -296,6 +299,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				opener: () => null,
 				roots: () => [],
 				origin: () => null,
+				holdsFocus: () => false,
 				onOutsidePress: (p) => outside.push(p),
 				onEscape: () => 'kept',
 				onFocusOut: () => undefined,
@@ -471,6 +475,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				opener: () => null,
 				roots: () => [],
 				origin: () => null,
+				holdsFocus: () => false,
 				onOutsidePress: () => outside.push('outside'),
 				onEscape: () => 'kept',
 				onFocusOut: none,
@@ -537,6 +542,52 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			outer.popup.append(nested.trigger);
 			nested.trigger.remove();
 			expect(tree.returnTarget(nested.origin)).toBeNull();
+		});
+	});
+
+	describe('held focus', () => {
+		function holding(holds: boolean): { popup: HTMLElement; leave: () => void } {
+			const popup = element();
+			const none = () => undefined;
+			const { leave } = tree.register({
+				elements: () => [popup],
+				popup: () => popup,
+				opener: () => null,
+				roots: () => [],
+				origin: () => null,
+				holdsFocus: () => holds,
+				onOutsidePress: none,
+				onEscape: () => 'kept',
+				onFocusOut: none,
+			});
+			return { popup, leave };
+		}
+
+		it('remembers the last element focused in an open overlay that holds focus, after focus leaves it', () => {
+			const modal = holding(true);
+			const field = element('input', modal.popup);
+			field.focus();
+			field.blur();
+			expect(document.activeElement).toBe(document.body);
+			expect(tree.heldFocus()).toBe(field);
+			modal.leave();
+			expect(tree.heldFocus()).toBeNull();
+		});
+
+		it('remembers nothing for an overlay that does not hold focus', () => {
+			const nonModal = holding(false);
+			element('input', nonModal.popup).focus();
+			expect(tree.heldFocus()).toBeNull();
+			nonModal.leave();
+		});
+
+		it('forgets an element that is no longer in the document', () => {
+			const modal = holding(true);
+			const field = element('input', modal.popup);
+			field.focus();
+			field.remove();
+			expect(tree.heldFocus()).toBeNull();
+			modal.leave();
 		});
 	});
 

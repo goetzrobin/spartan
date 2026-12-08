@@ -13,6 +13,7 @@ export interface BrnOverlayRegistration {
 	popup?: () => Element | null;
 	opener: () => HTMLElement | null;
 	origin: () => BrnOverlayOrigin | null;
+	holdsFocus: () => boolean;
 	roots: () => readonly ShadowRoot[];
 	onOutsidePress: (press: BrnOutsidePress) => void;
 	onEscape: () => BrnEscapeOutcome;
@@ -64,6 +65,7 @@ interface BrnOpenOverlay {
 	readonly kind: 'open';
 	readonly overlay: BrnOverlayRegistration;
 	readonly roots: readonly ShadowRoot[];
+	readonly held: HTMLElement | null;
 }
 
 interface BrnLeftOverlay {
@@ -181,7 +183,11 @@ export class BrnOverlayTree {
 
 	private readonly _onFocusIn = (event: FocusEvent) => {
 		const path = pathElements(event);
-		if (this._handledInRoot(event) || path.length === 0 || this._pressOnClickTrigger()) {
+		if (this._handledInRoot(event) || path.length === 0) {
+			return;
+		}
+		this._hold(path);
+		if (this._pressOnClickTrigger()) {
 			return;
 		}
 		const overlays = this._overlays();
@@ -202,7 +208,7 @@ export class BrnOverlayTree {
 				this._listenOn(root);
 			});
 		}
-		this._stack.push({ kind: 'open', overlay, roots });
+		this._stack.push({ kind: 'open', overlay, roots, held: null });
 		return Object.freeze({
 			leave: () => {
 				this._unregister(overlay);
@@ -242,6 +248,26 @@ export class BrnOverlayTree {
 			if (left?.kind === 'left') return left.origin;
 		}
 		return null;
+	}
+
+	public heldFocus(): HTMLElement | null {
+		const holder = this._open()
+			.filter((member) => member.overlay.holdsFocus() && member.held?.isConnected === true)
+			.at(-1);
+		return holder?.held ?? null;
+	}
+
+	private _hold(path: readonly Element[]): void {
+		const [focused] = path;
+		if (!(focused instanceof HTMLElement)) return;
+		const index = this._stack
+			.flatMap((member, at) =>
+				member.kind === 'open' && member.overlay.popup?.()?.contains(focused) === true ? [at] : [],
+			)
+			.at(-1);
+		const member = index === undefined ? undefined : this._stack[index];
+		if (index === undefined || member?.kind !== 'open') return;
+		this._stack.splice(index, 1, { ...member, held: focused });
 	}
 
 	public returnTarget(origin: BrnOverlayOrigin | null): HTMLElement | null {

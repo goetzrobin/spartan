@@ -160,6 +160,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		cutout: () => this.parts.cutout(),
 		finalFocus: () => this.finalFocus(),
 		initialFocus: () => this.behavior.initialFocus(),
+		holdsFocus: () => this.modal() !== false,
 		mountView: () => {
 			this.parts.portal()?.mount(() => {
 				this.api.close();
