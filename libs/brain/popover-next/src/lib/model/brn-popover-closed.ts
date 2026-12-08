@@ -130,6 +130,44 @@ function pressWhileClosed(
 	}
 }
 
+function keptClosedGets(state: ClosedState, keep: boolean): BrnPopoverStep {
+	switch (keep) {
+		case true: {
+			return unchanged(state);
+		}
+		case false: {
+			return { state: { ...state, kept: false }, commands: [{ type: 'unmount-view' }], request: null };
+		}
+	}
+}
+
+function unmountedClosedGets(state: ClosedState, keep: boolean): BrnPopoverStep {
+	switch (keep) {
+		case true: {
+			if (state.openRequested !== null) return unchanged(state);
+			return {
+				state: { ...state, kept: true },
+				commands: [{ type: 'mount-view' }, { type: 'hide-view' }],
+				request: null,
+			};
+		}
+		case false: {
+			return unchanged(state);
+		}
+	}
+}
+
+function keepMountedWhileClosed(state: ClosedState, keep: boolean): BrnPopoverStep {
+	switch (state.kept) {
+		case true: {
+			return keptClosedGets(state, keep);
+		}
+		case false: {
+			return unmountedClosedGets(state, keep);
+		}
+	}
+}
+
 export function fromClosed(state: ClosedState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -166,15 +204,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			return context.controlled ? unchanged(state) : unchanged({ ...state, openRequested: programOwner(null, null) });
 		}
 		case 'keep-mounted-input': {
-			if (event.keep && !state.kept && state.openRequested === null) {
-				return {
-					state: { ...state, kept: true },
-					commands: [{ type: 'mount-view' }, { type: 'hide-view' }],
-					request: null,
-				};
-			}
-			if (event.keep || !state.kept) return unchanged(state);
-			return { state: { ...state, kept: false }, commands: [{ type: 'unmount-view' }], request: null };
+			return keepMountedWhileClosed(state, event.keep);
 		}
 		case 'parts-settled': {
 			if (context.controlled || state.openRequested === null) return unchanged(state);
