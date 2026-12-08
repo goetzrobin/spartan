@@ -128,11 +128,15 @@ function closeAfterForgetting(
 	return { ...step, commands: [...forgotten.commands, ...step.commands] };
 }
 
+function removedOwnerOutcome(state: OpenState, context: BrnPopoverContext): BrnPopoverContext['ownerRemoved'] {
+	return state.pendingTrigger === null ? context.ownerRemoved : 'keep';
+}
+
 export function brnTriggerRemoved(state: OpenState, trigger: BrnTriggerId, context: BrnPopoverContext): BrnPopoverStep {
 	const forgotten = forgetPendingOf(state, trigger);
 	if (ownerTrigger(state.owner) !== trigger) return { ...forgotten, request: null };
 	const detached: OpenState = { ...forgotten.state, owner: programOwner(null, null, trigger) };
-	switch (context.ownerRemoved) {
+	switch (removedOwnerOutcome(state, context)) {
 		case 'keep': {
 			return { state: detached, commands: forgotten.commands, request: null };
 		}
