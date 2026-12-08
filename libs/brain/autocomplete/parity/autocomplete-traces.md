@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/autocomplete`, commit c89b313. Ids `ac-<n>`. Base UI builds the autocomplete on its combobox, so the combobox behaviour it shares sits in `libs/brain/combobox/parity/combobox-traces.md`; these are the tests of the autocomplete parts.
 - ng-primitives has no autocomplete, so no ids come from it.
 - Our own Angular cases: ids `acng-<n>`.
+- 1.x tests of the autocomplete, commit 1018df53. Ids `old-ac-<n>`, in the last part.
 
 The autocomplete (`libs/brain/autocomplete`) is the older primitive: `BrnAutocomplete` sits on `BrnPopover` from `libs/brain/popover` (the CDK overlay), and the CDK `ActiveDescendantKeyManager` moves the active option. DOM focus stays on the input. The input holds the query (`search`); the consumer filters the items. A selection sets `value` and closes the content. `brnAutocompleteSearch` puts the input inside the content. It is not on the new popover engine, so no trace here is `shared` with `libs/brain/popover-next`.
 
@@ -318,3 +319,50 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     e2e: "should select an option". e2e: "should work within a form".
 17. `acng-17` **renders on the server without touching the DOM** (server; gap)
     Reading: the item scrolls itself into view only in a browser.
+
+## 1.x
+
+Every 1.x test of the autocomplete, once, under its spec file, with its title word for word. The autocomplete is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/autocomplete/src/lib/brn-autocomplete.spec.ts
+
+1. `old-ac-1` **ignores option clicks after disabling through its %s** (browser)
+   A family (`each`): one line for every case.
+
+<!-- prettier-ignore -->
+### libs/helm/autocomplete/src/lib/__tests__/hlm-autocomplete-accessibility.spec.ts
+
+1. `old-ac-2` **exposes the active option and names the listbox** (browser)
+2. `old-ac-3` **closes the listbox without committing the active option on Tab** (browser)
+3. `old-ac-4` **exposes the active option for the search variant** (browser)
+4. `old-ac-5` **does not commit a disabled active option on Enter** (browser)
+5. `old-ac-6` **does not commit a disabled active option on Enter for the search variant** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/autocomplete/src/lib/__tests__/hlm-autocomplete-aria-invalid.spec.ts
+
+1. `old-ac-7` **is not announced while the error state matcher does not report the error** (browser)
+2. `old-ac-8` **is announced once the error state matcher reports the error** (browser)
+3. `old-ac-9` **can be set by the consumer** (browser)
+4. `old-ac-10` **keeps an explicit false from the consumer over the error state matcher** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/autocomplete/src/lib/__tests__/hlm-autocomplete-form.spec.ts
+
+1. `old-ac-11` **adds description and error ids to aria-describedby** (browser)
+
+### apps/ui-e2e/src/autocomplete/autocomplete.manual.spec.ts
+
+1. `old-ac-12` **should close popup when tabbing out** (browser)
+2. `old-ac-13` **should not select the highlighted option on tab out** (browser)
+3. `old-ac-14` **should select highlighted option on enter** (browser)
+
+### apps/ui-e2e/src/autocomplete/autocomplete.spec.ts
+
+1. `old-ac-15` **should render autocomplete input** (browser)
+2. `old-ac-16` **should show options when typing** (browser)
+3. `old-ac-17` **should select an option** (browser)
+4. `old-ac-18` **should pass accessibility checks** (browser)
+5. `old-ac-19` **should pass accessibility checks when opened** (browser)
+6. `old-ac-20` **should work within a form** (browser)
+7. `old-ac-21` **should show loading state** (browser)

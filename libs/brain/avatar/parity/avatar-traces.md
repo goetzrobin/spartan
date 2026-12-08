@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/avatar`, commit c89b313. Ids `av-<n>`.
 - ng-primitives `packages/ng-primitives/avatar`, commit 9c4c57d. Ids `ngav-<n>`.
 - Our own Angular traces. Ids `ng-av-<n>`.
+- 1.x tests of the avatar, commit 1018df53. Ids `old-av-<n>`, in the last part.
 
 The avatar (`libs/brain/avatar`) has three directives:
 
@@ -229,3 +230,81 @@ Our image is always mounted, so this group is our only mode.
 13. `av-42` **does not apply the not-loaded state attributes without keepMounted** (AvatarImage.test.tsx: only the keepMounted mode exists)
 14. `av-43` **does not apply data-ending-style with keepMounted** (AvatarImage.test.tsx: we have no animation attributes at all; see `av-40`)
 15. `ngav-3` **renders the image with the provided source and alt text** (avatar-component.test.ts: our helm avatar has no `src` or `alt` input; the `img` is written in the template)
+
+## 1.x
+
+Every 1.x test of the avatar, once, under its spec file, with its title word for word. The avatar is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/avatar/src/lib/brn-avatar.spec.ts
+
+1. `old-av-1` **should compile** (browser)
+2. `old-av-2` **should render custom content** (browser)
+3. `old-av-3` **should render the fallback when no image is provided** (browser)
+4. `old-av-4` **should not set a display style on the host so caller classes can control visibility** (browser)
+5. `old-av-5` **should render the fallback when the image has no src** (browser)
+6. `old-av-6` **should show the image and hide the fallback once the image loads** (browser)
+7. `old-av-7` **should keep the fallback visible when the image fails to load** (browser)
+8. `old-av-8` **should support NgOptimizedImage** (browser)
+9. `old-av-9` **should reset the status to idle when a loading image is removed** (browser)
+10. `old-av-10` **should reset the status to idle when an errored image is removed** (browser)
+11. `old-av-11` **should reset the status to idle when a loaded image is removed** (browser)
+
+### libs/brain/avatar/src/lib/fallback/brn-avatar-fallback.spec.ts
+
+1. `old-av-12` **should compile** (browser)
+
+### libs/brain/avatar/src/lib/image/brn-avatar-image.spec.ts
+
+1. `old-av-13` **should compile** (browser)
+2. `old-av-14` **should return false when image has no src** (browser)
+3. `old-av-15` **should return false while the image is waiting for a src** (browser)
+4. `old-av-16` **should return true when the image is loaded without error** (browser)
+5. `old-av-17` **should return true when a src is added after creation** (browser)
+
+### libs/brain/avatar/src/lib/util/hex-color-for.spec.ts
+
+1. `old-av-18` **should return a text color of white and a pink-ish background for John Doe** (browser)
+2. `old-av-19` **should return a text color of white and a blue-ish background for Jane Doe** (browser)
+3. `old-av-20` **should return different colors for different names** (browser)
+4. `old-av-21` **should return the same style when given the same name** (browser)
+
+### libs/brain/avatar/src/lib/util/initials.pipe.spec.ts
+
+1. `old-av-22` **should compile** (browser)
+2. `old-av-23` **should return an empty string, when an empty string is provided** (browser)
+3. `old-av-24` **should return the uppercased initials of a provided name** (browser)
+   Skipped in 1.x (`it.skip`): it does not run today.
+4. `old-av-25` **should not capitalize the initials, when the capitalize flag is set to false** (browser)
+5. `old-av-26` **should return all initials when the firstAndLastOnly flag is set to false** (browser)
+6. `old-av-27` **should split the name by the provided delimiter** (browser)
+
+### libs/brain/avatar/src/lib/util/is-bright.spec.ts
+
+1. `old-av-28` **should return true for white hex code** (browser)
+2. `old-av-29` **should return false for black hex code** (browser)
+3. `old-av-30` **should return true for a light hex code** (browser)
+4. `old-av-31` **should return false for a dark hex code** (browser)
+5. `old-av-32` **should support hex color shorthand, with our without hash & ignore capitalization** (browser)
+
+### libs/helm/avatar/src/lib/hlm-avatar-fallback.spec.ts
+
+1. `old-av-33` **should compile** (browser)
+2. `old-av-34` **should contain the default classes if no inputs are provided** (browser)
+3. `old-av-35` **should add any user defined classes** (browser)
+4. `old-av-36` **should merge bg-destructive correctly when set as user defined class, therefore removing bg-muted** (browser)
+
+### libs/helm/avatar/src/lib/hlm-avatar-image.spec.ts
+
+1. `old-av-37` **should compile** (browser)
+2. `old-av-38` **should add the default classes if no inputs are provided** (browser)
+3. `old-av-39` **should add any user defined classes** (browser)
+
+### libs/helm/avatar/src/lib/hlm-avatar.spec.ts
+
+1. `old-av-40` **should compile** (browser)
+2. `old-av-41` **should add the default classes if no inputs are provided** (browser)
+3. `old-av-42` **should not set a display style on the host so caller classes can control visibility** (browser)
+4. `old-av-43` **should add any user defined classes** (browser)
+5. `old-av-44` **should support the size input** (browser)
+6. `old-av-45` **should support brn directives** (browser)
+7. `old-av-46` **should hide the fallback when the image loads** (browser)

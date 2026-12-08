@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/toggle-group`, commit c89b313. Ids `tgg-<n>`.
 - ng-primitives `packages/ng-primitives/toggle-group`, commit 9c4c57d. Ids `ngtgg-<n>`.
 - Our own Angular traces: ids `ng-tgg-<n>`.
+- 1.x tests of the toggle group, commit 1018df53. Ids `old-tgg-<n>`, in the last part.
 
 The toggle group (`libs/brain/toggle-group`) is the `brnToggleGroup` directive with `role="group"` and `button[brnToggleGroupItem]` items. It has `type` (`'single'` or `'multiple'`), a `value` input that is also the start value (a `linkedSignal`), `valueChange` and `change` outputs, `nullable` (whether the last pressed item can be released, true by default) and `disabled`, and it is a `ControlValueAccessor`. An item is a native button with `value`, `disabled`, `type`, `id` and `aria-label`; it sets `aria-pressed`, `data-state` and `data-disabled`, and gets the native `disabled` attribute when it or the group is disabled. There is no roving focus: every item is a tab stop and arrow keys do nothing. There is no orientation, no `compareWith` and no config token.
 
@@ -243,3 +244,62 @@ We have no roving focus: every item is a tab stop and arrow keys do nothing.
    e2e dynamic keys.
 4. `ng-tgg-4` **a value set from outside the group presses the matching items and releases the others** (browser; covered)
    e2e multiple nullable clicks.
+
+## 1.x
+
+Every 1.x test of the toggle group, once, under its spec file, with its title word for word. The toggle group is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/toggle-group/src/lib/brn-toggle-group.spec.ts
+
+1. `old-tgg-1` **should allow only a single selected toggle button when type is single** (browser)
+2. `old-tgg-2` **should allow multiple selected toggle buttons when type is multiple** (browser)
+3. `old-tgg-3` **should disable all toggle buttons when disabled is true** (browser)
+4. `old-tgg-4` **should disable all toggle buttons when the form control is disabled** (browser)
+5. `old-tgg-5` **should initially select the button with the provided value (type = single)** (browser)
+6. `old-tgg-6` **should initially select the buttons with the provided values (type = multiple)** (browser)
+7. `old-tgg-7` **should initially select the button with the provided value (type = single) using ngModel** (browser)
+8. `old-tgg-8` **should initially select the buttons with the provided values (type = multiple) using ngModel** (browser)
+9. `old-tgg-9` **should deselect a selected toggle when clicked again (type = single, nullable by default)** (browser)
+10. `old-tgg-10` **should deselect the last selected toggle when clicked again (type = multiple, nullable by default)** (browser)
+11. `old-tgg-11` **should not deselect a selected toggle when nullable is false (type = single)** (browser)
+12. `old-tgg-12` **should not deselect the last selected toggle when nullable is false (type = multiple)** (browser)
+
+### apps/ui-e2e/src/toggle-group/toggle--toggle-group-form.manual.spec.ts
+
+1. `old-tgg-13` **1. should sparta selected by default.** (browser)
+   The title runs over several lines: "1. should sparta selected by default.", "2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.", "3. click on sparta should not unselect sparta.", "4. click on syracuse should unselect sparta and select syracuse".
+
+### apps/ui-e2e/src/toggle-group/toggle--toggle-group-multiple-nullable.manual.spec.ts
+
+1. `old-tgg-14` **1. should have no city selected by default.** (browser)
+   The title runs over several lines: "1. should have no city selected by default.", "2. should have toggle-group with role=group and 4 buttons all toggled off.", "3. click on sparta should select sparta.", "4. click on syracuse should keep sparta selected and select syracuse", "5. click on athens should keep sparta, syracuse selected and select athens", "6. click on syracuse should unselect syracuse, but keep sparta and athens selected", "7. click on set-to-syracuse button should unselect all others but syracuse".
+2. `old-tgg-15` **1. should have no city selected by default.** (browser)
+   The title runs over several lines: "1. should have no city selected by default.", "2. should have toggle-group with role=group and 4 buttons all toggled off.", "3. tab to and space on sparta should select sparta.", "4. tab to and enter on syracuse should keep sparta selected and select syracuse", "5. tab to and space on athens should keep sparta, syracuse selected and select athens", "6. tab to and enter on syracuse should unselect syracuse, but keep sparta and athens selected", "7. tab to and space on set-to-syracuse button should unselect all others but syracuse".
+
+### apps/ui-e2e/src/toggle-group/toggle--toggle-group-multiple.manual.spec.ts
+
+1. `old-tgg-16` **1. should have sparta selected by default.** (browser)
+   The title runs over several lines: "1. should have sparta selected by default.", "2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.", "3. click on sparta should not unselect sparta.", "4. click on syracuse should keep sparta selected and select syracuse", "5. click on athens should keep sparta, syracuse selected and select athens", "6. click on syracuse should unselect syracuse, but keep sparta and athens selected", "7. click on set-to-syracuse button should unselect all others but syracuse", "8. click on syracuse should not unselect syracuse".
+2. `old-tgg-17` **1. should have sparta selected by default.** (browser)
+   The title runs over several lines: "1. should have sparta selected by default.", "2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.", "3. tab to and space on sparta should select sparta.", "4. tab to and enter on syracuse should keep sparta selected and select syracuse", "5. tab to and space on athens should keep sparta, syracuse selected and select athens", "6. tab to and enter on syracuse should unselect syracuse, but keep sparta and athens selected", "7. tab to and space on set-to-syracuse button should unselect all others but syracuse", "8. tab to and enter syracuse should not unselect syracuse".
+
+### apps/ui-e2e/src/toggle-group/toggle--toggle-group-single--dynamic-options.manual.spec.ts
+
+1. `old-tgg-18` **1. should sparta selected by default.** (browser)
+   The title runs over several lines: "1. should sparta selected by default.", "2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.", "3. click on sparta should not unselect sparta.", "4. click on syracuse should unselect sparta and select syracuse", "5. click on athens should unselect syracuse and select athens", "6. click on set-to-syracuse button should unselect athens and select syracuse", "7. click on syracuse should not unselect syracuse", "8. click on add piraeus should dynamically add the city", "9. click on piraeus should unselect syracuse and select piraeus", "10. click on piraeus should not unselect piraeus".
+2. `old-tgg-19` **1. should sparta selected by default.** (browser)
+   The title runs over several lines: "1. should sparta selected by default.", "2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.", "3. tab to and space on sparta should not unselect sparta.", "4. tab to and enter on syracuse should unselect sparta and select syracuse", "5. tab to and space on athens should unselect syracuse and select athens", "6. tab to and enter on set-to-syracuse button should unselect athens and select syracuse", "7. tab to and space on syracuse should not unselect syracuse", "8. tab to and enter on add piraeus should dynamically add the city", "9. tab to and space on piraeus should unselect syracuse and select piraeus", "10. tab to and enter on piraeus should not unselect piraeus".
+
+### apps/ui-e2e/src/toggle-group/toggle--toggle-group-single-nullable.manual.spec.ts
+
+1. `old-tgg-20` **1. should have no city selected by default.** (browser)
+   The title runs over several lines: "1. should have no city selected by default.", "2. should have toggle-group with role=group and 4 buttons all toggled off.", "3. click on sparta should select sparta.", "4. click on syracuse should unselect sparta and select syracuse", "5. click on athens should unselect syracuse and select athens", "6. click on set-to-syracuse button should unselect athens and select syracuse".
+2. `old-tgg-21` **1. should have no city selected by default.** (browser)
+   The title runs over several lines: "1. should have no city selected by default.", "2. should have toggle-group with role=group and 4 buttons all toggled off.", "3. tab to and space on sparta should select sparta.", "4. tab to and enter on syracuse should unselect sparta and select syracuse", "5. tab to and space on athens should unselect syracuse and select athens", "6. tab to and enter on set-to-syracuse button should unselect athens and select syracuse".
+
+### apps/ui-e2e/src/toggle-group/toggle--toggle-group-single.manual.spec.ts
+
+1. `old-tgg-22` **1. should sparta selected by default.** (browser)
+   The title runs over several lines: "1. should sparta selected by default.", "2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.", "3. click on sparta should not unselect sparta.", "4. click on syracuse should unselect sparta and select syracuse", "5. click on athens should unselect syracuse and select athens", "6. click on set-to-syracuse button should unselect athens and select syracuse", "7. click on syracuse should not unselect syracuse".
+2. `old-tgg-23` **1. should sparta selected by default.** (browser)
+   The title runs over several lines: "1. should sparta selected by default.", "2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.", "3. tab to and space on sparta should not unselect sparta.", "4. tab to and enter on syracuse should unselect sparta and select syracuse", "5. tab to and space on athens should unselect syracuse and select athens", "6. tab to and enter on set-to-syracuse button should unselect athens and select syracuse", "7. tab to and space on syracuse should not unselect syracuse".

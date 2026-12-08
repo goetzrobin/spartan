@@ -6,6 +6,7 @@ Sources, each test listed once:
 - ng-primitives `packages/ng-primitives/toast`, commit 9c4c57d. Ids `ngtoast-<n>`.
 - Our own Angular-specific traces: ids `ng-toast-<n>`, in the last part.
 - Not inventoried: the `sonner` library shadcn uses. It is not checked out here.
+- 1.x tests of the sonner toaster, commit 1018df53. Ids `old-son-<n>`, in the last part.
 
 Our sonner (`libs/brain/sonner`) is a port of `sonner`: a global `toast()` function writes to one signal state, and `brn-sonner-toaster` renders it. So the API differs from both upstream libraries. A toast is added and updated with `toast(message, options)` (a second call with the same `id` updates it), closed with `toast.dismiss(id)`, and follows a promise with `toast.promise`. There is no provider, no anchored toast and no F6: the toaster takes focus with a hotkey (Alt+T by default). Swipe is vertical only, toward the toaster's edge. Hover and a pointer down expand the toaster and pause the timers; focus and window focus do not.
 
@@ -982,3 +983,31 @@ A family (`it.each`) is one line. "Reading" means I read our code and ran nothin
    brn-toaster.spec.ts: "should remove the theme preference listener from the media query list it was added to".
 9. `ng-toast-9` **an update keeps the toast open for its full duration** (browser; covered)
    brn-toaster.spec.ts: "should not immediately close the toast when reset".
+
+## 1.x
+
+Every 1.x test of the sonner toaster, once, under its spec file, with its title word for word. The sonner toaster is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/sonner/src/lib/brn-toaster.spec.ts
+
+1. `old-son-1` **should render a toast** (browser)
+2. `old-son-2` **should render each toast as a list item inside the toaster list** (browser)
+3. `old-son-3` **should render the polite live region before the first toast** (browser)
+4. `old-son-4` **should announce important toasts assertively** (browser)
+5. `old-son-5` **should not have accessibility violations** (browser)
+6. `old-son-6` **should show a toast with custom duration** (browser)
+7. `old-son-7` **should reset duration on a toast update** (browser)
+8. `old-son-8` **should allow duration updates on toast update** (browser)
+9. `old-son-9` **should show correct toast content based on promise state** (browser)
+10. `old-son-10` **should focus the toast when hotkey is pressed** (browser)
+11. `old-son-11` **should not immediately close the toast when reset** (browser)
+12. `old-son-12` **should render toast with custom class** (browser)
+13. `old-son-13` **should render cancel button custom styles** (browser)
+14. `old-son-14` **should render action button custom styles** (browser)
+15. `old-son-15` **should reflect toaster dark theme correctly** (browser)
+16. `old-son-16` **should show close button correctly** (browser)
+17. `old-son-17` **should not show close button if the toast has closeButton false** (browser)
+18. `old-son-18` **should show close button if the toast has closeButton true** (browser)
+19. `old-son-19` **should render the custom icon when provided** (browser)
+20. `old-son-20` **should remove the theme preference listener from the media query list it was added to** (browser)
+21. `old-son-21` **should render the custom action when provided** (browser)

@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/tabs`, commit c89b313. Ids `tab-<n>`.
 - ng-primitives `packages/ng-primitives/tabs`, commit 9c4c57d. Ids `ngtab-<n>`.
 - Our own Angular traces. Ids `ng-tab-<n>`.
+- 1.x tests of the tabs, commit 1018df53. Ids `old-tab-<n>`, in the last part.
 
 The tabs (`libs/brain/tabs`) have these parts: `BrnTabs` (the value, as the two-way `brnTabs` model; `orientation`; `activationMode`, `automatic` or `manual`; the `tabActivated` output), `BrnTabsList` (the role `tablist`, keyboard through the CDK `FocusKeyManager`), `BrnTabsPaginatedList` (the same list with scroll buttons), `BrnTabsTrigger` (only on a `button`, the role `tab`) and `BrnTabsContent` (the role `tabpanel`). `BrnTabsContentLazy` renders its template the first time its tab is selected. How it differs from upstream:
 
@@ -607,3 +608,81 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 19. `ngtab-10` **should move between tabs when another element forwards its keydown to the group state** (tabs-host-directive.test.ts: ng-primitives' writable state API)
 20. `ngtab-62` **should share one group between a toolbar in the panel and a toggle group inside it** (tabs-primitive.test.ts: ng-primitives' shared roving focus group between its own toolbar and toggle group)
 21. `ngtab-69` **should update orientation via the setOrientation() method** (tabs-primitive.test.ts: ng-primitives' imperative API; our orientation is only an input)
+
+## 1.x
+
+Every 1.x test of the tabs, once, under its spec file, with its title word for word. The tabs is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/tabs/src/lib/brn-tabs.spec.ts
+
+1. `old-tab-1` **should register trigger and content on init** (browser)
+2. `old-tab-2` **should unregister only the trigger when it is removed** (browser)
+3. `old-tab-3` **should unregister only the content when it is removed** (browser)
+4. `old-tab-4` **should remove the entire tab entry when both trigger and content are gone** (browser)
+5. `old-tab-5` **should preserve active tab when trigger is destroyed** (browser)
+6. `old-tab-6` **should not emit brnTabsChange with undefined when trigger is destroyed** (browser)
+7. `old-tab-7` **should have tabindex -1 when it is disabled** (browser)
+8. `old-tab-8` **should render lazy content for the initially active tab** (browser)
+9. `old-tab-9` **should NOT render lazy content for an inactive tab** (browser)
+10. `old-tab-10` **should render lazy content when switching to an inactive tab** (browser)
+11. `old-tab-11` **should preserve previously-rendered lazy content when switching away** (browser)
+12. `old-tab-12` **should only instantiate lazy content once across multiple tab switches** (browser)
+13. `old-tab-13` **should not render any lazy content when no tab is active** (browser)
+14. `old-tab-14` **should render lazy content when a tab is activated** (browser)
+15. `old-tab-15` **should emit tabActivated once per arrow key** (browser)
+    In `BrnTabsList automatic activation`, line 358.
+16. `old-tab-16` **should not emit tabActivated when focus lands on the already active tab** (browser)
+17. `old-tab-17` **should still emit tabActivated when the active tab is clicked** (browser)
+18. `old-tab-18` **should emit tabActivated once per arrow key** (browser)
+    In `BrnTabsPaginatedList automatic activation`, line 390.
+19. `old-tab-19` **should emit tabActivated once for End and Home** (browser)
+20. `old-tab-20` **should move focus to a trigger added after initialization** (browser)
+    In `BrnTabsList keyboard navigation with triggers that change at runtime`, line 419.
+21. `old-tab-21` **should skip a trigger removed after initialization** (browser)
+    In `BrnTabsList keyboard navigation with triggers that change at runtime`, line 432.
+22. `old-tab-22` **should follow the DOM order when triggers are reordered after initialization** (browser)
+    In `BrnTabsList keyboard navigation with triggers that change at runtime`, line 447.
+23. `old-tab-23` **should move focus to a trigger added after initialization** (browser)
+    In `BrnTabsPaginatedList keyboard navigation with triggers that change at runtime`, line 463.
+24. `old-tab-24` **should skip a trigger removed after initialization** (browser)
+    In `BrnTabsPaginatedList keyboard navigation with triggers that change at runtime`, line 477.
+25. `old-tab-25` **should follow the DOM order when triggers are reordered after initialization** (browser)
+    In `BrnTabsPaginatedList keyboard navigation with triggers that change at runtime`, line 492.
+26. `old-tab-26` **should continue from a tab clicked after keyboard navigation** (browser)
+27. `old-tab-27` **should continue from the selected tab after a programmatic change** (browser)
+28. `old-tab-28` **should follow focus, not the selected tab, in manual activation mode** (browser)
+29. `old-tab-29` **should move the key manager when the first tab is selected after another tab** (browser)
+30. `old-tab-30` **should continue from the focused tab after a programmatic first-tab selection** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/tabs/src/lib/__tests__/hlm-tabs-paginated-list.spec.ts
+
+1. `old-tab-31` **should activate the focused tab on Enter** (browser)
+2. `old-tab-32` **should activate the focused tab on Space** (browser)
+3. `old-tab-33` **should emit selectFocusedIndex when activating the first tab with no selection** (browser)
+
+### apps/ui-e2e/src/tabs/tabs--brnonly.spec.ts
+
+1. `old-tab-34` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
+2. `old-tab-35` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser)
+
+### apps/ui-e2e/src/tabs/tabs--default--manual.spec.ts
+
+1. `old-tab-36` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
+2. `old-tab-37` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused and confirmed with enter with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser)
+
+### apps/ui-e2e/src/tabs/tabs--default.spec.ts
+
+1. `old-tab-38` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
+2. `old-tab-39` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser)
+
+### apps/ui-e2e/src/tabs/tabs--disabled.spec.ts
+
+1. `old-tab-40` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
+2. `old-tab-41` **should default to disabled with aria tags** (browser)
+3. `old-tab-42` **should toggle to active with no disabled attributes or classes** (browser)
+
+### apps/ui-e2e/src/tabs/tabs--vertical.spec.ts
+
+1. `old-tab-43` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
+2. `old-tab-44` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser)

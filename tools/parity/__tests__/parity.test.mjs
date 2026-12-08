@@ -285,8 +285,8 @@ describe('parity scoreboard', () => {
 			],
 			['2', 'Hover card', 'on the engine', '1/5 (20%), 4 open', '0/2 (0%), 2 open', 'unknown', '-', 'thin'],
 			['2', 'Tooltip', 'on the engine', 'unknown', 'unknown', 'unknown', '-', 'no inventory yet'],
-			['-', 'Drawer', 'not started', 'unknown', 'unknown', '-', 'vaul', '-'],
-			['-', 'Menubar', 'not started', 'unknown', 'not applicable', '-', '-', '-'],
+			['-', 'Drawer', 'not started', 'unknown', 'unknown', 'unknown', 'vaul', '-'],
+			['-', 'Menubar', 'not started', 'unknown', 'not applicable', 'unknown', '-', '-'],
 		]);
 		const widths = new Set(
 			map

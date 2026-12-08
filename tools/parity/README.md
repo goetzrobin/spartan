@@ -62,9 +62,9 @@ that starts with `1.x` declares the prefixes of our own 1.x tests (see below).
 
 ## 1.x tests of a rewritten primitive
 
-A rewrite (`popover-next` and the rest) replaces a 1.x primitive, and the 1.x tests go when the 1.x
-code goes. So that nothing they proved is lost by accident, the rewrite's inventory lists every 1.x
-test once, under a `## 1.x` section with one `###` subsection per 1.x spec file, named by its path
+Every primitive gets rewritten. A rewrite (`popover-next` and the rest) replaces a 1.x primitive, and the
+1.x tests go when the 1.x code goes. So that nothing they proved is lost by accident, the inventory lists
+every 1.x test once, also before the rewrite starts (then every 1.x trace is open), under a `## 1.x` section with one `###` subsection per 1.x spec file, named by its path
 from the repo root. The titles are the 1.x test titles, word for word:
 
 ```md

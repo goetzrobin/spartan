@@ -7,6 +7,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/form`, commit c89b313. Ids `frm-<n>`.
 - ng-primitives `packages/ng-primitives/form-field`, commit 9c4c57d. Ids `ngfld-<n>`.
 - Our own Angular traces. Ids `ng-fld-<n>`.
+- 1.x tests of the field, commit 1018df53. Ids `old-fld-<n>`, in the last part.
 
 The field (`libs/brain/field`) has these parts:
 
@@ -864,3 +865,56 @@ Our parts map to ng-primitives' parts: `NgpFormField` is `BrnField`, `NgpFormCon
 136. `ngfld-28` **`should apply disabled attribute on <${element}> when disabled is true`** (form-control.test.ts: `BrnFieldControl` has no `disabled` input; the native attribute and Angular forms do this)
 137. `ngfld-29` **`should not apply disabled attribute on <${element}> when disabled is false`** (form-control.test.ts: `BrnFieldControl` has no `disabled` input)
 138. `ngfld-30` **`should not apply disabled attribute on <${element}> by default`** (form-control.test.ts: `BrnFieldControl` has no `disabled` input)
+
+## 1.x
+
+Every 1.x test of the field, once, under its spec file, with its title word for word. The field is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/field/src/lib/brn-field-control.spec.ts
+
+1. `old-fld-1` **should create a state tracker when the control becomes available** (browser)
+2. `old-fld-2` **should expose dirty state from the underlying form control** (browser)
+3. `old-fld-3` **should expose touched state from the underlying form control** (browser)
+4. `old-fld-4` **should expose invalid state from the underlying form control** (browser)
+5. `old-fld-5` **should update tracker when formControl binding changes to a new instance** (browser)
+6. `old-fld-6` **should clear invalid state when swapping to a valid control** (browser)
+7. `old-fld-7` **should create a state tracker for a field control whose host component is a Control Value Accessor** (browser)
+8. `old-fld-8` **should render the correct for attribute when the control is bound on the input** (browser)
+9. `old-fld-9` **should render the correct for attribute when control is not bound on the input** (browser)
+10. `old-fld-10` **should render the correct for attribute when wrapped in a ControlValueAccessor host** (browser)
+11. `old-fld-11` **should render the correct for attribute when wrapped in a ControlValueAccessor host without an assigned form control** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/field/src/lib/__tests__/field-label-association.spec.ts
+
+1. `old-fld-12` **gives auto-generated checkbox and switch ids distinct prefixes** (browser)
+
+### apps/ui-e2e/src/field/field.manual.spec.ts
+
+1. `old-fld-13` **should allow typing in textarea** (browser)
+
+### apps/ui-e2e/src/field/field.spec.ts
+
+1. `old-fld-14` **should render field with label, input, and description** (browser)
+2. `old-fld-15` **should allow typing in inputs** (browser)
+3. `old-fld-16` **should support keyboard navigation** (browser)
+4. `old-fld-17` **should render multiple fields with descriptions** (browser)
+5. `old-fld-18` **should allow input in password field** (browser)
+6. `old-fld-19` **should render fieldset with legend and checkboxes** (browser)
+7. `old-fld-20` **should allow checking and unchecking checkboxes** (browser)
+8. `old-fld-21` **should render checkbox with field content** (browser)
+9. `old-fld-22` **should have separator between field groups** (browser)
+10. `old-fld-23` **should render field with switch in horizontal orientation** (browser)
+11. `old-fld-24` **should toggle switch** (browser)
+12. `old-fld-25` **should render fieldset with radio group** (browser)
+13. `old-fld-26` **should allow selecting an option** (browser)
+14. `old-fld-27` **should render field with textarea** (browser)
+15. `old-fld-28` **should render fields with error states** (browser)
+16. `old-fld-29` **should have data-invalid attribute on field wrapper** (browser)
+17. `old-fld-30` **should handle disabled checkbox in first group** (browser)
+18. `old-fld-31` **should render fields with horizontal layout** (browser)
+19. `old-fld-32` **should allow interaction with horizontal fields** (browser)
+20. `old-fld-33` **should render field content with label and description** (browser)
+21. `old-fld-34` **should have checkbox checked by default** (browser)
+22. `old-fld-35` **should render field title above fieldset** (browser)
+23. `old-fld-36` **should allow input in fields under title** (browser)
