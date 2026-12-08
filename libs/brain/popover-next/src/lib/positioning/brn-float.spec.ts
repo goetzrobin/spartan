@@ -1,4 +1,5 @@
 import { computePosition } from '@floating-ui/dom';
+import { brnPx } from '@spartan-ng/brain/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
 	type BrnFloatOptions,
@@ -17,7 +18,7 @@ const defaults: BrnFloatOptions = {
 	sideCollision: 'flip',
 	alignCollision: 'flip',
 	fallbackAxisSide: 'none',
-	arrowPadding: 5,
+	arrowPadding: brnPx(5),
 };
 
 interface Box {

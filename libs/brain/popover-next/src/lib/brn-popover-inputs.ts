@@ -1,4 +1,5 @@
 import { booleanAttribute } from '@angular/core';
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import type { BrnPressInput } from './model/brn-popover-model';
 import type { BrnAlign, BrnOffset, BrnSide } from './positioning/brn-placement';
@@ -31,13 +32,13 @@ export const brnSideOffsetInput = brnOffsetInput('sideOffset');
 
 export const brnAlignOffsetInput = brnOffsetInput('alignOffset');
 
-export function brnPositivePixels(name: string): (value: unknown) => number | undefined {
+export function brnPositivePixels(name: string): (value: unknown) => BrnPx | undefined {
 	return (value) => {
 		const number = toNumber(name, value);
 		if (number !== undefined && number < 0) {
 			throw new Error(`BrnPopover: ${name} must be 0 or more pixels, got ${number}.`);
 		}
-		return number;
+		return number === undefined ? number : brnPx(number);
 	};
 }
 

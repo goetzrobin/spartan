@@ -84,7 +84,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly sideCollision = input<Setting<'sideCollision'>>(undefined);
 	public readonly alignCollision = input<Setting<'alignCollision'>>(undefined);
 	public readonly fallbackAxisSide = input<Setting<'fallbackAxisSide'>>(undefined);
-	public readonly arrowPadding = input<number | undefined, unknown>(undefined, {
+	public readonly arrowPadding = input<Setting<'arrowPadding'>, unknown>(undefined, {
 		transform: brnPositivePixels('arrowPadding'),
 	});
 	public readonly trackPosition = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });

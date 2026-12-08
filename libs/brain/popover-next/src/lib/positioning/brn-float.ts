@@ -14,6 +14,7 @@ import {
 	shift,
 	size,
 } from '@floating-ui/dom';
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type {
 	BrnAlign,
 	BrnAlignCollision,
@@ -33,7 +34,7 @@ export interface BrnFloatOptions {
 	readonly sideCollision: BrnSideCollision;
 	readonly alignCollision: BrnAlignCollision;
 	readonly fallbackAxisSide: BrnFallbackAxisSide;
-	readonly arrowPadding: number;
+	readonly arrowPadding: BrnPx;
 }
 
 const placements: Readonly<Record<Placement, BrnPlacement>> = {
@@ -89,8 +90,8 @@ export function brnTransformOrigin(
 	}
 }
 
-export function brnResolveOffset(name: string, offset: BrnOffset, state: MiddlewareState): number {
-	if (typeof offset === 'number') return offset;
+export function brnResolveOffset(name: string, offset: BrnOffset, state: MiddlewareState): BrnPx {
+	if (typeof offset === 'number') return brnPx(offset);
 	const placement = brnPlacementOf(state.placement);
 	const { reference, floating } = state.rects;
 	const value = offset({
@@ -102,7 +103,7 @@ export function brnResolveOffset(name: string, offset: BrnOffset, state: Middlew
 	if (!Number.isFinite(value)) {
 		throw new Error(`BrnPopover: the ${name} function must return a number of pixels, got ${String(value)}.`);
 	}
-	return value;
+	return brnPx(value);
 }
 
 function writeSizes(sideOffset: BrnOffset) {
