@@ -4,6 +4,9 @@ import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
 import { find, get, settle } from './brn-navigation-menu-testing';
 
+const HOVER_NEVER_OPENS = 600_000;
+const HOVER_DELAY = 50;
+
 const fadingContent =
 	'.content { transition: opacity 400ms !important } .content[data-starting-style], .content[data-ending-style] { opacity: 0 }';
 
@@ -11,7 +14,7 @@ const fadingContent =
 	imports: [BrnNavigationMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<nav brnNavigationMenu [value]="value()" style="display: block; width: max-content; margin: 40px 200px">
+		<nav brnNavigationMenu [value]="value()" [delay]="delay()" style="display: block; width: max-content; margin: 40px 200px">
 			<ul brnNavigationMenuList style="display: flex; gap: 8px; list-style: none; margin: 0">
 				<li brnNavigationMenuItem value="products">
 					<button brnNavigationMenuTrigger data-testid="products">Products</button>
@@ -43,6 +46,7 @@ const fadingContent =
 class TransitionHost {
 	public readonly value = signal<unknown>(undefined);
 	public readonly marked = signal(true);
+	public readonly delay = signal(HOVER_NEVER_OPENS);
 }
 
 function addStyle(text: string): void {
@@ -252,6 +256,7 @@ describe('BrnNavigationMenu content transitions', () => {
 		});
 
 		it('is not set by a trigger switch, a click, focus or a dismissal [navsrc-8]', async () => {
+			host.delay.set(HOVER_DELAY);
 			const seen: boolean[] = [];
 			const watch = (): void => {
 				const popup = find('popup');
