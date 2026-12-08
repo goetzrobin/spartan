@@ -200,13 +200,14 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 
 	public relayKeyboardEvent(event: KeyboardEvent): void {
 		const key = brnCompositeKeyOf(event.key);
-		if (key === null || event.defaultPrevented) return;
+		if (key === null) return;
 		this.observe();
 		const outcome = this._program.send({
 			type: 'key-pressed',
 			key,
 			modifiers: brnCompositeModifiersOf(event),
 			caret: brnCompositeCaretOf(event),
+			cancelled: event.defaultPrevented,
 		});
 		if (outcome.kind === 'queued') return;
 		if (outcome.result.stopPropagation) event.stopPropagation();

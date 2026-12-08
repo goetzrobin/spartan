@@ -132,7 +132,7 @@ export const starts = {
 	focused: state('focused', 1, items('abc')),
 	asking: state('pointed', 2, items('abc'), {
 		pendingLoop: {
-			press: { key: 'ArrowDown', modifiers: [], caret: { kind: 'none' } },
+			press: { key: 'ArrowDown', modifiers: [], caret: { kind: 'none' }, cancelled: false },
 			asked: { key: 'ArrowDown', previousIndex: 2, nextIndex: 0 },
 			answers: [],
 		},
@@ -166,7 +166,7 @@ function seen(order: string, measures: Record<string, Partial<BrnCompositeMeasur
 }
 
 function key(name: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End'): Event {
-	return { type: 'key-pressed', key: name, modifiers: [], caret: { kind: 'none' } };
+	return { type: 'key-pressed', key: name, modifiers: [], caret: { kind: 'none' }, cancelled: false };
 }
 
 export const columns = {
@@ -213,9 +213,10 @@ export const columns = {
 		key: 'ArrowDown',
 		modifiers: ['Control'],
 		caret: { kind: 'none' },
+		cancelled: false,
 	}),
 	'key-pressed/allowed-modifier': sent(
-		{ type: 'key-pressed', key: 'ArrowDown', modifiers: ['Alt'], caret: { kind: 'none' } },
+		{ type: 'key-pressed', key: 'ArrowDown', modifiers: ['Alt'], caret: { kind: 'none' }, cancelled: false },
 		{ modifierKeys: ['Alt'] },
 	),
 	'key-pressed/in-field': sent({
@@ -223,9 +224,17 @@ export const columns = {
 		key: 'ArrowDown',
 		modifiers: [],
 		caret: { kind: 'field', start: 1, end: 1, length: 4 },
+		cancelled: false,
 	}),
 	'key-pressed/no-stop': sent(key('ArrowDown'), { stopEventPropagation: false }),
 	'key-pressed/disabled': sent(key('ArrowDown'), { disabled: true }),
+	'key-pressed/cancelled': sent({
+		type: 'key-pressed',
+		key: 'ArrowDown',
+		modifiers: [],
+		caret: { kind: 'none' },
+		cancelled: true,
+	}),
 	'key-pressed/asks': sent(key('ArrowUp'), { asksLoopTarget: true }),
 	'key-pressed/grid': sent(key('ArrowRight'), { grid: { cols: 2, dense: false, itemSizes: null } }),
 	'loop-target-resolved': sent({ type: 'loop-target-resolved', index: 1 }, { asksLoopTarget: true }),

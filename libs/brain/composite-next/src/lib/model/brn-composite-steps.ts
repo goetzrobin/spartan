@@ -1,4 +1,4 @@
-import { brnCompositeKeyOutcome } from './brn-composite-keys';
+import { type BrnCompositeKeyOutcome, brnCompositeKeyOutcome } from './brn-composite-keys';
 import {
 	BRN_COMPOSITE_NO_INDEX,
 	brnCompositeBlocked,
@@ -62,7 +62,9 @@ function keyPressed<Item>(
 	const view = brnCompositeViewOf(state);
 	const settledLoop: State<Item> = state.pendingLoop === null ? state : { ...state, pendingLoop: null };
 	const handled: BrnCompositeResult = { preventDefault: true, stopPropagation: context.stopEventPropagation };
-	const outcome = brnCompositeKeyOutcome(view, state.index, press, context, answers);
+	const outcome: BrnCompositeKeyOutcome = press.cancelled
+		? { kind: 'ignored' }
+		: brnCompositeKeyOutcome(view, state.index, press, context, answers);
 	switch (outcome.kind) {
 		case 'ignored': {
 			return stay(settledLoop);
@@ -145,9 +147,8 @@ export function nextBrnCompositeState<Item, Field = never>(
 			return reported(state, brnCompositeAdded(state, event.item, event.inputs));
 		}
 		case 'item-removed': {
-			return event.rootConnected
-				? reported(state, brnCompositeRemoved(state, event.item, true))
-				: stay(brnCompositeRemoved(state, event.item, false));
+			const next = brnCompositeRemoved(state, event.item);
+			return event.rootConnected ? reported(state, next) : stay(next);
 		}
 		case 'item-input-changed': {
 			return reported(state, brnCompositeChanged(state, event.item, event.inputs));

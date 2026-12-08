@@ -51,12 +51,14 @@ export class BrnCompositeItem<Metadata = unknown> implements BrnCompositeItemRef
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnCompositeItem<Metadata>>): void {
-		const changed =
-			changes.explicitIndex !== undefined ||
-			changes.disabled !== undefined ||
-			changes.focusableWhenDisabled !== undefined ||
-			changes.active !== undefined;
-		if (changed) this.changeInputs(this._inputs());
+		const inputs = this._inputs();
+		const patch: Partial<BrnCompositeItemInputs> = {
+			...(changes.explicitIndex === undefined ? {} : { index: inputs.index }),
+			...(changes.disabled === undefined ? {} : { disabled: inputs.disabled }),
+			...(changes.focusableWhenDisabled === undefined ? {} : { focusableWhenDisabled: inputs.focusableWhenDisabled }),
+			...(changes.active === undefined ? {} : { active: inputs.active }),
+		};
+		if (Object.keys(patch).length > 0) this.changeInputs(patch);
 	}
 
 	public changeInputs(inputs: Partial<BrnCompositeItemInputs>): void {

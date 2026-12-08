@@ -386,6 +386,18 @@ describe('BrnCompositeRoot: Angular specifics', () => {
 		expect(fixture.componentInstance.changes).toEqual([2]);
 	});
 
+	it('passes only the inputs that changed, so what a composing directive reported stays [ng-cmp-40]', async () => {
+		const fixture = TestBed.createComponent(ComposedTabs);
+		fixture.componentInstance.value.set('c');
+		fixture.componentInstance.off.set('c');
+		await settle(fixture);
+		expect(tabIndexes('a', 'b', 'c')).toEqual(['0', '-1', '-1']);
+
+		fixture.componentInstance.off.set(null);
+		await settle(fixture);
+		expect(tabIndexes('a', 'b', 'c')).toEqual(['-1', '-1', '0']);
+	});
+
 	it('scrolls to the active item when the list first renders [ng-cmp-39]', async () => {
 		const fixture = TestBed.createComponent(Overflowing);
 		await settle(fixture);

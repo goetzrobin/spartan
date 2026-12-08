@@ -29,7 +29,8 @@ Every upstream test is one trace, in file order, under its file and describe blo
 - Base UI marks a disabled item with `aria-disabled` in the DOM and reads it back; here an item says so with its
   `disabled` input (`[disabled]="true"`), with `focusableWhenDisabled` to stay reachable. `disabledIndices` on the
   root replaces that rule, as in Base UI. A natively disabled or hidden element is always skipped: that is read
-  from the DOM when a key is pressed and after every render.
+  from the DOM after the first render, when an element is added, removed or moved, when a key is pressed and in
+  `syncTabStop()`. An item hidden with a style keeps the tab stop until one of those.
 - Base UI marks the item that should hold the tab stop with `data-composite-item-active`; here it is the `active`
   input of the item (or `changeInputs({ active })` from a composing directive).
 - `onLoop(event, prevIndex, nextIndex, elementsRef)` is the `loopTarget` input: a function of
@@ -47,6 +48,10 @@ Every upstream test is one trace, in file order, under its file and describe blo
   then on, as Base UI tracks the replacement element (cmp-103); if it cannot hold it, the active or first item does.
 - A key that a listener inside the root already cancelled (`defaultPrevented`) is left alone (ng-cmp-18): that is how
   an inner composite with `stopEventPropagation` off, or a consumer, keeps a key from the outer root.
+- An initial `highlightedIndex` loses to an item that is `active` (cmp-14: Base UI's first sync moves a controlled
+  index to the active item too). A later change of the input points the highlight.
+- A root destroyed while its element stays in the page (a root-level component, a leave animation) can still report
+  the tab stop moving as its `@for` items are destroyed before it; a root removed from the page with them does not.
 - Until something points at an item (focus, a key, a click, the `highlightedIndex` input), the tab stop is the
   active item, or the item at the default index, recomputed whenever the items change. Base UI does the same on
   mount and on the first later change, then follows that element; ours keeps following the position until
@@ -521,9 +526,10 @@ ng-primitives defaults differ from Base UI and Base UI wins: the orientation is 
      The model does not call `loopTarget`. It returns `ask-loop-target`, the runner calls the consumer and sends `loop-target-resolved`.
 206. `ng-cmp-35` **nothing is asked without a `loopTarget`, or when the key does not loop** (model)
 207. `ng-cmp-36` **the first look at the page scrolls to the active item, once** (model)
-208. `ng-cmp-37` **an item that leaves a root which is no longer in the page starts teardown: nothing is reported** (model)
+208. `ng-cmp-37` **an item that leaves a root which is no longer in the page is removed without a report** (model)
 209. `ng-cmp-38` **a root removed together with its `@for` items reports no highlight change** (browser)
 210. `ng-cmp-39` **an overflowing list scrolls to its active item when it first renders** (browser)
      Base UI does this on mount.
-211. `ng-cmp-32` **the stories have no accessibility violations** (browser)
+211. `ng-cmp-40` **an item passes on only the inputs that changed, so what a composing directive reported stays** (browser)
+212. `ng-cmp-32` **the stories have no accessibility violations** (browser)
      Playwright with axe.

@@ -148,7 +148,13 @@ describe('focus leaving', () => {
 });
 
 describe('asking where a loop goes', () => {
-	const press = { type: 'key-pressed', key: 'ArrowDown', modifiers: [], caret: { kind: 'none' } } as const;
+	const press = {
+		type: 'key-pressed',
+		key: 'ArrowDown',
+		modifiers: [],
+		caret: { kind: 'none' },
+		cancelled: false,
+	} as const;
 
 	it('asks for the loop target and moves to the answer [ng-cmp-34]', () => {
 		const start = state('pointed', 2, items('abc'));
@@ -190,10 +196,9 @@ describe('the first look at the page', () => {
 });
 
 describe('teardown', () => {
-	it('reports nothing once an item leaves a root that is no longer in the page [ng-cmp-37]', () => {
+	it('reports nothing when an item leaves a root that is no longer in the page [ng-cmp-37]', () => {
 		const start = state('focused', 2, items('abc'));
-		const gone = run(start, { type: 'item-removed', item: 'c', rootConnected: false });
-		expect(gone).toBe('destroyed@2 [] | - | -');
+		expect(run(start, { type: 'item-removed', item: 'c', rootConnected: false })).toBe('pointed@0 [a b] | - | -');
 		expect(run(start, { type: 'item-removed', item: 'c', rootConnected: true })).toBe('pointed@0 [a b] | - | report 0');
 	});
 });

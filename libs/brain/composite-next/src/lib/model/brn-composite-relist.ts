@@ -89,8 +89,7 @@ export function brnCompositeAdded<Item>(state: State<Item>, item: Item, inputs: 
 	return inputs.active ? brnCompositeSynced(next) : next;
 }
 
-export function brnCompositeRemoved<Item>(state: State<Item>, item: Item, rootConnected: boolean): State<Item> {
-	if (!rootConnected) return { ...state, kind: 'destroyed', entries: [], pendingLoop: null };
+export function brnCompositeRemoved<Item>(state: State<Item>, item: Item): State<Item> {
 	if (!state.entries.some((entry) => entry.item === item)) return state;
 	return relisted(
 		state,

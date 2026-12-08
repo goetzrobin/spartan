@@ -61,6 +61,7 @@ export interface BrnCompositeKeyPress {
 	readonly key: BrnCompositeKey;
 	readonly modifiers: readonly BrnCompositeModifierKey[];
 	readonly caret: BrnCompositeCaret;
+	readonly cancelled: boolean;
 }
 
 export interface BrnCompositePendingLoop {
@@ -121,6 +122,7 @@ export type BrnCompositeEvent<Item, Field = never> =
 			readonly key: BrnCompositeKey;
 			readonly modifiers: readonly BrnCompositeModifierKey[];
 			readonly caret: BrnCompositeCaret;
+			readonly cancelled: boolean;
 	  }
 	| { readonly type: 'loop-target-resolved'; readonly index: number }
 	| { readonly type: 'item-focused'; readonly item: Item }
