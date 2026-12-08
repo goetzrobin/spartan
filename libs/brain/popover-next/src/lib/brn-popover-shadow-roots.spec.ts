@@ -20,6 +20,13 @@ const EXIT_MS = 300;
 				</div>
 			</div>
 		}
+		@if (showThird()) {
+			<div brnPopover [defaultOpen]="true" (openChange)="thirdChanges.push($event)">
+				<div brnPopoverContent *brnPopoverPortal="let ctx; container: root()" data-testid="third">
+					<button data-testid="third-inside">Inside</button>
+				</div>
+			</div>
+		}
 		<div brnPopover [open]="secondOpen()" [keepMounted]="true" (openChange)="secondChanges.push($event)">
 			<div brnPopoverContent *brnPopoverPortal="let ctx; container: root()" data-testid="second">
 				<button data-testid="second-a">A</button>
@@ -35,6 +42,8 @@ class ShadowHost {
 	public readonly secondOpen = signal(false);
 	public readonly refused: string[] = [];
 	public readonly secondChanges: boolean[] = [];
+	public readonly showThird = signal(false);
+	public readonly thirdChanges: boolean[] = [];
 
 	protected refuse(details: BrnPopoverChangeDetails): void {
 		this.refused.push(details.reason);
@@ -154,4 +163,39 @@ describe('BrnPopover in shadow roots', () => {
 		expect(fixture.componentInstance.secondChanges).toEqual([false]);
 		fixture.destroy();
 	});
+
+	describe.each<ShadowRootMode>(['closed', 'open'])(
+		'with an uncontrolled popup in a %s root over a page popup',
+		(mode) => {
+			async function openThird(): Promise<{ fixture: ComponentFixture<ShadowHost>; root: ShadowRoot }> {
+				const root = shadowIn(document.body, mode);
+				const fixture = await render(root);
+				fixture.componentInstance.showThird.set(true);
+				await settle(fixture);
+				return { fixture, root };
+			}
+
+			it('closes only the root popup on Escape inside it', async () => {
+				const { fixture, root } = await openThird();
+				find(root, 'third-inside')?.dispatchEvent(
+					new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }),
+				);
+				await settle(fixture);
+				expect(fixture.componentInstance.thirdChanges).toEqual([false]);
+				expect(fixture.componentInstance.refused).toEqual([]);
+				fixture.destroy();
+			});
+
+			it('tells the page popup once when focus moves from the root popup to beside it', async () => {
+				const { fixture, root } = await openThird();
+				find(root, 'third-inside')?.focus();
+				await settle(fixture);
+				find(root, 'beside')?.focus();
+				await settle(fixture);
+				expect(fixture.componentInstance.thirdChanges).toEqual([false]);
+				expect(fixture.componentInstance.refused).toEqual(['focus-out']);
+				fixture.destroy();
+			});
+		},
+	);
 });

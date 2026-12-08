@@ -97,6 +97,7 @@ export class BrnOverlayTree {
 	private readonly _claims = new Set<BrnEscapeClaim>();
 	private _pressStart: Element[] | null = null;
 	private readonly _pressSeen = new WeakSet<BrnOverlayRegistration>();
+	private readonly _rootHandled = new WeakSet<Event>();
 	private _pressEnd: ReturnType<typeof setTimeout> | undefined = undefined;
 
 	private readonly _onPointerDown = (event: PointerEvent) => {
@@ -143,7 +144,7 @@ export class BrnOverlayTree {
 	};
 
 	private readonly _onKeyDown = (event: KeyboardEvent) => {
-		if (this._seenInRoot(event) || event.key !== 'Escape' || event.isComposing || event.keyCode === IME_KEY_CODE) {
+		if (this._handledInRoot(event) || event.key !== 'Escape' || event.isComposing || event.keyCode === IME_KEY_CODE) {
 			return;
 		}
 		const top = this._stack.at(-1)?.overlay;
@@ -159,7 +160,7 @@ export class BrnOverlayTree {
 
 	private readonly _onFocusIn = (event: FocusEvent) => {
 		const path = pathElements(event);
-		if (this._seenInRoot(event) || this._pressStart !== null || path.length === 0) {
+		if (this._handledInRoot(event) || this._pressStart !== null || path.length === 0) {
 			return;
 		}
 		const overlays = this._overlays();
@@ -233,6 +234,12 @@ export class BrnOverlayTree {
 
 	private _overlays(): BrnOverlayRegistration[] {
 		return this._stack.map((member) => member.overlay);
+	}
+
+	private _handledInRoot(event: Event): boolean {
+		if (this._rootHandled.has(event)) return true;
+		if (event.currentTarget instanceof ShadowRoot) this._rootHandled.add(event);
+		return false;
 	}
 
 	private _listensOn(root: ShadowRoot): boolean {

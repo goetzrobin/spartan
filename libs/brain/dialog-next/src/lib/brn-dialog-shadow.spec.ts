@@ -214,6 +214,23 @@ describe('BrnDialog in a shadow root', () => {
 		expect(fixture?.componentInstance.changes).toEqual(['focus-out']);
 	});
 
+	it.each<ShadowRootMode>(['closed', 'open'])(
+		'closes only a nested dialog in a %s shadow root on Escape, not the dialog below it',
+		async (mode) => {
+			const shadow = await render(mode, { nested: 'modal dialog', outer: 'default', inner: 'shadow root' });
+			get(shadow, 'open-nested').click();
+			await settle(fixture ?? undefined);
+			get(shadow, 'close-nested').dispatchEvent(
+				new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }),
+			);
+			await settle(fixture ?? undefined);
+
+			expect(find(shadow, 'nested')).toBeNull();
+			expect(find(shadow, 'outer')).not.toBeNull();
+			expect(fixture?.componentInstance.changes).toEqual([]);
+		},
+	);
+
 	it('still dismisses on a press outside the popup in a closed shadow root [dlg-41]', async () => {
 		const shadow = await render('closed', { outer: 'shadow root', outerModal: false });
 		expect(find(shadow, 'outer')).not.toBeNull();
