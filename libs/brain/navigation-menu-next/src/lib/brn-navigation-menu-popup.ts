@@ -11,7 +11,12 @@ import {
 	input,
 } from '@angular/core';
 import { injectElementSize } from '@spartan-ng/brain/core';
-import { BrnPopoverArrow, BrnPopoverContent, BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import {
+	BrnPopoverArrow,
+	BrnPopoverContent,
+	BrnPopoverPortal,
+	provideBrnPopoverFamily,
+} from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
@@ -40,6 +45,7 @@ export class BrnNavigationMenuPortal {}
 @Directive({
 	selector: '[brnNavigationMenuPopup]',
 	exportAs: 'brnNavigationMenuPopup',
+	providers: [provideBrnPopoverFamily('brnNavigationMenu', 'brnNavigationMenuPopup')],
 	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'positionerClass'] }],
 	host: {
 		'[attr.role]': '"group"',

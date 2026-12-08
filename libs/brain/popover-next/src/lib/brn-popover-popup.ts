@@ -1,5 +1,6 @@
-import { Directive } from '@angular/core';
-import { injectBrnPopoverParent } from './brn-popover-parent';
+import { Directive, inject } from '@angular/core';
+import { brnPopoverFamilyMessage, injectBrnPopoverParent } from './brn-popover-parent';
+import { BrnPopoverPortal } from './brn-popover-portal';
 
 @Directive({
 	selector: '[brnPopoverPopup]',
@@ -12,4 +13,15 @@ import { injectBrnPopoverParent } from './brn-popover-parent';
 })
 export class BrnPopoverPopup {
 	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
+
+	constructor() {
+		const portal = inject(BrnPopoverPortal, { optional: true });
+		if (portal === null || portal !== this._popover.parts.portal()) {
+			throw new Error(
+				brnPopoverFamilyMessage(
+					'BrnPopover: brnPopoverContent must be placed inside an element with *brnPopoverPortal.',
+				),
+			);
+		}
+	}
 }

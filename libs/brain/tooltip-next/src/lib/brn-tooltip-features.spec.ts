@@ -117,6 +117,18 @@ class LoneTrigger {}
 })
 class LoneContent {}
 
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTooltip>
+			<button brnTooltipTrigger>Save</button>
+			<div brnTooltipContent>Outside the portal</div>
+		</div>
+	`,
+})
+class ContentWithoutPortal {}
+
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 }
@@ -490,6 +502,12 @@ describe('BrnTooltip parts without a tooltip', () => {
 	it('throws for content with no tooltip [tt-108]', () => {
 		expect(() => TestBed.createComponent(LoneContent)).toThrowError(
 			'BrnTooltip: brnTooltipContent must be placed inside an element with brnTooltip.',
+		);
+	});
+
+	it('throws for content outside its own portal [tt-191, tt-192]', () => {
+		expect(() => TestBed.createComponent(ContentWithoutPortal)).toThrowError(
+			'BrnTooltip: brnTooltipContent must be placed inside an element with *brnTooltipPortal.',
 		);
 	});
 });

@@ -162,7 +162,11 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 1. `pc-45` **throws a descriptive error when rendered outside <PreviewCard.Root>** (browser; covered)
    parts: "content with no hover card around it throws".
-2. `pc-46` **should render the children** (browser; covered)
+2. `pc-132` **throws a descriptive error when rendered outside <PreviewCard.Positioner>** (browser; covered)
+   parts: "content outside its own portal throws". The portal creates the positioner, so content outside the portal is content outside the positioner.
+3. `pc-133` **throws a descriptive error when rendered outside <PreviewCard.Portal>** (browser; covered)
+   parts: "content outside its own portal throws".
+4. `pc-46` **should render the children** (browser; covered)
    brain: "shows the payload of the trigger the pointer is on".
 
 ## PreviewCardBackdrop.test.tsx
@@ -472,15 +476,13 @@ Base UI, React itself:
 6. `pc-129` **describeConformance in PreviewCardViewport.test.tsx** (react-only: ref type and render prop)
 7. `pc-130` **describeConformance in PreviewCardPositioner.test.tsx** (react-only: ref type and render prop)
 8. `pc-131` **keeps a default-open root open while a detached trigger migrates after the initial commit** (react-only: PreviewCardRoot.detached-triggers.test.tsx, the order of a microtask and a passive effect subscription)
-9. `pc-132` **throws a descriptive error when rendered outside <PreviewCard.Positioner>** (PreviewCardPopup.test.tsx: we have no Positioner part, the content positions itself)
-10. `pc-133` **throws a descriptive error when rendered outside <PreviewCard.Portal>** (PreviewCardPositioner.test.tsx: we have no Positioner part)
-11. `pc-134` **keeps the same trigger node from the first commit through open and close** (react-only: popupConformanceTests, React replacing a DOM node between renders)
-12. `pc-135` **keeps the same trigger node when the `id` prop changes** (react-only: popupConformanceTests, React replacing a DOM node between renders)
-13. `pc-136` **onOpenChangeComplete is called on open in the commit that mounts the popup** (react-only: popupConformanceTests, React commits)
-14. `pc-137` **resolves a trigger still registered to the previous root during a transient overlap** (react-only: detachedTriggersConformanceTests, React mount order)
-15. `pc-138` **keeps a detached trigger working during Fast Refresh-like handle recreation** (react-only: detachedTriggersConformanceTests, two variants; our handle cannot change once set)
-16. `pc-139` **passes the same state object while nothing it holds changes** (react-only: positionerConformanceTests, the state argument of a render prop)
-17. `pc-140` **uses transform positioning without Viewport** (positionerConformanceTests: we always write `top` and `left`)
+9. `pc-134` **keeps the same trigger node from the first commit through open and close** (react-only: popupConformanceTests, React replacing a DOM node between renders)
+10. `pc-135` **keeps the same trigger node when the `id` prop changes** (react-only: popupConformanceTests, React replacing a DOM node between renders)
+11. `pc-136` **onOpenChangeComplete is called on open in the commit that mounts the popup** (react-only: popupConformanceTests, React commits)
+12. `pc-137` **resolves a trigger still registered to the previous root during a transient overlap** (react-only: detachedTriggersConformanceTests, React mount order)
+13. `pc-138` **keeps a detached trigger working during Fast Refresh-like handle recreation** (react-only: detachedTriggersConformanceTests, two variants; our handle cannot change once set)
+14. `pc-139` **passes the same state object while nothing it holds changes** (react-only: positionerConformanceTests, the state argument of a render prop)
+15. `pc-140` **uses transform positioning without Viewport** (positionerConformanceTests: we always write `top` and `left`)
 
 ng-primitives, its own API:
 

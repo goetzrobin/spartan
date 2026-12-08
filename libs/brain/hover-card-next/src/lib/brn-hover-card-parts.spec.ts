@@ -107,6 +107,18 @@ class LoneTriggerHost {}
 })
 class LoneContentHost {}
 
+@Component({
+	imports: [BrnHoverCardImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnHoverCard>
+			<a brnHoverCardTrigger href="#a">Card</a>
+			<div brnHoverCardContent>Outside the portal</div>
+		</div>
+	`,
+})
+class ContentWithoutPortalHost {}
+
 describe('BrnHoverCard parts', () => {
 	let fixture: ComponentFixture<unknown>;
 
@@ -142,6 +154,13 @@ describe('BrnHoverCard parts', () => {
 	it('content with no hover card around it throws [pc-45]', () => {
 		expect(() => TestBed.createComponent(LoneContentHost)).toThrow(
 			'brnHoverCardContent must be placed inside an element with brnHoverCard.',
+		);
+		fixture = TestBed.createComponent(Host);
+	});
+
+	it('content outside its own portal throws [pc-132, pc-133]', () => {
+		expect(() => TestBed.createComponent(ContentWithoutPortalHost)).toThrow(
+			'BrnHoverCard: brnHoverCardContent must be placed inside an element with *brnHoverCardPortal.',
 		);
 		fixture = TestBed.createComponent(Host);
 	});

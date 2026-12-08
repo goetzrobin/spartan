@@ -409,8 +409,8 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 
 Positioning is geometry, so these are browser tests. Popover-next imports `@floating-ui/dom` for it.
 
-1. `positioner-1` **throws outside the portal** (deliberate difference; not applicable)
-   A deliberate difference, not a missing case: Base UI throws when its Positioner is rendered outside the Portal; here `brnPopoverContent` outside `*brnPopoverPortal` is allowed and renders where it is written. dialog-next's service relies on that when it creates a dialog's content view itself, so throwing would break it. There is no Positioner part to carry the check either.
+1. `positioner-1` **throws outside the portal** (browser; covered)
+   parent: "content inside its popover but outside its portal throws" and "content inside the portal of another popover throws". The portal creates the positioner, so the check sits on the popup: `brnPopoverContent` (and every family's content) throws unless the nearest `*brnPopoverPortal` is its own popover's. dialog-next's service renders its content inside `*brnDialogPortal`, so nothing relies on content outside a portal any more.
 2. `positionerConformanceTests(...)`: shared suite (browser), read separately.
 3. `positioner-3-4` **stays anchored with keepMounted off and on** (browser)
 4. `positioner-5` **does not follow the anchor when an ancestor scrolls** (browser)
