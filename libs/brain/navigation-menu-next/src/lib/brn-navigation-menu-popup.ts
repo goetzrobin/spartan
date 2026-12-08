@@ -64,7 +64,7 @@ export class BrnNavigationMenuPopup {
 		'brnNavigationMenuPopup',
 		'*brnNavigationMenuPortal',
 	);
-	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state()));
+	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state(), 'press-popup'));
 	protected readonly _width = computed(() => brnNavigationMenuPixels(this._menu.size(), 'width'));
 	protected readonly _height = computed(() => brnNavigationMenuPixels(this._menu.size(), 'height'));
 }

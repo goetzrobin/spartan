@@ -12,6 +12,7 @@ import {
 	BrnPopoverTrigger,
 	brnPopoverPresent,
 	provideBrnPopoverFamily,
+	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnDialogRole, injectBrnDialogConfig } from './brn-dialog-config';
 import { BrnDialogNesting, BrnDialogNestingHooks, provideBrnDialogPopover } from './brn-dialog-nesting';
@@ -26,6 +27,7 @@ const family = provideBrnPopoverFamily('brnDialog');
 	selector: '[brnDialog],brn-dialog',
 	exportAs: 'brnDialog',
 	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
 		provideBrnDialogBackdrop(''),
 		{ provide: BRN_POPOVER_MODAL, useFactory: () => injectBrnDialogConfig().modal },
 	],

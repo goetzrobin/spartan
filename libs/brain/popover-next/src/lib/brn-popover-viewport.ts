@@ -20,9 +20,10 @@ import {
 	viewChild,
 } from '@angular/core';
 import { type BrnTransitionPhase, brnPx } from '@spartan-ng/brain/core';
-import { BRN_POPOVER_INSTANT_RULE, brnPopoverFamilyMessage, injectBrnPopoverParent } from './brn-popover-parent';
+import { BRN_POPOVER_INSTANT_RULE } from './brn-popover-instant-rule';
+import { brnPopoverFamilyMessage, injectBrnPopoverParent } from './brn-popover-parent';
 import { BrnTimeExecutor } from './brn-popover-time-executor';
-import { brnPopoverInstantFor } from './model/brn-popover-derived';
+import { brnPopoverInstant } from './model/brn-popover-derived';
 import type { BrnPopoverOwnerChange, BrnTriggerId } from './model/brn-popover-model';
 import {
 	type BrnPopoverViewportCaptured,
@@ -160,7 +161,7 @@ export class BrnPopoverViewport implements AfterContentInit {
 	public readonly transitioning = computed(() => brnPopoverViewportTransitioning(this._state()));
 	public readonly phase = computed(() => brnPopoverViewportMorphPhase(this._state()));
 	protected readonly _direction = computed(() => brnPopoverViewportDirection(this._state()));
-	protected readonly _instant = computed(() => brnPopoverInstantFor(this._popover.api.state(), this._rule));
+	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 
 	constructor() {
 		if (this._popover.parts.content() === null) {

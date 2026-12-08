@@ -179,7 +179,7 @@ export function brnPopoverOwnerChange(before: BrnPopoverState, after: BrnPopover
 	}
 }
 
-export function brnPopoverInstant(state: BrnPopoverState): BrnPopoverInstant | null {
+function pressPopupInstant(state: BrnPopoverState): BrnPopoverInstant | null {
 	switch (state.kind) {
 		case 'open': {
 			if (state.switchedFrom !== null) {
@@ -221,8 +221,8 @@ export function brnClosesOnScroll(scrollBehavior: BrnScrollBehavior): boolean {
 	}
 }
 
-export function brnPopoverInstantFor(state: BrnPopoverState, rule: BrnInstantRule): BrnPopoverInstant | null {
-	const instant = brnPopoverInstant(state);
+export function brnPopoverInstant(state: BrnPopoverState, rule: BrnInstantRule): BrnPopoverInstant | null {
+	const instant = pressPopupInstant(state);
 	switch (rule) {
 		case 'press-popup': {
 			return instant;

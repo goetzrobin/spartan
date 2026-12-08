@@ -74,22 +74,18 @@ export const BrnPopoverImports = [
 export type { BrnPopoverAnnouncement, BrnPopoverBehavior, BrnPopoverOwnerChange } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
 export { brnMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
+export { provideBrnPopoverInstantRule } from './lib/brn-popover-instant-rule';
 export {
 	provideBrnPopoverObserver,
 	type BrnPopoverObserver,
 	type BrnPopoverOutcome,
 	type BrnPopoverTransition,
 } from './lib/brn-popover-observer';
-export { provideBrnPopoverFamily, provideBrnPopoverInstantRule } from './lib/brn-popover-parent';
+export { provideBrnPopoverFamily } from './lib/brn-popover-parent';
 export { BRN_POPOVER_MODAL, BRN_POPOVER_SURFACE, type BrnPopoverSurface } from './lib/brn-popover-positioning';
 export { BrnTimeExecutor, type BrnTimeCommand, type BrnTimeExecutorHost } from './lib/brn-popover-time-executor';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
-export {
-	brnPopoverInstant,
-	brnPopoverInstantFor,
-	brnPopoverPresent,
-	type BrnPopoverInstant,
-} from './lib/model/brn-popover-derived';
+export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
 export {
 	toBrnTriggerId,
 	type BrnInstantRule,

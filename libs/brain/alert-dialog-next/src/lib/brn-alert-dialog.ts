@@ -16,6 +16,7 @@ import {
 	BrnPopoverTitle,
 	BrnPopoverTrigger,
 	provideBrnPopoverFamily,
+	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 
 export function provideBrnAlertDialogBackdrop(backdropClass: string): Provider {
@@ -27,7 +28,7 @@ const family = provideBrnPopoverFamily('brnAlertDialog');
 @Directive({
 	selector: '[brnAlertDialog],brn-alert-dialog',
 	exportAs: 'brnAlertDialog',
-	providers: [provideBrnAlertDialogBackdrop('')],
+	providers: [provideBrnPopoverInstantRule('press-popup'), provideBrnAlertDialogBackdrop('')],
 	hostDirectives: [
 		{
 			directive: BrnPopover,

@@ -487,6 +487,7 @@ describe('BrnHoverCardViewport', () => {
 		activate('trigger2', 'trigger1');
 		await until(fixture, () => previous() !== null);
 		expect(get('viewport').hasAttribute('data-instant')).toBe(false);
+		expect(get('popup').hasAttribute('data-instant')).toBe(false);
 		fixture.destroy();
 	});
 

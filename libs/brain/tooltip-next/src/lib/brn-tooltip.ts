@@ -17,6 +17,7 @@ import {
 	type BrnPopoverAnnouncement,
 	type BrnTriggerId,
 	injectBrnPopover,
+	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnTooltipChangeDetails, brnTooltipFollowsHover, brnTooltipInstant } from './brn-tooltip-model';
 import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipConfig } from './brn-tooltip.token';
@@ -30,6 +31,7 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 @Directive({
 	selector: '[brnTooltip],brn-tooltip',
 	exportAs: 'brnTooltip',
+	providers: [provideBrnPopoverInstantRule('hover-popup')],
 	hostDirectives: [
 		{
 			directive: BrnPopover,

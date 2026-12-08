@@ -29,6 +29,7 @@ import {
 	brnPositivePixels,
 	brnSideInput,
 } from './brn-popover-inputs';
+import { provideBrnPopoverInstantRule } from './brn-popover-instant-rule';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
@@ -63,6 +64,7 @@ import {
 @Directive({
 	selector: '[brnPopover],brn-popover',
 	exportAs: 'brnPopover',
+	providers: [provideBrnPopoverInstantRule('press-popup')],
 })
 export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly surface = inject(BRN_POPOVER_SURFACE, { optional: true, self: true });

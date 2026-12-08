@@ -31,7 +31,7 @@ describe('item-press', () => {
 		expect(steps[1]?.request).toEqual({ open: false, reason: 'item-press', trigger: T1 });
 		expect(steps[1]?.commands).toContainEqual({ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' });
 		expect(brnPopoverReason(state)).toBe('item-press');
-		expect(brnPopoverInstant(state)).toBeNull();
+		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 	});
 
 	it('only asks to close while controlled, and closes with that reason once the parent agrees', () => {
@@ -56,7 +56,7 @@ describe('press-released-outside', () => {
 		expect(state).toMatchObject({ kind: 'closing', reason: 'cancel-open', cause: 'dismissed' });
 		expect(steps[1]?.request).toEqual({ open: false, reason: 'cancel-open', trigger: T1 });
 		expect(steps[1]?.commands).toContainEqual({ type: 'focus', target: 'trigger', trigger: T1, input: 'mouse' });
-		expect(brnPopoverInstant(state)).toBeNull();
+		expect(brnPopoverInstant(state, 'press-popup')).toBeNull();
 	});
 
 	it('closes a popover a hover opened, and stops its hover timers', () => {

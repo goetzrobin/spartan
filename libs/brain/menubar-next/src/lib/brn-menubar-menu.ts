@@ -1,12 +1,21 @@
 import { Directive, booleanAttribute, inject, input } from '@angular/core';
 import { BrnMenuState } from '@spartan-ng/brain/menu-next';
-import { BRN_POPOVER_MODAL, BrnPopover, injectBrnPopover } from '@spartan-ng/brain/popover-next';
+import {
+	BRN_POPOVER_MODAL,
+	BrnPopover,
+	injectBrnPopover,
+	provideBrnPopoverInstantRule,
+} from '@spartan-ng/brain/popover-next';
 import { BrnMenubar } from './brn-menubar';
 
 @Directive({
 	selector: '[brnMenubarMenu],brn-menubar-menu',
 	exportAs: 'brnMenubarMenu',
-	providers: [BrnMenuState, { provide: BRN_POPOVER_MODAL, useValue: true }],
+	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
+		BrnMenuState,
+		{ provide: BRN_POPOVER_MODAL, useValue: true },
+	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
