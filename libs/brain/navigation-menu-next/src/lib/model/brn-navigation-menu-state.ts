@@ -53,7 +53,7 @@ export type BrnNavigationMenuEvent<P> =
 	| { readonly type: 'leave-finished'; readonly change: number }
 	| { readonly type: 'focus-entered'; readonly panel: P }
 	| { readonly type: 'focus-left'; readonly panel: P }
-	| { readonly type: 'popup-mounted' }
+	| { readonly type: 'popup-mounted'; readonly open: boolean }
 	| { readonly type: 'window-resized' }
 	| { readonly type: 'mount-settled'; readonly step: number }
 	| { readonly type: 'resize-settled'; readonly step: number };
