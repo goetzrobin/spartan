@@ -166,6 +166,13 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			return context.controlled ? unchanged(state) : unchanged({ ...state, openRequested: programOwner(null, null) });
 		}
 		case 'parts-settled': {
+			if (state.openRequested === null && context.keepMounted && !state.kept) {
+				return {
+					state: { ...state, kept: true },
+					commands: [{ type: 'mount-view' }, { type: 'hide-view' }],
+					request: null,
+				};
+			}
 			if (context.controlled || state.openRequested === null) return unchanged(state);
 			return openFromClosed(state, brnSettledOwner(state.openRequested, event.trigger), context, null);
 		}

@@ -366,8 +366,8 @@ We have no Positioner part: `brnTooltipContent` positions itself, and `side` is 
 
 ## TooltipPortal.test.tsx
 
-1. `tt-112` **renders the closed popup as hidden instead of unmounting it** (browser; gap)
-   Missing: a `keepMounted` tooltip that was never opened is in the document and hidden. Reading: the engine mounts the content on the first open only, so before that there is nothing in the document. Needs an engine change.
+1. `tt-112` **renders the closed popup as hidden instead of unmounting it** (browser; covered)
+   brain (`brn-tooltip-kept.spec.ts`): "renders the closed tooltip hidden instead of leaving it out". The engine change, opt-in: a `mountsKeptAtStart` behaviour (default off, the tooltip turns it on) makes a `keepMounted` popover send `parts-settled` at start while closed, and the model mounts the view hidden (`closed` —parts-settled→ `closed{kept}` [mount-view, hide-view]). Other overlays keep mounting on the first open until they opt in.
 2. `tt-113` **unmounts the closed popup by default** (browser; covered)
    brain: "opens above the trigger after the delay and describes it".
 

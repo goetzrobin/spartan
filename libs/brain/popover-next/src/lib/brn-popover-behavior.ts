@@ -23,6 +23,7 @@ export interface BrnPopoverBehavior {
 	closeOnFocusOut(): boolean;
 	programPinReleasedBy(): BrnProgramPinRelease;
 	opensByDefault(): boolean;
+	mountsKeptAtStart(): boolean;
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
@@ -57,6 +58,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public opensByDefault(): boolean {
 		return this._source.opensByDefault?.() ?? true;
+	}
+
+	public mountsKeptAtStart(): boolean {
+		return this._source.mountsKeptAtStart?.() ?? false;
 	}
 
 	public ownerRemoved(): BrnOwnerRemoved {

@@ -201,9 +201,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		close: () => {
 			this.send({ type: 'program-close' });
 		},
-		unmount: () => {
-			this.send({ type: 'unmount' });
-		},
+		unmount: () => this.send({ type: 'unmount' }),
 	};
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
@@ -227,6 +225,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		} else if (this.defaultOpen() && this.behavior.opensByDefault()) {
 			this.send({ type: 'created-open' });
 			this._runner.defer(() => ({ type: 'parts-settled', trigger: this._initialTrigger() }));
+		} else if (this.keepMounted() && this.behavior.mountsKeptAtStart()) {
+			this._runner.defer(() => ({ type: 'parts-settled', trigger: null }));
 		}
 	}
 
@@ -239,7 +239,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 
 	send(event: BrnPopoverEvent): BrnPopoverDecision {
 		const before = this._state();
-		const decision = brnStepDecided(this.openChangeDetails, nextBrnPopoverState(before, event, this._context()), () => {
+		const step = nextBrnPopoverState(before, event, this._context());
+		const decision = brnStepDecided(this.openChangeDetails, step, () => {
 			this._runner.defer(() => ({ type: 'hold' }));
 		});
 		brnTakeDecision(decision, {
