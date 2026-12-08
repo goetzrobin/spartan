@@ -77,6 +77,32 @@ describe('membership changes during a drag', () => {
 		expect(step.commands.slice(0, 2)).toEqual([{ type: 'release-pointer', pointerId: 1 }, { type: 'drag-ended' }]);
 	});
 
+	test('a dragged panel renamed ends the drag, completes the old set and settles the new one', () => {
+		const step = nextBrnResizableState(
+			starts['resolved/dragging'],
+			{ type: 'panel-input-changed', panel: 'a', inputs: panelInputs('renamed') },
+			context,
+		);
+		expect(interactionKind(step.state)).toBe('idle');
+		expect(step.commands).toEqual([
+			{ type: 'release-pointer', pointerId: 1 },
+			{ type: 'drag-ended' },
+			{ type: 'complete-layout', values: [60, 40] },
+			{ type: 'save-layout', key: 'spartan-resizable:g:a:b', layout: { a: 60, b: 40 } },
+			{ type: 'read-layout', key: 'spartan-resizable:g:renamed:b' },
+		]);
+	});
+
+	test('a dragged panel whose other inputs change keeps the drag', () => {
+		const step = nextBrnResizableState(
+			starts['resolved/dragging'],
+			{ type: 'panel-input-changed', panel: 'a', inputs: panelInputs('a', { maxSize: 90 }) },
+			context,
+		);
+		expect(interactionKind(step.state)).toBe('dragging');
+		expect(step.commands).toEqual([]);
+	});
+
 	test('a saved layout read during a drag is cached and does not replace the dragged layout', () => {
 		const step = nextBrnResizableState(
 			starts['resolved/dragging'],
