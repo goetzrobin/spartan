@@ -11,16 +11,12 @@ import {
 	input,
 } from '@angular/core';
 import { injectElementSize } from '@spartan-ng/brain/core';
-import {
-	BrnPopoverArrow,
-	BrnPopoverContent,
-	BrnPopoverPortal,
-	brnPopoverInstant,
-} from '@spartan-ng/brain/popover-next';
+import { BrnPopoverArrow, BrnPopoverContent, BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
+import { brnNavigationMenuLeavingPanels } from './model/brn-navigation-menu-panels';
 import type { BrnNavigationMenuSizeState } from './model/brn-navigation-menu-size';
 
 function brnNavigationMenuPixels(state: BrnNavigationMenuSizeState, side: 'width' | 'height'): string | null {
@@ -50,7 +46,8 @@ export class BrnNavigationMenuPortal {}
 		'[attr.role]': '"group"',
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
-		'[attr.data-instant]': '_instant()',
+		'[attr.data-instant]': '_menu.motion.instant() ? "" : null',
+		'(window:resize)': 'onWindowResize()',
 		'[style.--popup-width]': '_width()',
 		'[style.--popup-height]': '_height()',
 		'[style.--positioner-width]': '_width()',
@@ -64,9 +61,16 @@ export class BrnNavigationMenuPopup {
 		'brnNavigationMenuPopup',
 		'*brnNavigationMenuPortal',
 	);
-	protected readonly _instant = computed(() => brnPopoverInstant(this._menu.popover.api.state()));
 	protected readonly _width = computed(() => brnNavigationMenuPixels(this._menu.size(), 'width'));
 	protected readonly _height = computed(() => brnNavigationMenuPixels(this._menu.size(), 'height'));
+
+	constructor() {
+		this._menu.motion.popupMounted();
+	}
+
+	protected onWindowResize(): void {
+		this._menu.motion.windowResized();
+	}
 }
 
 @Component({
@@ -81,9 +85,11 @@ export class BrnNavigationMenuPopup {
 	},
 	template: `
 		@for (panel of _kept(); track panel) {
-			<brn-navigation-menu-kept-panel [template]="panel.template" [hidden]="panel !== _shown()" />
+			<brn-navigation-menu-kept-panel [template]="panel.template" [hidden]="!_rendered().includes(panel)" />
 		}
-		<ng-container [ngTemplateOutlet]="_passing()?.template() ?? null" />
+		@for (panel of _passing(); track panel) {
+			<ng-container [ngTemplateOutlet]="panel.template()" />
+		}
 	`,
 })
 export class BrnNavigationMenuViewport {
@@ -101,10 +107,12 @@ export class BrnNavigationMenuViewport {
 	protected readonly _kept = computed(() =>
 		this._menu.keptHost() === this ? this._menu.items().filter((item) => item.keepMounted()) : [],
 	);
-	protected readonly _passing = computed(() => {
+	protected readonly _rendered = computed(() => {
 		const shown = this._shown();
-		return shown === null || this._kept().includes(shown) ? null : shown;
+		const leaving = brnNavigationMenuLeavingPanels(this._menu.motion.panels());
+		return this._menu.items().filter((item) => item === shown || leaving.includes(item));
 	});
+	protected readonly _passing = computed(() => this._rendered().filter((panel) => !this._kept().includes(panel)));
 
 	constructor() {
 		inject(DestroyRef).onDestroy(this._menu.registerViewport(this));

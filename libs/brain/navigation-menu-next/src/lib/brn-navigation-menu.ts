@@ -2,6 +2,7 @@ import {
 	type AfterContentInit,
 	Directive,
 	ElementRef,
+	Injector,
 	type OnChanges,
 	type SimpleChanges,
 	type TemplateRef,
@@ -19,6 +20,7 @@ import {
 	injectBrnPopover,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnNavigationMenuOrientation, injectBrnNavigationMenuConfig } from './brn-navigation-menu-config';
+import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
 import { brnNavigationMenuMeasured, brnNavigationMenuNoParts } from './brn-navigation-menu-parts';
 import { brnNavigationMenuTabTarget } from './model/brn-navigation-menu-keys';
 import type { BrnNavigationMenuSizeEvent } from './model/brn-navigation-menu-size';
@@ -121,6 +123,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	private readonly _value = signal(initialBrnNavigationMenuValue());
 	public readonly stops = computed(() => this._parts().stops);
 	public readonly size = computed(() => this._parts().size);
+	public readonly motion = new BrnNavigationMenuMotion(inject(Injector), this._parts);
 
 	public readonly active = computed(() => {
 		const state = this.popover.api.state();
@@ -143,7 +146,12 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			{ side: () => (this.orientation() === 'vertical' ? 'right' : 'bottom'), align: () => 'center' },
 			{ name: 'brnNavigationMenu' },
 		);
-		this.popover.behavior.use({ initialFocus: () => (input) => input !== null });
+		this.popover.behavior.use({
+			initialFocus: () => (input) => input !== null,
+			ownerChanged: (change) => {
+				this.motion.ownerChanged(this._itemOf(change.from), this._itemOf(change.to));
+			},
+		});
 		this.popover.openChange.subscribe(() => {
 			this._dispatch({ type: 'shown', value: this._activeValue() });
 		});
@@ -186,6 +194,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 
 	public viewportDetached(): void {
 		this._measure({ type: 'viewport-detached' });
+		this.motion.viewportDetached();
 	}
 
 	public listStops(): BrnNavigationMenuStop[] {

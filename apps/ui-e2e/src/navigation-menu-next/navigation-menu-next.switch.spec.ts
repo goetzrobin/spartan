@@ -102,12 +102,9 @@ test.describe('navigation-menu-next switch animation', () => {
 		expect(end).toMatchObject({ old: 'gone', next: 1 });
 	});
 
-	test('switching triggers keeps the old content while it fades out and fades the new content in', async ({ page }) => {
-		test.fail(
-			true,
-			'The viewport renders only the shown panel: the old one is removed at once and neither carries ' +
-				'data-starting-style or data-ending-style (brain change needed in navigation-menu-next).',
-		);
+	test('switching triggers keeps the old content while it fades out and fades the new content in [navsrc-1, navsrc-2]', async ({
+		page,
+	}) => {
 		const { from, after } = await switchProductsToDocs(page);
 		expect(after[0], 'the old content is still shown, ending, in the first frame after the switch').toMatchObject({
 			old: 'ending',

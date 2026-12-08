@@ -1,4 +1,5 @@
-import { type Injector, NgZone } from '@angular/core';
+import { type DestroyRef, type Injector, NgZone } from '@angular/core';
+import type { BrnMs } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import type { BrnPopoverAnnouncement } from './brn-popover-behavior';
 import { BrnFocusMover } from './brn-popover-focus-mover';
@@ -34,6 +35,13 @@ export interface BrnPopoverRunnerHost {
 	emit(event: BrnPopoverEvent): BrnPopoverDecision;
 	completeChange(open: boolean): void;
 	announce(announcement: BrnPopoverAnnouncement): void;
+}
+
+export function brnAfterDelay(destroyRef: DestroyRef, zone: NgZone, delay: BrnMs, done: () => void): void {
+	setTimeout(() => {
+		if (destroyRef.destroyed) return;
+		zone.run(done);
+	}, delay);
 }
 
 export class BrnPopoverRunner {

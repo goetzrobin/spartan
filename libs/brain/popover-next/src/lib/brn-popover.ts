@@ -39,6 +39,7 @@ import {
 	brnClosesOnScroll,
 	brnPopoverActiveTrigger,
 	brnPopoverMounted,
+	brnPopoverOwnerChange,
 	brnPopoverReason,
 } from './model/brn-popover-derived';
 import {
@@ -243,6 +244,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			take: (state, commands) => {
 				this._state.set(state);
 				this._reporter.report(this.element, event, before, state, decision);
+				const change = brnPopoverOwnerChange(before, state);
+				if (change !== null) this.behavior.ownerChanged(change);
 				this._runner.run(commands);
 			},
 			keep: () => {

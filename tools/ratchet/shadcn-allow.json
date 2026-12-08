@@ -274,7 +274,7 @@
 			"data-ending-style:ease-[ease]",
 			"isolate",
 			"max-w-(--available-width)",
-			"not-data-[instant=trigger-change]:data-instant:transition-none",
+			"data-instant:transition-[opacity,transform,width,height,scale,translate]",
 			"overflow-hidden",
 			"transition-[top,left,right,bottom,opacity,transform,width,height,scale,translate]",
 			"z-50"
@@ -284,7 +284,7 @@
 			"transition-[opacity,transform,width,height,scale,translate]",
 			"xs:w-(--popup-width)"
 		],
-		"reason": "On the overlay engine the popup is the positioned element, so it carries the layer and the width limit shadcn puts on its positioner. It can be a custom element, which is inline by default. Hides the popup at once while its trigger is clipped or removed; shadcn has no such state. Being the positioned element, it also takes the positioner's isolate and its top/left transition, next to the size transition. It clips the content, as shadcn's viewport does, because helm's viewport keeps the content's own size so the size variables can follow it. Its data-instant is also set while another trigger takes over (trigger-change), and the move and resize must still run then, so only the other instant reasons turn the transitions off. shadcn's data-[ending-style]:easing-[ease] is not a Tailwind utility; helm writes it as data-ending-style:ease-[ease], as Base UI's demo does. The xs breakpoint is not defined in helm's theme."
+		"reason": "On the overlay engine the popup is the positioned element, so it carries the layer and the width limit shadcn puts on its positioner. It can be a custom element, which is inline by default. Hides the popup at once while its trigger is clipped or removed; shadcn has no such state. Being the positioned element, it also takes the positioner's isolate and its top/left transition, next to the size transition. It clips the content, as shadcn's viewport does, because helm's viewport keeps the content's own size so the size variables can follow it. While data-instant is set (the first frame after mounting open, and a window resize), shadcn's positioner drops its transition but its popup keeps the size transition; helm's popup is both, so it drops only the top/left transition and keeps shadcn's popup transition. shadcn's data-[ending-style]:easing-[ease] is not a Tailwind utility; helm writes it as data-ending-style:ease-[ease], as Base UI's demo does. The xs breakpoint is not defined in helm's theme."
 	},
 	"popover-content": {
 		"onlyInHelm": [

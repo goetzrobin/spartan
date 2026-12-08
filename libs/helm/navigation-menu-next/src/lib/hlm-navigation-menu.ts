@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Directive, booleanAttribute, comput
 import {
 	BrnNavigationMenu,
 	BrnNavigationMenuContent,
+	BrnNavigationMenuContentElement,
 	BrnNavigationMenuIcon,
 	BrnNavigationMenuItem,
 	BrnNavigationMenuLink,
@@ -93,13 +94,13 @@ export class HlmNavigationMenuTriggerIcon {
 
 @Component({
 	selector: 'hlm-navigation-menu-content',
-	imports: [BrnNavigationMenuContent],
+	imports: [BrnNavigationMenuContent, BrnNavigationMenuContentElement],
 	providers: [provideBrnNavigationMenuPanel()],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { class: 'hidden' },
 	template: `
 		<ng-template brnNavigationMenuContent [keepMounted]="keepMounted()">
-			<div data-slot="navigation-menu-content" [class]="_class()">
+			<div brnNavigationMenuContentElement data-slot="navigation-menu-content" [class]="_class()">
 				<ng-content />
 			</div>
 		</ng-template>
@@ -143,7 +144,7 @@ export class HlmNavigationMenuPopup {
 	constructor() {
 		classes(
 			() =>
-				'spartan-navigation-menu-popup relative isolate z-50 block h-(--popup-height) w-(--popup-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden transition-[top,left,right,bottom,opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-anchor-hidden:invisible data-anchor-hidden:transition-none data-ending-style:duration-150 data-ending-style:ease-[ease] not-data-[instant=trigger-change]:data-instant:transition-none',
+				'spartan-navigation-menu-popup relative isolate z-50 block h-(--popup-height) w-(--popup-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden transition-[top,left,right,bottom,opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-anchor-hidden:invisible data-anchor-hidden:transition-none data-ending-style:duration-150 data-ending-style:ease-[ease] data-instant:transition-[opacity,transform,width,height,scale,translate]',
 		);
 	}
 }

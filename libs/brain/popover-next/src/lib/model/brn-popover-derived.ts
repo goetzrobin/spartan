@@ -10,6 +10,11 @@ import { anchorTrigger, ownerInput, ownerTrigger } from './brn-popover-steps';
 
 export type BrnPopoverInstant = 'click' | 'dismiss' | 'focus' | 'trigger-change';
 
+export interface BrnPopoverOwnerChange {
+	readonly from: BrnTriggerId | null;
+	readonly to: BrnTriggerId | null;
+}
+
 export type BrnTriggerStatus = 'inactive' | 'hovered' | 'pressed' | 'open';
 
 /** The trigger the popup is anchored to while it is open or closing. */
@@ -124,6 +129,26 @@ export function brnPopoverPresent(state: BrnPopoverState): boolean {
 			return false;
 		}
 	}
+}
+
+function shownTrigger(state: BrnPopoverState): BrnTriggerId | null {
+	switch (state.kind) {
+		case 'open': {
+			return state.owner.trigger;
+		}
+		case 'closing':
+		case 'closed':
+		case 'destroyed': {
+			return null;
+		}
+	}
+}
+
+export function brnPopoverOwnerChange(before: BrnPopoverState, after: BrnPopoverState): BrnPopoverOwnerChange | null {
+	if (after.kind === 'destroyed') return null;
+	const from = shownTrigger(before);
+	const to = shownTrigger(after);
+	return from === to ? null : { from, to };
 }
 
 export function brnPopoverInstant(state: BrnPopoverState): BrnPopoverInstant | null {
