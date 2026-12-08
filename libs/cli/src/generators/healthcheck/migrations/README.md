@@ -40,3 +40,8 @@ check reads them.
 rows are pointed at by a 1.x test (`keyboard-step`, `enter-collapses-primary`,
 `layout-numbers-rounded`); the others record changes that no 1.x test covers. No health check reads
 it yet.
+
+`switch-1x.json` lists every intended change from the 1.x switch to switch-next. No 1.x test is closed
+by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
+the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
+it yet.

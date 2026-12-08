@@ -653,6 +653,24 @@
 			],
 			"skipped": []
 		},
+		"switch-next": {
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"title": "switch-next",
+			"pages": [
+				"switch-next--default",
+				"switch-next--inside-label",
+				"switch-next--labeled-with-aria-labeled-by",
+				"switch-next--disabled",
+				"switch-next--read-only",
+				"switch-next--small",
+				"switch-next--form",
+				"switch-next--form-true",
+				"switch-next--with-hint-and-error",
+				"switch-next--native-form",
+				"switch-next--controlled"
+			],
+			"skipped": []
+		},
 		"table": {
 			"source": "apps/ui-stories/stories/table.stories.ts",
 			"title": "table",
@@ -734,5 +752,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 77, "pages": 319, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 78, "pages": 330, "skippedStories": 0, "skippedFiles": 0 }
 }

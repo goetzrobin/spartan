@@ -157,8 +157,9 @@
 	},
 	{
 		"primitive": "Switch",
-		"state": "existing tests only",
-		"inventory": "switch"
+		"state": "rewritten (switch-next), unmerged",
+		"inventory": "switch-next",
+		"notes": "Rewritten as switch-next on the shared form control (form-control-next); the 1.x switch is untouched. The Field.Root and Form traces wait for the field rewrite."
 	},
 	{
 		"primitive": "Radio group",

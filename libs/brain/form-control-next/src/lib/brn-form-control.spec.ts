@@ -1,0 +1,354 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { fireEvent, render, screen } from '@testing-library/angular';
+import {
+	BRN_FORM_CONTROL,
+	BrnFormControl,
+	type BrnFormControlChangeDetails,
+	BrnFormControlInput,
+	type BrnFormControlRef,
+	provideBrnFormControl,
+} from '../index';
+
+@Component({
+	selector: 'brn-test-choice',
+	imports: [BrnFormControlInput],
+	providers: [
+		provideBrnFormControl<string>({
+			idPrefix: 'brn-test-choice-',
+			empty: '',
+			parse: (raw) => (typeof raw === 'string' ? raw : ''),
+			equal: (a, b) => a === b,
+		}),
+	],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	hostDirectives: [
+		{
+			directive: BrnFormControl,
+			inputs: ['value', 'defaultValue', 'disabled', 'readonly', 'required', 'id', 'name', 'form'],
+			outputs: ['valueChange', 'valueChangeDetails', 'touched'],
+		},
+	],
+	host: {
+		'[attr.data-touched]': 'control.touched() ? "" : null',
+		'[attr.data-dirty]': 'control.dirty() ? "" : null',
+		'[attr.data-focused]': 'control.focused() ? "" : null',
+		'[attr.data-invalid]': 'control.invalid() ? "" : null',
+		'[attr.data-disabled]': 'control.disabled() ? "" : null',
+	},
+	template: `
+		<button type="button" data-testid="yes" [id]="control.controlId()" (click)="control.propose('yes', $event)">
+			{{ control.value() }}
+		</button>
+		<button type="button" data-testid="no" (click)="control.propose('no', $event)">no</button>
+		<input brnFormControlInput type="text" data-testid="native" [value]="control.value()" />
+	`,
+})
+class TestChoice {
+	public readonly control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<string>;
+}
+
+const imports = [TestChoice];
+
+function host(): HTMLElement {
+	const element = document.querySelector<HTMLElement>('brn-test-choice');
+	if (element === null) throw new Error('no brn-test-choice');
+	return element;
+}
+
+describe('BrnFormControl', () => {
+	describe('controlled and uncontrolled', () => {
+		it('starts from the default value and takes a proposed change itself', async () => {
+			const valueChange = vi.fn();
+			await render(`<brn-test-choice defaultValue="maybe" (valueChange)="valueChange($event)" />`, {
+				imports,
+				componentProperties: { valueChange },
+			});
+			expect(screen.getByTestId('yes')).toHaveTextContent('maybe');
+			fireEvent.click(screen.getByTestId('yes'));
+			expect(screen.getByTestId('yes')).toHaveTextContent('yes');
+			expect(valueChange.mock.calls).toEqual([['yes']]);
+		});
+
+		it('ignores a default that changes after the first render', async () => {
+			const view = await render(`<brn-test-choice [defaultValue]="start" />`, {
+				imports,
+				componentProperties: { start: 'maybe' },
+			});
+			await view.rerender({ componentProperties: { start: 'later' } });
+			expect(screen.getByTestId('yes')).toHaveTextContent('maybe');
+		});
+
+		it('announces a change of a controlled value and waits for the input to bring it', async () => {
+			const valueChange = vi.fn();
+			const view = await render(`<brn-test-choice [value]="value" (valueChange)="valueChange($event)" />`, {
+				imports,
+				componentProperties: { value: 'no', valueChange },
+			});
+			fireEvent.click(screen.getByTestId('yes'));
+			expect(valueChange.mock.calls).toEqual([['yes']]);
+			expect(screen.getByTestId('yes')).toHaveTextContent('no');
+			await view.rerender({ componentProperties: { value: 'yes', valueChange } });
+			expect(screen.getByTestId('yes')).toHaveTextContent('yes');
+		});
+
+		it('does not announce a proposal of the value it already has', async () => {
+			const valueChange = vi.fn();
+			await render(`<brn-test-choice defaultValue="yes" (valueChange)="valueChange($event)" />`, {
+				imports,
+				componentProperties: { valueChange },
+			});
+			fireEvent.click(screen.getByTestId('yes'));
+			expect(valueChange).not.toHaveBeenCalled();
+		});
+
+		it('gives the details the value, the DOM event and a cancel that stops the change', async () => {
+			const valueChange = vi.fn();
+			const seen: BrnFormControlChangeDetails<string>[] = [];
+			const details = (change: BrnFormControlChangeDetails<string>) => {
+				seen.push(change);
+				change.cancel();
+			};
+			await render(`<brn-test-choice (valueChangeDetails)="details($event)" (valueChange)="valueChange($event)" />`, {
+				imports,
+				componentProperties: { details, valueChange },
+			});
+			fireEvent.click(screen.getByTestId('yes'));
+			expect(seen).toHaveLength(1);
+			expect(seen[0]?.value).toBe('yes');
+			expect(seen[0]?.reason).toBe('none');
+			expect(seen[0]?.event).toBeInstanceOf(MouseEvent);
+			expect(valueChange).not.toHaveBeenCalled();
+			expect(screen.getByTestId('yes')).toHaveTextContent('');
+		});
+
+		it('ignores a cancel that is called after the change was applied', async () => {
+			const seen: BrnFormControlChangeDetails<string>[] = [];
+			const view = await render(`<brn-test-choice (valueChangeDetails)="seen.push($event)" />`, {
+				imports,
+				componentProperties: { seen },
+			});
+			fireEvent.click(screen.getByTestId('yes'));
+			seen[0]?.cancel();
+			view.detectChanges();
+			expect(screen.getByTestId('yes')).toHaveTextContent('yes');
+		});
+	});
+
+	describe('disabled and readonly', () => {
+		it('ignores proposals while disabled and marks nothing as touched', async () => {
+			const valueChange = vi.fn();
+			await render(`<brn-test-choice disabled (valueChange)="valueChange($event)" />`, {
+				imports,
+				componentProperties: { valueChange },
+			});
+			fireEvent.click(screen.getByTestId('yes'));
+			fireEvent.focusOut(screen.getByTestId('yes'));
+			expect(valueChange).not.toHaveBeenCalled();
+			expect(host()).toHaveAttribute('data-disabled', '');
+			expect(host()).not.toHaveAttribute('data-touched');
+		});
+
+		it('ignores proposals while readonly, and still gets touched', async () => {
+			const valueChange = vi.fn();
+			await render(`<brn-test-choice readonly (valueChange)="valueChange($event)" />`, {
+				imports,
+				componentProperties: { valueChange },
+			});
+			fireEvent.click(screen.getByTestId('yes'));
+			fireEvent.focusOut(screen.getByTestId('yes'));
+			expect(valueChange).not.toHaveBeenCalled();
+			expect(host()).toHaveAttribute('data-touched', '');
+		});
+	});
+
+	describe('focus', () => {
+		it('is focused while focus is anywhere inside, and touched once focus leaves the control', async () => {
+			const touched = vi.fn();
+			await render(`<brn-test-choice (touched)="touched()" /><button type="button">outside</button>`, {
+				imports,
+				componentProperties: { touched },
+			});
+			screen.getByTestId('yes').focus();
+			await expect.element(host()).toHaveAttribute('data-focused', '');
+			screen.getByTestId('no').focus();
+			await expect.element(screen.getByTestId('no')).toHaveFocus();
+			expect(host()).toHaveAttribute('data-focused', '');
+			expect(host()).not.toHaveAttribute('data-touched');
+			expect(touched).not.toHaveBeenCalled();
+
+			screen.getByText('outside').focus();
+			await expect.element(host()).not.toHaveAttribute('data-focused');
+			expect(host()).toHaveAttribute('data-touched', '');
+			expect(touched).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe('Angular forms', () => {
+		it('takes the value a form writes without reporting it back, and reports a user change once', async () => {
+			const control = new FormControl('no');
+			const changes = vi.fn();
+			control.valueChanges.subscribe(changes);
+			const view = await render(`<brn-test-choice [formControl]="control" />`, {
+				imports: [TestChoice, ReactiveFormsModule],
+				componentProperties: { control },
+			});
+			expect(screen.getByTestId('yes')).toHaveTextContent('no');
+			control.setValue('maybe');
+			view.detectChanges();
+			expect(screen.getByTestId('yes')).toHaveTextContent('maybe');
+			expect(changes.mock.calls).toEqual([['maybe']]);
+
+			fireEvent.click(screen.getByTestId('yes'));
+			expect(control.value).toBe('yes');
+			expect(changes.mock.calls).toEqual([['maybe'], ['yes']]);
+			expect(control.dirty).toBe(true);
+			expect(host()).toHaveAttribute('data-dirty', '');
+		});
+
+		it('is disabled by the form, and by the input, until both enable it', async () => {
+			const control = new FormControl({ value: 'no', disabled: true });
+			const view = await render(`<brn-test-choice [disabled]="off" [formControl]="control" />`, {
+				imports: [TestChoice, ReactiveFormsModule],
+				componentProperties: { control, off: true },
+			});
+			expect(host()).toHaveAttribute('data-disabled', '');
+			control.enable();
+			view.detectChanges();
+			expect(host()).toHaveAttribute('data-disabled', '');
+			await view.rerender({ componentProperties: { control, off: false } });
+			expect(host()).not.toHaveAttribute('data-disabled');
+			fireEvent.click(screen.getByTestId('yes'));
+			expect(control.value).toBe('yes');
+		});
+
+		it('tells the form it was touched when focus leaves, and shows the form state', async () => {
+			const control = new FormControl('', { validators: [Validators.required] });
+			const view = await render(`<brn-test-choice [formControl]="control" />`, {
+				imports: [TestChoice, ReactiveFormsModule],
+				componentProperties: { control },
+			});
+			expect(host()).not.toHaveAttribute('data-invalid');
+			fireEvent.focusOut(screen.getByTestId('yes'));
+			view.detectChanges();
+			expect(control.touched).toBe(true);
+			await expect.element(host()).toHaveAttribute('data-invalid', '');
+			expect(host()).toHaveAttribute('data-touched', '');
+		});
+
+		it('shows a touched state the form sets itself', async () => {
+			const control = new FormControl('');
+			const view = await render(`<brn-test-choice [formControl]="control" />`, {
+				imports: [TestChoice, ReactiveFormsModule],
+				componentProperties: { control },
+			});
+			control.markAsTouched();
+			view.detectChanges();
+			await expect.element(host()).toHaveAttribute('data-touched', '');
+		});
+
+		it('is no longer touched or dirty once the form is reset', async () => {
+			const control = new FormControl('no');
+			const view = await render(`<brn-test-choice [formControl]="control" />`, {
+				imports: [TestChoice, ReactiveFormsModule],
+				componentProperties: { control },
+			});
+			fireEvent.click(screen.getByTestId('yes'));
+			fireEvent.focusOut(screen.getByTestId('yes'));
+			view.detectChanges();
+			await expect.element(host()).toHaveAttribute('data-touched', '');
+			await expect.element(host()).toHaveAttribute('data-dirty', '');
+			control.reset('no');
+			view.detectChanges();
+			await expect.element(host()).not.toHaveAttribute('data-touched');
+			await expect.element(host()).not.toHaveAttribute('data-dirty');
+		});
+
+		it('joins a template-driven form', async () => {
+			const view = await render(`<brn-test-choice [(ngModel)]="value" />`, {
+				imports: [TestChoice, FormsModule],
+				componentProperties: { value: 'no' },
+			});
+			await view.fixture.whenStable();
+			view.detectChanges();
+			expect(screen.getByTestId('yes')).toHaveTextContent('no');
+			fireEvent.click(screen.getByTestId('yes'));
+			expect(view.fixture.componentInstance.value).toBe('yes');
+		});
+	});
+
+	describe('dirty without a form', () => {
+		it('is dirty while the value differs from the value it started with', async () => {
+			await render(`<brn-test-choice defaultValue="no" />`, { imports });
+			expect(host()).not.toHaveAttribute('data-dirty');
+			fireEvent.click(screen.getByTestId('yes'));
+			expect(host()).toHaveAttribute('data-dirty', '');
+			fireEvent.click(screen.getByTestId('no'));
+			expect(host()).not.toHaveAttribute('data-dirty');
+		});
+	});
+
+	describe('the native input', () => {
+		it('carries the name, form, disabled and required of the control and is hidden from everyone', async () => {
+			const view = await render(`<brn-test-choice name="choice" form="outer" required [disabled]="off" />`, {
+				imports,
+				componentProperties: { off: false },
+			});
+			const native = screen.getByTestId<HTMLInputElement>('native');
+			expect(native).toHaveAttribute('name', 'choice');
+			expect(native).toHaveAttribute('form', 'outer');
+			expect(native).toHaveAttribute('aria-hidden', 'true');
+			expect(native).toHaveAttribute('tabindex', '-1');
+			expect(native.required).toBe(true);
+			expect(native.disabled).toBe(false);
+			expect(getComputedStyle(native).position).toBe('absolute');
+			expect(native.getBoundingClientRect().width).toBe(1);
+
+			await view.rerender({ componentProperties: { off: true } });
+			expect(native.disabled).toBe(true);
+		});
+
+		it('has no name or form attribute when the control has none', async () => {
+			await render(`<brn-test-choice />`, { imports });
+			expect(screen.getByTestId('native')).not.toHaveAttribute('name');
+			expect(screen.getByTestId('native')).not.toHaveAttribute('form');
+		});
+	});
+
+	describe('label', () => {
+		it('finds a wrapping label, gives it an id and marks it with the disabled state', async () => {
+			const view = await render(`<label data-testid="label">Choice <brn-test-choice [disabled]="off" /></label>`, {
+				imports,
+				componentProperties: { off: false },
+			});
+			const label = screen.getByTestId('label');
+			const control = view.fixture.debugElement
+				.query((node) => node.name === 'brn-test-choice')
+				.injector.get(BRN_FORM_CONTROL);
+			expect(label.id).toBe(`${control.controlId()}-label`);
+			expect(control.labelId()).toBe(label.id);
+			expect(label).toHaveAttribute('data-disabled', 'false');
+			await view.rerender({ componentProperties: { off: true } });
+			expect(label).toHaveAttribute('data-disabled', 'true');
+		});
+
+		it('finds a label by for, keeps the id it has, and follows a changed id', async () => {
+			const view = await render(
+				`<label id="first" for="a">A</label><label for="b">B</label><brn-test-choice [id]="id" />`,
+				{ imports, componentProperties: { id: 'a' } },
+			);
+			const control = view.fixture.debugElement
+				.query((node) => node.name === 'brn-test-choice')
+				.injector.get(BRN_FORM_CONTROL);
+			expect(control.labelId()).toBe('first');
+			await view.rerender({ componentProperties: { id: 'b' } });
+			expect(control.labelId()).toBe('b-label');
+			expect(screen.getByText('B').id).toBe('b-label');
+		});
+
+		it('generates an id from the prefix of the control when none is given', async () => {
+			await render(`<brn-test-choice />`, { imports });
+			expect(screen.getByTestId('yes').id).toMatch(/^brn-test-choice-/);
+		});
+	});
+});
