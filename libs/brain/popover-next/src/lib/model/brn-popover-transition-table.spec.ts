@@ -2846,6 +2846,40 @@ describe('a close that holds its popup mounted, or is asked to', () => {
 	});
 });
 
+type HeldTwin = Exclude<HeldRow, 'open/close-requested'>;
+
+const unheldTwins: { readonly [Key in HeldTwin]: Start } = {
+	'closing/dismissed/held': starts['closing/dismissed'],
+	'closing/hover-ended/held': starts['closing/hover-ended'],
+	'open/close-requested/held': heldStarts['open/close-requested'],
+};
+
+const heldDiffers: { readonly [Key in HeldTwin]: readonly Column[] } = {
+	'closing/dismissed/held': ['exit-finished'],
+	'closing/hover-ended/held': ['exit-finished'],
+	'open/close-requested/held': [],
+};
+
+function outcomeFrom(start: Start, column: Column): Outcome {
+	const sent = columns[column];
+	const step = nextBrnPopoverState(start.state, sent.event, { ...start.context, ...sent.context });
+	return [rowOf(step.state), ...step.commands.map((command) => command.type)];
+}
+
+describe('a held close against every event of the main table', () => {
+	it.each(Object.keys(unheldTwins) as HeldTwin[])(
+		'%s gives what its unheld twin gives, except the listed columns',
+		(row) => {
+			const differing = (Object.keys(columns) as Column[]).filter(
+				(column) =>
+					JSON.stringify(outcomeFrom(heldStarts[row], column)) !==
+					JSON.stringify(outcomeFrom(unheldTwins[row], column)),
+			);
+			expect(differing).toEqual(heldDiffers[row]);
+		},
+	);
+});
+
 type KeptRow = 'closed' | 'closed/kept';
 type KeptColumn = 'parts-settled' | 'keep-mounted-input' | 'keep-mounted-input/off';
 
