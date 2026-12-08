@@ -66,6 +66,23 @@ class DetachedHost {
 	public readonly handle = createBrnTooltipHandle();
 }
 
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div style="margin: 100px; display: flex; flex-direction: column; gap: 160px; align-items: start">
+			<button brnTooltipTrigger [handle]="handle" id="upper" data-testid="upper" delay="0">Upper</button>
+			<button brnTooltipTrigger [handle]="handle" id="lower" data-testid="lower" delay="0">Lower</button>
+		</div>
+		<span brnTooltip [handle]="handle" side="bottom" trackCursorAxis="x">
+			<span brnTooltipContent *brnTooltipPortal data-testid="content">Content</span>
+		</span>
+	`,
+})
+class StackedHost {
+	public readonly handle = createBrnTooltipHandle();
+}
+
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 }
@@ -378,6 +395,27 @@ describe('BrnTooltip trackCursorAxis as a model', () => {
 });
 
 describe('BrnTooltip trackCursorAxis with detached triggers', () => {
+	it('takes the trigger it moves to from code for the untracked axis', async () => {
+		const fixture = TestBed.createComponent(StackedHost);
+		try {
+			await settle(fixture);
+			const upper = get('upper');
+			const rect = upper.getBoundingClientRect();
+			const point = { pointerType: 'mouse', clientX: rect.left + 4, clientY: rect.top + 4 };
+			upper.dispatchEvent(new PointerEvent('pointerenter', point));
+			upper.dispatchEvent(new PointerEvent('pointermove', { ...point, bubbles: true }));
+			await settle(fixture, 20);
+			expect(Math.abs(get('content').getBoundingClientRect().top - rect.bottom)).toBeLessThanOrEqual(TOLERANCE);
+
+			fixture.componentInstance.handle.open('lower');
+			await settle(fixture, 20);
+			const lower = get('lower').getBoundingClientRect();
+			expect(Math.abs(get('content').getBoundingClientRect().top - lower.bottom)).toBeLessThanOrEqual(TOLERANCE);
+		} finally {
+			fixture.destroy();
+		}
+	});
+
 	it('closes when another trigger is pressed [tt-84]', async () => {
 		const fixture = TestBed.createComponent(DetachedHost);
 		try {

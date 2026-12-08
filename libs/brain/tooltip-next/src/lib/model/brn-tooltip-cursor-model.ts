@@ -46,8 +46,12 @@ type Off<Element> = Kind<Element, 'off' | 'off-at-trigger' | 'off-at-cursor'>;
 type Unmounted<Element> = Kind<Element, 'idle' | 'aimed'>;
 type Still<Element> = Kind<Element, 'anchored-to-trigger' | 'parked-at-trigger' | 'parked'>;
 type Tracking<Element> = Kind<Element, 'listening' | 'following'>;
+type Mounted<Element> = Still<Element> | Tracking<Element>;
 type Opened<Element> = Extract<Event<Element>, { type: 'opened' }>;
 type Moved<Element> = Extract<Event<Element>, { type: 'pointer-moved' }>;
+
+type BrnTooltipOpenedAt<Element> =
+	{ readonly kind: 'at-trigger' } | { readonly kind: 'at-cursor'; readonly element: Element };
 
 const LISTEN: readonly BrnTooltipCursorCommand[] = [{ type: 'listen-pointer' }];
 const STOP: readonly BrnTooltipCursorCommand[] = [{ type: 'stop-listening' }];
@@ -62,28 +66,70 @@ function step<Element>(state: State<Element>, commands: readonly BrnTooltipCurso
 	return { state, commands } satisfies BrnTooltipCursorStep<Element>;
 }
 
-function openedOff<Element>(event: Opened<Element>): State<Element> {
-	if (event.via === 'focus' || event.element === null) return { kind: 'off-at-trigger' };
-	return { kind: 'off-at-cursor', element: event.element };
+function openedAt<Element>(event: Opened<Element>): BrnTooltipOpenedAt<Element> {
+	switch (event.via) {
+		case 'focus': {
+			return { kind: 'at-trigger' };
+		}
+		case 'pointer':
+		case 'program': {
+			return event.element === null ? { kind: 'at-trigger' } : { kind: 'at-cursor', element: event.element };
+		}
+	}
+}
+
+function trackedFromOff<Element>(state: Off<Element>): BrnTooltipCursorStep<Element> {
+	switch (state.kind) {
+		case 'off': {
+			return step(IDLE);
+		}
+		case 'off-at-trigger': {
+			return step(ANCHORED);
+		}
+		case 'off-at-cursor': {
+			return step({ kind: 'listening', element: state.element }, LISTEN);
+		}
+	}
+}
+
+function offOpened<Element>(event: Opened<Element>): State<Element> {
+	const at = openedAt(event);
+	switch (at.kind) {
+		case 'at-trigger': {
+			return { kind: 'off-at-trigger' };
+		}
+		case 'at-cursor': {
+			return { kind: 'off-at-cursor', element: at.element };
+		}
+	}
+}
+
+function offCloseStarted<Element>(state: Off<Element>): State<Element> {
+	switch (state.kind) {
+		case 'off-at-trigger': {
+			return { kind: 'off' };
+		}
+		case 'off':
+		case 'off-at-cursor': {
+			return state;
+		}
+	}
 }
 
 function off<Element>(state: Off<Element>, event: Event<Element>): BrnTooltipCursorStep<Element> {
 	switch (event.type) {
 		case 'axis-changed': {
-			if (!event.tracked) return step(state);
-			if (state.kind === 'off') return step(IDLE);
-			if (state.kind === 'off-at-trigger') return step(ANCHORED);
-			return step({ kind: 'listening', element: state.element }, LISTEN);
+			return event.tracked ? trackedFromOff(state) : step(state);
 		}
 		case 'pointer-on-trigger':
 		case 'pointer-moved': {
 			return step(state);
 		}
 		case 'opened': {
-			return step(openedOff(event));
+			return step(offOpened(event));
 		}
 		case 'close-started': {
-			return step(state.kind === 'off-at-trigger' ? { kind: 'off' } : state);
+			return step(offCloseStarted(state));
 		}
 		case 'closed': {
 			return step(event.kept ? state : { kind: 'off' });
@@ -91,11 +137,24 @@ function off<Element>(state: Off<Element>, event: Event<Element>): BrnTooltipCur
 	}
 }
 
-function opened<Element>(state: Unmounted<Element>, event: Opened<Element>): BrnTooltipCursorStep<Element> {
+function openedUnmounted<Element>(state: Unmounted<Element>, event: Opened<Element>): BrnTooltipCursorStep<Element> {
 	if (event.via === 'focus') return step(ANCHORED);
-	if (state.kind === 'aimed') return step({ kind: 'following', point: state.point }, LISTEN);
-	if (event.element === null) return step(ANCHORED);
-	return step({ kind: 'listening', element: event.element }, LISTEN);
+	switch (state.kind) {
+		case 'aimed': {
+			return step({ kind: 'following', point: state.point }, LISTEN);
+		}
+		case 'idle': {
+			const at = openedAt(event);
+			switch (at.kind) {
+				case 'at-trigger': {
+					return step(ANCHORED);
+				}
+				case 'at-cursor': {
+					return step({ kind: 'listening', element: at.element }, LISTEN);
+				}
+			}
+		}
+	}
 }
 
 function unmounted<Element>(state: Unmounted<Element>, event: Event<Element>): BrnTooltipCursorStep<Element> {
@@ -112,12 +171,12 @@ function unmounted<Element>(state: Unmounted<Element>, event: Event<Element>): B
 			return step(state);
 		}
 		case 'opened': {
-			return opened(state, event);
+			return openedUnmounted(state, event);
 		}
 	}
 }
 
-function offFrom<Element>(state: Still<Element> | Tracking<Element>): State<Element> {
+function offFrom<Element>(state: Mounted<Element>): State<Element> {
 	switch (state.kind) {
 		case 'anchored-to-trigger': {
 			return { kind: 'off-at-trigger' };
@@ -133,8 +192,82 @@ function offFrom<Element>(state: Still<Element> | Tracking<Element>): State<Elem
 	}
 }
 
-function hiddenFrom<Element>(state: Still<Element> | Tracking<Element>): State<Element> {
-	return state.kind === 'following' || state.kind === 'parked' ? { kind: 'aimed', point: state.point } : IDLE;
+function hiddenFrom<Element>(state: Mounted<Element>): State<Element> {
+	switch (state.kind) {
+		case 'following':
+		case 'parked': {
+			return { kind: 'aimed', point: state.point };
+		}
+		case 'anchored-to-trigger':
+		case 'listening':
+		case 'parked-at-trigger': {
+			return IDLE;
+		}
+	}
+}
+
+function movedTo<Element>(
+	state: Exclude<Mounted<Element>, { kind: 'anchored-to-trigger' }>,
+	element: Element,
+): State<Element> {
+	switch (state.kind) {
+		case 'listening':
+		case 'parked-at-trigger': {
+			return { kind: state.kind, element };
+		}
+		case 'following':
+		case 'parked': {
+			return { kind: state.kind, point: { ...state.point, element } };
+		}
+	}
+}
+
+function closeStarted<Element>(state: Mounted<Element>): State<Element> {
+	switch (state.kind) {
+		case 'anchored-to-trigger': {
+			return IDLE;
+		}
+		case 'listening':
+		case 'parked-at-trigger':
+		case 'following':
+		case 'parked': {
+			return state;
+		}
+	}
+}
+
+type OnTrigger<Element> = Extract<Event<Element>, { type: 'pointer-on-trigger' }>;
+
+function aimedOnTrigger<Element>(state: Still<Element>, event: OnTrigger<Element>): BrnTooltipCursorStep<Element> {
+	switch (state.kind) {
+		case 'anchored-to-trigger': {
+			return step(state);
+		}
+		case 'parked-at-trigger':
+		case 'parked': {
+			return step({ kind: 'following', point: event.point }, LISTEN);
+		}
+	}
+}
+
+function reopenedStill<Element>(state: Still<Element>, event: Opened<Element>): BrnTooltipCursorStep<Element> {
+	const at = openedAt(event);
+	switch (at.kind) {
+		case 'at-trigger': {
+			return step(event.via === 'focus' ? ANCHORED : state);
+		}
+		case 'at-cursor': {
+			switch (state.kind) {
+				case 'anchored-to-trigger': {
+					return step({ kind: 'listening', element: at.element }, LISTEN);
+				}
+				case 'parked-at-trigger':
+				case 'parked': {
+					return step(movedTo(state, at.element));
+				}
+			}
+		}
+	}
 }
 
 function still<Element>(state: Still<Element>, event: Event<Element>): BrnTooltipCursorStep<Element> {
@@ -143,19 +276,16 @@ function still<Element>(state: Still<Element>, event: Event<Element>): BrnToolti
 			return step(event.tracked ? state : offFrom(state));
 		}
 		case 'pointer-on-trigger': {
-			if (state.kind === 'anchored-to-trigger') return step(state);
-			return step({ kind: 'following', point: event.point }, LISTEN);
+			return aimedOnTrigger(state, event);
 		}
 		case 'pointer-moved': {
 			return step(state);
 		}
 		case 'opened': {
-			if (event.via === 'focus') return step(ANCHORED);
-			if (state.kind !== 'anchored-to-trigger' || event.element === null) return step(state);
-			return step({ kind: 'listening', element: event.element }, LISTEN);
+			return reopenedStill(state, event);
 		}
 		case 'close-started': {
-			return step(state.kind === 'anchored-to-trigger' ? IDLE : state);
+			return step(closeStarted(state));
 		}
 		case 'closed': {
 			return step(event.kept ? state : hiddenFrom(state));
@@ -163,12 +293,45 @@ function still<Element>(state: Still<Element>, event: Event<Element>): BrnToolti
 	}
 }
 
+function elementOf<Element>(state: Tracking<Element>): Element {
+	switch (state.kind) {
+		case 'listening': {
+			return state.element;
+		}
+		case 'following': {
+			return state.point.element;
+		}
+	}
+}
+
+function overPopup<Element>(state: Tracking<Element>): BrnTooltipCursorStep<Element> {
+	switch (state.kind) {
+		case 'listening': {
+			return step({ kind: 'parked-at-trigger', element: state.element }, STOP);
+		}
+		case 'following': {
+			return step({ kind: 'parked', point: state.point }, STOP);
+		}
+	}
+}
+
 function moved<Element>(state: Tracking<Element>, event: Moved<Element>): BrnTooltipCursorStep<Element> {
 	if (!event.mouse) return step(state);
-	const element = state.kind === 'listening' ? state.element : state.point.element;
-	if (!event.overPopup) return step({ kind: 'following', point: { element, x: event.x, y: event.y } });
-	if (state.kind === 'following') return step({ kind: 'parked', point: state.point }, STOP);
-	return step({ kind: 'parked-at-trigger', element }, STOP);
+	if (event.overPopup) return overPopup(state);
+	return step({ kind: 'following', point: { element: elementOf(state), x: event.x, y: event.y } });
+}
+
+function reopenedTracking<Element>(state: Tracking<Element>, event: Opened<Element>): BrnTooltipCursorStep<Element> {
+	if (event.via === 'focus') return step(ANCHORED, STOP);
+	const at = openedAt(event);
+	switch (at.kind) {
+		case 'at-trigger': {
+			return step(state);
+		}
+		case 'at-cursor': {
+			return step(movedTo(state, at.element));
+		}
+	}
 }
 
 function tracking<Element>(state: Tracking<Element>, event: Event<Element>): BrnTooltipCursorStep<Element> {
@@ -183,7 +346,7 @@ function tracking<Element>(state: Tracking<Element>, event: Event<Element>): Brn
 			return moved(state, event);
 		}
 		case 'opened': {
-			return event.via === 'focus' ? step(ANCHORED, STOP) : step(state);
+			return reopenedTracking(state, event);
 		}
 		case 'close-started': {
 			return step(state);

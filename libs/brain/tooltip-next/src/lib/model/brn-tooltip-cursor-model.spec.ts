@@ -33,6 +33,7 @@ const Q: BrnTooltipCursorAt<Element> = { element: 'other', x: 30, y: 40 };
 const MOVED_X = 50;
 const MOVED_Y = 60;
 const M: BrnTooltipCursorAt<Element> = { element: 'trigger', x: MOVED_X, y: MOVED_Y };
+const P_ON_OTHER: BrnTooltipCursorAt<Element> = { ...P, element: 'other' };
 
 const OFF: State = brnTooltipCursorOff();
 const OFF_AT_TRIGGER: State = { kind: 'off-at-trigger' };
@@ -159,14 +160,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'on-trigger': [following(Q)],
 		moved: [following(M)],
 		'moved-over-popup': [parkedAtTrigger('trigger'), 'stop-listening'],
+		'opened-by-pointer': [listening('other')],
 		'opened-by-focus': [ANCHORED, 'stop-listening'],
+		'opened-by-program': [listening('other')],
 		closed: [IDLE, 'stop-listening'],
 	},
 	'parked-at-trigger': {
 		...unchanged(parkedAtTrigger('trigger')),
 		untracked: [offAtCursor('trigger')],
 		'on-trigger': [following(Q), 'listen-pointer'],
+		'opened-by-pointer': [parkedAtTrigger('other')],
 		'opened-by-focus': [ANCHORED],
+		'opened-by-program': [parkedAtTrigger('other')],
 		closed: [IDLE],
 	},
 	following: {
@@ -175,14 +180,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'on-trigger': [following(Q)],
 		moved: [following(M)],
 		'moved-over-popup': [parked(P), 'stop-listening'],
+		'opened-by-pointer': [following(P_ON_OTHER)],
 		'opened-by-focus': [ANCHORED, 'stop-listening'],
+		'opened-by-program': [following(P_ON_OTHER)],
 		closed: [aimed(P), 'stop-listening'],
 	},
 	parked: {
 		...unchanged(parked(P)),
 		untracked: [offAtCursor('trigger')],
 		'on-trigger': [following(Q), 'listen-pointer'],
+		'opened-by-pointer': [parked(P_ON_OTHER)],
 		'opened-by-focus': [ANCHORED],
+		'opened-by-program': [parked(P_ON_OTHER)],
 		closed: [aimed(P)],
 	},
 };
