@@ -182,8 +182,8 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
     brn-dialog-menu-focus.spec.ts: "returns focus when the dialog closes from a nested popover opened by hover", run twice.
 57. `dlg-57` **keeps focus trapped when dialog content contains a non-scrollable scroll area** (browser; covered)
     brn-dialog-requests.spec.ts: "keeps Tab and Shift+Tab inside a trap-focus dialog that has nothing to tab to".
-58. `dlg-58` **returns focus into the dialog when a close confirmation opened by an outside press closes** (browser; gap)
-    Missing: a backdrop press is cancelled and opens a confirmation dialog; when that closes, focus is back on the field that had it. Ran a probe: after a cancelled backdrop press focus is on `<body>`, so the confirmation has nothing to give back.
+58. `dlg-58` **returns focus into the dialog when a close confirmation opened by an outside press closes** (browser; covered)
+    brn-dialog-confirm-close.spec.ts: "returns focus into the dialog when a close confirmation opened by an outside press closes". As in Base UI's shared focus stack, the overlay tree remembers the last element focused in each open overlay that holds focus (modal or `trap-focus`). A dialog that opens while focus has fallen to `<body>` takes that element as the one to give focus back to. A non-modal overlay is not remembered, so `dlg-59` still holds.
 59. `dlg-59` **does not leak a non-modal popup field into an unrelated dialog return focus** (browser; covered)
     brn-dialog-focus-return.spec.ts: "does not give focus to a field of a non-modal dialog when an unrelated dialog closes". The confirmation gives focus back to what had it when it opened, `<body>`.
 
@@ -756,8 +756,8 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
     brn-dialog-stack.spec.ts: "a non-modal dialog closes when focus moves to the page, and focus stays where it went".
 11. `ngdlg-84` **keeps the focus trap of a modal dialog it was opened from** (browser; covered)
     brn-dialog-stack.spec.ts: "a non-modal dialog opened from a modal one is usable, and the page behind both stays out of reach".
-12. `ngdlg-85` **lets Escape close the modal dialog below it while focus is there** (tree; gap)
-    Ours differs: Escape goes to the overlay opened last, wherever focus is. Missing: a decision and a test.
+12. `ngdlg-85` **lets Escape close the modal dialog below it while focus is there** (tree; covered)
+    overlay-tree/brn-dialog-escape-tree.spec.ts: "gives Escape to the non-modal dialog opened last, while focus is in the modal dialog below it". Ours differs from ng-primitives, as Base UI does: Escape goes to the overlay opened last, wherever focus is. Base UI numbers each popup as it opens and the newest one that does not let Escape bubble handles a document Escape (`utils/popups/interactions/useDismiss.ts`, `escapeLayers`), so focus in the dialog below does not route Escape to it. Not a 1.x behaviour, so no migration row.
 13. `ngdlg-86` **closes on Escape only while focus is inside it** (browser; covered)
     brn-dialog-handles.spec.ts: "closes on Escape while focus is on a trigger that did not open it". Escape goes to the top overlay of the tree.
 14. `ngdlg-87` **still asks the Escape guard while focus is inside it** (browser; covered)
@@ -817,10 +817,10 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
    brn-dialog-menu-inside.spec.ts: "gives focus back to the menu trigger from an overlay that closes along with the menu". The overlay that ignores outside presses is a non-modal dialog with `disablePointerDismissal`, declared in the menu content; a popover has no such option.
 10. `ngdlg-111` **should return focus to the trigger of a context menu, which does not restore focus itself** (browser; covered)
     brn-dialog-menu-inside.spec.ts: "gives focus back to the context menu trigger on a press outside, and the dialog stays open".
-11. `ngdlg-112` **should leave focus in a popover whose %s guard keeps it open** (browser; missing feature)
-    Two variants. No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
-12. `ngdlg-113` **should return focus to the popover trigger when an async guard lets the popover close** (browser; missing feature)
-    No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
+11. `ngdlg-112` **should leave focus in a popover whose %s guard keeps it open** (browser; covered)
+    brn-dialog-guards.spec.ts: "closes the dialog and the popover on a backdrop press though the popover $name guard keeps it open". Ours differs from ng-primitives, as Base UI does (see `ngdlg-106`): the outside press bubbles to the dialog, so the dialog closes, and the popover with it, whatever the popover's own handler decides. Focus goes to the dialog trigger. Not a 1.x behaviour, so no migration row.
+12. `ngdlg-113` **should return focus to the popover trigger when an async guard lets the popover close** (browser; covered)
+    brn-dialog-guards.spec.ts: "closes the dialog with the popover on a backdrop press when an async guard lets the popover close". Ours differs as `ngdlg-112`: the dialog closes on the same press, so focus goes to the dialog trigger, not to the popover trigger.
 13. `ngdlg-114` **should close the dialog when the open overlay does not close on outside click** (browser; covered)
     brn-dialog-dismissal.spec.ts: "closes the dialog on a backdrop press while an overlay in it that ignores outside presses is open". The overlay is a non-modal dialog with `disablePointerDismissal`; a popover has no option that turns the outside press off.
 14. `ngdlg-115` **should close the dialog when only a tooltip is open in it** (browser; covered)
@@ -914,24 +914,24 @@ A press on the backdrop takes focus out of the dialog. ng-primitives puts it bac
    brain: "closes on a press on the backdrop". e2e: "closes on Escape, on the backdrop, and from its close buttons, and gives focus back".
 3. `ngdlg-148` **should return focus to the dialog when the press is cancelled** (browser; covered)
    brn-dialog-page.spec.ts: "gives focus back to the field when a press on the backdrop is cancelled".
-4. `ngdlg-149` **should return focus to the field when a second press lands while an async guard is pending** (browser; missing feature)
-   No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
+4. `ngdlg-149` **should return focus to the field when a second press lands while an async guard is pending** (browser; covered)
+   brn-dialog-guards.spec.ts: "returns focus to the field when a second press lands while an async guard is pending". Ours has no guard option: as in Base UI, the guard is a handler on `openChangeDetails` that calls `cancel()` at once and, when its own async question says yes, closes with `api.close()`. Each press asks again; focus goes back to the field after each cancelled press.
 5. `ngdlg-150` **should return focus to a field inside a shadow root** (browser; covered)
    brn-dialog-requests.spec.ts: "gives focus back to a field in shadow content after a backdrop press that did not close it".
 6. `ngdlg-151` **should return focus to the dialog when the dialog has close disabled** (browser; covered)
    brn-dialog-options.spec.ts: "gives focus back to the field after a backdrop press that cannot close the dialog".
-7. `ngdlg-152` **should blur before a sync guard runs and return focus when it keeps the dialog open** (browser; missing feature)
-   No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
-8. `ngdlg-153` **should blur before an async guard runs and return focus when it keeps the dialog open** (browser; missing feature)
-   No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
-9. `ngdlg-154` **should blur before a guard that closes the dialog runs** (browser; missing feature)
-   No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
-10. `ngdlg-155` **should return focus to the dialog when the guard throws** (browser; missing feature)
-    No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
-11. `ngdlg-156` **should return focus to the dialog when the guard rejects** (browser; missing feature)
-    No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
-12. `ngdlg-157` **should leave focus where the guard moved it** (browser; missing feature)
-    No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
+7. `ngdlg-152` **should blur before a sync guard runs and return focus when it keeps the dialog open** (browser; covered)
+   brn-dialog-guards.spec.ts: "blurs before a sync guard runs and returns focus when it keeps the dialog open". The guard is a `cancel()` on `openChangeDetails`; the press on the backdrop has already blurred the field.
+8. `ngdlg-153` **should blur before an async guard runs and return focus when it keeps the dialog open** (browser; covered)
+   brn-dialog-guards.spec.ts: "blurs before an async guard runs and returns focus when it keeps the dialog open". As `ngdlg-149`: the handler cancels at once and decides later.
+9. `ngdlg-154` **should blur before a guard that closes the dialog runs** (browser; covered)
+   brn-dialog-guards.spec.ts: "blurs before a guard that closes the dialog runs".
+10. `ngdlg-155` **should return focus to the dialog when the guard throws** (browser; covered)
+    brn-dialog-guards.spec.ts: "closes when the guard throws, and reports the error to the ErrorHandler". Ours differs from ng-primitives and Base UI, where a throwing guard or `onOpenChange` keeps the popup open: Angular calls output listeners inside its own error handling (`executeListenerWithErrorHandling`, `OutputEmitterRef.emit`), which reports the error to the `ErrorHandler` and returns normally, so the dialog cannot tell a throwing `openChangeDetails` handler from one that did not cancel. Not a 1.x behaviour, so no migration row.
+11. `ngdlg-156` **should return focus to the dialog when the guard rejects** (browser; covered)
+    brn-dialog-guards.spec.ts: "returns focus to the dialog when the guard rejects". The handler cancelled at once; the rejection only means it never closes.
+12. `ngdlg-157` **should leave focus where the guard moved it** (browser; covered)
+    brn-dialog-guards.spec.ts: "leaves focus where the guard moved it".
 
 ## Not applicable
 
