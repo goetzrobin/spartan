@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/select`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `sel-<n>`.
 - ng-primitives `packages/ng-primitives/select` and `packages/ng-primitives/listbox`, commit 9c4c57d. Ids `ngsel-<n>` for the select, `nglb-<n>` for the listbox.
 - Our own Angular cases: ids `selng-<n>`.
+- 1.x tests of the select, commit 1018df53. Ids `old-sel-<n>`, in the last part.
 
 The select (`libs/brain/select`) is the older primitive: `BrnSelect` (single) or `BrnSelectMultiple` sits on `BrnPopover` from `libs/brain/popover` (the CDK overlay), and the CDK `ActiveDescendantKeyManager` moves the active option. DOM focus stays on the trigger; the active option is named by `aria-activedescendant`. It is not on the new popover engine, so no trace here is `shared` with `libs/brain/popover-next`.
 
@@ -1978,3 +1979,85 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
     e2e manual: "should be scrollable".
 21. `selng-21` **renders on the server without touching the DOM** (server; gap)
     Reading: the item scrolls itself into view only in a browser (`isPlatformBrowser`).
+
+## 1.x
+
+Every 1.x test of the select, once, under its spec file, with its title word for word. The select is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/select/src/lib/brn-select-trigger.spec.ts
+
+1. `old-sel-1` **focuses itself when clicked, so keyboard navigation reaches it** (browser)
+
+### libs/brain/select/src/lib/brn-select.spec.ts
+
+1. `old-sel-2` **ignores option clicks after disabling through its %s** (browser)
+   A family (`each`): one line for every case.
+
+<!-- prettier-ignore -->
+### libs/helm/select/src/lib/__tests__/hlm-select-aria-invalid.spec.ts
+
+1. `old-sel-3` **is not announced while the error state matcher does not report the error** (browser)
+2. `old-sel-4` **is announced once the error state matcher reports the error** (browser)
+3. `old-sel-5` **can be set by the consumer** (browser)
+4. `old-sel-6` **keeps an explicit false from the consumer over the error state matcher** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/select/src/lib/__tests__/hlm-select-form.spec.ts
+
+1. `old-sel-7` **assigns description/error ids to the trigger** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/select/src/lib/__tests__/hlm-select-keyboard.spec.ts
+
+1. `old-sel-8` **opens on ArrowDown** (browser)
+2. `old-sel-9` **links the trigger to the listbox via aria-controls while expanded** (browser)
+3. `old-sel-10` **omits aria-controls while collapsed** (browser)
+4. `old-sel-11` **commits the active value and closes on Enter** (browser)
+5. `old-sel-12` **commits the active value and closes on Space** (browser)
+6. `old-sel-13` **extends type-ahead with Space so "In P" highlights In Prüfung** (browser)
+7. `old-sel-14` **commits on Enter while type-ahead is active** (browser)
+8. `old-sel-15` **moves visual focus by letter type-ahead without committing** (browser)
+9. `old-sel-16` **does not toggle when Space extends type-ahead in a multiple select** (browser)
+10. `old-sel-17` **closes without committing on Tab** (browser)
+11. `old-sel-18` **closes on Escape without committing** (browser)
+12. `old-sel-19` **keeps focus on the trigger while navigating (aria-activedescendant model)** (browser)
+13. `old-sel-20` **toggles the active value on Space without closing when multiple** (browser)
+14. `old-sel-21` **closes without toggling on Tab when multiple** (browser)
+15. `old-sel-22` **does not commit a disabled active option on Enter** (browser)
+16. `old-sel-23` **does not toggle a disabled active option on Enter when multiple** (browser)
+17. `old-sel-24` **prevents the default of mousedown on an option** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/select/src/lib/__tests__/hlm-select-placeholder.spec.ts
+
+1. `old-sel-25` **shows the placeholder when the signal form value is an empty string** (browser)
+2. `old-sel-26` **hides the placeholder once a value is selected** (browser)
+
+### apps/ui-e2e/src/select/select-name.spec.ts
+
+1. `old-sel-27` **is named by the label that targets it in a form** (browser)
+2. `old-sel-28` **is named by the label of the field it sits in** (browser)
+3. `old-sel-29` **is named by the visually hidden label of the default story** (browser)
+4. `old-sel-30` **is named in the multiple select** (browser)
+
+### apps/ui-e2e/src/select/select.manual.spec.ts
+
+1. `old-sel-31` **click on trigger should open and close it content** (browser)
+2. `old-sel-32` **click outside should close the content** (browser)
+3. `old-sel-33` **second click on trigger should close the content** (browser)
+4. `old-sel-34` **should close after selecting an option in single mode** (browser)
+5. `old-sel-35` **should stay open after selecting an option in multi mode** (browser)
+6. `old-sel-36` **should stay open after selecting an option in multi mode (2)** (browser)
+7. `old-sel-37` **should toggle an item on keypress** (browser)
+8. `old-sel-38` **should not open if disabled** (browser)
+9. `old-sel-39` **should be scrollable** (browser)
+
+### apps/ui-e2e/src/select/select.spec.ts
+
+1. `old-sel-40` **should not be able to select a disabled option** (browser)
+2. `old-sel-41` **should have form validation classes and reflect control status** (browser)
+3. `old-sel-42` **should have initial value set correctly when options are provided in a for loop** (browser)
+4. `old-sel-43` **should have form validation classes and reflect control status with label** (browser)
+5. `old-sel-44` **should have form validation classes and reflect control status when assigned with initial value** (browser)
+6. `old-sel-45` **should have form validation classes and reflect control status (2)** (browser)
+7. `old-sel-46` **should select an option with a falsy value on enter keypress** (browser)

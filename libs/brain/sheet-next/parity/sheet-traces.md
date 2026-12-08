@@ -5,6 +5,7 @@ Sources:
 - Base UI, commit c89b313, has no sheet. Its sheet-like behaviour lives in its dialog and its drawer. The dialog tests are listed once, in `libs/brain/dialog-next/parity/dialog-traces.md`. The drawer tests are about swipes and snap points, which a shadcn sheet does not have; they are listed in `libs/brain/drawer-next/parity/drawer-traces.md`.
 - ng-primitives, commit 9c4c57d, has no sheet. Its dialog tests are listed in the dialog inventory.
 - Our own traces, ids `sheet-<n>`. No upstream library has a sheet, so every trace here is our own.
+- 1.x tests of the sheet, commit 1018df53. Ids `old-sheet-<n>`, in the last part.
 
 A sheet, as shadcn builds it, is a dialog that slides in from one side of the screen. There is no `-next` sheet yet. It will live in `libs/brain/sheet-next`, with its styled form in `libs/helm/sheet-next` and its browser tests in `apps/ui-e2e/src/sheet-next`. The legacy sheet (`libs/brain/sheet`, `libs/helm/sheet`) will be replaced, so its tests carry no tags.
 
@@ -70,3 +71,20 @@ Layers: **browser** (real DOM). Every sheet trace is a browser test: placement, 
 3. `sheet-26` **moves focus to the first focusable element in the content** (browser; missing feature; same as dialog dlg-167)
 4. `sheet-27` **keeps Tab inside the content** (browser; missing feature; same as dialog dlg-57)
 5. `sheet-28` **gives focus back to the trigger when it closes** (browser; missing feature; same as dialog dlg-173)
+
+## 1.x
+
+Every 1.x test of the sheet, once, under its spec file, with its title word for word. The sheet is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+<!-- prettier-ignore -->
+### libs/helm/sheet/src/lib/__tests__/hlm-sheet.spec.ts
+
+1. `old-sheet-1` **opens with content and closes via the close button** (browser)
+2. `old-sheet-2` **uses the close label input for the close button** (browser)
+3. `old-sheet-3` **uses the nested sheet side instead of the parent sheet side** (browser)
+
+### apps/ui-e2e/src/sheet/sheet.spec.ts
+
+1. `old-sheet-4` **click on trigger should open, click on close should close, click outside should close** (browser)
+2. `old-sheet-5` **tab and enter on trigger should open, enter on close should close, escape should close** (browser)
+3. `old-sheet-6` **tab and space on trigger should open, tabs should wrap, space on close should close** (browser)

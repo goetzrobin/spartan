@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/input`, commit c89b313, with the shared suite `packages/react/test/fieldControlConformanceTests.tsx` that `Input.test.tsx` runs. Ids `inp-<n>`.
 - ng-primitives `packages/ng-primitives/input`, commit 9c4c57d. Ids `nginp-<n>`.
 - Our own Angular traces. Ids `ng-inp-<n>`.
+- 1.x tests of the input, commit 1018df53. Ids `old-inp-<n>`, in the last part.
 
 The input (`libs/brain/input`) is one directive, `BrnInput`, on a native `input`. It uses `BrnFieldControl` (from `libs/brain/field`) as a host directive, so it reads the Angular form control and the error state matcher. The helm `HlmInput` adds styles and `BrnFieldControlDescribedBy`. `BrnInput` sets:
 
@@ -160,3 +161,38 @@ Spec files: `helm` is `libs/helm/input/src/lib/hlm-input.spec.ts`, `a11y` is `li
 8. `nginp-15` **should not allow text entry when disabled** (input-primitive.test.ts: native `input` behaviour; `BrnInput` does not touch it)
 9. `nginp-21` **should allow typing text into the input** (input-primitive.test.ts: native `input` behaviour; `BrnInput` does not touch it)
 10. `nginp-22` **should support typing with the spacebar key** (input-primitive.test.ts: native `input` behaviour; `BrnInput` does not touch it)
+
+## 1.x
+
+Every 1.x test of the input, once, under its spec file, with its title word for word. The input is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+<!-- prettier-ignore -->
+### libs/helm/input/src/lib/__tests__/hlm-input-form.spec.ts
+
+1. `old-inp-1` **includes description/error ids on the input** (browser)
+
+### libs/helm/input/src/lib/hlm-input-a11y.spec.ts
+
+1. `old-inp-2` **is not announced for an invalid but untouched field (default matcher)** (browser)
+2. `old-inp-3` **is announced once the field is touched (default matcher)** (browser)
+3. `old-inp-4` **follows a custom ErrorStateMatcher instead of the raw validity** (browser)
+4. `old-inp-5` **is announced once the template-driven form is submitted** (browser)
+5. `old-inp-6` **follows the submitted state of a reactive form through submit and reset** (browser)
+6. `old-inp-7` **is cleared on reset for a standalone ngModel inside a submitted form** (browser)
+7. `old-inp-8` **is set when the field is forced invalid** (browser)
+8. `old-inp-9` **can be set by the consumer, e.g. for server-side errors** (browser)
+9. `old-inp-10` **keeps the consumer provided ids** (browser)
+
+### libs/helm/input/src/lib/hlm-input.spec.ts
+
+1. `old-inp-11` **should not show error state initially for untouched invalid field** (browser)
+2. `old-inp-12` **should show error state when field is invalid and touched** (browser)
+3. `old-inp-13` **should show error state when field is invalid and dirty** (browser)
+   In `HlmInputDirective › Error state and styling`, line 68.
+4. `old-inp-14` **should clear error state when field becomes valid** (browser)
+5. `old-inp-15` **should show error state when field is invalid and dirty** (browser)
+   In `HlmInputDirective › Error state and styling`, line 106.
+6. `old-inp-16` **should maintain error state when switching between touched and dirty states** (browser)
+7. `old-inp-17` **should merge user classes** (browser)
+8. `old-inp-18` **should work with valid fields** (browser)
+9. `old-inp-19` **should update error state on ngDoCheck** (browser)

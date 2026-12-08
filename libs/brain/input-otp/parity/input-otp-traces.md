@@ -6,6 +6,7 @@ Sources, each test listed once:
 - ng-primitives `packages/ng-primitives/input-otp`, commit 9c4c57d. Ids `ngotp-<n>`.
 - Our own Angular-specific traces: ids `ng-otp-<n>`, in the last part.
 - Not inventoried: the `input-otp` library shadcn uses. It is not checked out here.
+- 1.x tests of the input OTP, commit 1018df53. Ids `old-otp-<n>`, in the last part.
 
 The OTP (`libs/brain/input-otp`) is one real `<input brnInputOtpInput>` laid over the root, as in the `input-otp` library shadcn uses. The slots (`brn-input-otp-slot`) only show the character at their `index`, the fake caret and `data-active`. The caret is always after the last character. So there is no slot navigation, no slot selection and no edit in the middle of a code: those Base UI tests are `missing feature`. Base UI renders one input per slot plus a hidden input for native form validation; tests about the slot inputs or the hidden input as such are `not applicable`.
 
@@ -677,3 +678,70 @@ No `form`input and no`autoSubmit`.
     hlm-input-otp.spec.ts: "supports reactive forms on the hlm root".
 11. `ng-otp-11` **renders and fills any number of slots** (browser; covered)
     brn-input-otp.spec.ts: "creates correct number of slots for different lengths". brn-input-otp.spec.ts: "works with 4 digits". brn-input-otp.spec.ts: "works with 8 digits".
+
+## 1.x
+
+Every 1.x test of the input OTP, once, under its spec file, with its title word for word. The input OTP is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/input-otp/src/lib/brn-input-otp.spec.ts
+
+1. `old-otp-1` **supports the brn-input-otp element selector** (browser)
+2. `old-otp-2` **renders with correct number of slots** (browser)
+3. `old-otp-3` **renders input with correct attributes** (browser)
+4. `old-otp-4` **renders with default input mode numeric** (browser)
+5. `old-otp-5` **starts empty** (browser)
+6. `old-otp-6` **accepts typed input up to length** (browser)
+7. `old-otp-7` **displays characters in slots** (browser)
+8. `old-otp-8` **enforces length** (browser)
+9. `old-otp-9` **replaces last character when exceeding length** (browser)
+10. `old-otp-10` **moves caret as user types** (browser)
+11. `old-otp-11` **shows caret in last slot when complete** (browser)
+12. `old-otp-12` **masks filled slots while keeping the raw value** (browser)
+13. `old-otp-13` **supports a custom mask character** (browser)
+14. `old-otp-14` **does not mask empty slots** (browser)
+15. `old-otp-15` **filters characters that do not match the pattern** (browser)
+16. `old-otp-16` **filters pasted characters** (browser)
+17. `old-otp-17` **normalizes an external value** (browser)
+18. `old-otp-18` **supports alphanumeric patterns** (browser)
+19. `old-otp-19` **does not call setSelectionRange on unsupported input types** (browser)
+20. `old-otp-20` **preserves the current value when length changes and applies it on the next edit** (browser)
+21. `old-otp-21` **preserves the current value when slotPattern changes and applies it on the next edit** (browser)
+22. `old-otp-22` **handles paste with exact length** (browser)
+23. `old-otp-23` **handles paste with content longer than length** (browser)
+24. `old-otp-24` **handles paste with content shorter than length** (browser)
+25. `old-otp-25` **displays pasted content in slots** (browser)
+26. `old-otp-26` **reflects forceInvalid as aria-invalid on the input** (browser)
+27. `old-otp-27` **lets the input override aria-invalid** (browser)
+28. `old-otp-28` **applies a manual aria-describedby without a Field** (browser)
+29. `old-otp-29` **disables input when disabled prop is true** (browser)
+30. `old-otp-30` **does not accept input when disabled** (browser)
+31. `old-otp-31` **autofocus input** (browser)
+32. `old-otp-32` **input should not be autofocused if not explicitly requested** (browser)
+33. `old-otp-33` **applies focus state when focused** (browser)
+34. `old-otp-34` **removes focus state on blur** (browser)
+35. `old-otp-35` **marks active slot correctly** (browser)
+36. `old-otp-36` **shows fake caret only in current slot** (browser)
+37. `old-otp-37` **does not show caret when input is complete** (browser)
+38. `old-otp-38` **renders empty slots correctly** (browser)
+39. `old-otp-39` **renders partially filled slots correctly** (browser)
+40. `old-otp-40` **supports numeric input mode** (browser)
+41. `old-otp-41` **supports text input mode** (browser)
+42. `old-otp-42` **supports tel input mode** (browser)
+43. `old-otp-43` **works with 4 digits** (browser)
+44. `old-otp-44` **works with 8 digits** (browser)
+45. `old-otp-45` **creates correct number of slots for different lengths** (browser)
+
+### libs/helm/input-otp/src/lib/hlm-input-otp.spec.ts
+
+1. `old-otp-46` **renders a hidden input and six slots** (browser)
+2. `old-otp-47` **renders typed characters in the slots** (browser)
+3. `old-otp-48` **applies the default input classes and merges custom classes** (browser)
+4. `old-otp-49` **masks filled slots and supports a custom mask character** (browser)
+5. `old-otp-50` **filters characters using the slotPattern input** (browser)
+6. `old-otp-51` **supports reactive forms on the hlm root** (browser)
+7. `old-otp-52` **announces invalidity on the input only when the error state matcher reports it** (browser)
+8. `old-otp-53` **applies forceInvalid to the input and slots** (browser)
+9. `old-otp-54` **lets consumers override aria-invalid on the input** (browser)
+10. `old-otp-55` **forwards aria-describedby to the input without a Field** (browser)
+11. `old-otp-56` **keeps slot level forceInvalid working** (browser)
+12. `old-otp-57` **merges consumer and Field descriptions on the input** (browser)
