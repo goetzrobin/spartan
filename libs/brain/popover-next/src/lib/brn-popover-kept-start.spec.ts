@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -36,7 +37,11 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	}
 }
 
-describe('BrnPopover keepMounted', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover keepMounted (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('renders the popup hidden before it is first opened, as Base UI does', async () => {
 		const fixture = TestBed.createComponent(KeptHost);
 		try {

@@ -69,6 +69,7 @@ export class BrnDialog {
 		this._popover.behavior.use({
 			closeOnEscape: () => this.closeOnEscape(),
 			closeOnOutsidePress: () => !this.disablePointerDismissal(),
+			closeOnFocusOut: () => !this.disablePointerDismissal(),
 			initialFocus: () => this.initialFocus(),
 			role: () => this.dialogRole(),
 			ownerRemoved: () => this._config.triggerRemoved,

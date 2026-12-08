@@ -10,6 +10,7 @@ import {
 	BrnPopoverViewportContent,
 	createBrnPopoverHandle,
 } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -141,7 +142,11 @@ const MORPH_STYLE = `
 	@keyframes brn-test-out { to { opacity: 0; } }
 `;
 
-describe('BrnPopoverViewport', () => {
+describe.each(brnChangeDetectionModes)('BrnPopoverViewport (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	const style = document.createElement('style');
 
 	beforeEach(() => {

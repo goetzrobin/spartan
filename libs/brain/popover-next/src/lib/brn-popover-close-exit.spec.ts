@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '../index';
 import { BrnPopover, BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -40,7 +41,11 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 
 const content = () => document.querySelector('[data-testid="content"]');
 
-describe('BrnPopover preventUnmountOnClose()', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover preventUnmountOnClose() (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	let fixture: ComponentFixture<CloseExitHost>;
 	let host: CloseExitHost;
 

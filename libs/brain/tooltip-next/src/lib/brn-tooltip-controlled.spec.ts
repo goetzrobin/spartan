@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { userEvent } from 'vitest/browser';
 import { type BrnTooltipChangeDetails, BrnTooltipImports } from '../index';
 
 @Component({
@@ -237,10 +238,14 @@ describe('BrnTooltip with the open input', () => {
 });
 
 describe('BrnTooltip with open and defaultOpen', () => {
-	it('throws, because a tooltip is controlled or not [tt-121, tt-122]', () => {
+	it.each([false, true])('ignores defaultOpen when [open]=%s is set [tt-121, tt-122]', async (open) => {
 		const fixture = TestBed.createComponent(BothHost);
-		expect(() => fixture.detectChanges()).toThrowError(
-			'BrnPopover: use either [open] (controlled) or defaultOpen (uncontrolled), not both.',
-		);
+		fixture.componentInstance.open.set(open);
+		await settle(fixture);
+		expect(isOpen()).toBe(open);
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		expect(isOpen()).toBe(open);
+		fixture.destroy();
 	});
 });

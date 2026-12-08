@@ -48,6 +48,7 @@ export class BrnAlertDialog {
 	constructor() {
 		this._popover.behavior.use({
 			closeOnOutsidePress: () => false,
+			closeOnFocusOut: () => false,
 			initialFocus: () => this.initialFocus(),
 			role: () => 'alertdialog',
 		});

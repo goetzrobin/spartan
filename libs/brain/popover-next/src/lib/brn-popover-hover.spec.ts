@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, type NgZone } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { brnMs } from '@spartan-ng/brain/core';
 import { BrnPopoverImports } from '../index';
 import { createBrnPopoverHandle } from './brn-popover-handle';
 import { BrnHoverGlue, brnHoverCorridorHolds } from './brn-popover-hover';
@@ -116,6 +117,27 @@ describe.each(brnChangeDetectionModes)('BrnPopover hover (%s)', (_mode, provider
 		await settle(fixture);
 		expect(isOpen()).toBe(true);
 	});
+
+	it('removes the pointer listener when a press makes a crossing popup click-sticky [root-13]', async () => {
+		const fixture = await hoverOpen();
+		const added = vi.spyOn(document, 'addEventListener');
+		const removed = vi.spyOn(document, 'removeEventListener');
+		try {
+			pointer('pointerleave', get('trigger'), { relatedTarget: document.body });
+			const listener = added.mock.calls.find(([type]) => type === 'pointermove')?.[1];
+			expect(listener).toEqual(expect.any(Function));
+			get('trigger').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			await settle(fixture);
+			expect(removed).toHaveBeenCalledWith('pointermove', listener);
+			pointer('pointerleave', get('content'), { relatedTarget: get('away') });
+			await wait(20);
+			await settle(fixture);
+			expect(isOpen()).toBe(true);
+		} finally {
+			added.mockRestore();
+			removed.mockRestore();
+		}
+	});
 });
 
 describe('brnHoverCorridorHolds', () => {
@@ -184,6 +206,7 @@ describe('BrnHoverGlue focus leaves', () => {
 			document,
 			zone,
 			content: () => content,
+			triggerElement: () => first,
 			activeTrigger: (): BrnTriggerId | null => T1,
 			closeDelayOf: () => 0,
 			triggerAt: (node) => registry.triggerAt(node),
@@ -229,6 +252,21 @@ describe('BrnHoverGlue focus leaves', () => {
 				to: { kind: 'elsewhere' },
 			},
 		]);
+	});
+
+	it('keeps tracking the pointer until the model says stop, whatever the pointer reaches [root-13]', () => {
+		const removed = vi.spyOn(document, 'removeEventListener');
+		try {
+			glue.exit({ type: 'track-hover-exit', closeDelay: brnMs(0), from: { kind: 'trigger', trigger: T1 } });
+			glue.triggerEntered(T1, 0, 'hover', false);
+			glue.popupEntered();
+			content.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
+			expect(removed).not.toHaveBeenCalledWith('pointermove', expect.any(Function));
+			glue.exit({ type: 'stop-hover-exit-tracking' });
+			expect(removed).toHaveBeenCalledWith('pointermove', expect.any(Function));
+		} finally {
+			removed.mockRestore();
+		}
 	});
 
 	it('reports a sibling trigger as where focus went from the popup', () => {

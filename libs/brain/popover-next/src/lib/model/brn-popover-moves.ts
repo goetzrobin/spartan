@@ -1,5 +1,6 @@
 import type {
 	BrnFocusScope,
+	BrnOutsidePressed,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
@@ -7,12 +8,13 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnTriggerId,
+	BrnTriggerTarget,
 } from './brn-popover-model';
+import { ownerSource } from './brn-popover-owner';
 import {
 	anchorTrigger,
 	brnAsked,
 	leaveModeCommands,
-	ownerInput,
 	ownerTrigger,
 	pinCommands,
 	pinned,
@@ -20,6 +22,7 @@ import {
 	requestClose,
 	requestDismissOr,
 	unchanged,
+	type BrnCloseFocus,
 	type BrnCloseStay,
 } from './brn-popover-steps';
 
@@ -74,8 +77,7 @@ export function brnContentReplaced(state: OpenState): BrnPopoverStep {
 			return { state, commands, request: null };
 		}
 		case 'pinned': {
-			const input = ownerInput(state.owner);
-			commands.push({ type: 'focus', target: 'popup-initial', trigger: anchor, input });
+			commands.push({ type: 'focus', target: 'popup-initial', trigger: anchor, source: ownerSource(state.owner) });
 			return { state, commands, request: null };
 		}
 	}
@@ -148,4 +150,45 @@ export function brnTriggerDisabled(
 	const forgotten = forgetPendingOf(state, trigger);
 	if (ownerTrigger(state.owner) === trigger) return closeAfterForgetting(forgotten, 'disabled', context, forgotten);
 	return { ...forgotten, request: null };
+}
+
+export function brnTriggerIdInput(state: OpenState, target: BrnTriggerTarget): BrnPopoverStep {
+	const settled: OpenState = { ...state, pendingTrigger: null };
+	switch (target.kind) {
+		case 'none': {
+			return moveOwner(settled, null, null);
+		}
+		case 'mounted': {
+			return moveOwner(settled, target.trigger, null);
+		}
+		case 'unmounted': {
+			return unchanged({ ...state, pendingTrigger: target.trigger });
+		}
+	}
+}
+
+export function brnOutsidePressFocus(pressed: BrnOutsidePressed): BrnCloseFocus {
+	switch (pressed.kind) {
+		case 'control': {
+			return { target: 'pressed-control', control: pressed.element };
+		}
+		case 'none': {
+			return 'final';
+		}
+	}
+}
+
+export function brnTriggerMounted(state: OpenState, trigger: BrnTriggerId): BrnPopoverStep {
+	if (state.pendingTrigger !== trigger) return unchanged(state);
+	return moveOwner({ ...state, pendingTrigger: null }, trigger, null);
+}
+
+function moveOwner(state: OpenState, trigger: BrnTriggerId | null, request: BrnPopoverChange | null): BrnPopoverStep {
+	const current = ownerTrigger(state.owner);
+	if (trigger === current) return unchanged(state);
+	return {
+		state: { ...state, owner: programOwner(trigger, null), switchedFrom: current },
+		commands: [{ type: 'start-positioning', anchor: trigger }],
+		...brnAsked(request),
+	};
 }

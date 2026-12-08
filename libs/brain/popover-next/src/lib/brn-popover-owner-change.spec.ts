@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnPopover, BrnPopoverImports, type BrnPopoverOwnerChange } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -25,7 +26,11 @@ function press(id: string): void {
 	element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 }
 
-describe('BrnPopover owner change', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover owner change (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	afterEach(() => {
 		document.body.innerHTML = '';
 	});

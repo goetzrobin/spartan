@@ -1,34 +1,36 @@
-import { brnHeldRequest } from './brn-popover-close-exit';
+import { brnHeldRequest, brnUnaskedClose } from './brn-popover-close-exit';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
-import { brnClosesOnScroll, brnPopoverOwnerChange } from './brn-popover-derived';
+import { brnCrossWhileOpen, brnUntracked } from './brn-popover-crossing';
+import { brnClosesOnScroll } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
 import { brnFocusLeaveDismisses } from './brn-popover-leave';
 import type {
-	BrnCloseRequest,
-	BrnPopoverCommand,
+	BrnInputSource,
 	BrnPopoverContext,
 	BrnPopoverEvent,
-	BrnPopoverOwnerChange,
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
 import {
 	brnClosePartsChanged,
 	brnContentReplaced,
+	brnOutsidePressFocus,
 	brnOwnerGone,
 	brnProgramMove,
 	brnTeardown,
 	brnTriggerDisabled,
+	brnTriggerIdInput,
+	brnTriggerMounted,
 	brnTriggerRemoved,
 } from './brn-popover-moves';
+import { brnWithOwnerChange } from './brn-popover-owner-change';
 import { brnPressWhileOpen } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import { brnSettled } from './brn-popover-settle';
 import {
 	closeFrom,
-	moveOwner,
 	openState,
 	ownerTrigger,
 	programOwner,
@@ -41,27 +43,21 @@ export { brnPopoverEntering } from './brn-popover-derived';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
-const BRN_UNASKED_CLOSE: Readonly<BrnCloseRequest> = {
-	reason: 'none',
-	focus: 'final',
-	cause: 'dismissed',
-	exit: 'unmount',
-	allowed: [],
-};
+const TAB: BrnInputSource = { kind: 'tab' };
 
 export function initialBrnPopoverState(open: boolean, context: BrnPopoverContext): BrnPopoverState {
 	if (!open) {
 		return {
 			kind: 'closed',
 			openRequested: null,
-			lastReason: null,
+			lastClose: null,
 			lastTrigger: null,
 			kept: false,
 			pendingOpen: null,
 			closes: 0,
 		};
 	}
-	return openState(programOwner(context.triggerId, null), false, context, 0);
+	return openState(programOwner(context.triggerId, null), false, context, 'impatient', 0);
 }
 
 function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPopoverContext): BrnPopoverStep {
@@ -84,33 +80,13 @@ function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPop
 	}
 }
 
-function ownerChangeOf(
-	before: BrnPopoverState,
-	after: BrnPopoverState,
-	event: BrnPopoverEvent,
-): BrnPopoverOwnerChange | null {
-	const change = brnPopoverOwnerChange(before, after);
-	if (change?.kind !== 'moved' || change.from === null) return change;
-	return event.type === 'trigger-renamed' ? { kind: 'renamed', from: change.from, to: change.to } : change;
-}
-
-function withOwnerChange(
-	before: BrnPopoverState,
-	after: BrnPopoverState,
-	event: BrnPopoverEvent,
-	commands: readonly BrnPopoverCommand[],
-): readonly BrnPopoverCommand[] {
-	const change = ownerChangeOf(before, after, event);
-	return change === null ? commands : [...commands, { type: 'owner-changed', change }];
-}
-
 export function nextBrnPopoverState(
 	state: BrnPopoverState,
 	event: BrnPopoverEvent,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
 	const settled = brnSettled(state, stepFor(state, event, context), context);
-	const step = { ...settled, commands: withOwnerChange(state, settled.state, event, settled.commands) };
+	const step = { ...settled, commands: brnWithOwnerChange(state, settled.state, event, settled.commands) };
 	if (step.request === null) return step;
 	switch (step.refused.kind) {
 		case 'unchanged': {
@@ -120,14 +96,14 @@ export function nextBrnPopoverState(
 			const refused = brnSettled(state, step.refused, context);
 			return {
 				...step,
-				refused: { ...refused, commands: withOwnerChange(state, refused.state, event, refused.commands) },
+				refused: { ...refused, commands: brnWithOwnerChange(state, refused.state, event, refused.commands) },
 			};
 		}
 	}
 }
 
 function focusStep(state: OpenState, target: 'popup-initial' | 'popup-first' | 'popup-last'): BrnPopoverStep {
-	return { state, commands: [{ type: 'focus', target, trigger: null, input: 'keyboard' }], request: null };
+	return { state, commands: [{ type: 'focus', target, trigger: null, source: TAB }], request: null };
 }
 
 type Guard = Extract<BrnPopoverEvent, { type: 'focus-guard' }>['guard'];
@@ -167,7 +143,7 @@ function popupGuard(
 			switch (guard) {
 				case 'before-popup': {
 					const trigger = ownerTrigger(state.owner);
-					return { state, commands: [{ type: 'focus', target: 'trigger', trigger, input: 'keyboard' }], request: null };
+					return { state, commands: [{ type: 'focus', target: 'trigger', trigger, source: TAB }], request: null };
 				}
 				case 'after-popup': {
 					return requestClose(state, 'focus-out', 'after-trigger', context);
@@ -204,7 +180,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'outside-press': {
 			if (!context.closeOnOutsidePress) return unchanged(state);
-			return requestClose(state, 'outside-press', event.onFocusable ? null : 'final', context);
+			return requestClose(state, 'outside-press', brnOutsidePressFocus(event.pressed), context);
 		}
 		case 'close-press': {
 			return requestClose(state, 'close-press', 'final', context);
@@ -236,11 +212,14 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'content-replaced': {
 			return brnContentReplaced(state);
 		}
+		case 'portal-registered': {
+			return { state, commands: [{ type: 'mount-view' }], request: null };
+		}
 		case 'open-input': {
 			if (event.open) {
 				return unchanged(state);
 			}
-			const requested = state.closeRequested ?? BRN_UNASKED_CLOSE;
+			const requested = state.closeRequested ?? brnUnaskedClose(state.owner);
 			return closeFrom(state, requested, context, null);
 		}
 		case 'owner-gone': {
@@ -253,14 +232,23 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnTriggerDisabled(state, event.trigger, context);
 		}
 		case 'trigger-id-input': {
-			return moveOwner(state, event.trigger, null);
+			return brnTriggerIdInput(state, event.target);
+		}
+		case 'trigger-mounted': {
+			return brnTriggerMounted(state, event.trigger);
 		}
 		case 'hover-leave': {
+			const untracked = brnUntracked(state);
 			return brnFocusLeaveDismisses(event, context)
-				? dismissWhileOpen(state, 'trigger-focus', context)
-				: hoverWhileOpen(state, event, context);
+				? dismissWhileOpen(untracked, 'trigger-focus', context)
+				: hoverWhileOpen(untracked, event, context);
 		}
-		case 'hover-enter':
+		case 'hover-cross': {
+			return brnCrossWhileOpen(state, event);
+		}
+		case 'hover-enter': {
+			return hoverWhileOpen(brnUntracked(state), event, context);
+		}
 		case 'timer-elapsed':
 		case 'popup-press': {
 			return hoverWhileOpen(state, event, context);

@@ -143,7 +143,7 @@ describe('the instant rule of every popover family', () => {
 			BrnHoverCard: 'hover-popup',
 			BrnMenu: 'press-popup',
 			BrnMenubarMenu: 'press-popup',
-			BrnNavigationMenu: 'press-popup',
+			BrnNavigationMenu: 'none',
 			BrnSubmenu: 'press-popup',
 			BrnTooltip: 'hover-popup',
 			HlmPopover: 'press-popup',

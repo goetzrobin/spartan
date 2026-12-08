@@ -83,6 +83,22 @@ describe('BrnDialog options', () => {
 		},
 	);
 
+	it.each([
+		{ disabled: true, stays: true },
+		{ disabled: false, stays: false },
+	])(
+		'a non-modal dialog with disablePointerDismissal $disabled left open by a press on a focusable control outside: $stays',
+		async ({ disabled, stays }) => {
+			host.modal.set(false);
+			host.disablePointerDismissal.set(disabled);
+			await open();
+			await userEvent.click(get('elsewhere'));
+			await settle(fixture);
+			expect(isOpen()).toBe(stays);
+			expect(document.activeElement).toBe(get('elsewhere'));
+		},
+	);
+
 	it('takes the role alertdialog from dialogRole and stays a dialog that a press outside closes [ngdlg-2]', async () => {
 		host.role.set('alertdialog');
 		await open();

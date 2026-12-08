@@ -9,7 +9,7 @@ import {
 	inject,
 	signal,
 } from '@angular/core';
-import { autoUpdate, computePosition } from '@floating-ui/dom';
+import { type AutoUpdateOptions, autoUpdate, computePosition } from '@floating-ui/dom';
 import type { BrnPopoverSettingSignals } from './brn-popover-api';
 import { type BrnAnchor, brnAnchorElement, brnAnchorGone } from './brn-popover-virtual-anchor';
 import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
@@ -60,6 +60,7 @@ export class BrnPopoverPositioning {
 		private readonly _parts: BrnPositioningParts,
 		private readonly _customAnchor: Signal<BrnAnchor | null | undefined>,
 		private readonly _state: Signal<BrnPopoverState>,
+		private readonly _trackingDisabled: Signal<boolean>,
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
@@ -75,10 +76,16 @@ export class BrnPopoverPositioning {
 					if (surface) return;
 					if (started && anchor === null) content?.toggleAttribute('data-anchor-hidden', true);
 					const options = this._options();
-					const track = this._settings.trackPosition();
+					const tracking = !this._trackingDisabled();
+					const follows: AutoUpdateOptions = {
+						ancestorScroll: tracking,
+						elementResize: tracking,
+						layoutShift: tracking,
+						animationFrame: this._settings.trackPosition(),
+					};
 					const arrowElement = this._parts.arrow();
 					if (!this._browser || anchor === null || content === null) return;
-					onCleanup(this._follow(anchor, content, options, arrowElement, trigger, track));
+					onCleanup(this._follow(anchor, content, options, arrowElement, trigger, follows));
 				},
 			},
 			{ injector },
@@ -116,7 +123,7 @@ export class BrnPopoverPositioning {
 		options: BrnFloatOptions,
 		arrowElement: HTMLElement | null,
 		trigger: BrnTriggerId | null,
-		track: boolean,
+		follows: AutoUpdateOptions,
 	): () => void {
 		let active = true;
 		const update = () => {
@@ -138,7 +145,7 @@ export class BrnPopoverPositioning {
 				this._shownFor = trigger;
 			});
 		};
-		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update, { animationFrame: track }));
+		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update, follows));
 		const stopDirection = this._zone.runOutsideAngular(() => brnOnDirectionChange(content.ownerDocument, update));
 		return () => {
 			active = false;

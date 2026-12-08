@@ -1,9 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, NgZone, inject } from '@angular/core';
+import type { BrnOutsidePressed } from '../model/brn-popover-model';
 
 export interface BrnOutsidePress {
 	target: EventTarget | null;
-	onFocusable: boolean;
+	control: HTMLElement | null;
 }
 
 export interface BrnOverlayRegistration {
@@ -39,9 +40,19 @@ export interface BrnEscapeClaim {
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 const IME_KEY_CODE = 229;
+const CLICK_TRIGGER = '[data-brn-click-trigger]';
 
 function pathElements(event: Event): Element[] {
 	return event.composedPath().filter((node): node is Element => node instanceof Element);
+}
+
+function pressedControl(path: readonly Element[]): HTMLElement | null {
+	const control = path.find((node) => node.matches(FOCUSABLE));
+	return control instanceof HTMLElement ? control : null;
+}
+
+export function brnOutsidePressed(press: BrnOutsidePress): BrnOutsidePressed {
+	return press.control === null ? { kind: 'none' } : { kind: 'control', element: press.control };
 }
 
 function contains(overlay: BrnOverlayRegistration, path: readonly Element[]): boolean {
@@ -125,12 +136,12 @@ export class BrnOverlayTree {
 		if (this._seenInRoot(event)) return;
 		const fromPointer = event.detail !== 0;
 		const start = fromPointer ? this._pressStart : null;
-		this._pressStart = null;
 		const path = pathElements(event);
 		const press: BrnOutsidePress = {
 			target: path[0] ?? null,
-			onFocusable: path.some((node) => node.matches(FOCUSABLE)),
+			control: pressedControl(path),
 		};
+		this._pressStart = null;
 		const overlays = this._overlays();
 		const owner = overlays.findIndex((overlay) => press.target !== null && overlay.backdrop?.() === press.target);
 		const outside = overlays.filter((overlay, index) => {
@@ -161,7 +172,7 @@ export class BrnOverlayTree {
 
 	private readonly _onFocusIn = (event: FocusEvent) => {
 		const path = pathElements(event);
-		if (this._handledInRoot(event) || this._pressStart !== null || path.length === 0) {
+		if (this._handledInRoot(event) || path.length === 0 || this._pressOnClickTrigger()) {
 			return;
 		}
 		const overlays = this._overlays();
@@ -250,6 +261,10 @@ export class BrnOverlayTree {
 
 	private _seenInRoot(event: Event): boolean {
 		return this._stack.some(({ roots }) => roots.some((root) => startedIn(event, root)));
+	}
+
+	private _pressOnClickTrigger(): boolean {
+		return this._pressStart?.some((node) => node.matches(CLICK_TRIGGER)) === true;
 	}
 
 	private _listen(): void {

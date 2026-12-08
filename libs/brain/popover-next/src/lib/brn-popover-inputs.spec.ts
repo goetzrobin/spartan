@@ -11,6 +11,7 @@ import {
 	brnPositivePixels,
 	brnSideInput,
 } from './brn-popover-inputs';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 import type { BrnFloatOptions } from './positioning/brn-float';
 import { brnResolveOffset } from './positioning/brn-float';
 import { BRN_POPOVER_DEFAULTS } from './settings/brn-popover-settings';
@@ -67,7 +68,11 @@ class DelayHost {
 	public readonly delay = signal<unknown>(100);
 }
 
-describe('BrnPopover trigger delay input', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover trigger delay input (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('rejects a negative delay bound on the trigger [ng-18]', () => {
 		const fixture = TestBed.createComponent(DelayHost);
 		fixture.detectChanges();

@@ -88,7 +88,7 @@ export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs
 @Directive({
 	selector: '[brnNavigationMenu],brn-navigation-menu',
 	exportAs: 'brnNavigationMenu',
-	providers: [provideBrnPopoverInstantRule('press-popup'), { provide: BRN_POPOVER_MODAL, useValue: false }],
+	providers: [provideBrnPopoverInstantRule('none'), { provide: BRN_POPOVER_MODAL, useValue: false }],
 	hostDirectives: [
 		{
 			directive: BrnPopover,

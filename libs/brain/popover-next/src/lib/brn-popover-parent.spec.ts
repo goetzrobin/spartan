@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -44,8 +45,15 @@ class LoneClose {}
 })
 class Children {}
 
-describe('BrnPopover parts outside a popover', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover parts outside a popover (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('a trigger without a popover throws a clear error [trigger-2]', () => {
+		TestBed.configureTestingModule({
+			providers: [{ provide: ComponentFixtureAutoDetect, useValue: _mode === 'zoneless' }],
+		});
 		expect(() => TestBed.createComponent(LoneTrigger).detectChanges()).toThrow(
 			'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover, or given a handle.',
 		);

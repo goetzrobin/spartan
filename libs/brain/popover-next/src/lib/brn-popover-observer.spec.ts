@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnPopoverImports, provideBrnPopoverObserver, type BrnPopoverTransition } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -43,7 +44,11 @@ function press(element: HTMLElement): void {
 	element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 }
 
-describe('BrnPopover observer', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover observer (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	afterEach(() => {
 		document.body.innerHTML = '';
 	});

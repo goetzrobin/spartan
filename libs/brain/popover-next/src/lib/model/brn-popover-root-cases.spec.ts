@@ -146,7 +146,7 @@ describe('content-removed', () => {
 		expect(steps[0]).toMatchObject({ commands: [{ type: 'unmount-view' }], request: null });
 		expect(steps[0]?.state).toMatchObject({ kind: 'closed', kept: false });
 		expect(state).toMatchObject({ kind: 'open' });
-		expect(steps[1]?.commands[0]).toEqual({ type: 'mount-view' });
+		expect(steps[1]?.commands.slice(0, 2)).toEqual([{ type: 'remember-focus' }, { type: 'mount-view' }]);
 	});
 
 	it('finishes a close at once when the content goes during the exit animation', () => {
@@ -169,6 +169,7 @@ describe('reopening a kept-mounted popover', () => {
 		expect(state).toMatchObject({ kind: 'open', modality: { focus: 'trapped' } });
 		const types = steps[3]?.commands.map((command) => command.type) ?? [];
 		expect(types).toEqual([
+			'remember-focus',
 			'show-view',
 			'start-positioning',
 			'enter-tree',
@@ -176,7 +177,12 @@ describe('reopening a kept-mounted popover', () => {
 			'focus',
 			'owner-changed',
 		]);
-		expect(steps[3]?.commands.at(-2)).toEqual({ type: 'focus', target: 'popup-initial', trigger: T1, input: 'mouse' });
+		expect(steps[3]?.commands.at(-2)).toEqual({
+			type: 'focus',
+			target: 'popup-initial',
+			trigger: T1,
+			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+		});
 	});
 });
 
@@ -201,7 +207,12 @@ describe('content-replaced', () => {
 		expect(steps[1]?.commands).toEqual([
 			{ type: 'remount-view' },
 			{ type: 'start-positioning', anchor: T1 },
-			{ type: 'focus', target: 'popup-initial', trigger: T1, input: 'mouse' },
+			{
+				type: 'focus',
+				target: 'popup-initial',
+				trigger: T1,
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			},
 		]);
 	});
 

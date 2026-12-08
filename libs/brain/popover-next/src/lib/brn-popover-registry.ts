@@ -4,10 +4,11 @@ import type { BrnAnchor } from './brn-popover-virtual-anchor';
 import type {
 	BrnPopoverContext,
 	BrnPopoverEvent,
-	BrnPopoverOwnerChange,
 	BrnTriggerId,
 	BrnTriggerPress,
+	BrnTriggerTarget,
 } from './model/brn-popover-model';
+import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 
 export interface BrnPopoverViewportRef {
 	ownerChanged(change: BrnPopoverOwnerChange): void;
@@ -42,7 +43,7 @@ function surfaceContentId(surface: BrnPopoverSurfaceParts): string | undefined {
 
 export type BrnPopoverPartEvent = Extract<
 	BrnPopoverEvent,
-	{ type: 'close-parts-changed' | 'content-removed' | 'content-replaced' }
+	{ type: 'close-parts-changed' | 'content-removed' | 'content-replaced' | 'portal-registered' }
 >;
 
 export interface BrnPopoverPortalRef {
@@ -89,6 +90,11 @@ export class BrnPopoverRegistry {
 
 	public portal(): BrnPopoverPortalRef | null {
 		return this._portal;
+	}
+
+	public triggerTarget(trigger: BrnTriggerId | null): BrnTriggerTarget {
+		if (trigger === null) return { kind: 'none' };
+		return { kind: this.triggerElement(trigger) === null ? 'unmounted' : 'mounted', trigger };
 	}
 
 	public triggerElement(trigger: BrnTriggerId | null): HTMLElement | null {
@@ -148,6 +154,7 @@ export class BrnPopoverRegistry {
 	public registerPortal(portal: BrnPopoverPortalRef): () => void {
 		if (this._portal !== null) throw new Error('BrnPopover: a popover takes one *brnPopoverPortal.');
 		this._portal = portal;
+		this._defer(() => ({ type: 'portal-registered' }));
 		return () => {
 			this._portal = null;
 		};

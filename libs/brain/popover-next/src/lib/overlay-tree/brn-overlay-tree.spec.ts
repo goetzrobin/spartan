@@ -62,6 +62,12 @@ function press(target: Element, end: Element = target): void {
 	end.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
 }
 
+function pressFocusing(target: HTMLElement): void {
+	target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+	target.focus();
+	target.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
+}
+
 function escape(target: Element = document.body, init: KeyboardEventInit = {}): KeyboardEvent {
 	const event = new KeyboardEvent('keydown', {
 		key: 'Escape',
@@ -98,11 +104,39 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(log).toEqual(['child focus-out', 'child focus-out', 'parent focus-out']);
 		});
 
-		it('ignores focus that moves during a pointer press', () => {
+		it('reports focus that leaves on a pointer press outside, as soon as it moves [root-41]', () => {
 			const a = overlay(tree);
 			const outside = element('button');
 			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 			outside.focus();
+			expect(a.focusOuts).toBe(1);
+		});
+
+		it('does not report focus that a press on a click trigger moves there, as Base UI', () => {
+			const a = overlay(tree);
+			const other = element('button');
+			other.setAttribute('data-brn-click-trigger', '');
+			other.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			other.focus();
+			expect(a.focusOuts).toBe(0);
+		});
+
+		it('reports focus that a press moves to any other element that opens a dialog', () => {
+			const a = overlay(tree);
+			const other = element('button');
+			other.setAttribute('aria-haspopup', 'dialog');
+			other.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			other.focus();
+			expect(a.focusOuts).toBe(1);
+		});
+
+		it('does not report focus that a pointer press moves to its trigger or into its popup', () => {
+			const a = overlay(tree);
+			const inside = element('button', a.popup);
+			a.trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			a.trigger.focus();
+			inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			inside.focus();
 			expect(a.focusOuts).toBe(0);
 		});
 	});
@@ -247,7 +281,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const button = element('button');
 			press(button.appendChild(document.createElement('span')));
 			press(element());
-			expect(a.outside.map((p) => p.onFocusable)).toEqual([true, false]);
+			expect(a.outside.map((p) => p.control)).toEqual([button, null]);
 		});
 
 		it('presses inside shadow content count by their real target [root-39, root-40, ngp-20]', () => {
@@ -270,7 +304,30 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(outside).toEqual([]);
 			press(outsideButton);
 			expect(outside).toHaveLength(1);
-			expect(outside[0]).toMatchObject({ target: outsideButton, onFocusable: true });
+			expect(outside[0]).toMatchObject({ target: outsideButton, control: outsideButton });
+		});
+	});
+
+	describe('the control an outside press landed on', () => {
+		it('is the shadow host a press in its shadow content landed on, and focus stays put [ngp-20]', () => {
+			const a = overlay(tree);
+			const host = element();
+			host.tabIndex = 0;
+			const label = host.attachShadow({ mode: 'open' }).appendChild(document.createElement('span'));
+			press(label);
+			expect(a.outside.map((p) => p.control)).toEqual([host]);
+			expect(document.activeElement).toBe(document.body);
+		});
+
+		it('is the shadow button a slotted label belongs to, not the outer host [ngp-21]', () => {
+			const a = overlay(tree);
+			const outer = element();
+			outer.tabIndex = 0;
+			const host = element('div', outer);
+			const shadow = host.attachShadow({ mode: 'open' });
+			shadow.innerHTML = '<button><slot></slot></button>';
+			press(element('span', host));
+			expect(a.outside.map((p) => p.control)).toEqual([shadow.querySelector('button')]);
 		});
 	});
 
@@ -352,15 +409,16 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const parent = overlay(tree, log, 'parent');
 			const child = overlay(tree, log, 'child');
 			parent.popup.append(child.trigger);
-			press(element('button', parent.popup));
-			expect(log).toEqual(['child outside']);
+			pressFocusing(element('button', parent.popup));
+			expect(log).toEqual(['child focus-out', 'child outside']);
 		});
 
 		it('pressing the trigger of another popover is outside for the open one [ngp-45]', () => {
 			const log: string[] = [];
 			overlay(tree, log, 'a');
 			const otherTrigger = element('button');
-			press(otherTrigger);
+			otherTrigger.setAttribute('data-brn-click-trigger', '');
+			pressFocusing(otherTrigger);
 			expect(log).toEqual(['a outside']);
 		});
 

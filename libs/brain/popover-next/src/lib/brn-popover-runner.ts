@@ -7,12 +7,19 @@ import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverViewportRef } from './brn-popover-registry';
 import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import { type BrnPopoverDecision, brnDecisionCloses } from './model/brn-popover-decision';
-import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
+import type {
+	BrnHoverExitCommand,
+	BrnHoverTimer,
+	BrnPopoverCommand,
+	BrnPopoverEvent,
+	BrnTriggerId,
+} from './model/brn-popover-model';
 import {
 	type BrnOverlayMembership,
 	type BrnOverlayOrigin,
 	type BrnOverlayRegistration,
 	type BrnOverlayTree,
+	brnOutsidePressed,
 	brnShadowRoots,
 } from './overlay-tree/brn-overlay-tree';
 
@@ -44,6 +51,7 @@ export interface BrnPopoverRunnerHost {
 	announce(announcement: BrnPopoverAnnouncement): void;
 	readonly behavior: Pick<BrnPopoverBehaviors, 'ownerChanged'>;
 	viewport(): BrnPopoverViewportRef | null;
+	hoverExit(command: BrnHoverExitCommand): void;
 }
 
 export class BrnPopoverRunner {
@@ -69,7 +77,7 @@ export class BrnPopoverRunner {
 		origin: () => this._origin(),
 		roots: () => brnShadowRoots(this._host.content()),
 		onOutsidePress: (press) => {
-			this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
+			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press) });
 		},
 		onEscape: () => (brnDecisionCloses(this._host.emit({ type: 'escape-key' })) ? 'dismissed' : 'kept'),
 		onFocusOut: () => {
@@ -122,13 +130,15 @@ export class BrnPopoverRunner {
 
 	private _runOne(command: BrnPopoverCommand): void {
 		switch (command.type) {
-			case 'mount-view': {
+			case 'remember-focus': {
 				this._focus.remember();
+				return;
+			}
+			case 'mount-view': {
 				this._host.mountView();
 				return;
 			}
 			case 'show-view': {
-				this._focus.remember();
 				this._setHidden(false);
 				return;
 			}
@@ -146,7 +156,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'focus': {
-				this._focus.move(command.target, command.trigger, command.input);
+				this._focus.run(command);
 				return;
 			}
 			case 'focus-final': {
@@ -180,6 +190,11 @@ export class BrnPopoverRunner {
 			}
 			case 'cancel-timer': {
 				this._timers[command.timer].cancelAll();
+				return;
+			}
+			case 'track-hover-exit':
+			case 'stop-hover-exit-tracking': {
+				this._host.hoverExit(command);
 				return;
 			}
 			case 'make-outside-inert': {

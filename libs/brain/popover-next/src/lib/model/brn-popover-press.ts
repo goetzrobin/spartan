@@ -1,5 +1,7 @@
 import { brnStick } from './brn-popover-hover';
 import type {
+	BrnCloseBy,
+	BrnHoverPatience,
 	BrnLeavingReturn,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -9,6 +11,7 @@ import type {
 	BrnPopoverStep,
 	BrnPressInput,
 } from './brn-popover-model';
+import { brnPressGesture, brnPressSource } from './brn-popover-owner';
 import {
 	anchorTrigger,
 	brnAsked,
@@ -17,12 +20,23 @@ import {
 	ownerTrigger,
 	pinCommands,
 	pinned,
-	requestClose,
-	requestDismiss,
+	requestCloseFor,
+	staying,
 	unchanged,
+	type BrnCloseFocus,
 } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
+
+function requestPressClose(
+	state: OpenState,
+	input: BrnPressInput,
+	focus: BrnCloseFocus,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	const by: BrnCloseBy = { kind: 'request', press: input };
+	return requestCloseFor(state, { reason: 'trigger-press', focus, cause: 'dismissed', by }, context, staying(state));
+}
 
 function pressWhileLeaving(
 	state: OpenState,
@@ -32,7 +46,7 @@ function pressWhileLeaving(
 ): BrnPopoverStep {
 	switch (returnsTo) {
 		case 'following': {
-			return brnStick(state, input, 'early-click');
+			return brnStick(state, brnPressGesture(input), 'early-click');
 		}
 		case 'pinned-by-program': {
 			const trigger = ownerTrigger(state.owner);
@@ -43,7 +57,7 @@ function pressWhileLeaving(
 				commands: [
 					{ type: 'cancel-timer', timer: 'hover-close' },
 					{ type: 'cancel-timer', timer: 'patient-click' },
-					...pinCommands(state.modality, owner, input),
+					...pinCommands(state.modality, owner, brnPressSource(input)),
 				],
 				request: null,
 			};
@@ -51,22 +65,41 @@ function pressWhileLeaving(
 	}
 }
 
+function pressByPatience(
+	state: OpenState,
+	patience: BrnHoverPatience,
+	input: BrnPressInput,
+	close: BrnPopoverStep,
+): BrnPopoverStep {
+	switch (patience) {
+		case 'impatient':
+		case 'held': {
+			return brnStick(state, brnPressGesture(input), 'early-click');
+		}
+		case 'patient': {
+			return close;
+		}
+	}
+}
+
 function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, input: BrnPressInput): BrnPopoverStep {
-	const close = requestClose(state, 'trigger-press', 'final', context);
+	const close = requestPressClose(state, input, 'final', context);
 	switch (state.mode.kind) {
 		case 'pinned': {
 			return close;
 		}
 		case 'hovering': {
 			switch (state.mode.phase) {
-				case 'impatient': {
-					return brnStick(state, input, 'early-click');
-				}
 				case 'leaving': {
 					return pressWhileLeaving(state, state.mode.returnsTo, input, close);
 				}
+				case 'crossing': {
+					return pressByPatience(state, state.mode.patience, input, close);
+				}
+				case 'impatient':
+				case 'held':
 				case 'patient': {
-					return close;
+					return pressByPatience(state, state.mode.phase, input, close);
 				}
 			}
 		}
@@ -83,7 +116,7 @@ function pressWhileOpen(
 	if (current === trigger) return pressOwnTrigger(state, context, input);
 	const anchor = anchorTrigger(state.owner);
 	if (anchor === trigger || anchor === null) {
-		return requestClose(state, 'trigger-press', 'final', context);
+		return requestPressClose(state, input, 'final', context);
 	}
 	const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger };
 	if (context.controlled) {
@@ -96,7 +129,7 @@ function pressWhileOpen(
 		case 'hovering': {
 			return {
 				state: next,
-				commands: [reposition, ...pinCommands(state.modality, owner, input)],
+				commands: [reposition, ...pinCommands(state.modality, owner, brnPressSource(input))],
 				...brnAsked(request),
 			};
 		}
@@ -118,7 +151,7 @@ export function brnPressWhileOpen(
 			return unchanged(state);
 		}
 		case 'closes': {
-			return requestDismiss(state, 'trigger-press', context);
+			return requestPressClose(state, press.input, null, context);
 		}
 		case 'toggles': {
 			return pressWhileOpen(state, press, context);

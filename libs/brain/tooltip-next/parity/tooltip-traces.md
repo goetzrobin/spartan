@@ -388,9 +388,9 @@ Called from TooltipRoot.test.tsx with hover triggers and no popup role, so the s
 4. `tt-119` **reports every close request while `open={true}` keeps the popup open** (model; shared conformance-5)
 5. `tt-120` **opens initially and remains uncontrolled** (model; shared conformance-6)
 6. `tt-121` **is ignored when `open={false}` is passed** (browser; covered)
-   brain (`brn-tooltip-controlled.spec.ts`): "throws, because a tooltip is controlled or not".
+   brain (`brn-tooltip-controlled.spec.ts`): "ignores defaultOpen when [open]=%s is set". As in Base UI, the controlled `open` wins (it used to throw).
 7. `tt-122` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; covered)
-   brain (`brn-tooltip-controlled.spec.ts`): "throws, because a tooltip is controlled or not".
+   brain (`brn-tooltip-controlled.spec.ts`): the same test with `[open]="true"`; Escape only asks the parent to close.
 8. `tt-123` **is called with the new open state and the change details** (browser; covered)
    brain: "closes on Escape". It checks the reasons `trigger-hover` then `escape-key`. The trigger in the details is not checked there; popover trace conformance-9 checks it in the engine.
 9. `tt-124` **keeps the popup closed when the open change is canceled** (browser; covered)

@@ -96,6 +96,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly scrollBehavior = input<BrnScrollBehavior | undefined>(undefined);
 	public readonly handle = input<BrnPopoverHandle | undefined>(undefined);
 	public readonly anchor = input<BrnAnchor | null | undefined>(undefined);
+	public readonly disableAnchorTracking = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly triggerRenamed = input<'follow' | 'close'>('follow');
 	public readonly triggerRemoved = input<BrnOwnerRemoved | undefined>(undefined);
 
@@ -142,6 +143,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this.parts,
 		computed(() => brnSourcedAnchor(this._injector, this.anchor())),
 		this._state,
+		this.disableAnchorTracking,
 	);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -182,6 +184,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		},
 		behavior: this.behavior,
 		viewport: () => this.parts.viewport(),
+		hoverExit: (command) => {
+			this.hover.exit(command);
+		},
 	});
 
 	public readonly mounted = computed(() => brnPopoverMounted(this._state()));
@@ -209,11 +214,11 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	};
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
-		brnCheckPopoverInputs(changes.handle, this.open(), this.defaultOpen());
+		brnCheckPopoverInputs(changes.handle);
 		const open = this.open();
 		if (brnChangedLater(changes.open) && open !== undefined) this.send({ type: 'open-input', open });
 		if (brnChangedLater(changes.triggerId)) {
-			this.send({ type: 'trigger-id-input', trigger: this._controlledTrigger() });
+			this.send({ type: 'trigger-id-input', target: this.parts.triggerTarget(this._controlledTrigger()) });
 		}
 		if (brnChangedLater(changes.keepMounted)) this.send({ type: 'keep-mounted-input', keep: this.keepMounted() });
 	}
@@ -222,7 +227,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._settled = true;
 		this._handle.update((own) => this.handle() ?? own);
 		this._detach = this._handle().attach(this);
-		brnCheckPopoverInputs(undefined, this.open(), this.defaultOpen());
 		if (this.open() === true) {
 			this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
 		} else if (this.defaultOpen() && this.behavior.opensByDefault()) {

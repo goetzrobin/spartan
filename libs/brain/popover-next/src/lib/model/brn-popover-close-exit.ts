@@ -1,8 +1,26 @@
-import type { BrnPopoverContext, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import type {
+	BrnCloseRequest,
+	BrnPopoverContext,
+	BrnPopoverOwner,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
 import { brnLastTrigger } from './brn-popover-owner';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
+
+const BRN_UNASKED_CLOSE: Readonly<Omit<BrnCloseRequest, 'by'>> = {
+	reason: 'none',
+	focus: 'final',
+	cause: 'dismissed',
+	exit: 'unmount',
+	allowed: [],
+};
+
+export function brnUnaskedClose(owner: BrnPopoverOwner): BrnCloseRequest {
+	return { ...BRN_UNASKED_CLOSE, by: { kind: 'prop', keeps: owner } };
+}
 
 export function brnCloseNumber(state: BrnPopoverState): number | null {
 	switch (state.kind) {
@@ -51,7 +69,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 		state: {
 			kind: 'closed',
 			openRequested: state.openRequested,
-			lastReason: state.reason,
+			lastClose: { reason: state.reason, by: state.by },
 			lastTrigger: brnLastTrigger(state.owner),
 			kept: keep,
 			pendingOpen: state.pendingOpen,

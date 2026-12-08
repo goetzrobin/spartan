@@ -302,7 +302,7 @@ describe('BrnDialog open and close requests', () => {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDialog [open]="open" defaultOpen>
-			<div brnDialogContent *brnDialogPortal></div>
+			<div brnDialogContent *brnDialogPortal data-testid="both-content"></div>
 		</div>
 	`,
 })
@@ -311,11 +311,17 @@ class BothHost {
 }
 
 describe('BrnDialog with open and defaultOpen', () => {
-	it.each([false, true])('throws when defaultOpen is used together with [open]=%s [dlg-125, dlg-126]', (open) => {
+	it.each([false, true])('ignores defaultOpen when [open]=%s is set [dlg-125, dlg-126]', async (open) => {
 		const fixture = TestBed.createComponent(BothHost);
 		fixture.componentInstance.open = open;
-		expect(() => {
-			fixture.detectChanges();
-		}).toThrowError('BrnPopover: use either [open] (controlled) or defaultOpen (uncontrolled), not both.');
+		fixture.detectChanges();
+		await fixture.whenStable();
+		fixture.detectChanges();
+		expect(document.querySelector('[data-testid="both-content"]') !== null).toBe(open);
+		await userEvent.keyboard('{Escape}');
+		fixture.detectChanges();
+		await fixture.whenStable();
+		expect(document.querySelector('[data-testid="both-content"]') !== null).toBe(open);
+		fixture.destroy();
 	});
 });

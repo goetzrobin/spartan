@@ -17,3 +17,9 @@ export function injectBrnPopoverInstantRule(): BrnInstantRule {
 	}
 	return rule;
 }
+
+export const BRN_BARE_POPOVER_INSTANT_RULE: BrnInstantRule = 'press-popup';
+
+export function injectBrnPopoverContentInstantRule(): BrnInstantRule {
+	return inject(BRN_POPOVER_INSTANT_RULE, { optional: true }) ?? BRN_BARE_POPOVER_INSTANT_RULE;
+}

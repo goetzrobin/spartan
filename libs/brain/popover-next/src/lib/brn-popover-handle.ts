@@ -76,6 +76,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 
 	public registerTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
 		this._triggers.update((triggers) => new Map(triggers).set(id, trigger));
+		this.target()?.send({ type: 'trigger-mounted', trigger: id });
 		return this._registration(id, trigger);
 	}
 
@@ -100,6 +101,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 			if (next.get(from) === trigger) next.delete(from);
 			return next.set(to, trigger);
 		});
+		this.target()?.send({ type: 'trigger-mounted', trigger: to });
 		return this._registration(to, trigger);
 	}
 

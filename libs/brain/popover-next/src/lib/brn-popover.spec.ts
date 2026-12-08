@@ -61,8 +61,6 @@ class ControlledHost {
 	public readonly requested: boolean[] = [];
 }
 
-const modes = brnChangeDetectionModes;
-
 function byTestId(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 }
@@ -93,7 +91,7 @@ async function escape(fixture: ComponentFixture<unknown>): Promise<void> {
 	await settle(fixture);
 }
 
-describe.each(modes)('BrnPopover (%s)', (_mode, providers) => {
+describe.each(brnChangeDetectionModes)('BrnPopover (%s)', (_mode, providers) => {
 	async function create<T>(host: new () => T): Promise<ComponentFixture<T>> {
 		TestBed.configureTestingModule({ providers });
 		const fixture = TestBed.createComponent(host);

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, Directive, forwardRef, input, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BRN_POPOVER_ANCHOR_SOURCE, BrnPopover, type BrnPopoverAnchorSource, BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Directive({
 	selector: '[brnTestAnchored]',
@@ -53,7 +54,11 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	}
 }
 
-describe('BrnPopover anchor source', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover anchor source (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	let fixture: ComponentFixture<SourceHost>;
 
 	async function open(sourceOn: boolean, inputOn: boolean): Promise<void> {

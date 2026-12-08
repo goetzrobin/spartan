@@ -10,13 +10,13 @@ import type {
 	BrnPopoverMode,
 	BrnPopoverState,
 	BrnPopoverStep,
-	BrnPressInput,
+	BrnTriggerGesture,
 } from './brn-popover-model';
+import { brnHandsOverOnHover } from './brn-popover-owner';
+import { BRN_PATIENT_CLICK_MS, brnPatienceElapsed } from './brn-popover-patience';
 import {
-	BRN_PATIENT_CLICK_MS,
 	type PinnedMode,
 	brnAsked,
-	brnHandsOverOnHover,
 	brnHoverOwner,
 	brnHoverReason,
 	leaveModeCommands,
@@ -66,12 +66,12 @@ function switchTo(state: OpenState, pending: BrnPendingOpen, context: BrnPopover
 	};
 }
 
-export function brnStick(state: OpenState, input: BrnPressInput | null, since: BrnPinnedSince): BrnPopoverStep {
+export function brnStick(state: OpenState, gesture: BrnTriggerGesture | null, since: BrnPinnedSince): BrnPopoverStep {
 	return step(
 		{ ...state, mode: pinned(since) },
 		cancelClose,
 		{ type: 'cancel-timer', timer: 'patient-click' },
-		...pinCommands(state.modality, state.owner, input),
+		...pinCommands(state.modality, state.owner, gesture === null ? null : { kind: 'trigger', gesture }),
 	);
 }
 
@@ -120,7 +120,11 @@ function enterOwnTrigger(state: OpenState): BrnPopoverStep {
 				case 'leaving': {
 					return comeBackWhileLeaving(state, state.mode.returnsTo);
 				}
+				case 'crossing': {
+					return unchanged({ ...state, mode: { kind: 'hovering', phase: state.mode.patience } });
+				}
 				case 'impatient':
+				case 'held':
 				case 'patient': {
 					return unchanged(state);
 				}
@@ -210,7 +214,9 @@ export function leaveHovering(
 			return step(state, cancelSwitch);
 		}
 		case 'impatient':
-		case 'patient': {
+		case 'held':
+		case 'patient':
+		case 'crossing': {
 			return step(
 				{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason } },
 				cancelSwitch,
@@ -252,9 +258,7 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 				: unchanged(state);
 		}
 		case 'patient-click': {
-			return mode.kind === 'hovering' && mode.phase === 'impatient'
-				? unchanged({ ...state, mode: { ...mode, phase: 'patient' } })
-				: unchanged(state);
+			return brnPatienceElapsed(state);
 		}
 		case 'hover-open': {
 			return switchWhenPending(state, event, context);

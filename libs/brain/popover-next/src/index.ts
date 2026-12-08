@@ -16,6 +16,7 @@ export type {
 	BrnPopoverPortalContext,
 } from './lib/brn-popover-api';
 export { BrnPopoverArrow } from './lib/brn-popover-arrow';
+export { BrnIsolateForm, BrnJoinForm, provideBrnFormIsolation } from './lib/brn-popover-forms';
 export { BrnPopoverHandle, createBrnPopoverHandle, type BrnHandleRegistration } from './lib/brn-popover-handle';
 export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
 export { BRN_POPOVER_CONTAINER, BrnPopoverPortal } from './lib/brn-popover-portal';

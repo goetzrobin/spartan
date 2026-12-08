@@ -204,9 +204,9 @@ Called from PreviewCardRoot.test.tsx with hover triggers and no popup role, so t
 4. `pc-63` **reports every close request while `open={true}` keeps the popup open** (model; shared conformance-5)
 5. `pc-64` **opens initially and remains uncontrolled** (model; shared conformance-6)
 6. `pc-65` **is ignored when `open={false}` is passed** (browser; covered)
-   open: "throws when [open] is set as well, false or true". On purpose: Base UI ignores `defaultOpen` then, ours throws "use either [open] (controlled) or defaultOpen (uncontrolled), not both".
+   brn-hover-card-open.spec.ts: "ignores defaultOpen when [open]=%s is set". As in Base UI, the controlled `open` wins and `defaultOpen` is ignored (it used to throw).
 7. `pc-66` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; covered)
-   open: same test as pc-65, with `[open]="true"`. On purpose, as pc-65.
+   brn-hover-card-open.spec.ts: the same test with `[open]="true"`; Escape only asks the parent to close.
 8. `pc-67` **is called with the new open state and the change details** (browser; covered)
    brain: "closes on Escape and keeps focus where it was", which checks the reasons `trigger-hover` then `escape-key`. The trigger in the details is not checked there; popover trace conformance-9 checks it in the engine.
 9. `pc-68` **keeps the popup closed when the open change is canceled** (browser; covered)

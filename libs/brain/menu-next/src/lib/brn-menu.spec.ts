@@ -37,6 +37,7 @@ import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 			</div>
 		</div>
 		<button data-testid="after" style="position: fixed; right: 0; bottom: 0">After</button>
+		<p data-testid="page" style="position: fixed; left: 0; bottom: 0">Page</p>
 	`,
 })
 class Host {
@@ -353,7 +354,7 @@ describe('BrnMenu', () => {
 		it('closes on a press outside [menu-638]', async () => {
 			host.modal.set(false);
 			await openWithMouse();
-			await userEvent.click(get('after'));
+			await userEvent.click(get('page'));
 			await settle(fixture);
 			expect(find('menu')).toBeNull();
 			expect(host.reasons).toEqual(['trigger-press', 'outside-press']);

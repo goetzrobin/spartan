@@ -25,7 +25,8 @@ import { brnPopoverFamilyMessage, injectBrnPopoverParent } from './brn-popover-p
 import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import { brnPopoverViewportForSnapshot, brnPopoverViewportPointsBetween } from './brn-popover-viewport-dom';
 import { brnPopoverInstant } from './model/brn-popover-derived';
-import type { BrnPopoverOwnerChange, BrnTriggerId } from './model/brn-popover-model';
+import type { BrnTriggerId } from './model/brn-popover-model';
+import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 import {
 	type BrnPopoverViewportCaptured,
 	type BrnPopoverViewportCommand,

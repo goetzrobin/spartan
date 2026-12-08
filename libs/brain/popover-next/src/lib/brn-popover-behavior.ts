@@ -8,11 +8,11 @@ import type {
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
-	BrnPopoverOwnerChange,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
+import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 
 export type BrnPopoverAnnouncement = Extract<
 	BrnPopoverCommand,
@@ -35,7 +35,7 @@ export interface BrnPopoverBehavior {
 	ownerChanged(change: BrnPopoverOwnerChange): void;
 }
 
-export type { BrnPopoverOwnerChange } from './model/brn-popover-model';
+export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 
 export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	private _source: Partial<BrnPopoverBehavior> = {};
@@ -120,16 +120,9 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	}
 }
 
-export function brnCheckPopoverInputs(
-	handle: SimpleChange | undefined,
-	open: boolean | undefined,
-	defaultOpen: boolean,
-): void {
+export function brnCheckPopoverInputs(handle: SimpleChange | undefined): void {
 	if (handle !== undefined && !handle.firstChange) {
 		throw new Error("BrnPopover: a popover's handle cannot change once it is set.");
-	}
-	if (open !== undefined && defaultOpen) {
-		throw new Error('BrnPopover: use either [open] (controlled) or defaultOpen (uncontrolled), not both.');
 	}
 }
 

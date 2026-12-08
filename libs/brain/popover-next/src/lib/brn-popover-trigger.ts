@@ -70,6 +70,7 @@ export function brnRegisteredId(registration: BrnTriggerRegistration<unknown>): 
 	host: {
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'dialog',
+		'data-brn-click-trigger': '',
 		'[attr.aria-expanded]': '_active()',
 		'[attr.data-pressed]': '_status() === "pressed" ? "" : null',
 		'[attr.aria-controls]': '_active() ? _controls() : null',

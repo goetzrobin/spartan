@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 const EXIT_MS = 300;
 
@@ -70,7 +71,11 @@ const css = `
 	.panel[data-ending-style] { opacity: 0; }
 `;
 
-describe('BrnPopover in shadow roots', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover in shadow roots (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	const hosts: HTMLElement[] = [];
 
 	afterEach(() => {

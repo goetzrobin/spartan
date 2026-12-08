@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BRN_POPOVER_CONTAINER, type BrnPopoverContainer, BrnPopoverImports } from '../index';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 const CONTAINER_ID = 'brn-popover-container';
 
@@ -44,7 +45,11 @@ function query(root: ParentNode, id: string): HTMLElement | null {
 
 const inert = (element: Element) => element.closest('[inert]') !== null;
 
-describe('BrnPopover content outside <body>', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover content outside <body> (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	let box: HTMLElement;
 	let sibling: HTMLElement;
 	let host: HTMLElement | null = null;
@@ -201,7 +206,11 @@ class BoundDescriptionHost {
 	public readonly given = signal<string | null>('first');
 }
 
-describe('BrnPopover content with a bound aria-describedby', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover content with a bound aria-describedby (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('follows the binding over its description, and uses the description when it is null', async () => {
 		const fixture = TestBed.createComponent(BoundDescriptionHost);
 		await settle(fixture);
@@ -235,7 +244,11 @@ class NestedHost {
 	public readonly container = input.required<BrnPopoverContainer>();
 }
 
-describe('BrnPopover nested in another popover', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover nested in another popover (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('puts a nested portal without a container into the container of the portal it sits in', async () => {
 		const box = document.body.appendChild(document.createElement('div'));
 		const fixture = TestBed.createComponent(NestedHost);
@@ -261,7 +274,11 @@ describe('BrnPopover nested in another popover', () => {
 })
 class PlainHost {}
 
-describe('BrnPopover without a container', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover without a container (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('still moves the content to <body> when nothing provides BRN_POPOVER_CONTAINER', async () => {
 		const fixture = TestBed.createComponent(PlainHost);
 		await settle(fixture);
