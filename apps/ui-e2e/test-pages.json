@@ -1542,6 +1542,13 @@
 			"args": ["side", "align"]
 		},
 		{
+			"id": "popover-next--default-open",
+			"route": "/test/popover-next/default-open",
+			"source": "apps/ui-stories/stories/popover-next.stories.ts",
+			"story": "DefaultOpen",
+			"args": ["side", "align"]
+		},
+		{
 			"id": "popover-next--detached-triggers",
 			"route": "/test/popover-next/detached-triggers",
 			"source": "apps/ui-stories/stories/popover-next.stories.ts",

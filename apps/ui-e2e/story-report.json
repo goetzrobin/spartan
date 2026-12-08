@@ -521,6 +521,7 @@
 			"title": "popover-next",
 			"pages": [
 				"popover-next--default",
+				"popover-next--default-open",
 				"popover-next--escape-with-tooltip",
 				"popover-next--wide-centered-near-edge",
 				"popover-next--non-button-trigger",
@@ -819,5 +820,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 84, "pages": 359, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 84, "pages": 360, "skippedStories": 0, "skippedFiles": 0 }
 }

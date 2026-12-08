@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, isPlatformServer } from '@angular/common';
 import {
 	type ComponentRef,
 	Directive,
@@ -7,6 +7,7 @@ import {
 	InjectionToken,
 	type OnDestroy,
 	type OnInit,
+	PLATFORM_ID,
 	TemplateRef,
 	ViewContainerRef,
 	inject,
@@ -24,8 +25,19 @@ export const BRN_POPOVER_CONTAINER = new InjectionToken<BrnPopoverContainer>('Br
 	factory: () => null,
 });
 
+const BRN_PORTAL_INPUT_KEYS = ['container', 'handle', 'context'] as const;
+
+function brnMisplacedPortalInput(root: Element | undefined): string | null {
+	if (root === undefined) return null;
+	const key = BRN_PORTAL_INPUT_KEYS.find((name) => root.hasAttribute(name));
+	if (key === undefined) return null;
+	const value = root.getAttribute(key) ?? '';
+	return `BrnPopover: ${key}="${value}" landed on the content, not on *brnPopoverPortal. Write *brnPopoverPortal="let ctx; ${key}: '${value}'".`;
+}
+
 type BrnPortalMount<TContext> =
 	| { readonly kind: 'unmounted' }
+	| { readonly kind: 'server' }
 	| { readonly kind: 'mounting'; readonly container: HTMLElement | ShadowRoot }
 	| {
 			readonly kind: 'placed';
@@ -41,7 +53,8 @@ type BrnPortalMount<TContext> =
 
 function brnMountContainer<TContext>(mount: BrnPortalMount<TContext>): HTMLElement | ShadowRoot | null {
 	switch (mount.kind) {
-		case 'unmounted': {
+		case 'unmounted':
+		case 'server': {
 			return null;
 		}
 		case 'mounting':
@@ -55,6 +68,7 @@ function brnMountContainer<TContext>(mount: BrnPortalMount<TContext>): HTMLEleme
 function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
 	switch (mount.kind) {
 		case 'unmounted':
+		case 'server':
 		case 'mounting': {
 			return;
 		}
@@ -86,7 +100,12 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _document = inject(DOCUMENT);
 	private readonly _popover = injectBrnPopoverParent('*brnPopoverPortal');
-	private _mount: BrnPortalMount<BrnPopoverPortalContext<TContext, TPayload>> = { kind: 'unmounted' };
+	private readonly _idle: BrnPortalMount<BrnPopoverPortalContext<TContext, TPayload>> = isPlatformServer(
+		inject(PLATFORM_ID),
+	)
+		? { kind: 'server' }
+		: { kind: 'unmounted' };
+	private _mount = this._idle;
 	private _unregister: (() => void) | null = null;
 
 	static ngTemplateContextGuard<TContext extends object, TPayload>(
@@ -133,7 +152,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 
 	unmount(): void {
 		const mount = this._mount;
-		this._mount = { kind: 'unmounted' };
+		this._mount = this._idle;
 		brnDestroyMount(mount);
 	}
 
@@ -142,9 +161,15 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	}
 
 	private _place(view: EmbeddedViewRef<BrnPopoverPortalContext<TContext, TPayload>>, parent: Node): void {
-		if (isDevMode() && view.rootNodes.filter((node) => node instanceof Element).length > 1) {
+		const roots = view.rootNodes.filter((node): node is Element => node instanceof Element);
+		if (isDevMode() && roots.length > 1) {
 			this.unmount();
 			throw new Error('BrnPopover: the *brnPopoverPortal template must have one top-level element, the content.');
+		}
+		const misplaced = isDevMode() ? brnMisplacedPortalInput(roots[0]) : null;
+		if (misplaced !== null) {
+			this.unmount();
+			throw new Error(misplaced);
 		}
 		for (const node of view.rootNodes) {
 			if (node instanceof Node) parent.appendChild(node);
@@ -159,7 +184,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		try {
 			return this._viewContainer.createEmbeddedView(this._template, { $implicit: context });
 		} catch (error) {
-			this._mount = { kind: 'unmounted' };
+			this._mount = this._idle;
 			positioner?.destroy();
 			throw error;
 		}
