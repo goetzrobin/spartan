@@ -74,10 +74,10 @@
 			"helm": 281
 		},
 		"classesOnlyInShadcn": {
-			"helm": 403
+			"helm": 398
 		},
 		"partsMissingInHelm": {
-			"helm": 57
+			"helm": 56
 		}
 	},
 	"dependencies": {
@@ -106,7 +106,8 @@
 			"navigation-menu-next": 2,
 			"popover-next": 30,
 			"tooltip-next": 2,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-no-closure-state": {
 			"alert-dialog-next": 0,
@@ -118,7 +119,8 @@
 			"navigation-menu-next": 0,
 			"popover-next": 5,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-no-module-state": {
 			"alert-dialog-next": 0,
@@ -130,7 +132,8 @@
 			"navigation-menu-next": 0,
 			"popover-next": 2,
 			"tooltip-next": 2,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-no-raw-timers": {
 			"alert-dialog-next": 0,
@@ -142,7 +145,8 @@
 			"navigation-menu-next": 2,
 			"popover-next": 5,
 			"tooltip-next": 2,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-no-output-veto": {
 			"alert-dialog-next": 0,
@@ -154,7 +158,8 @@
 			"navigation-menu-next": 1,
 			"popover-next": 0,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-true-events": {
 			"alert-dialog-next": 0,
@@ -166,7 +171,8 @@
 			"navigation-menu-next": 4,
 			"popover-next": 0,
 			"tooltip-next": 1,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-pure-model": {
 			"alert-dialog-next": 0,
@@ -178,7 +184,8 @@
 			"navigation-menu-next": 0,
 			"popover-next": 0,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-no-default-case": {
 			"alert-dialog-next": 0,
@@ -190,7 +197,8 @@
 			"navigation-menu-next": 0,
 			"popover-next": 0,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-explicit-state-types": {
 			"alert-dialog-next": 0,
@@ -202,7 +210,8 @@
 			"navigation-menu-next": 0,
 			"popover-next": 0,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@typescript-eslint/switch-exhaustiveness-check": {
 			"alert-dialog-next": 0,
@@ -214,7 +223,8 @@
 			"navigation-menu-next": 0,
 			"popover-next": 0,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"componentsWithoutModel": {
 			"alert-dialog-next": 1,
@@ -226,7 +236,8 @@
 			"navigation-menu-next": 0,
 			"popover-next": 0,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-shared-vocabulary": {
 			"alert-dialog-next": 0,
@@ -238,7 +249,8 @@
 			"navigation-menu-next": 1,
 			"popover-next": 0,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-no-effect": {
 			"alert-dialog-next": 0,
@@ -250,7 +262,8 @@
 			"navigation-menu-next": 0,
 			"popover-next": 1,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-no-linked-signal": {
 			"alert-dialog-next": 0,
@@ -262,7 +275,8 @@
 			"navigation-menu-next": 0,
 			"popover-next": 0,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-no-signal-fields": {
 			"alert-dialog-next": 0,
@@ -274,7 +288,8 @@
 			"navigation-menu-next": 4,
 			"popover-next": 18,
 			"tooltip-next": 3,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		},
 		"@nx/workspace-overlay-branded-units": {
 			"alert-dialog-next": 0,
@@ -286,7 +301,8 @@
 			"navigation-menu-next": 0,
 			"popover-next": 4,
 			"tooltip-next": 0,
-			"resizable-next": 0
+			"resizable-next": 0,
+			"progress-next": 0
 		}
 	}
 }

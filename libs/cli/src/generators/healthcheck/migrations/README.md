@@ -40,3 +40,8 @@ check reads them.
 rows are pointed at by a 1.x test (`keyboard-step`, `enter-collapses-primary`,
 `layout-numbers-rounded`); the others record changes that no 1.x test covers. No health check reads
 it yet.
+
+`progress-1x.json` is like `resizable-1x.json`: it lists every intended change from 1.x to progress-next.
+Four rows are pointed at by a 1.x test (`out-of-range-clamps`, `negative-max`, `indeterminate-valuetext`,
+`indeterminate-indicator-width`); the others record changes that no 1.x test covers, and what stays the
+same. No health check reads it yet.

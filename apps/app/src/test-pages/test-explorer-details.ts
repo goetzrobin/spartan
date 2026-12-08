@@ -769,6 +769,63 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'sideOffset', value: '4' },
 		],
 	},
+	'progress-next/complete': {
+		description: null,
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'The indicator fills the whole track.',
+		},
+		args: [],
+	},
+	'progress-next/custom-range': {
+		description: 'A custom range, a number format and a value above the range.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect:
+				'The first bar is half full and reads "$30.00". The second has a value above its range: it is full, complete, and reads "$40.00".',
+		},
+		args: [],
+	},
+	'progress-next/indeterminate': {
+		description: 'No value: the indicator spans the track and animates.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'The indicator spans the whole track and slides. No value is reported.',
+		},
+		args: [],
+	},
+	'progress-next/loading-not-started': {
+		description: 'A value at the start of the range: progressing, with an empty indicator.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'An empty track. The progress bar is named by the heading and reports 0 of 100.',
+		},
+		args: [],
+	},
+	'progress-next/loading-started': {
+		description: null,
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'The indicator fills 30% of the track.',
+		},
+		args: [],
+	},
+	'progress-next/meter': {
+		description: 'A meter: a value within a known range, such as storage used.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'A labelled meter that reads "24%" with the track filled to 24%.',
+		},
+		args: [],
+	},
+	'progress-next/with-label-and-value': {
+		description: 'The label part names the progress bar; the value part shows the formatted value.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'A label on the left, "56%" on the right, and the track below them filled to 56%.',
+		},
+		args: [],
+	},
 	'progress/complete': { description: null, notes: null, args: [{ key: 'value', value: '100' }] },
 	'progress/indeterminate': { description: null, notes: null, args: [{ key: 'value', value: 'null' }] },
 	'progress/loading-not-started': { description: null, notes: null, args: [{ key: 'value', value: '0' }] },

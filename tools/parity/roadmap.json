@@ -198,9 +198,9 @@
 	},
 	{
 		"primitive": "Progress",
-		"state": "existing tests only",
-		"inventory": "progress",
-		"notes": "Base UI and ng-primitives meter are scored here; spartan has none."
+		"state": "rewritten (progress-next), unmerged",
+		"inventory": "progress-next",
+		"notes": "Rewritten as progress-next on the explicit-state model, with the meter as parts of the same library; the 1.x progress is untouched. Four ng-primitives tests are recorded differences (Base UI wins)."
 	},
 	{
 		"primitive": "Field",
