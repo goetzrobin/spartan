@@ -24,22 +24,19 @@ import {
 	brnAssertUniqueIds,
 	type BrnLayoutStorage,
 	brnLayoutStorageOf,
-	brnListenToPointer,
 	brnMeasure,
 	brnMeasuresOf,
 	brnObserveSize,
 	brnOffsetsOf,
-	brnPointerPrecisionOf,
-	brnRegionAt,
 	brnSeparationAround,
 } from './brn-resizable-dom';
+import { brnListenToGroupPointer } from './brn-resizable-group-pointer';
 import { BrnResizableHandle } from './brn-resizable-handle';
 import { BrnResizablePanel } from './brn-resizable-panel';
 import { brnRunResizableCommand } from './brn-resizable-runner';
 import { brnWarnGroupStyle } from './brn-resizable-style-warning';
 import {
 	BRN_RESIZABLE_GROUP,
-	brnConsumed,
 	type BrnResizableGroupRef,
 	type BrnResizableHandleRef,
 	type BrnResizablePanelRef,
@@ -47,11 +44,7 @@ import {
 } from './brn-resizable-token';
 import { type BrnCursorMember, brnTreeCursor } from './model/brn-resizable-cursor';
 import { brnCurrentLayout, brnCursorMemberOf, brnPanelsOf } from './model/brn-resizable-derived';
-import {
-	BRN_RESIZE_TARGET_MINIMUM_SIZE,
-	brnHitTargetSize,
-	type BrnResizeTargetMinimumSize,
-} from './model/brn-resizable-hit-regions';
+import { BRN_RESIZE_TARGET_MINIMUM_SIZE, type BrnResizeTargetMinimumSize } from './model/brn-resizable-hit-regions';
 import type { BrnLayout } from './model/brn-resizable-layout';
 import {
 	BRN_RESIZABLE_KEYBOARD_STEP,
@@ -177,25 +170,16 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 
 	constructor() {
 		afterNextRender(() => {
-			brnListenToPointer(this._document, untracked(() => this.pointerRoot())._element, this._destroyRef, {
-				pressed: (event) => {
-					this._pressed(event);
-				},
-				moved: (event) => {
-					this._moved(event);
-				},
-				released: (event) => {
-					this._released(event);
-				},
-				cancelled: (event) => {
-					this._cancelled(event);
-				},
-				captureLost: (event) => {
-					this._captureLost(event);
-				},
-				left: () => {
-					this._left();
-				},
+			brnListenToGroupPointer({
+				document: this._document,
+				element: this._element,
+				pointerHost: untracked(() => this.pointerRoot())._element,
+				destroyRef: this._destroyRef,
+				send: this._program.send,
+				orientation: this._orientation,
+				panels: () => brnPanelsOf(this.state()),
+				handles: this._handles,
+				minimumSize: this.resizeTargetMinimumSize,
 			});
 			brnObserveSize(this._element, this._destroyRef, () => {
 				const panels = brnPanelsOf(untracked(() => this.state()));
@@ -206,7 +190,11 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 				});
 			});
 			if (typeof ngDevMode === 'undefined' || ngDevMode) {
-				brnWarnGroupStyle(this._document, this._element, untracked(() => this._orientation()));
+				brnWarnGroupStyle(
+					this._document,
+					this._element,
+					untracked(() => this._orientation()),
+				);
 			}
 		});
 	}
@@ -245,56 +233,6 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 
 	public separationOf(handle: Handle): BrnSeparation<Panel, Handle> | null {
 		return brnSeparationAround(brnPanelsOf(this.state()), handle);
-	}
-
-	private _moved(event: PointerEvent): void {
-		this._program.send({
-			type: 'pointer-moved',
-			pointerId: event.pointerId,
-			position: this._position(event),
-			region: this._regionAt(event),
-		});
-	}
-
-	private _pressed(event: PointerEvent): void {
-		const outcome = this._program.send({
-			type: 'pointer-pressed',
-			pointerId: event.pointerId,
-			button: event.button,
-			position: this._position(event),
-			region: this._regionAt(event),
-		});
-		if (brnConsumed(outcome)) event.preventDefault();
-	}
-
-	private _released(event: PointerEvent): void {
-		const outcome = this._program.send({
-			type: 'pointer-released',
-			pointerId: event.pointerId,
-			region: this._regionAt(event),
-		});
-		if (brnConsumed(outcome)) event.preventDefault();
-	}
-
-	private _cancelled(event: PointerEvent): void {
-		this._program.send({ type: 'pointer-cancelled', pointerId: event.pointerId });
-	}
-
-	private _captureLost(event: PointerEvent): void {
-		this._program.send({ type: 'pointer-capture-lost', pointerId: event.pointerId });
-	}
-
-	private _left(): void {
-		this._program.send({ type: 'pointer-left' });
-	}
-
-	private _regionAt(event: PointerEvent): BrnSeparation<Panel, Handle> | null {
-		const minimum = brnHitTargetSize(this.resizeTargetMinimumSize(), brnPointerPrecisionOf(this._document.defaultView));
-		return brnRegionAt(this._element, brnPanelsOf(this.state()), this._handles(), this._orientation(), minimum, event);
-	}
-
-	private _position(event: PointerEvent): BrnPx {
-		return brnPx(this._orientation() === 'vertical' ? event.clientY : event.clientX);
 	}
 
 	private _measure(): BrnPx {
