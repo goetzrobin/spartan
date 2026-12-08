@@ -23,6 +23,7 @@ import { type Observable, Subject } from 'rxjs';
 import { BrnDialog, BrnDialogContent, BrnDialogPortal } from './brn-dialog';
 import { type BrnDialogRole, brnDialogConfigOf } from './brn-dialog-config';
 import { BRN_DIALOG_CONTEXT, type BrnDialogContext, BrnDialogRef } from './brn-dialog-ref';
+import { brnDialogTemplateInjector } from './brn-dialog-template-injector';
 
 export interface BrnDialogServiceOptions<Context = unknown> {
 	context?: Context;
@@ -66,7 +67,11 @@ export class BrnDialogOutlet {
 			parent: inject(Injector),
 		});
 		if (data.content instanceof TemplateRef) {
-			container.createEmbeddedView(data.content, { $implicit: data.context }, { injector });
+			container.createEmbeddedView(
+				data.content,
+				{ $implicit: data.context },
+				{ injector: brnDialogTemplateInjector(injector) },
+			);
 		} else {
 			container.createComponent(data.content, { injector });
 		}

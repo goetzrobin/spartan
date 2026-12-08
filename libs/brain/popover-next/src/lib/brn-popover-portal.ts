@@ -11,11 +11,12 @@ import {
 	isDevMode,
 } from '@angular/core';
 import type { BrnPopoverContainer, BrnPopoverPortalContext } from './brn-popover-api';
+import { provideBrnFormIsolation } from './brn-popover-forms';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverParent } from './brn-popover-parent';
 import type { BrnPopoverPortalRef } from './brn-popover-registry';
 
-@Directive({ selector: '[brnPopoverPortal]' })
+@Directive({ selector: '[brnPopoverPortal]', providers: [provideBrnFormIsolation()] })
 export class BrnPopoverPortal<TContext extends object = object, TPayload = unknown>
 	implements OnInit, OnDestroy, BrnPopoverPortalRef
 {

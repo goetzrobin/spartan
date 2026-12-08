@@ -14,7 +14,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
-import { BrnPopoverIds, type BrnTriggerId } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverIds, type BrnTriggerId, provideBrnFormIsolation } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, type BrnNavigationMenuItemRef, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
 
@@ -58,7 +58,10 @@ export function injectBrnNavigationMenuPanel(): BrnNavigationMenuItemRef | null 
 	return inject(BRN_NAVIGATION_MENU_PANEL, { optional: true });
 }
 
-@Directive({ selector: 'ng-template[brnNavigationMenuContent]', providers: [provideBrnNavigationMenuPanel()] })
+@Directive({
+	selector: 'ng-template[brnNavigationMenuContent]',
+	providers: [provideBrnNavigationMenuPanel(), provideBrnFormIsolation()],
+})
 export class BrnNavigationMenuContent implements OnChanges, OnDestroy {
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 
