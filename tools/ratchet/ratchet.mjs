@@ -8,7 +8,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compare, countLint, lower, missing } from './lib/compare.mjs';
 import { countDependencies, formatDependencyReport, PUBLISHED } from './lib/dependencies.mjs';
-import { countExplicitState, formatExplicitStateReport, startAtZero } from './lib/explicit-state.mjs';
+import {
+	componentOf,
+	countExplicitState,
+	formatExplicitStateReport,
+	startAtZero,
+	STATELESS_FILE,
+} from './lib/explicit-state.mjs';
 import { compareParts, extractApply, extractMarkedClasses, formatReport, mergeParts, STYLE } from './lib/parity.mjs';
 import { aggregateStructure, countStructure, isLibrarySource } from './lib/structure.mjs';
 import { countCompilerErrors, errorLines } from './lib/types.mjs';
@@ -85,7 +91,11 @@ async function explicitStateCounts() {
 		process.exit(2);
 	}
 	const files = results.map((result) => path.relative(ROOT, result.filePath));
-	const counts = countExplicitState(findings, files, EXPLICIT_STATE_RULES);
+	const components = [...new Set(files.map(componentOf).filter((component) => component !== undefined))];
+	const stateless = components.filter((component) =>
+		existsSync(path.join(ROOT, 'libs/brain', component, STATELESS_FILE)),
+	);
+	const counts = countExplicitState(findings, files, EXPLICIT_STATE_RULES, stateless);
 	explicitStateResult = { counts, findings };
 	return counts;
 }

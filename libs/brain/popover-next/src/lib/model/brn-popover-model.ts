@@ -115,7 +115,7 @@ export type BrnFocusLeaveElsewhere = 'ends-hover' | 'dismisses';
 
 export type BrnTriggerPress = 'toggles' | 'closes' | 'ignored';
 
-export type BrnOwnerRemoved = 'keep' | 'close';
+export type BrnOwnerRemoved = 'keep' | 'close' | 'follow-origin';
 
 export type BrnPopoverOpenedBy = 'hover' | 'press' | 'program';
 
@@ -196,6 +196,7 @@ export type BrnPopoverEvent =
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
 	| { type: 'trigger-disabled'; trigger: BrnTriggerId }
 	| { type: 'owner-gone'; trigger: BrnTriggerId }
+	| { type: 'origin-removed' }
 	| { type: 'trigger-renamed'; from: BrnTriggerId; to: BrnTriggerId }
 	| { type: 'trigger-recycled'; trigger: BrnTriggerId; kept: boolean }
 	| { type: 'payload-changed'; trigger: BrnTriggerId }
@@ -277,6 +278,7 @@ export type BrnPopoverCommand =
 	| { type: 'stop-positioning' }
 	| { type: 'enter-tree' }
 	| { type: 'leave-tree' }
+	| { type: 'follow-origin' }
 	| { type: 'emit-change-complete'; open: boolean }
 	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }

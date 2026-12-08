@@ -14,6 +14,7 @@ import {
 	size,
 } from '@floating-ui/dom';
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
+import { type BrnFloatMethod, brnAdaptiveOrigin, brnPlaceFloating } from './brn-float-place';
 import type {
 	BrnAlign,
 	BrnAlignCollision,
@@ -23,6 +24,8 @@ import type {
 	BrnSide,
 	BrnSideCollision,
 } from './brn-placement';
+
+export type { BrnFloatMethod, BrnFloatSides } from './brn-float-place';
 
 export interface BrnFloatOptions {
 	readonly side: BrnSide;
@@ -177,44 +180,6 @@ function shiftsFirst(options: BrnFloatOptions): boolean {
 	return options.sideCollision === 'shift' || options.alignCollision === 'shift' || options.align === 'center';
 }
 
-export type BrnFloatMethod = 'transform' | 'adaptive-origin';
-
-export interface BrnFloatSides {
-	readonly x: 'left' | 'right';
-	readonly y: 'top' | 'bottom';
-}
-
-const DEFAULT_SIDES: BrnFloatSides = { x: 'left', y: 'top' };
-const NO_TRANSITION = '0s';
-const WILL_CHANGE_RATIO = 1.5;
-
-function viewportSize(window: Window): { readonly width: number; readonly height: number } {
-	const visual = window.visualViewport;
-	if (visual !== null) return { width: visual.width, height: visual.height };
-	const root = window.document.documentElement;
-	return { width: root.clientWidth, height: root.clientHeight };
-}
-
-function adaptiveOrigin(): Middleware {
-	return {
-		name: 'adaptiveOrigin',
-		fn(state) {
-			const floating = state.elements.floating;
-			const window = floating.ownerDocument.defaultView;
-			const duration = window === null ? '' : window.getComputedStyle(floating).transitionDuration;
-			if (window === null || duration === NO_TRANSITION || duration === '') return { data: DEFAULT_SIDES };
-			const viewport = viewportSize(window);
-			const { side } = brnPlacementOf(state.placement);
-			const sides: BrnFloatSides = { x: side === 'left' ? 'right' : 'left', y: side === 'top' ? 'bottom' : 'top' };
-			return {
-				x: side === 'left' ? viewport.width - (state.x + state.rects.floating.width) : state.x,
-				y: side === 'top' ? viewport.height - (state.y + state.rects.floating.height) : state.y,
-				data: sides,
-			};
-		},
-	};
-}
-
 export function brnFloatMiddleware(
 	options: BrnFloatOptions,
 	arrowElement: HTMLElement | null = null,
@@ -265,7 +230,7 @@ export function brnFloatMiddleware(
 		})),
 		transformOrigin(options, arrowElement),
 		hide({ padding }),
-		...(method === 'adaptive-origin' ? [adaptiveOrigin()] : []),
+		...(method === 'adaptive-origin' ? [brnAdaptiveOrigin((placement) => brnPlacementOf(placement).side)] : []),
 	];
 }
 
@@ -275,10 +240,6 @@ function isRtl(element: Element): boolean {
 
 export function brnFloatPlatform(anchor: Element): Platform {
 	return { ...platform, isRTL: (element) => isRtl(element) || isRtl(anchor) };
-}
-
-function round(value: number, ratio: number): string {
-	return `${Math.round(value * ratio) / ratio}px`;
 }
 
 function applyArrow(arrowElement: HTMLElement, result: ComputePositionReturn, placement: BrnPlacement): void {
@@ -295,50 +256,6 @@ function commitPositionWhileHidden(floating: HTMLElement): void {
 	void floating.offsetWidth;
 }
 
-function placeByTransform(floating: HTMLElement, result: ComputePositionReturn): void {
-	const ratio = floating.ownerDocument.defaultView?.devicePixelRatio || 1;
-	const style = floating.style;
-	style.position = result.strategy;
-	style.left = '0px';
-	style.top = '0px';
-	style.right = '';
-	style.bottom = '';
-	style.transform = `translate(${round(result.x, ratio)}, ${round(result.y, ratio)})`;
-	style.willChange = ratio >= WILL_CHANGE_RATIO ? 'transform' : '';
-}
-
-function adaptiveSides(result: ComputePositionReturn): BrnFloatSides {
-	const data: unknown = result.middlewareData['adaptiveOrigin'];
-	return typeof data === 'object' && data !== null && 'x' in data && 'y' in data
-		? (data as BrnFloatSides)
-		: DEFAULT_SIDES;
-}
-
-function placeByOrigin(floating: HTMLElement, result: ComputePositionReturn): void {
-	const sides = adaptiveSides(result);
-	const style = floating.style;
-	style.position = result.strategy;
-	style.transform = '';
-	style.willChange = '';
-	style.left = sides.x === 'left' ? `${result.x}px` : '';
-	style.right = sides.x === 'right' ? `${result.x}px` : '';
-	style.top = sides.y === 'top' ? `${result.y}px` : '';
-	style.bottom = sides.y === 'bottom' ? `${result.y}px` : '';
-}
-
-function place(floating: HTMLElement, result: ComputePositionReturn, method: BrnFloatMethod): void {
-	switch (method) {
-		case 'transform': {
-			placeByTransform(floating, result);
-			return;
-		}
-		case 'adaptive-origin': {
-			placeByOrigin(floating, result);
-			return;
-		}
-	}
-}
-
 export function brnApplyFloat(
 	floating: HTMLElement,
 	result: ComputePositionReturn,
@@ -347,7 +264,7 @@ export function brnApplyFloat(
 	method: BrnFloatMethod = 'transform',
 ): BrnPlacement {
 	const placement = brnPlacementOf(result.placement);
-	place(floating, result, method);
+	brnPlaceFloating(floating, result, method);
 	for (const element of popup === null ? [floating] : [floating, popup]) {
 		element.dataset['side'] = placement.side;
 		element.dataset['align'] = placement.align;

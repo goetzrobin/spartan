@@ -47,7 +47,7 @@ export class HlmMenubarContent {
 	constructor() {
 		classes(
 			() =>
-				'spartan-menubar-content block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden',
+				'spartan-menubar-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden',
 		);
 	}
 }
@@ -67,7 +67,7 @@ export class HlmMenubarSubContent {
 	constructor() {
 		classes(
 			() =>
-				'spartan-menubar-sub-content block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
+				'spartan-menubar-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
 		);
 	}
 }

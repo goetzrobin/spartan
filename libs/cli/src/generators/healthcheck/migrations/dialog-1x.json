@@ -65,6 +65,15 @@
 			"by": "agent",
 			"note": "Angular resolves a template's content through the place the TemplateRef is declared, and no injector the service can pass closes that path without breaking forms inside the content. The isolation is explicit, as ng-primitives does it: brnIsolateForm provides a null ControlContainer at the root of the content. A <form> or [formGroup] inside it still works.",
 			"step": "Only for a TemplateRef passed to BrnDialogService.open (or HlmDialogService.open) that is declared inside a <form>. If its fields should not join that form, import BrnIsolateForm from @spartan-ng/brain/popover-next and wrap the template content in <ng-container brnIsolateForm>, or pass a component instead of a template. If they should join it, leave it as it is."
+		},
+		{
+			"id": "nested-backdrop",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "every open modal dialog dims the page with its own backdrop, so nested dialogs dim it twice",
+			"to": "only the outermost dialog's backdrop is styled; a nested dialog keeps an unstyled backdrop that catches presses",
+			"by": "notice",
+			"note": "As in Base UI, where Dialog.Backdrop renders only for the root dialog unless forceRender is set. Pass { forceRender: true } to provideBrnDialogBackdrop (or provideBrnAlertDialogBackdrop) to style every level."
 		}
 	]
 }

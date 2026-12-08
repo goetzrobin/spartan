@@ -1,12 +1,14 @@
 import { Directive, type Provider, inject, input } from '@angular/core';
 import {
+	BRN_DIALOG_BACKDROP_DEFAULTS,
+	type BrnDialogBackdropOptions,
 	BrnDialogNesting,
 	BrnDialogNestingHooks,
 	BrnDialogViewport,
 	provideBrnDialogPopover,
+	provideBrnNestedBackdrop,
 } from '@spartan-ng/brain/dialog-next';
 import {
-	BRN_POPOVER_SURFACE,
 	type BrnInitialFocus,
 	BrnPopover,
 	BrnPopoverClose,
@@ -19,8 +21,11 @@ import {
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 
-export function provideBrnAlertDialogBackdrop(backdropClass: string): Provider {
-	return { provide: BRN_POPOVER_SURFACE, useValue: { backdropClass } };
+export function provideBrnAlertDialogBackdrop(
+	backdropClass: string,
+	options: BrnDialogBackdropOptions = BRN_DIALOG_BACKDROP_DEFAULTS,
+): Provider {
+	return provideBrnNestedBackdrop(backdropClass, options);
 }
 
 const family = provideBrnPopoverFamily('brnAlertDialog');

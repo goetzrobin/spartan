@@ -44,7 +44,7 @@ export class HlmContextMenuContent {
 	constructor() {
 		classes(
 			() =>
-				'spartan-context-menu-content block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
+				'spartan-context-menu-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
 		);
 	}
 }
@@ -64,7 +64,7 @@ export class HlmContextMenuSubContent {
 	constructor() {
 		classes(
 			() =>
-				'spartan-context-menu-sub-content block origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
+				'spartan-context-menu-sub-content z-50 block origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
 		);
 	}
 }

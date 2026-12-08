@@ -41,7 +41,7 @@ function openFromClosed(
 	const opened = openState(owner, true, context, patience, state.closes);
 	return {
 		state: opened,
-		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view'),
+		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view', context),
 		...brnAsked(request),
 	};
 }
@@ -239,6 +239,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'focus-guard':
 		case 'scroll':
 		case 'owner-gone':
+		case 'origin-removed':
 		case 'portal-registered':
 		case 'trigger-mounted':
 		case 'trigger-id-input':

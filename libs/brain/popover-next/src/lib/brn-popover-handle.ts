@@ -30,13 +30,18 @@ export interface BrnHandleRegistration {
 	readonly unregister: () => void;
 }
 
+interface BrnLoosePayloads<Payload> {
+	readonly removed: { readonly id: BrnTriggerId; readonly payload: Payload | undefined } | null;
+	readonly program: { readonly target: BrnHandleTarget; readonly payload: Payload } | null;
+}
+
 export class BrnPopoverHandle<Payload = unknown> {
 	private readonly _triggers = signal<ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>>(new Map());
 	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
 	private readonly _renames = new Map<BrnHandleTrigger<Payload>, BrnTriggerId>();
 	private _beforeRenames: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>> | null = null;
 	private _removals = 0;
-	private readonly _orphan = signal<{ id: BrnTriggerId; payload: Payload | undefined } | null>(null);
+	private readonly _loose = signal<BrnLoosePayloads<Payload>>({ removed: null, program: null });
 
 	public readonly triggers = this._triggers.asReadonly();
 	public readonly target = computed(() => this._attached().at(-1) ?? null);
@@ -48,19 +53,32 @@ export class BrnPopoverHandle<Payload = unknown> {
 	public readonly triggerId: Signal<string | null> = this._active;
 	public readonly payload = computed(() => {
 		const target = this.target();
-		const active = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
-		if (active === null) return null;
+		if (target === null) return null;
+		const active = brnPopoverAnchorTrigger(target.api.state());
+		const { removed, program } = this._loose();
+		if (active === null) return program?.target === target ? program.payload : null;
 		const entry = this._triggers().get(active);
-		const orphan = this._orphan();
-		return (entry === undefined && orphan?.id === active ? orphan.payload : entry?.payload()) ?? null;
+		return (entry === undefined && removed?.id === active ? removed.payload : entry?.payload()) ?? null;
 	});
 
-	public open(triggerId: string): void {
+	public open(triggerId: string | null): void {
 		const target = this._targetFor('open');
 		if (target === null) return;
+		if (triggerId === null) {
+			this._loose.update((loose) => ({ ...loose, program: null }));
+			target.send({ type: 'program-open', trigger: null });
+			return;
+		}
 		const trigger = toBrnTriggerId(triggerId);
 		if (!this._triggers().has(trigger)) throw new Error(`BrnPopover: no trigger uses the id "${triggerId}".`);
 		target.send({ type: 'program-open', trigger });
+	}
+
+	public openWithPayload(payload: Payload): void {
+		const target = this._targetFor('openWithPayload');
+		if (target === null) return;
+		this._loose.update((loose) => ({ ...loose, program: { target, payload } }));
+		target.send({ type: 'program-open', trigger: null });
 	}
 
 	public close(): void {
@@ -139,7 +157,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 		if (this._triggers().get(id) !== trigger) return;
 		this._startBatch();
 		this._removals++;
-		this._orphan.set({ id, payload: trigger.payload() });
+		this._loose.update((loose) => ({ ...loose, removed: { id, payload: trigger.payload() } }));
 		this._triggers.update((triggers) => {
 			const next = new Map(triggers);
 			next.delete(id);

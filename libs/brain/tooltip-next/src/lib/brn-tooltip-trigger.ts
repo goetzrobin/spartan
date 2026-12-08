@@ -26,6 +26,7 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { brnTooltipOf } from './brn-tooltip';
+import { brnRunTooltipTriggerCommand, type BrnTooltipTriggerCommandHost } from './brn-tooltip-trigger-commands';
 import { brnTooltipTriggerAt, type BrnTooltipTriggerRef, brnTrackTooltipTrigger } from './brn-tooltip-trigger-registry';
 import { BrnTooltipFocusOrigin, injectBrnTooltipConfig } from './brn-tooltip.token';
 import {
@@ -35,8 +36,6 @@ import {
 	brnTooltipTriggerText,
 } from './model/brn-tooltip-trigger-derived';
 import {
-	type BrnTooltipShowVia,
-	type BrnTooltipTriggerCommand,
 	type BrnTooltipTriggerContext,
 	type BrnTooltipTriggerEvent,
 	brnTooltipTriggerIdle,
@@ -241,75 +240,21 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	private _send(event: BrnTooltipTriggerEvent<EventTarget, PointerEvent>): void {
 		const step = nextBrnTooltipTriggerState(this._state(), event, this._context());
 		this._cell.update((cell) => ({ ...cell, model: step.state }));
-		const results = step.commands.map((command) => this._run(command));
+		const results = step.commands.map((command) => brnRunTooltipTriggerCommand(command, this._commandHost()));
 		for (const result of results) if (result !== null) this._send(result);
 	}
 
-	private _run(
-		command: BrnTooltipTriggerCommand<EventTarget, PointerEvent>,
-	): BrnTooltipTriggerEvent<EventTarget, PointerEvent> | null {
-		const trigger = this._registered();
-		const tooltip = this._tooltip();
-		switch (command.type) {
-			case 'show': {
-				this._show(command.via);
-				return null;
-			}
-			case 'read-text': {
-				return { type: 'text-read', text: this._element.textContent, via: command.via };
-			}
-			case 'measure-overflow': {
-				const element = this._element;
-				const overflowing = element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
-				return { type: 'overflow-measured', overflowing, via: command.via };
-			}
-			case 'cancel-pending': {
-				if (trigger !== null) tooltip?.cancelPending(trigger);
-				return null;
-			}
-			case 'withdraw-hover': {
-				if (trigger !== null) this._popover()?.hover.triggerLeftNow(trigger, 'none');
-				return null;
-			}
-			case 'leave': {
-				if (trigger !== null) tooltip?.leaveTrigger(trigger, this._element, command.pointer);
-				return null;
-			}
-			case 'end-focus': {
-				if (trigger !== null) this._popover()?.hover.triggerBlurred(trigger, 'none', command.to);
-				return null;
-			}
-			case 'aim': {
-				tooltip?.pointerAt(this._element, command.pointer);
-				return null;
-			}
-			case 'hover-move': {
-				if (trigger === null) return null;
-				tooltip?.pointerAt(this._element, command.pointer);
-				this._popover()?.hover.triggerMoved(trigger, this.delay() ?? this._config.delay);
-				return null;
-			}
-		}
-	}
-
-	private _show(via: BrnTooltipShowVia): void {
-		const trigger = this._registered();
-		const tooltip = this._tooltip();
-		if (trigger === null) return;
-		switch (via) {
-			case 'hover': {
-				tooltip?.enter(trigger, this.delay() ?? this._config.delay, 'hover');
-				return;
-			}
-			case 'focus': {
-				tooltip?.enter(trigger, 0, 'focus');
-				return;
-			}
-			case 'program': {
+	private _commandHost(): BrnTooltipTriggerCommandHost {
+		return {
+			element: this._element,
+			trigger: this._registered(),
+			tooltip: this._tooltip(),
+			popover: this._popover(),
+			delay: () => this.delay() ?? this._config.delay,
+			open: (trigger) => {
 				this._owner()?.open(trigger);
-				return;
-			}
-		}
+			},
+		};
 	}
 
 	private _innermost(target: EventTarget | null): BrnTooltipTriggerRef | null {

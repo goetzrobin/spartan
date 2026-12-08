@@ -1,3 +1,4 @@
+import { requestClose, requestDismissOr, type BrnCloseStay } from './brn-popover-close-request';
 import type {
 	BrnFocusScope,
 	BrnOutsidePressed,
@@ -19,11 +20,8 @@ import {
 	pinCommands,
 	pinned,
 	programOwner,
-	requestClose,
-	requestDismissOr,
 	unchanged,
 	type BrnCloseFocus,
-	type BrnCloseStay,
 } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -57,6 +55,21 @@ export function brnOwnerGone(state: OpenState, trigger: BrnTriggerId, context: B
 	if (anchorTrigger(state.owner) !== trigger) return unchanged(state);
 	const orphan = { ...state, owner: programOwner(null, null, trigger) };
 	return requestClose(orphan, 'none', null, context);
+}
+
+export function brnOriginRemoved(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
+	switch (context.ownerRemoved) {
+		case 'keep':
+		case 'close': {
+			return unchanged(state);
+		}
+		case 'follow-origin': {
+			const trigger = anchorTrigger(state.owner);
+			if (trigger === null) return unchanged(state);
+			const step = requestClose({ ...state, owner: programOwner(null, null, trigger) }, 'none', null, context);
+			return step.request === null ? step : { ...step, request: { ...step.request, trigger } };
+		}
+	}
 }
 
 export function brnTeardown(state: OpenState): BrnPopoverStep {
@@ -128,12 +141,17 @@ function closeAfterForgetting(
 	return { ...step, commands: [...forgotten.commands, ...step.commands] };
 }
 
+function removedOwnerOutcome(state: OpenState, context: BrnPopoverContext): BrnPopoverContext['ownerRemoved'] {
+	return state.pendingTrigger === null ? context.ownerRemoved : 'keep';
+}
+
 export function brnTriggerRemoved(state: OpenState, trigger: BrnTriggerId, context: BrnPopoverContext): BrnPopoverStep {
 	const forgotten = forgetPendingOf(state, trigger);
 	if (ownerTrigger(state.owner) !== trigger) return { ...forgotten, request: null };
 	const detached: OpenState = { ...forgotten.state, owner: programOwner(null, null, trigger) };
-	switch (context.ownerRemoved) {
-		case 'keep': {
+	switch (removedOwnerOutcome(state, context)) {
+		case 'keep':
+		case 'follow-origin': {
 			return { state: detached, commands: forgotten.commands, request: null };
 		}
 		case 'close': {

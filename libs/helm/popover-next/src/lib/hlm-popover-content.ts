@@ -15,6 +15,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmPopoverContent {
 	constructor() {
-		classes(() => 'spartan-popover-content flex w-72 origin-(--transform-origin) flex-col outline-none');
+		classes(() => 'spartan-popover-content z-50 flex w-72 origin-(--transform-origin) flex-col outline-none');
 	}
 }

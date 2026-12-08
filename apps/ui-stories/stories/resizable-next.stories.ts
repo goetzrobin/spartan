@@ -1,6 +1,35 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type BrnResizableGroup } from '@spartan-ng/brain/resizable-next';
 import { HlmResizableGroup, HlmResizableImports } from '@spartan-ng/helm/resizable-next';
 import { defineStories, type Story } from '../src/story';
+
+@Component({
+	selector: 'resizable-next-stacking',
+	imports: [HlmResizableImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div class="relative">
+			<hlm-resizable-group
+				id="stacking-group"
+				class="h-25 min-h-25 w-full gap-2"
+				(layoutChange)="changes.update((count) => count + 1)"
+				(layoutChanged)="completions.update((count) => count + 1)"
+			>
+				<hlm-resizable-panel id="stacking-left"><div class="p-1">left</div></hlm-resizable-panel>
+				<hlm-resizable-handle id="stacking-separator" class="min-w-2" />
+				<hlm-resizable-panel id="stacking-center"><div class="p-1">center</div></hlm-resizable-panel>
+				<hlm-resizable-panel id="stacking-right"><div class="p-1">right</div></hlm-resizable-panel>
+			</hlm-resizable-group>
+			<div class="absolute top-0 left-[30%] bg-red-600 p-2">blocker</div>
+			<div class="absolute top-0 left-[65%] bg-red-600 p-2">blocker</div>
+		</div>
+		<p id="stacking-counts" class="mt-4 text-sm">layoutChange: {{ changes() }}, layoutChanged: {{ completions() }}</p>
+	`,
+})
+class ResizableNextStacking {
+	protected readonly changes = signal(0);
+	protected readonly completions = signal(0);
+}
 
 export default defineStories<BrnResizableGroup>({
 	title: 'Resizable Next',
@@ -78,4 +107,42 @@ export const Overlap: Story<BrnResizableGroup> = {
     </div>
     `,
 	}),
+};
+
+/** A separator of a vertical group crossed by the separator of a horizontal group nested in it. */
+export const Intersecting: Story<BrnResizableGroup> = {
+	notes: {
+		try: 'Press where the two handles cross and drag in every direction.',
+		expect:
+			'Both groups resize together. The cursor is move while both can move, and shows the direction that is left once a group reaches its limit.',
+	},
+	render: () => ({
+		template: `
+    <hlm-resizable-group id='intersecting-outer' orientation='vertical' class='h-[250px] gap-2'>
+      <hlm-resizable-panel id='intersecting-top' minSize='25%'><div class='p-1'>top</div></hlm-resizable-panel>
+      <hlm-resizable-handle id='intersecting-separator' class='min-h-2' />
+      <hlm-resizable-panel id='intersecting-bottom' minSize='25%'>
+        <div class='flex h-full w-full flex-col items-center justify-center p-1'>
+          <hlm-resizable-group id='intersecting-inner' class='min-h-[250px] gap-2'>
+            <hlm-resizable-panel id='intersecting-left' minSize='25%'><div class='p-1'>left</div></hlm-resizable-panel>
+            <hlm-resizable-handle id='intersecting-inner-separator' class='min-w-2' />
+            <hlm-resizable-panel id='intersecting-right' minSize='25%'><div class='p-1'>right</div></hlm-resizable-panel>
+          </hlm-resizable-group>
+        </div>
+      </hlm-resizable-panel>
+    </hlm-resizable-group>
+    `,
+	}),
+};
+
+/** Elements with a higher stacking order next to a separator and a panel boundary. */
+export const Stacking: Story<BrnResizableGroup> = {
+	notes: {
+		try: 'Press on the lower end of the separator, below the red box, and drag; then do the same at the boundary between center and right.',
+		expect: 'Each press next to (not under) a red box resizes; the layout counts go up by one per drag.',
+	},
+	render: () => ({
+		template: `<resizable-next-stacking />`,
+	}),
+	imports: [ResizableNextStacking],
 };

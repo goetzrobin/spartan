@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { BRN_NO_CURSOR_LIMIT, type BrnCursorGroup, type BrnCursorLimit, brnCursorStyle } from './brn-resizable-cursor';
+import {
+	BRN_NO_CURSOR_LIMIT,
+	type BrnCursorGroup,
+	type BrnCursorLimit,
+	type BrnCursorMember,
+	brnCursorStyle,
+	brnTreeCursor,
+} from './brn-resizable-cursor';
 import type { BrnSeparatorState as BrnCursorState } from './brn-resizable-model';
 
 describe('getCursorStyle', () => {
@@ -127,5 +134,49 @@ describe('getCursorStyle', () => {
 		test('state active: disabled groups [rrp-119]', () => {
 			expect(cursor('active', [disabled])).toBeNull();
 		});
+	});
+});
+
+describe('cursor of nested groups', () => {
+	const member = (
+		state: BrnCursorState,
+		orientation: BrnCursorMember['orientation'],
+		edge: BrnCursorMember['edge'] = 'none',
+	) => ({
+		state,
+		orientation,
+		disableCursor: false,
+		edge,
+	});
+
+	test('is null while no group hovers or drags', () => {
+		expect(brnTreeCursor([member('inactive', 'vertical'), member('inactive', 'horizontal')], true)).toBeNull();
+	});
+
+	test('combines every hovering group', () => {
+		expect(brnTreeCursor([member('hover', 'vertical'), member('hover', 'horizontal')], true)).toBe('move');
+		expect(brnTreeCursor([member('hover', 'vertical'), member('inactive', 'horizontal')], true)).toBe('ns-resize');
+	});
+
+	test('uses only the dragging groups while one drags', () => {
+		expect(brnTreeCursor([member('active', 'vertical'), member('hover', 'horizontal')], true)).toBe('ns-resize');
+		expect(brnTreeCursor([member('active', 'vertical'), member('active', 'horizontal')], true)).toBe('move');
+	});
+
+	test('joins the limits of the dragging groups', () => {
+		expect(brnTreeCursor([member('active', 'vertical', 'min'), member('active', 'horizontal', 'min')], true)).toBe(
+			'se-resize',
+		);
+		expect(brnTreeCursor([member('active', 'vertical', 'max'), member('active', 'horizontal', 'none')], true)).toBe(
+			'n-resize',
+		);
+		expect(brnTreeCursor([member('active', 'vertical', 'none'), member('active', 'horizontal', 'max')], true)).toBe(
+			'w-resize',
+		);
+	});
+
+	test('ignores the limit and the direction of a group with the cursor disabled', () => {
+		const disabledVertical = { ...member('active', 'vertical', 'min'), disableCursor: true };
+		expect(brnTreeCursor([disabledVertical, member('active', 'horizontal')], true)).toBe('ew-resize');
 	});
 });

@@ -1,5 +1,5 @@
 import type { BrnPx } from '@spartan-ng/brain/core';
-import { BRN_NO_CURSOR_LIMIT, type BrnCursorLimit, brnCursorStyle } from './brn-resizable-cursor';
+import type { BrnCursorMember } from './brn-resizable-cursor';
 import { type BrnLayout, brnLayoutsEqual, type BrnPanelConstraints } from './brn-resizable-layout';
 import {
 	type BrnLayoutState,
@@ -262,37 +262,22 @@ export function brnSeparatorState<Panel, Handle>(
 	return active !== null && active.region.handle === handle ? active.state : 'inactive';
 }
 
-export function brnCursorLimitOf<Panel, Handle>(
-	state: BrnResizableState<Panel, Handle>,
-	orientation: BrnOrientation,
-): BrnCursorLimit {
-	if (state.kind === 'destroyed') return BRN_NO_CURSOR_LIMIT;
-	const interaction = brnInteractionOf(state.layout);
-	switch (interaction.kind) {
-		case 'idle':
-		case 'hovering': {
-			return BRN_NO_CURSOR_LIMIT;
-		}
-		case 'dragging': {
-			return orientation === 'horizontal'
-				? { horizontal: interaction.edge, vertical: 'none' }
-				: { horizontal: 'none', vertical: interaction.edge };
-		}
-	}
-}
-
-export function brnGroupCursor<Panel, Handle>(
+export function brnCursorMemberOf<Panel, Handle>(
 	state: BrnResizableState<Panel, Handle>,
 	orientation: BrnOrientation,
 	disableCursor: boolean,
-	advanced: boolean,
-): string | null {
-	const active = brnActiveRegion(state);
-	if (active === null) return null;
-	return brnCursorStyle({
-		state: active.state,
-		groups: [{ orientation, disableCursor }],
-		limit: brnCursorLimitOf(state, orientation),
-		advanced,
-	});
+): BrnCursorMember {
+	if (state.kind === 'destroyed') return { state: 'inactive', orientation, disableCursor, edge: 'none' };
+	const interaction = brnInteractionOf(state.layout);
+	switch (interaction.kind) {
+		case 'idle': {
+			return { state: 'inactive', orientation, disableCursor, edge: 'none' };
+		}
+		case 'hovering': {
+			return { state: 'hover', orientation, disableCursor, edge: 'none' };
+		}
+		case 'dragging': {
+			return { state: 'active', orientation, disableCursor, edge: interaction.edge };
+		}
+	}
 }

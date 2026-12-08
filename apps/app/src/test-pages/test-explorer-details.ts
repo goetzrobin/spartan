@@ -24,6 +24,47 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'alert/default': { description: null, notes: null, args: [{ key: 'variant', value: "'default'" }] },
 	'alert/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'aspect-ratio/default': { description: null, notes: null, args: [{ key: 'ratio', value: "'16/9'" }] },
+	'avatar-next/broken-image': {
+		description: 'An avatar whose picture cannot be loaded.',
+		notes: {
+			try: 'Load the page.',
+			expect: 'The initials show. The broken picture is hidden, also from a screen reader.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/default': {
+		description: 'An avatar whose picture loads.',
+		notes: {
+			try: 'Load the page.',
+			expect: 'The picture shows and the initials are hidden. Nothing flashes in between.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/delayed-fallback': {
+		description: 'A fallback that waits before it shows, so a fast picture never flashes the initials.',
+		notes: {
+			try: 'Load the page and watch the avatar for a second.',
+			expect: 'The avatar is empty at first. The initials appear after 600 milliseconds.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/group': {
+		description: 'Avatars in a group, with a badge and a count.',
+		notes: {
+			try: 'Load the page.',
+			expect: 'Three overlapping avatars with a ring, one with a badge, followed by a count.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
+	'avatar-next/source-change': {
+		description: 'A picture whose source changes, fails and is removed.',
+		notes: {
+			try: 'Press Other picture, then Missing picture, then Remove picture.',
+			expect:
+				'The initials show while the other picture loads, then the picture. The missing picture leaves the initials. The list after the buttons names each status as it is reported.',
+		},
+		args: [{ key: 'size', value: "'default'" }],
+	},
 	'badge/default': { description: null, notes: null, args: [{ key: 'variant', value: "'default'" }] },
 	'badge/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'badge/outline': { description: null, notes: null, args: [{ key: 'variant', value: "'outline'" }] },
@@ -90,7 +131,79 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: null,
 		args: [{ key: 'plugins', value: '[Autoplay({ delay: 3000 })]' }],
 	},
+	'collapsible-next/animated': {
+		description: 'A height transition between 0 and the measured height, with the Base UI style hooks.',
+		notes: {
+			try: 'Press the toggle, and press it again while the panel is still moving.',
+			expect:
+				'The panel slides open and closed. A press in the middle of a move turns it around from where it is, without a jump.',
+		},
+		args: [],
+	},
+	'collapsible-next/default': {
+		description: 'The shadcn example: the panel stays in the DOM and is hidden while closed.',
+		notes: {
+			try: 'Press the toggle, then Tab to it and press Enter and Space.',
+			expect: 'The two extra repositories show and hide. The button says whether it is expanded.',
+		},
+		args: [],
+	},
+	'collapsible-next/disabled': {
+		description: 'A disabled collapsible ignores its trigger.',
+		notes: { try: 'Press the toggle.', expect: 'Nothing happens. The button is disabled.' },
+		args: [],
+	},
+	'collapsible-next/hidden-until-found': {
+		description: "The closed panel can be found with the browser's find-in-page, which opens it.",
+		notes: {
+			try: 'Use find-in-page (Ctrl or Cmd + F) and search for "marmalade", or add #found-match to the address.',
+			expect: 'The collapsible opens at once, without its transition, and the match is shown.',
+		},
+		args: [],
+	},
+	'collapsible-next/unmounted': {
+		description: 'The panel is removed from the DOM while it is closed.',
+		notes: {
+			try: 'Press the toggle twice and look at the DOM.',
+			expect: 'The panel element exists only while the collapsible is open.',
+		},
+		args: [],
+	},
 	'collapsible/default': { description: null, notes: null, args: [{ key: 'disabled', value: 'false' }] },
+	'composite-next/default': {
+		description: 'A toolbar: one tab stop, the arrow keys move between the items.',
+		notes: {
+			try: 'Tab into the toolbar, press ArrowRight a few times, Home and End, then Tab out and Shift+Tab back.',
+			expect:
+				'Only one item is a tab stop. The arrows move focus and wrap, skipping Paste (disabled) but stopping on Redo (disabled, focusable). Coming back lands on the item that was left.',
+		},
+		args: [],
+	},
+	'composite-next/grid': {
+		description: 'A grid of three columns with one disabled cell.',
+		notes: {
+			try: 'Focus 1 and press ArrowDown, ArrowRight, ArrowDown, then ArrowLeft twice.',
+			expect:
+				'Focus moves by row and column. Cell 5 is disabled and is skipped. At the end of a row the arrows wrap inside the row.',
+		},
+		args: [],
+	},
+	'composite-next/right-to-left': {
+		description: 'A horizontal list in a right-to-left page.',
+		notes: {
+			try: 'Focus the first item and press ArrowLeft, then ArrowRight.',
+			expect: 'ArrowLeft moves to the next item and ArrowRight to the previous one.',
+		},
+		args: [],
+	},
+	'composite-next/vertical': {
+		description: 'A vertical list that does not wrap.',
+		notes: {
+			try: 'Focus the first item and press ArrowDown until the end, then ArrowRight.',
+			expect: 'ArrowDown and ArrowUp move focus and stop at the ends. ArrowLeft and ArrowRight do nothing.',
+		},
+		args: [],
+	},
 	'context-menu-next/checkbox-and-radio': {
 		description: 'Checkbox items keep the menu open and toggle. Radio items pick one value of their group.',
 		notes: {
@@ -769,6 +882,63 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'sideOffset', value: '4' },
 		],
 	},
+	'progress-next/complete': {
+		description: null,
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'The indicator fills the whole track.',
+		},
+		args: [],
+	},
+	'progress-next/custom-range': {
+		description: 'A custom range, a number format and a value above the range.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect:
+				'The first bar is half full and reads "$30.00". The second has a value above its range: it is full, complete, and reads "$40.00".',
+		},
+		args: [],
+	},
+	'progress-next/indeterminate': {
+		description: 'No value: the indicator spans the track and animates.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'The indicator spans the whole track and slides. No value is reported.',
+		},
+		args: [],
+	},
+	'progress-next/loading-not-started': {
+		description: 'A value at the start of the range: progressing, with an empty indicator.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'An empty track. The progress bar is named by the heading and reports 0 of 100.',
+		},
+		args: [],
+	},
+	'progress-next/loading-started': {
+		description: null,
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'The indicator fills 30% of the track.',
+		},
+		args: [],
+	},
+	'progress-next/meter': {
+		description: 'A meter: a value within a known range, such as storage used.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'A labelled meter that reads "24%" with the track filled to 24%.',
+		},
+		args: [],
+	},
+	'progress-next/with-label-and-value': {
+		description: 'The label part names the progress bar; the value part shows the formatted value.',
+		notes: {
+			try: 'Nothing to operate. Read the bar with a screen reader.',
+			expect: 'A label on the left, "56%" on the right, and the track below them filled to 56%.',
+		},
+		args: [],
+	},
 	'progress/complete': { description: null, notes: null, args: [{ key: 'value', value: '100' }] },
 	'progress/indeterminate': { description: null, notes: null, args: [{ key: 'value', value: 'null' }] },
 	'progress/loading-not-started': { description: null, notes: null, args: [{ key: 'value', value: '0' }] },
@@ -782,12 +952,29 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'resizable-next/intersecting': {
+		description: 'A separator of a vertical group crossed by the separator of a horizontal group nested in it.',
+		notes: {
+			try: 'Press where the two handles cross and drag in every direction.',
+			expect:
+				'Both groups resize together. The cursor is move while both can move, and shows the direction that is left once a group reaches its limit.',
+		},
+		args: [],
+	},
 	'resizable-next/overlap': {
 		description: 'A panel under an element with a higher stacking order.',
 		notes: {
 			try: 'Press on the part of the handle under the red box and drag; then start a drag below the box and move up under it.',
 			expect:
 				'A press on the box does not resize. A drag that starts on the handle keeps resizing while the pointer is over the box.',
+		},
+		args: [],
+	},
+	'resizable-next/stacking': {
+		description: 'Elements with a higher stacking order next to a separator and a panel boundary.',
+		notes: {
+			try: 'Press on the lower end of the separator, below the red box, and drag; then do the same at the boundary between center and right.',
+			expect: 'Each press next to (not under) a red box resizes; the layout counts go up by one per drag.',
 		},
 		args: [],
 	},
@@ -981,6 +1168,29 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'disabled', value: 'false' },
 			{ key: 'value', value: "''" },
 			{ key: 'placeholder', value: "'Select an option'" },
+		],
+	},
+	'separator-next/default': {
+		description: 'A horizontal separator between two blocks, and decorative vertical ones between links.',
+		notes: {
+			try: 'Read the page with a screen reader.',
+			expect:
+				'The horizontal line is announced as a separator. The two vertical lines between the links are decorative and are not announced.',
+		},
+		args: [
+			{ key: 'orientation', value: "'horizontal'" },
+			{ key: 'decorative', value: 'false' },
+		],
+	},
+	'separator-next/semantic': {
+		description: 'Separators that are not decorative, in both orientations.',
+		notes: {
+			try: 'Inspect the separators.',
+			expect: 'Each has the separator role and an aria-orientation that matches its direction.',
+		},
+		args: [
+			{ key: 'orientation', value: "'horizontal'" },
+			{ key: 'decorative', value: 'false' },
 		],
 	},
 	'separator/default': {
@@ -1334,6 +1544,92 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'draggableRangeOnly', value: 'false' },
 		],
 	},
+	'switch-next/controlled': {
+		description: null,
+		notes: {
+			try: 'Click the lock, turn on "Allow unlocking", then click the lock again.',
+			expect: 'The first click is canceled and the lock stays on; once allowed, the lock turns off.',
+		},
+		args: [],
+	},
+	'switch-next/default': {
+		description: null,
+		notes: {
+			try: 'Click the switch, then Tab to it and press Space and Enter.',
+			expect: 'Every click and key press toggles it. The focus ring shows only for the keyboard.',
+		},
+		args: [],
+	},
+	'switch-next/disabled': {
+		description: null,
+		notes: {
+			try: 'Click the switch and its label, then press Tab.',
+			expect: 'Nothing toggles, the switch is dimmed and Tab skips it.',
+		},
+		args: [],
+	},
+	'switch-next/form': {
+		description: null,
+		notes: {
+			try: 'Toggle the switch, then Tab away from it.',
+			expect: 'Both values below follow the switch, and the form control is touched after focus leaves.',
+		},
+		args: [],
+	},
+	'switch-next/form-true': {
+		description: null,
+		notes: {
+			try: 'Look at the switch, then toggle it.',
+			expect: 'It starts on because the model is true, and the model follows every toggle.',
+		},
+		args: [{ key: 'switchValue', value: 'true' }],
+	},
+	'switch-next/inside-label': {
+		description: null,
+		notes: { try: 'Click the label text.', expect: 'The switch toggles and takes its name from the label.' },
+		args: [],
+	},
+	'switch-next/labeled-with-aria-labeled-by': {
+		description: null,
+		notes: {
+			try: 'Click the label next to the switch.',
+			expect: 'The switch toggles; the label is linked with for and aria-labelledby.',
+		},
+		args: [],
+	},
+	'switch-next/native-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, turn both switches on, press Submit again, then press Reset.',
+			expect:
+				'The first submit is blocked by the required switch. With both on it submits marketing=yes terms=on. Reset leaves the switches as they are, as in Base UI.',
+		},
+		args: [],
+	},
+	'switch-next/read-only': {
+		description: null,
+		notes: {
+			try: 'Tab to the switch, press Space, then click it.',
+			expect: 'It takes focus and stays on: a read-only switch cannot be changed by the user.',
+		},
+		args: [],
+	},
+	'switch-next/small': {
+		description: null,
+		notes: {
+			try: 'Compare the two switches and toggle both.',
+			expect: 'The first is the small size, the second the default size; both toggle.',
+		},
+		args: [],
+	},
+	'switch-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Press Validate, turn the switch on, then press Reset.',
+			expect: 'Validate shows the error and the invalid ring; turning it on clears them; Reset turns it off.',
+		},
+		args: [],
+	},
 	'switch/form-true': { description: null, notes: null, args: [{ key: 'switchValue', value: 'true' }] },
 	'tabs/default': {
 		description: null,
@@ -1363,6 +1659,32 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [{ key: 'defaultValue', value: 'CITIES[0]' }],
+	},
+	'toggle-next/default': {
+		description: 'Every size and variant, and a disabled toggle.',
+		notes: {
+			try: 'Click each toggle, then Tab to one and press Space or Enter.',
+			expect:
+				'A toggle switches between pressed and not pressed and shows it. The last one is disabled and never changes.',
+		},
+		args: [],
+	},
+	'toggle-next/pressed-and-cancelled': {
+		description: 'A toggle that starts pressed, and one whose changes are cancelled.',
+		notes: {
+			try: 'Click "Starts on", then click "Locked".',
+			expect:
+				'"Starts on" is pressed at first and switches off. "Locked" asks for each change and the answer is no, so it never changes.',
+		},
+		args: [],
+	},
+	'toggle-next/with-text': {
+		description: null,
+		notes: {
+			try: 'Click a toggle with a label.',
+			expect: 'It switches between pressed and not pressed, as an icon-only toggle does.',
+		},
+		args: [],
 	},
 	'tooltip-next/default': {
 		description: 'One tooltip on each side, each with an arrow.',

@@ -18,6 +18,7 @@ export interface BrnFocusHost {
 	readonly document: Document;
 	content(): HTMLElement | null;
 	returnTarget(): HTMLElement | null;
+	heldFocus(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus?(): BrnInitialFocus;
@@ -73,8 +74,10 @@ export class BrnFocusMover {
 	constructor(private readonly _host: BrnFocusHost) {}
 
 	public remember(): void {
-		const active = this._host.document.activeElement;
-		this._beforeOpen = active instanceof HTMLElement ? active : null;
+		const document = this._host.document;
+		const active = document.activeElement;
+		const lostToBody = active === null || active === document.body;
+		this._beforeOpen = (lostToBody ? this._host.heldFocus() : null) ?? (active instanceof HTMLElement ? active : null);
 	}
 
 	public beforeOpen(): HTMLElement | null {

@@ -1,0 +1,140 @@
+{
+	"component": "switch",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/switch",
+		"helm": "@spartan-ng/helm/switch"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/switch-next",
+		"helm": "@spartan-ng/helm/switch-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "checked-controlled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "[checked] is the start value; after that the switch owns its state and a click always toggles it",
+			"to": "[checked] controls the switch: a click emits checkedChange and the switch shows the new value once the binding brings it",
+			"by": "agent",
+			"step": "Use defaultChecked for a start value. Keep [checked] only with (checkedChange) or as [(checked)], or with a forms directive.",
+			"note": "As Base UI (checked / defaultChecked) and ng-primitives. [(checked)], ngModel, formControl and formField work unchanged. A [checked] bound to undefined is uncontrolled."
+		},
+		{
+			"id": "checked-signal",
+			"kind": "property",
+			"lib": "brain",
+			"from": "checked is a writable signal: switch.checked.set(true)",
+			"to": "checked is a read-only signal; setChecked(value) sets it without an output, toggle() changes it as a click does",
+			"by": "script",
+			"note": "The state lives in the form control model and changes only through events."
+		},
+		{
+			"id": "button-value",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "the button carries value=\"on\" or value=\"off\"",
+			"to": null,
+			"by": "notice",
+			"note": "As Base UI, the value attribute is only on the hidden checkbox. Read aria-checked, data-state or data-checked / data-unchecked instead."
+		},
+		{
+			"id": "name-on-input",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "name is on the button, and on the host with a -switch suffix",
+			"to": "name is only on the hidden checkbox, which submits it in a native form",
+			"by": "notice",
+			"note": "As Base UI. A named switch now takes part in native form submission (\"on\" or the value input when checked, uncheckedValue when off). The host keeps its id with the -switch suffix."
+		},
+		{
+			"id": "data-disabled-presence",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-disabled=\"true\" or \"false\" on the host and the button",
+			"to": "data-disabled is present (empty) only while the switch is disabled",
+			"by": "notice",
+			"note": "As Base UI. A selector on [data-disabled=true] becomes [data-disabled]; one on [data-disabled=false] becomes :not([data-disabled]). The label of the switch keeps data-disabled=\"true\" or \"false\"."
+		},
+		{
+			"id": "data-focus",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-focus=\"true\" or \"false\"",
+			"to": "data-focused is present only while focus is in the switch",
+			"by": "script",
+			"note": "Renamed as in Base UI."
+		},
+		{
+			"id": "data-focus-visible",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-focus-visible=\"true\" or \"false\", from the CDK focus monitor",
+			"to": "data-focus-visible is present only while the browser shows keyboard focus (:focus-visible)",
+			"by": "notice",
+			"note": "The CDK is gone. Focus moved by a script counts as keyboard focus only when the browser says so. Prefer the :focus-visible selector in styles."
+		},
+		{
+			"id": "data-touched-dirty",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-touched=\"true\" and data-dirty=\"true\", only with a form control",
+			"to": "data-touched and data-dirty are present (empty), also without a form",
+			"by": "notice",
+			"note": "With a form they follow the form control. Without one, touched is set when focus leaves and dirty while the value differs from the start value, as Base UI's Field."
+		},
+		{
+			"id": "touched-on-blur",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the control is touched, and (touched) emits, on every toggle and on blur",
+			"to": "the control is touched, and (touched) emits, only when focus leaves the switch",
+			"by": "notice",
+			"note": "As Base UI and ng-primitives. A form with updateOn: 'blur' no longer commits on the click itself."
+		},
+		{
+			"id": "aria-label-wins",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "aria-labelledby is set from an associated label even when aria-label is given",
+			"to": "with aria-label and no aria-labelledby input, no aria-labelledby is set",
+			"by": "notice",
+			"note": "As Base UI: an explicit aria-label names the switch."
+		},
+		{
+			"id": "value-accessor-exports",
+			"kind": "export",
+			"lib": "both",
+			"from": "BRN_SWITCH_VALUE_ACCESSOR, HLM_SWITCH_VALUE_ACCESSOR",
+			"to": null,
+			"by": "agent",
+			"step": "Remove the import. The value accessor is BrnFormControl from @spartan-ng/brain/form-control-next, a host directive of the switch.",
+			"note": "HlmSwitch no longer implements ControlValueAccessor itself."
+		},
+		{
+			"id": "helm-input-id",
+			"kind": "input",
+			"lib": "helm",
+			"from": "inputId",
+			"to": "id",
+			"by": "script",
+			"note": "The id goes to the button; the host gets it with a -switch suffix, as brn-switch always did."
+		},
+		{
+			"id": "helm-structure",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlm-switch renders an inner brn-switch element around the button",
+			"to": "hlm-switch renders the button and the hidden inputs itself (brnSwitchRoot is its host directive)",
+			"by": "notice",
+			"note": "A selector such as hlm-switch brn-switch finds nothing; the state attributes are on hlm-switch and on its button."
+		}
+	]
+}

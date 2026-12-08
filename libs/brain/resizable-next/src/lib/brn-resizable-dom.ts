@@ -1,12 +1,12 @@
 import type { DestroyRef } from '@angular/core';
 import { brnPx, type BrnPx } from '@spartan-ng/brain/core';
+import { brnRectOf, brnViableHitTarget } from './brn-resizable-stacking';
 import {
 	type BrnGroupChild,
 	brnHitRegions,
 	brnMatchHitRegion,
 	type BrnOffsetBox,
 	type BrnPointerPrecision,
-	type BrnRect,
 } from './model/brn-resizable-hit-regions';
 import { brnDuplicateId } from './model/brn-resizable-layout';
 import type {
@@ -74,11 +74,6 @@ export function brnOffsetsOf<Item extends Part>(items: readonly Item[]): readonl
 	return items.map((item) => ({ item, box: brnOffsetBox(item.element) }));
 }
 
-function rectOf(element: Element): BrnRect {
-	const rect = element.getBoundingClientRect();
-	return { x: brnPx(rect.x), y: brnPx(rect.y), width: brnPx(rect.width), height: brnPx(rect.height) };
-}
-
 export function brnGroupChildren<Panel extends Part, Handle extends Part>(
 	group: HTMLElement,
 	panels: readonly Panel[],
@@ -87,7 +82,7 @@ export function brnGroupChildren<Panel extends Part, Handle extends Part>(
 	return Array.from(group.children).flatMap((element): BrnGroupChild<Panel, Handle>[] => {
 		if (!(element instanceof HTMLElement)) return [];
 		const box = brnOffsetBox(element);
-		const rect = rectOf(element);
+		const rect = brnRectOf(element);
 		const panel = panels.find((candidate) => candidate.element === element);
 		if (panel !== undefined) return [{ kind: 'panel', item: panel, box, rect }];
 		if (element.hasAttribute('data-panel')) return [];
@@ -123,6 +118,42 @@ export function brnObserveSize(element: HTMLElement, destroyRef: DestroyRef, mea
 	observer.observe(element);
 	destroyRef.onDestroy(() => {
 		observer.disconnect();
+	});
+}
+
+export interface BrnPointerListeners {
+	readonly pressed: (event: PointerEvent) => void;
+	readonly moved: (event: PointerEvent) => void;
+	readonly released: (event: PointerEvent) => void;
+	readonly cancelled: (event: PointerEvent) => void;
+	readonly captureLost: (event: PointerEvent) => void;
+	readonly left: () => void;
+}
+
+export function brnListenToPointer(
+	document: Document,
+	host: HTMLElement,
+	destroyRef: DestroyRef,
+	listeners: BrnPointerListeners,
+): void {
+	const pressed = listeners.pressed as EventListener;
+	document.addEventListener('pointerdown', pressed, { capture: true });
+	const entries: readonly (readonly [string, (event: PointerEvent) => void])[] = [
+		['pointermove', listeners.moved],
+		['pointerup', listeners.released],
+		['pointercancel', listeners.cancelled],
+		['lostpointercapture', listeners.captureLost],
+		[
+			'pointerleave',
+			() => {
+				listeners.left();
+			},
+		],
+	];
+	for (const [type, listener] of entries) host.addEventListener(type, listener as EventListener);
+	destroyRef.onDestroy(() => {
+		document.removeEventListener('pointerdown', pressed, { capture: true });
+		for (const [type, listener] of entries) host.removeEventListener(type, listener as EventListener);
 	});
 }
 
@@ -171,9 +202,10 @@ export function brnRegionAt<Panel extends Part, Handle extends Part>(
 	handles: readonly Handle[],
 	orientation: BrnOrientation,
 	minimum: BrnPx,
-	event: { readonly clientX: number; readonly clientY: number },
+	event: { readonly clientX: number; readonly clientY: number; readonly target: EventTarget | null },
 ): BrnSeparation<Panel, Handle> | null {
 	const regions = brnHitRegions(orientation, brnGroupChildren(group, panels, handles), minimum);
 	const match = brnMatchHitRegion(orientation, regions, { x: brnPx(event.clientX), y: brnPx(event.clientY) });
-	return match === null ? null : { panels: match.panels, handle: match.handle };
+	if (match === null || !brnViableHitTarget(group, match.rect, event.target)) return null;
+	return { panels: match.panels, handle: match.handle };
 }

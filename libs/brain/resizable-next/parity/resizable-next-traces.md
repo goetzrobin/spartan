@@ -29,9 +29,12 @@ Each note holds the layer and one status:
 - **react-only**: a test of React itself; not in the total.
 - **not applicable**: the reason follows; not in the total.
 
-Sizes: in react-resizable-panels a number is pixels and a string without a unit is a percentage. In the
-1.x resizable a number is a percentage. The rewrite keeps the 1.x reading (a number is a percentage) and
-takes strings with a unit, so `"200px"` is 200 pixels in both.
+Sizes: as in react-resizable-panels 4, a number is pixels, a string without a unit is a percentage,
+and a string with a unit (`%`, `px`, `rem`, `em`, `vh`, `vw`) is in that unit. In an Angular template
+`defaultSize="30"` is a string (30%) and `[defaultSize]="30"` a number (30 pixels). Layouts (`layout`,
+`defaultLayout`, `setLayout`, `layoutChange`, `layoutChanged`) are percentages, as upstream. The 1.x
+resizable read a number as a percentage: a breaking change (resizable-1x:numeric-size-pixels, with a
+health check and the `migrate-resizable-sizes` generator).
 
 # react-resizable-panels tests
 
@@ -41,10 +44,10 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 1. `rrp-1` **horizontal** (browser)
 2. `rrp-2` **vertical** (browser)
-3. `rrp-3` **intersecting** (browser; missing feature)
-   Intersecting separators of nested groups: upstream matches a press against the hit regions of every mounted group at once and drags all of them, with the cursor on the body. Each of our groups matches only its own regions from its own pointer events, so this needs a coordinator across groups.
-4. `rrp-4` **edge case** (browser; missing feature)
-   Intersecting separators of nested groups: upstream matches a press against the hit regions of every mounted group at once and drags all of them, with the cursor on the body. Each of our groups matches only its own regions from its own pointer events, so this needs a coordinator across groups.
+3. `rrp-3` **intersecting** (browser)
+   Nested groups share the outermost group's element for their pointer events (`pointerRoot`): each group listens there and matches its own hit regions by geometry, so a press where a separator of a nested group crosses one of its parent drags both, and the pointer is captured on that element. The outermost group shows one cursor for all of them (`brnTreeCursor`): `move` while groups of both orientations hover or drag, the direction that is left once one reaches a limit. Upstream puts its cursor on every element through a style sheet; ours is on the outermost group, which holds the capture while dragging, and is inherited by its content. A group nested in another component's template is not in its parent's content query and keeps its own element.
+4. `rrp-4` **edge case** (browser)
+   As rrp-3: moving only along one axis keeps `move`, as a group whose pointer did not move along its axis reports no limit.
 5. `rrp-5` **disabled** (browser)
 
 ## integrations/tests/tests/default-layout.spec.tsx
@@ -135,8 +138,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### stacking order
 
 44. `rrp-44` **should ignore pointer events that target overlapping higher z-index targets** (browser)
-45. `rrp-45` **should allow pointer events that target nearby but not overlapping higher z-index targets** (browser; missing feature)
-    Stacking order: upstream checks that no higher z-index element covers the hit region before it takes a press (isViableHitTarget). We match regions by geometry only.
+45. `rrp-45` **should allow pointer events that target nearby but not overlapping higher z-index targets** (browser)
+    As upstream, every group takes presses from the document in the capture phase and matches its hit regions by geometry, so a press on the edge of a region that lands outside the group still resizes. A press whose target is outside the group is taken only when no element in front of the group (`brnCompareStacking`, a port of upstream's `stacking-order` fork) covers the region (`brnViableHitTarget`, as upstream's `isViableHitTarget`).
 46. `rrp-46` **should allow resizes that originate outside of an overlapping element and then move beneath it** (browser)
 
 ## integrations/tests/tests/visibility.spec.tsx
@@ -185,8 +188,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 63. `rrp-63` **should expose explicit id and testid** (browser)
 64. `rrp-64` **should pass through ...rest attributes** (browser; not applicable)
     A directive sits on the consumer element, so every attribute the consumer writes is already on it; there is no props spread to test.
-65. `rrp-65` **problematic styles should be suppressed** (browser; missing feature)
-    Angular gives a style written in the template precedence over a directive's host style binding, so the group cannot override a consumer's `display` or `flex-direction` without writing to the DOM by hand. The group binds `display: flex`, the flex direction of its orientation and `flex-wrap: nowrap` (rrp-api-12).
+65. `rrp-65` **problematic styles should be suppressed** (browser; deliberate difference; not applicable)
+    A deliberate difference. Upstream: the Group spreads the consumer's `style` prop first and writes its own `display: flex`, `flex-direction` and `flex-wrap: nowrap` after it in the same inline style object, so a consumer's `display: block`, `flex-direction: column` or `flex-wrap: wrap` is overwritten. Here: the group binds the same three properties as host style bindings (rrp-api-12). They win over the consumer's classes, as an inline style beats a class. They cannot win over a style written in the consumer's template, a `style` attribute or a `[style.display]` binding on the group element: Angular's styling precedence ranks template styles above every directive host binding and writes only the winning value of each property. A directive has no way above that: an `!important` host value is never written while a template value exists, and a style written to the element by hand, outside Angular's styling, is overwritten by Angular the next time the consumer's binding changes. Why ours is right for Angular: the element and its template belong to the consumer, and Angular gives the template author's inline style the last word over the directives on the element; every spartan directive follows that precedence. Who is affected: only a consumer who writes `display`, `flex-direction` or `flex-wrap` inline on the group element; it then breaks the group's layout, and the fix is to remove it. 1.x bound none of the three, so for a 1.x user nothing changes and there is no migration row. The difference now comes with a dev-mode warning: after its first render the group reads its computed style once and, when `display` is not `flex` or `inline-flex`, `flex-direction` does not match the orientation or `flex-wrap` is not `nowrap`, logs one `console.warn` naming the element, each property, the value found and the fix (remove the style, or put it on a wrapper element). Nothing runs in production builds or on the server (tested in `brn-resizable-style-warning.spec.ts` and `model/brn-resizable-style-check.spec.ts`).
 
 ## lib/components/group/sortByElementOffset.test.ts
 
@@ -265,8 +268,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 90. `rrp-90` **should expose id as testid** (browser)
 91. `rrp-91` **should pass through ...rest attributes** (browser; not applicable)
     A directive sits on the consumer element, so every attribute the consumer writes is already on it; there is no props spread to test.
-92. `rrp-92` **problematic styles should be suppressed** (browser; missing feature)
-    Upstream renders an inner element for the panel content, so it can reset the outer element's styles. Our panel is a directive on the consumer's element, whose template styles take precedence over host bindings. The panel binds flex basis 0, overflow hidden and the min and max sizes (rrp-api-18).
+92. `rrp-92` **problematic styles should be suppressed** (browser; deliberate difference; not applicable)
+    A deliberate difference. Upstream renders two elements for a Panel: the outer `[data-panel]` element, whose inline style it owns and resets (`min-*` 0, `max-*` 100%, `width` and `height` auto, no border, padding or margin), and an inner element that gets the consumer's `className` and `style`. The consumer's padding still shows, on the inner element, while the box the group sizes stays clean. Our panel is a directive on the consumer's own element: there is no inner element to move the consumer's styles to, and the consumer's template styles outrank the directive's host bindings (Angular's styling precedence, see rrp-65). Resetting padding, border, margin, width and height with host bindings would only override the consumer's classes (`class="p-6"`) and drop the padding the consumer asked for, which upstream keeps visible on its inner element; that would be further from upstream, not closer. So the panel binds what its sizing needs: flex basis 0, overflow hidden, `min-width` and `min-height` 0, `max-width` and `max-height` 100% (rrp-api-18). Who is affected: a consumer who puts padding, a border, a margin, a width or a height on the panel element itself; they then apply to the box the group sizes: padding and a border along the axis make the panel larger than its share, margin takes space between the panels, and width and height are overridden by the flex basis. Put them on a child element, as the shadcn and spartan examples do. 1.x bound only flex and overflow, so for a 1.x user nothing changes and there is no migration row. The difference now comes with a dev-mode warning: after its first render the panel reads its computed style once and logs one `console.warn` naming the element, each property, the value found and the fix (move the style to an element inside the panel) when a style breaks its sizing: `flex-grow` other than its size, `flex-shrink` other than 1, `flex-basis` other than 0px, padding or border width along the group's axis (they add to the 0px basis in either box-sizing, so the panel stops being proportional to its size), `min-width`/`min-height` along the axis other than 0px, or `max-width`/`max-height` along the axis other than 100% or none. It does not warn for margin (the group measures the panels' border boxes, so sizes stay proportional), width or height (the 0px flex basis overrides them), overflow, or padding, border and limits across the axis, which do not change the size along it. Nothing runs in production builds or on the server (tested in `brn-resizable-style-warning.spec.ts` and `model/brn-resizable-style-check.spec.ts`).
 
 ### Panel › HTML attributes › ARIA attributes
 
@@ -356,8 +359,7 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### parseSizeAndUnit › implicit units
 
 134. `rrp-134` **% units** (model)
-135. `rrp-135` **px units** (model; gap)
-     Intended difference, so it stays open: upstream reads a bare number as pixels; we read it as a percentage, as 1.x does. Pixels take a `px` string (rrp-10). No migration row: 1.x already read a number as a percentage, so nothing changes for a 1.x user.
+135. `rrp-135` **px units** (model)
 
 ### parseSizeAndUnit › explicit units
 
@@ -373,8 +375,7 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### sizeStyleToPixels › implicit units
 
 142. `rrp-142` **% units** (model)
-143. `rrp-143` **px units** (model; gap)
-     Intended difference, as rrp-135, so it stays open: a bare number is a percentage.
+143. `rrp-143` **px units** (model)
 
 ### sizeStyleToPixels › explicit units
 
@@ -644,6 +645,7 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### getImperativePanelMethods › mounted › resize
 
 317. `rrp-317` **ignores a no-op size update** (model)
+     Upstream's test passes `resize(10)` to a panel at 10% and is a no-op only because upstream compares the number with the current percentage before converting it; the number is pixels, so the port passes 100 pixels of the 1000-pixel group, the same 10%. Upstream's `resize` reads a string with `parseFloat`, so a unit is ignored (`"200px"` is 200%) although its documentation says strings take units; here `resize` reads every unit, as the documentation says and as the size inputs do.
 318. `rrp-318` **ignores an invalid size update** (model)
 319. `rrp-319` **validates and updates the panel size** (model)
 
@@ -755,7 +757,7 @@ has it and a test proves it.
 ### Panel
 
 13. `rrp-api-13` **`defaultSize`, `minSize`, `maxSize` and `collapsedSize` accept `%`, `px`, `em`, `rem`, `vh` and `vw`** (browser)
-    Difference: a bare number is a percentage here and pixels upstream (rrp-135).
+    A number is pixels and a string without a unit a percentage, as upstream; tested in both template forms, `defaultSize="30"` and `[defaultSize]="200"`.
 14. `rrp-api-14` **`collapsedSize` input: the size of a collapsed panel (default 0%)** (browser)
 15. `rrp-api-15` **`collapsible` input: the panel collapses when it is resized below half of its minimum size** (browser)
 16. `rrp-api-16` **`onResize(size, id, previousSize)` output, sizes as `{ asPercentage, inPixels }`** (browser)
@@ -785,14 +787,17 @@ has it and a test proves it.
 3. `old-rsz-3` **detaches document listeners and restores the cursor when destroyed mid-drag** (browser)
 4. `old-rsz-4` **ends the drag and restores the cursor when a touch is cancelled (touchcancel)** (browser)
    Upstream (react-resizable-panels 4.5.8, `lib/global/mountGroup.ts` and `lib/global/event-handlers/`) listens to no `pointercancel` or `lostpointercapture` and captures no pointer. A drag ends on `pointerup` (`onDocumentPointerUp.ts`) or on the next `pointermove` with `buttons === 0` (`onDocumentPointerMove.ts`); both keep the layout where it is and dispatch the change that calls `onLayoutChanged`. So a cancel or a lost capture here ends the drag where it is and completes it (`complete-layout`, and `save-layout` with an `autoSaveId`), like a release; another pointer's cancel is ignored (tested after a move in `brn-resizable-pointer.spec.ts`). `disabled` is only read when a drag starts (`findMatchingHitRegions.ts`), so setting it mid-drag does not end the drag.
+   A recorded difference: a panel that joins, leaves or is renamed during a drag. Upstream remounts the group when its panel ids change (`Group.tsx` layout effect) and keeps the global `interactionState` active, with the hit regions of the unmounted group, until the next `pointerup` (`onDocumentPointerUp.ts`); it fires no `onLayoutChanged` for the layout from before the remount. Here the drag ends at the membership change (`release-pointer`, `drag-ended`), the old panel set's dragged layout is completed and saved under its own key, and then the new set's layout is completed: two `complete-layout` commands in one step. The region the drag was moving is gone or re-ordered, so continuing it would move the wrong panels (tested in `model/brn-resizable-membership.spec.ts`, including a rename).
 5. `old-rsz-5` **initializes a panel added after the group has rendered** (browser)
-6. `old-rsz-6` **keeps default sizes ahead of the initial layout values** (browser)
+6. `old-rsz-6` **keeps default sizes ahead of the initial layout values** (browser; breaking resizable-1x:numeric-size-pixels)
+   The 1.x fixture binds `[defaultSize]="40"` (a number, 40%); a number is pixels now, so the port writes `defaultSize="40%"`. The other ports of the 1.x group spec share that change in their fixture; these two assert the default sizes themselves.
 7. `old-rsz-7` **uses an equal share for a panel inserted at the beginning without a default size** (browser)
 8. `old-rsz-8` **uses an equal share for a panel inserted in the middle without a default size** (browser)
 9. `old-rsz-9` **preserves surviving panel sizes when a dynamic panel is removed** (browser)
 10. `old-rsz-10` **preserves resized panel proportions when a new panel is added** (browser)
 11. `old-rsz-11` **honors a complete external layout supplied with a panel insertion** (browser)
-12. `old-rsz-12` **renders panels at their default sizes on the first paint (no 50/50 flash)** (browser)
+12. `old-rsz-12` **renders panels at their default sizes on the first paint (no 50/50 flash)** (browser; breaking resizable-1x:numeric-size-pixels)
+    The 1.x fixture binds `[defaultSize]="25"` (a number, 25%); a number is pixels now, so the port writes `defaultSize="25%"`. The other ports of the 1.x group spec share that change in their fixture; these two assert the default sizes themselves.
 13. `old-rsz-13` **is idempotent when re-applying the already-applied fractional layout (no NG0103 feedback)** (browser; breaking resizable-1x:layout-numbers-rounded)
     Re-applying stays idempotent (tested: the second set reports nothing and the sizes stay), but the first adopted layout is validated and reported formatted to two decimals, as react-resizable-panels does, instead of echoed exactly.
 14. `old-rsz-14` **applies an external layout update without a panel membership change** (browser)

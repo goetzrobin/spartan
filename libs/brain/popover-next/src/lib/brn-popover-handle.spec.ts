@@ -99,6 +99,29 @@ describe.each(brnChangeDetectionModes)('BrnPopover handle and detached triggers 
 		expect(handle.triggerId()).toBeNull();
 	});
 
+	it('opens by code without a trigger, with or without a payload, and marks no trigger', async () => {
+		const fixture = await create();
+		const { handle } = fixture.componentInstance;
+		handle.openWithPayload('given');
+		await settle(fixture);
+		expect(handle.isOpen()).toBe(true);
+		expect(handle.triggerId()).toBeNull();
+		expect(handle.payload()).toBe('given');
+		expect(expanded('t1')).toBe(false);
+		expect(expanded('t2')).toBe(false);
+		handle.close();
+		await settle(fixture);
+		handle.open(null);
+		await settle(fixture);
+		expect(handle.isOpen()).toBe(true);
+		expect(handle.payload()).toBeNull();
+		handle.close();
+		await settle(fixture);
+		await press(fixture, 't1');
+		expect(handle.triggerId()).toBe('t1');
+		expect(expanded('t1')).toBe(true);
+	});
+
 	it('throws when opened with an id no trigger uses [detached-conformance-12, ng-20]', async () => {
 		const fixture = await create();
 		expect(() => fixture.componentInstance.handle.open('nope')).toThrow('BrnPopover: no trigger uses the id "nope".');

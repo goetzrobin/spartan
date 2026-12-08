@@ -41,6 +41,6 @@ export class HlmHoverCardPortal {}
 })
 export class HlmHoverCardContent {
 	constructor() {
-		classes(() => 'spartan-hover-card-content block origin-(--transform-origin) outline-hidden');
+		classes(() => 'spartan-hover-card-content z-50 block origin-(--transform-origin) outline-hidden');
 	}
 }

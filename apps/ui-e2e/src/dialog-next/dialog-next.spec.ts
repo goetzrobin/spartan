@@ -142,9 +142,7 @@ test.describe('dialog-next nested', () => {
 		await expect(page.getByRole('dialog', { name: 'Nested dialog' })).toBeVisible();
 	});
 
-	test('opens over the first dialog, takes focus and puts the first dialog out of reach [dlg-106]', async ({
-		page,
-	}) => {
+	test('opens over the first dialog, takes focus and puts the first dialog out of reach', async ({ page }) => {
 		const nested = page.getByRole('dialog', { name: 'Nested dialog' });
 		await expect(nested).toHaveAttribute('aria-modal', 'true');
 		await expect(page.locator('#close-nested')).toBeFocused();

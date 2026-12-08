@@ -50,6 +50,22 @@ describe('countExplicitState', () => {
 		const counts = countExplicitState([], files, rules);
 		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 0, 'tooltip-next': 1 });
 	});
+
+	it('skips a component that declares itself stateless and has no finding in any rule', () => {
+		const counts = countExplicitState([], files, rules, ['tooltip-next']);
+		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 0, 'tooltip-next': 0 });
+	});
+
+	it('counts a declared stateless component again as soon as it has a finding in any rule', () => {
+		const findings = [{ relativePath: files[3], ruleId: timers, line: 12 }];
+		const counts = countExplicitState(findings, files, rules, ['tooltip-next']);
+		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 0, 'tooltip-next': 1 });
+	});
+
+	it('counts a component that declares itself stateless although it has a model', () => {
+		const counts = countExplicitState([], files, rules, ['popover-next']);
+		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 1, 'tooltip-next': 1 });
+	});
 });
 
 describe('startAtZero', () => {

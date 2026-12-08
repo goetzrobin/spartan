@@ -36,7 +36,33 @@ the intended changes that a 1.x test points at (`breaking <file>:<row>` in the r
 inventory, see `tools/parity/README.md`). They are not full maps of the 1.x API yet, and no health
 check reads them.
 
-`resizable-1x.json` is different: it lists every intended change from 1.x to resizable-next. Three
+`resizable-1x.json` is different: it lists every intended change from 1.x to resizable-next. Four
 rows are pointed at by a 1.x test (`keyboard-step`, `enter-collapses-primary`,
+`layout-numbers-rounded`, `numeric-size-pixels`); the others record changes that no 1.x test covers.
+The health check in `../healthchecks/resizable-2.ts` (and the `migrate-resizable-sizes` generator)
+reads its `numeric-size-pixels` row; no health check covers the other rows yet.
+
+`avatar-1x.json` lists every intended change from 1.x to avatar-next. One row is pointed at by a 1.x
+test (`no-source-status`); the others record changes that no 1.x test covers. No health check reads it
+yet.
+
+`progress-1x.json` is like `resizable-1x.json`: it lists every intended change from 1.x to progress-next.
+Four rows are pointed at by a 1.x test (`out-of-range-clamps`, `negative-max`, `indeterminate-valuetext`,
+`indeterminate-indicator-width`); the others record changes that no 1.x test covers, and what stays the
+same. No health check reads it yet.
 `layout-numbers-rounded`); the others record changes that no 1.x test covers. No health check reads
+it yet.
+
+`separator-1x.json` lists every intended change from 1.x to separator-next. No 1.x test points at a
+row; no health check reads it yet.
+
+`toggle-1x.json` lists every intended change from 1.x to toggle-next. One row is pointed at from the
+rewrite's inventory (`generated-ids`, by the note of `old-tgl-4`, whose ported test still covers it);
+no health check reads it yet.
+`collapsible-1x.json` lists every intended change from 1.x to collapsible-next. One row is pointed at
+by 1.x tests (`aria-controls-while-open`); the others record changes that no 1.x test covers. No
+health check reads it yet.
+`switch-1x.json` lists every intended change from the 1.x switch to switch-next. No 1.x test is closed
+by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
+the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
 it yet.

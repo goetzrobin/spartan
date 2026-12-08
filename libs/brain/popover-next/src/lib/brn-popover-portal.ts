@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import {
 	type ComponentRef,
 	Directive,
+	type ElementRef,
 	type EmbeddedViewRef,
 	InjectionToken,
 	type OnDestroy,
@@ -122,7 +123,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 			return;
 		}
 		const positioner = this._viewContainer.createComponent(BrnPopoverPositioner);
-		const host: HTMLElement = positioner.location.nativeElement;
+		const host = (positioner.location as ElementRef<HTMLElement>).nativeElement;
 		container.appendChild(host);
 		const view = this._embed(Object.assign(payload, this.context(), { close }), positioner);
 		this._mount = { kind: 'positioned', container, view, positioner };

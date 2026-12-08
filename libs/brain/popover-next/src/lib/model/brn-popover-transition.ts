@@ -1,7 +1,8 @@
 import { brnHeldRequest, brnUnaskedClose } from './brn-popover-close-exit';
+import { requestClose } from './brn-popover-close-request';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
-import { brnCrossWhileOpen, brnUntracked } from './brn-popover-crossing';
+import { brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
 import { brnClosesOnScroll } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
 import { brnFocusLeaveDismisses } from './brn-popover-leave';
@@ -15,6 +16,7 @@ import type {
 import {
 	brnClosePartsChanged,
 	brnContentReplaced,
+	brnOriginRemoved,
 	brnOutsidePressFocus,
 	brnOwnerGone,
 	brnProgramMove,
@@ -29,15 +31,7 @@ import { brnPressWhileOpen } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import { brnSettled } from './brn-popover-settle';
-import {
-	closeFrom,
-	openState,
-	ownerTrigger,
-	programOwner,
-	requestClose,
-	unchanged,
-	type BrnStateEvent,
-} from './brn-popover-steps';
+import { closeFrom, openState, ownerTrigger, programOwner, unchanged, type BrnStateEvent } from './brn-popover-steps';
 
 export { brnPopoverEntering } from './brn-popover-derived';
 
@@ -225,6 +219,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'owner-gone': {
 			return brnOwnerGone(state, event.trigger, context);
 		}
+		case 'origin-removed': {
+			return brnOriginRemoved(state, context);
+		}
 		case 'trigger-removed': {
 			return brnTriggerRemoved(state, event.trigger, context);
 		}
@@ -238,7 +235,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnTriggerMounted(state, event.trigger);
 		}
 		case 'hover-leave': {
-			const untracked = brnUntracked(state);
+			const untracked = brnUntrackedByPointer(state, event.via);
 			return brnFocusLeaveDismisses(event, context)
 				? dismissWhileOpen(untracked, 'trigger-focus', context)
 				: hoverWhileOpen(untracked, event, context);

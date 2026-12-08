@@ -149,7 +149,7 @@ export class HlmNavigationMenuPopup {
 	constructor() {
 		classes(
 			() =>
-				'spartan-navigation-menu-popup relative isolate block h-(--popup-height) w-(--popup-width) origin-(--transform-origin) overflow-hidden transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-ending-style:duration-150 data-ending-style:ease-[ease]',
+				'spartan-navigation-menu-popup relative isolate z-50 block h-(--popup-height) w-(--popup-width) origin-(--transform-origin) overflow-hidden transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-ending-style:duration-150 data-ending-style:ease-[ease]',
 		);
 	}
 }

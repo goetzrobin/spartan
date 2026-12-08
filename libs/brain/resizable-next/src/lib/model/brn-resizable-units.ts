@@ -30,9 +30,9 @@ export interface BrnSizeContext {
 const SUFFIXES: readonly BrnSizeUnit[] = ['%', 'px', 'rem', 'em', 'vh', 'vw'];
 
 export function brnParseSize(size: BrnPanelSize): BrnParsedSize {
-	if (typeof size === 'number') return { value: size, unit: '%' };
+	if (typeof size === 'number') return { value: size, unit: 'px' };
 	const value = parseFloat(size);
-	const unit = SUFFIXES.find((suffix) => size.trim().endsWith(suffix)) ?? '%';
+	const unit = SUFFIXES.find((suffix) => size.endsWith(suffix)) ?? '%';
 	return { value, unit };
 }
 

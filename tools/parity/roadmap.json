@@ -139,7 +139,13 @@
 		"inventory": "resizable-next",
 		"thirdParty": "react-resizable-panels",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "Rewritten as resizable-next on the explicit-state model; the 1.x resizable is untouched. Hit regions are in. Open: nested-group intersecting separators, z-index stacking checks, suppressing consumer styles, and a bare number read as a percentage (intended)."
+		"notes": "Rewritten as resizable-next on the explicit-state model; the 1.x resizable is untouched. Hit regions, nested groups with intersecting separators and the z-index stacking check are in. Every react-resizable-panels trace is covered or recorded as a deliberate difference (consumer styles on the group and panel elements, warned about in dev mode). A number size is pixels, as upstream; a breaking change from 1.x with a health check."
+	},
+	{
+		"primitive": "Composite (roving focus)",
+		"state": "new (composite-next), unmerged",
+		"inventory": "composite",
+		"notes": "The shared arrow-key navigation (Base UI Composite, ng-primitives roving focus) for tabs, radio group, toggle group, accordion, toolbar and the menus. There is no 1.x composite. The navigation tests of the Base UI components built on it are scored here."
 	},
 	{
 		"primitive": "Carousel",
@@ -157,8 +163,9 @@
 	},
 	{
 		"primitive": "Switch",
-		"state": "existing tests only",
-		"inventory": "switch"
+		"state": "rewritten (switch-next), unmerged",
+		"inventory": "switch-next",
+		"notes": "Rewritten as switch-next on the shared form control (form-control-next); the 1.x switch is untouched. The Field.Root and Form traces wait for the field rewrite."
 	},
 	{
 		"primitive": "Radio group",
@@ -173,8 +180,9 @@
 	},
 	{
 		"primitive": "Toggle",
-		"state": "existing tests only",
-		"inventory": "toggle"
+		"state": "rewritten (toggle-next), unmerged",
+		"inventory": "toggle-next",
+		"notes": "Rewritten as toggle-next on the explicit-state model; the 1.x toggle is untouched. The grouped-toggle cancel (tgl-6) waits for the toggle group rewrite."
 	},
 	{
 		"primitive": "Toggle group",
@@ -193,14 +201,15 @@
 	},
 	{
 		"primitive": "Collapsible",
-		"state": "existing tests only",
-		"inventory": "collapsible"
+		"state": "rewritten (collapsible-next), unmerged",
+		"inventory": "collapsible-next",
+		"notes": "Rewritten as collapsible-next on the explicit-state model; the 1.x collapsible is untouched. Unmounting while closed is *brnCollapsiblePresence."
 	},
 	{
 		"primitive": "Progress",
-		"state": "existing tests only",
-		"inventory": "progress",
-		"notes": "Base UI and ng-primitives meter are scored here; spartan has none."
+		"state": "rewritten (progress-next), unmerged",
+		"inventory": "progress-next",
+		"notes": "Rewritten as progress-next on the explicit-state model, with the meter as parts of the same library; the 1.x progress is untouched. Four ng-primitives tests are recorded differences (Base UI wins)."
 	},
 	{
 		"primitive": "Field",
@@ -215,12 +224,14 @@
 	},
 	{
 		"primitive": "Avatar",
-		"state": "existing tests only",
-		"inventory": "avatar"
+		"state": "rewritten (avatar-next), unmerged",
+		"inventory": "avatar",
+		"notes": "Rewritten as avatar-next on the explicit-state model; the 1.x avatar is untouched. The image is always in the DOM, as Base UI's keepMounted mode."
 	},
 	{
 		"primitive": "Separator",
-		"state": "existing tests only",
-		"inventory": "separator"
+		"state": "rewritten (separator-next), unmerged",
+		"inventory": "separator-next",
+		"notes": "Rewritten as separator-next; the 1.x separator is untouched. It has no state, so it has no model: role and orientation attributes are functions of its inputs."
 	}
 ]

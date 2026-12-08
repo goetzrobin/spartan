@@ -9,38 +9,98 @@ interface BrnInertBlock {
 	readonly depth: () => number;
 }
 
+interface BrnOverflowStyle {
+	readonly overflowX: string;
+	readonly overflowY: string;
+}
+
+type BrnPageScroll =
+	| { readonly kind: 'free' }
+	| { readonly kind: 'waiting'; readonly observer: MutationObserver }
+	| { readonly kind: 'locked'; readonly saved: BrnOverflowStyle };
+
 interface BrnPageState {
 	scrollLocks: number;
-	overflow: string;
+	scroll: BrnPageScroll;
 	readonly blocks: BrnInertBlock[];
 	marked: ReadonlySet<Element>;
 }
+
+const SCROLLS = /auto|scroll|overlay|hidden|clip/;
+const SCROLL_LOCKED = /hidden|clip/;
 
 const pages = new WeakMap<Document, BrnPageState>();
 
 function pageState(document: Document): BrnPageState {
 	let state = pages.get(document);
 	if (state === undefined) {
-		state = { scrollLocks: 0, overflow: '', blocks: [], marked: new Set() };
+		state = { scrollLocks: 0, scroll: { kind: 'free' }, blocks: [], marked: new Set() };
 		pages.set(document, state);
 	}
 	return state;
 }
 
+function viewportScroller(view: Window, document: Document): HTMLElement {
+	const html = document.documentElement;
+	const style = view.getComputedStyle(html);
+	return SCROLLS.test(style.overflow + style.overflowX + style.overflowY) ? html : document.body;
+}
+
+function pageScrollLocked(view: Window, document: Document): boolean {
+	return SCROLL_LOCKED.test(view.getComputedStyle(viewportScroller(view, document)).overflowY);
+}
+
+function lockNow(document: Document, state: BrnPageState): void {
+	const { style } = document.documentElement;
+	state.scroll = { kind: 'locked', saved: { overflowX: style.overflowX, overflowY: style.overflowY } };
+	style.overflowX = 'hidden';
+	style.overflowY = 'hidden';
+}
+
+function takeOver(document: Document, state: BrnPageState): void {
+	const view = document.defaultView;
+	if (view === null || !pageScrollLocked(view, document)) {
+		lockNow(document, state);
+		return;
+	}
+	const observer = new view.MutationObserver(() => {
+		if (state.scroll.kind !== 'waiting' || pageScrollLocked(view, document)) return;
+		observer.disconnect();
+		lockNow(document, state);
+	});
+	observer.observe(document.documentElement, { attributes: true });
+	observer.observe(document.body, { attributes: true });
+	state.scroll = { kind: 'waiting', observer };
+}
+
+function release(document: Document, scroll: BrnPageScroll): void {
+	switch (scroll.kind) {
+		case 'free': {
+			return;
+		}
+		case 'waiting': {
+			scroll.observer.disconnect();
+			return;
+		}
+		case 'locked': {
+			Object.assign(document.documentElement.style, scroll.saved);
+			return;
+		}
+	}
+}
+
 export function brnLockPageScroll(document: Document): void {
 	const state = pageState(document);
-	const root = document.documentElement;
-	if (state.scrollLocks === 0) {
-		state.overflow = root.style.overflow;
-		root.style.overflow = 'hidden';
-	}
+	if (state.scrollLocks === 0) takeOver(document, state);
 	state.scrollLocks++;
 }
 
 export function brnUnlockPageScroll(document: Document): void {
 	const state = pageState(document);
 	state.scrollLocks--;
-	if (state.scrollLocks === 0) document.documentElement.style.overflow = state.overflow;
+	if (state.scrollLocks !== 0) return;
+	release(document, state.scroll);
+	state.scroll = { kind: 'free' };
 }
 
 function parentOf(element: Element): Element | null {

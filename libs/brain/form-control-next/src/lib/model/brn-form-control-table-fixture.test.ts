@@ -1,0 +1,183 @@
+import type {
+	BrnFormControlConfiguring,
+	BrnFormControlContext,
+	BrnFormControlEvent,
+	BrnFormControlReady,
+	BrnFormControlState,
+} from './brn-form-control-model';
+import { nextBrnFormControlState } from './brn-form-control-steps';
+import { brnSettingsDisabled } from './brn-form-control-views';
+
+export type TestState = BrnFormControlState<boolean, string, string, string>;
+export type TestReady = BrnFormControlReady<boolean, string, string, string>;
+export type TestEvent = BrnFormControlEvent<boolean, string, string, string>;
+
+export const context: BrnFormControlContext<boolean> = { equal: (a, b) => a === b };
+
+export const CHANGE_LISTENER = 'onChange';
+export const TOUCH_LISTENER = 'onTouched';
+export const LABEL = 'label-1';
+export const OTHER_LABEL = 'label-2';
+export const PENDING_ID = 1;
+const STALE_ID = 7;
+
+export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
+	kind: 'configuring',
+	value: false,
+	initialValue: false,
+	owner: { kind: 'self' },
+	disabledByInput: false,
+	disabledByForm: false,
+	readonly: false,
+};
+
+const form = { kind: 'form', listener: CHANGE_LISTENER, touchListener: null } as const;
+const inputAndForm = { ...form, kind: 'input-and-form' } as const;
+
+export const ready: TestReady = {
+	...configuring,
+	kind: 'ready',
+	touched: false,
+	focus: { kind: 'blurred' },
+	pending: { kind: 'none' },
+	proposals: 0,
+	label: { kind: 'none' },
+};
+
+const announcing: Pick<TestReady, 'pending' | 'proposals'> = {
+	proposals: PENDING_ID,
+	pending: { kind: 'announcing', id: PENDING_ID, value: true, queued: [] },
+};
+
+export const starts = {
+	configuring,
+	'configuring/input': { ...configuring, owner: { kind: 'input' } },
+	'configuring/form': { ...configuring, owner: form },
+	'configuring/input-and-form': { ...configuring, owner: inputAndForm },
+	ready,
+	'ready/input': { ...ready, owner: { kind: 'input' } },
+	'ready/form': { ...ready, owner: form },
+	'ready/input-and-form': { ...ready, owner: inputAndForm },
+	'ready/disabled': { ...ready, disabledByInput: true },
+	'ready/readonly': { ...ready, readonly: true },
+	'ready/focused': { ...ready, focus: { kind: 'focused', visible: true } },
+	'ready/form/focused': {
+		...ready,
+		owner: { ...form, touchListener: TOUCH_LISTENER },
+		focus: { kind: 'focused', visible: true },
+	},
+	'ready/form/disabled': { ...ready, owner: form, disabledByForm: true },
+	'ready/labelled': { ...ready, label: { kind: 'marked', id: LABEL, generated: true } },
+	'ready/announcing': { ...ready, ...announcing },
+	'ready/input/announcing': { ...ready, ...announcing, owner: { kind: 'input' } },
+	'ready/form/announcing': { ...ready, ...announcing, owner: form },
+	'ready/input-and-form/announcing': {
+		...ready,
+		...announcing,
+		owner: inputAndForm,
+	},
+	'ready/queued': {
+		...ready,
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'announcing',
+			id: PENDING_ID,
+			value: true,
+			queued: [
+				{ value: true, cause: 'second' },
+				{ value: false, cause: 'third' },
+			],
+		},
+	},
+	destroyed: { kind: 'destroyed' },
+} satisfies Record<string, TestState>;
+
+export type Row = keyof typeof starts;
+
+export const columns = {
+	'value-input-changed': { type: 'value-input-changed', value: true },
+	'value-input-changed/same': { type: 'value-input-changed', value: false },
+	'value-input-changed/undefined': { type: 'value-input-changed', value: undefined },
+	'default-value-input-changed': { type: 'default-value-input-changed', value: true },
+	'disabled-input-changed': { type: 'disabled-input-changed', disabled: true },
+	'disabled-input-changed/off': { type: 'disabled-input-changed', disabled: false },
+	'readonly-input-changed': { type: 'readonly-input-changed', readonly: true },
+	'readonly-input-changed/off': { type: 'readonly-input-changed', readonly: false },
+	'id-input-changed': { type: 'id-input-changed' },
+	initialised: { type: 'initialised' },
+	rendered: { type: 'rendered' },
+	'label-resolved': { type: 'label-resolved', label: { id: LABEL, exists: false } },
+	'label-resolved/other': { type: 'label-resolved', label: { id: OTHER_LABEL, exists: true } },
+	'label-resolved/none': { type: 'label-resolved', label: null },
+	'form-value-written': { type: 'form-value-written', value: true },
+	'form-disabled-changed': { type: 'form-disabled-changed', disabled: true },
+	'form-disabled-changed/off': { type: 'form-disabled-changed', disabled: false },
+	'form-change-registered': { type: 'form-change-registered', listener: CHANGE_LISTENER },
+	'form-touch-registered': { type: 'form-touch-registered', listener: TOUCH_LISTENER },
+	'change-proposed': { type: 'change-proposed', value: true, cause: 'click' },
+	'change-proposed/same': { type: 'change-proposed', value: false, cause: null },
+	'change-canceled': { type: 'change-canceled', id: PENDING_ID },
+	'change-canceled/stale': { type: 'change-canceled', id: STALE_ID },
+	'change-announced': { type: 'change-announced', id: PENDING_ID },
+	'change-announced/stale': { type: 'change-announced', id: STALE_ID },
+	'program-value-set': { type: 'program-value-set', value: true },
+	focused: { type: 'focused', visible: true },
+	'focused/pointer': { type: 'focused', visible: false },
+	blurred: { type: 'blurred' },
+	destroyed: { type: 'destroyed' },
+} satisfies Record<string, TestEvent>;
+
+export type ColumnName = keyof typeof columns;
+
+function featureOf(state: TestReady): string | null {
+	if (brnSettingsDisabled(state)) return 'disabled';
+	if (state.readonly) return 'readonly';
+	if (state.focus.kind === 'focused') return 'focused';
+	if (state.label.kind === 'marked') return 'labelled';
+	switch (state.pending.kind) {
+		case 'none': {
+			return null;
+		}
+		case 'announcing': {
+			return state.pending.queued.length > 0 ? 'queued' : 'announcing';
+		}
+	}
+}
+
+export function rowOf(state: TestState): string {
+	switch (state.kind) {
+		case 'destroyed': {
+			return state.kind;
+		}
+		case 'configuring': {
+			return [state.kind, ...(state.owner.kind === 'self' ? [] : [state.owner.kind])].join('/');
+		}
+		case 'ready': {
+			const feature = featureOf(state);
+			return [
+				state.kind,
+				...(state.owner.kind === 'self' ? [] : [state.owner.kind]),
+				...(feature === null ? [] : [feature]),
+			].join('/');
+		}
+	}
+}
+
+function changes(before: TestState, after: TestState): Record<string, unknown> {
+	if (before.kind !== after.kind) return { ...after };
+	const was: Record<string, unknown> = { ...before };
+	return Object.fromEntries(
+		Object.entries(after).filter(([key, value]) => JSON.stringify(was[key]) !== JSON.stringify(value)),
+	);
+}
+
+export function outcomeOf(row: Row, column: ColumnName): string {
+	const before: TestState = starts[row];
+	const step = nextBrnFormControlState(before, columns[column] as TestEvent, context);
+	return [
+		rowOf(step.state),
+		step.result.decision,
+		JSON.stringify(changes(before, step.state)),
+		JSON.stringify(step.commands),
+	].join(' | ');
+}

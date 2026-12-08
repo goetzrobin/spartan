@@ -1,3 +1,4 @@
+import { requestClose } from './brn-popover-close-request';
 import type {
 	BrnPendingOpen,
 	BrnPopoverContext,
@@ -8,7 +9,7 @@ import type {
 	BrnTriggerId,
 } from './brn-popover-model';
 import { brnWithoutRequestFrom } from './brn-popover-owner';
-import { ownerTrigger, programOwner, requestClose, unchanged } from './brn-popover-steps';
+import { ownerTrigger, programOwner, unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 

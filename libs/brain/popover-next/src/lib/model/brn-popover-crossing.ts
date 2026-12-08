@@ -1,4 +1,5 @@
 import type {
+	BrnHoverVia,
 	BrnPopoverCommand,
 	BrnPopoverEvent,
 	BrnPopoverMode,
@@ -58,6 +59,17 @@ function untrackedMode(mode: BrnPopoverMode): BrnPopoverMode {
 
 export function brnUntracked(state: OpenState): OpenState {
 	return modeTracked(state.mode) ? { ...state, mode: untrackedMode(state.mode) } : state;
+}
+
+export function brnUntrackedByPointer(state: OpenState, via: BrnHoverVia): OpenState {
+	switch (via) {
+		case 'hover': {
+			return brnUntracked(state);
+		}
+		case 'focus': {
+			return state;
+		}
+	}
 }
 
 function modeTracked(mode: BrnPopoverMode): boolean {

@@ -222,7 +222,7 @@ export const columns = {
 		start: (live) => ({ ...live, panels: [entry(defaultA), entry(panelB)] }),
 	},
 	'program-layout': { event: { type: 'program-layout', layout: { a: 25, b: 75 } } },
-	'program-resize': { event: { type: 'program-resize', panel: 'a', size: 70 } },
+	'program-resize': { event: { type: 'program-resize', panel: 'a', size: '70%' } },
 	'program-resize/pixels': { event: { type: 'program-resize', panel: 'a', size: '300px' } },
 	'program-collapse': { event: { type: 'program-collapse', panel: 'b' } },
 	'program-collapse/not-collapsible': { event: { type: 'program-collapse', panel: 'a' } },

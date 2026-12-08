@@ -1,4 +1,5 @@
 export const MISSING_MODEL = 'componentsWithoutModel';
+export const STATELESS_FILE = 'stateless.json';
 
 const COMPONENT = /^libs\/brain\/([^/]+-next)\/src\//;
 const MODEL_FILE = /^libs\/brain\/[^/]+-next\/src\/(?:.*\/)?model\/[^/]+\.ts$/;
@@ -11,7 +12,14 @@ export function componentOf(relativePath) {
 	return COMPONENT.exec(posix(relativePath))?.[1];
 }
 
-export function countExplicitState(findings, files, rules) {
+function missingModel(component, counts, rules, withModel, stateless) {
+	const declared = stateless.includes(component);
+	if (withModel.has(component)) return declared ? 1 : 0;
+	if (!declared) return 1;
+	return rules.every((rule) => counts[rule][component] === 0) ? 0 : 1;
+}
+
+export function countExplicitState(findings, files, rules, stateless = []) {
 	const components = [...new Set(files.map(componentOf).filter((component) => component !== undefined))].sort();
 	const counts = {};
 	for (const metric of [...rules, MISSING_MODEL]) {
@@ -24,7 +32,9 @@ export function countExplicitState(findings, files, rules) {
 		counts[ruleId][component] += 1;
 	}
 	const withModel = new Set(files.filter((file) => MODEL_FILE.test(posix(file))).map(componentOf));
-	for (const component of components) counts[MISSING_MODEL][component] = withModel.has(component) ? 0 : 1;
+	for (const component of components) {
+		counts[MISSING_MODEL][component] = missingModel(component, counts, rules, withModel, stateless);
+	}
 	return counts;
 }
 

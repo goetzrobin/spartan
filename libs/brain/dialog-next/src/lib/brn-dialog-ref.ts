@@ -1,27 +1,40 @@
-import { InjectionToken, type Signal, inject, signal } from '@angular/core';
+import { InjectionToken, type Signal, computed, inject } from '@angular/core';
+import { brnProgram } from '@spartan-ng/brain/core';
 import { type Observable, ReplaySubject } from 'rxjs';
+import {
+	type BrnDialogRefCommand,
+	type BrnDialogRefEvent,
+	type BrnDialogRefState,
+	brnDialogRefIsOpen,
+	brnDialogRefOpened,
+	nextBrnDialogRefState,
+} from './model/brn-dialog-ref-model';
 
 export class BrnDialogRef<Result = unknown> {
-	private readonly _open = signal(true);
 	private readonly _closed = new ReplaySubject<Result | undefined>(1);
-	private _result: Result | undefined;
-	private _finished = false;
+	private readonly _program = brnProgram<
+		BrnDialogRefState<Result>,
+		BrnDialogRefEvent<Result>,
+		BrnDialogRefCommand<Result>,
+		null
+	>({
+		initial: brnDialogRefOpened(),
+		update: (state, event) => nextBrnDialogRefState(state, event),
+		run: (command) => {
+			this._closed.next(command.result);
+			this._closed.complete();
+		},
+	});
 
-	public readonly open: Signal<boolean> = this._open.asReadonly();
+	public readonly open: Signal<boolean> = computed(() => brnDialogRefIsOpen(this._program.state()));
 	public readonly closed$: Observable<Result | undefined> = this._closed.asObservable();
 
 	public close(result?: Result): void {
-		if (!this._open()) return;
-		this._result = result;
-		this._open.set(false);
+		this._program.send({ type: 'program-close', result });
 	}
 
 	public finish(): void {
-		if (this._finished) return;
-		this._finished = true;
-		this._open.set(false);
-		this._closed.next(this._result);
-		this._closed.complete();
+		this._program.send({ type: 'program-finish' });
 	}
 }
 

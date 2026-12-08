@@ -19,6 +19,7 @@ import { brnSourcedAnchor } from './brn-popover-anchor-source';
 import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
+import { injectBrnFloatMethod } from './brn-popover-float-method';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -26,7 +27,9 @@ import {
 	brnAlignInput,
 	brnAlignOffsetInput,
 	brnChangedLater,
+	brnControlledTrigger,
 	brnFinalFocusMode,
+	brnInitialTrigger,
 	brnModalInput,
 	brnOptionalBoolean,
 	brnPositivePixels,
@@ -34,13 +37,7 @@ import {
 	brnSideOffsetInput,
 } from './brn-popover-inputs';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
-import {
-	BRN_POPOVER_ADAPTIVE_ORIGIN,
-	BRN_POPOVER_SURFACE,
-	type BrnAnchor,
-	BrnPopoverPositioning,
-	brnModal,
-} from './brn-popover-positioning';
+import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
@@ -51,14 +48,7 @@ import {
 	brnPopoverMounted,
 	brnPopoverReason,
 } from './model/brn-popover-derived';
-import {
-	type BrnOwnerRemoved,
-	type BrnPopoverContext,
-	type BrnPopoverEvent,
-	type BrnPopoverState,
-	type BrnTriggerId,
-	toBrnTriggerId,
-} from './model/brn-popover-model';
+import type { BrnOwnerRemoved, BrnPopoverContext, BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 import { brnPopoverEntering, initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
@@ -115,7 +105,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly contentId = computed(() => this.parts.ownContentId() ?? this._generatedContentId);
 
 	private readonly _injector = inject(Injector);
-	private readonly _adaptiveOrigin = inject(BRN_POPOVER_ADAPTIVE_ORIGIN, { optional: true, self: true }) === true;
 	private readonly _zone = inject(NgZone);
 	private readonly _config = injectBrnPopoverConfig();
 	private readonly _reporter = injectBrnPopoverReporter();
@@ -151,7 +140,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		computed(() => brnSourcedAnchor(this._injector, this.anchor())),
 		this._state,
 		this.disableAnchorTracking,
-		computed(() => (this._adaptiveOrigin || this.parts.viewport() !== null ? 'adaptive-origin' : 'transform')),
+		injectBrnFloatMethod(() => this.parts.viewport()),
 	);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -169,6 +158,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		cutout: () => this.parts.cutout(),
 		finalFocus: () => this.finalFocus(),
 		initialFocus: () => this.behavior.initialFocus(),
+		holdsFocus: () => this.modal() !== false,
+		kind: () => (this.surface === null ? 'popup' : 'dialog'),
 		mountView: () => {
 			this.parts.portal()?.mount(() => {
 				this.api.close();
@@ -227,7 +218,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		const open = this.open();
 		if (brnChangedLater(changes.open) && open !== undefined) this.send({ type: 'open-input', open });
 		if (brnChangedLater(changes.triggerId)) {
-			this.send({ type: 'trigger-id-input', target: this.parts.triggerTarget(this._controlledTrigger()) });
+			this.send({ type: 'trigger-id-input', target: this.parts.triggerTarget(brnControlledTrigger(this)) });
 		}
 		if (brnChangedLater(changes.keepMounted)) this.send({ type: 'keep-mounted-input', keep: this.keepMounted() });
 	}
@@ -240,7 +231,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
 		} else if (this.defaultOpen() && this.behavior.opensByDefault()) {
 			this.send({ type: 'created-open' });
-			this._runner.defer(() => ({ type: 'parts-settled', trigger: this._initialTrigger() }));
+			this._runner.defer(() => ({ type: 'parts-settled', trigger: brnInitialTrigger(this) }));
 		}
 		this._runner.defer(() => ({ type: 'keep-mounted-input', keep: this.keepMounted() }));
 	}
@@ -290,7 +281,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	private _context(): BrnPopoverContext {
 		return {
 			...brnDefaultContext(this.open() !== undefined),
-			triggerId: this._controlledTrigger(),
+			triggerId: brnControlledTrigger(this),
 			triggerRenamed: this.triggerRenamed(),
 			modal: this.modal(),
 			closePart: this.surface !== null || this.parts.hasClosePart(),
@@ -301,15 +292,5 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			...this.behavior.dismissal(),
 			ownerRemoved: this.triggerRemoved() ?? this.behavior.ownerRemoved(),
 		};
-	}
-
-	private _controlledTrigger(): BrnTriggerId | null {
-		const id = this.triggerId() ?? this.parts.soleTrigger();
-		return id === undefined ? null : toBrnTriggerId(id);
-	}
-
-	private _initialTrigger(): BrnTriggerId | null {
-		const id = this.triggerId() ?? this.defaultTriggerId() ?? this.parts.soleTrigger();
-		return id === undefined ? null : toBrnTriggerId(id);
 	}
 }
