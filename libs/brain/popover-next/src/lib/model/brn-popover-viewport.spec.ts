@@ -9,6 +9,7 @@ import {
 	type BrnPopoverViewportState,
 	type BrnPopoverViewportStep,
 	brnPopoverViewportActivationDirection,
+	brnPopoverViewportMorph,
 	initialBrnPopoverViewportState,
 } from './brn-popover-viewport';
 import { nextBrnPopoverViewportState } from './brn-popover-viewport-steps';
@@ -61,27 +62,32 @@ function describeShown(state: State): string {
 }
 
 function describeMorph(state: State): string {
-	switch (state.morph.kind) {
+	const morph = brnPopoverViewportMorph(state);
+	switch (morph.kind) {
 		case 'still': {
 			return 'still';
 		}
 		case 'morphing': {
-			const { snapshot, width, height } = state.morph.previous;
-			return `${state.morph.phase}#${state.morph.run}(${snapshot} ${width}x${height})`;
+			const { snapshot, width, height } = morph.previous;
+			return `${morph.phase}#${morph.run}(${snapshot} ${width}x${height})`;
 		}
 	}
 }
 
+function describePayload(state: State): string {
+	if (state.shown.kind === 'never' || state.shown.payload.kind === 'settled') return 'settled';
+	return `pending(${String(state.shown.payload.stale)})`;
+}
+
 function describeStep(step: BrnPopoverViewportStep<string>): string {
 	const { state } = step;
-	const payload = state.payload.kind === 'pending' ? `pending(${String(state.payload.stale)})` : 'settled';
 	const direction = state.activation.kind === 'activated' ? `"${state.activation.direction}"` : 'none';
 	const commands = step.commands.map((command) => `${command.type}#${command.run}`);
 	return [
 		describeShown(state),
 		`key ${state.contentKey}`,
 		`runs ${state.runs}`,
-		payload,
+		describePayload(state),
 		describeMorph(state),
 		direction,
 		...commands,
@@ -116,6 +122,8 @@ type Row = keyof typeof rows;
 
 const columns = {
 	'same trigger, content captured': (current: BrnTriggerId) => shown(current, taken('again', true)),
+	'same trigger, payload still stale': (current: BrnTriggerId) =>
+		shown(current, taken('again', true), 'same', known('same')),
 	'other trigger, content and points captured': () => shown(T3, taken('shown content', true)),
 	'other trigger, content captured, points not measured': () => shown(T3, taken('shown content', false)),
 	'other trigger, nothing captured': () => shown(T3, { kind: 'none' }),
@@ -143,12 +151,15 @@ const columns = {
 	'frame painted for a stale run': (): Event => ({ type: 'frame-painted', run: 0 }),
 	'animations finished for run 1': (): Event => ({ type: 'animations-finished', run: 1 }),
 	'animations finished for a stale run': (): Event => ({ type: 'animations-finished', run: 0 }),
+	'animations interrupted for run 1': (): Event => ({ type: 'animations-interrupted', run: 1 }),
+	'animations interrupted for a stale run': (): Event => ({ type: 'animations-interrupted', run: 0 }),
 } as const;
 
 type Column = keyof typeof columns;
 
 const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 	never: {
+		'same trigger, payload still stale': 'showing:t1 | key 1 | runs 0 | pending(same) | still | none',
 		'same trigger, content captured': 'showing:t1 | key 1 | runs 0 | settled | still | none',
 		'other trigger, content and points captured': 'showing:t3 | key 1 | runs 0 | settled | still | none',
 		'other trigger, content captured, points not measured': 'showing:t3 | key 1 | runs 0 | settled | still | none',
@@ -168,8 +179,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'frame painted for a stale run': 'never | key 0 | runs 0 | settled | still | none',
 		'animations finished for run 1': 'never | key 0 | runs 0 | settled | still | none',
 		'animations finished for a stale run': 'never | key 0 | runs 0 | settled | still | none',
+		'animations interrupted for run 1': 'never | key 0 | runs 0 | settled | still | none',
+		'animations interrupted for a stale run': 'never | key 0 | runs 0 | settled | still | none',
 	},
 	hidden: {
+		'same trigger, payload still stale': 'showing:t1 | key 1 | runs 0 | settled | still | none',
 		'same trigger, content captured': 'showing:t1 | key 1 | runs 0 | settled | still | none',
 		'other trigger, content and points captured': 'showing:t3 | key 2 | runs 0 | settled | still | none',
 		'other trigger, content captured, points not measured': 'showing:t3 | key 2 | runs 0 | settled | still | none',
@@ -189,9 +203,12 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'frame painted for a stale run': 'hidden:t1 | key 1 | runs 0 | settled | still | none',
 		'animations finished for run 1': 'hidden:t1 | key 1 | runs 0 | settled | still | none',
 		'animations finished for a stale run': 'hidden:t1 | key 1 | runs 0 | settled | still | none',
+		'animations interrupted for run 1': 'hidden:t1 | key 1 | runs 0 | settled | still | none',
+		'animations interrupted for a stale run': 'hidden:t1 | key 1 | runs 0 | settled | still | none',
 	},
 	'hidden, payload pending': {
-		'same trigger, content captured': 'showing:t2 | key 2 | runs 0 | pending(same) | still | none',
+		'same trigger, payload still stale': 'showing:t2 | key 2 | runs 0 | pending(same) | still | none',
+		'same trigger, content captured': 'showing:t2 | key 2 | runs 0 | settled | still | none',
 		'other trigger, content and points captured': 'showing:t3 | key 3 | runs 0 | settled | still | none',
 		'other trigger, content captured, points not measured': 'showing:t3 | key 3 | runs 0 | settled | still | none',
 		'other trigger, nothing captured': 'showing:t3 | key 3 | runs 0 | settled | still | none',
@@ -210,8 +227,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'frame painted for a stale run': 'hidden:t2 | key 2 | runs 0 | pending(same) | still | none',
 		'animations finished for run 1': 'hidden:t2 | key 2 | runs 0 | pending(same) | still | none',
 		'animations finished for a stale run': 'hidden:t2 | key 2 | runs 0 | pending(same) | still | none',
+		'animations interrupted for run 1': 'hidden:t2 | key 2 | runs 0 | pending(same) | still | none',
+		'animations interrupted for a stale run': 'hidden:t2 | key 2 | runs 0 | pending(same) | still | none',
 	},
 	'showing still': {
+		'same trigger, payload still stale': 'showing:t1 | key 1 | runs 0 | settled | still | none',
 		'same trigger, content captured': 'showing:t1 | key 1 | runs 0 | settled | still | none',
 		'other trigger, content and points captured':
 			'showing:t3 | key 2 | runs 1 | settled | starting#1(shown content 120x40) | "right down" | await-frame#1',
@@ -236,9 +256,12 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'frame painted for a stale run': 'showing:t1 | key 1 | runs 0 | settled | still | none',
 		'animations finished for run 1': 'showing:t1 | key 1 | runs 0 | settled | still | none',
 		'animations finished for a stale run': 'showing:t1 | key 1 | runs 0 | settled | still | none',
+		'animations interrupted for run 1': 'showing:t1 | key 1 | runs 0 | settled | still | none',
+		'animations interrupted for a stale run': 'showing:t1 | key 1 | runs 0 | settled | still | none',
 	},
 	'showing still, payload pending': {
-		'same trigger, content captured': 'showing:t2 | key 2 | runs 0 | pending(same) | still | none',
+		'same trigger, payload still stale': 'showing:t2 | key 2 | runs 0 | pending(same) | still | none',
+		'same trigger, content captured': 'showing:t2 | key 2 | runs 0 | settled | still | none',
 		'other trigger, content and points captured':
 			'showing:t3 | key 3 | runs 1 | settled | starting#1(shown content 120x40) | "right down" | await-frame#1',
 		'other trigger, content captured, points not measured':
@@ -262,8 +285,12 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'frame painted for a stale run': 'showing:t2 | key 2 | runs 0 | pending(same) | still | none',
 		'animations finished for run 1': 'showing:t2 | key 2 | runs 0 | pending(same) | still | none',
 		'animations finished for a stale run': 'showing:t2 | key 2 | runs 0 | pending(same) | still | none',
+		'animations interrupted for run 1': 'showing:t2 | key 2 | runs 0 | pending(same) | still | none',
+		'animations interrupted for a stale run': 'showing:t2 | key 2 | runs 0 | pending(same) | still | none',
 	},
 	'showing starting': {
+		'same trigger, payload still stale':
+			'showing:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
 		'same trigger, content captured':
 			'showing:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
 		'other trigger, content and points captured':
@@ -297,10 +324,16 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 			'showing:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
 		'animations finished for a stale run':
 			'showing:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
+		'animations interrupted for run 1':
+			'showing:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
+		'animations interrupted for a stale run':
+			'showing:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
 	},
 	'showing starting, payload pending': {
-		'same trigger, content captured':
+		'same trigger, payload still stale':
 			'showing:t2 | key 2 | runs 1 | pending(same) | starting#1(T1 content 120x40) | "right down"',
+		'same trigger, content captured':
+			'showing:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
 		'other trigger, content and points captured':
 			'showing:t3 | key 3 | runs 2 | settled | starting#2(shown content 120x40) | "right down" | await-frame#2',
 		'other trigger, content captured, points not measured':
@@ -334,8 +367,14 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 			'showing:t2 | key 2 | runs 1 | pending(same) | starting#1(T1 content 120x40) | "right down"',
 		'animations finished for a stale run':
 			'showing:t2 | key 2 | runs 1 | pending(same) | starting#1(T1 content 120x40) | "right down"',
+		'animations interrupted for run 1':
+			'showing:t2 | key 2 | runs 1 | pending(same) | starting#1(T1 content 120x40) | "right down"',
+		'animations interrupted for a stale run':
+			'showing:t2 | key 2 | runs 1 | pending(same) | starting#1(T1 content 120x40) | "right down"',
 	},
 	'showing ending': {
+		'same trigger, payload still stale':
+			'showing:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down"',
 		'same trigger, content captured':
 			'showing:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down"',
 		'other trigger, content and points captured':
@@ -367,10 +406,16 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'animations finished for run 1': 'showing:t2 | key 2 | runs 1 | settled | still | "right down"',
 		'animations finished for a stale run':
 			'showing:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down"',
+		'animations interrupted for run 1':
+			'showing:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down" | await-animations#1',
+		'animations interrupted for a stale run':
+			'showing:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down"',
 	},
 	'showing ending, payload pending': {
-		'same trigger, content captured':
+		'same trigger, payload still stale':
 			'showing:t2 | key 2 | runs 1 | pending(same) | ending#1(T1 content 120x40) | "right down"',
+		'same trigger, content captured':
+			'showing:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down"',
 		'other trigger, content and points captured':
 			'showing:t3 | key 3 | runs 2 | settled | starting#2(shown content 120x40) | "right down" | await-frame#2',
 		'other trigger, content captured, points not measured':
@@ -403,8 +448,14 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'animations finished for run 1': 'showing:t2 | key 2 | runs 1 | pending(same) | still | "right down"',
 		'animations finished for a stale run':
 			'showing:t2 | key 2 | runs 1 | pending(same) | ending#1(T1 content 120x40) | "right down"',
+		'animations interrupted for run 1':
+			'showing:t2 | key 2 | runs 1 | pending(same) | ending#1(T1 content 120x40) | "right down" | await-animations#1',
+		'animations interrupted for a stale run':
+			'showing:t2 | key 2 | runs 1 | pending(same) | ending#1(T1 content 120x40) | "right down"',
 	},
 	'closing starting': {
+		'same trigger, payload still stale':
+			'showing:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
 		'same trigger, content captured':
 			'showing:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
 		'other trigger, content and points captured':
@@ -438,10 +489,16 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 			'hidden:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
 		'animations finished for a stale run':
 			'hidden:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
+		'animations interrupted for run 1':
+			'hidden:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
+		'animations interrupted for a stale run':
+			'hidden:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
 	},
 	'closing starting, payload pending': {
-		'same trigger, content captured':
+		'same trigger, payload still stale':
 			'showing:t2 | key 2 | runs 1 | pending(same) | starting#1(T1 content 120x40) | "right down"',
+		'same trigger, content captured':
+			'showing:t2 | key 2 | runs 1 | settled | starting#1(T1 content 120x40) | "right down"',
 		'other trigger, content and points captured':
 			'showing:t3 | key 3 | runs 2 | settled | starting#2(T1 content 120x40) | "right down" | await-frame#2',
 		'other trigger, content captured, points not measured':
@@ -474,8 +531,14 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 			'hidden:t2 | key 2 | runs 1 | pending(same) | starting#1(T1 content 120x40) | "right down"',
 		'animations finished for a stale run':
 			'hidden:t2 | key 2 | runs 1 | pending(same) | starting#1(T1 content 120x40) | "right down"',
+		'animations interrupted for run 1':
+			'hidden:t2 | key 2 | runs 1 | pending(same) | starting#1(T1 content 120x40) | "right down"',
+		'animations interrupted for a stale run':
+			'hidden:t2 | key 2 | runs 1 | pending(same) | starting#1(T1 content 120x40) | "right down"',
 	},
 	'closing ending': {
+		'same trigger, payload still stale':
+			'showing:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down"',
 		'same trigger, content captured':
 			'showing:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down"',
 		'other trigger, content and points captured':
@@ -507,10 +570,16 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'animations finished for run 1': 'hidden:t2 | key 2 | runs 1 | settled | still | "right down"',
 		'animations finished for a stale run':
 			'hidden:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down"',
+		'animations interrupted for run 1':
+			'hidden:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down" | await-animations#1',
+		'animations interrupted for a stale run':
+			'hidden:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down"',
 	},
 	'closing ending, payload pending': {
-		'same trigger, content captured':
+		'same trigger, payload still stale':
 			'showing:t2 | key 2 | runs 1 | pending(same) | ending#1(T1 content 120x40) | "right down"',
+		'same trigger, content captured':
+			'showing:t2 | key 2 | runs 1 | settled | ending#1(T1 content 120x40) | "right down"',
 		'other trigger, content and points captured':
 			'showing:t3 | key 3 | runs 2 | settled | starting#2(T1 content 120x40) | "right down" | await-frame#2',
 		'other trigger, content captured, points not measured':
@@ -542,6 +611,10 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'animations finished for run 1': 'hidden:t2 | key 2 | runs 1 | pending(same) | still | "right down"',
 		'animations finished for a stale run':
 			'hidden:t2 | key 2 | runs 1 | pending(same) | ending#1(T1 content 120x40) | "right down"',
+		'animations interrupted for run 1':
+			'hidden:t2 | key 2 | runs 1 | pending(same) | ending#1(T1 content 120x40) | "right down" | await-animations#1',
+		'animations interrupted for a stale run':
+			'hidden:t2 | key 2 | runs 1 | pending(same) | ending#1(T1 content 120x40) | "right down"',
 	},
 };
 
@@ -564,6 +637,19 @@ describe('brnPopoverViewport model', () => {
 		expect([pendingStill.contentKey, arrived.contentKey, back.contentKey]).toEqual([2, 3, 3]);
 	});
 
+	it('reopens on the same trigger with the payload it carries, so a payload that came while closed does not remount later', () => {
+		const closed = run([closing, { type: 'popup-closed' }], pendingStill);
+		const ignored = run([{ type: 'payload-changed', trigger: T2, payload: 'arrived' }], closed);
+		const reopened = run([shown(T2, { kind: 'none' }, 'arrived', known('arrived'))], ignored);
+		const later = run([{ type: 'payload-changed', trigger: T2, payload: 'edited' }], reopened);
+		expect([closed, ignored, reopened, later].map((state) => describeStep({ state, commands: [] }))).toEqual([
+			'hidden:t2 | key 2 | runs 0 | pending(same) | still | none',
+			'hidden:t2 | key 2 | runs 0 | pending(same) | still | none',
+			'showing:t2 | key 2 | runs 0 | settled | still | none',
+			'showing:t2 | key 2 | runs 0 | settled | still | none',
+		]);
+	});
+
 	it('names the direction with the tolerance it is given', () => {
 		const five = brnPx(5);
 		expect(brnPopoverViewportActivationDirection(point(0, 0), point(5, -5), five)).toBe(' ');
@@ -573,25 +659,19 @@ describe('brnPopoverViewport model', () => {
 	});
 });
 
-type Combination =
-	`${BrnPopoverViewportState<string>['shown']['kind']}/${'still' | BrnTransitionPhase}/${BrnPopoverViewportState<string>['payload']['kind']}`;
+type Seen = Exclude<State['shown'], { readonly kind: 'never' }>;
+type Combination = 'never' | `${Seen['kind']}/${'still' | BrnTransitionPhase}/${Seen['payload']['kind']}`;
 
 function combinationOf(state: State): Combination {
-	const phase = state.morph.kind === 'morphing' ? state.morph.phase : 'still';
-	return `${state.shown.kind}/${phase}/${state.payload.kind}`;
+	const shown = state.shown;
+	if (shown.kind === 'never') return 'never';
+	const phase = shown.morph.kind === 'morphing' ? shown.morph.phase : 'still';
+	return `${shown.kind}/${phase}/${shown.payload.kind}`;
 }
-
-const unreachable: readonly Combination[] = [
-	'never/still/pending',
-	'never/starting/settled',
-	'never/starting/pending',
-	'never/ending/settled',
-	'never/ending/pending',
-];
 
 function literalsOf(source: string, union: string): string[] {
 	const start = source.indexOf(`export type ${union}`);
-	const block = source.slice(start, source.indexOf(';\n', start));
+	const block = source.slice(start, source.indexOf(';\n\n', start));
 	return [...block.matchAll(/'([^']+)'/g)].map((match) => match[1] ?? '');
 }
 
@@ -618,14 +698,16 @@ describe('brnPopoverViewport model table', () => {
 		expect([...new Set(sent)].sort()).toEqual([...new Set(eventTypes)].sort());
 	});
 
-	it('has a row for every reachable shown x morph x payload combination, and lists the rest as unreachable', () => {
-		const all = shownKinds.flatMap((shown) =>
-			['still', ...phases].flatMap((phase) => payloadKinds.map((payload) => `${shown}/${phase}/${payload}`)),
-		);
+	it('has a row for never and for every shown x morph x payload combination the state type can hold', () => {
+		const seen = shownKinds.filter((shown) => shown !== 'never');
+		const all = [
+			'never',
+			...seen.flatMap((shown) =>
+				['still', ...phases].flatMap((phase) => payloadKinds.map((payload) => `${shown}/${phase}/${payload}`)),
+			),
+		];
 		const covered = (Object.keys(rows) as Row[]).map((row) => combinationOf(rows[row].state));
-		expect([...covered].sort()).toEqual(
-			all.filter((combination) => !unreachable.includes(combination as Combination)).sort(),
-		);
+		expect([...covered].sort()).toEqual(all.sort());
 		expect(new Set(covered).size).toBe(covered.length);
 	});
 });

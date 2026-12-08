@@ -1,5 +1,5 @@
 import { DestroyRef, type Injector, type NgZone, afterNextRender } from '@angular/core';
-import { BrnTimeExecutor } from './brn-popover-time-executor';
+import { BrnTimeExecutor, type BrnTimeOutcome } from './brn-popover-time-executor';
 import type { BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 
 export interface BrnAnimationHost {
@@ -34,8 +34,8 @@ export class BrnPopoverAnimations {
 		this._time = new BrnTimeExecutor<BrnAnimationWait>({
 			destroyRef: this._destroyRef,
 			zone: _host.zone,
-			finished: (wait) => {
-				this._finished(wait);
+			finished: (wait, outcome) => {
+				this._finished(wait, outcome);
 			},
 		});
 	}
@@ -61,10 +61,10 @@ export class BrnPopoverAnimations {
 	}
 
 	private _awaitOwnAnimations(token: 'enter-finished' | 'exit-finished'): void {
-		this._time.run({ type: 'after-animations', element: () => this._host.content(), token });
+		this._time.run({ type: 'after-animations', element: this._host.content(), token });
 	}
 
-	private _finished(wait: BrnAnimationWait): void {
+	private _finished(wait: BrnAnimationWait, outcome: BrnTimeOutcome): void {
 		switch (wait) {
 			case 'enter-painted': {
 				this._host.send({ type: 'enter-started' });
@@ -80,6 +80,10 @@ export class BrnPopoverAnimations {
 			}
 			case 'enter-finished':
 			case 'exit-finished': {
+				if (outcome === 'interrupted') {
+					this._awaitOwnAnimations(wait);
+					return;
+				}
 				this._host.send({ type: wait });
 				return;
 			}

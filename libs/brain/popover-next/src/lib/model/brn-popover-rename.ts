@@ -121,6 +121,15 @@ export function brnRecycleTrigger(
 }
 
 export function brnPayloadChanged(state: BrnPopoverState, trigger: BrnTriggerId): BrnPopoverStep {
-	if (state.kind !== 'open' || state.owner.trigger !== trigger) return unchanged(state);
-	return { state, commands: [{ type: 'payload-changed', trigger }], request: null };
+	switch (state.kind) {
+		case 'closed':
+		case 'closing':
+		case 'destroyed': {
+			return unchanged(state);
+		}
+		case 'open': {
+			if (ownerTrigger(state.owner) !== trigger) return unchanged(state);
+			return { state, commands: [{ type: 'payload-changed', trigger }], request: null };
+		}
+	}
 }

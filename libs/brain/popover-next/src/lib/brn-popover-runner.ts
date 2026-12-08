@@ -46,7 +46,7 @@ export interface BrnPopoverRunnerHost {
 export class BrnPopoverRunner {
 	private _tree: BrnTreePlace = { kind: 'outside', origin: null };
 	private _unwatchScroll: (() => void) | null = null;
-	private readonly _timers: BrnTimeExecutor<BrnHoverTimeout>;
+	private readonly _timers: Readonly<Record<BrnHoverTimer, BrnTimeExecutor<BrnHoverTimeout>>>;
 	private readonly _scrollFrame: BrnTimeExecutor<(event: Event) => void>;
 
 	private readonly _page: BrnPageBlock;
@@ -76,13 +76,15 @@ export class BrnPopoverRunner {
 	constructor(private readonly _host: BrnPopoverRunnerHost) {
 		const destroyRef = _host.injector.get(DestroyRef);
 		const zone = _host.injector.get(NgZone);
-		this._timers = new BrnTimeExecutor<BrnHoverTimeout>({
-			destroyRef,
-			zone,
-			finished: (elapsed) => {
-				this._host.emit(elapsed);
-			},
-		});
+		const timer = () =>
+			new BrnTimeExecutor<BrnHoverTimeout>({
+				destroyRef,
+				zone,
+				finished: (elapsed) => {
+					this._host.emit(elapsed);
+				},
+			});
+		this._timers = { 'hover-open': timer(), 'hover-close': timer(), 'patient-click': timer() };
 		this._scrollFrame = new BrnTimeExecutor<(event: Event) => void>({
 			destroyRef,
 			zone,
@@ -164,8 +166,8 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'start-timer': {
-				this._cancelTimer(command.timer);
-				this._timers.run({
+				this._timers[command.timer].cancelAll();
+				this._timers[command.timer].run({
 					type: 'after-delay',
 					delay: brnMs(command.ms),
 					token: { type: 'timer-elapsed', timer: command.timer, trigger: command.trigger },
@@ -173,7 +175,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'cancel-timer': {
-				this._cancelTimer(command.timer);
+				this._timers[command.timer].cancelAll();
 				return;
 			}
 			case 'make-outside-inert': {
@@ -256,7 +258,7 @@ export class BrnPopoverRunner {
 		};
 		this._scrollFrame.run({ type: 'after-frame', token: onScroll });
 		this._unwatchScroll = () => {
-			this._scrollFrame.cancel(() => true);
+			this._scrollFrame.cancel(onScroll);
 			document.removeEventListener('scroll', onScroll, { capture: true });
 		};
 	}
@@ -266,14 +268,10 @@ export class BrnPopoverRunner {
 		this._unwatchScroll = null;
 	}
 
-	private _cancelTimer(timer: BrnHoverTimer): void {
-		this._timers.cancel((elapsed) => elapsed.timer === timer);
-	}
-
 	public destroy(): void {
 		this._leave();
 		this._stopWatchingScroll();
 		this._page.destroy();
-		this._timers.cancel(() => true);
+		for (const timer of Object.values(this._timers)) timer.cancelAll();
 	}
 }

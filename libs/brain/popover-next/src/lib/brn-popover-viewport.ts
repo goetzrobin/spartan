@@ -34,6 +34,7 @@ import {
 	type BrnPopoverViewportPoints,
 	type BrnPopoverViewportPrevious,
 	type BrnPopoverViewportPreviousPayload,
+	brnPopoverViewportWaitEnded,
 	initialBrnPopoverViewportState,
 } from './model/brn-popover-viewport';
 import {
@@ -150,11 +151,11 @@ export class BrnPopoverViewport implements AfterContentInit {
 		'BrnPopover: brnPopoverViewport needs its content in an <ng-template brnPopoverViewportContent>.',
 	);
 	private readonly _state = signal(initialBrnPopoverViewportState<BrnPopoverViewportNodes>());
-	private readonly _time = new BrnTimeExecutor<BrnPopoverViewportEvent<BrnPopoverViewportNodes>>({
+	private readonly _time = new BrnTimeExecutor<BrnPopoverViewportCommand>({
 		destroyRef: this._destroyRef,
 		zone: inject(NgZone),
-		finished: (event) => {
-			this._dispatch(event);
+		finished: (command, outcome) => {
+			this._dispatch(brnPopoverViewportWaitEnded(command, outcome));
 		},
 	});
 
@@ -272,17 +273,13 @@ export class BrnPopoverViewport implements AfterContentInit {
 		switch (command.type) {
 			case 'await-frame': {
 				this._afterRender(() => {
-					this._time.run({ type: 'after-frame', token: { type: 'frame-painted', run: command.run } });
+					this._time.run({ type: 'after-frame', token: command });
 				});
 				return;
 			}
 			case 'await-animations': {
 				this._afterRender(() => {
-					this._time.run({
-						type: 'after-animations',
-						element: () => this._currentElement(),
-						token: { type: 'animations-finished', run: command.run },
-					});
+					this._time.run({ type: 'after-animations', element: this._currentElement(), token: command });
 				});
 				return;
 			}

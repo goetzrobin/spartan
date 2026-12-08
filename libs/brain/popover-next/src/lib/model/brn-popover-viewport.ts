@@ -30,18 +30,28 @@ export type BrnPopoverViewportMorph<Snapshot> =
 export type BrnPopoverViewportPayloadWait =
 	{ readonly kind: 'settled' } | { readonly kind: 'pending'; readonly stale: unknown };
 
-export type BrnPopoverViewportShown =
+export type BrnPopoverViewportShown<Snapshot> =
 	| { readonly kind: 'never' }
-	| { readonly kind: 'hidden'; readonly trigger: BrnTriggerId }
-	| { readonly kind: 'showing'; readonly trigger: BrnTriggerId };
+	| {
+			readonly kind: 'hidden';
+			readonly trigger: BrnTriggerId;
+			readonly payload: BrnPopoverViewportPayloadWait;
+			readonly morph: BrnPopoverViewportMorph<Snapshot>;
+	  }
+	| {
+			readonly kind: 'showing';
+			readonly trigger: BrnTriggerId;
+			readonly payload: BrnPopoverViewportPayloadWait;
+			readonly morph: BrnPopoverViewportMorph<Snapshot>;
+	  };
+
+export type BrnPopoverViewportSeen<Snapshot> = Exclude<BrnPopoverViewportShown<Snapshot>, { readonly kind: 'never' }>;
 
 export interface BrnPopoverViewportState<Snapshot> {
-	readonly shown: BrnPopoverViewportShown;
+	readonly shown: BrnPopoverViewportShown<Snapshot>;
 	readonly contentKey: number;
 	readonly runs: number;
 	readonly activation: BrnPopoverViewportActivation;
-	readonly payload: BrnPopoverViewportPayloadWait;
-	readonly morph: BrnPopoverViewportMorph<Snapshot>;
 }
 
 export interface BrnPopoverViewportContext {
@@ -77,10 +87,27 @@ export type BrnPopoverViewportEvent<Snapshot> =
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'payload-changed'; readonly trigger: BrnTriggerId; readonly payload: unknown }
 	| { readonly type: 'frame-painted'; readonly run: number }
-	| { readonly type: 'animations-finished'; readonly run: number };
+	| { readonly type: 'animations-finished'; readonly run: number }
+	| { readonly type: 'animations-interrupted'; readonly run: number };
 
 export type BrnPopoverViewportCommand =
 	{ readonly type: 'await-frame'; readonly run: number } | { readonly type: 'await-animations'; readonly run: number };
+
+export type BrnPopoverViewportWaitOutcome = 'completed' | 'interrupted';
+
+export function brnPopoverViewportWaitEnded<Snapshot>(
+	command: BrnPopoverViewportCommand,
+	outcome: BrnPopoverViewportWaitOutcome,
+): BrnPopoverViewportEvent<Snapshot> {
+	switch (command.type) {
+		case 'await-frame': {
+			return { type: 'frame-painted', run: command.run };
+		}
+		case 'await-animations': {
+			return { type: outcome === 'completed' ? 'animations-finished' : 'animations-interrupted', run: command.run };
+		}
+	}
+}
 
 export interface BrnPopoverViewportStep<Snapshot> {
 	readonly state: BrnPopoverViewportState<Snapshot>;
@@ -93,9 +120,21 @@ export function initialBrnPopoverViewportState<Snapshot>(): BrnPopoverViewportSt
 		contentKey: 0,
 		runs: 0,
 		activation: { kind: 'none' },
-		payload: { kind: 'settled' },
-		morph: { kind: 'still' },
 	};
+}
+
+export function brnPopoverViewportMorph<Snapshot>(
+	state: BrnPopoverViewportState<Snapshot>,
+): BrnPopoverViewportMorph<Snapshot> {
+	switch (state.shown.kind) {
+		case 'never': {
+			return { kind: 'still' };
+		}
+		case 'hidden':
+		case 'showing': {
+			return state.shown.morph;
+		}
+	}
 }
 
 function towards<Positive extends string, Negative extends string>(

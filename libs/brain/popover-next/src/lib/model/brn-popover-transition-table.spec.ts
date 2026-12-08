@@ -4213,6 +4213,27 @@ describe('popover transition table', () => {
 		expect(changes.filter((change) => change.from !== change.before || change.to !== change.after)).toEqual([]);
 	});
 
+	it('names in every payload change the trigger whose payload changed, which owns the open popup', () => {
+		const owner = (state: BrnPopoverState) => (state.kind === 'open' ? state.owner.trigger : null);
+		const reports = (Object.keys(starts) as Row[]).flatMap((row) =>
+			(Object.keys(columns) as Column[]).flatMap((column) => {
+				const { state, context } = starts[row];
+				const sent = columns[column];
+				const step = nextBrnPopoverState(state, sent.event, { ...context, ...sent.context });
+				const changed = sent.event.type === 'payload-changed' ? sent.event.trigger : null;
+				return step.commands.flatMap((command) =>
+					command.type === 'payload-changed'
+						? [{ cell: `${row} x ${column}`, trigger: command.trigger, changed, owner: owner(state) }]
+						: [],
+				);
+			}),
+		);
+		expect(reports.length).toBeGreaterThan(0);
+		expect(reports.filter((report) => report.trigger !== report.changed || report.trigger !== report.owner)).toEqual(
+			[],
+		);
+	});
+
 	it('puts the owner change last, after every other command of the step, in every row and column', () => {
 		const ownerChanges = (Object.keys(starts) as Row[]).flatMap((row) =>
 			(Object.keys(columns) as Column[]).flatMap((column) => {

@@ -448,6 +448,37 @@ describe('BrnHoverCardViewport', () => {
 		fixture.destroy();
 	});
 
+	it('reopens on the same trigger with the payload that came while it was closed, and does not remount later', async () => {
+		const fixture = create((host) => {
+			host.keep.set(true);
+			host.triggers.set([
+				{ key: 'a', id: 't1', payload: undefined, top: 10, left: 10 },
+				{ key: 'b', id: 't2', payload: undefined, top: 100, left: 200 },
+			]);
+		});
+		const setPayload = (payload: unknown) =>
+			fixture.componentInstance.triggers.update((triggers) =>
+				triggers.map((trigger) => (trigger.id === 't2' ? { ...trigger, payload } : trigger)),
+			);
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => current() !== null && get('popup').hasAttribute('data-open'));
+		activate('trigger2', 'trigger1');
+		await until(fixture, () => previous() === null && current()?.textContent.trim() === 'Content');
+		fixture.componentInstance.handle.close();
+		await until(fixture, () => get('popup').hasAttribute('data-closed'));
+		setPayload('ready');
+		await settle(fixture, 20);
+		pointer('pointerenter', get('trigger2'));
+		await until(fixture, () => get('popup').hasAttribute('data-open') && previous() === null);
+		await until(fixture, () => current()?.textContent.trim() === 'Content ready');
+		const reopened = current()?.querySelector('[data-testid="picture"]');
+		setPayload('edited');
+		await until(fixture, () => current()?.textContent.trim() === 'Content edited');
+		expect(current()?.querySelector('[data-testid="picture"]')).toBe(reopened);
+		fixture.destroy();
+	});
+
 	it('keeps the previous content while the card closes during a morph', async () => {
 		style.textContent =
 			keyframes('0.6s') +

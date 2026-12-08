@@ -83,7 +83,12 @@ export {
 } from './lib/brn-popover-observer';
 export { provideBrnPopoverFamily } from './lib/brn-popover-parent';
 export { BRN_POPOVER_MODAL, BRN_POPOVER_SURFACE, type BrnPopoverSurface } from './lib/brn-popover-positioning';
-export { BrnTimeExecutor, type BrnTimeCommand, type BrnTimeExecutorHost } from './lib/brn-popover-time-executor';
+export {
+	BrnTimeExecutor,
+	type BrnTimeCommand,
+	type BrnTimeExecutorHost,
+	type BrnTimeOutcome,
+} from './lib/brn-popover-time-executor';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
 export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
 export {

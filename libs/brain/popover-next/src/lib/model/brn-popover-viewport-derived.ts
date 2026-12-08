@@ -1,8 +1,9 @@
 import type { BrnTransitionPhase } from '@spartan-ng/brain/core';
-import type {
-	BrnPopoverViewportDirection,
-	BrnPopoverViewportPrevious,
-	BrnPopoverViewportState,
+import {
+	type BrnPopoverViewportDirection,
+	type BrnPopoverViewportPrevious,
+	type BrnPopoverViewportState,
+	brnPopoverViewportMorph,
 } from './brn-popover-viewport';
 
 export function brnPopoverViewportContentKey(state: BrnPopoverViewportState<unknown>): number {
@@ -10,7 +11,7 @@ export function brnPopoverViewportContentKey(state: BrnPopoverViewportState<unkn
 }
 
 export function brnPopoverViewportTransitioning(state: BrnPopoverViewportState<unknown>): boolean {
-	switch (state.morph.kind) {
+	switch (brnPopoverViewportMorph(state).kind) {
 		case 'still': {
 			return false;
 		}
@@ -21,12 +22,13 @@ export function brnPopoverViewportTransitioning(state: BrnPopoverViewportState<u
 }
 
 export function brnPopoverViewportMorphPhase(state: BrnPopoverViewportState<unknown>): BrnTransitionPhase | null {
-	switch (state.morph.kind) {
+	const morph = brnPopoverViewportMorph(state);
+	switch (morph.kind) {
 		case 'still': {
 			return null;
 		}
 		case 'morphing': {
-			return state.morph.phase;
+			return morph.phase;
 		}
 	}
 }
@@ -34,12 +36,13 @@ export function brnPopoverViewportMorphPhase(state: BrnPopoverViewportState<unkn
 export function brnPopoverViewportPrevious<Snapshot>(
 	state: BrnPopoverViewportState<Snapshot>,
 ): BrnPopoverViewportPrevious<Snapshot> | null {
-	switch (state.morph.kind) {
+	const morph = brnPopoverViewportMorph(state);
+	switch (morph.kind) {
 		case 'still': {
 			return null;
 		}
 		case 'morphing': {
-			return state.morph.previous;
+			return morph.previous;
 		}
 	}
 }
