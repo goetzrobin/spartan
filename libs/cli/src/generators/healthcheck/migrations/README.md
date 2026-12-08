@@ -112,6 +112,9 @@ flex`, `display: block`); helm's tooltip content changed from `inline-flex` to `
   throws, as Base UI's Positioner and Popup do, for example "BrnTooltip: brnTooltipContent must be
   placed inside an element with *brnTooltipPortal."
 - Outside-press and the touch scroll lock measure the positioner, as Base UI does.
+- **No portal content on the server.** As with Base UI's portal, a popup is not rendered on the server
+  (a `defaultOpen` popover's trigger is, with `aria-expanded="true"`); the browser shows the popup
+  once the page has hydrated. This also fixes a `defaultOpen` popover breaking hydration.
 
 A popup's shrink-to-fit width no longer depends on where it is placed, so a tooltip that switches to a
 longer text near the right edge of the page reaches its final size in the first frame instead of
