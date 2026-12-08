@@ -159,10 +159,10 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 
 ### external scroll lock handoff
 
-48. `dlg-48` **keeps the page locked until it takes over, and unlocks on close** (browser; gap)
-    A `describe.for` over three third-party lockers. Missing: another library's scroll lock is released 200ms after our dialog opens; the page stays locked until our dialog closes, then scrolls again. Reading: `BrnPageBlock` saves the inline `overflow` of `<html>` on open and writes it back on close, so a lock another library removes meanwhile comes back and stays.
-49. `dlg-49` **locks immediately when an external <body> lock cannot affect the page** (browser; gap)
-    Missing: `overflow: hidden` on `<body>` while `<html>` scrolls; opening the dialog still locks `<html>`.
+48. `dlg-48` **keeps the page locked until it takes over, and unlocks on close** (browser; covered)
+    brn-dialog-scroll-handoff.spec.ts: "keeps the page locked until it takes over, and unlocks on close", for the three third-party lockers. As in Base UI's scroll locker, a dialog that opens while the page is already locked by someone else waits, watching the attributes of `<html>` and `<body>`, until that lock is gone, then locks `<html>` itself; it saves and restores the `overflow-x` and `overflow-y` longhands, so a lock released meanwhile does not come back on close.
+49. `dlg-49` **locks immediately when an external <body> lock cannot affect the page** (browser; covered)
+    brn-dialog-scroll-handoff.spec.ts: "locks immediately when an external <body> lock cannot affect the page". Whether the page is locked is read from the element that scrolls the viewport (`<html>` when it has an `overflow` of its own, else `<body>`), as in Base UI. The test also checks that the `overflow-y` of `<html>` is given back on close.
 
 ### focus return
 
