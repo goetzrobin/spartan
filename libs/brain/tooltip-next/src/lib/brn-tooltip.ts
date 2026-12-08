@@ -208,10 +208,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 	}
 
 	public cancelPending(trigger: BrnTriggerId): void {
-		const state = this._popover.api.state();
-		if (!this._destroyRef.destroyed && state.kind !== 'open') {
-			this._popover.hover.triggerLeftNow(trigger, 'none');
-		}
+		if (!this._destroyRef.destroyed) this._popover.hover.triggerLeftNow(trigger, 'none');
 	}
 
 	private _triggerRef(trigger: BrnTriggerId): BrnTooltipTriggerRef | null {

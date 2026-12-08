@@ -21,7 +21,7 @@ export interface BrnTooltipTriggerState<Target> {
 
 export type BrnTooltipTriggerEvent<Target, Pointer> =
 	| { type: 'pointer-over'; covered: boolean }
-	| { type: 'pointer-entered' }
+	| { type: 'pointer-entered'; pointer: Pointer }
 	| { type: 'pointer-left'; pointer: Pointer }
 	| { type: 'pointer-moved'; pointer: Pointer }
 	| { type: 'focused'; visible: boolean; handedBack: boolean }
@@ -41,7 +41,8 @@ export type BrnTooltipTriggerCommand<Target, Pointer> =
 	| { type: 'withdraw-hover' }
 	| { type: 'leave'; pointer: Pointer }
 	| { type: 'end-focus'; to: Target | null }
-	| { type: 'hover-move'; pointer: Pointer };
+	| { type: 'hover-move'; pointer: Pointer }
+	| { type: 'aim'; pointer: Pointer };
 
 export interface BrnTooltipTriggerContext {
 	readonly disabled: boolean;
@@ -49,6 +50,7 @@ export interface BrnTooltipTriggerContext {
 	readonly textContent: boolean;
 	readonly active: boolean;
 	readonly openedByHover: boolean;
+	readonly tooltipOpen: boolean;
 }
 
 export interface BrnTooltipTriggerStep<Target, Pointer> {
@@ -90,8 +92,8 @@ function step<Target, Pointer>(
 }
 
 function withdraw<Target, Pointer>(context: BrnTooltipTriggerContext): BrnTooltipTriggerCommand<Target, Pointer>[] {
-	if (context.active && context.openedByHover) return [{ type: 'cancel-pending' }, { type: 'withdraw-hover' }];
-	return [{ type: 'cancel-pending' }];
+	if (!context.tooltipOpen) return [{ type: 'cancel-pending' }];
+	return context.active && context.openedByHover ? [{ type: 'withdraw-hover' }] : [];
 }
 
 function pointerOver<Target, Pointer>(
@@ -118,12 +120,14 @@ function pointerOver<Target, Pointer>(
 
 function pointerEntered<Target, Pointer>(
 	state: BrnTooltipTriggerState<Target>,
+	pointer: Pointer,
 	context: BrnTooltipTriggerContext,
 ): BrnTooltipTriggerStep<Target, Pointer> {
 	switch (state.pointer.kind) {
 		case 'away':
 		case 'over': {
-			return step({ ...state, pointer: { kind: 'over' } }, attempt('hover', context));
+			const aim: BrnTooltipTriggerCommand<Target, Pointer>[] = context.disabled ? [] : [{ type: 'aim', pointer }];
+			return step({ ...state, pointer: { kind: 'over' } }, [...aim, ...attempt<Target, Pointer>('hover', context)]);
 		}
 		case 'arriving-covered':
 		case 'covered': {
@@ -261,7 +265,7 @@ export function nextBrnTooltipTriggerState<Target, Pointer>(
 			return pointerOver(state, event.covered, context);
 		}
 		case 'pointer-entered': {
-			return pointerEntered(state, context);
+			return pointerEntered(state, event.pointer, context);
 		}
 		case 'pointer-left': {
 			return pointerLeft(state, event.pointer, context);

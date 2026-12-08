@@ -160,9 +160,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
-		if (event.pointerType !== 'mouse') return;
-		this._tooltip()?.pointerAt(this._element, event);
-		this._send({ type: 'pointer-entered' });
+		if (event.pointerType === 'mouse') this._send({ type: 'pointer-entered', pointer: event });
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
@@ -204,6 +202,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			textContent: this._textContent() && this.payload() === undefined,
 			active: this._active(),
 			openedByHover: this._tooltip()?.openedByHover() === true,
+			tooltipOpen: this._tooltip()?.isOpen() === true,
 		};
 	}
 
@@ -246,6 +245,10 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			}
 			case 'end-focus': {
 				if (trigger !== null) this._popover()?.hover.triggerBlurred(trigger, 'none', command.to);
+				return null;
+			}
+			case 'aim': {
+				tooltip?.pointerAt(this._element, command.pointer);
 				return null;
 			}
 			case 'hover-move': {
