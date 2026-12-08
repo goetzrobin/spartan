@@ -58,6 +58,7 @@ export class BrnOverlayTree {
 	private _pressEnd: ReturnType<typeof setTimeout> | undefined = undefined;
 
 	private readonly _onPointerDown = (event: PointerEvent) => {
+		if (this._seenInRoot(event)) return;
 		clearTimeout(this._pressEnd);
 		this._pressStart = event.button === 0 ? pathElements(event) : null;
 		if (this._pressStart === null) return;
@@ -65,6 +66,7 @@ export class BrnOverlayTree {
 	};
 
 	private readonly _onPointerEnd = (event: PointerEvent) => {
+		if (this._seenInRoot(event)) return;
 		clearTimeout(this._pressEnd);
 		if (event.type === 'pointercancel') {
 			this._pressStart = null;
@@ -76,6 +78,7 @@ export class BrnOverlayTree {
 	};
 
 	private readonly _onClick = (event: MouseEvent) => {
+		if (this._seenInRoot(event)) return;
 		const fromPointer = event.detail !== 0;
 		const start = fromPointer ? this._pressStart : null;
 		this._pressStart = null;
@@ -97,7 +100,7 @@ export class BrnOverlayTree {
 	};
 
 	private readonly _onKeyDown = (event: KeyboardEvent) => {
-		if (event.key !== 'Escape' || event.isComposing || event.keyCode === IME_KEY_CODE) {
+		if (this._seenInRoot(event) || event.key !== 'Escape' || event.isComposing || event.keyCode === IME_KEY_CODE) {
 			return;
 		}
 		const top = this._stack.at(-1);
@@ -113,7 +116,7 @@ export class BrnOverlayTree {
 
 	private readonly _onFocusIn = (event: FocusEvent) => {
 		const target = event.target;
-		if (this._pressStart !== null || !(target instanceof Element)) {
+		if (this._seenInRoot(event) || this._pressStart !== null || !(target instanceof Element)) {
 			return;
 		}
 		for (const overlay of [...this._stack].reverse()) {
@@ -160,6 +163,20 @@ export class BrnOverlayTree {
 		return null;
 	}
 
+	public observeRoot(content: Element): () => void {
+		const root = content.getRootNode();
+		if (!(root instanceof ShadowRoot) || root.mode === 'open') return () => undefined;
+		this._zone.runOutsideAngular(() => {
+			this._listenOn(root);
+		});
+		return () => {
+			const others = this._stack.some((overlay) =>
+				overlay.elements().some((element) => !content.contains(element) && element.getRootNode() === root),
+			);
+			if (!others) this._unlistenOn(root);
+		};
+	}
+
 	claimEscape(claim: BrnEscapeClaim): () => void {
 		this._claims.add(claim);
 		return () => this._claims.delete(claim);
@@ -181,25 +198,43 @@ export class BrnOverlayTree {
 		return this._stack.slice(index).some((member) => member.elements().some((element) => element.contains(target)));
 	}
 
+	private _seenInRoot(event: Event): boolean {
+		if (event.currentTarget !== this._document) return false;
+		return this._stack.some((overlay) =>
+			overlay.elements().some((element) => {
+				const root = element.getRootNode();
+				return root instanceof ShadowRoot && root.mode === 'closed' && root.host === event.target;
+			}),
+		);
+	}
+
 	private _listen(): void {
 		this._zone.runOutsideAngular(() => {
-			this._document.addEventListener('pointerdown', this._onPointerDown, true);
-			this._document.addEventListener('pointerup', this._onPointerEnd, true);
-			this._document.addEventListener('pointercancel', this._onPointerEnd, true);
-			this._document.addEventListener('click', this._onClick, true);
-			this._document.addEventListener('keydown', this._onKeyDown);
-			this._document.addEventListener('focusin', this._onFocusIn);
+			this._listenOn(this._document);
 		});
 	}
 
 	private _unlisten(): void {
 		this._pressStart = null;
 		clearTimeout(this._pressEnd);
-		this._document.removeEventListener('pointerdown', this._onPointerDown, true);
-		this._document.removeEventListener('pointerup', this._onPointerEnd, true);
-		this._document.removeEventListener('pointercancel', this._onPointerEnd, true);
-		this._document.removeEventListener('click', this._onClick, true);
-		this._document.removeEventListener('keydown', this._onKeyDown);
-		this._document.removeEventListener('focusin', this._onFocusIn);
+		this._unlistenOn(this._document);
+	}
+
+	private _listenOn(target: Document | ShadowRoot): void {
+		target.addEventListener('pointerdown', this._onPointerDown as EventListener, true);
+		target.addEventListener('pointerup', this._onPointerEnd as EventListener, true);
+		target.addEventListener('pointercancel', this._onPointerEnd as EventListener, true);
+		target.addEventListener('click', this._onClick as EventListener, true);
+		target.addEventListener('keydown', this._onKeyDown as EventListener);
+		target.addEventListener('focusin', this._onFocusIn as EventListener);
+	}
+
+	private _unlistenOn(target: Document | ShadowRoot): void {
+		target.removeEventListener('pointerdown', this._onPointerDown as EventListener, true);
+		target.removeEventListener('pointerup', this._onPointerEnd as EventListener, true);
+		target.removeEventListener('pointercancel', this._onPointerEnd as EventListener, true);
+		target.removeEventListener('click', this._onClick as EventListener, true);
+		target.removeEventListener('keydown', this._onKeyDown as EventListener);
+		target.removeEventListener('focusin', this._onFocusIn as EventListener);
 	}
 }

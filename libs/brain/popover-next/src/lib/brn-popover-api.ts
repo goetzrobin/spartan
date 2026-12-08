@@ -34,4 +34,4 @@ export interface BrnPopoverPortalContext<TContext extends object, TPayload = unk
 	readonly $implicit: TContext & { readonly close: (result?: unknown) => void; readonly payload: TPayload | null };
 }
 
-export type BrnPopoverContainer = HTMLElement | string | null;
+export type BrnPopoverContainer = HTMLElement | ShadowRoot | string | null;

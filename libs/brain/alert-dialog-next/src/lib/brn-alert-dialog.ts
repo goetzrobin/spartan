@@ -70,6 +70,7 @@ export class BrnAlertDialogTrigger {}
 			inputs: [
 				'brnPopoverPortalContext: brnAlertDialogPortalContext',
 				'brnPopoverPortalHandle: brnAlertDialogPortalHandle',
+				'brnPopoverPortalContainer: brnAlertDialogPortalContainer',
 			],
 		},
 	],

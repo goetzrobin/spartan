@@ -18,7 +18,7 @@ import {
 	inject,
 	signal,
 } from '@angular/core';
-import type { BrnFinalFocus, BrnInitialFocus } from '@spartan-ng/brain/popover-next';
+import type { BrnFinalFocus, BrnInitialFocus, BrnPopoverContainer } from '@spartan-ng/brain/popover-next';
 import { type Observable, Subject } from 'rxjs';
 import { BrnDialog, BrnDialogContent, BrnDialogPortal } from './brn-dialog';
 import { type BrnDialogRole, brnDialogConfigOf } from './brn-dialog-config';
@@ -34,6 +34,7 @@ export interface BrnDialogServiceOptions<Context = unknown> {
 	closeOnNavigation?: boolean;
 	role?: BrnDialogRole;
 	contentClass?: string;
+	container?: BrnPopoverContainer;
 	providers?: Provider[];
 	injector?: Injector;
 }
@@ -90,7 +91,11 @@ export class BrnDialogOutlet {
 			(openChange)="$event || _data.ref.close()"
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>
-			<div brnDialogContent *brnDialogPortal [class]="_data.options.contentClass">
+			<div
+				brnDialogContent
+				*brnDialogPortal="let ctx; container: _data.options.container"
+				[class]="_data.options.contentClass"
+			>
 				<ng-container brnDialogOutlet />
 			</div>
 		</div>

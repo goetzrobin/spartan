@@ -1,5 +1,6 @@
 import { Directive, type Provider, booleanAttribute, computed, inject, input } from '@angular/core';
 import {
+	BRN_POPOVER_CONTAINER,
 	BRN_POPOVER_MODAL,
 	BRN_POPOVER_SURFACE,
 	type BrnInitialFocus,
@@ -28,6 +29,7 @@ const family = provideBrnPopoverFamily('brnDialog');
 	providers: [
 		provideBrnDialogBackdrop(''),
 		{ provide: BRN_POPOVER_MODAL, useFactory: () => injectBrnDialogConfig().modal },
+		{ provide: BRN_POPOVER_CONTAINER, useFactory: () => injectBrnDialogConfig().container },
 	],
 	hostDirectives: [
 		{
@@ -75,7 +77,11 @@ export class BrnDialogTrigger {}
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
-			inputs: ['brnPopoverPortalContext: brnDialogPortalContext', 'brnPopoverPortalHandle: brnDialogPortalHandle'],
+			inputs: [
+				'brnPopoverPortalContext: brnDialogPortalContext',
+				'brnPopoverPortalHandle: brnDialogPortalHandle',
+				'brnPopoverPortalContainer: brnDialogPortalContainer',
+			],
 		},
 	],
 })

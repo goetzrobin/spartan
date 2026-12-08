@@ -1,4 +1,5 @@
 import {
+	DestroyRef,
 	Directive,
 	ElementRef,
 	HostAttributeToken,
@@ -15,6 +16,7 @@ import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverParent } from './brn-popover-parent';
 import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverLabelledBy } from './model/brn-popover-derived';
+import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 
 @Directive({
 	selector: '[brnPopoverContent]',
@@ -38,9 +40,11 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 		'(pointerdown)': 'onPointerDown()',
 	},
 })
-export class BrnPopoverContent implements OnDestroy {
+export class BrnPopoverContent implements OnInit, OnDestroy {
 	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _tree = inject(BrnOverlayTree);
+	private readonly _destroyRef = inject(DestroyRef);
 	public readonly id = input<string | undefined>(undefined);
 	private readonly _unregister = this._popover.parts.registerContent(this._element, this.id);
 	private readonly _release =
@@ -60,6 +64,10 @@ export class BrnPopoverContent implements OnDestroy {
 	protected readonly _labelledBy = computed(() =>
 		brnPopoverLabelledBy(this._popover.api.state(), this._popover.parts.titleId()),
 	);
+
+	ngOnInit(): void {
+		this._destroyRef.onDestroy(this._tree.observeRoot(this._element));
+	}
 
 	ngOnDestroy(): void {
 		this._unregister();

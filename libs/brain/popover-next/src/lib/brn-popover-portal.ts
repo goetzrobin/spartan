@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import {
 	Directive,
 	type EmbeddedViewRef,
+	InjectionToken,
 	type OnDestroy,
 	type OnInit,
 	TemplateRef,
@@ -15,6 +16,10 @@ import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverParent } from './brn-popover-parent';
 import type { BrnPopoverPortalRef } from './brn-popover-registry';
 
+export const BRN_POPOVER_CONTAINER = new InjectionToken<BrnPopoverContainer>('BrnPopoverContainer', {
+	factory: () => null,
+});
+
 @Directive({ selector: '[brnPopoverPortal]' })
 export class BrnPopoverPortal<TContext extends object = object, TPayload = unknown>
 	implements OnInit, OnDestroy, BrnPopoverPortalRef
@@ -23,7 +28,10 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	public readonly handle = input<BrnPopoverHandle<TPayload> | undefined>(undefined, {
 		alias: 'brnPopoverPortalHandle',
 	});
-	public readonly container = input<BrnPopoverContainer>(null, { alias: 'brnPopoverPortalContainer' });
+	public readonly container = input<BrnPopoverContainer | undefined>(undefined, {
+		alias: 'brnPopoverPortalContainer',
+	});
+	private readonly _defaultContainer = inject(BRN_POPOVER_CONTAINER);
 
 	private readonly _template = inject<TemplateRef<BrnPopoverPortalContext<TContext, TPayload>>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
@@ -77,8 +85,9 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		this._view = null;
 	}
 
-	private _containerElement(): Element {
-		const container = this.container();
+	private _containerElement(): Element | ShadowRoot {
+		const given = this.container();
+		const container = given === undefined ? this._defaultContainer : given;
 		if (typeof container !== 'string') return container ?? this._document.body;
 		const found = this._document.querySelector(container);
 		if (found === null && isDevMode()) {
