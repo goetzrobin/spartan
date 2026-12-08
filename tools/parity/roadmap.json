@@ -79,7 +79,7 @@
 		"primitive": "Navigation menu",
 		"state": "on the engine",
 		"inventory": "navigation-menu",
-		"notes": "No unmount action, no safe-polygon pointer lock; the popup size transition is CSS, not Base UI's JavaScript one."
+		"notes": "No unmount action, no safe-polygon pointer lock, no JS size transition yet (nav-105, 109-111 open)."
 	},
 	{
 		"step": 8,
