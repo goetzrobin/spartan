@@ -574,7 +574,7 @@ Source: ng-primitives `packages/ng-primitives/popover`, clone of 2026-11-11, 3,5
 ## Angular
 
 51. `ngp-51-54` **forms: the popover's content does not pick up an outer form** (browser): `ngModel` and `formControlName` in a template inside a `<form>`, and in child components.
-    Not done: ng-primitives provides `ControlContainer: null` on its popover element. Here the only places for that provider are `BrnPopoverContent` and `BrnPopoverPortal`, which dialog-next, alert-dialog-next, menu-next, tooltip-next and hover-card-next all use as host directives, so it would change form binding in every overlay; and 1.x leaked the outer form (CDK `TemplatePortal` with the declaration injector), so it is a breaking change that needs the owner's decision and a migration row.
+    `BrnPopoverPortal` provides `ControlContainer: null` on its template node, so every overlay built on it is isolated (owner's decision, 2026-12-08; ng-primitives puts the same provider on its popover element). A form inside the content still wins. `*brnJoinForm="f"` rejoins an outer `NgForm` explicitly, `[formGroup]` a reactive one. Breaking for 1.x, which leaked the outer form: migration row `popover-1x:form-isolation`.
 52. `ngp-55` **signal forms: a field inside the moved content binds** (browser)
 53. `ngp-56` **positions when rendered by a child component of the template** (browser)
 54. `ngp-57` **positions when applied through `hostDirectives`** (browser)

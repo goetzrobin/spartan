@@ -54,6 +54,16 @@
 			"to": "Escape does nothing while the tooltip is closed; the open still happens after the delay",
 			"by": "notice",
 			"note": "As in Base UI, where Escape only dismisses an open popup. Leaving the trigger or pressing it still cancels a pending open."
+		},
+		{
+			"id": "form-isolation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "content written inside a <form> joined that form: a named ngModel registered on it and formControlName resolved against it",
+			"to": "content never sees a form outside it; a <form> or [formGroup] inside the content still works",
+			"by": "agent",
+			"note": "Every overlay portal provides a null ControlContainer, as ng-primitives does, so the content is isolated from the forms around the place it is written. Rejoin explicitly with [formGroup] or *brnJoinForm.",
+			"step": "Only for a portal written inside a <form> in the same template. Reactive fields in the content (formControlName, formGroupName, formArrayName): wrap them in <ng-container [formGroup]=\"...\"> with the form's own [formGroup] expression. A named ngModel or ngModelGroup in the content: add #f=\"ngForm\" to the <form> if it has no reference, import BrnJoinForm from @spartan-ng/brain/popover-next and wrap the fields in <ng-container *brnJoinForm=\"f\">. Leave an unnamed ngModel and an ngModel inside a reactive form (both threw in 1.x), [formControl] and [formField] bindings, and a portal whose form is in a parent component (it never joined that form)."
 		}
 	]
 }

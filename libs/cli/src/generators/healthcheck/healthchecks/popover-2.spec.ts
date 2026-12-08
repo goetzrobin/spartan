@@ -237,6 +237,15 @@ describe('popover 2.0 healthcheck', () => {
 		expect(fixed).toContain(`ctx.close('saved')`);
 	});
 
+	it('reports a portal written inside a <form>, and not one outside it', () => {
+		const portal = `<div hlmPopover><hlm-popover-content *hlmPopoverPortal="let ctx"><input name="a" ngModel /></hlm-popover-content></div>`;
+		expect(rowsFound(`<form #f="ngForm">${portal}</form>`)).toEqual(['form-isolation']);
+		expect(rowsFound(`<form></form>${portal}`)).toEqual([]);
+		expect(rowsFound(`<form><ng-template brnPopoverPortal><div brnPopoverContent></div></ng-template></form>`)).toEqual(
+			['form-isolation'],
+		);
+	});
+
 	it('leaves brain-only rows alone on a helm popover', () => {
 		expect(rowsFound(`<div hlmPopover role="menu" id="a"></div>`)).toEqual([]);
 		expect(rowsFound(`<brn-popover role="menu" id="a"></brn-popover>`).sort()).toEqual(['root-id', 'root-role']);

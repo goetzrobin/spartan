@@ -78,6 +78,7 @@ const ROOT_MEMBERS = new Set([
 	...['offsetX', 'state', 'restoreFocus', 'stateChanged'],
 ]);
 const PORTALS = /\*(brnPopoverContent|brnPopoverPortal|hlmPopoverPortal)\b|<ng-template\b[^>]*\bbrnPopoverContent\b/;
+const PORTAL_NAMES = ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'];
 const VOID = new Set([
 	'area',
 	'base',
@@ -114,6 +115,7 @@ export const POPOVER_ROWS_COVERED: string[] = [
 	'attr-data-state',
 	'sym-provide-config',
 	'root-element',
+	'form-isolation',
 ];
 
 const has = (tag: TemplateTag, ...names: string[]) =>
@@ -146,6 +148,10 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 			if (kind === 'star' && ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'].includes(name)) {
 				const context = /\blet\s+([A-Za-z_$][\w$]*)/.exec(value ?? '');
 				if (context) contexts.add(context[1]);
+			}
+			const portal = kind === 'star' || tag.name === 'ng-template';
+			if (portal && PORTAL_NAMES.includes(name) && insideForm(text, attribute.start)) {
+				add('form-isolation', attribute.start, `${raw} inside a <form>`);
 			}
 			if (kind === 'star' && name === 'brnPopoverContent') {
 				const edits = helmContent
@@ -330,6 +336,12 @@ function symbols(text: string, add: (row: string, offset: number, found: string,
 			]);
 		}
 	}
+}
+
+/** A <form> opened before the offset and not closed yet, in the same file. */
+function insideForm(text: string, offset: number): boolean {
+	const before = text.slice(0, offset);
+	return (before.match(/<form\b/g)?.length ?? 0) > (before.match(/<\/form\s*>/g)?.length ?? 0);
 }
 
 function escape(text: string): string {
