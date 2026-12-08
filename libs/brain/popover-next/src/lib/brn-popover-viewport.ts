@@ -42,9 +42,10 @@ import {
 	brnPopoverViewportDirection,
 	brnPopoverViewportMorphPhase,
 	brnPopoverViewportPrevious,
+	brnPopoverViewportShowing,
 	brnPopoverViewportTransitioning,
 } from './model/brn-popover-viewport-derived';
-import { brnPopoverViewportShowing, nextBrnPopoverViewportState } from './model/brn-popover-viewport-steps';
+import { nextBrnPopoverViewportState } from './model/brn-popover-viewport-steps';
 
 export type BrnPopoverViewportNodes = readonly Node[];
 

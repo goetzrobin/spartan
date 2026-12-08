@@ -155,3 +155,49 @@ export function brnPopoverViewportActivationDirection(
 ): BrnPopoverViewportDirection {
 	return `${towards(to.x - from.x, tolerance, 'right', 'left')} ${towards(to.y - from.y, tolerance, 'down', 'up')}`;
 }
+
+export function brnPopoverViewportActivation<Snapshot>(
+	state: BrnPopoverViewportState<Snapshot>,
+	points: BrnPopoverViewportPoints,
+	context: BrnPopoverViewportContext,
+): BrnPopoverViewportActivation {
+	switch (points.kind) {
+		case 'unmeasured': {
+			return state.activation;
+		}
+		case 'measured': {
+			return {
+				kind: 'activated',
+				direction: brnPopoverViewportActivationDirection(points.from, points.to, context.activationTolerance),
+			};
+		}
+	}
+}
+
+export function brnPopoverViewportPayloadAfterSwitch(
+	payload: unknown,
+	previous: BrnPopoverViewportPreviousPayload,
+): BrnPopoverViewportPayloadWait {
+	switch (previous.kind) {
+		case 'unknown': {
+			return { kind: 'settled' };
+		}
+		case 'known': {
+			return payload === previous.payload ? { kind: 'pending', stale: payload } : { kind: 'settled' };
+		}
+	}
+}
+
+export function brnPopoverViewportPayloadOnReturn(
+	wait: BrnPopoverViewportPayloadWait,
+	payload: unknown,
+): BrnPopoverViewportPayloadWait {
+	switch (wait.kind) {
+		case 'settled': {
+			return wait;
+		}
+		case 'pending': {
+			return payload === wait.stale ? wait : { kind: 'settled' };
+		}
+	}
+}
