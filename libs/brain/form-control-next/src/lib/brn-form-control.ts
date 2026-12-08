@@ -10,6 +10,7 @@ import {
 	forwardRef,
 	HostAttributeToken,
 	inject,
+	Injector,
 	input,
 	type OnChanges,
 	type OnInit,
@@ -67,6 +68,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	private readonly _options = inject(BRN_FORM_CONTROL_OPTIONS) as BrnFormControlOptions<Value>;
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _document = inject(DOCUMENT);
+	private readonly _injector = inject(Injector);
 	private readonly _browser = isPlatformBrowser(inject(PLATFORM_ID));
 	private readonly _field = inject(BrnFieldControl, { self: true });
 	private readonly _a11y = inject(BrnFieldA11yService, { optional: true });
@@ -109,6 +111,9 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				valueChangeDetails: this.valueChangeDetails,
 				touched: this.touchedChange,
 				controlId: () => this.controlId(),
+				afterRender: (callback) => {
+					afterNextRender(callback, { injector: this._injector });
+				},
 				send: (event) => {
 					this._program.send(event);
 				},

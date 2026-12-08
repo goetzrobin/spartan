@@ -241,7 +241,9 @@ function ready<Value, Cause, Change, Touch>(
 		case 'initialised': {
 			return stay(state);
 		}
-		case 'id-input-changed':
+		case 'id-input-changed': {
+			return moved(state, [{ type: 'await-render' }]);
+		}
 		case 'rendered': {
 			return moved(state, [{ type: 'resolve-label' }]);
 		}

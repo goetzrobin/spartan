@@ -164,7 +164,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready | ignored | {} | []',
 		'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready | ignored | {} | []',
-		'id-input-changed': 'ready | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready | ignored | {} | []',
 		rendered: 'ready | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -200,7 +200,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/input | ignored | {} | []',
 		'readonly-input-changed': 'ready/input/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/input | ignored | {} | []',
-		'id-input-changed': 'ready/input | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/input | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/input | ignored | {} | []',
 		rendered: 'ready/input | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -238,7 +238,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/form | ignored | {} | []',
 		'readonly-input-changed': 'ready/form/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/form | ignored | {} | []',
-		'id-input-changed': 'ready/form | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/form | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/form | ignored | {} | []',
 		rendered: 'ready/form | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -275,7 +275,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/input-and-form | ignored | {} | []',
 		'readonly-input-changed': 'ready/input-and-form/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/input-and-form | ignored | {} | []',
-		'id-input-changed': 'ready/input-and-form | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/input-and-form | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/input-and-form | ignored | {} | []',
 		rendered: 'ready/input-and-form | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -311,7 +311,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready | accepted | {"disabledByInput":false} | []',
 		'readonly-input-changed': 'ready/disabled | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/disabled | ignored | {} | []',
-		'id-input-changed': 'ready/disabled | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/disabled | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/disabled | ignored | {} | []',
 		rendered: 'ready/disabled | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -346,7 +346,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/readonly | ignored | {} | []',
 		'readonly-input-changed': 'ready/readonly | ignored | {} | []',
 		'readonly-input-changed/off': 'ready | accepted | {"readonly":false} | []',
-		'id-input-changed': 'ready/readonly | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/readonly | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/readonly | ignored | {} | []',
 		rendered: 'ready/readonly | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -381,7 +381,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/focused | ignored | {} | []',
 		'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/focused | ignored | {} | []',
-		'id-input-changed': 'ready/focused | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/focused | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/focused | ignored | {} | []',
 		rendered: 'ready/focused | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -420,7 +420,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/form/focused | ignored | {} | []',
 		'readonly-input-changed': 'ready/form/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/form/focused | ignored | {} | []',
-		'id-input-changed': 'ready/form/focused | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/form/focused | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/form/focused | ignored | {} | []',
 		rendered: 'ready/form/focused | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -458,7 +458,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/form/disabled | ignored | {} | []',
 		'readonly-input-changed': 'ready/form/disabled | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/form/disabled | ignored | {} | []',
-		'id-input-changed': 'ready/form/disabled | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/form/disabled | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/form/disabled | ignored | {} | []',
 		rendered: 'ready/form/disabled | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -494,7 +494,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/labelled | ignored | {} | []',
 		'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/labelled | ignored | {} | []',
-		'id-input-changed': 'ready/labelled | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/labelled | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/labelled | ignored | {} | []',
 		rendered: 'ready/labelled | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved': 'ready/labelled | ignored | {} | []',
@@ -532,7 +532,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/announcing | ignored | {} | []',
 		'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/announcing | ignored | {} | []',
-		'id-input-changed': 'ready/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/announcing | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/announcing | ignored | {} | []',
 		rendered: 'ready/announcing | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -570,7 +570,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/input/announcing | ignored | {} | []',
 		'readonly-input-changed': 'ready/input/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/input/announcing | ignored | {} | []',
-		'id-input-changed': 'ready/input/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/input/announcing | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/input/announcing | ignored | {} | []',
 		rendered: 'ready/input/announcing | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -609,7 +609,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/form/announcing | ignored | {} | []',
 		'readonly-input-changed': 'ready/form/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/form/announcing | ignored | {} | []',
-		'id-input-changed': 'ready/form/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/form/announcing | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/form/announcing | ignored | {} | []',
 		rendered: 'ready/form/announcing | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -648,7 +648,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/input-and-form/announcing | ignored | {} | []',
 		'readonly-input-changed': 'ready/input-and-form/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/input-and-form/announcing | ignored | {} | []',
-		'id-input-changed': 'ready/input-and-form/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/input-and-form/announcing | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/input-and-form/announcing | ignored | {} | []',
 		rendered: 'ready/input-and-form/announcing | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':
@@ -686,7 +686,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'disabled-input-changed/off': 'ready/queued | ignored | {} | []',
 		'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/queued | ignored | {} | []',
-		'id-input-changed': 'ready/queued | accepted | {} | [{"type":"resolve-label"}]',
+		'id-input-changed': 'ready/queued | accepted | {} | [{"type":"await-render"}]',
 		initialised: 'ready/queued | ignored | {} | []',
 		rendered: 'ready/queued | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved':

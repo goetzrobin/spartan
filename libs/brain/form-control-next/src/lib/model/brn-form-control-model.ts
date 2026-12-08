@@ -101,6 +101,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }
 	| { readonly type: 'resolve-label' }
+	| { readonly type: 'await-render' }
 	| { readonly type: 'assign-label-id'; readonly id: string }
 	| { readonly type: 'mark-label'; readonly id: string; readonly disabled: boolean }
 	| { readonly type: 'unmark-label'; readonly id: string; readonly generated: boolean };

@@ -383,9 +383,26 @@ describe('BrnFormControl', () => {
 			expect(control.labelId()).toBe('first');
 			expect(screen.getByText('A')).toHaveAttribute('data-disabled', 'false');
 			await view.rerender({ componentProperties: { id: 'b' } });
-			expect(control.labelId()).toBe('b-label');
+			await vi.waitFor(() => expect(control.labelId()).toBe('b-label'));
 			expect(screen.getByText('B').id).toBe('b-label');
 			expect(screen.getByText('B')).toHaveAttribute('data-disabled', 'false');
+		});
+
+		it('follows a changed id when the label comes after the control and its for is bound', async () => {
+			const view = await render(
+				`<brn-test-choice [id]="id" /><label data-testid="label" [attr.for]="id">Choice</label>`,
+				{ imports, componentProperties: { id: 'a' } },
+			);
+			const control = view.fixture.debugElement
+				.query((node) => node.name === 'brn-test-choice')
+				.injector.get(BRN_FORM_CONTROL);
+			expect(control.labelId()).toBe('a-label');
+			await view.rerender({ componentProperties: { id: 'b' } });
+			await view.fixture.whenStable();
+			await vi.waitFor(() => expect(screen.getByTestId('label')).toHaveAttribute('for', 'b'));
+			expect(control.labelId()).toBe('a-label');
+			expect(screen.getByTestId('label')).toHaveAttribute('for', 'b');
+			expect(screen.getByTestId('label')).toHaveAttribute('data-disabled', 'false');
 		});
 
 		it('takes its mark off a label it no longer belongs to, and keeps an id the label had', async () => {
@@ -394,10 +411,10 @@ describe('BrnFormControl', () => {
 				{ imports, componentProperties: { id: 'a' } },
 			);
 			await view.rerender({ componentProperties: { id: 'b' } });
-			expect(screen.getByText('A')).not.toHaveAttribute('data-disabled');
+			await vi.waitFor(() => expect(screen.getByText('A')).not.toHaveAttribute('data-disabled'));
 			expect(screen.getByText('A').id).toBe('first');
 			await view.rerender({ componentProperties: { id: 'a' } });
-			expect(screen.getByText('B')).not.toHaveAttribute('data-disabled');
+			await vi.waitFor(() => expect(screen.getByText('B')).not.toHaveAttribute('data-disabled'));
 			expect(screen.getByText('B')).not.toHaveAttribute('id');
 			expect(screen.getByText('A')).toHaveAttribute('data-disabled', 'false');
 		});

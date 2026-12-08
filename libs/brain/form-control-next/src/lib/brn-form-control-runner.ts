@@ -14,6 +14,7 @@ export interface BrnFormControlRunTarget<Value> {
 	readonly valueChangeDetails: OutputEmitterRef<BrnFormControlChangeDetails<Value>>;
 	readonly touched: OutputEmitterRef<void>;
 	controlId(): string;
+	afterRender(callback: () => void): void;
 	send(event: BrnFormControlProgramEvent<Value>): void;
 }
 
@@ -51,6 +52,12 @@ export function brnRunFormControlCommand<Value>(
 		}
 		case 'report-touched': {
 			command.listener();
+			return;
+		}
+		case 'await-render': {
+			target.afterRender(() => {
+				target.send({ type: 'rendered' });
+			});
 			return;
 		}
 		case 'resolve-label': {

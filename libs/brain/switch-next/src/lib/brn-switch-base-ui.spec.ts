@@ -87,7 +87,8 @@ describe('BrnSwitch, Base UI SwitchRoot', () => {
 
 			await view.rerender({ componentProperties: { id: 'switch-input-b' } });
 			const labelB = screen.getByText('Label B');
-			expect(switchElement).toHaveAttribute('aria-labelledby', labelB.id);
+			await vi.waitFor(() => expect(labelB.id).not.toBe(''));
+			await expect.element(switchElement).toHaveAttribute('aria-labelledby', labelB.id);
 			expect(labelB.id).not.toBe('');
 			expect(labelB.id).not.toBe(labelA.id);
 		});
