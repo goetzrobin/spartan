@@ -45,7 +45,7 @@ export class BrnCompositeItem<Metadata = unknown> implements BrnCompositeItemRef
 		const root = this._root;
 		if (root === null) return;
 		inject(DestroyRef).onDestroy(() => {
-			root.send({ type: 'item-removed', item: this });
+			root.send({ type: 'item-removed', item: this, rootConnected: root.connected() });
 		});
 		root.send({ type: 'item-added', item: this, inputs: this._inputs() });
 	}

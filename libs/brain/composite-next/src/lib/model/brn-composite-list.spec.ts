@@ -9,7 +9,7 @@ import {
 } from './brn-composite-list';
 import { brnInitialCompositeState } from './brn-composite-model';
 import { nextBrnCompositeState } from './brn-composite-steps';
-import { CONTEXT, entry, INPUTS, type Item, items, show, state, steps } from './brn-composite-table-fixture.test';
+import { CONTEXT, entry, INPUTS, type Item, items, run, show, state, steps } from './brn-composite-table-fixture.test';
 
 function view(names: string, disabledIndices: readonly number[] | null = null): BrnCompositeView<Item> {
 	return { slots: brnCompositeSlots(items(names)), disabledIndices };
@@ -116,9 +116,11 @@ describe('index-addressed slots', () => {
 		expect(observed.state).toBe(empty);
 		expect(observed.commands).toEqual([]);
 		const filled = steps(empty, [{ type: 'item-added', item: 'a', inputs: INPUTS }]);
-		const emptied = steps(filled, [{ type: 'item-removed', item: 'a' }]);
+		const emptied = steps(filled, [{ type: 'item-removed', item: 'a', rootConnected: true }]);
 		expect(brnCompositeItems(emptied)).toEqual([]);
-		expect(nextBrnCompositeState(emptied, { type: 'item-removed', item: 'a' }, CONTEXT).state).toBe(emptied);
+		expect(
+			nextBrnCompositeState(emptied, { type: 'item-removed', item: 'a', rootConnected: true }, CONTEXT).state,
+		).toBe(emptied);
 	});
 
 	it('lets an owner drive the list and items register without a provider [cmp-92]', () => {
@@ -142,5 +144,56 @@ describe('focus leaving', () => {
 		expect(show(disabled)).toBe('focused@1 [a b(d) c]');
 		expect(show(steps(disabled, [{ type: 'focus-left' }]))).toBe('pointed@0 [a b(d) c]');
 		expect(show(steps(start, [{ type: 'focus-left' }]))).toBe('pointed@1 [a b c]');
+	});
+});
+
+describe('asking where a loop goes', () => {
+	const press = { type: 'key-pressed', key: 'ArrowDown', modifiers: [], caret: { kind: 'none' } } as const;
+
+	it('asks for the loop target and moves to the answer [ng-cmp-34]', () => {
+		const start = state('pointed', 2, items('abc'));
+		expect(run(start, press, { asksLoopTarget: true })).toBe(
+			'pointed@2 [a b c] asking 2>0 | prevent+stop | ask ArrowDown 2>0',
+		);
+		const asking = steps(start, [press], { asksLoopTarget: true });
+		expect(run(asking, { type: 'loop-target-resolved', index: 1 }, { asksLoopTarget: true })).toBe(
+			'pointed@1 [a b c] | prevent+stop | report 1, scroll b, focus b',
+		);
+		expect(run(asking, { type: 'loop-target-resolved', index: 2 }, { asksLoopTarget: true })).toBe(
+			'pointed@2 [a b c] | - | -',
+		);
+		expect(run(start, { type: 'loop-target-resolved', index: 1 }, { asksLoopTarget: true })).toBe('same | - | -');
+	});
+
+	it('does not ask without a loop target, or when the key does not loop [ng-cmp-35]', () => {
+		const start = state('pointed', 2, items('abc'));
+		expect(run(start, press)).toBe('pointed@0 [a b c] | prevent+stop | report 0, scroll a, focus a');
+		expect(run(state('pointed', 1, items('abc')), press, { asksLoopTarget: true })).toBe(
+			'pointed@2 [a b c] | prevent+stop | report 2, scroll c, focus c',
+		);
+	});
+});
+
+describe('the first look at the page', () => {
+	const look = {
+		type: 'items-observed',
+		observed: ['a', 'b', 'c'].map((item) => ({ item, measure: entry(item).measure })),
+		rootVisible: true,
+	} as const;
+
+	it('scrolls to the active item once, when the items are first seen in the page [ng-cmp-36]', () => {
+		const start = state('defaulted', 2, [entry('a'), entry('b'), entry('c', { active: true })], { observed: false });
+		expect(run(start, look)).toBe('defaulted@2 [a b c(*)] | - | scroll c');
+		expect(run(steps(start, [look]), look)).toBe('same | - | -');
+		expect(run(state('defaulted', 0, items('abc'), { observed: false }), look)).toBe('defaulted@0 [a b c] | - | -');
+	});
+});
+
+describe('teardown', () => {
+	it('reports nothing once an item leaves a root that is no longer in the page [ng-cmp-37]', () => {
+		const start = state('focused', 2, items('abc'));
+		const gone = run(start, { type: 'item-removed', item: 'c', rootConnected: false });
+		expect(gone).toBe('destroyed@2 [] | - | -');
+		expect(run(start, { type: 'item-removed', item: 'c', rootConnected: true })).toBe('pointed@0 [a b] | - | report 0');
 	});
 });

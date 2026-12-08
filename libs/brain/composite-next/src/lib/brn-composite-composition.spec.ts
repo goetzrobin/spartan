@@ -152,6 +152,53 @@ class Scrolling {
 	public readonly items = ['1', '2', '3', '4', '5', '6'];
 }
 
+@Component({
+	imports: [BrnCompositeImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		@if (shown()) {
+			<div brnCompositeRoot (highlightedIndexChange)="changes.push($event)">
+				@for (item of items; track item) {
+					<button brnCompositeItem type="button" [attr.data-testid]="item">{{ item }}</button>
+				}
+			</div>
+		}
+	`,
+})
+class TornDown {
+	public readonly shown = signal(true);
+	public readonly items = ['1', '2', '3'];
+	public readonly changes: number[] = [];
+}
+
+@Component({
+	imports: [BrnCompositeImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div
+			brnCompositeRoot
+			orientation="horizontal"
+			data-testid="strip"
+			style="display: flex; width: 120px; overflow: auto; position: relative"
+		>
+			@for (item of items; track item) {
+				<button
+					brnCompositeItem
+					type="button"
+					[attr.data-testid]="item"
+					[active]="item === '6'"
+					style="flex: none; width: 60px"
+				>
+					{{ item }}
+				</button>
+			}
+		</div>
+	`,
+})
+class Overflowing {
+	public readonly items = ['1', '2', '3', '4', '5', '6', '7', '8'];
+}
+
 describe('composing a composite into another primitive', () => {
 	async function tabs() {
 		const fixture = TestBed.createComponent(ComposedTabs);
@@ -325,6 +372,27 @@ describe('BrnCompositeRoot: Angular specifics', () => {
 		expect(warned).toBe(0);
 		expect(fixture.componentInstance.changes).toHaveLength(emitted);
 		expect(root.state().kind).toBe('destroyed');
+	});
+
+	it('reports nothing while a root and its @for items are torn down together [ng-cmp-38]', async () => {
+		const fixture = TestBed.createComponent(TornDown);
+		await settle(fixture);
+		focus(fixture, get('3'));
+		expect(fixture.componentInstance.changes).toEqual([2]);
+
+		fixture.componentInstance.shown.set(false);
+		await settle(fixture);
+		expect(document.querySelector('[data-testid="3"]')).toBeNull();
+		expect(fixture.componentInstance.changes).toEqual([2]);
+	});
+
+	it('scrolls to the active item when the list first renders [ng-cmp-39]', async () => {
+		const fixture = TestBed.createComponent(Overflowing);
+		await settle(fixture);
+		const strip = get('strip');
+		expect(get('6')).toHaveAttribute('tabindex', '0');
+		expect(strip.scrollLeft).toBe(get('6').offsetLeft + get('6').offsetWidth - strip.clientWidth);
+		expect(strip.scrollLeft).toBeGreaterThan(0);
 	});
 
 	it('scrolls the root to the item the keys move to [ng-cmp-21, cmp-1]', async () => {

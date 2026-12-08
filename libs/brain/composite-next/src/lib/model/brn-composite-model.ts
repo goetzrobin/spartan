@@ -52,6 +52,23 @@ export interface BrnCompositeLoop {
 	readonly nextIndex: number;
 }
 
+export interface BrnCompositeLoopAnswer {
+	readonly loop: BrnCompositeLoop;
+	readonly index: number;
+}
+
+export interface BrnCompositeKeyPress {
+	readonly key: BrnCompositeKey;
+	readonly modifiers: readonly BrnCompositeModifierKey[];
+	readonly caret: BrnCompositeCaret;
+}
+
+export interface BrnCompositePendingLoop {
+	readonly press: BrnCompositeKeyPress;
+	readonly asked: BrnCompositeLoop;
+	readonly answers: readonly BrnCompositeLoopAnswer[];
+}
+
 export type BrnCompositeLoopTarget = (loop: BrnCompositeLoop) => number;
 
 export interface BrnCompositeContext {
@@ -64,13 +81,15 @@ export interface BrnCompositeContext {
 	readonly highlightItemOnHover: boolean;
 	readonly disabled: boolean;
 	readonly grid: BrnCompositeGrid | null;
-	readonly loopTarget: BrnCompositeLoopTarget | null;
+	readonly asksLoopTarget: boolean;
 }
 
 export interface BrnCompositeList<Item> {
 	readonly entries: readonly BrnCompositeEntry<Item>[];
 	readonly disabledIndices: readonly number[] | null;
 	readonly rootVisible: boolean;
+	readonly observed: boolean;
+	readonly pendingLoop: BrnCompositePendingLoop | null;
 	readonly index: number;
 }
 
@@ -82,7 +101,7 @@ export type BrnCompositeState<Item> =
 
 export type BrnCompositeEvent<Item, Field = never> =
 	| { readonly type: 'item-added'; readonly item: Item; readonly inputs: BrnCompositeItemInputs }
-	| { readonly type: 'item-removed'; readonly item: Item }
+	| { readonly type: 'item-removed'; readonly item: Item; readonly rootConnected: boolean }
 	| {
 			readonly type: 'item-input-changed';
 			readonly item: Item;
@@ -103,6 +122,7 @@ export type BrnCompositeEvent<Item, Field = never> =
 			readonly modifiers: readonly BrnCompositeModifierKey[];
 			readonly caret: BrnCompositeCaret;
 	  }
+	| { readonly type: 'loop-target-resolved'; readonly index: number }
 	| { readonly type: 'item-focused'; readonly item: Item }
 	| { readonly type: 'field-focused'; readonly field: Field }
 	| { readonly type: 'focus-left' }
@@ -116,7 +136,8 @@ export type BrnCompositeCommand<Item, Field = never> =
 	| { readonly type: 'focus-item'; readonly item: Item }
 	| { readonly type: 'scroll-into-view'; readonly item: Item }
 	| { readonly type: 'select-field-text'; readonly field: Field }
-	| { readonly type: 'report-highlight'; readonly index: number };
+	| { readonly type: 'report-highlight'; readonly index: number }
+	| { readonly type: 'ask-loop-target'; readonly loop: BrnCompositeLoop };
 
 export interface BrnCompositeResult {
 	readonly preventDefault: boolean;
@@ -144,6 +165,8 @@ export function brnInitialCompositeState<Item>(): BrnCompositeState<Item> {
 		entries: [],
 		disabledIndices: null,
 		rootVisible: true,
+		observed: false,
+		pendingLoop: null,
 		index: BRN_COMPOSITE_DEFAULT_INDEX,
 	};
 }

@@ -2,7 +2,7 @@ import type { OutputEmitterRef } from '@angular/core';
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import { brnCompositeScrollMeasureOf } from './brn-composite-dom';
 import type { BrnCompositeField, BrnCompositeItemRef } from './brn-composite-token';
-import type { BrnCompositeCommand, BrnCompositeOrientation } from './model/brn-composite-model';
+import type { BrnCompositeCommand, BrnCompositeLoopTarget, BrnCompositeOrientation } from './model/brn-composite-model';
 import { brnCompositeScrollPosition } from './model/brn-composite-scroll';
 
 export interface BrnCompositeRunTarget {
@@ -10,6 +10,8 @@ export interface BrnCompositeRunTarget {
 	readonly highlightedIndexChange: OutputEmitterRef<number>;
 	direction(): BrnTextDirection;
 	orientation(): BrnCompositeOrientation;
+	loopTarget(): BrnCompositeLoopTarget | null;
+	loopResolved(index: number): void;
 }
 
 export function brnScrollCompositeItemIntoView(
@@ -42,6 +44,10 @@ export function brnRunCompositeCommand(
 		}
 		case 'report-highlight': {
 			target.highlightedIndexChange.emit(command.index);
+			return;
+		}
+		case 'ask-loop-target': {
+			target.loopResolved(target.loopTarget()?.(command.loop) ?? command.loop.nextIndex);
 			return;
 		}
 	}

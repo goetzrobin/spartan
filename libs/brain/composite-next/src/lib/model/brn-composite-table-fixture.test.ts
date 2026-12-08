@@ -33,7 +33,7 @@ export const CONTEXT: BrnCompositeContext = {
 	highlightItemOnHover: false,
 	disabled: false,
 	grid: null,
-	loopTarget: null,
+	asksLoopTarget: false,
 };
 
 export function entry(
@@ -48,9 +48,18 @@ export function state(
 	kind: State['kind'],
 	index: number,
 	entries: readonly BrnCompositeEntry<Item>[],
-	rest: Partial<Pick<State, 'disabledIndices' | 'rootVisible'>> = {},
+	rest: Partial<Pick<State, 'disabledIndices' | 'rootVisible' | 'observed' | 'pendingLoop'>> = {},
 ): State {
-	return { kind, index, entries, disabledIndices: null, rootVisible: true, ...rest };
+	return {
+		kind,
+		index,
+		entries,
+		disabledIndices: null,
+		rootVisible: true,
+		observed: entries.length > 0,
+		pendingLoop: null,
+		...rest,
+	};
 }
 
 export function items(names: string, inputs: Partial<BrnCompositeItemInputs> = {}): BrnCompositeEntry<Item>[] {
@@ -73,6 +82,9 @@ export function show(shown: State): string {
 	const extras = [
 		shown.disabledIndices === null ? '' : ` off=${JSON.stringify(shown.disabledIndices)}`,
 		shown.rootVisible ? '' : ' root-hidden',
+		shown.pendingLoop === null
+			? ''
+			: ` asking ${shown.pendingLoop.asked.previousIndex}>${shown.pendingLoop.asked.nextIndex}`,
 	].join('');
 	return `${shown.kind}@${shown.index} [${[...slots, ...detached].join(' ')}]${extras}`;
 }
@@ -90,6 +102,9 @@ function showCommand(command: BrnCompositeCommand<Item, Field>): string {
 		}
 		case 'report-highlight': {
 			return `report ${command.index}`;
+		}
+		case 'ask-loop-target': {
+			return `ask ${command.loop.key} ${command.loop.previousIndex}>${command.loop.nextIndex}`;
 		}
 	}
 }
@@ -115,6 +130,13 @@ export const starts = {
 	defaulted: state('defaulted', 0, items('abc')),
 	pointed: state('pointed', 1, items('abc')),
 	focused: state('focused', 1, items('abc')),
+	asking: state('pointed', 2, items('abc'), {
+		pendingLoop: {
+			press: { key: 'ArrowDown', modifiers: [], caret: { kind: 'none' } },
+			asked: { key: 'ArrowDown', previousIndex: 2, nextIndex: 0 },
+			answers: [],
+		},
+	}),
 	destroyed: state('destroyed', 1, []),
 } as const satisfies Record<string, State>;
 
@@ -122,6 +144,7 @@ export type Row = keyof typeof starts;
 
 export function rowOf(shown: State): string {
 	if (shown.kind === 'destroyed') return 'destroyed';
+	if (shown.pendingLoop !== null) return 'asking';
 	return shown.entries.length === 0 ? 'empty' : shown.kind;
 }
 
@@ -151,10 +174,11 @@ export const columns = {
 	'item-added/active': sent({ type: 'item-added', item: 'd', inputs: { ...INPUTS, active: true } }),
 	'item-added/explicit-first': sent({ type: 'item-added', item: 'd', inputs: { ...INPUTS, index: 0 } }),
 	'item-added/known': sent({ type: 'item-added', item: 'a', inputs: INPUTS }),
-	'item-removed': sent({ type: 'item-removed', item: 'c' }),
-	'item-removed/first': sent({ type: 'item-removed', item: 'a' }),
-	'item-removed/second': sent({ type: 'item-removed', item: 'b' }),
-	'item-removed/unknown': sent({ type: 'item-removed', item: 'z' }),
+	'item-removed': sent({ type: 'item-removed', item: 'c', rootConnected: true }),
+	'item-removed/first': sent({ type: 'item-removed', item: 'a', rootConnected: true }),
+	'item-removed/second': sent({ type: 'item-removed', item: 'b', rootConnected: true }),
+	'item-removed/root-gone': sent({ type: 'item-removed', item: 'c', rootConnected: false }),
+	'item-removed/unknown': sent({ type: 'item-removed', item: 'z', rootConnected: true }),
 	'item-input-changed/disabled-first': sent({ type: 'item-input-changed', item: 'a', inputs: { disabled: true } }),
 	'item-input-changed/disabled-second': sent({ type: 'item-input-changed', item: 'b', inputs: { disabled: true } }),
 	'item-input-changed/active-third': sent({ type: 'item-input-changed', item: 'c', inputs: { active: true } }),
@@ -202,7 +226,10 @@ export const columns = {
 	}),
 	'key-pressed/no-stop': sent(key('ArrowDown'), { stopEventPropagation: false }),
 	'key-pressed/disabled': sent(key('ArrowDown'), { disabled: true }),
+	'key-pressed/asks': sent(key('ArrowUp'), { asksLoopTarget: true }),
 	'key-pressed/grid': sent(key('ArrowRight'), { grid: { cols: 2, dense: false, itemSizes: null } }),
+	'loop-target-resolved': sent({ type: 'loop-target-resolved', index: 1 }, { asksLoopTarget: true }),
+	'loop-target-resolved/stay': sent({ type: 'loop-target-resolved', index: 2 }, { asksLoopTarget: true }),
 	'item-focused': sent({ type: 'item-focused', item: 'c' }),
 	'item-focused/second': sent({ type: 'item-focused', item: 'b' }),
 	'item-focused/unknown': sent({ type: 'item-focused', item: 'z' }),

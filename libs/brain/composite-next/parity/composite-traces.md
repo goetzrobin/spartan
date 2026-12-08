@@ -39,8 +39,14 @@ Every upstream test is one trace, in file order, under its file and describe blo
   uneven rows belongs to the combobox grid and is not built here (no composite test covers it).
 - `onMapChange` and `labelsRef` are the signal `root.items()` (each item has `index()` and `metadata()`) and
   `root.labels()`.
+- When `loopTarget` is set, a key that loops is always cancelled, also when the answer keeps the highlight where it
+  is; Base UI cancels only when the highlight moved.
 - Focus moves in the same task as the key press. Base UI waits a microtask for its focus manager.
 - A bound `[dir]` on the root is also written to the element as its `dir` attribute.
+- When the highlighted item is removed, the item that takes its index holds the tab stop and is followed from
+  then on, as Base UI tracks the replacement element (cmp-103); if it cannot hold it, the active or first item does.
+- A key that a listener inside the root already cancelled (`defaultPrevented`) is left alone (ng-cmp-18): that is how
+  an inner composite with `stopEventPropagation` off, or a consumer, keeps a key from the outer root.
 - Until something points at an item (focus, a key, a click, the `highlightedIndex` input), the tab stop is the
   active item, or the item at the default index, recomputed whenever the items change. Base UI does the same on
   mount and on the first later change, then follows that element; ours keeps following the position until
@@ -511,5 +517,13 @@ ng-primitives defaults differ from Base UI and Base UI wins: the orientation is 
      Playwright.
 204. `ng-cmp-33` **the tab stop moves off an item that was disabled while it had focus, once focus leaves** (model)
      Base UI leaves it there; a natively disabled button would then take the composite out of the tab order.
-205. `ng-cmp-32` **the stories have no accessibility violations** (browser)
+205. `ng-cmp-34` **a key that loops asks for the loop target with a command and moves when the answer arrives** (model)
+     The model does not call `loopTarget`. It returns `ask-loop-target`, the runner calls the consumer and sends `loop-target-resolved`.
+206. `ng-cmp-35` **nothing is asked without a `loopTarget`, or when the key does not loop** (model)
+207. `ng-cmp-36` **the first look at the page scrolls to the active item, once** (model)
+208. `ng-cmp-37` **an item that leaves a root which is no longer in the page starts teardown: nothing is reported** (model)
+209. `ng-cmp-38` **a root removed together with its `@for` items reports no highlight change** (browser)
+210. `ng-cmp-39` **an overflowing list scrolls to its active item when it first renders** (browser)
+     Base UI does this on mount.
+211. `ng-cmp-32` **the stories have no accessibility violations** (browser)
      Playwright with axe.

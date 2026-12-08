@@ -60,6 +60,7 @@ type Event = BrnCompositeEvent<Item, BrnCompositeField>;
 type Command = BrnCompositeCommand<Item, BrnCompositeField>;
 
 const NO_GRID_COLS = 1;
+const DEFAULT_DIRECTION: BrnTextDirection = 'ltr';
 const NO_CONFIG: BrnCompositeConfig = {};
 
 @Directive({
@@ -105,7 +106,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 			nextBrnCompositeState(
 				state,
 				event,
-				untracked(() => this._context()),
+				untracked(() => this._context(event.type === 'key-pressed' || event.type === 'loop-target-resolved')),
 			),
 		run: (command) => {
 			brnRunCompositeCommand(command, {
@@ -113,6 +114,10 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 				highlightedIndexChange: this.highlightedIndexChange,
 				direction: () => untracked(() => this._direction()),
 				orientation: () => untracked(() => this._orientation()),
+				loopTarget: () => untracked(() => this._loopTarget()),
+				loopResolved: (index) => {
+					this._program.send({ type: 'loop-target-resolved', index });
+				},
 			});
 		},
 	});
@@ -165,6 +170,10 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 
 	public indexOf(item: Item): number {
 		return this._indexes().get(item) ?? -1;
+	}
+
+	public connected(): boolean {
+		return this._element.isConnected;
 	}
 
 	public observe(): void {
@@ -230,25 +239,28 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 		if (item !== null) this._program.send({ type: 'item-hovered', item });
 	}
 
+	private _loopTarget(): BrnCompositeLoopTarget | null {
+		return this._config().loopTarget?.() ?? this.loopTarget();
+	}
+
 	private _itemAt(target: EventTarget | null): Item | null {
 		return brnCompositeItemAt(brnCompositeRegistered(untracked(() => this.state())), target);
 	}
 
-	private _direction(): BrnTextDirection {
-		return (
-			this._config().direction?.() ??
-			this.dir() ??
-			this._providedDirection?.() ??
-			brnCompositeTextDirectionOf(this._element)
-		);
+	private _setDirection(): BrnTextDirection | null {
+		return this._config().direction?.() ?? this.dir() ?? this._providedDirection?.() ?? null;
 	}
 
-	private _context(): BrnCompositeContext {
+	private _direction(): BrnTextDirection {
+		return this._setDirection() ?? brnCompositeTextDirectionOf(this._element);
+	}
+
+	private _context(readsPage: boolean): BrnCompositeContext {
 		const config = this._config();
 		const cols = config.cols?.() ?? this.cols();
 		return {
 			orientation: this._orientation(),
-			direction: this._direction(),
+			direction: readsPage ? this._direction() : (this._setDirection() ?? DEFAULT_DIRECTION),
 			loopFocus: config.loopFocus?.() ?? this.loopFocus(),
 			enableHomeAndEndKeys: config.enableHomeAndEndKeys?.() ?? this.enableHomeAndEndKeys(),
 			stopEventPropagation: config.stopEventPropagation?.() ?? this.stopEventPropagation(),
@@ -263,7 +275,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 							itemSizes: config.itemSizes?.() ?? this.itemSizes(),
 						}
 					: null,
-			loopTarget: config.loopTarget?.() ?? this.loopTarget(),
+			asksLoopTarget: this._loopTarget() !== null,
 		};
 	}
 }

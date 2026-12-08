@@ -7,6 +7,7 @@ export * from './lib/model/brn-composite-grid';
 export * from './lib/model/brn-composite-keys';
 export * from './lib/model/brn-composite-list';
 export * from './lib/model/brn-composite-model';
+export * from './lib/model/brn-composite-relist';
 export * from './lib/model/brn-composite-scroll';
 export * from './lib/model/brn-composite-steps';
 

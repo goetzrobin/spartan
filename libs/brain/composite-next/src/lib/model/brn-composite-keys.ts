@@ -3,6 +3,8 @@ import {
 	type BrnCompositeCorner,
 	brnCompositeCornerCell,
 	brnCompositeGridCell,
+	type BrnCompositeGridLoop,
+	type BrnCompositeGridOutcome,
 	brnCompositeUnitSizes,
 } from './brn-composite-grid';
 import {
@@ -14,21 +16,18 @@ import {
 	type BrnCompositeView,
 } from './brn-composite-list';
 import type {
-	BrnCompositeCaret,
 	BrnCompositeContext,
 	BrnCompositeGrid,
 	BrnCompositeKey,
-	BrnCompositeModifierKey,
+	BrnCompositeKeyPress,
+	BrnCompositeLoop,
+	BrnCompositeLoopAnswer,
 } from './brn-composite-model';
 
-export interface BrnCompositeKeyPress {
-	readonly key: BrnCompositeKey;
-	readonly modifiers: readonly BrnCompositeModifierKey[];
-	readonly caret: BrnCompositeCaret;
-}
-
 export type BrnCompositeKeyOutcome =
-	{ readonly kind: 'ignored' } | { readonly kind: 'moved'; readonly index: number; readonly preventDefault: boolean };
+	| { readonly kind: 'ignored' }
+	| { readonly kind: 'moved'; readonly index: number; readonly preventDefault: boolean }
+	| { readonly kind: 'asks'; readonly loop: BrnCompositeLoop };
 
 interface Axis {
 	readonly forward: boolean;
@@ -75,13 +74,27 @@ function cornerFor(key: BrnCompositeKey, rtl: boolean): BrnCompositeCorner {
 	return key === (rtl ? 'ArrowLeft' : 'ArrowRight') ? 'top-end' : 'top-start';
 }
 
+function answering(
+	key: BrnCompositeKey,
+	context: BrnCompositeContext,
+	answers: readonly BrnCompositeLoopAnswer[],
+): BrnCompositeGridLoop {
+	if (!context.asksLoopTarget) return (_previousIndex, nextIndex) => nextIndex;
+	return (previousIndex, nextIndex) =>
+		answers.find(
+			(answer) =>
+				answer.loop.key === key && answer.loop.previousIndex === previousIndex && answer.loop.nextIndex === nextIndex,
+		)?.index ?? null;
+}
+
 function gridIndex<Item>(
 	view: BrnCompositeView<Item>,
 	index: number,
 	key: BrnCompositeKey,
 	grid: BrnCompositeGrid,
 	context: BrnCompositeContext,
-): number {
+	loop: BrnCompositeGridLoop,
+): BrnCompositeGridOutcome {
 	const rtl = context.direction === 'rtl';
 	const sizes = grid.itemSizes ?? brnCompositeUnitSizes(view.slots.length);
 	const cellMap = brnCompositeCellMap(sizes, grid.cols, grid.dense);
@@ -97,22 +110,23 @@ function gridIndex<Item>(
 		minIndex: blocked.indexOf(false),
 		maxIndex: blocked.lastIndexOf(false),
 		prevIndex: brnCompositeCornerCell(from, sizes, cellMap, grid.cols, cornerFor(key, rtl)),
-		loop: (previousIndex, nextIndex) => context.loopTarget?.({ key, previousIndex, nextIndex }) ?? nextIndex,
+		loop,
 	});
-	return cellMap[cell] ?? index;
+	return typeof cell === 'number' ? (cellMap[cell] ?? index) : cell;
 }
 
 function linearIndex<Item>(
 	view: BrnCompositeView<Item>,
 	index: number,
-	key: BrnCompositeKey,
 	forward: boolean,
 	context: BrnCompositeContext,
-): number {
+	loop: BrnCompositeGridLoop,
+): BrnCompositeGridOutcome {
 	const edge = forward ? brnCompositeMaxIndex(view) : brnCompositeMinIndex(view);
 	if (!context.loopFocus || index !== edge) return brnCompositeNextEnabled(view, index, !forward);
 	const nextIndex = forward ? brnCompositeMinIndex(view) : brnCompositeMaxIndex(view);
-	return context.loopTarget?.({ key, previousIndex: index, nextIndex }) ?? nextIndex;
+	if (brnCompositeOutOfBounds(view.slots, nextIndex)) return nextIndex;
+	return loop(index, nextIndex) ?? { kind: 'ask', previousIndex: index, nextIndex };
 }
 
 function homeOrEnd<Item>(view: BrnCompositeView<Item>, key: BrnCompositeKey, moved: number): number {
@@ -125,16 +139,24 @@ export function brnCompositeKeyOutcome<Item>(
 	index: number,
 	press: BrnCompositeKeyPress,
 	context: BrnCompositeContext,
+	answers: readonly BrnCompositeLoopAnswer[] = [],
 ): BrnCompositeKeyOutcome {
 	const edgeKey = press.key === 'Home' || press.key === 'End';
 	if (context.disabled || (edgeKey && !context.enableHomeAndEndKeys)) return IGNORED;
 	if (press.modifiers.some((modifier) => !context.modifierKeys.includes(modifier))) return IGNORED;
 	const axis = axisOf(press.key, context);
 	if (keptByField(press, axis)) return IGNORED;
-	const inGrid = context.grid === null ? index : gridIndex(view, index, press.key, context.grid, context);
+	const loop = answering(press.key, context, answers);
+	const asks = (ask: { readonly previousIndex: number; readonly nextIndex: number }): BrnCompositeKeyOutcome => ({
+		kind: 'asks',
+		loop: { key: press.key, previousIndex: ask.previousIndex, nextIndex: ask.nextIndex },
+	});
+	const inGrid = context.grid === null ? index : gridIndex(view, index, press.key, context.grid, context, loop);
+	if (typeof inGrid !== 'number') return asks(inGrid);
 	const placed = homeOrEnd(view, press.key, inGrid);
 	const stepped = axis.forward || axis.backward;
-	const next = placed === index && stepped ? linearIndex(view, index, press.key, axis.forward, context) : placed;
+	const next = placed === index && stepped ? linearIndex(view, index, axis.forward, context, loop) : placed;
+	if (typeof next !== 'number') return asks(next);
 	if (next === index || brnCompositeOutOfBounds(view.slots, next)) return IGNORED;
 	return { kind: 'moved', index: next, preventDefault: context.grid !== null || edgeKey || stepped };
 }

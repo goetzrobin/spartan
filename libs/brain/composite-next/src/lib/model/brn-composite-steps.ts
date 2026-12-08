@@ -1,29 +1,32 @@
-import { type BrnCompositeKeyPress, brnCompositeKeyOutcome } from './brn-composite-keys';
+import { brnCompositeKeyOutcome } from './brn-composite-keys';
 import {
 	BRN_COMPOSITE_NO_INDEX,
 	brnCompositeBlocked,
 	brnCompositeFallbackIndex,
-	brnCompositeMinIndex,
-	brnCompositeOutOfBounds,
 	brnCompositeSlotOf,
 	brnCompositeSlots,
-	brnCompositeSyncedIndex,
 	brnCompositeViewOf,
 } from './brn-composite-list';
 import {
-	BRN_COMPOSITE_DEFAULT_INDEX,
-	BRN_COMPOSITE_UNMEASURED,
 	type BrnCompositeCommand,
 	type BrnCompositeContext,
-	type BrnCompositeEntry,
 	type BrnCompositeEvent,
-	type BrnCompositeItemInputs,
-	type BrnCompositeMeasure,
-	type BrnCompositeObservation,
+	type BrnCompositeKeyPress,
+	type BrnCompositeLoopAnswer,
 	type BrnCompositeResult,
 	type BrnCompositeState,
 	type BrnCompositeStep,
 } from './brn-composite-model';
+import {
+	brnCompositeAdded,
+	brnCompositeChanged,
+	brnCompositeFirstLook,
+	brnCompositeIndicesChanged,
+	brnCompositeObserved,
+	brnCompositeRemoved,
+	brnCompositeSettled,
+	brnCompositeSynced,
+} from './brn-composite-relist';
 
 type State<Item> = BrnCompositeState<Item>;
 type Command<Item> = BrnCompositeCommand<Item>;
@@ -33,46 +36,6 @@ const UNHANDLED: BrnCompositeResult = { preventDefault: false, stopPropagation: 
 
 function stay<Item>(state: State<Item>): Step<Item> {
 	return { state, commands: [], result: UNHANDLED };
-}
-
-function settled<Item>(state: State<Item>): State<Item> {
-	if (state.kind === 'defaulted') return state;
-	const pointsAtItem = (brnCompositeSlots(state.entries)[state.index] ?? null) !== null;
-	return pointsAtItem ? state : { ...state, kind: 'defaulted' };
-}
-
-function synced<Item>(state: State<Item>): State<Item> {
-	if (state.kind === 'focused') return state;
-	const index = brnCompositeSyncedIndex(state);
-	return index === state.index ? state : settled({ ...state, index });
-}
-
-function replaced<Item>(state: State<Item>): State<Item> {
-	const view = brnCompositeViewOf(state);
-	const replacement = view.slots[state.index] ?? null;
-	if (replacement !== null && !brnCompositeBlocked(view, state.index)) return settled({ ...state, kind: 'pointed' });
-	const index = brnCompositeFallbackIndex(view, BRN_COMPOSITE_DEFAULT_INDEX);
-	return settled({ ...state, kind: 'pointed', index });
-}
-
-function relisted<Item>(state: State<Item>, entries: readonly BrnCompositeEntry<Item>[]): State<Item> {
-	const held = brnCompositeSlots(state.entries)[state.index] ?? null;
-	const next: State<Item> = { ...state, entries };
-	if (held === null) return state.kind === 'defaulted' ? synced(next) : settled(next);
-	const index = brnCompositeSlotOf(brnCompositeSlots(entries), held.item);
-	if (index === BRN_COMPOSITE_NO_INDEX) return replaced(next);
-	switch (state.kind) {
-		case 'defaulted': {
-			return synced(next);
-		}
-		case 'pointed':
-		case 'focused': {
-			return { ...next, index };
-		}
-		case 'destroyed': {
-			return state;
-		}
-	}
 }
 
 function reported<Item>(
@@ -86,84 +49,30 @@ function reported<Item>(
 	return { state, commands: [...report, ...commands], result };
 }
 
-function sameInputs(a: BrnCompositeItemInputs, b: BrnCompositeItemInputs): boolean {
-	return (
-		a.index === b.index &&
-		a.disabled === b.disabled &&
-		a.focusableWhenDisabled === b.focusableWhenDisabled &&
-		a.active === b.active
-	);
-}
-
-function sameMeasure(a: BrnCompositeMeasure, b: BrnCompositeMeasure): boolean {
-	return (
-		a.connected === b.connected &&
-		a.visible === b.visible &&
-		a.hidden === b.hidden &&
-		a.nativeDisabled === b.nativeDisabled
-	);
-}
-
-function added<Item>(state: State<Item>, item: Item, inputs: BrnCompositeItemInputs): State<Item> {
-	if (state.entries.some((entry) => entry.item === item)) return state;
-	const next = relisted(state, [...state.entries, { item, inputs, measure: BRN_COMPOSITE_UNMEASURED }]);
-	return inputs.active ? synced(next) : next;
-}
-
-function removed<Item>(state: State<Item>, item: Item): State<Item> {
-	if (!state.entries.some((entry) => entry.item === item)) return state;
-	return relisted(
-		state,
-		state.entries.filter((entry) => entry.item !== item),
-	);
-}
-
-function changed<Item>(state: State<Item>, item: Item, patch: Partial<BrnCompositeItemInputs>): State<Item> {
-	const known = state.entries.find((entry) => entry.item === item) ?? null;
-	if (known === null) return state;
-	const inputs: BrnCompositeItemInputs = { ...known.inputs, ...patch };
-	if (sameInputs(known.inputs, inputs)) return state;
-	const entries = state.entries.map((entry) => (entry.item === item ? { ...entry, inputs } : entry));
-	return synced(relisted(state, entries));
-}
-
-function observed<Item>(
-	state: State<Item>,
-	observations: readonly BrnCompositeObservation<Item>[],
-	rootVisible: boolean,
-): State<Item> {
-	const seen = observations.flatMap((observation) => {
-		const known = state.entries.find((entry) => entry.item === observation.item) ?? null;
-		if (known === null) return [];
-		return [sameMeasure(known.measure, observation.measure) ? known : { ...known, measure: observation.measure }];
-	});
-	const unseen = state.entries.filter((entry) => !seen.some((other) => other.item === entry.item));
-	const entries = [...seen, ...unseen];
-	const unchanged =
-		rootVisible === state.rootVisible && entries.every((entry, index) => entry === state.entries[index]);
-	if (unchanged) return state;
-	return relisted({ ...state, rootVisible }, entries);
-}
-
-function indicesChanged<Item>(state: State<Item>, disabledIndices: readonly number[] | null): State<Item> {
-	const next: State<Item> = { ...state, disabledIndices };
-	if (state.kind === 'focused' || disabledIndices === null) return next;
-	const view = brnCompositeViewOf(next);
-	if (!brnCompositeBlocked(view, next.index)) return next;
-	const index = brnCompositeMinIndex(view);
-	return brnCompositeOutOfBounds(view.slots, index) ? next : { ...next, index };
-}
-
 function highlighted<Item>(state: State<Item>, index: number): State<Item> {
-	return settled({ ...state, kind: 'pointed', index });
+	return brnCompositeSettled({ ...state, kind: 'pointed', index });
 }
 
-function keyPressed<Item>(state: State<Item>, event: BrnCompositeKeyPress, context: BrnCompositeContext): Step<Item> {
+function keyPressed<Item>(
+	state: State<Item>,
+	press: BrnCompositeKeyPress,
+	context: BrnCompositeContext,
+	answers: readonly BrnCompositeLoopAnswer[],
+): Step<Item> {
 	const view = brnCompositeViewOf(state);
-	const outcome = brnCompositeKeyOutcome(view, state.index, event, context);
+	const settledLoop: State<Item> = state.pendingLoop === null ? state : { ...state, pendingLoop: null };
+	const handled: BrnCompositeResult = { preventDefault: true, stopPropagation: context.stopEventPropagation };
+	const outcome = brnCompositeKeyOutcome(view, state.index, press, context, answers);
 	switch (outcome.kind) {
 		case 'ignored': {
-			return stay(state);
+			return stay(settledLoop);
+		}
+		case 'asks': {
+			return {
+				state: { ...state, pendingLoop: { press, asked: outcome.loop, answers } },
+				commands: [{ type: 'ask-loop-target', loop: outcome.loop }],
+				result: handled,
+			};
 		}
 		case 'moved': {
 			const target = view.slots[outcome.index] ?? null;
@@ -174,12 +83,18 @@ function keyPressed<Item>(state: State<Item>, event: BrnCompositeKeyPress, conte
 							{ type: 'scroll-into-view', item: target.item },
 							{ type: 'focus-item', item: target.item },
 						];
-			return reported(state, highlighted(state, outcome.index), commands, {
+			return reported(state, highlighted(settledLoop, outcome.index), commands, {
+				...handled,
 				preventDefault: outcome.preventDefault,
-				stopPropagation: context.stopEventPropagation,
 			});
 		}
 	}
+}
+
+function loopResolved<Item>(state: State<Item>, index: number, context: BrnCompositeContext): Step<Item> {
+	const pending = state.pendingLoop;
+	if (pending === null) return stay(state);
+	return keyPressed(state, pending.press, context, [...pending.answers, { loop: pending.asked, index }]);
 }
 
 function itemFocused<Item>(state: State<Item>, item: Item, context: BrnCompositeContext): State<Item> {
@@ -215,29 +130,34 @@ function itemHovered<Item>(state: State<Item>, item: Item, context: BrnComposite
 }
 
 export function nextBrnCompositeState<Item, Field = never>(
-	state: State<Item>,
+	held: State<Item>,
 	event: BrnCompositeEvent<Item, Field>,
 	context: BrnCompositeContext,
 ): BrnCompositeStep<Item, Field> {
-	if (state.kind === 'destroyed') return stay(state);
+	if (held.kind === 'destroyed') return stay(held);
+	const answering = event.type === 'loop-target-resolved' || held.pendingLoop === null;
+	const state: State<Item> = answering ? held : { ...held, pendingLoop: null };
 	switch (event.type) {
 		case 'destroyed': {
-			return stay({ ...state, kind: 'destroyed', entries: [] });
+			return stay({ ...state, kind: 'destroyed', entries: [], pendingLoop: null });
 		}
 		case 'item-added': {
-			return reported(state, added(state, event.item, event.inputs));
+			return reported(state, brnCompositeAdded(state, event.item, event.inputs));
 		}
 		case 'item-removed': {
-			return reported(state, removed(state, event.item));
+			return event.rootConnected
+				? reported(state, brnCompositeRemoved(state, event.item, true))
+				: stay(brnCompositeRemoved(state, event.item, false));
 		}
 		case 'item-input-changed': {
-			return reported(state, changed(state, event.item, event.inputs));
+			return reported(state, brnCompositeChanged(state, event.item, event.inputs));
 		}
 		case 'items-observed': {
-			return reported(state, observed(state, event.observed, event.rootVisible));
+			const next = brnCompositeObserved(state, event.observed, event.rootVisible);
+			return reported(state, next, brnCompositeFirstLook(state, next));
 		}
 		case 'disabled-indices-input-changed': {
-			return reported(state, indicesChanged(state, event.indices));
+			return reported(state, brnCompositeIndicesChanged(state, event.indices));
 		}
 		case 'highlight-input-changed': {
 			return event.index === state.index ? stay(state) : stay(highlighted(state, event.index));
@@ -246,10 +166,13 @@ export function nextBrnCompositeState<Item, Field = never>(
 			return event.index === state.index ? stay(state) : reported(state, highlighted(state, event.index));
 		}
 		case 'tab-stop-sync-requested': {
-			return reported(state, synced(state));
+			return reported(state, brnCompositeSynced(state));
 		}
 		case 'key-pressed': {
-			return keyPressed(state, event, context);
+			return keyPressed(state, event, context, []);
+		}
+		case 'loop-target-resolved': {
+			return loopResolved(state, event.index, context);
 		}
 		case 'item-focused': {
 			return reported(state, itemFocused(state, event.item, context));

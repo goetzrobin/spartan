@@ -5,7 +5,15 @@ export type BrnCompositeCellMap = readonly (number | null)[];
 
 export type BrnCompositeCorner = 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
 
-export type BrnCompositeGridLoop = (previousIndex: number, nextIndex: number) => number;
+export type BrnCompositeGridLoop = (previousIndex: number, nextIndex: number) => number | null;
+
+export interface BrnCompositeLoopAsk {
+	readonly kind: 'ask';
+	readonly previousIndex: number;
+	readonly nextIndex: number;
+}
+
+export type BrnCompositeGridOutcome = number | BrnCompositeLoopAsk;
 
 export interface BrnCompositeGridMove {
 	readonly key: BrnCompositeKey;
@@ -109,15 +117,17 @@ function loopedUp(move: BrnCompositeGridMove): number {
 	return lastColumn > column ? offset : offset - cols;
 }
 
-function vertical(move: BrnCompositeGridMove, up: boolean): number {
+function looped(move: BrnCompositeGridMove, nextIndex: number): BrnCompositeGridOutcome {
+	return move.loop(move.prevIndex, nextIndex) ?? { kind: 'ask', previousIndex: move.prevIndex, nextIndex };
+}
+
+function vertical(move: BrnCompositeGridMove, up: boolean): BrnCompositeGridOutcome {
 	const { cols, maxIndex, minIndex, prevIndex } = move;
 	if (prevIndex === BRN_COMPOSITE_NO_INDEX) return up ? maxIndex : minIndex;
 	const stepped = seek(move, prevIndex, up, cols);
 	if (!move.loopFocus) return stepped;
-	if (up && (prevIndex - cols < minIndex || stepped < 0)) return move.loop(prevIndex, loopedUp(move));
-	if (!up && prevIndex + cols > maxIndex) {
-		return move.loop(prevIndex, seek(move, (prevIndex % cols) - cols, false, cols));
-	}
+	if (up && (prevIndex - cols < minIndex || stepped < 0)) return looped(move, loopedUp(move));
+	if (!up && prevIndex + cols > maxIndex) return looped(move, seek(move, (prevIndex % cols) - cols, false, cols));
 	return stepped;
 }
 
@@ -129,33 +139,35 @@ function rowEnd(move: BrnCompositeGridMove): number {
 	return move.prevIndex + (move.cols - (move.prevIndex % move.cols));
 }
 
-function horizontal(move: BrnCompositeGridMove, forward: boolean): number {
+function horizontal(move: BrnCompositeGridMove, forward: boolean): BrnCompositeGridOutcome {
 	const { cols, prevIndex } = move;
 	const row = rowOf(prevIndex, cols);
 	const atEdge = forward ? prevIndex % cols === cols - 1 : prevIndex % cols === 0;
 	const wrapFrom = forward ? rowStart(move) : rowEnd(move);
 	const stepped = atEdge ? prevIndex : seek(move, prevIndex, !forward, 1);
 	const leftRow = atEdge || rowOf(stepped, cols) !== row;
-	const next = move.loopFocus && leftRow ? move.loop(prevIndex, seek(move, wrapFrom, !forward, 1)) : stepped;
+	const next = move.loopFocus && leftRow ? looped(move, seek(move, wrapFrom, !forward, 1)) : stepped;
+	if (typeof next !== 'number') return next;
 	return rowOf(next, cols) === row ? next : prevIndex;
 }
 
-function recovered(move: BrnCompositeGridMove, next: number, backward: boolean): number {
+function recovered(move: BrnCompositeGridMove, next: number, backward: boolean): BrnCompositeGridOutcome {
 	if (!outside(move, next)) return next;
 	const lastRow = rowOf(move.maxIndex, move.cols) === rowOf(move.prevIndex, move.cols);
 	if (!move.loopFocus || !lastRow) return move.prevIndex;
-	return move.loop(move.prevIndex, backward ? move.maxIndex : seek(move, rowStart(move), false, 1));
+	return looped(move, backward ? move.maxIndex : seek(move, rowStart(move), false, 1));
 }
 
-export function brnCompositeGridCell(move: BrnCompositeGridMove): number {
+export function brnCompositeGridCell(move: BrnCompositeGridMove): BrnCompositeGridOutcome {
 	const forwardKey: BrnCompositeKey = move.rtl ? 'ArrowLeft' : 'ArrowRight';
 	const backwardKey: BrnCompositeKey = move.rtl ? 'ArrowRight' : 'ArrowLeft';
 	const up = move.key === 'ArrowUp';
 	const moved = up || move.key === 'ArrowDown' ? vertical(move, up) : move.prevIndex;
+	if (typeof moved !== 'number') return moved;
 	const afterVertical = outside(move, moved) ? move.prevIndex : moved;
 	if (!move.both) return afterVertical;
 	const forward = move.key === forwardKey;
 	const backward = move.key === backwardKey;
 	const afterHorizontal = forward || backward ? horizontal(move, forward) : afterVertical;
-	return recovered(move, afterHorizontal, backward);
+	return typeof afterHorizontal === 'number' ? recovered(move, afterHorizontal, backward) : afterHorizontal;
 }

@@ -33,6 +33,7 @@ export interface BrnCompositeRootRef {
 	readonly inert: Signal<boolean>;
 	send(event: BrnCompositeEvent<BrnCompositeItemRef, BrnCompositeField>): BrnCompositeOutcome;
 	indexOf(item: BrnCompositeItemRef): number;
+	connected(): boolean;
 	observe(): void;
 	syncTabStop(): void;
 	highlight(index: number): void;
