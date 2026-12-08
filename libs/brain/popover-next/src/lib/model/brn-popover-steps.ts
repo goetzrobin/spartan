@@ -232,9 +232,10 @@ function requestCloseFor(
 	state: OpenState,
 	asked: Omit<BrnCloseRequest, 'exit'>,
 	context: BrnPopoverContext,
+	trigger: BrnTriggerId | null,
 ): BrnPopoverStep {
 	const close: BrnCloseRequest = { ...asked, exit: state.closeRequested?.exit ?? 'unmount' };
-	const request: BrnPopoverChange = { open: false, reason: close.reason, trigger: ownerTrigger(state.owner) };
+	const request: BrnPopoverChange = { open: false, reason: close.reason, trigger };
 	if (context.controlled) {
 		return { state: { ...state, closeRequested: close }, commands: [], ...brnAsked(request) };
 	}
@@ -247,7 +248,11 @@ export function requestClose(
 	focus: BrnCloseFocus,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	return requestCloseFor(state, { reason, focus, cause: 'dismissed' }, context);
+	return requestCloseFor(state, { reason, focus, cause: 'dismissed' }, context, ownerTrigger(state.owner));
+}
+
+export function requestProgramClose(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
+	return requestCloseFor(state, { reason: 'imperative-action', focus: 'final', cause: 'dismissed' }, context, null);
 }
 
 export function requestHoverClose(
@@ -255,7 +260,7 @@ export function requestHoverClose(
 	reason: BrnHoverEndReason,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	return requestCloseFor(state, { reason, focus: null, cause: 'hover-ended' }, context);
+	return requestCloseFor(state, { reason, focus: null, cause: 'hover-ended' }, context, ownerTrigger(state.owner));
 }
 
 export function requestDismiss(
@@ -263,7 +268,7 @@ export function requestDismiss(
 	reason: BrnDismissal | 'trigger-press' | 'none',
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	return requestCloseFor(state, { reason, focus: null, cause: 'dismissed' }, context);
+	return requestCloseFor(state, { reason, focus: null, cause: 'dismissed' }, context, ownerTrigger(state.owner));
 }
 
 export function moveOwner(

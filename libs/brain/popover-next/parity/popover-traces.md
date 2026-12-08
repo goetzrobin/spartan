@@ -417,6 +417,7 @@ The suite's five hover-only tests are skipped for the popover by the suite itsel
 10. `conformance-11` **`close()` while closed reports nothing** (model)
 11. `conformance-12` **`close()` after the `open` input opened and closed it reports nothing** (model)
 12. `conformance-13` **`close()` while open reports reason `imperative-action`** (model)
+    The request carries no trigger, as in Base UI (`popupRoot.tsx:237`, `popupHandle.ts:311`); it used to name the trigger that opened the popover. `brn-popover-reasons.spec.ts` "program-close" pins both the plain and the controlled case.
 13. `conformance-14` **a cancelled close that asked to stay mounted, then a second close, closes normally** (model): as 77 in the root file.
 14. `conformance-15-17` **a controlled close can hold removal after an `await`** (model + browser; three variants: one close, a second close during the wait, a synchronous hold plus a second close)
     The hold can arrive after the close has started: `closing` —hold→ `closing{exit: hold}`; exit-finished then leaves it mounted, with no completion.

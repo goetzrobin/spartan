@@ -118,7 +118,7 @@ describe('change requests', () => {
 
 	it('`close()` while open reports the reason imperative-action [conformance-13]', () => {
 		const { state, steps } = run(plain, [press, { type: 'program-close' }]);
-		expect(steps[1]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: T1 });
+		expect(steps[1]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: null });
 		expect(state).toMatchObject({ kind: 'closing', reason: 'imperative-action' });
 		const asked = run(controlled, [{ type: 'open-input', open: true }, { type: 'program-close' }]);
 		expect(asked.steps[1]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: null });

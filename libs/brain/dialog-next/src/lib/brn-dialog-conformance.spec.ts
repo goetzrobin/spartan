@@ -97,7 +97,7 @@ describe('BrnDialog conformance', () => {
 		host.dialog().api.close();
 		await settle(fixture);
 		expect(find('content')).toBeNull();
-		expect(host.changes.at(-1)).toBe('false:imperative-action:first-trigger');
+		expect(host.changes.at(-1)).toBe('false:imperative-action:null');
 		expect(backdrops()).toHaveLength(0);
 	});
 

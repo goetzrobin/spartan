@@ -25,6 +25,7 @@ import {
 	ownerTrigger,
 	programOwner,
 	requestClose,
+	requestProgramClose,
 	unchanged,
 	type BrnStateEvent,
 } from './brn-popover-steps';
@@ -183,7 +184,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return scrollWhileOpen(state, context);
 		}
 		case 'program-close': {
-			return requestClose(state, 'imperative-action', 'final', context);
+			return requestProgramClose(state, context);
 		}
 		case 'program-open': {
 			return event.trigger === null ? unchanged(state) : brnProgramMove(state, event.trigger, context);
