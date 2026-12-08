@@ -1,7 +1,9 @@
 export * from './lib/brn-form-control';
 export * from './lib/brn-form-control-input';
 export * from './lib/brn-form-control-token';
+export * from './lib/model/brn-form-control-changes';
 export * from './lib/model/brn-form-control-model';
+export * from './lib/model/brn-form-control-owner';
 export * from './lib/model/brn-form-control-steps';
 export * from './lib/model/brn-form-control-views';
 

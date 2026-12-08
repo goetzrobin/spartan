@@ -41,7 +41,10 @@ import {
 	brnFormControlDisabled,
 	brnFormControlFocused,
 	brnFormControlFocusVisible,
+	brnFormControlLabelId,
+	brnFormControlReadonly,
 	brnFormControlTouched,
+	brnFormControlValue,
 } from './model/brn-form-control-views';
 
 const REQUIRED_ATTRIBUTE = 'required';
@@ -114,11 +117,11 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	});
 
 	public readonly state = this._program.state;
-	public readonly value = computed(() => this.state().value);
+	public readonly value = computed(() => brnFormControlValue(this.state(), this._options.empty));
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
 	public readonly labelableId = this.controlId;
 	public readonly disabled = computed(() => brnFormControlDisabled(this.state()));
-	public readonly readonly = computed(() => this.state().readonly);
+	public readonly readonly = computed(() => brnFormControlReadonly(this.state()));
 	public readonly required = computed(() => this._staticRequired || this.requiredInput());
 	public readonly touched = computed(() => brnFormControlTouched(this.state(), this._field.touched()));
 	public readonly dirty = computed(() => brnFormControlDirtyWith(this.state(), this._options, this._field.dirty()));
@@ -126,7 +129,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly focusVisible = computed(() => brnFormControlFocusVisible(this.state()));
 	public readonly invalid = computed(() => this._field.spartanInvalid() ?? false);
 	public readonly fieldState = this._field.controlState;
-	public readonly labelId = computed(() => this.state().labelId);
+	public readonly labelId = computed(() => brnFormControlLabelId(this.state()));
 	public readonly fieldDescribedBy = computed(() => this._a11y?.describedBy() ?? null);
 
 	constructor() {
@@ -180,7 +183,6 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	}
 
 	protected _focusedIn(event: FocusEvent): void {
-		if (brnFocusStaysInside(this._element, event)) return;
 		this._program.send({ type: 'focused', visible: brnFocusIsVisible(event) });
 	}
 

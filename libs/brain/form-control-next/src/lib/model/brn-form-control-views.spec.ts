@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { context, ready, type TestState } from './brn-form-control-table-fixture.test';
+import { CHANGE_LISTENER, context, ready, type TestState } from './brn-form-control-table-fixture.test';
 import {
 	brnFormControlBound,
 	brnFormControlDirty,
@@ -7,12 +7,32 @@ import {
 	brnFormControlDisabled,
 	brnFormControlFocused,
 	brnFormControlFocusVisible,
+	brnFormControlLabelId,
+	brnFormControlReadonly,
 	brnFormControlTouched,
+	brnFormControlValue,
 	brnLabelledBy,
 	brnMergeDescribedBy,
 } from './brn-form-control-views';
 
 describe('form control views', () => {
+	it('reads nothing from a destroyed control', () => {
+		const gone: TestState = { kind: 'destroyed' };
+		expect(brnFormControlValue(gone, false)).toBe(false);
+		expect(brnFormControlValue({ ...ready, value: true }, false)).toBe(true);
+		expect(brnFormControlDisabled(gone)).toBe(false);
+		expect(brnFormControlReadonly(gone)).toBe(false);
+		expect(brnFormControlReadonly({ ...ready, readonly: true })).toBe(true);
+		expect(brnFormControlDirty(gone, context)).toBe(false);
+		expect(brnFormControlFocused(gone)).toBe(false);
+		expect(brnFormControlFocusVisible(gone)).toBe(false);
+		expect(brnFormControlLabelId(gone)).toBeNull();
+		expect(brnFormControlLabelId(ready)).toBeNull();
+		expect(brnFormControlLabelId({ ...ready, label: { kind: 'marked', id: 'l', generated: false } })).toBe('l');
+		expect(brnFormControlBound(gone)).toBe(false);
+		expect(brnFormControlTouched(gone, null)).toBe(false);
+	});
+
 	it('is disabled when the input or the form disables it', () => {
 		expect(brnFormControlDisabled(ready)).toBe(false);
 		expect(brnFormControlDisabled({ ...ready, disabledByInput: true })).toBe(true);
@@ -45,7 +65,10 @@ describe('form control views', () => {
 
 	it('is bound once a form registered its change listener', () => {
 		expect(brnFormControlBound(ready)).toBe(false);
-		expect(brnFormControlBound({ ...ready, changeListener: 'onChange' })).toBe(true);
+		expect(
+			brnFormControlBound({ ...ready, owner: { kind: 'form', listener: CHANGE_LISTENER, touchListener: null } }),
+		).toBe(true);
+		expect(brnFormControlBound({ ...ready, owner: { kind: 'input' } })).toBe(false);
 	});
 
 	it('merges the ids of the control and of its field once each, the own ids first', () => {

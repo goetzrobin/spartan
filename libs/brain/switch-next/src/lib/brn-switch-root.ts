@@ -1,15 +1,14 @@
 import {
 	booleanAttribute,
 	computed,
-	DestroyRef,
 	Directive,
 	forwardRef,
 	inject,
 	input,
 	numberAttribute,
-	untracked,
+	type OnChanges,
+	type SimpleChanges,
 } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
 import {
 	BRN_CHECKED_CONTROL,
 	BrnFormControl,
@@ -17,16 +16,9 @@ import {
 	brnMergeDescribedBy,
 	provideBrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
+import { BrnSwitchProgram } from './brn-switch-program';
 import { BRN_SWITCH, BRN_SWITCH_CONFIG, type BrnSwitchRef } from './brn-switch-token';
-import {
-	BRN_SWITCH_INITIAL_STATE,
-	type BrnSwitchCommand,
-	type BrnSwitchEvent,
-	type BrnSwitchResult,
-	type BrnSwitchSize,
-	type BrnSwitchState,
-} from './model/brn-switch-model';
-import { nextBrnSwitchState } from './model/brn-switch-steps';
+import type { BrnSwitchSize } from './model/brn-switch-model';
 import { brnSwitchMarks, brnSwitchSubmission, brnSwitchTabIndex } from './model/brn-switch-views';
 
 const ID_PREFIX = 'brn-switch-';
@@ -38,6 +30,7 @@ const HOST_SUFFIX = '-switch';
 	providers: [
 		provideBrnFormControl<boolean>({ idPrefix: ID_PREFIX, ...BRN_CHECKED_CONTROL }),
 		{ provide: BRN_SWITCH, useExisting: forwardRef(() => BrnSwitchRoot) },
+		BrnSwitchProgram,
 	],
 	hostDirectives: [
 		{
@@ -76,10 +69,10 @@ const HOST_SUFFIX = '-switch';
 		'[attr.data-matches-spartan-invalid]': 'marks().spartanInvalid',
 	},
 })
-export class BrnSwitchRoot implements BrnSwitchRef {
+export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 	private readonly _control = inject<BrnFormControl<boolean>>(BrnFormControl, { self: true });
 	private readonly _config = inject(BRN_SWITCH_CONFIG);
-	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
+	private readonly _program = inject(BrnSwitchProgram);
 
 	public readonly size = input<BrnSwitchSize>('default');
 	public readonly value = input<string | null>(null);
@@ -93,25 +86,6 @@ export class BrnSwitchRoot implements BrnSwitchRef {
 	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
 	public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
 
-	protected readonly _program = brnProgram<
-		BrnSwitchState,
-		BrnSwitchEvent<Event>,
-		BrnSwitchCommand<Event>,
-		BrnSwitchResult
-	>({
-		initial: BRN_SWITCH_INITIAL_STATE,
-		update: (state, event) =>
-			nextBrnSwitchState(state, event, {
-				checked: untracked(() => this.checked()),
-				toggleOnEnter: untracked(() => this.toggleOnEnter()) ?? this._config.toggleOnEnter,
-			}),
-		run: (command) => {
-			this._control.propose(command.checked, command.cause);
-		},
-	});
-
-	public readonly state = this._program.state;
-	public readonly send = this._program.send;
 	public readonly checked = this._control.value;
 	public readonly disabled = this._control.disabled;
 	public readonly controlState = this._control.fieldState;
@@ -145,6 +119,15 @@ export class BrnSwitchRoot implements BrnSwitchRef {
 		}),
 	);
 	protected readonly _hostId = computed(() => `${this._control.controlId()}${HOST_SUFFIX}`);
+
+	ngOnChanges(changes: SimpleChanges<BrnSwitchRoot>): void {
+		if (changes.toggleOnEnter !== undefined) {
+			this._program.send({
+				type: 'toggle-on-enter-input-changed',
+				toggleOnEnter: this.toggleOnEnter() ?? this._config.toggleOnEnter,
+			});
+		}
+	}
 
 	public toggle(): void {
 		this._program.send({ type: 'toggle-requested' });

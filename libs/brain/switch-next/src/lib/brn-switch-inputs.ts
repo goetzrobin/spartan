@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, type ElementRef, inject, viewChild } from '@angular/core';
 import { BRN_FORM_CONTROL, BrnFormControlInput, type BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
+import { BrnSwitchProgram } from './brn-switch-program';
 import { injectBrnSwitch } from './brn-switch-token';
 
 @Component({
@@ -28,6 +29,7 @@ import { injectBrnSwitch } from './brn-switch-token';
 			[attr.checked]="_switch.checked() ? '' : null"
 			[attr.value]="_switch.value()"
 			(click)="_clicked($event)"
+			(focus)="_focused()"
 		/>
 	`,
 })
@@ -35,10 +37,16 @@ export class BrnSwitchInputs {
 	protected readonly _switch = injectBrnSwitch('BrnSwitchInputs');
 	protected readonly _control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<boolean>;
 
+	private readonly _program = inject(BrnSwitchProgram);
+
 	public readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
 	protected _clicked(event: MouseEvent): void {
 		event.preventDefault();
-		this._switch.send({ type: 'native-input-clicked', cause: event });
+		this._program.send({ type: 'native-input-clicked', cause: event });
+	}
+
+	protected _focused(): void {
+		this._program.send({ type: 'native-input-focused' });
 	}
 }

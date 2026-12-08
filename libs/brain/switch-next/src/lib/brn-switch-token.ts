@@ -1,12 +1,6 @@
 import { inject, InjectionToken, type Provider, type Signal } from '@angular/core';
 import type { BrnProgramOutcome } from '@spartan-ng/brain/core';
-import {
-	BRN_SWITCH_TOGGLE_ON_ENTER,
-	type BrnSwitchEvent,
-	type BrnSwitchResult,
-	type BrnSwitchSize,
-	type BrnSwitchState,
-} from './model/brn-switch-model';
+import { BRN_SWITCH_TOGGLE_ON_ENTER, type BrnSwitchResult, type BrnSwitchSize } from './model/brn-switch-model';
 import type { BrnSwitchMarks, BrnSwitchSubmission } from './model/brn-switch-views';
 
 export interface BrnSwitchConfig {
@@ -23,7 +17,6 @@ export function provideBrnSwitchConfig(config: BrnSwitchConfig): Provider {
 }
 
 export interface BrnSwitchRef {
-	readonly state: Signal<BrnSwitchState>;
 	readonly checked: Signal<boolean>;
 	readonly marks: Signal<BrnSwitchMarks>;
 	readonly submission: Signal<BrnSwitchSubmission>;
@@ -34,7 +27,6 @@ export interface BrnSwitchRef {
 	readonly labelledBy: Signal<string | null>;
 	readonly describedBy: Signal<string | null>;
 	readonly buttonTabIndex: Signal<number>;
-	send(event: BrnSwitchEvent<Event>): BrnProgramOutcome<BrnSwitchResult>;
 }
 
 export const BRN_SWITCH = new InjectionToken<BrnSwitchRef>('BrnSwitch');

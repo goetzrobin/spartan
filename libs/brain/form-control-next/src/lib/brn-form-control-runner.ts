@@ -1,5 +1,5 @@
 import type { OutputEmitterRef } from '@angular/core';
-import { brnEnsureLabelId, brnLabelOf, brnMarkLabel } from './brn-form-control-dom';
+import { brnAssignLabelId, brnLabelOf, brnLabelRef, brnMarkLabel, brnUnmarkLabel } from './brn-form-control-dom';
 import type {
 	BrnFormControlChangeDetails,
 	BrnFormControlProgramCommand,
@@ -23,15 +23,18 @@ export function brnRunFormControlCommand<Value>(
 ): void {
 	switch (command.type) {
 		case 'announce-change': {
-			target.valueChangeDetails.emit({
-				value: command.value,
-				event: command.cause,
-				reason: 'none',
-				cancel: () => {
-					target.send({ type: 'change-canceled', id: command.id });
-				},
-			});
-			target.send({ type: 'change-announced', id: command.id });
+			try {
+				target.valueChangeDetails.emit({
+					value: command.value,
+					event: command.cause,
+					reason: 'none',
+					cancel: () => {
+						target.send({ type: 'change-canceled', id: command.id });
+					},
+				});
+			} finally {
+				target.send({ type: 'change-announced', id: command.id });
+			}
 			return;
 		}
 		case 'emit-change': {
@@ -55,14 +58,20 @@ export function brnRunFormControlCommand<Value>(
 			const label = brnLabelOf(target.host, target.document, target.controlId());
 			target.send({
 				type: 'label-resolved',
-				labelId: label === null ? null : brnEnsureLabelId(label, target.controlId()),
+				label: label === null ? null : brnLabelRef(label, target.controlId()),
 			});
 			return;
 		}
+		case 'assign-label-id': {
+			brnAssignLabelId(brnLabelOf(target.host, target.document, target.controlId()), command.id);
+			return;
+		}
 		case 'mark-label': {
-			if (!target.browser) return;
-			const label = brnLabelOf(target.host, target.document, target.controlId());
-			if (label !== null) brnMarkLabel(label, command.disabled);
+			brnMarkLabel(target.document, command.id, command.disabled);
+			return;
+		}
+		case 'unmark-label': {
+			brnUnmarkLabel(target.document, command.id, command.generated);
 			return;
 		}
 	}

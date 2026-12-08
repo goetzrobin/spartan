@@ -122,6 +122,34 @@ describe('BrnFormControl', () => {
 			expect(screen.getByTestId('yes')).toHaveTextContent('');
 		});
 
+		it('announces a proposal made inside a change handler as its own change, after the first', async () => {
+			const order: string[] = [];
+			const view = await render(
+				`<brn-test-choice
+					(valueChangeDetails)="details($event)"
+					(valueChange)="order.push('change ' + $event)"
+				/>`,
+				{
+					imports,
+					componentProperties: {
+						order,
+						details: (change: BrnFormControlChangeDetails<string>) => {
+							order.push(`details ${change.value}`);
+							if (change.value === 'yes') control().propose('no', null);
+						},
+					},
+				},
+			);
+			function control(): BrnFormControlRef<string> {
+				return view.fixture.debugElement
+					.query((node) => node.name === 'brn-test-choice')
+					.injector.get(BRN_FORM_CONTROL) as BrnFormControlRef<string>;
+			}
+			fireEvent.click(screen.getByTestId('yes'));
+			expect(order).toEqual(['details yes', 'change yes', 'details no', 'change no']);
+			expect(screen.getByTestId('yes')).toHaveTextContent('no');
+		});
+
 		it('ignores a cancel that is called after the change was applied', async () => {
 			const seen: BrnFormControlChangeDetails<string>[] = [];
 			const view = await render(`<brn-test-choice (valueChangeDetails)="seen.push($event)" />`, {
@@ -143,6 +171,7 @@ describe('BrnFormControl', () => {
 				componentProperties: { valueChange },
 			});
 			fireEvent.click(screen.getByTestId('yes'));
+			fireEvent.focusIn(screen.getByTestId('yes'));
 			fireEvent.focusOut(screen.getByTestId('yes'));
 			expect(valueChange).not.toHaveBeenCalled();
 			expect(host()).toHaveAttribute('data-disabled', '');
@@ -156,6 +185,7 @@ describe('BrnFormControl', () => {
 				componentProperties: { valueChange },
 			});
 			fireEvent.click(screen.getByTestId('yes'));
+			fireEvent.focusIn(screen.getByTestId('yes'));
 			fireEvent.focusOut(screen.getByTestId('yes'));
 			expect(valueChange).not.toHaveBeenCalled();
 			expect(host()).toHaveAttribute('data-touched', '');
@@ -163,6 +193,14 @@ describe('BrnFormControl', () => {
 	});
 
 	describe('focus', () => {
+		it('is not touched by a blur that follows no focus', async () => {
+			const touched = vi.fn();
+			await render(`<brn-test-choice (touched)="touched()" />`, { imports, componentProperties: { touched } });
+			fireEvent.focusOut(screen.getByTestId('yes'));
+			expect(host()).not.toHaveAttribute('data-touched');
+			expect(touched).not.toHaveBeenCalled();
+		});
+
 		it('is focused while focus is anywhere inside, and touched once focus leaves the control', async () => {
 			const touched = vi.fn();
 			await render(`<brn-test-choice (touched)="touched()" /><button type="button">outside</button>`, {
@@ -229,6 +267,7 @@ describe('BrnFormControl', () => {
 				componentProperties: { control },
 			});
 			expect(host()).not.toHaveAttribute('data-invalid');
+			fireEvent.focusIn(screen.getByTestId('yes'));
 			fireEvent.focusOut(screen.getByTestId('yes'));
 			view.detectChanges();
 			expect(control.touched).toBe(true);
@@ -254,6 +293,7 @@ describe('BrnFormControl', () => {
 				componentProperties: { control },
 			});
 			fireEvent.click(screen.getByTestId('yes'));
+			fireEvent.focusIn(screen.getByTestId('yes'));
 			fireEvent.focusOut(screen.getByTestId('yes'));
 			view.detectChanges();
 			await expect.element(host()).toHaveAttribute('data-touched', '');
@@ -341,9 +381,38 @@ describe('BrnFormControl', () => {
 				.query((node) => node.name === 'brn-test-choice')
 				.injector.get(BRN_FORM_CONTROL);
 			expect(control.labelId()).toBe('first');
+			expect(screen.getByText('A')).toHaveAttribute('data-disabled', 'false');
 			await view.rerender({ componentProperties: { id: 'b' } });
 			expect(control.labelId()).toBe('b-label');
 			expect(screen.getByText('B').id).toBe('b-label');
+			expect(screen.getByText('B')).toHaveAttribute('data-disabled', 'false');
+		});
+
+		it('takes its mark off a label it no longer belongs to, and keeps an id the label had', async () => {
+			const view = await render(
+				`<label id="first" for="a">A</label><label for="b">B</label><brn-test-choice [id]="id" />`,
+				{ imports, componentProperties: { id: 'a' } },
+			);
+			await view.rerender({ componentProperties: { id: 'b' } });
+			expect(screen.getByText('A')).not.toHaveAttribute('data-disabled');
+			expect(screen.getByText('A').id).toBe('first');
+			await view.rerender({ componentProperties: { id: 'a' } });
+			expect(screen.getByText('B')).not.toHaveAttribute('data-disabled');
+			expect(screen.getByText('B')).not.toHaveAttribute('id');
+			expect(screen.getByText('A')).toHaveAttribute('data-disabled', 'false');
+		});
+
+		it('takes the id it generated and its mark off the label when the control is destroyed', async () => {
+			const view = await render(
+				`<label data-testid="label" for="a">A</label>@if (shown) {<brn-test-choice id="a" />}`,
+				{ imports, componentProperties: { shown: true } },
+			);
+			const label = screen.getByTestId('label');
+			expect(label.id).toBe('a-label');
+			expect(label).toHaveAttribute('data-disabled', 'false');
+			await view.rerender({ componentProperties: { shown: false } });
+			expect(label).not.toHaveAttribute('id');
+			expect(label).not.toHaveAttribute('data-disabled');
 		});
 
 		it('generates an id from the prefix of the control when none is given', async () => {

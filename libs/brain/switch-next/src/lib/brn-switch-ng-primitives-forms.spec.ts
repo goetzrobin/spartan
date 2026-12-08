@@ -109,6 +109,7 @@ describe('BrnSwitch, ng-primitives switch-forms: reactive forms', () => {
 			componentProperties: { formControl },
 		});
 		expect(formControl.touched).toBe(false);
+		fireEvent.focusIn(screen.getByRole('switch'));
 		fireEvent.focusOut(screen.getByRole('switch'));
 		view.detectChanges();
 		expect(formControl.touched).toBe(true);
@@ -205,6 +206,7 @@ describe('BrnSwitch, ng-primitives switch-signal-forms', () => {
 	it('marks the field as touched on focusout [ngsw-46]', async () => {
 		const view = await renderHost();
 		expect(view.fixture.componentInstance.f.enabled().touched()).toBe(false);
+		fireEvent.focusIn(screen.getByRole('switch'));
 		fireEvent.focusOut(screen.getByRole('switch'));
 		await view.fixture.whenStable();
 		expect(view.fixture.componentInstance.f.enabled().touched()).toBe(true);

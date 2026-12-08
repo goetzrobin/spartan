@@ -100,6 +100,16 @@ describe('BrnSwitch, Base UI SwitchRoot', () => {
 		});
 	});
 
+	describe('hidden input', () => {
+		it('moves focus to the switch button when the hidden input is focused [ng-sw-9]', async () => {
+			await render(`<brn-switch />`, { imports });
+			hiddenInput().focus();
+			await expect.element(screen.getByRole('switch')).toHaveFocus();
+			await expect.element(screen.getByRole('switch')).toHaveAttribute('data-focused', '');
+			expect(screen.getByRole('switch')).not.toHaveAttribute('data-touched');
+		});
+	});
+
 	describe('prop: onCheckedChange', () => {
 		it('should call onCheckedChange when clicked [sw-13]', async () => {
 			const handleChange = vi.fn();

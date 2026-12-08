@@ -5,20 +5,20 @@ import {
 	CHANGE_LISTENER,
 	type ColumnName,
 	columns,
+	configuring,
 	context,
 	outcomeOf,
-	PENDING_ID,
 	ready,
 	type Row,
 	rowOf,
 	starts,
-	type TestState,
 } from './brn-form-control-table-fixture.test';
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	configuring: {
-		'value-input-changed': 'configuring | accepted | {"value":true,"initialValue":true,"mode":"controlled"} | []',
-		'value-input-changed/same': 'configuring | accepted | {"mode":"controlled"} | []',
+		'value-input-changed':
+			'configuring/input | accepted | {"value":true,"initialValue":true,"owner":{"kind":"input"}} | []',
+		'value-input-changed/same': 'configuring/input | accepted | {"owner":{"kind":"input"}} | []',
 		'value-input-changed/undefined': 'configuring | ignored | {} | []',
 		'default-value-input-changed': 'configuring | accepted | {"value":true,"initialValue":true} | []',
 		'disabled-input-changed': 'configuring | accepted | {"disabledByInput":true} | []',
@@ -26,15 +26,18 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'readonly-input-changed': 'configuring | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'configuring | ignored | {} | []',
 		'id-input-changed': 'configuring | ignored | {} | []',
-		initialised: 'ready | accepted | {"kind":"ready"} | []',
-		rendered: 'configuring | accepted | {} | [{"type":"resolve-label"}]',
-		'label-resolved': 'configuring | accepted | {"labelId":"label-1"} | [{"type":"mark-label","disabled":false}]',
+		initialised:
+			'ready | accepted | {"kind":"ready","value":false,"initialValue":false,"owner":{"kind":"self"},"disabledByInput":false,"disabledByForm":false,"readonly":false,"touched":false,"focus":{"kind":"blurred"},"pending":{"kind":"none"},"proposals":0,"label":{"kind":"none"}} | []',
+		rendered: 'configuring | ignored | {} | []',
+		'label-resolved': 'configuring | ignored | {} | []',
+		'label-resolved/other': 'configuring | ignored | {} | []',
 		'label-resolved/none': 'configuring | ignored | {} | []',
 		'form-value-written': 'configuring | accepted | {"value":true,"initialValue":true} | []',
 		'form-disabled-changed': 'configuring | accepted | {"disabledByForm":true} | []',
 		'form-disabled-changed/off': 'configuring | ignored | {} | []',
-		'form-change-registered': 'configuring | accepted | {"changeListener":"onChange"} | []',
-		'form-touch-registered': 'configuring | accepted | {"touchListener":"onTouched"} | []',
+		'form-change-registered':
+			'configuring/form | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'configuring | ignored | {} | []',
 		'change-proposed': 'configuring | ignored | {} | []',
 		'change-proposed/same': 'configuring | ignored | {} | []',
 		'change-canceled': 'configuring | ignored | {} | []',
@@ -42,14 +45,119 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced': 'configuring | ignored | {} | []',
 		'change-announced/stale': 'configuring | ignored | {} | []',
 		'program-value-set': 'configuring | accepted | {"value":true,"initialValue":true} | []',
-		focused: 'configuring | accepted | {"focus":{"kind":"focused","visible":true}} | []',
-		'focused/pointer': 'configuring | accepted | {"focus":{"kind":"focused","visible":false}} | []',
-		blurred: 'configuring | accepted | {"touched":true} | [{"type":"emit-touched"}]',
+		focused: 'configuring | ignored | {} | []',
+		'focused/pointer': 'configuring | ignored | {} | []',
+		blurred: 'configuring | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'configuring/input': {
+		'value-input-changed': 'configuring/input | accepted | {"value":true,"initialValue":true} | []',
+		'value-input-changed/same': 'configuring/input | ignored | {} | []',
+		'value-input-changed/undefined': 'configuring | accepted | {"owner":{"kind":"self"}} | []',
+		'default-value-input-changed': 'configuring/input | ignored | {} | []',
+		'disabled-input-changed': 'configuring/input | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'configuring/input | ignored | {} | []',
+		'readonly-input-changed': 'configuring/input | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'configuring/input | ignored | {} | []',
+		'id-input-changed': 'configuring/input | ignored | {} | []',
+		initialised:
+			'ready/input | accepted | {"kind":"ready","value":false,"initialValue":false,"owner":{"kind":"input"},"disabledByInput":false,"disabledByForm":false,"readonly":false,"touched":false,"focus":{"kind":"blurred"},"pending":{"kind":"none"},"proposals":0,"label":{"kind":"none"}} | []',
+		rendered: 'configuring/input | ignored | {} | []',
+		'label-resolved': 'configuring/input | ignored | {} | []',
+		'label-resolved/other': 'configuring/input | ignored | {} | []',
+		'label-resolved/none': 'configuring/input | ignored | {} | []',
+		'form-value-written': 'configuring/input | accepted | {"value":true,"initialValue":true} | []',
+		'form-disabled-changed': 'configuring/input | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'configuring/input | ignored | {} | []',
+		'form-change-registered':
+			'configuring/input-and-form | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'configuring/input | ignored | {} | []',
+		'change-proposed': 'configuring/input | ignored | {} | []',
+		'change-proposed/same': 'configuring/input | ignored | {} | []',
+		'change-canceled': 'configuring/input | ignored | {} | []',
+		'change-canceled/stale': 'configuring/input | ignored | {} | []',
+		'change-announced': 'configuring/input | ignored | {} | []',
+		'change-announced/stale': 'configuring/input | ignored | {} | []',
+		'program-value-set': 'configuring/input | accepted | {"value":true,"initialValue":true} | []',
+		focused: 'configuring/input | ignored | {} | []',
+		'focused/pointer': 'configuring/input | ignored | {} | []',
+		blurred: 'configuring/input | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'configuring/form': {
+		'value-input-changed':
+			'configuring/input-and-form | accepted | {"value":true,"initialValue":true,"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'value-input-changed/same':
+			'configuring/input-and-form | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'value-input-changed/undefined': 'configuring/form | ignored | {} | []',
+		'default-value-input-changed': 'configuring/form | ignored | {} | []',
+		'disabled-input-changed': 'configuring/form | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'configuring/form | ignored | {} | []',
+		'readonly-input-changed': 'configuring/form | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'configuring/form | ignored | {} | []',
+		'id-input-changed': 'configuring/form | ignored | {} | []',
+		initialised:
+			'ready/form | accepted | {"kind":"ready","value":false,"initialValue":false,"owner":{"kind":"form","listener":"onChange","touchListener":null},"disabledByInput":false,"disabledByForm":false,"readonly":false,"touched":false,"focus":{"kind":"blurred"},"pending":{"kind":"none"},"proposals":0,"label":{"kind":"none"}} | []',
+		rendered: 'configuring/form | ignored | {} | []',
+		'label-resolved': 'configuring/form | ignored | {} | []',
+		'label-resolved/other': 'configuring/form | ignored | {} | []',
+		'label-resolved/none': 'configuring/form | ignored | {} | []',
+		'form-value-written': 'configuring/form | accepted | {"value":true,"initialValue":true} | []',
+		'form-disabled-changed': 'configuring/form | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'configuring/form | ignored | {} | []',
+		'form-change-registered': 'configuring/form | accepted | {} | []',
+		'form-touch-registered':
+			'configuring/form | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":"onTouched"}} | []',
+		'change-proposed': 'configuring/form | ignored | {} | []',
+		'change-proposed/same': 'configuring/form | ignored | {} | []',
+		'change-canceled': 'configuring/form | ignored | {} | []',
+		'change-canceled/stale': 'configuring/form | ignored | {} | []',
+		'change-announced': 'configuring/form | ignored | {} | []',
+		'change-announced/stale': 'configuring/form | ignored | {} | []',
+		'program-value-set': 'configuring/form | accepted | {"value":true,"initialValue":true} | []',
+		focused: 'configuring/form | ignored | {} | []',
+		'focused/pointer': 'configuring/form | ignored | {} | []',
+		blurred: 'configuring/form | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'configuring/input-and-form': {
+		'value-input-changed': 'configuring/input-and-form | accepted | {"value":true,"initialValue":true} | []',
+		'value-input-changed/same': 'configuring/input-and-form | ignored | {} | []',
+		'value-input-changed/undefined':
+			'configuring/form | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'default-value-input-changed': 'configuring/input-and-form | ignored | {} | []',
+		'disabled-input-changed': 'configuring/input-and-form | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'configuring/input-and-form | ignored | {} | []',
+		'readonly-input-changed': 'configuring/input-and-form | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'configuring/input-and-form | ignored | {} | []',
+		'id-input-changed': 'configuring/input-and-form | ignored | {} | []',
+		initialised:
+			'ready/input-and-form | accepted | {"kind":"ready","value":false,"initialValue":false,"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null},"disabledByInput":false,"disabledByForm":false,"readonly":false,"touched":false,"focus":{"kind":"blurred"},"pending":{"kind":"none"},"proposals":0,"label":{"kind":"none"}} | []',
+		rendered: 'configuring/input-and-form | ignored | {} | []',
+		'label-resolved': 'configuring/input-and-form | ignored | {} | []',
+		'label-resolved/other': 'configuring/input-and-form | ignored | {} | []',
+		'label-resolved/none': 'configuring/input-and-form | ignored | {} | []',
+		'form-value-written': 'configuring/input-and-form | accepted | {"value":true,"initialValue":true} | []',
+		'form-disabled-changed': 'configuring/input-and-form | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'configuring/input-and-form | ignored | {} | []',
+		'form-change-registered': 'configuring/input-and-form | accepted | {} | []',
+		'form-touch-registered':
+			'configuring/input-and-form | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":"onTouched"}} | []',
+		'change-proposed': 'configuring/input-and-form | ignored | {} | []',
+		'change-proposed/same': 'configuring/input-and-form | ignored | {} | []',
+		'change-canceled': 'configuring/input-and-form | ignored | {} | []',
+		'change-canceled/stale': 'configuring/input-and-form | ignored | {} | []',
+		'change-announced': 'configuring/input-and-form | ignored | {} | []',
+		'change-announced/stale': 'configuring/input-and-form | ignored | {} | []',
+		'program-value-set': 'configuring/input-and-form | accepted | {"value":true,"initialValue":true} | []',
+		focused: 'configuring/input-and-form | ignored | {} | []',
+		'focused/pointer': 'configuring/input-and-form | ignored | {} | []',
+		blurred: 'configuring/input-and-form | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	ready: {
-		'value-input-changed': 'ready/controlled | accepted | {"value":true,"mode":"controlled"} | []',
-		'value-input-changed/same': 'ready/controlled | accepted | {"mode":"controlled"} | []',
+		'value-input-changed': 'ready/input | accepted | {"value":true,"owner":{"kind":"input"}} | []',
+		'value-input-changed/same': 'ready/input | accepted | {"owner":{"kind":"input"}} | []',
 		'value-input-changed/undefined': 'ready | ignored | {} | []',
 		'default-value-input-changed': 'ready | ignored | {} | []',
 		'disabled-input-changed': 'ready/disabled | accepted | {"disabledByInput":true} | []',
@@ -59,15 +167,19 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'id-input-changed': 'ready | accepted | {} | [{"type":"resolve-label"}]',
 		initialised: 'ready | ignored | {} | []',
 		rendered: 'ready | accepted | {} | [{"type":"resolve-label"}]',
-		'label-resolved': 'ready/labelled | accepted | {"labelId":"label-1"} | [{"type":"mark-label","disabled":false}]',
+		'label-resolved':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
 		'label-resolved/none': 'ready | ignored | {} | []',
 		'form-value-written': 'ready | accepted | {"value":true} | []',
 		'form-disabled-changed': 'ready/disabled | accepted | {"disabledByForm":true} | []',
 		'form-disabled-changed/off': 'ready | ignored | {} | []',
-		'form-change-registered': 'ready/bound | accepted | {"changeListener":"onChange"} | []',
-		'form-touch-registered': 'ready | accepted | {"touchListener":"onTouched"} | []',
+		'form-change-registered':
+			'ready/form | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready | ignored | {} | []',
 		'change-proposed':
-			'ready/pending | accepted | {"pending":{"kind":"proposed","id":1,"value":true},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
 		'change-proposed/same': 'ready | ignored | {} | []',
 		'change-canceled': 'ready | ignored | {} | []',
 		'change-canceled/stale': 'ready | ignored | {} | []',
@@ -76,77 +188,123 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'program-value-set': 'ready | accepted | {"value":true} | []',
 		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
-		blurred: 'ready | accepted | {"touched":true} | [{"type":"emit-touched"}]',
+		blurred: 'ready | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
-	'ready/controlled': {
-		'value-input-changed': 'ready/controlled | accepted | {"value":true} | []',
-		'value-input-changed/same': 'ready/controlled | ignored | {} | []',
-		'value-input-changed/undefined': 'ready | accepted | {"mode":"uncontrolled"} | []',
-		'default-value-input-changed': 'ready/controlled | ignored | {} | []',
-		'disabled-input-changed': 'ready/controlled | accepted | {"disabledByInput":true} | []',
-		'disabled-input-changed/off': 'ready/controlled | ignored | {} | []',
-		'readonly-input-changed': 'ready/controlled | accepted | {"readonly":true} | []',
-		'readonly-input-changed/off': 'ready/controlled | ignored | {} | []',
-		'id-input-changed': 'ready/controlled | accepted | {} | [{"type":"resolve-label"}]',
-		initialised: 'ready/controlled | ignored | {} | []',
-		rendered: 'ready/controlled | accepted | {} | [{"type":"resolve-label"}]',
-		'label-resolved': 'ready/controlled | accepted | {"labelId":"label-1"} | [{"type":"mark-label","disabled":false}]',
-		'label-resolved/none': 'ready/controlled | ignored | {} | []',
-		'form-value-written': 'ready/controlled | accepted | {"value":true} | []',
-		'form-disabled-changed': 'ready/controlled | accepted | {"disabledByForm":true} | []',
-		'form-disabled-changed/off': 'ready/controlled | ignored | {} | []',
-		'form-change-registered': 'ready/controlled | accepted | {"changeListener":"onChange"} | []',
-		'form-touch-registered': 'ready/controlled | accepted | {"touchListener":"onTouched"} | []',
+	'ready/input': {
+		'value-input-changed': 'ready/input | accepted | {"value":true} | []',
+		'value-input-changed/same': 'ready/input | ignored | {} | []',
+		'value-input-changed/undefined': 'ready | accepted | {"owner":{"kind":"self"}} | []',
+		'default-value-input-changed': 'ready/input | ignored | {} | []',
+		'disabled-input-changed': 'ready/input/disabled | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'ready/input | ignored | {} | []',
+		'readonly-input-changed': 'ready/input/readonly | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'ready/input | ignored | {} | []',
+		'id-input-changed': 'ready/input | accepted | {} | [{"type":"resolve-label"}]',
+		initialised: 'ready/input | ignored | {} | []',
+		rendered: 'ready/input | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/input/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/input/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/none': 'ready/input | ignored | {} | []',
+		'form-value-written': 'ready/input | accepted | {"value":true} | []',
+		'form-disabled-changed': 'ready/input/disabled | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'ready/input | ignored | {} | []',
+		'form-change-registered':
+			'ready/input-and-form | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready/input | ignored | {} | []',
 		'change-proposed':
-			'ready/controlled | accepted | {"pending":{"kind":"proposed","id":1,"value":true},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
-		'change-proposed/same': 'ready/controlled | ignored | {} | []',
-		'change-canceled': 'ready/controlled | ignored | {} | []',
-		'change-canceled/stale': 'ready/controlled | ignored | {} | []',
-		'change-announced': 'ready/controlled | ignored | {} | []',
-		'change-announced/stale': 'ready/controlled | ignored | {} | []',
-		'program-value-set': 'ready/controlled | accepted | {"value":true} | []',
-		focused: 'ready/controlled | accepted | {"focus":{"kind":"focused","visible":true}} | []',
-		'focused/pointer': 'ready/controlled | accepted | {"focus":{"kind":"focused","visible":false}} | []',
-		blurred: 'ready/controlled | accepted | {"touched":true} | [{"type":"emit-touched"}]',
+			'ready/input/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+		'change-proposed/same': 'ready/input | ignored | {} | []',
+		'change-canceled': 'ready/input | ignored | {} | []',
+		'change-canceled/stale': 'ready/input | ignored | {} | []',
+		'change-announced': 'ready/input | ignored | {} | []',
+		'change-announced/stale': 'ready/input | ignored | {} | []',
+		'program-value-set': 'ready/input | accepted | {"value":true} | []',
+		focused: 'ready/input/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+		'focused/pointer': 'ready/input/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred: 'ready/input | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
-	'ready/bound': {
-		'value-input-changed': 'ready/controlled | accepted | {"value":true,"mode":"controlled"} | []',
-		'value-input-changed/same': 'ready/controlled | accepted | {"mode":"controlled"} | []',
-		'value-input-changed/undefined': 'ready/bound | ignored | {} | []',
-		'default-value-input-changed': 'ready/bound | ignored | {} | []',
-		'disabled-input-changed': 'ready/bound | accepted | {"disabledByInput":true} | []',
-		'disabled-input-changed/off': 'ready/bound | ignored | {} | []',
-		'readonly-input-changed': 'ready/bound | accepted | {"readonly":true} | []',
-		'readonly-input-changed/off': 'ready/bound | ignored | {} | []',
-		'id-input-changed': 'ready/bound | accepted | {} | [{"type":"resolve-label"}]',
-		initialised: 'ready/bound | ignored | {} | []',
-		rendered: 'ready/bound | accepted | {} | [{"type":"resolve-label"}]',
-		'label-resolved': 'ready/bound | accepted | {"labelId":"label-1"} | [{"type":"mark-label","disabled":false}]',
-		'label-resolved/none': 'ready/bound | ignored | {} | []',
-		'form-value-written': 'ready/bound | accepted | {"value":true} | []',
-		'form-disabled-changed': 'ready/bound | accepted | {"disabledByForm":true} | []',
-		'form-disabled-changed/off': 'ready/bound | ignored | {} | []',
-		'form-change-registered': 'ready/bound | accepted | {} | []',
-		'form-touch-registered': 'ready/bound | accepted | {} | []',
+	'ready/form': {
+		'value-input-changed':
+			'ready/input-and-form | accepted | {"value":true,"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'value-input-changed/same':
+			'ready/input-and-form | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'value-input-changed/undefined': 'ready/form | ignored | {} | []',
+		'default-value-input-changed': 'ready/form | ignored | {} | []',
+		'disabled-input-changed': 'ready/form/disabled | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'ready/form | ignored | {} | []',
+		'readonly-input-changed': 'ready/form/readonly | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'ready/form | ignored | {} | []',
+		'id-input-changed': 'ready/form | accepted | {} | [{"type":"resolve-label"}]',
+		initialised: 'ready/form | ignored | {} | []',
+		rendered: 'ready/form | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/form/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/form/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/none': 'ready/form | ignored | {} | []',
+		'form-value-written': 'ready/form | accepted | {"value":true} | []',
+		'form-disabled-changed': 'ready/form/disabled | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'ready/form | ignored | {} | []',
+		'form-change-registered': 'ready/form | accepted | {} | []',
+		'form-touch-registered':
+			'ready/form | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":"onTouched"}} | []',
 		'change-proposed':
-			'ready/bound | accepted | {"pending":{"kind":"proposed","id":1,"value":true},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
-		'change-proposed/same': 'ready/bound | ignored | {} | []',
-		'change-canceled': 'ready/bound | ignored | {} | []',
-		'change-canceled/stale': 'ready/bound | ignored | {} | []',
-		'change-announced': 'ready/bound | ignored | {} | []',
-		'change-announced/stale': 'ready/bound | ignored | {} | []',
-		'program-value-set': 'ready/bound | accepted | {"value":true} | []',
-		focused: 'ready/bound | accepted | {"focus":{"kind":"focused","visible":true}} | []',
-		'focused/pointer': 'ready/bound | accepted | {"focus":{"kind":"focused","visible":false}} | []',
-		blurred:
-			'ready/bound | accepted | {"touched":true} | [{"type":"report-touched","listener":"onTouched"},{"type":"emit-touched"}]',
+			'ready/form/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+		'change-proposed/same': 'ready/form | ignored | {} | []',
+		'change-canceled': 'ready/form | ignored | {} | []',
+		'change-canceled/stale': 'ready/form | ignored | {} | []',
+		'change-announced': 'ready/form | ignored | {} | []',
+		'change-announced/stale': 'ready/form | ignored | {} | []',
+		'program-value-set': 'ready/form | accepted | {"value":true} | []',
+		focused: 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+		'focused/pointer': 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred: 'ready/form | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'ready/input-and-form': {
+		'value-input-changed': 'ready/input-and-form | accepted | {"value":true} | []',
+		'value-input-changed/same': 'ready/input-and-form | ignored | {} | []',
+		'value-input-changed/undefined':
+			'ready/form | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'default-value-input-changed': 'ready/input-and-form | ignored | {} | []',
+		'disabled-input-changed': 'ready/input-and-form/disabled | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'ready/input-and-form | ignored | {} | []',
+		'readonly-input-changed': 'ready/input-and-form/readonly | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'ready/input-and-form | ignored | {} | []',
+		'id-input-changed': 'ready/input-and-form | accepted | {} | [{"type":"resolve-label"}]',
+		initialised: 'ready/input-and-form | ignored | {} | []',
+		rendered: 'ready/input-and-form | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/input-and-form/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/input-and-form/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/none': 'ready/input-and-form | ignored | {} | []',
+		'form-value-written': 'ready/input-and-form | accepted | {"value":true} | []',
+		'form-disabled-changed': 'ready/input-and-form/disabled | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'ready/input-and-form | ignored | {} | []',
+		'form-change-registered': 'ready/input-and-form | accepted | {} | []',
+		'form-touch-registered':
+			'ready/input-and-form | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":"onTouched"}} | []',
+		'change-proposed':
+			'ready/input-and-form/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+		'change-proposed/same': 'ready/input-and-form | ignored | {} | []',
+		'change-canceled': 'ready/input-and-form | ignored | {} | []',
+		'change-canceled/stale': 'ready/input-and-form | ignored | {} | []',
+		'change-announced': 'ready/input-and-form | ignored | {} | []',
+		'change-announced/stale': 'ready/input-and-form | ignored | {} | []',
+		'program-value-set': 'ready/input-and-form | accepted | {"value":true} | []',
+		focused: 'ready/input-and-form/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+		'focused/pointer': 'ready/input-and-form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred: 'ready/input-and-form | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/disabled': {
-		'value-input-changed': 'ready/controlled | accepted | {"value":true,"mode":"controlled"} | []',
-		'value-input-changed/same': 'ready/controlled | accepted | {"mode":"controlled"} | []',
+		'value-input-changed': 'ready/input/disabled | accepted | {"value":true,"owner":{"kind":"input"}} | []',
+		'value-input-changed/same': 'ready/input/disabled | accepted | {"owner":{"kind":"input"}} | []',
 		'value-input-changed/undefined': 'ready/disabled | ignored | {} | []',
 		'default-value-input-changed': 'ready/disabled | ignored | {} | []',
 		'disabled-input-changed': 'ready/disabled | ignored | {} | []',
@@ -156,13 +314,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'id-input-changed': 'ready/disabled | accepted | {} | [{"type":"resolve-label"}]',
 		initialised: 'ready/disabled | ignored | {} | []',
 		rendered: 'ready/disabled | accepted | {} | [{"type":"resolve-label"}]',
-		'label-resolved': 'ready/disabled | accepted | {"labelId":"label-1"} | [{"type":"mark-label","disabled":true}]',
+		'label-resolved':
+			'ready/disabled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":true}]',
+		'label-resolved/other':
+			'ready/disabled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":true}]',
 		'label-resolved/none': 'ready/disabled | ignored | {} | []',
 		'form-value-written': 'ready/disabled | accepted | {"value":true} | []',
 		'form-disabled-changed': 'ready/disabled | accepted | {"disabledByForm":true} | []',
 		'form-disabled-changed/off': 'ready/disabled | ignored | {} | []',
-		'form-change-registered': 'ready/bound | accepted | {"changeListener":"onChange"} | []',
-		'form-touch-registered': 'ready/disabled | accepted | {"touchListener":"onTouched"} | []',
+		'form-change-registered':
+			'ready/form/disabled | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready/disabled | ignored | {} | []',
 		'change-proposed': 'ready/disabled | ignored | {} | []',
 		'change-proposed/same': 'ready/disabled | ignored | {} | []',
 		'change-canceled': 'ready/disabled | ignored | {} | []',
@@ -176,8 +338,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/readonly': {
-		'value-input-changed': 'ready/controlled | accepted | {"value":true,"mode":"controlled"} | []',
-		'value-input-changed/same': 'ready/controlled | accepted | {"mode":"controlled"} | []',
+		'value-input-changed': 'ready/input/readonly | accepted | {"value":true,"owner":{"kind":"input"}} | []',
+		'value-input-changed/same': 'ready/input/readonly | accepted | {"owner":{"kind":"input"}} | []',
 		'value-input-changed/undefined': 'ready/readonly | ignored | {} | []',
 		'default-value-input-changed': 'ready/readonly | ignored | {} | []',
 		'disabled-input-changed': 'ready/disabled | accepted | {"disabledByInput":true} | []',
@@ -187,13 +349,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'id-input-changed': 'ready/readonly | accepted | {} | [{"type":"resolve-label"}]',
 		initialised: 'ready/readonly | ignored | {} | []',
 		rendered: 'ready/readonly | accepted | {} | [{"type":"resolve-label"}]',
-		'label-resolved': 'ready/readonly | accepted | {"labelId":"label-1"} | [{"type":"mark-label","disabled":false}]',
+		'label-resolved':
+			'ready/readonly | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/readonly | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
 		'label-resolved/none': 'ready/readonly | ignored | {} | []',
 		'form-value-written': 'ready/readonly | accepted | {"value":true} | []',
 		'form-disabled-changed': 'ready/disabled | accepted | {"disabledByForm":true} | []',
 		'form-disabled-changed/off': 'ready/readonly | ignored | {} | []',
-		'form-change-registered': 'ready/bound | accepted | {"changeListener":"onChange"} | []',
-		'form-touch-registered': 'ready/readonly | accepted | {"touchListener":"onTouched"} | []',
+		'form-change-registered':
+			'ready/form/readonly | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready/readonly | ignored | {} | []',
 		'change-proposed': 'ready/readonly | ignored | {} | []',
 		'change-proposed/same': 'ready/readonly | ignored | {} | []',
 		'change-canceled': 'ready/readonly | ignored | {} | []',
@@ -203,12 +369,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'program-value-set': 'ready/readonly | accepted | {"value":true} | []',
 		focused: 'ready/readonly | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/readonly | accepted | {"focus":{"kind":"focused","visible":false}} | []',
-		blurred: 'ready/readonly | accepted | {"touched":true} | [{"type":"emit-touched"}]',
+		blurred: 'ready/readonly | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/focused': {
-		'value-input-changed': 'ready/controlled | accepted | {"value":true,"mode":"controlled"} | []',
-		'value-input-changed/same': 'ready/controlled | accepted | {"mode":"controlled"} | []',
+		'value-input-changed': 'ready/input/focused | accepted | {"value":true,"owner":{"kind":"input"}} | []',
+		'value-input-changed/same': 'ready/input/focused | accepted | {"owner":{"kind":"input"}} | []',
 		'value-input-changed/undefined': 'ready/focused | ignored | {} | []',
 		'default-value-input-changed': 'ready/focused | ignored | {} | []',
 		'disabled-input-changed': 'ready/disabled | accepted | {"disabledByInput":true,"focus":{"kind":"blurred"}} | []',
@@ -218,15 +384,19 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'id-input-changed': 'ready/focused | accepted | {} | [{"type":"resolve-label"}]',
 		initialised: 'ready/focused | ignored | {} | []',
 		rendered: 'ready/focused | accepted | {} | [{"type":"resolve-label"}]',
-		'label-resolved': 'ready/focused | accepted | {"labelId":"label-1"} | [{"type":"mark-label","disabled":false}]',
+		'label-resolved':
+			'ready/focused | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/focused | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
 		'label-resolved/none': 'ready/focused | ignored | {} | []',
 		'form-value-written': 'ready/focused | accepted | {"value":true} | []',
 		'form-disabled-changed': 'ready/disabled | accepted | {"disabledByForm":true,"focus":{"kind":"blurred"}} | []',
 		'form-disabled-changed/off': 'ready/focused | ignored | {} | []',
-		'form-change-registered': 'ready/bound | accepted | {"changeListener":"onChange"} | []',
-		'form-touch-registered': 'ready/focused | accepted | {"touchListener":"onTouched"} | []',
+		'form-change-registered':
+			'ready/form/focused | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready/focused | ignored | {} | []',
 		'change-proposed':
-			'ready/focused | accepted | {"pending":{"kind":"proposed","id":1,"value":true},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/focused | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
 		'change-proposed/same': 'ready/focused | ignored | {} | []',
 		'change-canceled': 'ready/focused | ignored | {} | []',
 		'change-canceled/stale': 'ready/focused | ignored | {} | []',
@@ -236,48 +406,91 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/focused | accepted | {} | []',
 		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready | accepted | {"touched":true,"focus":{"kind":"blurred"}} | [{"type":"emit-touched"}]',
-		destroyed: 'destroyed | accepted | {"kind":"destroyed","focus":{"kind":"blurred"}} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
-	'ready/pending': {
-		'value-input-changed': 'ready/controlled | accepted | {"value":true,"mode":"controlled"} | []',
-		'value-input-changed/same': 'ready/controlled | accepted | {"mode":"controlled"} | []',
-		'value-input-changed/undefined': 'ready/pending | ignored | {} | []',
-		'default-value-input-changed': 'ready/pending | ignored | {} | []',
-		'disabled-input-changed': 'ready/disabled | accepted | {"disabledByInput":true} | []',
-		'disabled-input-changed/off': 'ready/pending | ignored | {} | []',
-		'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
-		'readonly-input-changed/off': 'ready/pending | ignored | {} | []',
-		'id-input-changed': 'ready/pending | accepted | {} | [{"type":"resolve-label"}]',
-		initialised: 'ready/pending | ignored | {} | []',
-		rendered: 'ready/pending | accepted | {} | [{"type":"resolve-label"}]',
-		'label-resolved': 'ready/pending | accepted | {"labelId":"label-1"} | [{"type":"mark-label","disabled":false}]',
-		'label-resolved/none': 'ready/pending | ignored | {} | []',
-		'form-value-written': 'ready/pending | accepted | {"value":true} | []',
-		'form-disabled-changed': 'ready/disabled | accepted | {"disabledByForm":true} | []',
-		'form-disabled-changed/off': 'ready/pending | ignored | {} | []',
-		'form-change-registered': 'ready/bound | accepted | {"changeListener":"onChange"} | []',
-		'form-touch-registered': 'ready/pending | accepted | {"touchListener":"onTouched"} | []',
+	'ready/form/focused': {
+		'value-input-changed':
+			'ready/input-and-form/focused | accepted | {"value":true,"owner":{"kind":"input-and-form","listener":"onChange","touchListener":"onTouched"}} | []',
+		'value-input-changed/same':
+			'ready/input-and-form/focused | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":"onTouched"}} | []',
+		'value-input-changed/undefined': 'ready/form/focused | ignored | {} | []',
+		'default-value-input-changed': 'ready/form/focused | ignored | {} | []',
+		'disabled-input-changed':
+			'ready/form/disabled | accepted | {"disabledByInput":true,"focus":{"kind":"blurred"}} | []',
+		'disabled-input-changed/off': 'ready/form/focused | ignored | {} | []',
+		'readonly-input-changed': 'ready/form/readonly | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'ready/form/focused | ignored | {} | []',
+		'id-input-changed': 'ready/form/focused | accepted | {} | [{"type":"resolve-label"}]',
+		initialised: 'ready/form/focused | ignored | {} | []',
+		rendered: 'ready/form/focused | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/form/focused | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/form/focused | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/none': 'ready/form/focused | ignored | {} | []',
+		'form-value-written': 'ready/form/focused | accepted | {"value":true} | []',
+		'form-disabled-changed': 'ready/form/disabled | accepted | {"disabledByForm":true,"focus":{"kind":"blurred"}} | []',
+		'form-disabled-changed/off': 'ready/form/focused | ignored | {} | []',
+		'form-change-registered': 'ready/form/focused | accepted | {} | []',
+		'form-touch-registered': 'ready/form/focused | accepted | {} | []',
 		'change-proposed':
-			'ready/pending | accepted | {"pending":{"kind":"proposed","id":2,"value":true},"proposals":2} | [{"type":"announce-change","id":2,"value":true,"cause":"click"}]',
-		'change-proposed/same': 'ready/pending | ignored | {} | []',
-		'change-canceled': 'ready | accepted | {"pending":{"kind":"none"}} | []',
-		'change-canceled/stale': 'ready/pending | ignored | {} | []',
-		'change-announced':
-			'ready | accepted | {"value":true,"pending":{"kind":"none"}} | [{"type":"emit-change","value":true}]',
-		'change-announced/stale': 'ready/pending | ignored | {} | []',
-		'program-value-set': 'ready/pending | accepted | {"value":true} | []',
-		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
-		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
-		blurred: 'ready/pending | accepted | {"touched":true} | [{"type":"emit-touched"}]',
-		destroyed: 'destroyed | accepted | {"kind":"destroyed","pending":{"kind":"none"}} | []',
+			'ready/form/focused | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+		'change-proposed/same': 'ready/form/focused | ignored | {} | []',
+		'change-canceled': 'ready/form/focused | ignored | {} | []',
+		'change-canceled/stale': 'ready/form/focused | ignored | {} | []',
+		'change-announced': 'ready/form/focused | ignored | {} | []',
+		'change-announced/stale': 'ready/form/focused | ignored | {} | []',
+		'program-value-set': 'ready/form/focused | accepted | {"value":true} | []',
+		focused: 'ready/form/focused | accepted | {} | []',
+		'focused/pointer': 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred:
+			'ready/form | accepted | {"touched":true,"focus":{"kind":"blurred"}} | [{"type":"report-touched","listener":"onTouched"},{"type":"emit-touched"}]',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'ready/form/disabled': {
+		'value-input-changed':
+			'ready/input-and-form/disabled | accepted | {"value":true,"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'value-input-changed/same':
+			'ready/input-and-form/disabled | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'value-input-changed/undefined': 'ready/form/disabled | ignored | {} | []',
+		'default-value-input-changed': 'ready/form/disabled | ignored | {} | []',
+		'disabled-input-changed': 'ready/form/disabled | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'ready/form/disabled | ignored | {} | []',
+		'readonly-input-changed': 'ready/form/disabled | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'ready/form/disabled | ignored | {} | []',
+		'id-input-changed': 'ready/form/disabled | accepted | {} | [{"type":"resolve-label"}]',
+		initialised: 'ready/form/disabled | ignored | {} | []',
+		rendered: 'ready/form/disabled | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/form/disabled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":true}]',
+		'label-resolved/other':
+			'ready/form/disabled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":true}]',
+		'label-resolved/none': 'ready/form/disabled | ignored | {} | []',
+		'form-value-written': 'ready/form/disabled | accepted | {"value":true} | []',
+		'form-disabled-changed': 'ready/form/disabled | ignored | {} | []',
+		'form-disabled-changed/off': 'ready/form | accepted | {"disabledByForm":false} | []',
+		'form-change-registered': 'ready/form/disabled | accepted | {} | []',
+		'form-touch-registered':
+			'ready/form/disabled | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":"onTouched"}} | []',
+		'change-proposed': 'ready/form/disabled | ignored | {} | []',
+		'change-proposed/same': 'ready/form/disabled | ignored | {} | []',
+		'change-canceled': 'ready/form/disabled | ignored | {} | []',
+		'change-canceled/stale': 'ready/form/disabled | ignored | {} | []',
+		'change-announced': 'ready/form/disabled | ignored | {} | []',
+		'change-announced/stale': 'ready/form/disabled | ignored | {} | []',
+		'program-value-set': 'ready/form/disabled | accepted | {"value":true} | []',
+		focused: 'ready/form/disabled | ignored | {} | []',
+		'focused/pointer': 'ready/form/disabled | ignored | {} | []',
+		blurred: 'ready/form/disabled | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/labelled': {
-		'value-input-changed': 'ready/controlled | accepted | {"value":true,"mode":"controlled"} | []',
-		'value-input-changed/same': 'ready/controlled | accepted | {"mode":"controlled"} | []',
+		'value-input-changed': 'ready/input/labelled | accepted | {"value":true,"owner":{"kind":"input"}} | []',
+		'value-input-changed/same': 'ready/input/labelled | accepted | {"owner":{"kind":"input"}} | []',
 		'value-input-changed/undefined': 'ready/labelled | ignored | {} | []',
 		'default-value-input-changed': 'ready/labelled | ignored | {} | []',
 		'disabled-input-changed':
-			'ready/disabled | accepted | {"disabledByInput":true} | [{"type":"mark-label","disabled":true}]',
+			'ready/disabled | accepted | {"disabledByInput":true} | [{"type":"mark-label","id":"label-1","disabled":true}]',
 		'disabled-input-changed/off': 'ready/labelled | ignored | {} | []',
 		'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 		'readonly-input-changed/off': 'ready/labelled | ignored | {} | []',
@@ -285,15 +498,19 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		initialised: 'ready/labelled | ignored | {} | []',
 		rendered: 'ready/labelled | accepted | {} | [{"type":"resolve-label"}]',
 		'label-resolved': 'ready/labelled | ignored | {} | []',
-		'label-resolved/none': 'ready | accepted | {"labelId":null} | []',
+		'label-resolved/other':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"unmark-label","id":"label-1","generated":true},{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/none':
+			'ready | accepted | {"label":{"kind":"none"}} | [{"type":"unmark-label","id":"label-1","generated":true}]',
 		'form-value-written': 'ready/labelled | accepted | {"value":true} | []',
 		'form-disabled-changed':
-			'ready/disabled | accepted | {"disabledByForm":true} | [{"type":"mark-label","disabled":true}]',
+			'ready/disabled | accepted | {"disabledByForm":true} | [{"type":"mark-label","id":"label-1","disabled":true}]',
 		'form-disabled-changed/off': 'ready/labelled | ignored | {} | []',
-		'form-change-registered': 'ready/bound | accepted | {"changeListener":"onChange"} | []',
-		'form-touch-registered': 'ready/labelled | accepted | {"touchListener":"onTouched"} | []',
+		'form-change-registered':
+			'ready/form/labelled | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready/labelled | ignored | {} | []',
 		'change-proposed':
-			'ready/pending | accepted | {"pending":{"kind":"proposed","id":1,"value":true},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/labelled | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
 		'change-proposed/same': 'ready/labelled | ignored | {} | []',
 		'change-canceled': 'ready/labelled | ignored | {} | []',
 		'change-canceled/stale': 'ready/labelled | ignored | {} | []',
@@ -302,7 +519,201 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'program-value-set': 'ready/labelled | accepted | {"value":true} | []',
 		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
-		blurred: 'ready/labelled | accepted | {"touched":true} | [{"type":"emit-touched"}]',
+		blurred: 'ready/labelled | ignored | {} | []',
+		destroyed:
+			'destroyed | accepted | {"kind":"destroyed"} | [{"type":"unmark-label","id":"label-1","generated":true}]',
+	},
+	'ready/announcing': {
+		'value-input-changed': 'ready/input/announcing | accepted | {"value":true,"owner":{"kind":"input"}} | []',
+		'value-input-changed/same': 'ready/input/announcing | accepted | {"owner":{"kind":"input"}} | []',
+		'value-input-changed/undefined': 'ready/announcing | ignored | {} | []',
+		'default-value-input-changed': 'ready/announcing | ignored | {} | []',
+		'disabled-input-changed': 'ready/disabled | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'ready/announcing | ignored | {} | []',
+		'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'ready/announcing | ignored | {} | []',
+		'id-input-changed': 'ready/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		initialised: 'ready/announcing | ignored | {} | []',
+		rendered: 'ready/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/none': 'ready/announcing | ignored | {} | []',
+		'form-value-written': 'ready/announcing | accepted | {"value":true} | []',
+		'form-disabled-changed': 'ready/disabled | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'ready/announcing | ignored | {} | []',
+		'form-change-registered':
+			'ready/form/announcing | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready/announcing | ignored | {} | []',
+		'change-proposed':
+			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"click"}]}} | []',
+		'change-proposed/same':
+			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":false,"cause":null}]}} | []',
+		'change-canceled': 'ready | accepted | {"pending":{"kind":"none"}} | []',
+		'change-canceled/stale': 'ready/announcing | ignored | {} | []',
+		'change-announced':
+			'ready | accepted | {"value":true,"pending":{"kind":"none"}} | [{"type":"emit-change","value":true}]',
+		'change-announced/stale': 'ready/announcing | ignored | {} | []',
+		'program-value-set': 'ready/announcing | accepted | {"value":true} | []',
+		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred: 'ready/announcing | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'ready/input/announcing': {
+		'value-input-changed': 'ready/input/announcing | accepted | {"value":true} | []',
+		'value-input-changed/same': 'ready/input/announcing | ignored | {} | []',
+		'value-input-changed/undefined': 'ready/announcing | accepted | {"owner":{"kind":"self"}} | []',
+		'default-value-input-changed': 'ready/input/announcing | ignored | {} | []',
+		'disabled-input-changed': 'ready/input/disabled | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'ready/input/announcing | ignored | {} | []',
+		'readonly-input-changed': 'ready/input/readonly | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'ready/input/announcing | ignored | {} | []',
+		'id-input-changed': 'ready/input/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		initialised: 'ready/input/announcing | ignored | {} | []',
+		rendered: 'ready/input/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/input/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/input/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/none': 'ready/input/announcing | ignored | {} | []',
+		'form-value-written': 'ready/input/announcing | accepted | {"value":true} | []',
+		'form-disabled-changed': 'ready/input/disabled | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'ready/input/announcing | ignored | {} | []',
+		'form-change-registered':
+			'ready/input-and-form/announcing | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready/input/announcing | ignored | {} | []',
+		'change-proposed':
+			'ready/input/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"click"}]}} | []',
+		'change-proposed/same':
+			'ready/input/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":false,"cause":null}]}} | []',
+		'change-canceled': 'ready/input | accepted | {"pending":{"kind":"none"}} | []',
+		'change-canceled/stale': 'ready/input/announcing | ignored | {} | []',
+		'change-announced': 'ready/input | accepted | {"pending":{"kind":"none"}} | [{"type":"emit-change","value":true}]',
+		'change-announced/stale': 'ready/input/announcing | ignored | {} | []',
+		'program-value-set': 'ready/input/announcing | accepted | {"value":true} | []',
+		focused: 'ready/input/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+		'focused/pointer': 'ready/input/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred: 'ready/input/announcing | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'ready/form/announcing': {
+		'value-input-changed':
+			'ready/input-and-form/announcing | accepted | {"value":true,"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'value-input-changed/same':
+			'ready/input-and-form/announcing | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
+		'value-input-changed/undefined': 'ready/form/announcing | ignored | {} | []',
+		'default-value-input-changed': 'ready/form/announcing | ignored | {} | []',
+		'disabled-input-changed': 'ready/form/disabled | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'ready/form/announcing | ignored | {} | []',
+		'readonly-input-changed': 'ready/form/readonly | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'ready/form/announcing | ignored | {} | []',
+		'id-input-changed': 'ready/form/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		initialised: 'ready/form/announcing | ignored | {} | []',
+		rendered: 'ready/form/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/form/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/form/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/none': 'ready/form/announcing | ignored | {} | []',
+		'form-value-written': 'ready/form/announcing | accepted | {"value":true} | []',
+		'form-disabled-changed': 'ready/form/disabled | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'ready/form/announcing | ignored | {} | []',
+		'form-change-registered': 'ready/form/announcing | accepted | {} | []',
+		'form-touch-registered':
+			'ready/form/announcing | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":"onTouched"}} | []',
+		'change-proposed':
+			'ready/form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"click"}]}} | []',
+		'change-proposed/same':
+			'ready/form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":false,"cause":null}]}} | []',
+		'change-canceled': 'ready/form | accepted | {"pending":{"kind":"none"}} | []',
+		'change-canceled/stale': 'ready/form/announcing | ignored | {} | []',
+		'change-announced':
+			'ready/form | accepted | {"value":true,"pending":{"kind":"none"}} | [{"type":"report-change","listener":"onChange","value":true},{"type":"emit-change","value":true}]',
+		'change-announced/stale': 'ready/form/announcing | ignored | {} | []',
+		'program-value-set': 'ready/form/announcing | accepted | {"value":true} | []',
+		focused: 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+		'focused/pointer': 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred: 'ready/form/announcing | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'ready/input-and-form/announcing': {
+		'value-input-changed': 'ready/input-and-form/announcing | accepted | {"value":true} | []',
+		'value-input-changed/same': 'ready/input-and-form/announcing | ignored | {} | []',
+		'value-input-changed/undefined':
+			'ready/form/announcing | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'default-value-input-changed': 'ready/input-and-form/announcing | ignored | {} | []',
+		'disabled-input-changed': 'ready/input-and-form/disabled | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'ready/input-and-form/announcing | ignored | {} | []',
+		'readonly-input-changed': 'ready/input-and-form/readonly | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'ready/input-and-form/announcing | ignored | {} | []',
+		'id-input-changed': 'ready/input-and-form/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		initialised: 'ready/input-and-form/announcing | ignored | {} | []',
+		rendered: 'ready/input-and-form/announcing | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/input-and-form/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/input-and-form/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/none': 'ready/input-and-form/announcing | ignored | {} | []',
+		'form-value-written': 'ready/input-and-form/announcing | accepted | {"value":true} | []',
+		'form-disabled-changed': 'ready/input-and-form/disabled | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'ready/input-and-form/announcing | ignored | {} | []',
+		'form-change-registered': 'ready/input-and-form/announcing | accepted | {} | []',
+		'form-touch-registered':
+			'ready/input-and-form/announcing | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":"onTouched"}} | []',
+		'change-proposed':
+			'ready/input-and-form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"click"}]}} | []',
+		'change-proposed/same':
+			'ready/input-and-form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":false,"cause":null}]}} | []',
+		'change-canceled': 'ready/input-and-form | accepted | {"pending":{"kind":"none"}} | []',
+		'change-canceled/stale': 'ready/input-and-form/announcing | ignored | {} | []',
+		'change-announced':
+			'ready/input-and-form | accepted | {"value":true,"pending":{"kind":"none"}} | [{"type":"report-change","listener":"onChange","value":true},{"type":"emit-change","value":true}]',
+		'change-announced/stale': 'ready/input-and-form/announcing | ignored | {} | []',
+		'program-value-set': 'ready/input-and-form/announcing | accepted | {"value":true} | []',
+		focused: 'ready/input-and-form/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+		'focused/pointer': 'ready/input-and-form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred: 'ready/input-and-form/announcing | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'ready/queued': {
+		'value-input-changed': 'ready/input/queued | accepted | {"value":true,"owner":{"kind":"input"}} | []',
+		'value-input-changed/same': 'ready/input/queued | accepted | {"owner":{"kind":"input"}} | []',
+		'value-input-changed/undefined': 'ready/queued | ignored | {} | []',
+		'default-value-input-changed': 'ready/queued | ignored | {} | []',
+		'disabled-input-changed': 'ready/disabled | accepted | {"disabledByInput":true} | []',
+		'disabled-input-changed/off': 'ready/queued | ignored | {} | []',
+		'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+		'readonly-input-changed/off': 'ready/queued | ignored | {} | []',
+		'id-input-changed': 'ready/queued | accepted | {} | [{"type":"resolve-label"}]',
+		initialised: 'ready/queued | ignored | {} | []',
+		rendered: 'ready/queued | accepted | {} | [{"type":"resolve-label"}]',
+		'label-resolved':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+		'label-resolved/other':
+			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/none': 'ready/queued | ignored | {} | []',
+		'form-value-written': 'ready/queued | accepted | {"value":true} | []',
+		'form-disabled-changed': 'ready/disabled | accepted | {"disabledByForm":true} | []',
+		'form-disabled-changed/off': 'ready/queued | ignored | {} | []',
+		'form-change-registered':
+			'ready/form/queued | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+		'form-touch-registered': 'ready/queued | ignored | {} | []',
+		'change-proposed':
+			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":true,"cause":"click"}]}} | []',
+		'change-proposed/same':
+			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":false,"cause":null}]}} | []',
+		'change-canceled':
+			'ready/queued | accepted | {"pending":{"kind":"announcing","id":2,"value":true,"queued":[{"value":false,"cause":"third"}]},"proposals":2} | [{"type":"announce-change","id":2,"value":true,"cause":"second"}]',
+		'change-canceled/stale': 'ready/queued | ignored | {} | []',
+		'change-announced':
+			'ready/announcing | accepted | {"value":true,"pending":{"kind":"announcing","id":2,"value":false,"queued":[]},"proposals":2} | [{"type":"emit-change","value":true},{"type":"announce-change","id":2,"value":false,"cause":"third"}]',
+		'change-announced/stale': 'ready/queued | ignored | {} | []',
+		'program-value-set': 'ready/queued | accepted | {"value":true} | []',
+		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+		blurred: 'ready/queued | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
@@ -318,6 +729,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		initialised: 'destroyed | ignored | {} | []',
 		rendered: 'destroyed | ignored | {} | []',
 		'label-resolved': 'destroyed | ignored | {} | []',
+		'label-resolved/other': 'destroyed | ignored | {} | []',
 		'label-resolved/none': 'destroyed | ignored | {} | []',
 		'form-value-written': 'destroyed | ignored | {} | []',
 		'form-disabled-changed': 'destroyed | ignored | {} | []',
@@ -339,7 +751,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 };
 
 function declared(source: string, union: string, discriminant: string): string[] {
-	const start = source.indexOf(`export type ${union}`);
+	const typed = source.indexOf(`export type ${union}`);
+	const start = typed === -1 ? source.indexOf(`export interface ${union}`) : typed;
 	if (start === -1) throw new Error(`${union} is not declared in brn-form-control-model.ts`);
 	const end = source.indexOf('\n\n', start);
 	const block = source.slice(start, end === -1 ? undefined : end);
@@ -364,27 +777,50 @@ describe('form control transition table', () => {
 
 	describe('coverage', () => {
 		let stateKinds: string[] = [];
+		let ownerKinds: string[] = [];
 		let focusKinds: string[] = [];
 		let pendingKinds: string[] = [];
+		let labelKinds: string[] = [];
 		let eventTypes: string[] = [];
 
 		it('reads the declared kinds and event types', async () => {
 			const source = await commands.readFile('form-control-next/src/lib/model/brn-form-control-model.ts');
-			stateKinds = declared(source, 'BrnFormControlState', 'kind');
+			stateKinds = [
+				...declared(source, 'BrnFormControlState', 'kind'),
+				...declared(source, 'BrnFormControlConfiguring', 'kind'),
+				...declared(source, 'BrnFormControlReady', 'kind'),
+			].sort();
+			ownerKinds = declared(source, 'BrnFormControlOwner', 'kind');
 			focusKinds = declared(source, 'BrnFormControlFocus', 'kind');
 			pendingKinds = declared(source, 'BrnFormControlPending', 'kind');
+			labelKinds = declared(source, 'BrnFormControlLabel =', 'kind');
 			eventTypes = declared(source, 'BrnFormControlEvent', 'type');
 			expect(eventTypes.length).toBeGreaterThan(0);
 		});
 
-		it('has a row for every state kind, every focus kind and every pending kind', () => {
+		it('has a row for every state kind, and for every owner in both kinds that have one', () => {
 			const rows = Object.keys(table);
 			expect(stateKinds).toEqual(['configuring', 'destroyed', 'ready']);
 			for (const kind of stateKinds) expect(rows).toContain(kind);
+			expect(ownerKinds).toEqual(['form', 'input', 'input-and-form', 'self']);
+			for (const owner of ownerKinds.filter((kind) => kind !== 'self')) {
+				expect(rows).toContain(`configuring/${owner}`);
+				expect(rows).toContain(`ready/${owner}`);
+				expect(rows).toContain(`ready/${owner}/announcing`);
+			}
+		});
+
+		it('has a row for every focus kind, every pending kind and every label kind', () => {
+			const rows = Object.keys(table);
 			expect(focusKinds).toEqual(['blurred', 'focused']);
 			expect(rows).toContain('ready/focused');
-			expect(pendingKinds).toEqual(['none', 'proposed']);
-			expect(rows).toContain('ready/pending');
+			expect(rows).toContain('ready/form/focused');
+			expect(rows).toContain('ready/form/disabled');
+			expect(pendingKinds).toEqual(['announcing', 'none']);
+			expect(rows).toContain('ready/announcing');
+			expect(rows).toContain('ready/queued');
+			expect(labelKinds).toEqual(['marked', 'none']);
+			expect(rows).toContain('ready/labelled');
 		});
 
 		it('has a representative state of the right kind for every row', () => {
@@ -403,68 +839,68 @@ describe('form control transition table', () => {
 	});
 });
 
-describe('change-announced', () => {
-	const pending: TestState = {
-		...ready,
-		proposals: PENDING_ID,
-		pending: { kind: 'proposed', id: PENDING_ID, value: true },
-	};
-
-	test('a controlled control announces the change and keeps its value until the input brings it', () => {
-		const step = nextBrnFormControlState(
-			{ ...pending, mode: 'controlled' },
-			{ type: 'change-announced', id: PENDING_ID },
+describe('a change, from proposal to value', () => {
+	test('a controlled control keeps its value until the input brings the announced one', () => {
+		const proposed = nextBrnFormControlState(
+			{ ...ready, owner: { kind: 'input' } },
+			{ type: 'change-proposed', value: true, cause: 'click' },
 			context,
 		);
-		expect(step.state.value).toBe(false);
-		expect(step.state.pending).toEqual({ kind: 'none' });
-		expect(step.commands).toEqual([{ type: 'emit-change', value: true }]);
-		const brought = nextBrnFormControlState(step.state, { type: 'value-input-changed', value: true }, context);
-		expect(brought.state.value).toBe(true);
+		const announced = nextBrnFormControlState(proposed.state, { type: 'change-announced', id: 1 }, context);
+		expect(announced.state).toMatchObject({ value: false, pending: { kind: 'none' } });
+		const brought = nextBrnFormControlState(announced.state, { type: 'value-input-changed', value: true }, context);
+		expect(brought.state).toMatchObject({ value: true });
 		expect(brought.commands).toEqual([]);
 	});
 
-	test('a control bound to a form takes the value and reports it to the form before it emits', () => {
-		const step = nextBrnFormControlState(
-			{ ...pending, changeListener: CHANGE_LISTENER },
-			{ type: 'change-announced', id: PENDING_ID },
-			context,
-		);
-		expect(step.state.value).toBe(true);
-		expect(step.commands).toEqual([
-			{ type: 'report-change', listener: CHANGE_LISTENER, value: true },
-			{ type: 'emit-change', value: true },
-		]);
-	});
-
-	test('a controlled control bound to a form takes the value, because the form does not write it back', () => {
-		const step = nextBrnFormControlState(
-			{ ...pending, mode: 'controlled', changeListener: CHANGE_LISTENER },
-			{ type: 'change-announced', id: PENDING_ID },
-			context,
-		);
-		expect(step.state.value).toBe(true);
-	});
-
-	test('a canceled proposal is not applied when its announcement ends', () => {
-		const canceled = nextBrnFormControlState(pending, { type: 'change-canceled', id: PENDING_ID }, context);
-		const announced = nextBrnFormControlState(canceled.state, { type: 'change-announced', id: PENDING_ID }, context);
-		expect(announced.state.value).toBe(false);
-		expect(announced.commands).toEqual([]);
+	test('a canceled proposal is not applied when its announcement ends, and a late cancel changes nothing', () => {
+		const proposed = nextBrnFormControlState(ready, { type: 'change-proposed', value: true, cause: null }, context);
+		const canceled = nextBrnFormControlState(proposed.state, { type: 'change-canceled', id: 1 }, context);
+		const announced = nextBrnFormControlState(canceled.state, { type: 'change-announced', id: 1 }, context);
+		expect(announced.state).toMatchObject({ value: false });
 		expect(announced.result.decision).toBe('ignored');
+
+		const applied = nextBrnFormControlState(proposed.state, { type: 'change-announced', id: 1 }, context);
+		const late = nextBrnFormControlState(applied.state, { type: 'change-canceled', id: 1 }, context);
+		expect(late.state).toMatchObject({ value: true });
+		expect(late.result.decision).toBe('ignored');
 	});
 
-	test('a cancel that arrives after the change was applied changes nothing', () => {
-		const announced = nextBrnFormControlState(pending, { type: 'change-announced', id: PENDING_ID }, context);
-		const late = nextBrnFormControlState(announced.state, { type: 'change-canceled', id: PENDING_ID }, context);
-		expect(late.state.value).toBe(true);
-		expect(late.result.decision).toBe('ignored');
+	test('a proposal made during an announcement is announced on its own, after the first one ended', () => {
+		const first = nextBrnFormControlState(ready, { type: 'change-proposed', value: true, cause: 'first' }, context);
+		const second = nextBrnFormControlState(
+			first.state,
+			{ type: 'change-proposed', value: false, cause: 'second' },
+			context,
+		);
+		expect(second.commands).toEqual([]);
+		const ended = nextBrnFormControlState(second.state, { type: 'change-announced', id: 1 }, context);
+		expect(ended.commands).toEqual([
+			{ type: 'emit-change', value: true },
+			{ type: 'announce-change', id: 2, value: false, cause: 'second' },
+		]);
+		const settled = nextBrnFormControlState(ended.state, { type: 'change-announced', id: 2 }, context);
+		expect(settled.state).toMatchObject({ value: false, pending: { kind: 'none' } });
+		expect(settled.commands).toEqual([{ type: 'emit-change', value: false }]);
+	});
+
+	test('a queued proposal is dropped when the control was disabled before its turn', () => {
+		const first = nextBrnFormControlState(ready, { type: 'change-proposed', value: true, cause: 'first' }, context);
+		const second = nextBrnFormControlState(
+			first.state,
+			{ type: 'change-proposed', value: false, cause: 'second' },
+			context,
+		);
+		const disabled = nextBrnFormControlState(second.state, { type: 'disabled-input-changed', disabled: true }, context);
+		const ended = nextBrnFormControlState(disabled.state, { type: 'change-announced', id: 1 }, context);
+		expect(ended.state).toMatchObject({ value: true, pending: { kind: 'none' } });
+		expect(ended.commands).toEqual([{ type: 'emit-change', value: true }]);
 	});
 });
 
-describe('default-value-input-changed', () => {
+describe('the value a control starts with', () => {
 	test('the value the form wrote first is kept when the default arrives after it', () => {
-		const written = nextBrnFormControlState(starts.configuring, { type: 'form-value-written', value: true }, context);
+		const written = nextBrnFormControlState(configuring, { type: 'form-value-written', value: true }, context);
 		const bound = nextBrnFormControlState(
 			written.state,
 			{ type: 'form-change-registered', listener: CHANGE_LISTENER },
@@ -475,28 +911,29 @@ describe('default-value-input-changed', () => {
 			{ type: 'default-value-input-changed', value: false },
 			context,
 		);
-		expect(defaulted.state.value).toBe(true);
+		expect(defaulted.state).toMatchObject({ value: true, initialValue: true });
 	});
 
 	test('the controlled value wins over the default whichever arrives first', () => {
-		const controlled = nextBrnFormControlState(
-			starts.configuring,
-			{ type: 'value-input-changed', value: false },
-			context,
-		);
+		const controlled = nextBrnFormControlState(configuring, { type: 'value-input-changed', value: false }, context);
 		const first = nextBrnFormControlState(
 			controlled.state,
 			{ type: 'default-value-input-changed', value: true },
 			context,
 		);
-		expect(first.state.value).toBe(false);
+		expect(first.state).toMatchObject({ value: false });
 		const defaulted = nextBrnFormControlState(
-			starts.configuring,
+			configuring,
 			{ type: 'default-value-input-changed', value: true },
 			context,
 		);
 		const second = nextBrnFormControlState(defaulted.state, { type: 'value-input-changed', value: false }, context);
-		expect(second.state.value).toBe(false);
-		expect(second.state.initialValue).toBe(false);
+		expect(second.state).toMatchObject({ value: false, initialValue: false });
+	});
+
+	test('the start value is fixed once the control is ready', () => {
+		const started = nextBrnFormControlState(configuring, { type: 'initialised' }, context);
+		const written = nextBrnFormControlState(started.state, { type: 'form-value-written', value: true }, context);
+		expect(written.state).toMatchObject({ value: true, initialValue: false });
 	});
 });

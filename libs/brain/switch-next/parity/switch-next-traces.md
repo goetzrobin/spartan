@@ -376,6 +376,8 @@ The 1.x `BrnField` is the Field for now. It has no `disabled` or `name` input; t
    base-ui form and e2e. As in Base UI (sw-37: "a native form reset does not change it"). The `checked` attribute of the hidden checkbox follows the model, so the value a reset restores is the current one and the next submit still sends what the switch shows.
 8. `ng-sw-8` **a disabled switch has the native disabled attribute and aria-disabled, and leaves the tab order** (browser; covered)
    base-ui. The recorded difference from sw-20.
+9. `ng-sw-9` **focus on the hidden input moves to the switch button** (browser; covered)
+   base-ui. As Base UI (`onFocus` of the hidden input), so the focus of native validation lands on the visible control.
 
 ## 1.x
 

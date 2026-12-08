@@ -1,13 +1,15 @@
-import {
-	brnInitialFormControlState,
-	type BrnFormControlContext,
-	type BrnFormControlEvent,
-	type BrnFormControlState,
+import type {
+	BrnFormControlConfiguring,
+	BrnFormControlContext,
+	BrnFormControlEvent,
+	BrnFormControlReady,
+	BrnFormControlState,
 } from './brn-form-control-model';
 import { nextBrnFormControlState } from './brn-form-control-steps';
-import { brnFormControlDisabled, brnFormControlFocused } from './brn-form-control-views';
+import { brnSettingsDisabled } from './brn-form-control-views';
 
-export type TestState = BrnFormControlState<boolean, string, string>;
+export type TestState = BrnFormControlState<boolean, string, string, string>;
+export type TestReady = BrnFormControlReady<boolean, string, string, string>;
 export type TestEvent = BrnFormControlEvent<boolean, string, string, string>;
 
 export const context: BrnFormControlContext<boolean> = { equal: (a, b) => a === b };
@@ -15,23 +17,79 @@ export const context: BrnFormControlContext<boolean> = { equal: (a, b) => a === 
 export const CHANGE_LISTENER = 'onChange';
 export const TOUCH_LISTENER = 'onTouched';
 export const LABEL = 'label-1';
+export const OTHER_LABEL = 'label-2';
 export const PENDING_ID = 1;
 const STALE_ID = 7;
 
-const configuring: TestState = brnInitialFormControlState(false);
-export const ready: TestState = { ...configuring, kind: 'ready' };
+export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
+	kind: 'configuring',
+	value: false,
+	initialValue: false,
+	owner: { kind: 'self' },
+	disabledByInput: false,
+	disabledByForm: false,
+	readonly: false,
+};
+
+const form = { kind: 'form', listener: CHANGE_LISTENER, touchListener: null } as const;
+const inputAndForm = { ...form, kind: 'input-and-form' } as const;
+
+export const ready: TestReady = {
+	...configuring,
+	kind: 'ready',
+	touched: false,
+	focus: { kind: 'blurred' },
+	pending: { kind: 'none' },
+	proposals: 0,
+	label: { kind: 'none' },
+};
+
+const announcing: Pick<TestReady, 'pending' | 'proposals'> = {
+	proposals: PENDING_ID,
+	pending: { kind: 'announcing', id: PENDING_ID, value: true, queued: [] },
+};
 
 export const starts = {
 	configuring,
+	'configuring/input': { ...configuring, owner: { kind: 'input' } },
+	'configuring/form': { ...configuring, owner: form },
+	'configuring/input-and-form': { ...configuring, owner: inputAndForm },
 	ready,
-	'ready/controlled': { ...ready, mode: 'controlled' },
-	'ready/bound': { ...ready, changeListener: CHANGE_LISTENER, touchListener: TOUCH_LISTENER },
+	'ready/input': { ...ready, owner: { kind: 'input' } },
+	'ready/form': { ...ready, owner: form },
+	'ready/input-and-form': { ...ready, owner: inputAndForm },
 	'ready/disabled': { ...ready, disabledByInput: true },
 	'ready/readonly': { ...ready, readonly: true },
 	'ready/focused': { ...ready, focus: { kind: 'focused', visible: true } },
-	'ready/pending': { ...ready, proposals: PENDING_ID, pending: { kind: 'proposed', id: PENDING_ID, value: true } },
-	'ready/labelled': { ...ready, labelId: LABEL },
-	destroyed: { ...ready, kind: 'destroyed' },
+	'ready/form/focused': {
+		...ready,
+		owner: { ...form, touchListener: TOUCH_LISTENER },
+		focus: { kind: 'focused', visible: true },
+	},
+	'ready/form/disabled': { ...ready, owner: form, disabledByForm: true },
+	'ready/labelled': { ...ready, label: { kind: 'marked', id: LABEL, generated: true } },
+	'ready/announcing': { ...ready, ...announcing },
+	'ready/input/announcing': { ...ready, ...announcing, owner: { kind: 'input' } },
+	'ready/form/announcing': { ...ready, ...announcing, owner: form },
+	'ready/input-and-form/announcing': {
+		...ready,
+		...announcing,
+		owner: inputAndForm,
+	},
+	'ready/queued': {
+		...ready,
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'announcing',
+			id: PENDING_ID,
+			value: true,
+			queued: [
+				{ value: true, cause: 'second' },
+				{ value: false, cause: 'third' },
+			],
+		},
+	},
+	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
 
 export type Row = keyof typeof starts;
@@ -48,8 +106,9 @@ export const columns = {
 	'id-input-changed': { type: 'id-input-changed' },
 	initialised: { type: 'initialised' },
 	rendered: { type: 'rendered' },
-	'label-resolved': { type: 'label-resolved', labelId: LABEL },
-	'label-resolved/none': { type: 'label-resolved', labelId: null },
+	'label-resolved': { type: 'label-resolved', label: { id: LABEL, exists: false } },
+	'label-resolved/other': { type: 'label-resolved', label: { id: OTHER_LABEL, exists: true } },
+	'label-resolved/none': { type: 'label-resolved', label: null },
 	'form-value-written': { type: 'form-value-written', value: true },
 	'form-disabled-changed': { type: 'form-disabled-changed', disabled: true },
 	'form-disabled-changed/off': { type: 'form-disabled-changed', disabled: false },
@@ -70,29 +129,45 @@ export const columns = {
 
 export type ColumnName = keyof typeof columns;
 
+function featureOf(state: TestReady): string | null {
+	if (brnSettingsDisabled(state)) return 'disabled';
+	if (state.readonly) return 'readonly';
+	if (state.focus.kind === 'focused') return 'focused';
+	if (state.label.kind === 'marked') return 'labelled';
+	switch (state.pending.kind) {
+		case 'none': {
+			return null;
+		}
+		case 'announcing': {
+			return state.pending.queued.length > 0 ? 'queued' : 'announcing';
+		}
+	}
+}
+
 export function rowOf(state: TestState): string {
 	switch (state.kind) {
-		case 'configuring':
 		case 'destroyed': {
 			return state.kind;
 		}
+		case 'configuring': {
+			return [state.kind, ...(state.owner.kind === 'self' ? [] : [state.owner.kind])].join('/');
+		}
 		case 'ready': {
-			if (state.mode === 'controlled') return 'ready/controlled';
-			if (state.changeListener !== null) return 'ready/bound';
-			if (brnFormControlDisabled(state)) return 'ready/disabled';
-			if (state.readonly) return 'ready/readonly';
-			if (brnFormControlFocused(state)) return 'ready/focused';
-			if (state.pending.kind === 'proposed') return 'ready/pending';
-			if (state.labelId !== null) return 'ready/labelled';
-			return 'ready';
+			const feature = featureOf(state);
+			return [
+				state.kind,
+				...(state.owner.kind === 'self' ? [] : [state.owner.kind]),
+				...(feature === null ? [] : [feature]),
+			].join('/');
 		}
 	}
 }
 
 function changes(before: TestState, after: TestState): Record<string, unknown> {
-	const keys = Object.keys(after) as (keyof TestState)[];
+	if (before.kind !== after.kind) return { ...after };
+	const was: Record<string, unknown> = { ...before };
 	return Object.fromEntries(
-		keys.flatMap((key) => (JSON.stringify(before[key]) === JSON.stringify(after[key]) ? [] : [[key, after[key]]])),
+		Object.entries(after).filter(([key, value]) => JSON.stringify(was[key]) !== JSON.stringify(value)),
 	);
 }
 

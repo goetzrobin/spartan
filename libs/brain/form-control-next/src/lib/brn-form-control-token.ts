@@ -11,6 +11,7 @@ export type BrnFormControlTouchFn = () => void;
 
 export type BrnFormControlProgramState<Value> = BrnFormControlState<
 	Value,
+	Event,
 	BrnFormControlChangeFn<Value>,
 	BrnFormControlTouchFn
 >;

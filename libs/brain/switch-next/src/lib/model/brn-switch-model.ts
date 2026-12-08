@@ -1,29 +1,29 @@
 export type BrnSwitchSize = 'default' | 'sm';
 export type BrnSwitchDataState = 'checked' | 'unchecked';
 
-export type BrnSwitchState = { readonly kind: 'live' } | { readonly kind: 'destroyed' };
+export type BrnSwitchState =
+	{ readonly kind: 'live'; readonly toggleOnEnter: boolean } | { readonly kind: 'destroyed' };
 
 export interface BrnSwitchContext {
 	readonly checked: boolean;
-	readonly toggleOnEnter: boolean;
 }
 
 export type BrnSwitchEvent<Cause> =
+	| { readonly type: 'toggle-on-enter-input-changed'; readonly toggleOnEnter: boolean }
 	| { readonly type: 'pressed'; readonly cause: Cause }
 	| { readonly type: 'native-input-clicked'; readonly cause: Cause }
+	| { readonly type: 'native-input-focused' }
 	| { readonly type: 'enter-key-pressed' }
 	| { readonly type: 'toggle-requested' }
 	| { readonly type: 'destroyed' };
 
 export type BrnSwitchOutsideEvent = never;
 
-export type BrnSwitchCommand<Cause> = {
-	readonly type: 'propose-change';
-	readonly checked: boolean;
-	readonly cause: Cause | null;
-};
+export type BrnSwitchCommand<Cause> =
+	| { readonly type: 'propose-change'; readonly checked: boolean; readonly cause: Cause | null }
+	| { readonly type: 'focus-button' };
 
-export type BrnSwitchDecision = 'proposed' | 'blocked' | 'ignored';
+export type BrnSwitchDecision = 'proposed' | 'blocked' | 'accepted' | 'ignored';
 
 export interface BrnSwitchResult {
 	readonly decision: BrnSwitchDecision;
@@ -35,6 +35,8 @@ export interface BrnSwitchStep<Cause> {
 	readonly result: BrnSwitchResult;
 }
 
-export const BRN_SWITCH_INITIAL_STATE: BrnSwitchState = { kind: 'live' };
-
 export const BRN_SWITCH_TOGGLE_ON_ENTER = true;
+
+export function brnInitialSwitchState(toggleOnEnter: boolean): BrnSwitchState {
+	return { kind: 'live', toggleOnEnter };
+}
