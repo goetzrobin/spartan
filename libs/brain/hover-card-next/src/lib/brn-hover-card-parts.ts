@@ -74,6 +74,7 @@ export class BrnHoverCardContent implements OnDestroy {
 			inputs: [
 				'brnPopoverPortalContext: brnHoverCardPortalContext',
 				'brnPopoverPortalHandle: brnHoverCardPortalHandle',
+				'brnPopoverPortalContainer: brnHoverCardPortalContainer',
 			],
 		},
 	],

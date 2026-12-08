@@ -7,6 +7,7 @@ Sources, each test listed once:
 - ng-primitives `packages/ng-primitives/progress`, commit 9c4c57d. Ids `ngprg-<n>`.
 - ng-primitives `packages/ng-primitives/meter`, commit 9c4c57d. Ids `ngmtr-<n>`.
 - Our own Angular traces. Ids `ng-prg-<n>`.
+- 1.x tests of the progress, commit 1018df53. Ids `old-prg-<n>`, in the last part.
 
 The progress (`libs/brain/progress`) has two parts: `BrnProgress` (`brn-progress`, the role `progressbar`) and `BrnProgressIndicator` (`brn-progress-indicator`). Its inputs are `value`, `max` and `getValueLabel(value, max)`. How it differs from upstream:
 
@@ -437,3 +438,37 @@ Spec files: `brain` is `libs/brain/progress/src/lib/brn-progress.spec.ts`, `helm
 18. `mtr-30` **accepts a render function** (react-only: MeterValue.test.tsx, children as a render function)
 19. `mtr-31` **passes updated arguments to the render function when value changes** (react-only: MeterValue.test.tsx, children as a render function)
 20. `ngprg-52` **should update aria values, indicator width and the state value when setValue is called** (progress-state.test.ts: ng-primitives' writable state API; our value is only an input)
+
+## 1.x
+
+Every 1.x test of the progress, once, under its spec file, with its title word for word. The progress is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/progress/src/lib/brn-progress.spec.ts
+
+1. `old-prg-1` **should initialize with default values and set aria attributes** (browser)
+2. `old-prg-2` **should display "indeterminate" state when value is null or undefined** (browser)
+3. `old-prg-3` **should set aria attributes based on provided value and max** (browser)
+4. `old-prg-4` **should set state to "complete" when value equals max** (browser)
+5. `old-prg-5` **should set state to "loading" when value is within bounds and not equal to max** (browser)
+6. `old-prg-6` **should throw an error if value is out of bounds** (browser)
+7. `old-prg-7` **should throw an error if max is set to a negative number** (browser)
+8. `old-prg-8` **should reflect state, value, and max in BrnProgressIndicatorComponent** (browser)
+9. `old-prg-9` **should size the indicator relative to the max** (browser)
+10. `old-prg-10` **should keep the indicator full width while indeterminate** (browser)
+
+### libs/helm/progress/src/lib/hlm-progress.spec.ts
+
+1. `old-prg-11` **fills the indicator relative to the max** (browser)
+2. `old-prg-12` **fills the indicator relative to the default max** (browser)
+3. `old-prg-13` **keeps the indicator full width while indeterminate** (browser)
+
+### apps/ui-e2e/src/progress/progress.spec.ts
+
+1. `old-prg-14` **should give the correct roles and data values to indicators with values and indeterminate if null** (browser)
+   In `progress › LoadingNotStarted`, line 9.
+2. `old-prg-15` **should give the correct roles and data values to indicators with values and indeterminate if null** (browser)
+   In `progress › LoadingStarted`, line 52.
+3. `old-prg-16` **should give the correct roles and data values to indicators with values and indeterminate if null** (browser)
+   In `progress › Indeterminate`, line 95.
+4. `old-prg-17` **should give the correct roles and data values to indicators with values and indeterminate if null** (browser)
+   In `progress › Complete`, line 138.

@@ -3,6 +3,7 @@ import { BrnPopoverArrow } from './lib/brn-popover-arrow';
 import { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
 import { BrnPopoverPortal } from './lib/brn-popover-portal';
 import { BrnPopoverTrigger } from './lib/brn-popover-trigger';
+import { BrnPopoverViewport, BrnPopoverViewportContent } from './lib/brn-popover-viewport';
 
 export { BrnPopover } from './lib/brn-popover';
 export type {
@@ -17,7 +18,17 @@ export { BrnPopoverArrow } from './lib/brn-popover-arrow';
 export { BrnPopoverHandle, createBrnPopoverHandle } from './lib/brn-popover-handle';
 export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
 export { BrnPopoverPortal } from './lib/brn-popover-portal';
-export { BrnPopoverTrigger } from './lib/brn-popover-trigger';
+export {
+	BrnPopoverTrigger,
+	brnRegisteredId,
+	brnRegisteredOwner,
+	type BrnTriggerRegistration,
+} from './lib/brn-popover-trigger';
+export {
+	BrnPopoverViewport,
+	BrnPopoverViewportContent,
+	type BrnPopoverViewportNodes,
+} from './lib/brn-popover-viewport';
 export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-popover';
 export type {
 	BrnDismissReason,
@@ -56,10 +67,11 @@ export const BrnPopoverImports = [
 	BrnPopoverTitle,
 	BrnPopoverDescription,
 	BrnPopoverArrow,
+	BrnPopoverViewport,
+	BrnPopoverViewportContent,
 ] as const;
 
-export { brnAfterAnimations, brnAfterFrame } from './lib/brn-popover-animations';
-export type { BrnPopoverAnnouncement, BrnPopoverBehavior } from './lib/brn-popover-behavior';
+export type { BrnPopoverAnnouncement, BrnPopoverBehavior, BrnPopoverOwnerChange } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
 export { brnMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
 export {
@@ -68,14 +80,19 @@ export {
 	type BrnPopoverOutcome,
 	type BrnPopoverTransition,
 } from './lib/brn-popover-observer';
-export { provideBrnPopoverFamily } from './lib/brn-popover-parent';
+export { provideBrnPopoverFamily, provideBrnPopoverInstantRule } from './lib/brn-popover-parent';
 export { BRN_POPOVER_MODAL, BRN_POPOVER_SURFACE, type BrnPopoverSurface } from './lib/brn-popover-positioning';
-export { brnAfterDelay } from './lib/brn-popover-runner';
+export { BrnTimeExecutor, type BrnTimeCommand, type BrnTimeExecutorHost } from './lib/brn-popover-time-executor';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
 export {
 	brnPopoverInstant,
+	brnPopoverInstantFor,
 	brnPopoverPresent,
 	type BrnPopoverInstant,
-	type BrnPopoverOwnerChange,
 } from './lib/model/brn-popover-derived';
-export { toBrnTriggerId, type BrnTriggerId } from './lib/model/brn-popover-model';
+export {
+	toBrnTriggerId,
+	type BrnInstantRule,
+	type BrnPopoverCommand,
+	type BrnTriggerId,
+} from './lib/model/brn-popover-model';

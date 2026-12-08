@@ -17,8 +17,10 @@ import {
 	BrnPopover,
 	type BrnPopoverHandle,
 	BrnPopoverIds,
-	type BrnTriggerId,
+	brnRegisteredId,
+	brnRegisteredOwner,
 	type BrnTriggerPress,
+	type BrnTriggerRegistration,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { injectBrnHoverCardConfig } from './brn-hover-card-config';
@@ -51,11 +53,12 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	public readonly payload = input<Payload | undefined>(undefined);
 
 	private readonly _parent = inject(BrnPopover, { optional: true });
-	private readonly _owner = signal<BrnPopoverHandle<Payload> | BrnPopoverHandle | null>(null);
+	private readonly _registration = signal<BrnTriggerRegistration<Payload>>({ kind: 'unregistered' });
+	private readonly _owner = computed(() => brnRegisteredOwner(this._registration()));
+	private readonly _registered = computed(() => brnRegisteredId(this._registration()));
 	private readonly _popover = computed(() => this._owner()?.target() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
-	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _unregister: (() => void) | null = null;
 	private _keptFocus = false;
 	private readonly _entry = {
@@ -84,7 +87,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);
 		this._unregister = owner.renameTrigger(from, to, this._entry);
-		this._registered.set(to);
+		this._registration.set({ kind: 'registered', owner, id: to });
 	}
 
 	ngOnInit(): void {
@@ -95,8 +98,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 			);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._owner.set(owner);
-		this._registered.set(id);
+		this._registration.set({ kind: 'registered', owner, id });
 		this._unregister = owner.registerTrigger(id, this._entry);
 	}
 

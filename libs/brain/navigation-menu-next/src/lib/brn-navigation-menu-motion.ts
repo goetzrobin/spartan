@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, type Injector, NgZone, afterNextRender } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { brnMs } from '@spartan-ng/brain/core';
-import { brnAfterAnimations, brnAfterDelay, brnAfterFrame } from '@spartan-ng/brain/popover-next';
+import { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { EMPTY, Subject, fromEvent } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import type { BrnNavigationMenuInstantCommand } from './model/brn-navigation-menu-instant';
@@ -17,17 +17,26 @@ export interface BrnNavigationMenuMotionHost<P> {
 	contentElement(panel: P): HTMLElement | null;
 }
 
+type BrnNavigationMenuWait<P> =
+	BrnNavigationMenuEvent<P> | { readonly type: 'leave-painted'; readonly panel: P; readonly change: number };
+
 export class BrnNavigationMenuMotion<P> {
-	private readonly _zone: NgZone;
 	private readonly _destroyRef: DestroyRef;
+	private readonly _time: BrnTimeExecutor<BrnNavigationMenuWait<P>>;
 	private readonly _listening = new Subject<boolean>();
 
 	constructor(
 		private readonly _injector: Injector,
 		private readonly _host: BrnNavigationMenuMotionHost<P>,
 	) {
-		this._zone = _injector.get(NgZone);
 		this._destroyRef = _injector.get(DestroyRef);
+		this._time = new BrnTimeExecutor<BrnNavigationMenuWait<P>>({
+			destroyRef: this._destroyRef,
+			zone: _injector.get(NgZone),
+			finished: (wait) => {
+				this._finished(wait);
+			},
+		});
 		const view = _injector.get(DOCUMENT).defaultView;
 		this._listening
 			.pipe(
@@ -49,22 +58,18 @@ export class BrnNavigationMenuMotion<P> {
 			}
 			case 'await-first-frame': {
 				this._afterRender(() => {
-					brnAfterFrame(this._destroyRef, this._zone, () => {
-						this._host.send({ type: 'first-frame-painted', change: command.change });
+					this._time.run({
+						type: 'after-frame',
+						token: { type: 'first-frame-painted', change: command.change },
 					});
 				});
 				return;
 			}
 			case 'await-leave': {
 				this._afterRender(() => {
-					brnAfterFrame(this._destroyRef, this._zone, () => {
-						brnAfterAnimations(
-							() => this._host.contentElement(command.panel),
-							this._zone,
-							() => {
-								this._host.send({ type: 'leave-finished', change: command.change });
-							},
-						);
+					this._time.run({
+						type: 'after-frame',
+						token: { type: 'leave-painted', panel: command.panel, change: command.change },
 					});
 				});
 				return;
@@ -78,18 +83,34 @@ export class BrnNavigationMenuMotion<P> {
 				return;
 			}
 			case 'await-mount-settled': {
-				brnAfterDelay(this._destroyRef, this._zone, BRN_NAVIGATION_MENU_MOUNT_SETTLE, () => {
-					this._host.send({ type: 'mount-settled', step: command.step });
+				this._time.run({
+					type: 'after-delay',
+					delay: BRN_NAVIGATION_MENU_MOUNT_SETTLE,
+					token: { type: 'mount-settled', step: command.step },
 				});
 				return;
 			}
 			case 'await-resize-settled': {
-				brnAfterDelay(this._destroyRef, this._zone, BRN_NAVIGATION_MENU_RESIZE_SETTLE, () => {
-					this._host.send({ type: 'resize-settled', step: command.step });
+				this._time.run({
+					type: 'after-delay',
+					delay: BRN_NAVIGATION_MENU_RESIZE_SETTLE,
+					token: { type: 'resize-settled', step: command.step },
 				});
 				return;
 			}
 		}
+	}
+
+	private _finished(wait: BrnNavigationMenuWait<P>): void {
+		if (wait.type !== 'leave-painted') {
+			this._host.send(wait);
+			return;
+		}
+		this._time.run({
+			type: 'after-animations',
+			element: () => this._host.contentElement(wait.panel),
+			token: { type: 'leave-finished', change: wait.change },
+		});
 	}
 
 	private _afterRender(write: () => void): void {

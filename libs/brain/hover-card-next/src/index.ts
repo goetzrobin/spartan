@@ -6,6 +6,7 @@ import {
 	BrnHoverCardPortal,
 } from './lib/brn-hover-card-parts';
 import { BrnHoverCardTrigger } from './lib/brn-hover-card-trigger';
+import { BrnHoverCardViewport, BrnHoverCardViewportContent } from './lib/brn-hover-card-viewport';
 
 export {
 	BrnPopoverHandle as BrnHoverCardHandle,
@@ -25,6 +26,7 @@ export {
 	BrnHoverCardPortal,
 } from './lib/brn-hover-card-parts';
 export { BrnHoverCardTrigger } from './lib/brn-hover-card-trigger';
+export { BrnHoverCardViewport, BrnHoverCardViewportContent } from './lib/brn-hover-card-viewport';
 
 export const BrnHoverCardImports = [
 	BrnHoverCard,
@@ -33,4 +35,6 @@ export const BrnHoverCardImports = [
 	BrnHoverCardContent,
 	BrnHoverCardArrow,
 	BrnHoverCardBackdrop,
+	BrnHoverCardViewport,
+	BrnHoverCardViewportContent,
 ] as const;

@@ -1,7 +1,22 @@
 import { type Signal, computed, signal } from '@angular/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
-import type { BrnPopoverContext, BrnPopoverEvent, BrnTriggerId, BrnTriggerPress } from './model/brn-popover-model';
+import type {
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnPopoverOwnerChange,
+	BrnTriggerId,
+	BrnTriggerPress,
+} from './model/brn-popover-model';
+
+export interface BrnPopoverViewportRef {
+	ownerChanged(change: BrnPopoverOwnerChange): void;
+}
+
+interface BrnPopoverSurfaceParts {
+	readonly content: HTMLElement | null;
+	readonly contentId: Signal<string | undefined> | null;
+}
 
 export type BrnPopoverPartEvent = Extract<
 	BrnPopoverEvent,
@@ -14,8 +29,8 @@ export interface BrnPopoverPortalRef {
 }
 
 export class BrnPopoverRegistry {
-	private readonly _content = signal<HTMLElement | null>(null);
-	private readonly _contentId = signal<Signal<string | undefined> | null>(null);
+	private readonly _surface = signal<BrnPopoverSurfaceParts>({ content: null, contentId: null });
+	private readonly _viewport = signal<BrnPopoverViewportRef | null>(null);
 	private readonly _titles = signal<readonly Signal<string>[]>([]);
 	private readonly _descriptions = signal<readonly Signal<string>[]>([]);
 	private readonly _closeParts = signal(0);
@@ -24,8 +39,9 @@ export class BrnPopoverRegistry {
 
 	public readonly anchor = signal<BrnAnchor | null>(null);
 	public readonly cutout = signal<HTMLElement | null>(null);
-	public readonly content = this._content.asReadonly();
-	public readonly ownContentId = computed(() => this._contentId()?.());
+	public readonly content = computed(() => this._surface().content);
+	public readonly ownContentId = computed(() => this._surface().contentId?.());
+	public readonly viewport = this._viewport.asReadonly();
 	public readonly arrow = this._arrow.asReadonly();
 	public readonly titleId = computed(() => this._titles().at(-1)?.() ?? null);
 	public readonly descriptionId = computed(() => this._descriptions().at(-1)?.() ?? null);
@@ -93,11 +109,17 @@ export class BrnPopoverRegistry {
 	}
 
 	public registerContent(element: HTMLElement, id: Signal<string | undefined>): () => void {
-		this._content.set(element);
-		this._contentId.set(id);
+		this._surface.set({ content: element, contentId: id });
 		return () => {
-			this._content.set(null);
-			this._contentId.set(null);
+			this._surface.set({ content: null, contentId: null });
+		};
+	}
+
+	public registerViewport(viewport: BrnPopoverViewportRef): () => void {
+		if (this._viewport() !== null) throw new Error('BrnPopover: a popover takes one viewport.');
+		this._viewport.set(viewport);
+		return () => {
+			this._viewport.set(null);
 		};
 	}
 

@@ -1,10 +1,19 @@
 import { InjectionToken, type Provider, inject } from '@angular/core';
 import { BrnPopover } from './brn-popover';
+import type { BrnInstantRule } from './model/brn-popover-model';
 
 export const BRN_POPOVER_FAMILY = new InjectionToken<string>('BrnPopoverFamily');
 
 export function provideBrnPopoverFamily(name: string): Provider {
 	return { provide: BRN_POPOVER_FAMILY, useValue: name };
+}
+
+export const BRN_POPOVER_INSTANT_RULE = new InjectionToken<BrnInstantRule>('BrnPopoverInstantRule', {
+	factory: () => 'press-popup',
+});
+
+export function provideBrnPopoverInstantRule(rule: BrnInstantRule): Provider {
+	return { provide: BRN_POPOVER_INSTANT_RULE, useValue: rule };
 }
 
 export function brnPopoverFamilyMessage(message: string): string {

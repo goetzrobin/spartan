@@ -5,6 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/combobox`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `cbx-<n>`.
 - ng-primitives `packages/ng-primitives/combobox`, commit 9c4c57d. Ids `ngcbx-<n>`.
 - Our own Angular cases: ids `cbng-<n>`.
+- 1.x tests of the combobox, commit 1018df53. Ids `old-cbx-<n>`, in the last part.
 
 The combobox (`libs/brain/combobox`) is the older primitive: `BrnCombobox` (single) or `BrnComboboxMultiple` (chips) sits on `BrnPopover` from `libs/brain/popover` (the CDK overlay), and the CDK `ActiveDescendantKeyManager` moves the active option. DOM focus stays on the input. The input sits either outside the content (`combobox` mode) or inside it, opened by a button (`brnComboboxTrigger`, `popup` mode). Items are projected children that filter themselves with `filter` and `search`. It is not on the new popover engine, so no trace here is `shared` with `libs/brain/popover-next`.
 
@@ -2368,3 +2369,101 @@ ng-primitives' combobox can work without an input, can hold a list part beside o
     brain chip input: "omits aria-controls while collapsed". brain chip input: "omits aria-activedescendant while collapsed". The brain test drives the part against a stubbed combobox.
 21. `cbng-21` **names the active option with aria-activedescendant and follows the highlight** (browser; covered)
     brain chip input: "exposes the active option via aria-activedescendant while expanded". brain chip input: "updates aria-activedescendant as the highlight moves". helm multiple: "links the chip input to the listbox and exposes the active option". helm multiple: "updates aria-activedescendant as the highlight moves".
+
+## 1.x
+
+Every 1.x test of the combobox, once, under its spec file, with its title word for word. The combobox is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/brain/combobox/src/lib/brn-combobox-chip-input.spec.ts
+
+1. `old-cbx-1` **sets only data-invalid while the error state matcher does not report the error** (browser)
+2. `old-cbx-2` **sets aria-invalid once the error state matcher reports the error** (browser)
+3. `old-cbx-3` **omits aria-invalid and data-invalid when the control is valid** (browser)
+4. `old-cbx-4` **sets data-matches-spartan-invalid when spartanInvalid is true** (browser)
+5. `old-cbx-5` **sets data-touched and data-dirty when the control is touched/dirty** (browser)
+6. `old-cbx-6` **links the input to the listbox via aria-controls while expanded** (browser)
+7. `old-cbx-7` **omits aria-controls while collapsed** (browser)
+8. `old-cbx-8` **exposes the active option via aria-activedescendant while expanded** (browser)
+9. `old-cbx-9` **updates aria-activedescendant as the highlight moves** (browser)
+10. `old-cbx-10` **omits aria-activedescendant while collapsed** (browser)
+11. `old-cbx-11` **selects the active item on Enter** (browser)
+12. `old-cbx-12` **removes the last selected chip on Backspace when the search is empty** (browser)
+13. `old-cbx-13` **clears the selection and prevents default on Escape when collapsed** (browser)
+14. `old-cbx-14` **leaves Escape to outer handlers when there is nothing to clear** (browser)
+
+### libs/brain/combobox/src/lib/brn-combobox-input.spec.ts
+
+1. `old-cbx-15` **displays the label of a string value** (browser)
+2. `old-cbx-16` **displays the label of a numeric value (including 0)** (browser)
+3. `old-cbx-17` **displays the label of a boolean false value** (browser)
+4. `old-cbx-18` **does not display a label for null value** (browser)
+5. `old-cbx-19` **does not display a label for undefined value** (browser)
+6. `old-cbx-20` **sets only data-invalid while the error state matcher does not report the error** (browser)
+7. `old-cbx-21` **sets aria-invalid once the error state matcher reports the error** (browser)
+8. `old-cbx-22` **omits aria-invalid and data-invalid when the control is valid** (browser)
+9. `old-cbx-23` **sets data-matches-spartan-invalid when spartanInvalid is true** (browser)
+10. `old-cbx-24` **omits data-matches-spartan-invalid when spartanInvalid is false** (browser)
+11. `old-cbx-25` **sets data-touched when the control is touched** (browser)
+12. `old-cbx-26` **omits data-touched when the control is not touched** (browser)
+13. `old-cbx-27` **sets data-dirty when the control is dirty** (browser)
+14. `old-cbx-28` **omits data-dirty when the control is not dirty** (browser)
+15. `old-cbx-29` **omits all form-state attributes when controlState is null** (browser)
+16. `old-cbx-30` **does not set aria-invalid or data-invalid even when the control is invalid** (browser)
+17. `old-cbx-31` **does not set data-matches-spartan-invalid even when spartanInvalid is true** (browser)
+18. `old-cbx-32` **does not set data-touched even when the control is touched** (browser)
+19. `old-cbx-33` **does not set data-dirty even when the control is dirty** (browser)
+20. `old-cbx-34` **does not re-open the popover on the Enter that selects and closes an item** (browser)
+21. `old-cbx-35` **opens a collapsed combobox on Enter** (browser)
+22. `old-cbx-36` **closes without selecting on Tab** (browser)
+23. `old-cbx-37` **closes without selecting and prevents default on Tab in popup mode** (browser)
+24. `old-cbx-38` **clears the value and prevents default on Escape when collapsed** (browser)
+25. `old-cbx-39` **leaves Escape to outer handlers when there is nothing to clear** (browser)
+
+### libs/brain/combobox/src/lib/brn-combobox-popover-trigger.spec.ts
+
+1. `old-cbx-40` **toggles the overlay on click when closeOnTriggerClick is true (button trigger)** (browser)
+2. `old-cbx-41` **only opens the overlay on click when closeOnTriggerClick is false (input trigger)** (browser)
+3. `old-cbx-42` **does nothing on click when the combobox is disabled** (browser)
+4. `old-cbx-43` **keeps the behavior in sync with the closeOnTriggerClick input** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/combobox/src/lib/__tests__/combobox-form.spec.ts
+
+1. `old-cbx-44` **renders description/error ids on the input** (browser)
+2. `old-cbx-45` **sets aria-invalid on the input when form is invalid and touched** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/combobox/src/lib/__tests__/hlm-combobox-aria-invalid.spec.ts
+
+1. `old-cbx-46` **is not announced while the error state matcher does not report the error** (browser)
+2. `old-cbx-47` **is announced once the error state matcher reports the error** (browser)
+3. `old-cbx-48` **can be set by the consumer** (browser)
+4. `old-cbx-49` **keeps an explicit false from the consumer over the error state matcher** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/combobox/src/lib/__tests__/hlm-combobox-disabled.spec.ts
+
+1. `old-cbx-50` **does not commit a disabled active option on Enter** (browser)
+2. `old-cbx-51` **does not toggle a disabled active option on Enter when multiple** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/combobox/src/lib/__tests__/hlm-combobox-multiple-accessibility.spec.ts
+
+1. `old-cbx-52` **links the chip input to the listbox and exposes the active option** (browser)
+2. `old-cbx-53` **updates aria-activedescendant as the highlight moves** (browser)
+
+### apps/ui-e2e/src/combobox/combobox.manual.spec.ts
+
+1. `old-cbx-54` **should open the framework dropdown, and the list should be scrollable** (browser)
+2. `old-cbx-55` **clicking outside should close the content** (browser)
+   In `combobox--default › default`, line 20.
+3. `old-cbx-56` **clicking outside should close the content** (browser)
+   In `combobox--popup`, line 35.
+
+### apps/ui-e2e/src/combobox/combobox.spec.ts
+
+1. `old-cbx-57` **click on combobox should open, click on Angular option should closed** (browser)
+2. `old-cbx-58` **should open the framework dropdown, type "Vue", and ensure "Angular" is hidden** (browser)
+3. `old-cbx-59` **clicking the input while open keeps it open (closeOnTriggerClick is false)** (browser)
+4. `old-cbx-60` **should pass accessibility checks when opened** (browser)
+5. `old-cbx-61` **clicking the button trigger again should close the content (closeOnTriggerClick is true)** (browser)

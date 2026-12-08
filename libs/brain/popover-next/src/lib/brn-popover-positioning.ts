@@ -135,9 +135,11 @@ export class BrnPopoverPositioning {
 			});
 		};
 		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update));
+		const stopDirection = this._zone.runOutsideAngular(() => brnOnDirectionChange(content.ownerDocument, update));
 		return () => {
 			active = false;
 			stop();
+			stopDirection();
 		};
 	}
 
@@ -148,6 +150,14 @@ export class BrnPopoverPositioning {
 			this._placement.set(placement);
 		});
 	}
+}
+
+function brnOnDirectionChange(document: Document, changed: () => void): () => void {
+	const observer = new MutationObserver(changed);
+	observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'], subtree: true });
+	return () => {
+		observer.disconnect();
+	};
 }
 
 function replayEnterAnimation(content: HTMLElement): void {

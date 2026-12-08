@@ -6,7 +6,7 @@ const vocabularies = require('./shared-vocabulary.json');
 
 const root = path.resolve(__dirname, '../..');
 
-const TIMER_RUNNERS = ['/libs/brain/popover-next/src/lib/brn-popover-runner\\.ts$'];
+const TIMER_RUNNERS = ['/libs/brain/popover-next/src/lib/brn-popover-time-executor\\.ts$'];
 const ENGINE_FILES = ['/libs/brain/popover-next/src/'];
 
 const everywhere = {

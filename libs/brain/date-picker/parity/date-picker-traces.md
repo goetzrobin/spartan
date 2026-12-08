@@ -8,6 +8,7 @@ Sources, each test listed once:
 - Base UI, commit c89b313, has no date picker and no calendar.
 - Our own traces: ids `ng-dp-<n>`, in the last part. They list what our date picker and calendar do beyond the ng-primitives tests.
 - Not inventoried: `react-day-picker`, which shadcn uses. It is not checked out here.
+- 1.x tests of the date picker and calendar, commit 1018df53. Ids `old-dp-<n>` and `old-cal-<n>`, in the last part.
 
 Ours has one selection model per mode: `brnCalendar` (one date, a `date` model), `brnCalendarRange` (`startDate` and `endDate` models) and `brnCalendarMulti`. There is no controlled mode, no `defaultDate` and no `preserveTime`.
 
@@ -353,3 +354,176 @@ Spec files: brain specs are in `libs/brain/calendar/src/lib`, helm specs in `lib
     hlm-calendar-focus.spec.ts: "keeps focus on the input that opened the popover". hlm-calendar-focus.spec.ts: "still updates the focused date when a month or year is picked".
 32. `ng-dp-32` **Enter selects the focused day** (browser; covered)
     calendar.manual.spec.ts: "should select the date when the enter key is pressed".
+
+## 1.x
+
+Every 1.x test of the date picker and calendar, once, under its spec file, with its title word for word. The date picker and calendar are still on their 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+<!-- prettier-ignore -->
+### libs/helm/date-picker/src/lib/__tests__/hlm-date-picker-align.spec.ts
+
+1. `old-dp-1` **aligns the popup with the start of the trigger** (browser)
+2. `old-dp-2` **aligns the popup with the end of the trigger** (browser)
+3. `old-dp-3` **centers the popup on the trigger by default** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/date-picker/src/lib/__tests__/hlm-date-picker-form.spec.ts
+
+1. `old-dp-4` **propagates description/error ids to the date picker** (browser)
+2. `old-dp-5` **does not mark the calendar month/year selects as invalid when the date picker is invalid** (browser)
+3. `old-dp-6` **marks the field host as invalid when the trigger is opened then closed** (browser)
+
+<!-- prettier-ignore -->
+### libs/helm/date-picker/src/lib/__tests__/hlm-date-picker-input-a11y.spec.ts
+
+1. `old-dp-7` **forwards ARIA attributes to the inner input instead of the host** (browser)
+2. `old-dp-8` **announces invalid only once the error state matcher reports it** (browser)
+3. `old-dp-9` **lets the consumer override aria-invalid** (browser)
+4. `old-dp-10` **merges the consumer description with the field description** (browser)
+5. `old-dp-11` **keeps a consumer aria-invalid="false" over the error state matcher** (browser)
+6. `old-dp-12` **is announced as invalid when forced invalid** (browser)
+
+### apps/ui-e2e/src/date-picker/date-picker.manual.spec.ts
+
+1. `old-dp-13` **opens the calendar and selects a date** (browser)
+   In `date picker › single - trigger`, line 46.
+2. `old-dp-14` **keeps the focused month when navigating to a shorter month via the dropdown** (browser)
+3. `old-dp-15` **shows the picked month and focuses the min date instead of staying on the old month** (browser)
+4. `old-dp-16` **keeps the caret position while editing in the middle** (browser)
+   In `date picker › single - input`, line 113.
+5. `old-dp-17` **commits a typed date on blur and shows the display format** (browser)
+6. `old-dp-18` **commits on Enter and keeps focus, then blur shows the display format** (browser)
+7. `old-dp-19` **keeps the value when blurring after Enter (regression)** (browser)
+   In `date picker › single - input`, line 140.
+8. `old-dp-20` **clears the value with the clear button** (browser)
+9. `old-dp-21` **keeps invalid text but leaves the model empty** (browser)
+   In `date picker › single - input`, line 157.
+10. `old-dp-22` **opens the calendar and selects a date** (browser)
+    In `date picker › multi - trigger`, line 170.
+11. `old-dp-23` **keeps the caret position while editing in the middle** (browser)
+    In `date picker › multi - input`, line 183.
+12. `old-dp-24` **commits typed dates on blur and shows the display format** (browser)
+13. `old-dp-25` **keeps the value when blurring after Enter (regression)** (browser)
+    In `date picker › multi - input`, line 197.
+14. `old-dp-26` **keeps invalid text but leaves the model empty** (browser)
+    In `date picker › multi - input`, line 205.
+15. `old-dp-27` **opens the calendar and selects a range** (browser)
+16. `old-dp-28` **keeps the caret position while editing in the middle** (browser)
+    In `date picker › range - input`, line 234.
+17. `old-dp-29` **commits a typed range on blur and shows the display format** (browser)
+18. `old-dp-30` **keeps the value when blurring after Enter (regression)** (browser)
+    In `date picker › range - input`, line 248.
+19. `old-dp-31` **keeps invalid text but leaves the model empty** (browser)
+    In `date picker › range - input`, line 256.
+20. `old-dp-32` **keeps the caret position while editing in the middle** (browser)
+    In `date picker › month-year - input`, line 269.
+21. `old-dp-33` **commits a typed month/year on blur and shows the display format** (browser)
+22. `old-dp-34` **keeps the value when blurring after Enter (regression)** (browser)
+    In `date picker › month-year - input`, line 283.
+23. `old-dp-35` **keeps invalid text but leaves the model empty** (browser)
+    In `date picker › month-year - input`, line 291.
+
+### apps/ui-e2e/src/date-picker/date-picker.spec.ts
+
+1. `old-dp-36` **passes accessibility checks** (browser)
+2. `old-dp-37` **renders the input** (browser)
+   In `date picker › single - input`, line 29.
+3. `old-dp-38` **renders the input** (browser)
+   In `date picker › multi - input`, line 40.
+4. `old-dp-39` **renders the input** (browser)
+   In `date picker › range - input`, line 51.
+5. `old-dp-40` **opens the month-year calendar** (browser)
+6. `old-dp-41` **renders the input** (browser)
+   In `date picker › month-year - input`, line 73.
+
+### libs/brain/calendar/src/lib/brn-calendar-cell-button.spec.ts
+
+1. `old-cal-1` **skips disabled weekends on ArrowRight** (browser)
+2. `old-cal-2` **moves actual keyboard focus across a month boundary** (browser)
+3. `old-cal-3` **preserves keyboard focus in the navigated month when availability changes** (browser)
+4. `old-cal-4` **keeps the tab stop on an enabled day when the initial day is disabled** (browser)
+5. `old-cal-5` **falls back when the max date blocks forward focus** (browser)
+6. `old-cal-6` **skips a disabled ArrowDown target** (browser)
+7. `old-cal-7` **finds the first enabled day on Home** (browser)
+8. `old-cal-8` **keeps %s inside the focused month when availability changes** (browser)
+   A family (`each`): one line for every case.
+9. `old-cal-9` **moves Home to the first enabled day when min falls inside the month** (browser)
+10. `old-cal-10` **moves End to the last enabled day when max falls inside the month** (browser)
+11. `old-cal-11` **skips a disabled same-numbered day on PageUp** (browser)
+12. `old-cal-12` **uses the previous enabled date for ArrowRight in RTL** (browser)
+
+### libs/brain/calendar/src/lib/brn-calendar-nav-button.spec.ts
+
+1. `old-cal-13` **keeps next enabled when dateDisabled rejects only the same day number in the target month** (browser)
+2. `old-cal-14` **keeps previous enabled when dateDisabled rejects only the same day number in the target month** (browser)
+3. `old-cal-15` **focuses the same day number when that day is enabled in the target month** (browser)
+4. `old-cal-16` **disables next when max is the last day of the focused month** (browser)
+5. `old-cal-17` **disables previous when min is the first day of the focused month** (browser)
+6. `old-cal-18` **focuses the constrained day when max cuts the target month and that day is enabled** (browser)
+7. `old-cal-19` **disables next when dateDisabled rejects every day in the target month** (browser)
+
+### libs/brain/calendar/src/lib/i18n/calendar-i18n.spec.ts
+
+1. `old-cal-20` **should set years to 100 years in the past and 10 years in the future relative to the current date** (browser)
+
+### libs/brain/calendar/src/lib/mode/brn-calendar-range-months.spec.ts
+
+1. `old-cal-21` **renders the given number of consecutive months** (browser)
+2. `old-cal-22` **marks days outside of the month they are rendered in** (browser)
+3. `old-cal-23` **only makes the focused day focusable within its own month** (browser)
+4. `old-cal-24` **labels each grid by the header of its month** (browser)
+5. `old-cal-25` **does not shift the displayed months when focus moves within them** (browser)
+6. `old-cal-26` **shifts the displayed months when focus leaves them** (browser)
+7. `old-cal-27` **navigates one month at a time with the previous and next buttons** (browser)
+8. `old-cal-28` **shows a month at a given offset** (browser)
+9. `old-cal-29` **keeps the selected month at the position of its select** (browser)
+10. `old-cal-30` **does not move the displayed months when the selected month is rejected** (browser)
+11. `old-cal-31` **does not move the displayed months when the selected year is rejected** (browser)
+
+### libs/brain/calendar/src/lib/month-year-calendar/brn-month-year-calendar-nav-button.spec.ts
+
+1. `old-cal-32` **should use the default English labels in the year view** (browser)
+2. `old-cal-33` **should use the default English labels in the month view** (browser)
+3. `old-cal-34` **should keep the default labels when only other i18n keys are provided** (browser)
+4. `old-cal-35` **should use the translated labels in the year view** (browser)
+5. `old-cal-36` **should use the translated labels in the month view** (browser)
+6. `old-cal-37` **should translate a single label key and keep the defaults for the others** (browser)
+7. `old-cal-38` **should update the labels when the view changes** (browser)
+8. `old-cal-39` **should update the labels when the language changes at runtime** (browser)
+
+### libs/brain/calendar/src/lib/utils/find-enabled-date.spec.ts
+
+1. `old-cal-40` **skips closed weekends in both directions** (browser)
+2. `old-cal-41` **searches inward to the first enabled day when a boundary is inside the month** (browser)
+3. `old-cal-42` **stops at a boundary when the search moves away from the allowed range** (browser)
+4. `old-cal-43` **does not start keyboard focus on a disabled date** (browser)
+5. `old-cal-44` **moves back when min/max leave no available forward date** (browser)
+6. `old-cal-45` **searches past a full year of disabled dates inside the allowed range** (browser)
+7. `old-cal-46` **returns no result at the end of a bounded disabled range** (browser)
+8. `old-cal-47` **stops searching if every date is disabled** (browser)
+
+### libs/helm/calendar/src/lib/hlm-calendar-focus.spec.ts
+
+1. `old-cal-48` **keeps focus on the input that opened the popover** (browser)
+2. `old-cal-49` **still updates the focused date when a month or year is picked** (browser)
+
+### libs/helm/calendar/src/lib/hlm-calendar-range-months.spec.ts
+
+1. `old-cal-50` **does not move the focused date when the selects are synced on render** (browser)
+
+### apps/ui-e2e/src/calendar/calendar.manual.spec.ts
+
+1. `old-cal-51` **should select the date** (browser)
+2. `old-cal-52` **should select a date when clicked** (browser)
+3. `old-cal-53` **should select the date when the enter key is pressed** (browser)
+4. `old-cal-54` **should allow keyboard navigation on arrow right** (browser)
+5. `old-cal-55` **should allow keyboard navigation on arrow left** (browser)
+6. `old-cal-56` **should allow keyboard navigation on arrow up** (browser)
+7. `old-cal-57` **should allow keyboard navigation on arrow down** (browser)
+8. `old-cal-58` **should allow keyboard navigation on home and end** (browser)
+
+### apps/ui-e2e/src/calendar/calendar.spec.ts
+
+1. `old-cal-59` **should select focus the selected date** (browser)
+2. `old-cal-60` **should navigate to the previous month** (browser)
+3. `old-cal-61` **should navigate to the next month** (browser)

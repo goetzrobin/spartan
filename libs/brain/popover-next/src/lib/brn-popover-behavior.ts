@@ -1,13 +1,13 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
 import { type BrnPopoverDecision, brnPopoverDecision } from './model/brn-popover-decision';
-import type { BrnPopoverOwnerChange } from './model/brn-popover-derived';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
+	BrnPopoverOwnerChange,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
 	BrnTriggerPress,
@@ -33,6 +33,8 @@ export interface BrnPopoverBehavior {
 	role(): 'dialog' | 'alertdialog';
 	ownerChanged(change: BrnPopoverOwnerChange): void;
 }
+
+export type { BrnPopoverOwnerChange } from './model/brn-popover-model';
 
 export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	private _source: Partial<BrnPopoverBehavior> = {};

@@ -50,10 +50,32 @@ Never call a Playwright failure flaky, or re-run it, before reading its recordin
 sheets: what was on screen, where the pointer was, and in which frame it went wrong. Report that, even
 when a re-run passes.
 
-## Overlay components: explicit state only
+## Every primitive is rewritten on the explicit-state architecture
 
-Applies to every `libs/brain/*-next` entry point. `pnpm ratchet --only explicitState --report` checks
-it; `.agents/skills/overlay-component/SKILL.md` is the order of work.
+The goal of the 2.x work: every primitive we maintain, overlay or not, uses the explicit, Elm-style
+architecture that `libs/brain/popover-next` established. A model of tagged-union states, events, a
+pure `update` function, values derived from the model, and thin directives that only turn DOM events
+into events for the model and bind the model to the host.
+
+- A primitive that is not on this architecture yet gets a NEW `<name>-next` library beside its 1.x
+  one, in brain and in helm, the way `popover-next` sits beside `popover`. This holds for every
+  primitive: checkbox, tabs, slider, resizable, separator, all of them. None is too small.
+- Never close a parity trace, add a feature or fix a behaviour by patching 1.x code in place. Do not
+  ask whether a primitive should be rewritten or patched: it is rewritten. The 1.x library stays
+  untouched until the owner removes it.
+- Inventory before you write. The rewrite is scored in `PARITY.md` against the upstream tests (Base
+  UI first, then ng-primitives, then the third-party library shadcn builds on, such as
+  react-resizable-panels for resizable) and against every 1.x test of the primitive.
+- A 1.x test is done only when a test of the rewrite covers it, or when it is an intentional breaking
+  change with a row in the 1.x migration. Where the libraries disagree, Base UI wins and the
+  difference is recorded.
+- A trace closes only with a real test, or as a recorded, justified difference. Never reclassify a
+  trace to move a number.
+
+## Explicit state only
+
+Applies to every `libs/brain/*-next` entry point, overlay or not. `pnpm ratchet --only explicitState
+--report` checks it; `.agents/skills/overlay-component/SKILL.md` is the order of work.
 
 - Model first. Each `-next` component owns `src/lib/model/` with its state type, its event type and a
   pure `update(state, event, context) -> { state, commands }` before any directive is written.

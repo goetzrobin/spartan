@@ -12,9 +12,11 @@ import {
 	output,
 	signal,
 } from '@angular/core';
+import type { BrnActivationDirection } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
+	type BrnPopoverOwnerChange,
 	type BrnTriggerId,
 	brnMilliseconds,
 	injectBrnPopover,
@@ -36,7 +38,7 @@ import {
 
 export type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
 
-export type BrnNavigationMenuDirection = 'left' | 'right' | 'up' | 'down';
+export type BrnNavigationMenuDirection = BrnActivationDirection;
 
 export interface BrnNavigationMenuStop {
 	readonly element: HTMLElement;
@@ -157,7 +159,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		this.popover.behavior.use({
 			initialFocus: () => (input) => input !== null,
 			ownerChanged: (change) => {
-				this.send({ type: 'shown-changed', from: this._itemOf(change.from), to: this._itemOf(change.to) });
+				this.send({ type: 'shown-changed', to: this._shownBy(change) });
 			},
 		});
 		this.popover.openChange.subscribe(() => {
@@ -273,6 +275,20 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			.registry.stops()
 			.filter(keep)
 			.sort((a, b) => (follows(a.element, b.element) ? -1 : 1));
+	}
+
+	private _shownBy(change: BrnPopoverOwnerChange): BrnNavigationMenuItemRef | null {
+		switch (change.kind) {
+			case 'moved':
+			case 'renamed': {
+				return this._itemOf(change.to);
+			}
+			case 'unowned-open':
+			case 'closing':
+			case 'closed': {
+				return null;
+			}
+		}
 	}
 
 	private _itemOf(trigger: BrnTriggerId | null): BrnNavigationMenuItemRef | null {

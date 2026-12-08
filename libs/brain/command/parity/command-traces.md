@@ -5,6 +5,7 @@ Neither upstream library has a command menu:
 - Base UI, commit c89b313, has no command component. Its combobox and autocomplete are other primitives.
 - ng-primitives, commit 9c4c57d, has no command component. Its `listbox` and `combobox` are other primitives with their own selection model; they are not inventoried here.
 - Not inventoried: `cmdk`, which shadcn uses. It is not checked out here.
+- 1.x tests of the command, commit 1018df53. Ids `old-cmd-<n>`, in the last part.
 
 So this file lists our own behaviour (`libs/brain/command`, `libs/helm/command`), ids `cmd-<n>`, from what the code does today. `brnCommand` holds a search signal and a CDK `ActiveDescendantKeyManager`; `brnCommandInput` is a combobox that filters the items and moves the active item; `brnCommandItem` is an option button.
 
@@ -62,3 +63,31 @@ Spec files: `hlm-command-dialog.spec.ts` in `libs/helm/command/src/lib`, and the
 
 16. `cmd-16` **the command dialog emits `closed` once the dialog has closed, after its exit animation** (browser; covered)
     hlm-command-dialog.spec.ts: "emits closed once the dialog has closed". hlm-command-dialog.spec.ts: "emits closed only after the exit animation has finished".
+
+## 1.x
+
+Every 1.x test of the command, once, under its spec file, with its title word for word. The command is still on its 1.x code and its rewrite has not started, so every trace here is open: it is done when a test of the rewrite carries its id, or when its note says `breaking <migration>:<row>` and that row is in the 1.x migration.
+
+### libs/helm/command/src/lib/hlm-command-dialog.spec.ts
+
+1. `old-cmd-1` **emits closed once the dialog has closed** (browser)
+2. `old-cmd-2` **emits closed only after the exit animation has finished** (browser)
+
+### apps/ui-e2e/src/command/command--default.spec.ts
+
+1. `old-cmd-3` **first option should be selected by default.** (browser)
+   The title runs over several lines: "first option should be selected by default.", "Typing bil, should show and select only billing", "Typing BIL, should show and select only billing", "Typing ca should show calendar and calculator and select calendar because it comes first", "Typing CA should show calendar and calculator and select calendar because it comes first", "Click on billing should select billing".
+2. `old-cmd-4` **first option should be selected by default.** (browser)
+   The title runs over several lines: "first option should be selected by default.", "Typing bil, should show and select only billing", "Typing BIL, should show and select only billing", "Typing ca should show calendar and calculator and select calendar because it comes first", "Typing CA should show calendar and calculator and select calendar because it comes first", "Arrow down on billing should select billing", "Arrow up to calculator should select calculator", "Arrow up should skip disabled search emoji and select calendar".
+3. `old-cmd-5` **Input, list, and items should be accessible and have no WCAG A/AA violations.** (browser)
+
+### apps/ui-e2e/src/command/command--dynamic.manual.spec.ts
+
+1. `old-cmd-6` **should show items based on input value without error.** (browser)
+
+### apps/ui-e2e/src/command/command--dynamic.spec.ts
+
+1. `old-cmd-7` **should show items based on input value without error.** (browser)
+   In `command › dynamic with reactive form`, line 9.
+2. `old-cmd-8` **should show items based on input value without error.** (browser)
+   In `command › dynamic with direct value binding`, line 29.

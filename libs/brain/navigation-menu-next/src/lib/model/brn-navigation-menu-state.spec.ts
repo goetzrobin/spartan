@@ -18,11 +18,13 @@ const rendered: State = { ...start, panels: { ...start.panels, entering: { kind:
 const openA: State = {
 	...rendered,
 	size: { kind: 'measured', width: 200, height: 100 },
+	shown: 'a',
 	panels: { changes: 1, entering: { kind: 'settled' }, leaving: [] },
 	instant: { kind: 'animated', step: 0 },
 };
 const leavingA: State = {
 	...openA,
+	shown: 'b',
 	panels: { changes: 2, entering: { kind: 'starting', panel: 'b', change: 2 }, leaving: [{ panel: 'a', change: 2 }] },
 	focus: { kind: 'inside', panel: 'a' },
 };
@@ -82,10 +84,11 @@ const table: readonly [string, State, Event, Step][] = [
 	[
 		'shown-changed from nothing opens the instant model and starts the panel',
 		rendered,
-		{ type: 'shown-changed', from: null, to: 'a' },
+		{ type: 'shown-changed', to: 'a' },
 		{
 			state: {
 				...rendered,
+				shown: 'a',
 				panels: { changes: 1, entering: { kind: 'starting', panel: 'a', change: 1 }, leaving: [] },
 				instant: { kind: 'animated', step: 0 },
 			},
@@ -95,10 +98,11 @@ const table: readonly [string, State, Event, Step][] = [
 	[
 		'shown-changed between panels leaves the instant model alone',
 		openA,
-		{ type: 'shown-changed', from: 'a', to: 'b' },
+		{ type: 'shown-changed', to: 'b' },
 		{
 			state: {
 				...openA,
+				shown: 'b',
 				panels: {
 					changes: 2,
 					entering: { kind: 'starting', panel: 'b', change: 2 },
@@ -114,15 +118,22 @@ const table: readonly [string, State, Event, Step][] = [
 	[
 		'shown-changed to nothing closes the instant model and keeps the panel leaving',
 		openA,
-		{ type: 'shown-changed', from: 'a', to: null },
+		{ type: 'shown-changed', to: null },
 		{
 			state: {
 				...openA,
+				shown: null,
 				panels: { changes: 2, entering: { kind: 'settled' }, leaving: [{ panel: 'a', change: 2 }] },
 				instant: { kind: 'closed', step: 0 },
 			},
 			commands: [{ type: 'unlisten-resize' }, { type: 'await-leave', panel: 'a', change: 2 }],
 		},
+	],
+	[
+		'shown-changed to the panel already shown, as closed after closing, changes nothing',
+		{ ...openA, shown: null, instant: { kind: 'closed', step: 0 } },
+		{ type: 'shown-changed', to: null },
+		{ state: { ...openA, shown: null, instant: { kind: 'closed', step: 0 } }, commands: [] },
 	],
 	[
 		'first-frame-painted goes to the panels model',
@@ -185,6 +196,7 @@ describe('nextBrnNavigationMenu', () => {
 		expect(startBrnNavigationMenu<Panel>()).toEqual({
 			state: {
 				value: { kind: 'reported', value: null },
+				shown: null,
 				size: { kind: 'unmeasured' },
 				panels: { changes: 0, entering: { kind: 'unrendered' }, leaving: [] },
 				focus: { kind: 'outside' },

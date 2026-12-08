@@ -175,7 +175,7 @@ describe('BrnPopover model, a removed owner closes when the context says so', ()
 		expect(step.request === null ? null : step.refused).toEqual({
 			kind: 'step',
 			state: { ...opened, owner: { kind: 'program', trigger: null, fallback: null, removed: T1 } },
-			commands: [],
+			commands: [{ type: 'owner-changed', change: { kind: 'unowned-open' } }],
 		});
 	});
 

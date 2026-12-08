@@ -121,21 +121,21 @@
 	},
 	{
 		"primitive": "Sonner",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "sonner",
 		"thirdParty": "sonner",
 		"notes": "The sonner library is not inventoried."
 	},
 	{
 		"primitive": "Input OTP",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "input-otp",
 		"thirdParty": "input-otp",
 		"notes": "The input-otp library is not inventoried."
 	},
 	{
 		"primitive": "Resizable",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "resizable",
 		"thirdParty": "react-resizable-panels",
 		"notApplicable": ["Base UI", "ng-primitives"],
@@ -143,7 +143,7 @@
 	},
 	{
 		"primitive": "Carousel",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "carousel",
 		"thirdParty": "embla-carousel",
 		"notApplicable": ["Base UI", "ng-primitives"],
@@ -151,76 +151,76 @@
 	},
 	{
 		"primitive": "Checkbox",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "checkbox",
 		"notes": "Base UI checkbox group is scored here; spartan has none."
 	},
 	{
 		"primitive": "Switch",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "switch"
 	},
 	{
 		"primitive": "Radio group",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "radio-group",
 		"notes": "Base UI radio is scored here."
 	},
 	{
 		"primitive": "Slider",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "slider"
 	},
 	{
 		"primitive": "Toggle",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "toggle"
 	},
 	{
 		"primitive": "Toggle group",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "toggle-group"
 	},
 	{
 		"primitive": "Tabs",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "tabs"
 	},
 	{
 		"primitive": "Accordion",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "accordion"
 	},
 	{
 		"primitive": "Collapsible",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "collapsible"
 	},
 	{
 		"primitive": "Progress",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "progress",
 		"notes": "Base UI and ng-primitives meter are scored here; spartan has none."
 	},
 	{
 		"primitive": "Field",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "field",
 		"notes": "Base UI fieldset and form are scored here."
 	},
 	{
 		"primitive": "Input",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "input"
 	},
 	{
 		"primitive": "Avatar",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "avatar"
 	},
 	{
 		"primitive": "Separator",
-		"state": "existing tests only",
+		"state": "not started",
 		"inventory": "separator"
 	}
 ]

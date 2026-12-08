@@ -15,7 +15,7 @@ import {
 	output,
 	signal,
 } from '@angular/core';
-import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
+import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
 import { BrnPopoverHandle } from './brn-popover-handle';
@@ -39,7 +39,6 @@ import {
 	brnClosesOnScroll,
 	brnPopoverActiveTrigger,
 	brnPopoverMounted,
-	brnPopoverOwnerChange,
 	brnPopoverReason,
 } from './model/brn-popover-derived';
 import {
@@ -128,14 +127,14 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		scrollBehavior: this.scrollBehavior,
 	});
 
-	private readonly _animationHost: BrnAnimationHost = {
+	private readonly _animations = new BrnPopoverAnimations({
 		injector: this._injector,
 		zone: this._zone,
 		content: () => this.parts.content(),
 		send: (event) => {
 			this.send(event);
 		},
-	};
+	});
 
 	private readonly _positioning = new BrnPopoverPositioning(
 		this._injector,
@@ -180,6 +179,10 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		},
 		announce: (announcement) => {
 			this.behavior.announced(announcement);
+		},
+		ownerChanged: (change) => {
+			this.behavior.ownerChanged(change);
+			this.parts.viewport()?.ownerChanged(change);
 		},
 	});
 
@@ -244,8 +247,6 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			take: (state, commands) => {
 				this._state.set(state);
 				this._reporter.report(this.element, event, before, state, decision);
-				const change = brnPopoverOwnerChange(before, state);
-				if (change !== null) this.behavior.ownerChanged(change);
 				this._runner.run(commands);
 			},
 			keep: () => {
@@ -255,7 +256,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 				this.openChange.emit(open);
 			},
 			settle: (state) => {
-				brnWatchAnimations(this._animationHost, before, state);
+				this._animations.watch(before, state);
 			},
 		});
 		return decision;

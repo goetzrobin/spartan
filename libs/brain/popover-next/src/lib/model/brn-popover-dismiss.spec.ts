@@ -59,7 +59,7 @@ describe('dismiss', () => {
 	it('closes a pinned popover as dismissed without moving focus', () => {
 		const { state, steps } = run(plain, [press, { type: 'dismiss', reason: 'disabled' }]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'disabled', cause: 'dismissed' });
-		expect(steps[1]?.commands.map((command) => command.type)).toEqual(['leave-tree']);
+		expect(steps[1]?.commands.map((command) => command.type)).toEqual(['leave-tree', 'owner-changed']);
 	});
 
 	it('closes a pinned popover that traps focus too', () => {
@@ -150,6 +150,7 @@ describe('dismiss', () => {
 			'stop-positioning',
 			'unmount-view',
 			'emit-change-complete',
+			'owner-changed',
 		]);
 		expect(steps[3]?.request).toBeNull();
 		expect(state).toMatchObject({ kind: 'closed', lastReason: 'escape-key', pendingOpen: null });

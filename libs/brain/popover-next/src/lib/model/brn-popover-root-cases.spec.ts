@@ -64,6 +64,7 @@ describe('holding removal', () => {
 			'stop-positioning',
 			'unmount-view',
 			'emit-change-complete',
+			'owner-changed',
 		]);
 	});
 
@@ -81,6 +82,7 @@ describe('holding removal', () => {
 			'stop-positioning',
 			'unmount-view',
 			'emit-change-complete',
+			'owner-changed',
 		]);
 		expect(state).toMatchObject({ kind: 'closed', kept: false });
 		expect(completions(steps)).toEqual([{ type: 'emit-change-complete', open: false }]);
@@ -149,6 +151,7 @@ describe('content-removed', () => {
 			{ type: 'stop-positioning' },
 			{ type: 'unmount-view' },
 			{ type: 'emit-change-complete', open: false },
+			{ type: 'owner-changed', change: { kind: 'closed' } },
 		]);
 	});
 });
@@ -160,8 +163,15 @@ describe('reopening a kept-mounted popover', () => {
 		expect(steps[2]?.commands).toContainEqual({ type: 'hide-view' });
 		expect(state).toMatchObject({ kind: 'open', modality: { focus: 'trapped' } });
 		const types = steps[3]?.commands.map((command) => command.type) ?? [];
-		expect(types).toEqual(['show-view', 'start-positioning', 'enter-tree', 'make-outside-inert', 'focus']);
-		expect(steps[3]?.commands.at(-1)).toEqual({ type: 'focus', target: 'popup-initial', trigger: T1, input: 'mouse' });
+		expect(types).toEqual([
+			'show-view',
+			'start-positioning',
+			'enter-tree',
+			'make-outside-inert',
+			'focus',
+			'owner-changed',
+		]);
+		expect(steps[3]?.commands.at(-2)).toEqual({ type: 'focus', target: 'popup-initial', trigger: T1, input: 'mouse' });
 	});
 });
 

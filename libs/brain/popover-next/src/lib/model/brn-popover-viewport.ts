@@ -1,0 +1,115 @@
+import type { BrnActivationDirection, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type { BrnTriggerId } from './brn-popover-model';
+
+export interface BrnPopoverViewportPoint {
+	readonly x: BrnPx;
+	readonly y: BrnPx;
+}
+
+export type BrnPopoverViewportDirection =
+	`${Extract<BrnActivationDirection, 'left' | 'right'> | ''} ${Extract<BrnActivationDirection, 'up' | 'down'> | ''}`;
+
+export type BrnPopoverViewportActivation =
+	{ readonly kind: 'none' } | { readonly kind: 'activated'; readonly direction: BrnPopoverViewportDirection };
+
+export interface BrnPopoverViewportPrevious<Snapshot> {
+	readonly snapshot: Snapshot;
+	readonly width: BrnPx;
+	readonly height: BrnPx;
+}
+
+export type BrnPopoverViewportMorph<Snapshot> =
+	| { readonly kind: 'still' }
+	| {
+			readonly kind: 'morphing';
+			readonly run: number;
+			readonly previous: BrnPopoverViewportPrevious<Snapshot>;
+			readonly phase: BrnTransitionPhase;
+	  };
+
+export type BrnPopoverViewportPayloadWait =
+	{ readonly kind: 'settled' } | { readonly kind: 'pending'; readonly stale: unknown };
+
+export type BrnPopoverViewportShown =
+	| { readonly kind: 'never' }
+	| { readonly kind: 'hidden'; readonly trigger: BrnTriggerId }
+	| { readonly kind: 'showing'; readonly trigger: BrnTriggerId };
+
+export interface BrnPopoverViewportState<Snapshot> {
+	readonly shown: BrnPopoverViewportShown;
+	readonly contentKey: number;
+	readonly runs: number;
+	readonly activation: BrnPopoverViewportActivation;
+	readonly payload: BrnPopoverViewportPayloadWait;
+	readonly morph: BrnPopoverViewportMorph<Snapshot>;
+}
+
+export interface BrnPopoverViewportContext {
+	readonly activationTolerance: BrnPx;
+}
+
+export type BrnPopoverViewportPoints =
+	| { readonly kind: 'unmeasured' }
+	| { readonly kind: 'measured'; readonly from: BrnPopoverViewportPoint; readonly to: BrnPopoverViewportPoint };
+
+export type BrnPopoverViewportCaptured<Snapshot> =
+	| { readonly kind: 'none' }
+	| {
+			readonly kind: 'taken';
+			readonly previous: BrnPopoverViewportPrevious<Snapshot>;
+			readonly points: BrnPopoverViewportPoints;
+	  };
+
+export type BrnPopoverViewportEvent<Snapshot> =
+	| {
+			readonly type: 'trigger-shown';
+			readonly trigger: BrnTriggerId;
+			readonly payload: unknown;
+			readonly previousPayload: unknown;
+			readonly captured: BrnPopoverViewportCaptured<Snapshot>;
+	  }
+	| { readonly type: 'trigger-renamed'; readonly from: BrnTriggerId; readonly to: BrnTriggerId }
+	| { readonly type: 'owner-lost' }
+	| { readonly type: 'popup-closing' }
+	| { readonly type: 'popup-closed' }
+	| { readonly type: 'payload-observed'; readonly payload: unknown }
+	| { readonly type: 'frame-painted'; readonly run: number }
+	| { readonly type: 'animations-finished'; readonly run: number };
+
+export type BrnPopoverViewportCommand =
+	{ readonly type: 'await-frame'; readonly run: number } | { readonly type: 'await-animations'; readonly run: number };
+
+export interface BrnPopoverViewportStep<Snapshot> {
+	readonly state: BrnPopoverViewportState<Snapshot>;
+	readonly commands: readonly BrnPopoverViewportCommand[];
+}
+
+export function initialBrnPopoverViewportState<Snapshot>(): BrnPopoverViewportState<Snapshot> {
+	return {
+		shown: { kind: 'never' },
+		contentKey: 0,
+		runs: 0,
+		activation: { kind: 'none' },
+		payload: { kind: 'settled' },
+		morph: { kind: 'still' },
+	};
+}
+
+function towards<Positive extends string, Negative extends string>(
+	value: number,
+	tolerance: BrnPx,
+	positive: Positive,
+	negative: Negative,
+): Positive | Negative | '' {
+	if (value > tolerance) return positive;
+	if (value < -tolerance) return negative;
+	return '';
+}
+
+export function brnPopoverViewportActivationDirection(
+	from: BrnPopoverViewportPoint,
+	to: BrnPopoverViewportPoint,
+	tolerance: BrnPx,
+): BrnPopoverViewportDirection {
+	return `${towards(to.x - from.x, tolerance, 'right', 'left')} ${towards(to.y - from.y, tolerance, 'down', 'up')}`;
+}

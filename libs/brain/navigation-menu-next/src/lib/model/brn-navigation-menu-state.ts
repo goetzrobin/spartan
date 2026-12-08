@@ -36,6 +36,7 @@ import {
 
 export interface BrnNavigationMenuState<P> {
 	readonly value: BrnNavigationMenuValueState;
+	readonly shown: P | null;
 	readonly size: BrnNavigationMenuSizeState;
 	readonly panels: BrnNavigationMenuPanelsState<P>;
 	readonly focus: BrnNavigationMenuFocusState<P>;
@@ -47,7 +48,7 @@ export type BrnNavigationMenuEvent<P> =
 	| { readonly type: 'viewport-measured'; readonly width: number; readonly height: number }
 	| { readonly type: 'viewport-detached' }
 	| { readonly type: 'menu-rendered' }
-	| { readonly type: 'shown-changed'; readonly from: P | null; readonly to: P | null }
+	| { readonly type: 'shown-changed'; readonly to: P | null }
 	| { readonly type: 'first-frame-painted'; readonly change: number }
 	| { readonly type: 'leave-finished'; readonly change: number }
 	| { readonly type: 'focus-entered'; readonly panel: P }
@@ -79,6 +80,7 @@ export function startBrnNavigationMenu<P>(): BrnNavigationMenuStep<P> {
 	return {
 		state: {
 			value: initialBrnNavigationMenuValue(),
+			shown: null,
 			size: initialBrnNavigationMenuSize(),
 			panels: panels.state,
 			focus: initialBrnNavigationMenuFocus(),
@@ -114,9 +116,12 @@ function openingOf<P>(from: P | null, to: P | null): BrnNavigationMenuInstantEve
 	return null;
 }
 
-function shownChanged<P>(state: BrnNavigationMenuState<P>, from: P | null, to: P | null): BrnNavigationMenuStep<P> {
+function shownChanged<P>(state: BrnNavigationMenuState<P>, to: P | null): BrnNavigationMenuStep<P> {
+	const from = state.shown;
+	if (from === to) return { state, commands: [] };
 	const opening = openingOf(from, to);
-	const afterInstant = opening === null ? { state, commands: [] } : instant(state, opening);
+	const shown = { ...state, shown: to };
+	const afterInstant = opening === null ? { state: shown, commands: [] } : instant(shown, opening);
 	const afterPanels = panels(afterInstant.state, { type: 'shown-changed', from, to });
 	return { state: afterPanels.state, commands: [...afterInstant.commands, ...afterPanels.commands] };
 }
@@ -147,7 +152,7 @@ export function nextBrnNavigationMenu<P>(
 			return viewportDetached(state);
 		}
 		case 'shown-changed': {
-			return shownChanged(state, event.from, event.to);
+			return shownChanged(state, event.to);
 		}
 		case 'menu-rendered':
 		case 'first-frame-painted':

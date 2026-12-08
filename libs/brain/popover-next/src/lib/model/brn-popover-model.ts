@@ -204,7 +204,17 @@ export type BrnPopoverCommand =
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
 	| { type: 'announce-closed' }
-	| { type: 'announce-hidden' };
+	| { type: 'announce-hidden' }
+	| { type: 'owner-changed'; change: BrnPopoverOwnerChange };
+
+export type BrnInstantRule = 'press-popup' | 'hover-popup';
+
+export type BrnPopoverOwnerChange =
+	| { readonly kind: 'moved'; readonly from: BrnTriggerId | null; readonly to: BrnTriggerId }
+	| { readonly kind: 'renamed'; readonly from: BrnTriggerId; readonly to: BrnTriggerId }
+	| { readonly kind: 'unowned-open' }
+	| { readonly kind: 'closing' }
+	| { readonly kind: 'closed' };
 
 export interface BrnPopoverChange {
 	open: boolean;
