@@ -30,6 +30,7 @@ export {
 	provideBrnDialogConfig,
 	type BrnDialogConfig,
 	type BrnDialogRole,
+	type BrnDialogTriggerRemoved,
 } from './lib/brn-dialog-config';
 export {
 	BRN_DIALOG_BACKDROP_DEFAULTS,

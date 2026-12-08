@@ -14,7 +14,12 @@ import {
 	provideBrnPopoverFamily,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
-import { type BrnDialogRole, injectBrnDialogConfig } from './brn-dialog-config';
+import {
+	type BrnDialogRole,
+	type BrnDialogTriggerRemoved,
+	brnDialogOwnerRemoved,
+	injectBrnDialogConfig,
+} from './brn-dialog-config';
 import {
 	BRN_DIALOG_BACKDROP_DEFAULTS,
 	type BrnDialogBackdropOptions,
@@ -45,17 +50,7 @@ const family = provideBrnPopoverFamily('brnDialog');
 	hostDirectives: [
 		{
 			directive: BrnPopover,
-			inputs: [
-				'open',
-				'defaultOpen',
-				'triggerId',
-				'defaultTriggerId',
-				'modal',
-				'keepMounted',
-				'finalFocus',
-				'handle',
-				'triggerRemoved',
-			],
+			inputs: ['open', 'defaultOpen', 'triggerId', 'defaultTriggerId', 'modal', 'keepMounted', 'finalFocus', 'handle'],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 		BrnDialogNesting,
@@ -64,12 +59,14 @@ const family = provideBrnPopoverFamily('brnDialog');
 export class BrnDialog {
 	private readonly _popover = inject(BrnPopover);
 	private readonly _config = injectBrnDialogConfig();
+	private readonly _nesting = inject(BrnDialogNesting);
 	public readonly disablePointerDismissal = input<boolean, unknown>(this._config.disablePointerDismissal, {
 		transform: booleanAttribute,
 	});
 	public readonly closeOnEscape = input<boolean, unknown>(this._config.closeOnEscape, { transform: booleanAttribute });
 	public readonly initialFocus = input<BrnInitialFocus>(true);
 	public readonly dialogRole = input<BrnDialogRole>(this._config.role);
+	public readonly triggerRemoved = input<BrnDialogTriggerRemoved>(this._config.triggerRemoved);
 
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
@@ -77,11 +74,11 @@ export class BrnDialog {
 	constructor() {
 		this._popover.behavior.use({
 			closeOnEscape: () => this.closeOnEscape(),
-			closeOnOutsidePress: () => !this.disablePointerDismissal(),
+			closeOnOutsidePress: () => !this.disablePointerDismissal() && this._nesting.count() === 0,
 			closeOnFocusOut: () => !this.disablePointerDismissal(),
 			initialFocus: () => this.initialFocus(),
 			role: () => this.dialogRole(),
-			ownerRemoved: () => this._config.triggerRemoved,
+			ownerRemoved: () => brnDialogOwnerRemoved(this.triggerRemoved()),
 		});
 	}
 }
