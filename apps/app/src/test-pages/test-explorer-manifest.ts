@@ -17,6 +17,21 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
+			id: 'collapsible-next',
+			title: 'Collapsible Next',
+			source: 'apps/ui-stories/stories/collapsible-next.stories.ts',
+			group: 'next',
+			docs: '/components/collapsible',
+			parity: 'collapsible-next',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'animated', name: 'Animated', args: [] },
+				{ id: 'unmounted', name: 'Unmounted', args: [] },
+				{ id: 'hidden-until-found', name: 'Hidden Until Found', args: [] },
+				{ id: 'disabled', name: 'Disabled', args: [] },
+			],
+		},
+		{
 			id: 'context-menu-next',
 			title: 'Context Menu Next',
 			source: 'apps/ui-stories/stories/context-menu-next.stories.ts',

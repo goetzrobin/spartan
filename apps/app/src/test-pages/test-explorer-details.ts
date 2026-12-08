@@ -90,6 +90,44 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: null,
 		args: [{ key: 'plugins', value: '[Autoplay({ delay: 3000 })]' }],
 	},
+	'collapsible-next/animated': {
+		description: 'A height transition between 0 and the measured height, with the Base UI style hooks.',
+		notes: {
+			try: 'Press the toggle, and press it again while the panel is still moving.',
+			expect:
+				'The panel slides open and closed. A press in the middle of a move turns it around from where it is, without a jump.',
+		},
+		args: [],
+	},
+	'collapsible-next/default': {
+		description: 'The shadcn example: the panel stays in the DOM and is hidden while closed.',
+		notes: {
+			try: 'Press the toggle, then Tab to it and press Enter and Space.',
+			expect: 'The two extra repositories show and hide. The button says whether it is expanded.',
+		},
+		args: [],
+	},
+	'collapsible-next/disabled': {
+		description: 'A disabled collapsible ignores its trigger.',
+		notes: { try: 'Press the toggle.', expect: 'Nothing happens. The button is disabled.' },
+		args: [],
+	},
+	'collapsible-next/hidden-until-found': {
+		description: "The closed panel can be found with the browser's find-in-page, which opens it.",
+		notes: {
+			try: 'Use find-in-page (Ctrl or Cmd + F) and search for "marmalade", or add #found-match to the address.',
+			expect: 'The collapsible opens at once, without its transition, and the match is shown.',
+		},
+		args: [],
+	},
+	'collapsible-next/unmounted': {
+		description: 'The panel is removed from the DOM while it is closed.',
+		notes: {
+			try: 'Press the toggle twice and look at the DOM.',
+			expect: 'The panel element exists only while the collapsible is open.',
+		},
+		args: [],
+	},
 	'collapsible/default': { description: null, notes: null, args: [{ key: 'disabled', value: 'false' }] },
 	'context-menu-next/checkbox-and-radio': {
 		description: 'Checkbox items keep the menu open and toggle. Radio items pick one value of their group.',

@@ -492,6 +492,41 @@
 			"args": ["disabled"]
 		},
 		{
+			"id": "collapsible-next--animated",
+			"route": "/test/collapsible-next/animated",
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"story": "Animated",
+			"args": []
+		},
+		{
+			"id": "collapsible-next--default",
+			"route": "/test/collapsible-next/default",
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "collapsible-next--disabled",
+			"route": "/test/collapsible-next/disabled",
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "collapsible-next--hidden-until-found",
+			"route": "/test/collapsible-next/hidden-until-found",
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"story": "HiddenUntilFound",
+			"args": []
+		},
+		{
+			"id": "collapsible-next--unmounted",
+			"route": "/test/collapsible-next/unmounted",
+			"source": "apps/ui-stories/stories/collapsible-next.stories.ts",
+			"story": "Unmounted",
+			"args": []
+		},
+		{
 			"id": "combobox--default",
 			"route": "/test/combobox/default",
 			"source": "apps/ui-stories/stories/combobox.stories.ts",
