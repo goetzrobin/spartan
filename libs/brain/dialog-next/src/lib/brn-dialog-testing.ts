@@ -1,5 +1,16 @@
-import { ApplicationRef } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+	ApplicationRef,
+	type EnvironmentProviders,
+	type Provider,
+	provideZoneChangeDetection,
+	provideZonelessChangeDetection,
+} from '@angular/core';
+import { type ComponentFixture, ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
+
+export const brnDialogChangeDetectionModes: [string, (Provider | EnvironmentProviders)[]][] = [
+	['zone', [provideZoneChangeDetection(), { provide: ComponentFixtureAutoDetect, useValue: true }]],
+	['zoneless', [provideZonelessChangeDetection()]],
+];
 
 export function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);

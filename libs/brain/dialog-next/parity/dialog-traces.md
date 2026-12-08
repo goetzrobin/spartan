@@ -426,10 +426,10 @@ Called from DialogRoot.test.tsx with click triggers and the popup role `dialog`,
 11. `dlg-130` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (model; shared conformance-12)
 12. `dlg-131` **is called when the `close` action is called while open** (browser; covered)
     brn-dialog-conformance.spec.ts: "closes with reason imperative-action when api.close() is called while open". The change details name the trigger the dialog was opened from, as Base UI's `setOpen` fills in the active trigger for a close that carries none (`utils/popups/store.ts:461-466`, `store.test.ts:426`).
-13. `dlg-132` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
-    Needs `preventUnmountOnClose()` and the `unmount` action: the engine has the `hold` and `unmount` events, the dialog exposes neither.
-14. `dlg-133` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; missing feature)
-    Three variants. Needs `preventUnmountOnClose()` and the `unmount` action: the engine has the `hold` and `unmount` events, the dialog exposes neither.
+13. `dlg-132` **closes normally after a canceled close that asked to keep the popup mounted** (browser; covered)
+    brn-dialog-unmount.spec.ts: "closes normally after a canceled close that asked to keep the popup mounted". `preventUnmountOnClose()` on `openChangeDetails`, from the popover engine; a cancelled close does not carry it over to the next close.
+14. `dlg-133` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; covered)
+    brn-dialog-unmount.spec.ts: "keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name". Three variants. Also checks the content is marked `data-closed`, so it did close.
 15. `dlg-134` **has the dialog role on the popup** (browser; covered)
     brain: "opens as a modal dialog that is labelled and described by its parts".
 16. `dlg-135` **has the `aria-controls` attribute on the trigger** (browser; shared conformance-19)
@@ -443,8 +443,8 @@ Called from DialogRoot.test.tsx with click triggers and the popup role `dialog`,
     brn-dialog-conformance.spec.ts: "reports completion once on open and once on close when nothing animates".
 22. `dlg-141` **onOpenChangeComplete is called on close when there is no exit animation** (browser; covered)
     brn-dialog-conformance.spec.ts: "reports completion once on open and once on close when nothing animates". `BrnDialogService` depends on it: `closed$` emits from `openChangeComplete`.
-23. `dlg-142` **onOpenChangeComplete is not called on close when onOpenChange prevents unmounting after an await** (browser; missing feature)
-    Needs `preventUnmountOnClose()` and the `unmount` action: the engine has the `hold` and `unmount` events, the dialog exposes neither.
+23. `dlg-142` **onOpenChangeComplete is not called on close when onOpenChange prevents unmounting after an await** (browser; covered)
+    brn-dialog-unmount.spec.ts: "does not report a finished close when the handler prevents unmounting after an await".
 24. `dlg-143` **onOpenChangeComplete is called on open once the enter animation finishes** (browser; shared conformance-28)
 25. `dlg-144` **onOpenChangeComplete is called on close once the exit animation finishes** (browser; shared conformance-29)
 26. `dlg-145` **removes the popup when there is no exit animation defined** (browser; covered)
@@ -489,10 +489,10 @@ Called from DialogRoot.test.tsx and, with the alert dialog parts, from AlertDial
 
 ### prop: actionsRef
 
-3. `dlg-163` **unmounts the popup when the `unmount` method is called** (browser; missing feature)
-   Needs `preventUnmountOnClose()` and the `unmount` action: the engine has the `hold` and `unmount` events, the dialog exposes neither.
-4. `dlg-164` **clears manual unmount state after the `unmount` method is called** (browser; missing feature)
-   Needs `preventUnmountOnClose()` and the `unmount` action: the engine has the `hold` and `unmount` events, the dialog exposes neither.
+3. `dlg-163` **unmounts the popup when the `unmount` method is called** (browser; covered)
+   brn-dialog-unmount.spec.ts: "unmounts the popup when the `unmount` method is called". `BrnDialog.api.unmount()` is the action. The second trigger press is a programmatic `click()`: the backdrop of the modal dialog covers the trigger, where Base UI's user-event clicks through it.
+4. `dlg-164` **clears manual unmount state after the `unmount` method is called** (browser; covered)
+   brn-dialog-unmount.spec.ts: "clears manual unmount state after the `unmount` method is called".
 5. `dlg-165` **closes the popup when the `close` method is called** (browser; covered)
    brn-dialog-conformance.spec.ts: "closes with reason imperative-action when api.close() is called while open". `BrnDialog` exposes `api.close()`.
 
