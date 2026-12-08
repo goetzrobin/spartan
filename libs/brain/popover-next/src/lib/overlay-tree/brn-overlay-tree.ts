@@ -37,9 +37,29 @@ export interface BrnEscapeClaim {
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 const IME_KEY_CODE = 229;
+const CLICK_TRIGGER = '[aria-haspopup="dialog"]';
 
 function pathElements(event: Event): Element[] {
 	return event.composedPath().filter((node): node is Element => node instanceof Element);
+}
+
+function deepActiveElement(document: Document): Element | null {
+	let active = document.activeElement;
+	while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+	return active;
+}
+
+function focusPressedControl(path: readonly Element[], closed: readonly BrnOverlayRegistration[]): void {
+	const control = path.find((node) => node.matches(FOCUSABLE));
+	if (!(control instanceof HTMLElement)) return;
+	const document = control.ownerDocument;
+	const active = deepActiveElement(document);
+	if (active === control) return;
+	const lost =
+		active === null ||
+		active === document.body ||
+		closed.some((overlay) => overlay.popup?.()?.contains(active) === true);
+	if (lost) control.focus();
 }
 
 function contains(overlay: BrnOverlayRegistration, path: readonly Element[]): boolean {
@@ -94,6 +114,7 @@ export class BrnOverlayTree {
 		for (const overlay of outside.reverse()) {
 			overlay.onOutsidePress(press);
 		}
+		if (outside.length > 0) focusPressedControl(path, outside);
 	};
 
 	private readonly _onKeyDown = (event: KeyboardEvent) => {
@@ -113,7 +134,7 @@ export class BrnOverlayTree {
 
 	private readonly _onFocusIn = (event: FocusEvent) => {
 		const target = event.target;
-		if (this._pressStart !== null || !(target instanceof Element)) {
+		if (!(target instanceof Element) || this._pressOnClickTrigger()) {
 			return;
 		}
 		for (const overlay of [...this._stack].reverse()) {
@@ -179,6 +200,10 @@ export class BrnOverlayTree {
 	private _holds(overlay: BrnOverlayRegistration, target: Element): boolean {
 		const index = this._stack.indexOf(overlay);
 		return this._stack.slice(index).some((member) => member.elements().some((element) => element.contains(target)));
+	}
+
+	private _pressOnClickTrigger(): boolean {
+		return this._pressStart?.some((node) => node.matches(CLICK_TRIGGER)) === true;
 	}
 
 	private _listen(): void {

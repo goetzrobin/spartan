@@ -61,6 +61,12 @@ function press(target: Element, end: Element = target): void {
 	end.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
 }
 
+function pressFocusing(target: HTMLElement): void {
+	target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+	target.focus();
+	target.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
+}
+
 function escape(target: Element = document.body, init: KeyboardEventInit = {}): KeyboardEvent {
 	const event = new KeyboardEvent('keydown', {
 		key: 'Escape',
@@ -97,11 +103,30 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(log).toEqual(['child focus-out', 'child focus-out', 'parent focus-out']);
 		});
 
-		it('ignores focus that moves during a pointer press', () => {
+		it('reports focus that leaves on a pointer press outside, as soon as it moves [root-41]', () => {
 			const a = overlay(tree);
 			const outside = element('button');
 			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 			outside.focus();
+			expect(a.focusOuts).toBe(1);
+		});
+
+		it('does not report focus that a press on any popover or dialog trigger moves there, as Base UI', () => {
+			const a = overlay(tree);
+			const other = element('button');
+			other.setAttribute('aria-haspopup', 'dialog');
+			other.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			other.focus();
+			expect(a.focusOuts).toBe(0);
+		});
+
+		it('does not report focus that a pointer press moves to its trigger or into its popup', () => {
+			const a = overlay(tree);
+			const inside = element('button', a.popup);
+			a.trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			a.trigger.focus();
+			inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			inside.focus();
 			expect(a.focusOuts).toBe(0);
 		});
 	});
@@ -270,6 +295,37 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 		});
 	});
 
+	describe('focus after a press on an outside control', () => {
+		it('focuses the control when the press did not move focus to it [ngp-20]', () => {
+			overlay(tree);
+			const host = element();
+			host.tabIndex = 0;
+			const label = host.attachShadow({ mode: 'open' }).appendChild(document.createElement('span'));
+			press(label);
+			expect(document.activeElement).toBe(host);
+		});
+
+		it('focuses the shadow button a slotted label belongs to [ngp-21]', () => {
+			overlay(tree);
+			const outer = element();
+			outer.tabIndex = 0;
+			const host = element('div', outer);
+			const shadow = host.attachShadow({ mode: 'open' });
+			shadow.innerHTML = '<button><slot></slot></button>';
+			press(element('span', host));
+			expect(shadow.activeElement).toBe(shadow.querySelector('button'));
+		});
+
+		it('leaves focus alone on a press that is inside, or on nothing focusable', () => {
+			const a = overlay(tree);
+			const field = element('input');
+			field.focus();
+			press(element('button', a.popup));
+			press(element());
+			expect(document.activeElement).toBe(field);
+		});
+	});
+
 	describe('Escape', () => {
 		it('goes only to the overlay on top, then to the one below once it is gone', () => {
 			const log: string[] = [];
@@ -348,15 +404,16 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const parent = overlay(tree, log, 'parent');
 			const child = overlay(tree, log, 'child');
 			parent.popup.append(child.trigger);
-			press(element('button', parent.popup));
-			expect(log).toEqual(['child outside']);
+			pressFocusing(element('button', parent.popup));
+			expect(log).toEqual(['child focus-out', 'child outside']);
 		});
 
 		it('pressing the trigger of another popover is outside for the open one [ngp-45]', () => {
 			const log: string[] = [];
 			overlay(tree, log, 'a');
 			const otherTrigger = element('button');
-			press(otherTrigger);
+			otherTrigger.setAttribute('aria-haspopup', 'dialog');
+			pressFocusing(otherTrigger);
 			expect(log).toEqual(['a outside']);
 		});
 

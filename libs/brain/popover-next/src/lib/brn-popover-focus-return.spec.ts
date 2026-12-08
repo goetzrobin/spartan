@@ -54,6 +54,7 @@ class NestedProgramHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button data-testid="outside">Outside</button>
+		<p data-testid="page">Page</p>
 		<div brnPopover [modal]="false" (openChangeDetails)="changes.push($event)">
 			<button brnPopoverTrigger id="trigger-a" data-testid="trigger-a">Trigger A</button>
 			<button brnPopoverTrigger id="trigger-b" data-testid="trigger-b">Trigger B</button>
@@ -154,7 +155,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus return (%s)', (_mode, p
 		await settle(fixture);
 		await click(fixture, 'trigger-b');
 		expect(find('content')).not.toBeNull();
-		await click(fixture, 'outside');
+		await click(fixture, 'page');
 		await until(fixture, () => find('content') === null);
 		const changes = fixture.componentInstance.changes.map(({ open, reason, trigger }) => ({ open, reason, trigger }));
 		expect(changes).toEqual([

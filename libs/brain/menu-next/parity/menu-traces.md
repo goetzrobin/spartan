@@ -1787,7 +1787,7 @@ Called from MenuRoot.test.tsx: the list behaviour the menu shares with the selec
 43. `menu-637` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser; covered)
     list: "closes on Shift+Tab without committing, and moves focus to the trigger".
 44. `menu-638` **closes on an outside press without committing** (browser; covered)
-    brain: "closes on a press outside".
+    brain: "closes on a press outside". The press lands on a non-focusable element, as Base UI's lands on the body; a press on a focusable one closes with `focus-out` (popover root-41).
 45. `menu-639` **closes on a real outside click ${modal ? 'that the page underneath does not receive' : 'that reaches the page underneath'}** (browser; covered)
     list: "closes on a real outside click that the page underneath does not receive".
 46. `menu-640` **closes when the trigger is clicked again** (browser; covered)

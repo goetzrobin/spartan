@@ -49,6 +49,14 @@ async function press(fixture: ComponentFixture<unknown>, target: Element): Promi
 	await settle(fixture);
 }
 
+async function shadowClick(fixture: ComponentFixture<unknown>, target: Element): Promise<void> {
+	const init = { bubbles: true, composed: true };
+	target.dispatchEvent(new PointerEvent('pointerdown', { ...init, pointerType: 'mouse' }));
+	target.dispatchEvent(new MouseEvent('mouseup', init));
+	target.dispatchEvent(new MouseEvent('click', { ...init, detail: 1 }));
+	await settle(fixture);
+}
+
 describe.each(brnChangeDetectionModes)('BrnPopover focus after close (%s)', (_mode, providers) => {
 	beforeEach(() => {
 		TestBed.configureTestingModule({ providers });
@@ -139,6 +147,39 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus after close (%s)', (_mo
 		await press(fixture, document.documentElement);
 		expect(isOpen()).toBe(false);
 		expect(focused()).toBe('trigger');
+	});
+
+	it('focuses a control whose shadow content an outside click landed on [ngp-20]', async () => {
+		const fixture = await open();
+		get('first').focus();
+		const host = document.body.appendChild(document.createElement('div'));
+		host.tabIndex = 0;
+		const label = host.attachShadow({ mode: 'open' }).appendChild(document.createElement('span'));
+		try {
+			await shadowClick(fixture, label);
+			expect(isOpen()).toBe(false);
+			expect(document.activeElement).toBe(host);
+		} finally {
+			host.remove();
+		}
+	});
+
+	it('focuses the shadow button a slotted label belongs to, not an outer host [ngp-21]', async () => {
+		const fixture = await open();
+		get('first').focus();
+		const outer = document.body.appendChild(document.createElement('div'));
+		outer.tabIndex = 0;
+		const host = outer.appendChild(document.createElement('div'));
+		const shadow = host.attachShadow({ mode: 'open' });
+		shadow.innerHTML = '<button><slot></slot></button>';
+		const label = host.appendChild(document.createElement('span'));
+		try {
+			await shadowClick(fixture, label);
+			expect(isOpen()).toBe(false);
+			expect(shadow.activeElement).toBe(shadow.querySelector('button'));
+		} finally {
+			outer.remove();
+		}
 	});
 
 	it('points aria-controls at the popup, also when the popup has its own id [conformance-19, conformance-22]', async () => {
