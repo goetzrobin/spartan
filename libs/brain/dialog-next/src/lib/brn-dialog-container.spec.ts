@@ -27,8 +27,20 @@ class Content {}
 	`,
 })
 class InputHost {
-	public readonly container = signal<BrnPopoverContainer | undefined>(undefined);
+	public readonly container = signal<BrnPopoverContainer>(null);
 }
+
+@Component({
+	imports: [BrnDialogImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDialog>
+			<button brnDialogTrigger data-testid="trigger">Open</button>
+			<div brnDialogContent *brnDialogPortal data-testid="dialog">Dialog content</div>
+		</div>
+	`,
+})
+class UnboundHost {}
 
 @Component({
 	imports: [BrnDialogImports],
@@ -156,8 +168,8 @@ describe('BrnDialog container', () => {
 			expect(inBody()).toBe(true);
 		});
 
-		it('renders a declared dialog in the configured container [ngdlg-130]', async () => {
-			const fixture = TestBed.createComponent(InputHost);
+		it('renders a declared dialog without a container input in the configured container [ngdlg-130, ngdlg-132]', async () => {
+			const fixture = TestBed.createComponent(UnboundHost);
 			await openDeclared(fixture);
 			expect(container.contains(get('dialog'))).toBe(true);
 			fixture.destroy();
@@ -168,14 +180,6 @@ describe('BrnDialog container', () => {
 			fixture.componentInstance.container.set(siblingContainer);
 			await openDeclared(fixture);
 			expect(siblingContainer.contains(get('dialog'))).toBe(true);
-			fixture.destroy();
-		});
-
-		it('uses the configured container when the input is undefined [ngdlg-132]', async () => {
-			const fixture = TestBed.createComponent(InputHost);
-			fixture.componentInstance.container.set(undefined);
-			await openDeclared(fixture);
-			expect(container.contains(get('dialog'))).toBe(true);
 			fixture.destroy();
 		});
 
@@ -196,7 +200,7 @@ describe('BrnDialog container', () => {
 		fixture.destroy();
 	});
 
-	it('uses a container configured on a component when the input is undefined [ngdlg-133]', async () => {
+	it('uses a container configured on a component when the input is not bound [ngdlg-133]', async () => {
 		const fixture = TestBed.createComponent(ComponentConfigHost);
 		await openDeclared(fixture);
 		expect(container.contains(get('dialog'))).toBe(true);

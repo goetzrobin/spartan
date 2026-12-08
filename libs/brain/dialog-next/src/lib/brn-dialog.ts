@@ -102,7 +102,7 @@ export class BrnDialogPortal {}
 	selector: '[brnDialogContent]',
 	exportAs: 'brnDialogContent',
 	providers: [family],
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id'] }, BrnDialogNestingHooks],
+	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'aria-describedby'] }, BrnDialogNestingHooks],
 })
 export class BrnDialogContent {}
 

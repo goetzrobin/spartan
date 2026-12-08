@@ -8,12 +8,70 @@ import { settle } from './brn-dialog-testing';
 type Place = 'shadow root' | 'body' | 'default';
 type NestedKind = 'modal dialog' | 'non-modal dialog' | 'alert dialog';
 
+const NESTED_COLOR = 'rgb(1, 2, 3)';
+
 @Component({
-	selector: 'brn-shadow-test',
+	selector: 'brn-shadow-nested',
 	imports: [BrnDialogImports, BrnAlertDialogImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div data-testid="outside">Outside</div>
+		@switch (kind()) {
+			@case ('modal dialog') {
+				<div brnDialog>
+					<button brnDialogTrigger data-testid="open-nested">Open nested</button>
+					@if (container(); as given) {
+						<div brnDialogContent *brnDialogPortal="let ctx; container: given.at" data-testid="nested">
+							<button brnDialogClose data-testid="close-nested">Close</button>
+						</div>
+					} @else {
+						<div brnDialogContent *brnDialogPortal data-testid="nested">
+							<button brnDialogClose data-testid="close-nested">Close</button>
+						</div>
+					}
+				</div>
+			}
+			@case ('non-modal dialog') {
+				<div brnDialog [modal]="false">
+					<button brnDialogTrigger data-testid="open-nested">Open nested</button>
+					@if (container(); as given) {
+						<div brnDialogContent *brnDialogPortal="let ctx; container: given.at" data-testid="nested">
+							<button brnDialogClose data-testid="close-nested">Close</button>
+						</div>
+					} @else {
+						<div brnDialogContent *brnDialogPortal data-testid="nested">
+							<button brnDialogClose data-testid="close-nested">Close</button>
+						</div>
+					}
+				</div>
+			}
+			@case ('alert dialog') {
+				<div brnAlertDialog>
+					<button brnAlertDialogTrigger data-testid="open-nested">Open nested</button>
+					@if (container(); as given) {
+						<div brnAlertDialogContent *brnAlertDialogPortal="let ctx; container: given.at" data-testid="nested">
+							<button brnAlertDialogClose data-testid="close-nested">Close</button>
+						</div>
+					} @else {
+						<div brnAlertDialogContent *brnAlertDialogPortal data-testid="nested">
+							<button brnAlertDialogClose data-testid="close-nested">Close</button>
+						</div>
+					}
+				</div>
+			}
+		}
+	`,
+})
+class ShadowNested {
+	public readonly kind = input.required<NestedKind>();
+	public readonly container = input.required<{ at: BrnPopoverContainer } | null>();
+}
+
+@Component({
+	selector: 'brn-shadow-test',
+	imports: [BrnDialogImports, ShadowNested],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div data-testid="outside" tabindex="0">Outside</div>
 		<div
 			brnDialog
 			defaultOpen
@@ -21,38 +79,23 @@ type NestedKind = 'modal dialog' | 'non-modal dialog' | 'alert dialog';
 			(openChangeDetails)="changes.push($event.reason)"
 			[disablePointerDismissal]="false"
 		>
-			<div brnDialogContent *brnDialogPortal="let ctx; container: resolve(outer())" data-testid="outer">
-				@switch (nested()) {
-					@case ('modal dialog') {
-						<div brnDialog>
-							<button brnDialogTrigger data-testid="open-nested">Open nested</button>
-							<div brnDialogContent *brnDialogPortal="let ctx; container: resolve(inner())" data-testid="nested">
-								<button brnDialogClose data-testid="close-nested">Close</button>
-							</div>
-						</div>
+			@if (resolve(outer()); as given) {
+				<div brnDialogContent *brnDialogPortal="let ctx; container: given.at" data-testid="outer">
+					<button data-testid="first-inside">First</button>
+					<button data-testid="second-inside">Second</button>
+					@if (nested(); as kind) {
+						<brn-shadow-nested [kind]="kind" [container]="resolve(inner())" />
 					}
-					@case ('non-modal dialog') {
-						<div brnDialog [modal]="false">
-							<button brnDialogTrigger data-testid="open-nested">Open nested</button>
-							<div brnDialogContent *brnDialogPortal="let ctx; container: resolve(inner())" data-testid="nested">
-								<button brnDialogClose data-testid="close-nested">Close</button>
-							</div>
-						</div>
+				</div>
+			} @else {
+				<div brnDialogContent *brnDialogPortal data-testid="outer">
+					<button data-testid="first-inside">First</button>
+					<button data-testid="second-inside">Second</button>
+					@if (nested(); as kind) {
+						<brn-shadow-nested [kind]="kind" [container]="resolve(inner())" />
 					}
-					@case ('alert dialog') {
-						<div brnAlertDialog>
-							<button brnAlertDialogTrigger data-testid="open-nested">Open nested</button>
-							<div
-								brnAlertDialogContent
-								*brnAlertDialogPortal="let ctx; container: resolve(inner())"
-								data-testid="nested"
-							>
-								<button brnAlertDialogClose data-testid="close-nested">Close</button>
-							</div>
-						</div>
-					}
-				}
-			</div>
+				</div>
+			}
 		</div>
 	`,
 })
@@ -64,14 +107,14 @@ class ShadowHost {
 	public readonly nested = input<NestedKind | null>(null);
 	public readonly changes: string[] = [];
 
-	protected resolve(place: Place): BrnPopoverContainer | undefined {
+	protected resolve(place: Place): { at: BrnPopoverContainer } | null {
 		switch (place) {
 			case 'shadow root':
-				return this.shadow();
+				return { at: this.shadow() };
 			case 'body':
-				return document.body;
+				return { at: document.body };
 			case 'default':
-				return undefined;
+				return null;
 		}
 	}
 }
@@ -106,6 +149,8 @@ describe('BrnDialog in a shadow root', () => {
 	): Promise<ShadowRoot> {
 		host = document.body.appendChild(document.createElement('div'));
 		const shadow = host.attachShadow({ mode });
+		const style = shadow.appendChild(document.createElement('style'));
+		style.textContent = `[data-testid="nested"] { color: ${NESTED_COLOR}; }`;
 		const mount = shadow.appendChild(document.createElement('div'));
 		fixture = TestBed.createComponent(ShadowHost);
 		mount.appendChild(fixture.nativeElement);
@@ -145,7 +190,8 @@ describe('BrnDialog in a shadow root', () => {
 			const shadow = await render('closed', { nested, outer, inner, outerModal: nested !== 'non-modal dialog' });
 			get(shadow, 'open-nested').click();
 			await settle(fixture ?? undefined);
-			expect(find(shadow, 'nested')).not.toBeNull();
+			const inShadow = inner === 'shadow root' || (inner === 'default' && outer === 'shadow root');
+			expect(getComputedStyle(get(shadow, 'nested')).color === NESTED_COLOR).toBe(inShadow);
 
 			get(shadow, 'close-nested').click();
 			await settle(fixture ?? undefined);
@@ -155,6 +201,18 @@ describe('BrnDialog in a shadow root', () => {
 			expect(fixture?.componentInstance.changes).toEqual([]);
 		},
 	);
+
+	it('keeps a non-modal dialog in an open shadow root open while focus moves inside it', async () => {
+		const shadow = await render('open', { outer: 'shadow root', outerModal: false });
+		get(shadow, 'first-inside').focus();
+		get(shadow, 'second-inside').focus();
+		await settle(fixture ?? undefined);
+		expect(fixture?.componentInstance.changes).toEqual([]);
+
+		get(shadow, 'outside').focus();
+		await settle(fixture ?? undefined);
+		expect(fixture?.componentInstance.changes).toEqual(['focus-out']);
+	});
 
 	it('still dismisses on a press outside the popup in a closed shadow root [dlg-41]', async () => {
 		const shadow = await render('closed', { outer: 'shadow root', outerModal: false });

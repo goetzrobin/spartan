@@ -48,6 +48,7 @@ export interface BrnDialogHostData {
 	closeOnEscape: boolean;
 	disablePointerDismissal: boolean;
 	role: BrnDialogRole;
+	container: BrnPopoverContainer;
 	options: BrnDialogServiceOptions;
 }
 
@@ -91,11 +92,7 @@ export class BrnDialogOutlet {
 			(openChange)="$event || _data.ref.close()"
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>
-			<div
-				brnDialogContent
-				*brnDialogPortal="let ctx; container: _data.options.container"
-				[class]="_data.options.contentClass"
-			>
+			<div brnDialogContent *brnDialogPortal="let ctx; container: _data.container" [class]="_data.options.contentClass">
 				<ng-container brnDialogOutlet />
 			</div>
 		</div>
@@ -162,6 +159,7 @@ export class BrnDialogService {
 			closeOnEscape: options.closeOnEscape ?? config.closeOnEscape,
 			disablePointerDismissal: options.disablePointerDismissal ?? config.disablePointerDismissal,
 			role: options.role ?? config.role,
+			container: options.container === undefined ? config.container : options.container,
 			options,
 		};
 		const element = this._document.createElement('div');

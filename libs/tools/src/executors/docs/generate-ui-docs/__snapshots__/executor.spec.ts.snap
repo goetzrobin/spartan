@@ -704,6 +704,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -737,7 +742,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnAlertDialogPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer | undefined",
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -910,7 +915,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmAlertDialogPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer | undefined",
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -5859,6 +5864,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -5904,7 +5914,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnDialogPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer | undefined",
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -6057,7 +6067,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hlmDialogPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer | undefined",
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],
@@ -10986,6 +10996,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-describedby",
+            "required": false,
+            "type": "string | null",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -11019,7 +11034,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "brnPopoverPortalContainer",
             "required": false,
-            "type": "BrnPopoverContainer | undefined",
+            "type": "BrnPopoverContainer",
           },
         ],
         "models": [],

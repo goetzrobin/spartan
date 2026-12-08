@@ -54,8 +54,11 @@ export class BrnPopoverContent implements OnDestroy {
 					),
 				);
 
-	private readonly _givenDescribedBy = inject(new HostAttributeToken('aria-describedby'), { optional: true });
-	protected readonly _describedBy = computed(() => this._givenDescribedBy ?? this._popover.parts.descriptionId());
+	public readonly describedBy = input<string | null>(
+		inject(new HostAttributeToken('aria-describedby'), { optional: true }),
+		{ alias: 'aria-describedby' },
+	);
+	protected readonly _describedBy = computed(() => this.describedBy() ?? this._popover.parts.descriptionId());
 
 	protected readonly _labelledBy = computed(() =>
 		brnPopoverLabelledBy(this._popover.api.state(), this._popover.parts.titleId()),

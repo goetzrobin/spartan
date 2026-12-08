@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BRN_POPOVER_CONTAINER, type BrnPopoverContainer, BrnPopoverImports } from '../index';
 
@@ -25,7 +25,7 @@ const CONTAINER_ID = 'brn-popover-container';
 	`,
 })
 class ContainerHost {
-	public readonly container = input<BrnPopoverContainer | undefined>(undefined);
+	public readonly container = input<BrnPopoverContainer>(null);
 	public readonly modal = input<boolean>(false);
 	public readonly changes: boolean[] = [];
 }
@@ -82,11 +82,14 @@ describe('BrnPopover content outside <body>', () => {
 		expect(query(document, 'content')?.getAttribute('aria-describedby')).toBe('given-description');
 	});
 
-	it('uses BRN_POPOVER_CONTAINER when the container input is undefined, and <body> when it is null', async () => {
+	it('uses BRN_POPOVER_CONTAINER when the container input is not bound, and <body> when it is null', async () => {
 		TestBed.configureTestingModule({ providers: [{ provide: BRN_POPOVER_CONTAINER, useValue: `#${CONTAINER_ID}` }] });
-		await render({});
+		const plain = TestBed.createComponent(PlainHost);
+		await settle(plain);
+		query(document, 'trigger')?.click();
+		await settle(plain);
 		expect(box.contains(query(document, 'content'))).toBe(true);
-		fixtures.splice(0).forEach((fixture) => fixture.destroy());
+		plain.destroy();
 
 		await render({ container: null });
 		expect(query(document, 'content')?.parentElement).toBe(document.body);
@@ -180,6 +183,69 @@ describe('BrnPopover content outside <body>', () => {
 		await settle(fixture);
 		expect(query(shadow, 'content')).toBeNull();
 		expect(fixture.componentInstance.changes).toEqual([false]);
+	});
+});
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [defaultOpen]="true">
+			<div brnPopoverContent *brnPopoverPortal data-testid="bound" [aria-describedby]="given()">
+				<p brnPopoverDescription id="own-description">Own description</p>
+			</div>
+		</div>
+	`,
+})
+class BoundDescriptionHost {
+	public readonly given = signal<string | null>('first');
+}
+
+describe('BrnPopover content with a bound aria-describedby', () => {
+	it('follows the binding over its description, and uses the description when it is null', async () => {
+		const fixture = TestBed.createComponent(BoundDescriptionHost);
+		await settle(fixture);
+		const bound = () => query(document, 'bound')?.getAttribute('aria-describedby');
+		expect(bound()).toBe('first');
+		fixture.componentInstance.given.set('second');
+		await settle(fixture);
+		expect(bound()).toBe('second');
+		fixture.componentInstance.given.set(null);
+		await settle(fixture);
+		expect(bound()).toBe('own-description');
+		fixture.destroy();
+	});
+});
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [defaultOpen]="true">
+			<div brnPopoverContent *brnPopoverPortal="let ctx; container: container()" data-testid="parent">
+				<div brnPopover>
+					<button brnPopoverTrigger data-testid="child-trigger">Open</button>
+					<div brnPopoverContent *brnPopoverPortal data-testid="child">Child</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class NestedHost {
+	public readonly container = input.required<BrnPopoverContainer>();
+}
+
+describe('BrnPopover nested in another popover', () => {
+	it('puts a nested portal without a container into the container of the portal it sits in', async () => {
+		const box = document.body.appendChild(document.createElement('div'));
+		const fixture = TestBed.createComponent(NestedHost);
+		fixture.componentRef.setInput('container', box);
+		await settle(fixture);
+		box.querySelector<HTMLElement>('[data-testid="child-trigger"]')?.click();
+		await settle(fixture);
+		expect(box.querySelector('[data-testid="child"]')?.parentElement).toBe(box);
+		fixture.destroy();
+		box.remove();
 	});
 });
 
