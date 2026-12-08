@@ -52,7 +52,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	private readonly _generatedId = inject(BrnPopoverIds).next('navigation-menu-trigger');
 	private _lastPointer: PointerInput = 'mouse';
 	private _unregister: (() => void) | null = null;
-	private readonly _leaveStops = this._menu.root().registerStop({
+	private readonly _leaveStops = this._menu.root().registry.registerStop({
 		element: this._element,
 		menu: this._menu,
 		item: this._item.ref,

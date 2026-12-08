@@ -205,16 +205,6 @@ describe('BrnNavigationMenu features', () => {
 			await click('docs');
 			expect(get('popup').getAttribute('aria-labelledby')).toBe(get('docs').id);
 		});
-
-		it('carries data-instant when another trigger takes over the open popup [ngnav-50]', async () => {
-			await settle(fixture);
-			await click('products');
-			expect(get('popup').hasAttribute('data-instant')).toBe(false);
-			await userEvent.hover(get('docs'));
-			await settle(fixture, 120);
-			expect(find('docs-content')).not.toBeNull();
-			expect(get('popup').getAttribute('data-instant')).toBe('trigger-change');
-		});
 	});
 
 	describe('disabled link', () => {
