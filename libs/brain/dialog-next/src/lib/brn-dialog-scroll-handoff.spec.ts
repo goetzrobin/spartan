@@ -75,10 +75,11 @@ function hasOwnScrollLock(): boolean {
 })
 class HandoffHost {
 	public readonly open = signal(false);
-	public locker: ThirdPartyLocker = lockers[0];
+	public locker: ThirdPartyLocker | null = null;
 
 	public openWithLock(): void {
-		setTimeout(this.locker.lock(), EXTERNAL_UNLOCK_MS);
+		const unlock = this.locker?.lock();
+		if (unlock !== undefined) setTimeout(unlock, EXTERNAL_UNLOCK_MS);
 		this.open.set(true);
 	}
 }
