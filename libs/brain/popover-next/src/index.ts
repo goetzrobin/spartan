@@ -61,6 +61,7 @@ export const BrnPopoverImports = [
 	BrnPopoverArrow,
 ] as const;
 
+export { BRN_POPOVER_ANCHOR_SOURCE, type BrnPopoverAnchorSource } from './lib/brn-popover-anchor-source';
 export type { BrnPopoverAnnouncement, BrnPopoverBehavior } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
 export { brnMilliseconds, brnPressInput } from './lib/brn-popover-inputs';

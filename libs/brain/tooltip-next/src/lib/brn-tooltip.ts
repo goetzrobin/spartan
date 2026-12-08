@@ -7,14 +7,18 @@ import {
 	type SimpleChanges,
 	booleanAttribute,
 	computed,
+	forwardRef,
 	inject,
 	input,
 	signal,
 } from '@angular/core';
 import {
+	BRN_POPOVER_ANCHOR_SOURCE,
+	type BrnAnchor,
 	type BrnDismissReason,
 	type BrnHoverVia,
 	BrnPopover,
+	type BrnPopoverAnchorSource,
 	type BrnPopoverAnnouncement,
 	type BrnTriggerId,
 	injectBrnPopover,
@@ -40,6 +44,7 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 @Directive({
 	selector: '[brnTooltip],brn-tooltip',
 	exportAs: 'brnTooltip',
+	providers: [{ provide: BRN_POPOVER_ANCHOR_SOURCE, useExisting: forwardRef(() => BrnTooltip) }],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -67,7 +72,7 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 		},
 	],
 })
-export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
+export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverAnchorSource {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disableHoverablePopup = input<boolean | undefined, unknown>(undefined, {
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
@@ -133,7 +138,6 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 			announced: (announcement) => {
 				this._announced(announcement);
 			},
-			anchor: () => this._cursorAnchor(),
 		});
 		this._destroyRef.onDestroy(() => {
 			this._document.removeEventListener('pointermove', this._followCursor);
@@ -195,6 +199,10 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 				return;
 			}
 		}
+	}
+
+	public positioningAnchor(): BrnAnchor | null {
+		return this._cursorAnchor();
 	}
 
 	public enterContent(): void {

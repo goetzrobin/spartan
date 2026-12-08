@@ -15,6 +15,7 @@ import {
 	output,
 	signal,
 } from '@angular/core';
+import { brnSourcedAnchor } from './brn-popover-anchor-source';
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
@@ -139,7 +140,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._injector,
 		this._settings,
 		this.parts,
-		computed(() => this.behavior.anchor() ?? this.anchor()),
+		computed(() => brnSourcedAnchor(this._injector, this.anchor())),
 		this._state,
 	);
 
