@@ -6,11 +6,9 @@ type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 
 export function brnCloseNumber(state: BrnPopoverState): number | null {
 	switch (state.kind) {
-		case 'open': {
-			return state.closes + 1;
-		}
+		case 'open':
 		case 'closing': {
-			return state.close;
+			return state.closes;
 		}
 		case 'closed':
 		case 'destroyed': {
@@ -21,12 +19,12 @@ export function brnCloseNumber(state: BrnPopoverState): number | null {
 
 export function brnHeldRequest(state: OpenState, close: number): OpenState {
 	const requested = state.closeRequested;
-	if (requested === null || state.closes + 1 !== close) return state;
+	if (!requested?.allowed.includes(close)) return state;
 	return { ...state, closeRequested: { ...requested, exit: 'hold' } };
 }
 
 export function brnHeldClosing(state: ClosingState, close: number): ClosingState {
-	return state.close === close ? { ...state, exit: 'hold' } : state;
+	return state.allowed.includes(close) ? { ...state, exit: 'hold' } : state;
 }
 
 export function brnHeldClose(state: BrnPopoverState, close: number): BrnPopoverState {
@@ -57,7 +55,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 			lastTrigger: brnLastTrigger(state.owner),
 			kept: keep,
 			pendingOpen: state.pendingOpen,
-			closes: state.close,
+			closes: state.closes,
 		},
 		commands: [
 			{ type: 'stop-positioning' },

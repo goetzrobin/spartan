@@ -93,15 +93,16 @@ describe('holding removal', () => {
 		const refused = nextBrnPopoverState(opened, { type: 'program-close' }, plain);
 		expect(refused.request).not.toBeNull();
 		if (refused.request === null) return;
-		expect(refused.refused).toEqual({ kind: 'unchanged' });
+		const usedUp = { ...opened, closes: 1 };
+		expect(refused.refused).toEqual({ kind: 'step', state: usedUp, commands: [] });
 		const events: BrnPopoverEvent[] = [
-			{ type: 'hold', close: 1 },
 			{ type: 'program-close' },
+			{ type: 'hold', close: 1 },
 			{ type: 'exit-finished' },
 		];
-		const { state, steps } = run(plain, events, opened);
-		expect(steps[0]?.state).toBe(opened);
-		expect(steps[1]?.state).toMatchObject({ kind: 'closing', exit: 'unmount' });
+		const { state, steps } = run(plain, events, usedUp);
+		expect(steps[0]?.state).toMatchObject({ kind: 'closing', closes: 2, allowed: [2], exit: 'unmount' });
+		expect(steps[1]?.state).toBe(steps[0]?.state);
 		expect(state).toMatchObject({ kind: 'closed' });
 		expect(steps[2]?.commands).toContainEqual({ type: 'unmount-view' });
 	});

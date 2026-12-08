@@ -223,7 +223,8 @@ export function closeFrom(
 			reason: close.reason,
 			cause: close.cause,
 			exit: close.exit,
-			close: state.closes + 1,
+			closes: state.closes,
+			allowed: close.allowed,
 			pendingOpen: null,
 		},
 		commands,
@@ -231,18 +232,51 @@ export function closeFrom(
 	};
 }
 
+export interface BrnCloseStay {
+	readonly state: OpenState;
+	readonly commands: readonly BrnPopoverCommand[];
+}
+
+interface BrnIssuedClose {
+	readonly number: number;
+	readonly asking: OpenState;
+	readonly refused: BrnPopoverRefusal;
+}
+
+function issueClose(asking: OpenState, stay: BrnCloseStay): BrnIssuedClose {
+	const number = asking.closes + 1;
+	return {
+		number,
+		asking: { ...asking, closes: number },
+		refused: { kind: 'step', state: { ...stay.state, closes: number }, commands: stay.commands },
+	};
+}
+
+function allowedSoFar(state: OpenState): readonly number[] {
+	return state.closeRequested === null ? [] : state.closeRequested.allowed;
+}
+
 function requestCloseFor(
 	state: OpenState,
-	asked: Omit<BrnCloseRequest, 'exit'>,
+	asked: Omit<BrnCloseRequest, 'exit' | 'allowed'>,
 	context: BrnPopoverContext,
+	stay: BrnCloseStay,
 ): BrnPopoverStep {
-	const close: BrnCloseRequest = { ...asked, exit: state.closeRequested?.exit ?? 'unmount' };
+	const issued = issueClose(state, stay);
+	const close: BrnCloseRequest = {
+		...asked,
+		exit: state.closeRequested?.exit ?? 'unmount',
+		allowed: [...allowedSoFar(state), issued.number],
+	};
 	const request: BrnPopoverChange = { open: false, reason: close.reason, trigger: ownerTrigger(state.owner) };
-	const refused: BrnPopoverRefusal = { kind: 'step', state: { ...state, closes: state.closes + 1 }, commands: [] };
 	if (context.controlled) {
-		return { state: { ...state, closeRequested: close }, commands: [], request, refused };
+		return { state: { ...issued.asking, closeRequested: close }, commands: [], request, refused: issued.refused };
 	}
-	return { ...closeFrom(state, close, context, request), request, refused };
+	return { ...closeFrom(issued.asking, close, context, request), request, refused: issued.refused };
+}
+
+function staying(state: OpenState): BrnCloseStay {
+	return { state, commands: [] };
 }
 
 export function requestClose(
@@ -251,7 +285,7 @@ export function requestClose(
 	focus: BrnCloseFocus,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	return requestCloseFor(state, { reason, focus, cause: 'dismissed' }, context);
+	return requestCloseFor(state, { reason, focus, cause: 'dismissed' }, context, staying(state));
 }
 
 export function requestHoverClose(
@@ -259,7 +293,7 @@ export function requestHoverClose(
 	reason: BrnHoverEndReason,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	return requestCloseFor(state, { reason, focus: null, cause: 'hover-ended' }, context);
+	return requestCloseFor(state, { reason, focus: null, cause: 'hover-ended' }, context, staying(state));
 }
 
 export function requestDismiss(
@@ -267,7 +301,16 @@ export function requestDismiss(
 	reason: BrnDismissal | 'trigger-press' | 'none',
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	return requestCloseFor(state, { reason, focus: null, cause: 'dismissed' }, context);
+	return requestDismissOr(state, reason, context, staying(state));
+}
+
+export function requestDismissOr(
+	state: OpenState,
+	reason: BrnDismissal | 'trigger-press' | 'none',
+	context: BrnPopoverContext,
+	stay: BrnCloseStay,
+): BrnPopoverStep {
+	return requestCloseFor(state, { reason, focus: null, cause: 'dismissed' }, context, stay);
 }
 
 export function moveOwner(

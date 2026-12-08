@@ -129,7 +129,8 @@ export type BrnPopoverState =
 			reason: BrnPopoverReason;
 			cause: BrnCloseCause;
 			exit: BrnCloseExit;
-			close: number;
+			closes: number;
+			allowed: readonly number[];
 			pendingOpen: BrnPendingOpen | null;
 	  }
 	| { kind: 'destroyed' };
@@ -139,6 +140,7 @@ export interface BrnCloseRequest {
 	focus: BrnFocusTarget | 'final' | null;
 	cause: BrnCloseCause;
 	exit: BrnCloseExit;
+	allowed: readonly number[];
 }
 
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';

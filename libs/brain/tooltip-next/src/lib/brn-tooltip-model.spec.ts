@@ -10,7 +10,8 @@ const closing = (cause: ClosingState['cause'], reason: BrnPopoverReason): Closin
 	reason,
 	cause,
 	exit: 'unmount',
-	close: 1,
+	closes: 1,
+	allowed: [1],
 	pendingOpen: null,
 });
 
