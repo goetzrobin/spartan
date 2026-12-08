@@ -156,6 +156,24 @@
 			],
 			"skipped": []
 		},
+		"checkbox-next": {
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"title": "checkbox-next",
+			"pages": [
+				"checkbox-next--default",
+				"checkbox-next--inside-label",
+				"checkbox-next--labeled-with-aria-labeled-by",
+				"checkbox-next--disabled",
+				"checkbox-next--disabled-with-forms",
+				"checkbox-next--indeterminate",
+				"checkbox-next--read-only",
+				"checkbox-next--with-hint-and-error",
+				"checkbox-next--native-form",
+				"checkbox-next--group",
+				"checkbox-next--controlled"
+			],
+			"skipped": []
+		},
 		"code-block": {
 			"source": "apps/ui-stories/stories/code-block.stories.ts",
 			"title": "code-block",
@@ -819,5 +837,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 84, "pages": 358, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 85, "pages": 369, "skippedStories": 0, "skippedFiles": 0 }
 }

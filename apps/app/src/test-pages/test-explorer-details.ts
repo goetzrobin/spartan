@@ -131,6 +131,94 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: null,
 		args: [{ key: 'plugins', value: '[Autoplay({ delay: 3000 })]' }],
 	},
+	'checkbox-next/controlled': {
+		description: null,
+		notes: {
+			try: 'Click "Keep me signed in", tick "Allow signing out", then click the first one again.',
+			expect: 'The first click is canceled and the tick stays; once allowed, it unticks.',
+		},
+		args: [],
+	},
+	'checkbox-next/default': {
+		description: null,
+		notes: {
+			try: 'Click the checkbox, then Tab to it and press Space and Enter.',
+			expect: 'A click and Space toggle it and show the tick. Enter does nothing here: a checkbox is not a button.',
+		},
+		args: [],
+	},
+	'checkbox-next/disabled': {
+		description: null,
+		notes: {
+			try: 'Click the first two checkboxes and their labels, then the third.',
+			expect: 'The disabled ones stay as they are and are skipped by Tab; the third toggles.',
+		},
+		args: [],
+	},
+	'checkbox-next/disabled-with-forms': {
+		description: null,
+		notes: {
+			try: 'Toggle the checkbox, press the button, try to toggle again, press the button once more.',
+			expect: 'While the form is disabled the checkbox does not change; the value below follows every change.',
+		},
+		args: [],
+	},
+	'checkbox-next/group': {
+		description: null,
+		notes: {
+			try: 'Click "All fruits" three times, then tick Apple and press Submit.',
+			expect:
+				'The parent shows the mixed mark while only some are ticked. Its clicks go: every enabled fruit, none, back to what you had. The disabled Cherry never changes. Submit sends the ticked fruits and never the parent.',
+		},
+		args: [],
+	},
+	'checkbox-next/indeterminate': {
+		description: null,
+		notes: {
+			try: 'Click the checkbox twice.',
+			expect:
+				'It keeps showing the mixed mark: indeterminate is an input the application sets, not a value a click changes.',
+		},
+		args: [],
+	},
+	'checkbox-next/inside-label': {
+		description: null,
+		notes: { try: 'Click the label text.', expect: 'The checkbox toggles and takes its name from the label.' },
+		args: [],
+	},
+	'checkbox-next/labeled-with-aria-labeled-by': {
+		description: null,
+		notes: {
+			try: 'Click the label, then the checkbox.',
+			expect: 'Both toggle it. Its name comes from aria-labelledby.',
+		},
+		args: [],
+	},
+	'checkbox-next/native-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, tick both checkboxes, press Submit again. Then focus a checkbox and press Enter.',
+			expect:
+				'The first submit is blocked by the required checkbox. With both ticked it submits marketing=yes terms=on. Enter on a checkbox submits the form without changing the checkbox.',
+		},
+		args: [],
+	},
+	'checkbox-next/read-only': {
+		description: null,
+		notes: {
+			try: 'Tab to the checkbox, press Space, then click it.',
+			expect: 'It takes focus and stays checked: a read-only checkbox cannot be changed by the user.',
+		},
+		args: [],
+	},
+	'checkbox-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Press Validate, tick the checkbox, then press Reset.',
+			expect: 'Validate shows the error and the invalid ring; ticking clears them; Reset unticks it.',
+		},
+		args: [],
+	},
 	'collapsible-next/animated': {
 		description: 'A height transition between 0 and the measured height, with the Base UI style hooks.',
 		notes: {

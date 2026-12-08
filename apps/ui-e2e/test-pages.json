@@ -457,6 +457,83 @@
 			"args": []
 		},
 		{
+			"id": "checkbox-next--controlled",
+			"route": "/test/checkbox-next/controlled",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Controlled",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--default",
+			"route": "/test/checkbox-next/default",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--disabled",
+			"route": "/test/checkbox-next/disabled",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--disabled-with-forms",
+			"route": "/test/checkbox-next/disabled-with-forms",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "DisabledWithForms",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--group",
+			"route": "/test/checkbox-next/group",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Group",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--indeterminate",
+			"route": "/test/checkbox-next/indeterminate",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Indeterminate",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--inside-label",
+			"route": "/test/checkbox-next/inside-label",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "InsideLabel",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--labeled-with-aria-labeled-by",
+			"route": "/test/checkbox-next/labeled-with-aria-labeled-by",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "LabeledWithAriaLabeledBy",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--native-form",
+			"route": "/test/checkbox-next/native-form",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "NativeForm",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--read-only",
+			"route": "/test/checkbox-next/read-only",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "ReadOnly",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--with-hint-and-error",
+			"route": "/test/checkbox-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "code-block--actions",
 			"route": "/test/code-block/actions",
 			"source": "apps/ui-stories/stories/code-block.stories.ts",
