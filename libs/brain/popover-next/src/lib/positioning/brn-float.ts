@@ -74,6 +74,10 @@ function alignedOrigin(align: Exclude<BrnAlign, 'center'>, flipsWithRtl: boolean
 	}
 }
 
+function arrowLength(arrowElement: HTMLElement, vertical: boolean): number {
+	return vertical ? arrowElement.clientWidth : arrowElement.clientHeight;
+}
+
 function crossOrigin(state: MiddlewareState, arrowElement: HTMLElement | null, rtl: boolean): string {
 	const { side, align } = brnPlacementOf(state.placement);
 	const vertical = isVertical(side);
@@ -82,7 +86,7 @@ function crossOrigin(state: MiddlewareState, arrowElement: HTMLElement | null, r
 		return alignedOrigin(align, vertical && rtl);
 	}
 	const arrowOffset = (vertical ? state.middlewareData.arrow?.x : state.middlewareData.arrow?.y) ?? 0;
-	const arrowSize = arrowElement === null ? 0 : vertical ? arrowElement.clientWidth : arrowElement.clientHeight;
+	const arrowSize = arrowElement === null ? 0 : arrowLength(arrowElement, vertical);
 	return `${arrowOffset + arrowSize / 2}px`;
 }
 
