@@ -31,7 +31,8 @@ Each note holds the layer and one status:
 
 Sizes: in react-resizable-panels a number is pixels and a string without a unit is a percentage. In the
 1.x resizable a number is a percentage. The rewrite keeps the 1.x reading (a number is a percentage) and
-takes strings with a unit, so `"200px"` is 200 pixels in both.
+takes strings with a unit, so `"200px"` is 200 pixels in both (a deliberate difference; rrp-135 gives the
+reasons).
 
 # react-resizable-panels tests
 
@@ -185,8 +186,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 63. `rrp-63` **should expose explicit id and testid** (browser)
 64. `rrp-64` **should pass through ...rest attributes** (browser; not applicable)
     A directive sits on the consumer element, so every attribute the consumer writes is already on it; there is no props spread to test.
-65. `rrp-65` **problematic styles should be suppressed** (browser; missing feature)
-    Angular gives a style written in the template precedence over a directive's host style binding, so the group cannot override a consumer's `display` or `flex-direction` without writing to the DOM by hand. The group binds `display: flex`, the flex direction of its orientation and `flex-wrap: nowrap` (rrp-api-12).
+65. `rrp-65` **problematic styles should be suppressed** (browser; deliberate difference; not applicable)
+    A deliberate difference. Upstream: the Group spreads the consumer's `style` prop first and writes its own `display: flex`, `flex-direction` and `flex-wrap: nowrap` after it in the same inline style object, so a consumer's `display: block`, `flex-direction: column` or `flex-wrap: wrap` is overwritten. Here: the group binds the same three properties as host style bindings (rrp-api-12). They win over the consumer's classes, as an inline style beats a class. They cannot win over a style written in the consumer's template, a `style` attribute or a `[style.display]` binding on the group element: Angular's styling precedence ranks template styles above every directive host binding and writes only the winning value of each property. A directive has no way above that: an `!important` host value is never written while a template value exists, and a style written to the element by hand, outside Angular's styling, is overwritten by Angular the next time the consumer's binding changes. Why ours is right for Angular: the element and its template belong to the consumer, and Angular gives the template author's inline style the last word over the directives on the element; every spartan directive follows that precedence. Who is affected: only a consumer who writes `display`, `flex-direction` or `flex-wrap` inline on the group element; it then breaks the group's layout, and the fix is to remove it. 1.x bound none of the three, so for a 1.x user nothing changes and there is no migration row.
 
 ## lib/components/group/sortByElementOffset.test.ts
 
@@ -265,8 +266,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 90. `rrp-90` **should expose id as testid** (browser)
 91. `rrp-91` **should pass through ...rest attributes** (browser; not applicable)
     A directive sits on the consumer element, so every attribute the consumer writes is already on it; there is no props spread to test.
-92. `rrp-92` **problematic styles should be suppressed** (browser; missing feature)
-    Upstream renders an inner element for the panel content, so it can reset the outer element's styles. Our panel is a directive on the consumer's element, whose template styles take precedence over host bindings. The panel binds flex basis 0, overflow hidden and the min and max sizes (rrp-api-18).
+92. `rrp-92` **problematic styles should be suppressed** (browser; deliberate difference; not applicable)
+    A deliberate difference. Upstream renders two elements for a Panel: the outer `[data-panel]` element, whose inline style it owns and resets (`min-*` 0, `max-*` 100%, `width` and `height` auto, no border, padding or margin), and an inner element that gets the consumer's `className` and `style`. The consumer's padding still shows, on the inner element, while the box the group sizes stays clean. Our panel is a directive on the consumer's own element: there is no inner element to move the consumer's styles to, and the consumer's template styles outrank the directive's host bindings (Angular's styling precedence, see rrp-65). Resetting padding, border, margin, width and height with host bindings would only override the consumer's classes (`class="p-6"`) and drop the padding the consumer asked for, which upstream keeps visible on its inner element; that would be further from upstream, not closer. So the panel binds what its sizing needs: flex basis 0, overflow hidden, `min-width` and `min-height` 0, `max-width` and `max-height` 100% (rrp-api-18). Who is affected: a consumer who puts padding, a border, a margin, a width or a height on the panel element itself; they then apply to the box the group sizes, so the content area is smaller than the panel's share (padding, border) or the group overflows (margin). Put them on a child element, as the shadcn and spartan examples do. 1.x bound only flex and overflow, so for a 1.x user nothing changes and there is no migration row.
 
 ### Panel › HTML attributes › ARIA attributes
 
@@ -356,8 +357,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### parseSizeAndUnit › implicit units
 
 134. `rrp-134` **% units** (model)
-135. `rrp-135` **px units** (model; gap)
-     Intended difference, so it stays open: upstream reads a bare number as pixels; we read it as a percentage, as 1.x does. Pixels take a `px` string (rrp-10). No migration row: 1.x already read a number as a percentage, so nothing changes for a 1.x user.
+135. `rrp-135` **px units** (model; deliberate difference; not applicable)
+     A deliberate difference. Upstream (4.x): `parseSizeAndUnit(50)` reads a bare number as 50 pixels, while a string without a unit (`"50"`) is a percentage. Here a bare number is a percentage, like a string without a unit, and pixels are written with their unit, `"50px"` (rrp-10). Why: the 1.x sizes (`defaultSize`, `minSize`, `maxSize`, `collapsedSize`) are numbers that mean percentages, so reading a number as pixels would silently turn every 1.x `[defaultSize]="30"` into a 30-pixel panel, with no compile error to point at it. Layouts (`layout`, `setLayout`, `layoutChange`, `layoutChanged`) are numbers in percent in both libraries, so a number means a percentage everywhere in our API. react-resizable-panels read a number as a percentage too, up to version 3. And in an Angular template the usual form, `defaultSize="30"`, is a string, which both libraries read as a percentage. Who is affected: code ported from react-resizable-panels 4 that passes a pixel size as a number (`defaultSize={200}`); write `"200px"`. A 1.x user is not affected (a number stays a percentage), so there is no migration row.
 
 ### parseSizeAndUnit › explicit units
 
@@ -373,8 +374,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### sizeStyleToPixels › implicit units
 
 142. `rrp-142` **% units** (model)
-143. `rrp-143` **px units** (model; gap)
-     Intended difference, as rrp-135, so it stays open: a bare number is a percentage.
+143. `rrp-143` **px units** (model; deliberate difference; not applicable)
+     The same deliberate difference as rrp-135: `sizeStyleToPixels` reads a bare number as pixels upstream; here a bare number is a percentage of the group, and `"50px"` is 50 pixels (tested under explicit units).
 
 ### sizeStyleToPixels › explicit units
 

@@ -51,6 +51,12 @@ describe('sizeStyleToPixels', () => {
 		expect(brnSizeToPixels('0', context)).toBe(0);
 	});
 
+	test('a number is a percentage of the group, as in 1.x', () => {
+		expect(brnSizeToPixels(100, context)).toBe(800);
+		expect(brnSizeToPixels(50, context)).toBe(400);
+		expect(brnSizeToPixels(0, context)).toBe(0);
+	});
+
 	test('% units [rrp-144]', () => {
 		expect(brnSizeToPixels('100%', context)).toBe(800);
 		expect(brnSizeToPixels('50%', context)).toBe(400);
