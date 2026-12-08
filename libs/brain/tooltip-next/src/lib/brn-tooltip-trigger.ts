@@ -166,13 +166,16 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
-		if (event.pointerType === 'mouse') this._send({ type: 'pointer-entered' });
+		if (event.pointerType !== 'mouse') return;
+		this._tooltip()?.pointerAt(this._element, event);
+		this._send({ type: 'pointer-entered' });
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
 		const trigger = this._registered();
 		if (trigger === null || event.pointerType !== 'mouse') return;
 		if (brnTooltipTriggerCovered(this._state()) || this.isDisabled()) return;
+		this._tooltip()?.pointerAt(this._element, event);
 		this._popover()?.hover.triggerMoved(trigger, this.delay() ?? this._config.delay);
 	}
 

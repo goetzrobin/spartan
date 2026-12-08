@@ -8,7 +8,7 @@ import { BrnTooltip } from '@spartan-ng/brain/tooltip-next';
 	hostDirectives: [
 		{
 			directive: BrnTooltip,
-			inputs: ['disabled', 'disableHoverablePopup'],
+			inputs: ['disabled', 'disableHoverablePopup', 'trackCursorAxis'],
 		},
 	],
 })
