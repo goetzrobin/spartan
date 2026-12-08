@@ -29,10 +29,12 @@ Each note holds the layer and one status:
 - **react-only**: a test of React itself; not in the total.
 - **not applicable**: the reason follows; not in the total.
 
-Sizes: in react-resizable-panels a number is pixels and a string without a unit is a percentage. In the
-1.x resizable a number is a percentage. The rewrite keeps the 1.x reading (a number is a percentage) and
-takes strings with a unit, so `"200px"` is 200 pixels in both (a deliberate difference; rrp-135 gives the
-reasons).
+Sizes: as in react-resizable-panels 4, a number is pixels, a string without a unit is a percentage,
+and a string with a unit (`%`, `px`, `rem`, `em`, `vh`, `vw`) is in that unit. In an Angular template
+`defaultSize="30"` is a string (30%) and `[defaultSize]="30"` a number (30 pixels). Layouts (`layout`,
+`defaultLayout`, `setLayout`, `layoutChange`, `layoutChanged`) are percentages, as upstream. The 1.x
+resizable read a number as a percentage: a breaking change (resizable-1x:numeric-size-pixels, with a
+health check and the `migrate-resizable-sizes` generator).
 
 # react-resizable-panels tests
 
@@ -357,8 +359,7 @@ reasons).
 ### parseSizeAndUnit › implicit units
 
 134. `rrp-134` **% units** (model)
-135. `rrp-135` **px units** (model; deliberate difference; not applicable)
-     A deliberate difference. Upstream (4.x): `parseSizeAndUnit(50)` reads a bare number as 50 pixels, while a string without a unit (`"50"`) is a percentage. Here a bare number is a percentage, like a string without a unit, and pixels are written with their unit, `"50px"` (rrp-10). Why: the 1.x sizes (`defaultSize`, `minSize`, `maxSize`, `collapsedSize`) are numbers that mean percentages, so reading a number as pixels would silently turn every 1.x `[defaultSize]="30"` into a 30-pixel panel, with no compile error to point at it. Layouts (`layout`, `setLayout`, `layoutChange`, `layoutChanged`) are numbers in percent in both libraries, so a number means a percentage everywhere in our API. react-resizable-panels read a number as a percentage too, up to version 3. And in an Angular template the usual form, `defaultSize="30"`, is a string, which both libraries read as a percentage. Who is affected: code ported from react-resizable-panels 4 that passes a pixel size as a number (`defaultSize={200}`); write `"200px"`. A 1.x user is not affected (a number stays a percentage), so there is no migration row.
+135. `rrp-135` **px units** (model)
 
 ### parseSizeAndUnit › explicit units
 
@@ -374,8 +375,7 @@ reasons).
 ### sizeStyleToPixels › implicit units
 
 142. `rrp-142` **% units** (model)
-143. `rrp-143` **px units** (model; deliberate difference; not applicable)
-     The same deliberate difference as rrp-135: `sizeStyleToPixels` reads a bare number as pixels upstream; here a bare number is a percentage of the group, and `"50px"` is 50 pixels (tested under explicit units).
+143. `rrp-143` **px units** (model)
 
 ### sizeStyleToPixels › explicit units
 
@@ -645,6 +645,7 @@ reasons).
 ### getImperativePanelMethods › mounted › resize
 
 317. `rrp-317` **ignores a no-op size update** (model)
+     Upstream's test passes `resize(10)` to a panel at 10% and is a no-op only because upstream compares the number with the current percentage before converting it; the number is pixels, so the port passes 100 pixels of the 1000-pixel group, the same 10%. Upstream's `resize` reads a string with `parseFloat`, so a unit is ignored (`"200px"` is 200%) although its documentation says strings take units; here `resize` reads every unit, as the documentation says and as the size inputs do.
 318. `rrp-318` **ignores an invalid size update** (model)
 319. `rrp-319` **validates and updates the panel size** (model)
 
@@ -756,7 +757,7 @@ has it and a test proves it.
 ### Panel
 
 13. `rrp-api-13` **`defaultSize`, `minSize`, `maxSize` and `collapsedSize` accept `%`, `px`, `em`, `rem`, `vh` and `vw`** (browser)
-    Difference: a bare number is a percentage here and pixels upstream (rrp-135).
+    A number is pixels and a string without a unit a percentage, as upstream; tested in both template forms, `defaultSize="30"` and `[defaultSize]="200"`.
 14. `rrp-api-14` **`collapsedSize` input: the size of a collapsed panel (default 0%)** (browser)
 15. `rrp-api-15` **`collapsible` input: the panel collapses when it is resized below half of its minimum size** (browser)
 16. `rrp-api-16` **`onResize(size, id, previousSize)` output, sizes as `{ asPercentage, inPixels }`** (browser)
@@ -788,13 +789,15 @@ has it and a test proves it.
    Upstream (react-resizable-panels 4.5.8, `lib/global/mountGroup.ts` and `lib/global/event-handlers/`) listens to no `pointercancel` or `lostpointercapture` and captures no pointer. A drag ends on `pointerup` (`onDocumentPointerUp.ts`) or on the next `pointermove` with `buttons === 0` (`onDocumentPointerMove.ts`); both keep the layout where it is and dispatch the change that calls `onLayoutChanged`. So a cancel or a lost capture here ends the drag where it is and completes it (`complete-layout`, and `save-layout` with an `autoSaveId`), like a release; another pointer's cancel is ignored (tested after a move in `brn-resizable-pointer.spec.ts`). `disabled` is only read when a drag starts (`findMatchingHitRegions.ts`), so setting it mid-drag does not end the drag.
    A recorded difference: a panel that joins, leaves or is renamed during a drag. Upstream remounts the group when its panel ids change (`Group.tsx` layout effect) and keeps the global `interactionState` active, with the hit regions of the unmounted group, until the next `pointerup` (`onDocumentPointerUp.ts`); it fires no `onLayoutChanged` for the layout from before the remount. Here the drag ends at the membership change (`release-pointer`, `drag-ended`), the old panel set's dragged layout is completed and saved under its own key, and then the new set's layout is completed: two `complete-layout` commands in one step. The region the drag was moving is gone or re-ordered, so continuing it would move the wrong panels (tested in `model/brn-resizable-membership.spec.ts`, including a rename).
 5. `old-rsz-5` **initializes a panel added after the group has rendered** (browser)
-6. `old-rsz-6` **keeps default sizes ahead of the initial layout values** (browser)
+6. `old-rsz-6` **keeps default sizes ahead of the initial layout values** (browser; breaking resizable-1x:numeric-size-pixels)
+   The 1.x fixture binds `[defaultSize]="40"` (a number, 40%); a number is pixels now, so the port writes `defaultSize="40%"`. The other ports of the 1.x group spec share that change in their fixture; these two assert the default sizes themselves.
 7. `old-rsz-7` **uses an equal share for a panel inserted at the beginning without a default size** (browser)
 8. `old-rsz-8` **uses an equal share for a panel inserted in the middle without a default size** (browser)
 9. `old-rsz-9` **preserves surviving panel sizes when a dynamic panel is removed** (browser)
 10. `old-rsz-10` **preserves resized panel proportions when a new panel is added** (browser)
 11. `old-rsz-11` **honors a complete external layout supplied with a panel insertion** (browser)
-12. `old-rsz-12` **renders panels at their default sizes on the first paint (no 50/50 flash)** (browser)
+12. `old-rsz-12` **renders panels at their default sizes on the first paint (no 50/50 flash)** (browser; breaking resizable-1x:numeric-size-pixels)
+    The 1.x fixture binds `[defaultSize]="25"` (a number, 25%); a number is pixels now, so the port writes `defaultSize="25%"`. The other ports of the 1.x group spec share that change in their fixture; these two assert the default sizes themselves.
 13. `old-rsz-13` **is idempotent when re-applying the already-applied fractional layout (no NG0103 feedback)** (browser; breaking resizable-1x:layout-numbers-rounded)
     Re-applying stays idempotent (tested: the second set reports nothing and the sizes stay), but the first adopted layout is validated and reported formatted to two decimals, as react-resizable-panels does, instead of echoed exactly.
 14. `old-rsz-14` **applies an external layout update without a panel membership change** (browser)

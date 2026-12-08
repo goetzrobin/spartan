@@ -74,7 +74,7 @@ describe('imperative panel methods', () => {
 
 		test('expands the panel to the previous pre-collapse size [rrp-310]', () => {
 			const group = harness([{ collapsible: true, defaultSize: 50, minSize: 25 }, {}]);
-			group.send({ type: 'program-resize', panel: '0', size: 35 });
+			group.send({ type: 'program-resize', panel: '0', size: '35' });
 			group.send({ type: 'program-collapse', panel: '0' });
 			group.send({ type: 'program-expand', panel: '0' });
 			expect(group.changes).toEqual([
@@ -123,7 +123,7 @@ describe('imperative panel methods', () => {
 	describe('resize', () => {
 		test('ignores a no-op size update [rrp-317]', () => {
 			const group = harness([{ defaultSize: 10 }, {}]);
-			group.send({ type: 'program-resize', panel: '0', size: 10 });
+			group.send({ type: 'program-resize', panel: '0', size: 100 });
 			expect(group.changes).toEqual([]);
 		});
 

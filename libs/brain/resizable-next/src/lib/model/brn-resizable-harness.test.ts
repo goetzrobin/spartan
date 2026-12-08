@@ -56,19 +56,31 @@ export const METRICS: BrnPanelMetrics = {
 	viewportHeight: brnPx(1000),
 };
 
+function percent(size: number): string {
+	return `${size}%`;
+}
+
 export function inputsOf(panel: BrnPanelConstraints): BrnPanelInputs {
 	return {
 		panelId: panel.panelId,
 		collapsible: panel.collapsible,
-		defaultSize: panel.defaultSize,
-		minSize: panel.minSize,
-		maxSize: panel.maxSize,
-		collapsedSize: panel.collapsedSize,
+		defaultSize: panel.defaultSize === null ? null : percent(panel.defaultSize),
+		minSize: percent(panel.minSize),
+		maxSize: percent(panel.maxSize),
+		collapsedSize: percent(panel.collapsedSize),
 	};
 }
 
 export function panelInputs(panelId: string, partial: Partial<BrnPanelInputs> = {}): BrnPanelInputs {
-	return { panelId, collapsible: false, defaultSize: null, minSize: 0, maxSize: 100, collapsedSize: 0, ...partial };
+	return {
+		panelId,
+		collapsible: false,
+		defaultSize: null,
+		minSize: '0%',
+		maxSize: '100%',
+		collapsedSize: '0%',
+		...partial,
+	};
 }
 
 export function testContext(options: HarnessOptions = {}): TestContext {
