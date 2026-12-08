@@ -1626,6 +1626,27 @@
 			"args": []
 		},
 		{
+			"id": "resizable-next--default",
+			"route": "/test/resizable-next/default",
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "resizable-next--overlap",
+			"route": "/test/resizable-next/overlap",
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"story": "Overlap",
+			"args": []
+		},
+		{
+			"id": "resizable-next--with-handle",
+			"route": "/test/resizable-next/with-handle",
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"story": "WithHandle",
+			"args": []
+		},
+		{
 			"id": "scroll-area--default",
 			"route": "/test/scroll-area/default",
 			"source": "apps/ui-stories/stories/scroll-area.stories.ts",

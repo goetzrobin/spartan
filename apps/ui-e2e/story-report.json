@@ -541,6 +541,12 @@
 			"pages": ["resizable--default", "resizable--dynamic-panels"],
 			"skipped": []
 		},
+		"resizable-next": {
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"title": "resizable-next",
+			"pages": ["resizable-next--default", "resizable-next--with-handle", "resizable-next--overlap"],
+			"skipped": []
+		},
 		"scroll-area": {
 			"source": "apps/ui-stories/stories/scroll-area.stories.ts",
 			"title": "scroll-area",
@@ -728,5 +734,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 76, "pages": 316, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 77, "pages": 319, "skippedStories": 0, "skippedFiles": 0 }
 }

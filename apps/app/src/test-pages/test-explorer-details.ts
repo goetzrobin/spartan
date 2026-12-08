@@ -773,6 +773,32 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'progress/indeterminate': { description: null, notes: null, args: [{ key: 'value', value: 'null' }] },
 	'progress/loading-not-started': { description: null, notes: null, args: [{ key: 'value', value: '0' }] },
 	'progress/loading-started': { description: null, notes: null, args: [{ key: 'value', value: '30' }] },
+	'resizable-next/default': {
+		description: 'A horizontal group with a nested vertical group, as in the shadcn example.',
+		notes: {
+			try: 'Drag each handle, then Tab to a handle and use the arrow keys, Home and End.',
+			expect:
+				'Panels resize with the pointer and with the keyboard (5% per arrow press). The cursor shows the resize direction and the panel stops at its minimum size.',
+		},
+		args: [],
+	},
+	'resizable-next/overlap': {
+		description: 'A panel under an element with a higher stacking order.',
+		notes: {
+			try: 'Press on the part of the handle under the red box and drag; then start a drag below the box and move up under it.',
+			expect:
+				'A press on the box does not resize. A drag that starts on the handle keeps resizing while the pointer is over the box.',
+		},
+		args: [],
+	},
+	'resizable-next/with-handle': {
+		description: 'A handle with a grip, and a panel that collapses.',
+		notes: {
+			try: 'Drag the grip to the left edge, then focus the handle and press Enter twice.',
+			expect: 'The sidebar collapses once it is dragged below half its minimum size; Enter collapses and expands it.',
+		},
+		args: [],
+	},
 	'scroll-area/default': {
 		description: null,
 		notes: null,

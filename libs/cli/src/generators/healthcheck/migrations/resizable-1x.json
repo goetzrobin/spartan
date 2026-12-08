@@ -1,0 +1,94 @@
+{
+	"component": "resizable",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/resizable",
+		"helm": "@spartan-ng/helm/resizable"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/resizable-next",
+		"helm": "@spartan-ng/helm/resizable-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match react-resizable-panels. Read the note."
+	},
+	"rows": [
+		{
+			"id": "direction-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "direction",
+			"to": "orientation",
+			"by": "script",
+			"note": "Renamed as in react-resizable-panels 4. The group also writes data-orientation; data-panel-group-direction stays for 1.x selectors."
+		},
+		{
+			"id": "layout-changed-on-complete",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "layoutChanged emits on every layout change, also each pointer move of a drag",
+			"to": "layoutChanged emits once a change is complete; layoutChange (the layout model) emits on every change",
+			"by": "notice",
+			"note": "As onLayoutChanged and onLayoutChange in react-resizable-panels. Bind (layoutChange) to keep the per-move updates."
+		},
+		{
+			"id": "keyboard-step",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Arrow keys move a handle by 1%, Shift with an arrow by 10%",
+			"to": "Arrow keys move a handle by keyboardResizeBy (5% by default); Shift has no effect",
+			"by": "notice",
+			"note": "As in react-resizable-panels. Set keyboardResizeBy to 1 to keep the 1.x step."
+		},
+		{
+			"id": "enter-collapses-primary",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Enter or Space collapses the panel before the handle, or the one after it when only that one is collapsible",
+			"to": "Enter collapses or expands the panel before the handle; Space does nothing",
+			"by": "notice",
+			"note": "As the window splitter pattern and react-resizable-panels: the separator controls its primary panel."
+		},
+		{
+			"id": "collapsible-default",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "collapsible defaults to true",
+			"to": "collapsible defaults to false",
+			"by": "notice",
+			"note": "As in react-resizable-panels. Add collapsible to a panel that should collapse."
+		},
+		{
+			"id": "panel-set-size",
+			"kind": "symbol",
+			"lib": "both",
+			"from": "BrnResizablePanel.setSize / HlmResizablePanel.setSize",
+			"to": "resize",
+			"by": "script",
+			"note": "Renamed to the react-resizable-panels name. resize also takes a size with a unit, such as '200px'."
+		},
+		{
+			"id": "group-internals",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnResizableGroup.collapsePanel, startResize, updatePanelStyles",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. They were internal to the 1.x drag and keyboard handling.",
+			"step": "Call collapse() or expand() on the panel (exportAs brnResizablePanel), or setLayout() on the group, instead."
+		},
+		{
+			"id": "pointer-events",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "A drag listens to mousemove, touchmove, mouseup and touchend on the document and sets the body cursor",
+			"to": "A drag captures the pointer on the handle and sets the cursor on the handle",
+			"by": "notice",
+			"note": "Pointer events with pointer capture, so a drag that leaves the handle or the window keeps working and nothing is left on the document."
+		}
+	]
+}

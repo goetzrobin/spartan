@@ -7,7 +7,7 @@ const vocabularies = require('./shared-vocabulary.json');
 const root = path.resolve(__dirname, '../..');
 
 const TIMER_RUNNERS = ['/libs/brain/popover-next/src/lib/brn-popover-runner\\.ts$'];
-const ENGINE_FILES = ['/libs/brain/popover-next/src/'];
+const ENGINE_FILES = ['/libs/brain/popover-next/src/', '/libs/brain/resizable-next/src/'];
 
 const everywhere = {
 	'@nx/workspace-overlay-no-mutable-fields': 'error',

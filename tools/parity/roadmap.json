@@ -135,11 +135,11 @@
 	},
 	{
 		"primitive": "Resizable",
-		"state": "rewrite inventoried",
+		"state": "rewritten (resizable-next), unmerged",
 		"inventory": "resizable-next",
 		"thirdParty": "react-resizable-panels",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "Rewritten as resizable-next; the 1.x resizable keeps its own inventory (resizable)."
+		"notes": "Rewritten as resizable-next on the explicit-state model; the 1.x resizable is untouched. Open traces are hit regions (presses resolved away from a handle)."
 	},
 	{
 		"primitive": "Carousel",

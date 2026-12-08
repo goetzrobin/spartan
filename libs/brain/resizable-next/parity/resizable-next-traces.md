@@ -74,7 +74,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 13. `rrp-13` **should not be interactive directly** (browser)
 14. `rrp-14` **should work without an explicit separator** (browser; missing feature)
     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-15. `rrp-15` **should work with an explicit separator** (browser)
+15. `rrp-15` **should work with an explicit separator** (browser; missing feature)
+    Its second drag starts on a panel edge without a separator. Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
 16. `rrp-16` **should work with two explicit separators** (browser)
 
 ## integrations/tests/tests/imperative-api-hooks.spec.tsx
@@ -188,7 +189,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 63. `rrp-63` **should expose explicit id and testid** (browser)
 64. `rrp-64` **should pass through ...rest attributes** (browser; not applicable)
     A directive sits on the consumer element, so every attribute the consumer writes is already on it; there is no props spread to test.
-65. `rrp-65` **problematic styles should be suppressed** (browser)
+65. `rrp-65` **problematic styles should be suppressed** (browser; not applicable)
+    Angular gives a style written in the template precedence over a directive's host style binding, so the group cannot override a consumer's `display` or `flex-direction` without writing to the DOM by hand. The group binds `display: flex`, the flex direction of its orientation and `flex-wrap: nowrap` (rrp-api-12).
 
 ## lib/components/group/sortByElementOffset.test.ts
 
@@ -213,13 +215,15 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### useDefaultLayout › modern onLayoutChanged prop
 
 71. `rrp-71` **should read/write from the provided Storage API** (browser)
-72. `rrp-72` **should ignore debounce param when using onLayoutChanged** (browser)
+72. `rrp-72` **should ignore debounce param when using onLayoutChanged** (browser; not applicable)
+    We have no `debounceSaveMs`; the layout is saved once a change is complete (rrp-71).
 
 ### useDefaultLayout › modern onLayoutChanged prop › should ignore temporarily invalid layouts
 
 73. `rrp-73` **on mount (ids mismatch)** (browser)
 74. `rrp-74` **on mount (num panels mismatch)** (browser)
-75. `rrp-75` **after update (num panels mismatch)** (browser)
+75. `rrp-75` **after update (num panels mismatch)** (browser; not applicable)
+    Intended difference: when a panel is removed, upstream recomputes the default layout of the new panel set (50/50 here), while we keep the proportions of the panels that remain, as 1.x does (old-rsz-9). The stale default layout is ignored in both.
 
 ### useDefaultLayout › modern onLayoutChanged prop
 
@@ -228,7 +232,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 ### useDefaultLayout › legacy onLayoutChange prop
 
-78. `rrp-78` **should read/write from the provided Storage API** (browser)
+78. `rrp-78` **should read/write from the provided Storage API** (browser; not applicable)
+    The deprecated `onLayoutChange` path of `useDefaultLayout`. We have one path that saves once a change is complete (rrp-71).
 79. `rrp-79` **should support debounced write** (browser; not applicable)
     The debounced write of the deprecated `onLayoutChange` path of `useDefaultLayout` (`debounceSaveMs`, deprecated upstream). We save once the layout has changed, which is the path upstream recommends.
 80. `rrp-80` **should override pending debounce with newer value** (browser; not applicable)
@@ -240,11 +245,13 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 82. `rrp-82` **on mount (ids mismatch)** (browser)
 83. `rrp-83` **on mount (num panels mismatch)** (browser)
-84. `rrp-84` **after update (num panels mismatch)** (browser)
+84. `rrp-84` **after update (num panels mismatch)** (browser; not applicable)
+    Intended difference, as rrp-75: we keep the proportions of the panels that remain (old-rsz-9).
 
 ### useDefaultLayout › legacy onLayoutChange prop
 
-85. `rrp-85` **should save separate layouts per panel group when panelIds param is present** (browser)
+85. `rrp-85` **should save separate layouts per panel group when panelIds param is present** (browser; not applicable)
+    The deprecated `onLayoutChange` path of `useDefaultLayout`. Separate layouts per panel set are rrp-76.
 86. `rrp-86` **should ignore invalid layouts (panel ids mismatch)** (browser)
 
 ### useDefaultLayout
@@ -267,7 +274,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 90. `rrp-90` **should expose id as testid** (browser)
 91. `rrp-91` **should pass through ...rest attributes** (browser; not applicable)
     A directive sits on the consumer element, so every attribute the consumer writes is already on it; there is no props spread to test.
-92. `rrp-92` **problematic styles should be suppressed** (browser)
+92. `rrp-92` **problematic styles should be suppressed** (browser; not applicable)
+    Upstream renders an inner element for the panel content, so it can reset the outer element's styles. Our panel is a directive on the consumer's element, whose template styles take precedence over host bindings. The panel binds flex basis 0, overflow hidden and the min and max sizes (rrp-api-18).
 
 ### Panel › HTML attributes › ARIA attributes
 
@@ -367,7 +375,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### parseSizeAndUnit › implicit units
 
 134. `rrp-134` **% units** (model)
-135. `rrp-135` **px units** (model)
+135. `rrp-135` **px units** (model; not applicable)
+     Intended difference: upstream reads a bare number as pixels; we read it as a percentage, as 1.x does. Pixels take a `px` string (rrp-10).
 
 ### parseSizeAndUnit › explicit units
 
@@ -383,7 +392,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### sizeStyleToPixels › implicit units
 
 142. `rrp-142` **% units** (model)
-143. `rrp-143` **px units** (model)
+143. `rrp-143` **px units** (model; not applicable)
+     Intended difference, as rrp-135: a bare number is a percentage.
 
 ### sizeStyleToPixels › explicit units
 
@@ -775,6 +785,7 @@ has it and a test proves it.
 ### Panel
 
 13. `rrp-api-13` **`defaultSize`, `minSize`, `maxSize` and `collapsedSize` accept `%`, `px`, `em`, `rem`, `vh` and `vw`** (browser)
+    Difference: a bare number is a percentage here and pixels upstream (rrp-135).
 14. `rrp-api-14` **`collapsedSize` input: the size of a collapsed panel (default 0%)** (browser)
 15. `rrp-api-15` **`collapsible` input: the panel collapses when it is resized below half of its minimum size** (browser)
 16. `rrp-api-16` **`onResize(size, id, previousSize)` output, sizes as `{ asPercentage, inPixels }`** (browser)
