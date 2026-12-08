@@ -45,6 +45,16 @@
 			"by": "agent",
 			"note": "Every overlay portal provides a null ControlContainer, as ng-primitives does, so the content is isolated from the forms around the place it is written. Rejoin explicitly with [formGroup] or *brnJoinForm.",
 			"step": "Only for a portal written inside a <form> in the same template. Reactive fields in the content (formControlName, formGroupName, formArrayName): wrap them in <ng-container [formGroup]=\"...\"> with the form's own [formGroup] expression. A named ngModel or ngModelGroup in the content: add #f=\"ngForm\" to the <form> if it has no reference, import BrnJoinForm from @spartan-ng/brain/popover-next and wrap the fields in <ng-container *brnJoinForm=\"f\">. Leave an unnamed ngModel and an ngModel inside a reactive form (both threw in 1.x), [formControl] and [formField] bindings, and a portal whose form is in a parent component (it never joined that form)."
+		},
+		{
+			"id": "service-template-form-isolation",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "a TemplateRef declared inside a <form> and opened with BrnDialogService joined that form: a named ngModel in it registered on the form",
+			"to": "unchanged: such content still sees the form around its declaration, unless its root is <ng-container brnIsolateForm>",
+			"by": "agent",
+			"note": "Angular resolves a template's content through the place the TemplateRef is declared, and no injector the service can pass closes that path without breaking forms inside the content. The isolation is explicit, as ng-primitives does it: brnIsolateForm provides a null ControlContainer at the root of the content. A <form> or [formGroup] inside it still works.",
+			"step": "Only for a TemplateRef passed to BrnDialogService.open (or HlmDialogService.open) that is declared inside a <form>. If its fields should not join that form, import BrnIsolateForm from @spartan-ng/brain/popover-next and wrap the template content in <ng-container brnIsolateForm>, or pass a component instead of a template. If they should join it, leave it as it is."
 		}
 	]
 }

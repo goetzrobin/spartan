@@ -16,6 +16,12 @@ export function provideBrnFormIsolation(): Provider {
 }
 
 @Directive({
+	selector: '[brnIsolateForm]',
+	providers: [provideBrnFormIsolation()],
+})
+export class BrnIsolateForm {}
+
+@Directive({
 	selector: '[brnJoinForm]',
 	providers: [{ provide: ControlContainer, useFactory: () => untracked(inject(BrnJoinForm).form) }],
 })
