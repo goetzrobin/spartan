@@ -67,6 +67,7 @@ const NO_CONFIG: BrnCompositeConfig = {};
 	exportAs: 'brnCompositeRoot',
 	providers: [{ provide: BRN_COMPOSITE_ROOT, useExisting: forwardRef(() => BrnCompositeRoot) }],
 	host: {
+		'[attr.dir]': 'dir()',
 		'(keydown)': 'relayKeyboardEvent($event)',
 		'(focusin)': '_focusedIn($event)',
 		'(focusout)': '_focusedOut($event)',
@@ -122,6 +123,9 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 	public readonly currentIndex = computed(() => this.state().index);
 	public readonly inert = computed(() => this._config().disabled?.() ?? this.disabled());
 
+	private readonly _indexes = computed<ReadonlyMap<Item, number>>(
+		() => new Map(this.items().flatMap((item, index) => (item === null ? [] : [[item, index] as const]))),
+	);
 	private readonly _orientation = computed(() => this._config().orientation?.() ?? this.orientation());
 
 	constructor() {
@@ -131,6 +135,7 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 			this._program.send({ type: 'destroyed' });
 		});
 		afterNextRender(() => {
+			this.observe();
 			const observer = new MutationObserver(() => {
 				this.observe();
 			});
@@ -156,6 +161,10 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 		if (changes.highlightedIndex !== undefined && index !== null) {
 			this._program.send({ type: 'highlight-input-changed', index });
 		}
+	}
+
+	public indexOf(item: Item): number {
+		return this._indexes().get(item) ?? -1;
 	}
 
 	public observe(): void {

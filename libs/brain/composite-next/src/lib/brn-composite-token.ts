@@ -32,6 +32,7 @@ export interface BrnCompositeRootRef {
 	readonly highlightedItem: Signal<BrnCompositeItemRef | null>;
 	readonly inert: Signal<boolean>;
 	send(event: BrnCompositeEvent<BrnCompositeItemRef, BrnCompositeField>): BrnCompositeOutcome;
+	indexOf(item: BrnCompositeItemRef): number;
 	observe(): void;
 	syncTabStop(): void;
 	highlight(index: number): void;

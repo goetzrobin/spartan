@@ -134,3 +134,13 @@ describe('index-addressed slots', () => {
 		expect(brnCompositeItems(driven)).toEqual(['a', 'b']);
 	});
 });
+
+describe('focus leaving', () => {
+	it('moves the tab stop off an item that was disabled while it had focus, once focus leaves [ng-cmp-33]', () => {
+		const start = state('focused', 1, [entry('a'), entry('b'), entry('c')]);
+		const disabled = steps(start, [{ type: 'item-input-changed', item: 'b', inputs: { disabled: true } }]);
+		expect(show(disabled)).toBe('focused@1 [a b(d) c]');
+		expect(show(steps(disabled, [{ type: 'focus-left' }]))).toBe('pointed@0 [a b(d) c]');
+		expect(show(steps(start, [{ type: 'focus-left' }]))).toBe('pointed@1 [a b c]');
+	});
+});

@@ -13,10 +13,6 @@ export function brnCompositeHighlighted<Item>(state: BrnCompositeState<Item>): I
 	return brnCompositeItems(state)[state.index] ?? null;
 }
 
-export function brnCompositeIndexIn<Item>(items: readonly (Item | null)[], item: Item): number {
-	return items.indexOf(item);
-}
-
 export function brnCompositeTabIndex(index: number, highlightedIndex: number, disabled: boolean): 0 | -1 {
 	return !disabled && index !== BRN_COMPOSITE_NO_INDEX && index === highlightedIndex ? 0 : -1;
 }

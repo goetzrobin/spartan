@@ -1,5 +1,4 @@
 import {
-	afterNextRender,
 	booleanAttribute,
 	computed,
 	DestroyRef,
@@ -12,7 +11,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BRN_COMPOSITE_ROOT, type BrnCompositeItemRef } from './brn-composite-token';
-import { brnCompositeIndexIn, brnCompositeTabIndex } from './model/brn-composite-derived';
+import { brnCompositeTabIndex } from './model/brn-composite-derived';
 import type { BrnCompositeItemInputs } from './model/brn-composite-model';
 
 @Directive({
@@ -34,9 +33,7 @@ export class BrnCompositeItem<Metadata = unknown> implements BrnCompositeItemRef
 	public readonly labelElement = input<HTMLElement | null>(null);
 	public readonly metadata = input<Metadata | null>(null);
 
-	public readonly index: Signal<number> = computed(() =>
-		this._root === null ? -1 : brnCompositeIndexIn(this._root.items(), this),
-	);
+	public readonly index: Signal<number> = computed(() => (this._root === null ? -1 : this._root.indexOf(this)));
 	public readonly highlighted: Signal<boolean> = computed(
 		() => this._root !== null && this._root.highlightedItem() === this,
 	);
@@ -51,18 +48,15 @@ export class BrnCompositeItem<Metadata = unknown> implements BrnCompositeItemRef
 			root.send({ type: 'item-removed', item: this });
 		});
 		root.send({ type: 'item-added', item: this, inputs: this._inputs() });
-		afterNextRender(() => {
-			root.observe();
-		});
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnCompositeItem<Metadata>>): void {
-		if (changes.explicitIndex !== undefined) this.changeInputs({ index: this.explicitIndex() });
-		if (changes.disabled !== undefined) this.changeInputs({ disabled: this.disabled() });
-		if (changes.focusableWhenDisabled !== undefined) {
-			this.changeInputs({ focusableWhenDisabled: this.focusableWhenDisabled() });
-		}
-		if (changes.active !== undefined) this.changeInputs({ active: this.active() });
+		const changed =
+			changes.explicitIndex !== undefined ||
+			changes.disabled !== undefined ||
+			changes.focusableWhenDisabled !== undefined ||
+			changes.active !== undefined;
+		if (changed) this.changeInputs(this._inputs());
 	}
 
 	public changeInputs(inputs: Partial<BrnCompositeItemInputs>): void {

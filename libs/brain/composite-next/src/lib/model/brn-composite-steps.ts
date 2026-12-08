@@ -188,6 +188,14 @@ function itemFocused<Item>(state: State<Item>, item: Item, context: BrnComposite
 	return state.kind === 'focused' && state.index === index ? state : { ...state, kind: 'focused', index };
 }
 
+function focusLeft<Item>(state: State<Item>): State<Item> {
+	if (state.kind !== 'focused') return state;
+	const next: State<Item> = { ...state, kind: 'pointed' };
+	const view = brnCompositeViewOf(next);
+	if (!brnCompositeBlocked(view, next.index)) return next;
+	return { ...next, index: brnCompositeFallbackIndex(view, next.index) };
+}
+
 function itemPressed<Item>(state: State<Item>, item: Item, context: BrnCompositeContext): State<Item> {
 	const slots = brnCompositeSlots(state.entries);
 	const index = brnCompositeSlotOf(slots, item);
@@ -250,7 +258,7 @@ export function nextBrnCompositeState<Item, Field = never>(
 			return { state, commands: [{ type: 'select-field-text', field: event.field }], result: UNHANDLED };
 		}
 		case 'focus-left': {
-			return stay(state.kind === 'focused' ? { ...state, kind: 'pointed' } : state);
+			return reported(state, focusLeft(state));
 		}
 		case 'item-pressed': {
 			return reported(state, itemPressed(state, event.item, context));

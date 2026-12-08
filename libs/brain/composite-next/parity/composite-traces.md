@@ -40,6 +40,7 @@ Every upstream test is one trace, in file order, under its file and describe blo
 - `onMapChange` and `labelsRef` are the signal `root.items()` (each item has `index()` and `metadata()`) and
   `root.labels()`.
 - Focus moves in the same task as the key press. Base UI waits a microtask for its focus manager.
+- A bound `[dir]` on the root is also written to the element as its `dir` attribute.
 - Until something points at an item (focus, a key, a click, the `highlightedIndex` input), the tab stop is the
   active item, or the item at the default index, recomputed whenever the items change. Base UI does the same on
   mount and on the first later change, then follows that element; ours keeps following the position until
@@ -508,5 +509,7 @@ ng-primitives defaults differ from Base UI and Base UI wins: the orientation is 
      Playwright.
 203. `ng-cmp-31` **the grid story moves by row and column and skips the disabled cell** (browser)
      Playwright.
-204. `ng-cmp-32` **the stories have no accessibility violations** (browser)
+204. `ng-cmp-33` **the tab stop moves off an item that was disabled while it had focus, once focus leaves** (model)
+     Base UI leaves it there; a natively disabled button would then take the composite out of the tab order.
+205. `ng-cmp-32` **the stories have no accessibility violations** (browser)
      Playwright with axe.
