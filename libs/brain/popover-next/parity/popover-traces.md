@@ -196,7 +196,8 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 
 ### nested popups
 
-69. `root-69` **returns focus through nested programmatic popovers in close order** (model + tree)
+69. `root-69` **returns focus through nested programmatic popovers in close order** (model + browser)
+    The tree only records the openers (`ngp-16`); which element gets focus is the popover's focus command, so the second half is a browser test.
     child opened by code from a button inside the parent: `open{program}` remembers the focused element; —close-press→ [focus(before-open)] = that button; then the parent's close-press → [focus(trigger)] = the parent trigger.
 70. `root-70` **keeps the parent open when a press starts in the child and ends outside** (tree)
 71. `root-71` **does not close when scrolling a nested combobox popup on touch** (tree + browser; waits for the combobox rewrite)
@@ -216,7 +217,8 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 
 ### close requests
 
-79. `root-79` **reports the active trigger for an outside press close** (model + tree)
+79. `root-79` **reports the active trigger for an outside press close** (model + browser)
+    The tree only routes the press (`root-39`, `root-40`); the trigger in the change details comes from the popover, so the second half is a browser test.
     `open{T2 press}` —outside-press→ request-change(close, outside-press, trigger T2).
 80. `root-80` **marks a close without a reason as a dismissal** (model, derived)
     `open` —program-close→ `closing{program}`: `data-instant="dismiss"`.
@@ -463,9 +465,10 @@ All 13 are model + browser: the `focus` command carries the input type so the ru
 ### detached triggers only (handle actions)
 
 11. `detached-conformance-11` **`handle.open(id)` opens with that trigger's payload; `handle.close()` closes** (model)
-12. `detached-conformance-12` **`handle.open` with an unknown trigger id throws** (model): Base UI's popover throws here, matching the fail-early rule.
-13. `detached-conformance-13` **opening with an unknown id warns and opens without a trigger** (not for the popover: the suite runs this only for Dialog)
-14. `detached-conformance-14` **calls with no popover attached do nothing and warn; the handle follows the popover across removal and re-creation** (model + browser)
+12. `detached-conformance-12` **`handle.open` with an unknown trigger id throws** (browser): Base UI's popover throws here, matching the fail-early rule. The handle checks the id against its registered triggers before any event reaches the model, so this is a test of the handle, not of `next()`.
+13. `detached-conformance-13` **opening with an unknown id warns and opens without a trigger** (model; not applicable)
+    Base UI runs this test only for Dialog: the popover passes `throwOnMissingTrigger: true` and runs `detached-conformance-12` in its place.
+14. `detached-conformance-14` **calls with no popover attached do nothing and warn; the handle follows the popover across removal and re-creation** (browser): the handle drops the calls before any event exists, so there is no model half.
 15. `detached-conformance-15` **a trigger declared after the popover registers** (browser)
 16. `detached-conformance-16` **a trigger still registered to an old popover resolves during a brief overlap** (react-only: React mount ordering)
 17. `detached-conformance-17-20` **reparenting: opens and closes when wrappers are removed or added, and when the handle is re-created** (17–18 browser; 19–20 react-only: Fast Refresh)
