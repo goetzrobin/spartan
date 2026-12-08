@@ -1,0 +1,61 @@
+import {
+	type BrnNavigationMenuWaitEnd,
+	type BrnNavigationMenuWaitNext,
+	brnNavigationMenuWaitEnded,
+} from './brn-navigation-menu-wait';
+
+type Panel = 'a' | 'b';
+type Ended = BrnNavigationMenuWaitEnd<Panel>;
+type Next = BrnNavigationMenuWaitNext<Panel>;
+
+const table: readonly [string, Ended, Next][] = [
+	[
+		'a painted first frame reports first-frame-painted for its change',
+		{ command: 'after-frame', token: { type: 'first-frame-painted', change: 3 }, outcome: 'completed' },
+		{ type: 'first-frame-painted', change: 3 },
+	],
+	[
+		'a painted leave frame waits for the leave animations of its panel',
+		{ command: 'after-frame', token: { type: 'leave-painted', panel: 'a', change: 3 }, outcome: 'completed' },
+		{ type: 'await-leave-animations', panel: 'a', change: 3 },
+	],
+	[
+		'an ended mount delay reports mount-settled for its step',
+		{ command: 'after-delay', token: { type: 'mount-settled', step: 2 }, outcome: 'completed' },
+		{ type: 'mount-settled', step: 2 },
+	],
+	[
+		'an ended resize delay reports resize-settled for its step',
+		{ command: 'after-delay', token: { type: 'resize-settled', step: 2 }, outcome: 'completed' },
+		{ type: 'resize-settled', step: 2 },
+	],
+	[
+		'completed leave animations report leave-finished for their change',
+		{ command: 'after-animations', token: { type: 'leave-animations', change: 3 }, outcome: 'completed' },
+		{ type: 'leave-finished', change: 3 },
+	],
+	[
+		'interrupted leave animations report leave-interrupted for their change',
+		{ command: 'after-animations', token: { type: 'leave-animations', change: 3 }, outcome: 'interrupted' },
+		{ type: 'leave-interrupted', change: 3 },
+	],
+];
+
+describe('brnNavigationMenuWaitEnded', () => {
+	it.each(table)('%s', (_name, ended, next) => {
+		expect(brnNavigationMenuWaitEnded(ended)).toEqual(next);
+	});
+
+	it('has a row for every wait command, token and outcome', () => {
+		expect(table.map(([, ended]) => `${ended.command} ${ended.token.type} ${ended.outcome}`).sort()).toEqual(
+			[
+				'after-frame first-frame-painted completed',
+				'after-frame leave-painted completed',
+				'after-delay mount-settled completed',
+				'after-delay resize-settled completed',
+				'after-animations leave-animations completed',
+				'after-animations leave-animations interrupted',
+			].sort(),
+		);
+	});
+});

@@ -116,3 +116,74 @@ test.describe('navigation-menu-next switch animation', () => {
 		).toEqual([]);
 	});
 });
+
+interface CloseFrame {
+	popup: 'gone' | 'shown' | 'ending';
+	content: 'gone' | 'open' | 'closed';
+	starting: boolean;
+	position: string | null;
+}
+
+function recordCloseFrames(page: Page): Promise<void> {
+	return page.evaluate(() => {
+		const frames: CloseFrame[] = [];
+		const record = { frames, done: false };
+		(window as unknown as { __closeFrames: typeof record }).__closeFrames = record;
+		const sample = () => {
+			const popup = document.getElementById('popup');
+			const content =
+				document.getElementById('analytics')?.closest<HTMLElement>('[data-slot=navigation-menu-content]') ?? null;
+			frames.push({
+				popup: popup === null ? 'gone' : popup.hasAttribute('data-ending-style') ? 'ending' : 'shown',
+				content: content === null ? 'gone' : content.hasAttribute('data-closed') ? 'closed' : 'open',
+				starting: content?.hasAttribute('data-starting-style') ?? false,
+				position: content === null ? null : getComputedStyle(content).position,
+			});
+			if (popup === null) record.done = true;
+			else afterPaint(sample);
+		};
+		const afterPaint = (read: () => void) => requestAnimationFrame(() => setTimeout(read));
+		afterPaint(sample);
+	});
+}
+
+async function closeFrames(page: Page): Promise<CloseFrame[]> {
+	type Record = { frames: CloseFrame[]; done: boolean };
+	await page.waitForFunction(() => (window as unknown as { __closeFrames: Record }).__closeFrames.done);
+	return page.evaluate(() => (window as unknown as { __closeFrames: Record }).__closeFrames.frames);
+}
+
+test.describe('navigation-menu-next close animation', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'navigation-menu-next--default');
+	});
+
+	test('a content whose exit ends before the popup exit never starts again while the popup closes', async ({
+		page,
+	}) => {
+		await page.addStyleTag({ content: '[data-slot=navigation-menu-content] { transition: none !important; }' });
+		const popup = page.locator('#popup');
+		await page.locator('#products').click();
+		await expect(page.locator('#analytics')).toBeVisible();
+		await expect(popup).not.toHaveAttribute('data-starting-style');
+		await expect(popup).toHaveCSS('opacity', '1');
+
+		await recordCloseFrames(page);
+		await page.keyboard.press('Escape');
+		const frames = await closeFrames(page);
+		test.info().annotations.push({ type: 'frames', description: JSON.stringify(frames) });
+
+		expect(
+			frames.filter((frame) => frame.popup === 'ending').length,
+			'the popup runs its exit over several frames',
+		).toBeGreaterThan(1);
+		expect(
+			frames.filter((frame) => frame.content === 'closed' && frame.starting),
+			'no frame shows the closing content with data-starting-style',
+		).toEqual([]);
+		expect(
+			frames.filter((frame) => frame.content === 'closed' && frame.position !== 'absolute'),
+			'the closing content stays out of the flow while it is rendered',
+		).toEqual([]);
+	});
+});

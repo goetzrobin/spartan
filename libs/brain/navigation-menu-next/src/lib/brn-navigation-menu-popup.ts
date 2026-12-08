@@ -98,14 +98,13 @@ export class BrnNavigationMenuViewport {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _popup = inject(BrnNavigationMenuPopup, { optional: true });
 	private readonly _inline = this._popup === null;
-	protected readonly _shown = computed(() => this._menu.shown());
 	protected readonly _kept = computed(() =>
 		this._menu.registry.keptHost() === this ? this._menu.registry.items().filter((item) => item.keepMounted()) : [],
 	);
 	protected readonly _rendered = computed(() => {
-		const shown = this._shown();
+		const active = this._menu.active();
 		const leaving = this._menu.leaving();
-		return this._menu.registry.items().filter((item) => item === shown || leaving.includes(item));
+		return this._menu.registry.items().filter((item) => item === active || leaving.includes(item));
 	});
 	protected readonly _passing = computed(() => this._rendered().filter((panel) => !this._kept().includes(panel)));
 

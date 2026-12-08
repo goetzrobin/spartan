@@ -8,6 +8,12 @@ import { switchMap } from 'rxjs/operators';
 import type { BrnNavigationMenuInstantCommand } from './model/brn-navigation-menu-instant';
 import type { BrnNavigationMenuPanelsCommand } from './model/brn-navigation-menu-panels';
 import type { BrnNavigationMenuEvent } from './model/brn-navigation-menu-state';
+import {
+	type BrnNavigationMenuDelayToken,
+	type BrnNavigationMenuFrameToken,
+	type BrnNavigationMenuLeaveAnimationsToken,
+	brnNavigationMenuWaitEnded,
+} from './model/brn-navigation-menu-wait';
 
 export const BRN_NAVIGATION_MENU_MOUNT_SETTLE = brnMs(0);
 export const BRN_NAVIGATION_MENU_RESIZE_SETTLE = brnMs(100);
@@ -17,51 +23,14 @@ export interface BrnNavigationMenuMotionHost<P> {
 	contentElement(panel: P): HTMLElement | null;
 }
 
-type BrnNavigationMenuFrameToken<P> =
-	| { readonly type: 'first-frame-painted'; readonly change: number }
-	| { readonly type: 'leave-painted'; readonly panel: P; readonly change: number };
-
-type BrnNavigationMenuDelayToken =
-	| { readonly type: 'mount-settled'; readonly step: number }
-	| { readonly type: 'resize-settled'; readonly step: number };
-
 type BrnNavigationMenuWait<P> =
 	| { readonly type: 'after-frame'; readonly token: BrnNavigationMenuFrameToken<P> }
 	| { readonly type: 'after-delay'; readonly delay: BrnMs; readonly token: BrnNavigationMenuDelayToken }
 	| {
 			readonly type: 'after-animations';
 			readonly element: HTMLElement | null;
-			readonly token: { readonly type: 'leave-animations'; readonly change: number };
+			readonly token: BrnNavigationMenuLeaveAnimationsToken;
 	  };
-
-type BrnNavigationMenuWaitNext<P> =
-	BrnNavigationMenuEvent<P> | Extract<BrnNavigationMenuPanelsCommand<P>, { readonly type: 'await-leave-animations' }>;
-
-function brnNavigationMenuFramePainted<P>(token: BrnNavigationMenuFrameToken<P>): BrnNavigationMenuWaitNext<P> {
-	switch (token.type) {
-		case 'first-frame-painted': {
-			return token;
-		}
-		case 'leave-painted': {
-			return { type: 'await-leave-animations', panel: token.panel, change: token.change };
-		}
-	}
-}
-
-function brnNavigationMenuWaitEnded<P>(ended: BrnTimeEnded<BrnNavigationMenuWait<P>>): BrnNavigationMenuWaitNext<P> {
-	switch (ended.command) {
-		case 'after-frame': {
-			return brnNavigationMenuFramePainted(ended.token);
-		}
-		case 'after-delay': {
-			return ended.token;
-		}
-		case 'after-animations': {
-			const type = ended.outcome === 'completed' ? 'leave-finished' : 'leave-interrupted';
-			return { type, change: ended.token.change };
-		}
-	}
-}
 
 export class BrnNavigationMenuMotion<P> {
 	private readonly _destroyRef: DestroyRef;

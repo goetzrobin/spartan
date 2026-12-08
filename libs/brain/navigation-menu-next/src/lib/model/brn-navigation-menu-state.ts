@@ -177,11 +177,11 @@ export function nextBrnNavigationMenu<P>(
 export function brnNavigationMenuPanelView<P>(
 	state: BrnNavigationMenuState<P>,
 	panel: P,
-	rendered: P | null,
+	active: P | null,
 ): BrnNavigationMenuPanelView {
 	const phase = brnNavigationMenuPanelPhase(state.panels, panel);
 	const leaving = phase === 'ending';
-	const unannounced = rendered === panel && state.shown !== panel;
+	const unannounced = active === panel && state.shown !== panel;
 	return {
 		startingStyle: phase === 'starting' || (phase === 'shown' && unannounced),
 		endingStyle: leaving || phase === 'returning',
