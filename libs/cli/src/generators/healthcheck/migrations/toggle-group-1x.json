@@ -1,0 +1,199 @@
+{
+	"component": "toggle-group",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/toggle-group",
+		"helm": "@spartan-ng/helm/toggle-group"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/toggle-group-next",
+		"helm": "@spartan-ng/helm/toggle-group-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "item-directive",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "button[brnToggleGroupItem] (BrnToggleGroupItem from @spartan-ng/brain/toggle-group)",
+			"to": "button[brnToggle] (BrnToggle from @spartan-ng/brain/toggle-next)",
+			"by": "script",
+			"note": "As in Base UI, a toggle inside a group is the group item; there is no separate item directive. BrnToggleGroupImports of toggle-group-next holds BrnToggleGroup and BrnToggle. The helm selector button[hlmToggleGroupItem] stays.",
+			"step": "Rename the attribute brnToggleGroupItem to brnToggle and import BrnToggle from @spartan-ng/brain/toggle-next."
+		},
+		{
+			"id": "type-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "type = input<'single' | 'multiple'>('single')",
+			"to": "multiple = input<boolean>(false)",
+			"by": "agent",
+			"note": "As multiple in Base UI. The types ToggleType and ToggleValue are gone with it.",
+			"step": "Replace type=\"multiple\" with multiple and remove type=\"single\". Replace [type]=\"x\" with [multiple]=\"x === 'multiple'\" (or change x to a boolean)."
+		},
+		{
+			"id": "value-is-an-array",
+			"kind": "input",
+			"lib": "both",
+			"from": "value is T (or null or undefined) when type is single, and T[] when it is multiple; valueChange and the form control get the same",
+			"to": "value is always readonly T[]: an empty array when nothing is pressed, an array of one in a single group; valueChange, valueChangeDetails and the form control get an array",
+			"by": "agent",
+			"note": "As value in Base UI. A written value that is not an array is still read (as an array of one; null and undefined as the empty array), so a 1.x template that binds value=\"sparta\" or a form control that holds 'sparta' presses the right item, but what comes back is ['sparta'] and [].",
+			"step": "Change the type of the bound signal, model or form control from T to T[] and read the first item where one value was read. Replace checks for null or undefined with a check for an empty array."
+		},
+		{
+			"id": "one-way-binding-is-controlled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "value is the start value and a later value from the parent; a click changes the group also when [value] is bound one way and the parent does not follow",
+			"to": "a group with [value] bound shows the bound value: a click emits valueChange and the group changes when the parent changes the value. defaultValue = input<readonly T[]>([]) is the start value of a group that keeps its own state",
+			"by": "notice",
+			"note": "Controlled, as the value prop in Base UI. Use [(value)] to follow the group, or defaultValue for the start value."
+		},
+		{
+			"id": "change-output",
+			"kind": "output",
+			"lib": "brain",
+			"from": "change emits a BrnButtonToggleChange with the source item and the value",
+			"to": null,
+			"by": "agent",
+			"note": "Base UI has one change callback. valueChange emits the new array; valueChangeDetails emits { value, event, reason, cancel() } before the change, and event.target is the pressed button.",
+			"step": "Listen to (valueChange) for the value. Where the source item was read, listen to (valueChangeDetails) and read $event.event?.target, or listen to (pressedChange) on the item."
+		},
+		{
+			"id": "change-can-be-cancelled",
+			"kind": "output",
+			"lib": "both",
+			"from": null,
+			"to": "valueChangeDetails emits { value, event, reason, cancel() } before a change",
+			"by": "nothing",
+			"note": "New. Calling cancel() in the handler stops the change: the value stays, valueChange does not emit and the form is not told. As eventDetails.cancel() in Base UI. An item is asked first through its own pressedChangeDetails; a cancel there never reaches the group."
+		},
+		{
+			"id": "roving-focus",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "every item is a tab stop and the arrow keys do nothing",
+			"to": "the group is one tab stop: Tab enters at the item that last had focus (the first at the start) and leaves the group; the arrow keys of the orientation move between the items and wrap, mirrored in RTL; Home and End jump to the ends; a disabled item is skipped",
+			"by": "notice",
+			"note": "As the composite of Base UI. loopFocus = input<boolean>(true) turns the wrapping off. Tests and scripts that walked the items with Tab use the arrow keys instead."
+		},
+		{
+			"id": "orientation-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "helm only: orientation = input<'horizontal' | 'vertical'>('horizontal') sets data-orientation for the styles",
+			"to": "brain and helm: orientation sets data-orientation and decides which arrow keys move the focus",
+			"by": "nothing",
+			"note": "The brain group has the input now, as in Base UI; the helm group passes it on."
+		},
+		{
+			"id": "item-state-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "an item has state = model<'on' | 'off'>('off') and stateChange, read when the item is used outside a group",
+			"to": "an item is a toggle: pressed, defaultPressed and pressedChange (see toggle-1x.json). Inside a group its pressed state is the group value and its own pressed input is not read",
+			"by": "agent",
+			"note": "As a Toggle inside a ToggleGroup in Base UI. pressedChange emits when the item itself is pressed or released by the user, not when the group releases it for another item.",
+			"step": "Remove state and (stateChange) from items inside a group and read the group value. For an item outside a group follow toggle-1x.json."
+		},
+		{
+			"id": "item-without-value",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an item without value has the value undefined",
+			"to": "an item without value (or with an empty one) stands in the group for its id, and the group value holds that id while it is pressed. In dev mode the group prints an error once when it has a value or defaultValue and an item has no value",
+			"by": "notice",
+			"note": "As in Base UI. Give every item of a group a value."
+		},
+		{
+			"id": "disabled-attribute-values",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "the group has aria-disabled and data-disabled, each \"true\" or \"false\"; an item has disabled=\"true\" and data-disabled=\"true\"",
+			"to": "the group has data-disabled=\"\" only while it is disabled and no aria-disabled; an item has disabled=\"\", data-disabled=\"\" and aria-disabled=\"true\" while disabled, and aria-disabled=\"false\" otherwise",
+			"by": "notice",
+			"note": "As in Base UI. A selector on [data-disabled='true'] needs to become [data-disabled]; a selector on the presence of data-disabled on the group no longer matches an enabled group."
+		},
+		{
+			"id": "data-attributes",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "items have data-state=\"on\" or \"off\"",
+			"to": "items keep data-state and get data-pressed while pressed; the group gets data-orientation and, while multiple, data-multiple",
+			"by": "nothing",
+			"note": "Added, as in Base UI. data-state stays for the helm styles."
+		},
+		{
+			"id": "item-id",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an item has id = input<string>(generated), with generated ids brn-toggle-group-item-<n>",
+			"to": "id = input<string | null>(null); the generated id is brn-toggle-<app id>-<n>, from the BrnIds counter shared by every component, and toggleId() is the id in use",
+			"by": "notice",
+			"note": "Code or snapshots that depended on the generated id format should give the item an explicit id."
+		},
+		{
+			"id": "touched-on-leaving-the-group",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the form control is marked as touched on every focusout inside the group, also when focus moves from one item to the next",
+			"to": "the form control is marked as touched when focus leaves the group",
+			"by": "notice",
+			"note": "The shared form control of form-control-next."
+		},
+		{
+			"id": "group-methods",
+			"kind": "method",
+			"lib": "brain",
+			"from": "select(value, source), deselect(value, source), isSelected(value), canDeselect(value), value (a writable signal), disabledState, valueInput",
+			"to": "pressed(value), releasable(value), propose(value, pressed, event), setValue(values), value (a read-only signal), disabled, isMultiple",
+			"by": "agent",
+			"note": "The 1.x methods were marked internal. propose asks for a change as a click on an item does, through valueChangeDetails; setValue sets the value without asking.",
+			"step": "Replace isSelected(x) with pressed(x), canDeselect(x) with releasable(x), select(x, item) with propose(x, true, null), deselect(x, item) with propose(x, false, null), value.set(v) with setValue(v) and disabledState() with disabled()."
+		},
+		{
+			"id": "group-token",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "injectBrnToggleGroup(), provideBrnToggleGroup(), BRN_BUTTON_TOGGLE_GROUP_VALUE_ACCESSOR, BrnButtonToggleChange",
+			"to": "BRN_TOGGLE_GROUP and BrnToggleGroupRef from @spartan-ng/brain/toggle-next",
+			"by": "agent",
+			"note": "The group provides BRN_TOGGLE_GROUP itself. The value accessor is the shared BrnFormControl host directive and needs no provider.",
+			"step": "Replace injectBrnToggleGroup() with inject(BRN_TOGGLE_GROUP, { optional: true }). Remove provideBrnToggleGroup and BRN_BUTTON_TOGGLE_GROUP_VALUE_ACCESSOR from providers."
+		},
+		{
+			"id": "compare-with-and-config",
+			"kind": "input",
+			"lib": "both",
+			"from": null,
+			"to": "compareWith = input<(a: T, b: T) => boolean>(identity); provideBrnToggleGroupConfig({ multiple, nullable, orientation, loopFocus }) sets the defaults",
+			"by": "nothing",
+			"note": "New, as in ng-primitives. 1.x compared values with ===, which stays the default."
+		},
+		{
+			"id": "nullable-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "nullable = input<boolean>(true)",
+			"to": "nullable = input<boolean>(true)",
+			"by": "nothing",
+			"note": "Kept. Base UI has no counterpart: its pressed item can always be released, which is nullable left at true. With nullable false the last pressed item takes no click and is not asked about one."
+		},
+		{
+			"id": "boolean-input-types",
+			"kind": "symbol",
+			"lib": "both",
+			"from": "disabled, nullable and the helm spacing take BooleanInput or NumberInput from @angular/cdk/coercion",
+			"to": "they take unknown and are read with booleanAttribute and numberAttribute",
+			"by": "nothing",
+			"note": "The libraries no longer import @angular/cdk."
+		}
+	]
+}

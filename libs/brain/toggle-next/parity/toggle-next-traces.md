@@ -32,6 +32,13 @@ the form control. The API follows Base UI:
   helm styles read it.
 - The form control makes it a `ControlValueAccessor`, so `ngModel`, `formControl` and a signal forms
   `[formField]` bind it. Base UI has no forms layer; ng-primitives tests one through its reusable component.
+- Inside a toggle group (`toggle-group-next`) the toggle is a group item, as a Base UI Toggle in a
+  ToggleGroup: it is pressed when the group value holds its `value` (its id when it has none) and its own
+  `pressed` input is not read; it is disabled when it or the group is, and says so with `aria-disabled`
+  beside the native `disabled`; it takes the roving `tabindex` of the group (`composite-next`). A click
+  asks the toggle's own `pressedChangeDetails` first, then the group's `valueChangeDetails`; `pressedChange`
+  emits once the toggle's own listeners let the change through, before the group answers, as Base UI calls
+  `onPressedChange` before the group commits.
 - A change proposed while another is being asked about waits for it, and is dropped when it asks for the
   value the first one already brought (`toggle()` from inside a `pressedChangeDetails` handler). A form
   write or a disable that arrives during the question does not cancel it; only `cancel()` does, as in
@@ -51,7 +58,8 @@ transition table (`brn-toggle-transition-table.spec.ts`), which is not scored he
 
 Spec files: `brain` is `libs/brain/toggle-next/src/lib/brn-toggle.spec.ts`, `helm` is
 `libs/helm/toggle-next/src/lib/hlm-toggle.spec.ts`, `forms` is `hlm-toggle-forms.spec.ts` and `signal forms`
-is `hlm-toggle-signal-forms.spec.ts` beside it, `e2e` is `apps/ui-e2e/src/toggle-next/toggle-next.spec.ts`.
+is `hlm-toggle-signal-forms.spec.ts` beside it, `e2e` is `apps/ui-e2e/src/toggle-next/toggle-next.spec.ts`,
+`grouped` is `libs/brain/toggle-next/src/lib/brn-toggle-grouped.spec.ts`.
 
 # Base UI toggle tests
 
@@ -72,8 +80,8 @@ is `hlm-toggle-signal-forms.spec.ts` beside it, `e2e` is `apps/ui-e2e/src/toggle
    brain: "is called when the pressed state changes".
 2. `tgl-5` **does not change the pressed state when the event is canceled** (browser)
    brain: "does not change the pressed state when the event is canceled". The cancel is on `pressedChangeDetails`.
-3. `tgl-6` **canceling in a grouped Toggle prevents the group value from changing** (browser; waits for the toggle group rewrite)
-   Needs a toggle group on the new architecture (`toggle-group-next`); the 1.x group uses its own item directive and cannot hold this toggle. The toggle's half is tested: a cancel stops the change and nothing is reported (`tgl-5`).
+3. `tgl-6` **canceling in a grouped Toggle prevents the group value from changing** (browser)
+   grouped: "canceling in a grouped Toggle prevents the group value from changing". The group is `toggle-group-next`; the toggle asks its own `pressedChangeDetails` first and only then hands the change to the group.
 
 ### prop: disabled
 

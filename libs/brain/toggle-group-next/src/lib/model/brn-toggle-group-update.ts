@@ -1,0 +1,73 @@
+import type {
+	BrnToggleGroupContext,
+	BrnToggleGroupEvent,
+	BrnToggleGroupResult,
+	BrnToggleGroupState,
+	BrnToggleGroupStep,
+} from './brn-toggle-group-model';
+import { brnToggleGroupIncludes, brnToggleGroupValueAfter } from './brn-toggle-group-views';
+
+type Live = Extract<BrnToggleGroupState, { readonly kind: 'live' }>;
+
+const IGNORED: BrnToggleGroupResult = { decision: 'ignored' };
+const ACCEPTED: BrnToggleGroupResult = { decision: 'accepted' };
+const BLOCKED: BrnToggleGroupResult = { decision: 'blocked' };
+const PROPOSED: BrnToggleGroupResult = { decision: 'proposed' };
+
+function itemToggled<Value, Cause>(
+	state: Live,
+	event: Extract<BrnToggleGroupEvent<Value, Cause>, { readonly type: 'item-toggled' }>,
+	context: BrnToggleGroupContext<Value>,
+): BrnToggleGroupStep<Value, Cause> {
+	if (brnToggleGroupIncludes(context.value, event.value, context.equal) === event.pressed) {
+		return { state, commands: [], result: IGNORED };
+	}
+	const value = brnToggleGroupValueAfter(context.value, event.value, event.pressed, state.multiple, context.equal);
+	if (!state.nullable && value.length === 0) return { state, commands: [], result: BLOCKED };
+	return { state, commands: [{ type: 'propose-value', value, cause: event.cause }], result: PROPOSED };
+}
+
+function live<Value, Cause>(
+	state: Live,
+	event: BrnToggleGroupEvent<Value, Cause>,
+	context: BrnToggleGroupContext<Value>,
+): BrnToggleGroupStep<Value, Cause> {
+	switch (event.type) {
+		case 'multiple-input-changed': {
+			return state.multiple === event.multiple
+				? { state, commands: [], result: IGNORED }
+				: { state: { ...state, multiple: event.multiple }, commands: [], result: ACCEPTED };
+		}
+		case 'nullable-input-changed': {
+			return state.nullable === event.nullable
+				? { state, commands: [], result: IGNORED }
+				: { state: { ...state, nullable: event.nullable }, commands: [], result: ACCEPTED };
+		}
+		case 'item-toggled': {
+			return itemToggled(state, event, context);
+		}
+		case 'valueless-item-added': {
+			return state.warned || !context.valueInitialised
+				? { state, commands: [], result: IGNORED }
+				: { state: { ...state, warned: true }, commands: [{ type: 'warn-valueless-item' }], result: ACCEPTED };
+		}
+		case 'destroyed': {
+			return { state: { kind: 'destroyed' }, commands: [], result: ACCEPTED };
+		}
+	}
+}
+
+export function nextBrnToggleGroupState<Value, Cause>(
+	state: BrnToggleGroupState,
+	event: BrnToggleGroupEvent<Value, Cause>,
+	context: BrnToggleGroupContext<Value>,
+): BrnToggleGroupStep<Value, Cause> {
+	switch (state.kind) {
+		case 'destroyed': {
+			return { state, commands: [], result: IGNORED };
+		}
+		case 'live': {
+			return live(state, event, context);
+		}
+	}
+}
