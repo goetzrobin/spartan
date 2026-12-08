@@ -90,6 +90,9 @@ it; `.agents/skills/overlay-component/SKILL.md` is the order of work.
   table): one explicit outcome for every pair.
 - Never add a component to `ENGINE_FILES` (or any allowlist) to get a rule to 0: fix the code, and
   leave a finding that remains visible for the repo owner to decide on.
+- `brnProgram` (`libs/brain/core/src/helpers/brn-program.ts`) is the state cell for new -next
+  libraries: a model's state lives in it and changes only through `send`. Its state signal and its
+  re-entrancy queue, plus the `BrnIds` counter, are the only state allowed in `libs/brain/core`.
 - These counts are ratcheted per rule and per component in `tools/ratchet/baseline.json` and may only
   go down. A new component starts at 0. Never raise a number by hand, and never hide a finding
   (inline `eslint-disable` is ignored by this check).

@@ -1,11 +1,11 @@
-import { Injectable, inject } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { APP_ID, Injectable, inject } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class BrnPopoverIds {
-	private readonly _ids = inject(BrnIds);
+	private readonly _app = inject(APP_ID);
+	private _count = 0;
 
 	next(part: string): string {
-		return this._ids.next(`brn-popover-${part}-`);
+		return `brn-popover-${part}-${this._app}-${this._count++}`;
 	}
 }
