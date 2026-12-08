@@ -97,7 +97,7 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnResizablePanel>): void {
-		const changed = Object.values(changes).some((change) => change !== undefined && !change.firstChange);
+		const changed = Object.values(changes).some((change) => !change.firstChange);
 		if (changed) this._group.send({ type: 'panel-input-changed', panel: this });
 	}
 
