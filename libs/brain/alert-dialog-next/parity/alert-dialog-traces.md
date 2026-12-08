@@ -69,17 +69,17 @@ Each suite is one line here. Its tests are listed once, under the dialog.
 
 ### libs/helm/alert-dialog/src/lib/hlm-alert-dialog-content.spec.ts
 
-1. `old-adlg-2` **sizes its width by the viewport (w-[calc(100vw-2rem)]), not w-full, which collapses in the overlay pane** (browser; gap)
-   The content is fixed to the viewport now, not in an overlay pane, and uses `w-full` again. No test checks that the content does not collapse to its min-content width. A test would measure the content against its `max-w-*`.
+1. `old-adlg-2` **sizes its width by the viewport (w-[calc(100vw-2rem)]), not w-full, which collapses in the overlay pane** (browser; covered)
+   alert-dialog-next.spec.ts: "takes the width its max-width allows, not its content width, on a narrow and a wide page".
 
 ### apps/ui-e2e/src/alert-dialog/alert-dialog.manual.spec.ts
 
-1. `old-adlg-3` **tab and enter on trigger should open, enter on cancel should close, escape should not close** (browser; gap)
-   The title says Escape does not close, but the test closes the alert dialog with Escape and checks focus is back on the trigger. Focus on Cancel at open and the Escape close are covered by alert-dialog-next.spec.ts: "opens centered over a backdrop as a labelled alert dialog with focus on Cancel" and "closes on Escape and from Cancel, and gives focus back to the trigger". Missing: open with Tab and Enter on the trigger, close with Enter on Cancel, focus back on the trigger, Enter opens it again.
-2. `old-adlg-4` **tab and space on trigger should open, tabs should wrap, space on cancel should close** (browser; gap)
-   Tab wrapping is covered by alert-dialog-next.spec.ts: "stays open on a press on the backdrop and keeps focus inside". Missing: open with Space on the trigger, close with Space on Cancel, focus back on the trigger, Space opens it again.
+1. `old-adlg-3` **tab and enter on trigger should open, enter on cancel should close, escape should not close** (browser; covered)
+   alert-dialog-next.spec.ts: "Enter on the trigger opens it, Enter on Cancel closes it, Escape closes it too". The 1.x title says Escape does not close; its test closes with Escape, as Base UI does.
+2. `old-adlg-4` **tab and space on trigger should open, tabs should wrap, space on cancel should close** (browser; covered)
+   alert-dialog-next.spec.ts: "Space on the trigger opens it, Space on Cancel closes it, Escape closes it too", which also presses Tab inside the open alert dialog.
 
 ### apps/ui-e2e/src/alert-dialog/alert-dialog.spec.ts
 
-1. `old-adlg-5` **click on trigger should open, click on close should close, click outside should close** (browser; gap)
-   The title says a press outside closes, but the test checks that it does not. Covered: brn-alert-dialog.spec.ts: "opens with the role alertdialog, modal, labelled and described by its parts", alert-dialog-next.spec.ts: "stays open on a press on the backdrop and keeps focus inside" and "closes on Escape and from Cancel, and gives focus back to the trigger". Missing: no alert dialog test checks `tabindex="-1"` on the content.
+1. `old-adlg-5` **click on trigger should open, click on close should close, click outside should close** (browser; covered)
+   alert-dialog-next.spec.ts: "opens on a click, stays open on a press outside, and closes from Cancel". The 1.x title says a press outside closes; its test checks that it does not, as Base UI does.
