@@ -176,7 +176,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 
 	constructor() {
 		afterNextRender(() => {
-			brnListenToPointer(untracked(() => this.pointerRoot())._element, this._destroyRef, {
+			brnListenToPointer(this._document, untracked(() => this.pointerRoot())._element, this._destroyRef, {
 				pressed: (event) => {
 					this._pressed(event);
 				},

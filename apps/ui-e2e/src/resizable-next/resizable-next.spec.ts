@@ -127,6 +127,31 @@ test.describe('resizable-next', () => {
 		await page.mouse.up();
 		expect(await size(left)).toBeLessThan(35);
 	});
+
+	test('should allow pointer events that target nearby but not overlapping higher z-index targets [rrp-45]', async ({
+		page,
+	}) => {
+		await gotoStory(page, 'resizable-next--stacking');
+		const counts = page.locator('#stacking-counts');
+		await expect(counts).toHaveText('layoutChange: 1, layoutChanged: 1');
+
+		const separator = await box(page.locator('#stacking-separator'));
+		await page.mouse.move(separator.x, separator.y + separator.height);
+		await page.mouse.down();
+		await page.mouse.move(0, 0);
+		await page.mouse.up();
+		await expect(counts).toHaveText('layoutChange: 2, layoutChanged: 2');
+
+		const center = await box(page.locator('#stacking-center'));
+		const right = await box(page.locator('#stacking-right'));
+		const hitArea = { x: center.x + center.width, y: center.y, height: center.height };
+		expect(right.x).toBeGreaterThan(hitArea.x);
+		await page.mouse.move(hitArea.x, hitArea.y + hitArea.height);
+		await page.mouse.down();
+		await page.mouse.move(1000, 0);
+		await page.mouse.up();
+		await expect(counts).toHaveText('layoutChange: 3, layoutChanged: 3');
+	});
 });
 
 test.describe('resizable-next cursor', () => {

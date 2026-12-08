@@ -135,8 +135,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### stacking order
 
 44. `rrp-44` **should ignore pointer events that target overlapping higher z-index targets** (browser)
-45. `rrp-45` **should allow pointer events that target nearby but not overlapping higher z-index targets** (browser; missing feature)
-    Stacking order: upstream checks that no higher z-index element covers the hit region before it takes a press (isViableHitTarget). We match regions by geometry only.
+45. `rrp-45` **should allow pointer events that target nearby but not overlapping higher z-index targets** (browser)
+    As upstream, every group takes presses from the document in the capture phase and matches its hit regions by geometry, so a press on the edge of a region that lands outside the group still resizes. A press whose target is outside the group is taken only when no element in front of the group (`brnCompareStacking`, a port of upstream's `stacking-order` fork) covers the region (`brnViableHitTarget`, as upstream's `isViableHitTarget`).
 46. `rrp-46` **should allow resizes that originate outside of an overlapping element and then move beneath it** (browser)
 
 ## integrations/tests/tests/visibility.spec.tsx

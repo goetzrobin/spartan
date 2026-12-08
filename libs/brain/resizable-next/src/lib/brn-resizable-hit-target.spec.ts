@@ -137,6 +137,24 @@ class MinimumTarget {
 	public readonly changes: (readonly number[])[] = [];
 }
 
+@Component({
+	imports: [BrnResizableImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div id="container" style="position: relative; padding-bottom: 20px">
+			<brn-resizable-group style="width: 1000px; height: 100px" (layoutChange)="changes.push($event)">
+				<brn-resizable-panel id="left" />
+				<brn-resizable-handle id="separator" style="flex-basis: 10px" />
+				<brn-resizable-panel id="right" />
+			</brn-resizable-group>
+			<div id="blocker" style="position: absolute; left: 480px; top: 0; width: 60px; height: 40px"></div>
+		</div>
+	`,
+})
+class Stacked {
+	public readonly changes: (readonly number[])[] = [];
+}
+
 async function create<T>(type: new () => T, configure: (host: T) => void = () => undefined) {
 	const fixture = TestBed.createComponent(type);
 	configure(fixture.componentInstance);
@@ -253,6 +271,31 @@ describe('hit regions', () => {
 		hit(near, { ...near, x: near.x + 100 });
 		await settle(fixture);
 		expect(host.changes).toHaveLength(2);
+	});
+
+	it('takes a press on the edge of a region that lands outside the group, on an element around it', async () => {
+		const { fixture, host } = await create(Stacked);
+		const separator = one('#separator').getBoundingClientRect();
+		const bottom = { x: separator.left + separator.width / 2, y: separator.bottom };
+		const container = one('#container');
+		fire('pointermove', bottom, container);
+		fire('pointerdown', bottom, container);
+		fire('pointermove', { ...bottom, x: bottom.x - 100 });
+		fire('pointerup', { ...bottom, x: bottom.x - 100 });
+		await settle(fixture);
+		expect(host.changes).toHaveLength(2);
+	});
+
+	it('ignores a press on an element in front of the group that covers the region', async () => {
+		const { fixture, host } = await create(Stacked);
+		const blocker = one('#blocker');
+		const separator = one('#separator').getBoundingClientRect();
+		const under = { x: separator.left + separator.width / 2, y: separator.top + 10 };
+		fire('pointerdown', under, blocker);
+		fire('pointermove', { ...under, x: under.x - 100 }, blocker);
+		fire('pointerup', { ...under, x: under.x - 100 }, blocker);
+		await settle(fixture);
+		expect(host.changes).toHaveLength(1);
 	});
 
 	it('exports isCoarsePointer [rrp-api-25]', () => {
