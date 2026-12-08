@@ -1,141 +1,31 @@
 import type { BrnPx } from '@spartan-ng/brain/core';
-import { BRN_NO_CURSOR_LIMIT, type BrnCursorLimit } from './brn-resizable-cursor';
+import { BRN_NO_CURSOR_LIMIT, type BrnCursorLimit, brnCursorStyle } from './brn-resizable-cursor';
+import { type BrnLayout, brnLayoutsEqual, type BrnPanelConstraints } from './brn-resizable-layout';
 import {
-	brnDefaultLayout,
-	type BrnLayout,
-	type BrnPanelConstraints,
-	brnValidateLayout,
-	brnValidLayoutOr,
-} from './brn-resizable-layout';
-import type {
-	BrnLayoutInput,
-	BrnOrientation,
-	BrnPanelSizeReport,
-	BrnResizableState,
-	BrnStoredLayout,
+	type BrnLayoutState,
+	type BrnOrientation,
+	type BrnOrientedPivots,
+	type BrnPanelEnvironment,
+	type BrnPanelSizeReport,
+	type BrnResizableContext,
+	type BrnResizableLive,
+	type BrnResizableState,
+	type BrnSeparation,
+	type BrnSeparatorState,
 } from './brn-resizable-model';
 import { BRN_LAYOUT_TOTAL } from './brn-resizable-numbers';
-import { brnNeedsMeasure, type BrnPanelSize, type BrnSizeContext, brnSizeToPercent } from './brn-resizable-units';
+import { brnPixels } from './brn-resizable-pixels';
+import {
+	brnNeedsMeasure,
+	type BrnPanelInputs,
+	type BrnPanelSize,
+	type BrnSizeContext,
+	brnSizeToPercent,
+} from './brn-resizable-units';
 
-export interface BrnPanelInputs {
-	readonly panelId: string;
-	readonly collapsible: boolean;
-	readonly defaultSize: BrnPanelSize | null;
-	readonly minSize: BrnPanelSize;
-	readonly maxSize: BrnPanelSize;
-	readonly collapsedSize: BrnPanelSize;
-}
-
-export interface BrnLayoutSources {
-	readonly constraints: readonly BrnPanelConstraints[];
-	readonly input: readonly number[];
-	readonly defaultLayout: BrnLayout | null;
-	readonly saved: BrnLayout | null;
-}
-
-export function brnLayoutKey(constraints: readonly BrnPanelConstraints[]): string {
-	return constraints.map((panel) => panel.panelId).join(',');
-}
-
-export function brnStorageKey(prefix: string, groupId: string, constraints: readonly BrnPanelConstraints[]): string {
-	return [prefix, groupId, ...constraints.map((panel) => panel.panelId)].join(':');
-}
-
-export function brnStoredLayout(layouts: readonly BrnStoredLayout[], key: string): BrnLayout | null {
-	return layouts.find((stored) => stored.key === key)?.layout ?? null;
-}
-
-export function brnWithStoredLayout(
-	layouts: readonly BrnStoredLayout[],
-	key: string,
-	layout: BrnLayout,
-): readonly BrnStoredLayout[] {
-	return [...layouts.filter((stored) => stored.key !== key), { key, layout }];
-}
-
-function matches(layout: BrnLayout | null, constraints: readonly BrnPanelConstraints[]): layout is BrnLayout {
-	if (layout === null) return false;
-	const keys = Object.keys(layout);
-	return keys.length === constraints.length && constraints.every((panel) => layout[panel.panelId] !== undefined);
-}
-
-function changedInput(input: BrnLayoutInput, value: readonly number[], count: number): boolean {
-	switch (input.kind) {
-		case 'unseen': {
-			return false;
-		}
-		case 'seen': {
-			return value !== input.value && value.length === count && count > 0;
-		}
-	}
-}
-
-function fromValues(values: readonly number[], constraints: readonly BrnPanelConstraints[]): BrnLayout {
-	return Object.fromEntries(constraints.map((panel, index) => [panel.panelId, values[index] ?? 0]));
-}
-
-function initialLayout(sources: BrnLayoutSources): BrnLayout {
-	const { constraints, input } = sources;
-	const explicit = constraints.map((panel, index) => panel.defaultSize ?? input[index] ?? null);
-	const withInput = constraints.map((panel, index) => ({ ...panel, defaultSize: explicit[index] ?? null }));
-	return brnDefaultLayout(withInput);
-}
-
-function carriedOver(previous: BrnLayout, constraints: readonly BrnPanelConstraints[]): BrnLayout {
-	const count = constraints.length;
-	const known = constraints.map((panel) => previous[panel.panelId] ?? null);
-	const added = constraints.map((panel, index) =>
-		known[index] === null ? (panel.defaultSize ?? BRN_LAYOUT_TOTAL / count) : 0,
-	);
-	const addedTotal = added.reduce((sum, size) => sum + size, 0);
-	const knownTotal = known.reduce<number>((sum, size) => sum + (size ?? 0), 0);
-	if (addedTotal <= BRN_LAYOUT_TOTAL && knownTotal > 0) {
-		const room = BRN_LAYOUT_TOTAL - addedTotal;
-		return fromValues(
-			known.map((size, index) => (size === null ? (added[index] ?? 0) : (size / knownTotal) * room)),
-			constraints,
-		);
-	}
-	const raw = known.map((size, index) => size ?? added[index] ?? 0);
-	const total = raw.reduce((sum, size) => sum + size, 0);
-	return fromValues(total > 0 ? raw.map((size) => (size / total) * BRN_LAYOUT_TOTAL) : raw, constraints);
-}
-
-function requestedLayout<Panel, Handle>(state: BrnResizableState<Panel, Handle>, sources: BrnLayoutSources): BrnLayout {
-	const { constraints, input } = sources;
-	if (changedInput(state.input, input, constraints.length)) return fromValues(input, constraints);
-	const stored = brnStoredLayout(state.layouts, brnLayoutKey(constraints));
-	if (stored !== null && matches(stored, constraints)) return stored;
-	if (matches(sources.saved, constraints)) return sources.saved;
-	if (matches(sources.defaultLayout, constraints)) return sources.defaultLayout;
-	if (Object.keys(state.reported).length > 0) return carriedOver(state.reported, constraints);
-	return initialLayout(sources);
-}
-
-export function brnResolveLayout<Panel, Handle>(
-	state: BrnResizableState<Panel, Handle>,
-	sources: BrnLayoutSources,
-): BrnLayout {
-	if (sources.constraints.length === 0 || state.groupSize <= 0) return {};
-	const requested = requestedLayout(state, sources);
-	const fallback = brnValidLayoutOr(initialLayout(sources), sources.constraints, {});
-	const validation = brnValidateLayout(requested, sources.constraints);
-	switch (validation.kind) {
-		case 'valid': {
-			return validation.layout;
-		}
-		case 'invalid': {
-			return fallback;
-		}
-	}
-}
-
-export function brnPanelSizeReport(percentage: number, groupSize: BrnPx): BrnPanelSizeReport {
-	return { asPercentage: percentage, inPixels: (percentage / BRN_LAYOUT_TOTAL) * groupSize };
-}
-
-export function brnPanelCollapsed(panel: BrnPanelConstraints, size: number): boolean {
-	return panel.collapsible && Math.abs(panel.collapsedSize - size) < BRN_COLLAPSED_TOLERANCE;
+export interface BrnKnownPanel<Panel> {
+	readonly panel: Panel;
+	readonly constraints: BrnPanelConstraints;
 }
 
 export const BRN_COLLAPSED_TOLERANCE = 0.001;
@@ -155,14 +45,217 @@ export function brnPanelConstraintsOf(panel: BrnPanelInputs, context: BrnSizeCon
 	};
 }
 
-export function brnPanelFallbackSize(defaultSize: BrnPanelSize | null, context: BrnSizeContext): number {
-	return defaultSize === null ? BRN_LAYOUT_TOTAL : brnSizeToPercent(defaultSize, context);
+export function brnPercentOf(
+	size: BrnPanelSize,
+	environment: BrnPanelEnvironment | undefined,
+	groupSize: BrnPx,
+): number {
+	if (environment === undefined) return brnProvisionalSize(null, '', size);
+	return brnSizeToPercent(size, brnSizeContextOf(environment, groupSize));
+}
+
+export function brnPanelsOf<Panel, Handle>(state: BrnResizableState<Panel, Handle>): readonly Panel[] {
+	switch (state.kind) {
+		case 'destroyed': {
+			return [];
+		}
+		case 'live': {
+			return state.panels;
+		}
+	}
+}
+
+export function brnGroupSizeOf<Panel, Handle>(state: BrnResizableState<Panel, Handle>): BrnPx {
+	switch (state.kind) {
+		case 'destroyed': {
+			return brnPixels(0);
+		}
+		case 'live': {
+			return state.groupSize;
+		}
+	}
+}
+
+export function brnKnownPanelsOf<Panel, Handle>(
+	state: BrnResizableState<Panel, Handle>,
+	context: BrnResizableContext<Panel, Handle>,
+): readonly BrnKnownPanel<Panel>[] {
+	switch (state.kind) {
+		case 'destroyed': {
+			return [];
+		}
+		case 'live': {
+			return brnKnownPanels(state, context);
+		}
+	}
+}
+
+export function brnSizeContextOf(environment: BrnPanelEnvironment, groupSize: BrnPx): BrnSizeContext {
+	return {
+		groupSize,
+		fontSize: environment.fontSize,
+		rootFontSize: environment.rootFontSize,
+		viewportWidth: environment.viewportWidth,
+		viewportHeight: environment.viewportHeight,
+	};
+}
+
+export function brnKnownPanels<Panel, Handle>(
+	live: BrnResizableLive<Panel, Handle>,
+	context: BrnResizableContext<Panel, Handle>,
+): readonly BrnKnownPanel<Panel>[] {
+	return live.panels.flatMap((panel) => {
+		const environment = context.environments.get(panel);
+		if (environment === undefined) return [];
+		return [
+			{ panel, constraints: brnPanelConstraintsOf(environment.inputs, brnSizeContextOf(environment, live.groupSize)) },
+		];
+	});
+}
+
+export function brnConstraintsOf<Panel>(known: readonly BrnKnownPanel<Panel>[]): readonly BrnPanelConstraints[] {
+	return known.map((entry) => entry.constraints);
+}
+
+export function brnPivotsOf<Panel, Handle>(
+	known: readonly BrnKnownPanel<Panel>[],
+	separation: BrnSeparation<Panel, Handle> | null,
+): BrnOrientedPivots | null {
+	if (separation === null) return null;
+	const [before, after] = separation.panels;
+	const first = known.findIndex((entry) => entry.panel === before);
+	const second = known.findIndex((entry) => entry.panel === after);
+	if (first >= 0 && second === first + 1) return { indices: [first, second], primary: first, sign: 1 };
+	if (second >= 0 && first === second + 1) return { indices: [second, first], primary: first, sign: -1 };
+	return null;
+}
+
+export function brnCurrentLayout<Panel, Handle>(state: BrnResizableState<Panel, Handle>): BrnLayout {
+	switch (state.kind) {
+		case 'destroyed': {
+			return {};
+		}
+		case 'live': {
+			return brnResolvedLayout(state.layout);
+		}
+	}
+}
+
+export function brnResolvedLayout(layout: BrnLayoutState): BrnLayout {
+	switch (layout.kind) {
+		case 'unmeasured': {
+			return {};
+		}
+		case 'resolved': {
+			return layout.layout;
+		}
+	}
+}
+
+export function brnLayoutStatesEqual(first: BrnLayoutState, second: BrnLayoutState): boolean {
+	const a = brnResolvedLayout(first);
+	const b = brnResolvedLayout(second);
+	const ids = Object.keys(a);
+	const otherIds = Object.keys(b);
+	return first.kind === second.kind && brnLayoutsEqual(a, b) && ids.every((id, index) => otherIds[index] === id);
+}
+
+export function brnProvisionalSize(
+	defaultLayout: BrnLayout | null,
+	panelId: string,
+	defaultSize: BrnPanelSize | null,
+): number {
+	const fromLayout = defaultLayout?.[panelId];
+	if (fromLayout !== undefined) return fromLayout;
+	if (defaultSize === null || brnNeedsMeasure(defaultSize)) return BRN_LAYOUT_TOTAL;
+	return brnSizeToPercent(defaultSize, {
+		groupSize: brnPixels(0),
+		fontSize: brnPixels(0),
+		rootFontSize: brnPixels(0),
+		viewportWidth: brnPixels(0),
+		viewportHeight: brnPixels(0),
+	});
+}
+
+export function brnPanelSizeOf<Panel, Handle>(
+	state: BrnResizableState<Panel, Handle>,
+	context: BrnResizableContext<Panel, Handle>,
+	panel: Panel,
+): number {
+	const inputs = context.environments.get(panel)?.inputs;
+	if (inputs === undefined) return BRN_LAYOUT_TOTAL;
+	const provisional = brnProvisionalSize(context.defaultLayout, inputs.panelId, inputs.defaultSize);
+	switch (state.kind) {
+		case 'destroyed': {
+			return provisional;
+		}
+		case 'live': {
+			return brnLayoutStateSize(state.layout, inputs.panelId, provisional);
+		}
+	}
+}
+
+function brnLayoutStateSize(layout: BrnLayoutState, panelId: string, provisional: number): number {
+	switch (layout.kind) {
+		case 'unmeasured': {
+			return provisional;
+		}
+		case 'resolved': {
+			return layout.layout[panelId] ?? provisional;
+		}
+	}
+}
+
+export function brnPanelSizeReport(percentage: number, groupSize: BrnPx): BrnPanelSizeReport {
+	return { asPercentage: percentage, inPixels: brnPixels((percentage / BRN_LAYOUT_TOTAL) * groupSize) };
+}
+
+export function brnPanelCollapsed(panel: BrnPanelConstraints, size: number): boolean {
+	return panel.collapsible && Math.abs(panel.collapsedSize - size) < BRN_COLLAPSED_TOLERANCE;
+}
+
+export function brnDragging<Panel, Handle>(state: BrnResizableState<Panel, Handle>): boolean {
+	switch (state.kind) {
+		case 'destroyed': {
+			return false;
+		}
+		case 'live': {
+			return state.interaction.kind === 'dragging';
+		}
+	}
+}
+
+export function brnActiveRegion<Panel, Handle>(
+	state: BrnResizableState<Panel, Handle>,
+): { readonly region: BrnSeparation<Panel, Handle>; readonly state: BrnSeparatorState } | null {
+	if (state.kind === 'destroyed') return null;
+	const interaction = state.interaction;
+	switch (interaction.kind) {
+		case 'idle': {
+			return null;
+		}
+		case 'hovering': {
+			return { region: interaction.region, state: 'hover' };
+		}
+		case 'dragging': {
+			return { region: interaction.region, state: 'active' };
+		}
+	}
+}
+
+export function brnSeparatorState<Panel, Handle>(
+	state: BrnResizableState<Panel, Handle>,
+	handle: Handle,
+): BrnSeparatorState {
+	const active = brnActiveRegion(state);
+	return active !== null && active.region.handle === handle ? active.state : 'inactive';
 }
 
 export function brnCursorLimitOf<Panel, Handle>(
 	state: BrnResizableState<Panel, Handle>,
 	orientation: BrnOrientation,
 ): BrnCursorLimit {
+	if (state.kind === 'destroyed') return BRN_NO_CURSOR_LIMIT;
 	const interaction = state.interaction;
 	switch (interaction.kind) {
 		case 'idle':
@@ -175,4 +268,20 @@ export function brnCursorLimitOf<Panel, Handle>(
 				: { horizontal: 'none', vertical: interaction.edge };
 		}
 	}
+}
+
+export function brnGroupCursor<Panel, Handle>(
+	state: BrnResizableState<Panel, Handle>,
+	orientation: BrnOrientation,
+	disableCursor: boolean,
+	advanced: boolean,
+): string | null {
+	const active = brnActiveRegion(state);
+	if (active === null) return null;
+	return brnCursorStyle({
+		state: active.state,
+		groups: [{ orientation, disableCursor }],
+		limit: brnCursorLimitOf(state, orientation),
+		advanced,
+	});
 }

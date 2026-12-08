@@ -1,6 +1,5 @@
-import type { BrnOrientation } from './brn-resizable-model';
+import type { BrnOrientation, BrnSeparatorState } from './brn-resizable-model';
 
-export type BrnCursorState = 'inactive' | 'hover' | 'active';
 export type BrnCursorEdge = 'none' | 'min' | 'max';
 
 export interface BrnCursorLimit {
@@ -14,7 +13,7 @@ export interface BrnCursorGroup {
 }
 
 export interface BrnCursorRequest {
-	readonly state: BrnCursorState;
+	readonly state: BrnSeparatorState;
 	readonly groups: readonly BrnCursorGroup[];
 	readonly limit: BrnCursorLimit;
 	readonly advanced: boolean;
@@ -32,7 +31,7 @@ function limitCursor(limit: BrnCursorLimit): string | null {
 	return LIMIT_CURSORS[limit.horizontal][limit.vertical];
 }
 
-function counts(state: BrnCursorState, groups: readonly BrnCursorGroup[]): readonly [number, number] {
+function counts(state: BrnSeparatorState, groups: readonly BrnCursorGroup[]): readonly [number, number] {
 	if (state === 'inactive') return [0, 0];
 	const active = groups.filter((group) => !group.disableCursor);
 	return [

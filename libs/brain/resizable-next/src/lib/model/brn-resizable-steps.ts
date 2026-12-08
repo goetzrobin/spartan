@@ -1,191 +1,283 @@
-import { brnLayoutKey, brnPanelSizeReport, brnWithStoredLayout } from './brn-resizable-derived';
-import { type BrnLayout, brnLayoutsEqual, brnValidateLayout } from './brn-resizable-layout';
-import { type BrnResizableInteraction } from './brn-resizable-model';
-
+import { brnLayoutStatesEqual, brnPanelSizeReport, brnResolvedLayout } from './brn-resizable-derived';
+import { brnSortByOffset } from './brn-resizable-hit-regions';
 import { doubleClicked, focusCycled, keyPressed } from './brn-resizable-keyboard';
+import { type BrnLayout, brnLayoutOf, brnValidateLayout } from './brn-resizable-layout';
+import type { BrnElementOffset } from './brn-resizable-model';
 import {
-	brnResizePanel,
 	type Command,
-	constraintsAt,
+	completion,
 	type Context,
+	currentLayout,
 	type Event,
+	indexOf,
+	type Live,
+	resizeAt,
+	type Scene,
+	sceneOf,
 	type State,
 	stay,
 	type Step,
 	valuesOf,
 	withLayout,
 } from './brn-resizable-moves';
-import { hovered, pointerMoved, pointerPressed, pointerReleased } from './brn-resizable-pointer';
-export { brnResizePanel } from './brn-resizable-moves';
-export { brnSeparatorState } from './brn-resizable-pointer';
+import { pointerLeft, pointerLost, pointerMoved, pointerPressed, pointerReleased } from './brn-resizable-pointer';
+import { brnRequestedLayout, brnSettledLayout } from './brn-resizable-resolution';
 
 export const BRN_MIN_EXPANDED_SIZE = 1;
 
-function collapsePanel<Panel, Handle>(
-	state: State<Panel, Handle>,
-	context: Context<Panel, Handle>,
-	index: number,
-): State<Panel, Handle> {
-	const panel = constraintsAt(context, index);
-	if (!panel?.collapsible) return state;
-	const size = context.layout[panel.panelId] ?? 0;
-	if (size === panel.collapsedSize) return state;
-	const remembered = { ...state, expanded: { ...state.expanded, [panel.panelId]: size } };
-	return brnResizePanel(remembered, context, index, panel.collapsedSize);
+function resolved<Panel, Handle>(live: Live<Panel, Handle>, context: Context<Panel, Handle>): Live<Panel, Handle> {
+	const scene = sceneOf(live, context);
+	if (live.groupSize <= 0 || scene.known.length === 0) return live;
+	const requested = brnRequestedLayout(live, context, scene.constraints);
+	return {
+		...live,
+		layout: { kind: 'resolved', layout: brnSettledLayout(requested, scene.constraints, context.input) },
+	};
 }
 
-function expandPanel<Panel, Handle>(
-	state: State<Panel, Handle>,
+function settledMembership<Panel, Handle>(
+	live: Live<Panel, Handle>,
 	context: Context<Panel, Handle>,
-	index: number,
-): State<Panel, Handle> {
-	const panel = constraintsAt(context, index);
-	if (!panel?.collapsible) return state;
-	const size = context.layout[panel.panelId] ?? 0;
-	if (size !== panel.collapsedSize) return state;
-	const target = state.expanded[panel.panelId] ?? panel.minSize;
-	return brnResizePanel(state, context, index, target === 0 ? BRN_MIN_EXPANDED_SIZE : target);
+): Live<Panel, Handle> {
+	const rendered = [...context.environments.keys()];
+	const pending =
+		rendered.some((panel) => !live.panels.includes(panel)) || live.panels.some((panel) => !rendered.includes(panel));
+	return pending ? live : resolved(live, context);
 }
 
-function layoutRequested<Panel, Handle>(
-	state: State<Panel, Handle>,
-	context: Context<Panel, Handle>,
-	layout: BrnLayout,
-): State<Panel, Handle> {
-	if (state.groupSize <= 0) return state;
-	const validation = brnValidateLayout(layout, context.constraints);
-	switch (validation.kind) {
-		case 'valid': {
-			return withLayout(state, context, validation.layout);
+function revalidated<Panel, Handle>(live: Live<Panel, Handle>, context: Context<Panel, Handle>): Live<Panel, Handle> {
+	switch (live.layout.kind) {
+		case 'unmeasured': {
+			return resolved(live, context);
 		}
-		case 'invalid': {
-			return state;
+		case 'resolved': {
+			const scene = sceneOf(live, context);
+			const settled = brnSettledLayout(
+				brnRequestedLayout(live, context, scene.constraints),
+				scene.constraints,
+				context.input,
+			);
+			return withLayout(live, scene, settled);
 		}
 	}
 }
 
-function sameReport(layout: BrnLayout, reported: BrnLayout): boolean {
-	const ids = Object.keys(layout);
-	const reportedIds = Object.keys(reported);
-	return brnLayoutsEqual(layout, reported) && ids.every((id, index) => reportedIds[index] === id);
+function ordered<Panel>(
+	panels: readonly Panel[],
+	offsets: readonly BrnElementOffset<Panel>[],
+	orientation: 'horizontal' | 'vertical',
+): readonly Panel[] {
+	const measured = brnSortByOffset(
+		orientation,
+		offsets.filter((offset) => panels.includes(offset.item)),
+	).map((offset) => offset.item);
+	return [...measured, ...panels.filter((panel) => !measured.includes(panel))];
 }
 
-function completesOnReport<Handle>(interaction: BrnResizableInteraction<Handle>): boolean {
+function withoutPanel<Panel, Handle>(live: Live<Panel, Handle>, panel: Panel): Step<Panel, Handle> {
+	const panels = live.panels.filter((candidate) => candidate !== panel);
+	const interaction = live.interaction;
 	switch (interaction.kind) {
-		case 'idle':
+		case 'idle': {
+			return stay({ ...live, panels });
+		}
 		case 'hovering': {
-			return true;
+			const touched = interaction.region.panels.includes(panel);
+			return stay({ ...live, panels, interaction: touched ? { kind: 'idle' } : interaction });
 		}
 		case 'dragging': {
-			return false;
+			if (!interaction.region.panels.includes(panel)) return stay({ ...live, panels });
+			return stay({ ...live, panels, interaction: { kind: 'idle' } }, [
+				{ type: 'release-pointer', pointerId: interaction.pointerId },
+				{ type: 'drag-ended' },
+			]);
 		}
 	}
 }
 
-function layoutResolved<Panel, Handle>(
-	state: State<Panel, Handle>,
-	context: Context<Panel, Handle>,
+function requestedLayout<Panel, Handle>(
+	live: Live<Panel, Handle>,
+	scene: Scene<Panel>,
 	layout: BrnLayout,
+): Live<Panel, Handle> {
+	const validation = brnValidateLayout(layout, scene.constraints);
+	switch (validation.kind) {
+		case 'valid': {
+			return withLayout(live, scene, validation.layout);
+		}
+		case 'invalid': {
+			return live;
+		}
+	}
+}
+
+function inputChanged<Panel, Handle>(
+	live: Live<Panel, Handle>,
+	context: Context<Panel, Handle>,
+	value: readonly number[],
+): Live<Panel, Handle> {
+	const scene = sceneOf(live, context);
+	if (value.length !== scene.constraints.length) return live;
+	return requestedLayout(live, scene, brnLayoutOf(value, scene.constraints));
+}
+
+function collapsed<Panel, Handle>(
+	live: Live<Panel, Handle>,
+	context: Context<Panel, Handle>,
+	panel: Panel,
+): Live<Panel, Handle> {
+	const scene = sceneOf(live, context);
+	const index = indexOf(scene, panel);
+	const constraints = index === null ? undefined : scene.constraints[index];
+	if (index === null || !constraints?.collapsible) return live;
+	const size = currentLayout(live)[constraints.panelId] ?? 0;
+	if (size === constraints.collapsedSize) return live;
+	const remembered = { ...live, expanded: { ...live.expanded, [constraints.panelId]: size } };
+	return resizeAt(remembered, scene, index, constraints.collapsedSize);
+}
+
+function expanded<Panel, Handle>(
+	live: Live<Panel, Handle>,
+	context: Context<Panel, Handle>,
+	panel: Panel,
+): Live<Panel, Handle> {
+	const scene = sceneOf(live, context);
+	const index = indexOf(scene, panel);
+	const constraints = index === null ? undefined : scene.constraints[index];
+	if (index === null || !constraints?.collapsible) return live;
+	const size = currentLayout(live)[constraints.panelId] ?? 0;
+	if (size !== constraints.collapsedSize) return live;
+	const target = live.expanded[constraints.panelId] ?? constraints.minSize;
+	return resizeAt(live, scene, index, target === 0 ? BRN_MIN_EXPANDED_SIZE : target);
+}
+
+function resized<Panel, Handle>(
+	live: Live<Panel, Handle>,
+	context: Context<Panel, Handle>,
+	panel: Panel,
+	size: number,
+): Live<Panel, Handle> {
+	const scene = sceneOf(live, context);
+	const index = indexOf(scene, panel);
+	return index === null ? live : resizeAt(live, scene, index, size);
+}
+
+function liveStep<Panel, Handle>(
+	live: Live<Panel, Handle>,
+	event: Event<Panel, Handle>,
+	context: Context<Panel, Handle>,
 ): Step<Panel, Handle> {
-	if (sameReport(layout, state.reported)) return stay(state);
-	const values = valuesOf(context, layout);
-	const resized = context.constraints.flatMap((panel): Command<Handle>[] => {
+	switch (event.type) {
+		case 'measured': {
+			if (event.groupSize === live.groupSize) return stay(live);
+			const measured = { ...live, groupSize: event.groupSize };
+			return stay(event.groupSize > 0 ? revalidated(measured, context) : measured);
+		}
+		case 'panel-added': {
+			if (live.panels.includes(event.panel)) return stay(live);
+			const panels = ordered([...live.panels, event.panel], event.offsets, context.orientation);
+			return stay(settledMembership({ ...live, panels }, context));
+		}
+		case 'panel-removed': {
+			if (!live.panels.includes(event.panel)) return stay(live);
+			const step = withoutPanel(live, event.panel);
+			return step.state.kind === 'live' ? stay(settledMembership(step.state, context), step.commands) : step;
+		}
+		case 'panel-input-changed': {
+			return stay(live.panels.includes(event.panel) ? revalidated(live, context) : live);
+		}
+		case 'layout-input-changed': {
+			return stay(inputChanged(live, context, event.value));
+		}
+		case 'destroyed': {
+			return stay({ kind: 'destroyed' });
+		}
+		case 'pointer-moved': {
+			return pointerMoved(live, context, event);
+		}
+		case 'pointer-left': {
+			return pointerLeft(live);
+		}
+		case 'pointer-pressed': {
+			return pointerPressed(live, context, event);
+		}
+		case 'pointer-released': {
+			return pointerReleased(live, context, event);
+		}
+		case 'pointer-cancelled':
+		case 'pointer-capture-lost': {
+			return pointerLost(live, context, event.pointerId);
+		}
+		case 'key-pressed': {
+			return keyPressed(live, context, event);
+		}
+		case 'cycle-key-pressed': {
+			return focusCycled(live, context, event.handle, event.direction);
+		}
+		case 'handle-double-clicked': {
+			return stay(doubleClicked(live, context, event));
+		}
+		case 'program-layout': {
+			return stay(requestedLayout(live, sceneOf(live, context), event.layout));
+		}
+		case 'program-resize': {
+			return stay(resized(live, context, event.panel, event.size));
+		}
+		case 'program-collapse': {
+			return stay(collapsed(live, context, event.panel));
+		}
+		case 'program-expand': {
+			return stay(expanded(live, context, event.panel));
+		}
+	}
+}
+
+function reports<Panel, Handle>(
+	before: Live<Panel, Handle>,
+	after: Live<Panel, Handle>,
+	context: Context<Panel, Handle>,
+): readonly Command<Handle>[] {
+	if (after.layout.kind === 'unmeasured' || brnLayoutStatesEqual(before.layout, after.layout)) return [];
+	const layout = brnResolvedLayout(after.layout);
+	const previous = brnResolvedLayout(before.layout);
+	const scene = sceneOf(after, context);
+	const changed = scene.constraints.flatMap((panel): Command<Handle>[] => {
 		const size = layout[panel.panelId];
-		const previous = state.reported[panel.panelId];
-		if (size === undefined || size === previous) return [];
+		const old = previous[panel.panelId];
+		if (size === undefined || size === old) return [];
 		return [
 			{
 				type: 'panel-resized',
 				panelId: panel.panelId,
-				size: brnPanelSizeReport(size, state.groupSize),
-				previous: previous === undefined ? null : brnPanelSizeReport(previous, state.groupSize),
+				size: brnPanelSizeReport(size, after.groupSize),
+				previous: old === undefined ? null : brnPanelSizeReport(old, after.groupSize),
 			},
 		];
 	});
-	const completed: readonly Command<Handle>[] = completesOnReport(state.interaction)
-		? [{ type: 'complete-layout', layout, values }]
-		: [];
-	return {
-		state: { ...state, reported: layout },
-		commands: [{ type: 'report-layout', values }, ...completed, ...resized],
-	};
-}
-
-function absorbInput<Panel, Handle>(
-	state: State<Panel, Handle>,
-	context: Context<Panel, Handle>,
-): State<Panel, Handle> {
-	const seen = { kind: 'seen', value: context.input } as const;
-	switch (state.input.kind) {
-		case 'unseen': {
-			return { ...state, input: seen };
-		}
-		case 'seen': {
-			if (state.input.value === context.input) return state;
-			if (Object.keys(context.layout).length === 0) return { ...state, input: seen };
-			const key = brnLayoutKey(context.constraints);
-			return { ...state, layouts: brnWithStoredLayout(state.layouts, key, context.layout), input: seen };
-		}
-	}
+	const completed = after.interaction.kind === 'dragging' ? [] : completion(scene, context, layout);
+	return [{ type: 'report-layout', values: valuesOf(scene.constraints, layout) }, ...completed, ...changed];
 }
 
 export function nextBrnResizableState<Panel, Handle>(
-	current: State<Panel, Handle>,
+	state: State<Panel, Handle>,
 	event: Event<Panel, Handle>,
 	context: Context<Panel, Handle>,
 ): Step<Panel, Handle> {
-	const state = absorbInput(current, context);
-	switch (event.type) {
-		case 'measured': {
-			return stay(state.groupSize === event.groupSize ? state : { ...state, groupSize: event.groupSize });
-		}
-		case 'panel-rendered': {
+	switch (state.kind) {
+		case 'destroyed': {
 			return stay(state);
 		}
-		case 'panel-removed': {
-			return stay({
-				...state,
-				removed: [...state.removed.filter((panel) => context.panels.includes(panel)), event.panel],
-			});
-		}
-		case 'layout-resolved': {
-			return layoutResolved(state, context, event.layout);
-		}
-		case 'pointer-entered': {
-			return hovered(state, event.handle, true);
-		}
-		case 'pointer-left': {
-			return hovered(state, event.handle, false);
-		}
-		case 'pointer-pressed': {
-			return pointerPressed(state, context, event);
-		}
-		case 'pointer-moved': {
-			return pointerMoved(state, context, event);
-		}
-		case 'pointer-released': {
-			return pointerReleased(state, context, event);
-		}
-		case 'key-pressed': {
-			return keyPressed(state, context, event);
-		}
-		case 'cycle-key-pressed': {
-			return focusCycled(state, context, event.handle, event.direction);
-		}
-		case 'handle-double-clicked': {
-			return stay(doubleClicked(state, context, event.handle, event.pivots));
-		}
-		case 'program-layout': {
-			return stay(layoutRequested(state, context, event.layout));
-		}
-		case 'program-resize': {
-			return stay(brnResizePanel(state, context, event.index, event.size));
-		}
-		case 'program-collapse': {
-			return stay(collapsePanel(state, context, event.index));
-		}
-		case 'program-expand': {
-			return stay(expandPanel(state, context, event.index));
+		case 'live': {
+			const step = liveStep(state, event, context);
+			const after = step.state;
+			switch (after.kind) {
+				case 'destroyed': {
+					return step;
+				}
+				case 'live': {
+					return { ...step, commands: [...step.commands, ...reports(state, after, context)] };
+				}
+			}
 		}
 	}
 }

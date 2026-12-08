@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
 	afterNextRender,
 	booleanAttribute,
@@ -11,64 +12,68 @@ import {
 	inject,
 	input,
 	numberAttribute,
+	type OnChanges,
 	output,
+	PLATFORM_ID,
+	type SimpleChanges,
 	untracked,
 } from '@angular/core';
 import { BrnIds, brnProgram, brnPx, type BrnPx } from '@spartan-ng/brain/core';
 import {
 	brnAssertUniqueIds,
+	brnEnvironmentsOf,
 	type BrnLayoutStorage,
 	brnLayoutStorageOf,
 	brnMeasure,
 	brnObserveSize,
-	brnPivotsOf,
+	brnOffsetsOf,
+	brnPointerPrecisionOf,
 	brnReadingDirectionOf,
-	brnSizeContextOf,
+	brnRegionAt,
+	brnSeparationAround,
 } from './brn-resizable-dom';
 import { BrnResizableHandle } from './brn-resizable-handle';
 import { BrnResizablePanel } from './brn-resizable-panel';
 import { brnRunResizableCommand } from './brn-resizable-runner';
 import {
 	BRN_RESIZABLE_GROUP,
+	brnConsumed,
 	type BrnResizableGroupRef,
 	type BrnResizableHandleRef,
 	type BrnResizablePanelRef,
 } from './brn-resizable-token';
-import type { BrnCursorLimit } from './model/brn-resizable-cursor';
+import { brnCurrentLayout, brnGroupCursor, brnPanelsOf } from './model/brn-resizable-derived';
 import {
-	brnCursorLimitOf,
-	brnPanelConstraintsOf,
-	brnResolveLayout,
-	brnStorageKey,
-} from './model/brn-resizable-derived';
+	BRN_RESIZE_TARGET_MINIMUM_SIZE,
+	brnHitTargetSize,
+	type BrnResizeTargetMinimumSize,
+} from './model/brn-resizable-hit-regions';
+import type { BrnLayout } from './model/brn-resizable-layout';
 import {
-	type BrnLayout,
-	type BrnPanelConstraints,
-	brnSeparatorAria,
-	type BrnSeparatorAria,
-} from './model/brn-resizable-layout';
-import {
+	type BrnElementOffset,
 	brnInitialResizableState,
 	type BrnOrientation,
-	type BrnPivots,
 	type BrnResizableCommand,
 	type BrnResizableContext,
+	type BrnResizableDecision,
 	type BrnResizableEvent,
 	type BrnResizableState,
-	type BrnSeparatorState,
+	type BrnSavedLayoutText,
+	type BrnSeparation,
 } from './model/brn-resizable-model';
-import { brnSeparatorState, nextBrnResizableState } from './model/brn-resizable-steps';
-import type { BrnSizeContext } from './model/brn-resizable-units';
+import { brnStorageKey } from './model/brn-resizable-resolution';
+import { nextBrnResizableState } from './model/brn-resizable-steps';
 
 export type { BrnLayoutStorage } from './brn-resizable-dom';
 
 export const BRN_RESIZABLE_KEYBOARD_STEP = 5;
-export const BRN_RESIZABLE_STORAGE_PREFIX = 'spartan-resizable';
+const ADVANCED_CURSOR_QUERY = 'cursor: ew-resize';
 
 type Panel = BrnResizablePanelRef;
 type Handle = BrnResizableHandleRef;
 type State = BrnResizableState<Panel, Handle>;
 type Event = BrnResizableEvent<Panel, Handle>;
+type Context = BrnResizableContext<Panel, Handle>;
 
 @Directive({
 	selector: 'brn-resizable-group, [brnResizableGroup]',
@@ -88,13 +93,24 @@ type Event = BrnResizableEvent<Panel, Handle>;
 		'[style.flex-direction]': 'orientation() === "vertical" ? "column" : "row"',
 		'[style.flex-wrap]': '"nowrap"',
 		'[style.overflow]': '"hidden"',
+		'[style.cursor]': '_cursor()',
+		'(pointermove)': '_moved($event)',
+		'(pointerdown)': '_pressed($event)',
+		'(pointerup)': '_released($event)',
+		'(pointercancel)': '_cancelled($event)',
+		'(lostpointercapture)': '_captureLost($event)',
+		'(pointerleave)': '_left()',
 	},
 })
-export class BrnResizableGroup implements BrnResizableGroupRef {
+export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
+	private readonly _destroyRef = inject(DestroyRef);
+	protected readonly _teardown = this._destroyRef.onDestroy(() => this._program.send({ type: 'destroyed' }));
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _document = inject(DOCUMENT);
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-group-');
-	private readonly _destroyRef = inject(DestroyRef);
+	private readonly _advancedCursor =
+		isPlatformBrowser(inject(PLATFORM_ID)) &&
+		(this._document.defaultView?.CSS.supports(ADVANCED_CURSOR_QUERY) ?? false);
 
 	public readonly id = input<string | null>(null);
 	public readonly orientation = input<BrnOrientation>('horizontal');
@@ -105,6 +121,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef {
 	public readonly keyboardResizeBy = input<number, unknown>(BRN_RESIZABLE_KEYBOARD_STEP, {
 		transform: numberAttribute,
 	});
+	public readonly resizeTargetMinimumSize = input<BrnResizeTargetMinimumSize>(BRN_RESIZE_TARGET_MINIMUM_SIZE);
 	public readonly autoSaveId = input<string | null>(null);
 	public readonly storage = input<BrnLayoutStorage | null>(null);
 
@@ -113,7 +130,10 @@ export class BrnResizableGroup implements BrnResizableGroupRef {
 	public readonly dragStart = output();
 	public readonly dragEnd = output();
 
-	private readonly _program = brnProgram<State, Event, BrnResizableCommand<Handle>>({
+	private readonly _children = contentChildren(BrnResizablePanel);
+	private readonly _handles = contentChildren(BrnResizableHandle);
+
+	protected readonly _program = brnProgram<State, Event, BrnResizableCommand<Handle>, BrnResizableDecision>({
 		initial: brnInitialResizableState<Panel, Handle>(brnPx(0)),
 		update: (state, event) =>
 			nextBrnResizableState(
@@ -126,64 +146,43 @@ export class BrnResizableGroup implements BrnResizableGroupRef {
 		},
 	});
 	public readonly state = this._program.state;
+	public readonly send = this._program.send;
 	public readonly groupId = computed(() => this.id() ?? this._generatedId);
-
-	private readonly _children = contentChildren(BrnResizablePanel);
-	private readonly _handles = contentChildren(BrnResizableHandle);
-	public readonly handles = computed<readonly Handle[]>(() => this._handles());
 	public readonly inertHandles = computed<readonly Handle[]>(() =>
 		this._handles().filter((handle) => this.disabled() || handle.disabled()),
 	);
-
-	public readonly panels = computed<readonly BrnResizablePanel[]>(() => {
-		const removed = this.state().removed;
-		return this._children().filter((panel) => !removed.includes(panel));
+	public readonly context = computed<Context>(() => {
+		brnAssertUniqueIds(this._children(), this._handles());
+		return this._context();
 	});
+	public readonly currentLayout = computed<BrnLayout>(() => brnCurrentLayout(this.state()));
 
-	public readonly constraints = computed<readonly BrnPanelConstraints[]>(() => {
-		const panels = this.panels();
-		brnAssertUniqueIds(panels, this._handles());
-		return panels.map((panel) =>
-			brnPanelConstraintsOf(
-				{
-					panelId: panel.panelId(),
-					collapsible: panel.collapsible(),
-					defaultSize: panel.defaultSize(),
-					minSize: panel.minSize(),
-					maxSize: panel.maxSize(),
-					collapsedSize: panel.collapsedSize(),
-				},
-				this.sizeContext(panel.element),
-			),
-		);
-	});
-
-	private readonly _storageKey = computed(() => {
+	private readonly _saved = computed<BrnSavedLayoutText | null>(() => {
 		const id = this.autoSaveId();
-		return id === null ? null : brnStorageKey(BRN_RESIZABLE_STORAGE_PREFIX, id, this.constraints());
+		if (id === null) return null;
+		const key = brnStorageKey(
+			id,
+			this._children().map((panel) => panel.panelId()),
+		);
+		return { key, text: brnLayoutStorageOf(this.storage(), this._document).getItem(key) };
 	});
 
-	private readonly _saved = computed<BrnLayout | null>(() => {
-		const key = this._storageKey();
-		const value = key === null ? null : this._layoutStorage().getItem(key);
-		return value === null ? null : (JSON.parse(value) as BrnLayout);
-	});
-
-	public readonly currentLayout = computed<BrnLayout>(() =>
-		brnResolveLayout(this.state(), {
-			constraints: this.constraints(),
-			input: this.layout(),
-			defaultLayout: this.defaultLayout(),
-			saved: this._saved(),
-		}),
+	protected readonly _cursor = computed(() =>
+		brnGroupCursor(this.state(), this.orientation(), this.disableCursor(), this._advancedCursor),
 	);
 
 	constructor() {
 		afterNextRender(() => {
 			brnObserveSize(this._element, this._destroyRef, () => {
-				this._measure();
+				this._program.send({ type: 'measured', groupSize: this._measure() });
 			});
 		});
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnResizableGroup>): void {
+		if (changes.layout !== undefined && !changes.layout.firstChange) {
+			this._program.send({ type: 'layout-input-changed', value: this.layout() });
+		}
 	}
 
 	public getLayout(): BrnLayout {
@@ -191,63 +190,86 @@ export class BrnResizableGroup implements BrnResizableGroupRef {
 	}
 
 	public setLayout(layout: BrnLayout): BrnLayout {
-		this.send({ type: 'program-layout', layout });
+		this._program.send({ type: 'program-layout', layout });
 		return this.currentLayout();
 	}
 
-	public send(event: Event): readonly BrnResizableCommand<Handle>[] {
-		if (this._destroyRef.destroyed) return [];
-		const commands = this._program.send(event);
-		const resolved = this._program.send({ type: 'layout-resolved', layout: untracked(() => this.currentLayout()) });
-		return [...commands, ...resolved];
+	public offsetsWith(panel: Panel): readonly BrnElementOffset<Panel>[] {
+		return brnOffsetsOf([...brnPanelsOf(untracked(() => this.state())), panel]);
 	}
 
-	public panelIndex(panel: Panel): number {
-		return this.panels().findIndex((candidate) => candidate === panel);
+	public separationOf(handle: Handle): BrnSeparation<Panel, Handle> | null {
+		return brnSeparationAround(brnPanelsOf(this.state()), handle);
 	}
 
-	public explicitPanelId(index: number): boolean {
-		return this.panels()[index]?.explicitId() ?? false;
+	protected _moved(event: PointerEvent): void {
+		this._program.send({
+			type: 'pointer-moved',
+			pointerId: event.pointerId,
+			position: this._position(event),
+			region: this._regionAt(event),
+		});
 	}
 
-	public pivots(handle: Handle): BrnPivots {
-		return brnPivotsOf(this.panels(), handle);
+	protected _pressed(event: PointerEvent): void {
+		if (event.defaultPrevented) return;
+		const outcome = this._program.send({
+			type: 'pointer-pressed',
+			pointerId: event.pointerId,
+			button: event.button,
+			position: this._position(event),
+			region: this._regionAt(event),
+		});
+		if (brnConsumed(outcome)) event.preventDefault();
 	}
 
-	public separatorAria(handle: Handle): BrnSeparatorAria | null {
-		const [first] = this.pivots(handle);
-		if (first < 0) return null;
-		return brnSeparatorAria(this.currentLayout(), this.constraints(), first);
+	protected _released(event: PointerEvent): void {
+		const outcome = this._program.send({
+			type: 'pointer-released',
+			pointerId: event.pointerId,
+			region: this._regionAt(event),
+		});
+		if (brnConsumed(outcome)) event.preventDefault();
 	}
 
-	public separatorState(handle: Handle): BrnSeparatorState {
-		return brnSeparatorState(this.state(), handle);
+	protected _cancelled(event: PointerEvent): void {
+		this._program.send({ type: 'pointer-cancelled', pointerId: event.pointerId });
 	}
 
-	public cursorLimit(): BrnCursorLimit {
-		return brnCursorLimitOf(this.state(), this.orientation());
+	protected _captureLost(event: PointerEvent): void {
+		this._program.send({ type: 'pointer-capture-lost', pointerId: event.pointerId });
 	}
 
-	public position(event: PointerEvent): BrnPx {
+	protected _left(): void {
+		this._program.send({ type: 'pointer-left' });
+	}
+
+	private _regionAt(event: PointerEvent): BrnSeparation<Panel, Handle> | null {
+		const minimum = brnHitTargetSize(this.resizeTargetMinimumSize(), brnPointerPrecisionOf(this._document.defaultView));
+		return brnRegionAt(this._element, brnPanelsOf(this.state()), this._handles(), this.orientation(), minimum, event);
+	}
+
+	private _position(event: PointerEvent): BrnPx {
 		return brnPx(this.orientation() === 'vertical' ? event.clientY : event.clientX);
 	}
 
-	public sizeContext(element: HTMLElement): BrnSizeContext {
-		return brnSizeContextOf(this._document, element, this.state().groupSize);
+	private _measure(): BrnPx {
+		return brnMeasure(
+			brnPanelsOf(untracked(() => this.state())),
+			untracked(() => this.orientation()),
+		);
 	}
 
-	private _layoutStorage(): BrnLayoutStorage {
-		return brnLayoutStorageOf(this.storage(), this._document);
-	}
-
-	private _context(): BrnResizableContext<Panel, Handle> {
+	private _context(): Context {
+		const panels = this._children();
 		return {
-			panels: this._children(),
-			handles: this.handles(),
+			environments: brnEnvironmentsOf(this._document, panels),
+			handles: this._handles(),
 			inert: this.inertHandles(),
-			constraints: this.constraints(),
-			layout: this.currentLayout(),
 			input: this.layout(),
+			defaultLayout: this.defaultLayout(),
+			autoSaveId: this.autoSaveId(),
+			saved: this._saved(),
 			orientation: this.orientation(),
 			direction: brnReadingDirectionOf(this._document, this._element),
 			disabled: this.disabled(),
@@ -257,21 +279,13 @@ export class BrnResizableGroup implements BrnResizableGroupRef {
 
 	private _run(command: BrnResizableCommand<Handle>): void {
 		brnRunResizableCommand(command, {
+			element: this._element,
 			dragStart: this.dragStart,
 			dragEnd: this.dragEnd,
 			layoutChange: this.layoutChange,
 			layoutChanged: this.layoutChanged,
-			storageKey: () => untracked(() => this._storageKey()),
-			storage: () => untracked(() => this._layoutStorage()),
-			panels: () => untracked(() => this.panels()),
+			storage: () => untracked(() => brnLayoutStorageOf(this.storage(), this._document)),
+			panels: () => brnPanelsOf(untracked(() => this.state())),
 		});
-	}
-
-	private _measure(): void {
-		const size = brnMeasure(
-			untracked(() => this.panels()),
-			untracked(() => this.orientation()),
-		);
-		this.send({ type: 'measured', groupSize: size });
 	}
 }

@@ -1,8 +1,10 @@
 import { brnPx } from '@spartan-ng/brain/core';
-import { brnLayoutKey, brnResolveLayout } from './brn-resizable-derived';
-import type { BrnLayout, BrnPanelConstraints } from './brn-resizable-layout';
+import { brnCurrentLayout } from './brn-resizable-derived';
+import type { BrnPanelConstraints } from './brn-resizable-layout';
 import {
+	type BrnElementOffset,
 	brnInitialResizableState,
+	type BrnPanelEnvironment,
 	type BrnResizableCommand,
 	type BrnResizableContext,
 	type BrnResizableEvent,
@@ -13,6 +15,7 @@ import { nextBrnResizableState } from './brn-resizable-steps';
 export type TestPanel = string;
 export type TestHandle = string;
 export type TestEvent = BrnResizableEvent<TestPanel, TestHandle>;
+export type TestContext = BrnResizableContext<TestPanel, TestHandle>;
 
 export interface Harness {
 	layout(): number[];
@@ -43,50 +46,68 @@ export function constraints(partials: Partial<BrnPanelConstraints>[]): BrnPanelC
 	}));
 }
 
-export function harness(panels: Partial<BrnPanelConstraints>[], options: HarnessOptions = {}): Harness {
-	const panelConstraints = constraints(panels);
-	const ids = panelConstraints.map((panel) => panel.panelId);
-	const changes: number[][] = [];
-	const resolve = (state: BrnResizableState<TestPanel, TestHandle>): BrnLayout =>
-		brnResolveLayout(state, { constraints: panelConstraints, input: [], defaultLayout: null, saved: null });
-	const context = (state: BrnResizableState<TestPanel, TestHandle>): BrnResizableContext<TestPanel, TestHandle> => ({
-		panels: ids,
+export function environmentOf(panel: BrnPanelConstraints): BrnPanelEnvironment {
+	return {
+		inputs: {
+			panelId: panel.panelId,
+			collapsible: panel.collapsible,
+			defaultSize: panel.defaultSize,
+			minSize: panel.minSize,
+			maxSize: panel.maxSize,
+			collapsedSize: panel.collapsedSize,
+		},
+		fontSize: brnPx(16),
+		rootFontSize: brnPx(16),
+		viewportWidth: brnPx(1000),
+		viewportHeight: brnPx(1000),
+	};
+}
+
+export function testContext(panels: readonly BrnPanelConstraints[], options: HarnessOptions = {}): TestContext {
+	return {
+		environments: new Map(panels.map((panel) => [panel.panelId, environmentOf(panel)])),
 		handles: options.handles ?? [],
 		inert: options.inert ?? [],
-		constraints: panelConstraints,
-		layout: resolve(state),
 		input: [],
+		defaultLayout: null,
+		autoSaveId: null,
+		saved: null,
 		orientation: options.orientation ?? 'horizontal',
 		direction: options.direction ?? 'ltr',
 		disabled: options.disabled ?? false,
 		keyboardStep: options.keyboardStep ?? 5,
-	});
-	const values = (layout: BrnLayout): number[] => ids.map((id) => layout[id] ?? 0);
-	const box = { state: brnInitialResizableState<TestPanel, TestHandle>(brnPx(0)) };
-	const report = () => {
-		const layout = resolve(box.state);
-		box.state = nextBrnResizableState(box.state, { type: 'layout-resolved', layout }, context(box.state)).state;
 	};
-	box.state = nextBrnResizableState(
-		box.state,
-		{ type: 'measured', groupSize: brnPx(options.groupSize ?? 1000) },
-		context(box.state),
-	).state;
-	report();
+}
+
+export function offsetsOf(ids: readonly string[]): BrnElementOffset<string>[] {
+	return ids.map((item, index) => ({
+		item,
+		box: { offsetLeft: brnPx(index * 100), offsetTop: brnPx(0), offsetWidth: brnPx(100), offsetHeight: brnPx(100) },
+	}));
+}
+
+export function harness(panels: Partial<BrnPanelConstraints>[], options: HarnessOptions = {}): Harness {
+	const panelConstraints = constraints(panels);
+	const ids = panelConstraints.map((panel) => panel.panelId);
+	const context = testContext(panelConstraints, options);
+	const changes: number[][] = [];
+	const box = { state: brnInitialResizableState<TestPanel, TestHandle>(brnPx(0)) };
+	const send = (event: TestEvent): readonly BrnResizableCommand<TestHandle>[] => {
+		const step = nextBrnResizableState(box.state, event, context);
+		box.state = step.state;
+		for (const command of step.commands) if (command.type === 'report-layout') changes.push([...command.values]);
+		return step.commands;
+	};
+	ids.forEach((panel, index) => send({ type: 'panel-added', panel, offsets: offsetsOf(ids.slice(0, index + 1)) }));
+	send({ type: 'measured', groupSize: brnPx(options.groupSize ?? 1000) });
+	changes.length = 0;
 	return {
 		changes,
-		layout: () => values(resolve(box.state)),
-		state: () => box.state,
-		send: (event) => {
-			const before = resolve(box.state);
-			const step = nextBrnResizableState(box.state, event, context(box.state));
-			box.state = step.state;
-			const after = resolve(box.state);
-			if (brnLayoutKey(panelConstraints) && JSON.stringify(before) !== JSON.stringify(after)) {
-				changes.push(values(after));
-			}
-			report();
-			return step.commands;
+		layout: () => {
+			const layout = brnCurrentLayout(box.state);
+			return ids.map((id) => layout[id] ?? 0);
 		},
+		state: () => box.state,
+		send,
 	};
 }

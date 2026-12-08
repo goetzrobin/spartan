@@ -5,6 +5,15 @@ export type BrnSizeUnit = '%' | 'px' | 'em' | 'rem' | 'vh' | 'vw';
 
 export type BrnPanelSize = number | string;
 
+export interface BrnPanelInputs {
+	readonly panelId: string;
+	readonly collapsible: boolean;
+	readonly defaultSize: BrnPanelSize | null;
+	readonly minSize: BrnPanelSize;
+	readonly maxSize: BrnPanelSize;
+	readonly collapsedSize: BrnPanelSize;
+}
+
 export interface BrnParsedSize {
 	readonly value: number;
 	readonly unit: BrnSizeUnit;

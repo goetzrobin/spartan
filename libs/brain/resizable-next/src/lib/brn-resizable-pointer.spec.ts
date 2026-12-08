@@ -71,7 +71,7 @@ async function three() {
 }
 
 function available(): number {
-	return all('[data-slot="resizable-panel"]').reduce((total, panel) => total + panel.offsetWidth, 0);
+	return all('[data-slot="resizable-panel"]').reduce((total, panel) => total + panel.getBoundingClientRect().width, 0);
 }
 
 describe('pointer interactions', () => {
@@ -250,14 +250,14 @@ describe('pointer interactions', () => {
 	it('should update separator state when the cursor moves over it and away [rrp-40, rrp-api-21]', async () => {
 		const { fixture, separator } = await setup();
 		expect(separator.getAttribute('data-separator')).toBe('inactive');
-		pointer('pointerenter', separator);
+		pointer('pointermove', separator);
 		await settle(fixture);
 		expect(separator.getAttribute('data-separator')).toBe('hover');
 		pointer('pointerdown', separator, { x: 300 });
 		await settle(fixture);
 		expect(separator.getAttribute('data-separator')).toBe('active');
 		pointer('pointerup', separator, { x: 300 });
-		pointer('pointerleave', separator);
+		pointer('pointerleave', one('[data-slot="resizable-panel-group"]'));
 		await settle(fixture);
 		expect(separator.getAttribute('data-separator')).toBe('inactive');
 	});
@@ -274,7 +274,7 @@ describe('cursor', () => {
 	it('horizontal [rrp-1]', async () => {
 		const { fixture, separator } = await setup();
 		expect(getComputedStyle(separator).cursor).toBe('auto');
-		pointer('pointerenter', separator);
+		pointer('pointermove', separator);
 		await settle(fixture);
 		expect(getComputedStyle(separator).cursor).toBe('ew-resize');
 		pointer('pointerdown', separator, { x: 300 });
@@ -291,7 +291,7 @@ describe('cursor', () => {
 
 	it('vertical [rrp-2]', async () => {
 		const { fixture, separator } = await setup((host) => host.orientation.set('vertical'));
-		pointer('pointerenter', separator);
+		pointer('pointermove', separator);
 		await settle(fixture);
 		expect(getComputedStyle(separator).cursor).toBe('ns-resize');
 		pointer('pointerdown', separator, { y: 300 });
@@ -304,7 +304,7 @@ describe('cursor', () => {
 
 	it('disabled [rrp-5, rrp-api-4]', async () => {
 		const { fixture, separator } = await setup((host) => host.disableCursor.set(true));
-		pointer('pointerenter', separator);
+		pointer('pointermove', separator);
 		pointer('pointerdown', separator, { x: 300 });
 		await settle(fixture);
 		expect(getComputedStyle(separator).cursor).toBe('auto');
@@ -315,13 +315,19 @@ describe('cursor', () => {
 describe('drag teardown', () => {
 	it('detaches document listeners and restores the cursor when destroyed mid-drag [old-rsz-3]', async () => {
 		const added = vi.spyOn(document, 'addEventListener');
-		const { fixture, separator } = await setup();
+		const { fixture, separator, host } = await setup();
 		pointer('pointerdown', separator, { x: 300 });
+		pointer('pointermove', separator, { x: 400 });
 		expect(added).not.toHaveBeenCalledWith('pointermove', expect.any(Function), expect.anything());
 		expect(document.body.style.cursor).toBe('');
+		const before = { events: [...host.events], changes: host.changes.length, completed: host.completed.length };
 		fixture.destroy();
 		expect(() => document.dispatchEvent(new PointerEvent('pointermove', { clientX: 900 }))).not.toThrow();
+		expect(() => separator.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))).not.toThrow();
 		expect(document.body.style.cursor).toBe('');
+		expect(host.events).toEqual(before.events);
+		expect(host.changes).toHaveLength(before.changes);
+		expect(host.completed).toHaveLength(before.completed);
 		added.mockRestore();
 	});
 

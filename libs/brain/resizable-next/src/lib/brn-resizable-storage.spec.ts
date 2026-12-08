@@ -101,6 +101,15 @@ describe('saved layouts', () => {
 		expect(sizes()).toEqual([35, 65]);
 	});
 
+	it.each(['not json {', '[50, 50]', '"text"', JSON.stringify({ foo: 'wide', bar: 50 })])(
+		'ignores a corrupt saved layout (%s) without throwing',
+		async (text) => {
+			const { host } = await create(Saved, (saved) => saved.stored.set(KEY, text));
+			expect(host.group().getLayout()).toEqual({ foo: 50, bar: 50 });
+			expect(sizes()).toEqual([50, 50]);
+		},
+	);
+
 	it('should save separate layouts per panel group when panelIds param is present [rrp-76]', async () => {
 		const { fixture, host } = await create(Saved);
 		host.third.set(true);

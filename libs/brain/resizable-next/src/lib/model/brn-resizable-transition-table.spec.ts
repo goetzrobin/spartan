@@ -1,253 +1,338 @@
 import { brnPx } from '@spartan-ng/brain/core';
-import { describe, expect, test } from 'vitest';
-import type { BrnPanelConstraints } from './brn-resizable-layout';
-import {
-	brnInitialResizableState,
-	type BrnResizableCommand,
-	type BrnResizableContext,
-	type BrnResizableEvent,
-	type BrnResizableInteraction,
-	type BrnResizableState,
-} from './brn-resizable-model';
+import { describe, expect, it, test } from 'vitest';
+import { commands } from 'vitest/browser';
+import { brnCurrentLayout } from './brn-resizable-derived';
+import { constraints, testContext } from './brn-resizable-harness.test';
+import type { BrnResizableState } from './brn-resizable-model';
 import { nextBrnResizableState } from './brn-resizable-steps';
+import {
+	type ColumnName,
+	columns,
+	outcomeOf,
+	REGION,
+	type Row,
+	rowOf,
+	starts,
+} from './brn-resizable-table-fixture.test';
 
-type Panel = string;
-type Handle = string;
-type Row = BrnResizableInteraction<Handle>['kind'];
-type EventType = BrnResizableEvent<Panel, Handle>['type'];
-type Variant =
-	| 'pointer-pressed/secondary-button'
-	| 'pointer-pressed/inert-handle'
-	| 'pointer-released/layout-changed'
-	| 'key-pressed/inert-handle'
-	| 'cycle-key-pressed/inert-handle';
-type Column = EventType | Variant;
-type CommandType = BrnResizableCommand<Handle>['type'];
-type Outcome = readonly [Row, ...CommandType[]];
-
-const HANDLE = 'h';
-const OTHER_HANDLE = 'h2';
-const POINTER = 1;
-const ORIGIN = brnPx(500);
-const LAYOUT = { a: 50, b: 50 };
-const MOVED_LAYOUT = { a: 60, b: 40 };
-
-const panelConstraints: readonly BrnPanelConstraints[] = ['a', 'b'].map((panelId) => ({
-	panelId,
-	collapsedSize: 0,
-	collapsible: false,
-	defaultSize: null,
-	maxSize: 100,
-	minSize: 0,
-}));
-
-const context: BrnResizableContext<Panel, Handle> = {
-	panels: ['a', 'b'],
-	handles: [HANDLE, OTHER_HANDLE],
-	inert: [],
-	constraints: panelConstraints,
-	layout: LAYOUT,
-	input: [50, 50],
-	orientation: 'horizontal',
-	direction: 'ltr',
-	disabled: false,
-	keyboardStep: 5,
-};
-
-const interactions: Record<Row, BrnResizableInteraction<Handle>> = {
-	idle: { kind: 'idle' },
-	hovering: { kind: 'hovering', handle: HANDLE },
-	dragging: {
-		kind: 'dragging',
-		handle: HANDLE,
-		pointerId: POINTER,
-		origin: ORIGIN,
-		startLayout: LAYOUT,
-		edge: 'none',
+const table: Record<Row, Record<ColumnName, string>> = {
+	'unmeasured/idle': {
+		measured:
+			'resolved/idle | a50 b50 | ignored | report-layout 50,50; complete-layout 50,50; save-layout spartan-resizable:g:a:b; panel-resized a 50; panel-resized b 50',
+		'measured/zero': 'unmeasured/idle | - | ignored | ',
+		'panel-added': 'unmeasured/idle | - | ignored | ',
+		'panel-added/awaiting-others': 'unmeasured/idle | - | ignored | ',
+		'panel-removed': 'unmeasured/idle | - | ignored | ',
+		'panel-removed/awaiting-others': 'unmeasured/idle | - | ignored | ',
+		'panel-input-changed': 'unmeasured/idle | - | ignored | ',
+		'layout-input-changed': 'unmeasured/idle | - | ignored | ',
+		'layout-input-changed/wrong-length': 'unmeasured/idle | - | ignored | ',
+		destroyed: 'destroyed | - | ignored | ',
+		'pointer-moved': 'unmeasured/hovering | - | ignored | ',
+		'pointer-moved/no-region': 'unmeasured/idle | - | ignored | ',
+		'pointer-left': 'unmeasured/idle | - | ignored | ',
+		'pointer-pressed': 'unmeasured/idle | - | ignored | ',
+		'pointer-pressed/secondary-button': 'unmeasured/idle | - | ignored | ',
+		'pointer-pressed/inert-handle': 'unmeasured/idle | - | ignored | ',
+		'pointer-pressed/no-region': 'unmeasured/idle | - | ignored | ',
+		'pointer-released': 'unmeasured/idle | - | ignored | ',
+		'pointer-released/no-region': 'unmeasured/idle | - | ignored | ',
+		'pointer-cancelled': 'unmeasured/idle | - | ignored | ',
+		'pointer-capture-lost': 'unmeasured/idle | - | ignored | ',
+		'key-pressed': 'unmeasured/idle | - | ignored | ',
+		'key-pressed/inert-handle': 'unmeasured/idle | - | ignored | ',
+		'cycle-key-pressed': 'unmeasured/idle | - | consumed | focus-handle h2',
+		'cycle-key-pressed/disabled': 'unmeasured/idle | - | ignored | ',
+		'handle-double-clicked': 'unmeasured/idle | - | ignored | ',
+		'handle-double-clicked/default-size': 'unmeasured/idle | - | ignored | ',
+		'program-layout': 'unmeasured/idle | - | ignored | ',
+		'program-resize': 'unmeasured/idle | - | ignored | ',
+		'program-collapse': 'unmeasured/idle | - | ignored | ',
+		'program-expand': 'unmeasured/idle | - | ignored | ',
+	},
+	'unmeasured/hovering': {
+		measured:
+			'resolved/hovering | a50 b50 | ignored | report-layout 50,50; complete-layout 50,50; save-layout spartan-resizable:g:a:b; panel-resized a 50; panel-resized b 50',
+		'measured/zero': 'unmeasured/hovering | - | ignored | ',
+		'panel-added': 'unmeasured/hovering | - | ignored | ',
+		'panel-added/awaiting-others': 'unmeasured/hovering | - | ignored | ',
+		'panel-removed': 'unmeasured/idle | - | ignored | ',
+		'panel-removed/awaiting-others': 'unmeasured/idle | - | ignored | ',
+		'panel-input-changed': 'unmeasured/hovering | - | ignored | ',
+		'layout-input-changed': 'unmeasured/hovering | - | ignored | ',
+		'layout-input-changed/wrong-length': 'unmeasured/hovering | - | ignored | ',
+		destroyed: 'destroyed | - | ignored | ',
+		'pointer-moved': 'unmeasured/hovering | - | ignored | ',
+		'pointer-moved/no-region': 'unmeasured/idle | - | ignored | ',
+		'pointer-left': 'unmeasured/idle | - | ignored | ',
+		'pointer-pressed': 'unmeasured/hovering | - | ignored | ',
+		'pointer-pressed/secondary-button': 'unmeasured/hovering | - | ignored | ',
+		'pointer-pressed/inert-handle': 'unmeasured/hovering | - | ignored | ',
+		'pointer-pressed/no-region': 'unmeasured/hovering | - | ignored | ',
+		'pointer-released': 'unmeasured/hovering | - | ignored | ',
+		'pointer-released/no-region': 'unmeasured/hovering | - | ignored | ',
+		'pointer-cancelled': 'unmeasured/hovering | - | ignored | ',
+		'pointer-capture-lost': 'unmeasured/hovering | - | ignored | ',
+		'key-pressed': 'unmeasured/hovering | - | ignored | ',
+		'key-pressed/inert-handle': 'unmeasured/hovering | - | ignored | ',
+		'cycle-key-pressed': 'unmeasured/hovering | - | consumed | focus-handle h2',
+		'cycle-key-pressed/disabled': 'unmeasured/hovering | - | ignored | ',
+		'handle-double-clicked': 'unmeasured/hovering | - | ignored | ',
+		'handle-double-clicked/default-size': 'unmeasured/hovering | - | ignored | ',
+		'program-layout': 'unmeasured/hovering | - | ignored | ',
+		'program-resize': 'unmeasured/hovering | - | ignored | ',
+		'program-collapse': 'unmeasured/hovering | - | ignored | ',
+		'program-expand': 'unmeasured/hovering | - | ignored | ',
+	},
+	'resolved/idle': {
+		measured: 'resolved/idle | a50 b50 | ignored | ',
+		'measured/zero': 'resolved/idle | a50 b50 | ignored | ',
+		'panel-added':
+			'resolved/idle | a33.33 b33.33 c33.33 | ignored | report-layout 33.33,33.33,33.33; complete-layout 33.33,33.33,33.33; save-layout spartan-resizable:g:a:b:c; panel-resized a 33.33; panel-resized b 33.33; panel-resized c 33.33',
+		'panel-added/awaiting-others': 'resolved/idle | a50 b50 | ignored | ',
+		'panel-removed':
+			'resolved/idle | a100 | ignored | report-layout 100; complete-layout 100; save-layout spartan-resizable:g:a; panel-resized a 100',
+		'panel-removed/awaiting-others': 'resolved/idle | a50 b50 | ignored | ',
+		'panel-input-changed':
+			'resolved/idle | a70 b30 | ignored | report-layout 70,30; complete-layout 70,30; save-layout spartan-resizable:g:a:b; panel-resized a 70; panel-resized b 30',
+		'layout-input-changed':
+			'resolved/idle | a30 b70 | ignored | report-layout 30,70; complete-layout 30,70; save-layout spartan-resizable:g:a:b; panel-resized a 30; panel-resized b 70',
+		'layout-input-changed/wrong-length': 'resolved/idle | a50 b50 | ignored | ',
+		destroyed: 'destroyed | - | ignored | ',
+		'pointer-moved': 'resolved/hovering | a50 b50 | ignored | ',
+		'pointer-moved/no-region': 'resolved/idle | a50 b50 | ignored | ',
+		'pointer-left': 'resolved/idle | a50 b50 | ignored | ',
+		'pointer-pressed': 'resolved/dragging | a50 b50 | consumed | capture-pointer 1; focus-handle h; drag-started',
+		'pointer-pressed/secondary-button': 'resolved/idle | a50 b50 | ignored | ',
+		'pointer-pressed/inert-handle': 'resolved/idle | a50 b50 | ignored | ',
+		'pointer-pressed/no-region': 'resolved/idle | a50 b50 | ignored | ',
+		'pointer-released': 'resolved/idle | a50 b50 | ignored | ',
+		'pointer-released/no-region': 'resolved/idle | a50 b50 | ignored | ',
+		'pointer-cancelled': 'resolved/idle | a50 b50 | ignored | ',
+		'pointer-capture-lost': 'resolved/idle | a50 b50 | ignored | ',
+		'key-pressed':
+			'resolved/idle | a55 b45 | consumed | report-layout 55,45; complete-layout 55,45; save-layout spartan-resizable:g:a:b; panel-resized a 55; panel-resized b 45',
+		'key-pressed/inert-handle': 'resolved/idle | a50 b50 | ignored | ',
+		'cycle-key-pressed': 'resolved/idle | a50 b50 | consumed | focus-handle h2',
+		'cycle-key-pressed/disabled': 'resolved/idle | a50 b50 | ignored | ',
+		'handle-double-clicked': 'resolved/idle | a50 b50 | ignored | ',
+		'handle-double-clicked/default-size':
+			'resolved/idle | a30 b70 | ignored | report-layout 30,70; complete-layout 30,70; save-layout spartan-resizable:g:a:b; panel-resized a 30; panel-resized b 70',
+		'program-layout':
+			'resolved/idle | a60 b40 | ignored | report-layout 60,40; complete-layout 60,40; save-layout spartan-resizable:g:a:b; panel-resized a 60; panel-resized b 40',
+		'program-resize':
+			'resolved/idle | a70 b30 | ignored | report-layout 70,30; complete-layout 70,30; save-layout spartan-resizable:g:a:b; panel-resized a 70; panel-resized b 30',
+		'program-collapse': 'resolved/idle | a50 b50 | ignored | ',
+		'program-expand': 'resolved/idle | a50 b50 | ignored | ',
+	},
+	'resolved/hovering': {
+		measured: 'resolved/hovering | a50 b50 | ignored | ',
+		'measured/zero': 'resolved/hovering | a50 b50 | ignored | ',
+		'panel-added':
+			'resolved/hovering | a33.33 b33.33 c33.33 | ignored | report-layout 33.33,33.33,33.33; complete-layout 33.33,33.33,33.33; save-layout spartan-resizable:g:a:b:c; panel-resized a 33.33; panel-resized b 33.33; panel-resized c 33.33',
+		'panel-added/awaiting-others': 'resolved/hovering | a50 b50 | ignored | ',
+		'panel-removed':
+			'resolved/idle | a100 | ignored | report-layout 100; complete-layout 100; save-layout spartan-resizable:g:a; panel-resized a 100',
+		'panel-removed/awaiting-others': 'resolved/idle | a50 b50 | ignored | ',
+		'panel-input-changed':
+			'resolved/hovering | a70 b30 | ignored | report-layout 70,30; complete-layout 70,30; save-layout spartan-resizable:g:a:b; panel-resized a 70; panel-resized b 30',
+		'layout-input-changed':
+			'resolved/hovering | a30 b70 | ignored | report-layout 30,70; complete-layout 30,70; save-layout spartan-resizable:g:a:b; panel-resized a 30; panel-resized b 70',
+		'layout-input-changed/wrong-length': 'resolved/hovering | a50 b50 | ignored | ',
+		destroyed: 'destroyed | - | ignored | ',
+		'pointer-moved': 'resolved/hovering | a50 b50 | ignored | ',
+		'pointer-moved/no-region': 'resolved/idle | a50 b50 | ignored | ',
+		'pointer-left': 'resolved/idle | a50 b50 | ignored | ',
+		'pointer-pressed': 'resolved/dragging | a50 b50 | consumed | capture-pointer 1; focus-handle h; drag-started',
+		'pointer-pressed/secondary-button': 'resolved/hovering | a50 b50 | ignored | ',
+		'pointer-pressed/inert-handle': 'resolved/hovering | a50 b50 | ignored | ',
+		'pointer-pressed/no-region': 'resolved/hovering | a50 b50 | ignored | ',
+		'pointer-released': 'resolved/hovering | a50 b50 | ignored | ',
+		'pointer-released/no-region': 'resolved/hovering | a50 b50 | ignored | ',
+		'pointer-cancelled': 'resolved/hovering | a50 b50 | ignored | ',
+		'pointer-capture-lost': 'resolved/hovering | a50 b50 | ignored | ',
+		'key-pressed':
+			'resolved/hovering | a55 b45 | consumed | report-layout 55,45; complete-layout 55,45; save-layout spartan-resizable:g:a:b; panel-resized a 55; panel-resized b 45',
+		'key-pressed/inert-handle': 'resolved/hovering | a50 b50 | ignored | ',
+		'cycle-key-pressed': 'resolved/hovering | a50 b50 | consumed | focus-handle h2',
+		'cycle-key-pressed/disabled': 'resolved/hovering | a50 b50 | ignored | ',
+		'handle-double-clicked': 'resolved/hovering | a50 b50 | ignored | ',
+		'handle-double-clicked/default-size':
+			'resolved/hovering | a30 b70 | ignored | report-layout 30,70; complete-layout 30,70; save-layout spartan-resizable:g:a:b; panel-resized a 30; panel-resized b 70',
+		'program-layout':
+			'resolved/hovering | a60 b40 | ignored | report-layout 60,40; complete-layout 60,40; save-layout spartan-resizable:g:a:b; panel-resized a 60; panel-resized b 40',
+		'program-resize':
+			'resolved/hovering | a70 b30 | ignored | report-layout 70,30; complete-layout 70,30; save-layout spartan-resizable:g:a:b; panel-resized a 70; panel-resized b 30',
+		'program-collapse': 'resolved/hovering | a50 b50 | ignored | ',
+		'program-expand': 'resolved/hovering | a50 b50 | ignored | ',
+	},
+	'resolved/dragging': {
+		measured: 'resolved/dragging | a60 b40 | ignored | ',
+		'measured/zero': 'resolved/dragging | a60 b40 | ignored | ',
+		'panel-added':
+			'resolved/dragging | a40 b26.67 c33.33 | ignored | report-layout 40,26.67,33.33; panel-resized a 40; panel-resized b 26.67; panel-resized c 33.33',
+		'panel-added/awaiting-others': 'resolved/dragging | a60 b40 | ignored | ',
+		'panel-removed':
+			'resolved/idle | a100 | ignored | release-pointer 1; drag-ended; report-layout 100; complete-layout 100; save-layout spartan-resizable:g:a; panel-resized a 100',
+		'panel-removed/awaiting-others': 'resolved/idle | a60 b40 | ignored | release-pointer 1; drag-ended',
+		'panel-input-changed':
+			'resolved/dragging | a70 b30 | ignored | report-layout 70,30; panel-resized a 70; panel-resized b 30',
+		'layout-input-changed':
+			'resolved/dragging | a30 b70 | ignored | report-layout 30,70; panel-resized a 30; panel-resized b 70',
+		'layout-input-changed/wrong-length': 'resolved/dragging | a60 b40 | ignored | ',
+		destroyed: 'destroyed | - | ignored | ',
+		'pointer-moved': 'resolved/dragging | a60 b40 | ignored | ',
+		'pointer-moved/no-region': 'resolved/dragging | a60 b40 | ignored | ',
+		'pointer-left': 'resolved/dragging | a60 b40 | ignored | ',
+		'pointer-pressed': 'resolved/dragging | a60 b40 | ignored | ',
+		'pointer-pressed/secondary-button': 'resolved/dragging | a60 b40 | ignored | ',
+		'pointer-pressed/inert-handle': 'resolved/dragging | a60 b40 | ignored | ',
+		'pointer-pressed/no-region': 'resolved/dragging | a60 b40 | ignored | ',
+		'pointer-released':
+			'resolved/hovering | a60 b40 | consumed | release-pointer 1; drag-ended; complete-layout 60,40; save-layout spartan-resizable:g:a:b',
+		'pointer-released/no-region':
+			'resolved/idle | a60 b40 | consumed | release-pointer 1; drag-ended; complete-layout 60,40; save-layout spartan-resizable:g:a:b',
+		'pointer-cancelled':
+			'resolved/idle | a60 b40 | ignored | drag-ended; complete-layout 60,40; save-layout spartan-resizable:g:a:b',
+		'pointer-capture-lost':
+			'resolved/idle | a60 b40 | ignored | drag-ended; complete-layout 60,40; save-layout spartan-resizable:g:a:b',
+		'key-pressed':
+			'resolved/dragging | a65 b35 | consumed | report-layout 65,35; panel-resized a 65; panel-resized b 35',
+		'key-pressed/inert-handle': 'resolved/dragging | a60 b40 | ignored | ',
+		'cycle-key-pressed': 'resolved/dragging | a60 b40 | consumed | focus-handle h2',
+		'cycle-key-pressed/disabled': 'resolved/dragging | a60 b40 | ignored | ',
+		'handle-double-clicked': 'resolved/dragging | a60 b40 | ignored | ',
+		'handle-double-clicked/default-size':
+			'resolved/dragging | a30 b70 | ignored | report-layout 30,70; panel-resized a 30; panel-resized b 70',
+		'program-layout': 'resolved/dragging | a60 b40 | ignored | ',
+		'program-resize':
+			'resolved/dragging | a70 b30 | ignored | report-layout 70,30; panel-resized a 70; panel-resized b 30',
+		'program-collapse': 'resolved/dragging | a60 b40 | ignored | ',
+		'program-expand': 'resolved/dragging | a60 b40 | ignored | ',
+	},
+	destroyed: {
+		measured: 'destroyed | - | ignored | ',
+		'measured/zero': 'destroyed | - | ignored | ',
+		'panel-added': 'destroyed | - | ignored | ',
+		'panel-added/awaiting-others': 'destroyed | - | ignored | ',
+		'panel-removed': 'destroyed | - | ignored | ',
+		'panel-removed/awaiting-others': 'destroyed | - | ignored | ',
+		'panel-input-changed': 'destroyed | - | ignored | ',
+		'layout-input-changed': 'destroyed | - | ignored | ',
+		'layout-input-changed/wrong-length': 'destroyed | - | ignored | ',
+		destroyed: 'destroyed | - | ignored | ',
+		'pointer-moved': 'destroyed | - | ignored | ',
+		'pointer-moved/no-region': 'destroyed | - | ignored | ',
+		'pointer-left': 'destroyed | - | ignored | ',
+		'pointer-pressed': 'destroyed | - | ignored | ',
+		'pointer-pressed/secondary-button': 'destroyed | - | ignored | ',
+		'pointer-pressed/inert-handle': 'destroyed | - | ignored | ',
+		'pointer-pressed/no-region': 'destroyed | - | ignored | ',
+		'pointer-released': 'destroyed | - | ignored | ',
+		'pointer-released/no-region': 'destroyed | - | ignored | ',
+		'pointer-cancelled': 'destroyed | - | ignored | ',
+		'pointer-capture-lost': 'destroyed | - | ignored | ',
+		'key-pressed': 'destroyed | - | ignored | ',
+		'key-pressed/inert-handle': 'destroyed | - | ignored | ',
+		'cycle-key-pressed': 'destroyed | - | ignored | ',
+		'cycle-key-pressed/disabled': 'destroyed | - | ignored | ',
+		'handle-double-clicked': 'destroyed | - | ignored | ',
+		'handle-double-clicked/default-size': 'destroyed | - | ignored | ',
+		'program-layout': 'destroyed | - | ignored | ',
+		'program-resize': 'destroyed | - | ignored | ',
+		'program-collapse': 'destroyed | - | ignored | ',
+		'program-expand': 'destroyed | - | ignored | ',
 	},
 };
 
-function start(row: Row): BrnResizableState<Panel, Handle> {
-	return {
-		...brnInitialResizableState<Panel, Handle>(brnPx(1000)),
-		reported: LAYOUT,
-		interaction: interactions[row],
-	};
+function declared(modelSource: string, union: string, discriminant: string): string[] {
+	const typed = modelSource.indexOf(`export type ${union}`);
+	const start = typed === -1 ? modelSource.indexOf(`export interface ${union}`) : typed;
+	if (start === -1) throw new Error(`${union} is not declared in brn-resizable-model.ts`);
+	const end = modelSource.indexOf('\n\n', start);
+	const block = modelSource.slice(start, end === -1 ? undefined : end);
+	const found = [...block.matchAll(new RegExp(`\\b${discriminant}: '([^']+)'`, 'g'))].map((match) => match[1] ?? '');
+	return [...new Set(found)].sort();
 }
 
-const pressed: BrnResizableEvent<Panel, Handle> = {
-	type: 'pointer-pressed',
-	handle: HANDLE,
-	pointerId: POINTER,
-	button: 0,
-	position: ORIGIN,
-};
-
-const sent: Record<
-	Column,
-	{ readonly event: BrnResizableEvent<Panel, Handle>; readonly context?: Partial<typeof context> }
-> = {
-	measured: { event: { type: 'measured', groupSize: brnPx(800) } },
-	'panel-rendered': { event: { type: 'panel-rendered' } },
-	'panel-removed': { event: { type: 'panel-removed', panel: 'b' } },
-	'layout-resolved': { event: { type: 'layout-resolved', layout: MOVED_LAYOUT } },
-	'pointer-entered': { event: { type: 'pointer-entered', handle: HANDLE } },
-	'pointer-left': { event: { type: 'pointer-left', handle: HANDLE } },
-	'pointer-pressed': { event: pressed },
-	'pointer-pressed/secondary-button': { event: { ...pressed, button: 2 } },
-	'pointer-pressed/inert-handle': { event: pressed, context: { inert: [HANDLE] } },
-	'pointer-moved': {
-		event: { type: 'pointer-moved', handle: HANDLE, pointerId: POINTER, position: brnPx(600), pivots: [0, 1] },
-	},
-	'pointer-released': { event: { type: 'pointer-released', handle: HANDLE, pointerId: POINTER } },
-	'pointer-released/layout-changed': {
-		event: { type: 'pointer-released', handle: HANDLE, pointerId: POINTER },
-		context: { layout: MOVED_LAYOUT },
-	},
-	'key-pressed': { event: { type: 'key-pressed', handle: HANDLE, key: 'ArrowRight', pivots: [0, 1] } },
-	'key-pressed/inert-handle': {
-		event: { type: 'key-pressed', handle: HANDLE, key: 'ArrowRight', pivots: [0, 1] },
-		context: { inert: [HANDLE] },
-	},
-	'cycle-key-pressed': { event: { type: 'cycle-key-pressed', handle: HANDLE, direction: 'forward' } },
-	'cycle-key-pressed/inert-handle': {
-		event: { type: 'cycle-key-pressed', handle: HANDLE, direction: 'forward' },
-		context: { disabled: true },
-	},
-	'handle-double-clicked': { event: { type: 'handle-double-clicked', handle: HANDLE, pivots: [0, 1] } },
-	'program-layout': { event: { type: 'program-layout', layout: MOVED_LAYOUT } },
-	'program-resize': { event: { type: 'program-resize', index: 0, size: 60 } },
-	'program-collapse': { event: { type: 'program-collapse', index: 0 } },
-	'program-expand': { event: { type: 'program-expand', index: 0 } },
-};
-
-const PRESS: Outcome = ['dragging', 'capture-pointer', 'focus-handle', 'drag-started', 'consume-event'];
-const RESOLVED: Outcome = ['idle', 'report-layout', 'complete-layout', 'panel-resized', 'panel-resized'];
-
-const table: Record<Row, Record<Column, Outcome>> = {
-	idle: {
-		measured: ['idle'],
-		'panel-rendered': ['idle'],
-		'panel-removed': ['idle'],
-		'layout-resolved': RESOLVED,
-		'pointer-entered': ['hovering'],
-		'pointer-left': ['idle'],
-		'pointer-pressed': PRESS,
-		'pointer-pressed/secondary-button': ['idle'],
-		'pointer-pressed/inert-handle': ['idle'],
-		'pointer-moved': ['idle'],
-		'pointer-released': ['idle'],
-		'pointer-released/layout-changed': ['idle'],
-		'key-pressed': ['idle', 'consume-event'],
-		'key-pressed/inert-handle': ['idle'],
-		'cycle-key-pressed': ['idle', 'focus-handle', 'consume-event'],
-		'cycle-key-pressed/inert-handle': ['idle'],
-		'handle-double-clicked': ['idle'],
-		'program-layout': ['idle'],
-		'program-resize': ['idle'],
-		'program-collapse': ['idle'],
-		'program-expand': ['idle'],
-	},
-	hovering: {
-		measured: ['hovering'],
-		'panel-rendered': ['hovering'],
-		'panel-removed': ['hovering'],
-		'layout-resolved': ['hovering', 'report-layout', 'complete-layout', 'panel-resized', 'panel-resized'],
-		'pointer-entered': ['hovering'],
-		'pointer-left': ['idle'],
-		'pointer-pressed': PRESS,
-		'pointer-pressed/secondary-button': ['hovering'],
-		'pointer-pressed/inert-handle': ['hovering'],
-		'pointer-moved': ['hovering'],
-		'pointer-released': ['hovering'],
-		'pointer-released/layout-changed': ['hovering'],
-		'key-pressed': ['hovering', 'consume-event'],
-		'key-pressed/inert-handle': ['hovering'],
-		'cycle-key-pressed': ['hovering', 'focus-handle', 'consume-event'],
-		'cycle-key-pressed/inert-handle': ['hovering'],
-		'handle-double-clicked': ['hovering'],
-		'program-layout': ['hovering'],
-		'program-resize': ['hovering'],
-		'program-collapse': ['hovering'],
-		'program-expand': ['hovering'],
-	},
-	dragging: {
-		measured: ['dragging'],
-		'panel-rendered': ['dragging'],
-		'panel-removed': ['dragging'],
-		'layout-resolved': ['dragging', 'report-layout', 'panel-resized', 'panel-resized'],
-		'pointer-entered': ['dragging'],
-		'pointer-left': ['dragging'],
-		'pointer-pressed': ['dragging'],
-		'pointer-pressed/secondary-button': ['dragging'],
-		'pointer-pressed/inert-handle': ['dragging'],
-		'pointer-moved': ['dragging'],
-		'pointer-released': ['hovering', 'release-pointer', 'drag-ended', 'consume-event'],
-		'pointer-released/layout-changed': [
-			'hovering',
-			'release-pointer',
-			'drag-ended',
-			'complete-layout',
-			'consume-event',
-		],
-		'key-pressed': ['dragging', 'consume-event'],
-		'key-pressed/inert-handle': ['dragging'],
-		'cycle-key-pressed': ['dragging', 'focus-handle', 'consume-event'],
-		'cycle-key-pressed/inert-handle': ['dragging'],
-		'handle-double-clicked': ['dragging'],
-		'program-layout': ['dragging'],
-		'program-resize': ['dragging'],
-		'program-collapse': ['dragging'],
-		'program-expand': ['dragging'],
-	},
-};
+function typeOf(column: string): string {
+	return column.split('/')[0] ?? column;
+}
 
 describe('resizable transition table', () => {
 	for (const row of Object.keys(table) as Row[]) {
-		for (const column of Object.keys(table[row]) as Column[]) {
-			test(`${row} × ${column}`, () => {
-				const input = sent[column];
-				const step = nextBrnResizableState(start(row), input.event, { ...context, ...input.context });
-				const outcome: Outcome = [step.state.interaction.kind, ...step.commands.map((command) => command.type)];
-				expect(outcome).toEqual(table[row][column]);
-			});
-		}
+		describe(row, () => {
+			for (const column of Object.keys(table[row]) as ColumnName[]) {
+				test(column, () => {
+					expect(outcomeOf(row, column)).toBe(table[row][column]);
+				});
+			}
+		});
 	}
 
-	test('a press with another pointer than the drag is ignored while dragging', () => {
-		const step = nextBrnResizableState(start('dragging'), { ...pressed, pointerId: 2 }, context);
-		expect(step.state.interaction).toEqual(interactions.dragging);
-		expect(step.commands).toEqual([]);
-	});
+	describe('coverage', () => {
+		let stateKinds: string[] = [];
+		let layoutKinds: string[] = [];
+		let interactionKinds: string[] = [];
+		let eventTypes: string[] = [];
 
-	test('focus cycling moves to the next handle and wraps backwards to the last one', () => {
-		const forward = nextBrnResizableState(start('idle'), sent['cycle-key-pressed'].event, context);
-		expect(forward.commands[0]).toEqual({ type: 'focus-handle', handle: OTHER_HANDLE });
-		const backward = nextBrnResizableState(
-			start('idle'),
-			{ type: 'cycle-key-pressed', handle: HANDLE, direction: 'backward' },
+		it('reads the declared kinds and event types', async () => {
+			const source = await commands.readFile('resizable-next/src/lib/model/brn-resizable-model.ts');
+			stateKinds = declared(source, 'BrnResizableState', 'kind').concat(declared(source, 'BrnResizableLive', 'kind'));
+			layoutKinds = declared(source, 'BrnLayoutState', 'kind');
+			interactionKinds = declared(source, 'BrnResizableInteraction', 'kind');
+			eventTypes = declared(source, 'BrnResizableEvent', 'type');
+			expect(eventTypes.length).toBeGreaterThan(0);
+		});
+
+		it('has a row for every state kind, every layout kind and every interaction kind', () => {
+			const rows = Object.keys(table);
+			expect([...new Set(stateKinds)].sort()).toEqual(['destroyed', 'live']);
+			expect(rows).toContain('destroyed');
+			expect([...new Set(rows.filter((row) => row !== 'destroyed').map((row) => row.split('/')[0]))].sort()).toEqual(
+				layoutKinds,
+			);
+			expect([...new Set(rows.filter((row) => row !== 'destroyed').map((row) => row.split('/')[1]))].sort()).toEqual(
+				interactionKinds,
+			);
+		});
+
+		it('has a representative state of the right kind for every row', () => {
+			expect(Object.entries(starts).map(([row, state]) => [row, rowOf(state)])).toEqual(
+				Object.keys(starts).map((row) => [row, row]),
+			);
+		});
+
+		it('has a column for every event type, and every row has every column', () => {
+			expect([...new Set(Object.keys(columns).map(typeOf))].sort()).toEqual(eventTypes);
+			expect(Object.entries(columns).map(([column, sent]) => [column, sent.event.type])).toEqual(
+				Object.keys(columns).map((column) => [column, typeOf(column)]),
+			);
+			for (const row of Object.keys(table) as Row[]) expect(Object.keys(table[row])).toEqual(Object.keys(columns));
+		});
+	});
+});
+
+describe('layout-input-changed', () => {
+	const panels = constraints([{ panelId: 'a' }, { panelId: 'b' }]);
+	const context = testContext(panels);
+
+	test('adopts the input while dragging and the drag goes on from where it started, as setLayout does upstream', () => {
+		const dragging = starts['resolved/dragging'];
+		const adopted = nextBrnResizableState(dragging, { type: 'layout-input-changed', value: [30, 70] }, context);
+		expect(brnCurrentLayout(adopted.state)).toEqual({ a: 30, b: 70 });
+		const moved = nextBrnResizableState(
+			adopted.state,
+			{ type: 'pointer-moved', pointerId: 1, position: brnPx(700), region: REGION },
 			context,
 		);
-		expect(backward.commands[0]).toEqual({ type: 'focus-handle', handle: OTHER_HANDLE });
+		expect(brnCurrentLayout(moved.state)).toEqual({ a: 70, b: 30 });
 	});
 
-	test('a controlled input is recorded once seen, and a changed one keeps the layout it produced', () => {
-		const unseen = brnInitialResizableState<Panel, Handle>(brnPx(1000));
-		const first = nextBrnResizableState(unseen, { type: 'panel-rendered' }, context);
-		expect(first.state.input).toEqual({ kind: 'seen', value: context.input });
-		expect(first.state.layouts).toEqual([]);
-
-		const same = nextBrnResizableState(first.state, { type: 'panel-rendered' }, context);
-		expect(same.state).toBe(first.state);
-
-		const changed = { ...context, input: [60, 40], layout: MOVED_LAYOUT };
-		const next = nextBrnResizableState(first.state, { type: 'panel-rendered' }, changed);
-		expect(next.state.input).toEqual({ kind: 'seen', value: changed.input });
-		expect(next.state.layouts).toEqual([{ key: 'a,b', layout: MOVED_LAYOUT }]);
-	});
-
-	test('a resolved layout equal to the reported one emits nothing', () => {
-		const step = nextBrnResizableState(start('idle'), { type: 'layout-resolved', layout: LAYOUT }, context);
-		expect(step.commands).toEqual([]);
+	test('a later resolution keeps the adopted input, without re-reading it', () => {
+		const idle: BrnResizableState<string, string> = starts['resolved/idle'];
+		const adopted = nextBrnResizableState(idle, { type: 'layout-input-changed', value: [20, 80] }, context);
+		const measured = nextBrnResizableState(adopted.state, { type: 'measured', groupSize: brnPx(900) }, context);
+		expect(brnCurrentLayout(measured.state)).toEqual({ a: 20, b: 80 });
 	});
 });

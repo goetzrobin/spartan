@@ -1,20 +1,23 @@
-import { InjectionToken, type Signal } from '@angular/core';
-import type { BrnPx } from '@spartan-ng/brain/core';
-import type { BrnCursorLimit } from './model/brn-resizable-cursor';
-import type { BrnLayout, BrnPanelConstraints, BrnSeparatorAria } from './model/brn-resizable-layout';
+import { InjectionToken, type OutputEmitterRef, type Signal } from '@angular/core';
+import type { BrnProgramOutcome } from '@spartan-ng/brain/core';
+import type { BrnPanelResize } from './brn-resizable-panel';
 import type {
+	BrnElementOffset,
 	BrnOrientation,
-	BrnPivots,
-	BrnResizableCommand,
+	BrnResizableContext,
+	BrnResizableDecision,
 	BrnResizableEvent,
 	BrnResizableState,
-	BrnSeparatorState,
+	BrnSeparation,
 } from './model/brn-resizable-model';
-import type { BrnSizeContext } from './model/brn-resizable-units';
+import type { BrnPanelInputs } from './model/brn-resizable-units';
 
 export interface BrnResizablePanelRef {
 	readonly element: HTMLElement;
 	readonly panelId: Signal<string>;
+	readonly inputs: Signal<BrnPanelInputs>;
+	readonly explicitId: Signal<boolean>;
+	readonly resized: OutputEmitterRef<BrnPanelResize>;
 }
 
 export interface BrnResizableHandleRef {
@@ -22,27 +25,28 @@ export interface BrnResizableHandleRef {
 	readonly disabled: Signal<boolean>;
 }
 
+export type BrnResizableOutcome = BrnProgramOutcome<BrnResizableDecision>;
+
 export interface BrnResizableGroupRef {
 	readonly groupId: Signal<string>;
 	readonly orientation: Signal<BrnOrientation>;
-	readonly disabled: Signal<boolean>;
-	readonly disableCursor: Signal<boolean>;
 	readonly state: Signal<BrnResizableState<BrnResizablePanelRef, BrnResizableHandleRef>>;
-	readonly currentLayout: Signal<BrnLayout>;
-	readonly constraints: Signal<readonly BrnPanelConstraints[]>;
-	readonly handles: Signal<readonly BrnResizableHandleRef[]>;
+	readonly context: Signal<BrnResizableContext<BrnResizablePanelRef, BrnResizableHandleRef>>;
 	readonly inertHandles: Signal<readonly BrnResizableHandleRef[]>;
-	send(
-		event: BrnResizableEvent<BrnResizablePanelRef, BrnResizableHandleRef>,
-	): readonly BrnResizableCommand<BrnResizableHandleRef>[];
-	panelIndex(panel: BrnResizablePanelRef): number;
-	explicitPanelId(index: number): boolean;
-	pivots(handle: BrnResizableHandleRef): BrnPivots;
-	separatorAria(handle: BrnResizableHandleRef): BrnSeparatorAria | null;
-	separatorState(handle: BrnResizableHandleRef): BrnSeparatorState;
-	cursorLimit(): BrnCursorLimit;
-	position(event: PointerEvent): BrnPx;
-	sizeContext(element: HTMLElement): BrnSizeContext;
+	send(event: BrnResizableEvent<BrnResizablePanelRef, BrnResizableHandleRef>): BrnResizableOutcome;
+	offsetsWith(panel: BrnResizablePanelRef): readonly BrnElementOffset<BrnResizablePanelRef>[];
+	separationOf(handle: BrnResizableHandleRef): BrnSeparation<BrnResizablePanelRef, BrnResizableHandleRef> | null;
+}
+
+export function brnConsumed(outcome: BrnResizableOutcome): boolean {
+	switch (outcome.kind) {
+		case 'queued': {
+			return false;
+		}
+		case 'stepped': {
+			return outcome.result === 'consumed';
+		}
+	}
 }
 
 export const BRN_RESIZABLE_GROUP = new InjectionToken<BrnResizableGroupRef>('BrnResizableGroup');

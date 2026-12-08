@@ -5,11 +5,11 @@ import type { BrnResizableHandleRef } from './brn-resizable-token';
 import type { BrnResizableCommand } from './model/brn-resizable-model';
 
 export interface BrnResizableRunTarget {
+	readonly element: HTMLElement;
 	readonly dragStart: OutputEmitterRef<void>;
 	readonly dragEnd: OutputEmitterRef<void>;
 	readonly layoutChange: OutputEmitterRef<readonly number[]>;
 	readonly layoutChanged: OutputEmitterRef<readonly number[]>;
-	storageKey(): string | null;
 	storage(): BrnLayoutStorage;
 	panels(): readonly { panelId(): string; readonly resized: OutputEmitterRef<BrnPanelResize> }[];
 }
@@ -20,11 +20,11 @@ export function brnRunResizableCommand(
 ): void {
 	switch (command.type) {
 		case 'capture-pointer': {
-			brnCapturePointer(command.handle.element, command.pointerId);
+			brnCapturePointer(target.element, command.pointerId);
 			return;
 		}
 		case 'release-pointer': {
-			brnReleasePointer(command.handle.element, command.pointerId);
+			brnReleasePointer(target.element, command.pointerId);
 			return;
 		}
 		case 'focus-handle': {
@@ -39,17 +39,16 @@ export function brnRunResizableCommand(
 			target.dragEnd.emit();
 			return;
 		}
-		case 'consume-event': {
-			return;
-		}
 		case 'report-layout': {
 			target.layoutChange.emit(command.values);
 			return;
 		}
 		case 'complete-layout': {
 			target.layoutChanged.emit(command.values);
-			const key = target.storageKey();
-			if (key !== null) target.storage().setItem(key, JSON.stringify(command.layout));
+			return;
+		}
+		case 'save-layout': {
+			target.storage().setItem(command.key, JSON.stringify(command.layout));
 			return;
 		}
 		case 'panel-resized': {

@@ -140,6 +140,28 @@ class Orphan {}
 })
 class GeneratedIds {}
 
+@Component({
+	imports: [BrnResizableImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<brn-resizable-group
+			#group="brnResizableGroup"
+			[defaultLayout]="{ left: 20, middle: 30, right: 50 }"
+			style="width: 1000px; height: 100px"
+		>
+			<brn-resizable-panel id="left" />
+			@if (showMiddle()) {
+				<brn-resizable-panel id="middle" />
+			}
+			<brn-resizable-panel id="right" />
+		</brn-resizable-group>
+	`,
+})
+class StaleDefaultLayout {
+	public readonly group = viewChild.required<BrnResizableGroup>('group');
+	public readonly showMiddle = signal(true);
+}
+
 async function create<T>(type: Type<T>, configure: (host: T) => void = () => undefined) {
 	const fixture = TestBed.createComponent(type);
 	configure(fixture.componentInstance);
@@ -229,11 +251,13 @@ describe('BrnResizableGroup 1.x behaviour', () => {
 		const { fixture, host } = await create(DynamicHost);
 		host.layout.set([...fractional]);
 		await settle(fixture);
-		expect(host.layout()).toEqual(fractional);
+		expect(host.layout()).toEqual([50.67, 49.33]);
+		expect(sizes()).toEqual([50.67, 49.33]);
 
 		host.layout.set([...fractional]);
 		await settle(fixture);
 		expect(host.layout()).toEqual(fractional);
+		expect(sizes()).toEqual([50.67, 49.33]);
 	});
 
 	it('applies an external layout update without a panel membership change [old-rsz-14]', async () => {
@@ -310,6 +334,20 @@ describe('Group › groupRef', () => {
 		expect(host.group().setLayout({ left: 40, right: 60 })).toEqual({ left: 40, right: 60 });
 		await settle(fixture);
 		expect(sizes()).toEqual([40, 60]);
+	});
+});
+
+describe('Group › defaultLayout after an update', () => {
+	it('ignores a default layout that no longer matches after a panel is removed [rrp-75, rrp-84]', async () => {
+		const { fixture, host } = await create(StaleDefaultLayout);
+		expect(host.group().getLayout()).toEqual({ left: 20, middle: 30, right: 50 });
+
+		host.showMiddle.set(false);
+		await settle(fixture);
+		const layout = host.group().getLayout();
+		expect(Object.keys(layout)).toEqual(['left', 'right']);
+		expect(layout['left']).toBeCloseTo((20 / 70) * 100, 1);
+		expect(layout['right']).toBeCloseTo((50 / 70) * 100, 1);
 	});
 });
 

@@ -40,12 +40,34 @@ export interface PointerInit {
 	readonly pointerType?: string;
 }
 
+interface Anchor {
+	readonly x: number;
+	readonly y: number;
+}
+
+let anchor: { readonly target: Element; readonly at: Anchor } | null = null;
+
+function centreOf(target: Element): Anchor {
+	const rect = target.getBoundingClientRect();
+	return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
+function anchorFor(type: string, target: Element, init: PointerInit): Anchor {
+	const centre = centreOf(target);
+	if (type === 'pointerdown' || anchor === null || anchor.target !== target) {
+		anchor = { target, at: { x: centre.x - (init.x ?? 0), y: centre.y - (init.y ?? 0) } };
+	}
+	return anchor.at;
+}
+
 export function pointer(type: string, target: Element, init: PointerInit = {}): PointerEvent {
+	const origin = anchorFor(type, target, init);
+	const centre = centreOf(target);
 	const event = new PointerEvent(type, {
 		bubbles: true,
 		cancelable: true,
-		clientX: init.x ?? 0,
-		clientY: init.y ?? 0,
+		clientX: init.x === undefined ? centre.x : origin.x + init.x,
+		clientY: init.y === undefined ? centre.y : origin.y + init.y,
 		button: init.button ?? 0,
 		pointerId: init.pointerId ?? 1,
 		pointerType: init.pointerType ?? 'mouse',

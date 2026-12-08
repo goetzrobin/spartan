@@ -7,14 +7,22 @@ import {
 	ElementRef,
 	inject,
 	input,
+	type OnChanges,
 	output,
+	type SimpleChanges,
 } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
-import { BRN_RESIZABLE_GROUP, type BrnResizablePanelRef } from './brn-resizable-token';
-import { brnPanelCollapsed, brnPanelFallbackSize, brnPanelSizeReport } from './model/brn-resizable-derived';
+import { BRN_RESIZABLE_GROUP, type BrnResizableHandleRef, type BrnResizablePanelRef } from './brn-resizable-token';
+import { brnDragging, brnPanelSizeOf } from './model/brn-resizable-derived';
 import type { BrnPanelSizeReport } from './model/brn-resizable-model';
 import { BRN_LAYOUT_TOTAL } from './model/brn-resizable-numbers';
-import { type BrnPanelSize, brnSizeToPercent } from './model/brn-resizable-units';
+import type { BrnPanelInputs, BrnPanelSize } from './model/brn-resizable-units';
+import {
+	brnPanelCollapsedOf,
+	brnPanelPercentOf,
+	brnPanelReportOf,
+	type BrnResizableView,
+} from './model/brn-resizable-views';
 
 export interface BrnPanelResize {
 	readonly size: BrnPanelSizeReport;
@@ -48,7 +56,7 @@ function panelSize(value: BrnPanelSize | null | undefined): BrnPanelSize | null 
 		'[style.pointer-events]': '_resizing() ? "none" : null',
 	},
 })
-export class BrnResizablePanel implements BrnResizablePanelRef {
+export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	protected readonly _group = inject(BRN_RESIZABLE_GROUP);
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-panel-');
@@ -66,42 +74,54 @@ export class BrnResizablePanel implements BrnResizablePanelRef {
 
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
 	public readonly explicitId = computed(() => this.id() !== null);
+	public readonly inputs = computed<BrnPanelInputs>(() => ({
+		panelId: this.panelId(),
+		collapsible: this.collapsible(),
+		defaultSize: this.defaultSize(),
+		minSize: this.minSize(),
+		maxSize: this.maxSize(),
+		collapsedSize: this.collapsedSize(),
+	}));
 
-	public readonly size = computed(() => {
-		const size = this._group.currentLayout()[this.panelId()];
-		return size ?? this._fallbackSize();
-	});
+	public readonly size = computed(() => brnPanelSizeOf(this._group.state(), this._group.context(), this));
 
-	protected readonly _resizing = computed(() => this._group.state().interaction.kind === 'dragging');
-
-	private readonly _fallbackSize = computed(() =>
-		brnPanelFallbackSize(this.defaultSize(), this._group.sizeContext(this.element)),
-	);
+	protected readonly _resizing = computed(() => brnDragging(this._group.state()));
 
 	constructor() {
-		afterNextRender(() => this._group.send({ type: 'panel-rendered' }));
-		inject(DestroyRef).onDestroy(() => this._group.send({ type: 'panel-removed', panel: this }));
+		afterNextRender(() => {
+			this._group.send({ type: 'panel-added', panel: this, offsets: this._group.offsetsWith(this) });
+		});
+		inject(DestroyRef).onDestroy(() => {
+			this._group.send({ type: 'panel-removed', panel: this });
+		});
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnResizablePanel>): void {
+		const changed = Object.values(changes).some((change) => change !== undefined && !change.firstChange);
+		if (changed) this._group.send({ type: 'panel-input-changed', panel: this });
 	}
 
 	public collapse(): void {
-		this._group.send({ type: 'program-collapse', index: this._group.panelIndex(this) });
+		this._group.send({ type: 'program-collapse', panel: this });
 	}
 
 	public expand(): void {
-		this._group.send({ type: 'program-expand', index: this._group.panelIndex(this) });
+		this._group.send({ type: 'program-expand', panel: this });
 	}
 
 	public resize(size: BrnPanelSize): void {
-		const percent = brnSizeToPercent(size, this._group.sizeContext(this.element));
-		this._group.send({ type: 'program-resize', index: this._group.panelIndex(this), size: percent });
+		this._group.send({ type: 'program-resize', panel: this, size: brnPanelPercentOf(this._view(), this, size) });
 	}
 
 	public getSize(): BrnPanelSizeReport {
-		return brnPanelSizeReport(this.size(), this._group.state().groupSize);
+		return brnPanelReportOf(this._view(), this);
 	}
 
 	public isCollapsed(): boolean {
-		const constraints = this._group.constraints()[this._group.panelIndex(this)];
-		return constraints !== undefined && brnPanelCollapsed(constraints, this.size());
+		return brnPanelCollapsedOf(this._view(), this);
+	}
+
+	private _view(): BrnResizableView<BrnResizablePanelRef, BrnResizableHandleRef> {
+		return { state: this._group.state(), context: this._group.context() };
 	}
 }

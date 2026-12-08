@@ -1,4 +1,4 @@
-import { brnLayoutKey, brnWithStoredLayout } from './brn-resizable-derived';
+import { type BrnKnownPanel, brnKnownPanels, brnResolvedLayout } from './brn-resizable-derived';
 import {
 	brnAdjustLayoutByDelta,
 	type BrnLayout,
@@ -7,51 +7,124 @@ import {
 	type BrnResizeTrigger,
 	brnValidLayoutOr,
 } from './brn-resizable-layout';
-import {
-	type BrnPivots,
-	type BrnResizableCommand,
-	type BrnResizableContext,
-	type BrnResizableEvent,
-	type BrnResizableState,
-	type BrnResizableStep,
+import type {
+	BrnPivots,
+	BrnResizableCommand,
+	BrnResizableContext,
+	BrnResizableDecision,
+	BrnResizableEvent,
+	BrnResizableLive,
+	BrnResizableState,
+	BrnResizableStep,
+	BrnSeparation,
 } from './brn-resizable-model';
+import { brnLayoutKey, brnStorageKey, brnWithStoredLayout } from './brn-resizable-resolution';
 
+export type Live<Panel, Handle> = BrnResizableLive<Panel, Handle>;
 export type State<Panel, Handle> = BrnResizableState<Panel, Handle>;
 export type Context<Panel, Handle> = BrnResizableContext<Panel, Handle>;
 export type Command<Handle> = BrnResizableCommand<Handle>;
 export type Step<Panel, Handle> = BrnResizableStep<Panel, Handle>;
 export type Event<Panel, Handle> = BrnResizableEvent<Panel, Handle>;
 
-export function stay<Panel, Handle>(state: State<Panel, Handle>): Step<Panel, Handle> {
-	return { state, commands: [] };
+export interface Scene<Panel> {
+	readonly known: readonly BrnKnownPanel<Panel>[];
+	readonly constraints: readonly BrnPanelConstraints[];
+}
+
+export function sceneOf<Panel, Handle>(live: Live<Panel, Handle>, context: Context<Panel, Handle>): Scene<Panel> {
+	const known = brnKnownPanels(live, context);
+	return { known, constraints: known.map((entry) => entry.constraints) };
+}
+
+export function stay<Panel, Handle>(
+	state: State<Panel, Handle>,
+	commands: readonly Command<Handle>[] = [],
+	result: BrnResizableDecision = 'ignored',
+): Step<Panel, Handle> {
+	return { state, commands, result };
 }
 
 export function consumed<Panel, Handle>(
 	state: State<Panel, Handle>,
 	commands: readonly Command<Handle>[] = [],
 ): Step<Panel, Handle> {
-	return { state, commands: [...commands, { type: 'consume-event' }] };
+	return { state, commands, result: 'consumed' };
 }
 
-export function blocked<Panel, Handle>(context: Context<Panel, Handle>, handle: Handle): boolean {
-	return context.disabled || context.inert.includes(handle);
+export function blocked<Panel, Handle>(context: Context<Panel, Handle>, handle: Handle | null): boolean {
+	return context.disabled || (handle !== null && context.inert.includes(handle));
 }
 
-export function valuesOf<Panel, Handle>(context: Context<Panel, Handle>, layout: BrnLayout): readonly number[] {
-	return context.constraints.map((panel) => layout[panel.panelId] ?? 0);
+export function usable<Panel, Handle>(
+	context: Context<Panel, Handle>,
+	region: BrnSeparation<Panel, Handle> | null,
+): BrnSeparation<Panel, Handle> | null {
+	return region === null || blocked(context, region.handle) ? null : region;
+}
+
+export function sameRegion<Panel, Handle>(
+	first: BrnSeparation<Panel, Handle>,
+	second: BrnSeparation<Panel, Handle>,
+): boolean {
+	return first.handle === second.handle && first.panels[0] === second.panels[0] && first.panels[1] === second.panels[1];
+}
+
+export function valuesOf(constraints: readonly BrnPanelConstraints[], layout: BrnLayout): readonly number[] {
+	return constraints.map((panel) => layout[panel.panelId] ?? 0);
+}
+
+export function currentLayout<Panel, Handle>(live: Live<Panel, Handle>): BrnLayout {
+	return brnResolvedLayout(live.layout);
 }
 
 export function withLayout<Panel, Handle>(
-	state: State<Panel, Handle>,
-	context: Context<Panel, Handle>,
+	live: Live<Panel, Handle>,
+	scene: Scene<Panel>,
 	layout: BrnLayout,
-): State<Panel, Handle> {
-	if (brnLayoutsEqual(layout, context.layout)) return state;
-	return { ...state, layouts: brnWithStoredLayout(state.layouts, brnLayoutKey(context.constraints), layout) };
+): Live<Panel, Handle> {
+	switch (live.layout.kind) {
+		case 'unmeasured': {
+			return live;
+		}
+		case 'resolved': {
+			if (brnLayoutsEqual(layout, live.layout.layout)) return live;
+			const key = brnLayoutKey(scene.constraints.map((panel) => panel.panelId));
+			return {
+				...live,
+				layout: { kind: 'resolved', layout },
+				layouts: brnWithStoredLayout(live.layouts, key, layout),
+			};
+		}
+	}
 }
 
-export function adjust<Panel, Handle>(
+export function completion<Panel, Handle>(
+	scene: Scene<Panel>,
 	context: Context<Panel, Handle>,
+	layout: BrnLayout,
+): readonly Command<Handle>[] {
+	const values = valuesOf(scene.constraints, layout);
+	const groupId = context.autoSaveId;
+	const saved: readonly Command<Handle>[] =
+		groupId === null
+			? []
+			: [
+					{
+						type: 'save-layout',
+						key: brnStorageKey(
+							groupId,
+							scene.constraints.map((panel) => panel.panelId),
+						),
+						layout,
+					},
+				];
+	return [{ type: 'complete-layout', values }, ...saved];
+}
+
+export function adjust<Panel>(
+	scene: Scene<Panel>,
+	current: BrnLayout,
 	delta: number,
 	pivots: BrnPivots,
 	trigger: BrnResizeTrigger,
@@ -60,42 +133,36 @@ export function adjust<Panel, Handle>(
 	const adjusted = brnAdjustLayoutByDelta({
 		delta,
 		initialLayout: initial,
-		prevLayout: context.layout,
-		panelConstraints: context.constraints,
+		prevLayout: current,
+		panelConstraints: scene.constraints,
 		pivotIndices: pivots,
 		trigger,
 	});
-	return brnValidLayoutOr(adjusted, context.constraints, context.layout);
-}
-
-export function validPivots<Panel, Handle>(context: Context<Panel, Handle>, pivots: BrnPivots): boolean {
-	const [first, second] = pivots;
-	return first >= 0 && second > first && second < context.constraints.length;
+	return brnValidLayoutOr(adjusted, scene.constraints, current);
 }
 
 export function axisSign<Panel, Handle>(context: Context<Panel, Handle>): number {
 	return context.orientation === 'horizontal' && context.direction === 'rtl' ? -1 : 1;
 }
 
-export function constraintsAt<Panel, Handle>(
-	context: Context<Panel, Handle>,
-	index: number,
-): BrnPanelConstraints | null {
-	return context.constraints[index] ?? null;
+export function indexOf<Panel>(scene: Scene<Panel>, panel: Panel): number | null {
+	const index = scene.known.findIndex((entry) => entry.panel === panel);
+	return index < 0 ? null : index;
 }
 
-export function brnResizePanel<Panel, Handle>(
-	state: State<Panel, Handle>,
-	context: Context<Panel, Handle>,
+export function resizeAt<Panel, Handle>(
+	live: Live<Panel, Handle>,
+	scene: Scene<Panel>,
 	index: number,
 	size: number,
-): State<Panel, Handle> {
-	const panel = constraintsAt(context, index);
-	if (panel === null || context.constraints.length < 2) return state;
-	const current = context.layout[panel.panelId] ?? 0;
-	if (size === current) return state;
-	const last = index === context.constraints.length - 1;
+): Live<Panel, Handle> {
+	const panel = scene.constraints[index];
+	if (panel === undefined || scene.constraints.length < 2) return live;
+	const layout = currentLayout(live);
+	const current = layout[panel.panelId] ?? 0;
+	if (size === current) return live;
+	const last = index === scene.constraints.length - 1;
 	const pivots: BrnPivots = last ? [index - 1, index] : [index, index + 1];
 	const delta = last ? current - size : size - current;
-	return withLayout(state, context, adjust(context, delta, pivots, 'imperative-api', context.layout));
+	return withLayout(live, scene, adjust(scene, layout, delta, pivots, 'imperative-api', layout));
 }

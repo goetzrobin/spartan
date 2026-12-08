@@ -1,11 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import {
-	BRN_NO_CURSOR_LIMIT,
-	type BrnCursorGroup,
-	type BrnCursorLimit,
-	type BrnCursorState,
-	brnCursorStyle,
-} from './brn-resizable-cursor';
+import { BRN_NO_CURSOR_LIMIT, type BrnCursorGroup, type BrnCursorLimit, brnCursorStyle } from './brn-resizable-cursor';
+import type { BrnSeparatorState as BrnCursorState } from './brn-resizable-model';
 
 describe('getCursorStyle', () => {
 	const horizontal: BrnCursorGroup = { orientation: 'horizontal', disableCursor: false };
