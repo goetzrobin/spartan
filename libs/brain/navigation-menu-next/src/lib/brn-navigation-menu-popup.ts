@@ -16,7 +16,6 @@ import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-men
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
-import { brnNavigationMenuLeavingPanels } from './model/brn-navigation-menu-panels';
 import type { BrnNavigationMenuSizeState } from './model/brn-navigation-menu-size';
 
 function brnNavigationMenuPixels(state: BrnNavigationMenuSizeState, side: 'width' | 'height'): string | null {
@@ -46,7 +45,7 @@ export class BrnNavigationMenuPortal {}
 		'[attr.role]': '"group"',
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
-		'[attr.data-instant]': '_menu.motion.instant() ? "" : null',
+		'[attr.data-instant]': '_menu.instant() ? "" : null',
 		'(window:resize)': 'onWindowResize()',
 		'[style.--popup-width]': '_width()',
 		'[style.--popup-height]': '_height()',
@@ -65,11 +64,11 @@ export class BrnNavigationMenuPopup {
 	protected readonly _height = computed(() => brnNavigationMenuPixels(this._menu.size(), 'height'));
 
 	constructor() {
-		this._menu.motion.popupMounted();
+		this._menu.send({ type: 'popup-mounted' });
 	}
 
 	protected onWindowResize(): void {
-		this._menu.motion.windowResized();
+		this._menu.send({ type: 'window-resized' });
 	}
 }
 
@@ -105,26 +104,26 @@ export class BrnNavigationMenuViewport {
 	private readonly _inline = this._popup === null;
 	protected readonly _shown = computed(() => this._menu.shown());
 	protected readonly _kept = computed(() =>
-		this._menu.keptHost() === this ? this._menu.items().filter((item) => item.keepMounted()) : [],
+		this._menu.registry.keptHost() === this ? this._menu.registry.items().filter((item) => item.keepMounted()) : [],
 	);
 	protected readonly _rendered = computed(() => {
 		const shown = this._shown();
-		const leaving = brnNavigationMenuLeavingPanels(this._menu.motion.panels());
-		return this._menu.items().filter((item) => item === shown || leaving.includes(item));
+		const leaving = this._menu.leaving();
+		return this._menu.registry.items().filter((item) => item === shown || leaving.includes(item));
 	});
 	protected readonly _passing = computed(() => this._rendered().filter((panel) => !this._kept().includes(panel)));
 
 	constructor() {
-		inject(DestroyRef).onDestroy(this._menu.registerViewport(this));
+		inject(DestroyRef).onDestroy(this._menu.registry.registerViewport(this));
 		if (this._popup === null) return;
 		const menu = this._menu;
 		injectElementSize({
 			onResize: (size) => {
-				menu.viewportMeasured(size.width, size.height);
+				menu.send({ type: 'viewport-measured', width: size.width, height: size.height });
 			},
 		});
 		inject(DestroyRef).onDestroy(() => {
-			menu.viewportDetached();
+			menu.send({ type: 'viewport-detached' });
 		});
 	}
 
@@ -208,7 +207,7 @@ export class BrnNavigationMenuLink {
 		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 		const panel = injectBrnNavigationMenuPanel();
 		inject(DestroyRef).onDestroy(
-			this._menu.root().registerStop({
+			this._menu.root().registry.registerStop({
 				element,
 				menu: this._menu,
 				item: null,

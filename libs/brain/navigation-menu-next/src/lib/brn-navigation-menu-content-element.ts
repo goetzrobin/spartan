@@ -1,7 +1,6 @@
 import { DestroyRef, Directive, ElementRef, computed, inject } from '@angular/core';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
-import { brnNavigationMenuPanelView } from './model/brn-navigation-menu-panels';
 
 @Directive({
 	selector: '[brnNavigationMenuContentElement]',
@@ -33,19 +32,19 @@ export class BrnNavigationMenuContentElement {
 	);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _open = computed(() => this._menu.active() === this._panel);
-	protected readonly _view = computed(() => brnNavigationMenuPanelView(this._menu.motion.panels(), this._panel));
+	protected readonly _view = computed(() => this._menu.panelView(this._panel));
 
 	constructor() {
-		inject(DestroyRef).onDestroy(this._menu.motion.registerContent({ panel: this._panel, element: this._element }));
+		inject(DestroyRef).onDestroy(this._menu.registry.registerContent({ panel: this._panel, element: this._element }));
 	}
 
 	protected onFocusIn(): void {
-		this._menu.motion.contentFocused(this._panel);
+		this._menu.send({ type: 'focus-entered', panel: this._panel });
 	}
 
 	protected onFocusOut(event: FocusEvent): void {
 		const next = event.relatedTarget;
 		if (next instanceof Node && this._element.contains(next)) return;
-		this._menu.motion.contentBlurred(this._panel);
+		this._menu.send({ type: 'focus-left', panel: this._panel });
 	}
 }

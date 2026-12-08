@@ -41,7 +41,7 @@ export class BrnNavigationMenuItem implements OnDestroy {
 		keepMounted: () => this.content()?.keepMounted() ?? false,
 	};
 	public readonly isActive = computed(() => this._menu.active() === this.ref);
-	private readonly _unregister = this._menu.register(this.ref);
+	private readonly _unregister = this._menu.registry.registerItem(this.ref);
 
 	ngOnDestroy(): void {
 		this._unregister();
@@ -70,7 +70,7 @@ export class BrnNavigationMenuContent implements OnChanges, OnDestroy {
 	private readonly _menu = inject(BrnNavigationMenu);
 	public readonly template = inject<TemplateRef<unknown>>(TemplateRef);
 	private readonly _container = inject(ViewContainerRef);
-	private readonly _inline = computed(() => this._menu.keptHost() === null);
+	private readonly _inline = computed(() => this._menu.registry.keptHost() === null);
 
 	constructor() {
 		this._item.content.set(this);
