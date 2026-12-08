@@ -57,14 +57,17 @@ const transitions = `
 		>
 			<div brnHoverCardContent *brnHoverCardPortal="let card; handle: handle" data-testid="popup">
 				<div brnHoverCardViewport data-testid="viewport">
-					@if (card.payload === 'first') {
-						<img data-testid="payload-image-1" src="about:blank" alt="Preview 1" />
-					}
-					@if (card.payload === 'second') {
-						<img data-testid="payload-image-2" src="about:blank" alt="Preview 2" />
-					}
-					<span data-testid="content">Content {{ card.payload }}</span>
-					<i data-testid="late">{{ late() }}</i>
+					<ng-template brnHoverCardViewportContent>
+						@if (card.payload === 'first') {
+							<img data-testid="payload-image-1" src="about:blank" alt="Preview 1" />
+						}
+						@if (card.payload === 'second') {
+							<img data-testid="payload-image-2" src="about:blank" alt="Preview 2" />
+						}
+						<img data-testid="picture" alt="" [attr.data-payload]="card.payload" />
+						<span data-testid="content" id="card-label">Content {{ card.payload }}</span>
+						<i data-testid="late">{{ late() }}</i>
+					</ng-template>
 				</div>
 			</div>
 		</div>
@@ -119,7 +122,9 @@ class Alone {}
 			</a>
 			<div brnHoverCardContent *brnHoverCardPortal data-testid="positioner">
 				@if (viewport()) {
-					<div brnHoverCardViewport style="width: 120px; height: 40px">Content</div>
+					<div brnHoverCardViewport style="width: 120px; height: 40px">
+						<span *brnHoverCardViewportContent>Content</span>
+					</div>
 				} @else {
 					<div style="width: 52px; height: 24px"></div>
 				}
@@ -400,6 +405,106 @@ describe('BrnHoverCardViewport', () => {
 		fixture.destroy();
 	});
 
+	it('starts every switch with a new user element in the current container [pc-105]', async () => {
+		const fixture = create();
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => current()?.querySelector('[data-testid="picture"]') != null);
+		const first = current()?.querySelector('[data-testid="picture"]');
+		activate('trigger2', 'trigger1');
+		await until(
+			fixture,
+			() => current()?.querySelector('[data-testid="picture"]')?.getAttribute('data-payload') === '1',
+		);
+		expect(current()?.querySelector('[data-testid="picture"]')).not.toBe(first);
+		fixture.destroy();
+	});
+
+	it('remounts once for a late payload and not again when it changes back [pc-113]', async () => {
+		const fixture = create((host) => {
+			host.triggers.set([
+				{ key: 'a', id: 't1', payload: undefined, top: 10, left: 10 },
+				{ key: 'b', id: 't2', payload: undefined, top: 100, left: 200 },
+			]);
+		});
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => current() !== null && get('popup').hasAttribute('data-open'));
+		activate('trigger2', 'trigger1');
+		await until(fixture, () => current()?.textContent.trim() === 'Content');
+		const pending = current()?.querySelector('[data-testid="picture"]');
+		const setPayload = (payload: unknown) =>
+			fixture.componentInstance.triggers.update((triggers) =>
+				triggers.map((trigger) => (trigger.id === 't2' ? { ...trigger, payload } : trigger)),
+			);
+		setPayload('ready');
+		await until(fixture, () => current()?.textContent.trim() === 'Content ready');
+		const late = current()?.querySelector('[data-testid="picture"]');
+		expect(late).not.toBe(pending);
+		setPayload(undefined);
+		await until(fixture, () => current()?.textContent.trim() === 'Content');
+		expect(current()?.querySelector('[data-testid="picture"]')).toBe(late);
+		fixture.destroy();
+	});
+
+	it('keeps the previous content while the card closes during a morph', async () => {
+		style.textContent =
+			keyframes('0.6s') +
+			'[data-testid="popup"][data-ending-style] { animation: brn-viewport-out 0.6s ease-out forwards !important; }';
+		const fixture = create();
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => find('content')?.textContent === 'Content 0');
+		activate('trigger2', 'trigger1');
+		await until(fixture, () => previous() !== null);
+		fixture.componentInstance.handle.close();
+		await until(fixture, () => get('popup').hasAttribute('data-ending-style'));
+		expect(previous()?.textContent.trim()).toBe('Content 0');
+		fixture.destroy();
+	});
+
+	it('leaves no copied id in the previous content', async () => {
+		style.textContent = keyframes('0.6s');
+		const fixture = create();
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => find('content')?.textContent === 'Content 0');
+		activate('trigger2', 'trigger1');
+		await until(fixture, () => previous() !== null);
+		expect(document.querySelectorAll('#card-label')).toHaveLength(1);
+		expect(document.getElementById('card-label')?.closest('[data-current]')).not.toBeNull();
+		expect(previous()?.querySelector('[id]')).toBeNull();
+		fixture.destroy();
+	});
+
+	it('shows only the hover card instant values while switching triggers', async () => {
+		style.textContent = keyframes('0.6s');
+		const fixture = create();
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => find('content')?.textContent === 'Content 0');
+		activate('trigger2', 'trigger1');
+		await until(fixture, () => previous() !== null);
+		expect(get('viewport').hasAttribute('data-instant')).toBe(false);
+		fixture.destroy();
+	});
+
+	it('keeps one previous container through quick trigger changes [pc-112]', async () => {
+		style.textContent = keyframes('10s');
+		const fixture = create();
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => find('content')?.textContent === 'Content 0');
+		activate('trigger2', 'trigger1');
+		await until(fixture, () => previous() !== null);
+		const container = previous();
+		activate('trigger3', 'trigger2');
+		await until(fixture, () => previous()?.textContent.trim() === 'Content 1');
+		expect(previous()).toBe(container);
+		expect(document.querySelectorAll('[data-previous]')).toHaveLength(1);
+		fixture.destroy();
+	});
+
 	it('leaves no inline scale on the card after a trigger switch [pc-97]', async () => {
 		style.textContent = keyframes('0.1s');
 		const fixture = create();
@@ -485,7 +590,7 @@ describe('BrnHoverCardViewport', () => {
 			fixture.destroy();
 		});
 
-		it('centres the card again when a viewport is added and when it is removed [pc-123]', async () => {
+		it('centres the card again when a viewport is added and when it is removed', async () => {
 			const fixture = TestBed.createComponent(Positioned);
 			await settle(fixture, 20);
 			await placed(fixture, 210, 52);

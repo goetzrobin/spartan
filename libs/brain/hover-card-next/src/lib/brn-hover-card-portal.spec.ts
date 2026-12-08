@@ -35,10 +35,13 @@ class HandleHost {
 	imports: [BrnHoverCardImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<a brnHoverCardTrigger href="#a" id="known" [handle]="handle" data-testid="trigger">Link</a>
+		<a brnHoverCardTrigger href="#a" id="known" [handle]="handle" payload="1" data-testid="trigger">Link</a>
+		<a brnHoverCardTrigger href="#b" id="other" [handle]="handle" payload="2" data-testid="other">Other</a>
 		@if (attached()) {
 			<div brnHoverCard [handle]="handle">
-				<div brnHoverCardContent *brnHoverCardPortal data-testid="content">Content</div>
+				<div brnHoverCardContent *brnHoverCardPortal="let card; handle: handle" data-testid="content">
+					Content {{ card.payload }}
+				</div>
 			</div>
 		}
 	`,
@@ -85,33 +88,46 @@ describe('BrnHoverCard portal and handle', () => {
 		await settle(fixture);
 		const { handle, attached } = fixture.componentInstance;
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-		handle.open('known');
-		await settle(fixture);
-		expect(warn).toHaveBeenCalledWith('BrnPopover: handle.open() was called while no popover uses this handle.');
-		expect(handle.isOpen()).toBe(false);
-		warn.mockRestore();
+		const unattachedWarnings = () =>
+			warn.mock.calls.filter(([message]) => String(message).includes('while no popover uses this handle')).length;
+		try {
+			handle.open('known');
+			handle.close();
+			expect(handle.isOpen()).toBe(false);
+			expect(unattachedWarnings()).toBe(2);
 
-		attached.set(true);
-		await settle(fixture);
-		handle.open('known');
-		await settle(fixture);
-		expect(get('content').hasAttribute('data-open')).toBe(true);
-		expect(get('trigger').hasAttribute('data-popup-open')).toBe(true);
+			attached.set(true);
+			await settle(fixture);
+			expect(find('content')).toBeNull();
+			expect(handle.payload() ?? null).toBeNull();
+			handle.open('known');
+			await settle(fixture);
+			expect(get('content').textContent.trim()).toBe('Content 1');
+			expect(handle.isOpen()).toBe(true);
 
-		attached.set(false);
-		await settle(fixture);
-		expect(handle.isOpen()).toBe(false);
-		expect(get('trigger').hasAttribute('data-popup-open')).toBe(false);
-		const again = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-		handle.close();
-		expect(again).toHaveBeenCalledWith('BrnPopover: handle.close() was called while no popover uses this handle.');
-		again.mockRestore();
+			attached.set(false);
+			await settle(fixture);
+			expect(handle.isOpen()).toBe(false);
+			expect(find('content')).toBeNull();
+			expect(get('trigger').hasAttribute('data-popup-open')).toBe(false);
 
-		attached.set(true);
-		await settle(fixture);
-		handle.open('known');
-		await settle(fixture);
-		expect(get('content').hasAttribute('data-open')).toBe(true);
+			warn.mockClear();
+			handle.open('known');
+			handle.close();
+			expect(handle.isOpen()).toBe(false);
+			expect(unattachedWarnings()).toBe(2);
+
+			attached.set(true);
+			await settle(fixture);
+			expect(find('content')).toBeNull();
+			expect(handle.payload() ?? null).toBeNull();
+			handle.open('other');
+			await settle(fixture);
+			expect(get('content').textContent.trim()).toBe('Content 2');
+			expect(handle.isOpen()).toBe(true);
+		} finally {
+			warn.mockRestore();
+		}
 		fixture.destroy();
 	});
 });

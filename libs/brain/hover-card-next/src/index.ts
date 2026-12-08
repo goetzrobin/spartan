@@ -1,4 +1,3 @@
-import { BrnPopoverViewport } from '@spartan-ng/brain/popover-next';
 import { BrnHoverCard } from './lib/brn-hover-card';
 import {
 	BrnHoverCardArrow,
@@ -7,10 +6,10 @@ import {
 	BrnHoverCardPortal,
 } from './lib/brn-hover-card-parts';
 import { BrnHoverCardTrigger } from './lib/brn-hover-card-trigger';
+import { BrnHoverCardViewport, BrnHoverCardViewportContent } from './lib/brn-hover-card-viewport';
 
 export {
 	BrnPopoverHandle as BrnHoverCardHandle,
-	BrnPopoverViewport as BrnHoverCardViewport,
 	createBrnPopoverHandle as createBrnHoverCardHandle,
 } from '@spartan-ng/brain/popover-next';
 export { BrnHoverCard } from './lib/brn-hover-card';
@@ -27,6 +26,7 @@ export {
 	BrnHoverCardPortal,
 } from './lib/brn-hover-card-parts';
 export { BrnHoverCardTrigger } from './lib/brn-hover-card-trigger';
+export { BrnHoverCardViewport, BrnHoverCardViewportContent } from './lib/brn-hover-card-viewport';
 
 export const BrnHoverCardImports = [
 	BrnHoverCard,
@@ -35,5 +35,6 @@ export const BrnHoverCardImports = [
 	BrnHoverCardContent,
 	BrnHoverCardArrow,
 	BrnHoverCardBackdrop,
-	BrnPopoverViewport,
+	BrnHoverCardViewport,
+	BrnHoverCardViewportContent,
 ] as const;

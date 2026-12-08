@@ -1,10 +1,10 @@
 import { Directive, inject } from '@angular/core';
-import { BrnPopover, provideBrnPopoverFamily } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, provideBrnPopoverFamily, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 
 @Directive({
 	selector: '[brnHoverCard],brn-hover-card',
 	exportAs: 'brnHoverCard',
-	providers: [provideBrnPopoverFamily('brnHoverCard')],
+	providers: [provideBrnPopoverFamily('brnHoverCard'), provideBrnPopoverInstantRule('hover-popup')],
 	hostDirectives: [
 		{
 			directive: BrnPopover,

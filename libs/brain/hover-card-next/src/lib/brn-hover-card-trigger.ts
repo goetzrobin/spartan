@@ -17,19 +17,13 @@ import {
 	BrnPopover,
 	type BrnPopoverHandle,
 	BrnPopoverIds,
-	type BrnTriggerId,
+	brnRegisteredId,
+	brnRegisteredOwner,
 	type BrnTriggerPress,
+	type BrnTriggerRegistration,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { injectBrnHoverCardConfig } from './brn-hover-card-config';
-
-type BrnHoverCardRegistration<Payload> =
-	| { readonly kind: 'unregistered'; readonly owner: null; readonly id: null }
-	| {
-			readonly kind: 'registered';
-			readonly owner: BrnPopoverHandle<Payload> | BrnPopoverHandle;
-			readonly id: BrnTriggerId;
-	  };
 
 @Directive({
 	selector: '[brnHoverCardTrigger]',
@@ -59,13 +53,9 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	public readonly payload = input<Payload | undefined>(undefined);
 
 	private readonly _parent = inject(BrnPopover, { optional: true });
-	private readonly _registration = signal<BrnHoverCardRegistration<Payload>>({
-		kind: 'unregistered',
-		owner: null,
-		id: null,
-	});
-	private readonly _owner = computed(() => this._registration().owner);
-	private readonly _registered = computed(() => this._registration().id);
+	private readonly _registration = signal<BrnTriggerRegistration<Payload>>({ kind: 'unregistered' });
+	private readonly _owner = computed(() => brnRegisteredOwner(this._registration()));
+	private readonly _registered = computed(() => brnRegisteredId(this._registration()));
 	private readonly _popover = computed(() => this._owner()?.target() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');

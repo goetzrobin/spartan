@@ -278,17 +278,20 @@ Called from PreviewCardRoot.detached-triggers.test.tsx with hover and focus as t
 
 ## Shared suite: viewportConformanceTests
 
-Called from PreviewCardViewport.test.tsx. The Viewport part animates the content between triggers. `brnHoverCardViewport` is that part: a thin subclass of the shared `brnPopoverViewport` in `libs/brain/popover-next` (`brn-popover-viewport.ts`), so the popover and the tooltip can adopt the same part. Its decisions are the pure model `popover-next/src/lib/model/brn-popover-viewport.ts`, with a transition table in its spec. The test styles carry `!important`, as the brain test setup turns animations off.
+Called from PreviewCardViewport.test.tsx. The Viewport part animates the content between triggers. `brnHoverCardViewport` is a thin directive whose only job is to put the shared `brnPopoverViewport` (`libs/brain/popover-next/src/lib/brn-popover-viewport.ts`) on its element as a host directive, so the popover and the tooltip can adopt the same part the same way. The content goes in an `<ng-template brnHoverCardViewportContent>`, so every switch renders new nodes from the template, as Base UI's keyed container does. The decisions are the pure model `popover-next/src/lib/model/brn-popover-viewport.ts` and `brn-popover-viewport-steps.ts`, with a transition table in its spec. The test styles carry `!important`, as the brain test setup turns animations off.
 
-How it works, and two choices on purpose:
+How it works, and the choices on purpose:
 
-- The popover engine tells a registered viewport when the trigger of the open popup changes (`ownerChanged`), in the same call that changes the state and before the view renders again. The viewport clones its current container then, so the previous content is exactly what was on screen, with the popup's size and both trigger centres.
-- A late payload is guessed from identity: when the trigger changes and its payload is the same value as the previous trigger's, the model marks it pending and the current container is remounted once when a different value arrives. This is Base UI's rule (`usePopupContentKey`); the engine has no "payload not ready yet" signal to read instead. A remounted container reports itself (`current-mounted`), and a morph that was already ending starts its entry again.
+- The popover engine's step emits an `owner-changed` command (moved, renamed, unowned-open, closing, closed), always as the last command of the step, and its runner hands it to the registered viewport. It runs in the same call that changes the state and before the view renders again, so the viewport clones its current container while it still shows the previous content, with the popup's size and both trigger centres. When the open trigger is destroyed and the popup stays open without an owner (`unowned-open`), the popup still shows that trigger's content, so the viewport keeps it as the shown content and the next trigger morphs from it.
+- The viewport waits for a painted frame and for the current container's animations through the engine's one time executor (`BrnTimeExecutor`), which hands the model's own completion event back and does nothing once the viewport is destroyed.
+- A late payload is guessed from identity: when the trigger changes and its payload is the same value as the previous trigger's, the model marks it pending; the first different value it sees bumps the content key once and settles it (Base UI's `usePopupContentKey`). The viewport reports the payload it sees on each check (`ngDoCheck`); the engine has no "payload not ready yet" signal to read instead. Any new content key during a morph starts the entry again with the same previous content.
+- The morph ends when the current container's animations finish, as in Base UI; the previous container's own animations are not waited for. Closing during a morph keeps the previous content until then; only the closed (or unmounted) popup drops it. One previous container is kept for the whole morph and gets the newest snapshot, as Base UI's `key="previous"` element does.
+- The snapshot is a DOM clone, as in Base UI. Ids are removed from it, so `getElementById` and `aria-labelledby` find the live content only. Content that a clone cannot copy is lost in the snapshot: an open shadow root of a component (it clones empty), the current value of form fields, and canvas pixels.
 
 1. `pc-104` **renders children in the `current` container by default** (browser; covered)
    viewport: "renders the content in the current container and nothing else".
 2. `pc-105` **remounts the `current` container when the active trigger changes** (browser; covered)
-   viewport: "remounts the current container when the active trigger changes".
+   viewport: "remounts the current container when the active trigger changes" and "starts every switch with a new user element in the current container".
 3. `pc-106` **does not restart a transition when the active trigger remounts while closed and retained** (browser; covered)
    viewport: "does not start a transition when the open trigger is created again while the card is closed and kept". `keepMounted` stands in for `preventUnmountOnClose()`; strict mode is React-only.
 4. `pc-107` **anchors the popup for each side in ltr and rtl mode** (browser; missing feature)
@@ -296,15 +299,15 @@ How it works, and two choices on purpose:
 5. `pc-108` **creates morphing containers during transitions** (browser; covered)
    viewport: "shows the previous content in a frozen container while the new content comes in".
 6. `pc-109` **sets `data-activation-direction` from the previous to the new trigger** (browser; covered)
-   viewport: "names the direction from the previous trigger to the new one". The trigger centres are measured in the render phase, carried on the `content-rendered` event, and the model works out the direction when it starts a morph.
+   viewport: "names the direction from the previous trigger to the new one". The trigger centres are measured when the owner changes, carried on the `trigger-shown` event, and the model works out the direction with a 5px tolerance (`BrnPx`) when it starts a morph.
 7. `pc-110` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; covered)
    viewport: "morphs again after a kept-mounted card closes and opens".
 8. `pc-111` **shows the latest content after rapid trigger changes** (browser; covered)
    viewport: "shows the latest content after quick trigger changes".
 9. `pc-112` **keeps the latest transition active during rapid trigger changes** (browser; covered)
-   viewport: "keeps the latest morph running through quick trigger changes".
+   viewport: "keeps the latest morph running through quick trigger changes" and "keeps one previous container through quick trigger changes".
 10. `pc-113` **cleans up the transition when a lagging payload remounts the current container** (browser; covered)
-    viewport: "restarts the entry when a late payload remounts the current container, and keeps the exit".
+    viewport: "restarts the entry when a late payload remounts the current container, and keeps the exit" and "remounts once for a late payload and not again when it changes back".
 
 ## Shared suite: positionerConformanceTests
 
@@ -328,8 +331,8 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
    features: "flips to the other side by default and stays put with sideCollision none". The inputs are `sideCollision` (`flip`, `none`) and `alignCollision` (`flip`, `shift`, `none`), not Base UI's `collisionAvoidance` object.
 9. `pc-122` **uses top/left positioning with Viewport** (browser; covered)
    viewport: "places the card with top and left, centred for the size of its viewport".
-10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; covered)
-    viewport: "centres the card again when a viewport is added and when it is removed". The viewport changes the card's width, and top and left follow after it mounts and after it unmounts. Differs from Base UI, which places the positioner with a transform when there is no viewport and switches to top and left when one mounts: our engine always places the card with top and left, so that switch does not exist here.
+10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; not applicable)
+    Base UI places the positioner with a transform when there is no viewport and switches to top and left when one mounts, and back. Our engine always places the card with top and left, so there is no switch to test. viewport: "centres the card again when a viewport is added and when it is removed" only checks that the card is placed again for its new width.
 
 # ng-primitives preview card tests
 
@@ -491,7 +494,7 @@ ng-primitives, its own API:
    The hover card is placed by the popover engine, which reads the text direction of the trigger, not the `Directionality` service.
 2. `old-hc-2` **creates the overlay with ltr by default** (browser; shared popover:old-pop-4)
 3. `old-hc-3` **updates the open overlay direction when the ambient direction changes** (browser; covered)
-   direction: "places the open card again when the text direction changes". The popover engine now places an open popup again when a `dir` attribute changes anywhere in the document; before, a card aligned to `start` stayed on the old side until something resized.
+   direction: "places the open card again when the text direction changes". The popover engine now places an open popup again when a `dir` attribute changes anywhere in the document; before, a card aligned to `start` stayed on the old side until something resized. It watches the `dir` attribute only: a direction set only by CSS (`direction: rtl` in a style sheet) is not seen until something else places the card again.
 
 <!-- prettier-ignore -->
 ### libs/helm/hover-card/src/lib/__tests__/hlm-hover-card-nested.spec.ts
