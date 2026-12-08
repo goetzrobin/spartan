@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	type EnvironmentProviders,
+	type Provider,
+	provideZoneChangeDetection,
+	provideZonelessChangeDetection,
+	signal,
+} from '@angular/core';
+import { type ComponentFixture, ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
 import {
 	BrnPopover as BrnLegacyPopover,
 	BrnPopoverContent as BrnLegacyPopoverContent,
@@ -7,6 +15,11 @@ import {
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { BrnSelectImports } from '@spartan-ng/brain/select';
 import { userEvent } from 'vitest/browser';
+
+const changeDetectionModes: [string, (Provider | EnvironmentProviders)[]][] = [
+	['zone', [provideZoneChangeDetection(), { provide: ComponentFixtureAutoDetect, useValue: true }]],
+	['zoneless', [provideZonelessChangeDetection()]],
+];
 
 @Component({
 	selector: 'hlm-test-fruit-select',
@@ -56,7 +69,11 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	}
 }
 
-describe('a select inside a popover', () => {
+describe.each(changeDetectionModes)('a select inside a popover (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('opens its own popup, not the popover around it [ng-13]', async () => {
 		const fixture = TestBed.createComponent(SelectInPopoverHost);
 		await settle(fixture);

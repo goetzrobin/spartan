@@ -1,8 +1,20 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	type EnvironmentProviders,
+	type Provider,
+	provideZoneChangeDetection,
+	provideZonelessChangeDetection,
+} from '@angular/core';
+import { type ComponentFixture, ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
 import { BrnMenuImports } from '@spartan-ng/brain/menu-next';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
+
+const changeDetectionModes: [string, (Provider | EnvironmentProviders)[]][] = [
+	['zone', [provideZoneChangeDetection(), { provide: ComponentFixtureAutoDetect, useValue: true }]],
+	['zoneless', [provideZonelessChangeDetection()]],
+];
 
 @Component({
 	imports: [BrnPopoverImports, BrnMenuImports],
@@ -43,48 +55,52 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	}
 }
 
-describe('a menu inside a popover, both moved into one shared container', () => {
-	let fixture: ComponentFixture<SharedContainerHost>;
+describe.each(changeDetectionModes)(
+	'a menu inside a popover, both moved into one shared container (%s)',
+	(_mode, providers) => {
+		let fixture: ComponentFixture<SharedContainerHost>;
 
-	beforeEach(async () => {
-		fixture = TestBed.createComponent(SharedContainerHost);
-		await settle(fixture);
-	});
+		beforeEach(async () => {
+			TestBed.configureTestingModule({ providers });
+			fixture = TestBed.createComponent(SharedContainerHost);
+			await settle(fixture);
+		});
 
-	afterEach(() => {
-		fixture.destroy();
-	});
+		afterEach(() => {
+			fixture.destroy();
+		});
 
-	it('moves both popups into the container', async () => {
-		await userEvent.click(get('popover-trigger'));
-		await settle(fixture);
-		await userEvent.click(get('menu-trigger'));
-		await settle(fixture);
-		const shared = document.querySelector('dialog');
-		expect(get('popover-popup').parentElement).toBe(shared);
-		expect(get('menu-popup').parentElement).toBe(shared);
-	});
+		it('moves both popups into the container', async () => {
+			await userEvent.click(get('popover-trigger'));
+			await settle(fixture);
+			await userEvent.click(get('menu-trigger'));
+			await settle(fixture);
+			const shared = document.querySelector('dialog');
+			expect(get('popover-popup').parentElement).toBe(shared);
+			expect(get('menu-popup').parentElement).toBe(shared);
+		});
 
-	it('keeps the popover open when a nested menu opens via Enter [root-14]', async () => {
-		get('popover-trigger').focus();
-		await userEvent.keyboard('{Enter}');
-		await settle(fixture);
-		expect(find('popover-popup')).not.toBeNull();
-		get('menu-trigger').focus();
-		await userEvent.keyboard('{Enter}');
-		await settle(fixture);
-		expect(find('menu-popup')).not.toBeNull();
-		expect(find('popover-popup')).not.toBeNull();
-	});
+		it('keeps the popover open when a nested menu opens via Enter [root-14]', async () => {
+			get('popover-trigger').focus();
+			await userEvent.keyboard('{Enter}');
+			await settle(fixture);
+			expect(find('popover-popup')).not.toBeNull();
+			get('menu-trigger').focus();
+			await userEvent.keyboard('{Enter}');
+			await settle(fixture);
+			expect(find('menu-popup')).not.toBeNull();
+			expect(find('popover-popup')).not.toBeNull();
+		});
 
-	it('keeps the popover open when a nested menu opens via pointer [root-15]', async () => {
-		await userEvent.click(get('popover-trigger'));
-		await settle(fixture);
-		await userEvent.click(get('menu-trigger'));
-		await settle(fixture);
-		expect(find('menu-popup')).not.toBeNull();
-		await userEvent.click(get('item'));
-		await settle(fixture);
-		expect(find('popover-popup')).not.toBeNull();
-	});
-});
+		it('keeps the popover open when a nested menu opens via pointer [root-15]', async () => {
+			await userEvent.click(get('popover-trigger'));
+			await settle(fixture);
+			await userEvent.click(get('menu-trigger'));
+			await settle(fixture);
+			expect(find('menu-popup')).not.toBeNull();
+			await userEvent.click(get('item'));
+			await settle(fixture);
+			expect(find('popover-popup')).not.toBeNull();
+		});
+	},
+);
