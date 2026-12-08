@@ -3,7 +3,8 @@ import { DestroyRef, type Injector, NgZone, afterNextRender } from '@angular/cor
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { brnMs } from '@spartan-ng/brain/core';
 import { brnAfterAnimations, brnAfterDelay, brnAfterFrame } from '@spartan-ng/brain/popover-next';
-import { EMPTY, Subject, fromEvent, switchMap } from 'rxjs';
+import { EMPTY, Subject, fromEvent } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import type { BrnNavigationMenuInstantCommand } from './model/brn-navigation-menu-instant';
 import type { BrnNavigationMenuPanelsCommand } from './model/brn-navigation-menu-panels';
 import type { BrnNavigationMenuEvent } from './model/brn-navigation-menu-state';

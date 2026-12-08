@@ -127,7 +127,9 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly leaving = computed(() => brnNavigationMenuLeavingPanels(this._state().panels));
 	public readonly instant = computed(() => brnNavigationMenuIsInstant(this._state().instant));
 	private readonly _motion = new BrnNavigationMenuMotion<BrnNavigationMenuItemRef>(inject(Injector), {
-		send: (event) => this.send(event),
+		send: (event) => {
+			this.send(event);
+		},
 		contentElement: (panel) => this.registry.contentElement(panel),
 	});
 
