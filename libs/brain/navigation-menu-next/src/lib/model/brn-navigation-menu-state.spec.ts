@@ -162,7 +162,7 @@ const table: readonly [string, State, Event, Step][] = [
 	[
 		'popup-mounted goes to the instant model',
 		openA,
-		{ type: 'popup-mounted' },
+		{ type: 'popup-mounted', open: true },
 		{
 			state: { ...openA, instant: { kind: 'mounting', step: 1 } },
 			commands: [{ type: 'await-mount-settled', step: 1 }],

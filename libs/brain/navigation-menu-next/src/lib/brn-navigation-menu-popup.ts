@@ -64,7 +64,7 @@ export class BrnNavigationMenuPopup {
 	protected readonly _height = computed(() => brnNavigationMenuPixels(this._menu.size(), 'height'));
 
 	constructor() {
-		this._menu.send({ type: 'popup-mounted' });
+		this._menu.send({ type: 'popup-mounted', open: this._menu.popover.api.state().kind === 'open' });
 	}
 }
 

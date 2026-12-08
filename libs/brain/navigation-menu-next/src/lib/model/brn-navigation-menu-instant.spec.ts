@@ -27,10 +27,19 @@ const table: readonly [string, State, Event, Step][] = [
 	],
 	['closed, closed changes nothing', closed, { type: 'closed' }, same(closed)],
 	[
-		'closed, popup-mounted stays closed, as a kept popup mounts closed',
+		'closed, popup-mounted closed stays closed, as a kept popup mounts closed',
 		closed,
-		{ type: 'popup-mounted' },
+		{ type: 'popup-mounted', open: false },
 		same(closed),
+	],
+	[
+		'closed, popup-mounted open before opened listens and is instant until a 0ms timeout',
+		closed,
+		{ type: 'popup-mounted', open: true },
+		{
+			state: { kind: 'mounting', step: 2 },
+			commands: [{ type: 'listen-resize' }, { type: 'await-mount-settled', step: 2 }],
+		},
 	],
 	['closed, window-resized changes nothing', closed, { type: 'window-resized' }, same(closed)],
 	['closed, mount-settled changes nothing', closed, { type: 'mount-settled', step: 1 }, same(closed)],
@@ -43,11 +52,12 @@ const table: readonly [string, State, Event, Step][] = [
 		{ state: closed, commands: [{ type: 'unlisten-resize' }] },
 	],
 	[
-		'animated, popup-mounted is instant until a 0ms timeout',
+		'animated, popup-mounted open is instant until a 0ms timeout',
 		animated,
-		{ type: 'popup-mounted' },
+		{ type: 'popup-mounted', open: true },
 		{ state: mounting, commands: [{ type: 'await-mount-settled', step: 2 }] },
 	],
+	['animated, popup-mounted closed changes nothing', animated, { type: 'popup-mounted', open: false }, same(animated)],
 	[
 		'animated, window-resized is instant until the resize settles',
 		animated,
@@ -66,9 +76,10 @@ const table: readonly [string, State, Event, Step][] = [
 	[
 		'mounting, popup-mounted waits for the timeout of the new popup',
 		mounting,
-		{ type: 'popup-mounted' },
+		{ type: 'popup-mounted', open: true },
 		{ state: { kind: 'mounting', step: 3 }, commands: [{ type: 'await-mount-settled', step: 3 }] },
 	],
+	['mounting, popup-mounted closed changes nothing', mounting, { type: 'popup-mounted', open: false }, same(mounting)],
 	[
 		'mounting, window-resized is resizing, and the mount timeout no longer ends it',
 		mounting,
@@ -93,9 +104,10 @@ const table: readonly [string, State, Event, Step][] = [
 	[
 		'resizing, popup-mounted waits for the timeout of the new popup',
 		resizing,
-		{ type: 'popup-mounted' },
+		{ type: 'popup-mounted', open: true },
 		{ state: { kind: 'mounting', step: 3 }, commands: [{ type: 'await-mount-settled', step: 3 }] },
 	],
+	['resizing, popup-mounted closed changes nothing', resizing, { type: 'popup-mounted', open: false }, same(resizing)],
 	[
 		'resizing, window-resized again restarts the wait',
 		resizing,
@@ -127,10 +139,37 @@ describe('nextBrnNavigationMenuInstant', () => {
 	});
 
 	it('has a row for every state and event', () => {
-		const pairs = new Set(table.map(([, state, event]) => `${state.kind}×${event.type}`));
+		const name = (event: Event) => (event.type === 'popup-mounted' ? `popup-mounted-${event.open}` : event.type);
+		const pairs = new Set(table.map(([, state, event]) => `${state.kind}×${name(event)}`));
 		const kinds = ['closed', 'animated', 'mounting', 'resizing'];
-		const events = ['opened', 'closed', 'popup-mounted', 'window-resized', 'mount-settled', 'resize-settled'];
+		const events = [
+			'opened',
+			'closed',
+			'popup-mounted-true',
+			'popup-mounted-false',
+			'window-resized',
+			'mount-settled',
+			'resize-settled',
+		];
 		expect([...pairs].sort()).toEqual(kinds.flatMap((kind) => events.map((event) => `${kind}×${event}`)).sort());
+	});
+
+	it.each([
+		['opened first', [{ type: 'opened' }, { type: 'popup-mounted', open: true }]],
+		['popup-mounted first', [{ type: 'popup-mounted', open: true }, { type: 'opened' }]],
+	] as const)('opening with the popup mounting reads the same whichever comes first: %s', (_name, events) => {
+		const end = events.reduce<Step>(
+			(step, event) => {
+				const next = nextBrnNavigationMenuInstant(step.state, event);
+				return { state: next.state, commands: [...step.commands, ...next.commands] };
+			},
+			{ state: initialBrnNavigationMenuInstant(), commands: [] },
+		);
+		expect(end.state).toEqual({ kind: 'mounting', step: 1 });
+		expect([...end.commands].sort((a, b) => a.type.localeCompare(b.type))).toEqual([
+			{ type: 'await-mount-settled', step: 1 },
+			{ type: 'listen-resize' },
+		]);
 	});
 
 	it('is instant while mounting or resizing', () => {
