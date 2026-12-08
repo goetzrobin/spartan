@@ -142,6 +142,12 @@
 		"notes": "Rewritten as resizable-next on the explicit-state model; the 1.x resizable is untouched. Hit regions, nested groups with intersecting separators and the z-index stacking check are in. Every react-resizable-panels trace is covered or recorded as a deliberate difference (consumer styles on the group and panel elements, warned about in dev mode). A number size is pixels, as upstream; a breaking change from 1.x with a health check."
 	},
 	{
+		"primitive": "Composite (roving focus)",
+		"state": "new (composite-next), unmerged",
+		"inventory": "composite",
+		"notes": "The shared arrow-key navigation (Base UI Composite, ng-primitives roving focus) for tabs, radio group, toggle group, accordion, toolbar and the menus. There is no 1.x composite. The navigation tests of the Base UI components built on it are scored here."
+	},
+	{
 		"primitive": "Carousel",
 		"state": "existing tests only",
 		"inventory": "carousel",

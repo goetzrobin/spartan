@@ -49,6 +49,7 @@
 			"@spartan-ng/brain/collapsible-next": ["libs/brain/collapsible-next/src/index.ts"],
 			"@spartan-ng/brain/combobox": ["libs/brain/combobox/src/index.ts"],
 			"@spartan-ng/brain/command": ["libs/brain/command/src/index.ts"],
+			"@spartan-ng/brain/composite-next": ["libs/brain/composite-next/src/index.ts"],
 			"@spartan-ng/brain/context-menu-next": ["libs/brain/context-menu-next/src/index.ts"],
 			"@spartan-ng/brain/core": ["libs/brain/core/src/index.ts"],
 			"@spartan-ng/brain/date-picker": ["libs/brain/date-picker/src/index.ts"],

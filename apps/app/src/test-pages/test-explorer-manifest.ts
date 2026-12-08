@@ -47,6 +47,20 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
+			id: 'composite-next',
+			title: 'Composite Next',
+			source: 'apps/ui-stories/stories/composite-next.stories.ts',
+			group: 'next',
+			docs: null,
+			parity: 'composite',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'vertical', name: 'Vertical', args: [] },
+				{ id: 'right-to-left', name: 'Right To Left', args: [] },
+				{ id: 'grid', name: 'Grid', args: [] },
+			],
+		},
+		{
 			id: 'context-menu-next',
 			title: 'Context Menu Next',
 			source: 'apps/ui-stories/stories/context-menu-next.stories.ts',
