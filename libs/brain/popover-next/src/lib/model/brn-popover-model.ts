@@ -21,7 +21,9 @@ export type BrnHoverSource = { kind: 'trigger'; trigger: BrnTriggerId } | { kind
 
 export type BrnCloseCause = 'hover-ended' | 'dismissed';
 
-export type BrnCloseBy = { kind: 'request'; press: BrnPressInput | null } | { kind: 'prop' };
+export type BrnCloseBy = { kind: 'request'; press: BrnPressInput | null } | { kind: 'prop'; keeps: BrnPopoverOwner };
+
+export type BrnPatienceAtOpen = 'timed' | 'held';
 
 export type BrnInstantRule = 'press-popup' | 'hover-popup';
 
@@ -31,7 +33,16 @@ export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
 
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
-export type BrnHoverPhase = 'impatient' | 'patient' | 'leaving';
+export type BrnHoverPhase = 'impatient' | 'patient' | 'crossing' | 'leaving';
+
+export type BrnHoverPatience = Exclude<BrnHoverPhase, 'crossing' | 'leaving'>;
+
+export type BrnHoverExitCommand = Extract<
+	BrnPopoverCommand,
+	{ type: 'track-hover-exit' } | { type: 'stop-hover-exit-tracking' }
+>;
+
+export type BrnTriggerTarget = 'mounted' | 'unmounted' | 'none';
 
 export type BrnFocusScope = 'free' | 'trapped';
 
@@ -103,7 +114,8 @@ export type BrnPopoverOwner =
 	| { kind: 'area'; trigger: null; input: BrnPressInput };
 
 export type BrnPopoverMode =
-	| { kind: 'hovering'; phase: Exclude<BrnHoverPhase, 'leaving'> }
+	| { kind: 'hovering'; phase: BrnHoverPatience }
+	| { kind: 'hovering'; phase: 'crossing'; patience: BrnHoverPatience }
 	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnLeavingReturn; endReason: BrnHoverEndReason }
 	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null };
 
@@ -166,7 +178,7 @@ export type BrnPopoverEvent =
 	| { type: 'program-open'; trigger: BrnTriggerId | null }
 	| { type: 'program-close' }
 	| { type: 'open-input'; open: boolean }
-	| { type: 'trigger-id-input'; trigger: BrnTriggerId | null }
+	| { type: 'trigger-id-input'; trigger: BrnTriggerId | null; target: BrnTriggerTarget }
 	| { type: 'hold' }
 	| { type: 'enter-started' }
 	| { type: 'enter-finished' }
@@ -175,6 +187,7 @@ export type BrnPopoverEvent =
 	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; via: BrnHoverVia; warm: boolean }
 	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
 	| { type: 'popup-press' }
+	| { type: 'hover-cross'; closeDelay: BrnMs; from: BrnHoverSource }
 	| ({ type: 'hover-leave'; closeDelay: number; from: BrnHoverSource } & (
 			{ via: 'hover' } | { via: 'focus'; to: BrnFocusDestination }
 	  ))
@@ -212,6 +225,8 @@ export type BrnPopoverCommand =
 	| { type: 'emit-change-complete'; open: boolean }
 	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }
+	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource }
+	| { type: 'stop-hover-exit-tracking' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
 	| { type: 'announce-closed' }
 	| { type: 'announce-hidden' };

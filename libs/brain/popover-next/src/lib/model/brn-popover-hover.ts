@@ -12,11 +12,11 @@ import type {
 	BrnPopoverStep,
 	BrnTriggerGesture,
 } from './brn-popover-model';
+import { brnHandsOverOnHover } from './brn-popover-owner';
+import { BRN_PATIENT_CLICK_MS, brnPatienceElapsed } from './brn-popover-patience';
 import {
-	BRN_PATIENT_CLICK_MS,
 	type PinnedMode,
 	brnAsked,
-	brnHandsOverOnHover,
 	brnHoverOwner,
 	brnHoverReason,
 	leaveModeCommands,
@@ -120,6 +120,9 @@ function enterOwnTrigger(state: OpenState): BrnPopoverStep {
 				case 'leaving': {
 					return comeBackWhileLeaving(state, state.mode.returnsTo);
 				}
+				case 'crossing': {
+					return unchanged({ ...state, mode: { kind: 'hovering', phase: state.mode.patience } });
+				}
 				case 'impatient':
 				case 'patient': {
 					return unchanged(state);
@@ -210,7 +213,8 @@ export function leaveHovering(
 			return step(state, cancelSwitch);
 		}
 		case 'impatient':
-		case 'patient': {
+		case 'patient':
+		case 'crossing': {
 			return step(
 				{ ...state, mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason } },
 				cancelSwitch,
@@ -252,9 +256,7 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 				: unchanged(state);
 		}
 		case 'patient-click': {
-			return mode.kind === 'hovering' && mode.phase === 'impatient'
-				? unchanged({ ...state, mode: { ...mode, phase: 'patient' } })
-				: unchanged(state);
+			return brnPatienceElapsed(state);
 		}
 		case 'hover-open': {
 			return switchWhenPending(state, event, context);

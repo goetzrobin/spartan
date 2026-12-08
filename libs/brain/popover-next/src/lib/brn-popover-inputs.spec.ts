@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import { brnAlignInput, brnMilliseconds, brnModalInput, brnPixels, brnSideInput } from './brn-popover-inputs';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 describe('BrnPopover input checks', () => {
 	it('names the allowed values for an unknown side, align or modal [ng-16]', () => {
@@ -40,7 +41,11 @@ class DelayHost {
 	public readonly delay = signal<unknown>(100);
 }
 
-describe('BrnPopover trigger delay input', () => {
+describe.each(brnChangeDetectionModes)('BrnPopover trigger delay input (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
 	it('rejects a negative delay bound on the trigger [ng-18]', () => {
 		const fixture = TestBed.createComponent(DelayHost);
 		fixture.detectChanges();

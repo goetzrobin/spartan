@@ -282,3 +282,35 @@ describe('BrnPopover model, a hover leave while closed or closing', () => {
 		});
 	});
 });
+
+describe('BrnPopover model, a reopen by the open input after a close by it', () => {
+	const controlled = brnDefaultContext(true);
+	const opened: BrnPopoverEvent = { type: 'open-input', open: true };
+	const closed: BrnPopoverEvent = { type: 'open-input', open: false };
+	const exited: BrnPopoverEvent = { type: 'exit-finished' };
+	const hoverThenPropClose = [enter(), openTimer, opened, patient, closed];
+
+	it('keeps the popup open when the last hovered trigger is pressed [detached-12]', () => {
+		const { state, steps } = run([...hoverThenPropClose, exited, opened, press(T1)], controlled);
+		expect(steps[6]?.state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'impatient' } });
+		expect(steps[6]?.commands).not.toContainEqual(expect.objectContaining({ timer: 'patient-click' }));
+		expect(steps[7]?.request).toBeNull();
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
+	});
+
+	it('keeps it the same way when the reopen comes before the exit ends [detached-12]', () => {
+		const { state, steps } = run([...hoverThenPropClose, opened, press(T1)], controlled);
+		expect(steps[6]?.request).toBeNull();
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
+	});
+
+	it('closes on the press when the earlier close was asked for, not made by the input', () => {
+		const { steps } = run([enter(), openTimer, opened, patient, escape, closed, exited, opened, press(T1)], controlled);
+		expect(steps[8]?.request).toMatchObject({ open: false, reason: 'trigger-press' });
+	});
+
+	it('closes on the press when the popup closed by the input had been opened by a press', () => {
+		const { steps } = run([press(T1), opened, closed, exited, opened, press(T1)], controlled);
+		expect(steps[5]?.request).toMatchObject({ open: false, reason: 'trigger-press' });
+	});
+});

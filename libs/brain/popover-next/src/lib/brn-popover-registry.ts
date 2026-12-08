@@ -1,7 +1,13 @@
 import { type Signal, computed, signal } from '@angular/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
-import type { BrnPopoverContext, BrnPopoverEvent, BrnTriggerId, BrnTriggerPress } from './model/brn-popover-model';
+import type {
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnTriggerId,
+	BrnTriggerPress,
+	BrnTriggerTarget,
+} from './model/brn-popover-model';
 
 export type BrnPopoverPartEvent = Extract<
 	BrnPopoverEvent,
@@ -11,6 +17,7 @@ export type BrnPopoverPartEvent = Extract<
 export interface BrnPopoverPortalRef {
 	mount(close: () => void): void;
 	unmount(): void;
+	hasView(): boolean;
 }
 
 export class BrnPopoverRegistry {
@@ -42,7 +49,7 @@ export class BrnPopoverRegistry {
 
 	constructor(
 		private readonly _handle: () => BrnPopoverHandle,
-		private readonly _defer: (event: () => BrnPopoverPartEvent) => void,
+		private readonly _defer: (event: () => BrnPopoverPartEvent | null) => void,
 	) {}
 
 	public triggerSettings(): Pick<BrnPopoverContext, 'disabledTriggers' | 'triggerPress'> {
@@ -51,6 +58,11 @@ export class BrnPopoverRegistry {
 
 	public portal(): BrnPopoverPortalRef | null {
 		return this._portal;
+	}
+
+	public triggerTarget(trigger: BrnTriggerId | null): BrnTriggerTarget {
+		if (trigger === null) return 'none';
+		return this.triggerElement(trigger) === null ? 'unmounted' : 'mounted';
 	}
 
 	public triggerElement(trigger: BrnTriggerId | null): HTMLElement | null {
@@ -104,13 +116,14 @@ export class BrnPopoverRegistry {
 	public registerPortal(portal: BrnPopoverPortalRef): () => void {
 		if (this._portal !== null) throw new Error('BrnPopover: a popover takes one *brnPopoverPortal.');
 		this._portal = portal;
+		this._defer(() => (portal.hasView() ? null : { type: 'content-replaced' }));
 		return () => {
 			this._portal = null;
 		};
 	}
 
 	public contentGone(): void {
-		this._defer(() => ({ type: this._portal === null ? 'content-removed' : 'content-replaced' }));
+		this._defer(() => (this._portal === null ? { type: 'content-removed' } : null));
 	}
 
 	public registerTitle(id: Signal<string>): () => void {

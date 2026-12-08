@@ -5,6 +5,7 @@ import type {
 	BrnFocusTarget,
 	BrnHoverEndReason,
 	BrnInputSource,
+	BrnPatienceAtOpen,
 	BrnPinnedSince,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -22,6 +23,7 @@ import type {
 	BrnTriggerPress,
 } from './brn-popover-model';
 import { BRN_BY_REQUEST, brnLastTrigger, ownerSource, ownerTrigger, programOwner } from './brn-popover-owner';
+import { brnPatienceCommands } from './brn-popover-patience';
 import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -32,13 +34,9 @@ export type BrnStateEvent = Exclude<BrnPopoverEvent, { type: 'trigger-renamed' |
 
 export type BrnCloseFocus = BrnFocusTarget | 'final' | null;
 
-export const BRN_PATIENT_CLICK_MS = 500;
-
 export {
 	anchorTrigger,
 	brnAreaOwner,
-	brnHandsOverOnHover,
-	brnHoverEndReason,
 	brnHoverOwner,
 	brnHoverReason,
 	brnPressOwner,
@@ -147,7 +145,11 @@ export function leaveModeCommands(state: OpenState): BrnPopoverCommand[] {
 	}
 }
 
-export function openingCommands(state: OpenState, view: 'mount-view' | 'show-view' | null): BrnPopoverCommand[] {
+export function openingCommands(
+	state: OpenState,
+	view: 'mount-view' | 'show-view' | null,
+	patience: BrnPatienceAtOpen,
+): BrnPopoverCommand[] {
 	const { owner, mode } = state;
 	const commands: BrnPopoverCommand[] = [];
 	if (view) {
@@ -156,8 +158,7 @@ export function openingCommands(state: OpenState, view: 'mount-view' | 'show-vie
 	commands.push({ type: 'enter-tree' });
 	switch (mode.kind) {
 		case 'hovering': {
-			commands.push({ type: 'start-timer', timer: 'patient-click', ms: BRN_PATIENT_CLICK_MS, trigger: null });
-			return commands;
+			return [...commands, ...brnPatienceCommands(patience)];
 		}
 		case 'pinned': {
 			commands.push(...pinCommands(state.modality, owner, ownerSource(owner)));

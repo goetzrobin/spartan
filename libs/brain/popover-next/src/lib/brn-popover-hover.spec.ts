@@ -116,6 +116,27 @@ describe.each(brnChangeDetectionModes)('BrnPopover hover (%s)', (_mode, provider
 		await settle(fixture);
 		expect(isOpen()).toBe(true);
 	});
+
+	it('removes the pointer listener when a press makes a crossing popup click-sticky [root-13]', async () => {
+		const fixture = await hoverOpen();
+		const added = vi.spyOn(document, 'addEventListener');
+		const removed = vi.spyOn(document, 'removeEventListener');
+		try {
+			pointer('pointerleave', get('trigger'), { relatedTarget: document.body });
+			const listener = added.mock.calls.find(([type]) => type === 'pointermove')?.[1];
+			expect(listener).toEqual(expect.any(Function));
+			get('trigger').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			await settle(fixture);
+			expect(removed).toHaveBeenCalledWith('pointermove', listener);
+			pointer('pointerleave', get('content'), { relatedTarget: get('away') });
+			await wait(20);
+			await settle(fixture);
+			expect(isOpen()).toBe(true);
+		} finally {
+			added.mockRestore();
+			removed.mockRestore();
+		}
+	});
 });
 
 describe('brnHoverCorridorHolds', () => {
@@ -184,6 +205,7 @@ describe('BrnHoverGlue focus leaves', () => {
 			document,
 			zone,
 			content: () => content,
+			triggerElement: () => first,
 			activeTrigger: (): BrnTriggerId | null => T1,
 			closeDelayOf: () => 0,
 			triggerAt: (node) => registry.triggerAt(node),

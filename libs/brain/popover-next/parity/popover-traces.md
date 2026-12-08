@@ -57,14 +57,14 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 12. `root-12` **closes after hovering out of a popup opened by its trigger** (model)
     `open{T hover}` —popup-pointer-enter→ —popup-pointer-leave→ `closing{hover-leave}` (closeDelay 0).
 13. `root-13` **cleans up the safe polygon handler after a hover-opened popup becomes click-sticky** (model + browser)
-    `open{T hover}` —trigger-pointer-leave toward popup→ [track-hover-exit] —trigger-press(T)→ `open{stuck}` [stop-hover-exit-tracking].
-    **Model gap: commands to start and stop tracking the pointer's path from trigger to popup** (Base UI's safe polygon). Browser half: the document listener is removed.
+    `open{T hover impatient}` —hover-cross(from T)→ `open{T hover crossing}` [track-hover-exit] —trigger-press(T)→ `open{stuck}` [stop-hover-exit-tracking].
+    The model owns the tracking: leaving a hover-opened trigger or popup toward the popup is a `hover-cross` event, the model answers with `track-hover-exit`, and any step out of the crossing phase ends with `stop-hover-exit-tracking`. Browser half: the document `pointermove` listener is removed when the press makes the popup sticky.
 
 ### nested menu interactions
 
-14. `root-14` **keeps the popover open when a nested menu opens via Enter using a shared container** (tree + browser)
-15. `root-15` **keeps the popover open when a nested menu opens via pointer using a shared container** (tree + browser)
-    A menu inside the popover, both moved into the same `<dialog>`. Pressing inside the menu is inside a child, not outside. Needs the menu, so these wait for the menu rewrite.
+14. `root-14` **keeps the popover open when a nested menu opens via Enter using a shared container** (browser)
+15. `root-15` **keeps the popover open when a nested menu opens via pointer using a shared container** (browser)
+    A menu-next menu inside the popover, both moved into the same `<dialog open>` with `container` on `*brnPopoverPortal` and on `*brnMenuPortal` (Base UI's `Menu.Portal` has `container` too; `brnMenuPortalContainer` forwards to the popover portal's input). Pressing inside the menu is inside a child in the overlay tree, not outside. The spec lives in helm popover-next (`hlm-popover-menu.spec.ts`), which may import both brain entries; a spec in brain popover-next importing menu-next would be an import cycle.
 
 ### prop: defaultOpen
 
@@ -141,6 +141,7 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 
 41. `root-41` **closes as soon as focus leaves the popup on pointer down outside** (model + browser)
     non-modal `open` —focus-out(to outside)→ `closing{focus-out}`, no focus command.
+    The overlay tree reports focus that leaves on a pointer down at once, as Base UI does. It used to ignore focus moves during a press and wait for the click, which made such a close an outside press; a press on the popover's own trigger or inside a nested popup still moves focus within the popover's family and reports nothing. As in Base UI's FloatingFocusManager, focus that a press on any popover or dialog trigger (an element with `aria-haspopup="dialog"`, which `brnPopoverTrigger` sets, like Base UI's click triggers) moves there is not reported either, so pressing another popover's trigger is still an outside press (ngp-45). Overlays that must stay open set `closeOnFocusOut` off, as Base UI's Dialog does with `disablePointerDismissal`. A press on a focusable element outside now closes with `focus-out`, as Base UI does in a browser; the outside-press tests press a non-focusable element, as Base UI's press the body.
 42. `root-42` **tabbing out of a nested menu inside the popover moves focus to the next element** (tree + browser; waits for the menu rewrite)
     The menu closes, the popover stays open.
 43. `root-43` **during the exit animation, tabbing forward from the trigger skips the closing popup** (model + browser)
@@ -269,8 +270,8 @@ Model gaps found in the root file, now to add:
 
 Triggers outside the popover, linked through a handle, as `brnPopoverTriggerFor` does today.
 
-1. `detached-1` **opens by trigger from a child's effect during the first render** (model + browser)
-   `handle.open(T)` before the popover finished its own setup still opens it, owned by T, with no warning. Angular form: a child calls `open` in its `ngOnInit`; the open is queued until the popover exists.
+1. `detached-1` **opens by trigger from a child's effect during the first render** (browser)
+   Angular form: a child inside the popover calls `handle.open(T)` in its `ngOnInit`. The popover attaches its handle in its own `ngOnInit`, which runs before its children's, so the open reaches it: no warning, open, owned by T. The `*brnPopoverPortal` is created after that child, so a portal that registers without a view reports `content-replaced`, and an open popover mounts its content then (the same step as a swapped portal).
 2. `detached-2` **hands off hover between detached triggers when a component keeps a stale ref** (react-only: React refs)
 3. `detached-3` **keeps the registration when a stale-ref component swaps its element** (react-only: React refs)
 4. `detached-4` **does not detach the consumer's ref when the handle attaches** (react-only: React refs)
@@ -290,8 +291,8 @@ Base UI counts React renders of a third trigger. That count is React-only. Each 
 
 ### after a prop-only reopen
 
-12. `detached-12` **keeps the popup open when the last hovered trigger is pressed** (model; rule to confirm in Base UI's source)
-    controlled: hover open on T1, the parent closes it, the parent reopens it (`open{program}`), then a press on T1 keeps it open. Compare traces 83 in the root file, where a press on a trigger without `openOnHover` closes a programmatic open. The difference seems to be the hover trigger; I'll read the trigger code before writing `next()` for it.
+12. `detached-12` **keeps the popup open when the last hovered trigger is pressed** (model)
+    controlled: hover open on T1, patient window over, the parent closes it through `open` (`closing{by prop, keeps T1 hover}`), the parent reopens it → `open{T1 hover, impatient}` with no patient-click timer, then a press on T1 sticks it (`pinned early-click`). Base UI's rule (PopoverStore, useClick): a close by the `open` prop alone does not clear the last open event, and the sticky flag is reset when the popup unmounts and only timed again by a hover open, so the reopened popup is still "opened by hover" and a press keeps it. A close the popover asked for (`by request`) clears it, as `dispatchOpenChange` does; a popup opened by a press closes on the press as usual.
 13. `detached-13` **a virtual outside click closes a keyboard-reopened popup after a touch session** (tree)
     The input type from an earlier touch press must not stick: a keyboard-made click outside (detail 0) is an outside press.
 
@@ -377,6 +378,7 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 3. `close-3` **closes the popover when clicked** (model): `open` —close-press→ `closing{close-press}`.
 4. `close-4` **a Close part that is also a tooltip trigger still reports the popover's trigger** (model; waits for the tooltip rewrite)
 5. `close-5` **falls back to the active trigger element when the active trigger id is not registered** (model): request-change(close, trigger = the element that opened it).
+   The directive tells the model whether the new `triggerId` names a mounted trigger (`trigger-id-input` with `target: 'unmounted'`); then the popup stays with the trigger it is anchored to, and the close reports that trigger.
 6. `close-6` **reports no trigger when no trigger is mounted** (model): request-change(close, trigger null).
 7. `close-7-8` **`modal` `true` and `'trap-focus'` with a Close part make the rest of the page inert** (browser + derived)
 8. `close-9` **without a Close part, nothing outside becomes inert** (browser + derived)
@@ -407,7 +409,8 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 
 Positioning is geometry, so these are browser tests. Popover-next imports `@floating-ui/dom` for it.
 
-1. `positioner-1` **throws outside the portal** (browser)
+1. `positioner-1` **throws outside the portal** (not applicable)
+   There is no Positioner part. `brnPopoverContent` outside `*brnPopoverPortal` renders where it is written, and dialog-next's service relies on that when it creates a dialog's content view itself.
 2. `positionerConformanceTests(...)`: shared suite (browser), read separately.
 3. `positioner-3-4` **stays anchored with keepMounted off and on** (browser)
 4. `positioner-5` **does not follow the anchor when an ancestor scrolls** (browser)
@@ -426,7 +429,7 @@ The suite's five hover-only tests are skipped for the popover by the suite itsel
 3. `conformance-4` **controlled `open` opens it** (model): open-input(true) → `open{program}`.
 4. `conformance-5` **with `open` held true, every close request is reported and it stays open** (model): escape twice → two request-change(close, escape), state unchanged.
 5. `conformance-6` **`defaultOpen` opens and stays uncontrolled** (model)
-6. `conformance-7` **`defaultOpen` is ignored when `open` is false** (model): controlled wins at start.
+6. `conformance-7` **`defaultOpen` is ignored when `open` is false** (model): controlled wins at start. Setting both used to throw; now `defaultOpen` is ignored, as in Base UI, for every overlay built on the popover.
 7. `conformance-8` **`defaultOpen` is ignored when `open` is true, so Escape cannot close** (model)
 8. `conformance-9` **the change event carries the new state, the reason and the trigger** (model): open by press → request-change(open, trigger-press, T); escape → request-change(close, escape-key, T).
 9. `conformance-10` **cancelling an open keeps it closed, without `data-popup-open`** (model)
@@ -530,11 +533,13 @@ Source: ng-primitives `packages/ng-primitives/popover`, clone of 2026-11-11, 3,5
 19. `ngp-19` **Safari: a clicked trigger the browser did not focus still gets focus back** (browser)
 20. `ngp-20` **shadow DOM: an outside click inside a control's shadow content focuses that control** (tree + browser)
 21. `ngp-21` **shadow DOM: a slotted label's click focuses the shadow button it belongs to, not the outer host** (tree + browser)
+    After an outside press closes overlays, the tree focuses the first focusable element on the press's composed path when focus would otherwise be lost (on `<body>` or inside a popup that just closed), as ng-primitives does for clicks that move no focus (Safari, synthetic events). Focus another overlay moved on purpose, to its trigger for example, is left alone.
 
 ## Lifecycle and destruction
 
 22. `ngp-22` **opening by code while already open does nothing and reports nothing** (model): `open` —program-open→ unchanged.
 23. `ngp-23` **several opens by code while an open is pending report one change** (model)
+    Here the pending open is a hover open waiting for its delay: the first `program-open` opens now and cancels the timer, the second does nothing.
 24. `ngp-24` **destroyed while open: torn down without emitting a change** (model): `open` —destroyed→ `destroyed` [unmount-view], no request-change. Emitting from a destroyed directive is Angular's NG0953 error.
 25. `ngp-25` **destroyed while closed: nothing emitted** (model)
 26. `ngp-26` **removing the trigger's directive destroys the popover** (browser)
@@ -569,6 +574,7 @@ Source: ng-primitives `packages/ng-primitives/popover`, clone of 2026-11-11, 3,5
 ## Angular
 
 51. `ngp-51-54` **forms: the popover's content does not pick up an outer form** (browser): `ngModel` and `formControlName` in a template inside a `<form>`, and in child components.
+    Not done: ng-primitives provides `ControlContainer: null` on its popover element. Here the only places for that provider are `BrnPopoverContent` and `BrnPopoverPortal`, which dialog-next, alert-dialog-next, menu-next, tooltip-next and hover-card-next all use as host directives, so it would change form binding in every overlay; and 1.x leaked the outer form (CDK `TemplatePortal` with the declaration injector), so it is a breaking change that needs the owner's decision and a migration row.
 52. `ngp-55` **signal forms: a field inside the moved content binds** (browser)
 53. `ngp-56` **positions when rendered by a child component of the template** (browser)
 54. `ngp-57` **positions when applied through `hostDirectives`** (browser)
@@ -594,6 +600,7 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 ## Change detection
 
 1. `ng-1` **every browser trace above passes in both modes** (browser): any difference between the two runs is a bug.
+   brn-popover-modes.spec.ts reads every popover-next spec and checks that each one that renders a component runs under `describe.each(brnChangeDetectionModes)`; the e2e pages run in both builds.
 2. `ng-2` **a zone.js app does not run change detection on pointer moves over the page while a hover popover waits** (browser): listeners run outside the zone and only signal changes trigger checks.
 3. `ng-3` **the consumer sets `open` and a user event closes it in the same tick** (model + browser): one defined result, no "expression changed after checked" error in dev mode.
 4. `ng-4` **no output fires after destroy** (browser): the NG0953 case; covered by trace 24 of the ng-primitives list in the model.
@@ -607,6 +614,7 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 ## Templates and structural directives
 
 8. `ng-8` **a binding written next to `*brnPopoverPortal` throws a clear error in dev mode** (browser)
+   Not done: the trace does not say which binding. Angular moves every attribute and binding written next to a `*` directive onto the element inside the template, so they already reach `brnPopoverContent`; only a misspelled portal input (`*brnPopoverPortal="let ctx; contianer: x"`) is lost, and Angular's own template checker already reports that at build time.
 9. `ng-9` **more than one top-level element in the portal template throws in dev mode** (browser)
 10. `ng-10` **parts work whatever order the consumer's `imports` lists them in** (browser): the same template with two import orders.
 11. `ng-11` **the trigger inside an `@if` that flips while open** (model + browser): `trigger-removed`, still open, focus fallback on close.
@@ -615,6 +623,7 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 ## Dependency injection
 
 13. `ng-13` **a select inside a popover's content finds its own popover, not the outer one** (browser): to check against today's 1.x code first; if it fails there, it is a 1.x bug for its own issue.
+    hlm-popover-select.spec.ts: the 1.x select injects the 1.x `BrnPopover` class, which popover-next never provides, so it finds its own. Choosing an option is still an outside press for popover-next, because the 1.x select's CDK overlay is not in the overlay tree; that waits for the select rewrite.
 14. `ng-14` **`provideBrnPopoverConfig` at app, route and component level** (browser): the nearest one wins.
 15. `ng-15` **content declared in a template gets services from where it was declared** (browser)
 
@@ -624,6 +633,7 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 17. `ng-17` **an empty id or one with whitespace throws** (unit)
 18. `ng-18` **NaN, Infinity or a negative delay throws; NaN or Infinity as an offset throws** (unit)
 19. `ng-19` **an offset function returning NaN throws when positioning calls it** (unit)
+    Not done here: the tooltip branch replaces the offset handling in brn-float.ts (`brnResolveOffset`), which throws on a non-finite result; the test goes with that change.
 20. `ng-20` **an unknown trigger id passed to the handle throws** (unit)
 
 ## Server rendering
@@ -631,11 +641,13 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 21. `ng-21` **`defaultOpen` renders the content on the server** (server)
 22. `ng-22` **ids match between server and browser, so `aria-controls` survives hydration** (server + browser)
 23. `ng-23` **`defaultOpen` content moved to the end of `<body>` hydrates without errors or flicker** (server + browser): open question; the answer may be to skip hydration for that content.
+    Not done, for want of a harness: the server project renders in Node and the browser project runs in Chromium, and nothing hands the server's HTML to a browser test that boots the same app with `provideClientHydration()`. Both traces need that (a fixture written by a server spec, or an e2e page served by SSR).
 24. `ng-24` **nothing touches `document` or `window` while the directives are created** (server)
 
 ## Overlay tree, per app
 
 25. `ng-25` **two Angular apps on one page each have their own tree** (browser): Escape in one app does not close the other app's popover.
+    Not done: each app's root injector has its own tree, but every tree listens on the shared `document`, so one Escape reaches both. Scoping a tree to its app's elements is a design change to the shared tree, and Base UI (one document listener per open popup, whatever React root it is in) closes both as well, so the trace would contradict Base UI.
 26. `ng-26` **the tree adds its document listeners with the first open overlay and removes them with the last** (browser)
 
 ## 1.x

@@ -1,5 +1,6 @@
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
+import { brnCrossWhileOpen } from './brn-popover-crossing';
 import { brnClosesOnScroll } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
 import { brnFocusLeaveDismisses } from './brn-popover-leave';
@@ -8,8 +9,11 @@ import type {
 	BrnInputSource,
 	BrnPopoverContext,
 	BrnPopoverEvent,
+	BrnPopoverOwner,
 	BrnPopoverState,
 	BrnPopoverStep,
+	BrnTriggerId,
+	BrnTriggerTarget,
 } from './brn-popover-model';
 import {
 	brnClosePartsChanged,
@@ -41,7 +45,9 @@ type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
 const TAB: BrnInputSource = { kind: 'tab' };
 
-const BY_PROP: BrnCloseRequest = { reason: 'none', focus: 'final', cause: 'dismissed', by: { kind: 'prop' } };
+function byProp(owner: BrnPopoverOwner): BrnCloseRequest {
+	return { reason: 'none', focus: 'final', cause: 'dismissed', by: { kind: 'prop', keeps: owner } };
+}
 
 export function initialBrnPopoverState(open: boolean, context: BrnPopoverContext): BrnPopoverState {
 	if (!open) {
@@ -162,6 +168,18 @@ function scrollWhileOpen(state: OpenState, context: BrnPopoverContext): BrnPopov
 	return brnClosesOnScroll(context.scrollBehavior) ? requestClose(state, 'scroll', null, context) : unchanged(state);
 }
 
+function triggerIdWhileOpen(state: OpenState, trigger: BrnTriggerId | null, target: BrnTriggerTarget): BrnPopoverStep {
+	switch (target) {
+		case 'mounted':
+		case 'none': {
+			return moveOwner(state, trigger, null);
+		}
+		case 'unmounted': {
+			return unchanged(state);
+		}
+	}
+}
+
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -208,7 +226,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			if (event.open) {
 				return unchanged(state);
 			}
-			const requested = state.closeRequested ?? BY_PROP;
+			const requested = state.closeRequested ?? byProp(state.owner);
 			return closeFrom(state, requested, context, null);
 		}
 		case 'owner-gone': {
@@ -221,12 +239,15 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnTriggerDisabled(state, event.trigger, context);
 		}
 		case 'trigger-id-input': {
-			return moveOwner(state, event.trigger, null);
+			return triggerIdWhileOpen(state, event.trigger, event.target);
 		}
 		case 'hover-leave': {
 			return brnFocusLeaveDismisses(event, context)
 				? dismissWhileOpen(state, 'trigger-focus', context)
 				: hoverWhileOpen(state, event, context);
+		}
+		case 'hover-cross': {
+			return brnCrossWhileOpen(state, event);
 		}
 		case 'hover-enter':
 		case 'timer-elapsed':

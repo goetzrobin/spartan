@@ -439,7 +439,7 @@ describe('BrnPopover model', () => {
 			const { steps } = run(
 				[
 					{ type: 'open-input', open: true },
-					{ type: 'trigger-id-input', trigger: T2 },
+					{ type: 'trigger-id-input', trigger: T2, target: 'mounted' },
 					{ type: 'escape-key' },
 					{ type: 'open-input', open: false },
 				],
@@ -456,7 +456,7 @@ describe('BrnPopover model', () => {
 			const { steps } = run(
 				[
 					{ type: 'open-input', open: true },
-					{ type: 'trigger-id-input', trigger: T2 },
+					{ type: 'trigger-id-input', trigger: T2, target: 'mounted' },
 					{ type: 'escape-key' },
 					{ type: 'open-input', open: false },
 				],
@@ -485,6 +485,19 @@ describe('BrnPopover model', () => {
 		it('the Close part closes [close-3]', () => {
 			const step = nextBrnPopoverState(openedByT1(), { type: 'close-press' }, context());
 			expect(step.state).toMatchObject({ kind: 'closing', reason: 'close-press' });
+		});
+
+		it('reports the trigger it is anchored to when the controlled id names no mounted trigger [close-5]', () => {
+			const ctx = context({ controlled: true, triggerId: T1 });
+			const opened = nextBrnPopoverState(initialBrnPopoverState(false, ctx), { type: 'open-input', open: true }, ctx);
+			const repointed = nextBrnPopoverState(
+				opened.state,
+				{ type: 'trigger-id-input', trigger: toBrnTriggerId('unregistered'), target: 'unmounted' },
+				ctx,
+			);
+			expect(repointed.commands).toEqual([]);
+			const step = nextBrnPopoverState(repointed.state, { type: 'close-press' }, ctx);
+			expect(step.request).toEqual({ open: false, reason: 'close-press', trigger: T1 });
 		});
 
 		it('with no trigger the close reports none [close-6]', () => {
@@ -583,6 +596,34 @@ describe('BrnPopover model', () => {
 				request: null,
 				commands: [],
 			});
+		});
+
+		it('ignores defaultOpen when the open input is false [conformance-7]', () => {
+			const ctx = context({ controlled: true });
+			const { state, steps } = run([{ type: 'created-open' }, { type: 'parts-settled', trigger: T1 }], ctx);
+			expect(state).toMatchObject({ kind: 'closed', openRequested: null });
+			expect(steps.every((step) => step.request === null && step.commands.length === 0)).toBe(true);
+		});
+
+		it('ignores defaultOpen when the open input is true, so Escape only asks to close [conformance-8]', () => {
+			const ctx = context({ controlled: true });
+			const { state, steps } = run([{ type: 'open-input', open: true }, { type: 'escape-key' }], ctx);
+			expect(steps[1]?.request).toMatchObject({ open: false, reason: 'escape-key' });
+			expect(state.kind).toBe('open');
+		});
+
+		it('several opens by code while a hover open is pending report one change [ngp-23]', () => {
+			const { state, steps } = run([
+				{ type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false },
+				{ type: 'program-open', trigger: null },
+				{ type: 'program-open', trigger: null },
+				{ type: 'timer-elapsed', timer: 'hover-open', trigger: T1 },
+			]);
+			expect(steps.flatMap((step) => (step.request === null ? [] : [step.request]))).toEqual([
+				{ open: true, reason: 'imperative-action', trigger: null },
+			]);
+			expect(steps[1]?.commands).toContainEqual({ type: 'cancel-timer', timer: 'hover-open' });
+			expect(state.kind).toBe('open');
 		});
 
 		it('kept content still closing is reused on reopen, not inserted twice [ngp-31]', () => {

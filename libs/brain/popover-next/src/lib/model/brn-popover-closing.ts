@@ -1,6 +1,7 @@
 import { brnLeavesPending } from './brn-popover-leave';
 import type {
 	BrnDismissReason,
+	BrnPatienceAtOpen,
 	BrnPendingOpen,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -11,7 +12,7 @@ import type {
 	BrnPopoverStep,
 	BrnTriggerId,
 } from './brn-popover-model';
-import { brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
+import { brnPropReopen, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
 import {
 	brnAreaOwner,
 	brnAsked,
@@ -37,12 +38,13 @@ function reopen(
 	owner: BrnPopoverOwner,
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
+	patience: BrnPatienceAtOpen,
 ): BrnPopoverStep {
 	const anchor = ownerTrigger(owner);
 	const commands: BrnPopoverCommand[] =
 		anchor === ownerTrigger(state.owner) ? [] : [{ type: 'start-positioning', anchor }];
 	const opened = openState(owner, false, context);
-	commands.push(...openingCommands(opened, null));
+	commands.push(...openingCommands(opened, null, patience));
 	return { state: opened, commands, ...brnAsked(request) };
 }
 
@@ -80,7 +82,7 @@ function hoverOpen(state: ClosingState, pending: BrnPendingOpen, context: BrnPop
 	const owner = brnHoverOwner(pending);
 	const request: BrnPopoverChange = { open: true, reason: brnHoverReason(pending.via), trigger: pending.trigger };
 	const cleared = { ...state, pendingOpen: null };
-	return context.controlled ? askToReopen(cleared, owner, request) : reopen(cleared, owner, context, request);
+	return context.controlled ? askToReopen(cleared, owner, request) : reopen(cleared, owner, context, request, 'timed');
 }
 
 function enterWhileClosing(state: ClosingState, event: EnterEvent, context: BrnPopoverContext): BrnPopoverStep {
@@ -159,7 +161,7 @@ function pressWhileClosing(
 		case 'toggles': {
 			const owner = brnPressOwner(press.trigger, press.input);
 			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: press.trigger };
-			return context.controlled ? askToReopen(state, owner, request) : reopen(state, owner, context, request);
+			return context.controlled ? askToReopen(state, owner, request) : reopen(state, owner, context, request, 'timed');
 		}
 	}
 }
@@ -177,13 +179,16 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'hold': {
 			return unchanged({ ...state, held: true });
 		}
+		case 'hover-cross': {
+			return unchanged(state);
+		}
 		case 'trigger-press': {
 			return pressWhileClosing(state, event, context);
 		}
 		case 'area-press': {
 			const owner = brnAreaOwner(event.input);
 			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: null };
-			return context.controlled ? askToReopen(state, owner, request) : reopen(state, owner, context, request);
+			return context.controlled ? askToReopen(state, owner, request) : reopen(state, owner, context, request, 'timed');
 		}
 		case 'hover-leave':
 		case 'hover-enter':
@@ -208,12 +213,14 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'program-open': {
 			const owner = programOwner(event.trigger, ownerTrigger(state.owner));
 			const request: BrnPopoverChange = { open: true, reason: 'imperative-action', trigger: event.trigger };
-			return context.controlled ? askToReopen(state, owner, request) : reopen(state, owner, context, request);
+			return context.controlled ? askToReopen(state, owner, request) : reopen(state, owner, context, request, 'timed');
 		}
 		case 'open-input': {
 			if (!event.open) return unchanged(brnWithoutRequest(state));
-			const owner = state.openRequested ?? programOwner(context.triggerId, ownerTrigger(state.owner));
-			return reopen(state, owner, context, null);
+			if (state.openRequested !== null) return reopen(state, state.openRequested, context, null, 'timed');
+			const kept = brnPropReopen(state.by);
+			if (kept !== null) return reopen(state, kept, context, null, 'held');
+			return reopen(state, programOwner(context.triggerId, ownerTrigger(state.owner)), context, null, 'timed');
 		}
 		case 'trigger-id-input': {
 			return unchanged({ ...state, owner: programOwner(event.trigger, null) });

@@ -49,7 +49,7 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 7. `dlg-7` **calls onOpenChange with the reason for change when user clicks backdrop while the modal dialog is open** (browser; covered)
    brain: "closes on a press on the backdrop".
 8. `dlg-8` **calls onOpenChange with the reason for change when user clicks outside while the non-modal dialog is open** (browser; covered)
-   brn-dialog-conformance.spec.ts: "reports an outside press, and the trigger that opened it, when a non-modal dialog closes".
+   brn-dialog-conformance.spec.ts: "reports an outside press, and the trigger that opened it, when a non-modal dialog closes". The press lands on a non-focusable element, as Base UI's lands on the body: a press on a focusable element moves focus first and closes with `focus-out` (popover root-41).
 9. `dlg-9` **detects clicks on user backdrop** (browser; covered)
    brain: "closes on a press on the backdrop". Ours has no Backdrop part: the engine creates the element and `provideBrnDialogBackdrop` styles it.
 10. `dlg-10` **does not change open state on non-main button clicks** (browser; covered)
@@ -415,9 +415,9 @@ Called from DialogRoot.test.tsx with click triggers and the popup role `dialog`,
 4. `dlg-123` **reports every close request while `open={true}` keeps the popup open** (model; shared conformance-5)
 5. `dlg-124` **opens initially and remains uncontrolled** (model; shared conformance-6)
 6. `dlg-125` **is ignored when `open={false}` is passed** (browser; covered)
-   brn-dialog-requests.spec.ts: "throws when defaultOpen is used together with [open]=%s". We throw instead of warning.
+   brn-dialog-requests.spec.ts: "ignores defaultOpen when [open]=%s is set". As in Base UI, the controlled `open` wins and `defaultOpen` is ignored (it used to throw).
 7. `dlg-126` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; covered)
-   brn-dialog-requests.spec.ts: "throws when defaultOpen is used together with [open]=%s". We throw instead of warning.
+   brn-dialog-requests.spec.ts: "ignores defaultOpen when [open]=%s is set". Escape only asks the parent to close, so the dialog stays open.
 8. `dlg-127` **is called with the new open state and the change details** (browser; covered)
    brain: "closes on Escape and gives focus back to the trigger". Checks the reasons `trigger-press` then `escape-key`. The trigger in the details is not checked there; popover trace conformance-9 checks it in the engine.
 9. `dlg-128` **keeps the popup closed when the open change is canceled** (browser; covered)

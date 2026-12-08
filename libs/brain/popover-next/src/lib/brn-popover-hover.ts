@@ -1,8 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { NgZone, type Signal, inject } from '@angular/core';
+import { type BrnMs, brnMs } from '@spartan-ng/brain/core';
 import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
 import type {
 	BrnFocusDestination,
+	BrnHoverExitCommand,
 	BrnHoverSource,
 	BrnHoverVia,
 	BrnPopoverEvent,
@@ -15,6 +17,7 @@ export interface BrnHoverHost {
 	readonly document: Document;
 	readonly zone: NgZone;
 	content(): HTMLElement | null;
+	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	activeTrigger(): BrnTriggerId | null;
 	closeDelayOf(trigger: BrnTriggerId | null): number;
 	triggerAt(node: EventTarget | null): BrnTriggerId | null;
@@ -90,7 +93,7 @@ export class BrnHoverGlue {
 		this._host.send({ type: 'hover-enter', trigger, delay, via, warm });
 	}
 
-	public triggerLeft(trigger: BrnTriggerId, element: HTMLElement, event: PointerEvent): void {
+	public triggerLeft(trigger: BrnTriggerId, _element: HTMLElement, event: PointerEvent): void {
 		const closeDelay = this._host.closeDelayOf(trigger);
 		const content = this._host.content();
 		const from: BrnHoverSource = { kind: 'trigger', trigger };
@@ -103,7 +106,29 @@ export class BrnHoverGlue {
 			this._leave(from, closeDelay);
 			return;
 		}
-		this._follow(from, content, element, closeDelay);
+		this._host.send({ type: 'hover-cross', closeDelay: brnMs(closeDelay), from });
+	}
+
+	public exit(command: BrnHoverExitCommand): void {
+		switch (command.type) {
+			case 'track-hover-exit': {
+				this.track(command.from, command.closeDelay);
+				return;
+			}
+			case 'stop-hover-exit-tracking': {
+				this.stop();
+				return;
+			}
+		}
+	}
+
+	public track(from: BrnHoverSource, closeDelay: BrnMs): void {
+		const content = this._host.content();
+		if (content === null) {
+			this._leave(from, closeDelay);
+			return;
+		}
+		this._follow(from, content, this._corridorStart(from), closeDelay);
 	}
 
 	public triggerMoved(trigger: BrnTriggerId, delay: number): void {
@@ -130,7 +155,7 @@ export class BrnHoverGlue {
 		if (to instanceof Node && trigger?.contains(to)) return;
 		const content = this._host.content();
 		if (to instanceof Node && content !== null && this._inside(content, to)) {
-			this._follow({ kind: 'popup' }, content, null, closeDelay);
+			this._host.send({ type: 'hover-cross', closeDelay: brnMs(closeDelay), from: { kind: 'popup' } });
 			return;
 		}
 		this._leave({ kind: 'popup' }, closeDelay);
@@ -158,6 +183,17 @@ export class BrnHoverGlue {
 
 	public triggerBlurred(trigger: BrnTriggerId, wait: BrnLeaveWait, to: EventTarget | null): void {
 		this._blur({ kind: 'trigger', trigger }, this._waitOf(trigger, wait), this._destination(to));
+	}
+
+	private _corridorStart(from: BrnHoverSource): HTMLElement | null {
+		switch (from.kind) {
+			case 'trigger': {
+				return this._host.triggerElement(from.trigger);
+			}
+			case 'popup': {
+				return null;
+			}
+		}
 	}
 
 	private _destination(node: EventTarget | null): BrnFocusDestination {
@@ -235,6 +271,7 @@ export function injectBrnHoverGlue(
 		document: inject(DOCUMENT),
 		zone: inject(NgZone),
 		content: () => parts.content(),
+		triggerElement: (trigger) => parts.triggerElement(trigger),
 		activeTrigger: () => brnPopoverActiveTrigger(state()),
 		closeDelayOf: (trigger) => parts.closeDelayOf(trigger),
 		triggerAt: (node) => parts.triggerAt(node),

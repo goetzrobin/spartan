@@ -4,7 +4,13 @@ import type { BrnPopoverAnnouncement } from './brn-popover-behavior';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import { type BrnPopoverDecision, brnDecisionCloses } from './model/brn-popover-decision';
-import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
+import type {
+	BrnHoverExitCommand,
+	BrnHoverTimer,
+	BrnPopoverCommand,
+	BrnPopoverEvent,
+	BrnTriggerId,
+} from './model/brn-popover-model';
 import type {
 	BrnOverlayMembership,
 	BrnOverlayOrigin,
@@ -34,6 +40,7 @@ export interface BrnPopoverRunnerHost {
 	emit(event: BrnPopoverEvent): BrnPopoverDecision;
 	completeChange(open: boolean): void;
 	announce(announcement: BrnPopoverAnnouncement): void;
+	hoverExit(command: BrnHoverExitCommand): void;
 }
 
 export class BrnPopoverRunner {
@@ -82,9 +89,10 @@ export class BrnPopoverRunner {
 		for (const command of commands) this._runOne(command);
 	}
 
-	public defer(event: () => BrnPopoverEvent): void {
+	public defer(event: () => BrnPopoverEvent | null): void {
 		queueMicrotask(() => {
-			this._host.emit(event());
+			const deferred = event();
+			if (deferred !== null) this._host.emit(deferred);
 		});
 	}
 
@@ -151,6 +159,11 @@ export class BrnPopoverRunner {
 			}
 			case 'cancel-timer': {
 				this._cancelTimer(command.timer);
+				return;
+			}
+			case 'track-hover-exit':
+			case 'stop-hover-exit-tracking': {
+				this._host.hoverExit(command);
 				return;
 			}
 			case 'make-outside-inert': {

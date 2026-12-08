@@ -182,6 +182,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		announce: (announcement) => {
 			this.behavior.announced(announcement);
 		},
+		hoverExit: (command) => {
+			this.hover.exit(command);
+		},
 	});
 
 	public readonly mounted = computed(() => brnPopoverMounted(this._state()));
@@ -208,21 +211,20 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	};
 
 	ngOnChanges(changes: SimpleChanges<BrnPopover>): void {
-		brnCheckPopoverInputs(changes.handle, this.open(), this.defaultOpen());
+		brnCheckPopoverInputs(changes.handle);
 		const open = this.open();
 		if (changes.open !== undefined && !changes.open.firstChange && open !== undefined) {
 			this.send({ type: 'open-input', open });
 		}
-		if (changes.triggerId !== undefined && !changes.triggerId.firstChange) {
-			this.send({ type: 'trigger-id-input', trigger: this._controlledTrigger() });
-		}
+		if (changes.triggerId === undefined || changes.triggerId.firstChange) return;
+		const trigger = this._controlledTrigger();
+		this.send({ type: 'trigger-id-input', trigger, target: this.parts.triggerTarget(trigger) });
 	}
 
 	ngOnInit(): void {
 		this._settled = true;
 		this._handle.update((own) => this.handle() ?? own);
 		this._detach = this._handle().attach(this);
-		brnCheckPopoverInputs(undefined, this.open(), this.defaultOpen());
 		if (this.open() === true) {
 			this._runner.defer(() => ({ type: 'open-input', open: this.open() === true }));
 		} else if (this.defaultOpen() && this.behavior.opensByDefault()) {

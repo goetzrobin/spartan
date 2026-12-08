@@ -1,6 +1,7 @@
 import { brnStick } from './brn-popover-hover';
 import type {
 	BrnCloseBy,
+	BrnHoverPatience,
 	BrnLeavingReturn,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -63,6 +64,22 @@ function pressWhileLeaving(
 	}
 }
 
+function pressByPatience(
+	state: OpenState,
+	patience: BrnHoverPatience,
+	input: BrnPressInput,
+	close: BrnPopoverStep,
+): BrnPopoverStep {
+	switch (patience) {
+		case 'impatient': {
+			return brnStick(state, brnPressGesture(input), 'early-click');
+		}
+		case 'patient': {
+			return close;
+		}
+	}
+}
+
 function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, input: BrnPressInput): BrnPopoverStep {
 	const close = requestPressClose(state, input, 'final', context);
 	switch (state.mode.kind) {
@@ -71,14 +88,15 @@ function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, input: Br
 		}
 		case 'hovering': {
 			switch (state.mode.phase) {
-				case 'impatient': {
-					return brnStick(state, brnPressGesture(input), 'early-click');
-				}
 				case 'leaving': {
 					return pressWhileLeaving(state, state.mode.returnsTo, input, close);
 				}
+				case 'crossing': {
+					return pressByPatience(state, state.mode.patience, input, close);
+				}
+				case 'impatient':
 				case 'patient': {
-					return close;
+					return pressByPatience(state, state.mode.phase, input, close);
 				}
 			}
 		}

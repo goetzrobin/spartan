@@ -73,7 +73,7 @@ describe('BrnPopover model, how an open popover got pinned', () => {
 	});
 
 	it('keeps how it was pinned when the program takes the popover over', () => {
-		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2 };
+		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2, target: 'mounted' };
 		expect(brnPopoverTriggerStatus(run(plain, [enter(), openTimer(), press(), rename]).state, T2)).toBe('pressed');
 		expect(brnPopoverTriggerStatus(run(plain, [enter(), openTimer(), popupPress, rename]).state, T2)).toBe('open');
 		expect(brnPopoverTriggerStatus(run(plain, [press(), rename]).state, T2)).toBe('pressed');
@@ -152,7 +152,7 @@ describe('BrnPopover model, leaving the trigger of a pinned popover', () => {
 	});
 
 	it('only cancels a pending hand-over when a press pinned a hover open, even under a program owner', () => {
-		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2 };
+		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2, target: 'mounted' };
 		for (const pin of [press(), popupPress]) {
 			const { state, steps } = run(dialog, [enter(), openTimer(), pin, rename, leaveTrigger]);
 			expect(last(steps)?.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
@@ -161,7 +161,7 @@ describe('BrnPopover model, leaving the trigger of a pinned popover', () => {
 	});
 
 	it('a hover open that lost its trigger owner keeps following the pointer when it comes back while leaving', () => {
-		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2 };
+		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2, target: 'mounted' };
 		const { state, steps } = run(blocking, [enter(), openTimer(), rename, leave, enter(T2)]);
 		expect(types(last(steps))).toEqual(['cancel-timer', 'start-timer']);
 		expect(state).toMatchObject({ owner: { kind: 'program' }, mode: { kind: 'hovering', phase: 'impatient' } });
@@ -236,7 +236,7 @@ describe('BrnPopover model, switching between hover and pinned', () => {
 
 	it('a pin made by the user survives a move to the program, and leaving the new trigger does not close it', () => {
 		const removed: BrnPopoverEvent = { type: 'trigger-removed', trigger: T1 };
-		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2 };
+		const rename: BrnPopoverEvent = { type: 'trigger-id-input', trigger: T2, target: 'mounted' };
 		expect(run(plain, [press(), removed]).state).toMatchObject({
 			owner: { kind: 'program', removed: T1 },
 			mode: { kind: 'pinned', since: 'trigger-press' },
