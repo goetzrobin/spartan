@@ -67,6 +67,10 @@ export function inputsOf(panel: BrnPanelConstraints): BrnPanelInputs {
 	};
 }
 
+export function panelInputs(panelId: string, partial: Partial<BrnPanelInputs> = {}): BrnPanelInputs {
+	return { panelId, collapsible: false, defaultSize: null, minSize: 0, maxSize: 100, collapsedSize: 0, ...partial };
+}
+
 export function testContext(options: HarnessOptions = {}): TestContext {
 	return { handles: options.handles ?? [], inert: options.inert ?? [] };
 }

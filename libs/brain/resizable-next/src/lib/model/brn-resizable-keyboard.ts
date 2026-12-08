@@ -66,12 +66,7 @@ function toggleCollapse<Panel, Handle>(
 	const target = collapsed ? (live.expanded[panel.panelId] ?? panel.minSize) : panel.collapsedSize;
 	const expanded = collapsed ? live.expanded : { ...live.expanded, [panel.panelId]: size };
 	const delta = (target - size) * pivots.sign;
-	return withLayout(
-		{ ...live, expanded },
-		scene,
-		adjust(scene, layout, delta, pivots.indices, 'keyboard', layout),
-		'keyboard',
-	);
+	return withLayout({ ...live, expanded }, scene, adjust(scene, layout, delta, pivots.indices, 'keyboard', layout));
 }
 
 export function keyPressed<Panel, Handle>(
@@ -88,7 +83,7 @@ export function keyPressed<Panel, Handle>(
 	if (delta === 0) return consumed(live);
 	const layout = currentLayout(live);
 	const adjusted = adjust(scene, layout, delta * pivots.sign, pivots.indices, 'keyboard', layout);
-	return consumed(withLayout(live, scene, adjusted, 'keyboard'));
+	return consumed(withLayout(live, scene, adjusted));
 }
 
 export function focusCycled<Panel, Handle>(
@@ -119,5 +114,5 @@ export function doubleClicked<Panel, Handle>(
 	const index = order.find((pivot) => scene.constraints[pivot]?.defaultSize != null);
 	const size = index === undefined ? null : (scene.constraints[index]?.defaultSize ?? null);
 	if (index === undefined || size === null) return live;
-	return resizeAt(live, scene, index, size, 'pointer');
+	return resizeAt(live, scene, index, size);
 }

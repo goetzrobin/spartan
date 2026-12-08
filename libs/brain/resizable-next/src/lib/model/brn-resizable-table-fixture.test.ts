@@ -14,6 +14,7 @@ import {
 	type BrnGroupOptions,
 	type BrnMembership,
 	type BrnPanelEntry,
+	type BrnPendingInput,
 	type BrnResizableInteraction,
 	type BrnResizableLive,
 	type BrnResizableState,
@@ -61,6 +62,7 @@ const dragging: BrnResizableInteraction<Panel, Handle> = {
 
 const settled: BrnMembership<Panel> = { kind: 'settled' };
 const awaitingC: BrnMembership<Panel> = { kind: 'awaiting', panels: ['c'] };
+const PENDING_INPUT: BrnPendingInput = { kind: 'pending', value: [20, 30, 50] };
 
 function unmeasured(membership: BrnMembership<Panel>): Live {
 	return {
@@ -85,7 +87,7 @@ function resolved(
 	return {
 		...unmeasured(membership),
 		groupSize: brnPx(1000),
-		layout: { kind: 'resolved', layout, source: 'defaults', interaction },
+		layout: { kind: 'resolved', layout, interaction },
 		reads: [{ key: SAVED_KEY, saved: { kind: 'absent' } }],
 	};
 }
@@ -95,8 +97,11 @@ export const starts = {
 	'unmeasured/awaiting': unmeasured(awaitingC),
 	'resolved/idle': resolved(START_LAYOUT, { kind: 'idle' }, settled),
 	'resolved/idle/awaiting': resolved(START_LAYOUT, { kind: 'idle' }, awaitingC),
+	'resolved/idle/pending': { ...resolved(START_LAYOUT, { kind: 'idle' }, settled), pendingInput: PENDING_INPUT },
 	'resolved/hovering': resolved(START_LAYOUT, hovering, settled),
+	'resolved/hovering/awaiting': resolved(START_LAYOUT, hovering, awaitingC),
 	'resolved/dragging': resolved(DRAGGED_LAYOUT, dragging, settled),
+	'resolved/dragging/awaiting': resolved(DRAGGED_LAYOUT, dragging, awaitingC),
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, State>;
 
@@ -237,12 +242,13 @@ export function rowOf(state: State): string {
 		}
 		case 'live': {
 			const awaiting = state.membership.kind === 'awaiting' ? '/awaiting' : '';
+			const pending = state.pendingInput.kind === 'pending' ? '/pending' : '';
 			switch (state.layout.kind) {
 				case 'unmeasured': {
-					return `unmeasured${awaiting}`;
+					return `unmeasured${awaiting}${pending}`;
 				}
 				case 'resolved': {
-					return `resolved/${state.layout.interaction.kind}${awaiting}`;
+					return `resolved/${state.layout.interaction.kind}${awaiting}${pending}`;
 				}
 			}
 		}
@@ -290,7 +296,7 @@ export function outcomeOf(row: Row, column: ColumnName): string {
 	const step = nextBrnResizableState(before, sent.event, { ...context, ...sent.context });
 	return [
 		rowOf(step.state),
-		step.result,
+		step.result.decision,
 		JSON.stringify(changes(before, step.state)),
 		JSON.stringify(step.commands),
 	].join(' | ');

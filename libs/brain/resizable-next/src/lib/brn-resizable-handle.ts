@@ -29,15 +29,15 @@ function resizeKey(key: string): BrnResizeKey | null {
 		'[id]': 'handleId()',
 		'[attr.data-testid]': 'handleId()',
 		'[attr.tabindex]': 'disabled() ? null : 0',
-		'[attr.aria-orientation]': '_group.orientation() === "vertical" ? "horizontal" : "vertical"',
+		'[attr.aria-orientation]': '_group.options().orientation === "vertical" ? "horizontal" : "vertical"',
 		'[attr.aria-valuenow]': '_aria()?.valueNow ?? null',
 		'[attr.aria-valuemin]': '_aria()?.valueMin ?? null',
 		'[attr.aria-valuemax]': '_aria()?.valueMax ?? null',
 		'[attr.aria-controls]': '_controls()',
 		'[attr.aria-disabled]': '_inert() ? "true" : null',
 		'[attr.data-separator]': '_separatorState()',
-		'[attr.data-panel-group-direction]': '_group.orientation()',
-		'[attr.data-orientation]': '_group.orientation()',
+		'[attr.data-panel-group-direction]': '_group.options().orientation',
+		'[attr.data-orientation]': '_group.options().orientation',
 		'[attr.data-disabled]': '_inert() ? "" : null',
 		'data-slot': 'resizable-handle',
 		'[style.flex-grow]': '0',
@@ -58,7 +58,9 @@ export class BrnResizableHandle implements BrnResizableHandleRef {
 	public readonly withHandle = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly handleId = computed(() => this.id() ?? this._generatedId);
-	protected readonly _inert = computed(() => this._group.disabled() || this._group.context().inert.includes(this));
+	protected readonly _inert = computed(
+		() => this._group.options().disabled || this._group.context().inert.includes(this),
+	);
 	protected readonly _aria = computed(() => brnSeparatorAriaOf(this._group.state(), this._group.separationOf(this)));
 	protected readonly _controls = computed(() => {
 		const aria = this._aria();

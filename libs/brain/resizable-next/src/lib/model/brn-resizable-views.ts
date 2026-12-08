@@ -9,7 +9,13 @@ import {
 	brnPivotsOf,
 } from './brn-resizable-derived';
 import { brnSeparatorAria, type BrnSeparatorAria } from './brn-resizable-layout';
-import type { BrnPanelSizeReport, BrnResizableState, BrnSeparation } from './brn-resizable-model';
+import {
+	BRN_DEFAULT_GROUP_OPTIONS,
+	type BrnGroupOptions,
+	type BrnPanelSizeReport,
+	type BrnResizableState,
+	type BrnSeparation,
+} from './brn-resizable-model';
 
 export function brnSeparatorAriaOf<Panel, Handle>(
 	state: BrnResizableState<Panel, Handle>,
@@ -40,4 +46,15 @@ export function brnPanelCollapsedOf<Panel, Handle>(
 ): boolean {
 	const entry = brnKnownPanelsOf(state).find((candidate) => candidate.panel === panel);
 	return entry !== undefined && brnPanelCollapsed(entry.constraints, brnPanelSizeOf(state, identity));
+}
+
+export function brnOptionsOf<Panel, Handle>(state: BrnResizableState<Panel, Handle>): BrnGroupOptions {
+	switch (state.kind) {
+		case 'destroyed': {
+			return BRN_DEFAULT_GROUP_OPTIONS;
+		}
+		case 'live': {
+			return state.options;
+		}
+	}
 }

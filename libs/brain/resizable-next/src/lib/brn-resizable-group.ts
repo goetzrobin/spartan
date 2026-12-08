@@ -57,12 +57,13 @@ import {
 	type BrnOrientation,
 	type BrnResizableCommand,
 	type BrnResizableContext,
-	type BrnResizableDecision,
 	type BrnResizableEvent,
+	type BrnResizableResult,
 	type BrnResizableState,
 	type BrnSeparation,
 } from './model/brn-resizable-model';
 import { nextBrnResizableState } from './model/brn-resizable-steps';
+import { brnOptionsOf } from './model/brn-resizable-views';
 
 export type { BrnLayoutStorage } from './brn-resizable-dom';
 
@@ -84,13 +85,13 @@ type Context = BrnResizableContext<Handle>;
 		'[attr.data-group]': 'groupId()',
 		'[attr.data-testid]': 'groupId()',
 		'[attr.data-panel-group-id]': 'groupId()',
-		'[attr.data-panel-group-direction]': 'orientation()',
-		'[attr.data-orientation]': 'orientation()',
-		'[attr.data-disabled]': 'disabled() ? "" : null',
+		'[attr.data-panel-group-direction]': 'options().orientation',
+		'[attr.data-orientation]': 'options().orientation',
+		'[attr.data-disabled]': 'options().disabled ? "" : null',
 		'data-panel-group': '',
 		'data-slot': 'resizable-panel-group',
 		'[style.display]': '"flex"',
-		'[style.flex-direction]': 'orientation() === "vertical" ? "column" : "row"',
+		'[style.flex-direction]': 'options().orientation === "vertical" ? "column" : "row"',
 		'[style.flex-wrap]': '"nowrap"',
 		'[style.overflow]': '"hidden"',
 		'[style.cursor]': '_cursor()',
@@ -133,7 +134,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 	private readonly _children = contentChildren(BrnResizablePanel);
 	private readonly _handles = contentChildren(BrnResizableHandle);
 
-	protected readonly _program = brnProgram<State, Event, BrnResizableCommand<Handle>, BrnResizableDecision>({
+	protected readonly _program = brnProgram<State, Event, BrnResizableCommand<Handle>, BrnResizableResult>({
 		initial: brnInitialResizableState<Panel, Handle>(brnPx(0)),
 		update: (state, event) =>
 			nextBrnResizableState(
@@ -153,9 +154,11 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 		return this._context();
 	});
 	public readonly currentLayout = computed<BrnLayout>(() => brnCurrentLayout(this.state()));
+	public readonly options = computed<BrnGroupOptions>(() => brnOptionsOf(this.state()));
+	private readonly _orientation = computed(() => this.options().orientation);
 
 	protected readonly _cursor = computed(() =>
-		brnGroupCursor(this.state(), this.orientation(), this.disableCursor(), this._advancedCursor),
+		brnGroupCursor(this.state(), this._orientation(), this.disableCursor(), this._advancedCursor),
 	);
 
 	constructor() {
@@ -173,7 +176,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 
 	ngOnChanges(changes: SimpleChanges<BrnResizableGroup>): void {
 		if (OPTION_INPUTS.some((name) => changes[name] !== undefined)) {
-			this._program.send({ type: 'options-changed', options: this._options() });
+			this._program.send({ type: 'options-changed', options: this._inputOptions() });
 		}
 		if (changes.storage !== undefined && !changes.storage.firstChange) {
 			this._program.send({ type: 'storage-changed' });
@@ -194,7 +197,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 				return { kind: 'queued' };
 			}
 			case 'stepped': {
-				return { kind: 'applied', layout: this.currentLayout() };
+				return { kind: 'applied', layout: outcome.result.layout };
 			}
 		}
 	}
@@ -251,17 +254,17 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 
 	private _regionAt(event: PointerEvent): BrnSeparation<Panel, Handle> | null {
 		const minimum = brnHitTargetSize(this.resizeTargetMinimumSize(), brnPointerPrecisionOf(this._document.defaultView));
-		return brnRegionAt(this._element, brnPanelsOf(this.state()), this._handles(), this.orientation(), minimum, event);
+		return brnRegionAt(this._element, brnPanelsOf(this.state()), this._handles(), this._orientation(), minimum, event);
 	}
 
 	private _position(event: PointerEvent): BrnPx {
-		return brnPx(this.orientation() === 'vertical' ? event.clientY : event.clientX);
+		return brnPx(this._orientation() === 'vertical' ? event.clientY : event.clientX);
 	}
 
 	private _measure(): BrnPx {
 		return brnMeasure(
 			brnPanelsOf(untracked(() => this.state())),
-			untracked(() => this.orientation()),
+			untracked(() => this._orientation()),
 		);
 	}
 
@@ -270,7 +273,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 		return { handles, inert: handles.filter((handle) => handle.disabled()) };
 	}
 
-	private _options(): BrnGroupOptions {
+	private _inputOptions(): BrnGroupOptions {
 		return {
 			orientation: this.orientation(),
 			disabled: this.disabled(),
