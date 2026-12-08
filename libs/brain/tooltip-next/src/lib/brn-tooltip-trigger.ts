@@ -12,7 +12,6 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import {
-	type BrnHoverVia,
 	brnMilliseconds,
 	BrnPopover,
 	type BrnPopoverHandle,
@@ -24,9 +23,28 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { brnTooltipOf } from './brn-tooltip';
+import { brnTooltipTriggerAt, type BrnTooltipTriggerRef, brnTrackTooltipTrigger } from './brn-tooltip-trigger-registry';
 import { BrnTooltipFocusOrigin, injectBrnTooltipConfig } from './brn-tooltip.token';
+import {
+	brnTooltipTriggerCovered,
+	brnTooltipTriggerKeepsFocus,
+	brnTooltipTriggerLeftTo,
+	brnTooltipTriggerOverflowing,
+	brnTooltipTriggerText,
+} from './model/brn-tooltip-trigger-derived';
+import {
+	type BrnTooltipShowVia,
+	type BrnTooltipTriggerCommand,
+	type BrnTooltipTriggerContext,
+	type BrnTooltipTriggerEvent,
+	brnTooltipTriggerIdle,
+	nextBrnTooltipTriggerState,
+} from './model/brn-tooltip-trigger-model';
 
-const TRIGGERS = new WeakMap<Element, BrnTooltipTrigger>();
+interface BrnTooltipTriggerRegistration {
+	readonly id: BrnTriggerId;
+	readonly unregister: () => void;
+}
 
 @Directive({
 	selector: '[brnTooltipTrigger]',
@@ -35,7 +53,7 @@ const TRIGGERS = new WeakMap<Element, BrnTooltipTrigger>();
 		'[id]': 'triggerId()',
 		'[attr.aria-describedby]': '_active() ? _describedBy() : null',
 		'[attr.data-popup-open]': '_active() ? "" : null',
-		'[attr.data-trigger-disabled]': '_disabled() ? "" : null',
+		'[attr.data-trigger-disabled]': 'isDisabled() ? "" : null',
 		'(pointerover)': 'onPointerOver($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointermove)': 'onPointerMove($event)',
@@ -58,45 +76,45 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		transform: (value: unknown) => (value === undefined ? undefined : brnMilliseconds('closeDelay', 0)(value)),
 	});
 	public readonly closeOnClick = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly showOnOverflow = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly useTextContent = input<boolean | undefined, unknown>(undefined, {
+		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+	});
 	public readonly handle = input<BrnPopoverHandle<Payload> | undefined>(undefined);
 	public readonly payload = input<Payload | undefined>(undefined);
 
 	private readonly _parent = inject(BrnPopover, { optional: true });
 	private readonly _origin = inject(BrnTooltipFocusOrigin);
-	private readonly _owner = signal<BrnPopoverHandle<Payload> | BrnPopoverHandle | null>(null);
+	private readonly _owner = computed<BrnPopoverHandle<Payload> | BrnPopoverHandle | null>(
+		() => this.handle() ?? this._parent?.owner() ?? null,
+	);
 	private readonly _popover = computed(() => this._owner()?.target() ?? null);
 	private readonly _tooltip = computed(() => brnTooltipOf(this._popover()));
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
-	private readonly _registered = signal<BrnTriggerId | null>(null);
-	private _unregister: (() => void) | null = null;
-	private _hovering = false;
-	private _covered = false;
-	private _focusShows = false;
-	private _blockFocus = false;
-	private _leftTo: EventTarget | null = null;
+	private readonly _registration = signal<BrnTooltipTriggerRegistration | null>(null);
+	private readonly _registered = computed(() => this._registration()?.id ?? null);
+	private readonly _state = signal(brnTooltipTriggerIdle<EventTarget>());
 	private readonly _entry = {
 		element: this._element,
-		disabled: () => this._disabled(),
+		disabled: () => this.isDisabled(),
 		payload: () => this.payload(),
 		closeDelay: () => this.closeDelay() ?? this._config.closeDelay,
 		press: (): BrnTriggerPress => (this.closeOnClick() ? 'closes' : 'ignored'),
-		enabled: () => {
-			this._enabled();
-		},
 	};
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
-	protected readonly _disabled = computed(() => this.disabled() || this._tooltip()?.disabled() === true);
+	public readonly isDisabled = computed(() => this.disabled() || this._tooltip()?.disabled() === true);
 	protected readonly _describedBy = computed(() => this._popover()?.contentId() ?? null);
 	protected readonly _active = computed(() => {
 		const active = this._tooltip()?.activeTrigger() ?? null;
 		return active !== null && active === this._registered();
 	});
-
-	constructor() {
-		TRIGGERS.set(this._element, this as BrnTooltipTrigger);
-	}
+	public readonly hasOverflow = computed(() => this.showOnOverflow() && brnTooltipTriggerOverflowing(this._state()));
+	private readonly _textContent = computed(() => this.useTextContent() ?? this._config.useTextContent);
+	public readonly text = computed(() => (this._textContent() ? brnTooltipTriggerText(this._state()) : undefined));
+	public readonly keepsFocus = computed(() => brnTooltipTriggerKeepsFocus(this._state()));
+	private readonly _untrack = brnTrackTooltipTrigger(this._element, this);
 
 	ngOnChanges(changes: SimpleChanges<BrnTooltipTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
@@ -104,76 +122,62 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		}
 		if (changes.disabled !== undefined && !changes.disabled.firstChange) {
 			const trigger = this._registered();
-			if (!this.disabled()) this._enabled();
+			if (!this.disabled()) this._send({ type: 'enabled' });
 			else if (trigger !== null) this._popover()?.hover.triggerDisabled(trigger);
 		}
 		const from = this._registered();
 		const owner = this._owner();
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._unregister = owner.renameTrigger(from, to, this._entry);
-		this._registered.set(to);
+		this._registration.set({ id: to, unregister: owner.renameTrigger(from, to, this._entry) });
 	}
 
 	ngOnInit(): void {
-		const owner = this.handle() ?? this._parent?.owner();
-		if (owner === undefined) {
+		const owner = this._owner();
+		if (owner === null) {
 			throw new Error(
 				'BrnTooltip: brnTooltipTrigger must be placed inside an element with brnTooltip, or given a handle.',
 			);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._owner.set(owner);
-		this._registered.set(id);
-		this._unregister = owner.registerTrigger(id, this._entry);
+		this._registration.set({ id, unregister: owner.registerTrigger(id, this._entry) });
 	}
 
 	ngOnDestroy(): void {
-		TRIGGERS.delete(this._element);
-		const trigger = this._registered();
-		const tooltip = this._tooltip();
-		if (trigger !== null && tooltip !== null) tooltip.releaseFocus(trigger);
-		this._unregister?.();
+		this._untrack();
+		this._registration()?.unregister();
+	}
+
+	public show(): void {
+		this._send({ type: 'show-requested' });
+	}
+
+	public enabled(): void {
+		this._send({ type: 'enabled' });
+	}
+
+	public tooltipClosed(): void {
+		this._send({ type: 'tooltip-closed' });
 	}
 
 	protected onPointerOver(event: PointerEvent): void {
-		if (event.pointerType !== 'mouse') return;
-		const covered = this._innermost(event.target) !== this;
-		if (covered === this._covered) return;
-		this._covered = covered;
-		if (!covered) {
-			if (this._hovering) this._hoverEnter();
-			return;
-		}
-		const trigger = this._registered();
-		const tooltip = this._tooltip();
-		if (trigger === null || tooltip === null) return;
-		tooltip.cancelPending(trigger);
-		if (this._active() && tooltip.openedByHover()) this._popover()?.hover.triggerLeftNow(trigger, 'none');
+		if (event.pointerType === 'mouse')
+			this._send({ type: 'pointer-over', covered: this._innermost(event.target) !== this });
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
-		if (event.pointerType !== 'mouse') return;
-		this._hovering = true;
-		if (!this._covered) this._hoverEnter();
+		if (event.pointerType === 'mouse') this._send({ type: 'pointer-entered' });
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
 		const trigger = this._registered();
-		if (trigger === null || event.pointerType !== 'mouse' || this._covered || this._disabled()) return;
+		if (trigger === null || event.pointerType !== 'mouse') return;
+		if (brnTooltipTriggerCovered(this._state()) || this.isDisabled()) return;
 		this._popover()?.hover.triggerMoved(trigger, this.delay() ?? this._config.delay);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
-		if (event.pointerType !== 'mouse') return;
-		this._hovering = false;
-		this._covered = false;
-		const tooltip = this._tooltip();
-		if (tooltip === null || this._disabled()) return;
-		if (this._active() && tooltip.keptByFocus()) return;
-		const trigger = this._registered();
-		if (trigger === null) return;
-		tooltip.leaveTrigger(trigger, this._element, event);
+		if (event.pointerType === 'mouse') this._send({ type: 'pointer-left', pointer: event });
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
@@ -190,54 +194,97 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	protected onFocus(): void {
-		const leftTo = this._leftTo;
-		this._leftTo = null;
-		if (this._blockFocus) {
-			this._blockFocus = false;
-			return;
-		}
-		if (!this._element.matches(':focus-visible') || this._origin.handedBack(leftTo)) return;
-		this._focusShows = true;
-		this._enter(0, 'focus');
+		const visible = this._element.matches(':focus-visible');
+		const handedBack = this._origin.handedBack(brnTooltipTriggerLeftTo(this._state()));
+		this._send({ type: 'focused', visible, handedBack });
 	}
 
 	protected onBlur(event: FocusEvent): void {
-		this._focusShows = false;
-		this._leftTo = event.relatedTarget;
-		this._blockFocus = this._element.ownerDocument.activeElement === this._element;
-		const trigger = this._registered();
-		const tooltip = this._tooltip();
-		if (trigger === null || tooltip === null) return;
-		tooltip.releaseFocus(trigger);
-		if (this._disabled() || !this._active()) return;
-		this._popover()?.hover.triggerBlurred(trigger, 'none', event.relatedTarget);
+		const stillActive = this._element.ownerDocument.activeElement === this._element;
+		this._send({ type: 'blurred', to: event.relatedTarget, stillActive });
 	}
 
-	private _innermost(target: EventTarget | null): BrnTooltipTrigger | null {
+	private _context(): BrnTooltipTriggerContext {
+		return {
+			disabled: this.isDisabled(),
+			showOnOverflow: this.showOnOverflow(),
+			textContent: this._textContent() && this.payload() === undefined,
+		};
+	}
+
+	private _send(event: BrnTooltipTriggerEvent<EventTarget, PointerEvent>): void {
+		const step = nextBrnTooltipTriggerState(this._state(), event, this._context());
+		this._state.set(step.state);
+		const results = step.commands.map((command) => this._run(command));
+		for (const result of results) if (result !== null) this._send(result);
+	}
+
+	private _run(
+		command: BrnTooltipTriggerCommand<EventTarget, PointerEvent>,
+	): BrnTooltipTriggerEvent<EventTarget, PointerEvent> | null {
+		const trigger = this._registered();
+		const tooltip = this._tooltip();
+		switch (command.type) {
+			case 'show': {
+				this._show(command.via);
+				return null;
+			}
+			case 'read-text': {
+				return { type: 'text-read', text: this._element.textContent, via: command.via };
+			}
+			case 'measure-overflow': {
+				const element = this._element;
+				const overflowing = element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
+				return { type: 'overflow-measured', overflowing, via: command.via };
+			}
+			case 'withdraw-hover': {
+				if (trigger === null || tooltip === null) return null;
+				tooltip.cancelPending(trigger);
+				if (this._active() && tooltip.openedByHover()) this._popover()?.hover.triggerLeftNow(trigger, 'none');
+				return null;
+			}
+			case 'leave': {
+				if (trigger === null || tooltip === null) return null;
+				if (this._active() && this.keepsFocus()) return null;
+				tooltip.leaveTrigger(trigger, this._element, command.pointer);
+				return null;
+			}
+			case 'end-focus': {
+				if (trigger === null || tooltip === null || !this._active()) return null;
+				this._popover()?.hover.triggerBlurred(trigger, 'none', command.to);
+				return null;
+			}
+		}
+	}
+
+	private _show(via: BrnTooltipShowVia): void {
+		const trigger = this._registered();
+		const tooltip = this._tooltip();
+		if (trigger === null) return;
+		switch (via) {
+			case 'hover': {
+				tooltip?.enter(trigger, this.delay() ?? this._config.delay, 'hover');
+				return;
+			}
+			case 'focus': {
+				tooltip?.enter(trigger, 0, 'focus');
+				return;
+			}
+			case 'program': {
+				this._owner()?.open(trigger);
+				return;
+			}
+		}
+	}
+
+	private _innermost(target: EventTarget | null): BrnTooltipTriggerRef | null {
 		let node = target instanceof Element ? target : null;
 		while (node !== null) {
-			const trigger = TRIGGERS.get(node);
-			if (trigger === this || trigger?._disabled() === false) return trigger;
+			const trigger = brnTooltipTriggerAt(node);
+			if (trigger === this || trigger?.isDisabled() === false) return trigger;
 			if (node === this._element) return null;
 			node = node.parentElement;
 		}
 		return null;
-	}
-
-	private _enabled(): void {
-		if (this._focusShows) this._enter(0, 'focus');
-		else if (this._hovering && !this._covered) this._hoverEnter();
-	}
-
-	private _hoverEnter(): void {
-		this._enter(this.delay() ?? this._config.delay, 'hover');
-	}
-
-	private _enter(delay: number, via: BrnHoverVia): void {
-		const trigger = this._registered();
-		const tooltip = this._tooltip();
-		if (trigger === null || tooltip === null || this._disabled()) return;
-		if (via === 'focus') tooltip.keepByFocus(trigger);
-		tooltip.enter(trigger, delay, via);
 	}
 }

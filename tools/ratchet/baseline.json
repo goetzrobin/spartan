@@ -105,7 +105,7 @@
 			"menubar-next": 2,
 			"navigation-menu-next": 2,
 			"popover-next": 31,
-			"tooltip-next": 9
+			"tooltip-next": 2
 		},
 		"@nx/workspace-overlay-no-closure-state": {
 			"alert-dialog-next": 0,
@@ -149,7 +149,7 @@
 			"menubar-next": 0,
 			"navigation-menu-next": 1,
 			"popover-next": 0,
-			"tooltip-next": 4
+			"tooltip-next": 0
 		},
 		"@nx/workspace-overlay-true-events": {
 			"alert-dialog-next": 0,

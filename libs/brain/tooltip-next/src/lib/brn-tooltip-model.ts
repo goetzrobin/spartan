@@ -1,14 +1,8 @@
-import type { BrnPopoverReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
+import type { BrnPopoverChangeDetails, BrnPopoverReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
 
 export type BrnTooltipReason = BrnPopoverReason;
 export type BrnTooltipInstant = 'delay' | 'focus' | 'dismiss';
-
-export interface BrnTooltipChangeDetails {
-	readonly open: boolean;
-	readonly reason: BrnTooltipReason;
-	readonly trigger: string | null;
-	cancel(): void;
-}
+export type BrnTooltipChangeDetails = BrnPopoverChangeDetails;
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;

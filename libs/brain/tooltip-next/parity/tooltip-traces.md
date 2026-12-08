@@ -75,7 +75,7 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 ### preventUnmountOnClose()
 
 14. `tt-14` **does not prevent unmounting on later closes** (browser; missing feature)
-    No `preventUnmountOnClose()` on the change details; the engine has `hold` and `unmount` events that no directive sends.
+    No `preventUnmountOnClose()` on the change details. Needs an engine change: `BrnPopoverChangeDetails` gets `preventUnmountOnClose()`, which the engine turns into its `hold` event, and the api an `unmount()` that sends `unmount`. A wrapper may not send either event itself.
 
 ### prop: actionsRef
 
@@ -90,8 +90,8 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
     brain (`brn-tooltip-group.spec.ts`): "opens a neighbour at once and marks it data-instant delay while the first is still open".
 18. `tt-18` **unmounts an exiting tooltip when another tooltip opens** (browser; covered)
     brain (`brn-tooltip-group.spec.ts`): "removes a tooltip in its exit animation at once when another one in its group opens".
-19. `tt-19` **inline opacity: 0 is removed before user CSS transitions run** (browser; gap)
-    Missing: content with `transition: opacity` and `opacity: 1`; no opacity transition runs when it opens. The e2e side tests wait for `getAnimations()` to be empty, which does not show this.
+19. `tt-19` **inline opacity: 0 is removed before user CSS transitions run** (browser; covered)
+    brain (`brn-tooltip-features.spec.ts`): "opens at full opacity without starting an opacity transition from its own styles". The engine writes no inline opacity, so the content's own `transition: opacity` has nothing to run from.
 
 ### prop: disabled
 
@@ -122,9 +122,9 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 ### prop: trackCursorAxis
 
 30. `tt-30` **makes the positioner inert when tracking both axes** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 31. `tt-31` **keeps the positioner hoverable when tracking a single axis** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 
 ### instant animations
 
@@ -161,15 +161,15 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 ### cursor tracking
 
 42. `tt-42` **tracks the cursor on the first delayed hover when trackCursorAxis is x** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 43. `tt-43` **stops tracking the cursor after trackCursorAxis is disabled while closed** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 44. `tt-44` **updates the tracked cursor position after closing and reopening** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 45. `tt-45` **anchors a reopen without a pointer to the last cursor position** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 46. `tt-46` **keeps following the cursor while a kept-mounted tooltip is closed** (browser; missing feature)
-    No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor.
+    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
 
 ### hoverable popup
 
@@ -197,7 +197,7 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 
 ### nested tooltips
 
-A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets only the innermost hovered trigger open, and opens the outer one again when the pointer goes back to its own area. `brnTooltipTrigger` does the same from `pointerover`: the innermost enabled trigger under the pointer wins. Shadow roots and the safe polygon are not handled.
+A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets only the innermost hovered trigger open, and opens the outer one again when the pointer goes back to its own area. `brnTooltipTrigger` does the same from `pointerover`: the innermost enabled trigger under the pointer wins. Inside a shadow root the browser retargets the event to the shadow host, so the same walk finds the inner trigger.
 
 53. `tt-53` **should not open the outer tooltip when hovering over a nested tooltip trigger** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "opens only the inner tooltip when the pointer goes straight to the inner trigger".
@@ -213,7 +213,8 @@ A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets
     brain (`brn-tooltip-nested.spec.ts`): "waits for the full delay of the outer tooltip after the pointer moves back to its area".
 59. `tt-59` **should not re-announce an open outer tooltip when the pending reopen fires** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "does not report an open outer tooltip again when the pointer comes back to its area".
-60. `tt-60` **should support nested triggers inside a detached parent trigger** (browser; missing feature)
+60. `tt-60` **should support nested triggers inside a detached parent trigger** (browser; covered)
+    brain (`brn-tooltip-nested-detached.spec.ts`): "opens only the inner tooltip on the inner trigger, and the outer one with its payload on its area".
 61. `tt-61` **should not reopen the outer tooltip when rapidly moving back to a nested trigger** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "does not open the outer tooltip when the pointer goes back to the inner trigger before the delay ends".
 62. `tt-62` **should not reopen the outer tooltip when hovering the nested tooltip popup** (browser; covered)
@@ -236,8 +237,10 @@ A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets
     brain (`brn-tooltip-nested.spec.ts`): "opens only the inner tooltip when keyboard focus lands on the inner trigger, and closes it when focus moves on".
 71. `tt-71` **should allow the parent tooltip to open when a nested trigger is disabled** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "opens the outer tooltip when the pointer is on a disabled inner trigger".
-72. `tt-72` **should not open the outer tooltip when hovering over a nested trigger inside a shadow root** (browser; missing feature)
-73. `tt-73` **falls back to the event target when the composed path is empty** (browser; missing feature)
+72. `tt-72` **should not open the outer tooltip when hovering over a nested trigger inside a shadow root** (browser; covered)
+    brain (`brn-tooltip-nested-detached.spec.ts`): "keeps the outer tooltip closed when the pointer is on a target in the shadow root of the inner trigger". Both triggers render inside a shadow root, as in Base UI; the browser retargets the event to the inner trigger, the shadow host.
+73. `tt-73` **falls back to the event target when the composed path is empty** (browser; covered)
+    brain (`brn-tooltip-nested-detached.spec.ts`): "keeps the outer tooltip closed for a pointerover whose composed path is empty". We read `event.target`, never `composedPath()`.
 74. `tt-74` **should open the outer tooltip when hovering over the non-nested area** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "opens only the outer tooltip when the pointer is on the outer area".
 75. `tt-75` **should not reopen the outer tooltip via the local reopen path for touch pointers** (browser; covered)
@@ -246,7 +249,8 @@ A tooltip whose trigger sits inside the trigger of another tooltip. Base UI lets
     brain (`brn-tooltip-nested.spec.ts`): "ignores a touch pointer on the inner trigger and the outer area, and follows the mouse afterwards".
 77. `tt-77` **should not open the outer tooltip when moving from the outer popup to a nested trigger** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "closes the outer tooltip for good when the pointer goes from its tooltip to the inner trigger".
-78. `tt-78` **should suppress the safePolygon-driven open while a nested trigger is hovered** (browser; missing feature)
+78. `tt-78` **should suppress the safePolygon-driven open while a nested trigger is hovered** (browser; covered)
+    brain (`brn-tooltip-nested-detached.spec.ts`): "does not let pointer moves over the inner trigger open the outer tooltip". Ours has no safe polygon on the trigger; a `pointermove` while a nested trigger covers it starts nothing.
 79. `tt-79` **should support nested triggers with a Provider delay={0}** (browser; covered)
     brain (`brn-tooltip-nested.spec.ts`): "opens only the tooltip of the innermost trigger".
 
@@ -268,7 +272,7 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 ### cursor tracking
 
 5. `tt-84` **closes a cursor-tracking tooltip when an inactive trigger is pressed** (browser; missing feature)
-   No `trackCursorAxis`: the tooltip is always placed against the trigger or the anchor. Reading: a press on a trigger only sends `hover-leave`, which does not close a tooltip opened by `handle.open()`.
+   No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor). Reading: a press on a trigger only sends `hover-leave`, which does not close a tooltip opened by `handle.open()`.
 
 ### multiple triggers within Root
 
@@ -287,8 +291,8 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
     brain (`brn-tooltip-close.spec.ts`): "closes when the active trigger is removed and marks no other trigger".
 11. `tt-90` **should close when hovering a disabled trigger while another trigger is open** (browser; covered)
     brain (`brn-tooltip-triggers.spec.ts`): "closes when the pointer moves to a disabled trigger".
-12. `tt-91` **should switch to a rendered disabled button trigger when trigger hover is enabled** (browser; gap)
-    Missing: trigger 2 is a `<button disabled>` whose tooltip trigger is not disabled; hovering it shows its payload. Not checked whether the browser sends our `pointerenter` to a disabled button.
+12. `tt-91` **should switch to a rendered disabled button trigger when trigger hover is enabled** (browser; covered)
+    brain (`brn-tooltip-triggers.spec.ts`): "moves to the disabled button the real pointer moves onto and shows its payload". The button is disabled with `[attr.disabled]`; a plain `disabled` attribute would also set the trigger's own `disabled` input.
 
 ## TooltipProvider.test.tsx
 
@@ -490,9 +494,9 @@ Called from TooltipPositioner.test.tsx with a Viewport, `top` as the default sid
 6. `tt-174` **places the popup on the default side when it fits** (browser; covered)
    brain: "opens above the trigger after the delay and describes it". e2e: "opens on the ${side} with its arrow pointing at the trigger".
 7. `tt-175` **uses the popup default when the prop is not set** (browser; gap)
-   Missing: a tooltip that fits neither above nor below. Base UI moves it to the side. The hover card inventory says ours only flips to the opposite side; I did not check that again.
+   Missing: a tooltip that fits neither above nor below; Base UI moves it to the side (`fallbackAxisSide: end`). The engine has no fallback to the perpendicular axis: `BrnSideCollision` is `flip | none`. Needs an engine change: a fallback-axis option in the placement code (`positioning/`).
 8. `tt-176` **uses the prop over the default** (browser; missing feature)
-   No collision input on the tooltip; `sideCollision` and `alignCollision` come from `provideBrnPopoverConfig` only.
+   The tooltip passes `sideCollision` and `alignCollision` to the popover now, but neither can move the popup to the perpendicular axis. Needs the same engine change as `tt-175`.
 9. `tt-177` **uses top/left positioning with Viewport** (browser; missing feature)
    No Viewport part.
 10. `tt-178` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
@@ -591,26 +595,39 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
 
 ### useTextContent
 
-33. `ngtt-33` **should show tooltip with trigger element text content when useTextContent is enabled** (browser; missing feature)
-34. `ngtt-34` **should not show tooltip when useTextContent is enabled but trigger has no text content** (browser; missing feature)
-35. `ngtt-35` **should prioritize tooltip template over useTextContent when both are provided** (browser; missing feature)
-36. `ngtt-36` **should use global config for useTextContent when not specified on element** (browser; missing feature)
-37. `ngtt-37` **should override global config when useTextContent is explicitly set to false** (browser; missing feature)
-38. `ngtt-38` **should trim whitespace from text content** (browser; missing feature)
-    All six: No `useTextContent`: the tooltip text is always the template.
+33. `ngtt-33` **should show tooltip with trigger element text content when useTextContent is enabled** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "shows the text of the trigger where the content asks for it". The trimmed text of the active trigger is `BrnTooltip.text()`; the content falls back to it after the payload.
+34. `ngtt-34` **should not show tooltip when useTextContent is enabled but trigger has no text content** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "stays closed when the trigger has no text".
+35. `ngtt-35` **should prioritize tooltip template over useTextContent when both are provided** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "shows the payload of the trigger over its text". The payload is our per-trigger content, as the template is there; a trigger with a payload does not read its text.
+36. `ngtt-36` **should use global config for useTextContent when not specified on element** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "takes useTextContent from the configuration when the trigger does not set it".
+37. `ngtt-37` **should override global config when useTextContent is explicitly set to false** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "ignores the text when the trigger turns off what the configuration turns on".
+38. `ngtt-38` **should trim whitespace from text content** (browser; covered)
+    brain (`brn-tooltip-text-content.spec.ts`): "trims the whitespace around the text".
 
 ### showOnOverflow
 
-39. `ngtt-39` **should not show tooltip when showOnOverflow is true and element is not overflowing** (browser; missing feature)
-40. `ngtt-40` **should show tooltip when showOnOverflow is true and element is overflowing** (browser; missing feature)
-41. `ngtt-41` **should not show tooltip when showOnOverflow is true, not overflowing, and triggered via focus** (browser; missing feature)
-42. `ngtt-42` **should show tooltip when showOnOverflow is true, overflowing, and triggered via focus** (browser; missing feature)
-43. `ngtt-43` **should not show the tooltip via show() when showOnOverflow is true and the element is not overflowing** (browser; missing feature)
-44. `ngtt-44` **should show the tooltip via show() when showOnOverflow is true and the element is overflowing** (browser; missing feature)
-45. `ngtt-45` **should re-evaluate overflow on every show attempt instead of relying on a stale measurement** (browser; missing feature)
-46. `ngtt-46` **should report the measurement taken at the last show attempt** (browser; missing feature)
-47. `ngtt-47` **should stay false while showOnOverflow is disabled, even when overflowing** (browser; missing feature)
-    All nine: No `showOnOverflow`.
+39. `ngtt-39` **should not show tooltip when showOnOverflow is true and element is not overflowing** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "stays closed on hover while the text fits".
+40. `ngtt-40` **should show tooltip when showOnOverflow is true and element is overflowing** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "opens on hover while the text overflows".
+41. `ngtt-41` **should not show tooltip when showOnOverflow is true, not overflowing, and triggered via focus** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "stays closed on keyboard focus while the text fits".
+42. `ngtt-42` **should show tooltip when showOnOverflow is true, overflowing, and triggered via focus** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "opens on keyboard focus while the text overflows".
+43. `ngtt-43` **should not show the tooltip via show() when showOnOverflow is true and the element is not overflowing** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "stays closed when code calls show() on the trigger while the text fits".
+44. `ngtt-44` **should show the tooltip via show() when showOnOverflow is true and the element is overflowing** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "opens when code calls show() on the trigger while the text overflows".
+45. `ngtt-45` **should re-evaluate overflow on every show attempt instead of relying on a stale measurement** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "measures again at every attempt, though the box keeps its size".
+46. `ngtt-46` **should report the measurement taken at the last show attempt** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "reports the measurement of the last attempt in hasOverflow".
+47. `ngtt-47` **should stay false while showOnOverflow is disabled, even when overflowing** (browser; covered)
+    brain (`brn-tooltip-overflow.spec.ts`): "never measures, and reports no overflow, while showOnOverflow is off".
 
 ### cooldown
 
@@ -620,18 +637,18 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
 ### container
 
 49. `ngtt-49` **should attach the tooltip to a custom container when provided** (browser; missing feature)
-    No container option; the tooltip is always appended to `<body>`.
+    No container option; the tooltip is always appended to `<body>`. Needs an engine change: a container input on `BrnPopoverPortal` (`brn-popover-portal.ts` appends the view to `document.body` in `mount`).
 50. `ngtt-50` **should render tooltip into updated container when [ngpTooltipTriggerContainer] changes between opens** (browser; missing feature)
-    No container option.
+    As `ngtt-49`, read at each mount.
 
 ### offset / flip / shift config
 
 51. `ngtt-51` **should accept the offset input** (browser; covered)
     brain (`brn-tooltip-features.spec.ts`): "keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from".
-52. `ngtt-52` **should accept the flip input** (browser; missing feature)
-    No collision input on the tooltip; `sideCollision` comes from `provideBrnPopoverConfig` only.
-53. `ngtt-53` **should accept the shift input** (browser; missing feature)
-    As the line above, for `alignCollision`.
+52. `ngtt-52` **should accept the flip input** (browser; covered)
+    brain (`brn-tooltip-positioning.spec.ts`): "flips to the other side near an edge by default and stays put with sideCollision none". The tooltip passes `sideCollision` to the popover.
+53. `ngtt-53` **should accept the shift input** (browser; covered)
+    brain (`brn-tooltip-positioning.spec.ts`): "shifts back into the viewport with alignCollision shift and overflows with none". The tooltip passes `alignCollision` to the popover.
 
 ### nested tooltips
 
@@ -663,16 +680,21 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
 
 ### position
 
-64. `ngtt-64` **should accept position input for programmatic positioning** (browser; missing feature)
-65. `ngtt-65` **should allow null position to use trigger element positioning** (browser; missing feature)
+64. `ngtt-64` **should accept position input for programmatic positioning** (browser; covered)
+    brain (`brn-tooltip-positioning.spec.ts`): "opens from code at the coordinates of a point anchor". Our `position` is the `anchor` input with `brnPointAnchor(x, y)`.
+65. `ngtt-65` **should allow null position to use trigger element positioning** (browser; covered)
+    brain (`brn-tooltip-positioning.spec.ts`): "places itself against the trigger when the anchor is null".
 66. `ngtt-66` **should work with trackPosition for smooth updates** (browser; missing feature)
-67. `ngtt-67` **should position tooltip at specified coordinates** (browser; missing feature)
+    No `trackPosition`: the engine follows the anchor with `autoUpdate` on scroll, resize and layout shift, not on every animation frame. Needs an engine change: an `animationFrame` option in `brn-popover-positioning.ts`.
+67. `ngtt-67` **should position tooltip at specified coordinates** (browser; covered)
+    brain (`brn-tooltip-positioning.spec.ts`): "opens from code at the coordinates of a point anchor".
 
 ### trackPosition
 
 68. `ngtt-68` **should accept trackPosition attribute** (browser; missing feature)
+    As `ngtt-66`: no `trackPosition`.
 69. `ngtt-69` **should use global config for trackPosition when not specified on element** (browser; missing feature)
-    All six in `position` and `trackPosition`: No `position` input for fixed coordinates, and no `trackPosition`.
+    As `ngtt-66`: no `trackPosition`, here from the tooltip configuration.
 
 ### scrollBehavior
 
@@ -741,10 +763,10 @@ One button is a tooltip trigger and also opens a dialog, a popover or a menu. Wh
 
 ## tooltip-overflow-scale.test.ts
 
-1. `ngtt-93` **should not force a layout read per trigger while rendering** (browser; missing feature)
-   No `showOnOverflow`.
-2. `ngtt-94` **should not construct a ResizeObserver or MutationObserver while rendering** (browser; missing feature)
-   No `showOnOverflow`.
+1. `ngtt-93` **should not force a layout read per trigger while rendering** (browser; covered)
+   brain (`brn-tooltip-overflow.spec.ts`): "reads no layout while it renders two hundred triggers".
+2. `ngtt-94` **should not construct a ResizeObserver or MutationObserver while rendering** (browser; covered)
+   brain (`brn-tooltip-overflow.spec.ts`): "creates no ResizeObserver or MutationObserver while it renders two hundred triggers".
 
 ## tooltip-wrapper.test.ts
 

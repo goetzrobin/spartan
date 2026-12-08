@@ -25,6 +25,7 @@ export interface BrnTooltipConfig {
 	readonly closeDelay: number;
 	readonly timeout: number;
 	readonly disableHoverablePopup: boolean;
+	readonly useTextContent: boolean;
 }
 
 export const BRN_TOOLTIP_DEFAULTS: BrnTooltipConfig = {
@@ -32,6 +33,7 @@ export const BRN_TOOLTIP_DEFAULTS: BrnTooltipConfig = {
 	closeDelay: 0,
 	timeout: 0,
 	disableHoverablePopup: false,
+	useTextContent: false,
 };
 
 const BRN_TOOLTIP_GROUP_TIMEOUT = 400;

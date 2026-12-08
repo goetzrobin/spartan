@@ -9,7 +9,17 @@ import { classes } from '@spartan-ng/helm/utils';
 	hostDirectives: [
 		{
 			directive: BrnTooltipTrigger,
-			inputs: ['id', 'disabled', 'delay', 'closeDelay', 'closeOnClick', 'handle', 'payload'],
+			inputs: [
+				'id',
+				'disabled',
+				'delay',
+				'closeDelay',
+				'closeOnClick',
+				'showOnOverflow',
+				'useTextContent',
+				'handle',
+				'payload',
+			],
 		},
 	],
 	host: { 'data-slot': 'tooltip-trigger' },

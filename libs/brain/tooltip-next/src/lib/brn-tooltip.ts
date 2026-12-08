@@ -2,13 +2,11 @@ import {
 	DestroyRef,
 	Directive,
 	type OnChanges,
-	type OnDestroy,
 	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
 	input,
-	output,
 } from '@angular/core';
 import {
 	type BrnDismissReason,
@@ -18,7 +16,8 @@ import {
 	type BrnTriggerId,
 	injectBrnPopover,
 } from '@spartan-ng/brain/popover-next';
-import { type BrnTooltipChangeDetails, brnTooltipFollowsHover, brnTooltipInstant } from './brn-tooltip-model';
+import { brnTooltipFollowsHover, brnTooltipInstant } from './brn-tooltip-model';
+import { type BrnTooltipTriggerRef, brnTooltipTriggerAt } from './brn-tooltip-trigger-registry';
 import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipConfig } from './brn-tooltip.token';
 
 const TOOLTIPS = new WeakMap<object, BrnTooltip>();
@@ -43,47 +42,27 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 				'sideOffset',
 				'alignOffset',
 				'collisionPadding',
+				'sideCollision',
+				'alignCollision',
 				'keepMounted',
 				'scrollBehavior',
 				'handle',
 				'anchor',
 			],
+			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
 })
-export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
+export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disableHoverablePopup = input<boolean | undefined, unknown>(undefined, {
 		transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
 	});
 
-	public readonly openChange = output<boolean>();
-	public readonly openChangeDetails = output<BrnTooltipChangeDetails>();
-	public readonly openChangeComplete = output<boolean>();
-
 	private readonly _popover = inject(BrnPopover);
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _group = inject(BrnTooltipGroup, { optional: true });
 	private readonly _config = injectBrnTooltipConfig();
-	private _focusKeeper: BrnTriggerId | null = null;
-	private readonly _subscriptions = [
-		this._popover.openChangeDetails.subscribe((details) => {
-			this.openChangeDetails.emit({
-				open: details.open,
-				reason: details.reason,
-				trigger: details.trigger ?? this.activeTrigger(),
-				cancel: () => {
-					details.cancel();
-				},
-			});
-		}),
-		this._popover.openChange.subscribe((open) => {
-			this.openChange.emit(open);
-		}),
-		this._popover.openChangeComplete.subscribe((open) => {
-			this.openChangeComplete.emit(open);
-		}),
-	];
 
 	public readonly api = injectBrnPopover({ side: () => 'top' }, { name: 'BrnTooltip' });
 	public readonly isOpen = this._popover.isOpen;
@@ -97,10 +76,20 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 		const [first] = this._popover.owner().triggers().keys();
 		return first ?? null;
 	});
+	private readonly _activeRef = computed(() => {
+		const active = this.activeTrigger();
+		return active === null ? null : this._triggerRef(active);
+	});
+	public readonly keptByFocus = computed(() => this._activeRef()?.keepsFocus() === true);
+	public readonly openedByHover = computed(() => {
+		const state = this._popover.api.state();
+		return state.kind === 'open' && brnTooltipFollowsHover(state) && !this.keptByFocus();
+	});
 	public readonly payload = computed(() => {
 		const active = this.activeTrigger();
 		return (active === null ? undefined : this._popover.owner().triggers().get(active)?.payload()) ?? null;
 	});
+	public readonly text = computed(() => this._activeRef()?.text() ?? null);
 
 	constructor() {
 		TOOLTIPS.set(this._popover, this);
@@ -124,34 +113,11 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 			this.closeNow('disabled');
 			return;
 		}
-		for (const trigger of this._popover.owner().triggers().values()) {
-			(trigger as { enabled?: () => void }).enabled?.();
-		}
-	}
-
-	ngOnDestroy(): void {
-		for (const subscription of this._subscriptions) subscription.unsubscribe();
+		for (const trigger of this._triggerRefs()) trigger.enabled();
 	}
 
 	public closeForSibling(reason: 'sibling-opened'): void {
 		this.closeNow(reason);
-	}
-
-	public keptByFocus(): boolean {
-		return this._focusKeeper !== null && this._focusKeeper === this.activeTrigger();
-	}
-
-	public keepByFocus(trigger: BrnTriggerId): void {
-		this._focusKeeper = trigger;
-	}
-
-	public releaseFocus(trigger: BrnTriggerId): void {
-		if (this._focusKeeper === trigger) this._focusKeeper = null;
-	}
-
-	public openedByHover(): boolean {
-		const state = this._popover.api.state();
-		return state.kind === 'open' && brnTooltipFollowsHover(state) && !this.keptByFocus();
 	}
 
 	public enter(trigger: BrnTriggerId, delay: number, via: BrnHoverVia): void {
@@ -180,6 +146,14 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 		}
 	}
 
+	private _triggerRef(trigger: BrnTriggerId): BrnTooltipTriggerRef | null {
+		return brnTooltipTriggerAt(this._popover.owner().triggers().get(trigger)?.element);
+	}
+
+	private _triggerRefs(): BrnTooltipTriggerRef[] {
+		return [...this._popover.owner().triggers().values()].flatMap((entry) => brnTooltipTriggerAt(entry.element) ?? []);
+	}
+
 	private _warm(): boolean {
 		return this._group?.warm() === true;
 	}
@@ -191,7 +165,7 @@ export class BrnTooltip implements OnChanges, OnDestroy, BrnTooltipGroupMember {
 				return;
 			}
 			case 'announce-closed': {
-				this._focusKeeper = null;
+				for (const trigger of this._triggerRefs()) trigger.tooltipClosed();
 				this._group?.send({ type: 'member-closed', member: this });
 				return;
 			}
