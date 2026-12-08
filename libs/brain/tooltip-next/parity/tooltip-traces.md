@@ -161,7 +161,7 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 ### cursor tracking
 
 42. `tt-42` **tracks the cursor on the first delayed hover when trackCursorAxis is x** (browser; covered)
-    brain (`brn-tooltip-cursor.spec.ts`): "follows the cursor on the first delayed hover along x". No engine change: the tooltip sets the popover's anchor part (`parts.anchor`, as the context menu does) to a virtual anchor at the cursor, from the trigger's `pointerenter` and `pointermove`.
+    brain (`brn-tooltip-cursor.spec.ts`): "follows the cursor on the first delayed hover along x". The tooltip provides `BRN_POPOVER_ANCHOR_SOURCE` (popover-next `brn-popover-anchor-source.ts`), and the popover positions against its `positioningAnchor()`: a virtual anchor at the cursor, taken from the trigger's `pointerenter` and `pointermove`, while the cursor model tracks, otherwise the `anchor` input. One source per popover; while tracking, the cursor anchor overrides the `anchor` input.
 43. `tt-43` **stops tracking the cursor after trackCursorAxis is disabled while closed** (browser; covered)
     brain (`brn-tooltip-cursor.spec.ts`): "stops following the cursor once trackCursorAxis is turned off while closed".
 44. `tt-44` **updates the tracked cursor position after closing and reopening** (browser; covered)

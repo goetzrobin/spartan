@@ -534,6 +534,7 @@ Source: ng-primitives `packages/ng-primitives/popover`, clone of 2026-11-11, 3,5
 
 36. `ngp-36` **the positioning CSS variables update when it repositions** (browser)
 37. `ngp-37` **positions against a given anchor element** (browser)
+    An anchor source on the popover's own element (`BRN_POPOVER_ANCHOR_SOURCE`, `brn-popover-anchor-source.ts`) comes before the `anchor` input: one source per popover, looked up with `self: true`; the tooltip is one, and while it tracks the cursor its cursor anchor overrides the `anchor` input. brain (`brn-popover-anchor-source.spec.ts`): "positions against the anchor source before the anchor input", "falls back to the anchor input, then the trigger, while the source gives no anchor".
 38. `ngp-38` **falls back to the trigger when the anchor is null** (browser)
 39. `ngp-39` **an open popover moves to a newly bound anchor, and presses on it count as inside** (tree + browser)
 40. `ngp-40` **the container can change between opens** (browser)
