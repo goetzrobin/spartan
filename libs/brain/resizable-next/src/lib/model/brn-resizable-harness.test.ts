@@ -2,20 +2,23 @@ import { brnPx } from '@spartan-ng/brain/core';
 import { brnCurrentLayout } from './brn-resizable-derived';
 import type { BrnPanelConstraints } from './brn-resizable-layout';
 import {
+	BRN_DEFAULT_GROUP_OPTIONS,
 	type BrnElementOffset,
+	type BrnGroupOptions,
 	brnInitialResizableState,
-	type BrnPanelEnvironment,
+	type BrnPanelMetrics,
 	type BrnResizableCommand,
 	type BrnResizableContext,
 	type BrnResizableEvent,
 	type BrnResizableState,
 } from './brn-resizable-model';
 import { nextBrnResizableState } from './brn-resizable-steps';
+import type { BrnPanelInputs } from './brn-resizable-units';
 
 export type TestPanel = string;
 export type TestHandle = string;
 export type TestEvent = BrnResizableEvent<TestPanel, TestHandle>;
-export type TestContext = BrnResizableContext<TestPanel, TestHandle>;
+export type TestContext = BrnResizableContext<TestHandle>;
 
 export interface Harness {
 	layout(): number[];
@@ -46,36 +49,34 @@ export function constraints(partials: Partial<BrnPanelConstraints>[]): BrnPanelC
 	}));
 }
 
-export function environmentOf(panel: BrnPanelConstraints): BrnPanelEnvironment {
+export const METRICS: BrnPanelMetrics = {
+	fontSize: brnPx(16),
+	rootFontSize: brnPx(16),
+	viewportWidth: brnPx(1000),
+	viewportHeight: brnPx(1000),
+};
+
+export function inputsOf(panel: BrnPanelConstraints): BrnPanelInputs {
 	return {
-		inputs: {
-			panelId: panel.panelId,
-			collapsible: panel.collapsible,
-			defaultSize: panel.defaultSize,
-			minSize: panel.minSize,
-			maxSize: panel.maxSize,
-			collapsedSize: panel.collapsedSize,
-		},
-		fontSize: brnPx(16),
-		rootFontSize: brnPx(16),
-		viewportWidth: brnPx(1000),
-		viewportHeight: brnPx(1000),
+		panelId: panel.panelId,
+		collapsible: panel.collapsible,
+		defaultSize: panel.defaultSize,
+		minSize: panel.minSize,
+		maxSize: panel.maxSize,
+		collapsedSize: panel.collapsedSize,
 	};
 }
 
-export function testContext(panels: readonly BrnPanelConstraints[], options: HarnessOptions = {}): TestContext {
+export function testContext(options: HarnessOptions = {}): TestContext {
+	return { handles: options.handles ?? [], inert: options.inert ?? [] };
+}
+
+export function optionsOf(options: HarnessOptions = {}): BrnGroupOptions {
 	return {
-		environments: new Map(panels.map((panel) => [panel.panelId, environmentOf(panel)])),
-		handles: options.handles ?? [],
-		inert: options.inert ?? [],
-		input: [],
-		defaultLayout: null,
-		autoSaveId: null,
-		saved: null,
+		...BRN_DEFAULT_GROUP_OPTIONS,
 		orientation: options.orientation ?? 'horizontal',
-		direction: options.direction ?? 'ltr',
 		disabled: options.disabled ?? false,
-		keyboardStep: options.keyboardStep ?? 5,
+		keyboardStep: options.keyboardStep ?? BRN_DEFAULT_GROUP_OPTIONS.keyboardStep,
 	};
 }
 
@@ -89,7 +90,7 @@ export function offsetsOf(ids: readonly string[]): BrnElementOffset<string>[] {
 export function harness(panels: Partial<BrnPanelConstraints>[], options: HarnessOptions = {}): Harness {
 	const panelConstraints = constraints(panels);
 	const ids = panelConstraints.map((panel) => panel.panelId);
-	const context = testContext(panelConstraints, options);
+	const context = testContext(options);
 	const changes: number[][] = [];
 	const box = { state: brnInitialResizableState<TestPanel, TestHandle>(brnPx(0)) };
 	const send = (event: TestEvent): readonly BrnResizableCommand<TestHandle>[] => {
@@ -98,8 +99,17 @@ export function harness(panels: Partial<BrnPanelConstraints>[], options: Harness
 		for (const command of step.commands) if (command.type === 'report-layout') changes.push([...command.values]);
 		return step.commands;
 	};
-	ids.forEach((panel, index) => send({ type: 'panel-added', panel, offsets: offsetsOf(ids.slice(0, index + 1)) }));
-	send({ type: 'measured', groupSize: brnPx(options.groupSize ?? 1000) });
+	send({ type: 'options-changed', options: optionsOf(options) });
+	panelConstraints.forEach((panel, index) =>
+		send({
+			type: 'panel-added',
+			panel: panel.panelId,
+			inputs: inputsOf(panel),
+			metrics: METRICS,
+			offsets: offsetsOf(ids.slice(0, index + 1)),
+		}),
+	);
+	send({ type: 'measured', groupSize: brnPx(options.groupSize ?? 1000), metrics: [] });
 	changes.length = 0;
 	return {
 		changes,

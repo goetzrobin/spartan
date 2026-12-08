@@ -5,9 +5,10 @@ import {
 	type BrnLayoutState,
 	type BrnOrientation,
 	type BrnOrientedPivots,
-	type BrnPanelEnvironment,
+	type BrnPanelEntry,
+	type BrnPanelMetrics,
 	type BrnPanelSizeReport,
-	type BrnResizableContext,
+	type BrnResizableInteraction,
 	type BrnResizableLive,
 	type BrnResizableState,
 	type BrnSeparation,
@@ -45,13 +46,8 @@ export function brnPanelConstraintsOf(panel: BrnPanelInputs, context: BrnSizeCon
 	};
 }
 
-export function brnPercentOf(
-	size: BrnPanelSize,
-	environment: BrnPanelEnvironment | undefined,
-	groupSize: BrnPx,
-): number {
-	if (environment === undefined) return brnProvisionalSize(null, '', size);
-	return brnSizeToPercent(size, brnSizeContextOf(environment, groupSize));
+export function brnEntryPercent<Panel>(entry: BrnPanelEntry<Panel>, size: BrnPanelSize, groupSize: BrnPx): number {
+	return brnSizeToPercent(size, brnSizeContextOf(entry.metrics, groupSize));
 }
 
 export function brnPanelsOf<Panel, Handle>(state: BrnResizableState<Panel, Handle>): readonly Panel[] {
@@ -60,7 +56,7 @@ export function brnPanelsOf<Panel, Handle>(state: BrnResizableState<Panel, Handl
 			return [];
 		}
 		case 'live': {
-			return state.panels;
+			return state.panels.map((entry) => entry.panel);
 		}
 	}
 }
@@ -78,39 +74,32 @@ export function brnGroupSizeOf<Panel, Handle>(state: BrnResizableState<Panel, Ha
 
 export function brnKnownPanelsOf<Panel, Handle>(
 	state: BrnResizableState<Panel, Handle>,
-	context: BrnResizableContext<Panel, Handle>,
 ): readonly BrnKnownPanel<Panel>[] {
 	switch (state.kind) {
 		case 'destroyed': {
 			return [];
 		}
 		case 'live': {
-			return brnKnownPanels(state, context);
+			return brnKnownPanels(state);
 		}
 	}
 }
 
-export function brnSizeContextOf(environment: BrnPanelEnvironment, groupSize: BrnPx): BrnSizeContext {
+export function brnSizeContextOf(metrics: BrnPanelMetrics, groupSize: BrnPx): BrnSizeContext {
 	return {
 		groupSize,
-		fontSize: environment.fontSize,
-		rootFontSize: environment.rootFontSize,
-		viewportWidth: environment.viewportWidth,
-		viewportHeight: environment.viewportHeight,
+		fontSize: metrics.fontSize,
+		rootFontSize: metrics.rootFontSize,
+		viewportWidth: metrics.viewportWidth,
+		viewportHeight: metrics.viewportHeight,
 	};
 }
 
-export function brnKnownPanels<Panel, Handle>(
-	live: BrnResizableLive<Panel, Handle>,
-	context: BrnResizableContext<Panel, Handle>,
-): readonly BrnKnownPanel<Panel>[] {
-	return live.panels.flatMap((panel) => {
-		const environment = context.environments.get(panel);
-		if (environment === undefined) return [];
-		return [
-			{ panel, constraints: brnPanelConstraintsOf(environment.inputs, brnSizeContextOf(environment, live.groupSize)) },
-		];
-	});
+export function brnKnownPanels<Panel, Handle>(live: BrnResizableLive<Panel, Handle>): readonly BrnKnownPanel<Panel>[] {
+	return live.panels.map((entry) => ({
+		panel: entry.panel,
+		constraints: brnPanelConstraintsOf(entry.inputs, brnSizeContextOf(entry.metrics, live.groupSize)),
+	}));
 }
 
 export function brnConstraintsOf<Panel>(known: readonly BrnKnownPanel<Panel>[]): readonly BrnPanelConstraints[] {
@@ -141,7 +130,7 @@ export function brnCurrentLayout<Panel, Handle>(state: BrnResizableState<Panel, 
 	}
 }
 
-export function brnResolvedLayout(layout: BrnLayoutState): BrnLayout {
+export function brnResolvedLayout<Panel, Handle>(layout: BrnLayoutState<Panel, Handle>): BrnLayout {
 	switch (layout.kind) {
 		case 'unmeasured': {
 			return {};
@@ -152,7 +141,23 @@ export function brnResolvedLayout(layout: BrnLayoutState): BrnLayout {
 	}
 }
 
-export function brnLayoutStatesEqual(first: BrnLayoutState, second: BrnLayoutState): boolean {
+export function brnInteractionOf<Panel, Handle>(
+	layout: BrnLayoutState<Panel, Handle>,
+): BrnResizableInteraction<Panel, Handle> {
+	switch (layout.kind) {
+		case 'unmeasured': {
+			return { kind: 'idle' };
+		}
+		case 'resolved': {
+			return layout.interaction;
+		}
+	}
+}
+
+export function brnLayoutStatesEqual<Panel, Handle>(
+	first: BrnLayoutState<Panel, Handle>,
+	second: BrnLayoutState<Panel, Handle>,
+): boolean {
 	const a = brnResolvedLayout(first);
 	const b = brnResolvedLayout(second);
 	const ids = Object.keys(a);
@@ -177,25 +182,31 @@ export function brnProvisionalSize(
 	});
 }
 
+export interface BrnPanelIdentity {
+	readonly panelId: string;
+	readonly defaultSize: BrnPanelSize | null;
+}
+
 export function brnPanelSizeOf<Panel, Handle>(
 	state: BrnResizableState<Panel, Handle>,
-	context: BrnResizableContext<Panel, Handle>,
-	panel: Panel,
+	panel: BrnPanelIdentity,
 ): number {
-	const inputs = context.environments.get(panel)?.inputs;
-	if (inputs === undefined) return BRN_LAYOUT_TOTAL;
-	const provisional = brnProvisionalSize(context.defaultLayout, inputs.panelId, inputs.defaultSize);
 	switch (state.kind) {
 		case 'destroyed': {
-			return provisional;
+			return brnProvisionalSize(null, panel.panelId, panel.defaultSize);
 		}
 		case 'live': {
-			return brnLayoutStateSize(state.layout, inputs.panelId, provisional);
+			const provisional = brnProvisionalSize(state.options.defaultLayout, panel.panelId, panel.defaultSize);
+			return brnLayoutStateSize(state.layout, panel.panelId, provisional);
 		}
 	}
 }
 
-function brnLayoutStateSize(layout: BrnLayoutState, panelId: string, provisional: number): number {
+function brnLayoutStateSize<Panel, Handle>(
+	layout: BrnLayoutState<Panel, Handle>,
+	panelId: string,
+	provisional: number,
+): number {
 	switch (layout.kind) {
 		case 'unmeasured': {
 			return provisional;
@@ -220,7 +231,7 @@ export function brnDragging<Panel, Handle>(state: BrnResizableState<Panel, Handl
 			return false;
 		}
 		case 'live': {
-			return state.interaction.kind === 'dragging';
+			return brnInteractionOf(state.layout).kind === 'dragging';
 		}
 	}
 }
@@ -229,7 +240,7 @@ export function brnActiveRegion<Panel, Handle>(
 	state: BrnResizableState<Panel, Handle>,
 ): { readonly region: BrnSeparation<Panel, Handle>; readonly state: BrnSeparatorState } | null {
 	if (state.kind === 'destroyed') return null;
-	const interaction = state.interaction;
+	const interaction = brnInteractionOf(state.layout);
 	switch (interaction.kind) {
 		case 'idle': {
 			return null;
@@ -256,7 +267,7 @@ export function brnCursorLimitOf<Panel, Handle>(
 	orientation: BrnOrientation,
 ): BrnCursorLimit {
 	if (state.kind === 'destroyed') return BRN_NO_CURSOR_LIMIT;
-	const interaction = state.interaction;
+	const interaction = brnInteractionOf(state.layout);
 	switch (interaction.kind) {
 		case 'idle':
 		case 'hovering': {

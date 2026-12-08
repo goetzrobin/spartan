@@ -11,6 +11,7 @@ export interface BrnResizableRunTarget {
 	readonly layoutChange: OutputEmitterRef<readonly number[]>;
 	readonly layoutChanged: OutputEmitterRef<readonly number[]>;
 	storage(): BrnLayoutStorage;
+	loaded(key: string, text: string | null): void;
 	panels(): readonly { panelId(): string; readonly resized: OutputEmitterRef<BrnPanelResize> }[];
 }
 
@@ -45,6 +46,10 @@ export function brnRunResizableCommand(
 		}
 		case 'complete-layout': {
 			target.layoutChanged.emit(command.values);
+			return;
+		}
+		case 'read-layout': {
+			target.loaded(command.key, target.storage().getItem(command.key));
 			return;
 		}
 		case 'save-layout': {

@@ -12,11 +12,11 @@ import { brnDuplicateId } from './model/brn-resizable-layout';
 import type {
 	BrnElementOffset,
 	BrnOrientation,
-	BrnPanelEnvironment,
+	BrnPanelMeasure,
+	BrnPanelMetrics,
 	BrnReadingDirection,
 	BrnSeparation,
 } from './model/brn-resizable-model';
-import type { BrnPanelInputs } from './model/brn-resizable-units';
 
 export type BrnLayoutStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -142,16 +142,11 @@ export function brnLayoutStorageOf(storage: BrnLayoutStorage | null, document: D
 	return storage ?? document.defaultView?.localStorage ?? { getItem: () => null, setItem: () => undefined };
 }
 
-export function brnPanelEnvironmentOf(
-	document: Document,
-	element: HTMLElement,
-	inputs: BrnPanelInputs,
-): BrnPanelEnvironment {
+export function brnPanelMetricsOf(document: Document, element: HTMLElement): BrnPanelMetrics {
 	const view = document.defaultView;
 	const style = view?.getComputedStyle(element);
 	const root = view?.getComputedStyle(document.documentElement);
 	return {
-		inputs,
 		fontSize: cssPixels(style?.fontSize),
 		rootFontSize: cssPixels(root?.fontSize),
 		viewportWidth: brnPx(view?.innerWidth ?? 0),
@@ -163,11 +158,11 @@ export function brnReadingDirectionOf(document: Document, element: HTMLElement):
 	return document.defaultView?.getComputedStyle(element).direction === 'rtl' ? 'rtl' : 'ltr';
 }
 
-export function brnEnvironmentsOf<Panel extends Part & { inputs(): BrnPanelInputs }>(
+export function brnMeasuresOf<Panel extends Part>(
 	document: Document,
 	panels: readonly Panel[],
-): ReadonlyMap<Panel, BrnPanelEnvironment> {
-	return new Map(panels.map((panel) => [panel, brnPanelEnvironmentOf(document, panel.element, panel.inputs())]));
+): readonly BrnPanelMeasure<Panel>[] {
+	return panels.map((panel) => ({ panel, metrics: brnPanelMetricsOf(document, panel.element) }));
 }
 
 export function brnRegionAt<Panel extends Part, Handle extends Part>(

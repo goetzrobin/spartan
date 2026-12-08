@@ -27,7 +27,7 @@ describe('imperative group methods', () => {
 		expect(brnCurrentLayout(group.state())).toEqual({});
 		group.send({ type: 'program-layout', layout: { 0: 45, 1: 55 } });
 		expect(group.changes).toEqual([]);
-		group.send({ type: 'measured', groupSize: brnPx(1000) });
+		group.send({ type: 'measured', groupSize: brnPx(1000), metrics: [] });
 		expect(group.layout()).toEqual([35, 65]);
 	});
 

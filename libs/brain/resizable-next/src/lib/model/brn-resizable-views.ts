@@ -3,27 +3,21 @@ import {
 	brnGroupSizeOf,
 	brnKnownPanelsOf,
 	brnPanelCollapsed,
+	type BrnPanelIdentity,
 	brnPanelSizeOf,
 	brnPanelSizeReport,
-	brnPercentOf,
 	brnPivotsOf,
 } from './brn-resizable-derived';
 import { brnSeparatorAria, type BrnSeparatorAria } from './brn-resizable-layout';
-import type { BrnPanelSizeReport, BrnResizableContext, BrnResizableState, BrnSeparation } from './brn-resizable-model';
-import type { BrnPanelSize } from './brn-resizable-units';
-
-export interface BrnResizableView<Panel, Handle> {
-	readonly state: BrnResizableState<Panel, Handle>;
-	readonly context: BrnResizableContext<Panel, Handle>;
-}
+import type { BrnPanelSizeReport, BrnResizableState, BrnSeparation } from './brn-resizable-model';
 
 export function brnSeparatorAriaOf<Panel, Handle>(
-	view: BrnResizableView<Panel, Handle>,
+	state: BrnResizableState<Panel, Handle>,
 	separation: BrnSeparation<Panel, Handle> | null,
 ): BrnSeparatorAria | null {
-	const known = brnKnownPanelsOf(view.state, view.context);
+	const known = brnKnownPanelsOf(state);
 	const pivots = brnPivotsOf(known, separation);
-	const layout = brnCurrentLayout(view.state);
+	const layout = brnCurrentLayout(state);
 	if (pivots === null || Object.keys(layout).length === 0) return null;
 	return brnSeparatorAria(
 		layout,
@@ -33,21 +27,17 @@ export function brnSeparatorAriaOf<Panel, Handle>(
 }
 
 export function brnPanelReportOf<Panel, Handle>(
-	view: BrnResizableView<Panel, Handle>,
-	panel: Panel,
+	state: BrnResizableState<Panel, Handle>,
+	panel: BrnPanelIdentity,
 ): BrnPanelSizeReport {
-	return brnPanelSizeReport(brnPanelSizeOf(view.state, view.context, panel), brnGroupSizeOf(view.state));
+	return brnPanelSizeReport(brnPanelSizeOf(state, panel), brnGroupSizeOf(state));
 }
 
-export function brnPanelCollapsedOf<Panel, Handle>(view: BrnResizableView<Panel, Handle>, panel: Panel): boolean {
-	const entry = brnKnownPanelsOf(view.state, view.context).find((candidate) => candidate.panel === panel);
-	return entry !== undefined && brnPanelCollapsed(entry.constraints, brnPanelSizeOf(view.state, view.context, panel));
-}
-
-export function brnPanelPercentOf<Panel, Handle>(
-	view: BrnResizableView<Panel, Handle>,
+export function brnPanelCollapsedOf<Panel, Handle>(
+	state: BrnResizableState<Panel, Handle>,
 	panel: Panel,
-	size: BrnPanelSize,
-): number {
-	return brnPercentOf(size, view.context.environments.get(panel), brnGroupSizeOf(view.state));
+	identity: BrnPanelIdentity,
+): boolean {
+	const entry = brnKnownPanelsOf(state).find((candidate) => candidate.panel === panel);
+	return entry !== undefined && brnPanelCollapsed(entry.constraints, brnPanelSizeOf(state, identity));
 }

@@ -748,6 +748,7 @@ has it and a test proves it.
    An input of the group, `{ coarse, fine }` in pixels (default 20 and 10).
 9. `rrp-api-9` **imperative `getLayout()`: the layout as a map of panel id to percentage** (browser)
 10. `rrp-api-10` **imperative `setLayout(layout)`: validates, applies and returns the applied layout** (browser)
+    Returns `{ kind: 'applied', layout }`, or `{ kind: 'queued' }` when called while the group is running a step (for example from a `(layoutChange)` handler); the queued layout is applied right after that step.
 11. `rrp-api-11` **`useDefaultLayout({ id, storage, panelIds })`: saves and restores a layout per group id and panel id set** (browser)
 12. `rrp-api-12` **group host styles: flex, the flex direction of the orientation, no wrap, overflow hidden** (browser)
 
@@ -783,6 +784,7 @@ has it and a test proves it.
 2. `old-rsz-2` **shrinks the first panel when dragging right in RTL (delta mirrored)** (browser)
 3. `old-rsz-3` **detaches document listeners and restores the cursor when destroyed mid-drag** (browser)
 4. `old-rsz-4` **ends the drag and restores the cursor when a touch is cancelled (touchcancel)** (browser)
+   Upstream (react-resizable-panels 4.5.8, `lib/global/mountGroup.ts` and `lib/global/event-handlers/`) listens to no `pointercancel` or `lostpointercapture` and captures no pointer. A drag ends on `pointerup` (`onDocumentPointerUp.ts`) or on the next `pointermove` with `buttons === 0` (`onDocumentPointerMove.ts`); both keep the layout where it is and dispatch the change that calls `onLayoutChanged`. So a cancel or a lost capture here ends the drag where it is and completes it (`complete-layout`, and `save-layout` with an `autoSaveId`), like a release; another pointer's cancel is ignored (tested after a move in `brn-resizable-pointer.spec.ts`). `disabled` is only read when a drag starts (`findMatchingHitRegions.ts`), so setting it mid-drag does not end the drag.
 5. `old-rsz-5` **initializes a panel added after the group has rendered** (browser)
 6. `old-rsz-6` **keeps default sizes ahead of the initial layout values** (browser)
 7. `old-rsz-7` **uses an equal share for a panel inserted at the beginning without a default size** (browser)

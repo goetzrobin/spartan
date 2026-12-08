@@ -31,15 +31,6 @@ export interface BrnSeparatorAria {
 	readonly valueNow: number;
 }
 
-const NO_PANEL: BrnPanelConstraints = {
-	panelId: '',
-	collapsedSize: 0,
-	collapsible: false,
-	defaultSize: null,
-	minSize: 0,
-	maxSize: BRN_LAYOUT_TOTAL,
-};
-
 export function brnLayoutValues(layout: BrnLayout, constraints: readonly BrnPanelConstraints[]): number[] {
 	return constraints.map((panel) => layout[panel.panelId] ?? 0);
 }
@@ -69,8 +60,19 @@ function snapBelowMinimum(panel: BrnPanelConstraints, size: number): number {
 	return brnCompareLayoutNumbers(size, halfway) < 0 ? panel.collapsedSize : panel.minSize;
 }
 
-function constraintsAt(constraints: readonly BrnPanelConstraints[], index: number): BrnPanelConstraints {
-	return constraints[index] ?? NO_PANEL;
+function validateAt(constraints: readonly BrnPanelConstraints[], index: number, size: number): number {
+	const panel = constraints[index];
+	return panel === undefined ? size : brnValidatePanelSize(panel, size);
+}
+
+function collapsedAt(constraints: readonly BrnPanelConstraints[], index: number, size: number): boolean {
+	const panel = constraints[index];
+	return panel !== undefined && panel.collapsible && brnLayoutNumbersEqual(size, panel.collapsedSize);
+}
+
+function atMinimum(constraints: readonly BrnPanelConstraints[], index: number, size: number): boolean {
+	const panel = constraints[index];
+	return panel !== undefined && panel.collapsible && brnLayoutNumbersEqual(size, panel.minSize);
 }
 
 function keyboardDelta(
@@ -80,16 +82,15 @@ function keyboardDelta(
 	pivots: readonly [number, number],
 ): number {
 	const [first, second] = pivots;
-	const expanding = constraintsAt(constraints, delta < 0 ? second : first);
-	const expandingSize = initial[delta < 0 ? second : first] ?? 0;
-	const expanded =
-		expanding.collapsible && brnLayoutNumbersEqual(expandingSize, expanding.collapsedSize)
-			? atLeast(delta, expanding.minSize - expandingSize)
-			: delta;
-	const collapsing = constraintsAt(constraints, expanded < 0 ? first : second);
-	const collapsingSize = initial[expanded < 0 ? first : second] ?? 0;
-	return collapsing.collapsible && brnLayoutNumbersEqual(collapsingSize, collapsing.minSize)
-		? atLeast(expanded, collapsingSize - collapsing.collapsedSize)
+	const expanding = delta < 0 ? second : first;
+	const expandingSize = initial[expanding] ?? 0;
+	const expanded = collapsedAt(constraints, expanding, expandingSize)
+		? atLeast(delta, (constraints[expanding]?.minSize ?? 0) - expandingSize)
+		: delta;
+	const collapsing = expanded < 0 ? first : second;
+	const collapsingSize = initial[collapsing] ?? 0;
+	return atMinimum(constraints, collapsing, collapsingSize)
+		? atLeast(expanded, collapsingSize - (constraints[collapsing]?.collapsedSize ?? 0))
 		: expanded;
 }
 
@@ -110,8 +111,7 @@ function availableDelta(
 		indices.push(index);
 	}
 	const available = indices.reduce(
-		(total, index) =>
-			total + brnValidatePanelSize(constraintsAt(constraints, index), BRN_LAYOUT_TOTAL) - (initial[index] ?? 0),
+		(total, index) => total + validateAt(constraints, index, BRN_LAYOUT_TOTAL) - (initial[index] ?? 0),
 		0,
 	);
 	const magnitude = Math.min(Math.abs(delta), Math.abs(available));
@@ -142,7 +142,7 @@ function shrink(
 	let applied = 0;
 	for (let index = delta < 0 ? pivots[0] : pivots[1]; index >= 0 && index < constraints.length; index += step) {
 		const previous = initial[index] ?? 0;
-		const safe = brnValidatePanelSize(constraintsAt(constraints, index), previous - (Math.abs(delta) - applied));
+		const safe = validateAt(constraints, index, previous - (Math.abs(delta) - applied));
 		if (brnLayoutNumbersEqual(previous, safe)) continue;
 		applied += previous - safe;
 		sizes[index] = safe;
@@ -161,14 +161,14 @@ function grow(
 	const sizes = [...shrunk.sizes];
 	const pivot = delta < 0 ? pivots[1] : pivots[0];
 	const unsafe = (initial[pivot] ?? 0) + shrunk.applied;
-	const safe = brnValidatePanelSize(constraintsAt(constraints, pivot), unsafe);
+	const safe = validateAt(constraints, pivot, unsafe);
 	sizes[pivot] = safe;
 	if (brnLayoutNumbersEqual(safe, unsafe)) return sizes;
 	let remaining = unsafe - safe;
 	const step = delta > 0 ? -1 : 1;
 	for (let index = pivot; index >= 0 && index < constraints.length; index += step) {
 		const previous = sizes[index] ?? 0;
-		const next = brnValidatePanelSize(constraintsAt(constraints, index), previous + remaining);
+		const next = validateAt(constraints, index, previous + remaining);
 		if (!brnLayoutNumbersEqual(previous, next)) {
 			remaining -= next - previous;
 			sizes[index] = next;
@@ -216,12 +216,12 @@ export function brnValidateLayout(layout: BrnLayout, constraints: readonly BrnPa
 		values.length > 0 && !brnLayoutNumbersEqual(total, BRN_LAYOUT_TOTAL)
 			? values.map((size) => (BRN_LAYOUT_TOTAL / total) * size)
 			: values;
-	const clamped = normalized.map((size, index) => brnValidatePanelSize(constraintsAt(constraints, index), size));
+	const clamped = normalized.map((size, index) => validateAt(constraints, index, size));
 	let remaining = normalized.reduce((sum, size, index) => sum + size - (clamped[index] ?? 0), 0);
 	const sizes = [...clamped];
 	for (let index = 0; index < constraints.length && !brnLayoutNumbersEqual(remaining, 0); index++) {
 		const previous = sizes[index] ?? 0;
-		const next = brnValidatePanelSize(constraintsAt(constraints, index), previous + remaining);
+		const next = validateAt(constraints, index, previous + remaining);
 		if (previous === next) continue;
 		remaining -= next - previous;
 		sizes[index] = next;
@@ -264,8 +264,9 @@ export function brnSeparatorAria(
 	layout: BrnLayout,
 	constraints: readonly BrnPanelConstraints[],
 	panelIndex: number,
-): BrnSeparatorAria {
-	const panel = constraintsAt(constraints, panelIndex);
+): BrnSeparatorAria | null {
+	const panel = constraints[panelIndex];
+	if (panel === undefined) return null;
 	const size = layout[panel.panelId] ?? 0;
 	const pivotIndices: readonly [number, number] = [panelIndex, panelIndex + 1];
 	const reach = (target: number): number => {

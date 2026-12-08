@@ -4,6 +4,7 @@ import {
 	computed,
 	DestroyRef,
 	Directive,
+	DOCUMENT,
 	ElementRef,
 	inject,
 	input,
@@ -12,17 +13,13 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
-import { BRN_RESIZABLE_GROUP, type BrnResizableHandleRef, type BrnResizablePanelRef } from './brn-resizable-token';
+import { brnPanelMetricsOf } from './brn-resizable-dom';
+import { BRN_RESIZABLE_GROUP, type BrnResizablePanelRef } from './brn-resizable-token';
 import { brnDragging, brnPanelSizeOf } from './model/brn-resizable-derived';
 import type { BrnPanelSizeReport } from './model/brn-resizable-model';
 import { BRN_LAYOUT_TOTAL } from './model/brn-resizable-numbers';
 import type { BrnPanelInputs, BrnPanelSize } from './model/brn-resizable-units';
-import {
-	brnPanelCollapsedOf,
-	brnPanelPercentOf,
-	brnPanelReportOf,
-	type BrnResizableView,
-} from './model/brn-resizable-views';
+import { brnPanelCollapsedOf, brnPanelReportOf } from './model/brn-resizable-views';
 
 export interface BrnPanelResize {
 	readonly size: BrnPanelSizeReport;
@@ -59,6 +56,7 @@ function panelSize(value: BrnPanelSize | null | undefined): BrnPanelSize | null 
 export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	protected readonly _group = inject(BRN_RESIZABLE_GROUP);
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _document = inject(DOCUMENT);
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-panel-');
 
 	public readonly id = input<string | null>(null);
@@ -83,13 +81,20 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 		collapsedSize: this.collapsedSize(),
 	}));
 
-	public readonly size = computed(() => brnPanelSizeOf(this._group.state(), this._group.context(), this));
+	public readonly size = computed(() => brnPanelSizeOf(this._group.state(), this.inputs()));
 
 	protected readonly _resizing = computed(() => brnDragging(this._group.state()));
 
 	constructor() {
+		this._group.send({ type: 'panel-announced', panel: this });
 		afterNextRender(() => {
-			this._group.send({ type: 'panel-added', panel: this, offsets: this._group.offsetsWith(this) });
+			this._group.send({
+				type: 'panel-added',
+				panel: this,
+				inputs: this.inputs(),
+				metrics: brnPanelMetricsOf(this._document, this.element),
+				offsets: this._group.offsetsWith(this),
+			});
 		});
 		inject(DestroyRef).onDestroy(() => {
 			this._group.send({ type: 'panel-removed', panel: this });
@@ -98,7 +103,7 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 
 	ngOnChanges(changes: SimpleChanges<BrnResizablePanel>): void {
 		const changed = Object.values(changes).some((change) => !change.firstChange);
-		if (changed) this._group.send({ type: 'panel-input-changed', panel: this });
+		if (changed) this._group.send({ type: 'panel-input-changed', panel: this, inputs: this.inputs() });
 	}
 
 	public collapse(): void {
@@ -110,18 +115,14 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	}
 
 	public resize(size: BrnPanelSize): void {
-		this._group.send({ type: 'program-resize', panel: this, size: brnPanelPercentOf(this._view(), this, size) });
+		this._group.send({ type: 'program-resize', panel: this, size });
 	}
 
 	public getSize(): BrnPanelSizeReport {
-		return brnPanelReportOf(this._view(), this);
+		return brnPanelReportOf(this._group.state(), this.inputs());
 	}
 
 	public isCollapsed(): boolean {
-		return brnPanelCollapsedOf(this._view(), this);
-	}
-
-	private _view(): BrnResizableView<BrnResizablePanelRef, BrnResizableHandleRef> {
-		return { state: this._group.state(), context: this._group.context() };
+		return brnPanelCollapsedOf(this._group.state(), this, this.inputs());
 	}
 }

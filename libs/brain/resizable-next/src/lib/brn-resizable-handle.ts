@@ -1,5 +1,6 @@
-import { booleanAttribute, computed, Directive, ElementRef, inject, input } from '@angular/core';
+import { booleanAttribute, computed, Directive, DOCUMENT, ElementRef, inject, input } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
+import { brnReadingDirectionOf } from './brn-resizable-dom';
 import { BRN_RESIZABLE_GROUP, brnConsumed, type BrnResizableHandleRef } from './brn-resizable-token';
 import { brnSeparatorState } from './model/brn-resizable-derived';
 import type { BrnResizeKey } from './model/brn-resizable-model';
@@ -49,6 +50,7 @@ function resizeKey(key: string): BrnResizeKey | null {
 export class BrnResizableHandle implements BrnResizableHandleRef {
 	protected readonly _group = inject(BRN_RESIZABLE_GROUP);
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _document = inject(DOCUMENT);
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-handle-');
 
 	public readonly id = input<string | null>(null);
@@ -56,10 +58,8 @@ export class BrnResizableHandle implements BrnResizableHandleRef {
 	public readonly withHandle = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly handleId = computed(() => this.id() ?? this._generatedId);
-	protected readonly _inert = computed(() => this._group.inertHandles().includes(this));
-	protected readonly _aria = computed(() =>
-		brnSeparatorAriaOf({ state: this._group.state(), context: this._group.context() }, this._group.separationOf(this)),
-	);
+	protected readonly _inert = computed(() => this._group.disabled() || this._group.context().inert.includes(this));
+	protected readonly _aria = computed(() => brnSeparatorAriaOf(this._group.state(), this._group.separationOf(this)));
 	protected readonly _controls = computed(() => {
 		const aria = this._aria();
 		return aria !== null && (this._group.separationOf(this)?.panels[0].explicitId() ?? false)
@@ -80,7 +80,9 @@ export class BrnResizableHandle implements BrnResizableHandleRef {
 		const key = resizeKey(event.key);
 		if (key === null) return;
 		const around = this._group.separationOf(this);
-		if (brnConsumed(this._group.send({ type: 'key-pressed', handle: this, key, around }))) event.preventDefault();
+		const direction = brnReadingDirectionOf(this._document, this.element);
+		const outcome = this._group.send({ type: 'key-pressed', handle: this, key, around, direction });
+		if (brnConsumed(outcome)) event.preventDefault();
 	}
 
 	protected _doubleClicked(event: MouseEvent): void {

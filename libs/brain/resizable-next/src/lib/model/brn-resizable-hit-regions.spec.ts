@@ -280,7 +280,7 @@ describe('a disabled group', () => {
 			region: { panels: ['left', 'right'], handle: null },
 		});
 		expect(commands).toEqual([]);
-		expect(group.state()).toMatchObject({ kind: 'live', interaction: { kind: 'idle' } });
+		expect(group.state()).toMatchObject({ kind: 'live', layout: { kind: 'resolved', interaction: { kind: 'idle' } } });
 		group.send({ type: 'pointer-moved', pointerId: 1, position: brnPx(900), region: null });
 		expect(group.layout()).toEqual(before);
 	});

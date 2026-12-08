@@ -344,4 +344,37 @@ describe('drag teardown', () => {
 		await settle(fixture);
 		expect(sizes()).toEqual([30, 70]);
 	});
+
+	it.each(['pointercancel', 'lostpointercapture'])(
+		'keeps and completes the moved layout when %s ends a moved drag, as upstream ends every drag',
+		async (type) => {
+			const { fixture, separator, host } = await setup();
+			const completedBefore = host.completed.length;
+			pointer('pointerdown', separator, { x: 300, pointerType: 'touch' });
+			pointer('pointermove', separator, { x: 400, pointerType: 'touch' });
+			await settle(fixture);
+			const moved = sizes();
+			expect(moved[0]).toBeGreaterThan(30);
+			expect(host.completed).toHaveLength(completedBefore);
+			pointer(type, separator, { x: 400, pointerType: 'touch' });
+			await settle(fixture);
+			expect(host.events).toEqual(['start', 'end']);
+			expect(sizes()).toEqual(moved);
+			expect(host.completed.slice(completedBefore)).toEqual([host.changes.at(-1)]);
+			expect(separator.getAttribute('data-separator')).not.toBe('active');
+		},
+	);
+
+	it('ignores a cancel from another pointer while dragging', async () => {
+		const { fixture, separator, host } = await setup();
+		const completedBefore = host.completed.length;
+		pointer('pointerdown', separator, { x: 300 });
+		pointer('pointermove', separator, { x: 400 });
+		pointer('pointercancel', separator, { x: 400, pointerId: 2 });
+		await settle(fixture);
+		expect(host.events).toEqual(['start']);
+		expect(separator.getAttribute('data-separator')).toBe('active');
+		expect(host.completed).toHaveLength(completedBefore);
+		pointer('pointerup', separator, { x: 400 });
+	});
 });

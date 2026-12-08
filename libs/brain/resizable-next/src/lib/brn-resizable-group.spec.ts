@@ -119,6 +119,38 @@ class Duplicates {
 }
 
 @Component({
+	imports: [BrnResizableImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<brn-resizable-group
+			#group="brnResizableGroup"
+			style="width: 1000px; height: 200px"
+			(layoutChange)="changed($event)"
+			(layoutChanged)="completed.push($event)"
+		>
+			<brn-resizable-panel id="left" />
+			<brn-resizable-handle />
+			<brn-resizable-panel id="right" />
+		</brn-resizable-group>
+	`,
+})
+class Reentrant {
+	public readonly group = viewChild.required<BrnResizableGroup>('group');
+	public readonly changes: (readonly number[])[] = [];
+	public readonly completed: (readonly number[])[] = [];
+	public readonly results: unknown[] = [];
+	public snapTo: Record<string, number> | null = null;
+
+	public changed(values: readonly number[]): void {
+		this.changes.push(values);
+		const target = this.snapTo;
+		if (target === null) return;
+		this.snapTo = null;
+		this.results.push(this.group().setLayout(target));
+	}
+}
+
+@Component({
 	imports: [BrnResizablePanel],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
@@ -308,8 +340,8 @@ describe('Group › groupRef', () => {
 	it('should work with an empty Group [rrp-54]', async () => {
 		const { host } = await create(EmptyGroup);
 		expect(host.group().getLayout()).toEqual({});
-		expect(host.group().setLayout({})).toEqual({});
-		expect(host.group().setLayout({ foo: 50, bar: 50 })).toEqual({});
+		expect(host.group().setLayout({})).toEqual({ kind: 'applied', layout: {} });
+		expect(host.group().setLayout({ foo: 50, bar: 50 })).toEqual({ kind: 'applied', layout: {} });
 	});
 
 	it('should work within a hidden subtree [rrp-55, rrp-48]', async () => {
@@ -331,9 +363,36 @@ describe('Group › groupRef', () => {
 	it('should allow layout to be read or written on mount [rrp-56, rrp-api-9, rrp-api-10, rrp-api-24]', async () => {
 		const { fixture, host } = await create(Observed, (observed) => observed.defaultSize.set(25));
 		expect(host.group().getLayout()).toEqual({ left: 25, right: 75 });
-		expect(host.group().setLayout({ left: 40, right: 60 })).toEqual({ left: 40, right: 60 });
+		expect(host.group().setLayout({ left: 40, right: 60 })).toEqual({
+			kind: 'applied',
+			layout: { left: 40, right: 60 },
+		});
 		await settle(fixture);
 		expect(sizes()).toEqual([40, 60]);
+	});
+});
+
+describe('Group › setLayout from a layoutChange handler', () => {
+	it('queues the call, reports it as queued, and applies it right after the current step', async () => {
+		const { fixture, host } = await create(Reentrant);
+		expect(host.group().getLayout()).toEqual({ left: 50, right: 50 });
+		host.snapTo = { left: 20, right: 80 };
+		expect(host.group().setLayout({ left: 40, right: 60 })).toEqual({
+			kind: 'applied',
+			layout: { left: 20, right: 80 },
+		});
+		await settle(fixture);
+		expect(host.results).toEqual([{ kind: 'queued' }]);
+		expect(host.changes.slice(-2)).toEqual([
+			[40, 60],
+			[20, 80],
+		]);
+		expect(host.completed.slice(-2)).toEqual([
+			[40, 60],
+			[20, 80],
+		]);
+		expect(host.group().getLayout()).toEqual({ left: 20, right: 80 });
+		expect(sizes()).toEqual([20, 80]);
 	});
 });
 
