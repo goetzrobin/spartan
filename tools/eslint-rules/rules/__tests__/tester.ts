@@ -16,3 +16,18 @@ export const tester = new RuleTester({
 export function run(name: string, rule: unknown, tests: Parameters<RuleTester['run']>[2]): void {
 	tester.run(name, rule as never, tests);
 }
+
+export function runTyped(
+	name: string,
+	rule: unknown,
+	tsconfigRootDir: string,
+	tests: Parameters<RuleTester['run']>[2],
+): void {
+	const typed = new RuleTester({
+		languageOptions: {
+			parser: tseslint.parser as never,
+			parserOptions: { ecmaVersion: 'latest', sourceType: 'module', project: './tsconfig.json', tsconfigRootDir },
+		},
+	});
+	typed.run(name, rule as never, tests);
+}

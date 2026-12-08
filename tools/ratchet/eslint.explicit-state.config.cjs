@@ -15,7 +15,7 @@ const everywhere = {
 	'@nx/workspace-overlay-no-module-state': 'error',
 	'@nx/workspace-overlay-no-raw-timers': ['error', { allow: TIMER_RUNNERS }],
 	'@nx/workspace-overlay-no-output-veto': 'error',
-	'@nx/workspace-overlay-true-events': ['error', { engineFiles: ENGINE_FILES }],
+	'@nx/workspace-overlay-true-events': ['error', { untyped: { home: ENGINE_FILES } }],
 	'@nx/workspace-overlay-shared-vocabulary': ['error', { vocabularies }],
 	'@nx/workspace-overlay-no-effect': 'error',
 };

@@ -189,6 +189,8 @@ export type BrnResizableEvent<Panel, Handle> =
 	| { readonly type: 'program-collapse'; readonly panel: Panel }
 	| { readonly type: 'program-expand'; readonly panel: Panel };
 
+export type BrnResizableOutsideEvent = never;
+
 export type BrnResizableCommand<Handle> =
 	| { readonly type: 'capture-pointer'; readonly pointerId: number }
 	| { readonly type: 'release-pointer'; readonly pointerId: number }
