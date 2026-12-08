@@ -1,3 +1,4 @@
+import { requestClose, requestDismissOr, type BrnCloseStay } from './brn-popover-close-request';
 import type {
 	BrnFocusScope,
 	BrnOutsidePressed,
@@ -19,11 +20,8 @@ import {
 	pinCommands,
 	pinned,
 	programOwner,
-	requestClose,
-	requestDismissOr,
 	unchanged,
 	type BrnCloseFocus,
-	type BrnCloseStay,
 } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;

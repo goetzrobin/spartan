@@ -1,4 +1,5 @@
 import { brnHeldRequest, brnUnaskedClose } from './brn-popover-close-exit';
+import { requestClose } from './brn-popover-close-request';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
 import { brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
@@ -30,15 +31,7 @@ import { brnPressWhileOpen } from './brn-popover-press';
 import { dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
 import { brnSettled } from './brn-popover-settle';
-import {
-	closeFrom,
-	openState,
-	ownerTrigger,
-	programOwner,
-	requestClose,
-	unchanged,
-	type BrnStateEvent,
-} from './brn-popover-steps';
+import { closeFrom, openState, ownerTrigger, programOwner, unchanged, type BrnStateEvent } from './brn-popover-steps';
 
 export { brnPopoverEntering } from './brn-popover-derived';
 

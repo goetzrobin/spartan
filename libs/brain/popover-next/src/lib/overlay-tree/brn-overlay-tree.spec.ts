@@ -1,12 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { brnChangeDetectionModes } from '../brn-popover-test-modes';
-import {
-	type BrnEscapeOutcome,
-	type BrnOutsidePress,
-	type BrnOverlayKind,
-	type BrnOverlayOrigin,
-	BrnOverlayTree,
-} from './brn-overlay-tree';
+import type { BrnEscapeOutcome, BrnOutsidePress, BrnOverlayKind, BrnOverlayOrigin } from './brn-overlay-registration';
+import { BrnOverlayTree } from './brn-overlay-tree';
 
 interface TestOverlay {
 	popup: HTMLElement;

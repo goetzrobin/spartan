@@ -1,9 +1,7 @@
 import type {
 	BrnCloseFocus,
 	BrnCloseRequest,
-	BrnDismissal,
 	BrnFocusScope,
-	BrnHoverEndReason,
 	BrnInputSource,
 	BrnPatienceAtOpen,
 	BrnPinnedSince,
@@ -22,7 +20,7 @@ import type {
 	BrnTriggerId,
 	BrnTriggerPress,
 } from './brn-popover-model';
-import { BRN_BY_REQUEST, anchorTrigger, ownerSource, ownerTrigger } from './brn-popover-owner';
+import { anchorTrigger, ownerSource, ownerTrigger } from './brn-popover-owner';
 import { brnPatienceCommands } from './brn-popover-patience';
 import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
@@ -249,90 +247,4 @@ export function closeFrom(
 		commands,
 		...brnAsked(request),
 	};
-}
-
-export interface BrnCloseStay {
-	readonly state: OpenState;
-	readonly commands: readonly BrnPopoverCommand[];
-}
-
-interface BrnIssuedClose {
-	readonly number: number;
-	readonly asking: OpenState;
-	readonly refused: BrnPopoverRefusal;
-}
-
-function issueClose(asking: OpenState, stay: BrnCloseStay): BrnIssuedClose {
-	const number = asking.closes + 1;
-	return {
-		number,
-		asking: { ...asking, closes: number },
-		refused: { kind: 'step', state: { ...stay.state, closes: number }, commands: stay.commands },
-	};
-}
-
-function allowedSoFar(state: OpenState): readonly number[] {
-	return state.closeRequested === null ? [] : state.closeRequested.allowed;
-}
-
-export function requestCloseFor(
-	state: OpenState,
-	asked: Omit<BrnCloseRequest, 'exit' | 'allowed'>,
-	context: BrnPopoverContext,
-	stay: BrnCloseStay,
-): BrnPopoverStep {
-	const issued = issueClose(state, stay);
-	const close: BrnCloseRequest = {
-		...asked,
-		exit: state.closeRequested?.exit ?? 'unmount',
-		allowed: [...allowedSoFar(state), issued.number],
-	};
-	const request: BrnPopoverChange = { open: false, reason: close.reason, trigger: ownerTrigger(state.owner) };
-	if (context.controlled) {
-		return { state: { ...issued.asking, closeRequested: close }, commands: [], request, refused: issued.refused };
-	}
-	return { ...closeFrom(issued.asking, close, context, request), request, refused: issued.refused };
-}
-
-export function staying(state: OpenState): BrnCloseStay {
-	return { state, commands: [] };
-}
-
-export function requestClose(
-	state: OpenState,
-	reason: Exclude<BrnPopoverReason, 'trigger-press'>,
-	focus: BrnCloseFocus,
-	context: BrnPopoverContext,
-): BrnPopoverStep {
-	return requestCloseFor(state, { reason, focus, cause: 'dismissed', by: BRN_BY_REQUEST }, context, staying(state));
-}
-
-export function requestHoverClose(
-	state: OpenState,
-	reason: BrnHoverEndReason,
-	context: BrnPopoverContext,
-): BrnPopoverStep {
-	return requestCloseFor(
-		state,
-		{ reason, focus: null, cause: 'hover-ended', by: BRN_BY_REQUEST },
-		context,
-		staying(state),
-	);
-}
-
-export function requestDismiss(
-	state: OpenState,
-	reason: BrnDismissal | 'none',
-	context: BrnPopoverContext,
-): BrnPopoverStep {
-	return requestDismissOr(state, reason, context, staying(state));
-}
-
-export function requestDismissOr(
-	state: OpenState,
-	reason: BrnDismissal | 'none',
-	context: BrnPopoverContext,
-	stay: BrnCloseStay,
-): BrnPopoverStep {
-	return requestCloseFor(state, { reason, focus: null, cause: 'dismissed', by: BRN_BY_REQUEST }, context, stay);
 }

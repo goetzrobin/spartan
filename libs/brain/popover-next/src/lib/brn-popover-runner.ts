@@ -1,32 +1,22 @@
-import { DestroyRef, type Injector, NgZone } from '@angular/core';
+import { DestroyRef, NgZone } from '@angular/core';
 import { brnMs } from '@spartan-ng/brain/core';
-import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
-import type { BrnPopoverAnnouncement, BrnPopoverBehaviors } from './brn-popover-behavior';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
-import type { BrnPopoverViewportRef } from './brn-popover-registry';
+import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
+import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
 import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
-import { type BrnPopoverDecision, brnDecisionCloses } from './model/brn-popover-decision';
+import { brnDecisionCloses } from './model/brn-popover-decision';
+import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
+import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
 import type {
-	BrnHoverExitCommand,
-	BrnHoverTimer,
-	BrnPopoverCommand,
-	BrnPopoverEvent,
-	BrnTriggerId,
-} from './model/brn-popover-model';
-import {
-	type BrnOverlayKind,
-	type BrnOverlayMembership,
-	type BrnOverlayOrigin,
-	type BrnOverlayRegistration,
-	type BrnOverlayTree,
-	brnOutsidePressed,
-	brnShadowRoots,
-} from './overlay-tree/brn-overlay-tree';
+	BrnOverlayMembership,
+	BrnOverlayOrigin,
+	BrnOverlayRegistration,
+} from './overlay-tree/brn-overlay-registration';
+import { brnShadowRoots } from './overlay-tree/brn-overlay-shadow-roots';
 
 type BrnHoverTimeout = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
 type BrnHoverDelay = Extract<BrnTimeCommand<BrnHoverTimeout>, { type: 'after-delay' }>;
-type BrnScrollFrame = Extract<BrnTimeCommand<(event: Event) => void>, { type: 'after-frame' }>;
 
 type BrnOriginWatch = { kind: 'none' } | { kind: 'following'; stop: () => void };
 
@@ -34,37 +24,10 @@ type BrnTreePlace =
 	| { kind: 'outside'; origin: BrnOverlayOrigin | null }
 	| { kind: 'inside'; membership: BrnOverlayMembership; origin: BrnOriginWatch };
 
-export interface BrnPopoverRunnerHost {
-	readonly injector: Injector;
-	readonly document: Document;
-	readonly tree: BrnOverlayTree;
-	content(): HTMLElement | null;
-	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
-	activeTrigger(): BrnTriggerId | null;
-	triggerElements(): readonly HTMLElement[];
-	cutout(): HTMLElement | null;
-	finalFocus(): BrnFinalFocus;
-	initialFocus(): BrnInitialFocus;
-	holdsFocus(): boolean;
-	kind(): BrnOverlayKind;
-	mountView(): void;
-	unmountView(): void;
-	startPositioning(): void;
-	stopPositioning(): void;
-	closesOnScroll(): boolean;
-	emit(event: BrnPopoverEvent): BrnPopoverDecision;
-	completeChange(open: boolean): void;
-	announce(announcement: BrnPopoverAnnouncement): void;
-	readonly behavior: Pick<BrnPopoverBehaviors, 'ownerChanged'>;
-	viewport(): BrnPopoverViewportRef | null;
-	hoverExit(command: BrnHoverExitCommand): void;
-}
-
 export class BrnPopoverRunner {
 	private _tree: BrnTreePlace = { kind: 'outside', origin: null };
-	private _unwatchScroll: (() => void) | null = null;
 	private readonly _timers: Readonly<Record<BrnHoverTimer, BrnTimeExecutor<BrnHoverDelay>>>;
-	private readonly _scrollFrame: BrnTimeExecutor<BrnScrollFrame>;
+	private readonly _scroll: BrnPopoverScrollWatch;
 
 	private readonly _page: BrnPageBlock;
 	private readonly _focus: BrnFocusMover;
@@ -105,15 +68,7 @@ export class BrnPopoverRunner {
 				},
 			});
 		this._timers = { 'hover-open': timer(), 'hover-close': timer(), 'patient-click': timer() };
-		this._scrollFrame = new BrnTimeExecutor<BrnScrollFrame>({
-			destroyRef,
-			zone,
-			finished: (painted) => {
-				zone.runOutsideAngular(() => {
-					_host.document.addEventListener('scroll', painted.token, { capture: true, passive: true });
-				});
-			},
-		});
+		this._scroll = new BrnPopoverScrollWatch(_host);
 		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.content());
 		this._focus = new BrnFocusMover({
 			injector: _host.injector,
@@ -216,12 +171,12 @@ export class BrnPopoverRunner {
 			}
 			case 'start-positioning': {
 				this._host.startPositioning();
-				this._watchScroll();
+				this._scroll.watch();
 				return;
 			}
 			case 'stop-positioning': {
 				this._host.stopPositioning();
-				this._stopWatchingScroll();
+				this._scroll.stop();
 				return;
 			}
 			case 'enter-tree': {
@@ -309,31 +264,9 @@ export class BrnPopoverRunner {
 		this._tree = { ...place, origin: { kind: 'none' } };
 	}
 
-	private _watchScroll(): void {
-		if (this._unwatchScroll !== null || !this._host.closesOnScroll()) return;
-		const document = this._host.document;
-		if (document.defaultView === null) return;
-		const onScroll = (event: Event) => {
-			const content = this._host.content();
-			if (content !== null && event.target instanceof Node && content.contains(event.target)) return;
-			this._stopWatchingScroll();
-			this._host.emit({ type: 'scroll' });
-		};
-		this._scrollFrame.run({ type: 'after-frame', token: onScroll });
-		this._unwatchScroll = () => {
-			this._scrollFrame.cancel(onScroll);
-			document.removeEventListener('scroll', onScroll, { capture: true });
-		};
-	}
-
-	private _stopWatchingScroll(): void {
-		this._unwatchScroll?.();
-		this._unwatchScroll = null;
-	}
-
 	public destroy(): void {
 		this._leave();
-		this._stopWatchingScroll();
+		this._scroll.stop();
 		this._page.destroy();
 		for (const timer of Object.values(this._timers)) timer.cancelAll();
 	}

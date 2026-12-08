@@ -1,7 +1,7 @@
 import { type SimpleChange, booleanAttribute } from '@angular/core';
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
-import type { BrnPressInput } from './model/brn-popover-model';
+import { type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 import type { BrnAlign, BrnOffset, BrnSide } from './positioning/brn-placement';
 
 const sides: readonly BrnSide[] = ['top', 'right', 'bottom', 'left'];
@@ -89,4 +89,20 @@ export function brnPressInput(event: MouseEvent): BrnPressInput {
 	if (event.pointerType === 'touch') return 'touch';
 	if (event.pointerType === 'pen') return 'pen';
 	return 'mouse';
+}
+
+interface BrnTriggerChoice {
+	triggerId(): string | null | undefined;
+	defaultTriggerId(): string | undefined;
+	readonly parts: { soleTrigger(): BrnTriggerId | undefined };
+}
+
+export function brnControlledTrigger(popover: BrnTriggerChoice): BrnTriggerId | null {
+	const id = popover.triggerId() ?? popover.parts.soleTrigger();
+	return id === undefined ? null : toBrnTriggerId(id);
+}
+
+export function brnInitialTrigger(popover: BrnTriggerChoice): BrnTriggerId | null {
+	const id = popover.triggerId() ?? popover.defaultTriggerId() ?? popover.parts.soleTrigger();
+	return id === undefined ? null : toBrnTriggerId(id);
 }
