@@ -23,6 +23,14 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { injectBrnHoverCardConfig } from './brn-hover-card-config';
 
+type BrnHoverCardRegistration<Payload> =
+	| { readonly kind: 'unregistered'; readonly owner: null; readonly id: null }
+	| {
+			readonly kind: 'registered';
+			readonly owner: BrnPopoverHandle<Payload> | BrnPopoverHandle;
+			readonly id: BrnTriggerId;
+	  };
+
 @Directive({
 	selector: '[brnHoverCardTrigger]',
 	exportAs: 'brnHoverCardTrigger',
@@ -51,11 +59,16 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	public readonly payload = input<Payload | undefined>(undefined);
 
 	private readonly _parent = inject(BrnPopover, { optional: true });
-	private readonly _owner = signal<BrnPopoverHandle<Payload> | BrnPopoverHandle | null>(null);
+	private readonly _registration = signal<BrnHoverCardRegistration<Payload>>({
+		kind: 'unregistered',
+		owner: null,
+		id: null,
+	});
+	private readonly _owner = computed(() => this._registration().owner);
+	private readonly _registered = computed(() => this._registration().id);
 	private readonly _popover = computed(() => this._owner()?.target() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
-	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _unregister: (() => void) | null = null;
 	private _keptFocus = false;
 	private readonly _entry = {
@@ -84,7 +97,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);
 		this._unregister = owner.renameTrigger(from, to, this._entry);
-		this._registered.set(to);
+		this._registration.set({ kind: 'registered', owner, id: to });
 	}
 
 	ngOnInit(): void {
@@ -95,8 +108,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 			);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._owner.set(owner);
-		this._registered.set(id);
+		this._registration.set({ kind: 'registered', owner, id });
 		this._unregister = owner.registerTrigger(id, this._entry);
 	}
 
