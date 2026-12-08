@@ -42,9 +42,9 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 1. `rrp-1` **horizontal** (browser)
 2. `rrp-2` **vertical** (browser)
 3. `rrp-3` **intersecting** (browser; missing feature)
-   Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+   Intersecting separators of nested groups: upstream matches a press against the hit regions of every mounted group at once and drags all of them, with the cursor on the body. Each of our groups matches only its own regions from its own pointer events, so this needs a coordinator across groups.
 4. `rrp-4` **edge case** (browser; missing feature)
-   Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+   Intersecting separators of nested groups: upstream matches a press against the hit regions of every mounted group at once and drags all of them, with the cursor on the body. Each of our groups matches only its own regions from its own pointer events, so this needs a coordinator across groups.
 5. `rrp-5` **disabled** (browser)
 
 ## integrations/tests/tests/default-layout.spec.tsx
@@ -72,10 +72,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### fixed size elements
 
 13. `rrp-13` **should not be interactive directly** (browser)
-14. `rrp-14` **should work without an explicit separator** (browser; missing feature)
-    Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-15. `rrp-15` **should work with an explicit separator** (browser; missing feature)
-    Its second drag starts on a panel edge without a separator. Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+14. `rrp-14` **should work without an explicit separator** (browser)
+15. `rrp-15` **should work with an explicit separator** (browser)
 16. `rrp-16` **should work with two explicit separators** (browser)
 
 ## integrations/tests/tests/imperative-api-hooks.spec.tsx
@@ -104,8 +102,7 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 26. `rrp-26` **drag separator to resize group** (browser)
 27. `rrp-27` **should not handle or call preventDefault for right-click events** (browser)
 28. `rrp-28` **should only call preventDefault for pointerup events that were handled by this library** (browser)
-29. `rrp-29` **drag panel boundary to resize group** (browser; missing feature)
-    Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+29. `rrp-29` **drag panel boundary to resize group** (browser)
 30. `rrp-30` **should not resize when disabled** (browser)
 31. `rrp-31` **dragging a handle should resize multiple panels** (browser)
 32. `rrp-32` **initial position should be the anchor while a drag is in progress** (browser)
@@ -117,10 +114,9 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 ### pointer interactions › focus
 
-38. `rrp-38` **should update focus to the nearest separator** (browser; missing feature)
-    Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-39. `rrp-39` **should activate the closest separator in the event that there is two** (browser; missing feature)
-    Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+38. `rrp-38` **should update focus to the nearest separator** (browser)
+    The press lands on the panel next to the separator, inside its widened hit region; the separator under the pointer gets focus.
+39. `rrp-39` **should activate the closest separator in the event that there is two** (browser)
 
 ### pointer interactions
 
@@ -140,7 +136,7 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 44. `rrp-44` **should ignore pointer events that target overlapping higher z-index targets** (browser)
 45. `rrp-45` **should allow pointer events that target nearby but not overlapping higher z-index targets** (browser; missing feature)
-    Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+    Stacking order: upstream checks that no higher z-index element covers the hit region before it takes a press (isViableHitTarget). We match regions by geometry only.
 46. `rrp-46` **should allow resizes that originate outside of an overlapping element and then move beneath it** (browser)
 
 ## integrations/tests/tests/visibility.spec.tsx
@@ -189,26 +185,21 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 63. `rrp-63` **should expose explicit id and testid** (browser)
 64. `rrp-64` **should pass through ...rest attributes** (browser; not applicable)
     A directive sits on the consumer element, so every attribute the consumer writes is already on it; there is no props spread to test.
-65. `rrp-65` **problematic styles should be suppressed** (browser; not applicable)
+65. `rrp-65` **problematic styles should be suppressed** (browser; missing feature)
     Angular gives a style written in the template precedence over a directive's host style binding, so the group cannot override a consumer's `display` or `flex-direction` without writing to the DOM by hand. The group binds `display: flex`, the flex direction of its orientation and `flex-wrap: nowrap` (rrp-api-12).
 
 ## lib/components/group/sortByElementOffset.test.ts
 
 ### sortByElementOffset › orientation: horizontal
 
-66. `rrp-66` **should handle empty elements array** (model; missing feature)
-    Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-67. `rrp-67` **should sort horizontal elements** (model; missing feature)
-    Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-68. `rrp-68` **should prioritize smaller elements if offsets are the same** (model; missing feature)
-    Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+66. `rrp-66` **should handle empty elements array** (model)
+67. `rrp-67` **should sort horizontal elements** (model)
+68. `rrp-68` **should prioritize smaller elements if offsets are the same** (model)
 
 ### sortByElementOffset › orientation: vertical
 
-69. `rrp-69` **should sort vertical elements** (model; missing feature)
-    Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-70. `rrp-70` **should prioritize smaller elements if offsets are the same** (model; missing feature)
-    Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+69. `rrp-69` **should sort vertical elements** (model)
+70. `rrp-70` **should prioritize smaller elements if offsets are the same** (model)
 
 ## lib/components/group/useDefaultLayout.test.tsx
 
@@ -222,8 +213,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 73. `rrp-73` **on mount (ids mismatch)** (browser)
 74. `rrp-74` **on mount (num panels mismatch)** (browser)
-75. `rrp-75` **after update (num panels mismatch)** (browser; not applicable)
-    Intended difference: when a panel is removed, upstream recomputes the default layout of the new panel set (50/50 here), while we keep the proportions of the panels that remain, as 1.x does (old-rsz-9). The stale default layout is ignored in both.
+75. `rrp-75` **after update (num panels mismatch)** (browser)
+    The stale default layout is ignored after a panel is removed, as upstream. Difference: upstream then recomputes the default layout of the new panel set (50/50 here), while we keep the proportions of the panels that remain (20:50), as 1.x does (old-rsz-9).
 
 ### useDefaultLayout › modern onLayoutChanged prop
 
@@ -245,8 +236,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 82. `rrp-82` **on mount (ids mismatch)** (browser)
 83. `rrp-83` **on mount (num panels mismatch)** (browser)
-84. `rrp-84` **after update (num panels mismatch)** (browser; not applicable)
-    Intended difference, as rrp-75: we keep the proportions of the panels that remain (old-rsz-9).
+84. `rrp-84` **after update (num panels mismatch)** (browser)
+    As rrp-75, with the same difference: we keep the proportions of the panels that remain (old-rsz-9).
 
 ### useDefaultLayout › legacy onLayoutChange prop
 
@@ -274,7 +265,7 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 90. `rrp-90` **should expose id as testid** (browser)
 91. `rrp-91` **should pass through ...rest attributes** (browser; not applicable)
     A directive sits on the consumer element, so every attribute the consumer writes is already on it; there is no props spread to test.
-92. `rrp-92` **problematic styles should be suppressed** (browser; not applicable)
+92. `rrp-92` **problematic styles should be suppressed** (browser; missing feature)
     Upstream renders an inner element for the panel content, so it can reset the outer element's styles. Our panel is a directive on the consumer's element, whose template styles take precedence over host bindings. The panel binds flex basis 0, overflow hidden and the min and max sizes (rrp-api-18).
 
 ### Panel › HTML attributes › ARIA attributes
@@ -349,34 +340,24 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 ### calculateHitRegions
 
-124. `rrp-124` **empty panels** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-125. `rrp-125` **one panel** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-126. `rrp-126` **two panels** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-127. `rrp-127` **three panels** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-128. `rrp-128` **panels and explicit separators** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-129. `rrp-129` **panels and some explicit separators** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-130. `rrp-130` **mixed panels and non-panel children** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-131. `rrp-131` **CSS styles (e.g. padding and flex gap)** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-132. `rrp-132` **out of order children (e.g. dynamic rendering)** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-133. `rrp-133` **should sort elements and separators by offset** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+124. `rrp-124` **empty panels** (model)
+125. `rrp-125` **one panel** (model)
+126. `rrp-126` **two panels** (model)
+127. `rrp-127` **three panels** (model)
+128. `rrp-128` **panels and explicit separators** (model)
+129. `rrp-129` **panels and some explicit separators** (model)
+130. `rrp-130` **mixed panels and non-panel children** (model)
+131. `rrp-131` **CSS styles (e.g. padding and flex gap)** (model)
+132. `rrp-132` **out of order children (e.g. dynamic rendering)** (model)
+133. `rrp-133` **should sort elements and separators by offset** (model)
 
 ## lib/global/styles/parseSizeAndUnit.test.ts
 
 ### parseSizeAndUnit › implicit units
 
 134. `rrp-134` **% units** (model)
-135. `rrp-135` **px units** (model; not applicable)
-     Intended difference: upstream reads a bare number as pixels; we read it as a percentage, as 1.x does. Pixels take a `px` string (rrp-10).
+135. `rrp-135` **px units** (model; gap)
+     Intended difference, so it stays open: upstream reads a bare number as pixels; we read it as a percentage, as 1.x does. Pixels take a `px` string (rrp-10). No migration row: 1.x already read a number as a percentage, so nothing changes for a 1.x user.
 
 ### parseSizeAndUnit › explicit units
 
@@ -392,8 +373,8 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 ### sizeStyleToPixels › implicit units
 
 142. `rrp-142` **% units** (model)
-143. `rrp-143` **px units** (model; not applicable)
-     Intended difference, as rrp-135: a bare number is a percentage.
+143. `rrp-143` **px units** (model; gap)
+     Intended difference, as rrp-135, so it stays open: a bare number is a percentage.
 
 ### sizeStyleToPixels › explicit units
 
@@ -582,31 +563,22 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 ### doRectsIntersect
 
-284. `rrp-284` **should handle empty rects** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-285. `rrp-285` **should support fully overlapping rects** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-286. `rrp-286` **should support partially overlapping rects: %o** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-287. `rrp-287` **should support non-overlapping rects: %o** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-288. `rrp-288` **should support all negative coordinates** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+284. `rrp-284` **should handle empty rects** (model)
+285. `rrp-285` **should support fully overlapping rects** (model)
+286. `rrp-286` **should support partially overlapping rects: %o** (model)
+287. `rrp-287` **should support non-overlapping rects: %o** (model)
+288. `rrp-288` **should support all negative coordinates** (model)
 
 ## lib/global/utils/findMatchingHitRegions.test.ts
 
 ### findMatchingHitRegions
 
-289. `rrp-289` **empty groups** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-290. `rrp-290` **group with no separator** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-291. `rrp-291` **group with separator** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-292. `rrp-292` **nested groups** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-293. `rrp-293` **should skip disabled groups** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+289. `rrp-289` **empty groups** (model)
+290. `rrp-290` **group with no separator** (model)
+291. `rrp-291` **group with separator** (model)
+292. `rrp-292` **nested groups** (model)
+293. `rrp-293` **should skip disabled groups** (model)
+     The disabled check is in the model: a press on a region of a disabled group is ignored.
 
 ## lib/global/utils/formatLayoutNumber.test.ts
 
@@ -618,12 +590,9 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 ### getDistanceBetweenPointAndRect
 
-295. `rrp-295` **should report the distance between the nearest border and an external point** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-296. `rrp-296` **should report the distance between the nearest border and an external point alt** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
-297. `rrp-297` **should report the distance between the nearest border and an internal point** (model; missing feature)
-     Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+295. `rrp-295` **should report the distance between the nearest border and an external point** (model)
+296. `rrp-296` **should report the distance between the nearest border and an external point alt** (model)
+297. `rrp-297` **should report the distance between the nearest border and an internal point** (model)
 
 ## lib/global/utils/getImperativeGroupMethods.test.ts
 
@@ -775,8 +744,8 @@ has it and a test proves it.
 5. `rrp-api-5` **`id` input, written to `id` and `data-group`** (browser)
 6. `rrp-api-6` **`onLayoutChange` output: every layout change, also each pointer move of a drag** (browser)
 7. `rrp-api-7` **`onLayoutChanged` output: a layout change once it is complete (after the pointer is released)** (browser)
-8. `rrp-api-8` **`resizeTargetMinimumSize` input: a minimum hit target for coarse and fine pointers** (browser; missing feature)
-   Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+8. `rrp-api-8` **`resizeTargetMinimumSize` input: a minimum hit target for coarse and fine pointers** (browser)
+   An input of the group, `{ coarse, fine }` in pixels (default 20 and 10).
 9. `rrp-api-9` **imperative `getLayout()`: the layout as a map of panel id to percentage** (browser)
 10. `rrp-api-10` **imperative `setLayout(layout)`: validates, applies and returns the applied layout** (browser)
 11. `rrp-api-11` **`useDefaultLayout({ id, storage, panelIds })`: saves and restores a layout per group id and panel id set** (browser)
@@ -803,8 +772,8 @@ has it and a test proves it.
 ### Exports
 
 24. `rrp-api-24` **`useGroupRef`, `usePanelRef` and their callback forms: typed handles to the imperative API (ours: `exportAs` and `viewChild`)** (browser)
-25. `rrp-api-25` **`isCoarsePointer()`: whether the primary pointer is coarse** (browser; missing feature)
-    Only used to size hit targets, which we do not have. Hit regions: upstream resolves a press from document pointer events against computed hit regions (panel edges without a separator, an enlarged target around each separator, intersecting separators of nested groups). We resize only from a handle element that receives the press.
+25. `rrp-api-25` **`isCoarsePointer()`: whether the primary pointer is coarse** (browser)
+    Exported as `brnIsCoarsePointer(view)`.
 
 ## 1.x
 
@@ -822,5 +791,10 @@ has it and a test proves it.
 10. `old-rsz-10` **preserves resized panel proportions when a new panel is added** (browser)
 11. `old-rsz-11` **honors a complete external layout supplied with a panel insertion** (browser)
 12. `old-rsz-12` **renders panels at their default sizes on the first paint (no 50/50 flash)** (browser)
-13. `old-rsz-13` **is idempotent when re-applying the already-applied fractional layout (no NG0103 feedback)** (browser)
+13. `old-rsz-13` **is idempotent when re-applying the already-applied fractional layout (no NG0103 feedback)** (browser; breaking resizable-1x:layout-numbers-rounded)
+    Re-applying stays idempotent (tested: the second set reports nothing and the sizes stay), but the first adopted layout is validated and reported formatted to two decimals, as react-resizable-panels does, instead of echoed exactly.
 14. `old-rsz-14` **applies an external layout update without a panel membership change** (browser)
+15. `old-rsz-15` **resizes by 1 with an arrow key and by 10 with Shift and an arrow key** (browser; breaking resizable-1x:keyboard-step)
+    Carried over from rsz-11 of the 1.x inventory; the 1.x test was added for it.
+16. `old-rsz-16` **collapses the collapsible panel before the handle with %j** (browser; breaking resizable-1x:enter-collapses-primary)
+    Carried over from rsz-13 of the 1.x inventory; the 1.x test was added for it.
