@@ -13,7 +13,7 @@ import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverParent } from './brn-popover-parent';
 import { brnTabbables } from './brn-popover-tabbables';
-import { brnPopoverLabelledBy } from './model/brn-popover-derived';
+import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-derived';
 
 @Directive({
 	selector: '[brnPopoverContent]',
@@ -30,6 +30,7 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
+		'[attr.data-instant]': '_instant()',
 		'[style.position]': '_popover.surface === null ? "fixed" : null',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
@@ -52,6 +53,8 @@ export class BrnPopoverContent implements OnDestroy {
 						() => this._popover.modal() !== false,
 					),
 				);
+
+	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state()));
 
 	protected readonly _labelledBy = computed(() =>
 		brnPopoverLabelledBy(this._popover.api.state(), this._popover.parts.titleId()),

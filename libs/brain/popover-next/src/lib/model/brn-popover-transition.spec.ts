@@ -412,6 +412,23 @@ describe('BrnPopover model', () => {
 			expect(steps.slice(2).map((step) => brnPopoverInstant(step.state))).not.toContain('trigger-change');
 		});
 
+		it('a controlled close keeps the trigger-change instant while it waits for the parent, not once closing [detached-21]', () => {
+			const ctx = context({ controlled: true, triggerId: T1 });
+			const { steps } = run(
+				[
+					{ type: 'open-input', open: true },
+					{ type: 'trigger-id-input', trigger: T2 },
+					{ type: 'escape-key' },
+					{ type: 'open-input', open: false },
+				],
+				ctx,
+			);
+			expect(steps[2].request).toMatchObject({ open: false, reason: 'escape-key' });
+			expect(brnPopoverInstant(steps[2].state)).toBe('trigger-change');
+			expect(steps[3].state.kind).toBe('closing');
+			expect(brnPopoverInstant(steps[3].state)).not.toBe('trigger-change');
+		});
+
 		it('the parent moves the open popup with triggerId, and closing keeps that trigger [detached-conformance-8, detached-conformance-9]', () => {
 			const ctx = context({ controlled: true, triggerId: T1 });
 			const { steps } = run(
