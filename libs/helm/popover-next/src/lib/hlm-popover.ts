@@ -1,10 +1,11 @@
 import { Directive } from '@angular/core';
-import { BrnPopover, injectBrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, injectBrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { injectHlmPopoverConfig } from './hlm-popover.token';
 
 @Directive({
 	selector: '[hlmPopover]',
 	exportAs: 'hlmPopover',
+	providers: [provideBrnPopoverInstantRule('press-popup')],
 	hostDirectives: [
 		{
 			directive: BrnPopover,

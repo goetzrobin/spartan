@@ -1,6 +1,15 @@
 import { ChangeDetectionStrategy, Component, ErrorHandler, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnPopoverImports, createBrnPopoverHandle } from '../index';
+import {
+	BrnPopover,
+	BrnPopoverContent,
+	BrnPopoverImports,
+	BrnPopoverPortal,
+	BrnPopoverTrigger,
+	BrnPopoverViewport,
+	BrnPopoverViewportContent,
+	createBrnPopoverHandle,
+} from '../index';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -62,6 +71,27 @@ class Outside {}
 	`,
 })
 class Untemplated {}
+
+@Component({
+	imports: [
+		BrnPopover,
+		BrnPopoverTrigger,
+		BrnPopoverPortal,
+		BrnPopoverContent,
+		BrnPopoverViewport,
+		BrnPopoverViewportContent,
+	],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover>
+			<button brnPopoverTrigger id="bare">Open</button>
+			<div brnPopoverContent *brnPopoverPortal>
+				<div brnPopoverViewport><span *brnPopoverViewportContent>Content</span></div>
+			</div>
+		</div>
+	`,
+})
+class WithoutRoot {}
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -187,6 +217,34 @@ describe('BrnPopoverViewport', () => {
 		);
 		expect(String(errors[0])).toContain(
 			'BrnPopover: brnPopoverViewport needs its content in an <ng-template brnPopoverViewportContent>.',
+		);
+		fixture.destroy();
+	});
+
+	it('names the missing instant rule when BrnPopover is used without BrnPopoverRoot', async () => {
+		const errors: unknown[] = [];
+		TestBed.configureTestingModule({
+			providers: [{ provide: ErrorHandler, useValue: { handleError: (error: unknown) => errors.push(error) } }],
+			rethrowApplicationErrors: false,
+		});
+		const fixture = TestBed.createComponent(WithoutRoot);
+		fixture.detectChanges();
+		press('bare');
+		await vi.waitFor(
+			async () => {
+				try {
+					fixture.detectChanges();
+					await fixture.whenStable();
+				} catch (error) {
+					errors.push(error);
+				}
+				expect(errors.length).toBeGreaterThan(0);
+			},
+			{ timeout: 3000, interval: 10 },
+		);
+		expect(String(errors[0])).toContain(
+			'BrnPopover: no instant rule is provided. Import BrnPopoverRoot or BrnPopoverImports where BrnPopover ' +
+				'is used, or provide one with provideBrnPopoverInstantRule.',
 		);
 		fixture.destroy();
 	});

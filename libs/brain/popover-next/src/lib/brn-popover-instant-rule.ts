@@ -8,5 +8,12 @@ export function provideBrnPopoverInstantRule(rule: BrnInstantRule): Provider {
 }
 
 export function injectBrnPopoverInstantRule(): BrnInstantRule {
-	return inject(BRN_POPOVER_INSTANT_RULE);
+	const rule = inject(BRN_POPOVER_INSTANT_RULE, { optional: true });
+	if (rule === null) {
+		throw new Error(
+			'BrnPopover: no instant rule is provided. Import BrnPopoverRoot or BrnPopoverImports where BrnPopover ' +
+				'is used, or provide one with provideBrnPopoverInstantRule.',
+		);
+	}
+	return rule;
 }
