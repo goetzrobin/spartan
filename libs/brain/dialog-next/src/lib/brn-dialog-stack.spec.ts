@@ -173,7 +173,7 @@ describe('BrnDialog stacked with other dialogs and popovers', () => {
 		expect(inert('first')).toBe(false);
 	});
 
-	it('a press on the backdrop closes the dialog and a popover open inside it together', async () => {
+	it('a press on the backdrop closes the dialog and a popover open inside it together [ngdlg-106]', async () => {
 		await press('open-first');
 		await press('inner-popover-trigger');
 		await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });

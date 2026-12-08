@@ -57,10 +57,22 @@ describe('BrnDialog when its trigger is removed', () => {
 			fixture.destroy();
 		});
 
-		it('reports the close once, from the dialog, with the reason none [ngdlg-138]', async () => {
-			const fixture = await openThenRemove(false);
+		it('reports one close from the dialog, with the id of the removed trigger, and no NG0953 warning [ngdlg-138]', async () => {
+			const warn = vi.spyOn(console, 'warn');
+			const fixture = TestBed.createComponent(TriggerHost);
+			await settle(fixture);
+			const trigger = get('trigger');
+			await userEvent.click(trigger);
+			await settle(fixture);
+			fixture.componentInstance.show.set(false);
+			await settle(fixture);
+
+			expect(find('dialog')).toBeNull();
 			const closes = fixture.componentInstance.changes.filter((change) => !change.open);
-			expect(closes.map((change) => change.reason)).toEqual(['none']);
+			expect(closes.map((change) => [change.reason, change.trigger])).toEqual([['none', trigger.id]]);
+			expect(trigger.isConnected).toBe(false);
+			expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('NG0953'));
+			warn.mockRestore();
 			fixture.destroy();
 		});
 

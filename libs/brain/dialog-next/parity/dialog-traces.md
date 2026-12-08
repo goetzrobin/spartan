@@ -138,7 +138,7 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 ### closed shadow root
 
 40. `dlg-40` **keeps the parent open on close (outer: $outer, nested: $nested)** (browser; covered)
-    brn-dialog-shadow.spec.ts: "keeps the parent open when the nested $nested closes in a closed shadow root (outer: $outer, nested: $inner)", all fifteen cases. The overlay tree listens on a shadow root that holds popup content, so presses and focus inside a closed root are seen with their real target. Base UI puts a nested portal without a container in its parent's container; ours falls back to `<body>` (or the configured container).
+    brn-dialog-shadow.spec.ts: "keeps the parent open when the nested $nested closes in a closed shadow root (outer: $outer, nested: $inner)", all fifteen cases. The overlay tree listens on every shadow root that holds open popup content, so presses and focus inside a closed root are seen with their real target. A nested portal without a container goes into the container of the portal it sits in, as Base UI's nested `FloatingPortal` uses its parent's portal node; the test checks it by a style that only the shadow root's stylesheet gives.
 41. `dlg-41` **still dismisses on a press outside the popup** (browser; covered)
     brn-dialog-shadow.spec.ts: "still dismisses on a press outside the popup in a closed shadow root".
 
@@ -805,8 +805,8 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 
 ### NgpDialogOverlay backdrop click with an overlay open in the dialog
 
-5. `ngdlg-106` **should close only the popover, then the dialog on the next click** (tree; not applicable)
-   Base UI differs, and Base UI wins: its `useDismiss` lets an outside press bubble to the parent popup by default (`bubbles` unset, so `outsidePressBubbles` is true, and neither `PopoverRoot` nor `useDialogRoot` sets it), so one press on the backdrop closes a popover open in the dialog and the dialog. brn-dialog-stack.spec.ts "a press on the backdrop closes the dialog and a popover open inside it together" pins ours. A modal menu still closes alone (ngdlg-107).
+5. `ngdlg-106` **should close only the popover, then the dialog on the next click** (browser; covered)
+   brn-dialog-stack.spec.ts: "a press on the backdrop closes the dialog and a popover open inside it together". Ours differs from ng-primitives, as Base UI does: Base UI's `useDismiss` lets an outside press bubble to the parent popup by default (`bubbles` unset, so `outsidePressBubbles` is true, and neither `PopoverRoot` nor `useDialogRoot` sets it), so one press on the backdrop closes a popover open in the dialog and the dialog. A modal menu still closes alone (ngdlg-107).
 6. `ngdlg-107` **should close only the menu** (browser; covered)
    brn-dialog-menu-inside.spec.ts: "closes only a modal menu on a press outside it, then the dialog on the next press". The menu is modal, the default, so the press closes it alone, unlike the popover of the trace before.
 7. `ngdlg-108` **should return focus from a mouse-opened menu to its trigger, inside the dialog** (browser; covered)
@@ -866,13 +866,13 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 1. `ngdlg-129` **should render the dialog in the container from the input** (browser; covered)
    brn-dialog-container.spec.ts: "renders a declared dialog in the container from its input". The input is on the portal: `*brnDialogPortal="let ctx; container: box"`.
 2. `ngdlg-130` **should render the dialog in the container from the global configuration** (browser; covered)
-   brn-dialog-container.spec.ts: "renders a declared dialog in the configured container".
+   brn-dialog-container.spec.ts: "renders a declared dialog without a container input in the configured container".
 3. `ngdlg-131` **should prefer the input over the global configuration** (browser; covered)
    brn-dialog-container.spec.ts: "prefers the container input over the configured one".
 4. `ngdlg-132` **should fall back to the global configuration when the input is undefined** (browser; covered)
-   brn-dialog-container.spec.ts: "uses the configured container when the input is undefined".
+   brn-dialog-container.spec.ts: "renders a declared dialog without a container input in the configured container". Ours differs from ng-primitives: the container input does not take `undefined`; an input left unbound uses the configured container, and `null` means `<body>`.
 5. `ngdlg-133` **should fall back to a component-level configuration when the input is undefined** (browser; covered)
-   brn-dialog-container.spec.ts: "uses a container configured on a component when the input is undefined".
+   brn-dialog-container.spec.ts: "uses a container configured on a component when the input is not bound". Ours differs from ng-primitives as in ngdlg-132: unbound, not `undefined`.
 6. `ngdlg-134` **should render into the body when the input is null, despite a global container** (browser; covered)
    brn-dialog-container.spec.ts: "renders into the body when the input is null, despite the configured container".
 
@@ -888,7 +888,7 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 2. `ngdlg-137` **should close the dialog when its trigger is removed** (browser; covered)
    brn-dialog-trigger-removed.spec.ts: "closes the dialog when its trigger is removed". ng-primitives' `lifetime: 'trigger'` is `triggerRemoved: 'close'`, on `BrnDialog` or in `BrnDialogConfig`. The default is `'keep'`, as in Base UI and ng-primitives.
 3. `ngdlg-138` **should not emit closed on a trigger that is being removed** (browser; covered)
-   brn-dialog-trigger-removed.spec.ts: "reports the close once, from the dialog, with the reason none". Ours has no output on the trigger; the dialog reports one close with reason `none`.
+   brn-dialog-trigger-removed.spec.ts: "reports one close from the dialog, with the id of the removed trigger, and no NG0953 warning". Ours differs from ng-primitives: there is no `closed` output on the trigger to stay silent; the dialog reports one close with reason `none`, and its `trigger` is the id of the removed trigger, which is no longer in the page. No NG0953 warning is logged, as in ng-primitives.
 4. `ngdlg-139` **should stop following the trigger once the dialog has closed** (browser; covered)
    brn-dialog-trigger-removed.spec.ts: "does nothing when the trigger is removed after the dialog closed".
 5. `ngdlg-140` **should keep a dialog opened from a menu item open after the menu closes** (browser; covered)
@@ -990,8 +990,8 @@ ng-primitives, its own API:
    brn-dialog.spec.ts: "opens as a modal dialog that is labelled and described by its parts".
 2. `old-dlg-2` **clears the dialog aria-describedby when it is destroyed** (browser; covered)
    brn-dialog-labels.spec.ts: "swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it".
-3. `old-dlg-3` **does not override an explicitly provided aria-describedby** (browser; covered)
-   brn-dialog-labels.spec.ts: "keeps the aria-describedby written on the content over its description". The content reads a static `aria-describedby` once and binds it in place of its description's id, as Base UI lets a prop on the Popup win.
+3. `old-dlg-3` **does not override an explicitly provided aria-describedby** (browser; breaking dialog-1x:describedby-on-content)
+   1.x put `aria-describedby` on the `brnDialog` root, where it now does nothing. On the content it wins over the description's id, as Base UI lets the prop on its Popup win: brn-dialog-labels.spec.ts "keeps the aria-describedby written on the content over its description", and "follows a bound aria-describedby, and falls back to its description when it is null".
 4. `old-dlg-4` **retains the remaining description id when one of several descriptions is destroyed** (browser; breaking dialog-1x:description-newest)
    The half that keeps the remaining description is in brn-dialog-labels.spec.ts: "goes back to the older title and description when the newer ones are removed". 1.x listed every description id at once.
 

@@ -181,6 +181,7 @@ describe('BrnDialog while it animates', () => {
 		expect(find('dialog')).toBeNull();
 		fixture.destroy();
 	});
+
 	it('holds the last exit keyframe until the closed dialog is removed [old-dlg-12]', async () => {
 		const service = TestBed.inject(BrnDialogService);
 		const ref = service.open(Plain, { contentClass: 'exit-long' });
@@ -191,12 +192,12 @@ describe('BrnDialog while it animates', () => {
 		ref.close();
 		await settle();
 		expect(content?.hasAttribute('data-closed')).toBe(true);
-		expect(content?.style.animationFillMode).toBe('forwards');
-		await wait(200);
+		const exits = content?.getAnimations() ?? [];
+		expect(exits.length).toBeGreaterThan(0);
 		expect(content?.isConnected).toBe(true);
 		expect(content?.style.animationFillMode).toBe('forwards');
 
-		await wait(350);
+		await Promise.all(exits.map((animation) => animation.finished));
 		await settle();
 		expect(content?.isConnected).toBe(false);
 	});
