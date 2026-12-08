@@ -97,6 +97,7 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 						? { type: 'panel-missing', change: command.change }
 						: {
 								type: 'panel-measured',
+								panel,
 								change: command.change,
 								measurement: brnMeasureCollapsiblePanel(panel.element, command.purpose),
 							},

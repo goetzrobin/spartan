@@ -110,10 +110,10 @@ describe('BrnCollapsibleContent', () => {
 			const view = await render(
 				`<brn-collapsible defaultExpanded>
 					<button brnCollapsibleTrigger>Trigger</button>
-					<div brnCollapsibleContent id="first">first</div>
+					@if (first) { <div brnCollapsibleContent id="first">first</div> }
 					@if (second) { <div brnCollapsibleContent id="second">second</div> }
 				</brn-collapsible>`,
-				{ imports, componentProperties: { second: true } },
+				{ imports, componentProperties: { first: true, second: true } },
 			);
 			await settle(view.fixture);
 			expect(error).toHaveBeenCalledWith(
@@ -126,6 +126,10 @@ describe('BrnCollapsibleContent', () => {
 			await view.rerender({ componentProperties: { second: false }, partialUpdate: true });
 			await settle(view.fixture);
 			expect(screen.getByRole('button')).toHaveAttribute('aria-controls', 'first');
+
+			await view.rerender({ componentProperties: { second: true, first: false }, partialUpdate: true });
+			await settle(view.fixture);
+			expect(screen.getByRole('button')).toHaveAttribute('aria-controls', 'second');
 		} finally {
 			error.mockRestore();
 		}

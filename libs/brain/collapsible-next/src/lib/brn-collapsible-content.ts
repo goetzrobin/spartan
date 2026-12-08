@@ -75,7 +75,7 @@ export class BrnCollapsibleContent implements BrnCollapsiblePanelRef, OnChanges,
 		});
 		afterNextRender(() => {
 			brnObserveCollapsibleContent(this.element, this._destroyRef, () => {
-				this._collapsible.send({ type: 'content-changed' });
+				this._collapsible.send({ type: 'content-changed', panel: this });
 			});
 		});
 	}
@@ -101,6 +101,6 @@ export class BrnCollapsibleContent implements BrnCollapsiblePanelRef, OnChanges,
 
 	protected _found(event: Event): void {
 		if (event.target !== this.element) return;
-		this._collapsible.send({ type: 'match-found', source: event });
+		this._collapsible.send({ type: 'match-found', panel: this, source: event });
 	}
 }

@@ -25,12 +25,16 @@ function empty(size: BrnCollapsibleSize): boolean {
 
 export function brnCollapsiblePanelMeasured<P, R, S>(
 	state: Live<P, R, S>,
+	panel: P,
 	change: number,
 	measurement: BrnCollapsibleMeasurement,
 ): Step<P, R, S> {
 	const written = measurement.override === null ? measurement.held : [...measurement.held, measurement.override];
-	const discarded: Step<P, R, S> = { state, commands: brnRestoreCommands(state, written) };
-	if (state.change !== change) return discarded;
+	const discarded: Step<P, R, S> = {
+		state,
+		commands: written.length > 0 ? [{ type: 'restore-styles', panel, styles: written }] : [],
+	};
+	if (state.change !== change || state.panel.kind !== 'attached' || state.panel.panel !== panel) return discarded;
 	const shared = brnCollapsibleShared(state);
 	switch (state.kind) {
 		case 'opening': {
@@ -201,8 +205,10 @@ export function brnCollapsibleWaitInterrupted<P, R, S>(
 	return entering || exiting ? { state, commands: [{ type: 'await-animations', wait }] } : brnCollapsibleKept(state);
 }
 
-export function brnCollapsibleContentChanged<P, R, S>(state: Live<P, R, S>): Step<P, R, S> {
-	if (state.kind !== 'open' || state.panel.kind !== 'attached') return brnCollapsibleKept(state);
+export function brnCollapsibleContentChanged<P, R, S>(state: Live<P, R, S>, panel: P): Step<P, R, S> {
+	if (state.kind !== 'open' || state.panel.kind !== 'attached' || state.panel.panel !== panel) {
+		return brnCollapsibleKept(state);
+	}
 	return { state, commands: [{ type: 'measure-natural', panel: state.panel.panel }] };
 }
 

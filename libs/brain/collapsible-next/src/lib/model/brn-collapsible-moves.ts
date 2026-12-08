@@ -2,6 +2,7 @@ import {
 	brnCollapsibleExtentOf,
 	brnCollapsibleHeldStyles,
 	brnCollapsibleKeepsMounted,
+	brnCollapsibleMounted,
 	brnCollapsibleShared,
 	brnCollapsibleStatus,
 } from './brn-collapsible-derived';
@@ -21,14 +22,16 @@ export function brnCollapsibleKept<P, R, S>(state: Live<P, R, S>): Step<P, R, S>
 	return { state, commands: [] };
 }
 
-export function brnMountCommands<P, R, S>(state: Live<P, R, S>): readonly Command<P, R, S>[] {
-	return state.presence.kind === 'attached' ? [{ type: 'mount-panel', presence: state.presence.presence }] : [];
-}
-
-export function brnUnmountCommands<P, R, S>(state: Live<P, R, S>): readonly Command<P, R, S>[] {
-	return state.presence.kind === 'attached' && !brnCollapsibleKeepsMounted(state)
-		? [{ type: 'unmount-panel', presence: state.presence.presence }]
-		: [];
+export function brnCollapsiblePresenceReconciled<P, R, S>(step: Step<P, R, S>): Step<P, R, S> {
+	const state = step.state;
+	if (state.kind === 'destroyed' || state.presence.kind !== 'attached') return step;
+	const wanted = brnCollapsibleMounted(state) || brnCollapsibleKeepsMounted(state);
+	if (state.presence.mounted === wanted) return step;
+	const presence = state.presence.presence;
+	return {
+		state: { ...state, presence: { ...state.presence, mounted: wanted } },
+		commands: [{ type: wanted ? 'mount-panel' : 'unmount-panel', presence }, ...step.commands],
+	};
 }
 
 export function brnRestoreCommands<P, R, S>(
@@ -44,10 +47,7 @@ export function brnCollapsibleOpened<P, R, S>(state: Live<P, R, S>, instant: boo
 	const change = state.change + 1;
 	return {
 		state: { ...brnCollapsibleShared(state), kind: 'opening', instant, change },
-		commands: [
-			...brnMountCommands(state),
-			{ type: 'measure-panel', change, purpose: instant ? 'revealing' : 'opening' },
-		],
+		commands: [{ type: 'measure-panel', change, purpose: instant ? 'revealing' : 'opening' }],
 	};
 }
 
@@ -69,11 +69,8 @@ export function brnCollapsibleClosed<P, R, S>(state: Live<P, R, S>): Step<P, R, 
 }
 
 export function brnCollapsibleRested<P, R, S>(state: Live<P, R, S>, motion: BrnCollapsibleKnownMotion): Step<P, R, S> {
-	const rested: Live<P, R, S> = {
-		...brnCollapsibleShared(state),
-		kind: 'closed',
-		motion,
-		reveal: { kind: 'none' },
+	return {
+		state: { ...brnCollapsibleShared(state), kind: 'closed', motion, reveal: { kind: 'none' } },
+		commands: [],
 	};
-	return { state: rested, commands: brnUnmountCommands(rested) };
 }

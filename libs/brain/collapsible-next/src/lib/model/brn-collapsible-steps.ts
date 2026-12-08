@@ -12,6 +12,7 @@ import {
 	brnCollapsibleWaitEnded,
 	brnCollapsibleWaitInterrupted,
 } from './brn-collapsible-motion';
+import { brnCollapsiblePresenceReconciled } from './brn-collapsible-moves';
 import {
 	brnCollapsibleAnimationSuppressed,
 	brnCollapsiblePanelAttached,
@@ -30,7 +31,7 @@ import {
 	brnCollapsibleToggled,
 } from './brn-collapsible-requests';
 
-export function nextBrnCollapsibleState<P, R, S>(
+function stepped<P, R, S>(
 	state: BrnCollapsibleState<P, R, S>,
 	event: BrnCollapsibleEvent<P, R, S>,
 	context: BrnCollapsibleContext,
@@ -50,7 +51,7 @@ export function nextBrnCollapsibleState<P, R, S>(
 			return brnCollapsibleToggled(state, 'none', null, context);
 		}
 		case 'match-found': {
-			return brnCollapsibleMatchFound(state, event.source, context);
+			return brnCollapsibleMatchFound(state, event.panel, event.source, context);
 		}
 		case 'change-cancelled': {
 			return brnCollapsibleChangeCancelled(state, event.proposal, context);
@@ -80,7 +81,7 @@ export function nextBrnCollapsibleState<P, R, S>(
 			return brnCollapsiblePresenceDetached(state, event.presence);
 		}
 		case 'panel-measured': {
-			return brnCollapsiblePanelMeasured(state, event.change, event.measurement);
+			return brnCollapsiblePanelMeasured(state, event.panel, event.change, event.measurement);
 		}
 		case 'panel-missing': {
 			return brnCollapsiblePanelMissing(state, event.change);
@@ -92,7 +93,7 @@ export function nextBrnCollapsibleState<P, R, S>(
 			return brnCollapsibleWaitInterrupted(state, event.wait);
 		}
 		case 'content-changed': {
-			return brnCollapsibleContentChanged(state);
+			return brnCollapsibleContentChanged(state, event.panel);
 		}
 		case 'natural-measured': {
 			return brnCollapsibleNaturalMeasured(state, event.panel, event.size);
@@ -101,4 +102,12 @@ export function nextBrnCollapsibleState<P, R, S>(
 			return { state: { kind: 'destroyed' }, commands: [] };
 		}
 	}
+}
+
+export function nextBrnCollapsibleState<P, R, S>(
+	state: BrnCollapsibleState<P, R, S>,
+	event: BrnCollapsibleEvent<P, R, S>,
+	context: BrnCollapsibleContext,
+): BrnCollapsibleStep<P, R, S> {
+	return brnCollapsiblePresenceReconciled(stepped(state, event, context));
 }

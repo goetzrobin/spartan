@@ -35,14 +35,14 @@ export const shared: BrnCollapsibleShared<Panel, Presence, Source> = {
 	change: CHANGE,
 	announced: PROPOSAL,
 	proposal: { kind: 'none' },
-	panel: { kind: 'attached', panel: PANEL, id: null, hiddenUntilFound: false },
-	presence: { kind: 'attached', presence: PRESENCE, keepMounted: false },
+	panel: { kind: 'attached', panel: PANEL, id: null, hiddenUntilFound: false, others: [] },
+	presence: { kind: 'attached', presence: PRESENCE, keepMounted: false, mounted: true },
 	natural: { kind: 'unmeasured' },
 };
 
 const found: BrnCollapsibleShared<Panel, Presence, Source> = {
 	...shared,
-	panel: { kind: 'attached', panel: PANEL, id: null, hiddenUntilFound: true },
+	panel: { kind: 'attached', panel: PANEL, id: null, hiddenUntilFound: true, others: [] },
 };
 
 function proposing(expanded: boolean, origin: 'press' | 'match'): BrnCollapsibleShared<Panel, Presence, Source> {
@@ -59,9 +59,17 @@ function proposing(expanded: boolean, origin: 'press' | 'match'): BrnCollapsible
 	};
 }
 
+const UNMOUNTED = { presence: { kind: 'attached', presence: PRESENCE, keepMounted: false, mounted: false } } as const;
+
 export const starts = {
-	closed: { ...shared, kind: 'closed', motion: 'unknown', reveal: { kind: 'none' } },
-	'closed+proposal': { ...proposing(true, 'press'), kind: 'closed', motion: 'unknown', reveal: { kind: 'none' } },
+	closed: { ...shared, ...UNMOUNTED, kind: 'closed', motion: 'unknown', reveal: { kind: 'none' } },
+	'closed+proposal': {
+		...proposing(true, 'press'),
+		...UNMOUNTED,
+		kind: 'closed',
+		motion: 'unknown',
+		reveal: { kind: 'none' },
+	},
 	'closed~found': { ...found, kind: 'closed', motion: 'transition', reveal: { kind: 'none' } },
 	'closed~found+proposal': {
 		...proposing(true, 'match'),
@@ -121,8 +129,11 @@ export const columns = {
 	'trigger-pressed/disabled': { event: { type: 'trigger-pressed', source: 'click' }, context: { disabled: true } },
 	'program-toggle': { event: { type: 'program-toggle' } },
 	'program-toggle/disabled': { event: { type: 'program-toggle' }, context: { disabled: true } },
-	'match-found': { event: { type: 'match-found', source: 'beforematch' } },
-	'match-found/disabled': { event: { type: 'match-found', source: 'beforematch' }, context: { disabled: true } },
+	'match-found': { event: { type: 'match-found', panel: PANEL, source: 'beforematch' } },
+	'match-found/disabled': {
+		event: { type: 'match-found', panel: PANEL, source: 'beforematch' },
+		context: { disabled: true },
+	},
 	'change-cancelled': { event: { type: 'change-cancelled', proposal: PROPOSAL } },
 	'change-cancelled/stale': { event: { type: 'change-cancelled', proposal: STALE } },
 	'change-announced': { event: { type: 'change-announced', proposal: PROPOSAL } },
@@ -163,16 +174,17 @@ export const columns = {
 	'presence-input-changed/other': { event: { type: 'presence-input-changed', presence: 's', keepMounted: true } },
 	'presence-detached': { event: { type: 'presence-detached', presence: PRESENCE } },
 	'presence-detached/other': { event: { type: 'presence-detached', presence: 's' } },
-	'panel-measured': { event: { type: 'panel-measured', change: CHANGE, measurement: measurement({}) } },
+	'panel-measured': { event: { type: 'panel-measured', panel: PANEL, change: CHANGE, measurement: measurement({}) } },
 	'panel-measured/animation': {
-		event: { type: 'panel-measured', change: CHANGE, measurement: measurement({ motion: 'animation' }) },
+		event: { type: 'panel-measured', panel: PANEL, change: CHANGE, measurement: measurement({ motion: 'animation' }) },
 	},
 	'panel-measured/none': {
-		event: { type: 'panel-measured', change: CHANGE, measurement: measurement({ motion: 'none' }) },
+		event: { type: 'panel-measured', panel: PANEL, change: CHANGE, measurement: measurement({ motion: 'none' }) },
 	},
 	'panel-measured/empty': {
 		event: {
 			type: 'panel-measured',
+			panel: PANEL,
 			change: CHANGE,
 			measurement: measurement({ size: { width: brnPx(0), height: brnPx(0) } }),
 		},
@@ -180,11 +192,14 @@ export const columns = {
 	'panel-measured/held': {
 		event: {
 			type: 'panel-measured',
+			panel: PANEL,
 			change: CHANGE,
 			measurement: measurement({ held: [HELD], override: OVERRIDE }),
 		},
 	},
-	'panel-measured/stale': { event: { type: 'panel-measured', change: STALE, measurement: measurement({}) } },
+	'panel-measured/stale': {
+		event: { type: 'panel-measured', panel: PANEL, change: STALE, measurement: measurement({}) },
+	},
 	'panel-missing': { event: { type: 'panel-missing', change: CHANGE } },
 	'panel-missing/stale': { event: { type: 'panel-missing', change: STALE } },
 	'wait-ended/opening-frame': { event: { type: 'wait-ended', wait: { kind: 'opening-frame', change: CHANGE } } },
@@ -197,7 +212,9 @@ export const columns = {
 	},
 	'wait-ended/reveal-revert': { event: { type: 'wait-ended', wait: { kind: 'reveal-revert', change: CHANGE } } },
 	'wait-ended/stale': { event: { type: 'wait-ended', wait: { kind: 'exited', change: STALE } } },
-	'content-changed': { event: { type: 'content-changed' } },
+	'content-changed': { event: { type: 'content-changed', panel: PANEL } },
+	'content-changed/other': { event: { type: 'content-changed', panel: 'q' } },
+	'match-found/other': { event: { type: 'match-found', panel: 'q', source: 'beforematch' } },
 	'wait-interrupted': { event: { type: 'wait-interrupted', wait: { kind: 'exited', change: CHANGE } } },
 	'wait-interrupted/entered': { event: { type: 'wait-interrupted', wait: { kind: 'entered', change: CHANGE } } },
 	'wait-interrupted/stale': { event: { type: 'wait-interrupted', wait: { kind: 'exited', change: STALE } } },

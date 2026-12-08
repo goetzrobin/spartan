@@ -12,12 +12,7 @@ import type {
 	BrnCollapsibleStartingStyle,
 	BrnCollapsibleStep,
 } from './brn-collapsible-model';
-import {
-	brnCollapsibleClosed,
-	brnCollapsibleKept,
-	brnCollapsibleOpened,
-	brnMountCommands,
-} from './brn-collapsible-moves';
+import { brnCollapsibleClosed, brnCollapsibleKept, brnCollapsibleOpened } from './brn-collapsible-moves';
 
 type Live<P, R, S> = BrnCollapsibleLive<P, R, S>;
 type Command<P, R, S> = BrnCollapsibleCommand<P, R, S>;
@@ -36,7 +31,7 @@ export function brnCollapsibleInitialized<P, R, S>(state: Live<P, R, S>, expande
 	if (state.kind !== 'closed' || !expanded) return brnCollapsibleKept(state);
 	return {
 		state: { ...brnCollapsibleShared(state), kind: 'open', mountAnimation: 'suppressed', held: [] },
-		commands: brnMountCommands(state),
+		commands: state.panel.kind === 'attached' ? [{ type: 'suppress-animation', panel: state.panel.panel }] : [],
 	};
 }
 
@@ -88,10 +83,14 @@ function decidingReveal<P, R, S>(
 
 export function brnCollapsibleMatchFound<P, R, S>(
 	state: Live<P, R, S>,
+	panel: P,
 	source: S,
 	context: BrnCollapsibleContext,
 ): Step<P, R, S> {
-	if (state.kind !== 'closed' || state.proposal.kind === 'pending') return brnCollapsibleKept(state);
+	if (state.kind !== 'closed' || state.proposal.kind === 'pending' || state.reveal.kind !== 'none') {
+		return brnCollapsibleKept(state);
+	}
+	if (state.panel.kind !== 'attached' || state.panel.panel !== panel) return brnCollapsibleKept(state);
 	if (context.disabled) return decidingReveal(state, false, 'kept', [], context);
 	return proposed(state, true, 'none', 'match', source);
 }

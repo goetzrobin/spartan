@@ -42,6 +42,12 @@ export type BrnCollapsibleReveal =
 	  }
 	| { readonly kind: 'reverting'; readonly startingStyle: BrnCollapsibleStartingStyle };
 
+export interface BrnCollapsiblePanelEntry<Panel> {
+	readonly panel: Panel;
+	readonly id: string | null;
+	readonly hiddenUntilFound: boolean;
+}
+
 export type BrnCollapsiblePanelSlot<Panel> =
 	| { readonly kind: 'unregistered' }
 	| {
@@ -49,11 +55,18 @@ export type BrnCollapsiblePanelSlot<Panel> =
 			readonly panel: Panel;
 			readonly id: string | null;
 			readonly hiddenUntilFound: boolean;
+			readonly others: readonly BrnCollapsiblePanelEntry<Panel>[];
 	  }
 	| { readonly kind: 'detached' };
 
 export type BrnCollapsiblePresenceSlot<Presence> =
-	{ readonly kind: 'none' } | { readonly kind: 'attached'; readonly presence: Presence; readonly keepMounted: boolean };
+	| { readonly kind: 'none' }
+	| {
+			readonly kind: 'attached';
+			readonly presence: Presence;
+			readonly keepMounted: boolean;
+			readonly mounted: boolean;
+	  };
 
 export type BrnCollapsibleProposal<Source> =
 	| { readonly kind: 'none' }
@@ -139,7 +152,7 @@ export type BrnCollapsibleEvent<Panel, Presence, Source> =
 	| { readonly type: 'expanded-input-changed'; readonly expanded: boolean | undefined }
 	| { readonly type: 'trigger-pressed'; readonly source: Source }
 	| { readonly type: 'program-toggle' }
-	| { readonly type: 'match-found'; readonly source: Source }
+	| { readonly type: 'match-found'; readonly panel: Panel; readonly source: Source }
 	| { readonly type: 'change-cancelled'; readonly proposal: number }
 	| { readonly type: 'change-announced'; readonly proposal: number }
 	| {
@@ -159,11 +172,16 @@ export type BrnCollapsibleEvent<Panel, Presence, Source> =
 	| { readonly type: 'presence-attached'; readonly presence: Presence; readonly keepMounted: boolean }
 	| { readonly type: 'presence-input-changed'; readonly presence: Presence; readonly keepMounted: boolean }
 	| { readonly type: 'presence-detached'; readonly presence: Presence }
-	| { readonly type: 'panel-measured'; readonly change: number; readonly measurement: BrnCollapsibleMeasurement }
+	| {
+			readonly type: 'panel-measured';
+			readonly panel: Panel;
+			readonly change: number;
+			readonly measurement: BrnCollapsibleMeasurement;
+	  }
 	| { readonly type: 'panel-missing'; readonly change: number }
 	| { readonly type: 'wait-ended'; readonly wait: BrnCollapsibleAnyWait }
 	| { readonly type: 'wait-interrupted'; readonly wait: BrnCollapsibleWait<BrnCollapsibleAnimationsWait> }
-	| { readonly type: 'content-changed' }
+	| { readonly type: 'content-changed'; readonly panel: Panel }
 	| { readonly type: 'natural-measured'; readonly panel: Panel; readonly size: BrnCollapsibleSize }
 	| { readonly type: 'destroyed' };
 
