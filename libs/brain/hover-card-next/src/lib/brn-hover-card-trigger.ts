@@ -12,6 +12,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import {
+	type BrnHandleRegistration,
 	type BrnHoverVia,
 	brnMilliseconds,
 	BrnPopover,
@@ -59,7 +60,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	private readonly _popover = computed(() => this._owner()?.target() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
-	private _unregister: (() => void) | null = null;
+	private _handleRegistration: BrnHandleRegistration | null = null;
 	private _keptFocus = false;
 	private readonly _entry = {
 		element: this._element,
@@ -79,10 +80,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
 			throw new Error("BrnHoverCard: a trigger's handle cannot change once it is set.");
 		}
-		const shown = this._registered();
-		if (changes.payload !== undefined && !changes.payload.firstChange && shown !== null) {
-			this._owner()?.payloadChanged(shown);
-		}
+		if (changes.payload !== undefined && !changes.payload.firstChange) this._handleRegistration?.payloadChanged();
 		const from = this._registered();
 		const owner = this._owner();
 		if (changes.disabled !== undefined && this.disabled() && from !== null) {
@@ -90,7 +88,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		}
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._unregister = owner.renameTrigger(from, to, this._entry);
+		this._handleRegistration = this._handleRegistration?.rename(to) ?? null;
 		this._registration.set({ kind: 'registered', owner, id: to });
 	}
 
@@ -103,7 +101,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
 		this._registration.set({ kind: 'registered', owner, id });
-		this._unregister = owner.registerTrigger(id, this._entry);
+		this._handleRegistration = owner.registerTrigger(id, this._entry);
 	}
 
 	ngOnDestroy(): void {
@@ -114,7 +112,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 				if (!owner.triggers().has(trigger)) owner.target()?.send({ type: 'owner-gone', trigger });
 			});
 		}
-		this._unregister?.();
+		this._handleRegistration?.unregister();
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
