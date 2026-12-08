@@ -109,7 +109,7 @@ function after(...events: readonly BrnAvatarFallbackEvent[]): BrnAvatarFallbackS
 
 const NONE = columns['delay-input-changed/none'];
 const SOME = columns['delay-input-changed/some'];
-const ERRORED: BrnAvatarState = { kind: 'error' };
+const ERRORED: BrnAvatarState<string> = { kind: 'error', image: 'img' };
 
 describe('avatar fallback delay', () => {
 	test('shows the fallback when the delay has elapsed [av-5]', () => {
@@ -143,8 +143,8 @@ describe('avatar fallback delay', () => {
 
 	test('a loaded image hides the fallback whatever its delay state', () => {
 		for (const row of Object.keys(starts) as Row[]) {
-			expect(brnAvatarFallbackShown({ kind: 'loaded', entrance: 'settled' }, starts[row])).toBe(false);
-			expect(brnAvatarFallbackShown({ kind: 'loaded', entrance: 'starting' }, starts[row])).toBe(false);
+			expect(brnAvatarFallbackShown({ kind: 'loaded', image: 'img', entrance: 'settled' }, starts[row])).toBe(false);
+			expect(brnAvatarFallbackShown({ kind: 'loaded', image: 'img', entrance: 'starting' }, starts[row])).toBe(false);
 		}
 	});
 });

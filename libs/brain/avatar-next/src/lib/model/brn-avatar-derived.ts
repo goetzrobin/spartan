@@ -1,11 +1,28 @@
 import type { BrnAvatarFallbackState } from './brn-avatar-fallback-model';
 import type { BrnAvatarState, BrnAvatarStatus } from './brn-avatar-model';
 
-export function brnAvatarStatusOf(state: BrnAvatarState): BrnAvatarStatus {
+export function brnAvatarStatusOf<Image>(state: BrnAvatarState<Image>): BrnAvatarStatus {
 	return state.kind;
 }
 
-export function brnAvatarImageShown(state: BrnAvatarState): boolean {
+export function brnAvatarOwns<Image>(state: BrnAvatarState<Image>, image: Image): boolean {
+	switch (state.kind) {
+		case 'idle': {
+			return false;
+		}
+		case 'loading':
+		case 'loaded':
+		case 'error': {
+			return state.image === image;
+		}
+	}
+}
+
+export function brnAvatarImageStatusOf<Image>(state: BrnAvatarState<Image>, image: Image): BrnAvatarStatus {
+	return brnAvatarOwns(state, image) ? state.kind : 'idle';
+}
+
+export function brnAvatarImageShown<Image>(state: BrnAvatarState<Image>): boolean {
 	switch (state.kind) {
 		case 'idle':
 		case 'loading':
@@ -18,7 +35,7 @@ export function brnAvatarImageShown(state: BrnAvatarState): boolean {
 	}
 }
 
-export function brnAvatarImageEntering(state: BrnAvatarState): boolean {
+export function brnAvatarImageEntering<Image>(state: BrnAvatarState<Image>): boolean {
 	switch (state.kind) {
 		case 'idle':
 		case 'loading':
@@ -43,6 +60,9 @@ export function brnAvatarFallbackDue(fallback: BrnAvatarFallbackState): boolean 
 	}
 }
 
-export function brnAvatarFallbackShown(avatar: BrnAvatarState, fallback: BrnAvatarFallbackState): boolean {
+export function brnAvatarFallbackShown<Image>(
+	avatar: BrnAvatarState<Image>,
+	fallback: BrnAvatarFallbackState,
+): boolean {
 	return !brnAvatarImageShown(avatar) && brnAvatarFallbackDue(fallback);
 }

@@ -34,6 +34,16 @@ import { FAR_AWAY, fire, hidden, IMAGE, NEVER_FETCHED, settle, statusOf, within 
 					(transitionend)="ended.push($event.propertyName)"
 				/>
 			</brn-avatar>
+			<brn-avatar id="starting-only">
+				<img
+					brnAvatarImage
+					loading="lazy"
+					class="starting-only"
+					alt=""
+					[src]="_never"
+					(transitionrun)="ran.push($event.propertyName)"
+				/>
+			</brn-avatar>
 		</div>
 	`,
 })
@@ -44,6 +54,7 @@ class Sources {
 	protected readonly _farAway = FAR_AWAY;
 	public readonly statuses: BrnAvatarReportedStatus[] = [];
 	public readonly ended: string[] = [];
+	public readonly ran: string[] = [];
 }
 
 const ENTRANCE_STYLES = `
@@ -52,6 +63,12 @@ const ENTRANCE_STYLES = `
 	}
 	.entering[data-loading],
 	.entering[data-starting-style] {
+		opacity: 0;
+	}
+	.starting-only {
+		transition: opacity 200ms linear !important;
+	}
+	.starting-only[data-starting-style] {
 		opacity: 0;
 	}
 `;
@@ -134,5 +151,18 @@ describe('BrnAvatarImage sources', () => {
 			expect(fixture.componentInstance.ended).toEqual(['opacity']);
 		});
 		expect(getComputedStyle(image).opacity).toBe('1');
+	});
+
+	it('keeps data-starting-style on the image until the browser has painted it [av-40]', async () => {
+		const { fixture } = await render();
+		const image = within(fixture, '#starting-only img');
+		fire(image, 'load');
+		await vi.waitFor(() => {
+			expect(statusOf(within(fixture, '#starting-only'))).toBe('loaded');
+			expect(image.hasAttribute('data-starting-style')).toBe(false);
+		});
+		await vi.waitFor(() => {
+			expect(fixture.componentInstance.ran).toContain('opacity');
+		});
 	});
 });

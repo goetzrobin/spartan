@@ -15,16 +15,16 @@ import { BRN_AVATAR } from './brn-avatar-token';
 import { brnAvatarFallbackShown } from './model/brn-avatar-derived';
 import {
 	BRN_AVATAR_FALLBACK_INITIAL_STATE,
+	BRN_AVATAR_NO_DELAY,
 	type BrnAvatarFallbackCommand,
 	type BrnAvatarFallbackEvent,
 	type BrnAvatarFallbackState,
 	nextBrnAvatarFallbackState,
 } from './model/brn-avatar-fallback-model';
 
-const NO_DELAY = 0;
-
 function delayOf(value: unknown): BrnMs {
-	return brnMs(Math.max(NO_DELAY, numberAttribute(value, NO_DELAY)));
+	const delay = numberAttribute(value, BRN_AVATAR_NO_DELAY);
+	return brnMs(Number.isFinite(delay) ? Math.max(BRN_AVATAR_NO_DELAY, delay) : BRN_AVATAR_NO_DELAY);
 }
 
 @Directive({
@@ -58,7 +58,7 @@ export class BrnAvatarFallback implements OnChanges {
 		},
 	});
 
-	public readonly delay = input<BrnMs, unknown>(brnMs(NO_DELAY), { transform: delayOf });
+	public readonly delay = input<BrnMs, unknown>(brnMs(BRN_AVATAR_NO_DELAY), { transform: delayOf });
 
 	protected readonly _shown = computed(() => brnAvatarFallbackShown(this._avatar.state(), this._program.state()));
 

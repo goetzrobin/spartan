@@ -15,16 +15,27 @@ type ColumnName =
 	| 'image-loaded'
 	| 'image-failed'
 	| 'image-removed'
+	| 'image-mounted/pending/other-image'
+	| 'image-mounted/decoded/other-image'
+	| 'image-mounted/broken/other-image'
+	| 'image-source-changed/pending/other-image'
+	| 'image-source-changed/decoded/other-image'
+	| 'image-source-changed/broken/other-image'
+	| 'image-loaded/other-image'
+	| 'image-failed/other-image'
+	| 'image-removed/other-image'
+	| 'entrance-rendered'
 	| 'entrance-frame-elapsed';
 
 const IMAGE: Image = 'img';
+const OTHER_IMAGE: Image = 'other';
 
-const starts: Record<Row, BrnAvatarState> = {
+const starts: Record<Row, BrnAvatarState<Image>> = {
 	idle: { kind: 'idle' },
-	loading: { kind: 'loading' },
-	'loaded/starting': { kind: 'loaded', entrance: 'starting' },
-	'loaded/settled': { kind: 'loaded', entrance: 'settled' },
-	error: { kind: 'error' },
+	loading: { kind: 'loading', image: IMAGE },
+	'loaded/starting': { kind: 'loaded', image: IMAGE, entrance: 'starting' },
+	'loaded/settled': { kind: 'loaded', image: IMAGE, entrance: 'settled' },
+	error: { kind: 'error', image: IMAGE },
 };
 
 const columns: Record<ColumnName, BrnAvatarEvent<Image>> = {
@@ -37,12 +48,26 @@ const columns: Record<ColumnName, BrnAvatarEvent<Image>> = {
 	'image-loaded': { type: 'image-loaded', image: IMAGE },
 	'image-failed': { type: 'image-failed', image: IMAGE },
 	'image-removed': { type: 'image-removed', image: IMAGE },
+	'image-mounted/pending/other-image': { type: 'image-mounted', image: OTHER_IMAGE, reading: 'pending' },
+	'image-mounted/decoded/other-image': { type: 'image-mounted', image: OTHER_IMAGE, reading: 'decoded' },
+	'image-mounted/broken/other-image': { type: 'image-mounted', image: OTHER_IMAGE, reading: 'broken' },
+	'image-source-changed/pending/other-image': { type: 'image-source-changed', image: OTHER_IMAGE, reading: 'pending' },
+	'image-source-changed/decoded/other-image': { type: 'image-source-changed', image: OTHER_IMAGE, reading: 'decoded' },
+	'image-source-changed/broken/other-image': { type: 'image-source-changed', image: OTHER_IMAGE, reading: 'broken' },
+	'image-loaded/other-image': { type: 'image-loaded', image: OTHER_IMAGE },
+	'image-failed/other-image': { type: 'image-failed', image: OTHER_IMAGE },
+	'image-removed/other-image': { type: 'image-removed', image: OTHER_IMAGE },
+	'entrance-rendered': { type: 'entrance-rendered' },
 	'entrance-frame-elapsed': { type: 'entrance-frame-elapsed' },
 };
 
 const REPORT_LOADING = '{"type":"report-status","image":"img","status":"loading"}';
+const REPORT_LOADING_OTHER = '{"type":"report-status","image":"other","status":"loading"}';
 const REPORT_LOADED = '{"type":"report-status","image":"img","status":"loaded"}';
+const REPORT_LOADED_OTHER = '{"type":"report-status","image":"other","status":"loaded"}';
 const REPORT_ERROR = '{"type":"report-status","image":"img","status":"error"}';
+const REPORT_ERROR_OTHER = '{"type":"report-status","image":"other","status":"error"}';
+const AWAIT_RENDER = '{"type":"await-entrance-render"}';
 const AWAIT_FRAME = '{"type":"await-entrance-frame"}';
 const CANCEL_FRAME = '{"type":"cancel-entrance-frame"}';
 
@@ -52,11 +77,21 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'image-mounted/decoded': `loaded/settled | [${REPORT_LOADED}]`,
 		'image-mounted/broken': `error | [${REPORT_ERROR}]`,
 		'image-source-changed/pending': `loading | [${REPORT_LOADING}]`,
-		'image-source-changed/decoded': `loaded/starting | [${REPORT_LOADED},${AWAIT_FRAME}]`,
+		'image-source-changed/decoded': `loaded/starting | [${REPORT_LOADED},${AWAIT_RENDER}]`,
 		'image-source-changed/broken': `error | [${REPORT_ERROR}]`,
-		'image-loaded': `loaded/starting | [${REPORT_LOADED},${AWAIT_FRAME}]`,
+		'image-loaded': `loaded/starting | [${REPORT_LOADED},${AWAIT_RENDER}]`,
 		'image-failed': `error | [${REPORT_ERROR}]`,
 		'image-removed': 'idle | []',
+		'image-mounted/pending/other-image': `loading@other | [${REPORT_LOADING_OTHER}]`,
+		'image-mounted/decoded/other-image': `loaded/settled@other | [${REPORT_LOADED_OTHER}]`,
+		'image-mounted/broken/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-source-changed/pending/other-image': `loading@other | [${REPORT_LOADING_OTHER}]`,
+		'image-source-changed/decoded/other-image': `loaded/starting@other | [${REPORT_LOADED_OTHER},${AWAIT_RENDER}]`,
+		'image-source-changed/broken/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-loaded/other-image': `loaded/starting@other | [${REPORT_LOADED_OTHER},${AWAIT_RENDER}]`,
+		'image-failed/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-removed/other-image': 'idle | []',
+		'entrance-rendered': 'idle | []',
 		'entrance-frame-elapsed': 'idle | []',
 	},
 	loading: {
@@ -64,11 +99,21 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'image-mounted/decoded': `loaded/settled | [${REPORT_LOADED}]`,
 		'image-mounted/broken': `error | [${REPORT_ERROR}]`,
 		'image-source-changed/pending': 'loading | []',
-		'image-source-changed/decoded': `loaded/starting | [${REPORT_LOADED},${AWAIT_FRAME}]`,
+		'image-source-changed/decoded': `loaded/starting | [${REPORT_LOADED},${AWAIT_RENDER}]`,
 		'image-source-changed/broken': `error | [${REPORT_ERROR}]`,
-		'image-loaded': `loaded/starting | [${REPORT_LOADED},${AWAIT_FRAME}]`,
+		'image-loaded': `loaded/starting | [${REPORT_LOADED},${AWAIT_RENDER}]`,
 		'image-failed': `error | [${REPORT_ERROR}]`,
 		'image-removed': 'idle | []',
+		'image-mounted/pending/other-image': `loading@other | [${REPORT_LOADING_OTHER}]`,
+		'image-mounted/decoded/other-image': `loaded/settled@other | [${REPORT_LOADED_OTHER}]`,
+		'image-mounted/broken/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-source-changed/pending/other-image': `loading@other | [${REPORT_LOADING_OTHER}]`,
+		'image-source-changed/decoded/other-image': `loaded/starting@other | [${REPORT_LOADED_OTHER},${AWAIT_RENDER}]`,
+		'image-source-changed/broken/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-loaded/other-image': `loaded/starting@other | [${REPORT_LOADED_OTHER},${AWAIT_RENDER}]`,
+		'image-failed/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-removed/other-image': 'loading | []',
+		'entrance-rendered': 'loading | []',
 		'entrance-frame-elapsed': 'loading | []',
 	},
 	'loaded/starting': {
@@ -81,6 +126,16 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'image-loaded': 'loaded/starting | []',
 		'image-failed': `error | [${CANCEL_FRAME},${REPORT_ERROR}]`,
 		'image-removed': `idle | [${CANCEL_FRAME}]`,
+		'image-mounted/pending/other-image': `loading@other | [${CANCEL_FRAME},${REPORT_LOADING_OTHER}]`,
+		'image-mounted/decoded/other-image': `loaded/settled@other | [${CANCEL_FRAME},${REPORT_LOADED_OTHER}]`,
+		'image-mounted/broken/other-image': `error@other | [${CANCEL_FRAME},${REPORT_ERROR_OTHER}]`,
+		'image-source-changed/pending/other-image': `loading@other | [${CANCEL_FRAME},${REPORT_LOADING_OTHER}]`,
+		'image-source-changed/decoded/other-image': `loaded/starting@other | [${CANCEL_FRAME},${REPORT_LOADED_OTHER},${AWAIT_RENDER}]`,
+		'image-source-changed/broken/other-image': `error@other | [${CANCEL_FRAME},${REPORT_ERROR_OTHER}]`,
+		'image-loaded/other-image': `loaded/starting@other | [${CANCEL_FRAME},${REPORT_LOADED_OTHER},${AWAIT_RENDER}]`,
+		'image-failed/other-image': `error@other | [${CANCEL_FRAME},${REPORT_ERROR_OTHER}]`,
+		'image-removed/other-image': 'loaded/starting | []',
+		'entrance-rendered': `loaded/starting | [${CANCEL_FRAME},${AWAIT_FRAME}]`,
 		'entrance-frame-elapsed': 'loaded/settled | []',
 	},
 	'loaded/settled': {
@@ -93,6 +148,16 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'image-loaded': 'loaded/settled | []',
 		'image-failed': `error | [${REPORT_ERROR}]`,
 		'image-removed': 'idle | []',
+		'image-mounted/pending/other-image': `loading@other | [${REPORT_LOADING_OTHER}]`,
+		'image-mounted/decoded/other-image': `loaded/settled@other | [${REPORT_LOADED_OTHER}]`,
+		'image-mounted/broken/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-source-changed/pending/other-image': `loading@other | [${REPORT_LOADING_OTHER}]`,
+		'image-source-changed/decoded/other-image': `loaded/starting@other | [${REPORT_LOADED_OTHER},${AWAIT_RENDER}]`,
+		'image-source-changed/broken/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-loaded/other-image': `loaded/starting@other | [${REPORT_LOADED_OTHER},${AWAIT_RENDER}]`,
+		'image-failed/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-removed/other-image': 'loaded/settled | []',
+		'entrance-rendered': 'loaded/settled | []',
 		'entrance-frame-elapsed': 'loaded/settled | []',
 	},
 	error: {
@@ -100,16 +165,26 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'image-mounted/decoded': `loaded/settled | [${REPORT_LOADED}]`,
 		'image-mounted/broken': 'error | []',
 		'image-source-changed/pending': `loading | [${REPORT_LOADING}]`,
-		'image-source-changed/decoded': `loaded/starting | [${REPORT_LOADED},${AWAIT_FRAME}]`,
+		'image-source-changed/decoded': `loaded/starting | [${REPORT_LOADED},${AWAIT_RENDER}]`,
 		'image-source-changed/broken': 'error | []',
-		'image-loaded': `loaded/starting | [${REPORT_LOADED},${AWAIT_FRAME}]`,
+		'image-loaded': `loaded/starting | [${REPORT_LOADED},${AWAIT_RENDER}]`,
 		'image-failed': 'error | []',
 		'image-removed': 'idle | []',
+		'image-mounted/pending/other-image': `loading@other | [${REPORT_LOADING_OTHER}]`,
+		'image-mounted/decoded/other-image': `loaded/settled@other | [${REPORT_LOADED_OTHER}]`,
+		'image-mounted/broken/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-source-changed/pending/other-image': `loading@other | [${REPORT_LOADING_OTHER}]`,
+		'image-source-changed/decoded/other-image': `loaded/starting@other | [${REPORT_LOADED_OTHER},${AWAIT_RENDER}]`,
+		'image-source-changed/broken/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-loaded/other-image': `loaded/starting@other | [${REPORT_LOADED_OTHER},${AWAIT_RENDER}]`,
+		'image-failed/other-image': `error@other | [${REPORT_ERROR_OTHER}]`,
+		'image-removed/other-image': 'error | []',
+		'entrance-rendered': 'error | []',
 		'entrance-frame-elapsed': 'error | []',
 	},
 };
 
-function rowOf(state: BrnAvatarState): Row {
+function rowOf(state: BrnAvatarState<Image>): Row {
 	switch (state.kind) {
 		case 'idle':
 		case 'loading':
@@ -122,9 +197,22 @@ function rowOf(state: BrnAvatarState): Row {
 	}
 }
 
+function ownerOf(state: BrnAvatarState<Image>): string {
+	switch (state.kind) {
+		case 'idle': {
+			return '';
+		}
+		case 'loading':
+		case 'loaded':
+		case 'error': {
+			return state.image === IMAGE ? '' : `@${state.image}`;
+		}
+	}
+}
+
 function outcomeOf(row: Row, column: ColumnName): string {
 	const step = nextBrnAvatarState(starts[row], columns[column]);
-	return `${rowOf(step.state)} | ${JSON.stringify(step.commands)}`;
+	return `${rowOf(step.state)}${ownerOf(step.state)} | ${JSON.stringify(step.commands)}`;
 }
 
 function declared(modelSource: string, union: string, discriminant: string): string[] {
@@ -188,13 +276,19 @@ describe('avatar transition table', () => {
 			);
 		});
 
-		it('has a column for every event type, one per reading where the event carries one, and every row has every column', () => {
+		it('has a column for every event type, one per reading and per image where the event carries one, and every row has every column', () => {
 			expect([...new Set(Object.keys(columns).map(typeOf))].sort()).toEqual(eventTypes);
 			expect(Object.entries(columns).map(([column, event]) => [column, event.type])).toEqual(
 				Object.keys(columns).map((column) => [column, typeOf(column)]),
 			);
 			for (const type of ['image-mounted', 'image-source-changed']) {
-				for (const reading of readings) expect(Object.keys(columns)).toContain(`${type}/${reading}`);
+				for (const reading of readings) {
+					expect(Object.keys(columns)).toContain(`${type}/${reading}`);
+					expect(Object.keys(columns)).toContain(`${type}/${reading}/other-image`);
+				}
+			}
+			for (const type of ['image-loaded', 'image-failed', 'image-removed']) {
+				expect(Object.keys(columns)).toContain(`${type}/other-image`);
 			}
 			for (const row of Object.keys(table) as Row[]) expect(Object.keys(table[row])).toEqual(Object.keys(columns));
 		});
@@ -217,14 +311,30 @@ describe('avatar status reports', () => {
 		}
 	});
 
-	test('a status is reported only when it changes', () => {
+	test('removing an image the status does not belong to changes nothing [ng-av-9]', () => {
 		for (const row of Object.keys(starts) as Row[]) {
-			for (const column of Object.keys(columns) as ColumnName[]) {
-				const step = nextBrnAvatarState<Image>(starts[row], columns[column]);
-				const reports = step.commands.filter((command) => command.type === 'report-status');
-				const changed = step.state.kind !== starts[row].kind && step.state.kind !== 'idle';
-				expect(reports.map((report) => report.status)).toEqual(changed ? [step.state.kind] : []);
-			}
+			const removed = nextBrnAvatarState<Image>(starts[row], columns['image-removed/other-image']);
+			expect(removed.state).toBe(starts[row]);
+			expect(removed.commands).toEqual([]);
 		}
+	});
+
+	test('the status follows the image that reported last, and the report goes to that image [ng-av-9]', () => {
+		const other = nextBrnAvatarState<Image>(starts['loaded/settled'], columns['image-loaded/other-image']);
+		expect(other.state).toEqual({ kind: 'loaded', image: OTHER_IMAGE, entrance: 'starting' });
+		expect(other.commands).toEqual([
+			{ type: 'report-status', image: OTHER_IMAGE, status: 'loaded' },
+			{ type: 'await-entrance-render' },
+		]);
+	});
+
+	test('the entrance waits for the render that writes the starting style, then for one frame [av-40]', () => {
+		const loaded = nextBrnAvatarState<Image>(starts.loading, columns['image-loaded']);
+		expect(loaded.commands.map((command) => command.type)).toEqual(['report-status', 'await-entrance-render']);
+		const rendered = nextBrnAvatarState<Image>(loaded.state, columns['entrance-rendered']);
+		expect(rendered.state).toBe(loaded.state);
+		expect(rendered.commands.map((command) => command.type)).toEqual(['cancel-entrance-frame', 'await-entrance-frame']);
+		const painted = nextBrnAvatarState<Image>(rendered.state, columns['entrance-frame-elapsed']);
+		expect(painted.state).toEqual({ kind: 'loaded', image: IMAGE, entrance: 'settled' });
 	});
 });

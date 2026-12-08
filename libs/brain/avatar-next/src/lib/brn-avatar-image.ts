@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { brnObserveAvatarImageSource, brnReadAvatarImage } from './brn-avatar-dom';
 import { BRN_AVATAR, type BrnAvatarImageRef } from './brn-avatar-token';
-import { brnAvatarImageEntering, brnAvatarImageShown, brnAvatarStatusOf } from './model/brn-avatar-derived';
+import { brnAvatarImageEntering, brnAvatarImageStatusOf, brnAvatarOwns } from './model/brn-avatar-derived';
 import type { BrnAvatarReportedStatus } from './model/brn-avatar-model';
 
 const HIDDEN_FROM_ASSISTIVE_TECHNOLOGY = 'true';
@@ -40,10 +40,12 @@ export class BrnAvatarImage implements BrnAvatarImageRef {
 
 	public readonly loadingStatusChange = output<BrnAvatarReportedStatus>();
 
-	public readonly canShow = computed(() => brnAvatarImageShown(this._avatar.state()));
+	protected readonly _status = computed(() => brnAvatarImageStatusOf(this._avatar.state(), this));
+	protected readonly _entering = computed(
+		() => brnAvatarOwns(this._avatar.state(), this) && brnAvatarImageEntering(this._avatar.state()),
+	);
 
-	protected readonly _status = computed(() => brnAvatarStatusOf(this._avatar.state()));
-	protected readonly _entering = computed(() => brnAvatarImageEntering(this._avatar.state()));
+	public readonly canShow = computed(() => this._status() === 'loaded');
 	protected readonly _ariaHidden = computed(
 		() => this._explicitAriaHidden ?? (this.canShow() ? null : HIDDEN_FROM_ASSISTIVE_TECHNOLOGY),
 	);

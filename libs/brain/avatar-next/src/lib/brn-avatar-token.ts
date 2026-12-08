@@ -7,7 +7,7 @@ export interface BrnAvatarImageRef {
 }
 
 export interface BrnAvatarRef {
-	readonly state: Signal<BrnAvatarState>;
+	readonly state: Signal<BrnAvatarState<BrnAvatarImageRef>>;
 	send(event: BrnAvatarEvent<BrnAvatarImageRef>): BrnProgramOutcome<null>;
 }
 

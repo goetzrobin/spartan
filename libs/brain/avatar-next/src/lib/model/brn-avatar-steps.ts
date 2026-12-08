@@ -1,3 +1,4 @@
+import { brnAvatarImageEntering, brnAvatarOwns } from './brn-avatar-derived';
 import type {
 	BrnAvatarCommand,
 	BrnAvatarEntrance,
@@ -7,54 +8,55 @@ import type {
 	BrnAvatarStep,
 } from './brn-avatar-model';
 
-type Target = Exclude<BrnAvatarState, { readonly kind: 'idle' }>;
+type Target<Image> = Exclude<BrnAvatarState<Image>, { readonly kind: 'idle' }>;
 
 const UNCHANGED: readonly never[] = [];
 
-function entering(state: BrnAvatarState): boolean {
-	switch (state.kind) {
-		case 'idle':
-		case 'loading':
-		case 'error': {
-			return false;
-		}
-		case 'loaded': {
-			return state.entrance === 'starting';
-		}
-	}
+function left<Image>(state: BrnAvatarState<Image>): readonly BrnAvatarCommand<Image>[] {
+	return brnAvatarImageEntering(state) ? [{ type: 'cancel-entrance-frame' }] : UNCHANGED;
 }
 
-function left<Image>(state: BrnAvatarState): readonly BrnAvatarCommand<Image>[] {
-	return entering(state) ? [{ type: 'cancel-entrance-frame' }] : UNCHANGED;
+function arrived<Image>(target: Target<Image>): readonly BrnAvatarCommand<Image>[] {
+	return brnAvatarImageEntering(target) ? [{ type: 'await-entrance-render' }] : UNCHANGED;
 }
 
-function arrived<Image>(target: Target): readonly BrnAvatarCommand<Image>[] {
-	return entering(target) ? [{ type: 'await-entrance-frame' }] : UNCHANGED;
-}
-
-function moved<Image>(state: BrnAvatarState, image: Image, target: Target): BrnAvatarStep<Image> {
-	if (state.kind === target.kind) return { state, commands: UNCHANGED };
+function moved<Image>(state: BrnAvatarState<Image>, target: Target<Image>): BrnAvatarStep<Image> {
+	if (state.kind === target.kind && brnAvatarOwns(state, target.image)) return { state, commands: UNCHANGED };
 	return {
 		state: target,
-		commands: [...left<Image>(state), { type: 'report-status', image, status: target.kind }, ...arrived<Image>(target)],
+		commands: [...left(state), { type: 'report-status', image: target.image, status: target.kind }, ...arrived(target)],
 	};
 }
 
-function targetOf(reading: BrnAvatarImageReading, entrance: BrnAvatarEntrance): Target {
+function targetOf<Image>(image: Image, reading: BrnAvatarImageReading, entrance: BrnAvatarEntrance): Target<Image> {
 	switch (reading) {
 		case 'pending': {
-			return { kind: 'loading' };
+			return { kind: 'loading', image };
 		}
 		case 'decoded': {
-			return { kind: 'loaded', entrance };
+			return { kind: 'loaded', image, entrance };
 		}
 		case 'broken': {
-			return { kind: 'error' };
+			return { kind: 'error', image };
 		}
 	}
 }
 
-function settled<Image>(state: BrnAvatarState): BrnAvatarStep<Image> {
+function removed<Image>(state: BrnAvatarState<Image>, image: Image): BrnAvatarStep<Image> {
+	if (!brnAvatarOwns(state, image)) return { state, commands: UNCHANGED };
+	return { state: { kind: 'idle' }, commands: left(state) };
+}
+
+function rendered<Image>(state: BrnAvatarState<Image>): BrnAvatarStep<Image> {
+	return {
+		state,
+		commands: brnAvatarImageEntering(state)
+			? [{ type: 'cancel-entrance-frame' }, { type: 'await-entrance-frame' }]
+			: UNCHANGED,
+	};
+}
+
+function settled<Image>(state: BrnAvatarState<Image>): BrnAvatarStep<Image> {
 	switch (state.kind) {
 		case 'idle':
 		case 'loading':
@@ -62,27 +64,33 @@ function settled<Image>(state: BrnAvatarState): BrnAvatarStep<Image> {
 			return { state, commands: UNCHANGED };
 		}
 		case 'loaded': {
-			return { state: { kind: 'loaded', entrance: 'settled' }, commands: UNCHANGED };
+			return { state: { kind: 'loaded', image: state.image, entrance: 'settled' }, commands: UNCHANGED };
 		}
 	}
 }
 
-export function nextBrnAvatarState<Image>(state: BrnAvatarState, event: BrnAvatarEvent<Image>): BrnAvatarStep<Image> {
+export function nextBrnAvatarState<Image>(
+	state: BrnAvatarState<Image>,
+	event: BrnAvatarEvent<Image>,
+): BrnAvatarStep<Image> {
 	switch (event.type) {
 		case 'image-mounted': {
-			return moved(state, event.image, targetOf(event.reading, 'settled'));
+			return moved(state, targetOf(event.image, event.reading, 'settled'));
 		}
 		case 'image-source-changed': {
-			return moved(state, event.image, targetOf(event.reading, 'starting'));
+			return moved(state, targetOf(event.image, event.reading, 'starting'));
 		}
 		case 'image-loaded': {
-			return moved(state, event.image, { kind: 'loaded', entrance: 'starting' });
+			return moved(state, { kind: 'loaded', image: event.image, entrance: 'starting' });
 		}
 		case 'image-failed': {
-			return moved(state, event.image, { kind: 'error' });
+			return moved(state, { kind: 'error', image: event.image });
 		}
 		case 'image-removed': {
-			return { state: { kind: 'idle' }, commands: left<Image>(state) };
+			return removed(state, event.image);
+		}
+		case 'entrance-rendered': {
+			return rendered(state);
 		}
 		case 'entrance-frame-elapsed': {
 			return settled(state);

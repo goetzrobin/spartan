@@ -1,4 +1,4 @@
-import { computed, DestroyRef, Directive, forwardRef, inject, NgZone } from '@angular/core';
+import { computed, Directive, forwardRef, inject, Injector, NgZone } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { BrnAvatarRunner } from './brn-avatar-runner';
 import { BRN_AVATAR, type BrnAvatarImageRef, type BrnAvatarRef } from './brn-avatar-token';
@@ -11,6 +11,7 @@ import {
 } from './model/brn-avatar-model';
 import { nextBrnAvatarState } from './model/brn-avatar-steps';
 
+type State = BrnAvatarState<BrnAvatarImageRef>;
 type Event = BrnAvatarEvent<BrnAvatarImageRef>;
 type Command = BrnAvatarCommand<BrnAvatarImageRef>;
 
@@ -25,14 +26,17 @@ type Command = BrnAvatarCommand<BrnAvatarImageRef>;
 })
 export class BrnAvatar implements BrnAvatarRef {
 	private readonly _runner = new BrnAvatarRunner({
-		destroyRef: inject(DestroyRef),
+		injector: inject(Injector),
 		zone: inject(NgZone),
+		rendered: () => {
+			this._program.send({ type: 'entrance-rendered' });
+		},
 		elapsed: () => {
 			this._program.send({ type: 'entrance-frame-elapsed' });
 		},
 	});
 
-	protected readonly _program = brnProgram<BrnAvatarState, Event, Command, null>({
+	protected readonly _program = brnProgram<State, Event, Command, null>({
 		initial: BRN_AVATAR_INITIAL_STATE,
 		update: (state, event) => ({ ...nextBrnAvatarState(state, event), result: null }),
 		run: (command) => {

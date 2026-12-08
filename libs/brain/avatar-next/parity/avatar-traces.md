@@ -14,9 +14,10 @@ Sources, each test listed once:
 
 The image loading status is the model (`libs/brain/avatar-next/src/lib/model/brn-avatar-model.ts`), as Base UI's `imageLoadingStatus`:
 
-- State: `idle` (no image, or an image that was not read yet), `loading`, `loaded` (with `entrance: 'starting' | 'settled'`), `error`.
-- Events, all sent by `BrnAvatarImage` about its own `img`: `image-mounted` and `image-source-changed` (each with a reading of the element: `pending`, `decoded` or `broken`), `image-loaded`, `image-failed`, `image-removed`; and `entrance-frame-elapsed` from the runner.
-- Commands: `report-status` (the `loadingStatusChange` output of the image), `await-entrance-frame` and `cancel-entrance-frame` (a frame through `BrnTimeExecutor`).
+- State: `idle` (no image, or an image that was not read yet), `loading`, `loaded` (with `entrance: 'starting' | 'settled'`), `error`. Every kind but `idle` holds the image the status belongs to.
+- Events, all sent by `BrnAvatarImage` about its own `img`: `image-mounted` and `image-source-changed` (each with a reading of the element: `pending`, `decoded` or `broken`), `image-loaded`, `image-failed`, `image-removed`; and `entrance-rendered` and `entrance-frame-elapsed` from the runner.
+- Commands: `report-status` (the `loadingStatusChange` output of the image), `await-entrance-render` (the render that writes `data-starting-style`), then `await-entrance-frame` and `cancel-entrance-frame` (a frame through `BrnTimeExecutor`).
+- An avatar with two images follows the one that reported last, as Base UI's root does, and ignores the removal of the other (`ng-av-9`). Each image shows only the status that is its own.
 
 The fallback delay is a second, small model (`brn-avatar-fallback-model.ts`): `unset`, `waiting`, `elapsed`; events `delay-input-changed` and `delay-elapsed`; commands `start-delay` (a `BrnMs` through `BrnTimeExecutor`) and `cancel-delay`.
 
@@ -40,6 +41,12 @@ What follows from it:
 - The fallback is hidden with `visibility: hidden` while the image is loaded or its delay has not elapsed. Base UI and ng-primitives remove it or set `display: none`. Hidden with `visibility` is also hidden from assistive technology. A hidden fallback is our form of "not rendered", as in 1.x.
 - There is no detached preload (`av-15`) and no exit animation of the image (`av-41`, `av-42`): those belong to the default mode. They are listed under "Not applicable" with this reason.
 - `data-starting-style` is on the image for one frame when it becomes `loaded` through an event (not when it was already complete when first read, `av-44`). Because the element already exists, a fade-in also needs the hidden state styled: `[data-loading], [data-error], [data-starting-style] { opacity: 0 }` with a transition on the image.
+
+Known limits, the same as upstream:
+
+- An image is read as `decoded` when `complete` and `naturalWidth > 0`, as Base UI and ng-primitives read it. An image that a browser reports with `naturalWidth` 0 (an SVG without an intrinsic size in some browsers) and that is already complete when first read is `error`.
+- After a source change the element is read in the `MutationObserver` callback and relies on the browser having cleared `complete` by then, as Base UI's reset relies on it synchronously. Chromium does. This is only tested in Chromium.
+- Only an `aria-hidden` written as a plain attribute is kept (`av-34`); one bound with `[attr.aria-hidden]` competes with the directive's own binding.
 
 Each note holds the layer and one status:
 
@@ -143,8 +150,8 @@ Our image is always mounted, so this group is our only mode.
 
 ### animations
 
-1. `av-40` **triggers enter animation via data-starting-style when mounting** (browser; covered)
-   sources: "triggers the enter animation via data-starting-style when the image loads". A real CSS transition runs and ends.
+1. `av-40` **triggers enter animation via data-starting-style when mounting** (model + browser; covered)
+   table: "the entrance waits for the render that writes the starting style, then for one frame". sources: "triggers the enter animation via data-starting-style when the image loads" (a real CSS transition runs and ends) and "keeps data-starting-style on the image until the browser has painted it".
 2. `av-43` **does not apply data-ending-style with keepMounted** (browser; covered)
    image: "does not apply data-ending-style when a loaded image goes back to loading".
 3. `av-44` **does not replay the enter animation for a cached image on hydration** (browser; covered)
@@ -256,6 +263,10 @@ Our image is always mounted, so this group is our only mode.
    server: "renders a fallback that waits for its delay as hidden". hydration: "keeps a delayed fallback hidden across hydration".
 8. `ng-av-8` **lays out a group with a badge and a count** (browser; covered)
    e2e: the same title.
+9. `ng-av-9` **an avatar with two images follows the one that reported last and ignores the removal of the other** (model + browser; covered)
+   table: "removing an image the status does not belong to changes nothing" and "the status follows the image that reported last, and the report goes to that image". brain: "follows the image that reported last when an avatar holds two, and ignores the removal of the other".
+10. `ng-av-10` **a delay that is not a finite number, or is below zero, is no delay** (browser; covered)
+    fallback: "reads a delay that is not a finite number of milliseconds, or is below zero, as no delay".
 
 ## Not applicable
 

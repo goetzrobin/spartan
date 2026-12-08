@@ -18,19 +18,19 @@ export interface BrnAvatarFallbackStep {
 
 export const BRN_AVATAR_FALLBACK_INITIAL_STATE: BrnAvatarFallbackState = { kind: 'unset' };
 
-const NO_DELAY = 0;
+export const BRN_AVATAR_NO_DELAY = 0;
 
 const UNCHANGED: readonly never[] = [];
 
 function configured(state: BrnAvatarFallbackState, delay: BrnMs): BrnAvatarFallbackStep {
 	switch (state.kind) {
 		case 'unset': {
-			return delay === NO_DELAY
+			return delay === BRN_AVATAR_NO_DELAY
 				? { state: { kind: 'elapsed' }, commands: UNCHANGED }
 				: { state: { kind: 'waiting' }, commands: [{ type: 'start-delay', delay }] };
 		}
 		case 'waiting': {
-			return delay === NO_DELAY
+			return delay === BRN_AVATAR_NO_DELAY
 				? { state: { kind: 'elapsed' }, commands: [{ type: 'cancel-delay' }] }
 				: { state, commands: [{ type: 'cancel-delay' }, { type: 'start-delay', delay }] };
 		}

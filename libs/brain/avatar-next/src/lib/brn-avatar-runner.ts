@@ -1,4 +1,4 @@
-import type { DestroyRef, NgZone } from '@angular/core';
+import { afterNextRender, DestroyRef, type Injector, type NgZone } from '@angular/core';
 import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import type { BrnAvatarImageRef } from './brn-avatar-token';
 import type { BrnAvatarFallbackCommand } from './model/brn-avatar-fallback-model';
@@ -10,21 +10,28 @@ const FALLBACK_DELAY = 'fallback-delay';
 type BrnAvatarFrameWait = Extract<BrnTimeCommand<typeof ENTRANCE_FRAME>, { readonly type: 'after-frame' }>;
 type BrnAvatarDelayWait = Extract<BrnTimeCommand<typeof FALLBACK_DELAY>, { readonly type: 'after-delay' }>;
 
-export interface BrnAvatarRunHost {
+export interface BrnAvatarFallbackRunHost {
 	readonly destroyRef: DestroyRef;
 	readonly zone: NgZone;
+	elapsed(): void;
+}
+
+export interface BrnAvatarRunHost {
+	readonly injector: Injector;
+	readonly zone: NgZone;
+	rendered(): void;
 	elapsed(): void;
 }
 
 export class BrnAvatarRunner {
 	private readonly _time: BrnTimeExecutor<BrnAvatarFrameWait>;
 
-	constructor(host: BrnAvatarRunHost) {
+	constructor(private readonly _host: BrnAvatarRunHost) {
 		this._time = new BrnTimeExecutor<BrnAvatarFrameWait>({
-			destroyRef: host.destroyRef,
-			zone: host.zone,
+			destroyRef: _host.injector.get(DestroyRef),
+			zone: _host.zone,
 			finished: () => {
-				host.elapsed();
+				_host.elapsed();
 			},
 		});
 	}
@@ -33,6 +40,18 @@ export class BrnAvatarRunner {
 		switch (command.type) {
 			case 'report-status': {
 				command.image.loadingStatusChange.emit(command.status);
+				return;
+			}
+			case 'await-entrance-render': {
+				if (this._host.injector.get(DestroyRef).destroyed) return;
+				afterNextRender(
+					{
+						write: () => {
+							this._host.rendered();
+						},
+					},
+					{ injector: this._host.injector },
+				);
 				return;
 			}
 			case 'await-entrance-frame': {
@@ -50,7 +69,7 @@ export class BrnAvatarRunner {
 export class BrnAvatarFallbackRunner {
 	private readonly _time: BrnTimeExecutor<BrnAvatarDelayWait>;
 
-	constructor(host: BrnAvatarRunHost) {
+	constructor(host: BrnAvatarFallbackRunHost) {
 		this._time = new BrnTimeExecutor<BrnAvatarDelayWait>({
 			destroyRef: host.destroyRef,
 			zone: host.zone,

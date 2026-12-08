@@ -85,6 +85,28 @@ class RemovableMock {
 	public readonly src = signal<string>(NEVER_FETCHED);
 }
 
+@Component({
+	selector: 'brn-two-images-mock',
+	imports: [BrnAvatarImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div [style]="_farAway">
+			<brn-avatar id="two">
+				@if (showFirst()) {
+					<img brnAvatarImage id="first" loading="lazy" alt="First" [src]="_never" />
+				}
+				<img brnAvatarImage id="second" loading="lazy" alt="Second" [src]="_never" />
+				<span brnAvatarFallback>fallback</span>
+			</brn-avatar>
+		</div>
+	`,
+})
+class TwoImagesMock {
+	protected readonly _farAway = FAR_AWAY;
+	protected readonly _never = NEVER_FETCHED;
+	public readonly showFirst = signal(true);
+}
+
 describe.each([
 	['zone', []],
 	['zoneless', [provideZonelessChangeDetection()]],
@@ -230,5 +252,29 @@ describe.each([
 			await settle(removable);
 			expect(hidden(fallback)).toBe(false);
 		});
+	});
+
+	it('follows the image that reported last when an avatar holds two, and ignores the removal of the other [ng-av-9]', async () => {
+		const two = TestBed.createComponent(TwoImagesMock);
+		await settle(two);
+		const avatar = within(two, '#two');
+		const first = within(two, '#first');
+		const second = within(two, '#second');
+
+		fire(first, 'error');
+		await settle(two);
+		fire(second, 'load');
+		await settle(two);
+		expect(statusOf(avatar)).toEqual('loaded');
+		expect(hidden(second)).toBe(false);
+		expect(hidden(first)).toBe(true);
+		expect(first.getAttribute('aria-hidden')).toBe('true');
+		expect(first.hasAttribute('data-error')).toBe(false);
+
+		two.componentInstance.showFirst.set(false);
+		await settle(two);
+		expect(statusOf(avatar)).toEqual('loaded');
+		expect(hidden(second)).toBe(false);
+		expect(hidden(within(two, 'span'))).toBe(true);
 	});
 });

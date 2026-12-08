@@ -28,6 +28,8 @@ class BrnMock {}
 				<span brnAvatarFallback id="bound" [delay]="delay()">AC</span>
 				<span brnAvatarFallback id="attribute" delay="150">AC</span>
 				<span brnAvatarFallback id="immediate" [delay]="0">AC</span>
+				<span brnAvatarFallback id="endless" delay="Infinity">AC</span>
+				<span brnAvatarFallback id="negative" [delay]="-5">AC</span>
 			</brn-avatar>
 		</div>
 	`,
@@ -96,6 +98,12 @@ describe.each([
 	it('shows the fallback immediately when delay is 0 [av-6]', () => {
 		render(DELAY);
 		expect(hidden(within(fixture, '#immediate'))).toBe(false);
+	});
+
+	it('reads a delay that is not a finite number of milliseconds, or is below zero, as no delay [ng-av-10]', () => {
+		render(DELAY);
+		expect(hidden(within(fixture, '#endless'))).toBe(false);
+		expect(hidden(within(fixture, '#negative'))).toBe(false);
 	});
 
 	it('shows the fallback when delay changes to 0 [av-7]', async () => {
