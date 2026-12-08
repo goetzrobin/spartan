@@ -139,7 +139,7 @@
 		"inventory": "resizable-next",
 		"thirdParty": "react-resizable-panels",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "Rewritten as resizable-next on the explicit-state model; the 1.x resizable is untouched. Hit regions, nested groups with intersecting separators and the z-index stacking check are in. Every react-resizable-panels trace is covered or recorded as a deliberate difference (consumer styles on the group and panel elements, a bare number read as a percentage)."
+		"notes": "Rewritten as resizable-next on the explicit-state model; the 1.x resizable is untouched. Hit regions, nested groups with intersecting separators and the z-index stacking check are in. Every react-resizable-panels trace is covered or recorded as a deliberate difference (consumer styles on the group and panel elements, warned about in dev mode). A number size is pixels, as upstream; a breaking change from 1.x with a health check."
 	},
 	{
 		"primitive": "Carousel",

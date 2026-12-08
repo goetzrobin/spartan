@@ -14,10 +14,10 @@ import {
 } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { brnPanelMetricsOf } from './brn-resizable-dom';
+import { brnWarnPanelStyle } from './brn-resizable-style-warning';
 import { BRN_RESIZABLE_GROUP, type BrnResizablePanelRef } from './brn-resizable-token';
 import { brnDragging, brnPanelSizeOf } from './model/brn-resizable-derived';
 import type { BrnPanelSizeReport } from './model/brn-resizable-model';
-import { BRN_LAYOUT_TOTAL } from './model/brn-resizable-numbers';
 import type { BrnPanelInputs, BrnPanelSize } from './model/brn-resizable-units';
 import { brnPanelCollapsedOf, brnPanelReportOf } from './model/brn-resizable-views';
 
@@ -26,6 +26,9 @@ export interface BrnPanelResize {
 	readonly previous: BrnPanelSizeReport | null;
 	readonly id: string;
 }
+
+const NO_SIZE = '0%';
+const FULL_SIZE = '100%';
 
 function panelSize(value: BrnPanelSize | null | undefined): BrnPanelSize | null {
 	return value ?? null;
@@ -63,9 +66,9 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 	public readonly defaultSize = input<BrnPanelSize | null, BrnPanelSize | null | undefined>(null, {
 		transform: panelSize,
 	});
-	public readonly minSize = input<BrnPanelSize>(0);
-	public readonly maxSize = input<BrnPanelSize>(BRN_LAYOUT_TOTAL);
-	public readonly collapsedSize = input<BrnPanelSize>(0);
+	public readonly minSize = input<BrnPanelSize>(NO_SIZE);
+	public readonly maxSize = input<BrnPanelSize>(FULL_SIZE);
+	public readonly collapsedSize = input<BrnPanelSize>(NO_SIZE);
 	public readonly collapsible = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	public readonly resized = output<BrnPanelResize>();
@@ -91,6 +94,9 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 		});
 		this._group.send({ type: 'panel-announced', panel: this });
 		afterNextRender(() => {
+			if (typeof ngDevMode === 'undefined' || ngDevMode) {
+				brnWarnPanelStyle(this._document, this.element, this._group.options().orientation, this.size());
+			}
 			this._group.send({
 				type: 'panel-added',
 				panel: this,

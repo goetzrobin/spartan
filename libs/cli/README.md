@@ -80,6 +80,7 @@ The CLI ships with a suite of generators that automate breaking changes between 
 | `migrate-naming-conventions`         | Update legacy naming conventions to the latest standards.                                    |
 | `migrate-progress`                   | Migrate `brn-progress` to `hlm-progress`.                                                    |
 | `migrate-radio`                      | Migrate `brn-radio` to `hlm-radio`.                                                          |
+| `migrate-resizable-sizes`            | Write numeric resizable panel sizes (percentages in 1.x, pixels now) as `"30%"`.             |
 | `migrate-scroll-area`                | Migrate `hlm-scroll-area` to `ngx-scrollbar`.                                                |
 | `migrate-select`                     | Migrate `brn-select` / `hlm-select` to `openChange` and active descendants.                  |
 | `migrate-separator`                  | Migrate `brn-separator` to `hlm-separator`.                                                  |

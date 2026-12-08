@@ -64,11 +64,26 @@ class Constrained {
 	public readonly left = viewChild.required<BrnResizablePanel>('left');
 	public readonly width = signal(1010);
 	public readonly minSize = signal<string | number>('250px');
-	public readonly collapsedSize = signal<string | number>(0);
+	public readonly collapsedSize = signal<string | number>('0%');
 	public readonly collapsible = signal(true);
 	public readonly changes: (readonly number[])[] = [];
 	public readonly completed: (readonly number[])[] = [];
 	public readonly resizes: BrnPanelResize[] = [];
+}
+
+@Component({
+	imports: [BrnResizableImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<brn-resizable-group style="width: 1000px; height: 100px">
+			<brn-resizable-panel id="attribute" defaultSize="30" />
+			<brn-resizable-panel id="bound" [defaultSize]="200" />
+			<brn-resizable-panel #rest="brnResizablePanel" id="rest" minSize="5" />
+		</brn-resizable-group>
+	`,
+})
+class SizeForms {
+	public readonly rest = viewChild.required<BrnResizablePanel>('rest');
 }
 
 async function create<T>(type: Type<T>, configure: (host: T) => void = () => undefined) {
@@ -118,6 +133,24 @@ describe('fixed size elements', () => {
 			0,
 		);
 		expect(sizes()).toEqual([25, 25, 25, 25]);
+	});
+});
+
+describe('size forms', () => {
+	it('reads a size attribute as a percentage and a bound number as pixels [rrp-api-13]', async () => {
+		await create(SizeForms);
+		expectClose(sizes(), [30, 20, 50]);
+	});
+
+	it('resizes to a number of pixels or a string without a unit in percent [rrp-api-17]', async () => {
+		const { fixture, host } = await create(SizeForms);
+		host.rest().resize(100);
+		await settle(fixture);
+		expect(host.rest().getSize()).toEqual({ asPercentage: 10, inPixels: 100 });
+
+		host.rest().resize('40');
+		await settle(fixture);
+		expect(host.rest().getSize()).toEqual({ asPercentage: 40, inPixels: 400 });
 	});
 });
 

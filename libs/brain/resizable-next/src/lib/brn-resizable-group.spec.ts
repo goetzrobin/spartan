@@ -19,16 +19,16 @@ import { all, drag, expectClose, handle, one, press, settle, sizes } from './brn
 				<brn-resizable-panel />
 				<brn-resizable-handle />
 			}
-			<brn-resizable-panel [defaultSize]="40" />
+			<brn-resizable-panel defaultSize="40%" />
 			<brn-resizable-handle />
 			@if (showMiddle()) {
 				<brn-resizable-panel />
 				<brn-resizable-handle />
 			}
-			<brn-resizable-panel [defaultSize]="60" />
+			<brn-resizable-panel defaultSize="60%" />
 			@if (showEnd()) {
 				<brn-resizable-handle />
-				<brn-resizable-panel [defaultSize]="25" />
+				<brn-resizable-panel defaultSize="25%" />
 			}
 		</brn-resizable-group>
 	`,
@@ -45,8 +45,8 @@ class DynamicHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<brn-resizable-group style="width: 1000px; height: 200px">
-			<brn-resizable-panel [defaultSize]="25" />
-			<brn-resizable-panel [defaultSize]="75" />
+			<brn-resizable-panel defaultSize="25%" />
+			<brn-resizable-panel defaultSize="75%" />
 		</brn-resizable-group>
 	`,
 })
@@ -361,7 +361,7 @@ describe('Group › groupRef', () => {
 	});
 
 	it('should allow layout to be read or written on mount [rrp-56, rrp-api-9, rrp-api-10, rrp-api-24]', async () => {
-		const { fixture, host } = await create(Observed, (observed) => observed.defaultSize.set(25));
+		const { fixture, host } = await create(Observed, (observed) => observed.defaultSize.set('25%'));
 		expect(host.group().getLayout()).toEqual({ left: 25, right: 75 });
 		expect(host.group().setLayout({ left: 40, right: 60 })).toEqual({
 			kind: 'applied',
@@ -421,7 +421,7 @@ describe('Group › onLayoutChange and onLayoutChanged', () => {
 	});
 
 	it('should be called with default layout [rrp-58]', async () => {
-		const { fixture, host } = await create(Observed, (observed) => observed.defaultSize.set(40));
+		const { fixture, host } = await create(Observed, (observed) => observed.defaultSize.set('40%'));
 		expect(host.changes).toEqual([[40, 60]]);
 		expect(host.completed).toEqual([[40, 60]]);
 		host.groupId.set('something');
@@ -442,7 +442,7 @@ describe('Group › onLayoutChange and onLayoutChanged', () => {
 	});
 
 	it('should be called once per layout change [rrp-60]', async () => {
-		const { fixture, host } = await create(Observed, (observed) => observed.defaultSize.set(40));
+		const { fixture, host } = await create(Observed, (observed) => observed.defaultSize.set('40%'));
 		host.changes.length = 0;
 		host.completed.length = 0;
 		const separator = handle();

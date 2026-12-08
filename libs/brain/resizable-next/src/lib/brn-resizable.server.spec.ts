@@ -11,7 +11,7 @@ import { BrnResizableImports } from '../index';
 		<brn-resizable-group id="group">
 			<brn-resizable-panel id="left" defaultSize="30" />
 			<brn-resizable-handle />
-			<brn-resizable-panel id="right" [defaultSize]="70" />
+			<brn-resizable-panel id="right" defaultSize="70%" />
 		</brn-resizable-group>
 	`,
 })

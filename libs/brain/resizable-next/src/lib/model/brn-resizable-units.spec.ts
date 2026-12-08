@@ -15,8 +15,8 @@ describe('parseSizeAndUnit', () => {
 		expect(brnParseSize('50')).toEqual({ value: 50, unit: '%' });
 	});
 
-	test('a number is a percentage, as in 1.x', () => {
-		expect(brnParseSize(50)).toEqual({ value: 50, unit: '%' });
+	test('px units [rrp-135]', () => {
+		expect(brnParseSize(50)).toEqual({ value: 50, unit: 'px' });
 	});
 
 	test('% units [rrp-136]', () => {
@@ -51,9 +51,9 @@ describe('sizeStyleToPixels', () => {
 		expect(brnSizeToPixels('0', context)).toBe(0);
 	});
 
-	test('a number is a percentage of the group, as in 1.x', () => {
-		expect(brnSizeToPixels(100, context)).toBe(800);
-		expect(brnSizeToPixels(50, context)).toBe(400);
+	test('px units [rrp-143]', () => {
+		expect(brnSizeToPixels(800, context)).toBe(800);
+		expect(brnSizeToPixels(400, context)).toBe(400);
 		expect(brnSizeToPixels(0, context)).toBe(0);
 	});
 
@@ -87,7 +87,8 @@ describe('sizeStyleToPixels', () => {
 
 	test('converts any unit to a percentage of the group', () => {
 		expect(brnSizeToPercent('200px', context)).toBe(25);
-		expect(brnSizeToPercent(30, context)).toBe(30);
+		expect(brnSizeToPercent(200, context)).toBe(25);
+		expect(brnSizeToPercent('30', context)).toBe(30);
 		expect(brnSizeToPercent('200px', { ...context, groupSize: brnPx(0) })).toBe(0);
 	});
 });

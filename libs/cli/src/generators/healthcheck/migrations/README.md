@@ -36,7 +36,7 @@ the intended changes that a 1.x test points at (`breaking <file>:<row>` in the r
 inventory, see `tools/parity/README.md`). They are not full maps of the 1.x API yet, and no health
 check reads them.
 
-`resizable-1x.json` is different: it lists every intended change from 1.x to resizable-next. Three
+`resizable-1x.json` is different: it lists every intended change from 1.x to resizable-next. Four
 rows are pointed at by a 1.x test (`keyboard-step`, `enter-collapses-primary`,
 `layout-numbers-rounded`); the others record changes that no 1.x test covers. No health check reads
 it yet.
@@ -49,3 +49,6 @@ yet.
 Four rows are pointed at by a 1.x test (`out-of-range-clamps`, `negative-max`, `indeterminate-valuetext`,
 `indeterminate-indicator-width`); the others record changes that no 1.x test covers, and what stays the
 same. No health check reads it yet.
+`layout-numbers-rounded`, `numeric-size-pixels`); the others record changes that no 1.x test covers.
+The health check in `../healthchecks/resizable-2.ts` (and the `migrate-resizable-sizes` generator)
+reads its `numeric-size-pixels` row; no health check covers the other rows yet.

@@ -96,7 +96,7 @@ describe('membership changes during a drag', () => {
 	test('a dragged panel whose other inputs change keeps the drag', () => {
 		const step = nextBrnResizableState(
 			starts['resolved/dragging'],
-			{ type: 'panel-input-changed', panel: 'a', inputs: panelInputs('a', { maxSize: 90 }) },
+			{ type: 'panel-input-changed', panel: 'a', inputs: panelInputs('a', { maxSize: '90%' }) },
 			context,
 		);
 		expect(interactionKind(step.state)).toBe('dragging');
@@ -123,7 +123,7 @@ describe('one settling path', () => {
 			{
 				type: 'panel-input-changed',
 				panel: 'a',
-				inputs: panelInputs('a', { minSize: 70 }),
+				inputs: panelInputs('a', { minSize: '70%' }),
 			},
 			context,
 		);
