@@ -193,8 +193,9 @@
 	},
 	{
 		"primitive": "Collapsible",
-		"state": "existing tests only",
-		"inventory": "collapsible"
+		"state": "rewritten (collapsible-next), unmerged",
+		"inventory": "collapsible-next",
+		"notes": "Rewritten as collapsible-next on the explicit-state model; the 1.x collapsible is untouched. Unmounting while closed is *brnCollapsiblePresence."
 	},
 	{
 		"primitive": "Progress",

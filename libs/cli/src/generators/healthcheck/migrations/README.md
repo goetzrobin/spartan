@@ -40,3 +40,7 @@ check reads them.
 rows are pointed at by a 1.x test (`keyboard-step`, `enter-collapses-primary`,
 `layout-numbers-rounded`); the others record changes that no 1.x test covers. No health check reads
 it yet.
+
+`collapsible-1x.json` lists every intended change from 1.x to collapsible-next. One row is pointed at
+by 1.x tests (`aria-controls-while-open`); the others record changes that no 1.x test covers. No
+health check reads it yet.
