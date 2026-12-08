@@ -44,7 +44,7 @@
 			"to": "aria-describedby on brnDialogContent / hlm-dialog-content",
 			"by": "agent",
 			"note": "As in Base UI, where aria props go on the popup and the root renders no element. On the root the attribute now does nothing.",
-			"step": "Move the attribute or binding from the dialog root to its content element. A value given there wins over the description's id and follows a binding."
+			"step": "Move the attribute or binding from the dialog root to its content element (brnDialogContent, hlm-dialog-content, brnAlertDialogContent, hlm-alert-dialog-content). A static aria-describedby=\"id\" or a bound [aria-describedby]=\"value\" there wins over the description's id, and null falls back to it. Do not use [attr.aria-describedby]: it writes the attribute past the input, and the content's own binding overwrites it whenever the description changes."
 		}
 	]
 }
