@@ -782,12 +782,29 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'resizable-next/intersecting': {
+		description: 'A separator of a vertical group crossed by the separator of a horizontal group nested in it.',
+		notes: {
+			try: 'Press where the two handles cross and drag in every direction.',
+			expect:
+				'Both groups resize together. The cursor is move while both can move, and shows the direction that is left once a group reaches its limit.',
+		},
+		args: [],
+	},
 	'resizable-next/overlap': {
 		description: 'A panel under an element with a higher stacking order.',
 		notes: {
 			try: 'Press on the part of the handle under the red box and drag; then start a drag below the box and move up under it.',
 			expect:
 				'A press on the box does not resize. A drag that starts on the handle keeps resizing while the pointer is over the box.',
+		},
+		args: [],
+	},
+	'resizable-next/stacking': {
+		description: 'Elements with a higher stacking order next to a separator and a panel boundary.',
+		notes: {
+			try: 'Press on the lower end of the separator, below the red box, and drag; then do the same at the boundary between center and right.',
+			expect: 'Each press next to (not under) a red box resizes; the layout counts go up by one per drag.',
 		},
 		args: [],
 	},

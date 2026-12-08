@@ -11,6 +11,12 @@ async function size(locator: Locator): Promise<number> {
 	return Number(await locator.getAttribute('data-panel-size'));
 }
 
+async function cursorOf(page: Page, selector: string): Promise<string> {
+	return page.locator(selector).evaluate((element) => getComputedStyle(element).cursor);
+}
+
+const moveConfig = { steps: 10 };
+
 async function dragFrom(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
 	await page.mouse.move(from.x, from.y);
 	await page.mouse.down();
@@ -120,5 +126,64 @@ test.describe('resizable-next', () => {
 		await page.mouse.move(x - 100, overlay.y + overlay.height / 2, { steps: 5 });
 		await page.mouse.up();
 		expect(await size(left)).toBeLessThan(35);
+	});
+});
+
+test.describe('resizable-next cursor', () => {
+	const outer = '#intersecting-outer';
+
+	test('intersecting [rrp-3]', async ({ page }) => {
+		await gotoStory(page, 'resizable-next--intersecting');
+		const separator = await box(page.locator('#intersecting-separator'));
+		const x = separator.x + separator.width / 2;
+		const y = separator.y;
+		expect(await cursorOf(page, outer)).toBe('auto');
+
+		await page.mouse.move(x, y, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('move');
+		expect(await cursorOf(page, '#intersecting-separator')).toBe('move');
+
+		await page.mouse.down();
+		await page.mouse.move(1, 1, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('se-resize');
+
+		await page.mouse.move(x, 0, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('s-resize');
+
+		await page.mouse.move(1000, 1, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('sw-resize');
+
+		await page.mouse.move(975, y, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('w-resize');
+
+		await page.mouse.move(1000, 600, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('nw-resize');
+
+		await page.mouse.move(x, 600, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('n-resize');
+
+		await page.mouse.move(1, 600, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('ne-resize');
+
+		await page.mouse.move(25, y, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('e-resize');
+
+		await page.mouse.move(x, y, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('move');
+	});
+
+	test('edge case [rrp-4]', async ({ page }) => {
+		await gotoStory(page, 'resizable-next--intersecting');
+		const separator = await box(page.locator('#intersecting-separator'));
+		const x = separator.x + separator.width / 2;
+		const y = separator.y;
+		expect(await cursorOf(page, outer)).toBe('auto');
+
+		await page.mouse.move(x, y, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('move');
+
+		await page.mouse.down();
+		await page.mouse.move(x, y - 25, moveConfig);
+		expect(await cursorOf(page, outer)).toBe('move');
 	});
 });

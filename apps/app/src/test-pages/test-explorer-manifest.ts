@@ -148,6 +148,8 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'with-handle', name: 'With Handle', args: [] },
 				{ id: 'overlap', name: 'Overlap', args: [] },
+				{ id: 'intersecting', name: 'Intersecting', args: [] },
+				{ id: 'stacking', name: 'Stacking', args: [] },
 			],
 		},
 		{

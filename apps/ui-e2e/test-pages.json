@@ -1633,10 +1633,24 @@
 			"args": []
 		},
 		{
+			"id": "resizable-next--intersecting",
+			"route": "/test/resizable-next/intersecting",
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"story": "Intersecting",
+			"args": []
+		},
+		{
 			"id": "resizable-next--overlap",
 			"route": "/test/resizable-next/overlap",
 			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
 			"story": "Overlap",
+			"args": []
+		},
+		{
+			"id": "resizable-next--stacking",
+			"route": "/test/resizable-next/stacking",
+			"source": "apps/ui-stories/stories/resizable-next.stories.ts",
+			"story": "Stacking",
 			"args": []
 		},
 		{

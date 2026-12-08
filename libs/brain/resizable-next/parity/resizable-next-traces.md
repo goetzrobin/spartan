@@ -41,10 +41,10 @@ takes strings with a unit, so `"200px"` is 200 pixels in both.
 
 1. `rrp-1` **horizontal** (browser)
 2. `rrp-2` **vertical** (browser)
-3. `rrp-3` **intersecting** (browser; missing feature)
-   Intersecting separators of nested groups: upstream matches a press against the hit regions of every mounted group at once and drags all of them, with the cursor on the body. Each of our groups matches only its own regions from its own pointer events, so this needs a coordinator across groups.
-4. `rrp-4` **edge case** (browser; missing feature)
-   Intersecting separators of nested groups: upstream matches a press against the hit regions of every mounted group at once and drags all of them, with the cursor on the body. Each of our groups matches only its own regions from its own pointer events, so this needs a coordinator across groups.
+3. `rrp-3` **intersecting** (browser)
+   Nested groups share the outermost group's element for their pointer events (`pointerRoot`): each group listens there and matches its own hit regions by geometry, so a press where a separator of a nested group crosses one of its parent drags both, and the pointer is captured on that element. The outermost group shows one cursor for all of them (`brnTreeCursor`): `move` while groups of both orientations hover or drag, the direction that is left once one reaches a limit. Upstream puts its cursor on every element through a style sheet; ours is on the outermost group, which holds the capture while dragging, and is inherited by its content. A group nested in another component's template is not in its parent's content query and keeps its own element.
+4. `rrp-4` **edge case** (browser)
+   As rrp-3: moving only along one axis keeps `move`, as a group whose pointer did not move along its axis reports no limit.
 5. `rrp-5` **disabled** (browser)
 
 ## integrations/tests/tests/default-layout.spec.tsx

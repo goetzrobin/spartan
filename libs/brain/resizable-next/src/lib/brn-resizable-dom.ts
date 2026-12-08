@@ -126,6 +126,35 @@ export function brnObserveSize(element: HTMLElement, destroyRef: DestroyRef, mea
 	});
 }
 
+export interface BrnPointerListeners {
+	readonly pressed: (event: PointerEvent) => void;
+	readonly moved: (event: PointerEvent) => void;
+	readonly released: (event: PointerEvent) => void;
+	readonly cancelled: (event: PointerEvent) => void;
+	readonly captureLost: (event: PointerEvent) => void;
+	readonly left: () => void;
+}
+
+export function brnListenToPointer(host: HTMLElement, destroyRef: DestroyRef, listeners: BrnPointerListeners): void {
+	const entries: readonly (readonly [string, (event: PointerEvent) => void])[] = [
+		['pointerdown', listeners.pressed],
+		['pointermove', listeners.moved],
+		['pointerup', listeners.released],
+		['pointercancel', listeners.cancelled],
+		['lostpointercapture', listeners.captureLost],
+		[
+			'pointerleave',
+			() => {
+				listeners.left();
+			},
+		],
+	];
+	for (const [type, listener] of entries) host.addEventListener(type, listener as EventListener);
+	destroyRef.onDestroy(() => {
+		for (const [type, listener] of entries) host.removeEventListener(type, listener as EventListener);
+	});
+}
+
 export function brnCapturePointer(element: HTMLElement, pointerId: number): void {
 	try {
 		element.setPointerCapture(pointerId);

@@ -5,7 +5,7 @@ import type { BrnResizableHandleRef } from './brn-resizable-token';
 import type { BrnResizableCommand } from './model/brn-resizable-model';
 
 export interface BrnResizableRunTarget {
-	readonly element: HTMLElement;
+	readonly pointerHost: HTMLElement;
 	readonly dragStart: OutputEmitterRef<void>;
 	readonly dragEnd: OutputEmitterRef<void>;
 	readonly layoutChange: OutputEmitterRef<readonly number[]>;
@@ -21,11 +21,11 @@ export function brnRunResizableCommand(
 ): void {
 	switch (command.type) {
 		case 'capture-pointer': {
-			brnCapturePointer(target.element, command.pointerId);
+			brnCapturePointer(target.pointerHost, command.pointerId);
 			return;
 		}
 		case 'release-pointer': {
-			brnReleasePointer(target.element, command.pointerId);
+			brnReleasePointer(target.pointerHost, command.pointerId);
 			return;
 		}
 		case 'focus-handle': {

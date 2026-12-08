@@ -15,6 +15,7 @@ import {
 	type OnChanges,
 	output,
 	PLATFORM_ID,
+	type Signal,
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
@@ -23,6 +24,7 @@ import {
 	brnAssertUniqueIds,
 	type BrnLayoutStorage,
 	brnLayoutStorageOf,
+	brnListenToPointer,
 	brnMeasure,
 	brnMeasuresOf,
 	brnObserveSize,
@@ -42,7 +44,8 @@ import {
 	type BrnResizablePanelRef,
 	type BrnSetLayoutResult,
 } from './brn-resizable-token';
-import { brnCurrentLayout, brnGroupCursor, brnPanelsOf } from './model/brn-resizable-derived';
+import { type BrnCursorMember, brnTreeCursor } from './model/brn-resizable-cursor';
+import { brnCurrentLayout, brnCursorMemberOf, brnPanelsOf } from './model/brn-resizable-derived';
 import {
 	BRN_RESIZE_TARGET_MINIMUM_SIZE,
 	brnHitTargetSize,
@@ -95,12 +98,6 @@ type Context = BrnResizableContext<Handle>;
 		'[style.flex-wrap]': '"nowrap"',
 		'[style.overflow]': '"hidden"',
 		'[style.cursor]': '_cursor()',
-		'(pointermove)': '_moved($event)',
-		'(pointerdown)': '_pressed($event)',
-		'(pointerup)': '_released($event)',
-		'(pointercancel)': '_cancelled($event)',
-		'(lostpointercapture)': '_captureLost($event)',
-		'(pointerleave)': '_left()',
 	},
 })
 export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
@@ -108,6 +105,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 	protected readonly _teardown = this._destroyRef.onDestroy(() => this._program.send({ type: 'destroyed' }));
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _document = inject(DOCUMENT);
+	private readonly _ancestor = inject(BrnResizableGroup, { optional: true, skipSelf: true });
 	private readonly _generatedId = inject(BrnIds).next('brn-resizable-group-');
 	private readonly _advancedCursor =
 		isPlatformBrowser(inject(PLATFORM_ID)) &&
@@ -133,6 +131,9 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 
 	private readonly _children = contentChildren(BrnResizablePanel);
 	private readonly _handles = contentChildren(BrnResizableHandle);
+	public readonly nestedGroups: Signal<readonly BrnResizableGroup[]> = contentChildren(BrnResizableGroup, {
+		descendants: true,
+	});
 
 	protected readonly _program = brnProgram<State, Event, BrnResizableCommand<Handle>, BrnResizableResult>({
 		initial: brnInitialResizableState<Panel, Handle>(brnPx(0)),
@@ -157,12 +158,44 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 	public readonly options = computed<BrnGroupOptions>(() => brnOptionsOf(this.state()));
 	private readonly _orientation = computed(() => this.options().orientation);
 
-	protected readonly _cursor = computed(() =>
-		brnGroupCursor(this.state(), this._orientation(), this.disableCursor(), this._advancedCursor),
+	public readonly pointerRoot: Signal<BrnResizableGroup> = computed(() => {
+		const ancestor = this._ancestor;
+		return ancestor?.nestedGroups().includes(this) ? ancestor.pointerRoot() : this;
+	});
+	public readonly cursorMember: Signal<BrnCursorMember> = computed(() =>
+		brnCursorMemberOf(this.state(), this._orientation(), this.disableCursor()),
+	);
+	protected readonly _cursor: Signal<string | null> = computed(() =>
+		this.pointerRoot() === this
+			? brnTreeCursor(
+					[this, ...this.nestedGroups()].map((group) => group.cursorMember()),
+					this._advancedCursor,
+				)
+			: null,
 	);
 
 	constructor() {
 		afterNextRender(() => {
+			brnListenToPointer(untracked(() => this.pointerRoot())._element, this._destroyRef, {
+				pressed: (event) => {
+					this._pressed(event);
+				},
+				moved: (event) => {
+					this._moved(event);
+				},
+				released: (event) => {
+					this._released(event);
+				},
+				cancelled: (event) => {
+					this._cancelled(event);
+				},
+				captureLost: (event) => {
+					this._captureLost(event);
+				},
+				left: () => {
+					this._left();
+				},
+			});
 			brnObserveSize(this._element, this._destroyRef, () => {
 				const panels = brnPanelsOf(untracked(() => this.state()));
 				this._program.send({
@@ -210,7 +243,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 		return brnSeparationAround(brnPanelsOf(this.state()), handle);
 	}
 
-	protected _moved(event: PointerEvent): void {
+	private _moved(event: PointerEvent): void {
 		this._program.send({
 			type: 'pointer-moved',
 			pointerId: event.pointerId,
@@ -219,8 +252,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 		});
 	}
 
-	protected _pressed(event: PointerEvent): void {
-		if (event.defaultPrevented) return;
+	private _pressed(event: PointerEvent): void {
 		const outcome = this._program.send({
 			type: 'pointer-pressed',
 			pointerId: event.pointerId,
@@ -231,7 +263,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 		if (brnConsumed(outcome)) event.preventDefault();
 	}
 
-	protected _released(event: PointerEvent): void {
+	private _released(event: PointerEvent): void {
 		const outcome = this._program.send({
 			type: 'pointer-released',
 			pointerId: event.pointerId,
@@ -240,15 +272,15 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 		if (brnConsumed(outcome)) event.preventDefault();
 	}
 
-	protected _cancelled(event: PointerEvent): void {
+	private _cancelled(event: PointerEvent): void {
 		this._program.send({ type: 'pointer-cancelled', pointerId: event.pointerId });
 	}
 
-	protected _captureLost(event: PointerEvent): void {
+	private _captureLost(event: PointerEvent): void {
 		this._program.send({ type: 'pointer-capture-lost', pointerId: event.pointerId });
 	}
 
-	protected _left(): void {
+	private _left(): void {
 		this._program.send({ type: 'pointer-left' });
 	}
 
@@ -285,7 +317,7 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 
 	private _run(command: BrnResizableCommand<Handle>): void {
 		brnRunResizableCommand(command, {
-			element: this._element,
+			pointerHost: untracked(() => this.pointerRoot())._element,
 			dragStart: this.dragStart,
 			dragEnd: this.dragEnd,
 			layoutChange: this.layoutChange,
