@@ -15,7 +15,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `backdrop` is `brn-hover-card-backdrop.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `backdrop` is `brn-hover-card-backdrop.spec.ts`, `viewport` is `brn-hover-card-viewport.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -172,8 +172,8 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 ## PreviewCardViewport.test.tsx
 
-1. `pc-48` **throws a descriptive error when rendered outside <PreviewCard.Positioner>** (browser; missing feature)
-   No Viewport part.
+1. `pc-48` **throws a descriptive error when rendered outside <PreviewCard.Positioner>** (browser; covered)
+   viewport: "throws when it is not inside brnHoverCardContent". Our content is the positioner and the popup in one element.
 
 ## PreviewCardPositioner.test.tsx
 
@@ -258,8 +258,8 @@ Called from PreviewCardRoot.detached-triggers.test.tsx with hover and focus as t
 8. `pc-94` **opens initially with the payload of a non-first `defaultTriggerId`** (model + browser; shared detached-conformance-7)
 9. `pc-95` **allows controlling the open state and active trigger programmatically** (model + browser; shared detached-conformance-8)
 10. `pc-96` **keeps the trigger a controlled `triggerId` moved the popup to while it closes** (model; shared detached-conformance-9)
-11. `pc-97` **does not leave an inline scale style on the popup after switching triggers** (browser; missing feature)
-    No Viewport part.
+11. `pc-97` **does not leave an inline scale style on the popup after switching triggers** (browser; covered)
+    viewport: "leaves no inline scale on the card after a trigger switch".
 
 ### detached triggers only
 
@@ -276,19 +276,33 @@ Called from PreviewCardRoot.detached-triggers.test.tsx with hover and focus as t
 
 ## Shared suite: viewportConformanceTests
 
-Called from PreviewCardViewport.test.tsx. The Viewport part animates the content between triggers. We have no such part.
+Called from PreviewCardViewport.test.tsx. The Viewport part animates the content between triggers. `brnHoverCardViewport` is that part. Its decisions are the pure model `model/brn-hover-card-viewport.ts`, with a transition table in `model/brn-hover-card-viewport.spec.ts`; `brnHoverCard` holds that state and runs its commands. The test styles carry `!important`, as the brain test setup turns animations off.
 
-1. `pc-104` **renders children in the `current` container by default** (browser; missing feature)
-2. `pc-105` **remounts the `current` container when the active trigger changes** (browser; missing feature)
-3. `pc-106` **does not restart a transition when the active trigger remounts while closed and retained** (browser; missing feature)
+How it works, and two choices on purpose:
+
+- The popover engine tells its behaviour when the trigger of the open popup changes (`ownerChanged`), in the same call that changes the state and before the view renders again. `brnHoverCard` clones the current container then, so the previous content is exactly what was on screen, with the card's size and both trigger centres.
+- A late payload is guessed from identity: when the trigger changes and its payload is the same value as the previous trigger's, the model marks it pending and the current container is remounted once when a different value arrives. This is Base UI's rule (`usePopupContentKey`); the engine has no "payload not ready yet" signal to read instead. A remounted container reports itself (`current-mounted`), and a morph that was already ending starts its entry again.
+
+1. `pc-104` **renders children in the `current` container by default** (browser; covered)
+   viewport: "renders the content in the current container and nothing else".
+2. `pc-105` **remounts the `current` container when the active trigger changes** (browser; covered)
+   viewport: "remounts the current container when the active trigger changes".
+3. `pc-106` **does not restart a transition when the active trigger remounts while closed and retained** (browser; covered)
+   viewport: "does not start a transition when the open trigger is created again while the card is closed and kept". `keepMounted` stands in for `preventUnmountOnClose()`; strict mode is React-only.
 4. `pc-107` **anchors the popup for each side in ltr and rtl mode** (browser; missing feature)
-5. `pc-108` **creates morphing containers during transitions** (browser; missing feature)
-6. `pc-109` **sets `data-activation-direction` from the previous to the new trigger** (browser; missing feature)
-7. `pc-110` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; missing feature)
-8. `pc-111` **shows the latest content after rapid trigger changes** (browser; missing feature)
-9. `pc-112` **keeps the latest transition active during rapid trigger changes** (browser; missing feature)
-10. `pc-113` **cleans up the transition when a lagging payload remounts the current container** (browser; missing feature)
-    All ten: the Viewport part.
+   Base UI pins the popup inside its positioner (`position: absolute` with `bottom`/`right`) while it resizes, so it grows away from the trigger. Engine change needed in popover-next: the content is its own positioned element, so there is no popup inside a positioner to pin to the side next to the trigger with `position: absolute` while the size changes.
+5. `pc-108` **creates morphing containers during transitions** (browser; covered)
+   viewport: "shows the previous content in a frozen container while the new content comes in".
+6. `pc-109` **sets `data-activation-direction` from the previous to the new trigger** (browser; covered)
+   viewport: "names the direction from the previous trigger to the new one". The trigger centres are measured in the render phase, carried on the `content-rendered` event, and the model works out the direction when it starts a morph.
+7. `pc-110` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; covered)
+   viewport: "morphs again after a kept-mounted card closes and opens".
+8. `pc-111` **shows the latest content after rapid trigger changes** (browser; covered)
+   viewport: "shows the latest content after quick trigger changes".
+9. `pc-112` **keeps the latest transition active during rapid trigger changes** (browser; covered)
+   viewport: "keeps the latest morph running through quick trigger changes".
+10. `pc-113` **cleans up the transition when a lagging payload remounts the current container** (browser; covered)
+    viewport: "restarts the entry when a late payload remounts the current container, and keeps the exit".
 
 ## Shared suite: positionerConformanceTests
 
@@ -299,9 +313,9 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 2. `pc-115` **alignOffset: offsets the positioner when a number is specified** (browser; covered)
    parts: "moves along the trigger by alignOffset".
 3. `pc-116` **sideOffset and alignOffset: offsets the positioner when a function is specified** (browser; missing feature)
-   Offsets are numbers only.
+   Engine change needed in popover-next: `sideOffset` and `alignOffset` are numbers in the popover inputs, the settings and `BrnFloatOptions`; a function needs floating-ui's offset callback fed with the measured anchor and popup.
 4. `pc-117` **reads the latest side, align and logical side inside the offset function** (browser; missing feature)
-   Offset functions, and the logical sides `inline-start` and `inline-end`.
+   Engine change needed in popover-next: offset functions as in pc-116, and the logical sides `inline-start` and `inline-end`, which `BrnSide` does not have.
 5. `pc-118` **rests exactly at collisionPadding from the colliding edge** (browser; covered)
    parts: "rests at collisionPadding from the edge it would cross".
 6. `pc-119` **places the popup on the default side when it fits** (browser; covered)
@@ -310,10 +324,10 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
    parts: "stays above or below a trigger when it fits on neither side, and does not go beside it". Differs from Base UI, which moves the card beside the trigger: the engine default is `sideCollision: flip`, which only tries the opposite side. The test pins ours; nobody has decided that the difference should stay.
 8. `pc-121` **uses the collisionAvoidance prop over the default** (browser; covered)
    features: "flips to the other side by default and stays put with sideCollision none". The inputs are `sideCollision` (`flip`, `none`) and `alignCollision` (`flip`, `shift`, `none`), not Base UI's `collisionAvoidance` object.
-9. `pc-122` **uses top/left positioning with Viewport** (browser; missing feature)
-   No Viewport part.
-10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
-    No Viewport part.
+9. `pc-122` **uses top/left positioning with Viewport** (browser; covered)
+   viewport: "places the card with top and left, centred for the size of its viewport".
+10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; covered)
+    viewport: "centres the card again when a viewport is added and when it is removed". The viewport changes the card's width, and top and left follow after it mounts and after it unmounts. Differs from Base UI, which places the positioner with a transform when there is no viewport and switches to top and left when one mounts: our engine always places the card with top and left, so that switch does not exist here.
 
 # ng-primitives preview card tests
 
