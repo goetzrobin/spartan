@@ -248,6 +248,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'area-press':
 		case 'created-open':
 		case 'parts-settled':
+		case 'keep-mounted-input':
 		case 'hover-move':
 		case 'exit-finished':
 		case 'program-unmount': {

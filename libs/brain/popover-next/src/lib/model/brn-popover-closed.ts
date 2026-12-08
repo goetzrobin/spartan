@@ -165,14 +165,18 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'created-open': {
 			return context.controlled ? unchanged(state) : unchanged({ ...state, openRequested: programOwner(null, null) });
 		}
-		case 'parts-settled': {
-			if (state.openRequested === null && context.keepMounted && !state.kept) {
+		case 'keep-mounted-input': {
+			if (event.keep && !state.kept && state.openRequested === null) {
 				return {
 					state: { ...state, kept: true },
 					commands: [{ type: 'mount-view' }, { type: 'hide-view' }],
 					request: null,
 				};
 			}
+			if (event.keep || !state.kept) return unchanged(state);
+			return { state: { ...state, kept: false }, commands: [{ type: 'unmount-view' }], request: null };
+		}
+		case 'parts-settled': {
 			if (context.controlled || state.openRequested === null) return unchanged(state);
 			return openFromClosed(state, brnSettledOwner(state.openRequested, event.trigger), context, null);
 		}

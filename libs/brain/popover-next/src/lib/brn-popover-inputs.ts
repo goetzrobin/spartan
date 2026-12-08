@@ -1,4 +1,4 @@
-import { booleanAttribute } from '@angular/core';
+import { type SimpleChange, booleanAttribute } from '@angular/core';
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import type { BrnPressInput } from './model/brn-popover-model';
@@ -18,6 +18,10 @@ function toNumber(name: string, value: unknown): number | undefined {
 
 export function brnPixels(name: string): (value: unknown) => number | undefined {
 	return (value) => toNumber(name, value);
+}
+
+export function brnChangedLater(change: SimpleChange | undefined): boolean {
+	return change !== undefined && !change.firstChange;
 }
 
 export function brnOptionalBoolean(value: unknown): boolean | undefined {

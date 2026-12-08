@@ -239,7 +239,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'item-press':
 		case 'press-released-outside':
 		case 'created-open':
-		case 'parts-settled': {
+		case 'parts-settled':
+		case 'keep-mounted-input': {
 			return unchanged(state);
 		}
 	}
