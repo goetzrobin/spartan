@@ -885,24 +885,24 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 
 1. `ngdlg-136` **should keep the dialog open when its trigger is removed by default** (browser; covered)
    brn-dialog-conformance.spec.ts: "stays open when the trigger that opened it is removed, and focus lands on an element still in the page on close".
-2. `ngdlg-137` **should close the dialog when its trigger is removed** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
-3. `ngdlg-138` **should not emit closed on a trigger that is being removed** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
-4. `ngdlg-139` **should stop following the trigger once the dialog has closed** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
+2. `ngdlg-137` **should close the dialog when its trigger is removed** (browser; covered)
+   brn-dialog-trigger-removed.spec.ts: "closes the dialog when its trigger is removed". ng-primitives' `lifetime: 'trigger'` is `triggerRemoved: 'close'`, on `BrnDialog` or in `BrnDialogConfig`. The default is `'keep'`, as in Base UI and ng-primitives.
+3. `ngdlg-138` **should not emit closed on a trigger that is being removed** (browser; covered)
+   brn-dialog-trigger-removed.spec.ts: "reports the close once, from the dialog, with the reason none". Ours has no output on the trigger; the dialog reports one close with reason `none`.
+4. `ngdlg-139` **should stop following the trigger once the dialog has closed** (browser; covered)
+   brn-dialog-trigger-removed.spec.ts: "does nothing when the trigger is removed after the dialog closed".
 5. `ngdlg-140` **should keep a dialog opened from a menu item open after the menu closes** (browser; covered)
    e2e: "a menu item opens the dialog, and the dialog outlives the menu".
 6. `ngdlg-141` **should close a dialog opened from a menu item when the menu trigger is removed** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
+   `triggerRemoved: 'close'` follows only the dialog's own trigger. Following the trigger of the menu or popover the trigger sat in, once that overlay closed, needs the engine to watch the overlay tree's opener chain (`BrnOverlayOrigin`) for removal: a change to `libs/brain/popover-next`.
 7. `ngdlg-142` **should follow the menu trigger when the item is a component host** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
+   `triggerRemoved: 'close'` follows only the dialog's own trigger. Following the trigger of the menu or popover the trigger sat in, once that overlay closed, needs the engine to watch the overlay tree's opener chain (`BrnOverlayOrigin`) for removal: a change to `libs/brain/popover-next`.
 8. `ngdlg-143` **should follow the root menu trigger from a submenu item** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
+   `triggerRemoved: 'close'` follows only the dialog's own trigger. Following the trigger of the menu or popover the trigger sat in, once that overlay closed, needs the engine to watch the overlay tree's opener chain (`BrnOverlayOrigin`) for removal: a change to `libs/brain/popover-next`.
 9. `ngdlg-144` **should follow the popover trigger from inside a popover** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
+   `triggerRemoved: 'close'` follows only the dialog's own trigger. Following the trigger of the menu or popover the trigger sat in, once that overlay closed, needs the engine to watch the overlay tree's opener chain (`BrnOverlayOrigin`) for removal: a change to `libs/brain/popover-next`.
 10. `ngdlg-145` **should not follow a trigger past the dialog it sits in** (browser; missing feature)
-    No option that closes a dialog when its trigger is removed.
+    `triggerRemoved: 'close'` follows only the dialog's own trigger. Following the trigger of the menu or popover the trigger sat in, once that overlay closed, needs the engine to watch the overlay tree's opener chain (`BrnOverlayOrigin`) for removal: a change to `libs/brain/popover-next`.
 
 ## dialog-overlay-focus.test.ts
 

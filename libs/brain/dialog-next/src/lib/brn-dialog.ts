@@ -34,7 +34,17 @@ const family = provideBrnPopoverFamily('brnDialog');
 	hostDirectives: [
 		{
 			directive: BrnPopover,
-			inputs: ['open', 'defaultOpen', 'triggerId', 'defaultTriggerId', 'modal', 'keepMounted', 'finalFocus', 'handle'],
+			inputs: [
+				'open',
+				'defaultOpen',
+				'triggerId',
+				'defaultTriggerId',
+				'modal',
+				'keepMounted',
+				'finalFocus',
+				'handle',
+				'triggerRemoved',
+			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 		BrnDialogNesting,
@@ -59,6 +69,7 @@ export class BrnDialog {
 			closeOnOutsidePress: () => !this.disablePointerDismissal(),
 			initialFocus: () => this.initialFocus(),
 			role: () => this.dialogRole(),
+			ownerRemoved: () => this._config.triggerRemoved,
 		});
 	}
 }

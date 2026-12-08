@@ -5815,6 +5815,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "BrnPopoverHandle | undefined",
           },
+          {
+            "name": "triggerRemoved",
+            "required": false,
+            "type": "BrnOwnerRemoved | undefined",
+          },
         ],
         "models": [],
         "outputs": [
