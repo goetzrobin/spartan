@@ -4,19 +4,17 @@ import { BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
-const triggers = `
-	<button brnPopoverTrigger id="first" openOnHover [delay]="0" data-testid="first">First</button>
-	<button brnPopoverTrigger id="second" openOnHover [delay]="0" data-testid="second" style="margin-left: 80px">
-		Second
-	</button>
-	<div brnPopoverContent *brnPopoverPortal class="slow-exit" data-testid="content">Shared</div>
-`;
-
 @Component({
 	imports: [BrnPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnPopover [modal]="false">${triggers}</div>
+		<div brnPopover [modal]="false">
+			<button brnPopoverTrigger id="first" openOnHover [delay]="0" data-testid="first">First</button>
+			<button brnPopoverTrigger id="second" openOnHover [delay]="0" data-testid="second" style="margin-left: 80px">
+				Second
+			</button>
+			<div brnPopoverContent *brnPopoverPortal class="slow-exit" data-testid="content">Shared</div>
+		</div>
 		<button data-testid="away">Away</button>
 	`,
 })
@@ -27,7 +25,11 @@ class HoverHost {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnPopover [modal]="false" [open]="open()" [triggerId]="active()" (openChangeDetails)="onDetails($event)">
-			${triggers}
+			<button brnPopoverTrigger id="first" openOnHover [delay]="0" data-testid="first">First</button>
+			<button brnPopoverTrigger id="second" openOnHover [delay]="0" data-testid="second" style="margin-left: 80px">
+				Second
+			</button>
+			<div brnPopoverContent *brnPopoverPortal class="slow-exit" data-testid="content">Shared</div>
 		</div>
 		<button data-testid="away">Away</button>
 	`,
