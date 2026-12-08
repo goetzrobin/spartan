@@ -1,12 +1,14 @@
 import { ESLintUtils, type ParserServices, type TSESTree } from '@typescript-eslint/utils';
-import type * as ts from 'typescript';
-import { matchesAny, propertyName, unwrap } from './overlay-utils';
+import * as ts from 'typescript';
+import { matchesAny, posixPath, propertyName, unwrap } from './overlay-utils';
 
 // NOTE: The rule will be available in ESLint configs as "@nx/workspace-overlay-true-events"
 export const RULE_NAME = 'overlay-true-events';
 
-export const POPOVER_EVENT = 'BrnPopoverEvent';
+export const OUTSIDE_SUFFIX = 'OutsideEvent';
+export const UNTYPED_MODEL = 'BrnPopoverEvent';
 
+/** The popover's outside events, used only when a lint run has no type information. */
 export const WRAPPER_EVENTS = [
 	'trigger-press',
 	'close-press',
@@ -19,23 +21,99 @@ export const WRAPPER_EVENTS = [
 	'program-close',
 ];
 
+const MAX_ALIAS_DEPTH = 8;
+
 /**
- * A model's contract, keyed by the name of its event type (the declared type of `send`'s first
- * parameter). `home` matches the files of the model's own library: sends there are the model's own
- * business. `outside` lists the events code outside `home` may send; such a sender must also listen
- * to the DOM. A model without a contract gets only the general checks (own receiver, literal type).
+ * A model is named by the declared type of its `send`'s first parameter, `BrnXEvent`. The file that
+ * declares it also exports `BrnXOutsideEvent`: the events code outside the model's home library may
+ * send (`never` when none). `outside` is null when the model declares no contract.
  */
-export interface Contract {
+interface Model {
+	name: string;
+	home: string;
+	outside: ReadonlySet<string> | null;
+}
+
+interface Fallback {
 	home?: string[];
 	outside?: string[];
 }
 
-export const DEFAULT_CONTRACTS: Record<string, Required<Contract>> = {
-	[POPOVER_EVENT]: { home: [], outside: WRAPPER_EVENTS },
-};
+type Options = [{ untyped?: Fallback; methods?: string[] }];
+type MessageIds = 'foreignModel' | 'engineEvent' | 'opaqueEvent' | 'notAnAdapter' | 'undeclaredContract';
 
-type Options = [{ contracts?: Record<string, Contract>; untyped?: string; methods?: string[] }];
-type MessageIds = 'foreignModel' | 'engineEvent' | 'opaqueEvent' | 'notAnAdapter';
+const LIBRARY = /^(.*\/libs\/[^/]+\/[^/]+\/)/;
+
+function homeOf(fileName: string): string {
+	const file = posixPath(fileName);
+	const library = LIBRARY.exec(file);
+	return library ? library[1] : file.slice(0, file.lastIndexOf('/') + 1);
+}
+
+function outsideName(name: string): string {
+	return `${name.endsWith('Event') ? name.slice(0, -'Event'.length) : name}${OUTSIDE_SUFFIX}`;
+}
+
+function resolved(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol {
+	return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+}
+
+function exportNamed(checker: ts.TypeChecker, file: ts.SourceFile, name: string): ts.Symbol | null {
+	const module = checker.getSymbolAtLocation(file);
+	if (!module) return null;
+	const found = checker.getExportsOfModule(module).find((candidate) => candidate.getName() === name);
+	return found ? resolved(checker, found) : null;
+}
+
+function eventTypes(checker: ts.TypeChecker, symbol: ts.Symbol): ReadonlySet<string> {
+	const types = new Set<string>();
+	const declared = checker.getDeclaredTypeOfSymbol(symbol);
+	const members = declared.isUnion() ? declared.types : [declared];
+	for (const member of members) {
+		const property = checker.getPropertyOfType(member, 'type');
+		const declaration = property?.valueDeclaration ?? property?.declarations?.[0];
+		if (!property || !declaration) continue;
+		const type = checker.getTypeOfSymbolAtLocation(property, declaration);
+		for (const literal of type.isUnion() ? type.types : [type]) {
+			if (literal.isStringLiteral()) types.add(literal.value);
+		}
+	}
+	return types;
+}
+
+function aliasTarget(checker: ts.TypeChecker, declaration: ts.Declaration): ts.Symbol | null {
+	if (!ts.isTypeAliasDeclaration(declaration) || !ts.isTypeReferenceNode(declaration.type)) return null;
+	const target = checker.getSymbolAtLocation(declaration.type.typeName);
+	return target ? resolved(checker, target) : null;
+}
+
+function resolveModel(services: Partial<ParserServices> | undefined, node: TSESTree.CallExpression): Model | null {
+	const program = services?.program;
+	const map = services?.esTreeNodeToTSNodeMap;
+	if (!program || !map) return null;
+	const checker = program.getTypeChecker();
+	const parameter = checker.getResolvedSignature(map.get(node) as ts.CallExpression)?.getParameters()[0];
+	const declaration = parameter?.valueDeclaration;
+	if (!parameter || !declaration) return null;
+	const type = checker.getTypeOfSymbolAtLocation(parameter, declaration);
+	let symbol = type.aliasSymbol ?? type.getSymbol();
+	if (!symbol || symbol.getName().startsWith('__')) return null;
+	let model: Model | null = null;
+	for (let depth = 0; symbol && depth < MAX_ALIAS_DEPTH; depth += 1) {
+		const declared = symbol.declarations?.[0];
+		if (!declared) break;
+		const file = declared.getSourceFile();
+		const outside = exportNamed(checker, file, outsideName(symbol.getName()));
+		model = {
+			name: symbol.getName(),
+			home: homeOf(file.fileName),
+			outside: outside ? eventTypes(checker, outside) : null,
+		};
+		if (outside) return model;
+		symbol = aliasTarget(checker, declared) ?? undefined;
+	}
+	return model;
+}
 
 function isOwnReceiver(node: TSESTree.Node): boolean {
 	let value = unwrap(node);
@@ -103,23 +181,6 @@ function isPlainForwarder(node: TSESTree.CallExpression, methods: readonly strin
 	return name !== null && methods.includes(name);
 }
 
-function typeName(type: ts.Type): string | null {
-	const name = (type.aliasSymbol ?? type.getSymbol())?.getName();
-	return name === undefined || name.startsWith('__') ? null : name;
-}
-
-function modelEventName(services: Partial<ParserServices> | undefined, node: TSESTree.CallExpression): string | null {
-	const program = services?.program;
-	const map = services?.esTreeNodeToTSNodeMap;
-	if (!program || !map) return null;
-	const checker = program.getTypeChecker();
-	const call = map.get(node) as ts.CallExpression;
-	const parameter = checker.getResolvedSignature(call)?.getParameters()[0];
-	const declaration = parameter?.valueDeclaration;
-	if (!parameter || !declaration) return null;
-	return typeName(checker.getTypeOfSymbolAtLocation(parameter, declaration));
-}
-
 export const rule = ESLintUtils.RuleCreator(() => __filename)({
 	name: RULE_NAME,
 	meta: {
@@ -132,18 +193,14 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 			{
 				type: 'object',
 				properties: {
-					contracts: {
+					untyped: {
 						type: 'object',
-						additionalProperties: {
-							type: 'object',
-							properties: {
-								home: { type: 'array', items: { type: 'string' } },
-								outside: { type: 'array', items: { type: 'string' } },
-							},
-							additionalProperties: false,
+						properties: {
+							home: { type: 'array', items: { type: 'string' } },
+							outside: { type: 'array', items: { type: 'string' } },
 						},
+						additionalProperties: false,
 					},
-					untyped: { type: 'string' },
 					methods: { type: 'array', items: { type: 'string' } },
 				},
 				additionalProperties: false,
@@ -156,22 +213,19 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 				'"{{type}}" is not in the contract of the model that takes {{model}}: code outside its library may not send it, because the model observes it itself. Sending it from here states something that did not happen. Express the behaviour as model configuration; if the model cannot express it, report that as a model change.',
 			opaqueEvent:
 				'The event type is not a string literal here, so it cannot be checked. Send a literal event from the place that observed it.',
+			undeclaredContract:
+				'{{model}} declares no contract. Export `{{outside}}` next to it: the events code outside its library may send (`never` when none), built with `Extract<{{model}}, ...>`.',
 			notAnAdapter:
 				'This file sends "{{type}}" but listens to no DOM event (no host listener, addEventListener or listen call). Events are sent by the directive that observed them.',
 		},
 	},
 	defaultOptions: [{}] as Options,
 	create(context, [options]) {
-		const contracts: Record<string, Required<Contract>> = { ...DEFAULT_CONTRACTS };
-		for (const [name, contract] of Object.entries(options.contracts ?? {})) {
-			contracts[name] = {
-				home: contract.home ?? contracts[name]?.home ?? [],
-				outside: contract.outside ?? contracts[name]?.outside ?? [],
-			};
-		}
-		const untyped = options.untyped ?? POPOVER_EVENT;
+		const untypedHome = options.untyped?.home ?? [];
+		const untypedOutside = new Set(options.untyped?.outside ?? WRAPPER_EVENTS);
 		const methods = options.methods ?? ['send'];
 		const services = context.sourceCode.parserServices;
+		const filename = posixPath(context.filename);
 		const sends: { node: TSESTree.CallExpression; type: string }[] = [];
 		let listens = false;
 
@@ -202,17 +256,20 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 					report(node, 'foreignModel', { receiver: context.sourceCode.getText(callee.object) });
 					return;
 				}
-				const model = modelEventName(services, node) ?? untyped;
-				const contract = contracts[model];
-				if (contract && matchesAny(context.filename, contract.home)) return;
+				const model = resolveModel(services, node);
+				if (model !== null && model.outside === null) {
+					report(node, 'undeclaredContract', { model: model.name, outside: outsideName(model.name) });
+					return;
+				}
+				const home = model === null ? matchesAny(filename, untypedHome) : filename.startsWith(model.home);
+				if (home) return;
 				const type = eventType(node.arguments[0]);
 				if (type === null) {
 					if (!isPlainForwarder(node, methods)) report(node, 'opaqueEvent');
 					return;
 				}
-				if (!contract) return;
-				if (!contract.outside.includes(type)) {
-					report(node, 'engineEvent', { type, model });
+				if (!(model?.outside ?? untypedOutside).has(type)) {
+					report(node, 'engineEvent', { type, model: model?.name ?? UNTYPED_MODEL });
 					return;
 				}
 				sends.push({ node, type });

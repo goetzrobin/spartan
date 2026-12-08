@@ -186,6 +186,22 @@ export type BrnPopoverEvent =
 	| { type: 'keep-mounted-input'; keep: boolean }
 	| { type: 'destroyed' };
 
+export type BrnPopoverOutsideEvent = Extract<
+	BrnPopoverEvent,
+	{
+		type:
+			| 'trigger-press'
+			| 'close-press'
+			| 'popup-press'
+			| 'focus-guard'
+			| 'hover-enter'
+			| 'hover-move'
+			| 'hover-leave'
+			| 'program-open'
+			| 'program-close';
+	}
+>;
+
 export type BrnFocusTarget =
 	'popup-initial' | 'popup-first' | 'popup-last' | 'trigger' | 'before-open' | 'after-trigger' | 'before-trigger';
 

@@ -93,6 +93,10 @@ Applies to every `libs/brain/*-next` entry point, overlay or not. `pnpm ratchet 
 - Events must be true. Send an event only from the directive that observed it, only to its own
   popover (`this._popover.send(...)`), and never an event the engine observes itself (`focus-out`,
   `escape-key`, `outside-press`, `timer-elapsed`, `unmount`, `open-input`, ...).
+- Every model declares which of its events code outside its library may send: the file that
+  declares `BrnXEvent` (the type its `send` takes) also exports
+  `BrnXOutsideEvent = Extract<BrnXEvent, { type: ... }>`, or `never` when nothing outside may send.
+  `overlay-true-events` reads it; a model without it is reported (`undeclaredContract`).
 - No hidden state in signals or effects. `linkedSignal` (it recomputes only when read and keeps a
   stale value), writable `signal()` class fields outside `model/` (mutable state, the same as a
   mutable field) and `effect` / `afterRenderEffect` (a parent signal replayed as sends by child

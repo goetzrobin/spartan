@@ -2,7 +2,7 @@ import path from 'node:path';
 import { RULE_NAME, rule } from '../overlay-true-events';
 import { run, runTyped } from './tester';
 
-const options = [{ contracts: { BrnPopoverEvent: { home: ['/popover-next/src/lib/'] } } }];
+const options = [{ untyped: { home: ['/popover-next/src/lib/'] } }];
 const engine = '/repo/libs/brain/popover-next/src/lib/brn-popover.ts';
 const wrapper = '/repo/libs/brain/tooltip-next/src/lib/brn-tooltip.ts';
 const listening = '@Directive({ host: { "(click)": "press()" } }) class A { press() { BODY } }';
@@ -157,21 +157,25 @@ run(RULE_NAME, rule, {
 });
 
 const fixtures = path.join(__dirname, 'fixtures/true-events');
-const typedEngine = path.join(fixtures, 'popover-next/src/lib/engine.ts');
-const typedWrapper = path.join(fixtures, 'tooltip-next/src/lib/wrapper.ts');
-const typedGroup = path.join(fixtures, 'resizable-next/src/lib/group.ts');
-const models = `
+const inside = path.join(fixtures, 'libs/brain/model-next/src/lib/inside.ts');
+const outside = path.join(fixtures, 'libs/brain/other-next/src/lib/outside.ts');
+const fromInside = './model/model';
+const fromOutside = '../../../model-next/src/lib/model/model';
+
+function typed(from: string, decorator: string, body: string): string {
+	return `import type { BrnBare, BrnClosed, BrnGeneric, BrnGenericEvent, BrnModel, BrnModelEvent } from '${from}';
 declare function Directive(options: object): ClassDecorator;
 declare function Injectable(): ClassDecorator;
-type BrnPopoverEvent = { type: 'trigger-press' } | { type: 'close-press' } | { type: 'focus-out' };
-type BrnResizableEvent<P> = { type: 'pointer-pressed'; panel: P } | { type: 'measured' };
-interface Popover { send(event: BrnPopoverEvent): void }
-interface Group { send(event: BrnResizableEvent<string>): void }
-declare const other: { group: Group };
-`;
-
-function typed(decorator: string, body: string): string {
-	return `${models}\n${decorator} class A { _popover!: Popover; _group!: Group; go(event: BrnResizableEvent<string>) { ${body} } }`;
+declare const other: { model: BrnModel };
+type Local = BrnGenericEvent<string>;
+${decorator} class A {
+	_model!: BrnModel;
+	_closed!: BrnClosed;
+	_generic!: BrnGeneric<string>;
+	_local!: { send(event: Local): void };
+	_bare!: BrnBare;
+	go(event: BrnModelEvent) { ${body} }
+}`;
 }
 
 const listens = '@Directive({ host: { "(click)": "go()" } })';
@@ -179,50 +183,60 @@ const quiet = '@Injectable()';
 
 runTyped(RULE_NAME, rule, fixtures, {
 	valid: [
-		{
-			code: typed(quiet, 'this._group.send({ type: "pointer-pressed", panel: "a" });'),
-			filename: typedWrapper,
-			options,
-		},
-		{ code: typed(quiet, 'this._group.send({ type: "measured" });'), filename: typedGroup, options },
-		{ code: typed(listens, 'this._popover.send({ type: "trigger-press" });'), filename: typedWrapper, options },
-		{ code: typed(quiet, 'this._popover.send({ type: "focus-out" });'), filename: typedEngine, options },
-		{
-			code: `${models}\nclass B { _group!: Group; readonly host = { send: (event: BrnResizableEvent<string>) => this._group.send(event) }; }`,
-			filename: typedGroup,
-			options,
-		},
+		{ code: typed(fromOutside, listens, 'this._model.send({ type: "press" });'), filename: outside, options },
+		{ code: typed(fromOutside, listens, 'this._generic.send({ type: "pressed", panel: "a" });'), filename: outside },
+		{ code: typed(fromOutside, listens, 'this._generic.send({ type: "left", via: "hover" });'), filename: outside },
+		{ code: typed(fromOutside, listens, 'this._local.send({ type: "left", via: "focus" });'), filename: outside },
+		{ code: typed(fromInside, quiet, 'this._model.send({ type: "timer-elapsed" });'), filename: inside },
+		{ code: typed(fromInside, quiet, 'this._closed.send({ type: "destroyed" });'), filename: inside },
+		{ code: typed(fromInside, quiet, 'this._model.send(event);'), filename: inside },
+		{ code: typed(fromInside, quiet, 'this._local.send({ type: "measured" });'), filename: inside },
 	],
 	invalid: [
 		{
-			code: typed(listens, 'this._popover.send({ type: "focus-out" });'),
-			filename: typedWrapper,
-			options,
-			errors: [{ messageId: 'engineEvent', data: { type: 'focus-out', model: 'BrnPopoverEvent' } }],
+			code: typed(fromOutside, listens, 'this._model.send({ type: "timer-elapsed" });'),
+			filename: outside,
+			errors: [{ messageId: 'engineEvent', data: { type: 'timer-elapsed', model: 'BrnModelEvent' } }],
 		},
 		{
-			code: typed(quiet, 'this._popover.send({ type: "close-press" });'),
-			filename: typedWrapper,
-			options,
-			errors: [{ messageId: 'notAnAdapter', data: { type: 'close-press' } }],
+			code: typed(fromOutside, listens, 'this._closed.send({ type: "destroyed" });'),
+			filename: outside,
+			errors: [{ messageId: 'engineEvent', data: { type: 'destroyed', model: 'BrnClosedEvent' } }],
 		},
 		{
-			code: typed(quiet, 'other.group.send({ type: "measured" });'),
-			filename: typedGroup,
-			options,
-			errors: [{ messageId: 'foreignModel', data: { receiver: 'other.group' } }],
+			code: typed(fromOutside, listens, 'this._generic.send({ type: "measured" });'),
+			filename: outside,
+			errors: [{ messageId: 'engineEvent', data: { type: 'measured', model: 'BrnGenericEvent' } }],
 		},
 		{
-			code: typed(quiet, 'this._group.send(event);'),
-			filename: typedGroup,
-			options,
+			code: typed(fromOutside, listens, 'this._local.send({ type: "measured" });'),
+			filename: outside,
+			errors: [{ messageId: 'engineEvent', data: { type: 'measured', model: 'BrnGenericEvent' } }],
+		},
+		{
+			code: typed(fromOutside, quiet, 'this._model.send({ type: "press" });'),
+			filename: outside,
+			errors: [{ messageId: 'notAnAdapter', data: { type: 'press' } }],
+		},
+		{
+			code: typed(fromOutside, listens, 'this._model.send(event);'),
+			filename: outside,
 			errors: [{ messageId: 'opaqueEvent' }],
 		},
 		{
-			code: typed(quiet, 'this._group.send(event);'),
-			filename: typedWrapper,
-			options,
-			errors: [{ messageId: 'opaqueEvent' }],
+			code: typed(fromInside, quiet, 'other.model.send({ type: "press" });'),
+			filename: inside,
+			errors: [{ messageId: 'foreignModel', data: { receiver: 'other.model' } }],
+		},
+		{
+			code: typed(fromInside, quiet, 'this._bare.send({ type: "tick" });'),
+			filename: inside,
+			errors: [{ messageId: 'undeclaredContract', data: { model: 'BrnBareEvent', outside: 'BrnBareOutsideEvent' } }],
+		},
+		{
+			code: typed(fromOutside, listens, 'this._bare.send({ type: "tick" });'),
+			filename: outside,
+			errors: [{ messageId: 'undeclaredContract' }],
 		},
 	],
 });

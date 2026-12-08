@@ -17,6 +17,8 @@ export type BrnTooltipGroupEvent<Member> =
 	| { type: 'member-hidden'; member: Member }
 	| { type: 'warm-window-elapsed' };
 
+export type BrnTooltipGroupOutsideEvent = never;
+
 export type BrnTooltipGroupCommand<Member> =
 	| { type: 'start-timer'; timer: 'warm-window'; ms: BrnMs }
 	| { type: 'cancel-timer'; timer: 'warm-window' }
