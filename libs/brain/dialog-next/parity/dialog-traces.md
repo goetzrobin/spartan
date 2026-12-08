@@ -215,16 +215,16 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 ### handle-backed root ownership
 
-8. `dlg-67` **opens from a descendant layout effect on initial mount** (browser; missing feature)
-   Uses `handle.open(null)`. Our `handle.open()` needs a trigger id; only `api.open()` on the directive opens without one.
-9. `dlg-68` **opens with a payload from a descendant layout effect on initial mount** (browser; missing feature)
-   No `openWithPayload()` on the handle, and `handle.open()` needs a trigger id.
+8. `dlg-67` **opens from a descendant layout effect on initial mount** (browser; covered)
+   brn-dialog-handle-payload.spec.ts: "opens from a child on the first render". `handle.open(null)` opens without a trigger. A child's `ngOnInit` stands in for React's descendant layout effect: the dialog is already attached to the handle, so no warning.
+9. `dlg-68` **opens with a payload from a descendant layout effect on initial mount** (browser; covered)
+   brn-dialog-handle-payload.spec.ts: "opens with a payload from a child on the first render". `handle.openWithPayload(payload)` opens without a trigger and gives the payload to the dialog that is attached to the handle.
 10. `dlg-69` **closes from a descendant layout effect on an initially open root** (browser; covered)
     brn-dialog-options.spec.ts: "stays closed when a child closes it through the handle in its ngOnInit". The child closes through the handle in `ngOnInit`; a child constructor runs before the dialog has attached to its handle.
-11. `dlg-70` **does not warn for a detached payload open in production** (browser; missing feature)
-    No `openWithPayload()` on the handle, and `handle.open()` needs a trigger id.
-12. `dlg-71` **ignores openWithPayload() after the root unmounts and keeps the remounted root without payload** (browser; missing feature)
-    No `openWithPayload()` on the handle, and `handle.open()` needs a trigger id.
+11. `dlg-70` **does not warn for a detached payload open in production** (browser; covered)
+    brn-dialog-handle-payload.spec.ts: "does not warn for a detached payload open in production". Production is `ngDevMode` set to false, which `isDevMode()` reads, for the length of the test, as Base UI sets `NODE_ENV`.
+12. `dlg-71` **ignores openWithPayload() after the root unmounts and keeps the remounted root without payload** (browser; covered)
+    brn-dialog-handle-payload.spec.ts: "ignores openWithPayload() after the root unmounts and keeps the remounted root without payload". The payload is kept for the dialog it was given to, so a dialog created again has none.
 13. `dlg-72` **associates the requested trigger when opened by id in the same commit a root attaches** (browser; covered)
     brn-dialog-handles.spec.ts: "marks the trigger a child opened by id in its ngOnInit, while the dialog is being created".
 
@@ -246,8 +246,8 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 18. `dlg-77` **attaches fresh root state when the root remounts after being unmounted while open** (browser; covered)
     brn-dialog-handles.spec.ts: "starts closed when it is created again after it was destroyed while open, and every trigger opens it".
-19. `dlg-78` **resets stale payload when a handle-backed root remounts** (browser; missing feature)
-    No `openWithPayload()` on the handle, and `handle.open()` needs a trigger id.
+19. `dlg-78` **resets stale payload when a handle-backed root remounts** (browser; covered)
+    brn-dialog-handle-payload.spec.ts: "resets stale payload when a handle-backed root remounts".
 20. `dlg-79` **notifies persistent detached triggers after attaching fresh root state on remount** (browser; covered)
     brn-dialog-handles.spec.ts: "starts closed when it is created again after it was destroyed while open, and every trigger opens it".
 21. `dlg-80` **resets stale controlled open state when a handle-backed root remounts uncontrolled** (browser; covered)
@@ -261,12 +261,12 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 24. `dlg-83` **associates an imperative open-by-id with a persistent detached trigger after the root remounts** (browser; covered)
     brn-dialog-handles.spec.ts: "opens by id with that trigger marked and its payload, after the dialog was created again".
-25. `dlg-84` **does not associate the only rendered trigger when opened with a payload** (browser; missing feature)
-    No `openWithPayload()` on the handle, and `handle.open()` needs a trigger id.
-26. `dlg-85` **does not let a trigger that mounts while open replace the programmatic payload** (browser; missing feature)
-    No `openWithPayload()` on the handle, and `handle.open()` needs a trigger id.
-27. `dlg-86` **keeps the programmatic payload when a controlled dialog declines a close request** (browser; missing feature)
-    No `openWithPayload()` on the handle, and `handle.open()` needs a trigger id.
+25. `dlg-84` **does not associate the only rendered trigger when opened with a payload** (browser; covered)
+    brn-dialog-handle-payload.spec.ts: "does not associate the only rendered trigger when opened with a payload".
+26. `dlg-85` **does not let a trigger that mounts while open replace the programmatic payload** (browser; covered)
+    brn-dialog-handle-payload.spec.ts: "does not let a trigger that mounts while open replace the programmatic payload".
+27. `dlg-86` **keeps the programmatic payload when a controlled dialog declines a close request** (browser; covered)
+    brn-dialog-handle-payload.spec.ts: "keeps the programmatic payload when a controlled dialog declines a close request".
 
 ## DialogPopup.test.tsx
 
@@ -498,8 +498,8 @@ Called from DialogRoot.test.tsx and, with the alert dialog parts, from AlertDial
 
 ### imperative actions on the handle
 
-6. `dlg-166` **opens with a payload set programmatically** (browser; missing feature)
-   No `openWithPayload()` on the handle, and `handle.open()` needs a trigger id.
+6. `dlg-166` **opens with a payload set programmatically** (browser; covered)
+   brn-dialog-handle-payload.spec.ts: "opens with a payload set programmatically".
 
 ## Shared suite: popupFocusPropsTests
 
