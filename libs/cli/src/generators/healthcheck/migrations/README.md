@@ -43,3 +43,7 @@ it yet.
 
 `separator-1x.json` lists every intended change from 1.x to separator-next. No 1.x test points at a
 row; no health check reads it yet.
+
+`toggle-1x.json` lists every intended change from 1.x to toggle-next. One row is pointed at from the
+rewrite's inventory (`generated-ids`, by the note of `old-tgl-4`, whose ported test still covers it);
+no health check reads it yet.

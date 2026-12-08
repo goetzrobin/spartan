@@ -715,6 +715,12 @@
 			],
 			"skipped": []
 		},
+		"toggle-next": {
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"title": "toggle-next",
+			"pages": ["toggle-next--default", "toggle-next--with-text", "toggle-next--pressed-and-cancelled"],
+			"skipped": []
+		},
 		"tooltip": {
 			"source": "apps/ui-stories/stories/tooltip.stories.ts",
 			"title": "tooltip",
@@ -740,5 +746,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 78, "pages": 321, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 79, "pages": 324, "skippedStories": 0, "skippedFiles": 0 }
 }

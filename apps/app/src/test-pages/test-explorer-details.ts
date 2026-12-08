@@ -1387,6 +1387,32 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: null,
 		args: [{ key: 'defaultValue', value: 'CITIES[0]' }],
 	},
+	'toggle-next/default': {
+		description: 'Every size and variant, and a disabled toggle.',
+		notes: {
+			try: 'Click each toggle, then Tab to one and press Space or Enter.',
+			expect:
+				'A toggle switches between pressed and not pressed and shows it. The last one is disabled and never changes.',
+		},
+		args: [],
+	},
+	'toggle-next/pressed-and-cancelled': {
+		description: 'A toggle that starts pressed, and one whose changes are cancelled.',
+		notes: {
+			try: 'Click "Starts on", then click "Locked".',
+			expect:
+				'"Starts on" is pressed at first and switches off. "Locked" asks for each change and the answer is no, so it never changes.',
+		},
+		args: [],
+	},
+	'toggle-next/with-text': {
+		description: null,
+		notes: {
+			try: 'Click a toggle with a label.',
+			expect: 'It switches between pressed and not pressed, as an icon-only toggle does.',
+		},
+		args: [],
+	},
 	'tooltip-next/default': {
 		description: 'One tooltip on each side, each with an arrow.',
 		notes: {

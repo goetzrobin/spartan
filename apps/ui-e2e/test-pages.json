@@ -2459,6 +2459,27 @@
 			"args": []
 		},
 		{
+			"id": "toggle-next--default",
+			"route": "/test/toggle-next/default",
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "toggle-next--pressed-and-cancelled",
+			"route": "/test/toggle-next/pressed-and-cancelled",
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"story": "PressedAndCancelled",
+			"args": []
+		},
+		{
+			"id": "toggle-next--with-text",
+			"route": "/test/toggle-next/with-text",
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"story": "WithText",
+			"args": []
+		},
+		{
 			"id": "tooltip--default",
 			"route": "/test/tooltip/default",
 			"source": "apps/ui-stories/stories/tooltip.stories.ts",
