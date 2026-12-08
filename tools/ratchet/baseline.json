@@ -127,7 +127,7 @@
 			"menubar-next": 0,
 			"navigation-menu-next": 0,
 			"popover-next": 2,
-			"tooltip-next": 3
+			"tooltip-next": 2
 		},
 		"@nx/workspace-overlay-no-raw-timers": {
 			"alert-dialog-next": 0,
