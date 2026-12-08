@@ -90,6 +90,15 @@ The model's own table is `libs/brain/popover-next/src/lib/model/brn-popover-tran
 outcome for every (state kind, event type) pair. It reads the union members from the model source at run
 time, so a new kind or type fails the spec until its pairs are listed.
 
+### A component with no state
+
+A component that has nothing to model (its host attributes are expressions of its inputs, or it only
+configures another component's model) says so with a `stateless.json` next to its `ng-package.json`:
+`{ "reason": "..." }`. `componentsWithoutModel` then counts it as 0, but only while it has no finding in
+any other explicit-state rule: one mutable field, signal field or timer and it counts as 1 again. A
+component that has a `model/` directory and a `stateless.json` also counts as 1, so the file cannot go
+stale.
+
 ## Lowering a baseline
 
 When you fix something, the run says which baseline can come down. Run `pnpm ratchet --update` and commit the
