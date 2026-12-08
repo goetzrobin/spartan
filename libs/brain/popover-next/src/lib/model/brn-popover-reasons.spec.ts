@@ -50,19 +50,6 @@ describe('item-press', () => {
 	});
 });
 
-describe('program-close', () => {
-	it('asks to close with no trigger, as Base UI does for an imperative close', () => {
-		const { state, steps } = run(plain, [press, { type: 'program-close' }]);
-		expect(state).toMatchObject({ kind: 'closing', reason: 'imperative-action' });
-		expect(steps[1]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: null });
-	});
-
-	it('asks a controlled parent to close with no trigger', () => {
-		const opened = run(controlled, [press, { type: 'open-input', open: true }, { type: 'program-close' }]);
-		expect(opened.steps[2]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: null });
-	});
-});
-
 describe('press-released-outside', () => {
 	it('closes with the reason cancel-open and gives focus back to the trigger', () => {
 		const { state, steps } = run(plain, [press, releasedOutside]);

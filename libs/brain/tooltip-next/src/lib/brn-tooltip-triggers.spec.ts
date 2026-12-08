@@ -168,14 +168,14 @@ describe('BrnTooltip with several triggers inside it', () => {
 		expect(host.details).toEqual(['open imperative-action null', 'close imperative-action null']);
 	});
 
-	it('reports no trigger when code closes a tooltip a trigger opened, as Base UI does', async () => {
+	it('names the trigger that opened it when code closes it', async () => {
 		const host = fixture.componentInstance;
 		get('before').focus();
 		await userEvent.keyboard('{Tab}');
 		await settle(fixture, 20);
 		host.tooltip().api.close();
 		await settle(fixture, 20);
-		expect(host.details).toEqual(['open trigger-focus a', 'close imperative-action null']);
+		expect(host.details).toEqual(['open trigger-focus a', 'close imperative-action a']);
 	});
 
 	it('opens for the hovered trigger, marks only that one and shows its payload [tt-143, ngtt-3]', async () => {

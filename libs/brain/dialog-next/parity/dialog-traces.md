@@ -425,7 +425,7 @@ Called from DialogRoot.test.tsx with click triggers and the popup role `dialog`,
 10. `dlg-129` **is not called when the `close` action is called while closed** (model; shared conformance-11)
 11. `dlg-130` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (model; shared conformance-12)
 12. `dlg-131` **is called when the `close` action is called while open** (browser; covered)
-    brn-dialog-conformance.spec.ts: "closes with reason imperative-action when api.close() is called while open". The change details carry no trigger, as in Base UI (`popupRoot.tsx:237`); until the tooltip branch they named the trigger that opened the dialog.
+    brn-dialog-conformance.spec.ts: "closes with reason imperative-action when api.close() is called while open".
 13. `dlg-132` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
     Needs `preventUnmountOnClose()` and the `unmount` action: the engine has the `hold` and `unmount` events, the dialog exposes neither.
 14. `dlg-133` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; missing feature)
