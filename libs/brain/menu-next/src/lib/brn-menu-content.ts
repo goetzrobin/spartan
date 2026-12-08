@@ -1,5 +1,10 @@
 import { Directive, ElementRef, Injector, type OnDestroy, computed, inject, input } from '@angular/core';
-import { BrnPopoverArrow, BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import {
+	BrnPopoverArrow,
+	BrnPopoverPopup,
+	BrnPopoverPortal,
+	provideBrnPopoverFamily,
+} from '@spartan-ng/brain/popover-next';
 import { BrnMenuState } from './brn-menu-state';
 import { brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
@@ -7,6 +12,8 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 @Directive({
 	selector: '[brnMenuContent]',
 	exportAs: 'brnMenuContent',
+	providers: [provideBrnPopoverFamily('brnMenu')],
+	hostDirectives: [BrnPopoverPopup],
 	host: {
 		role: 'menu',
 		tabindex: '-1',
@@ -16,11 +23,6 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 		'[attr.aria-orientation]': '_menu.orientation() === "horizontal" ? "horizontal" : null',
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-nested]': '_menu.parent === null ? null : ""',
-		'[attr.data-open]': '_menu.popover.isOpen() ? "" : null',
-		'[attr.data-closed]': '_menu.popover.isOpen() ? null : ""',
-		'[attr.data-starting-style]': '_menu.popover.startingStyle() ? "" : null',
-		'[attr.data-ending-style]': '_menu.popover.endingStyle() ? "" : null',
-		'[style.position]': '"fixed"',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerleave)': 'onPointerLeave()',
 	},

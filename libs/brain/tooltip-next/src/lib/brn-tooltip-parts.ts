@@ -1,5 +1,11 @@
 import { Directive, ElementRef, type OnDestroy, inject, input } from '@angular/core';
-import { BrnPopover, BrnPopoverArrow, BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import {
+	BrnPopover,
+	BrnPopoverArrow,
+	BrnPopoverPopup,
+	BrnPopoverPortal,
+	provideBrnPopoverFamily,
+} from '@spartan-ng/brain/popover-next';
 import { brnTooltipOf } from './brn-tooltip';
 
 function injectTooltip(part: string): BrnPopover {
@@ -11,14 +17,11 @@ function injectTooltip(part: string): BrnPopover {
 @Directive({
 	selector: '[brnTooltipContent]',
 	exportAs: 'brnTooltipContent',
+	providers: [provideBrnPopoverFamily('brnTooltip')],
+	hostDirectives: [BrnPopoverPopup],
 	host: {
 		role: 'tooltip',
 		'[id]': '_popover.contentId()',
-		'[attr.data-open]': '_popover.isOpen() ? "" : null',
-		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
-		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
-		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
-		'[style.position]': '"fixed"',
 		'[attr.data-instant]': '_tooltip?.dataInstant() ?? null',
 		'[style.pointer-events]': '_tooltip?.inert() ? "none" : null',
 		'(pointerenter)': 'onPointerEnter()',

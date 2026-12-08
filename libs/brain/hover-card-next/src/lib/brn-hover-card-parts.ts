@@ -2,10 +2,12 @@ import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '
 import {
 	BrnPopover,
 	BrnPopoverArrow,
+	BrnPopoverPopup,
 	BrnPopoverPortal,
 	brnPopoverInstant,
 	brnPopoverPresent,
 	injectBrnPopoverInstantRule,
+	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 
 function injectHoverCard(part: string): BrnPopover {
@@ -17,14 +19,11 @@ function injectHoverCard(part: string): BrnPopover {
 @Directive({
 	selector: '[brnHoverCardContent]',
 	exportAs: 'brnHoverCardContent',
+	providers: [provideBrnPopoverFamily('brnHoverCard')],
+	hostDirectives: [BrnPopoverPopup],
 	host: {
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',
-		'[attr.data-open]': '_popover.isOpen() ? "" : null',
-		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
-		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
-		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
-		'[style.position]': '"fixed"',
 		'[attr.data-instant]': '_instant()',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
