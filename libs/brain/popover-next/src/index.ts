@@ -3,6 +3,7 @@ import { BrnPopoverArrow } from './lib/brn-popover-arrow';
 import { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
 import { BrnPopoverPortal } from './lib/brn-popover-portal';
 import { BrnPopoverTrigger } from './lib/brn-popover-trigger';
+import { BrnPopoverViewport } from './lib/brn-popover-viewport';
 
 export { BrnPopover } from './lib/brn-popover';
 export type {
@@ -18,6 +19,7 @@ export { BrnPopoverHandle, createBrnPopoverHandle } from './lib/brn-popover-hand
 export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
 export { BrnPopoverPortal } from './lib/brn-popover-portal';
 export { BrnPopoverTrigger } from './lib/brn-popover-trigger';
+export { BrnPopoverViewport, type BrnPopoverViewportNodes } from './lib/brn-popover-viewport';
 export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-popover';
 export type {
 	BrnDismissReason,
@@ -56,6 +58,7 @@ export const BrnPopoverImports = [
 	BrnPopoverTitle,
 	BrnPopoverDescription,
 	BrnPopoverArrow,
+	BrnPopoverViewport,
 ] as const;
 
 export { brnAfterAnimations, brnAfterFrame } from './lib/brn-popover-animations';

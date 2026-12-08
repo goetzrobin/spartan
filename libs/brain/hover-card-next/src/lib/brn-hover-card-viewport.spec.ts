@@ -424,7 +424,7 @@ describe('BrnHoverCardViewport', () => {
 		}).toThrow(message);
 		expect(() => {
 			TestBed.createComponent(Alone).detectChanges();
-		}).toThrow(message);
+		}).toThrow('BrnPopover: brnPopoverViewport must be placed inside an element with brnPopover.');
 	});
 
 	it('keeps its content and morph history when the open trigger is created again while open', async () => {

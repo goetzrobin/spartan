@@ -1,29 +1,31 @@
 import { brnPx } from '@spartan-ng/brain/core';
-import { toBrnTriggerId } from '@spartan-ng/brain/popover-next';
+import { toBrnTriggerId } from './brn-popover-model';
 import {
-	type BrnHoverCardViewportCommand,
-	type BrnHoverCardViewportEvent,
-	type BrnHoverCardViewportState,
-	brnHoverCardActivationDirection,
-	brnHoverCardContentKey,
-	brnHoverCardMorphPhase,
-	brnHoverCardPrevious,
-	initialBrnHoverCardViewportState,
-	nextBrnHoverCardViewportState,
-} from './brn-hover-card-viewport';
+	type BrnPopoverViewportCommand,
+	type BrnPopoverViewportEvent,
+	type BrnPopoverViewportState,
+	brnPopoverViewportActivationDirection,
+	brnPopoverViewportShowing,
+	initialBrnPopoverViewportState,
+	nextBrnPopoverViewportState,
+} from './brn-popover-viewport';
+import {
+	brnPopoverViewportContentKey,
+	brnPopoverViewportMorphPhase,
+	brnPopoverViewportPrevious,
+} from './brn-popover-viewport-derived';
 
-type State = BrnHoverCardViewportState<string>;
-type Event = BrnHoverCardViewportEvent<string>;
+type State = BrnPopoverViewportState<string>;
+type Event = BrnPopoverViewportEvent<string>;
 
 const T1 = toBrnTriggerId('t1');
 const T2 = toBrnTriggerId('t2');
 const point = (x: number, y: number) => ({ x: brnPx(x), y: brnPx(y) });
 
-function shown(to: typeof T1 | null, open: boolean, snapshot: string | null = null, payload: unknown = to): Event {
+function shown(trigger: typeof T1, snapshot: string | null = null, payload: unknown = trigger): Event {
 	return {
-		type: 'shown-changed',
-		to,
-		open,
+		type: 'trigger-shown',
+		trigger,
 		payload,
 		previousPayload: 'old',
 		captured:
@@ -40,35 +42,37 @@ function shown(to: typeof T1 | null, open: boolean, snapshot: string | null = nu
 	};
 }
 
-function run(events: readonly Event[], from: State = initialBrnHoverCardViewportState<string>()) {
+function run(events: readonly Event[], from: State = initialBrnPopoverViewportState<string>()) {
 	let state = from;
-	let commands: readonly BrnHoverCardViewportCommand[] = [];
+	let commands: readonly BrnPopoverViewportCommand[] = [];
 	for (const event of events) {
-		const step = nextBrnHoverCardViewportState(state, event);
+		const step = nextBrnPopoverViewportState(state, event);
 		state = step.state;
 		commands = step.commands;
 	}
 	return { state, commands };
 }
 
-const openOnT1 = run([shown(T1, true)]).state;
-const starting = run([shown(T2, true, 'T1 content')], openOnT1).state;
+const openOnT1 = run([shown(T1)]).state;
+const starting = run([shown(T2, 'T1 content')], openOnT1).state;
 const ending = run([{ type: 'frame-painted', morph: 1 }], starting).state;
 
-type Row = 'closed' | 'still' | 'starting' | 'ending';
+type Row = 'closed' | 'hidden' | 'still' | 'starting' | 'ending';
+const hidden = run([{ type: 'popup-closed' }], openOnT1).state;
 const rows: Record<Row, State> = {
-	closed: initialBrnHoverCardViewportState<string>(),
+	closed: initialBrnPopoverViewportState<string>(),
+	hidden,
 	still: openOnT1,
 	starting,
 	ending,
 };
 
 const columns: Record<string, Event> = {
-	'switch with snapshot': shown(T2, true, 'T1 content'),
-	'switch without snapshot': shown(T2, true),
-	'same trigger': shown(T1, true),
-	'owner gone while open': shown(null, true),
-	closed: shown(null, false),
+	'switch with snapshot': shown(T2, 'T1 content'),
+	'switch without snapshot': shown(T2),
+	'same trigger': shown(T1),
+	'owner gone while open': { type: 'owner-gone' },
+	closed: { type: 'popup-closed' },
 	'current mounted': { type: 'current-mounted' },
 	'frame painted': { type: 'frame-painted', morph: 1 },
 	'animations finished': { type: 'animations-finished', morph: 1 },
@@ -76,7 +80,9 @@ const columns: Record<string, Event> = {
 };
 
 function describeState(state: State): string {
-	return `${state.shown ?? '-'} ${state.showing ? 'showing' : 'hidden'} ${brnHoverCardMorphPhase(state) ?? 'still'}`;
+	const trigger = state.shown.kind === 'never' ? '-' : state.shown.trigger;
+	const showing = brnPopoverViewportShowing(state) === null ? 'hidden' : 'showing';
+	return `${trigger} ${showing} ${brnPopoverViewportMorphPhase(state) ?? 'still'}`;
 }
 
 const table: Record<Row, Record<string, string>> = {
@@ -90,6 +96,17 @@ const table: Record<Row, Record<string, string>> = {
 		'frame painted': '- hidden still',
 		'animations finished': '- hidden still',
 		'stale frame': '- hidden still',
+	},
+	hidden: {
+		'switch with snapshot': 't2 showing still',
+		'switch without snapshot': 't2 showing still',
+		'same trigger': 't1 showing still',
+		'owner gone while open': 't1 hidden still',
+		closed: 't1 hidden still',
+		'current mounted': 't1 hidden still',
+		'frame painted': 't1 hidden still',
+		'animations finished': 't1 hidden still',
+		'stale frame': 't1 hidden still',
 	},
 	still: {
 		'switch with snapshot': 't2 showing starting',
@@ -126,13 +143,13 @@ const table: Record<Row, Record<string, string>> = {
 	},
 };
 
-describe('brnHoverCardViewport model', () => {
+describe('brnPopoverViewport model', () => {
 	describe('transition table', () => {
 		for (const [row, state] of Object.entries(rows) as [Row, State][]) {
 			for (const [column, event] of Object.entries(columns)) {
 				it(`${row} + ${column}`, () => {
 					const expected = table[row][column];
-					const actual = describeState(nextBrnHoverCardViewportState(state, event).state);
+					const actual = describeState(nextBrnPopoverViewportState(state, event).state);
 					if (expected === undefined) throw new Error(`no outcome for ${row} + ${column}`);
 					expect(actual).toBe(expected);
 				});
@@ -141,15 +158,15 @@ describe('brnHoverCardViewport model', () => {
 	});
 
 	it('starts a morph only while showing, with a frame to wait for and the direction between the triggers', () => {
-		const { state, commands } = run([shown(T2, true, 'T1 content')], openOnT1);
+		const { state, commands } = run([shown(T2, 'T1 content')], openOnT1);
 		expect(commands).toEqual([{ type: 'await-frame', morph: 1 }]);
 		expect(state.direction).toBe('right down');
-		expect(brnHoverCardPrevious(state)).toEqual([{ morph: 1, snapshot: 'T1 content', width: 120, height: 40 }]);
+		expect(brnPopoverViewportPrevious(state)).toEqual([{ morph: 1, snapshot: 'T1 content', width: 120, height: 40 }]);
 	});
 
 	it('waits for the animations once the starting frame is painted, and ignores a stale frame', () => {
-		expect(nextBrnHoverCardViewportState(starting, { type: 'frame-painted', morph: 0 }).commands).toEqual([]);
-		expect(nextBrnHoverCardViewportState(starting, { type: 'frame-painted', morph: 1 }).commands).toEqual([
+		expect(nextBrnPopoverViewportState(starting, { type: 'frame-painted', morph: 0 }).commands).toEqual([]);
+		expect(nextBrnPopoverViewportState(starting, { type: 'frame-painted', morph: 1 }).commands).toEqual([
 			{ type: 'await-animations', morph: 1 },
 		]);
 	});
@@ -157,20 +174,20 @@ describe('brnHoverCardViewport model', () => {
 	it('restarts the entry when the current container mounts again during the exit, and keeps the previous', () => {
 		const { state, commands } = run([{ type: 'current-mounted' }], ending);
 		expect(commands).toEqual([{ type: 'await-frame', morph: 2 }]);
-		expect(brnHoverCardPrevious(state).map((previous) => previous.morph)).toEqual([1]);
+		expect(brnPopoverViewportPrevious(state).map((previous) => previous.morph)).toEqual([1]);
 	});
 
 	it('remounts the current content once when the payload of the new trigger arrives late', () => {
-		const lagging = run([shown(T2, true, 'T1 content', 'old')], openOnT1).state;
-		expect(brnHoverCardContentKey(lagging, 'old')).toBe('2');
-		expect(brnHoverCardContentKey(lagging, 'ready')).toBe('2:late');
-		const onTime = run([shown(T2, true, 'T1 content', 'new')], openOnT1).state;
-		expect(brnHoverCardContentKey(onTime, 'newer')).toBe('2');
+		const lagging = run([shown(T2, 'T1 content', 'old')], openOnT1).state;
+		expect(brnPopoverViewportContentKey(lagging, 'old')).toBe('2');
+		expect(brnPopoverViewportContentKey(lagging, 'ready')).toBe('2:late');
+		const onTime = run([shown(T2, 'T1 content', 'new')], openOnT1).state;
+		expect(brnPopoverViewportContentKey(onTime, 'newer')).toBe('2');
 	});
 
 	it('names the direction with a tolerance of five pixels', () => {
-		expect(brnHoverCardActivationDirection(point(0, 0), point(5, -5))).toBe(' ');
-		expect(brnHoverCardActivationDirection(point(0, 0), point(6, -6))).toBe('right up');
-		expect(brnHoverCardActivationDirection(point(10, 10), point(0, 20))).toBe('left down');
+		expect(brnPopoverViewportActivationDirection(point(0, 0), point(5, -5))).toBe(' ');
+		expect(brnPopoverViewportActivationDirection(point(0, 0), point(6, -6))).toBe('right up');
+		expect(brnPopoverViewportActivationDirection(point(10, 10), point(0, 20))).toBe('left down');
 	});
 });

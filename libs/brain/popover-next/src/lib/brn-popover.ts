@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { type BrnAnimationHost, brnWatchAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
-import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
+import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided, brnTellOwnerChange } from './brn-popover-behavior';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -40,7 +40,6 @@ import {
 	brnPopoverActiveTrigger,
 	brnPopoverMounted,
 	brnPopoverReason,
-	brnPopoverShownTrigger,
 } from './model/brn-popover-derived';
 import {
 	type BrnOwnerRemoved,
@@ -245,9 +244,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 				this._state.set(state);
 				this._reporter.report(this.element, event, before, state, decision);
 				this._runner.run(commands);
-				const from = brnPopoverShownTrigger(before);
-				const to = brnPopoverShownTrigger(state);
-				if (from !== to) this.behavior.ownerChanged({ from, to });
+				brnTellOwnerChange(before, state, [this.behavior, this.parts.viewport()]);
 			},
 			keep: () => {
 				this._reporter.report(this.element, event, before, before, decision);

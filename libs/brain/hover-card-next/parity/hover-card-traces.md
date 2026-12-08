@@ -278,11 +278,11 @@ Called from PreviewCardRoot.detached-triggers.test.tsx with hover and focus as t
 
 ## Shared suite: viewportConformanceTests
 
-Called from PreviewCardViewport.test.tsx. The Viewport part animates the content between triggers. `brnHoverCardViewport` is that part. Its decisions are the pure model `model/brn-hover-card-viewport.ts`, with a transition table in `model/brn-hover-card-viewport.spec.ts`; `brnHoverCard` holds that state and runs its commands. The test styles carry `!important`, as the brain test setup turns animations off.
+Called from PreviewCardViewport.test.tsx. The Viewport part animates the content between triggers. `brnHoverCardViewport` is that part: a thin subclass of the shared `brnPopoverViewport` in `libs/brain/popover-next` (`brn-popover-viewport.ts`), so the popover and the tooltip can adopt the same part. Its decisions are the pure model `popover-next/src/lib/model/brn-popover-viewport.ts`, with a transition table in its spec. The test styles carry `!important`, as the brain test setup turns animations off.
 
 How it works, and two choices on purpose:
 
-- The popover engine tells its behaviour when the trigger of the open popup changes (`ownerChanged`), in the same call that changes the state and before the view renders again. `brnHoverCard` clones the current container then, so the previous content is exactly what was on screen, with the card's size and both trigger centres.
+- The popover engine tells a registered viewport when the trigger of the open popup changes (`ownerChanged`), in the same call that changes the state and before the view renders again. The viewport clones its current container then, so the previous content is exactly what was on screen, with the popup's size and both trigger centres.
 - A late payload is guessed from identity: when the trigger changes and its payload is the same value as the previous trigger's, the model marks it pending and the current container is remounted once when a different value arrives. This is Base UI's rule (`usePopupContentKey`); the engine has no "payload not ready yet" signal to read instead. A remounted container reports itself (`current-mounted`), and a morph that was already ending starts its entry again.
 
 1. `pc-104` **renders children in the `current` container by default** (browser; covered)
