@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { brnChangeDetectionModes } from '../brn-popover-test-modes';
-import { type BrnEscapeOutcome, type BrnOutsidePress, type BrnOverlayOrigin, BrnOverlayTree } from './brn-overlay-tree';
+import {
+	type BrnEscapeOutcome,
+	type BrnOutsidePress,
+	type BrnOverlayKind,
+	type BrnOverlayOrigin,
+	BrnOverlayTree,
+} from './brn-overlay-tree';
 
 interface TestOverlay {
 	popup: HTMLElement;
@@ -19,7 +25,13 @@ function element(tag = 'div', parent: Element = document.body): HTMLElement {
 	return node;
 }
 
-function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay', openedIn?: Element): TestOverlay {
+function overlay(
+	tree: BrnOverlayTree,
+	log: string[] = [],
+	name = 'overlay',
+	openedIn: Element = document.body,
+	kind: BrnOverlayKind = 'popup',
+): TestOverlay {
 	const popup = element();
 	const trigger = element('button', openedIn);
 	const result: TestOverlay = {
@@ -39,6 +51,7 @@ function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay', ope
 		roots: () => [],
 		origin: () => result.origin,
 		holdsFocus: () => false,
+		kind: () => kind,
 		onOutsidePress: (press) => {
 			result.outside.push(press);
 			log.push(`${name} outside`);
@@ -61,6 +74,16 @@ function overlay(tree: BrnOverlayTree, log: string[] = [], name = 'overlay', ope
 function press(target: Element, end: Element = target): void {
 	target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
 	end.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
+}
+
+function touches(target: Element, points: readonly (readonly [number])[]): Touch[] {
+	return points.map(([y], identifier) => new Touch({ identifier, target, clientX: 50, clientY: y }));
+}
+
+function drag(target: Element, from: readonly (readonly [number])[], to: readonly (readonly [number])[]): void {
+	const init = { bubbles: true, composed: true };
+	target.dispatchEvent(new TouchEvent('touchstart', { ...init, touches: touches(target, from) }));
+	target.dispatchEvent(new TouchEvent('touchmove', { ...init, touches: touches(target, to) }));
 }
 
 function pressFocusing(target: HTMLElement): void {
@@ -210,6 +233,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				roots: () => [],
 				origin: () => null,
 				holdsFocus: () => false,
+				kind: () => 'popup',
 				onOutsidePress: (pressed) => outside.push(pressed),
 				onEscape: () => 'kept',
 				onFocusOut: () => undefined,
@@ -220,6 +244,47 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			press(anchor);
 			expect(outside).toHaveLength(1);
 			leave();
+		});
+
+		it('takes a press on a dialog with a backdrop only from that backdrop or an element that holds it', () => {
+			const popup = element();
+			const backdrop = element();
+			const pressed: (EventTarget | null)[] = [];
+			const { leave } = tree.register({
+				elements: () => [popup],
+				backdrop: () => backdrop,
+				popup: () => popup,
+				opener: () => null,
+				origin: () => null,
+				holdsFocus: () => true,
+				kind: () => 'dialog',
+				roots: () => [],
+				onOutsidePress: (outside) => pressed.push(outside.target),
+				onEscape: () => 'kept',
+				onFocusOut: () => undefined,
+			});
+			press(element());
+			expect(pressed).toEqual([]);
+			press(backdrop);
+			press(document.body);
+			expect(pressed).toEqual([backdrop, document.body]);
+			leave();
+		});
+
+		it('takes one finger dragging from outside past the dismissal distance as an outside press', () => {
+			const a = overlay(tree);
+			const target = element();
+			drag(target, [[50]], [[58]]);
+			expect(a.outside).toEqual([]);
+			drag(target, [[50]], [[70]]);
+			expect(a.outside).toEqual([{ target, control: null }]);
+		});
+
+		it('takes no drag of two fingers, and no drag that starts in the popup, as an outside press', () => {
+			const a = overlay(tree);
+			drag(element(), [[50], [70]], [[70], [90]]);
+			drag(a.popup, [[50]], [[90]]);
+			expect(a.outside).toEqual([]);
 		});
 
 		it('closes on the click, not on pointer down [root-37, root-38]', () => {
@@ -264,6 +329,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				roots: () => [],
 				origin: () => null,
 				holdsFocus: () => false,
+				kind: () => 'popup',
 				onOutsidePress: () => log.push('child outside'),
 				onEscape: () => 'kept',
 				onFocusOut: none,
@@ -300,6 +366,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				roots: () => [],
 				origin: () => null,
 				holdsFocus: () => false,
+				kind: () => 'popup',
 				onOutsidePress: (p) => outside.push(p),
 				onEscape: () => 'kept',
 				onFocusOut: () => undefined,
@@ -476,6 +543,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				roots: () => [],
 				origin: () => null,
 				holdsFocus: () => false,
+				kind: () => 'popup',
 				onOutsidePress: () => outside.push('outside'),
 				onEscape: () => 'kept',
 				onFocusOut: none,
@@ -528,6 +596,25 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(tree.returnTarget(origin)).toBe(menu.trigger);
 		});
 
+		it('leads the lifetime of an opener in a popup to the trigger outside every popup, also once they left', () => {
+			const menu = overlay(tree);
+			const submenu = overlay(tree, [], 'submenu', menu.popup);
+			const item = element('button', submenu.popup);
+			expect(tree.lifetimeAnchor(tree.originOf(item))).toBe(menu.trigger);
+			submenu.unregister();
+			menu.unregister();
+			expect(tree.lifetimeAnchor(tree.originOf(item))).toBe(menu.trigger);
+		});
+
+		it('stops the lifetime of an opener at the dialog it sits in', () => {
+			const menu = overlay(tree);
+			const dialog = overlay(tree, [], 'dialog', menu.popup, 'dialog');
+			const button = element('button', dialog.popup);
+			expect(tree.lifetimeAnchor(tree.originOf(button))).toBe(button);
+			expect(tree.lifetimeAnchor(dialog.origin)).toBe(menu.trigger);
+			expect(tree.lifetimeAnchor(null)).toBeNull();
+		});
+
 		it('links no parent for an element outside every popup, open or gone', () => {
 			const menu = overlay(tree);
 			menu.unregister();
@@ -556,6 +643,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				roots: () => [],
 				origin: () => null,
 				holdsFocus: () => holds,
+				kind: () => 'popup',
 				onOutsidePress: none,
 				onEscape: () => 'kept',
 				onFocusOut: none,
