@@ -2921,3 +2921,54 @@ describe('a popover that keeps its popup mounted while closed, as its keepMounte
 		});
 	});
 });
+
+function markOf(state: BrnPopoverState): string {
+	switch (state.kind) {
+		case 'closed': {
+			return state.kept ? 'kept' : 'unmounted';
+		}
+		case 'open': {
+			return state.closeRequested === null ? 'no-request' : `close-requested/${state.closeRequested.exit}`;
+		}
+		case 'closing':
+		case 'destroyed': {
+			return state.kind;
+		}
+	}
+}
+
+function markedOutcome(start: Start, column: Column, mark: (state: BrnPopoverState) => string): HeldOutcome {
+	const sent = columns[column];
+	const step = nextBrnPopoverState(start.state, sent.event, { ...start.context, ...sent.context });
+	return [`${rowOf(step.state)}/${mark(step.state)}`, ...step.commands.map((command) => command.type)];
+}
+
+function differingColumns(start: Start, twin: Start): Column[] {
+	const twinMark = (state: BrnPopoverState) =>
+		markOf(state) === markOf(twin.state) ? markOf(start.state) : markOf(state);
+	return (Object.keys(columns) as Column[]).filter(
+		(column) =>
+			JSON.stringify(markedOutcome(start, column, markOf)) !== JSON.stringify(markedOutcome(twin, column, twinMark)),
+	);
+}
+
+describe('a kept closed popup against every event of the main table', () => {
+	it('gives what an unmounted closed popup gives, still kept, except the listed columns', () => {
+		expect(differingColumns(keptStarts['closed/kept'], starts.closed)).toEqual([
+			'trigger-press',
+			'area-press',
+			'program-open',
+			'content-removed',
+			'content-replaced',
+			'keep-mounted-input',
+			'keep-mounted-input/off',
+			'destroyed',
+		]);
+	});
+});
+
+describe('an unanswered close request against every event of the main table', () => {
+	it('gives what the open popup it asks to close gives, still asking, except the listed columns', () => {
+		expect(differingColumns(heldStarts['open/close-requested'], fromOpen(controlled))).toEqual(['hold']);
+	});
+});
