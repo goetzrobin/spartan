@@ -69,6 +69,18 @@
 			"pages": ["avatar--default"],
 			"skipped": []
 		},
+		"avatar-next": {
+			"source": "apps/ui-stories/stories/avatar-next.stories.ts",
+			"title": "avatar-next",
+			"pages": [
+				"avatar-next--default",
+				"avatar-next--broken-image",
+				"avatar-next--delayed-fallback",
+				"avatar-next--source-change",
+				"avatar-next--group"
+			],
+			"skipped": []
+		},
 		"badge": {
 			"source": "apps/ui-stories/stories/badge.stories.ts",
 			"title": "badge",
@@ -740,5 +752,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 77, "pages": 321, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 78, "pages": 326, "skippedStories": 0, "skippedFiles": 0 }
 }

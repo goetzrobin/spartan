@@ -215,8 +215,9 @@
 	},
 	{
 		"primitive": "Avatar",
-		"state": "existing tests only",
-		"inventory": "avatar"
+		"state": "rewritten (avatar-next), unmerged",
+		"inventory": "avatar",
+		"notes": "Rewritten as avatar-next on the explicit-state model; the 1.x avatar is untouched. The image is always in the DOM, as Base UI's keepMounted mode."
 	},
 	{
 		"primitive": "Separator",

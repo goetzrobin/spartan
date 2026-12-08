@@ -17,6 +17,21 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
+			id: 'avatar-next',
+			title: 'Avatar Next',
+			source: 'apps/ui-stories/stories/avatar-next.stories.ts',
+			group: 'next',
+			docs: '/components/avatar',
+			parity: 'avatar',
+			stories: [
+				{ id: 'default', name: 'Default', args: ['size'] },
+				{ id: 'broken-image', name: 'Broken Image', args: ['size'] },
+				{ id: 'delayed-fallback', name: 'Delayed Fallback', args: ['size'] },
+				{ id: 'source-change', name: 'Source Change', args: ['size'] },
+				{ id: 'group', name: 'Group', args: ['size'] },
+			],
+		},
+		{
 			id: 'context-menu-next',
 			title: 'Context Menu Next',
 			source: 'apps/ui-stories/stories/context-menu-next.stories.ts',
@@ -244,7 +259,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/avatar.stories.ts',
 			group: 'other',
 			docs: '/components/avatar',
-			parity: 'avatar',
+			parity: null,
 			stories: [{ id: 'default', name: 'Default', args: [] }],
 		},
 		{
