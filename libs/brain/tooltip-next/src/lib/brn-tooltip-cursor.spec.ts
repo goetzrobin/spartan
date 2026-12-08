@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { userEvent } from 'vitest/browser';
 import { type BrnTooltipCursorAxis, BrnTooltip, BrnTooltipImports, createBrnTooltipHandle } from '../index';
 
 const TRIGGER_WIDTH = 300;
@@ -15,6 +16,7 @@ const TOLERANCE = 2;
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div style="padding-top: 100px; padding-left: 40px">
+			<button data-testid="before">Before</button>
 			<span brnTooltip #tip="brnTooltip" side="bottom" [trackCursorAxis]="axis()" [keepMounted]="keepMounted()">
 				<button
 					brnTooltipTrigger
@@ -228,6 +230,121 @@ describe('BrnTooltip trackCursorAxis', () => {
 		await settle(fixture, 20);
 		expect(get('content').hasAttribute('data-open')).toBe(true);
 		expect(Math.abs(contentCentre() - near.clientX)).toBeLessThanOrEqual(TOLERANCE);
+	});
+});
+
+describe('BrnTooltip trackCursorAxis as a model', () => {
+	let fixture: ComponentFixture<AxisHost>;
+	let listeners: number;
+	const added = (type: string) => type === 'pointermove' && (listeners += 1);
+	const removed = (type: string) => type === 'pointermove' && (listeners -= 1);
+
+	async function create(setup: (fixture: ComponentFixture<AxisHost>) => void = () => undefined): Promise<void> {
+		listeners = 0;
+		const add = document.addEventListener.bind(document);
+		const remove = document.removeEventListener.bind(document);
+		vi.spyOn(document, 'addEventListener').mockImplementation((type, listener, options) => {
+			added(type);
+			add(type, listener, options);
+		});
+		vi.spyOn(document, 'removeEventListener').mockImplementation((type, listener, options) => {
+			removed(type);
+			remove(type, listener, options);
+		});
+		fixture = TestBed.createComponent(AxisHost);
+		setup(fixture);
+		await settle(fixture);
+	}
+
+	afterEach(() => {
+		fixture.destroy();
+		vi.restoreAllMocks();
+	});
+
+	it('opens on the trigger and ignores the mouse when focus opens it after a hover', async () => {
+		await create((f) => {
+			f.componentRef.setInput('delay', 0);
+		});
+		hover(FAR_X);
+		await settle(fixture, 20);
+		expect(Math.abs(contentCentre() - at(FAR_X).clientX)).toBeLessThanOrEqual(TOLERANCE);
+		leave();
+		await settle(fixture, 30);
+		expect(find('content')).toBeNull();
+
+		get('before').focus();
+		await userEvent.keyboard('{Tab}');
+		await settle(fixture, 20);
+		expect(find('content')).not.toBeNull();
+		expect(Math.abs(contentCentre() - triggerCentre())).toBeLessThanOrEqual(TOLERANCE);
+		document.body.dispatchEvent(
+			new PointerEvent('pointermove', { pointerType: 'mouse', ...at(NEAR_X), bubbles: true }),
+		);
+		await settle(fixture, 20);
+		expect(Math.abs(contentCentre() - triggerCentre())).toBeLessThanOrEqual(TOLERANCE);
+	});
+
+	it('stops following once the cursor enters the tooltip, until the trigger is entered again', async () => {
+		await create((f) => {
+			f.componentRef.setInput('delay', 0);
+		});
+		hover(FAR_X);
+		await settle(fixture, 20);
+		const content = get('content');
+		const inside = content.getBoundingClientRect();
+		content.dispatchEvent(
+			new PointerEvent('pointermove', {
+				pointerType: 'mouse',
+				clientX: inside.left + 1,
+				clientY: inside.top + 1,
+				bubbles: true,
+			}),
+		);
+		document.body.dispatchEvent(
+			new PointerEvent('pointermove', { pointerType: 'mouse', ...at(NEAR_X), bubbles: true }),
+		);
+		await settle(fixture, 20);
+		expect(Math.abs(contentCentre() - at(FAR_X).clientX)).toBeLessThanOrEqual(TOLERANCE);
+
+		get('trigger').dispatchEvent(
+			new PointerEvent('pointermove', { pointerType: 'mouse', ...at(NEAR_X), bubbles: true }),
+		);
+		await settle(fixture, 20);
+		expect(Math.abs(contentCentre() - at(NEAR_X).clientX)).toBeLessThanOrEqual(TOLERANCE);
+	});
+
+	it('listens to the document only while it follows the cursor', async () => {
+		await create((f) => {
+			f.componentRef.setInput('delay', 0);
+		});
+		expect(listeners).toBe(0);
+		hover(FAR_X);
+		await settle(fixture, 20);
+		expect(listeners).toBe(1);
+		leave();
+		await settle(fixture, 30);
+		expect(find('content')).toBeNull();
+		expect(listeners).toBe(0);
+	});
+
+	it('never listens to the document when it does not track the cursor', async () => {
+		await create((f) => {
+			f.componentRef.setInput('axis', 'none');
+			f.componentRef.setInput('delay', 0);
+		});
+		hover(FAR_X);
+		await settle(fixture, 20);
+		expect(find('content')).not.toBeNull();
+		expect(listeners).toBe(0);
+	});
+
+	it('marks the tooltip data-instant tracking-cursor while it tracks the cursor', async () => {
+		await create((f) => {
+			f.componentRef.setInput('delay', 0);
+		});
+		hover(FAR_X);
+		await settle(fixture, 20);
+		expect(get('content').getAttribute('data-instant')).toBe('tracking-cursor');
 	});
 });
 

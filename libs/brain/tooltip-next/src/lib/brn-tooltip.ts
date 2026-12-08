@@ -9,6 +9,7 @@ import {
 	computed,
 	inject,
 	input,
+	signal,
 } from '@angular/core';
 import {
 	type BrnDismissReason,
@@ -19,9 +20,16 @@ import {
 	injectBrnPopover,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnTooltipCursorAxis, brnTooltipCursorAnchor } from './brn-tooltip-cursor';
-import { brnTooltipFollowsHover, brnTooltipInstant } from './brn-tooltip-model';
+import { brnTooltipFollowsHover, brnTooltipInstant, brnTooltipOpenedVia } from './brn-tooltip-model';
 import { type BrnTooltipTriggerRef, brnTooltipTriggerAt } from './brn-tooltip-trigger-registry';
 import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipConfig } from './brn-tooltip.token';
+import {
+	type BrnTooltipCursorCommand,
+	type BrnTooltipCursorEvent,
+	brnTooltipCursorOff,
+	brnTooltipCursorPoint,
+	nextBrnTooltipCursorState,
+} from './model/brn-tooltip-cursor-model';
 
 const TOOLTIPS = new WeakMap<object, BrnTooltip>();
 
@@ -71,10 +79,21 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _group = inject(BrnTooltipGroup, { optional: true });
 	private readonly _config = injectBrnTooltipConfig();
+	private readonly _document = inject(DOCUMENT);
+	private readonly _zone = inject(NgZone);
+	private readonly _cursor = signal(brnTooltipCursorOff<Element>());
+	private readonly _cursorAnchor = computed(() => {
+		const axis = this.trackCursorAxis();
+		const point = brnTooltipCursorPoint(this._cursor());
+		return axis === 'none' || point === null ? null : brnTooltipCursorAnchor(point.element, axis, point.x, point.y);
+	});
 
 	public readonly api = injectBrnPopover({ side: () => 'top', fallbackAxisSide: () => 'end' }, { name: 'BrnTooltip' });
 	public readonly isOpen = this._popover.isOpen;
 	public readonly instant = computed(() => brnTooltipInstant(this._popover.api.state()));
+	public readonly dataInstant = computed(() =>
+		this.trackCursorAxis() === 'none' ? this.instant() : 'tracking-cursor',
+	);
 	public readonly inert = computed(
 		() => this.trackCursorAxis() === 'both' || (this.disableHoverablePopup() ?? this._config.disableHoverablePopup),
 	);
@@ -114,20 +133,26 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 			announced: (announcement) => {
 				this._announced(announcement);
 			},
-		});
-		const document = inject(DOCUMENT);
-		const followCursor = (event: PointerEvent) => {
-			this._followCursor(event);
-		};
-		inject(NgZone).runOutsideAngular(() => {
-			document.addEventListener('pointermove', followCursor, { passive: true });
+			anchor: () => this._cursorAnchor(),
 		});
 		this._destroyRef.onDestroy(() => {
-			document.removeEventListener('pointermove', followCursor);
+			this._document.removeEventListener('pointermove', this._followCursor);
 		});
 	}
 
+	private readonly _followCursor = (event: PointerEvent) => {
+		const element = this._popover.parts.triggerElement(this.activeTrigger());
+		if (element === null) return;
+		const content = this._popover.parts.content();
+		const overPopup = content !== null && event.target instanceof Node && content.contains(event.target);
+		const point = { element, x: event.clientX, y: event.clientY };
+		this._sendCursor({ type: 'pointer-moved', point, overPopup, mouse: event.pointerType === 'mouse' });
+	};
+
 	ngOnChanges(changes: SimpleChanges<BrnTooltip>): void {
+		if (changes.trackCursorAxis !== undefined) {
+			this._sendCursor({ type: 'axis-changed', tracked: this.trackCursorAxis() !== 'none' });
+		}
 		if (changes.disabled === undefined || changes.disabled.firstChange) return;
 		if (this.disabled()) {
 			this.closeNow('disabled');
@@ -150,20 +175,28 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 	}
 
 	public pointerAt(element: HTMLElement, event: PointerEvent): void {
-		const axis = this.trackCursorAxis();
-		this._popover.parts.anchor.set(
-			axis === 'none' ? null : brnTooltipCursorAnchor(element, axis, event.clientX, event.clientY),
-		);
+		this._sendCursor({ type: 'pointer-on-trigger', point: { element, x: event.clientX, y: event.clientY } });
 	}
 
-	private _followCursor(event: PointerEvent): void {
-		const axis = this.trackCursorAxis();
-		const anchor = this._popover.parts.anchor();
-		if (axis === 'none' || event.pointerType !== 'mouse' || !this._popover.mounted()) return;
-		if (anchor === null || anchor instanceof Element || anchor.contextElement === undefined) return;
-		const content = this._popover.parts.content();
-		if (content !== null && event.target instanceof Node && content.contains(event.target)) return;
-		this._popover.parts.anchor.set(brnTooltipCursorAnchor(anchor.contextElement, axis, event.clientX, event.clientY));
+	private _sendCursor(event: BrnTooltipCursorEvent<Element>): void {
+		const step = nextBrnTooltipCursorState(this._cursor(), event);
+		this._cursor.set(step.state);
+		for (const command of step.commands) this._runCursor(command);
+	}
+
+	private _runCursor(command: BrnTooltipCursorCommand): void {
+		switch (command.type) {
+			case 'listen-pointer': {
+				this._zone.runOutsideAngular(() => {
+					this._document.addEventListener('pointermove', this._followCursor, { passive: true });
+				});
+				return;
+			}
+			case 'stop-listening': {
+				this._document.removeEventListener('pointermove', this._followCursor);
+				return;
+			}
+		}
 	}
 
 	public enterContent(): void {
@@ -198,6 +231,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
+				this._sendCursor({ type: 'opened', via: brnTooltipOpenedVia(this._popover.api.state()) });
 				this._group?.send({ type: 'member-opened', member: this, by: announcement.by });
 				return;
 			}
@@ -207,6 +241,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 				return;
 			}
 			case 'announce-hidden': {
+				this._sendCursor({ type: 'closed', kept: this._popover.mounted() });
 				this._group?.send({ type: 'member-hidden', member: this });
 				return;
 			}

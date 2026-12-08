@@ -1,5 +1,6 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
+import type { BrnAnchor } from './brn-popover-virtual-anchor';
 import { brnCloseNumber } from './model/brn-popover-close-exit';
 import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
 import type {
@@ -31,6 +32,7 @@ export interface BrnPopoverBehavior {
 	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
 	role(): 'dialog' | 'alertdialog';
+	anchor(): BrnAnchor | null;
 }
 
 export class BrnPopoverBehaviors implements BrnPopoverBehavior {
@@ -86,6 +88,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public role(): 'dialog' | 'alertdialog' {
 		return this._source.role?.() ?? 'dialog';
+	}
+
+	public anchor(): BrnAnchor | null {
+		return this._source.anchor?.() ?? null;
 	}
 
 	public dismissal(): Pick<

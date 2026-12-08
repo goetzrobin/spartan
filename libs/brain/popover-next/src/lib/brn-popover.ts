@@ -138,7 +138,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this._injector,
 		this._settings,
 		this.parts,
-		this.anchor,
+		computed(() => this.behavior.anchor() ?? this.anchor()),
 		this._state,
 	);
 
