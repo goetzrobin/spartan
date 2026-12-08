@@ -1,4 +1,9 @@
-import type { BrnFormControlContext, BrnFormControlSettings, BrnFormControlState } from './brn-form-control-model';
+import type {
+	BrnFormControlEquality,
+	BrnFormControlGoverned,
+	BrnFormControlSettings,
+	BrnFormControlState,
+} from './brn-form-control-model';
 import { brnOwnerListener } from './brn-form-control-owner';
 
 type State<Value> = BrnFormControlState<Value, unknown, unknown, unknown>;
@@ -17,6 +22,14 @@ export function brnFormControlValue<Value>(state: State<Value>, empty: Value): V
 			return empty;
 		}
 	}
+}
+
+export function brnGovernedValue<Value>(own: Value, governed: BrnFormControlGoverned<Value> | null): Value {
+	return governed === null ? own : governed.value;
+}
+
+export function brnGovernedDisabled<Value>(own: boolean, governed: BrnFormControlGoverned<Value> | null): boolean {
+	return own || governed?.disabled === true;
 }
 
 export function brnFormControlDisabled<Value>(state: State<Value>): boolean {
@@ -43,7 +56,7 @@ export function brnFormControlReadonly<Value>(state: State<Value>): boolean {
 	}
 }
 
-export function brnFormControlDirty<Value>(state: State<Value>, context: BrnFormControlContext<Value>): boolean {
+export function brnFormControlDirty<Value>(state: State<Value>, context: BrnFormControlEquality<Value>): boolean {
 	switch (state.kind) {
 		case 'configuring':
 		case 'ready': {
@@ -57,7 +70,7 @@ export function brnFormControlDirty<Value>(state: State<Value>, context: BrnForm
 
 export function brnFormControlDirtyWith<Value>(
 	state: State<Value>,
-	context: BrnFormControlContext<Value>,
+	context: BrnFormControlEquality<Value>,
 	formDirty: boolean | null,
 ): boolean {
 	return formDirty ?? brnFormControlDirty(state, context);

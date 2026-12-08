@@ -2,6 +2,7 @@ import type { OutputEmitterRef } from '@angular/core';
 import { brnAssignLabelId, brnLabelOf, brnLabelRef, brnMarkLabel, brnUnmarkLabel } from './brn-form-control-dom';
 import type {
 	BrnFormControlChangeDetails,
+	BrnFormControlGovernor,
 	BrnFormControlProgramCommand,
 	BrnFormControlProgramEvent,
 } from './brn-form-control-token';
@@ -14,6 +15,7 @@ export interface BrnFormControlRunTarget<Value> {
 	readonly valueChangeDetails: OutputEmitterRef<BrnFormControlChangeDetails<Value>>;
 	readonly touched: OutputEmitterRef<void>;
 	controlId(): string;
+	governor(): BrnFormControlGovernor<Value> | null;
 	afterRender(callback: () => void): void;
 	send(event: BrnFormControlProgramEvent<Value>): void;
 }
@@ -40,6 +42,10 @@ export function brnRunFormControlCommand<Value>(
 		}
 		case 'emit-change': {
 			target.valueChange.emit(command.value);
+			return;
+		}
+		case 'govern-change': {
+			target.governor()?.propose(command.value, command.cause);
 			return;
 		}
 		case 'report-change': {

@@ -12,7 +12,7 @@ export type TestState = BrnFormControlState<boolean, string, string, string>;
 export type TestReady = BrnFormControlReady<boolean, string, string, string>;
 export type TestEvent = BrnFormControlEvent<boolean, string, string, string>;
 
-export const context: BrnFormControlContext<boolean> = { equal: (a, b) => a === b };
+export const context: BrnFormControlContext<boolean> = { equal: (a, b) => a === b, governed: null };
 
 export const CHANGE_LISTENER = 'onChange';
 export const TOUCH_LISTENER = 'onTouched';
@@ -46,7 +46,7 @@ export const ready: TestReady = {
 
 const announcing: Pick<TestReady, 'pending' | 'proposals'> = {
 	proposals: PENDING_ID,
-	pending: { kind: 'announcing', id: PENDING_ID, value: true, queued: [] },
+	pending: { kind: 'announcing', id: PENDING_ID, value: true, cause: 'first', queued: [] },
 };
 
 export const starts = {
@@ -83,6 +83,7 @@ export const starts = {
 			kind: 'announcing',
 			id: PENDING_ID,
 			value: true,
+			cause: 'first',
 			queued: [
 				{ value: true, cause: 'second' },
 				{ value: false, cause: 'third' },

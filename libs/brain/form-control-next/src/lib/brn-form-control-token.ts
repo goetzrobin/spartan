@@ -62,6 +62,17 @@ export interface BrnFormControlRef<Value> {
 	setValue(value: Value): void;
 }
 
+export interface BrnFormControlGovernor<Value> {
+	value(): Value;
+	disabled(): boolean;
+	locked(): boolean;
+	propose(value: Value, cause: Event | null): void;
+}
+
+export const BRN_FORM_CONTROL_GOVERNOR = new InjectionToken<BrnFormControlGovernor<unknown> | null>(
+	'BrnFormControlGovernor',
+);
+
 export const BRN_FORM_CONTROL_OPTIONS = new InjectionToken<BrnFormControlOptions<unknown>>('BrnFormControlOptions');
 
 export const BRN_FORM_CONTROL = new InjectionToken<BrnFormControlRef<unknown>>('BrnFormControl');

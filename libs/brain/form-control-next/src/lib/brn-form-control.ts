@@ -17,6 +17,7 @@ import {
 	output,
 	PLATFORM_ID,
 	type SimpleChanges,
+	untracked,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
@@ -25,9 +26,11 @@ import { brnFocusIsVisible, brnFocusStaysInside } from './brn-form-control-dom';
 import { brnRunFormControlCommand } from './brn-form-control-runner';
 import {
 	BRN_FORM_CONTROL,
+	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
 	type BrnFormControlChangeDetails,
 	type BrnFormControlChangeFn,
+	type BrnFormControlGovernor,
 	type BrnFormControlOptions,
 	type BrnFormControlProgramCommand,
 	type BrnFormControlProgramEvent,
@@ -35,7 +38,12 @@ import {
 	type BrnFormControlRef,
 	type BrnFormControlTouchFn,
 } from './brn-form-control-token';
-import { type BrnFormControlResult, brnInitialFormControlState } from './model/brn-form-control-model';
+import {
+	type BrnFormControlContext,
+	type BrnFormControlGoverned,
+	type BrnFormControlResult,
+	brnInitialFormControlState,
+} from './model/brn-form-control-model';
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
 import {
 	brnFormControlDirtyWith,
@@ -46,6 +54,8 @@ import {
 	brnFormControlReadonly,
 	brnFormControlTouched,
 	brnFormControlValue,
+	brnGovernedDisabled,
+	brnGovernedValue,
 } from './model/brn-form-control-views';
 
 const REQUIRED_ATTRIBUTE = 'required';
@@ -101,7 +111,12 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		BrnFormControlResult
 	>({
 		initial: brnInitialFormControlState(this._options.empty),
-		update: (state, event) => nextBrnFormControlState(state, event, this._options),
+		update: (state, event) =>
+			nextBrnFormControlState(
+				state,
+				event,
+				untracked(() => this._context()),
+			),
 		run: (command) => {
 			brnRunFormControlCommand(command, {
 				host: this._element,
@@ -111,6 +126,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				valueChangeDetails: this.valueChangeDetails,
 				touched: this.touchedChange,
 				controlId: () => this.controlId(),
+				governor: () => untracked(() => this._governor()),
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
@@ -121,11 +137,29 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		},
 	});
 
+	private readonly _governor = computed(
+		() =>
+			this._injector.get(BRN_FORM_CONTROL_GOVERNOR, null, {
+				self: true,
+				optional: true,
+			}) as BrnFormControlGovernor<Value> | null,
+	);
+	private readonly _governed = computed<BrnFormControlGoverned<Value> | null>(() => {
+		const governor = this._governor();
+		return governor === null
+			? null
+			: { value: governor.value(), disabled: governor.disabled(), locked: governor.locked() };
+	});
+
 	public readonly state = this._program.state;
-	public readonly value = computed(() => brnFormControlValue(this.state(), this._options.empty));
+	public readonly value = computed(() =>
+		brnGovernedValue(brnFormControlValue(this.state(), this._options.empty), this._governed()),
+	);
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
 	public readonly labelableId = this.controlId;
-	public readonly disabled = computed(() => brnFormControlDisabled(this.state()));
+	public readonly disabled = computed(() =>
+		brnGovernedDisabled(brnFormControlDisabled(this.state()), this._governed()),
+	);
 	public readonly readonly = computed(() => brnFormControlReadonly(this.state()));
 	public readonly required = computed(() => this._staticRequired || this.requiredInput());
 	public readonly touched = computed(() => brnFormControlTouched(this.state(), this._field.touched()));
@@ -185,6 +219,10 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public setDisabledState(disabled: boolean): void {
 		this._program.send({ type: 'form-disabled-changed', disabled });
+	}
+
+	private _context(): BrnFormControlContext<Value> {
+		return { equal: this._options.equal, governed: this._governed() };
 	}
 
 	protected _focusedIn(event: FocusEvent): void {

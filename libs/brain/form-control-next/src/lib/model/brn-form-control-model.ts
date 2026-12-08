@@ -26,6 +26,7 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly kind: 'announcing';
 			readonly id: number;
 			readonly value: Value;
+			readonly cause: Cause | null;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  };
 
@@ -64,8 +65,18 @@ export type BrnFormControlState<Value, Cause, Change, Touch> =
 	| BrnFormControlReady<Value, Cause, Change, Touch>
 	| { readonly kind: 'destroyed' };
 
-export interface BrnFormControlContext<Value> {
+export interface BrnFormControlEquality<Value> {
 	equal(a: Value, b: Value): boolean;
+}
+
+export interface BrnFormControlGoverned<Value> {
+	readonly value: Value;
+	readonly disabled: boolean;
+	readonly locked: boolean;
+}
+
+export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Value> {
+	readonly governed: BrnFormControlGoverned<Value> | null;
 }
 
 export type BrnFormControlEvent<Value, Cause, Change, Touch> =
@@ -97,6 +108,7 @@ export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
 export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'announce-change'; readonly id: number; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'emit-change'; readonly value: Value }
+	| { readonly type: 'govern-change'; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }
