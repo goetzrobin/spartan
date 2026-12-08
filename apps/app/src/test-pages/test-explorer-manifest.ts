@@ -153,6 +153,23 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
+			id: 'progress-next',
+			title: 'Progress Next',
+			source: 'apps/ui-stories/stories/progress-next.stories.ts',
+			group: 'next',
+			docs: '/components/progress',
+			parity: 'progress-next',
+			stories: [
+				{ id: 'loading-not-started', name: 'Loading Not Started', args: [] },
+				{ id: 'loading-started', name: 'Loading Started', args: [] },
+				{ id: 'indeterminate', name: 'Indeterminate', args: [] },
+				{ id: 'complete', name: 'Complete', args: [] },
+				{ id: 'with-label-and-value', name: 'With Label And Value', args: [] },
+				{ id: 'custom-range', name: 'Custom Range', args: [] },
+				{ id: 'meter', name: 'Meter', args: [] },
+			],
+		},
+		{
 			id: 'resizable-next',
 			title: 'Resizable Next',
 			source: 'apps/ui-stories/stories/resizable-next.stories.ts',

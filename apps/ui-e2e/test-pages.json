@@ -1598,6 +1598,55 @@
 			"args": ["value"]
 		},
 		{
+			"id": "progress-next--complete",
+			"route": "/test/progress-next/complete",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "Complete",
+			"args": []
+		},
+		{
+			"id": "progress-next--custom-range",
+			"route": "/test/progress-next/custom-range",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "CustomRange",
+			"args": []
+		},
+		{
+			"id": "progress-next--indeterminate",
+			"route": "/test/progress-next/indeterminate",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "Indeterminate",
+			"args": []
+		},
+		{
+			"id": "progress-next--loading-not-started",
+			"route": "/test/progress-next/loading-not-started",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "LoadingNotStarted",
+			"args": []
+		},
+		{
+			"id": "progress-next--loading-started",
+			"route": "/test/progress-next/loading-started",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "LoadingStarted",
+			"args": []
+		},
+		{
+			"id": "progress-next--meter",
+			"route": "/test/progress-next/meter",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "Meter",
+			"args": []
+		},
+		{
+			"id": "progress-next--with-label-and-value",
+			"route": "/test/progress-next/with-label-and-value",
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"story": "WithLabelAndValue",
+			"args": []
+		},
+		{
 			"id": "questionnaire--default",
 			"route": "/test/questionnaire/default",
 			"source": "apps/ui-stories/stories/questionnaire.stories.ts",

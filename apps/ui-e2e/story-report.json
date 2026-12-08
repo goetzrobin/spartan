@@ -530,6 +530,20 @@
 			],
 			"skipped": []
 		},
+		"progress-next": {
+			"source": "apps/ui-stories/stories/progress-next.stories.ts",
+			"title": "progress-next",
+			"pages": [
+				"progress-next--loading-not-started",
+				"progress-next--loading-started",
+				"progress-next--indeterminate",
+				"progress-next--complete",
+				"progress-next--with-label-and-value",
+				"progress-next--custom-range",
+				"progress-next--meter"
+			],
+			"skipped": []
+		},
 		"questionnaire": {
 			"source": "apps/ui-stories/stories/questionnaire.stories.ts",
 			"title": "questionnaire",
@@ -752,5 +766,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 78, "pages": 326, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 79, "pages": 333, "skippedStories": 0, "skippedFiles": 0 }
 }
