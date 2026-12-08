@@ -1,4 +1,6 @@
-export type BrnNavigationMenuPanelPhase = 'starting' | 'returning' | 'shown' | 'ending';
+import type { BrnTransitionPhase } from '@spartan-ng/brain/core';
+
+export type BrnNavigationMenuPanelPhase = BrnTransitionPhase | 'returning' | 'shown';
 
 export type BrnNavigationMenuEntering<P> =
 	| { readonly kind: 'unrendered' }
