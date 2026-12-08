@@ -1,27 +1,26 @@
+import type { BrnTransitionPhase } from '@spartan-ng/brain/core';
 import type {
-	BrnPopoverViewportMorphPhase,
+	BrnPopoverViewportDirection,
 	BrnPopoverViewportPrevious,
 	BrnPopoverViewportState,
 } from './brn-popover-viewport';
 
-export function brnPopoverViewportContentKey(state: BrnPopoverViewportState<unknown>, payload: unknown): string {
-	switch (state.payload.kind) {
-		case 'settled': {
-			return `${state.switches}`;
+export function brnPopoverViewportContentKey(state: BrnPopoverViewportState<unknown>): number {
+	return state.contentKey;
+}
+
+export function brnPopoverViewportTransitioning(state: BrnPopoverViewportState<unknown>): boolean {
+	switch (state.morph.kind) {
+		case 'still': {
+			return false;
 		}
-		case 'pending': {
-			return payload === state.payload.stale ? `${state.switches}` : `${state.switches}:late`;
+		case 'morphing': {
+			return true;
 		}
 	}
 }
 
-export function brnPopoverViewportTransitioning(state: BrnPopoverViewportState<unknown>): boolean {
-	return state.morph.kind === 'morphing';
-}
-
-export function brnPopoverViewportMorphPhase(
-	state: BrnPopoverViewportState<unknown>,
-): BrnPopoverViewportMorphPhase | null {
+export function brnPopoverViewportMorphPhase(state: BrnPopoverViewportState<unknown>): BrnTransitionPhase | null {
 	switch (state.morph.kind) {
 		case 'still': {
 			return null;
@@ -34,13 +33,26 @@ export function brnPopoverViewportMorphPhase(
 
 export function brnPopoverViewportPrevious<Snapshot>(
 	state: BrnPopoverViewportState<Snapshot>,
-): readonly BrnPopoverViewportPrevious<Snapshot>[] {
+): BrnPopoverViewportPrevious<Snapshot> | null {
 	switch (state.morph.kind) {
 		case 'still': {
-			return [];
+			return null;
 		}
 		case 'morphing': {
-			return [state.morph.previous];
+			return state.morph.previous;
+		}
+	}
+}
+
+export function brnPopoverViewportDirection(
+	state: BrnPopoverViewportState<unknown>,
+): BrnPopoverViewportDirection | null {
+	switch (state.activation.kind) {
+		case 'none': {
+			return null;
+		}
+		case 'activated': {
+			return state.activation.direction;
 		}
 	}
 }

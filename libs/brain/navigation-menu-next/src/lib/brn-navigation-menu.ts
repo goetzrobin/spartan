@@ -11,6 +11,7 @@ import {
 	output,
 	signal,
 } from '@angular/core';
+import type { BrnActivationDirection } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_MODAL,
 	BrnPopover,
@@ -31,7 +32,7 @@ import {
 
 export type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
 
-export type BrnNavigationMenuDirection = 'left' | 'right' | 'up' | 'down';
+export type BrnNavigationMenuDirection = BrnActivationDirection;
 
 export interface BrnNavigationMenuStop {
 	readonly element: HTMLElement;

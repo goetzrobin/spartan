@@ -9,5 +9,15 @@
 		"importFrom": "@spartan-ng/brain/popover-next",
 		"home": "/libs/brain/popover-next/src/lib/model/brn-popover-model\\.ts$",
 		"members": ["hover", "press", "program"]
+	},
+	{
+		"name": "BrnTransitionPhase",
+		"importFrom": "@spartan-ng/brain/core",
+		"members": ["starting", "ending"]
+	},
+	{
+		"name": "BrnActivationDirection",
+		"importFrom": "@spartan-ng/brain/core",
+		"members": ["left", "right", "up", "down"]
 	}
 ]

@@ -30,7 +30,7 @@ describe('BrnPopover owner change', () => {
 		document.body.innerHTML = '';
 	});
 
-	it('tells the behaviour which trigger the open popup moved from and to, before the view renders again', async () => {
+	it('tells the behaviour where the open popup moved, then that it closes and has closed', async () => {
 		const fixture = TestBed.createComponent(Host);
 		await fixture.whenStable();
 		const seen: { change: BrnPopoverOwnerChange; mounted: boolean }[] = [];
@@ -47,12 +47,15 @@ describe('BrnPopover owner change', () => {
 		press('two');
 		await fixture.whenStable();
 
-		expect(seen.map((entry) => entry.change)).toEqual([
-			{ from: null, to: 'one' },
-			{ from: 'one', to: 'two' },
-			{ from: 'two', to: null },
-		]);
-		expect(seen.map((entry) => entry.mounted)).toEqual([true, true, true]);
+		await vi.waitFor(() => {
+			expect(seen.map((entry) => entry.change)).toEqual([
+				{ kind: 'moved', from: null, to: 'one' },
+				{ kind: 'moved', from: 'one', to: 'two' },
+				{ kind: 'closing' },
+				{ kind: 'closed' },
+			]);
+		});
+		expect(seen.map((entry) => entry.mounted)).toEqual([true, true, true, false]);
 		fixture.destroy();
 	});
 });

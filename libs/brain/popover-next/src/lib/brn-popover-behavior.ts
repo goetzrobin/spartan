@@ -1,15 +1,13 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
-import type { BrnPopoverOwnerChange, BrnPopoverViewportRef } from './brn-popover-registry';
 import { type BrnPopoverDecision, brnPopoverDecision } from './model/brn-popover-decision';
-import { brnPopoverShownTrigger } from './model/brn-popover-derived';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
-	BrnPopoverState,
+	BrnPopoverOwnerChange,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
 	BrnTriggerPress,
@@ -36,7 +34,7 @@ export interface BrnPopoverBehavior {
 	ownerChanged(change: BrnPopoverOwnerChange): void;
 }
 
-export type { BrnPopoverOwnerChange } from './brn-popover-registry';
+export type { BrnPopoverOwnerChange } from './model/brn-popover-model';
 
 export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	private _source: Partial<BrnPopoverBehavior> = {};
@@ -150,15 +148,4 @@ export function brnStepDecided(
 	step: BrnPopoverStep,
 ): BrnPopoverDecision {
 	return brnPopoverDecision(step, (request) => brnRequestAllowed(details, request));
-}
-
-export function brnTellOwnerChange(
-	before: BrnPopoverState,
-	after: BrnPopoverState,
-	listeners: readonly (BrnPopoverViewportRef | null)[],
-): void {
-	const from = brnPopoverShownTrigger(before);
-	const to = brnPopoverShownTrigger(after);
-	if (from === to) return;
-	for (const listener of listeners) listener?.ownerChanged({ from, to });
 }

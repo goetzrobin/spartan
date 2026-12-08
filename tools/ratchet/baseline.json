@@ -115,7 +115,7 @@
 			"menu-next": 0,
 			"menubar-next": 0,
 			"navigation-menu-next": 0,
-			"popover-next": 6,
+			"popover-next": 5,
 			"tooltip-next": 0
 		},
 		"@nx/workspace-overlay-no-module-state": {
@@ -137,7 +137,7 @@
 			"menu-next": 5,
 			"menubar-next": 2,
 			"navigation-menu-next": 2,
-			"popover-next": 6,
+			"popover-next": 5,
 			"tooltip-next": 2
 		},
 		"@nx/workspace-overlay-no-output-veto": {

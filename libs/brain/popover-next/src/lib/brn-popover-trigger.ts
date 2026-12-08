@@ -19,6 +19,38 @@ import { brnPopoverFamilyMessage } from './brn-popover-parent';
 import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
 import { type BrnPressInput, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from './model/brn-popover-model';
 
+export type BrnTriggerRegistration<Payload> =
+	| { readonly kind: 'unregistered' }
+	| {
+			readonly kind: 'registered';
+			readonly owner: BrnPopoverHandle<Payload> | BrnPopoverHandle;
+			readonly id: BrnTriggerId;
+	  };
+
+export function brnRegisteredOwner<Payload>(
+	registration: BrnTriggerRegistration<Payload>,
+): BrnPopoverHandle<Payload> | BrnPopoverHandle | null {
+	switch (registration.kind) {
+		case 'unregistered': {
+			return null;
+		}
+		case 'registered': {
+			return registration.owner;
+		}
+	}
+}
+
+export function brnRegisteredId(registration: BrnTriggerRegistration<unknown>): BrnTriggerId | null {
+	switch (registration.kind) {
+		case 'unregistered': {
+			return null;
+		}
+		case 'registered': {
+			return registration.id;
+		}
+	}
+}
+
 @Directive({
 	selector: '[brnPopoverTrigger]',
 	exportAs: 'brnPopoverTrigger',
@@ -55,12 +87,13 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	private readonly _orphanMessage = brnPopoverFamilyMessage(
 		'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover, or given a handle.',
 	);
-	private readonly _owner = signal<BrnPopoverHandle<Payload> | BrnPopoverHandle | null>(null);
+	private readonly _registration = signal<BrnTriggerRegistration<Payload>>({ kind: 'unregistered' });
+	private readonly _owner = computed(() => brnRegisteredOwner(this._registration()));
+	private readonly _registered = computed(() => brnRegisteredId(this._registration()));
 	private readonly _popover = computed(() => this._owner()?.target() ?? null);
 	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
-	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _lastPointer: BrnPressInput = 'mouse';
 	private _unregister: (() => void) | null = null;
 	private readonly _entry = {
@@ -94,7 +127,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
 		const to = toBrnTriggerId(this.id() ?? this._generatedId);
 		this._unregister = owner.renameTrigger(from, to, this._entry);
-		this._registered.set(to);
+		this._registration.set({ kind: 'registered', owner, id: to });
 	}
 
 	ngOnInit(): void {
@@ -103,8 +136,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			throw new Error(this._orphanMessage);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._owner.set(owner);
-		this._registered.set(id);
+		this._registration.set({ kind: 'registered', owner, id });
 		this._unregister = owner.registerTrigger(id, this._entry);
 	}
 

@@ -1,9 +1,16 @@
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
-import { brnClosesOnScroll } from './brn-popover-derived';
+import { brnClosesOnScroll, brnPopoverOwnerChange } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
 import { brnFocusLeaveDismisses } from './brn-popover-leave';
-import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
+import type {
+	BrnPopoverCommand,
+	BrnPopoverContext,
+	BrnPopoverEvent,
+	BrnPopoverOwnerChange,
+	BrnPopoverState,
+	BrnPopoverStep,
+} from './brn-popover-model';
 import {
 	brnClosePartsChanged,
 	brnContentReplaced,
@@ -58,19 +65,44 @@ function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPop
 	}
 }
 
+function ownerChangeOf(
+	before: BrnPopoverState,
+	after: BrnPopoverState,
+	event: BrnPopoverEvent,
+): BrnPopoverOwnerChange | null {
+	const change = brnPopoverOwnerChange(before, after);
+	if (change?.kind !== 'moved' || change.from === null) return change;
+	return event.type === 'trigger-renamed' ? { kind: 'renamed', from: change.from, to: change.to } : change;
+}
+
+function withOwnerChange(
+	before: BrnPopoverState,
+	after: BrnPopoverState,
+	event: BrnPopoverEvent,
+	commands: readonly BrnPopoverCommand[],
+): readonly BrnPopoverCommand[] {
+	const change = ownerChangeOf(before, after, event);
+	return change === null ? commands : [...commands, { type: 'owner-changed', change }];
+}
+
 export function nextBrnPopoverState(
 	state: BrnPopoverState,
 	event: BrnPopoverEvent,
 	context: BrnPopoverContext,
 ): BrnPopoverStep {
-	const step = brnSettled(state, stepFor(state, event, context), context);
+	const settled = brnSettled(state, stepFor(state, event, context), context);
+	const step = { ...settled, commands: withOwnerChange(state, settled.state, event, settled.commands) };
 	if (step.request === null) return step;
 	switch (step.refused.kind) {
 		case 'unchanged': {
 			return step;
 		}
 		case 'step': {
-			return { ...step, refused: brnSettled(state, step.refused, context) };
+			const refused = brnSettled(state, step.refused, context);
+			return {
+				...step,
+				refused: { ...refused, commands: withOwnerChange(state, refused.state, event, refused.commands) },
+			};
 		}
 	}
 }

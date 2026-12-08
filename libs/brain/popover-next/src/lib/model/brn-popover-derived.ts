@@ -1,6 +1,8 @@
 import type {
+	BrnInstantRule,
 	BrnPinnedSince,
 	BrnPopoverInput,
+	BrnPopoverOwnerChange,
 	BrnPopoverReason,
 	BrnPopoverState,
 	BrnScrollBehavior,
@@ -126,15 +128,53 @@ export function brnPopoverPresent(state: BrnPopoverState): boolean {
 	}
 }
 
-export function brnPopoverShownTrigger(state: BrnPopoverState): BrnTriggerId | null {
+type BrnPopoverPresence =
+	| { readonly kind: 'shown'; readonly trigger: BrnTriggerId }
+	| { readonly kind: 'unowned-open' }
+	| { readonly kind: 'closing' }
+	| { readonly kind: 'closed' };
+
+function presenceOf(state: BrnPopoverState): BrnPopoverPresence {
 	switch (state.kind) {
 		case 'open': {
-			return state.owner.trigger;
+			const trigger = state.owner.trigger;
+			return trigger === null ? { kind: 'unowned-open' } : { kind: 'shown', trigger };
 		}
-		case 'closing':
+		case 'closing': {
+			return { kind: 'closing' };
+		}
 		case 'closed':
 		case 'destroyed': {
+			return { kind: 'closed' };
+		}
+	}
+}
+
+function shownTrigger(presence: BrnPopoverPresence): BrnTriggerId | null {
+	switch (presence.kind) {
+		case 'shown': {
+			return presence.trigger;
+		}
+		case 'unowned-open':
+		case 'closing':
+		case 'closed': {
 			return null;
+		}
+	}
+}
+
+export function brnPopoverOwnerChange(before: BrnPopoverState, after: BrnPopoverState): BrnPopoverOwnerChange | null {
+	const from = presenceOf(before);
+	const to = presenceOf(after);
+	switch (to.kind) {
+		case 'shown': {
+			const previous = shownTrigger(from);
+			return previous === to.trigger ? null : { kind: 'moved', from: previous, to: to.trigger };
+		}
+		case 'unowned-open':
+		case 'closing':
+		case 'closed': {
+			return from.kind === to.kind ? null : { kind: to.kind };
 		}
 	}
 }
@@ -177,6 +217,18 @@ export function brnClosesOnScroll(scrollBehavior: BrnScrollBehavior): boolean {
 		case 'block':
 		case 'reposition': {
 			return false;
+		}
+	}
+}
+
+export function brnPopoverInstantFor(state: BrnPopoverState, rule: BrnInstantRule): BrnPopoverInstant | null {
+	const instant = brnPopoverInstant(state);
+	switch (rule) {
+		case 'press-popup': {
+			return instant;
+		}
+		case 'hover-popup': {
+			return instant === 'dismiss' || instant === 'focus' ? instant : null;
 		}
 	}
 }

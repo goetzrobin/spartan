@@ -124,7 +124,7 @@ describe('BrnPopover model, leaving the trigger of a pinned popover', () => {
 	it('then closes with the hover reason of a program owner when the timer elapses', () => {
 		const { state, steps } = run(dialog, [programOpen(T1), leaveTrigger, closeTimer]);
 		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-hover' });
-		expect(types(steps[2])).toEqual(['leave-tree', 'cancel-timer', 'cancel-timer']);
+		expect(types(steps[2])).toEqual(['leave-tree', 'cancel-timer', 'cancel-timer', 'owner-changed']);
 	});
 
 	it('or pins it again, blocking the page without an input, when the pointer comes back', () => {
@@ -179,6 +179,7 @@ describe('BrnPopover model, switching between hover and pinned', () => {
 			{ type: 'cancel-timer', timer: 'hover-close' },
 			{ type: 'start-positioning', anchor: T2 },
 			{ type: 'start-timer', timer: 'patient-click', ms: 500, trigger: null },
+			{ type: 'owner-changed', change: { kind: 'moved', from: T1, to: T2 } },
 		]);
 		expect(brnPopoverTriggerStatus(state, T2)).toBe('hovered');
 	});
@@ -218,6 +219,7 @@ describe('BrnPopover model, switching between hover and pinned', () => {
 			{ type: 'show-backdrop', cutout: T2 },
 			{ type: 'cancel-timer', timer: 'hover-close' },
 			{ type: 'cancel-timer', timer: 'patient-click' },
+			{ type: 'owner-changed', change: { kind: 'moved', from: T1, to: T2 } },
 		]);
 		expect(state).toMatchObject({
 			kind: 'open',
@@ -277,13 +279,17 @@ describe('BrnPopover model, switching between hover and pinned', () => {
 			{ type: 'make-outside-inert' },
 			{ type: 'cancel-timer', timer: 'hover-close' },
 			{ type: 'cancel-timer', timer: 'patient-click' },
+			{ type: 'owner-changed', change: { kind: 'moved', from: T1, to: T2 } },
 		]);
 		expect(brnPopoverTriggerStatus(state, T2)).toBe('open');
 	});
 
 	it('a program move of a pinned popover only repositions, and forgets a pending hand-over', () => {
 		const { state, steps } = run(dialog, [press(), enter(T2), programOpen(T2), openTimer(T2)]);
-		expect(steps[2]?.commands).toEqual([{ type: 'start-positioning', anchor: T2 }]);
+		expect(steps[2]?.commands).toEqual([
+			{ type: 'start-positioning', anchor: T2 },
+			{ type: 'owner-changed', change: { kind: 'moved', from: T1, to: T2 } },
+		]);
 		expect(steps[3]?.commands).toEqual([]);
 		expect(brnPopoverTriggerStatus(state, T2)).toBe('open');
 	});
@@ -334,7 +340,14 @@ describe('BrnPopover model, focus in each open mode', () => {
 		const { steps } = run(dialog, [press(), guard('after-trigger'), guard('before-trigger')]);
 		expect(steps[1]?.commands).toEqual([{ type: 'focus', target: 'popup-initial', trigger: null, input: 'keyboard' }]);
 		expect(steps[2]?.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
-		expect(types(steps[2])).toEqual(['leave-tree', 'unlock-scroll', 'hide-backdrop', 'restore-outside', 'focus']);
+		expect(types(steps[2])).toEqual([
+			'leave-tree',
+			'unlock-scroll',
+			'hide-backdrop',
+			'restore-outside',
+			'focus',
+			'owner-changed',
+		]);
 	});
 });
 
@@ -346,7 +359,7 @@ describe('BrnPopover model, close parts that come and go while open', () => {
 		expect(steps[2]?.state.kind).toBe('open');
 		expect(steps[3]?.commands).toEqual([{ type: 'restore-outside' }]);
 		expect(steps[4]?.state.kind).toBe('closing');
-		expect(types(steps[4])).toEqual(['leave-tree', 'unlock-scroll', 'hide-backdrop']);
+		expect(types(steps[4])).toEqual(['leave-tree', 'unlock-scroll', 'hide-backdrop', 'owner-changed']);
 	});
 
 	it('a pinned popover that is not modal asks to restore the page on every change', () => {
@@ -376,19 +389,26 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 		expect(steps[1]?.state).toBe(steps[0]?.state);
 		expect(steps[2]?.commands).toEqual([{ type: 'focus', target: 'popup-first', trigger: null, input: 'keyboard' }]);
 		expect(steps[3]?.state).toMatchObject({ kind: 'closing', reason: 'escape-key' });
-		expect(types(steps[3])).toEqual(['leave-tree', 'unlock-scroll', 'hide-backdrop', 'restore-outside', 'focus']);
+		expect(types(steps[3])).toEqual([
+			'leave-tree',
+			'unlock-scroll',
+			'hide-backdrop',
+			'restore-outside',
+			'focus',
+			'owner-changed',
+		]);
 	});
 
 	it('a focus trap stays a trap and is released when it closes', () => {
 		const { steps } = run(trapping, [press(), [focusOut, blocking], [{ type: 'close-press' }, blocking]]);
 		expect(steps[1]?.state).toBe(steps[0]?.state);
-		expect(types(steps[2])).toEqual(['leave-tree', 'restore-outside', 'focus']);
+		expect(types(steps[2])).toEqual(['leave-tree', 'restore-outside', 'focus', 'owner-changed']);
 	});
 
 	it('a popover that was not modal stays free: focus out closes it and nothing is unblocked', () => {
 		const { steps } = run(plain, [press(), [focusOut, dialog]]);
 		expect(steps[1]?.state).toMatchObject({ kind: 'closing', reason: 'focus-out' });
-		expect(types(steps[1])).toEqual(['leave-tree']);
+		expect(types(steps[1])).toEqual(['leave-tree', 'owner-changed']);
 	});
 
 	it('teardown and a hand-over to a hovered sibling undo what the open blocked, not the new value', () => {
@@ -400,6 +420,7 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 			'restore-outside',
 			'stop-positioning',
 			'unmount-view',
+			'owner-changed',
 		]);
 		const handed = run(dialog, [press(), [enter(T2), plain], [openTimer(T2), plain]]);
 		expect(types(handed.steps[2]).slice(0, 3)).toEqual(['unlock-scroll', 'hide-backdrop', 'restore-outside']);
@@ -417,7 +438,7 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 
 	it('the new setting applies at the next open, also when it reopens while closing', () => {
 		const next = run(dialog, [press(), [escape, plain], [{ type: 'exit-finished' }, plain], [press(), plain]]);
-		expect(types(next.steps[3])).toEqual(['mount-view', 'start-positioning', 'enter-tree', 'focus']);
+		expect(types(next.steps[3])).toEqual(['mount-view', 'start-positioning', 'enter-tree', 'focus', 'owner-changed']);
 		const reopened = run(plain, [press(), [escape, dialog], [press(), dialog]]);
 		expect(types(reopened.steps[2])).toEqual([
 			'enter-tree',
@@ -425,6 +446,7 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 			'show-backdrop',
 			'make-outside-inert',
 			'focus',
+			'owner-changed',
 		]);
 	});
 

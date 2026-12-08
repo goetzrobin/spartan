@@ -217,6 +217,7 @@ describe('BrnPopover model', () => {
 				{ type: 'stop-positioning' },
 				{ type: 'unmount-view' },
 				{ type: 'emit-change-complete', open: false },
+				{ type: 'owner-changed', change: { kind: 'closed' } },
 			]);
 			expect(steps[4].commands).toEqual([]);
 		});
@@ -424,7 +425,10 @@ describe('BrnPopover model', () => {
 				ctx,
 			);
 			expect(steps[1].state).toMatchObject({ kind: 'open', switchedFrom: T1 });
-			expect(steps[1].commands).toEqual([{ type: 'start-positioning', anchor: T2 }]);
+			expect(steps[1].commands).toEqual([
+				{ type: 'start-positioning', anchor: T2 },
+				{ type: 'owner-changed', change: { kind: 'moved', from: T1, to: T2 } },
+			]);
 			expect(steps[2].request).toEqual({ open: false, reason: 'escape-key', trigger: T2 });
 			expect(lastStep(steps).state).toMatchObject({ kind: 'closing', owner: { trigger: T2 } });
 		});
@@ -570,6 +574,7 @@ describe('BrnPopover model', () => {
 				'leave-tree',
 				'stop-positioning',
 				'unmount-view',
+				'owner-changed',
 			]);
 			expect(steps.slice(2)).toEqual([
 				{ state: { kind: 'destroyed' }, commands: [], request: null },

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ErrorHandler, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports, createBrnPopoverHandle } from '../index';
 
@@ -27,7 +27,7 @@ import { BrnPopoverImports, createBrnPopoverHandle } from '../index';
 		<div brnPopover [handle]="handle">
 			<div brnPopoverContent *brnPopoverPortal="let ctx; handle: handle" data-testid="content">
 				<div brnPopoverViewport data-testid="viewport">
-					<span data-testid="text">Content {{ ctx.payload }}</span>
+					<span *brnPopoverViewportContent data-testid="text">Content {{ ctx.payload }}</span>
 				</div>
 			</div>
 		</div>
@@ -48,6 +48,20 @@ class Host {
 	`,
 })
 class Outside {}
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover>
+			<button brnPopoverTrigger id="untemplated">Open</button>
+			<div brnPopoverContent *brnPopoverPortal>
+				<div brnPopoverViewport>Content</div>
+			</div>
+		</div>
+	`,
+})
+class Untemplated {}
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -129,10 +143,52 @@ describe('BrnPopoverViewport', () => {
 		fixture.destroy();
 	});
 
+	it('ends the morph when the current content has finished, whatever the previous one still runs', async () => {
+		style.textContent = `
+			[data-transitioning] [data-previous] { animation: brn-test-out 10s linear forwards !important; }
+			@keyframes brn-test-out { to { opacity: 0; } }
+		`;
+		const fixture = TestBed.createComponent(Host);
+		await fixture.whenStable();
+		press('one');
+		await until(fixture, () => currentText() === 'Content one');
+		press('two');
+		await until(fixture, () => currentText() === 'Content two');
+		await until(fixture, () => previous() === null && !byTestId('viewport')?.hasAttribute('data-transitioning'));
+		fixture.destroy();
+	});
+
 	it('throws when it is not inside the popup content', () => {
 		expect(() => {
 			TestBed.createComponent(Outside).detectChanges();
 		}).toThrow('BrnPopover: brnPopoverViewport must be placed inside an element with brnPopoverContent.');
+	});
+
+	it('throws when its content is not in a brnPopoverViewportContent template', async () => {
+		const errors: unknown[] = [];
+		TestBed.configureTestingModule({
+			providers: [{ provide: ErrorHandler, useValue: { handleError: (error: unknown) => errors.push(error) } }],
+			rethrowApplicationErrors: false,
+		});
+		const fixture = TestBed.createComponent(Untemplated);
+		fixture.detectChanges();
+		press('untemplated');
+		await vi.waitFor(
+			async () => {
+				try {
+					fixture.detectChanges();
+					await fixture.whenStable();
+				} catch (error) {
+					errors.push(error);
+				}
+				expect(errors.length).toBeGreaterThan(0);
+			},
+			{ timeout: 3000, interval: 10 },
+		);
+		expect(String(errors[0])).toContain(
+			'BrnPopover: brnPopoverViewport needs its content in an <ng-template brnPopoverViewportContent>.',
+		);
+		fixture.destroy();
 	});
 
 	it('places an open popup again when the text direction changes', async () => {

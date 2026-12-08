@@ -1,4 +1,5 @@
 import { DestroyRef, type Injector, type NgZone, afterNextRender } from '@angular/core';
+import { BrnTimeExecutor } from './brn-popover-time-executor';
 import type { BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 
 export interface BrnAnimationHost {
@@ -8,48 +9,7 @@ export interface BrnAnimationHost {
 	send(event: BrnPopoverEvent): void;
 }
 
-export function brnAfterAnimations(element: () => HTMLElement | null, zone: NgZone, done: () => void): void {
-	const running = element()?.getAnimations() ?? [];
-	void Promise.all(running.map((animation) => animation.finished)).then(
-		() => {
-			zone.run(done);
-		},
-		() => {
-			brnAfterAnimations(element, zone, done);
-		},
-	);
-}
-
-export function brnAfterFrame(destroyRef: DestroyRef, zone: NgZone, done: () => void): void {
-	requestAnimationFrame(() => {
-		if (destroyRef.destroyed) return;
-		zone.run(done);
-	});
-}
-
-function afterOwnAnimations(host: BrnAnimationHost, finished: 'enter-finished' | 'exit-finished'): void {
-	brnAfterAnimations(
-		() => host.content(),
-		host.zone,
-		() => {
-			host.send({ type: finished });
-		},
-	);
-}
-
-function startEnter(host: BrnAnimationHost, destroyRef: DestroyRef): void {
-	brnAfterFrame(destroyRef, host.zone, () => {
-		host.send({ type: 'enter-started' });
-		afterNextRender(
-			{
-				read: () => {
-					afterOwnAnimations(host, 'enter-finished');
-				},
-			},
-			{ injector: host.injector },
-		);
-	});
-}
+type BrnAnimationWait = 'enter-painted' | 'enter-finished' | 'exit-finished';
 
 const fillModeBeforeExit = new WeakMap<HTMLElement, string>();
 
@@ -65,24 +25,64 @@ function releaseExitEndState(content: HTMLElement | null): void {
 	fillModeBeforeExit.delete(content);
 }
 
-export function brnWatchAnimations(host: BrnAnimationHost, before: BrnPopoverState, after: BrnPopoverState): void {
-	const opened = before.kind !== 'open' && after.kind === 'open';
-	const closing = before.kind === 'open' && after.kind === 'closing';
-	if (!opened && !closing) return;
-	const destroyRef = host.injector.get(DestroyRef);
-	if (destroyRef.destroyed) return;
-	afterNextRender(
-		{
-			write: () => {
-				if (closing) {
-					holdExitEndState(host.content());
-					afterOwnAnimations(host, 'exit-finished');
-				} else {
-					releaseExitEndState(host.content());
-					startEnter(host, destroyRef);
-				}
+export class BrnPopoverAnimations {
+	private readonly _destroyRef: DestroyRef;
+	private readonly _time: BrnTimeExecutor<BrnAnimationWait>;
+
+	constructor(private readonly _host: BrnAnimationHost) {
+		this._destroyRef = _host.injector.get(DestroyRef);
+		this._time = new BrnTimeExecutor<BrnAnimationWait>({
+			destroyRef: this._destroyRef,
+			zone: _host.zone,
+			finished: (wait) => {
+				this._finished(wait);
 			},
-		},
-		{ injector: host.injector },
-	);
+		});
+	}
+
+	public watch(before: BrnPopoverState, after: BrnPopoverState): void {
+		const opened = before.kind !== 'open' && after.kind === 'open';
+		const closing = before.kind === 'open' && after.kind === 'closing';
+		if ((!opened && !closing) || this._destroyRef.destroyed) return;
+		afterNextRender(
+			{
+				write: () => {
+					if (closing) {
+						holdExitEndState(this._host.content());
+						this._awaitOwnAnimations('exit-finished');
+					} else {
+						releaseExitEndState(this._host.content());
+						this._time.run({ type: 'after-frame', token: 'enter-painted' });
+					}
+				},
+			},
+			{ injector: this._host.injector },
+		);
+	}
+
+	private _awaitOwnAnimations(token: 'enter-finished' | 'exit-finished'): void {
+		this._time.run({ type: 'after-animations', element: () => this._host.content(), token });
+	}
+
+	private _finished(wait: BrnAnimationWait): void {
+		switch (wait) {
+			case 'enter-painted': {
+				this._host.send({ type: 'enter-started' });
+				afterNextRender(
+					{
+						read: () => {
+							this._awaitOwnAnimations('enter-finished');
+						},
+					},
+					{ injector: this._host.injector },
+				);
+				return;
+			}
+			case 'enter-finished':
+			case 'exit-finished': {
+				this._host.send({ type: wait });
+				return;
+			}
+		}
+	}
 }
