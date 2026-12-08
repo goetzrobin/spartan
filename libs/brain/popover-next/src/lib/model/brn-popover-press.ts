@@ -1,3 +1,4 @@
+import { requestCloseFor, staying } from './brn-popover-close-request';
 import { brnStick } from './brn-popover-hover';
 import type {
 	BrnCloseBy,
@@ -20,8 +21,6 @@ import {
 	ownerTrigger,
 	pinCommands,
 	pinned,
-	requestCloseFor,
-	staying,
 	unchanged,
 	type BrnCloseFocus,
 } from './brn-popover-steps';

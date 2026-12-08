@@ -1,153 +1,36 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, NgZone, inject } from '@angular/core';
-import type { BrnOutsidePressed } from '../model/brn-popover-model';
+import {
+	type BrnLeftOverlay,
+	type BrnOpenOverlay,
+	type BrnOverlayMember,
+	brnHolder,
+	brnLifetimeAnchor,
+	brnOpenMembers,
+	brnOriginOf,
+	brnReturnTarget,
+} from './brn-overlay-origin';
+import {
+	type BrnPressStart,
+	brnClickPress,
+	brnClickedOutside,
+	brnDraggedOutside,
+	brnOverlayContains,
+	brnPathElements,
+	brnTouchDragged,
+	brnTouchStart,
+} from './brn-overlay-press';
+import type {
+	BrnEscapeClaim,
+	BrnOutsidePress,
+	BrnOverlayMembership,
+	BrnOverlayOrigin,
+	BrnOverlayRegistration,
+} from './brn-overlay-registration';
+import { brnStartedIn } from './brn-overlay-shadow-roots';
 
-export interface BrnOutsidePress {
-	target: EventTarget | null;
-	control: HTMLElement | null;
-}
-
-export interface BrnOverlayRegistration {
-	elements: () => readonly Element[];
-	backdrop?: () => Element | null;
-	popup?: () => Element | null;
-	opener: () => HTMLElement | null;
-	origin: () => BrnOverlayOrigin | null;
-	holdsFocus: () => boolean;
-	kind: () => BrnOverlayKind;
-	roots: () => readonly ShadowRoot[];
-	onOutsidePress: (press: BrnOutsidePress) => void;
-	onEscape: () => BrnEscapeOutcome;
-	onFocusOut: () => void;
-}
-
-export type BrnEscapeOutcome = 'dismissed' | 'kept';
-
-export type BrnOverlayKind = 'popup' | 'dialog';
-
-export type BrnOriginPlace = 'page' | BrnOverlayKind;
-
-export interface BrnOverlayOrigin {
-	readonly opener: HTMLElement | null;
-	readonly parent: BrnOverlayOrigin | null;
-	readonly within: BrnOriginPlace;
-}
-
-interface BrnOriginHolder {
-	readonly parent: BrnOverlayOrigin | null;
-	readonly within: BrnOriginPlace;
-}
-
-const ON_PAGE: BrnOriginHolder = { parent: null, within: 'page' };
-
-export interface BrnOverlayMembership {
-	readonly leave: () => void;
-	readonly origin: BrnOverlayOrigin;
-	readonly depth: () => number;
-}
-
-export interface BrnEscapeClaim {
-	element: Element;
-	handles: (event: KeyboardEvent) => boolean;
-}
-
-const FOCUSABLE =
-	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 const IME_KEY_CODE = 229;
 const CLICK_TRIGGER = '[data-brn-click-trigger]';
-const TOUCH_DRAG_DISMISS_PX = 10;
-
-interface BrnPressStart {
-	readonly pointer: readonly Element[] | null;
-	readonly touch: BrnTouchStart | null;
-}
-
-interface BrnTouchStart {
-	readonly x: number;
-	readonly y: number;
-	readonly path: readonly Element[];
-	readonly open: readonly BrnOverlayRegistration[];
-}
-
-function pathElements(event: Event): Element[] {
-	return event.composedPath().filter((node): node is Element => node instanceof Element);
-}
-
-function pressedControl(path: readonly Element[]): HTMLElement | null {
-	const control = path.find((node) => node.matches(FOCUSABLE));
-	return control instanceof HTMLElement ? control : null;
-}
-
-export function brnOutsidePressed(press: BrnOutsidePress): BrnOutsidePressed {
-	return press.control === null ? { kind: 'none' } : { kind: 'control', element: press.control };
-}
-
-function pressReachesDialog(overlay: BrnOverlayRegistration, target: EventTarget | null): boolean {
-	const backdrop = overlay.backdrop?.() ?? null;
-	if (overlay.kind() !== 'dialog' || backdrop === null || target === backdrop) return true;
-	const popup = overlay.popup?.() ?? null;
-	return target instanceof Node && popup !== null && target.contains(popup);
-}
-
-function contains(overlay: BrnOverlayRegistration, path: readonly Element[]): boolean {
-	const elements = overlay.elements();
-	return path.some((node) => elements.includes(node));
-}
-
-interface BrnOpenOverlay {
-	readonly kind: 'open';
-	readonly overlay: BrnOverlayRegistration;
-	readonly roots: readonly ShadowRoot[];
-	readonly held: HTMLElement | null;
-}
-
-interface BrnLeftOverlay {
-	readonly kind: 'left';
-	readonly popup: Element;
-	readonly holder: BrnOriginHolder;
-}
-
-type BrnOverlayMember = BrnOpenOverlay | BrnLeftOverlay;
-
-function brnHolder(overlay: BrnOverlayRegistration): BrnOriginHolder {
-	return { parent: overlay.origin(), within: overlay.kind() };
-}
-
-export function brnShadowRoots(element: Element | null): ShadowRoot[] {
-	const roots: ShadowRoot[] = [];
-	if (typeof ShadowRoot === 'undefined') return roots;
-	for (
-		let node: Node | null = element;
-		node !== null;
-		node = node instanceof ShadowRoot ? node.host : node.parentNode
-	) {
-		if (node instanceof ShadowRoot) roots.push(node);
-	}
-	return roots;
-}
-
-function scopesAbove(root: ShadowRoot): Node[] {
-	let node = root.host.getRootNode();
-	const scopes = [node];
-	while (node instanceof ShadowRoot) {
-		node = node.host.getRootNode();
-		scopes.push(node);
-	}
-	return scopes;
-}
-
-function startedIn(event: Event, root: ShadowRoot): boolean {
-	const scopes = scopesAbove(root);
-	const scope = scopes.findIndex((node) => node === event.currentTarget);
-	if (scope === -1) return false;
-	const path = event.composedPath();
-	if (path.includes(root)) return true;
-	const hidden = [root, ...scopes.slice(0, scope)].filter(
-		(node) => node instanceof ShadowRoot && node.mode === 'closed',
-	);
-	const outermost = hidden.at(-1);
-	return outermost instanceof ShadowRoot && path[0] === outermost.host;
-}
 
 @Injectable({ providedIn: 'root' })
 export class BrnOverlayTree {
@@ -163,7 +46,7 @@ export class BrnOverlayTree {
 	private readonly _onPointerDown = (event: PointerEvent) => {
 		if (this._seenInRoot(event)) return;
 		clearTimeout(this._pressEnd);
-		this._press = { ...this._press, pointer: event.button === 0 ? pathElements(event) : null };
+		this._press = { ...this._press, pointer: event.button === 0 ? brnPathElements(event) : null };
 		if (this._press.pointer === null) return;
 		for (const { overlay } of this._open()) this._pressSeen.add(overlay);
 	};
@@ -184,22 +67,12 @@ export class BrnOverlayTree {
 		if (this._seenInRoot(event)) return;
 		const fromPointer = event.detail !== 0;
 		const start = fromPointer ? this._press.pointer : null;
-		const path = pathElements(event);
-		const press: BrnOutsidePress = {
-			target: path[0] ?? null,
-			control: pressedControl(path),
-		};
+		const path = brnPathElements(event);
+		const press = brnClickPress(path);
 		const hit = event.composedPath()[0] ?? null;
 		this._press = { ...this._press, pointer: null };
-		const overlays = this._overlays();
-		const owner = overlays.findIndex((overlay) => press.target !== null && overlay.backdrop?.() === press.target);
-		const outside = overlays.filter((overlay, index) => {
-			if (index < owner || (fromPointer && !this._pressSeen.has(overlay))) return false;
-			if (!pressReachesDialog(overlay, hit)) return false;
-			const family = overlays.slice(index);
-			const inFamily = (nodes: readonly Element[]) => family.some((member) => contains(member, nodes));
-			return !inFamily(path) && !(start && inFamily(start));
-		});
+		const sawPress = (overlay: BrnOverlayRegistration) => !fromPointer || this._pressSeen.has(overlay);
+		const outside = brnClickedOutside(this._overlays(), { press, hit, path, start }, sawPress);
 		for (const overlay of outside.reverse()) {
 			overlay.onOutsidePress(press);
 		}
@@ -207,12 +80,7 @@ export class BrnOverlayTree {
 
 	private readonly _onTouchStart = (event: TouchEvent) => {
 		if (this._seenInRoot(event)) return;
-		const [touch] = Array.from(event.touches);
-		const start =
-			event.touches.length === 1 && touch !== undefined
-				? { x: touch.clientX, y: touch.clientY, path: pathElements(event), open: this._overlays() }
-				: null;
-		this._press = { ...this._press, touch: start };
+		this._press = { ...this._press, touch: brnTouchStart(event, this._overlays()) };
 	};
 
 	private readonly _onTouchMove = (event: TouchEvent) => {
@@ -223,15 +91,10 @@ export class BrnOverlayTree {
 			this._press = { ...this._press, touch: null };
 			return;
 		}
-		if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) <= TOUCH_DRAG_DISMISS_PX) return;
+		if (!brnTouchDragged(start, touch)) return;
 		this._press = { ...this._press, touch: null };
 		const press: BrnOutsidePress = { target: start.path[0] ?? null, control: null };
-		const overlays = this._overlays();
-		const outside = overlays.filter((overlay, index) => {
-			if (!start.open.includes(overlay) || (overlay.backdrop?.() ?? null) !== null) return false;
-			const family = overlays.slice(index);
-			return !family.some((member) => contains(member, start.path));
-		});
+		const outside = brnDraggedOutside(this._overlays(), start);
 		for (const overlay of outside.reverse()) overlay.onOutsidePress(press);
 	};
 
@@ -243,7 +106,7 @@ export class BrnOverlayTree {
 		if (!top) {
 			return;
 		}
-		const path = pathElements(event);
+		const path = brnPathElements(event);
 		const claimed = [...this._claims].some((claim) => path.includes(claim.element) && claim.handles(event));
 		if (!claimed && top.onEscape() === 'dismissed') {
 			event.preventDefault();
@@ -251,7 +114,7 @@ export class BrnOverlayTree {
 	};
 
 	private readonly _onFocusIn = (event: FocusEvent) => {
-		const path = pathElements(event);
+		const path = brnPathElements(event);
 		if (this._handledInRoot(event) || path.length === 0) {
 			return;
 		}
@@ -260,7 +123,9 @@ export class BrnOverlayTree {
 			return;
 		}
 		const overlays = this._overlays();
-		const leaving = overlays.filter((_, index) => !overlays.slice(index).some((member) => contains(member, path)));
+		const leaving = overlays.filter(
+			(_, index) => !overlays.slice(index).some((member) => brnOverlayContains(member, path)),
+		);
 		for (const overlay of leaving.reverse()) overlay.onFocusOut();
 	};
 
@@ -304,25 +169,11 @@ export class BrnOverlayTree {
 	}
 
 	public originOf(opener: HTMLElement | null): BrnOverlayOrigin {
-		return Object.freeze({ opener, ...(opener === null ? ON_PAGE : this._holderOf(opener)) });
+		return brnOriginOf(this._stack, opener);
 	}
 
 	public lifetimeAnchor(origin: BrnOverlayOrigin | null): HTMLElement | null {
-		let step = origin;
-		while (step !== null && step.within === 'popup' && step.parent !== null) step = step.parent;
-		return step?.opener ?? null;
-	}
-
-	private _holderOf(opener: HTMLElement): BrnOriginHolder {
-		const holder = this._overlays()
-			.filter((other) => other.popup?.()?.contains(opener))
-			.at(-1);
-		if (holder !== undefined) return brnHolder(holder);
-		for (let node: Node | null = opener; node !== null; node = node.parentNode) {
-			const left = this._stack.find((member) => member.kind === 'left' && member.popup === node);
-			if (left?.kind === 'left') return left.holder;
-		}
-		return ON_PAGE;
+		return brnLifetimeAnchor(origin);
 	}
 
 	public heldFocus(): HTMLElement | null {
@@ -346,10 +197,7 @@ export class BrnOverlayTree {
 	}
 
 	public returnTarget(origin: BrnOverlayOrigin | null): HTMLElement | null {
-		for (let step = origin; step !== null; step = step.parent) {
-			if (step.opener?.isConnected) return step.opener;
-		}
-		return null;
+		return brnReturnTarget(origin);
 	}
 
 	claimEscape(claim: BrnEscapeClaim): () => void {
@@ -377,7 +225,7 @@ export class BrnOverlayTree {
 	}
 
 	private _open(): BrnOpenOverlay[] {
-		return this._stack.filter((member): member is BrnOpenOverlay => member.kind === 'open');
+		return brnOpenMembers(this._stack);
 	}
 
 	private _forgetLeft(): void {
@@ -396,7 +244,7 @@ export class BrnOverlayTree {
 	}
 
 	private _seenInRoot(event: Event): boolean {
-		return this._open().some(({ roots }) => roots.some((root) => startedIn(event, root)));
+		return this._open().some(({ roots }) => roots.some((root) => brnStartedIn(event, root)));
 	}
 
 	private _pressOnClickTrigger(): boolean {

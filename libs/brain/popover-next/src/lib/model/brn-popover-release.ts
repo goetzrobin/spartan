@@ -1,3 +1,4 @@
+import { requestClose, requestDismiss, requestHoverClose } from './brn-popover-close-request';
 import { leaveHovering } from './brn-popover-hover';
 import type {
 	BrnDismissal,
@@ -7,7 +8,7 @@ import type {
 	BrnReleaseTiming,
 } from './brn-popover-model';
 import { brnHoverEndReason } from './brn-popover-owner';
-import { requestClose, requestDismiss, requestHoverClose, unchanged } from './brn-popover-steps';
+import { unchanged } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type HoveringMode = Extract<OpenState['mode'], { kind: 'hovering' }>;

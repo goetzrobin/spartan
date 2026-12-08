@@ -1,3 +1,4 @@
+import { requestHoverClose } from './brn-popover-close-request';
 import type {
 	BrnHoverEndReason,
 	BrnLeavingReturn,
@@ -24,7 +25,6 @@ import {
 	ownerTrigger,
 	pinCommands,
 	pinned,
-	requestHoverClose,
 	unchanged,
 	unpinCommands,
 } from './brn-popover-steps';
