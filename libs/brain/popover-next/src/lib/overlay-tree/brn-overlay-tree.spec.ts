@@ -505,6 +505,32 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(tree.returnTarget(second.origin)).toBeNull();
 		});
 
+		it('gives an element in an open popup that popup as the way back, past the element once it is gone', () => {
+			const menu = overlay(tree);
+			const item = element('button', menu.popup);
+			const origin = tree.originOf(item);
+			expect(tree.returnTarget(origin)).toBe(item);
+			item.remove();
+			expect(tree.returnTarget(origin)).toBe(menu.trigger);
+		});
+
+		it('still leads from an element in a popup that left the tree to that popup opener', () => {
+			const menu = overlay(tree);
+			const item = element('button', menu.popup);
+			menu.unregister();
+			const origin = tree.originOf(item);
+			menu.popup.remove();
+			expect(tree.returnTarget(origin)).toBe(menu.trigger);
+		});
+
+		it('links no parent for an element outside every popup, open or gone', () => {
+			const menu = overlay(tree);
+			menu.unregister();
+			const origin = tree.originOf(element());
+			expect(origin.parent).toBeNull();
+			expect(tree.originOf(null).parent).toBeNull();
+		});
+
 		it('keeps the parent it recorded, even if the opener is moved into a popup later', () => {
 			const outer = overlay(tree);
 			const nested = overlay(tree);

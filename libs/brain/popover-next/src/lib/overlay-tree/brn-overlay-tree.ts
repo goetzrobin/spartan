@@ -60,10 +60,19 @@ function contains(overlay: BrnOverlayRegistration, path: readonly Element[]): bo
 	return path.some((node) => elements.includes(node));
 }
 
-interface BrnOverlayMember {
+interface BrnOpenOverlay {
+	readonly kind: 'open';
 	readonly overlay: BrnOverlayRegistration;
 	readonly roots: readonly ShadowRoot[];
 }
+
+interface BrnLeftOverlay {
+	readonly kind: 'left';
+	readonly popup: Element;
+	readonly origin: BrnOverlayOrigin | null;
+}
+
+type BrnOverlayMember = BrnOpenOverlay | BrnLeftOverlay;
 
 export function brnShadowRoots(element: Element | null): ShadowRoot[] {
 	const roots: ShadowRoot[] = [];
@@ -117,7 +126,7 @@ export class BrnOverlayTree {
 		clearTimeout(this._pressEnd);
 		this._pressStart = event.button === 0 ? pathElements(event) : null;
 		if (this._pressStart === null) return;
-		for (const { overlay } of this._stack) this._pressSeen.add(overlay);
+		for (const { overlay } of this._open()) this._pressSeen.add(overlay);
 	};
 
 	private readonly _onPointerEnd = (event: PointerEvent) => {
@@ -159,7 +168,7 @@ export class BrnOverlayTree {
 		if (this._handledInRoot(event) || event.key !== 'Escape' || event.isComposing || event.keyCode === IME_KEY_CODE) {
 			return;
 		}
-		const top = this._stack.at(-1)?.overlay;
+		const top = this._open().at(-1)?.overlay;
 		if (!top) {
 			return;
 		}
@@ -181,12 +190,11 @@ export class BrnOverlayTree {
 	};
 
 	public register(overlay: BrnOverlayRegistration): BrnOverlayMembership {
-		if (this._stack.length === 0) {
+		if (this._open().length === 0) {
 			this._listen();
 		}
-		const opener = overlay.opener();
-		const holders = opener === null ? [] : this._overlays().filter((other) => other.popup?.()?.contains(opener));
-		const origin: BrnOverlayOrigin = Object.freeze({ opener, parent: holders.at(-1)?.origin() ?? null });
+		const origin = this.originOf(overlay.opener());
+		this._forgetLeft();
 		const roots = overlay.roots();
 		this._pressSeen.delete(overlay);
 		for (const root of roots.filter((root) => !this._listensOn(root))) {
@@ -194,13 +202,13 @@ export class BrnOverlayTree {
 				this._listenOn(root);
 			});
 		}
-		this._stack.push({ overlay, roots });
+		this._stack.push({ kind: 'open', overlay, roots });
 		return Object.freeze({
 			leave: () => {
 				this._unregister(overlay);
 			},
 			origin,
-			depth: () => this._stack.findIndex((member) => member.overlay === overlay),
+			depth: () => this._stack.findIndex((member) => member.kind === 'open' && member.overlay === overlay),
 		});
 	}
 
@@ -220,6 +228,22 @@ export class BrnOverlayTree {
 		return false;
 	}
 
+	public originOf(opener: HTMLElement | null): BrnOverlayOrigin {
+		return Object.freeze({ opener, parent: opener === null ? null : this._holderOrigin(opener) });
+	}
+
+	private _holderOrigin(opener: HTMLElement): BrnOverlayOrigin | null {
+		const holder = this._overlays()
+			.filter((other) => other.popup?.()?.contains(opener))
+			.at(-1);
+		if (holder !== undefined) return holder.origin();
+		for (let node: Node | null = opener; node !== null; node = node.parentNode) {
+			const left = this._stack.find((member) => member.kind === 'left' && member.popup === node);
+			if (left?.kind === 'left') return left.origin;
+		}
+		return null;
+	}
+
 	public returnTarget(origin: BrnOverlayOrigin | null): HTMLElement | null {
 		for (let step = origin; step !== null; step = step.parent) {
 			if (step.opener?.isConnected) return step.opener;
@@ -233,20 +257,31 @@ export class BrnOverlayTree {
 	}
 
 	private _unregister(overlay: BrnOverlayRegistration): void {
-		const index = this._stack.findIndex((member) => member.overlay === overlay);
-		if (index === -1) {
+		const index = this._stack.findIndex((member) => member.kind === 'open' && member.overlay === overlay);
+		const member = this._stack[index];
+		if (member?.kind !== 'open') {
 			return;
 		}
-		for (const { roots } of this._stack.splice(index, 1)) {
-			for (const root of roots.filter((root) => !this._listensOn(root))) this._unlistenOn(root);
-		}
-		if (this._stack.length === 0) {
+		const popup = overlay.popup?.() ?? null;
+		const left: BrnLeftOverlay[] = popup === null ? [] : [{ kind: 'left', popup, origin: overlay.origin() }];
+		this._stack.splice(index, 1, ...left);
+		for (const root of member.roots.filter((root) => !this._listensOn(root))) this._unlistenOn(root);
+		if (this._open().length === 0) {
 			this._unlisten();
 		}
 	}
 
 	private _overlays(): BrnOverlayRegistration[] {
-		return this._stack.map((member) => member.overlay);
+		return this._open().map((member) => member.overlay);
+	}
+
+	private _open(): BrnOpenOverlay[] {
+		return this._stack.filter((member): member is BrnOpenOverlay => member.kind === 'open');
+	}
+
+	private _forgetLeft(): void {
+		const open = this._open();
+		this._stack.splice(0, this._stack.length, ...open);
 	}
 
 	private _handledInRoot(event: Event): boolean {
@@ -256,11 +291,11 @@ export class BrnOverlayTree {
 	}
 
 	private _listensOn(root: ShadowRoot): boolean {
-		return this._stack.some((member) => member.roots.includes(root));
+		return this._open().some((member) => member.roots.includes(root));
 	}
 
 	private _seenInRoot(event: Event): boolean {
-		return this._stack.some(({ roots }) => roots.some((root) => startedIn(event, root)));
+		return this._open().some(({ roots }) => roots.some((root) => startedIn(event, root)));
 	}
 
 	private _pressOnClickTrigger(): boolean {

@@ -107,3 +107,4 @@ export {
 	type BrnPopoverCommand,
 	type BrnTriggerId,
 } from './lib/model/brn-popover-model';
+export { BrnOverlayTree, type BrnOverlayOrigin } from './lib/overlay-tree/brn-overlay-tree';
