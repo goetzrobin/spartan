@@ -266,7 +266,7 @@ describe('BrnCompositeRoot: Angular specifics', () => {
 	it('focuses the item under the pointer when highlightItemOnHover is set [ng-cmp-12]', async () => {
 		const fixture = await mount((host) => {
 			host.highlightItemOnHover.set(true);
-			host.items.set([{ id: '1' }, { id: '2' }, { id: '3', disabled: true, focusableWhenDisabled: true }]);
+			host.items.set([{ id: '1' }, { id: '2' }, { id: '3', disabled: true }]);
 		});
 		get('2').dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
 		fixture.detectChanges();

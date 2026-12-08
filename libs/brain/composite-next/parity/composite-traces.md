@@ -502,6 +502,7 @@ ng-primitives defaults differ from Base UI and Base UI wins: the orientation is 
 182. `ng-cmp-10` **the text direction comes from `provideBrnTextDirection`** (browser)
 183. `ng-cmp-11` **the text direction comes from the page when no input and no provider sets it** (browser)
 184. `ng-cmp-12` **`highlightItemOnHover` focuses the item under the pointer, and not a disabled one** (browser)
+     A disabled item with `focusableWhenDisabled` is focused on hover, as the keys reach it; Base UI's hover skips every disabled element.
 185. `ng-cmp-13` **hover leaves focus alone unless `highlightItemOnHover` is set** (browser)
 186. `ng-cmp-14` **the tab stop and the order update without zone.js** (browser)
 187. `ng-cmp-15` **`relayKeyboardEvent` moves the highlight for a key pressed outside the root** (browser)
@@ -541,5 +542,8 @@ ng-primitives defaults differ from Base UI and Base UI wins: the orientation is 
 213. `ng-cmp-42` **a slot without an item never holds the tab stop and is never where a key lands** (model)
      Base UI treats a missing element as enabled, for lists that render only part of their items.
 214. `ng-cmp-43` **an index past the last item keeps waiting for its item, and a negative index is ignored** (model)
-215. `ng-cmp-32` **the stories have no accessibility violations** (browser)
+215. `ng-cmp-44` **the highlight keeps following an item whose explicit index is swapped with another** (model)
+     Two items that ask for one slot both stay listed: the second takes the next free slot. In Base UI the last one wins the slot.
+216. `ng-cmp-45` **a press and hover use the same rule for what can take the highlight as the keys** (model)
+217. `ng-cmp-32` **the stories have no accessibility violations** (browser)
      Playwright with axe.

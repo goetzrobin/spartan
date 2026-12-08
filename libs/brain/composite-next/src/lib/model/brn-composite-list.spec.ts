@@ -254,3 +254,25 @@ describe('slots without an item', () => {
 		expect(run(state('pointed', 1, items('abc')), { type: 'highlight-requested', index: -1 })).toBe('same | - | -');
 	});
 });
+
+describe('one rule for what can take the highlight', () => {
+	it('keeps following an item whose explicit index is swapped with another [ng-cmp-44]', () => {
+		const start = state('focused', 0, [entry('a', { index: 0 }), entry('b', { index: 1 })]);
+		const swapped = steps(start, [
+			{ type: 'item-input-changed', item: 'a', inputs: { index: 1 } },
+			{ type: 'item-input-changed', item: 'b', inputs: { index: 0 } },
+		]);
+		expect(show(swapped)).toBe('focused@1 [b(#0) a(#1)]');
+	});
+
+	it('applies the same rule to a press and to hover as to the keys [ng-cmp-45]', () => {
+		const off = state('pointed', 0, items('abc'), { disabledIndices: [1] });
+		expect(run(off, { type: 'item-pressed', item: 'b' })).toBe('same | - | -');
+		expect(run(off, { type: 'item-hovered', item: 'b' }, { highlightItemOnHover: true })).toBe('same | - | -');
+		const reachable = state('pointed', 0, [entry('a'), entry('b', { disabled: true, focusableWhenDisabled: true })]);
+		expect(run(reachable, { type: 'item-pressed', item: 'b' })).toBe('pointed@1 [a b(d+)] | - | report 1');
+		expect(run(reachable, { type: 'item-hovered', item: 'b' }, { highlightItemOnHover: true })).toBe(
+			'same | - | focus b',
+		);
+	});
+});

@@ -114,20 +114,19 @@ function focusLeft<Item>(state: State<Item>): State<Item> {
 }
 
 function itemPressed<Item>(state: State<Item>, item: Item, context: BrnCompositeContext): State<Item> {
-	const slots = brnCompositeSlots(state.entries);
-	const index = brnCompositeSlotOf(slots, item);
+	const view = brnCompositeViewOf(state);
+	const index = brnCompositeSlotOf(view.slots, item);
 	if (context.disabled || index === BRN_COMPOSITE_NO_INDEX) return state;
-	if (slots[index]?.inputs.disabled ?? false) return state;
+	if (brnCompositeBlocked(view, index)) return state;
 	if (index === state.index && state.kind !== 'defaulted') return state;
 	return { ...state, kind: 'pointed', index };
 }
 
 function itemHovered<Item>(state: State<Item>, item: Item, context: BrnCompositeContext): Step<Item> {
-	const slots = brnCompositeSlots(state.entries);
-	const index = brnCompositeSlotOf(slots, item);
-	const entry = slots[index] ?? null;
-	if (!context.highlightItemOnHover || context.disabled || entry === null || index === state.index) return stay(state);
-	if (entry.inputs.disabled || entry.measure.nativeDisabled) return stay(state);
+	const view = brnCompositeViewOf(state);
+	const index = brnCompositeSlotOf(view.slots, item);
+	if (!context.highlightItemOnHover || context.disabled || index === state.index) return stay(state);
+	if (index === BRN_COMPOSITE_NO_INDEX || brnCompositeBlocked(view, index)) return stay(state);
 	return { state, commands: [{ type: 'focus-item', item }], result: UNHANDLED };
 }
 

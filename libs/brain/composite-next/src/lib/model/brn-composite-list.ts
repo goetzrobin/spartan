@@ -17,12 +17,17 @@ export function brnCompositeSlots<Item>(entries: readonly BrnCompositeEntry<Item
 	const listed = entries.filter((entry) => entry.measure.connected);
 	const explicit = listed.filter((entry) => reservedSlot(entry) !== null);
 	const automatic = listed.filter((entry) => entry.inputs.index === null);
-	const reserved = new Set(explicit.map(reservedSlot));
+	const taken = new Set<number>();
 	const placed: [number, BrnCompositeEntry<Item>][] = [];
-	for (const entry of explicit) placed.push([reservedSlot(entry) ?? 0, entry]);
+	for (const entry of explicit) {
+		let slot = reservedSlot(entry) ?? 0;
+		while (taken.has(slot)) slot += 1;
+		taken.add(slot);
+		placed.push([slot, entry]);
+	}
 	let next = 0;
 	for (const entry of automatic) {
-		while (reserved.has(next)) next += 1;
+		while (taken.has(next)) next += 1;
 		placed.push([next, entry]);
 		next += 1;
 	}
