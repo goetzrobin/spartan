@@ -1510,6 +1510,92 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'draggableRangeOnly', value: 'false' },
 		],
 	},
+	'switch-next/controlled': {
+		description: null,
+		notes: {
+			try: 'Click the lock, turn on "Allow unlocking", then click the lock again.',
+			expect: 'The first click is canceled and the lock stays on; once allowed, the lock turns off.',
+		},
+		args: [],
+	},
+	'switch-next/default': {
+		description: null,
+		notes: {
+			try: 'Click the switch, then Tab to it and press Space and Enter.',
+			expect: 'Every click and key press toggles it. The focus ring shows only for the keyboard.',
+		},
+		args: [],
+	},
+	'switch-next/disabled': {
+		description: null,
+		notes: {
+			try: 'Click the switch and its label, then press Tab.',
+			expect: 'Nothing toggles, the switch is dimmed and Tab skips it.',
+		},
+		args: [],
+	},
+	'switch-next/form': {
+		description: null,
+		notes: {
+			try: 'Toggle the switch, then Tab away from it.',
+			expect: 'Both values below follow the switch, and the form control is touched after focus leaves.',
+		},
+		args: [],
+	},
+	'switch-next/form-true': {
+		description: null,
+		notes: {
+			try: 'Look at the switch, then toggle it.',
+			expect: 'It starts on because the model is true, and the model follows every toggle.',
+		},
+		args: [{ key: 'switchValue', value: 'true' }],
+	},
+	'switch-next/inside-label': {
+		description: null,
+		notes: { try: 'Click the label text.', expect: 'The switch toggles and takes its name from the label.' },
+		args: [],
+	},
+	'switch-next/labeled-with-aria-labeled-by': {
+		description: null,
+		notes: {
+			try: 'Click the label next to the switch.',
+			expect: 'The switch toggles; the label is linked with for and aria-labelledby.',
+		},
+		args: [],
+	},
+	'switch-next/native-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, turn both switches on, press Submit again, then press Reset.',
+			expect:
+				'The first submit is blocked by the required switch. With both on it submits marketing=yes terms=on. Reset leaves the switches as they are, as in Base UI.',
+		},
+		args: [],
+	},
+	'switch-next/read-only': {
+		description: null,
+		notes: {
+			try: 'Tab to the switch, press Space, then click it.',
+			expect: 'It takes focus and stays on: a read-only switch cannot be changed by the user.',
+		},
+		args: [],
+	},
+	'switch-next/small': {
+		description: null,
+		notes: {
+			try: 'Compare the two switches and toggle both.',
+			expect: 'The first is the small size, the second the default size; both toggle.',
+		},
+		args: [],
+	},
+	'switch-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Press Validate, turn the switch on, then press Reset.',
+			expect: 'Validate shows the error and the invalid ring; turning it on clears them; Reset turns it off.',
+		},
+		args: [],
+	},
 	'switch/form-true': { description: null, notes: null, args: [{ key: 'switchValue', value: 'true' }] },
 	'tabs/default': {
 		description: null,

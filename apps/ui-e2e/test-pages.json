@@ -2410,6 +2410,83 @@
 			"args": []
 		},
 		{
+			"id": "switch-next--controlled",
+			"route": "/test/switch-next/controlled",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "Controlled",
+			"args": []
+		},
+		{
+			"id": "switch-next--default",
+			"route": "/test/switch-next/default",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "switch-next--disabled",
+			"route": "/test/switch-next/disabled",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "switch-next--form",
+			"route": "/test/switch-next/form",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "Form",
+			"args": []
+		},
+		{
+			"id": "switch-next--form-true",
+			"route": "/test/switch-next/form-true",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "FormTrue",
+			"args": ["switchValue"]
+		},
+		{
+			"id": "switch-next--inside-label",
+			"route": "/test/switch-next/inside-label",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "InsideLabel",
+			"args": []
+		},
+		{
+			"id": "switch-next--labeled-with-aria-labeled-by",
+			"route": "/test/switch-next/labeled-with-aria-labeled-by",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "LabeledWithAriaLabeledBy",
+			"args": []
+		},
+		{
+			"id": "switch-next--native-form",
+			"route": "/test/switch-next/native-form",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "NativeForm",
+			"args": []
+		},
+		{
+			"id": "switch-next--read-only",
+			"route": "/test/switch-next/read-only",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "ReadOnly",
+			"args": []
+		},
+		{
+			"id": "switch-next--small",
+			"route": "/test/switch-next/small",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "Small",
+			"args": []
+		},
+		{
+			"id": "switch-next--with-hint-and-error",
+			"route": "/test/switch-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/switch-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "table--default",
 			"route": "/test/table/default",
 			"source": "apps/ui-stories/stories/table.stories.ts",

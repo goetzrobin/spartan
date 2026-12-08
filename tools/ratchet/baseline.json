@@ -108,7 +108,9 @@
 			"tooltip-next": 2,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-no-closure-state": {
 			"alert-dialog-next": 0,
@@ -122,7 +124,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-no-module-state": {
 			"alert-dialog-next": 0,
@@ -136,7 +140,9 @@
 			"tooltip-next": 2,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-no-raw-timers": {
 			"alert-dialog-next": 0,
@@ -150,7 +156,9 @@
 			"tooltip-next": 2,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-no-output-veto": {
 			"alert-dialog-next": 0,
@@ -164,7 +172,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-true-events": {
 			"alert-dialog-next": 0,
@@ -178,7 +188,9 @@
 			"tooltip-next": 1,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-pure-model": {
 			"alert-dialog-next": 0,
@@ -192,7 +204,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-no-default-case": {
 			"alert-dialog-next": 0,
@@ -206,7 +220,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-explicit-state-types": {
 			"alert-dialog-next": 0,
@@ -220,7 +236,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@typescript-eslint/switch-exhaustiveness-check": {
 			"alert-dialog-next": 0,
@@ -234,7 +252,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"componentsWithoutModel": {
 			"alert-dialog-next": 0,
@@ -248,7 +268,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-shared-vocabulary": {
 			"alert-dialog-next": 0,
@@ -262,7 +284,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-no-effect": {
 			"alert-dialog-next": 0,
@@ -276,7 +300,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-no-linked-signal": {
 			"alert-dialog-next": 0,
@@ -290,7 +316,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-no-signal-fields": {
 			"alert-dialog-next": 0,
@@ -304,7 +332,9 @@
 			"tooltip-next": 3,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		},
 		"@nx/workspace-overlay-branded-units": {
 			"alert-dialog-next": 0,
@@ -318,7 +348,9 @@
 			"tooltip-next": 0,
 			"resizable-next": 0,
 			"avatar-next": 0,
-			"progress-next": 0
+			"progress-next": 0,
+			"form-control-next": 0,
+			"switch-next": 0
 		}
 	}
 }
