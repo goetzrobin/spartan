@@ -95,7 +95,8 @@ export function brnCollapsibleKeepsMounted<P, R, S>(state: Live<P, R, S>): boole
 }
 
 export function brnCollapsiblePersistsStartingStyle<P, R, S>(state: State<P, R, S>): boolean {
-	return state.kind === 'closed' && brnCollapsibleHiddenUntilFound(state) && state.motion !== 'animation';
+	if (state.kind !== 'closed' || !brnCollapsibleHiddenUntilFound(state) || state.motion === 'animation') return false;
+	return state.reveal.kind === 'none' || state.reveal.startingStyle === 'kept';
 }
 
 export function brnCollapsibleStartingStyle<P, R, S>(state: State<P, R, S>): boolean {
@@ -107,7 +108,7 @@ export function brnCollapsibleEndingStyle<P, R, S>(state: State<P, R, S>): boole
 }
 
 export function brnCollapsibleHidden<P, R, S>(state: State<P, R, S>): 'until-found' | '' | null {
-	if (brnCollapsibleMounted(state)) return null;
+	if (state.kind !== 'closed' || state.reveal.kind !== 'none') return null;
 	return brnCollapsibleHiddenUntilFound(state) ? 'until-found' : '';
 }
 

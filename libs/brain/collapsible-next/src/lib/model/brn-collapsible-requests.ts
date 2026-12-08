@@ -75,9 +75,10 @@ function decidingReveal<P, R, S>(
 	commands: readonly Command<P, R, S>[],
 ): Step<P, R, S> {
 	if (state.kind !== 'closed') return brnCollapsibleKept(state);
+	const change = state.change + 1;
 	return {
-		state: { ...state, proposal: { kind: 'none' }, reveal: { kind: 'deciding', skipsMotion, startingStyle } },
-		commands: [...commands, { type: 'await-delay', wait: { kind: 'reveal-decision', change: state.change } }],
+		state: { ...state, change, proposal: { kind: 'none' }, reveal: { kind: 'deciding', skipsMotion, startingStyle } },
+		commands: [...commands, { type: 'await-delay', wait: { kind: 'reveal-decision', change } }],
 	};
 }
 

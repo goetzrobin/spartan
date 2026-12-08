@@ -187,7 +187,11 @@ export const columns = {
 	'wait-ended/reveal-revert': { event: { type: 'wait-ended', wait: { kind: 'reveal-revert', change: CHANGE } } },
 	'wait-ended/stale': { event: { type: 'wait-ended', wait: { kind: 'exited', change: STALE } } },
 	'content-changed': { event: { type: 'content-changed' } },
-	'natural-measured': { event: { type: 'natural-measured', size: SIZE } },
+	'wait-interrupted': { event: { type: 'wait-interrupted', wait: { kind: 'exited', change: CHANGE } } },
+	'wait-interrupted/entered': { event: { type: 'wait-interrupted', wait: { kind: 'entered', change: CHANGE } } },
+	'wait-interrupted/stale': { event: { type: 'wait-interrupted', wait: { kind: 'exited', change: STALE } } },
+	'natural-measured': { event: { type: 'natural-measured', panel: PANEL, size: SIZE } },
+	'natural-measured/other': { event: { type: 'natural-measured', panel: 'q', size: SIZE } },
 	destroyed: { event: { type: 'destroyed' } },
 } satisfies Record<string, Column>;
 

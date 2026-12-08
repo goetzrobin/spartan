@@ -49,7 +49,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'match-found':
 			'closed+proposal | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"beforematch"}]',
 		'match-found/disabled':
-			'closed/deciding | {"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":3}}]',
+			'closed/deciding | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
 		'change-cancelled': 'closed | {} | []',
 		'change-cancelled/stale': 'closed | {} | []',
 		'change-announced': 'closed | {} | []',
@@ -80,7 +80,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'closed | {} | []',
 		'panel-measured/none': 'closed | {} | []',
 		'panel-measured/empty': 'closed | {} | []',
-		'panel-measured/held': 'closed | {} | []',
+		'panel-measured/held':
+			'closed | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'closed | {} | []',
 		'panel-missing': 'closed | {} | []',
 		'panel-missing/stale': 'closed | {} | []',
@@ -93,7 +94,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'closed | {} | []',
 		'wait-ended/stale': 'closed | {} | []',
 		'content-changed': 'closed | {} | []',
+		'wait-interrupted': 'closed | {} | []',
+		'wait-interrupted/entered': 'closed | {} | []',
+		'wait-interrupted/stale': 'closed | {} | []',
 		'natural-measured': 'closed | {} | []',
+		'natural-measured/other': 'closed | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'closed+proposal': {
@@ -142,7 +147,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'closed+proposal | {} | []',
 		'panel-measured/none': 'closed+proposal | {} | []',
 		'panel-measured/empty': 'closed+proposal | {} | []',
-		'panel-measured/held': 'closed+proposal | {} | []',
+		'panel-measured/held':
+			'closed+proposal | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'closed+proposal | {} | []',
 		'panel-missing': 'closed+proposal | {} | []',
 		'panel-missing/stale': 'closed+proposal | {} | []',
@@ -155,7 +161,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'closed+proposal | {} | []',
 		'wait-ended/stale': 'closed+proposal | {} | []',
 		'content-changed': 'closed+proposal | {} | []',
+		'wait-interrupted': 'closed+proposal | {} | []',
+		'wait-interrupted/entered': 'closed+proposal | {} | []',
+		'wait-interrupted/stale': 'closed+proposal | {} | []',
 		'natural-measured': 'closed+proposal | {} | []',
+		'natural-measured/other': 'closed+proposal | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'closed~found': {
@@ -175,7 +185,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'match-found':
 			'closed~found+proposal | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"beforematch"}]',
 		'match-found/disabled':
-			'closed/deciding~found | {"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":3}}]',
+			'closed/deciding~found | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
 		'change-cancelled': 'closed~found | {} | []',
 		'change-cancelled/stale': 'closed~found | {} | []',
 		'change-announced': 'closed~found | {} | []',
@@ -205,7 +215,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'closed~found | {} | []',
 		'panel-measured/none': 'closed~found | {} | []',
 		'panel-measured/empty': 'closed~found | {} | []',
-		'panel-measured/held': 'closed~found | {} | []',
+		'panel-measured/held':
+			'closed~found | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'closed~found | {} | []',
 		'panel-missing': 'closed~found | {} | []',
 		'panel-missing/stale': 'closed~found | {} | []',
@@ -218,7 +229,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'closed~found | {} | []',
 		'wait-ended/stale': 'closed~found | {} | []',
 		'content-changed': 'closed~found | {} | []',
+		'wait-interrupted': 'closed~found | {} | []',
+		'wait-interrupted/entered': 'closed~found | {} | []',
+		'wait-interrupted/stale': 'closed~found | {} | []',
 		'natural-measured': 'closed~found | {} | []',
+		'natural-measured/other': 'closed~found | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'closed~found+proposal': {
@@ -236,12 +251,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'match-found': 'closed~found+proposal | {} | []',
 		'match-found/disabled': 'closed~found+proposal | {} | []',
 		'change-cancelled':
-			'closed/deciding~found | {"proposal":{"kind":"none"},"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":3}}]',
+			'closed/deciding~found | {"change":4,"proposal":{"kind":"none"},"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
 		'change-cancelled/stale': 'closed~found+proposal | {} | []',
 		'change-announced':
 			'opening/instant~found | {"change":4,"proposal":{"kind":"none"},"kind":"opening","instant":true} | [{"type":"emit-change","expanded":true},{"type":"reveal-panel","panel":"p"},{"type":"mount-panel","presence":"r"},{"type":"measure-panel","change":4,"purpose":"revealing"}]',
 		'change-announced/controlled':
-			'closed/deciding~found | {"proposal":{"kind":"none"},"reveal":{"kind":"deciding","skipsMotion":true,"startingStyle":"dropped"}} | [{"type":"emit-change","expanded":true},{"type":"reveal-panel","panel":"p"},{"type":"await-delay","wait":{"kind":"reveal-decision","change":3}}]',
+			'closed/deciding~found | {"change":4,"proposal":{"kind":"none"},"reveal":{"kind":"deciding","skipsMotion":true,"startingStyle":"dropped"}} | [{"type":"emit-change","expanded":true},{"type":"reveal-panel","panel":"p"},{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
 		'change-announced/stale': 'closed~found+proposal | {} | []',
 		'panel-attached':
 			'closed+proposal | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false}} | []',
@@ -269,7 +284,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'closed~found+proposal | {} | []',
 		'panel-measured/none': 'closed~found+proposal | {} | []',
 		'panel-measured/empty': 'closed~found+proposal | {} | []',
-		'panel-measured/held': 'closed~found+proposal | {} | []',
+		'panel-measured/held':
+			'closed~found+proposal | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'closed~found+proposal | {} | []',
 		'panel-missing': 'closed~found+proposal | {} | []',
 		'panel-missing/stale': 'closed~found+proposal | {} | []',
@@ -282,7 +298,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'closed~found+proposal | {} | []',
 		'wait-ended/stale': 'closed~found+proposal | {} | []',
 		'content-changed': 'closed~found+proposal | {} | []',
+		'wait-interrupted': 'closed~found+proposal | {} | []',
+		'wait-interrupted/entered': 'closed~found+proposal | {} | []',
+		'wait-interrupted/stale': 'closed~found+proposal | {} | []',
 		'natural-measured': 'closed~found+proposal | {} | []',
+		'natural-measured/other': 'closed~found+proposal | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'closed/deciding~found': {
@@ -302,7 +322,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'match-found':
 			'closed/deciding~found+proposal | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"beforematch"}]',
 		'match-found/disabled':
-			'closed/deciding~found | {"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":3}}]',
+			'closed/deciding~found | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
 		'change-cancelled': 'closed/deciding~found | {} | []',
 		'change-cancelled/stale': 'closed/deciding~found | {} | []',
 		'change-announced': 'closed/deciding~found | {} | []',
@@ -334,7 +354,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'closed/deciding~found | {} | []',
 		'panel-measured/none': 'closed/deciding~found | {} | []',
 		'panel-measured/empty': 'closed/deciding~found | {} | []',
-		'panel-measured/held': 'closed/deciding~found | {} | []',
+		'panel-measured/held':
+			'closed/deciding~found | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'closed/deciding~found | {} | []',
 		'panel-missing': 'closed/deciding~found | {} | []',
 		'panel-missing/stale': 'closed/deciding~found | {} | []',
@@ -348,7 +369,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'closed/deciding~found | {} | []',
 		'wait-ended/stale': 'closed/deciding~found | {} | []',
 		'content-changed': 'closed/deciding~found | {} | []',
+		'wait-interrupted': 'closed/deciding~found | {} | []',
+		'wait-interrupted/entered': 'closed/deciding~found | {} | []',
+		'wait-interrupted/stale': 'closed/deciding~found | {} | []',
 		'natural-measured': 'closed/deciding~found | {} | []',
+		'natural-measured/other': 'closed/deciding~found | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'closed/reverting~found': {
@@ -368,7 +393,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'match-found':
 			'closed/reverting~found+proposal | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"beforematch"}]',
 		'match-found/disabled':
-			'closed/deciding~found | {"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":3}}]',
+			'closed/deciding~found | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4}}]',
 		'change-cancelled': 'closed/reverting~found | {} | []',
 		'change-cancelled/stale': 'closed/reverting~found | {} | []',
 		'change-announced': 'closed/reverting~found | {} | []',
@@ -400,7 +425,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'closed/reverting~found | {} | []',
 		'panel-measured/none': 'closed/reverting~found | {} | []',
 		'panel-measured/empty': 'closed/reverting~found | {} | []',
-		'panel-measured/held': 'closed/reverting~found | {} | []',
+		'panel-measured/held':
+			'closed/reverting~found | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'closed/reverting~found | {} | []',
 		'panel-missing': 'closed/reverting~found | {} | []',
 		'panel-missing/stale': 'closed/reverting~found | {} | []',
@@ -414,7 +440,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed~found | {"reveal":{"kind":"none"}} | [{"type":"rehide-panel","panel":"p","startingStyle":true}]',
 		'wait-ended/stale': 'closed/reverting~found | {} | []',
 		'content-changed': 'closed/reverting~found | {} | []',
+		'wait-interrupted': 'closed/reverting~found | {} | []',
+		'wait-interrupted/entered': 'closed/reverting~found | {} | []',
+		'wait-interrupted/stale': 'closed/reverting~found | {} | []',
 		'natural-measured': 'closed/reverting~found | {} | []',
+		'natural-measured/other': 'closed/reverting~found | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	opening: {
@@ -481,8 +511,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-decision': 'opening | {} | []',
 		'wait-ended/reveal-revert': 'opening | {} | []',
 		'wait-ended/stale': 'opening | {} | []',
-		'content-changed': 'opening | {} | [{"type":"measure-natural","panel":"p"}]',
-		'natural-measured': 'opening | {"natural":{"kind":"measured","size":{"width":100,"height":40}}} | []',
+		'content-changed': 'opening | {} | []',
+		'wait-interrupted': 'opening | {} | []',
+		'wait-interrupted/entered': 'opening | {} | []',
+		'wait-interrupted/stale': 'opening | {} | []',
+		'natural-measured': 'opening | {} | []',
+		'natural-measured/other': 'opening | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'opening/instant': {
@@ -550,8 +584,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-decision': 'opening/instant | {} | []',
 		'wait-ended/reveal-revert': 'opening/instant | {} | []',
 		'wait-ended/stale': 'opening/instant | {} | []',
-		'content-changed': 'opening/instant | {} | [{"type":"measure-natural","panel":"p"}]',
-		'natural-measured': 'opening/instant | {"natural":{"kind":"measured","size":{"width":100,"height":40}}} | []',
+		'content-changed': 'opening/instant | {} | []',
+		'wait-interrupted': 'opening/instant | {} | []',
+		'wait-interrupted/entered': 'opening/instant | {} | []',
+		'wait-interrupted/stale': 'opening/instant | {} | []',
+		'natural-measured': 'opening/instant | {} | []',
+		'natural-measured/other': 'opening/instant | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	entering: {
@@ -575,9 +613,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced/controlled': 'entering | {} | []',
 		'change-announced/stale': 'entering | {} | []',
 		'panel-attached':
-			'entering | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | []',
+			'entering | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""}]}]',
 		'panel-attached/hidden-until-found':
-			'entering~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"warn-kept-mounted"}]',
+			'entering~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""}]},{"type":"warn-kept-mounted"}]',
 		'panel-input-changed':
 			'entering | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -601,7 +639,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'entering | {} | []',
 		'panel-measured/none': 'entering | {} | []',
 		'panel-measured/empty': 'entering | {} | []',
-		'panel-measured/held': 'entering | {} | []',
+		'panel-measured/held':
+			'entering | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'entering | {} | []',
 		'panel-missing': 'entering | {} | []',
 		'panel-missing/stale': 'entering | {} | []',
@@ -614,8 +653,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-decision': 'entering | {} | []',
 		'wait-ended/reveal-revert': 'entering | {} | []',
 		'wait-ended/stale': 'entering | {} | []',
-		'content-changed': 'entering | {} | [{"type":"measure-natural","panel":"p"}]',
-		'natural-measured': 'entering | {"natural":{"kind":"measured","size":{"width":100,"height":40}}} | []',
+		'content-changed': 'entering | {} | []',
+		'wait-interrupted': 'entering | {} | []',
+		'wait-interrupted/entered': 'entering | {} | []',
+		'wait-interrupted/stale': 'entering | {} | []',
+		'natural-measured': 'entering | {} | []',
+		'natural-measured/other': 'entering | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	settling: {
@@ -639,9 +682,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced/controlled': 'settling | {} | []',
 		'change-announced/stale': 'settling | {} | []',
 		'panel-attached':
-			'settling | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | []',
+			'settling | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-attached/hidden-until-found':
-			'settling~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"warn-kept-mounted"}]',
+			'settling~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"transition-duration","value":"123ms","priority":""}]},{"type":"warn-kept-mounted"}]',
 		'panel-input-changed':
 			'settling | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -665,20 +708,26 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'settling | {} | []',
 		'panel-measured/none': 'settling | {} | []',
 		'panel-measured/empty': 'settling | {} | []',
-		'panel-measured/held': 'settling | {} | []',
+		'panel-measured/held':
+			'settling | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'settling | {} | []',
 		'panel-missing': 'settling | {} | []',
 		'panel-missing/stale': 'settling | {} | []',
 		'wait-ended/opening-frame': 'settling | {} | []',
-		'wait-ended/entered': 'open | {"kind":"open","mountAnimation":"allowed"} | []',
+		'wait-ended/entered':
+			'open | {"kind":"open","mountAnimation":"allowed"} | [{"type":"measure-natural","panel":"p"}]',
 		'wait-ended/closing-frame': 'settling | {} | []',
 		'wait-ended/ending-frame': 'settling | {} | []',
 		'wait-ended/exited': 'settling | {} | []',
 		'wait-ended/reveal-decision': 'settling | {} | []',
 		'wait-ended/reveal-revert': 'settling | {} | []',
 		'wait-ended/stale': 'settling | {} | []',
-		'content-changed': 'settling | {} | [{"type":"measure-natural","panel":"p"}]',
-		'natural-measured': 'settling | {"natural":{"kind":"measured","size":{"width":100,"height":40}}} | []',
+		'content-changed': 'settling | {} | []',
+		'wait-interrupted': 'settling | {} | []',
+		'wait-interrupted/entered': 'settling | {} | [{"type":"await-animations","wait":{"kind":"entered","change":3}}]',
+		'wait-interrupted/stale': 'settling | {} | []',
+		'natural-measured': 'settling | {} | []',
+		'natural-measured/other': 'settling | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	open: {
@@ -727,7 +776,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'open | {} | []',
 		'panel-measured/none': 'open | {} | []',
 		'panel-measured/empty': 'open | {} | []',
-		'panel-measured/held': 'open | {} | []',
+		'panel-measured/held':
+			'open | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'open | {} | []',
 		'panel-missing': 'open | {} | []',
 		'panel-missing/stale': 'open | {} | []',
@@ -740,7 +790,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'open | {} | []',
 		'wait-ended/stale': 'open | {} | []',
 		'content-changed': 'open | {} | [{"type":"measure-natural","panel":"p"}]',
+		'wait-interrupted': 'open | {} | []',
+		'wait-interrupted/entered': 'open | {} | []',
+		'wait-interrupted/stale': 'open | {} | []',
 		'natural-measured': 'open | {"natural":{"kind":"measured","size":{"width":100,"height":40}}} | []',
+		'natural-measured/other': 'open | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'open/suppressed': {
@@ -790,7 +844,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'open/suppressed | {} | []',
 		'panel-measured/none': 'open/suppressed | {} | []',
 		'panel-measured/empty': 'open/suppressed | {} | []',
-		'panel-measured/held': 'open/suppressed | {} | []',
+		'panel-measured/held':
+			'open/suppressed | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'open/suppressed | {} | []',
 		'panel-missing': 'open/suppressed | {} | []',
 		'panel-missing/stale': 'open/suppressed | {} | []',
@@ -803,7 +858,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'open/suppressed | {} | []',
 		'wait-ended/stale': 'open/suppressed | {} | []',
 		'content-changed': 'open/suppressed | {} | [{"type":"measure-natural","panel":"p"}]',
+		'wait-interrupted': 'open/suppressed | {} | []',
+		'wait-interrupted/entered': 'open/suppressed | {} | []',
+		'wait-interrupted/stale': 'open/suppressed | {} | []',
 		'natural-measured': 'open/suppressed | {"natural":{"kind":"measured","size":{"width":100,"height":40}}} | []',
+		'natural-measured/other': 'open/suppressed | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'open+proposal': {
@@ -826,9 +885,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced/controlled': 'open | {"proposal":{"kind":"none"}} | [{"type":"emit-change","expanded":false}]',
 		'change-announced/stale': 'open+proposal | {} | []',
 		'panel-attached':
-			'open+proposal | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | []',
+			'open+proposal | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-attached/hidden-until-found':
-			'open~found+proposal | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"warn-kept-mounted"}]',
+			'open~found+proposal | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true},"held":[]} | [{"type":"restore-styles","panel":"p","styles":[{"property":"transition-duration","value":"123ms","priority":""}]},{"type":"warn-kept-mounted"}]',
 		'panel-input-changed':
 			'open+proposal | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false}} | []',
 		'panel-input-changed/hidden-until-found':
@@ -853,7 +912,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'open+proposal | {} | []',
 		'panel-measured/none': 'open+proposal | {} | []',
 		'panel-measured/empty': 'open+proposal | {} | []',
-		'panel-measured/held': 'open+proposal | {} | []',
+		'panel-measured/held':
+			'open+proposal | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'open+proposal | {} | []',
 		'panel-missing': 'open+proposal | {} | []',
 		'panel-missing/stale': 'open+proposal | {} | []',
@@ -866,7 +926,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'open+proposal | {} | []',
 		'wait-ended/stale': 'open+proposal | {} | []',
 		'content-changed': 'open+proposal | {} | [{"type":"measure-natural","panel":"p"}]',
+		'wait-interrupted': 'open+proposal | {} | []',
+		'wait-interrupted/entered': 'open+proposal | {} | []',
+		'wait-interrupted/stale': 'open+proposal | {} | []',
 		'natural-measured': 'open+proposal | {"natural":{"kind":"measured","size":{"width":100,"height":40}}} | []',
+		'natural-measured/other': 'open+proposal | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	closing: {
@@ -934,7 +998,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'closing | {} | []',
 		'wait-ended/stale': 'closing | {} | []',
 		'content-changed': 'closing | {} | []',
+		'wait-interrupted': 'closing | {} | []',
+		'wait-interrupted/entered': 'closing | {} | []',
+		'wait-interrupted/stale': 'closing | {} | []',
 		'natural-measured': 'closing | {} | []',
+		'natural-measured/other': 'closing | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	leaving: {
@@ -983,7 +1051,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'leaving | {} | []',
 		'panel-measured/none': 'leaving | {} | []',
 		'panel-measured/empty': 'leaving | {} | []',
-		'panel-measured/held': 'leaving | {} | []',
+		'panel-measured/held':
+			'leaving | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'leaving | {} | []',
 		'panel-missing': 'leaving | {} | []',
 		'panel-missing/stale': 'leaving | {} | []',
@@ -997,7 +1066,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'leaving | {} | []',
 		'wait-ended/stale': 'leaving | {} | []',
 		'content-changed': 'leaving | {} | []',
+		'wait-interrupted': 'leaving | {} | []',
+		'wait-interrupted/entered': 'leaving | {} | []',
+		'wait-interrupted/stale': 'leaving | {} | []',
 		'natural-measured': 'leaving | {} | []',
+		'natural-measured/other': 'leaving | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'ending/painting': {
@@ -1047,7 +1120,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'ending/painting | {} | []',
 		'panel-measured/none': 'ending/painting | {} | []',
 		'panel-measured/empty': 'ending/painting | {} | []',
-		'panel-measured/held': 'ending/painting | {} | []',
+		'panel-measured/held':
+			'ending/painting | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'ending/painting | {} | []',
 		'panel-missing': 'ending/painting | {} | []',
 		'panel-missing/stale': 'ending/painting | {} | []',
@@ -1061,7 +1135,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'ending/painting | {} | []',
 		'wait-ended/stale': 'ending/painting | {} | []',
 		'content-changed': 'ending/painting | {} | []',
+		'wait-interrupted': 'ending/painting | {} | []',
+		'wait-interrupted/entered': 'ending/painting | {} | []',
+		'wait-interrupted/stale': 'ending/painting | {} | []',
 		'natural-measured': 'ending/painting | {} | []',
+		'natural-measured/other': 'ending/painting | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'ending/animating': {
@@ -1111,7 +1189,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-measured/animation': 'ending/animating | {} | []',
 		'panel-measured/none': 'ending/animating | {} | []',
 		'panel-measured/empty': 'ending/animating | {} | []',
-		'panel-measured/held': 'ending/animating | {} | []',
+		'panel-measured/held':
+			'ending/animating | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
 		'panel-measured/stale': 'ending/animating | {} | []',
 		'panel-missing': 'ending/animating | {} | []',
 		'panel-missing/stale': 'ending/animating | {} | []',
@@ -1125,7 +1204,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'ending/animating | {} | []',
 		'wait-ended/stale': 'ending/animating | {} | []',
 		'content-changed': 'ending/animating | {} | []',
+		'wait-interrupted': 'ending/animating | {} | [{"type":"await-animations","wait":{"kind":"exited","change":3}}]',
+		'wait-interrupted/entered': 'ending/animating | {} | []',
+		'wait-interrupted/stale': 'ending/animating | {} | []',
 		'natural-measured': 'ending/animating | {} | []',
+		'natural-measured/other': 'ending/animating | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
@@ -1178,7 +1261,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/reveal-revert': 'destroyed | {} | []',
 		'wait-ended/stale': 'destroyed | {} | []',
 		'content-changed': 'destroyed | {} | []',
+		'wait-interrupted': 'destroyed | {} | []',
+		'wait-interrupted/entered': 'destroyed | {} | []',
+		'wait-interrupted/stale': 'destroyed | {} | []',
 		'natural-measured': 'destroyed | {} | []',
+		'natural-measured/other': 'destroyed | {} | []',
 		destroyed: 'destroyed | {} | []',
 	},
 };
@@ -1377,6 +1464,56 @@ describe('collapsible model', () => {
 			{ type: 'panel-detached', panel: PANEL },
 		]);
 		expect(nextBrnCollapsibleState(reopened, attached, context).commands).toEqual([]);
+	});
+
+	test('a measurement that arrives after the panel moved on gives its inline styles back', () => {
+		const stale = nextBrnCollapsibleState(
+			starts.closing,
+			{
+				type: 'panel-measured',
+				change: CHANGE - 1,
+				measurement: { motion: 'transition', size: SIZE, held: [SUPPRESSED], override: OVERRIDE },
+			},
+			context,
+		);
+		expect(stale.state).toEqual(starts.closing);
+		expect(stale.commands).toEqual([{ type: 'restore-styles', panel: PANEL, styles: [SUPPRESSED, OVERRIDE] }]);
+	});
+
+	test('the natural size is measured only at rest, so a running transition is never touched', () => {
+		const changed: TestEvent = { type: 'content-changed' };
+		for (const row of ['opening', 'entering', 'settling', 'closing', 'leaving'] as const) {
+			expect(nextBrnCollapsibleState(starts[row], changed, context).commands).toEqual([]);
+		}
+		expect(nextBrnCollapsibleState(starts.open, changed, context).commands).toEqual([
+			{ type: 'measure-natural', panel: PANEL },
+		]);
+		const entered = nextBrnCollapsibleState(
+			starts.settling,
+			{ type: 'wait-ended', wait: { kind: 'entered', change: CHANGE } },
+			context,
+		);
+		expect(entered.commands).toEqual([{ type: 'measure-natural', panel: PANEL }]);
+	});
+
+	test('an interrupted animation wait is asked for again only while the panel still waits for it', () => {
+		const wait = { kind: 'exited', change: CHANGE } as const;
+		const interrupted: TestEvent = { type: 'wait-interrupted', wait };
+		expect(nextBrnCollapsibleState(starts['ending/animating'], interrupted, context).commands).toEqual([
+			{ type: 'await-animations', wait },
+		]);
+		expect(nextBrnCollapsibleState(starts.open, interrupted, context).commands).toEqual([]);
+	});
+
+	test('a reveal starts its own change, so a wait of an earlier reveal is ignored', () => {
+		const first = run(starts['closed~found'], [
+			{ type: 'match-found', source: 'beforematch' },
+			{ type: 'change-cancelled', proposal: 5 },
+		]);
+		expect(rowOf(first)).toBe('closed/deciding~found');
+		const late = run(first, [{ type: 'wait-ended', wait: { kind: 'reveal-decision', change: CHANGE } }]);
+		expect(late).toEqual(first);
+		expect(brnCollapsibleHidden(first)).toBe(null);
 	});
 
 	test('the trigger controls the panel only while open and while a panel is registered', () => {

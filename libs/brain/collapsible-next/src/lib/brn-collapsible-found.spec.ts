@@ -357,6 +357,27 @@ describe('BrnCollapsibleContent hiddenUntilFound', () => {
 			expect(screen.getByTestId('root')).toHaveAttribute('data-open');
 		});
 
+		it('ignores a match that belongs to a collapsible nested in its panel', async () => {
+			const outer = vi.fn();
+			const inner = vi.fn();
+			const view = await render(
+				`<brn-collapsible defaultExpanded (expandedChangeDetails)="outer($event)">
+					<div brnCollapsibleContent hiddenUntilFound data-testid="outer">
+						<brn-collapsible (expandedChangeDetails)="inner($event)">
+							<div brnCollapsibleContent hiddenUntilFound data-testid="inner">nested</div>
+						</brn-collapsible>
+					</div>
+				</brn-collapsible>`,
+				{ imports, componentProperties: { outer, inner } },
+			);
+			view.fixture.detectChanges();
+			fireBeforeMatch(screen.getByTestId('inner'));
+			view.fixture.detectChanges();
+			expect(inner).toHaveBeenCalledOnce();
+			expect(outer).not.toHaveBeenCalled();
+			expect(screen.getByTestId('inner')).toHaveAttribute('data-open');
+		});
+
 		it('should not open on beforematch when disabled [ngcol-30]', async () => {
 			const change = vi.fn();
 			const { panel, view, restore } = await setup(

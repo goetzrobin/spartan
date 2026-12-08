@@ -58,7 +58,7 @@ export function brnCollapsibleTimeEnded(
 	target: BrnCollapsibleRunTarget,
 ): void {
 	if (ended.command === 'after-animations' && ended.outcome === 'interrupted') {
-		target.time.run({ type: 'after-animations', element: target.panel()?.element ?? null, token: ended.token });
+		target.send({ type: 'wait-interrupted', wait: ended.token });
 		return;
 	}
 	target.send({ type: 'wait-ended', wait: ended.token });
@@ -107,7 +107,11 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 		}
 		case 'measure-natural': {
 			rendered(target, () => {
-				target.send({ type: 'natural-measured', size: brnMeasureCollapsibleNatural(command.panel.element) });
+				target.send({
+					type: 'natural-measured',
+					panel: command.panel,
+					size: brnMeasureCollapsibleNatural(command.panel.element),
+				});
 			});
 			return;
 		}

@@ -154,6 +154,46 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 		expect(panel.style.getPropertyPriority('justify-content')).toBe('');
 	});
 
+	it('gives the alignment styles back when the panel is closed before it was measured', async () => {
+		const { view, restore } = await setup(
+			'#collapsible="brnCollapsible"',
+			`<div brnCollapsibleContent class="transition-test-panel" data-testid="panel" style="justify-content: center">
+				${PANEL_CONTENT}
+			</div>
+			<button data-testid="twice" (click)="collapsible.toggle(); collapsible.toggle()">twice</button>`,
+			TRANSITION,
+		);
+		restores.push(restore);
+		const panel = screen.getByTestId('panel');
+		fireEvent.click(screen.getByTestId('twice'));
+		await settle(view.fixture);
+		expect(panel).toHaveAttribute('hidden');
+		expect(panel.style.justifyContent).toBe('center');
+		expect(panel.style.getPropertyPriority('justify-content')).toBe('');
+	});
+
+	it('runs the open transition to its end while the content is being observed', async () => {
+		const { trigger, restore } = await setup(
+			'',
+			`<div brnCollapsibleContent class="transition-test-panel" data-testid="panel"><div style="height: 120px">tall</div></div>`,
+			TRANSITION,
+		);
+		restores.push(restore);
+		const panel = screen.getByTestId('panel');
+		const heights: number[] = [];
+		fireEvent.click(trigger);
+		await waitFor(() => expect(panel).not.toHaveAttribute('data-starting-style'));
+		for (let sample = 0; sample < 3; sample++) {
+			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+			heights.push(panel.getBoundingClientRect().height);
+		}
+		expect(heights.every((height) => height > 0 && height < 120)).toBe(true);
+		expect(panel.getAnimations().length).toBe(1);
+		expect(panel.style.height).toBe('');
+		await waitFor(() => expect(height(panel)).toBe('auto'));
+		expect(panel.getBoundingClientRect().height).toBe(120);
+	});
+
 	it('keeps exit transitions working after a close is interrupted by reopening [col-11]', async () => {
 		const { trigger, restore } = await setup(
 			'defaultExpanded',

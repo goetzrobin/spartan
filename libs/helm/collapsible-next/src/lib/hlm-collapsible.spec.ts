@@ -14,8 +14,10 @@ import { HlmCollapsibleImports } from '../index';
 			(expandedChangeDetails)="details.push($event)"
 		>
 			<button hlmCollapsibleTrigger>Toggle</button>
-			<hlm-collapsible-content id="kept" hiddenUntilFound>kept</hlm-collapsible-content>
 			<div *hlmCollapsiblePresence hlmCollapsibleContent>lazy</div>
+		</hlm-collapsible>
+		<hlm-collapsible orientation="horizontal">
+			<hlm-collapsible-content id="kept" hiddenUntilFound>kept</hlm-collapsible-content>
 		</hlm-collapsible>
 	`,
 })
@@ -78,7 +80,6 @@ describe('HlmCollapsible (next)', () => {
 		expect(fixture.componentInstance.changes).toEqual([true]);
 		expect(fixture.componentInstance.details.map((sent) => sent.reason)).toEqual(['trigger-press']);
 		expect(one(fixture, 'hlm-collapsible')).toHaveAttribute('data-open');
-		expect(one(fixture, '#kept')).not.toHaveAttribute('hidden');
 		expect((fixture.nativeElement as HTMLElement).textContent).toContain('lazy');
 
 		one(fixture, 'button').click();

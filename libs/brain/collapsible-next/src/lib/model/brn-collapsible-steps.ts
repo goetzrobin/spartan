@@ -10,6 +10,7 @@ import {
 	brnCollapsiblePanelMeasured,
 	brnCollapsiblePanelMissing,
 	brnCollapsibleWaitEnded,
+	brnCollapsibleWaitInterrupted,
 } from './brn-collapsible-motion';
 import {
 	brnCollapsibleAnimationSuppressed,
@@ -87,11 +88,14 @@ export function nextBrnCollapsibleState<P, R, S>(
 		case 'wait-ended': {
 			return brnCollapsibleWaitEnded(state, event.wait);
 		}
+		case 'wait-interrupted': {
+			return brnCollapsibleWaitInterrupted(state, event.wait);
+		}
 		case 'content-changed': {
 			return brnCollapsibleContentChanged(state);
 		}
 		case 'natural-measured': {
-			return brnCollapsibleNaturalMeasured(state, event.size);
+			return brnCollapsibleNaturalMeasured(state, event.panel, event.size);
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [] };

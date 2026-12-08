@@ -161,8 +161,9 @@ export type BrnCollapsibleEvent<Panel, Presence, Source> =
 	| { readonly type: 'panel-measured'; readonly change: number; readonly measurement: BrnCollapsibleMeasurement }
 	| { readonly type: 'panel-missing'; readonly change: number }
 	| { readonly type: 'wait-ended'; readonly wait: BrnCollapsibleAnyWait }
+	| { readonly type: 'wait-interrupted'; readonly wait: BrnCollapsibleWait<BrnCollapsibleAnimationsWait> }
 	| { readonly type: 'content-changed' }
-	| { readonly type: 'natural-measured'; readonly size: BrnCollapsibleSize }
+	| { readonly type: 'natural-measured'; readonly panel: Panel; readonly size: BrnCollapsibleSize }
 	| { readonly type: 'destroyed' };
 
 export type BrnCollapsibleOutsideEvent = never;

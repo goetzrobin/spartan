@@ -100,6 +100,7 @@ export class BrnCollapsibleContent implements BrnCollapsiblePanelRef, OnChanges,
 	}
 
 	protected _found(event: Event): void {
+		if (event.target !== this.element) return;
 		this._collapsible.send({ type: 'match-found', source: event });
 	}
 }
