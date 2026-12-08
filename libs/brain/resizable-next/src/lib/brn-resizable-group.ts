@@ -36,6 +36,7 @@ import {
 import { BrnResizableHandle } from './brn-resizable-handle';
 import { BrnResizablePanel } from './brn-resizable-panel';
 import { brnRunResizableCommand } from './brn-resizable-runner';
+import { brnWarnGroupStyle } from './brn-resizable-style-warning';
 import {
 	BRN_RESIZABLE_GROUP,
 	brnConsumed,
@@ -204,6 +205,9 @@ export class BrnResizableGroup implements BrnResizableGroupRef, OnChanges {
 					metrics: brnMeasuresOf(this._document, panels),
 				});
 			});
+			if (typeof ngDevMode === 'undefined' || ngDevMode) {
+				brnWarnGroupStyle(this._document, this._element, untracked(() => this._orientation()));
+			}
 		});
 	}
 

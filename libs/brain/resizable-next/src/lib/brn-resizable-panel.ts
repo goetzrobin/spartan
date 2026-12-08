@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { brnPanelMetricsOf } from './brn-resizable-dom';
+import { brnWarnPanelStyle } from './brn-resizable-style-warning';
 import { BRN_RESIZABLE_GROUP, type BrnResizablePanelRef } from './brn-resizable-token';
 import { brnDragging, brnPanelSizeOf } from './model/brn-resizable-derived';
 import type { BrnPanelSizeReport } from './model/brn-resizable-model';
@@ -91,6 +92,9 @@ export class BrnResizablePanel implements BrnResizablePanelRef, OnChanges {
 		});
 		this._group.send({ type: 'panel-announced', panel: this });
 		afterNextRender(() => {
+			if (typeof ngDevMode === 'undefined' || ngDevMode) {
+				brnWarnPanelStyle(this._document, this.element, this._group.options().orientation, this.size());
+			}
 			this._group.send({
 				type: 'panel-added',
 				panel: this,
