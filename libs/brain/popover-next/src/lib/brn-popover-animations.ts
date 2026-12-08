@@ -8,26 +8,38 @@ export interface BrnAnimationHost {
 	send(event: BrnPopoverEvent): void;
 }
 
-function afterOwnAnimations(host: BrnAnimationHost, finished: 'enter-finished' | 'exit-finished'): void {
-	const running = host.content()?.getAnimations() ?? [];
+export function brnAfterAnimations(element: () => HTMLElement | null, zone: NgZone, done: () => void): void {
+	const running = element()?.getAnimations() ?? [];
 	void Promise.all(running.map((animation) => animation.finished)).then(
 		() => {
-			host.zone.run(() => {
-				host.send({ type: finished });
-			});
+			zone.run(done);
 		},
 		() => {
-			afterOwnAnimations(host, finished);
+			brnAfterAnimations(element, zone, done);
+		},
+	);
+}
+
+export function brnAfterFrame(destroyRef: DestroyRef, zone: NgZone, done: () => void): void {
+	requestAnimationFrame(() => {
+		if (destroyRef.destroyed) return;
+		zone.run(done);
+	});
+}
+
+function afterOwnAnimations(host: BrnAnimationHost, finished: 'enter-finished' | 'exit-finished'): void {
+	brnAfterAnimations(
+		() => host.content(),
+		host.zone,
+		() => {
+			host.send({ type: finished });
 		},
 	);
 }
 
 function startEnter(host: BrnAnimationHost, destroyRef: DestroyRef): void {
-	requestAnimationFrame(() => {
-		if (destroyRef.destroyed) return;
-		host.zone.run(() => {
-			host.send({ type: 'enter-started' });
-		});
+	brnAfterFrame(destroyRef, host.zone, () => {
+		host.send({ type: 'enter-started' });
 		afterNextRender(
 			{
 				read: () => {

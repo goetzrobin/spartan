@@ -126,6 +126,19 @@ export function brnPopoverPresent(state: BrnPopoverState): boolean {
 	}
 }
 
+export function brnPopoverShownTrigger(state: BrnPopoverState): BrnTriggerId | null {
+	switch (state.kind) {
+		case 'open': {
+			return state.owner.trigger;
+		}
+		case 'closing':
+		case 'closed':
+		case 'destroyed': {
+			return null;
+		}
+	}
+}
+
 export function brnPopoverInstant(state: BrnPopoverState): BrnPopoverInstant | null {
 	switch (state.kind) {
 		case 'open': {

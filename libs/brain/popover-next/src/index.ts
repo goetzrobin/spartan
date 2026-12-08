@@ -58,7 +58,8 @@ export const BrnPopoverImports = [
 	BrnPopoverArrow,
 ] as const;
 
-export type { BrnPopoverAnnouncement, BrnPopoverBehavior } from './lib/brn-popover-behavior';
+export { brnAfterAnimations, brnAfterFrame } from './lib/brn-popover-animations';
+export type { BrnPopoverAnnouncement, BrnPopoverBehavior, BrnPopoverOwnerChange } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
 export { brnMilliseconds, brnPressInput } from './lib/brn-popover-inputs';
 export {

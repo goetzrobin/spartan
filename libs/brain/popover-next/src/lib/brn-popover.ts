@@ -40,6 +40,7 @@ import {
 	brnPopoverActiveTrigger,
 	brnPopoverMounted,
 	brnPopoverReason,
+	brnPopoverShownTrigger,
 } from './model/brn-popover-derived';
 import {
 	type BrnOwnerRemoved,
@@ -244,6 +245,9 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 				this._state.set(state);
 				this._reporter.report(this.element, event, before, state, decision);
 				this._runner.run(commands);
+				const from = brnPopoverShownTrigger(before);
+				const to = brnPopoverShownTrigger(state);
+				if (from !== to) this.behavior.ownerChanged({ from, to });
 			},
 			keep: () => {
 				this._reporter.report(this.element, event, before, before, decision);

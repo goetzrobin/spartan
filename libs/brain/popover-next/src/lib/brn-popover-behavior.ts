@@ -9,6 +9,7 @@ import type {
 	BrnPopoverContext,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
+	BrnTriggerId,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
 
@@ -30,6 +31,12 @@ export interface BrnPopoverBehavior {
 	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
 	role(): 'dialog' | 'alertdialog';
+	ownerChanged(change: BrnPopoverOwnerChange): void;
+}
+
+export interface BrnPopoverOwnerChange {
+	readonly from: BrnTriggerId | null;
+	readonly to: BrnTriggerId | null;
 }
 
 export class BrnPopoverBehaviors implements BrnPopoverBehavior {
@@ -85,6 +92,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public role(): 'dialog' | 'alertdialog' {
 		return this._source.role?.() ?? 'dialog';
+	}
+
+	public ownerChanged(change: BrnPopoverOwnerChange): void {
+		this._source.ownerChanged?.(change);
 	}
 
 	public dismissal(): Pick<
