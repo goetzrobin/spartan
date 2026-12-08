@@ -26,7 +26,11 @@ export class HlmDialogTrigger {}
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
-			inputs: ['brnPopoverPortalContext: hlmDialogPortalContext', 'brnPopoverPortalHandle: hlmDialogPortalHandle'],
+			inputs: [
+				'brnPopoverPortalContext: hlmDialogPortalContext',
+				'brnPopoverPortalHandle: hlmDialogPortalHandle',
+				'brnPopoverPortalContainer: hlmDialogPortalContainer',
+			],
 		},
 	],
 })

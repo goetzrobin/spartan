@@ -33,7 +33,7 @@ export interface HlmDialogOptions<Context = unknown> extends BrnDialogServiceOpt
 			(openChangeComplete)="$event || _data.ref.finish()"
 		>
 			<hlm-dialog-content
-				*hlmDialogPortal
+				*hlmDialogPortal="let ctx; container: _data.container"
 				[class]="_options.contentClass"
 				[showCloseButton]="_options.showCloseButton ?? true"
 				[closeLabel]="_options.closeLabel ?? 'Close'"

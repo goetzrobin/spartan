@@ -1,7 +1,19 @@
+export interface BrnInertLayer {
+	readonly depth: number;
+	readonly outside: readonly Element[];
+}
+
+interface BrnInertBlock {
+	readonly owner: object;
+	readonly outside: readonly Element[];
+	readonly depth: () => number;
+}
+
 interface BrnPageState {
 	scrollLocks: number;
 	overflow: string;
-	inert: Map<Element, number>;
+	readonly blocks: BrnInertBlock[];
+	marked: ReadonlySet<Element>;
 }
 
 const pages = new WeakMap<Document, BrnPageState>();
@@ -9,7 +21,7 @@ const pages = new WeakMap<Document, BrnPageState>();
 function pageState(document: Document): BrnPageState {
 	let state = pages.get(document);
 	if (state === undefined) {
-		state = { scrollLocks: 0, overflow: '', inert: new Map() };
+		state = { scrollLocks: 0, overflow: '', blocks: [], marked: new Set() };
 		pages.set(document, state);
 	}
 	return state;
@@ -31,17 +43,42 @@ export function brnUnlockPageScroll(document: Document): void {
 	if (state.scrollLocks === 0) document.documentElement.style.overflow = state.overflow;
 }
 
-function outside(body: HTMLElement, keep: readonly Element[]): Element[] {
-	const kept = new Set<Element>(keep);
-	const open = new Set<Element>();
+function parentOf(element: Element): Element | null {
+	if (element.parentElement !== null) return element.parentElement;
+	const root = element.getRootNode();
+	return root instanceof ShadowRoot ? root.host : null;
+}
+
+function shadowBetween(child: Element, parent: Element): ShadowRoot | null {
+	const root = child.getRootNode();
+	return root instanceof ShadowRoot && root.host === parent ? root : null;
+}
+
+function ancestorsOf(keep: readonly Element[], body: HTMLElement): Map<Element, ShadowRoot | null> {
+	const open = new Map<Element, ShadowRoot | null>();
 	for (const element of keep) {
-		for (let parent = element.parentElement; parent !== null && parent !== body; parent = parent.parentElement) {
-			open.add(parent);
+		let child = element;
+		let parent = parentOf(element);
+		while (parent !== null && parent !== body) {
+			open.set(parent, open.get(parent) ?? shadowBetween(child, parent));
+			child = parent;
+			parent = parentOf(parent);
 		}
 	}
+	return open;
+}
+
+function outside(
+	body: HTMLElement,
+	keep: readonly Element[],
+	open: ReadonlyMap<Element, ShadowRoot | null>,
+): Element[] {
+	const kept = new Set<Element>(keep);
 	const found: Element[] = [];
 	const walk = (parent: Element) => {
-		for (const child of Array.from(parent.children)) {
+		const shadow = open.get(parent) ?? null;
+		const children = shadow === null ? Array.from(parent.children) : Array.from(shadow.children);
+		for (const child of children) {
 			if (kept.has(child)) continue;
 			if (open.has(child)) walk(child);
 			else found.push(child);
@@ -51,28 +88,43 @@ function outside(body: HTMLElement, keep: readonly Element[]): Element[] {
 	return found;
 }
 
-export function brnMakeInert(document: Document, keep: readonly Element[]): Element[] {
-	const state = pageState(document);
-	const live = Array.from(document.body.querySelectorAll('[aria-live]'));
-	const made = outside(document.body, [...keep, ...live]).filter(
-		(element) => state.inert.has(element) || !element.hasAttribute('inert'),
+export function brnInertWanted(layers: readonly BrnInertLayer[]): ReadonlySet<Element> {
+	const top = layers.reduce<BrnInertLayer | null>(
+		(best, layer) => (best === null || layer.depth >= best.depth ? layer : best),
+		null,
 	);
-	for (const element of made) {
-		state.inert.set(element, (state.inert.get(element) ?? 0) + 1);
-		element.setAttribute('inert', '');
-	}
-	return made;
+	return new Set(top === null ? [] : top.outside);
 }
 
-export function brnRestoreInert(document: Document, made: readonly Element[]): void {
-	const state = pageState(document);
-	for (const element of made) {
-		const count = (state.inert.get(element) ?? 1) - 1;
-		if (count > 0) {
-			state.inert.set(element, count);
-			continue;
-		}
-		state.inert.delete(element);
-		element.removeAttribute('inert');
+function syncInert(state: BrnPageState): void {
+	const wanted = brnInertWanted(state.blocks.map((block) => ({ depth: block.depth(), outside: block.outside })));
+	for (const element of state.marked) {
+		if (!wanted.has(element)) element.removeAttribute('inert');
 	}
+	for (const element of wanted) element.setAttribute('inert', '');
+	state.marked = wanted;
+}
+
+export function brnBlockOutside(
+	document: Document,
+	owner: object,
+	keep: readonly Element[],
+	depth: () => number,
+): void {
+	const state = pageState(document);
+	if (state.blocks.some((block) => block.owner === owner)) return;
+	const kept = [...keep, ...Array.from(document.body.querySelectorAll('[aria-live]'))];
+	const outsideNow = outside(document.body, kept, ancestorsOf(kept, document.body)).filter(
+		(element) => state.marked.has(element) || !element.hasAttribute('inert'),
+	);
+	state.blocks.push({ owner, outside: outsideNow, depth });
+	syncInert(state);
+}
+
+export function brnUnblockOutside(document: Document, owner: object): void {
+	const state = pageState(document);
+	const index = state.blocks.findIndex((block) => block.owner === owner);
+	if (index === -1) return;
+	state.blocks.splice(index, 1);
+	syncInert(state);
 }

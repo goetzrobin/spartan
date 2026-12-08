@@ -1,5 +1,6 @@
 import { Directive, type Provider, booleanAttribute, computed, inject, input } from '@angular/core';
 import {
+	BRN_POPOVER_CONTAINER,
 	BRN_POPOVER_MODAL,
 	BRN_POPOVER_SURFACE,
 	type BrnInitialFocus,
@@ -30,11 +31,22 @@ const family = provideBrnPopoverFamily('brnDialog');
 		provideBrnPopoverInstantRule('press-popup'),
 		provideBrnDialogBackdrop(''),
 		{ provide: BRN_POPOVER_MODAL, useFactory: () => injectBrnDialogConfig().modal },
+		{ provide: BRN_POPOVER_CONTAINER, useFactory: () => injectBrnDialogConfig().container },
 	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
-			inputs: ['open', 'defaultOpen', 'triggerId', 'defaultTriggerId', 'modal', 'keepMounted', 'finalFocus', 'handle'],
+			inputs: [
+				'open',
+				'defaultOpen',
+				'triggerId',
+				'defaultTriggerId',
+				'modal',
+				'keepMounted',
+				'finalFocus',
+				'handle',
+				'triggerRemoved',
+			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 		BrnDialogNesting,
@@ -59,6 +71,7 @@ export class BrnDialog {
 			closeOnOutsidePress: () => !this.disablePointerDismissal(),
 			initialFocus: () => this.initialFocus(),
 			role: () => this.dialogRole(),
+			ownerRemoved: () => this._config.triggerRemoved,
 		});
 	}
 }
@@ -77,7 +90,11 @@ export class BrnDialogTrigger {}
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
-			inputs: ['brnPopoverPortalContext: brnDialogPortalContext', 'brnPopoverPortalHandle: brnDialogPortalHandle'],
+			inputs: [
+				'brnPopoverPortalContext: brnDialogPortalContext',
+				'brnPopoverPortalHandle: brnDialogPortalHandle',
+				'brnPopoverPortalContainer: brnDialogPortalContainer',
+			],
 		},
 	],
 })
@@ -87,7 +104,7 @@ export class BrnDialogPortal {}
 	selector: '[brnDialogContent]',
 	exportAs: 'brnDialogContent',
 	providers: [family],
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id'] }, BrnDialogNestingHooks],
+	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'aria-describedby'] }, BrnDialogNestingHooks],
 })
 export class BrnDialogContent {}
 

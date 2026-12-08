@@ -8,11 +8,12 @@ import type { BrnPopoverViewportRef } from './brn-popover-registry';
 import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import { type BrnPopoverDecision, brnDecisionCloses } from './model/brn-popover-decision';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
-import type {
-	BrnOverlayMembership,
-	BrnOverlayOrigin,
-	BrnOverlayRegistration,
-	BrnOverlayTree,
+import {
+	type BrnOverlayMembership,
+	type BrnOverlayOrigin,
+	type BrnOverlayRegistration,
+	type BrnOverlayTree,
+	brnShadowRoots,
 } from './overlay-tree/brn-overlay-tree';
 
 type BrnHoverTimeout = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
@@ -66,6 +67,7 @@ export class BrnPopoverRunner {
 			return trigger === null ? this._focus.beforeOpen() : this._host.triggerElement(trigger);
 		},
 		origin: () => this._origin(),
+		roots: () => brnShadowRoots(this._host.content()),
 		onOutsidePress: (press) => {
 			this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
 		},
@@ -181,7 +183,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'make-outside-inert': {
-				this._page.makeOutsideInert();
+				this._page.makeOutsideInert(() => this._depth());
 				return;
 			}
 			case 'restore-outside': {
@@ -235,6 +237,10 @@ export class BrnPopoverRunner {
 
 	private _origin(): BrnOverlayOrigin | null {
 		return this._tree.kind === 'inside' ? this._tree.membership.origin : this._tree.origin;
+	}
+
+	private _depth(): number {
+		return this._tree.kind === 'inside' ? this._tree.membership.depth() : Number.NEGATIVE_INFINITY;
 	}
 
 	private _leave(): void {

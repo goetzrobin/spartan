@@ -68,8 +68,8 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 
 14. `dlg-14` **uses intentional outside press with user backdrop (mouse): closes on click, not on mousedown** (tree; shared root-37)
 15. `dlg-15` **uses intentional outside press with internal backdrop (modal=true): closes on click, not on mousedown** (tree; shared root-38)
-16. `dlg-16` **closing via intentional outside press with user backdrop (modal=true): works when portaled into a shadow DOM** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
+16. `dlg-16` **closing via intentional outside press with user backdrop (modal=true): works when portaled into a shadow DOM** (browser; covered)
+    brn-dialog-shadow.spec.ts: "closes on a press on its backdrop when it is portaled into an open shadow root". The container may be a `ShadowRoot`; the backdrop goes next to the content inside it, and the host stays usable.
 17. `dlg-17` **closing via outside press: works when clicking another element inside the same shadow root** (tree; shared root-39)
     The tree half. Rendering the dialog inside a shadow root needs a portal container, which we do not have.
 18. `dlg-18` **closes when the outside press targets the document** (browser; covered)
@@ -137,10 +137,10 @@ The file also calls `popupConformanceTests` and `dialogRootSharedTests`, listed 
 
 ### closed shadow root
 
-40. `dlg-40` **keeps the parent open on close (outer: $outer, nested: $nested)** (browser; missing feature)
-    A `describe.for` over three nested kinds (modal dialog, non-modal dialog, alert dialog) times five portal setups. No `container` option: the content always moves to the end of `<body>`.
-41. `dlg-41` **still dismisses on a press outside the popup** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
+40. `dlg-40` **keeps the parent open on close (outer: $outer, nested: $nested)** (browser; covered)
+    brn-dialog-shadow.spec.ts: "keeps the parent open when the nested $nested closes in a closed shadow root (outer: $outer, nested: $inner)", all fifteen cases. The overlay tree listens on every shadow root that holds open popup content, so presses and focus inside a closed root are seen with their real target. A nested portal without a container goes into the container of the portal it sits in, as Base UI's nested `FloatingPortal` uses its parent's portal node; the test checks it by a style that only the shadow root's stylesheet gives.
+41. `dlg-41` **still dismisses on a press outside the popup** (browser; covered)
+    brn-dialog-shadow.spec.ts: "still dismisses on a press outside the popup in a closed shadow root".
 
 ### touch outside press
 
@@ -618,10 +618,10 @@ ng-primitives opens every dialog through `NgpDialogManager`; its trigger opens a
 
 28. `ngdlg-28` **should not close when a sync closeOnOutsideClick guard returns false** (browser; covered)
     brn-dialog-requests.spec.ts: "stays open when a close request from a press outside is cancelled".
-29. `ngdlg-29` **should not close when an async closeOnOutsideClick guard resolves false** (browser; missing feature)
-    No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
-30. `ngdlg-30` **should close when an async closeOnOutsideClick guard resolves true** (browser; missing feature)
-    No close guards. `cancel()` on `openChangeDetails` is synchronous, and `BrnDialogService` has no way to refuse a close.
+29. `ngdlg-29` **should not close when an async closeOnOutsideClick guard resolves false** (browser; covered)
+    brn-dialog-async-guard.spec.ts: "stays open when the guard of a press outside answers no". As in Base UI there is no guard input: the consumer cancels the change in `openChangeDetails` and closes later through `[open]`.
+30. `ngdlg-30` **should close when an async closeOnOutsideClick guard resolves true** (browser; covered)
+    brn-dialog-async-guard.spec.ts: "closes when the guard of a press outside answers yes". The same pattern.
 31. `ngdlg-31` **should not close when a closeOnEscape guard returns false** (browser; covered)
     brain: "stays open when the close request is cancelled". Ours is `cancel()` on the change details.
 
@@ -696,28 +696,28 @@ ng-primitives hides the rest of the page with `aria-hidden`; ours sets `inert` o
 
 11. `ngdlg-56` **should render the dialog in the body by default** (browser; covered)
     brn-dialog-stack.spec.ts: "opens in the body, and of two stacked dialogs only the top one is usable".
-12. `ngdlg-57` **should render the dialog in a container element** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
-13. `ngdlg-58` **should render the dialog in a container resolved from a selector** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
-14. `ngdlg-59` **should fall back to the body when the container selector does not match** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
-15. `ngdlg-60` **should render the dialog in the body when the container is null** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
-16. `ngdlg-61` **should render the dialog in the container from the global configuration** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
-17. `ngdlg-62` **should use the global container when the container option is undefined** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
-18. `ngdlg-63` **should render into the body when the container option is null, despite a global container** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
-19. `ngdlg-64` **should not hide the container from assistive technology** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
+12. `ngdlg-57` **should render the dialog in a container element** (browser; covered)
+    brn-dialog-container.spec.ts: "renders the dialog in a container element". `BrnDialogServiceOptions.container`, `brnDialogPortalContainer` and `BrnDialogConfig.container` set where the content goes.
+13. `ngdlg-58` **should render the dialog in a container resolved from a selector** (browser; covered)
+    brn-dialog-container.spec.ts: "renders the dialog in a container resolved from a selector".
+14. `ngdlg-59` **should fall back to the body when the container selector does not match** (browser; covered)
+    brn-dialog-container.spec.ts: "falls back to the body when the container selector does not match".
+15. `ngdlg-60` **should render the dialog in the body when the container is null** (browser; covered)
+    brn-dialog-container.spec.ts: "renders the dialog in the body when the container is null".
+16. `ngdlg-61` **should render the dialog in the container from the global configuration** (browser; covered)
+    brn-dialog-container.spec.ts: "renders a dialog opened through the service in the configured container".
+17. `ngdlg-62` **should use the global container when the container option is undefined** (browser; covered)
+    brn-dialog-container.spec.ts: "uses the configured container when the container option is undefined".
+18. `ngdlg-63` **should render into the body when the container option is null, despite a global container** (browser; covered)
+    brn-dialog-container.spec.ts: "renders into the body when the container option is null, despite the configured one".
+19. `ngdlg-64` **should not hide the container from assistive technology** (browser; covered)
+    brn-dialog-container.spec.ts: "does not make the container inert, and makes the page beside it inert until it closes". Ours uses `inert`, not `aria-hidden`.
 20. `ngdlg-65` **should not hide live regions from assistive technology** (browser; covered)
     brn-dialog-page.spec.ts: "leaves a live region usable while a modal dialog is open". Ours uses `inert`, not `aria-hidden`. Elements with `aria-live` and their ancestors are left out; their siblings become inert.
 21. `ngdlg-66` **should not hide a toast shown while a dialog is open** (browser; covered)
     brn-dialog-page.spec.ts: "stays open when focus moves to an element added to the body after it opened". A modal dialog no longer closes with reason `focus-out`; everything that was on the page when it opened is inert, so focus can only move to something added later.
-22. `ngdlg-67` **should keep both dialogs accessible when they open into sibling containers** (browser; missing feature)
-    No `container` option: the content always moves to the end of `<body>`.
+22. `ngdlg-67` **should keep both dialogs accessible when they open into sibling containers** (browser; covered)
+    brn-dialog-container.spec.ts: "keeps the top dialog usable when it opens into a container the dialog below made inert". The dialog below becomes inert while the top one is open, as for stacked dialogs in the body (ngdlg-68).
 23. `ngdlg-68` **should keep stacked dialogs in the body accessible** (browser; covered)
     brn-dialog-stack.spec.ts: "opens in the body, and of two stacked dialogs only the top one is usable".
 24. `ngdlg-69` **should restore existing aria-hidden values after several dialogs close** (browser; covered)
@@ -805,8 +805,8 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 
 ### NgpDialogOverlay backdrop click with an overlay open in the dialog
 
-5. `ngdlg-106` **should close only the popover, then the dialog on the next click** (tree; gap)
-   Ours differs: a press on the dialog's backdrop is outside both the dialog and a popover opened in it, so the tree closes both in one press; brn-dialog-stack.spec.ts "a press on the backdrop closes the dialog and a popover open inside it together" pins that. Missing: a decision.
+5. `ngdlg-106` **should close only the popover, then the dialog on the next click** (browser; covered)
+   brn-dialog-stack.spec.ts: "a press on the backdrop closes the dialog and a popover open inside it together". Ours differs from ng-primitives, as Base UI does: Base UI's `useDismiss` lets an outside press bubble to the parent popup by default (`bubbles` unset, so `outsidePressBubbles` is true, and neither `PopoverRoot` nor `useDialogRoot` sets it), so one press on the backdrop closes a popover open in the dialog and the dialog. A modal menu still closes alone (ngdlg-107).
 6. `ngdlg-107` **should close only the menu** (browser; covered)
    brn-dialog-menu-inside.spec.ts: "closes only a modal menu on a press outside it, then the dialog on the next press". The menu is modal, the default, so the press closes it alone, unlike the popover of the trace before.
 7. `ngdlg-108` **should return focus from a mouse-opened menu to its trigger, inside the dialog** (browser; covered)
@@ -863,18 +863,18 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 
 ## dialog-trigger-container.test.ts
 
-1. `ngdlg-129` **should render the dialog in the container from the input** (browser; missing feature)
-   No `container` option: the content always moves to the end of `<body>`.
-2. `ngdlg-130` **should render the dialog in the container from the global configuration** (browser; missing feature)
-   No `container` option: the content always moves to the end of `<body>`.
-3. `ngdlg-131` **should prefer the input over the global configuration** (browser; missing feature)
-   No `container` option: the content always moves to the end of `<body>`.
-4. `ngdlg-132` **should fall back to the global configuration when the input is undefined** (browser; missing feature)
-   No `container` option: the content always moves to the end of `<body>`.
-5. `ngdlg-133` **should fall back to a component-level configuration when the input is undefined** (browser; missing feature)
-   No `container` option: the content always moves to the end of `<body>`.
-6. `ngdlg-134` **should render into the body when the input is null, despite a global container** (browser; missing feature)
-   No `container` option: the content always moves to the end of `<body>`.
+1. `ngdlg-129` **should render the dialog in the container from the input** (browser; covered)
+   brn-dialog-container.spec.ts: "renders a declared dialog in the container from its input". The input is on the portal: `*brnDialogPortal="let ctx; container: box"`.
+2. `ngdlg-130` **should render the dialog in the container from the global configuration** (browser; covered)
+   brn-dialog-container.spec.ts: "renders a declared dialog without a container input in the configured container".
+3. `ngdlg-131` **should prefer the input over the global configuration** (browser; covered)
+   brn-dialog-container.spec.ts: "prefers the container input over the configured one".
+4. `ngdlg-132` **should fall back to the global configuration when the input is undefined** (browser; covered)
+   brn-dialog-container.spec.ts: "renders a declared dialog without a container input in the configured container". Ours differs from ng-primitives: the container input does not take `undefined`; an input left unbound uses the configured container, and `null` means `<body>`.
+5. `ngdlg-133` **should fall back to a component-level configuration when the input is undefined** (browser; covered)
+   brn-dialog-container.spec.ts: "uses a container configured on a component when the input is not bound". Ours differs from ng-primitives as in ngdlg-132: unbound, not `undefined`.
+6. `ngdlg-134` **should render into the body when the input is null, despite a global container** (browser; covered)
+   brn-dialog-container.spec.ts: "renders into the body when the input is null, despite the configured container".
 
 ## dialog-trigger-injector.test.ts
 
@@ -885,24 +885,24 @@ A non-modal dialog here is the popover's behaviour: it closes when focus leaves 
 
 1. `ngdlg-136` **should keep the dialog open when its trigger is removed by default** (browser; covered)
    brn-dialog-conformance.spec.ts: "stays open when the trigger that opened it is removed, and focus lands on an element still in the page on close".
-2. `ngdlg-137` **should close the dialog when its trigger is removed** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
-3. `ngdlg-138` **should not emit closed on a trigger that is being removed** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
-4. `ngdlg-139` **should stop following the trigger once the dialog has closed** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
+2. `ngdlg-137` **should close the dialog when its trigger is removed** (browser; covered)
+   brn-dialog-trigger-removed.spec.ts: "closes the dialog when its trigger is removed". ng-primitives' `lifetime: 'trigger'` is `triggerRemoved: 'close'`, on `BrnDialog` or in `BrnDialogConfig`. The default is `'keep'`, as in Base UI and ng-primitives.
+3. `ngdlg-138` **should not emit closed on a trigger that is being removed** (browser; covered)
+   brn-dialog-trigger-removed.spec.ts: "reports one close from the dialog, with the id of the removed trigger, and no NG0953 warning". Ours differs from ng-primitives: there is no `closed` output on the trigger to stay silent; the dialog reports one close with reason `none`, and its `trigger` is the id of the removed trigger, which is no longer in the page. No NG0953 warning is logged, as in ng-primitives.
+4. `ngdlg-139` **should stop following the trigger once the dialog has closed** (browser; covered)
+   brn-dialog-trigger-removed.spec.ts: "does nothing when the trigger is removed after the dialog closed".
 5. `ngdlg-140` **should keep a dialog opened from a menu item open after the menu closes** (browser; covered)
    e2e: "a menu item opens the dialog, and the dialog outlives the menu".
 6. `ngdlg-141` **should close a dialog opened from a menu item when the menu trigger is removed** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
+   `triggerRemoved: 'close'` follows only the dialog's own trigger. Following the trigger of the menu or popover the trigger sat in, once that overlay closed, needs the engine to watch the overlay tree's opener chain (`BrnOverlayOrigin`) for removal: a change to `libs/brain/popover-next`.
 7. `ngdlg-142` **should follow the menu trigger when the item is a component host** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
+   `triggerRemoved: 'close'` follows only the dialog's own trigger. Following the trigger of the menu or popover the trigger sat in, once that overlay closed, needs the engine to watch the overlay tree's opener chain (`BrnOverlayOrigin`) for removal: a change to `libs/brain/popover-next`.
 8. `ngdlg-143` **should follow the root menu trigger from a submenu item** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
+   `triggerRemoved: 'close'` follows only the dialog's own trigger. Following the trigger of the menu or popover the trigger sat in, once that overlay closed, needs the engine to watch the overlay tree's opener chain (`BrnOverlayOrigin`) for removal: a change to `libs/brain/popover-next`.
 9. `ngdlg-144` **should follow the popover trigger from inside a popover** (browser; missing feature)
-   No option that closes a dialog when its trigger is removed.
+   `triggerRemoved: 'close'` follows only the dialog's own trigger. Following the trigger of the menu or popover the trigger sat in, once that overlay closed, needs the engine to watch the overlay tree's opener chain (`BrnOverlayOrigin`) for removal: a change to `libs/brain/popover-next`.
 10. `ngdlg-145` **should not follow a trigger past the dialog it sits in** (browser; missing feature)
-    No option that closes a dialog when its trigger is removed.
+    `triggerRemoved: 'close'` follows only the dialog's own trigger. Following the trigger of the menu or popover the trigger sat in, once that overlay closed, needs the engine to watch the overlay tree's opener chain (`BrnOverlayOrigin`) for removal: a change to `libs/brain/popover-next`.
 
 ## dialog-overlay-focus.test.ts
 
@@ -990,24 +990,24 @@ ng-primitives, its own API:
    brn-dialog.spec.ts: "opens as a modal dialog that is labelled and described by its parts".
 2. `old-dlg-2` **clears the dialog aria-describedby when it is destroyed** (browser; covered)
    brn-dialog-labels.spec.ts: "swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it".
-3. `old-dlg-3` **does not override an explicitly provided aria-describedby** (browser; gap)
-   No test. A test would put `aria-describedby` on the content next to a description and check that the given value stays. Reading: the content binds `aria-describedby` from its parts, so a value the user writes may be replaced.
+3. `old-dlg-3` **does not override an explicitly provided aria-describedby** (browser; breaking dialog-1x:describedby-on-content)
+   1.x put `aria-describedby` on the `brnDialog` root, where it now does nothing. On the content it wins over the description's id, as Base UI lets the prop on its Popup win: brn-dialog-labels.spec.ts "keeps the aria-describedby written on the content over its description", and "follows a bound aria-describedby, and falls back to its description when it is null". The same holds through helm: hlm-dialog-described-by.spec.ts "keeps a static aria-describedby over its description", "follows a bound aria-describedby, and falls back to its description when it is null" and "keeps a bound aria-describedby while its description changes" (and the same three in hlm-alert-dialog-described-by.spec.ts). `[attr.aria-describedby]` bypasses the input and loses to the content's own binding when the description changes; the migration row says to use `[aria-describedby]`.
 4. `old-dlg-4` **retains the remaining description id when one of several descriptions is destroyed** (browser; breaking dialog-1x:description-newest)
    The half that keeps the remaining description is in brn-dialog-labels.spec.ts: "goes back to the older title and description when the newer ones are removed". 1.x listed every description id at once.
 
 ### libs/brain/dialog/src/lib/brn-dialog-id.spec.ts
 
-1. `old-dlg-5` **generates distinct ids for dialogs opened via the service and declaratively** (browser; gap)
-   brn-dialog-requests.spec.ts: "gives every dialog, title and description its own id" checks two declared dialogs only. A test would open one dialog with `BrnDialogService` and one declared dialog, check both are open and their ids differ.
+1. `old-dlg-5` **generates distinct ids for dialogs opened via the service and declaratively** (browser; covered)
+   brn-dialog-service-stack.spec.ts: "gives a dialog opened through the service and a declared dialog different ids".
 
 ### libs/brain/dialog/src/lib/brn-dialog.service.spec.ts
 
 1. `old-dlg-6` **closes a dialog when its backdrop is clicked** (browser; covered)
    dialog-next.spec.ts: "opens the component, closes from the close button and the backdrop, and gives focus back".
-2. `old-dlg-7` **closes only the top dialog when the backdrop of a stacked dialog is clicked** (browser; gap)
-   Declared dialogs are covered by dialog-next.spec.ts: "a press on the backdrop closes one dialog at a time". Missing: two dialogs opened with `BrnDialogService`, a press on the top backdrop closes only the top one.
-3. `old-dlg-8` **keeps the lower dialog open after clicking the top backdrop (select open: %s)** (browser; gap)
-   The case without a select is covered by dialog-next.spec.ts: "a press on the backdrop closes one dialog at a time". Missing: a select or popover open in the nested dialog; a press on the top backdrop closes the nested dialog and the select, and the lower dialog stays open.
+2. `old-dlg-7` **closes only the top dialog when the backdrop of a stacked dialog is clicked** (browser; covered)
+   brn-dialog-service-stack.spec.ts: "closes only the top dialog when the backdrop of a stacked dialog is pressed".
+3. `old-dlg-8` **keeps the lower dialog open after clicking the top backdrop (select open: %s)** (browser; covered)
+   brn-dialog-service-stack.spec.ts: "keeps the lower dialog open after a press on the top backdrop, with a popup open in the top one: $open". The popup is a -next popover: a 1.x select inside a -next dialog is a 1.x overlay outside the overlay tree.
 4. `old-dlg-9` **closes a dialog on Escape and marks the event as handled** (browser; covered)
    brn-dialog.service.spec.ts: "closes a dialog on Escape and marks the event as handled". The overlay tree calls `preventDefault` on an Escape that closes the overlay on top, as Base UI's useDismiss does, and not on one that is claimed, ignored or cancelled (brn-overlay-tree.spec.ts, brn-popover.spec.ts).
 5. `old-dlg-10` **stays open on an Escape that was already handled inside it** (browser; breaking dialog-1x:escape-claim)
@@ -1017,49 +1017,49 @@ ng-primitives, its own API:
 
 1. `old-dlg-11` **keeps the panel mounted while the exit animation runs, then disposes it** (browser; covered)
    brn-dialog-requests.spec.ts: "marks the trigger closed as soon as the close starts, while the content is still animating out".
-2. `old-dlg-12` **pins the exit animation to its final frame so it cannot snap back before disposal** (browser; gap)
-   The engine holds the last keyframe (`brn-popover-animations.ts`), tested for a popover only. A dialog test would close a dialog with an exit animation and check its fill mode is `forwards` until it is removed.
+2. `old-dlg-12` **pins the exit animation to its final frame so it cannot snap back before disposal** (browser; covered)
+   brn-dialog-exit.spec.ts: "holds the last exit keyframe until the closed dialog is removed".
 3. `old-dlg-13` **disposes the panel promptly when there is no exit animation** (browser; covered)
    brn-dialog.spec.ts: "closes on Escape and gives focus back to the trigger".
 
 ### libs/helm/dialog/src/lib/hlm-dialog-combobox.spec.ts
 
-1. `old-dlg-14` **clears the combobox on the first Escape and closes the dialog on the second** (browser; gap; a 1.x combobox inside a -next dialog no longer keeps it open on Escape, see dialog-1x:escape-claim; open until the combobox rewrite joins the overlay tree)
-   No test. A test would put a combobox with a value in the dialog, press Escape once and check the value is cleared and the dialog is open, then press it again and check the dialog closed.
+1. `old-dlg-14` **clears the combobox on the first Escape and closes the dialog on the second** (browser; gap; waits for the combobox rewrite)
+   A 1.x combobox inside a -next dialog no longer keeps it open on Escape (dialog-1x:escape-claim). The combobox rewrite joins the overlay tree and claims Escape; then a test puts a combobox with a value in the dialog, presses Escape once and checks the value is cleared and the dialog is open, then presses it again and checks the dialog closed.
 
 ### libs/helm/dialog/src/lib/hlm-dialog-content.spec.ts
 
-1. `old-dlg-15` **links the dialog to its HlmDialogDescription via aria-describedby** (browser; gap)
-   The brain half is covered by brn-dialog.spec.ts: "opens as a modal dialog that is labelled and described by its parts". Missing: a helm test that checks `aria-describedby` names the `hlmDialogDescription`.
+1. `old-dlg-15` **links the dialog to its HlmDialogDescription via aria-describedby** (browser; covered)
+   hlm-dialog.spec.ts: "opens a labelled modal dialog with a styled backdrop and its own close button" checks `aria-describedby` names the `hlmDialogDescription`.
 2. `old-dlg-16` **labels the close button "Close" by default** (browser; covered)
    hlm-dialog.spec.ts: "opens a labelled modal dialog with a styled backdrop and its own close button".
 3. `old-dlg-17` **labels the close button with a custom closeLabel** (browser; covered)
    hlm-dialog.service.spec.ts: "leaves the close button out, or labels it, when asked". The service passes `closeLabel` to `hlm-dialog-content`.
-4. `old-dlg-18` **sizes its width by the viewport (w-[calc(100vw-2rem)]), not w-full, which collapses in the overlay pane** (browser; gap)
-   The content is fixed to the viewport now, not in an overlay pane, and uses `w-full` again. No test checks that the content does not collapse to its min-content width. A test would measure the content against its `max-w-*`.
+4. `old-dlg-18` **sizes its width by the viewport (w-[calc(100vw-2rem)]), not w-full, which collapses in the overlay pane** (browser; covered)
+   dialog-next.spec.ts: "takes the width its max-width allows, not its content width, on a narrow and a wide page". The content is fixed to the viewport, not in an overlay pane, so `w-full` with the theme's `max-w-*` is the width 1.x wanted.
 
 ### libs/helm/dialog/src/lib/hlm-dialog.service.spec.ts
 
 1. `old-dlg-19` **returns a BrnDialogRef whose result type follows open<TResult>()** (browser; covered)
    hlm-dialog.service.spec.ts: "opens the component in styled dialog content with a close button, and returns the result".
-2. `old-dlg-20` **does not throw NG0100 when the opened content registers a description and change detection runs** (browser; gap)
-   No test. A test would open content with an `hlmDialogDescription` through `HlmDialogService` and check `ApplicationRef.tick()` does not throw.
+2. `old-dlg-20` **does not throw NG0100 when the opened content registers a description and change detection runs** (browser; covered)
+   hlm-dialog.service.spec.ts: "runs change detection without NG0100 after the opened content registers its description".
 
 ### apps/ui-e2e/src/dialog/dialog.spec.ts
 
 1. `old-dlg-21` **click on trigger should open, click on close should close, click outside should close** (browser; covered)
    dialog-next.spec.ts: "closes on Escape, on the backdrop, and from its close buttons, and gives focus back" and "opens the component, closes from the close button and the backdrop, and gives focus back". brn-dialog.spec.ts: "opens as a modal dialog that is labelled and described by its parts". brn-dialog-requests.spec.ts: "gives the content tabindex -1".
-2. `old-dlg-22` **tab and enter on trigger should open, enter on close should close, escape should close** (browser; gap)
-   Escape is covered by dialog-next.spec.ts: "closes on Escape, on the backdrop, and from its close buttons, and gives focus back". Missing: open the modal dialog with Tab and Enter on the trigger, close it with Enter on the Close button, focus back on the trigger.
-3. `old-dlg-23` **tab and space on trigger should open, tabs should wrap, space on close should close** (browser; gap)
-   Tab wrapping is covered by dialog-next.spec.ts: "keeps Tab inside and the page behind it out of reach". Missing: open with Space on the trigger, close with Space on the Close button, focus back on the trigger.
-4. `old-dlg-24` **click on trigger should open the first dialog, click on button inside first dialog should open a nested dialog, click on button inside nested dialog closes nested dialog** (browser; gap)
-   dialog-next.spec.ts covers the nested dialog: "opens over the first dialog, takes focus and puts the first dialog out of reach", "its close button leaves the first dialog open and usable" and "a press on the backdrop closes one dialog at a time". Missing: focus goes back to the first trigger after a backdrop press closes the first dialog.
+2. `old-dlg-22` **tab and enter on trigger should open, enter on close should close, escape should close** (browser; covered)
+   dialog-next.spec.ts: "Enter on the trigger opens it, Enter on Close closes it and gives focus back".
+3. `old-dlg-23` **tab and space on trigger should open, tabs should wrap, space on close should close** (browser; covered)
+   dialog-next.spec.ts: "Space on the trigger opens it, Space on Close closes it and gives focus back", which also presses Tab inside the open dialog.
+4. `old-dlg-24` **click on trigger should open the first dialog, click on button inside first dialog should open a nested dialog, click on button inside nested dialog closes nested dialog** (browser; covered)
+   dialog-next.spec.ts: "after the nested dialog closes, a press on the backdrop closes the first one and gives focus to its trigger".
 5. `old-dlg-25` **opens and renders dialog content when launched from a context menu item** (browser; covered)
    dialog-next.spec.ts: "a menu item opens the dialog, and the dialog outlives the menu".
 6. `old-dlg-26` **click on button should open dynamic component, click on close should close, click outside should close** (browser; covered)
    dialog-next.spec.ts: "opens the component, closes from the close button and the backdrop, and gives focus back". brn-dialog-requests.spec.ts: "gives the content tabindex -1".
 7. `old-dlg-27` **click on teams button should open dynamic component without close button** (browser; covered)
    dialog-next.spec.ts: "can leave the close button out".
-8. `old-dlg-28` **click on trigger should open the first dialog, click on button inside first dialog should open a nested dialog, click on button inside nested dialog closes nested dialog** (browser; gap)
-   For dialogs opened from code, dialog-next.spec.ts: "a dialog opened from inside another one closes first" closes both with Escape. Missing: the close button of the nested dialog leaves one backdrop, and a press on it closes the first dialog with focus back on its opener.
+8. `old-dlg-28` **click on trigger should open the first dialog, click on button inside first dialog should open a nested dialog, click on button inside nested dialog closes nested dialog** (browser; covered)
+   dialog-next.spec.ts: "the close button of a dialog opened from inside another one leaves one backdrop, and a press on it closes the first".

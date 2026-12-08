@@ -18,7 +18,7 @@ export type {
 export { BrnPopoverArrow } from './lib/brn-popover-arrow';
 export { BrnPopoverHandle, createBrnPopoverHandle, type BrnHandleRegistration } from './lib/brn-popover-handle';
 export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTitle } from './lib/brn-popover-parts';
-export { BrnPopoverPortal } from './lib/brn-popover-portal';
+export { BRN_POPOVER_CONTAINER, BrnPopoverPortal } from './lib/brn-popover-portal';
 export {
 	BrnPopoverTrigger,
 	brnRegisteredId,
