@@ -185,7 +185,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	}
 
 	public panelView(panel: BrnNavigationMenuItemRef): BrnNavigationMenuPanelView {
-		return brnNavigationMenuPanelView(this._state(), panel);
+		return brnNavigationMenuPanelView(this._state(), panel, this.shown());
 	}
 
 	public listStops(): BrnNavigationMenuStop[] {

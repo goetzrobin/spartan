@@ -235,19 +235,19 @@ describe('nextBrnNavigationMenu', () => {
 	});
 
 	it('keeps a leaving panel out of the flow, and inert unless focus is inside it', () => {
-		expect(brnNavigationMenuPanelView({ ...leavingA, focus: { kind: 'outside' } }, 'a')).toEqual({
+		expect(brnNavigationMenuPanelView({ ...leavingA, focus: { kind: 'outside' } }, 'a', 'b')).toEqual({
 			startingStyle: false,
 			endingStyle: true,
 			outOfFlow: true,
 			inert: true,
 		});
-		expect(brnNavigationMenuPanelView(leavingA, 'a')).toEqual({
+		expect(brnNavigationMenuPanelView(leavingA, 'a', 'b')).toEqual({
 			startingStyle: false,
 			endingStyle: true,
 			outOfFlow: true,
 			inert: false,
 		});
-		expect(brnNavigationMenuPanelView(leavingA, 'b')).toEqual({
+		expect(brnNavigationMenuPanelView(leavingA, 'b', 'b')).toEqual({
 			startingStyle: true,
 			endingStyle: false,
 			outOfFlow: false,
@@ -257,7 +257,16 @@ describe('nextBrnNavigationMenu', () => {
 			brnNavigationMenuPanelView(
 				{ ...openA, panels: { changes: 3, entering: { kind: 'returning', panel: 'a', change: 3 }, leaving: [] } },
 				'a',
+				'a',
 			),
 		).toEqual({ startingStyle: false, endingStyle: true, outOfFlow: false, inert: false });
+	});
+
+	it('starts a panel the popover already renders before the menu hears that it is shown [navsrc-1]', () => {
+		const view = { startingStyle: true, endingStyle: false, outOfFlow: false, inert: false };
+		expect(brnNavigationMenuPanelView(rendered, 'a', 'a')).toEqual(view);
+		expect(brnNavigationMenuPanelView({ ...openA, shown: 'b' }, 'a', 'a')).toEqual(view);
+		expect(brnNavigationMenuPanelView(openA, 'a', 'a')).toEqual({ ...view, startingStyle: false });
+		expect(brnNavigationMenuPanelView(rendered, 'a', null)).toEqual({ ...view, startingStyle: false });
 	});
 });
