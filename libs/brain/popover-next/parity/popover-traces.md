@@ -51,7 +51,7 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 9. `root-9` **controlled: should call onChange when the open state changes** (model)
    Two requests, each reporting the current value first: request-change(open) while closed, request-change(close) while open.
 10. `root-10` **unmounts on a normal close after preventUnmountOnClose and external reopen** (model)
-    `open{T press}` —trigger-press(T)→ request-change(close), consumer holds removal → `closing{trigger-press, held}`; trigger loses `data-popup-open`, content stays —program-open→ `open{program}` —trigger-press(T)→ `closing` —exit-finished→ `closed` [unmount-view]. Holding applies to one close only.
+    `open{T press}` —trigger-press(T)→ request-change(close), consumer holds removal → `closing{trigger-press, exit: hold}`; trigger loses `data-popup-open`, content stays —program-open→ `open{program}` —trigger-press(T)→ `closing` —exit-finished→ `closed` [unmount-view]. Holding applies to one close only.
 11. `root-11` **does not close after hovering out of a popup opened externally** (model)
     `open{program}` —popup-pointer-enter, popup-pointer-leave→ still open. Only a hover-open closes on leave.
 12. `root-12` **closes after hovering out of a popup opened by its trigger** (model)
@@ -157,21 +157,21 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 ### actions: close() and unmount()
 
 47. `root-47` **unmounts when `unmount` is called after a held close** (model)
-    `closing{held}` —unmount→ `closed` [unmount-view, emit-change-complete(false)].
+    `closing{exit: hold}` —program-unmount→ `closed` [unmount-view, emit-change-complete(false)].
 48. `root-48` **does not repeat completion when `unmount` is called after the automatic unmount** (model)
-    `closed` —unmount→ no state change, no commands.
+    `closed` —program-unmount→ no state change, no commands.
 49. `root-49` **keeps the hold when a controlled close is applied in a React transition** (react-only: `startTransition`; the model side is 47)
 50. `root-50` **ignores `unmount` while open** (model)
-    `open` —unmount→ unchanged; no `entering` again, no completion.
-51. `root-51` **`close` then `unmount` together** (model): `open` —program-close→ `closing{program, held}` —unmount→ `closed` [unmount-view, emit-change-complete(false)] once.
-52. `root-52` **the same while controlled** (model): program-close → request-change(close) → open-input(false) with hold → `closing{held}` —unmount→ `closed`.
+    `open` —program-unmount→ unchanged; no `entering` again, no completion.
+51. `root-51` **`close` then `unmount` together** (model): `open` —program-close→ `closing{program, exit: hold}` —program-unmount→ `closed` [unmount-view, emit-change-complete(false)] once.
+52. `root-52` **the same while controlled** (model): program-close → request-change(close) → open-input(false) with hold → `closing{exit: hold}` —program-unmount→ `closed`.
 53. `root-53` **after `unmount` while open, a later close still unmounts** (model): 50 then a normal close; no leftover flag.
 54. `root-54` **after `unmount` and a reopen in one batch, a later close still unmounts** (model)
-    `closing{held}` —unmount→ `closed` [complete(false)]; consumer reopens → `open{program}` —trigger-press→ `closing` —exit-finished→ `closed` [complete(false)], two completions in total.
+    `closing{exit: hold}` —program-unmount→ `closed` [complete(false)]; consumer reopens → `open{program}` —trigger-press→ `closing` —exit-finished→ `closed` [complete(false)], two completions in total.
 55. `root-55` **`unmount` twice completes once** (model): as 47 then 48.
 56. `root-56` **`close` closes the popover** (model): `open` —program-close→ `closing{program}`.
 57. `root-57` **clears the active trigger when `unmount` follows a controlled close** (model)
-    `open{T1 press}` —open-input(false)→ `closing` —unmount→ `closed` —open-input(true), no request→ `open{program}`; T1 has `aria-expanded="false"`.
+    `open{T1 press}` —open-input(false)→ `closing` —program-unmount→ `closed` —open-input(true), no request→ `open{program}`; T1 has `aria-expanded="false"`.
 58. `root-58` **clears the active trigger when a part calls `unmount` while a controlled close renders, with a stuck animation** (react-only render timing; the model side is 57 during `closing`)
 
 ### prop: modal
@@ -212,7 +212,7 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 77. `root-77` **does not leak from a cancelled close into a second close** (model)
     `open` —program-close→ request-change(close) held and cancelled → still `open`; second program-close without hold → `closing` —exit-finished→ `closed` [unmount-view]. A hold belongs to the change it was given for.
 78. `root-78` **after a held close, destroying and recreating the root opened** (model)
-    `closing{held}` —destroyed→ `destroyed` [unmount-view]; a new instance with defaultOpen starts `open{program}` and closes normally.
+    `closing{exit: hold}` —destroyed→ `destroyed` [unmount-view]; a new instance with defaultOpen starts `open{program}` and closes normally.
 
 ### close requests
 
@@ -417,9 +417,10 @@ The suite's five hover-only tests are skipped for the popover by the suite itsel
 10. `conformance-11` **`close()` while closed reports nothing** (model)
 11. `conformance-12` **`close()` after the `open` input opened and closed it reports nothing** (model)
 12. `conformance-13` **`close()` while open reports reason `imperative-action`** (model)
+    The request names the trigger the popover is open from. Base UI's `close()` creates the details without a trigger, and `setOpen` then fills in the active trigger while it is still in the document (`utils/popups/store.ts:461-466`, pinned by `store.test.ts:426` "reports the active trigger for a close request that carries none by default" and `:444` for a trigger that has left). `brn-popover-reasons.spec.ts` "program-close" pins both.
 13. `conformance-14` **a cancelled close that asked to stay mounted, then a second close, closes normally** (model): as 77 in the root file.
 14. `conformance-15-17` **a controlled close can hold removal after an `await`** (model + browser; three variants: one close, a second close during the wait, a synchronous hold plus a second close)
-    The hold can arrive after the close has started: `closing` —hold→ `closing{held}`; exit-finished then leaves it mounted, with no completion.
+    The hold can arrive after the close has started: `closing` —hold→ `closing{exit: hold}`; exit-finished then leaves it mounted, with no completion.
     **Model gap: a `hold` event during `closing`**, not only at the moment of the request.
 15. `conformance-18` **the popup has role `dialog`** (browser)
 16. `conformance-19` **the trigger has `aria-controls` pointing at the popup** (browser)
@@ -533,6 +534,7 @@ Source: ng-primitives `packages/ng-primitives/popover`, clone of 2026-11-11, 3,5
 
 36. `ngp-36` **the positioning CSS variables update when it repositions** (browser)
 37. `ngp-37` **positions against a given anchor element** (browser)
+    An anchor source on the popover's own element (`BRN_POPOVER_ANCHOR_SOURCE`, `brn-popover-anchor-source.ts`) comes before the `anchor` input: one source per popover, looked up with `self: true`; the tooltip is one, and while it tracks the cursor its cursor anchor overrides the `anchor` input. brain (`brn-popover-anchor-source.spec.ts`): "positions against the anchor source before the anchor input", "falls back to the anchor input, then the trigger, while the source gives no anchor".
 38. `ngp-38` **falls back to the trigger when the anchor is null** (browser)
 39. `ngp-39` **an open popover moves to a newly bound anchor, and presses on it count as inside** (tree + browser)
 40. `ngp-40` **the container can change between opens** (browser)

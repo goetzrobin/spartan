@@ -24,6 +24,9 @@ export function brnSettingSignals(
 		collisionPadding: setting('collisionPadding'),
 		sideCollision: setting('sideCollision'),
 		alignCollision: setting('alignCollision'),
+		fallbackAxisSide: setting('fallbackAxisSide'),
+		arrowPadding: setting('arrowPadding'),
+		trackPosition: setting('trackPosition'),
 		scrollBehavior: setting('scrollBehavior'),
 	};
 }

@@ -1,17 +1,26 @@
-import type { BrnPopoverReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
+import type { BrnPopoverChangeDetails, BrnPopoverReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
+import type { BrnTooltipOpenedVia } from './model/brn-tooltip-cursor-model';
 
 export type BrnTooltipReason = BrnPopoverReason;
 export type BrnTooltipInstant = 'delay' | 'focus' | 'dismiss';
-
-export interface BrnTooltipChangeDetails {
-	readonly open: boolean;
-	readonly reason: BrnTooltipReason;
-	readonly trigger: string | null;
-	cancel(): void;
-}
+export type BrnTooltipChangeDetails = BrnPopoverChangeDetails;
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
+
+export function brnTooltipOpenedVia(state: BrnPopoverState): BrnTooltipOpenedVia | null {
+	if (state.kind !== 'open') return null;
+	const owner = state.owner;
+	switch (owner.kind) {
+		case 'trigger': {
+			return owner.gesture.kind === 'hover' && owner.gesture.via === 'focus' ? 'focus' : 'pointer';
+		}
+		case 'program':
+		case 'area': {
+			return 'program';
+		}
+	}
+}
 
 export function brnTooltipFollowsHover(state: OpenState): boolean {
 	return state.mode.kind === 'hovering';

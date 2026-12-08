@@ -120,13 +120,13 @@ describe('BrnPopover model', () => {
 			const { state, steps } = run([
 				press(),
 				press(),
-				{ type: 'hold' },
+				{ type: 'hold', close: 1 },
 				{ type: 'exit-finished' },
 				{ type: 'program-open', trigger: null },
 				press(),
 				{ type: 'exit-finished' },
 			]);
-			expect(steps[3].state).toMatchObject({ kind: 'closing', held: true });
+			expect(steps[3].state).toMatchObject({ kind: 'closing', exit: 'hold' });
 			expect(brnPopoverActiveTrigger(steps[3].state)).toBeNull();
 			expect(state.kind).toBe('closed');
 			expect(lastStep(steps).commands).toContainEqual({ type: 'unmount-view' });
@@ -209,9 +209,9 @@ describe('BrnPopover model', () => {
 			const { steps } = run([
 				press(),
 				{ type: 'program-close' },
-				{ type: 'hold' },
-				{ type: 'unmount' },
-				{ type: 'unmount' },
+				{ type: 'hold', close: 1 },
+				{ type: 'program-unmount' },
+				{ type: 'program-unmount' },
 			]);
 			expect(steps[3].commands).toEqual([
 				{ type: 'stop-positioning' },
@@ -223,7 +223,7 @@ describe('BrnPopover model', () => {
 		});
 
 		it('unmount after the automatic unmount does nothing [root-48]', () => {
-			const { steps } = run([press(), press(), { type: 'exit-finished' }, { type: 'unmount' }]);
+			const { steps } = run([press(), press(), { type: 'exit-finished' }, { type: 'program-unmount' }]);
 			expect(lastStep(steps).commands).toEqual([]);
 		});
 
@@ -231,7 +231,7 @@ describe('BrnPopover model', () => {
 			const { steps, state } = run([
 				press(),
 				{ type: 'enter-started' },
-				{ type: 'unmount' },
+				{ type: 'program-unmount' },
 				press(),
 				{ type: 'exit-finished' },
 			]);
@@ -242,7 +242,12 @@ describe('BrnPopover model', () => {
 		it('a controlled close with a hold, then unmount [root-52]', () => {
 			const ctx = context({ controlled: true });
 			const { steps, state } = run(
-				[{ type: 'program-close' }, { type: 'open-input', open: false }, { type: 'hold' }, { type: 'unmount' }],
+				[
+					{ type: 'program-close' },
+					{ type: 'open-input', open: false },
+					{ type: 'hold', close: 1 },
+					{ type: 'program-unmount' },
+				],
 				ctx,
 				initialBrnPopoverState(true, ctx),
 			);
@@ -255,8 +260,8 @@ describe('BrnPopover model', () => {
 			const { commands } = run([
 				press(),
 				press(),
-				{ type: 'hold' },
-				{ type: 'unmount' },
+				{ type: 'hold', close: 1 },
+				{ type: 'program-unmount' },
 				{ type: 'program-open', trigger: null },
 				press(),
 				{ type: 'exit-finished' },
@@ -276,7 +281,7 @@ describe('BrnPopover model', () => {
 					press(),
 					{ type: 'open-input', open: true },
 					{ type: 'open-input', open: false },
-					{ type: 'unmount' },
+					{ type: 'program-unmount' },
 					{ type: 'open-input', open: true },
 				],
 				ctx,
@@ -314,7 +319,7 @@ describe('BrnPopover model', () => {
 			const { state, steps } = run([
 				press(),
 				{ type: 'program-close' },
-				{ type: 'hold' },
+				{ type: 'hold', close: 1 },
 				{ type: 'program-open', trigger: null },
 				{ type: 'program-close' },
 				{ type: 'exit-finished' },
@@ -324,7 +329,7 @@ describe('BrnPopover model', () => {
 		});
 
 		it('destroying a held popover removes the view; the next instance starts open with defaultOpen [root-78]', () => {
-			const { state, steps } = run([press(), press(), { type: 'hold' }, { type: 'destroyed' }]);
+			const { state, steps } = run([press(), press(), { type: 'hold', close: 1 }, { type: 'destroyed' }]);
 			expect(state.kind).toBe('destroyed');
 			expect(lastStep(steps).commands).toContainEqual({ type: 'unmount-view' });
 			expect(initialBrnPopoverState(true, context()).kind).toBe('open');
@@ -521,8 +526,13 @@ describe('BrnPopover model', () => {
 		});
 
 		it('a hold that arrives after the close started still keeps the view [conformance-15-17]', () => {
-			const { state, commands } = run([press(), { type: 'escape-key' }, { type: 'hold' }, { type: 'exit-finished' }]);
-			expect(state).toMatchObject({ kind: 'closing', held: true });
+			const { state, commands } = run([
+				press(),
+				{ type: 'escape-key' },
+				{ type: 'hold', close: 1 },
+				{ type: 'exit-finished' },
+			]);
+			expect(state).toMatchObject({ kind: 'closing', exit: 'hold' });
 			expect(commands).not.toContain('emit-change-complete');
 		});
 

@@ -1,6 +1,7 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
-import { type BrnPopoverDecision, brnPopoverDecision } from './model/brn-popover-decision';
+import { brnCloseNumber } from './model/brn-popover-close-exit';
+import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnOwnerRemoved,
@@ -132,20 +133,50 @@ export function brnCheckPopoverInputs(
 	}
 }
 
-function brnRequestAllowed(details: OutputEmitterRef<BrnPopoverChangeDetails>, request: BrnPopoverChange): boolean {
-	let cancelled = false;
+interface BrnRequestAsking {
+	readonly phase: 'asking' | 'answered';
+	readonly answer: BrnRequestAnswer;
+}
+
+const BRN_ALLOWED: BrnRequestAnswer = { kind: 'allowed', exit: 'unmount' };
+
+function brnHoldAnswer(answer: BrnRequestAnswer): BrnRequestAnswer {
+	switch (answer.kind) {
+		case 'allowed': {
+			return { kind: 'allowed', exit: 'hold' };
+		}
+		case 'refused': {
+			return answer;
+		}
+	}
+}
+
+function brnRequestAnswered(
+	details: OutputEmitterRef<BrnPopoverChangeDetails>,
+	request: BrnPopoverChange,
+	close: number | null,
+	holdLater: (close: number) => void,
+): BrnRequestAnswer {
+	let asking: BrnRequestAsking = { phase: 'asking', answer: BRN_ALLOWED };
 	details.emit({
 		...request,
 		cancel: () => {
-			cancelled = true;
+			if (asking.phase === 'asking') asking = { phase: 'asking', answer: { kind: 'refused' } };
+		},
+		preventUnmountOnClose: () => {
+			if (asking.phase === 'asking') asking = { phase: 'asking', answer: brnHoldAnswer(asking.answer) };
+			else if (close !== null) holdLater(close);
 		},
 	});
-	return !cancelled;
+	asking = { phase: 'answered', answer: asking.answer };
+	return asking.answer;
 }
 
 export function brnStepDecided(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	step: BrnPopoverStep,
+	holdLater: (close: number) => void,
 ): BrnPopoverDecision {
-	return brnPopoverDecision(step, (request) => brnRequestAllowed(details, request));
+	const close = step.request?.open === false ? brnCloseNumber(step.state) : null;
+	return brnPopoverDecision(step, (request) => brnRequestAnswered(details, request, close, holdLater));
 }

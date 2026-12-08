@@ -54,6 +54,15 @@
 			"to": "Escape does nothing while the tooltip is closed; the open still happens after the delay",
 			"by": "notice",
 			"note": "As in Base UI, where Escape only dismisses an open popup. Leaving the trigger or pressing it still cancels a pending open."
+		},
+		{
+			"id": "rtl-sides",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "In a right-to-left page, left and right are mirrored: right places the tooltip on the physical left",
+			"to": "left and right are physical sides in every direction",
+			"by": "notice",
+			"note": "As in Base UI, where left and right are physical and inline-start and inline-end follow the text direction. Swap left and right on tooltips in right-to-left pages to keep the 1.x placement."
 		}
 	]
 }

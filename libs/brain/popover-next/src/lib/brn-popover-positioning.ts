@@ -75,9 +75,10 @@ export class BrnPopoverPositioning {
 					if (surface) return;
 					if (started && anchor === null) content?.toggleAttribute('data-anchor-hidden', true);
 					const options = this._options();
+					const track = this._settings.trackPosition();
 					const arrowElement = this._parts.arrow();
 					if (!this._browser || anchor === null || content === null) return;
-					onCleanup(this._follow(anchor, content, options, arrowElement, trigger));
+					onCleanup(this._follow(anchor, content, options, arrowElement, trigger, track));
 				},
 			},
 			{ injector },
@@ -104,6 +105,8 @@ export class BrnPopoverPositioning {
 			collisionPadding: settings.collisionPadding(),
 			sideCollision: settings.sideCollision(),
 			alignCollision: settings.alignCollision(),
+			fallbackAxisSide: settings.fallbackAxisSide(),
+			arrowPadding: settings.arrowPadding(),
 		};
 	}
 
@@ -113,6 +116,7 @@ export class BrnPopoverPositioning {
 		options: BrnFloatOptions,
 		arrowElement: HTMLElement | null,
 		trigger: BrnTriggerId | null,
+		track: boolean,
 	): () => void {
 		let active = true;
 		const update = () => {
@@ -134,7 +138,7 @@ export class BrnPopoverPositioning {
 				this._shownFor = trigger;
 			});
 		};
-		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update));
+		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update, { animationFrame: track }));
 		const stopDirection = this._zone.runOutsideAngular(() => brnOnDirectionChange(content.ownerDocument, update));
 		return () => {
 			active = false;

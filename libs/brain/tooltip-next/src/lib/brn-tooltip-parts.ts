@@ -19,7 +19,7 @@ function injectTooltip(part: string): BrnPopover {
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
 		'[style.position]': '"fixed"',
-		'[attr.data-instant]': '_tooltip?.instant() ?? null',
+		'[attr.data-instant]': '_tooltip?.dataInstant() ?? null',
 		'[style.pointer-events]': '_tooltip?.inert() ? "none" : null',
 		'(pointerenter)': 'onPointerEnter()',
 		'(pointerleave)': 'onPointerLeave($event)',
@@ -52,7 +52,11 @@ export class BrnTooltipContent implements OnDestroy {
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
-			inputs: ['brnPopoverPortalContext: brnTooltipPortalContext', 'brnPopoverPortalHandle: brnTooltipPortalHandle'],
+			inputs: [
+				'brnPopoverPortalContext: brnTooltipPortalContext',
+				'brnPopoverPortalHandle: brnTooltipPortalHandle',
+				'brnPopoverPortalContainer: brnTooltipPortalContainer',
+			],
 		},
 	],
 })

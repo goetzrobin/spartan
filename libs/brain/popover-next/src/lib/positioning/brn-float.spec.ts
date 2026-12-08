@@ -1,4 +1,5 @@
 import { computePosition } from '@floating-ui/dom';
+import { brnPx } from '@spartan-ng/brain/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
 	type BrnFloatOptions,
@@ -13,9 +14,11 @@ const defaults: BrnFloatOptions = {
 	align: 'center',
 	sideOffset: 0,
 	alignOffset: 0,
-	collisionPadding: 5,
+	collisionPadding: brnPx(5),
 	sideCollision: 'flip',
 	alignCollision: 'flip',
+	fallbackAxisSide: 'none',
+	arrowPadding: brnPx(5),
 };
 
 interface Box {
@@ -81,9 +84,35 @@ describe('brn float', () => {
 		expect([floating.style.left, floating.style.top, floating.dataset['side']]).toEqual(['200px', '120px', 'bottom']);
 	});
 
+	it('throws when an offset function returns something that is not a number of pixels [ng-19]', async () => {
+		await expect(place(middle, { sideOffset: () => Number.NaN })).rejects.toThrow(
+			'BrnPopover: the sideOffset function must return a number of pixels, got NaN.',
+		);
+		await expect(place(middle, { alignOffset: () => Number.POSITIVE_INFINITY })).rejects.toThrow(
+			'BrnPopover: the alignOffset function must return a number of pixels, got Infinity.',
+		);
+	});
+
 	it('moves away by sideOffset and along by alignOffset', async () => {
 		const floating = await place(middle, { align: 'start', sideOffset: 8, alignOffset: 10 });
 		expect([floating.style.left, floating.style.top]).toEqual(['210px', '128px']);
+	});
+
+	it('moves a centred popup along by alignOffset, as Base UI does', async () => {
+		const floating = await place(middle, { alignOffset: 10 });
+		expect([floating.style.left, floating.dataset['align']]).toEqual(['210px', 'center']);
+	});
+
+	it('keeps alignOffset on a centred popup that flipped to the other side', async () => {
+		const low = { x: 200, y: height() - 30, width: 100, height: 20 };
+		const floating = await place(low, { alignOffset: 10 });
+		expect([floating.style.left, floating.dataset['side']]).toEqual(['210px', 'top']);
+	});
+
+	it('shifts a centred popup back inside the collision padding when alignOffset pushes it out', async () => {
+		const nearEdge = { x: 60, y: 100, width: 20, height: 20 };
+		expect((await place(nearEdge)).style.left).toBe('20px');
+		expect((await place(nearEdge, { alignOffset: -30 })).style.left).toBe('5px');
 	});
 
 	it('lines up the end edges for end, and mirrors start when the trigger is in right-to-left text [old-pop-3, old-pop-4]', async () => {

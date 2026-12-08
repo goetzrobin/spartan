@@ -36,7 +36,7 @@ function openFromClosed(
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
 ): BrnPopoverStep {
-	const opened = openState(owner, true, context);
+	const opened = openState(owner, true, context, state.closes);
 	return {
 		state: opened,
 		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view'),
@@ -130,6 +130,44 @@ function pressWhileClosed(
 	}
 }
 
+function keptClosedGets(state: ClosedState, keep: boolean): BrnPopoverStep {
+	switch (keep) {
+		case true: {
+			return unchanged(state);
+		}
+		case false: {
+			return { state: { ...state, kept: false }, commands: [{ type: 'unmount-view' }], request: null };
+		}
+	}
+}
+
+function unmountedClosedGets(state: ClosedState, keep: boolean): BrnPopoverStep {
+	switch (keep) {
+		case true: {
+			if (state.openRequested !== null) return unchanged(state);
+			return {
+				state: { ...state, kept: true },
+				commands: [{ type: 'mount-view' }, { type: 'hide-view' }],
+				request: null,
+			};
+		}
+		case false: {
+			return unchanged(state);
+		}
+	}
+}
+
+function keepMountedWhileClosed(state: ClosedState, keep: boolean): BrnPopoverStep {
+	switch (state.kept) {
+		case true: {
+			return keptClosedGets(state, keep);
+		}
+		case false: {
+			return unmountedClosedGets(state, keep);
+		}
+	}
+}
+
 export function fromClosed(state: ClosedState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
 	switch (event.type) {
 		case 'trigger-press': {
@@ -165,6 +203,9 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'created-open': {
 			return context.controlled ? unchanged(state) : unchanged({ ...state, openRequested: programOwner(null, null) });
 		}
+		case 'keep-mounted-input': {
+			return keepMountedWhileClosed(state, event.keep);
+		}
 		case 'parts-settled': {
 			if (context.controlled || state.openRequested === null) return unchanged(state);
 			return openFromClosed(state, brnSettledOwner(state.openRequested, event.trigger), context, null);
@@ -199,7 +240,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'popup-press':
 		case 'item-press':
 		case 'press-released-outside':
-		case 'unmount': {
+		case 'program-unmount': {
 			return unchanged(state);
 		}
 	}

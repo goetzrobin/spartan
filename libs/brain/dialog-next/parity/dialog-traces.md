@@ -278,9 +278,9 @@ The file also calls `popupFocusPropsTests` twice, modal and non-modal, listed fu
 ### prop: keepMounted
 
 2. `dlg-88` **should keep the dialog mounted when keepMounted=true** (browser; covered)
-   brn-dialog-requests.spec.ts: "has no content in the page before its first open, with or without keepMounted". Nothing of the dialog is in the document before it first opens.
+   brn-dialog-requests.spec.ts: "mounts a kept dialog hidden before its first open". A dialog created with `keepMounted` is in the document, hidden and marked `data-closed`, before it first opens, as in Base UI.
 3. `dlg-89` **should not keep the dialog mounted when keepMounted=$name** (browser; covered)
-   brn-dialog-requests.spec.ts: "has no content in the page before its first open, with or without keepMounted".
+   brn-dialog-requests.spec.ts: "has no content in the page before its first open without keepMounted". Nothing of the dialog is in the document before it opens, or after it closes.
 
 ### prop: id
 
@@ -425,7 +425,7 @@ Called from DialogRoot.test.tsx with click triggers and the popup role `dialog`,
 10. `dlg-129` **is not called when the `close` action is called while closed** (model; shared conformance-11)
 11. `dlg-130` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (model; shared conformance-12)
 12. `dlg-131` **is called when the `close` action is called while open** (browser; covered)
-    brn-dialog-conformance.spec.ts: "closes with reason imperative-action when api.close() is called while open".
+    brn-dialog-conformance.spec.ts: "closes with reason imperative-action when api.close() is called while open". The change details name the trigger the dialog was opened from, as Base UI's `setOpen` fills in the active trigger for a close that carries none (`utils/popups/store.ts:461-466`, `store.test.ts:426`).
 13. `dlg-132` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
     Needs `preventUnmountOnClose()` and the `unmount` action: the engine has the `hold` and `unmount` events, the dialog exposes neither.
 14. `dlg-133` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; missing feature)

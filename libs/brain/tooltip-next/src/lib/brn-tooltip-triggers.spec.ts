@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
-import { BrnTooltipImports, createBrnTooltipHandle, provideBrnTooltipConfig } from '../index';
+import { BrnTooltip, BrnTooltipImports, createBrnTooltipHandle, provideBrnTooltipConfig } from '../index';
 
 @Component({
 	imports: [BrnTooltipImports],
@@ -24,6 +24,7 @@ import { BrnTooltipImports, createBrnTooltipHandle, provideBrnTooltipConfig } fr
 	`,
 })
 class InsideHost {
+	public readonly tooltip = viewChild.required<BrnTooltip>('tip');
 	public readonly bDisabled = signal(false);
 	public readonly details: string[] = [];
 }
@@ -62,6 +63,33 @@ class OutsideHost {
 	public readonly tooltip = signal(true);
 	public readonly late = signal(false);
 	public readonly wrapped = signal(false);
+}
+
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div style="margin: 150px; display: flex; gap: 32px">
+			<button brnTooltipTrigger type="button" [handle]="handle" delay="0" payload="1" data-testid="a">Trigger 1</button>
+			<button
+				brnTooltipTrigger
+				type="button"
+				[attr.disabled]="''"
+				[handle]="handle"
+				delay="0"
+				payload="2"
+				data-testid="b"
+			>
+				Trigger 2
+			</button>
+		</div>
+		<span brnTooltip [handle]="handle">
+			<span brnTooltipContent *brnTooltipPortal="let tip; handle: handle" data-testid="content">{{ tip.payload }}</span>
+		</span>
+	`,
+})
+class NativeDisabledHost {
+	public readonly handle = createBrnTooltipHandle<string>();
 }
 
 function find(id: string): HTMLElement | null {
@@ -129,6 +157,25 @@ describe('BrnTooltip with several triggers inside it', () => {
 
 	afterEach(() => {
 		fixture.destroy();
+	});
+
+	it('reports no trigger in the change details when code opens and closes it', async () => {
+		const host = fixture.componentInstance;
+		host.tooltip().api.open();
+		await settle(fixture, 20);
+		host.tooltip().api.close();
+		await settle(fixture, 20);
+		expect(host.details).toEqual(['open imperative-action null', 'close imperative-action null']);
+	});
+
+	it('names the trigger that opened it when code closes it', async () => {
+		const host = fixture.componentInstance;
+		get('before').focus();
+		await userEvent.keyboard('{Tab}');
+		await settle(fixture, 20);
+		host.tooltip().api.close();
+		await settle(fixture, 20);
+		expect(host.details).toEqual(['open trigger-focus a', 'close imperative-action a']);
 	});
 
 	it('opens for the hovered trigger, marks only that one and shows its payload [tt-143, ngtt-3]', async () => {
@@ -255,6 +302,22 @@ describe('BrnTooltip with triggers outside it', () => {
 		expect(changes()).toBe(0);
 	});
 
+	it('moves to another trigger when the handle opens it there, leaving a third trigger untouched [tt-81]', async () => {
+		const changes = watch('c');
+		host.handle.open('a');
+		await settle(fixture, 20);
+		expect(marked()).toEqual(['a']);
+		host.handle.open('b');
+		await settle(fixture, 20);
+		expect(marked()).toEqual(['b']);
+		expect(get('content').textContent.trim()).toBe('Beta');
+		host.handle.close();
+		await settle(fixture, 20);
+		expect(find('content')).toBeNull();
+		expect(get('b').hasAttribute('data-popup-open')).toBe(false);
+		expect(changes()).toBe(0);
+	});
+
 	it('opens nothing for a hover that started before a tooltip used the handle, and opens on the next one [tt-156]', async () => {
 		host.tooltip.set(false);
 		await settle(fixture);
@@ -311,6 +374,23 @@ describe('BrnTooltip with triggers outside it', () => {
 			await leave(fixture, 'b');
 			expect(find('content')).toBeNull();
 		}
+	});
+});
+
+describe('BrnTooltip with a natively disabled button as a trigger', () => {
+	it('moves to the disabled button the real pointer moves onto and shows its payload [tt-91]', async () => {
+		const fixture = TestBed.createComponent(NativeDisabledHost);
+		await settle(fixture);
+		expect((get('b') as HTMLButtonElement).disabled).toBe(true);
+		await userEvent.hover(get('a'));
+		await settle(fixture, 20);
+		expect(get('content').textContent.trim()).toBe('1');
+		await userEvent.hover(get('b'));
+		await settle(fixture, 20);
+		expect(get('content').textContent.trim()).toBe('2');
+		expect(get('b').hasAttribute('data-popup-open')).toBe(true);
+		expect(get('a').hasAttribute('data-popup-open')).toBe(false);
+		fixture.destroy();
 	});
 });
 

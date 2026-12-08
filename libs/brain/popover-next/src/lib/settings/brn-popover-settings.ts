@@ -1,17 +1,28 @@
 import { InjectionToken, type Provider, inject } from '@angular/core';
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnScrollBehavior } from '../model/brn-popover-model';
-import type { BrnAlign, BrnAlignCollision, BrnSide, BrnSideCollision } from '../positioning/brn-placement';
+import type {
+	BrnAlign,
+	BrnAlignCollision,
+	BrnFallbackAxisSide,
+	BrnOffset,
+	BrnSide,
+	BrnSideCollision,
+} from '../positioning/brn-placement';
 
 export type { BrnScrollBehavior } from '../model/brn-popover-model';
 
 export interface BrnPopoverSettings {
 	readonly side: BrnSide;
 	readonly align: BrnAlign;
-	readonly sideOffset: number;
-	readonly alignOffset: number;
-	readonly collisionPadding: number;
+	readonly sideOffset: BrnOffset;
+	readonly alignOffset: BrnOffset;
+	readonly collisionPadding: BrnPx;
 	readonly sideCollision: BrnSideCollision;
 	readonly alignCollision: BrnAlignCollision;
+	readonly fallbackAxisSide: BrnFallbackAxisSide;
+	readonly arrowPadding: BrnPx;
+	readonly trackPosition: boolean;
 	readonly scrollBehavior: BrnScrollBehavior;
 }
 
@@ -29,6 +40,9 @@ export const BRN_POPOVER_SETTINGS: readonly BrnPopoverSetting[] = [
 	'collisionPadding',
 	'sideCollision',
 	'alignCollision',
+	'fallbackAxisSide',
+	'arrowPadding',
+	'trackPosition',
 	'scrollBehavior',
 ];
 
@@ -37,9 +51,12 @@ export const BRN_POPOVER_DEFAULTS: BrnPopoverSettings = {
 	align: 'center',
 	sideOffset: 0,
 	alignOffset: 0,
-	collisionPadding: 5,
+	collisionPadding: brnPx(5),
 	sideCollision: 'flip',
 	alignCollision: 'flip',
+	fallbackAxisSide: 'none',
+	arrowPadding: brnPx(5),
+	trackPosition: false,
 	scrollBehavior: 'reposition',
 };
 

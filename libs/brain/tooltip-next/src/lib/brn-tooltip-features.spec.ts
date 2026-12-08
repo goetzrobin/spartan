@@ -187,6 +187,27 @@ describe('BrnTooltip parts and inputs', () => {
 		expect(arrow.hasAttribute('data-uncentered')).toBe(false);
 	});
 
+	it('opens at full opacity without starting an opacity transition from its own styles [tt-19]', async () => {
+		style.textContent = '.tip { transition: opacity 200ms !important; opacity: 1; }';
+		document.head.append(style);
+		const started: string[] = [];
+		const record = (event: TransitionEvent) => started.push(event.propertyName);
+		document.addEventListener('transitionrun', record, true);
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 20);
+		const content = get('content');
+		const running = content
+			.getAnimations()
+			.filter((animation) => (animation as CSSTransition).transitionProperty === 'opacity');
+		expect({ opacity: Number(getComputedStyle(content).opacity), running: running.length }).toEqual({
+			opacity: 1,
+			running: 0,
+		});
+		await wait(250);
+		document.removeEventListener('transitionrun', record, true);
+		expect(started.filter((name) => name === 'opacity')).toEqual([]);
+	});
+
 	it('does not open for a touch pointer [tt-5]', async () => {
 		pointer('pointerenter', get('trigger'), null, 'touch');
 		await settle(fixture, 30);
@@ -304,6 +325,57 @@ describe('BrnTooltip parts and inputs', () => {
 		expect(find('content')).toBeNull();
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 30);
+		expect(isOpen()).toBe(true);
+	});
+
+	it('still closes on a trigger leave after the pointer entered the tooltip during its exit [old-tip-1]', async () => {
+		animate();
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 20);
+		leave('trigger');
+		await settle(fixture, 30);
+		expect(get('content').hasAttribute('data-ending-style')).toBe(true);
+		pointer('pointerenter', get('content'));
+		await settle(fixture, 400);
+		expect(find('content')).toBeNull();
+
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 30);
+		expect(isOpen()).toBe(true);
+		leave('trigger');
+		await settle(fixture, 400);
+		expect(find('content')).toBeNull();
+	});
+
+	it('stays open past the old exit when it opens again during the exit and the pointer moves onto it [old-tip-2]', async () => {
+		animate();
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 20);
+		leave('trigger');
+		await settle(fixture, 30);
+		expect(get('content').hasAttribute('data-ending-style')).toBe(true);
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 30);
+		expect(isOpen()).toBe(true);
+		pointer('pointerleave', get('trigger'), get('content'));
+		pointer('pointerenter', get('content'));
+		await settle(fixture, 600);
+		expect(isOpen()).toBe(true);
+		pointer('pointerleave', get('content'), get('after'));
+		await settle(fixture, 400);
+		expect(find('content')).toBeNull();
+	});
+
+	it('opens on keyboard focus, and not on focus moved by script after a mouse click [old-tip-3]', async () => {
+		await userEvent.click(get('before'));
+		get('trigger').focus();
+		expect(document.activeElement).toBe(get('trigger'));
+		await settle(fixture, 100);
+		expect(find('content')).toBeNull();
+		get('before').focus();
+		await userEvent.tab();
+		await settle(fixture, 20);
+		expect(document.activeElement).toBe(get('trigger'));
 		expect(isOpen()).toBe(true);
 	});
 

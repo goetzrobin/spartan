@@ -47,6 +47,9 @@ export type {
 export type {
 	BrnAlign,
 	BrnAlignCollision,
+	BrnFallbackAxisSide,
+	BrnOffset,
+	BrnOffsetData,
 	BrnPlacement,
 	BrnSide,
 	BrnSideCollision,
@@ -74,6 +77,7 @@ export const BrnPopoverImports = [
 	BrnPopoverViewportContent,
 ] as const;
 
+export { BRN_POPOVER_ANCHOR_SOURCE, type BrnPopoverAnchorSource } from './lib/brn-popover-anchor-source';
 export type { BrnPopoverAnnouncement, BrnPopoverBehavior, BrnPopoverOwnerChange } from './lib/brn-popover-behavior';
 export { BrnPopoverIds } from './lib/brn-popover-ids';
 export { brnMilliseconds, brnPressInput } from './lib/brn-popover-inputs';

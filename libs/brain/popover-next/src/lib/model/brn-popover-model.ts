@@ -38,6 +38,8 @@ export interface BrnPendingOpen {
 	warm: boolean;
 }
 
+export type BrnCloseExit = 'unmount' | 'hold';
+
 export type BrnScrollBehavior = 'reposition' | 'block' | 'close';
 
 export type BrnScrollLock = 'none' | 'immediate' | 'cover-on-touch';
@@ -108,6 +110,7 @@ export type BrnPopoverState =
 			lastTrigger: BrnTriggerId | null;
 			kept: boolean;
 			pendingOpen: BrnPendingOpen | null;
+			closes: number;
 	  }
 	| {
 			kind: 'open';
@@ -117,6 +120,7 @@ export type BrnPopoverState =
 			switchedFrom: BrnTriggerId | null;
 			modality: BrnPopoverModality;
 			mode: BrnPopoverMode;
+			closes: number;
 	  }
 	| {
 			kind: 'closing';
@@ -124,7 +128,8 @@ export type BrnPopoverState =
 			openRequested: BrnPopoverOwner | null;
 			reason: BrnPopoverReason;
 			cause: BrnCloseCause;
-			held: boolean;
+			exit: BrnCloseExit;
+			close: number;
 			pendingOpen: BrnPendingOpen | null;
 	  }
 	| { kind: 'destroyed' };
@@ -133,6 +138,7 @@ export interface BrnCloseRequest {
 	reason: BrnPopoverReason;
 	focus: BrnFocusTarget | 'final' | null;
 	cause: BrnCloseCause;
+	exit: BrnCloseExit;
 }
 
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
@@ -158,7 +164,7 @@ export type BrnPopoverEvent =
 	| { type: 'program-close' }
 	| { type: 'open-input'; open: boolean }
 	| { type: 'trigger-id-input'; trigger: BrnTriggerId | null }
-	| { type: 'hold' }
+	| { type: 'hold'; close: number }
 	| { type: 'enter-started' }
 	| { type: 'enter-finished' }
 	| { type: 'exit-finished' }
@@ -172,11 +178,12 @@ export type BrnPopoverEvent =
 	| { type: 'timer-elapsed'; timer: BrnHoverTimer; trigger: BrnTriggerId | null }
 	| { type: 'dismiss'; reason: BrnDismissReason }
 	| { type: 'parent-released'; timing: BrnReleaseTiming }
-	| { type: 'unmount' }
+	| { type: 'program-unmount' }
 	| { type: 'content-removed' }
 	| { type: 'content-replaced' }
 	| { type: 'created-open' }
 	| { type: 'parts-settled'; trigger: BrnTriggerId | null }
+	| { type: 'keep-mounted-input'; keep: boolean }
 	| { type: 'destroyed' };
 
 export type BrnFocusTarget =

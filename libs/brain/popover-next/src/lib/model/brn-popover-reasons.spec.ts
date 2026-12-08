@@ -50,6 +50,18 @@ describe('item-press', () => {
 	});
 });
 
+describe('program-close', () => {
+	it('names the trigger the popup is open from, as Base UI fills in the active trigger', () => {
+		const { steps } = run(plain, [press, { type: 'program-close' }]);
+		expect(steps[1]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: T1 });
+	});
+
+	it('names no trigger once the trigger it was open from has gone', () => {
+		const { steps } = run(plain, [press, { type: 'trigger-removed', trigger: T1 }, { type: 'program-close' }]);
+		expect(steps[2]?.request).toEqual({ open: false, reason: 'imperative-action', trigger: null });
+	});
+});
+
 describe('press-released-outside', () => {
 	it('closes with the reason cancel-open and gives focus back to the trigger', () => {
 		const { state, steps } = run(plain, [press, releasedOutside]);

@@ -1,6 +1,8 @@
+import { type SimpleChange, booleanAttribute } from '@angular/core';
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import type { BrnPressInput } from './model/brn-popover-model';
-import type { BrnAlign, BrnSide } from './positioning/brn-placement';
+import type { BrnAlign, BrnOffset, BrnSide } from './positioning/brn-placement';
 
 const sides: readonly BrnSide[] = ['top', 'right', 'bottom', 'left'];
 const aligns: readonly BrnAlign[] = ['start', 'center', 'end'];
@@ -18,13 +20,29 @@ export function brnPixels(name: string): (value: unknown) => number | undefined 
 	return (value) => toNumber(name, value);
 }
 
-export function brnPositivePixels(name: string): (value: unknown) => number | undefined {
+export function brnChangedLater(change: SimpleChange | undefined): boolean {
+	return change !== undefined && !change.firstChange;
+}
+
+export function brnOptionalBoolean(value: unknown): boolean | undefined {
+	return value === undefined ? undefined : booleanAttribute(value);
+}
+
+export function brnOffsetInput(name: string): (value: unknown) => BrnOffset | undefined {
+	return (value) => (typeof value === 'function' ? (value as BrnOffset) : toNumber(name, value));
+}
+
+export const brnSideOffsetInput = brnOffsetInput('sideOffset');
+
+export const brnAlignOffsetInput = brnOffsetInput('alignOffset');
+
+export function brnPositivePixels(name: string): (value: unknown) => BrnPx | undefined {
 	return (value) => {
 		const number = toNumber(name, value);
 		if (number !== undefined && number < 0) {
 			throw new Error(`BrnPopover: ${name} must be 0 or more pixels, got ${number}.`);
 		}
-		return number;
+		return number === undefined ? number : brnPx(number);
 	};
 }
 
