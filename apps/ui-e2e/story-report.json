@@ -751,6 +751,21 @@
 			],
 			"skipped": []
 		},
+		"tabs-next": {
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"title": "tabs-next",
+			"pages": [
+				"tabs-next--default",
+				"tabs-next--vertical",
+				"tabs-next--paginated",
+				"tabs-next--lazy-loading",
+				"tabs-next--brn-only",
+				"tabs-next--disabled",
+				"tabs-next--indicator",
+				"tabs-next--unmounted"
+			],
+			"skipped": []
+		},
 		"textarea": {
 			"source": "apps/ui-stories/stories/textarea.stories.ts",
 			"title": "textarea",
@@ -819,5 +834,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 84, "pages": 358, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 85, "pages": 366, "skippedStories": 0, "skippedFiles": 0 }
 }

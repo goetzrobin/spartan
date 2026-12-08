@@ -1631,6 +1631,27 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'switch/form-true': { description: null, notes: null, args: [{ key: 'switchValue', value: 'true' }] },
+	'tabs-next/default': {
+		description: null,
+		notes: null,
+		args: [
+			{ key: 'activationMode', value: "'automatic'" },
+			{ key: 'disabled', value: 'undefined' },
+		],
+	},
+	'tabs-next/disabled': {
+		description: null,
+		notes: null,
+		args: [
+			{ key: 'activationMode', value: "'automatic'" },
+			{ key: 'disabled', value: 'true' },
+		],
+	},
+	'tabs-next/indicator': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
+	'tabs-next/lazy-loading': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
+	'tabs-next/paginated': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
+	'tabs-next/unmounted': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
+	'tabs-next/vertical': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/default': {
 		description: null,
 		notes: null,

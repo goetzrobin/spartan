@@ -1,0 +1,241 @@
+import type { BrnPx } from '@spartan-ng/brain/core';
+import {
+	BRN_TABS_OPEN_SLOT,
+	brnInitialTabsState,
+	type BrnTabsBox,
+	type BrnTabsEvent,
+	type BrnTabsPlacement,
+	type BrnTabsState,
+	type BrnTabsStep,
+} from './brn-tabs-model';
+
+export interface Parts {
+	readonly tab: string;
+	readonly panel: string;
+	readonly presence: string;
+	readonly list: string;
+	readonly value: string | number;
+	readonly source: string;
+}
+
+export type State = BrnTabsState<Parts>;
+export type Event = BrnTabsEvent<Parts>;
+export type Step = BrnTabsStep<Parts>;
+
+const px = (value: number): BrnPx => value as BrnPx;
+
+export const PLACEMENTS: readonly BrnTabsPlacement<Parts>[] = [
+	{ tab: 'tab-a', left: px(0), top: px(0) },
+	{ tab: 'tab-b', left: px(100), top: px(0) },
+	{ tab: 'tab-c', left: px(200), top: px(0) },
+];
+
+export const BOX: BrnTabsBox = {
+	left: px(0),
+	right: px(200),
+	top: px(0),
+	bottom: px(0),
+	width: px(100),
+	height: px(40),
+};
+
+const UNBOUND: Extract<State, { kind: 'unbound' }> = { ...brnInitialTabsState<Parts>(0), kind: 'unbound' };
+
+const RESTING: Extract<State, { kind: 'resting' }> = {
+	...UNBOUND,
+	kind: 'resting',
+	value: 'a',
+	notifiesInitial: false,
+	list: 'list',
+	tabs: [
+		{ tab: 'tab-a', value: 'a', disabled: false, id: 'id-a' },
+		{ tab: 'tab-b', value: 'b', disabled: true, id: 'id-b' },
+		{ tab: 'tab-c', value: 'c', disabled: false, id: 'id-c' },
+	],
+	hadTabs: true,
+	panels: [
+		{ panel: 'panel-a', value: 'a', id: 'pid-a', presence: null, slot: BRN_TABS_OPEN_SLOT },
+		{ panel: 'panel-b', value: 'b', id: 'pid-b', presence: null, slot: { mounted: false, status: 'idle', since: 0 } },
+	],
+	presences: [
+		{
+			presence: 'presence-c',
+			value: 'c',
+			policy: 'while-selected',
+			rendered: false,
+			slot: { mounted: false, status: 'idle', since: 0 },
+		},
+	],
+	indicators: 1,
+	box: BOX,
+};
+
+const ASKING: Extract<State, { kind: 'asking' }> = {
+	...RESTING,
+	kind: 'asking',
+	asks: 1,
+	proposal: { value: 'c', tab: 'tab-c', direction: 'right', source: 'click' },
+};
+
+export const rows = {
+	unbound: UNBOUND,
+	'unbound/controlled': { ...UNBOUND, control: 'controlled', value: 'b' },
+	resting: RESTING,
+	'resting/controlled': { ...RESTING, control: 'controlled' },
+	'resting/unsettled': { ...RESTING, settled: false },
+	'resting/manual': { ...RESTING, activationMode: 'manual' },
+	'resting/secondary-press': {
+		...RESTING,
+		press: { kind: 'pointer', tab: 'tab-c', held: true, primary: false, activated: false },
+	},
+	'resting/activated-press-unfollowed': {
+		...RESTING,
+		control: 'controlled',
+		press: { kind: 'pointer', tab: 'tab-c', held: false, primary: true, activated: true },
+	},
+	'resting/activated-press': {
+		...RESTING,
+		value: 'c',
+		press: { kind: 'pointer', tab: 'tab-c', held: false, primary: true, activated: true },
+	},
+	'resting/starting': {
+		...RESTING,
+		panels: [
+			{
+				panel: 'panel-a',
+				value: 'a',
+				id: 'pid-a',
+				presence: null,
+				slot: { mounted: true, status: 'starting', since: 0 },
+			},
+		],
+		presences: [
+			{
+				presence: 'presence-c',
+				value: 'c',
+				policy: 'while-selected',
+				rendered: true,
+				slot: { mounted: true, status: 'ending', since: 0 },
+			},
+		],
+	},
+	'resting/empty': { ...RESTING, tabs: [], panels: [], presences: [] },
+	asking: ASKING,
+	'asking/controlled': { ...ASKING, control: 'controlled' },
+	'asking/program': { ...ASKING, proposal: { value: 'c', tab: null, direction: 'right', source: null } },
+	destroyed: { ...RESTING, kind: 'destroyed' },
+} as const satisfies Record<string, State>;
+
+export const columns = {
+	'inputs-bound': { type: 'inputs-bound' },
+	'value-input-changed/c': { type: 'value-input-changed', value: 'c', placements: PLACEMENTS },
+	'value-input-changed/unknown': { type: 'value-input-changed', value: 'z', placements: PLACEMENTS },
+	'value-input-changed/null': { type: 'value-input-changed', value: null, placements: PLACEMENTS },
+	'value-input-changed/undefined': { type: 'value-input-changed', value: undefined, placements: PLACEMENTS },
+	'default-value-input-changed/c': { type: 'default-value-input-changed', value: 'c' },
+	'default-value-input-changed/undefined': { type: 'default-value-input-changed', value: undefined },
+	'orientation-input-changed': { type: 'orientation-input-changed', orientation: 'vertical' },
+	'activation-mode-input-changed': { type: 'activation-mode-input-changed', mode: 'manual' },
+	'activate-on-focus-input-changed/true': { type: 'activate-on-focus-input-changed', value: true },
+	'activate-on-focus-input-changed/null': { type: 'activate-on-focus-input-changed', value: null },
+	'list-added': { type: 'list-added', list: 'other-list' },
+	'list-removed': { type: 'list-removed', list: 'list' },
+	'list-removed/other': { type: 'list-removed', list: 'other-list' },
+	'tab-added': { type: 'tab-added', tab: 'tab-d', value: 'd', disabled: false, id: 'id-d' },
+	'tab-added/selected': { type: 'tab-added', tab: 'tab-a2', value: 'a', disabled: false, id: 'id-a2' },
+	'tab-input-changed/disabled': {
+		type: 'tab-input-changed',
+		tab: 'tab-a',
+		value: 'a',
+		disabled: true,
+		id: 'id-a',
+	},
+	'tab-input-changed/value': { type: 'tab-input-changed', tab: 'tab-a', value: 'x', disabled: false, id: 'id-a' },
+	'tab-removed': { type: 'tab-removed', tab: 'tab-a' },
+	'tab-removed/unknown': { type: 'tab-removed', tab: 'tab-z' },
+	'parts-settled': { type: 'parts-settled', placements: PLACEMENTS, panels: ['panel-b', 'panel-a'] },
+	'tab-pointer-down': { type: 'tab-pointer-down', tab: 'tab-c', primary: true },
+	'tab-pointer-down/secondary': { type: 'tab-pointer-down', tab: 'tab-c', primary: false },
+	'pointer-ended': { type: 'pointer-ended' },
+	'tab-focused': { type: 'tab-focused', tab: 'tab-c', source: 'focus', placements: PLACEMENTS },
+	'tab-focused/disabled': { type: 'tab-focused', tab: 'tab-b', source: 'focus', placements: PLACEMENTS },
+	'tab-focused/selected': { type: 'tab-focused', tab: 'tab-a', source: 'focus', placements: PLACEMENTS },
+	'tab-pressed': { type: 'tab-pressed', tab: 'tab-c', source: 'click', pointer: true, placements: PLACEMENTS },
+	'tab-pressed/disabled': {
+		type: 'tab-pressed',
+		tab: 'tab-b',
+		source: 'click',
+		pointer: true,
+		placements: PLACEMENTS,
+	},
+	'tab-pressed/selected': {
+		type: 'tab-pressed',
+		tab: 'tab-a',
+		source: 'click',
+		pointer: false,
+		placements: PLACEMENTS,
+	},
+	'program-select': { type: 'program-select', value: 'c', placements: PLACEMENTS },
+	'program-select/same': { type: 'program-select', value: 'a', placements: PLACEMENTS },
+	'change-cancelled': { type: 'change-cancelled', ask: 1 },
+	'change-cancelled/stale': { type: 'change-cancelled', ask: 0 },
+	'change-answered': { type: 'change-answered', ask: 1 },
+	'change-answered/stale': { type: 'change-answered', ask: 0 },
+	'panel-added': { type: 'panel-added', panel: 'panel-c', value: 'c', id: 'pid-c', presence: 'presence-c' },
+	'panel-added/bare-selected': { type: 'panel-added', panel: 'panel-a2', value: 'a', id: 'pid-a2', presence: null },
+	'panel-input-changed': { type: 'panel-input-changed', panel: 'panel-b', value: 'a', id: 'pid-b2' },
+	'panel-removed': { type: 'panel-removed', panel: 'panel-a' },
+	'presence-added': { type: 'presence-added', presence: 'presence-a', value: 'a', policy: 'while-selected' },
+	'presence-added/lazy': { type: 'presence-added', presence: 'lazy-b', value: 'b', policy: 'once-selected' },
+	'presence-input-changed': {
+		type: 'presence-input-changed',
+		presence: 'presence-c',
+		value: 'c',
+		policy: 'always',
+	},
+	'presence-removed': { type: 'presence-removed', presence: 'presence-c' },
+	'wait-ended/frame': {
+		type: 'wait-ended',
+		wait: { kind: 'starting-frame', change: 0, owner: { kind: 'panel', panel: 'panel-a' } },
+	},
+	'wait-ended/paint': {
+		type: 'wait-ended',
+		wait: { kind: 'starting-paint', change: 0, owner: { kind: 'panel', panel: 'panel-a' } },
+	},
+	'wait-ended/animations': {
+		type: 'wait-ended',
+		wait: { kind: 'ending-animations', change: 0, owner: { kind: 'presence', presence: 'presence-c' } },
+	},
+	'indicator-added': { type: 'indicator-added' },
+	'indicator-removed': { type: 'indicator-removed' },
+	'layout-changed': { type: 'layout-changed' },
+	'indicator-measured': { type: 'indicator-measured', box: { ...BOX, left: px(100), right: px(100) } },
+	'indicator-measured/none': { type: 'indicator-measured', box: null },
+	destroyed: { type: 'destroyed' },
+} as const satisfies Record<string, Event>;
+
+export type Row = keyof typeof rows;
+export type ColumnName = keyof typeof columns;
+
+export function rowKind(row: Row): State['kind'] {
+	return rows[row].kind;
+}
+
+export function columnType(column: ColumnName): Event['type'] {
+	return columns[column].type;
+}
+
+function changedFields(before: State, after: State): Record<string, unknown> {
+	const previous: Record<string, unknown> = { ...before };
+	return Object.fromEntries(
+		Object.entries(after).filter(
+			([key, value]) => key !== 'kind' && JSON.stringify(previous[key]) !== JSON.stringify(value),
+		),
+	);
+}
+
+export function outcomeOf(before: State, step: Step): string {
+	return [step.state.kind, JSON.stringify(changedFields(before, step.state)), JSON.stringify(step.commands)].join(
+		' | ',
+	);
+}

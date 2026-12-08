@@ -1,0 +1,151 @@
+import {
+	brnTabsActivatesOnFocus,
+	brnTabsActivationDirection,
+	brnTabsDrafted,
+	brnTabsEntryOfTab,
+	brnTabsPatched,
+	brnTabsSharedOf,
+	brnTabsUnchanged,
+} from './brn-tabs-lookup';
+import type {
+	BrnTabsCommand,
+	BrnTabsEvent,
+	BrnTabsParts,
+	BrnTabsPlacement,
+	BrnTabsPress,
+	BrnTabsShared,
+	BrnTabsState,
+	BrnTabsStep,
+} from './brn-tabs-model';
+import { brnTabsResolved, brnTabsSelected } from './brn-tabs-selection';
+
+const NO_PRESS = { kind: 'none' } as const;
+const SETTLED = { kind: 'settled' } as const;
+
+type Resting<P extends BrnTabsParts> = Extract<BrnTabsState<P>, { kind: 'resting' }>;
+
+function proposed<P extends BrnTabsParts>(
+	state: Resting<P>,
+	shared: BrnTabsShared<P>,
+	value: P['value'],
+	tab: P['tab'] | null,
+	source: P['source'] | null,
+	placements: readonly BrnTabsPlacement<P>[],
+): BrnTabsStep<P> {
+	const ask = state.asks + 1;
+	const direction = brnTabsActivationDirection(shared.value, value, shared.orientation, shared.tabs, placements);
+	return {
+		state: { ...shared, kind: 'asking', asks: ask, proposal: { value, tab, direction, source } },
+		commands: [{ type: 'ask-change', ask, value, direction, source }],
+	};
+}
+
+export function brnTabsTabPressed<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	event: Extract<BrnTabsEvent<P>, { type: 'tab-pressed' }>,
+): BrnTabsStep<P> {
+	switch (state.kind) {
+		case 'unbound':
+		case 'asking':
+		case 'destroyed': {
+			return brnTabsUnchanged(state);
+		}
+		case 'resting': {
+			const entry = brnTabsEntryOfTab(state.tabs, event.tab);
+			const press = state.press;
+			const repeated = event.pointer && press.kind === 'pointer' && press.tab === event.tab && press.activated;
+			if (entry === null || entry.disabled || repeated) return brnTabsPatched(state, { press: NO_PRESS });
+			if (entry.value !== state.value) {
+				const shared: BrnTabsShared<P> = { ...brnTabsSharedOf(state), press: NO_PRESS };
+				return proposed(state, shared, entry.value, entry.tab, event.source, event.placements);
+			}
+			return brnTabsPatched(state, { press: NO_PRESS }, [{ type: 'emit-activated', value: entry.value }]);
+		}
+	}
+}
+
+function secondaryHeld<P extends BrnTabsParts>(press: BrnTabsPress<P>, tab: P['tab']): boolean {
+	return press.kind === 'pointer' && press.tab === tab && press.held && !press.primary;
+}
+
+export function brnTabsTabFocused<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	event: Extract<BrnTabsEvent<P>, { type: 'tab-focused' }>,
+): BrnTabsStep<P> {
+	switch (state.kind) {
+		case 'unbound':
+		case 'asking':
+		case 'destroyed': {
+			return brnTabsUnchanged(state);
+		}
+		case 'resting': {
+			const entry = brnTabsEntryOfTab(state.tabs, event.tab);
+			if (entry === null || entry.disabled || entry.value === state.value) return brnTabsUnchanged(state);
+			if (!brnTabsActivatesOnFocus(state) || secondaryHeld(state.press, event.tab)) return brnTabsUnchanged(state);
+			return proposed(state, brnTabsSharedOf(state), entry.value, entry.tab, event.source, event.placements);
+		}
+	}
+}
+
+export function brnTabsProgramSelected<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	value: P['value'],
+	placements: readonly BrnTabsPlacement<P>[],
+): BrnTabsStep<P> {
+	switch (state.kind) {
+		case 'unbound':
+		case 'asking':
+		case 'destroyed': {
+			return brnTabsUnchanged(state);
+		}
+		case 'resting': {
+			if (state.value === value) return brnTabsUnchanged(state);
+			return proposed(state, brnTabsSharedOf(state), value, null, null, placements);
+		}
+	}
+}
+
+export function brnTabsChangeCancelled<P extends BrnTabsParts>(state: BrnTabsState<P>, ask: number): BrnTabsStep<P> {
+	switch (state.kind) {
+		case 'unbound':
+		case 'resting':
+		case 'destroyed': {
+			return brnTabsUnchanged(state);
+		}
+		case 'asking': {
+			if (state.asks !== ask) return brnTabsUnchanged(state);
+			return { state: { ...brnTabsSharedOf(state), kind: 'resting' }, commands: [] };
+		}
+	}
+}
+
+function activatedPress<P extends BrnTabsParts>(press: BrnTabsPress<P>, tab: P['tab'] | null): BrnTabsPress<P> {
+	return press.kind === 'pointer' && press.tab === tab ? { ...press, activated: true } : press;
+}
+
+export function brnTabsChangeAnswered<P extends BrnTabsParts>(state: BrnTabsState<P>, ask: number): BrnTabsStep<P> {
+	switch (state.kind) {
+		case 'unbound':
+		case 'resting':
+		case 'destroyed': {
+			return brnTabsUnchanged(state);
+		}
+		case 'asking': {
+			if (state.asks !== ask) return brnTabsUnchanged(state);
+			const proposal = state.proposal;
+			const shared: BrnTabsShared<P> = {
+				...brnTabsSharedOf(state),
+				press: activatedPress(state.press, proposal.tab),
+			};
+			const emits: readonly BrnTabsCommand<P>[] = [
+				{ type: 'emit-value-change', value: proposal.value },
+				...(proposal.tab === null ? [] : [{ type: 'emit-activated' as const, value: proposal.value }]),
+			];
+			const resting: Resting<P> = { ...shared, kind: 'resting' };
+			if (shared.control === 'controlled') return { state: resting, commands: emits };
+			const selected = brnTabsSelected(shared, proposal.value, proposal.direction, SETTLED);
+			const resolved = brnTabsResolved({ shared: selected.shared, commands: [...selected.commands, ...emits] });
+			return brnTabsDrafted(resting, resolved);
+		}
+	}
+}

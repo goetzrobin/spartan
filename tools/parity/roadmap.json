@@ -191,8 +191,9 @@
 	},
 	{
 		"primitive": "Tabs",
-		"state": "existing tests only",
-		"inventory": "tabs"
+		"state": "rewritten (tabs-next), unmerged",
+		"inventory": "tabs-next",
+		"notes": "Rewritten as tabs-next on the explicit-state model; the 1.x tabs is untouched. One model owns the value (controlled or its own, cancellable, with Base UI's automatic fallback), the activation direction, the panels' mounted / starting / ending state and the measured indicator; the list composes composite-next. New parts: the indicator (with the pre-hydration script), the presence template for unmounted panels, and the paginated list as a directive with its own model. Recorded differences: activation on focus stays on by default as in 1.x, and a bare panel and the indicator stay in the DOM hidden because a directive cannot remove its host."
 	},
 	{
 		"primitive": "Accordion",

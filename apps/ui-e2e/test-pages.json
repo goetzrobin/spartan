@@ -2564,6 +2564,62 @@
 			"args": ["activationMode"]
 		},
 		{
+			"id": "tabs-next--brn-only",
+			"route": "/test/tabs-next/brn-only",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "BrnOnly",
+			"args": []
+		},
+		{
+			"id": "tabs-next--default",
+			"route": "/test/tabs-next/default",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Default",
+			"args": ["activationMode", "disabled"]
+		},
+		{
+			"id": "tabs-next--disabled",
+			"route": "/test/tabs-next/disabled",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Disabled",
+			"args": ["activationMode", "disabled"]
+		},
+		{
+			"id": "tabs-next--indicator",
+			"route": "/test/tabs-next/indicator",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Indicator",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--lazy-loading",
+			"route": "/test/tabs-next/lazy-loading",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "LazyLoading",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--paginated",
+			"route": "/test/tabs-next/paginated",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Paginated",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--unmounted",
+			"route": "/test/tabs-next/unmounted",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Unmounted",
+			"args": ["activationMode"]
+		},
+		{
+			"id": "tabs-next--vertical",
+			"route": "/test/tabs-next/vertical",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Vertical",
+			"args": ["activationMode"]
+		},
+		{
 			"id": "textarea--default",
 			"route": "/test/textarea/default",
 			"source": "apps/ui-stories/stories/textarea.stories.ts",

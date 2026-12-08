@@ -1,0 +1,57 @@
+import { brnTabsEntryOfTab, brnTabsEntryOfValue } from './brn-tabs-lookup';
+import {
+	BRN_TABS_CLOSED_SLOT,
+	type BrnTabsBox,
+	type BrnTabsParts,
+	type BrnTabsSlot,
+	type BrnTabsState,
+} from './brn-tabs-model';
+
+export const BRN_TABS_NO_INDEX = -1;
+
+export function brnTabsUnsettled<P extends BrnTabsParts>(state: BrnTabsState<P>): boolean {
+	return state.kind !== 'destroyed' && !state.settled;
+}
+
+export function brnTabsRegistered<P extends BrnTabsParts>(state: BrnTabsState<P>): readonly P['tab'][] {
+	return state.tabs.map((entry) => entry.tab);
+}
+
+export function brnTabsRegisteredPanels<P extends BrnTabsParts>(state: BrnTabsState<P>): readonly P['panel'][] {
+	return state.panels.map((entry) => entry.panel);
+}
+
+export function brnTabsActiveTab<P extends BrnTabsParts>(state: BrnTabsState<P>): P['tab'] | null {
+	return brnTabsEntryOfValue(state.tabs, state.value)?.tab ?? null;
+}
+
+export function brnTabsTabActive<P extends BrnTabsParts>(state: BrnTabsState<P>, value: P['value']): boolean {
+	return state.value === value;
+}
+
+export function brnTabsPanelIdFor<P extends BrnTabsParts>(state: BrnTabsState<P>, value: P['value']): string | null {
+	return state.panels.filter((entry) => entry.value === value).at(-1)?.id ?? null;
+}
+
+export function brnTabsTabIdFor<P extends BrnTabsParts>(state: BrnTabsState<P>, value: P['value']): string | null {
+	return brnTabsEntryOfValue(state.tabs, value)?.id ?? null;
+}
+
+export function brnTabsPanelIndex<P extends BrnTabsParts>(state: BrnTabsState<P>, panel: P['panel']): number {
+	return state.panels.findIndex((entry) => entry.panel === panel);
+}
+
+export function brnTabsPanelSlot<P extends BrnTabsParts>(state: BrnTabsState<P>, panel: P['panel']): BrnTabsSlot {
+	const entry = state.panels.find((candidate) => candidate.panel === panel);
+	if (entry === undefined) return BRN_TABS_CLOSED_SLOT;
+	if (entry.presence === null) return entry.slot;
+	return state.presences.find((candidate) => candidate.presence === entry.presence)?.slot ?? BRN_TABS_CLOSED_SLOT;
+}
+
+export function brnTabsTabDisabled<P extends BrnTabsParts>(state: BrnTabsState<P>, tab: P['tab']): boolean {
+	return brnTabsEntryOfTab(state.tabs, tab)?.disabled ?? false;
+}
+
+export function brnTabsIndicatorShown(box: BrnTabsBox | null): boolean {
+	return box !== null && box.width > 0 && box.height > 0;
+}

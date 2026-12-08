@@ -66,3 +66,7 @@ health check reads it yet.
 by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
 the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
 it yet.
+`tabs-1x.json` lists every intended change from the 1.x tabs to tabs-next. One row is pointed at by a
+1.x test (`disabled-tab-focusable`); the others record changes that no 1.x test is closed by, and where a
+ported 1.x test asserts a changed attribute or needs a changed template the trace names the row
+(`libs/brain/tabs-next/parity/tabs-next-traces.md`). No health check reads it yet.

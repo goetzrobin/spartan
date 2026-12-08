@@ -1,0 +1,134 @@
+import { afterNextRender, type DestroyRef, type Injector, isDevMode, type OutputEmitterRef } from '@angular/core';
+import type { BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnMeasureTabsIndicator, brnWatchTabsPointerEnd } from './brn-tabs-dom';
+import type { BrnTabsChangeDetails, BrnTabsDomParts, BrnTabsEffect, BrnTabsMessage } from './brn-tabs-token';
+import type { BrnTabsWait } from './model/brn-tabs-model';
+
+type Wait = BrnTabsWait<BrnTabsDomParts>;
+
+export type BrnTabsTimeCommand =
+	| { readonly type: 'after-frame'; readonly token: Wait }
+	| { readonly type: 'after-animations'; readonly element: HTMLElement | null; readonly token: Wait };
+
+export interface BrnTabsRunTarget {
+	readonly injector: Injector;
+	readonly destroyRef: DestroyRef;
+	readonly document: Document;
+	readonly time: BrnTimeExecutor<BrnTabsTimeCommand>;
+	readonly valueChange: OutputEmitterRef<unknown>;
+	readonly valueChangeDetails: OutputEmitterRef<BrnTabsChangeDetails>;
+	readonly tabActivated: OutputEmitterRef<unknown>;
+	send(event: BrnTabsMessage): void;
+	settle(): void;
+}
+
+function rendered(target: BrnTabsRunTarget, then: () => void): void {
+	if (target.destroyRef.destroyed) return;
+	afterNextRender({ mixedReadWrite: then }, { injector: target.injector });
+}
+
+function ignored(): void {
+	return undefined;
+}
+
+export const BRN_TABS_OWN_EVENT = 'brn-tabs';
+export const BRN_TABS_DEFAULT_VALUE_CHANGED =
+	'BrnTabs: the defaultValue of uncontrolled tabs changed after they were initialized. It is read once; bind [brnTabs] to control the selected tab.';
+
+export function brnTabsTimeEnded(ended: BrnTimeEnded<BrnTabsTimeCommand>, target: BrnTabsRunTarget): void {
+	target.send({ type: 'wait-ended', wait: ended.token });
+}
+
+export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarget): void {
+	switch (command.type) {
+		case 'ask-change': {
+			try {
+				target.valueChangeDetails.emit({
+					value: command.value,
+					reason: 'none',
+					activationDirection: command.direction,
+					event: command.source ?? new Event(BRN_TABS_OWN_EVENT),
+					cancel: () => {
+						target.send({ type: 'change-cancelled', ask: command.ask });
+					},
+				});
+			} finally {
+				target.send({ type: 'change-answered', ask: command.ask });
+			}
+			return;
+		}
+		case 'announce-change': {
+			try {
+				target.valueChangeDetails.emit({
+					value: command.value,
+					reason: command.reason,
+					activationDirection: 'none',
+					event: new Event(BRN_TABS_OWN_EVENT),
+					cancel: ignored,
+				});
+			} finally {
+				target.valueChange.emit(command.value);
+			}
+			return;
+		}
+		case 'emit-value-change': {
+			target.valueChange.emit(command.value);
+			return;
+		}
+		case 'emit-activated': {
+			target.tabActivated.emit(command.value);
+			return;
+		}
+		case 'mark-active': {
+			command.tab.markActive(command.active);
+			return;
+		}
+		case 'warn-default-value-changed': {
+			if (isDevMode()) console.error(BRN_TABS_DEFAULT_VALUE_CHANGED);
+			return;
+		}
+		case 'settle-after-render': {
+			rendered(target, () => {
+				target.settle();
+			});
+			return;
+		}
+		case 'watch-pointer-end': {
+			brnWatchTabsPointerEnd(target.document, () => {
+				target.send({ type: 'pointer-ended' });
+			});
+			return;
+		}
+		case 'mount-presence': {
+			command.presence.mount();
+			return;
+		}
+		case 'unmount-presence': {
+			command.presence.unmount();
+			return;
+		}
+		case 'await-frame': {
+			target.time.run({ type: 'after-frame', token: command.wait });
+			return;
+		}
+		case 'await-animations': {
+			rendered(target, () => {
+				target.time.run({
+					type: 'after-animations',
+					element: command.panel?.element ?? null,
+					token: command.wait,
+				});
+			});
+			return;
+		}
+		case 'measure-indicator': {
+			rendered(target, () => {
+				target.send({
+					type: 'indicator-measured',
+					box: brnMeasureTabsIndicator(command.list.element, command.tab.element),
+				});
+			});
+			return;
+		}
+	}
+}
