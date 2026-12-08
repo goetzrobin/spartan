@@ -2,7 +2,6 @@ import { Directive, type Provider, booleanAttribute, computed, inject, input } f
 import {
 	BRN_POPOVER_CONTAINER,
 	BRN_POPOVER_MODAL,
-	BRN_POPOVER_SURFACE,
 	type BrnInitialFocus,
 	BrnPopover,
 	BrnPopoverClose,
@@ -16,10 +15,20 @@ import {
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import { type BrnDialogRole, injectBrnDialogConfig } from './brn-dialog-config';
-import { BrnDialogNesting, BrnDialogNestingHooks, provideBrnDialogPopover } from './brn-dialog-nesting';
+import {
+	BRN_DIALOG_BACKDROP_DEFAULTS,
+	type BrnDialogBackdropOptions,
+	BrnDialogNesting,
+	BrnDialogNestingHooks,
+	provideBrnDialogPopover,
+	provideBrnNestedBackdrop,
+} from './brn-dialog-nesting';
 
-export function provideBrnDialogBackdrop(backdropClass: string): Provider {
-	return { provide: BRN_POPOVER_SURFACE, useValue: { backdropClass } };
+export function provideBrnDialogBackdrop(
+	backdropClass: string,
+	options: BrnDialogBackdropOptions = BRN_DIALOG_BACKDROP_DEFAULTS,
+): Provider {
+	return provideBrnNestedBackdrop(backdropClass, options);
 }
 
 const family = provideBrnPopoverFamily('brnDialog');

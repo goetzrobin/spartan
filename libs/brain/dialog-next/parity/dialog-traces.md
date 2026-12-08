@@ -333,14 +333,14 @@ Ours has no Backdrop part. The engine creates one backdrop element per modal dia
 
 ### prop: forceRender
 
-2. `dlg-103` **renders only the root backdrop by default** (browser; missing feature)
-   Ours gives every nested modal dialog its own backdrop, so two dialogs dim the page twice. The engine creates the backdrop element for each modal surface (`BrnPageBlock` in `libs/brain/popover-next`); rendering only the root one needs a surface option there.
+2. `dlg-103` **renders only the root backdrop by default** (browser; covered)
+   brn-dialog-backdrop.spec.ts: "renders only the root backdrop by default". Ours has no Backdrop part: the engine creates one backdrop element per modal dialog, which catches presses as Base UI's internal backdrop does, and `provideBrnDialogBackdrop(class)` styles it. A dialog declared inside another dialog or alert dialog (`BrnDialogNesting`) leaves its backdrop unstyled unless `{ forceRender: true }` is passed, so the page is dimmed once. The test counts styled backdrops; the unstyled one is still in the page. Migration row dialog-1x:nested-backdrop.
 3. `dlg-104` **always renders by default when not nested** (browser; covered)
-   brain: "makes the rest of the page inert, locks scrolling and covers the trigger with a backdrop".
-4. `dlg-105` **renders only the root backdrop with multiple nesting levels** (browser; missing feature)
-   As the first trace of this block.
+   brain: "makes the rest of the page inert, locks scrolling and covers the trigger with a backdrop". brn-dialog-backdrop.spec.ts: "always renders by default when not nested".
+4. `dlg-105` **renders only the root backdrop with multiple nesting levels** (browser; covered)
+   brn-dialog-backdrop.spec.ts: "renders only the root backdrop with multiple nesting levels". As the first trace of this block.
 5. `dlg-106` **always renders when true** (browser; covered)
-   e2e: "opens over the first dialog, takes focus and puts the first dialog out of reach". What Base UI does with `forceRender` is what ours always does: the test counts two backdrops for two dialogs.
+   brn-dialog-backdrop.spec.ts: "always renders when true". `provideBrnDialogBackdrop(class, { forceRender: true })` styles the backdrop of every level.
 
 ## DialogClose.test.tsx
 

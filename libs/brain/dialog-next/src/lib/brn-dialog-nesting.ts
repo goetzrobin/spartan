@@ -1,5 +1,11 @@
 import { DestroyRef, Directive, type Provider, computed, inject, signal } from '@angular/core';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { BRN_POPOVER_SURFACE, BrnPopover, type BrnPopoverSurface } from '@spartan-ng/brain/popover-next';
+
+export interface BrnDialogBackdropOptions {
+	readonly forceRender: boolean;
+}
+
+export const BRN_DIALOG_BACKDROP_DEFAULTS: BrnDialogBackdropOptions = { forceRender: false };
 
 @Directive()
 export class BrnDialogNesting {
@@ -37,4 +43,14 @@ export class BrnDialogNestingHooks {
 
 export function provideBrnDialogPopover(): Provider {
 	return { provide: BrnPopover, useFactory: () => inject(BrnDialogNesting, { optional: true })?.popover ?? null };
+}
+
+export function provideBrnNestedBackdrop(backdropClass: string, options: BrnDialogBackdropOptions): Provider {
+	return {
+		provide: BRN_POPOVER_SURFACE,
+		useFactory: (): BrnPopoverSurface => {
+			const nested = inject(BrnDialogNesting, { skipSelf: true, optional: true }) !== null;
+			return { backdropClass: nested && !options.forceRender ? '' : backdropClass };
+		},
+	};
 }
