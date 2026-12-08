@@ -52,7 +52,11 @@ export class BrnTooltipContent implements OnDestroy {
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
-			inputs: ['brnPopoverPortalContext: brnTooltipPortalContext', 'brnPopoverPortalHandle: brnTooltipPortalHandle'],
+			inputs: [
+				'brnPopoverPortalContext: brnTooltipPortalContext',
+				'brnPopoverPortalHandle: brnTooltipPortalHandle',
+				'brnPopoverPortalContainer: brnTooltipPortalContainer',
+			],
 		},
 	],
 })

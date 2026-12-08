@@ -174,6 +174,24 @@ describe('BrnTooltip that code opened', () => {
 		expect(host.details).toEqual(['close escape-key save']);
 	});
 
+	it('lets the Escape that closes it reach listeners further up the page [tt-33]', async () => {
+		await settle(fixture);
+		const stopPropagation = vi.spyOn(Event.prototype, 'stopPropagation');
+		const seen: string[] = [];
+		const listener = (event: KeyboardEvent) => seen.push(event.key);
+		window.addEventListener('keydown', listener);
+		try {
+			await userEvent.keyboard('{Escape}');
+			await settle(fixture, 20);
+		} finally {
+			window.removeEventListener('keydown', listener);
+			stopPropagation.mockRestore();
+		}
+		expect(find('content')).toBeNull();
+		expect(seen).toEqual(['Escape']);
+		expect(stopPropagation).not.toHaveBeenCalled();
+	});
+
 	it('closes with the reason trigger-press when the trigger is pressed', async () => {
 		await settle(fixture);
 		pointer('pointerdown', get('trigger'));

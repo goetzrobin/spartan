@@ -328,6 +328,57 @@ describe('BrnTooltip parts and inputs', () => {
 		expect(isOpen()).toBe(true);
 	});
 
+	it('still closes on a trigger leave after the pointer entered the tooltip during its exit [old-tip-1]', async () => {
+		animate();
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 20);
+		leave('trigger');
+		await settle(fixture, 30);
+		expect(get('content').hasAttribute('data-ending-style')).toBe(true);
+		pointer('pointerenter', get('content'));
+		await settle(fixture, 400);
+		expect(find('content')).toBeNull();
+
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 30);
+		expect(isOpen()).toBe(true);
+		leave('trigger');
+		await settle(fixture, 400);
+		expect(find('content')).toBeNull();
+	});
+
+	it('stays open past the old exit when it opens again during the exit and the pointer moves onto it [old-tip-2]', async () => {
+		animate();
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 20);
+		leave('trigger');
+		await settle(fixture, 30);
+		expect(get('content').hasAttribute('data-ending-style')).toBe(true);
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 30);
+		expect(isOpen()).toBe(true);
+		pointer('pointerleave', get('trigger'), get('content'));
+		pointer('pointerenter', get('content'));
+		await settle(fixture, 600);
+		expect(isOpen()).toBe(true);
+		pointer('pointerleave', get('content'), get('after'));
+		await settle(fixture, 400);
+		expect(find('content')).toBeNull();
+	});
+
+	it('opens on keyboard focus, and not on focus moved by script after a mouse click [old-tip-3]', async () => {
+		await userEvent.click(get('before'));
+		get('trigger').focus();
+		expect(document.activeElement).toBe(get('trigger'));
+		await settle(fixture, 100);
+		expect(find('content')).toBeNull();
+		get('before').focus();
+		await userEvent.tab();
+		await settle(fixture, 20);
+		expect(document.activeElement).toBe(get('trigger'));
+		expect(isOpen()).toBe(true);
+	});
+
 	it('marks the tooltip data-instant focus for a focus open and not for a hover open [tt-32]', async () => {
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 20);

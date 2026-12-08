@@ -292,6 +292,22 @@ describe('BrnTooltip with triggers outside it', () => {
 		expect(changes()).toBe(0);
 	});
 
+	it('moves to another trigger when the handle opens it there, leaving a third trigger untouched [tt-81]', async () => {
+		const changes = watch('c');
+		host.handle.open('a');
+		await settle(fixture, 20);
+		expect(marked()).toEqual(['a']);
+		host.handle.open('b');
+		await settle(fixture, 20);
+		expect(marked()).toEqual(['b']);
+		expect(get('content').textContent.trim()).toBe('Beta');
+		host.handle.close();
+		await settle(fixture, 20);
+		expect(find('content')).toBeNull();
+		expect(get('b').hasAttribute('data-popup-open')).toBe(false);
+		expect(changes()).toBe(0);
+	});
+
 	it('opens nothing for a hover that started before a tooltip used the handle, and opens on the next one [tt-156]', async () => {
 		host.tooltip.set(false);
 		await settle(fixture);

@@ -32,7 +32,11 @@ export class HlmTooltipTrigger {}
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
-			inputs: ['brnPopoverPortalContext: hlmTooltipPortalContext', 'brnPopoverPortalHandle: hlmTooltipPortalHandle'],
+			inputs: [
+				'brnPopoverPortalContext: hlmTooltipPortalContext',
+				'brnPopoverPortalHandle: hlmTooltipPortalHandle',
+				'brnPopoverPortalContainer: hlmTooltipPortalContainer',
+			],
 		},
 	],
 })
