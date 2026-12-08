@@ -23,6 +23,7 @@ export {
 	BrnPopoverTrigger,
 	brnRegisteredId,
 	brnRegisteredOwner,
+	brnUnregister,
 	type BrnTriggerRegistration,
 } from './lib/brn-popover-trigger';
 export {
