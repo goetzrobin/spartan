@@ -221,3 +221,36 @@ describe('a default tab stop', () => {
 		);
 	});
 });
+
+describe('slots without an item', () => {
+	const sparse = [entry('one', { index: 1 }), entry('three', { index: 3 })];
+	const right = {
+		type: 'key-pressed',
+		key: 'ArrowRight',
+		modifiers: [],
+		caret: { kind: 'none' },
+		direction: 'ltr',
+		cancelled: false,
+	} as const;
+
+	it('never holds the tab stop and is never where a key lands [ng-cmp-42]', () => {
+		const start = steps(brnInitialCompositeState<Item>(), [
+			{ type: 'item-added', item: 'one', inputs: { ...INPUTS, index: 1 } },
+			{ type: 'item-added', item: 'three', inputs: { ...INPUTS, index: 3 } },
+		]);
+		expect(show(start)).toBe('defaulted@1 [_ one(#1) _ three(#3)]');
+		const focused = state('focused', 1, sparse);
+		expect(run(focused, right)).toBe(
+			'pointed@3 [_ one(#1) _ three(#3)] | prevent+stop | report 3, scroll three, focus three',
+		);
+		expect(run(state('focused', 3, sparse), right)).toBe(
+			'pointed@1 [_ one(#1) _ three(#3)] | prevent+stop | report 1, scroll one, focus one',
+		);
+	});
+
+	it('keeps waiting for an index past the last item, and ignores a negative one [ng-cmp-43]', () => {
+		const waiting = state('defaulted', 2, items('ab'));
+		expect(run(waiting, { type: 'tab-stop-sync-requested' })).toBe('same | - | -');
+		expect(run(state('pointed', 1, items('abc')), { type: 'highlight-requested', index: -1 })).toBe('same | - | -');
+	});
+});

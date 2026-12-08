@@ -30,7 +30,8 @@ Every upstream test is one trace, in file order, under its file and describe blo
   `disabled` input (`[disabled]="true"`), with `focusableWhenDisabled` to stay reachable. `disabledIndices` on the
   root replaces that rule, as in Base UI. A natively disabled or hidden element is always skipped: that is read
   from the DOM after the first render, when an element is added, removed or moved, when a key is pressed and in
-  `syncTabStop()`. An item hidden with a style keeps the tab stop until one of those.
+  `syncTabStop()`. What was read moves a default tab stop at once; a tab stop that something pointed at moves off a
+  hidden or natively disabled item only when focus leaves it or `syncTabStop()` is called.
 - Base UI marks the item that should hold the tab stop with `data-composite-item-active`; here it is the `active`
   input of the item (or `changeInputs({ active })` from a composing directive).
 - `onLoop(event, prevIndex, nextIndex, elementsRef)` is the `loopTarget` input: a function of
@@ -54,6 +55,8 @@ Every upstream test is one trace, in file order, under its file and describe blo
   the tab stop moving as its `@for` items are destroyed before it; a root removed from the page with them does not.
 - A change of an item's `active`, `disabled` or `focusableWhenDisabled` re-syncs the tab stop to the active item unless
   focus is on an item. Base UI leaves that call (`syncTabStop`) to each component; here every composing primitive gets it.
+- With explicit indexes, a slot that has no item is skipped by the keys and cannot hold the tab stop. Base UI treats
+  a missing element as enabled (a virtual list scrolls it in). A virtual list on top of this must do that itself.
 - Until something points at an item (focus, a key, a click, the `highlightedIndex` input), the tab stop is the
   active item, or the item at the default index, recomputed whenever the items change. Base UI does the same on
   mount and on the first later change, then follows that element; ours keeps following the position until
@@ -535,5 +538,8 @@ ng-primitives defaults differ from Base UI and Base UI wins: the orientation is 
 211. `ng-cmp-40` **an item passes on only the inputs that changed, so what a composing directive reported stays** (browser)
 212. `ng-cmp-41` **a default tab stop does not stay on an empty slot when the list shrinks** (model)
      It follows the item it was on, or falls back to the active or first item.
-213. `ng-cmp-32` **the stories have no accessibility violations** (browser)
+213. `ng-cmp-42` **a slot without an item never holds the tab stop and is never where a key lands** (model)
+     Base UI treats a missing element as enabled, for lists that render only part of their items.
+214. `ng-cmp-43` **an index past the last item keeps waiting for its item, and a negative index is ignored** (model)
+215. `ng-cmp-32` **the stories have no accessibility violations** (browser)
      Playwright with axe.

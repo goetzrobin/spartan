@@ -161,10 +161,12 @@ export function nextBrnCompositeState<Item, Field = never>(
 			return reported(state, brnCompositeIndicesChanged(state, event.indices));
 		}
 		case 'highlight-input-changed': {
-			return event.index === state.index ? stay(state) : stay(highlighted(state, event.index));
+			return event.index === state.index || event.index < 0 ? stay(state) : stay(highlighted(state, event.index));
 		}
 		case 'highlight-requested': {
-			return event.index === state.index ? stay(state) : reported(state, highlighted(state, event.index));
+			return event.index === state.index || event.index < 0
+				? stay(state)
+				: reported(state, highlighted(state, event.index));
 		}
 		case 'tab-stop-sync-requested': {
 			return reported(state, brnCompositeSynced(state));

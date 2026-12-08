@@ -227,7 +227,9 @@ export class BrnCompositeRoot implements BrnCompositeRootRef, OnChanges {
 	}
 
 	protected _focusedOut(event: FocusEvent): void {
-		if (this._itemAt(event.relatedTarget) === null) this._program.send({ type: 'focus-left' });
+		if (this._itemAt(event.relatedTarget) !== null) return;
+		this.observe();
+		this._program.send({ type: 'focus-left' });
 	}
 
 	protected _clicked(event: MouseEvent): void {

@@ -55,7 +55,7 @@ export function brnCompositeBlocked<Item>(
 			? entry !== null && entry.inputs.disabled && !entry.inputs.focusableWhenDisabled
 			: view.disabledIndices.includes(index);
 	if (listed) return true;
-	if (entry === null) return false;
+	if (entry === null) return true;
 	if (entry.measure.nativeDisabled) return true;
 	return ignoreAncestorVisibility ? entry.measure.hidden : !entry.measure.visible;
 }
@@ -112,6 +112,7 @@ export function brnCompositeActiveIndex<Item>(slots: BrnCompositeSlots<Item>): n
 export function brnCompositeSyncedIndex<Item>(list: BrnCompositeList<Item>): number {
 	const view = brnCompositeViewOf(list);
 	const active = brnCompositeActiveIndex(view.slots);
+	if (active === BRN_COMPOSITE_NO_INDEX && list.index >= view.slots.length) return list.index;
 	const probe = active === BRN_COMPOSITE_NO_INDEX ? list.index : active;
 	if (!brnCompositeBlocked(view, probe)) return active === BRN_COMPOSITE_NO_INDEX ? list.index : active;
 	const fallback = brnCompositeFallbackIndex(view, BRN_COMPOSITE_NO_INDEX);
