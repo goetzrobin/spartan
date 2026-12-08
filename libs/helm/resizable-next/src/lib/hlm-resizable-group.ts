@@ -18,6 +18,7 @@ import { classes } from '@spartan-ng/helm/utils';
 				'keyboardResizeBy',
 				'autoSaveId',
 				'storage',
+				'resizeTargetMinimumSize',
 			],
 			outputs: ['layoutChange', 'layoutChanged', 'dragStart', 'dragEnd'],
 		},

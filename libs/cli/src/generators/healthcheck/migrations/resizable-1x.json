@@ -87,9 +87,9 @@
 			"kind": "behaviour",
 			"lib": "brain",
 			"from": "A drag listens to mousemove, touchmove, mouseup and touchend on the document and sets the body cursor",
-			"to": "A drag captures the pointer on the handle and sets the cursor on the handle",
+			"to": "A drag captures the pointer on the group element and sets the cursor on the group element",
 			"by": "notice",
-			"note": "Pointer events with pointer capture, so a drag that leaves the handle or the window keeps working and nothing is left on the document."
+			"note": "Pointer events with pointer capture on the group, so a drag that leaves the handle or the window keeps working and nothing is left on the document. A pointercancel or lostpointercapture ends the drag where it is and completes it, as a release does upstream."
 		},
 		{
 			"id": "layout-model",

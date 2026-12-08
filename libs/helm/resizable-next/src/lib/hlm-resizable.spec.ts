@@ -26,6 +26,21 @@ class Host {
 	public readonly resized: number[] = [];
 }
 
+@Component({
+	imports: [HlmResizableImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-resizable-group [resizeTargetMinimumSize]="target()" style="width: 1000px; height: 400px">
+			<hlm-resizable-panel id="first" />
+			<hlm-resizable-handle />
+			<hlm-resizable-panel id="second" />
+		</hlm-resizable-group>
+	`,
+})
+class Target {
+	public readonly target = signal({ coarse: 20, fine: 10 });
+}
+
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	for (let pass = 0; pass < 3; pass++) {
 		fixture.detectChanges();
@@ -75,5 +90,30 @@ describe('HlmResizable', () => {
 		expect(host.completed.at(-1)).toEqual([40, 60]);
 		expect(host.resized.at(-1)).toBe(40);
 		expect(one('#left').getAttribute('data-panel-size')).toBe('40');
+	});
+
+	it('passes resizeTargetMinimumSize through to the brain group [rrp-api-8]', async () => {
+		const fixture = TestBed.createComponent(Target);
+		await settle(fixture);
+		const handle = one('[data-slot="resizable-handle"]');
+		const rect = handle.getBoundingClientRect();
+		const near = (): void => {
+			one('#second').dispatchEvent(
+				new PointerEvent('pointermove', {
+					bubbles: true,
+					clientX: rect.left + rect.width / 2 + 20,
+					clientY: rect.top + rect.height / 2,
+				}),
+			);
+		};
+		near();
+		await settle(fixture);
+		expect(handle.getAttribute('data-separator')).toBe('inactive');
+
+		fixture.componentInstance.target.set({ coarse: 60, fine: 60 });
+		await settle(fixture);
+		near();
+		await settle(fixture);
+		expect(handle.getAttribute('data-separator')).toBe('hover');
 	});
 });

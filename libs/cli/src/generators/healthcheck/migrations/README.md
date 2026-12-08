@@ -31,8 +31,12 @@ The health check in `../healthchecks/popover-2.ts` reads this file. Its spec fai
 
 ## The other overlay primitives
 
-`tooltip-1x.json`, `dialog-1x.json`, `dropdown-menu-1x.json`, `navigation-menu-1x.json` and
-`resizable-1x.json` hold only
+`tooltip-1x.json`, `dialog-1x.json`, `dropdown-menu-1x.json` and `navigation-menu-1x.json` hold only
 the intended changes that a 1.x test points at (`breaking <file>:<row>` in the rewrite's parity
 inventory, see `tools/parity/README.md`). They are not full maps of the 1.x API yet, and no health
 check reads them.
+
+`resizable-1x.json` is different: it lists every intended change from 1.x to resizable-next. Three
+rows are pointed at by a 1.x test (`keyboard-step`, `enter-collapses-primary`,
+`layout-numbers-rounded`); the others record changes that no 1.x test covers. No health check reads
+it yet.
