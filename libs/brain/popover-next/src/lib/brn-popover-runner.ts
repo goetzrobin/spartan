@@ -15,6 +15,7 @@ import type {
 	BrnTriggerId,
 } from './model/brn-popover-model';
 import {
+	type BrnOverlayKind,
 	type BrnOverlayMembership,
 	type BrnOverlayOrigin,
 	type BrnOverlayRegistration,
@@ -27,8 +28,11 @@ type BrnHoverTimeout = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
 type BrnHoverDelay = Extract<BrnTimeCommand<BrnHoverTimeout>, { type: 'after-delay' }>;
 type BrnScrollFrame = Extract<BrnTimeCommand<(event: Event) => void>, { type: 'after-frame' }>;
 
+type BrnOriginWatch = { kind: 'none' } | { kind: 'following'; stop: () => void };
+
 type BrnTreePlace =
-	{ kind: 'outside'; origin: BrnOverlayOrigin | null } | { kind: 'inside'; membership: BrnOverlayMembership };
+	| { kind: 'outside'; origin: BrnOverlayOrigin | null }
+	| { kind: 'inside'; membership: BrnOverlayMembership; origin: BrnOriginWatch };
 
 export interface BrnPopoverRunnerHost {
 	readonly injector: Injector;
@@ -41,6 +45,8 @@ export interface BrnPopoverRunnerHost {
 	cutout(): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus(): BrnInitialFocus;
+	holdsFocus(): boolean;
+	kind(): BrnOverlayKind;
 	mountView(): void;
 	unmountView(): void;
 	startPositioning(): void;
@@ -75,6 +81,8 @@ export class BrnPopoverRunner {
 			return trigger === null ? this._focus.beforeOpen() : this._host.triggerElement(trigger);
 		},
 		origin: () => this._origin(),
+		holdsFocus: () => this._host.holdsFocus(),
+		kind: () => this._host.kind(),
 		roots: () => brnShadowRoots(this._host.content()),
 		onOutsidePress: (press) => {
 			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press) });
@@ -115,6 +123,7 @@ export class BrnPopoverRunner {
 			finalFocus: () => _host.finalFocus(),
 			initialFocus: () => _host.initialFocus(),
 			returnTarget: () => _host.tree.returnTarget(this._origin()),
+			heldFocus: () => _host.tree.heldFocus(),
 		});
 	}
 
@@ -223,6 +232,10 @@ export class BrnPopoverRunner {
 				this._leave();
 				return;
 			}
+			case 'follow-origin': {
+				this._followOrigin();
+				return;
+			}
 			case 'emit-change-complete': {
 				this._host.completeChange(command.open);
 				return;
@@ -260,13 +273,40 @@ export class BrnPopoverRunner {
 
 	private _leave(): void {
 		if (this._tree.kind === 'outside') return;
+		this._stopFollowingOrigin();
 		this._tree.membership.leave();
 		this._tree = { kind: 'outside', origin: this._tree.membership.origin };
 	}
 
 	private _enterTree(): void {
 		if (this._tree.kind === 'inside') return;
-		this._tree = { kind: 'inside', membership: this._host.tree.register(this._registration) };
+		this._tree = { kind: 'inside', membership: this._host.tree.register(this._registration), origin: { kind: 'none' } };
+	}
+
+	private _followOrigin(): void {
+		const place = this._tree;
+		const view = this._host.document.defaultView;
+		if (place.kind === 'outside' || place.origin.kind === 'following' || view === null) return;
+		const anchor = this._host.tree.lifetimeAnchor(place.membership.origin);
+		if (anchor === null) return;
+		const observer = new view.MutationObserver(() => {
+			if (anchor.isConnected) return;
+			this._stopFollowingOrigin();
+			this._host.emit({ type: 'origin-removed' });
+		});
+		const roots = new Set<Node>([this._host.document, anchor.getRootNode()]);
+		for (const root of roots) observer.observe(root, { childList: true, subtree: true });
+		const stop = () => {
+			observer.disconnect();
+		};
+		this._tree = { ...place, origin: { kind: 'following', stop } };
+	}
+
+	private _stopFollowingOrigin(): void {
+		const place = this._tree;
+		if (place.kind === 'outside' || place.origin.kind === 'none') return;
+		place.origin.stop();
+		this._tree = { ...place, origin: { kind: 'none' } };
 	}
 
 	private _watchScroll(): void {

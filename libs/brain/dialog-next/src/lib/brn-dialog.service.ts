@@ -18,7 +18,12 @@ import {
 	inject,
 	signal,
 } from '@angular/core';
-import type { BrnFinalFocus, BrnInitialFocus, BrnPopoverContainer } from '@spartan-ng/brain/popover-next';
+import {
+	type BrnFinalFocus,
+	type BrnInitialFocus,
+	BrnOverlayTree,
+	type BrnPopoverContainer,
+} from '@spartan-ng/brain/popover-next';
 import { type Observable, Subject } from 'rxjs';
 import { BrnDialog, BrnDialogContent, BrnDialogPortal } from './brn-dialog';
 import { type BrnDialogRole, brnDialogConfigOf } from './brn-dialog-config';
@@ -124,6 +129,7 @@ export class BrnDialogService {
 	private readonly _environment = inject(EnvironmentInjector);
 	private readonly _injector = inject(Injector);
 	private readonly _location = inject(Location);
+	private readonly _tree = inject(BrnOverlayTree);
 	private readonly _openDialogs = signal<readonly BrnDialogRef[]>([]);
 	private readonly _afterAllClosed = new Subject<void>();
 
@@ -160,7 +166,7 @@ export class BrnDialogService {
 				},
 			},
 			modal: options.modal ?? config.modal,
-			finalFocus: options.finalFocus ?? (focused instanceof HTMLElement ? focused : true),
+			finalFocus: options.finalFocus ?? this._returnFrom(focused),
 			closeOnEscape: options.closeOnEscape ?? config.closeOnEscape,
 			disablePointerDismissal: options.disablePointerDismissal ?? config.disablePointerDismissal,
 			role: options.role ?? config.role,
@@ -195,5 +201,11 @@ export class BrnDialogService {
 			if (this._openDialogs().length === 0) this._afterAllClosed.next();
 		});
 		return ref;
+	}
+
+	private _returnFrom(focused: Element | null): BrnFinalFocus {
+		if (!(focused instanceof HTMLElement)) return true;
+		const origin = this._tree.originOf(focused);
+		return () => this._tree.returnTarget(origin);
 	}
 }

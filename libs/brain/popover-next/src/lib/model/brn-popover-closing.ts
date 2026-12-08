@@ -45,7 +45,7 @@ function reopen(
 	const commands: BrnPopoverCommand[] =
 		anchor === ownerTrigger(state.owner) ? [] : [{ type: 'start-positioning', anchor }];
 	const opened = openState(owner, false, context, patience, state.closes);
-	commands.push(...openingCommands(opened, null));
+	commands.push(...openingCommands(opened, null, context));
 	return { state: opened, commands, ...brnAsked(request) };
 }
 
@@ -262,6 +262,7 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'focus-guard':
 		case 'scroll':
 		case 'owner-gone':
+		case 'origin-removed':
 		case 'enter-started':
 		case 'enter-finished':
 		case 'close-parts-changed':

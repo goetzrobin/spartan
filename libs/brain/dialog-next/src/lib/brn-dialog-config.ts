@@ -3,6 +3,19 @@ import type { BrnOwnerRemoved, BrnPopoverBehavior, BrnPopoverContainer } from '@
 
 export type BrnDialogRole = ReturnType<BrnPopoverBehavior['role']>;
 
+export type BrnDialogTriggerRemoved = Exclude<BrnOwnerRemoved, 'follow-origin'>;
+
+export function brnDialogOwnerRemoved(removed: BrnDialogTriggerRemoved): BrnOwnerRemoved {
+	switch (removed) {
+		case 'keep': {
+			return 'keep';
+		}
+		case 'close': {
+			return 'follow-origin';
+		}
+	}
+}
+
 export interface BrnDialogConfig {
 	readonly modal: boolean | 'trap-focus';
 	readonly closeOnEscape: boolean;
@@ -10,7 +23,7 @@ export interface BrnDialogConfig {
 	readonly role: BrnDialogRole;
 	readonly closeOnNavigation: boolean;
 	readonly container: BrnPopoverContainer;
-	readonly triggerRemoved: BrnOwnerRemoved;
+	readonly triggerRemoved: BrnDialogTriggerRemoved;
 }
 
 export const BRN_DIALOG_DEFAULTS: BrnDialogConfig = {

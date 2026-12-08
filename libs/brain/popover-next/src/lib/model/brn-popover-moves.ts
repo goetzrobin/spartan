@@ -59,6 +59,21 @@ export function brnOwnerGone(state: OpenState, trigger: BrnTriggerId, context: B
 	return requestClose(orphan, 'none', null, context);
 }
 
+export function brnOriginRemoved(state: OpenState, context: BrnPopoverContext): BrnPopoverStep {
+	switch (context.ownerRemoved) {
+		case 'keep':
+		case 'close': {
+			return unchanged(state);
+		}
+		case 'follow-origin': {
+			const trigger = anchorTrigger(state.owner);
+			if (trigger === null) return unchanged(state);
+			const step = requestClose({ ...state, owner: programOwner(null, null, trigger) }, 'none', null, context);
+			return step.request === null ? step : { ...step, request: { ...step.request, trigger } };
+		}
+	}
+}
+
 export function brnTeardown(state: OpenState): BrnPopoverStep {
 	const commands: BrnPopoverCommand[] = [
 		{ type: 'leave-tree' },
@@ -137,7 +152,8 @@ export function brnTriggerRemoved(state: OpenState, trigger: BrnTriggerId, conte
 	if (ownerTrigger(state.owner) !== trigger) return { ...forgotten, request: null };
 	const detached: OpenState = { ...forgotten.state, owner: programOwner(null, null, trigger) };
 	switch (removedOwnerOutcome(state, context)) {
-		case 'keep': {
+		case 'keep':
+		case 'follow-origin': {
 			return { state: detached, commands: forgotten.commands, request: null };
 		}
 		case 'close': {

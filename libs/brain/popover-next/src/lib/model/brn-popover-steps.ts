@@ -22,7 +22,7 @@ import type {
 	BrnTriggerId,
 	BrnTriggerPress,
 } from './brn-popover-model';
-import { BRN_BY_REQUEST, ownerSource, ownerTrigger } from './brn-popover-owner';
+import { BRN_BY_REQUEST, anchorTrigger, ownerSource, ownerTrigger } from './brn-popover-owner';
 import { brnPatienceCommands } from './brn-popover-patience';
 import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
@@ -155,7 +155,15 @@ export function leaveModeCommands(state: OpenState): BrnPopoverCommand[] {
 	}
 }
 
-export function openingCommands(state: OpenState, view: 'mount-view' | 'show-view' | null): BrnPopoverCommand[] {
+function followOrigin(owner: BrnPopoverOwner, context: BrnPopoverContext): BrnPopoverCommand[] {
+	return context.ownerRemoved === 'follow-origin' && anchorTrigger(owner) !== null ? [{ type: 'follow-origin' }] : [];
+}
+
+export function openingCommands(
+	state: OpenState,
+	view: 'mount-view' | 'show-view' | null,
+	context: BrnPopoverContext,
+): BrnPopoverCommand[] {
 	const { owner, mode } = state;
 	const commands: BrnPopoverCommand[] = [];
 	if (view) {
@@ -165,7 +173,7 @@ export function openingCommands(state: OpenState, view: 'mount-view' | 'show-vie
 			{ type: 'start-positioning', anchor: ownerTrigger(owner) },
 		);
 	}
-	commands.push({ type: 'enter-tree' });
+	commands.push({ type: 'enter-tree' }, ...followOrigin(owner, context));
 	switch (mode.kind) {
 		case 'hovering': {
 			return [...commands, ...brnPatienceCommands(mode)];

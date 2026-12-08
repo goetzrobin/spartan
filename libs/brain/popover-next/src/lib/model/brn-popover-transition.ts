@@ -15,6 +15,7 @@ import type {
 import {
 	brnClosePartsChanged,
 	brnContentReplaced,
+	brnOriginRemoved,
 	brnOutsidePressFocus,
 	brnOwnerGone,
 	brnProgramMove,
@@ -224,6 +225,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'owner-gone': {
 			return brnOwnerGone(state, event.trigger, context);
+		}
+		case 'origin-removed': {
+			return brnOriginRemoved(state, context);
 		}
 		case 'trigger-removed': {
 			return brnTriggerRemoved(state, event.trigger, context);
