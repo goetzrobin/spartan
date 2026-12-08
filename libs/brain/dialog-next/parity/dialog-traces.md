@@ -278,9 +278,9 @@ The file also calls `popupFocusPropsTests` twice, modal and non-modal, listed fu
 ### prop: keepMounted
 
 2. `dlg-88` **should keep the dialog mounted when keepMounted=true** (browser; covered)
-   brn-dialog-requests.spec.ts: "has no content in the page before its first open, with or without keepMounted". Nothing of the dialog is in the document before it first opens.
+   brn-dialog-requests.spec.ts: "mounts a kept dialog hidden before its first open". A dialog created with `keepMounted` is in the document, hidden and marked `data-closed`, before it first opens, as in Base UI.
 3. `dlg-89` **should not keep the dialog mounted when keepMounted=$name** (browser; covered)
-   brn-dialog-requests.spec.ts: "has no content in the page before its first open, with or without keepMounted".
+   brn-dialog-requests.spec.ts: "has no content in the page before its first open without keepMounted". Nothing of the dialog is in the document before it opens, or after it closes.
 
 ### prop: id
 

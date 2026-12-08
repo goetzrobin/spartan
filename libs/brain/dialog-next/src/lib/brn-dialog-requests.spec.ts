@@ -115,17 +115,23 @@ describe('BrnDialog open and close requests', () => {
 
 	const isOpen = () => find('content')?.hasAttribute('data-open') === true;
 
-	it('has no content in the page before its first open, with or without keepMounted [dlg-88, dlg-89]', async () => {
-		expect(find('content')).toBeNull();
+	it('mounts a kept dialog hidden before its first open [dlg-88]', async () => {
+		fixture.destroy();
+		fixture = TestBed.createComponent(Host);
+		host = fixture.componentInstance;
 		host.keepMounted.set(true);
 		await settle(fixture);
+		expect(get('content').hidden).toBe(true);
+		expect(get('content').hasAttribute('data-closed')).toBe(true);
+	});
+
+	it('has no content in the page before its first open without keepMounted [dlg-89]', async () => {
 		expect(find('content')).toBeNull();
 
 		await open();
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);
-		expect(get('content').hidden).toBe(true);
-		expect(get('content').hasAttribute('data-closed')).toBe(true);
+		expect(find('content')).toBeNull();
 	});
 
 	it('reports nothing when the Close part of a closed, kept dialog is clicked [dlg-110]', async () => {
