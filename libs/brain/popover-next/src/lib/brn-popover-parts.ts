@@ -1,6 +1,7 @@
 import {
 	Directive,
 	ElementRef,
+	HostAttributeToken,
 	NgZone,
 	type OnDestroy,
 	type OnInit,
@@ -24,7 +25,7 @@ import { brnPopoverLabelledBy } from './model/brn-popover-derived';
 		'[attr.role]': '_popover.behavior.role()',
 		'[id]': '_popover.contentId()',
 		'[attr.aria-labelledby]': '_labelledBy()',
-		'[attr.aria-describedby]': '_popover.parts.descriptionId()',
+		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.aria-modal]': '_popover.modal() === true ? "true" : null',
 		'[attr.data-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
@@ -52,6 +53,9 @@ export class BrnPopoverContent implements OnDestroy {
 						() => this._popover.modal() !== false,
 					),
 				);
+
+	private readonly _givenDescribedBy = inject(new HostAttributeToken('aria-describedby'), { optional: true });
+	protected readonly _describedBy = computed(() => this._givenDescribedBy ?? this._popover.parts.descriptionId());
 
 	protected readonly _labelledBy = computed(() =>
 		brnPopoverLabelledBy(this._popover.api.state(), this._popover.parts.titleId()),

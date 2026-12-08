@@ -1,3 +1,4 @@
+import type { Locator, Page } from '@playwright/test';
 import { checkA11y, expect, gotoStory, test } from '../support';
 
 const a11yRules = {
@@ -6,6 +7,74 @@ const a11yRules = {
 		'landmark-one-main': { enabled: false },
 	},
 };
+
+const MAX_TABS = 20;
+const NARROW_VIEWPORT = { width: 400, height: 800 };
+const VIEWPORT_MARGIN = 32;
+const SMALL_MAX_WIDTH = 384;
+
+async function tabTo(page: Page, target: Locator): Promise<void> {
+	for (let presses = 0; presses < MAX_TABS; presses++) {
+		if (await target.evaluate((element) => element === document.activeElement)) return;
+		await page.keyboard.press('Tab');
+	}
+	await expect(target).toBeFocused();
+}
+
+test.describe('dialog-next from the keyboard', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'dialog-next--default');
+	});
+
+	for (const key of ['Enter', 'Space'] as const) {
+		test(`${key} on the trigger opens it, ${key} on Close closes it and gives focus back [old-dlg-22, old-dlg-23]`, async ({
+			page,
+		}) => {
+			const trigger = page.locator('#edit-profile');
+			const dialog = page.getByRole('dialog', { name: 'Edit profile' });
+			await tabTo(page, trigger);
+			await page.keyboard.press(key);
+			await expect(dialog).toBeVisible();
+			await expect(dialog).toHaveAttribute('aria-modal', 'true');
+			await expect(dialog).toHaveAttribute('tabindex', '-1');
+			await expect(page.locator('#profile-name')).toBeFocused();
+
+			for (let presses = 0; presses < 4; presses++) {
+				await page.keyboard.press('Tab');
+				expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+			}
+			await tabTo(page, page.locator('#cancel'));
+			await page.keyboard.press(key);
+			await expect(dialog).toHaveCount(0);
+			await expect(trigger).toBeFocused();
+
+			await page.keyboard.press(key);
+			await expect(dialog).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(dialog).toHaveCount(0);
+			await expect(trigger).toBeFocused();
+		});
+	}
+
+	test('takes the width its max-width allows, not its content width, on a narrow and a wide page [old-dlg-18]', async ({
+		page,
+	}) => {
+		const dialog = page.getByRole('dialog', { name: 'Edit profile' });
+		const widthWhenOpenedAt = async (size: { width: number; height: number }) => {
+			await page.setViewportSize(size);
+			await page.locator('#edit-profile').click();
+			await expect.poll(() => dialog.evaluate((element) => element.getAnimations().length)).toBe(0);
+			const width = (await dialog.boundingBox())?.width;
+			await page.keyboard.press('Escape');
+			await expect(dialog).toHaveCount(0);
+			return width;
+		};
+		const viewport = page.viewportSize();
+		if (viewport === null) throw new Error('no viewport');
+		expect(await widthWhenOpenedAt(NARROW_VIEWPORT)).toBeCloseTo(NARROW_VIEWPORT.width - VIEWPORT_MARGIN, 0);
+		expect(await widthWhenOpenedAt(viewport)).toBeCloseTo(SMALL_MAX_WIDTH, 0);
+	});
+});
 
 test.describe('dialog-next', () => {
 	test.beforeEach(async ({ page }) => {
@@ -110,6 +179,20 @@ test.describe('dialog-next nested', () => {
 		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(0);
 	});
 
+	test('after the nested dialog closes, a press on the backdrop closes the first one and gives focus to its trigger [old-dlg-24]', async ({
+		page,
+	}) => {
+		await page.locator('#close-nested').click();
+		await expect(page.locator('#nested-dialog')).toHaveCount(0);
+		await expect(page.locator('#open-nested')).toBeFocused();
+		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(1);
+
+		await page.mouse.click(10, 10);
+		await expect(page.locator('#first-dialog')).toHaveCount(0);
+		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(0);
+		await expect(page.locator('#open-first')).toBeFocused();
+	});
+
 	test('its close button leaves the first dialog open and usable [dlg-27]', async ({ page }) => {
 		await page.locator('#close-nested').click();
 		await expect(page.locator('#nested-dialog')).toHaveCount(0);
@@ -194,6 +277,25 @@ test.describe('dialog-next opened from code', () => {
 		const dialog = page.getByRole('dialog');
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCount(0);
+	});
+
+	test('the close button of a dialog opened from inside another one leaves one backdrop, and a press on it closes the first [old-dlg-28]', async ({
+		page,
+	}) => {
+		await page.locator('#select-user').click();
+		await page.locator('#confirm-first').click();
+		await expect(page.getByRole('dialog')).toHaveCount(2);
+		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(2);
+
+		await page.getByRole('dialog').nth(1).getByRole('button', { name: 'Close' }).click();
+		await expect(page.getByRole('dialog')).toHaveCount(1);
+		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(1);
+		await expect(page.locator('#confirm-first')).toBeFocused();
+
+		await page.mouse.click(10, 10);
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(page.locator('[data-brn-popover-backdrop]')).toHaveCount(0);
+		await expect(page.locator('#select-user')).toBeFocused();
 	});
 
 	test('a dialog opened from inside another one closes first [dlg-37]', async ({ page }) => {
