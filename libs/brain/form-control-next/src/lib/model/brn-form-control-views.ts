@@ -1,10 +1,33 @@
-import type { BrnFormControlContext, BrnFormControlSettings, BrnFormControlState } from './brn-form-control-model';
+import type {
+	BrnFormControlContext,
+	BrnFormControlHeld,
+	BrnFormControlSettings,
+	BrnFormControlState,
+} from './brn-form-control-model';
 import { brnOwnerListener } from './brn-form-control-owner';
 
 type State<Value> = BrnFormControlState<Value, unknown, unknown, unknown>;
 
 export function brnSettingsDisabled<Value>(settings: BrnFormControlSettings<Value, unknown, unknown>): boolean {
 	return settings.disabledByInput || settings.disabledByForm;
+}
+
+export function brnHeldValue<Value>(
+	settings: BrnFormControlSettings<Value, unknown, unknown>,
+	context: Pick<BrnFormControlContext<Value>, 'upstream'>,
+): Value {
+	return brnHeldOr(context.upstream.held, settings.value);
+}
+
+export function brnHeldOr<Value>(held: BrnFormControlHeld<Value>, own: Value): Value {
+	switch (held.kind) {
+		case 'upstream': {
+			return held.value;
+		}
+		case 'own': {
+			return own;
+		}
+	}
 }
 
 export function brnFormControlValue<Value>(state: State<Value>, empty: Value): Value {
@@ -43,7 +66,10 @@ export function brnFormControlReadonly<Value>(state: State<Value>): boolean {
 	}
 }
 
-export function brnFormControlDirty<Value>(state: State<Value>, context: BrnFormControlContext<Value>): boolean {
+export function brnFormControlDirty<Value>(
+	state: State<Value>,
+	context: Pick<BrnFormControlContext<Value>, 'equal'>,
+): boolean {
 	switch (state.kind) {
 		case 'configuring':
 		case 'ready': {
@@ -57,7 +83,7 @@ export function brnFormControlDirty<Value>(state: State<Value>, context: BrnForm
 
 export function brnFormControlDirtyWith<Value>(
 	state: State<Value>,
-	context: BrnFormControlContext<Value>,
+	context: Pick<BrnFormControlContext<Value>, 'equal'>,
 	formDirty: boolean | null,
 ): boolean {
 	return formDirty ?? brnFormControlDirty(state, context);
@@ -152,6 +178,6 @@ export function brnLabelledBy(
 	labelId: string | null,
 ): string | null {
 	if (ariaLabelledby !== null && ariaLabelledby.length > 0) return ariaLabelledby;
-	if (ariaLabel !== null && ariaLabel.length > 0) return null;
+	if (ariaLabel !== null && ariaLabel.trim().length > 0) return null;
 	return labelId;
 }

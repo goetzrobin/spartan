@@ -14,6 +14,7 @@ export interface BrnFormControlRunTarget<Value> {
 	readonly valueChangeDetails: OutputEmitterRef<BrnFormControlChangeDetails<Value>>;
 	readonly touched: OutputEmitterRef<void>;
 	controlId(): string;
+	relay(value: Value, cause: Event | null): void;
 	afterRender(callback: () => void): void;
 	send(event: BrnFormControlProgramEvent<Value>): void;
 }
@@ -40,6 +41,10 @@ export function brnRunFormControlCommand<Value>(
 		}
 		case 'emit-change': {
 			target.valueChange.emit(command.value);
+			return;
+		}
+		case 'relay-change': {
+			target.relay(command.value, command.cause);
 			return;
 		}
 		case 'report-change': {

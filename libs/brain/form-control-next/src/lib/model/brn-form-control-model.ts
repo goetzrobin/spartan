@@ -15,6 +15,13 @@ export type BrnFormControlOwner<Change, Touch> =
 export type BrnFormControlFocus =
 	{ readonly kind: 'blurred' } | { readonly kind: 'focused'; readonly visible: boolean };
 
+export type BrnFormControlHeld<Value> = { readonly kind: 'own' } | { readonly kind: 'upstream'; readonly value: Value };
+
+export interface BrnFormControlUpstream<Value> {
+	readonly held: BrnFormControlHeld<Value>;
+	readonly disabled: boolean;
+}
+
 export interface BrnFormControlProposal<Value, Cause> {
 	readonly value: Value;
 	readonly cause: Cause | null;
@@ -26,6 +33,7 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly kind: 'announcing';
 			readonly id: number;
 			readonly value: Value;
+			readonly cause: Cause | null;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  };
 
@@ -65,6 +73,7 @@ export type BrnFormControlState<Value, Cause, Change, Touch> =
 	| { readonly kind: 'destroyed' };
 
 export interface BrnFormControlContext<Value> {
+	readonly upstream: BrnFormControlUpstream<Value>;
 	equal(a: Value, b: Value): boolean;
 }
 
@@ -97,6 +106,7 @@ export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
 export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'announce-change'; readonly id: number; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'emit-change'; readonly value: Value }
+	| { readonly type: 'relay-change'; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }
@@ -115,6 +125,8 @@ export interface BrnFormControlStep<Value, Cause, Change, Touch> {
 	readonly commands: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[];
 	readonly result: BrnFormControlResult;
 }
+
+export const BRN_FORM_CONTROL_NO_UPSTREAM: BrnFormControlUpstream<never> = { held: { kind: 'own' }, disabled: false };
 
 export function brnInitialFormControlState<Value, Cause, Change, Touch>(
 	value: Value,

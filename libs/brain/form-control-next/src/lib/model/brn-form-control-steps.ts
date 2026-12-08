@@ -260,7 +260,7 @@ function ready<Value, Cause, Change, Touch>(
 			return brnChangeAnnounced(state, event.id, context);
 		}
 		case 'focused': {
-			return brnSettingsDisabled(state)
+			return brnSettingsDisabled(state) || context.upstream.disabled
 				? stay(state)
 				: moved({ ...state, focus: { kind: 'focused', visible: event.visible } });
 		}

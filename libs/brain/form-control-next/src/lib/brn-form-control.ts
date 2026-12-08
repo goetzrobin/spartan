@@ -17,6 +17,7 @@ import {
 	output,
 	PLATFORM_ID,
 	type SimpleChanges,
+	untracked,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
@@ -25,9 +26,11 @@ import { brnFocusIsVisible, brnFocusStaysInside } from './brn-form-control-dom';
 import { brnRunFormControlCommand } from './brn-form-control-runner';
 import {
 	BRN_FORM_CONTROL,
+	BRN_FORM_CONTROL_LINK,
 	BRN_FORM_CONTROL_OPTIONS,
 	type BrnFormControlChangeDetails,
 	type BrnFormControlChangeFn,
+	type BrnFormControlLink,
 	type BrnFormControlOptions,
 	type BrnFormControlProgramCommand,
 	type BrnFormControlProgramEvent,
@@ -35,7 +38,12 @@ import {
 	type BrnFormControlRef,
 	type BrnFormControlTouchFn,
 } from './brn-form-control-token';
-import { type BrnFormControlResult, brnInitialFormControlState } from './model/brn-form-control-model';
+import {
+	BRN_FORM_CONTROL_NO_UPSTREAM,
+	type BrnFormControlResult,
+	type BrnFormControlUpstream,
+	brnInitialFormControlState,
+} from './model/brn-form-control-model';
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
 import {
 	brnFormControlDirtyWith,
@@ -46,6 +54,7 @@ import {
 	brnFormControlReadonly,
 	brnFormControlTouched,
 	brnFormControlValue,
+	brnHeldOr,
 } from './model/brn-form-control-views';
 
 const REQUIRED_ATTRIBUTE = 'required';
@@ -72,6 +81,10 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	private readonly _browser = isPlatformBrowser(inject(PLATFORM_ID));
 	private readonly _field = inject(BrnFieldControl, { self: true });
 	private readonly _a11y = inject(BrnFieldA11yService, { optional: true });
+	private readonly _link = inject(BRN_FORM_CONTROL_LINK, {
+		optional: true,
+		self: true,
+	}) as BrnFormControlLink<Value> | null;
 	private readonly _generatedId = inject(BrnIds).next(this._options.idPrefix);
 	private readonly _staticRequired = inject(new HostAttributeToken(REQUIRED_ATTRIBUTE), { optional: true }) !== null;
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
@@ -101,7 +114,8 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		BrnFormControlResult
 	>({
 		initial: brnInitialFormControlState(this._options.empty),
-		update: (state, event) => nextBrnFormControlState(state, event, this._options),
+		update: (state, event) =>
+			nextBrnFormControlState(state, event, { equal: this._options.equal, upstream: untracked(this._upstream) }),
 		run: (command) => {
 			brnRunFormControlCommand(command, {
 				host: this._element,
@@ -111,6 +125,9 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				valueChangeDetails: this.valueChangeDetails,
 				touched: this.touchedChange,
 				controlId: () => this.controlId(),
+				relay: (value, cause) => {
+					this._link?.settled(value, cause);
+				},
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
@@ -121,11 +138,17 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		},
 	});
 
+	private readonly _upstream = computed<BrnFormControlUpstream<Value>>(() =>
+		this._link === null ? BRN_FORM_CONTROL_NO_UPSTREAM : { held: this._link.held(), disabled: this._link.disabled() },
+	);
+
 	public readonly state = this._program.state;
-	public readonly value = computed(() => brnFormControlValue(this.state(), this._options.empty));
+	public readonly value = computed(() =>
+		brnHeldOr(this._upstream().held, brnFormControlValue(this.state(), this._options.empty)),
+	);
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
 	public readonly labelableId = this.controlId;
-	public readonly disabled = computed(() => brnFormControlDisabled(this.state()));
+	public readonly disabled = computed(() => brnFormControlDisabled(this.state()) || this._upstream().disabled);
 	public readonly readonly = computed(() => brnFormControlReadonly(this.state()));
 	public readonly required = computed(() => this._staticRequired || this.requiredInput());
 	public readonly touched = computed(() => brnFormControlTouched(this.state(), this._field.touched()));

@@ -3,6 +3,7 @@ import type {
 	BrnFormControlChangeReason,
 	BrnFormControlCommand,
 	BrnFormControlEvent,
+	BrnFormControlHeld,
 	BrnFormControlState,
 } from './model/brn-form-control-model';
 
@@ -62,6 +63,14 @@ export interface BrnFormControlRef<Value> {
 	setValue(value: Value): void;
 }
 
+export interface BrnFormControlLink<Value> {
+	readonly held: Signal<BrnFormControlHeld<Value>>;
+	readonly disabled: Signal<boolean>;
+	settled(value: Value, cause: Event | null): void;
+}
+
+export const BRN_FORM_CONTROL_LINK = new InjectionToken<BrnFormControlLink<unknown>>('BrnFormControlLink');
+
 export const BRN_FORM_CONTROL_OPTIONS = new InjectionToken<BrnFormControlOptions<unknown>>('BrnFormControlOptions');
 
 export const BRN_FORM_CONTROL = new InjectionToken<BrnFormControlRef<unknown>>('BrnFormControl');
@@ -78,4 +87,20 @@ export const BRN_CHECKED_CONTROL: Omit<BrnFormControlOptions<boolean>, 'idPrefix
 	empty: false,
 	parse: brnParseChecked,
 	equal: (a, b) => a === b,
+};
+
+const NO_VALUES: readonly string[] = [];
+
+export function brnParseValues(raw: unknown): readonly string[] {
+	return Array.isArray(raw) ? raw.map(String) : NO_VALUES;
+}
+
+export function brnValuesEqual(a: readonly string[], b: readonly string[]): boolean {
+	return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+export const BRN_VALUES_CONTROL: Omit<BrnFormControlOptions<readonly string[]>, 'idPrefix'> = {
+	empty: NO_VALUES,
+	parse: brnParseValues,
+	equal: brnValuesEqual,
 };

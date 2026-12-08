@@ -179,7 +179,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready | ignored | {} | []',
 		'change-proposed':
-			'ready/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
 		'change-proposed/same': 'ready | ignored | {} | []',
 		'change-canceled': 'ready | ignored | {} | []',
 		'change-canceled/stale': 'ready | ignored | {} | []',
@@ -215,7 +215,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/input-and-form | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready/input | ignored | {} | []',
 		'change-proposed':
-			'ready/input/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/input/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
 		'change-proposed/same': 'ready/input | ignored | {} | []',
 		'change-canceled': 'ready/input | ignored | {} | []',
 		'change-canceled/stale': 'ready/input | ignored | {} | []',
@@ -253,7 +253,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'form-touch-registered':
 			'ready/form | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":"onTouched"}} | []',
 		'change-proposed':
-			'ready/form/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/form/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
 		'change-proposed/same': 'ready/form | ignored | {} | []',
 		'change-canceled': 'ready/form | ignored | {} | []',
 		'change-canceled/stale': 'ready/form | ignored | {} | []',
@@ -290,7 +290,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'form-touch-registered':
 			'ready/input-and-form | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":"onTouched"}} | []',
 		'change-proposed':
-			'ready/input-and-form/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/input-and-form/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
 		'change-proposed/same': 'ready/input-and-form | ignored | {} | []',
 		'change-canceled': 'ready/input-and-form | ignored | {} | []',
 		'change-canceled/stale': 'ready/input-and-form | ignored | {} | []',
@@ -396,7 +396,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/focused | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready/focused | ignored | {} | []',
 		'change-proposed':
-			'ready/focused | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/focused | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
 		'change-proposed/same': 'ready/focused | ignored | {} | []',
 		'change-canceled': 'ready/focused | ignored | {} | []',
 		'change-canceled/stale': 'ready/focused | ignored | {} | []',
@@ -434,7 +434,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'form-change-registered': 'ready/form/focused | accepted | {} | []',
 		'form-touch-registered': 'ready/form/focused | accepted | {} | []',
 		'change-proposed':
-			'ready/form/focused | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/form/focused | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
 		'change-proposed/same': 'ready/form/focused | ignored | {} | []',
 		'change-canceled': 'ready/form/focused | ignored | {} | []',
 		'change-canceled/stale': 'ready/form/focused | ignored | {} | []',
@@ -510,7 +510,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/labelled | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready/labelled | ignored | {} | []',
 		'change-proposed':
-			'ready/labelled | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'ready/labelled | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
 		'change-proposed/same': 'ready/labelled | ignored | {} | []',
 		'change-canceled': 'ready/labelled | ignored | {} | []',
 		'change-canceled/stale': 'ready/labelled | ignored | {} | []',
@@ -547,13 +547,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/announcing | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready/announcing | ignored | {} | []',
 		'change-proposed':
-			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"click"}]}} | []',
+			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[{"value":true,"cause":"click"}]}} | []',
 		'change-proposed/same':
-			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":false,"cause":null}]}} | []',
+			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[{"value":false,"cause":null}]}} | []',
 		'change-canceled': 'ready | accepted | {"pending":{"kind":"none"}} | []',
 		'change-canceled/stale': 'ready/announcing | ignored | {} | []',
 		'change-announced':
-			'ready | accepted | {"value":true,"pending":{"kind":"none"}} | [{"type":"emit-change","value":true}]',
+			'ready | accepted | {"value":true,"pending":{"kind":"none"}} | [{"type":"emit-change","value":true},{"type":"relay-change","value":true,"cause":"click"}]',
 		'change-announced/stale': 'ready/announcing | ignored | {} | []',
 		'program-value-set': 'ready/announcing | accepted | {"value":true} | []',
 		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
@@ -585,12 +585,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/input-and-form/announcing | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready/input/announcing | ignored | {} | []',
 		'change-proposed':
-			'ready/input/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"click"}]}} | []',
+			'ready/input/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[{"value":true,"cause":"click"}]}} | []',
 		'change-proposed/same':
-			'ready/input/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":false,"cause":null}]}} | []',
+			'ready/input/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[{"value":false,"cause":null}]}} | []',
 		'change-canceled': 'ready/input | accepted | {"pending":{"kind":"none"}} | []',
 		'change-canceled/stale': 'ready/input/announcing | ignored | {} | []',
-		'change-announced': 'ready/input | accepted | {"pending":{"kind":"none"}} | [{"type":"emit-change","value":true}]',
+		'change-announced':
+			'ready/input | accepted | {"pending":{"kind":"none"}} | [{"type":"emit-change","value":true},{"type":"relay-change","value":true,"cause":"click"}]',
 		'change-announced/stale': 'ready/input/announcing | ignored | {} | []',
 		'program-value-set': 'ready/input/announcing | accepted | {"value":true} | []',
 		focused: 'ready/input/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
@@ -624,13 +625,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'form-touch-registered':
 			'ready/form/announcing | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":"onTouched"}} | []',
 		'change-proposed':
-			'ready/form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"click"}]}} | []',
+			'ready/form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[{"value":true,"cause":"click"}]}} | []',
 		'change-proposed/same':
-			'ready/form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":false,"cause":null}]}} | []',
+			'ready/form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[{"value":false,"cause":null}]}} | []',
 		'change-canceled': 'ready/form | accepted | {"pending":{"kind":"none"}} | []',
 		'change-canceled/stale': 'ready/form/announcing | ignored | {} | []',
 		'change-announced':
-			'ready/form | accepted | {"value":true,"pending":{"kind":"none"}} | [{"type":"report-change","listener":"onChange","value":true},{"type":"emit-change","value":true}]',
+			'ready/form | accepted | {"value":true,"pending":{"kind":"none"}} | [{"type":"report-change","listener":"onChange","value":true},{"type":"emit-change","value":true},{"type":"relay-change","value":true,"cause":"click"}]',
 		'change-announced/stale': 'ready/form/announcing | ignored | {} | []',
 		'program-value-set': 'ready/form/announcing | accepted | {"value":true} | []',
 		focused: 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
@@ -663,13 +664,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'form-touch-registered':
 			'ready/input-and-form/announcing | accepted | {"owner":{"kind":"input-and-form","listener":"onChange","touchListener":"onTouched"}} | []',
 		'change-proposed':
-			'ready/input-and-form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"click"}]}} | []',
+			'ready/input-and-form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[{"value":true,"cause":"click"}]}} | []',
 		'change-proposed/same':
-			'ready/input-and-form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":false,"cause":null}]}} | []',
+			'ready/input-and-form/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[{"value":false,"cause":null}]}} | []',
 		'change-canceled': 'ready/input-and-form | accepted | {"pending":{"kind":"none"}} | []',
 		'change-canceled/stale': 'ready/input-and-form/announcing | ignored | {} | []',
 		'change-announced':
-			'ready/input-and-form | accepted | {"value":true,"pending":{"kind":"none"}} | [{"type":"report-change","listener":"onChange","value":true},{"type":"emit-change","value":true}]',
+			'ready/input-and-form | accepted | {"value":true,"pending":{"kind":"none"}} | [{"type":"report-change","listener":"onChange","value":true},{"type":"emit-change","value":true},{"type":"relay-change","value":true,"cause":"click"}]',
 		'change-announced/stale': 'ready/input-and-form/announcing | ignored | {} | []',
 		'program-value-set': 'ready/input-and-form/announcing | accepted | {"value":true} | []',
 		focused: 'ready/input-and-form/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
@@ -701,14 +702,14 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/queued | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
 		'form-touch-registered': 'ready/queued | ignored | {} | []',
 		'change-proposed':
-			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":true,"cause":"click"}]}} | []',
+			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":true,"cause":"click"}]}} | []',
 		'change-proposed/same':
-			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":false,"cause":null}]}} | []',
+			'ready/queued | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"first","queued":[{"value":true,"cause":"second"},{"value":false,"cause":"third"},{"value":false,"cause":null}]}} | []',
 		'change-canceled':
-			'ready/queued | accepted | {"pending":{"kind":"announcing","id":2,"value":true,"queued":[{"value":false,"cause":"third"}]},"proposals":2} | [{"type":"announce-change","id":2,"value":true,"cause":"second"}]',
+			'ready/queued | accepted | {"pending":{"kind":"announcing","id":2,"value":true,"cause":"second","queued":[{"value":false,"cause":"third"}]},"proposals":2} | [{"type":"announce-change","id":2,"value":true,"cause":"second"}]',
 		'change-canceled/stale': 'ready/queued | ignored | {} | []',
 		'change-announced':
-			'ready/announcing | accepted | {"value":true,"pending":{"kind":"announcing","id":2,"value":false,"queued":[]},"proposals":2} | [{"type":"emit-change","value":true},{"type":"announce-change","id":2,"value":false,"cause":"third"}]',
+			'ready/announcing | accepted | {"value":true,"pending":{"kind":"announcing","id":2,"value":false,"cause":"third","queued":[]},"proposals":2} | [{"type":"emit-change","value":true},{"type":"relay-change","value":true,"cause":"first"},{"type":"announce-change","id":2,"value":false,"cause":"third"}]',
 		'change-announced/stale': 'ready/queued | ignored | {} | []',
 		'program-value-set': 'ready/queued | accepted | {"value":true} | []',
 		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
@@ -877,11 +878,15 @@ describe('a change, from proposal to value', () => {
 		const ended = nextBrnFormControlState(second.state, { type: 'change-announced', id: 1 }, context);
 		expect(ended.commands).toEqual([
 			{ type: 'emit-change', value: true },
+			{ type: 'relay-change', value: true, cause: 'first' },
 			{ type: 'announce-change', id: 2, value: false, cause: 'second' },
 		]);
 		const settled = nextBrnFormControlState(ended.state, { type: 'change-announced', id: 2 }, context);
 		expect(settled.state).toMatchObject({ value: false, pending: { kind: 'none' } });
-		expect(settled.commands).toEqual([{ type: 'emit-change', value: false }]);
+		expect(settled.commands).toEqual([
+			{ type: 'emit-change', value: false },
+			{ type: 'relay-change', value: false, cause: 'second' },
+		]);
 	});
 
 	test('a queued proposal is dropped when the control was disabled before its turn', () => {
@@ -894,7 +899,10 @@ describe('a change, from proposal to value', () => {
 		const disabled = nextBrnFormControlState(second.state, { type: 'disabled-input-changed', disabled: true }, context);
 		const ended = nextBrnFormControlState(disabled.state, { type: 'change-announced', id: 1 }, context);
 		expect(ended.state).toMatchObject({ value: true, pending: { kind: 'none' } });
-		expect(ended.commands).toEqual([{ type: 'emit-change', value: true }]);
+		expect(ended.commands).toEqual([
+			{ type: 'emit-change', value: true },
+			{ type: 'relay-change', value: true, cause: 'first' },
+		]);
 	});
 });
 
