@@ -426,6 +426,15 @@
 			"to": "an outside press closes every open popover it is outside of",
 			"by": "notice",
 			"note": "As in Base UI, where outside presses bubble up the nested popovers. A press inside the parent but outside the child still closes only the child."
+		},
+		{
+			"id": "behaviour-content-labelled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the content has no aria-labelledby",
+			"to": "the content is labelled by its Title part, or by its trigger when it has no Title",
+			"by": "notice",
+			"note": "As in Base UI, so the dialog role always has an accessible name."
 		}
 	]
 }

@@ -676,8 +676,8 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
    brain (`brn-popover.spec.ts`): "closes on a press outside, with the reason".
 5. `old-pop-19` **closes without re-opening when an open trigger is clicked (no outside-dismiss race)** (browser; covered)
    brain (`brn-popover.spec.ts`): "opens on a trigger press, in the body, and closes on the second press with focus back on the trigger".
-6. `old-pop-20` **assigns a unique overlay id per instance (no duplicate-id collision)** (browser; gap)
-   A test should open two popovers at once and check that their popups have different ids.
+6. `old-pop-20` **assigns a unique overlay id per instance (no duplicate-id collision)** (browser; covered)
+   e2e (`popover-next.spec.ts`): "two popovers open at once have different ids, each named by its trigger's aria-controls".
 7. `old-pop-21` **does not emit on the closed output after the host is destroyed (NG0953 guard)** (browser; covered)
    brain (`brn-popover-angular.spec.ts`): "no output fires after destroy, even mid-close".
 
@@ -694,11 +694,11 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 
 ### apps/ui-e2e/src/popover/popover.spec.ts
 
-1. `old-pop-26` **click on trigger should open, click on close should close, click outside should close** (browser; gap)
-   Covered in parts: the axe scan, `aria-haspopup` and the dialog role by the e2e test "opens from the trigger, is labelled by its title, and returns focus when closed", and focus back on the trigger after a press on the page by "returns focus to the trigger after a press on the page root". Missing: no -next test checks that a non-modal popup has `tabindex="-1"` and no `aria-modal`. 1.x also checked that the popup had no `aria-labelledby`; the rewrite labels it by its title, or else by its trigger, on purpose.
+1. `old-pop-26` **click on trigger should open, click on close should close, click outside should close** (browser; covered)
+   e2e (`popover-next.spec.ts`): "a non-modal popup takes focus with tabindex -1 and no aria-modal; Close, then a press outside, close it", with the axe scan and `aria-haspopup` in "opens from the trigger, is labelled by its title, and returns focus when closed". 1.x also checked that the popup had no `aria-labelledby`; the rewrite labels it by its title, or else by its trigger, as Base UI does: migration row `popover-1x:behaviour-content-labelled`.
 2. `old-pop-27` **clicking an outside button should close the popover and activate the button** (browser; covered)
    e2e (`popover-next.spec.ts`): "a press outside closes it and still reaches the button underneath".
-3. `old-pop-28` **tab and enter on trigger should open, escape should close** (browser; gap)
-   Enter, Escape and focus back on the trigger are covered by the e2e test "Enter opens it, focus moves inside, Escape closes it". Missing: the same `tabindex="-1"` and no `aria-modal` checks as `old-pop-26`.
-4. `old-pop-29` **tab and space on trigger should open, tab through content, escape should close** (browser; gap)
-   No -next test opens a button trigger with Space, tabs through the content without leaving it, closes with Escape and opens again with Space. `trigger-20` covers Space only on a non-button trigger. Also missing: the `tabindex="-1"` and no `aria-modal` checks.
+3. `old-pop-28` **tab and enter on trigger should open, escape should close** (browser; covered)
+   e2e (`popover-next.spec.ts`): "Tab to the trigger and Enter opens it non-modal; Escape closes it back to the trigger".
+4. `old-pop-29` **tab and space on trigger should open, tab through content, escape should close** (browser; covered)
+   e2e (`popover-next.spec.ts`): "Space opens it, Tab moves through the content, Escape closes it, and Space opens it again". The test tabs inside the content only: a Tab past the last element of a non-modal popup closes it and moves on, as in Base UI (`root-27`).
