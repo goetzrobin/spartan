@@ -66,3 +66,7 @@ health check reads it yet.
 by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
 the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
 it yet.
+`radio-group-1x.json` lists every intended change from the 1.x radio group to radio-group-next. No 1.x
+test is closed by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a
+changed behaviour the trace names the row
+(`libs/brain/radio-group-next/parity/radio-group-next-traces.md`). No health check reads it yet.

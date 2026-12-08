@@ -1,4 +1,5 @@
 export * from './lib/brn-form-control';
+export { BRN_VISUALLY_HIDDEN_INPUT } from './lib/brn-form-control-dom';
 export * from './lib/brn-form-control-input';
 export * from './lib/brn-form-control-token';
 export * from './lib/model/brn-form-control-changes';

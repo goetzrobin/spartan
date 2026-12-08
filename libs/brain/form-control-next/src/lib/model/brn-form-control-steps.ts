@@ -87,6 +87,7 @@ function settingsAfter<Value, Cause, Change, Touch>(
 		case 'change-announced':
 		case 'focused':
 		case 'blurred':
+		case 'focus-lost':
 		case 'destroyed': {
 			return null;
 		}
@@ -133,7 +134,8 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'change-canceled':
 		case 'change-announced':
 		case 'focused':
-		case 'blurred': {
+		case 'blurred':
+		case 'focus-lost': {
 			const change = settingsAfter(state, event, context);
 			if (change === null) return stay(state);
 			const next = { ...state, ...change };
@@ -266,6 +268,9 @@ function ready<Value, Cause, Change, Touch>(
 		}
 		case 'blurred': {
 			return blurred(state);
+		}
+		case 'focus-lost': {
+			return state.focus.kind === 'focused' ? moved({ ...state, focus: { kind: 'blurred' } }) : stay(state);
 		}
 		case 'destroyed': {
 			return destroyed(state);

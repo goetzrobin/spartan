@@ -12,6 +12,8 @@ import {
 	type Row,
 	rowOf,
 	starts,
+	TOUCH_LISTENER,
+	touching,
 } from './brn-form-control-table-fixture.test';
 
 const table: Record<Row, Record<ColumnName, string>> = {
@@ -48,6 +50,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'configuring | ignored | {} | []',
 		'focused/pointer': 'configuring | ignored | {} | []',
 		blurred: 'configuring | ignored | {} | []',
+		'focus-lost': 'configuring | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'configuring/input': {
@@ -82,6 +85,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'configuring/input | ignored | {} | []',
 		'focused/pointer': 'configuring/input | ignored | {} | []',
 		blurred: 'configuring/input | ignored | {} | []',
+		'focus-lost': 'configuring/input | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'configuring/form': {
@@ -118,6 +122,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'configuring/form | ignored | {} | []',
 		'focused/pointer': 'configuring/form | ignored | {} | []',
 		blurred: 'configuring/form | ignored | {} | []',
+		'focus-lost': 'configuring/form | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'configuring/input-and-form': {
@@ -153,6 +158,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'configuring/input-and-form | ignored | {} | []',
 		'focused/pointer': 'configuring/input-and-form | ignored | {} | []',
 		blurred: 'configuring/input-and-form | ignored | {} | []',
+		'focus-lost': 'configuring/input-and-form | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	ready: {
@@ -189,6 +195,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready | ignored | {} | []',
+		'focus-lost': 'ready | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/input': {
@@ -225,6 +232,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/input/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/input/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready/input | ignored | {} | []',
+		'focus-lost': 'ready/input | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/form': {
@@ -263,6 +271,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready/form | ignored | {} | []',
+		'focus-lost': 'ready/form | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/input-and-form': {
@@ -300,6 +309,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/input-and-form/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/input-and-form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready/input-and-form | ignored | {} | []',
+		'focus-lost': 'ready/input-and-form | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/disabled': {
@@ -335,6 +345,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/disabled | ignored | {} | []',
 		'focused/pointer': 'ready/disabled | ignored | {} | []',
 		blurred: 'ready/disabled | ignored | {} | []',
+		'focus-lost': 'ready/disabled | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/readonly': {
@@ -370,6 +381,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/readonly | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/readonly | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready/readonly | ignored | {} | []',
+		'focus-lost': 'ready/readonly | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/focused': {
@@ -406,6 +418,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/focused | accepted | {} | []',
 		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready | accepted | {"touched":true,"focus":{"kind":"blurred"}} | [{"type":"emit-touched"}]',
+		'focus-lost': 'ready | accepted | {"focus":{"kind":"blurred"}} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/form/focused': {
@@ -445,6 +458,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'focused/pointer': 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred:
 			'ready/form | accepted | {"touched":true,"focus":{"kind":"blurred"}} | [{"type":"report-touched","listener":"onTouched"},{"type":"emit-touched"}]',
+		'focus-lost': 'ready/form | accepted | {"focus":{"kind":"blurred"}} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/form/disabled': {
@@ -482,6 +496,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/form/disabled | ignored | {} | []',
 		'focused/pointer': 'ready/form/disabled | ignored | {} | []',
 		blurred: 'ready/form/disabled | ignored | {} | []',
+		'focus-lost': 'ready/form/disabled | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/labelled': {
@@ -520,6 +535,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready/labelled | ignored | {} | []',
+		'focus-lost': 'ready/labelled | ignored | {} | []',
 		destroyed:
 			'destroyed | accepted | {"kind":"destroyed"} | [{"type":"unmark-label","id":"label-1","generated":true}]',
 	},
@@ -559,6 +575,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready/announcing | ignored | {} | []',
+		'focus-lost': 'ready/announcing | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/input/announcing': {
@@ -596,6 +613,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/input/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/input/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready/input/announcing | ignored | {} | []',
+		'focus-lost': 'ready/input/announcing | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/form/announcing': {
@@ -636,6 +654,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready/form/announcing | ignored | {} | []',
+		'focus-lost': 'ready/form/announcing | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/input-and-form/announcing': {
@@ -675,6 +694,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/input-and-form/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/input-and-form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready/input-and-form/announcing | ignored | {} | []',
+		'focus-lost': 'ready/input-and-form/announcing | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'ready/queued': {
@@ -714,6 +734,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
 		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready/queued | ignored | {} | []',
+		'focus-lost': 'ready/queued | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
@@ -746,6 +767,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'destroyed | ignored | {} | []',
 		'focused/pointer': 'destroyed | ignored | {} | []',
 		blurred: 'destroyed | ignored | {} | []',
+		'focus-lost': 'destroyed | ignored | {} | []',
 		destroyed: 'destroyed | ignored | {} | []',
 	},
 };
@@ -935,5 +957,61 @@ describe('the value a control starts with', () => {
 		const started = nextBrnFormControlState(configuring, { type: 'initialised' }, context);
 		const written = nextBrnFormControlState(started.state, { type: 'form-value-written', value: true }, context);
 		expect(written.state).toMatchObject({ value: true, initialValue: false });
+	});
+});
+
+describe('a control that is touched by a change', () => {
+	const announcing = starts['ready/announcing'];
+
+	test('a settled change touches the control and says so once', () => {
+		const settled = nextBrnFormControlState(announcing, { type: 'change-announced', id: 1 }, touching);
+		expect(settled.state).toMatchObject({ value: true, touched: true });
+		expect(settled.commands).toEqual([{ type: 'emit-change', value: true }, { type: 'emit-touched' }]);
+		const again = nextBrnFormControlState(
+			{ ...announcing, touched: true },
+			{ type: 'change-announced', id: 1 },
+			touching,
+		);
+		expect(again.commands).toEqual([{ type: 'emit-change', value: true }]);
+	});
+
+	test('the touch listener of the form is left for the blur, so a form that updates on blur still does', () => {
+		const bound = {
+			...starts['ready/form/announcing'],
+			owner: { ...starts['ready/form/announcing'].owner, touchListener: TOUCH_LISTENER },
+		};
+		const settled = nextBrnFormControlState(bound, { type: 'change-announced', id: 1 }, touching);
+		expect(settled.commands).toEqual([
+			{ type: 'report-change', listener: CHANGE_LISTENER, value: true },
+			{ type: 'emit-change', value: true },
+			{ type: 'emit-touched' },
+		]);
+		const left = nextBrnFormControlState(
+			{ ...settled.state, focus: { kind: 'focused', visible: false } } as typeof bound,
+			{ type: 'blurred' },
+			touching,
+		);
+		expect(left.commands).toEqual([{ type: 'report-touched', listener: TOUCH_LISTENER }, { type: 'emit-touched' }]);
+	});
+
+	test('a controlled value that does not take the change is still touched', () => {
+		const settled = nextBrnFormControlState(
+			starts['ready/input/announcing'],
+			{ type: 'change-announced', id: 1 },
+			touching,
+		);
+		expect(settled.state).toMatchObject({ value: false, touched: true });
+	});
+
+	test('a canceled change does not touch the control', () => {
+		const canceled = nextBrnFormControlState(announcing, { type: 'change-canceled', id: 1 }, touching);
+		expect(canceled.state).toMatchObject({ value: false, touched: false, pending: { kind: 'none' } });
+		expect(canceled.commands).toEqual([]);
+	});
+
+	test('a control that is not touched by a change stays untouched', () => {
+		const settled = nextBrnFormControlState(announcing, { type: 'change-announced', id: 1 }, context);
+		expect(settled.state).toMatchObject({ value: true, touched: false });
+		expect(settled.commands).toEqual([{ type: 'emit-change', value: true }]);
 	});
 });

@@ -943,6 +943,73 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'progress/indeterminate': { description: null, notes: null, args: [{ key: 'value', value: 'null' }] },
 	'progress/loading-not-started': { description: null, notes: null, args: [{ key: 'value', value: '0' }] },
 	'progress/loading-started': { description: null, notes: null, args: [{ key: 'value', value: '30' }] },
+	'radio-group-next/controlled': {
+		description: null,
+		notes: {
+			try: 'Click pro, then enterprise, also with the arrow keys.',
+			expect: 'pro is checked; enterprise is refused and the checked radio stays, while the counter goes up.',
+		},
+		args: [],
+	},
+	'radio-group-next/default': {
+		description: null,
+		notes: {
+			try: 'Click the radios and their labels, use the two buttons, then Tab into the group and press the arrow keys.',
+			expect:
+				'One radio is checked at a time and the text below follows. Arrow keys move the focus and the selection, skip the disabled radio and wrap around. Tab enters the group at the checked radio.',
+		},
+		args: [],
+	},
+	'radio-group-next/disabled': {
+		description: null,
+		notes: {
+			try: 'Click the radios and their labels, then press Tab.',
+			expect: 'Nothing changes, every radio is dimmed and Tab skips the group.',
+		},
+		args: [],
+	},
+	'radio-group-next/horizontal': {
+		description: null,
+		notes: {
+			try: 'Tab into the group and press the left, right, up and down arrow keys.',
+			expect: 'Left and right move the selection and wrap around; up and down do nothing.',
+		},
+		args: [],
+	},
+	'radio-group-next/label-for': {
+		description: null,
+		notes: {
+			try: 'Click each label next to its radio, also the disabled one.',
+			expect: 'The radio of the label is checked. The disabled radio stays unchecked and dimmed.',
+		},
+		args: [],
+	},
+	'radio-group-next/native-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit with nothing chosen, choose a size, press Submit again.',
+			expect:
+				'The first submit is blocked by the browser and the focus goes to the first radio. The second shows the chosen size.',
+		},
+		args: [],
+	},
+	'radio-group-next/read-only': {
+		description: null,
+		notes: {
+			try: 'Tab into the group, press the arrow keys and click the other radio.',
+			expect: 'The focus moves, the checked radio stays the same.',
+		},
+		args: [],
+	},
+	'radio-group-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Press Validate, pick a plan, then press Reset.',
+			expect:
+				'Validate shows the error and marks the group and its radios invalid; picking a plan clears it; Reset unchecks every radio.',
+		},
+		args: [],
+	},
 	'resizable-next/default': {
 		description: 'A horizontal group with a nested vertical group, as in the shadcn example.',
 		notes: {

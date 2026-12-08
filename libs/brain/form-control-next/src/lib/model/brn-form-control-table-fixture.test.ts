@@ -12,7 +12,8 @@ export type TestState = BrnFormControlState<boolean, string, string, string>;
 export type TestReady = BrnFormControlReady<boolean, string, string, string>;
 export type TestEvent = BrnFormControlEvent<boolean, string, string, string>;
 
-export const context: BrnFormControlContext<boolean> = { equal: (a, b) => a === b };
+export const context: BrnFormControlContext<boolean> = { touchesOnChange: false, equal: (a, b) => a === b };
+export const touching: BrnFormControlContext<boolean> = { ...context, touchesOnChange: true };
 
 export const CHANGE_LISTENER = 'onChange';
 export const TOUCH_LISTENER = 'onTouched';
@@ -124,6 +125,7 @@ export const columns = {
 	focused: { type: 'focused', visible: true },
 	'focused/pointer': { type: 'focused', visible: false },
 	blurred: { type: 'blurred' },
+	'focus-lost': { type: 'focus-lost' },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestEvent>;
 

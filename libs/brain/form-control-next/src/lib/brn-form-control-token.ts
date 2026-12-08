@@ -38,6 +38,7 @@ export interface BrnFormControlChangeDetails<Value> {
 export interface BrnFormControlOptions<Value> {
 	readonly idPrefix: string;
 	readonly empty: Value;
+	readonly touchesOnChange?: boolean;
 	parse(raw: unknown): Value;
 	equal(a: Value, b: Value): boolean;
 }
@@ -60,6 +61,7 @@ export interface BrnFormControlRef<Value> {
 	readonly fieldDescribedBy: Signal<string | null>;
 	propose(value: Value, cause: Event | null): void;
 	setValue(value: Value): void;
+	releaseFocus(): void;
 }
 
 export const BRN_FORM_CONTROL_OPTIONS = new InjectionToken<BrnFormControlOptions<unknown>>('BrnFormControlOptions');

@@ -169,9 +169,9 @@
 	},
 	{
 		"primitive": "Radio group",
-		"state": "existing tests only",
-		"inventory": "radio-group",
-		"notes": "Base UI radio is scored here."
+		"state": "rewritten (radio-group-next), unmerged",
+		"inventory": "radio-group-next",
+		"notes": "Rewritten as radio-group-next on the shared form control (form-control-next) and the shared roving focus (composite-next); the 1.x radio group is untouched. Base UI radio is scored here. The Field, Fieldset and Form traces wait for the field rewrite."
 	},
 	{
 		"primitive": "Slider",

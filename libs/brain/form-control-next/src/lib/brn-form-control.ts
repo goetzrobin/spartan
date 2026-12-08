@@ -35,7 +35,11 @@ import {
 	type BrnFormControlRef,
 	type BrnFormControlTouchFn,
 } from './brn-form-control-token';
-import { type BrnFormControlResult, brnInitialFormControlState } from './model/brn-form-control-model';
+import {
+	type BrnFormControlContext,
+	type BrnFormControlResult,
+	brnInitialFormControlState,
+} from './model/brn-form-control-model';
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
 import {
 	brnFormControlDirtyWith,
@@ -66,6 +70,10 @@ const REQUIRED_ATTRIBUTE = 'required';
 })
 export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlValueAccessor, OnChanges, OnInit {
 	private readonly _options = inject(BRN_FORM_CONTROL_OPTIONS) as BrnFormControlOptions<Value>;
+	private readonly _context: BrnFormControlContext<Value> = {
+		touchesOnChange: this._options.touchesOnChange ?? false,
+		equal: (a, b) => this._options.equal(a, b),
+	};
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _document = inject(DOCUMENT);
 	private readonly _injector = inject(Injector);
@@ -101,7 +109,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		BrnFormControlResult
 	>({
 		initial: brnInitialFormControlState(this._options.empty),
-		update: (state, event) => nextBrnFormControlState(state, event, this._options),
+		update: (state, event) => nextBrnFormControlState(state, event, this._context),
 		run: (command) => {
 			brnRunFormControlCommand(command, {
 				host: this._element,
@@ -129,7 +137,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly readonly = computed(() => brnFormControlReadonly(this.state()));
 	public readonly required = computed(() => this._staticRequired || this.requiredInput());
 	public readonly touched = computed(() => brnFormControlTouched(this.state(), this._field.touched()));
-	public readonly dirty = computed(() => brnFormControlDirtyWith(this.state(), this._options, this._field.dirty()));
+	public readonly dirty = computed(() => brnFormControlDirtyWith(this.state(), this._context, this._field.dirty()));
 	public readonly focused = computed(() => brnFormControlFocused(this.state()));
 	public readonly focusVisible = computed(() => brnFormControlFocusVisible(this.state()));
 	public readonly invalid = computed(() => this._field.spartanInvalid() ?? false);
@@ -165,6 +173,10 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public propose(value: Value, cause: Event | null): void {
 		this._program.send({ type: 'change-proposed', value, cause });
+	}
+
+	public releaseFocus(): void {
+		this._program.send({ type: 'focus-lost' });
 	}
 
 	public setValue(value: Value): void {
