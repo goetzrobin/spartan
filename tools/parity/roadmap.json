@@ -135,11 +135,11 @@
 	},
 	{
 		"primitive": "Resizable",
-		"state": "existing tests only",
-		"inventory": "resizable",
+		"state": "rewrite inventoried",
+		"inventory": "resizable-next",
 		"thirdParty": "react-resizable-panels",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "Our own traces only; react-resizable-panels is not inventoried."
+		"notes": "Rewritten as resizable-next; the 1.x resizable keeps its own inventory (resizable)."
 	},
 	{
 		"primitive": "Carousel",

@@ -60,6 +60,14 @@ prefixes in list lines that start with the library and contain the word "ids":
 A prefix that no line declares is ng-primitives when it starts with `ngp`, and our own otherwise. A line
 that starts with `1.x` declares the prefixes of our own 1.x tests (see below).
 
+A line that starts with `shadcn third-party lib` declares the prefixes of the third-party library shadcn
+builds the component on (react-resizable-panels for the resizable). Those traces score in the map's
+`shadcn third-party lib` column, after the library name from the roadmap row:
+
+```md
+- shadcn third-party lib react-resizable-panels 4.5.8, commit 119437b. Ids `rrp-<n>`.
+```
+
 ## 1.x tests of a rewritten primitive
 
 A rewrite (`popover-next` and the rest) replaces a 1.x primitive, and the 1.x tests go when the 1.x

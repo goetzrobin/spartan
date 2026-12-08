@@ -192,6 +192,34 @@ describe('parity scoreboard', () => {
 		});
 	});
 
+	it('scores the third-party library shadcn uses in its own column', () => {
+		const prefixes = parseIdSources(
+			'- shadcn third-party lib react-resizable-panels 4.5.8: ids `rrp-<n>`, `rrp-api-<n>`.',
+		);
+		assert.deepEqual(prefixes, { rrp: 'shadcn third-party lib', 'rrp-api': 'shadcn third-party lib' });
+		const traces = parseTraces(
+			'1. `rrp-1` **drags** (browser)\n2. `rrp-api-1` **orientation** (browser)\n3. `rsz-1` **own** (browser)',
+		);
+		const results = scoreAll({ resizable: { traces, tags: [{ id: 'rrp-1', layer: 'browser', file: 'a.spec.ts' }] } });
+		const summary = summarize(results.resizable, prefixes);
+		assert.deepEqual(summary.libraries['shadcn third-party lib'], {
+			done: 1,
+			total: 2,
+			open: 1,
+			waits: 0,
+			breaking: 0,
+		});
+		const map = renderMap(
+			[
+				{ primitive: 'Resizable', state: 'rewrite', inventory: 'resizable', thirdParty: 'react-resizable-panels' },
+				{ primitive: 'Drawer', state: 'not started', thirdParty: 'vaul' },
+			],
+			{ resizable: summary },
+		);
+		assert.match(map, /\| react-resizable-panels: 1\/2 \(50%\), 1 open +\|/);
+		assert.match(map, /\| vaul +\|/);
+	});
+
 	it('reports notes that no longer match the tests', () => {
 		const results = scoreAll(inventories({ 'hover-card/a.spec.ts': "it('opens [pc-2, pc-3]')" }, {}));
 		assert.deepEqual(drift(results['hover-card']), [
