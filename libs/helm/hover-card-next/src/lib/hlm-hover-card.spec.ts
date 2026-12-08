@@ -9,7 +9,7 @@ import { HlmHoverCardImports } from '../index';
 		<div style="margin: 200px">
 			<ng-container hlmHoverCard [side]="'top'" (openChange)="opens.push($event)">
 				<a hlmHoverCardTrigger href="#profile" [delay]="0" [closeDelay]="0" data-testid="trigger">&#64;spartan</a>
-				<hlm-hover-card-content *hlmHoverCardPortal data-testid="content">
+				<hlm-hover-card-content *hlmHoverCardPortal data-testid="content" style="display: block">
 					The Angular UI library
 				</hlm-hover-card-content>
 			</ng-container>

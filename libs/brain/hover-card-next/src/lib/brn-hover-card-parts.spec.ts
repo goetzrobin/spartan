@@ -226,7 +226,7 @@ describe('BrnHoverCard parts', () => {
 		};
 		const first = centre('content');
 		await leave('one');
-		expect(get('content').hidden).toBe(true);
+		expect(get('content').parentElement?.hidden).toBe(true);
 		await hover('two');
 		expect(isOpen('content')).toBe(true);
 		expect(Math.abs(centre('content') - centre('two'))).toBeLessThanOrEqual(1);

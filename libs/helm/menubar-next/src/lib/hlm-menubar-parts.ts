@@ -7,7 +7,7 @@ import {
 	BrnMenuSeparator,
 } from '@spartan-ng/brain/menu-next';
 import { BrnMenubarTrigger } from '@spartan-ng/brain/menubar-next';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -35,14 +35,19 @@ export class HlmMenubarPortal {}
 @Directive({
 	selector: '[hlmMenubarContent],hlm-menubar-content',
 	exportAs: 'hlmMenubarContent',
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'menubar-content' },
 })
 export class HlmMenubarContent {
 	constructor() {
 		classes(
 			() =>
-				'spartan-menubar-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none data-closed:overflow-hidden',
+				'spartan-menubar-content block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden',
 		);
 	}
 }
@@ -50,14 +55,19 @@ export class HlmMenubarContent {
 @Directive({
 	selector: '[hlmMenubarSubContent],hlm-menubar-sub-content',
 	exportAs: 'hlmMenubarSubContent',
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'menubar-sub-content' },
 })
 export class HlmMenubarSubContent {
 	constructor() {
 		classes(
 			() =>
-				'spartan-menubar-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none',
+				'spartan-menubar-sub-content block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
 		);
 	}
 }

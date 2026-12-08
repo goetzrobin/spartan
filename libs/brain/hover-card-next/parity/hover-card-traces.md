@@ -173,7 +173,7 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 ## PreviewCardViewport.test.tsx
 
 1. `pc-48` **throws a descriptive error when rendered outside <PreviewCard.Positioner>** (browser; covered)
-   viewport: "throws when it is not inside brnHoverCardContent". Our content is the positioner and the popup in one element.
+   viewport: "throws when it is not inside brnHoverCardContent". The portal creates the positioner around the content; the content is the popup.
 
 ## PreviewCardPositioner.test.tsx
 
@@ -297,7 +297,7 @@ How it works, and the choices on purpose:
 3. `pc-106` **does not restart a transition when the active trigger remounts while closed and retained** (browser; covered)
    viewport: "does not start a transition when the open trigger is created again while the card is closed and kept". `keepMounted` stands in for `preventUnmountOnClose()`; strict mode is React-only.
 4. `pc-107` **anchors the popup for each side in ltr and rtl mode** (browser; missing feature)
-   Base UI pins the popup inside its positioner (`position: absolute` with `bottom`/`right`) while it resizes, so it grows away from the trigger. Engine change needed in popover-next: the content is its own positioned element, so there is no popup inside a positioner to pin to the side next to the trigger with `position: absolute` while the size changes.
+   Base UI pins the popup inside its positioner (`position: absolute` with `bottom`/`right`) while it resizes, so it grows away from the trigger. Engine change needed in popover-next: the portal now creates a positioner around the content, but nothing pins the popup inside it to the side next to the trigger with `position: absolute` while the size changes.
 5. `pc-108` **creates morphing containers during transitions** (browser; covered)
    viewport: "shows the previous content in a frozen container while the new content comes in".
 6. `pc-109` **sets `data-activation-direction` from the previous to the new trigger** (browser; covered)
@@ -333,8 +333,8 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
    features: "flips to the other side by default and stays put with sideCollision none". The inputs are `sideCollision` (`flip`, `none`) and `alignCollision` (`flip`, `shift`, `none`), not Base UI's `collisionAvoidance` object.
 9. `pc-122` **uses top/left positioning with Viewport** (browser; covered)
    viewport: "places the card with top and left, centred for the size of its viewport".
-10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; not applicable)
-    Base UI places the positioner with a transform when there is no viewport and switches to top and left when one mounts, and back. Our engine always places the card with top and left, so there is no switch to test. viewport: "centres the card again when a viewport is added and when it is removed" only checks that the card is placed again for its new width.
+10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; covered)
+    viewport: "places by a transform without a viewport and by top and left with one, centred again each time". As in Base UI, the portal's positioner is placed with a transform when there is no viewport and switches to `left`/`top` when one mounts, and back.
 
 # ng-primitives preview card tests
 

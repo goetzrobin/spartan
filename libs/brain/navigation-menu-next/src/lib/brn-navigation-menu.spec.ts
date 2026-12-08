@@ -514,7 +514,7 @@ describe('BrnNavigationMenu', () => {
 			await click('products');
 			await click('products');
 			expect(find('popup')).not.toBeNull();
-			expect(get('popup').hidden).toBe(true);
+			expect(get('popup').parentElement?.hidden).toBe(true);
 		});
 	});
 });

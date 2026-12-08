@@ -1,9 +1,10 @@
-import { Directive, ElementRef, type OnDestroy, inject, input } from '@angular/core';
+import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
 import {
 	BrnPopover,
 	BrnPopoverArrow,
 	BrnPopoverPopup,
 	BrnPopoverPortal,
+	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { brnTooltipOf } from './brn-tooltip';
@@ -32,9 +33,14 @@ export class BrnTooltipContent implements OnDestroy {
 	protected readonly _popover = injectTooltip('brnTooltipContent');
 	protected readonly _tooltip = brnTooltipOf(this._popover);
 	public readonly id = input<string | undefined>(undefined);
+	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 	private readonly _unregister = this._popover.parts.registerContent(
 		inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
-		this.id,
+		{
+			id: this.id,
+			instant: computed(() => this._tooltip?.dataInstant() ?? null),
+			positionerClass: this.positionerClass,
+		},
 	);
 
 	ngOnDestroy(): void {

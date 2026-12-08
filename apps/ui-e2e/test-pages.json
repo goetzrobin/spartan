@@ -2473,6 +2473,13 @@
 			"args": []
 		},
 		{
+			"id": "tooltip-next--detached-triggers-near-edge",
+			"route": "/test/tooltip-next/detached-triggers-near-edge",
+			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
+			"story": "DetachedTriggersNearEdge",
+			"args": []
+		},
+		{
 			"id": "trace--default",
 			"route": "/test/trace/default",
 			"source": "apps/ui-stories/stories/trace.stories.ts",

@@ -505,7 +505,7 @@ describe('BrnNavigationMenu content keepMounted', () => {
 
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture, 50);
-		expect(get('popup').hidden).toBe(true);
+		expect(get('popup').parentElement?.hidden).toBe(true);
 		expect(get('kept-content').closest('brn-navigation-menu-kept-panel')?.hasAttribute('hidden')).toBe(true);
 		expect(visible('kept-content')).toBe(false);
 		expect(get('viewport').contains(get('kept-content'))).toBe(true);

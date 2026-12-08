@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
+	type ComponentRef,
 	Directive,
 	type EmbeddedViewRef,
 	InjectionToken,
@@ -15,6 +16,7 @@ import type { BrnPopoverContainer, BrnPopoverPortalContext } from './brn-popover
 import { provideBrnFormIsolation } from './brn-popover-forms';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverParent } from './brn-popover-parent';
+import { BrnPopoverPositioner } from './brn-popover-positioner';
 import type { BrnPopoverPortalRef } from './brn-popover-registry';
 
 export const BRN_POPOVER_CONTAINER = new InjectionToken<BrnPopoverContainer>('BrnPopoverContainer', {
@@ -22,12 +24,50 @@ export const BRN_POPOVER_CONTAINER = new InjectionToken<BrnPopoverContainer>('Br
 });
 
 type BrnPortalMount<TContext> =
+	| { readonly kind: 'unmounted' }
 	| { readonly kind: 'mounting'; readonly container: HTMLElement | ShadowRoot }
 	| {
-			readonly kind: 'mounted';
+			readonly kind: 'placed';
 			readonly container: HTMLElement | ShadowRoot;
 			readonly view: EmbeddedViewRef<TContext>;
+	  }
+	| {
+			readonly kind: 'positioned';
+			readonly container: HTMLElement | ShadowRoot;
+			readonly view: EmbeddedViewRef<TContext>;
+			readonly positioner: ComponentRef<BrnPopoverPositioner>;
 	  };
+
+function brnMountContainer<TContext>(mount: BrnPortalMount<TContext>): HTMLElement | ShadowRoot | null {
+	switch (mount.kind) {
+		case 'unmounted': {
+			return null;
+		}
+		case 'mounting':
+		case 'placed':
+		case 'positioned': {
+			return mount.container;
+		}
+	}
+}
+
+function brnDestroyMount<TContext>(mount: BrnPortalMount<TContext>): void {
+	switch (mount.kind) {
+		case 'unmounted':
+		case 'mounting': {
+			return;
+		}
+		case 'placed': {
+			mount.view.destroy();
+			return;
+		}
+		case 'positioned': {
+			mount.view.destroy();
+			mount.positioner.destroy();
+			return;
+		}
+	}
+}
 
 @Directive({ selector: '[brnPopoverPortal]', providers: [provideBrnFormIsolation()] })
 export class BrnPopoverPortal<TContext extends object = object, TPayload = unknown>
@@ -45,7 +85,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _document = inject(DOCUMENT);
 	private readonly _popover = injectBrnPopoverParent('*brnPopoverPortal');
-	private _mount: BrnPortalMount<BrnPopoverPortalContext<TContext, TPayload>> | null = null;
+	private _mount: BrnPortalMount<BrnPopoverPortalContext<TContext, TPayload>> = { kind: 'unmounted' };
 	private _unregister: (() => void) | null = null;
 
 	static ngTemplateContextGuard<TContext extends object, TPayload>(
@@ -66,7 +106,7 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 	}
 
 	mount(close: () => void): void {
-		if (this._mount !== null) return;
+		if (this._mount.kind !== 'unmounted') return;
 		const handle = this.handle();
 		const payload = {
 			get payload() {
@@ -75,35 +115,51 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		};
 		const container = this._containerElement();
 		this._mount = { kind: 'mounting', container };
-		const view = this._embed(Object.assign(payload, this.context(), { close }));
-		this._mount = { kind: 'mounted', container, view };
+		if (this._popover.surface !== null) {
+			const view = this._embed(Object.assign(payload, this.context(), { close }), null);
+			this._mount = { kind: 'placed', container, view };
+			this._place(view, container);
+			return;
+		}
+		const positioner = this._viewContainer.createComponent(BrnPopoverPositioner);
+		const host: HTMLElement = positioner.location.nativeElement;
+		container.appendChild(host);
+		const view = this._embed(Object.assign(payload, this.context(), { close }), positioner);
+		this._mount = { kind: 'positioned', container, view, positioner };
+		this._place(view, host);
+		positioner.changeDetectorRef.detectChanges();
+	}
+
+	unmount(): void {
+		const mount = this._mount;
+		this._mount = { kind: 'unmounted' };
+		brnDestroyMount(mount);
+	}
+
+	mountedIn(): HTMLElement | ShadowRoot | null {
+		return brnMountContainer(this._mount);
+	}
+
+	private _place(view: EmbeddedViewRef<BrnPopoverPortalContext<TContext, TPayload>>, parent: Node): void {
 		if (isDevMode() && view.rootNodes.filter((node) => node instanceof Element).length > 1) {
 			this.unmount();
 			throw new Error('BrnPopover: the *brnPopoverPortal template must have one top-level element, the content.');
 		}
 		for (const node of view.rootNodes) {
-			if (node instanceof Node) container.appendChild(node);
+			if (node instanceof Node) parent.appendChild(node);
 		}
 		view.detectChanges();
 	}
 
-	unmount(): void {
-		const mount = this._mount;
-		this._mount = null;
-		if (mount?.kind === 'mounted') mount.view.destroy();
-	}
-
-	mountedIn(): HTMLElement | ShadowRoot | null {
-		return this._mount?.container ?? null;
-	}
-
 	private _embed(
 		context: BrnPopoverPortalContext<TContext, TPayload>['$implicit'],
+		positioner: ComponentRef<BrnPopoverPositioner> | null,
 	): EmbeddedViewRef<BrnPopoverPortalContext<TContext, TPayload>> {
 		try {
 			return this._viewContainer.createEmbeddedView(this._template, { $implicit: context });
 		} catch (error) {
-			this._mount = null;
+			this._mount = { kind: 'unmounted' };
+			positioner?.destroy();
 			throw error;
 		}
 	}

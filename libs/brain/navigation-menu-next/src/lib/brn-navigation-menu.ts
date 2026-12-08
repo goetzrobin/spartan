@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import type { BrnActivationDirection } from '@spartan-ng/brain/core';
 import {
+	BRN_POPOVER_ADAPTIVE_ORIGIN,
 	BRN_POPOVER_MODAL,
 	BrnPopover,
 	type BrnTriggerId,
@@ -88,7 +89,11 @@ export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs
 @Directive({
 	selector: '[brnNavigationMenu],brn-navigation-menu',
 	exportAs: 'brnNavigationMenu',
-	providers: [provideBrnPopoverInstantRule('none'), { provide: BRN_POPOVER_MODAL, useValue: false }],
+	providers: [
+		provideBrnPopoverInstantRule('none'),
+		{ provide: BRN_POPOVER_MODAL, useValue: false },
+		{ provide: BRN_POPOVER_ADAPTIVE_ORIGIN, useValue: true },
+	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,

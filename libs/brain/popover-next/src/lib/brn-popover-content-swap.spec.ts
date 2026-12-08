@@ -139,12 +139,12 @@ describe.each(brnChangeDetectionModes)('BrnPopover content templates (%s)', (_mo
 		const fixture = await create((host) => host.keepMounted.set(true));
 		await press(fixture, 'trigger');
 		await press(fixture, 'trigger');
-		expect(shown('first')?.hidden).toBe(true);
+		expect(shown('first')?.parentElement?.hidden).toBe(true);
 		fixture.componentInstance.template.set('second');
 		await settle(fixture);
 		expect(shown('first')).toBeNull();
 		await press(fixture, 'trigger');
-		expect(shown('second')?.hidden).toBe(false);
+		expect(shown('second')?.parentElement?.hidden).toBe(false);
 		expect(byId('trigger')?.getAttribute('aria-expanded')).toBe('true');
 	});
 

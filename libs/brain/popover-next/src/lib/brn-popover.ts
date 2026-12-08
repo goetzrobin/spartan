@@ -34,7 +34,13 @@ import {
 	brnSideOffsetInput,
 } from './brn-popover-inputs';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
-import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } from './brn-popover-positioning';
+import {
+	BRN_POPOVER_ADAPTIVE_ORIGIN,
+	BRN_POPOVER_SURFACE,
+	type BrnAnchor,
+	BrnPopoverPositioning,
+	brnModal,
+} from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRunner } from './brn-popover-runner';
 import { brnDefaultContext } from './model/brn-popover-context';
@@ -109,6 +115,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	public readonly contentId = computed(() => this.parts.ownContentId() ?? this._generatedContentId);
 
 	private readonly _injector = inject(Injector);
+	private readonly _adaptiveOrigin = inject(BRN_POPOVER_ADAPTIVE_ORIGIN, { optional: true, self: true }) === true;
 	private readonly _zone = inject(NgZone);
 	private readonly _config = injectBrnPopoverConfig();
 	private readonly _reporter = injectBrnPopoverReporter();
@@ -144,6 +151,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		computed(() => brnSourcedAnchor(this._injector, this.anchor())),
 		this._state,
 		this.disableAnchorTracking,
+		computed(() => (this._adaptiveOrigin || this.parts.viewport() !== null ? 'adaptive-origin' : 'transform')),
 	);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -151,6 +159,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		document: inject(DOCUMENT),
 		tree: inject(BrnOverlayTree),
 		content: () => this.parts.content(),
+		placed: () => this.parts.placed(),
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
 		activeTrigger: () => brnPopoverActiveTrigger(this._state()),
 		triggerElements: () => {

@@ -133,7 +133,7 @@ describe('BrnHoverCard inside a hover card', () => {
 		pointer('pointerleave', get('inner-trigger'), get('outer'));
 		moveOver(document);
 		await settle(fixture, 80);
-		expect(get('inner').hidden).toBe(true);
+		expect(get('inner').parentElement?.hidden).toBe(true);
 		expect(isOpen('outer')).toBe(true);
 		pointer('pointerleave', get('outer'), get('after'));
 		await settle(fixture, 80);

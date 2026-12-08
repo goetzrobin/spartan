@@ -40,7 +40,7 @@ export class BrnNavigationMenuPortal {}
 @Directive({
 	selector: '[brnNavigationMenuPopup]',
 	exportAs: 'brnNavigationMenuPopup',
-	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id'] }],
+	hostDirectives: [{ directive: BrnPopoverContent, inputs: ['id', 'positionerClass'] }],
 	host: {
 		'[attr.role]': '"group"',
 		'[attr.data-orientation]': '_menu.orientation()',

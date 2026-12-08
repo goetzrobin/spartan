@@ -122,7 +122,7 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 ### prop: trackCursorAxis
 
 30. `tt-30` **makes the positioner inert when tracking both axes** (browser; covered)
-    brain (`brn-tooltip-cursor.spec.ts`): "lets pointer events through the tooltip when it tracks both axes". `trackCursorAxis` is an input of `brnTooltip`; `both` makes the content inert, as `disableHoverablePopup` does. We have no Positioner, so the style is on the content.
+    brain (`brn-tooltip-cursor.spec.ts`): "lets pointer events through the tooltip when it tracks both axes". `trackCursorAxis` is an input of `brnTooltip`; `both` makes the content inert, as `disableHoverablePopup` does. The portal's positioner gets `pointer-events: none` only while the tooltip is not open; this inert style stays on the content.
 31. `tt-31` **keeps the positioner hoverable when tracking a single axis** (browser; covered)
     brain (`brn-tooltip-cursor.spec.ts`): "keeps the tooltip hoverable when it tracks one axis".
 
@@ -348,7 +348,7 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
 
 ## TooltipPositioner.test.tsx
 
-We have no Positioner part: `brnTooltipContent` positions itself, and `side` is an input of `brnTooltip`.
+The portal creates the positioner (`[data-brn-popover-positioner]`) around `brnTooltipContent` and places it; `side` is an input of `brnTooltip`, as there is no Positioner part to put it on.
 
 1. `tt-107` **uses the side prop over the default** (browser; covered)
    helm: "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". e2e: "opens on the ${side} with its arrow pointing at the trigger".
@@ -360,7 +360,7 @@ We have no Positioner part: `brnTooltipContent` positions itself, and `side` is 
 1. `tt-109` **is hidden from assistive technology and mirrors the resolved side** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "renders its text and an arrow that is hidden from screen readers, on the side of the tooltip and centred".
 2. `tt-110` **is marked uncentered when it cannot point at the anchor** (browser; covered)
-   brain (`brn-tooltip-collision.spec.ts`): "keeps the arrow off the corners by arrowPadding and marks it uncentered". The engine change: an `arrowPadding` setting and input on the popover (default 5, the old constant), which the tooltip forwards. Base UI puts it on the Positioner, which we do not have, so it is on the root.
+   brain (`brn-tooltip-collision.spec.ts`): "keeps the arrow off the corners by arrowPadding and marks it uncentered". The engine change: an `arrowPadding` setting and input on the popover (default 5, the old constant), which the tooltip forwards. Base UI puts it on the Positioner part; our positioner is created by the portal and takes no inputs, so it is on the root.
 3. `tt-111` **is not marked uncentered when it can point at the anchor** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "renders its text and an arrow that is hidden from screen readers, on the side of the tooltip and centred".
 

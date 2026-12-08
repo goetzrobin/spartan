@@ -12,7 +12,7 @@ import {
 	BrnNavigationMenuViewport,
 	provideBrnNavigationMenuPanel,
 } from '@spartan-ng/brain/navigation-menu-next';
-import { BrnPopoverPortal, injectBrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, injectBrnPopover, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes, hlm } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'cn';
 
@@ -130,6 +130,11 @@ export class HlmNavigationMenuPortal {}
 	selector: 'hlm-navigation-menu-popup,[hlmNavigationMenuPopup]',
 	exportAs: 'hlmNavigationMenuPopup',
 	imports: [BrnNavigationMenuViewport],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 max-w-(--available-width) transition-[top,left,right,bottom] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] has-[>[data-instant]]:transition-none data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	hostDirectives: [BrnNavigationMenuPopup],
 	host: { 'data-slot': 'navigation-menu-popup' },
@@ -144,7 +149,7 @@ export class HlmNavigationMenuPopup {
 	constructor() {
 		classes(
 			() =>
-				'spartan-navigation-menu-popup relative isolate z-50 block h-(--popup-height) w-(--popup-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden transition-[top,left,right,bottom,opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-anchor-hidden:invisible data-anchor-hidden:transition-none data-ending-style:duration-150 data-ending-style:ease-[ease] data-instant:transition-[opacity,transform,width,height,scale,translate]',
+				'spartan-navigation-menu-popup relative isolate block h-(--popup-height) w-(--popup-width) origin-(--transform-origin) overflow-hidden transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-ending-style:duration-150 data-ending-style:ease-[ease]',
 		);
 	}
 }

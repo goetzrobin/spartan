@@ -8,7 +8,6 @@ import { injectBrnPopoverParent } from './brn-popover-parent';
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
 		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
-		'[style.position]': '_popover.surface === null ? "fixed" : null',
 	},
 })
 export class BrnPopoverPopup {

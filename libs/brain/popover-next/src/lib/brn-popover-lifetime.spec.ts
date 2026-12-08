@@ -148,25 +148,25 @@ describe.each(brnChangeDetectionModes)('BrnPopover lifetime and placement inputs
 		it('moves the content to the end of <body> without a container', async () => {
 			const fixture = await create();
 			await press(fixture, 'trigger');
-			expect(content()?.parentElement).toBe(document.body);
+			expect(content()?.parentElement?.parentElement).toBe(document.body);
 		});
 
 		it('the container can change between opens, as an element or a selector [ngp-40]', async () => {
 			const fixture = await create((host) => host.container.set(byId('box-a')));
 			await press(fixture, 'trigger');
-			expect(content()?.parentElement?.id).toBe('box-a');
+			expect(content()?.parentElement?.parentElement?.id).toBe('box-a');
 			await press(fixture, 'trigger');
 			expect(content()).toBeNull();
 			fixture.componentInstance.container.set('#box-b');
 			await settle(fixture);
 			await press(fixture, 'trigger');
-			expect(content()?.parentElement?.id).toBe('box-b');
+			expect(content()?.parentElement?.parentElement?.id).toBe('box-b');
 		});
 
 		it('falls back to <body> when the selector matches nothing', async () => {
 			const fixture = await create((host) => host.container.set('#missing'));
 			await press(fixture, 'trigger');
-			expect(content()?.parentElement).toBe(document.body);
+			expect(content()?.parentElement?.parentElement).toBe(document.body);
 		});
 
 		it('a press inside the content in a container still counts as inside', async () => {

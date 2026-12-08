@@ -718,7 +718,7 @@
 		"tooltip-next": {
 			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
 			"title": "tooltip-next",
-			"pages": ["tooltip-next--default"],
+			"pages": ["tooltip-next--default", "tooltip-next--detached-triggers-near-edge"],
 			"skipped": []
 		},
 		"trace": {
@@ -734,5 +734,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 77, "pages": 319, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 77, "pages": 320, "skippedStories": 0, "skippedFiles": 0 }
 }

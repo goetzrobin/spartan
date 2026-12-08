@@ -545,13 +545,13 @@ describe('BrnNavigationMenu in a scroll container', () => {
 		await settle(fixture);
 		await userEvent.click(get('trigger'));
 		await settle(fixture);
-		expect(get('popup').hasAttribute('data-anchor-hidden')).toBe(false);
+		expect(get('popup').parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
 		get('scroller').scrollTop = 600;
 		await settle(fixture, 50);
-		expect(get('popup').hasAttribute('data-anchor-hidden')).toBe(true);
+		expect(get('popup').parentElement?.hasAttribute('data-anchor-hidden')).toBe(true);
 		get('scroller').scrollTop = 0;
 		await settle(fixture, 50);
-		expect(get('popup').hasAttribute('data-anchor-hidden')).toBe(false);
+		expect(get('popup').parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
 		fixture.destroy();
 	});
 });

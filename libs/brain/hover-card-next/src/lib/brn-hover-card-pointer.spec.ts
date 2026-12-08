@@ -93,14 +93,14 @@ describe('BrnHoverCard and the pointer', () => {
 		pointer('pointerleave', get('trigger'), get('after'));
 		moveTo(3000, 3000);
 		await settle(fixture, 40);
-		expect(get('content').hidden).toBe(true);
+		expect(get('content').parentElement?.hidden).toBe(true);
 		fixture.componentInstance.delay.set(100);
 		await settle(fixture);
 		pointer('pointerenter', get('trigger'));
 		pointer('pointerleave', get('trigger'));
 		moveTo(5, 5);
 		await settle(fixture, 160);
-		expect(get('content').hidden).toBe(true);
+		expect(get('content').parentElement?.hidden).toBe(true);
 	});
 
 	it('does not open for a touch pointer on the trigger [ngpc-4]', async () => {

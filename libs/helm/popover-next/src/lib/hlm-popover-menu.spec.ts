@@ -76,8 +76,8 @@ describe.each(changeDetectionModes)(
 			await userEvent.click(get('menu-trigger'));
 			await settle(fixture);
 			const shared = document.querySelector('dialog');
-			expect(get('popover-popup').parentElement).toBe(shared);
-			expect(get('menu-popup').parentElement).toBe(shared);
+			expect(get('popover-popup').parentElement?.parentElement).toBe(shared);
+			expect(get('menu-popup').parentElement?.parentElement).toBe(shared);
 		});
 
 		it('keeps the popover open when a nested menu opens via Enter [root-14]', async () => {

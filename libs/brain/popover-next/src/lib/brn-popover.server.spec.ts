@@ -40,7 +40,9 @@ describe('BrnPopover on the server', () => {
 		const html = await render();
 		expect(html).toContain('Rendered on the server');
 		expect(html).not.toContain('Not rendered');
-		expect(html).toMatch(/<\/brn-test-server-app><div role="dialog"[^>]*id="popup"[^>]*data-open=""/);
+		expect(html).toMatch(
+			/<\/brn-test-server-app><brn-popover-positioner[^>]*data-brn-popover-positioner[^>]*><div role="dialog"[^>]*id="popup"[^>]*data-open=""/,
+		);
 	});
 
 	it('renders the viewport content inside the viewport element, where the client creates it too', async () => {

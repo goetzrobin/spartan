@@ -107,7 +107,8 @@ describe.each(brnChangeDetectionModes)('BrnPopover (%s)', (_mode, providers) => 
 		const fixture = await create(BasicHost);
 		await click(fixture, 'trigger');
 		const content = get('content');
-		expect(content.parentElement).toBe(document.body);
+		expect(content.parentElement?.matches('[data-brn-popover-positioner]')).toBe(true);
+		expect(content.parentElement?.parentElement).toBe(document.body);
 		expect(get('trigger').getAttribute('aria-expanded')).toBe('true');
 		expect(content.hasAttribute('data-open')).toBe(true);
 		await click(fixture, 'trigger');
@@ -225,9 +226,9 @@ describe.each(brnChangeDetectionModes)('BrnPopover (%s)', (_mode, providers) => 
 		fixture.componentInstance.keepMounted.set(true);
 		await click(fixture, 'trigger');
 		await click(fixture, 'trigger');
-		expect(get('content').hidden).toBe(true);
+		expect(get('content').parentElement?.hidden).toBe(true);
 		await click(fixture, 'trigger');
-		expect(get('content').hidden).toBe(false);
+		expect(get('content').parentElement?.hidden).toBe(false);
 		fixture.destroy();
 	});
 
@@ -237,8 +238,10 @@ describe.each(brnChangeDetectionModes)('BrnPopover (%s)', (_mode, providers) => 
 		const trigger = get('trigger').getBoundingClientRect();
 		const content = get('content');
 		expect(content.dataset['side']).toBe('bottom');
-		expect(content.style.position).toBe('fixed');
-		expect(Math.round(content.getBoundingClientRect().top)).toBe(Math.round(trigger.bottom));
+		expect(content.dataset['side']).toBe(content.parentElement?.dataset['side']);
+		expect(content.parentElement?.style.position).toBe('fixed');
+		const positioner = content.parentElement?.getBoundingClientRect();
+		expect(Math.round(positioner?.top ?? Number.NaN)).toBe(Math.round(trigger.bottom));
 		fixture.destroy();
 	});
 

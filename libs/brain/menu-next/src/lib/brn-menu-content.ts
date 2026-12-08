@@ -3,6 +3,7 @@ import {
 	BrnPopoverArrow,
 	BrnPopoverPopup,
 	BrnPopoverPortal,
+	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { BrnMenuState } from './brn-menu-state';
@@ -29,11 +30,16 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 })
 export class BrnMenuContent implements OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
+	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 
 	protected readonly _menu = inject(BrnMenuState);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _injector = inject(Injector);
-	private readonly _unregister = this._menu.popover.parts.registerContent(this._element, this.id);
+	private readonly _unregister = this._menu.popover.parts.registerContent(this._element, {
+		id: this.id,
+		instant: computed(() => null),
+		positionerClass: this.positionerClass,
+	});
 
 	protected readonly _labelledBy = computed(() => {
 		const state = this._menu.popover.api.state();

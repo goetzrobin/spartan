@@ -10,7 +10,7 @@ import { HlmMenubarImports } from '../index';
 		<hlm-menubar data-testid="bar" style="margin: 100px 300px; width: max-content">
 			<ng-container hlmMenubarMenu (openChange)="opens.push('file:' + $event)">
 				<button hlmMenubarTrigger data-testid="file">File</button>
-				<hlm-menubar-content *hlmMenubarPortal data-testid="file-menu" style="width: 160px">
+				<hlm-menubar-content *hlmMenubarPortal data-testid="file-menu" style="display: block; width: 160px">
 					<hlm-menubar-group data-testid="group">
 						<hlm-menubar-label data-testid="label">Document</hlm-menubar-label>
 						<button hlmMenubarItem data-testid="new" (click)="clicks.push('new')">

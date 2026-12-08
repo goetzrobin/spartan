@@ -22,6 +22,11 @@ export { BrnPopoverClose, BrnPopoverContent, BrnPopoverDescription, BrnPopoverTi
 export { BrnPopoverPopup } from './lib/brn-popover-popup';
 export { BRN_POPOVER_CONTAINER, BrnPopoverPortal } from './lib/brn-popover-portal';
 export {
+	BRN_POPOVER_POSITIONER_CLASS,
+	injectBrnPopoverPositionerClass,
+	provideBrnPopoverPositionerClass,
+} from './lib/brn-popover-positioner-class';
+export {
 	BrnPopoverTrigger,
 	brnRegisteredId,
 	brnRegisteredOwner,
@@ -91,7 +96,12 @@ export {
 	type BrnPopoverTransition,
 } from './lib/brn-popover-observer';
 export { provideBrnPopoverFamily } from './lib/brn-popover-parent';
-export { BRN_POPOVER_MODAL, BRN_POPOVER_SURFACE, type BrnPopoverSurface } from './lib/brn-popover-positioning';
+export {
+	BRN_POPOVER_ADAPTIVE_ORIGIN,
+	BRN_POPOVER_MODAL,
+	BRN_POPOVER_SURFACE,
+	type BrnPopoverSurface,
+} from './lib/brn-popover-positioning';
 export { BrnPopoverRoot } from './lib/brn-popover-root';
 export {
 	BrnTimeExecutor,

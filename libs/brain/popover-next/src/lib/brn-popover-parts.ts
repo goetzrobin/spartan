@@ -15,6 +15,7 @@ import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverContentInstantRule } from './brn-popover-instant-rule';
 import { injectBrnPopoverParent } from './brn-popover-parent';
 import { BrnPopoverPopup } from './brn-popover-popup';
+import { injectBrnPopoverPositionerClass } from './brn-popover-positioner-class';
 import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-derived';
 
@@ -41,7 +42,12 @@ export class BrnPopoverContent implements OnDestroy {
 	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	public readonly id = input<string | undefined>(undefined);
-	private readonly _unregister = this._popover.parts.registerContent(this._element, this.id);
+	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
+	private readonly _unregister = this._popover.parts.registerContent(this._element, {
+		id: this.id,
+		instant: computed(() => this._instant()),
+		positionerClass: this.positionerClass,
+	});
 	private readonly _release =
 		typeof MutationObserver === 'undefined'
 			? null

@@ -7,6 +7,7 @@ import {
 	brnPopoverInstant,
 	brnPopoverPresent,
 	injectBrnPopoverInstantRule,
+	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 
@@ -33,11 +34,12 @@ function injectHoverCard(part: string): BrnPopover {
 export class BrnHoverCardContent implements OnDestroy {
 	protected readonly _popover = injectHoverCard('brnHoverCardContent');
 	public readonly id = input<string | undefined>(undefined);
+	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 	private readonly _rule = injectBrnPopoverInstantRule();
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 	private readonly _unregister = this._popover.parts.registerContent(
 		inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
-		this.id,
+		{ id: this.id, instant: this._instant, positionerClass: this.positionerClass },
 	);
 
 	private _hovered = false;

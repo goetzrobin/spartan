@@ -157,7 +157,10 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			group: 'next',
 			docs: '/components/tooltip',
 			parity: 'tooltip',
-			stories: [{ id: 'default', name: 'Default', args: [] }],
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'detached-triggers-near-edge', name: 'Detached Triggers Near Edge', args: [] },
+			],
 		},
 		{
 			id: 'accordion',

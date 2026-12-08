@@ -1373,4 +1373,14 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'tooltip-next/detached-triggers-near-edge': {
+		description:
+			"Two rows of three adjacent detached triggers share one tooltip each: one row in the middle of the page, one against its right edge. Each trigger's payload is a text of a different length.",
+		notes: {
+			try: 'Hover Save in the row at the right edge, then move straight to Bravo.',
+			expect:
+				'The tooltip shows the long text at its final size in the first frame, centred under the shift of the edge, with the same gap to the trigger and the arrow on Bravo in every frame.',
+		},
+		args: [],
+	},
 };

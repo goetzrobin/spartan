@@ -143,7 +143,7 @@ describe('BrnNavigationMenu popup size', () => {
 		expect(size()).toEqual([300, 100, 300, 100]);
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture, 50);
-		expect(get('popup-root').hidden).toBe(true);
+		expect(get('popup-root').parentElement?.hidden).toBe(true);
 		expect(size()).toEqual([300, 100, 300, 100]);
 	});
 
