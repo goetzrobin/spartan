@@ -15,7 +15,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `backdrop` is `brn-hover-card-backdrop.spec.ts`, `viewport` is `brn-hover-card-viewport.spec.ts`, `portal` is `brn-hover-card-portal.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `backdrop` is `brn-hover-card-backdrop.spec.ts`, `viewport` is `brn-hover-card-viewport.spec.ts`, `portal` is `brn-hover-card-portal.spec.ts`, `direction` is `brn-hover-card-direction.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -490,8 +490,8 @@ ng-primitives, its own API:
 1. `old-hc-1` **creates the overlay with the ambient rtl direction** (browser; shared popover:old-pop-3)
    The hover card is placed by the popover engine, which reads the text direction of the trigger, not the `Directionality` service.
 2. `old-hc-2` **creates the overlay with ltr by default** (browser; shared popover:old-pop-4)
-3. `old-hc-3` **updates the open overlay direction when the ambient direction changes** (browser; gap)
-   A test should change the text direction while the card is open and check that it is placed again for the new direction.
+3. `old-hc-3` **updates the open overlay direction when the ambient direction changes** (browser; covered)
+   direction: "places the open card again when the text direction changes". The popover engine now places an open popup again when a `dir` attribute changes anywhere in the document; before, a card aligned to `start` stayed on the old side until something resized.
 
 <!-- prettier-ignore -->
 ### libs/helm/hover-card/src/lib/__tests__/hlm-hover-card-nested.spec.ts
