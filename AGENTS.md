@@ -88,6 +88,8 @@ it; `.agents/skills/overlay-component/SKILL.md` is the order of work.
 - A new state kind or event type requires a row or column in
   `libs/brain/popover-next/src/lib/model/brn-popover-transition-table.spec.ts` (or the component's own
   table): one explicit outcome for every pair.
+- Never add a component to `ENGINE_FILES` (or any allowlist) to get a rule to 0: fix the code, and
+  leave a finding that remains visible for the repo owner to decide on.
 - These counts are ratcheted per rule and per component in `tools/ratchet/baseline.json` and may only
   go down. A new component starts at 0. Never raise a number by hand, and never hide a finding
   (inline `eslint-disable` is ignored by this check).
