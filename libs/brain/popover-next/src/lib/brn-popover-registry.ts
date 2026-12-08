@@ -11,6 +11,7 @@ import type {
 
 export interface BrnPopoverViewportRef {
 	ownerChanged(change: BrnPopoverOwnerChange): void;
+	payloadChanged(trigger: BrnTriggerId): void;
 }
 
 interface BrnPopoverSurfaceParts {

@@ -1,18 +1,13 @@
 import { DestroyRef, type Injector, NgZone } from '@angular/core';
 import { brnMs } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
-import type { BrnPopoverAnnouncement } from './brn-popover-behavior';
+import type { BrnPopoverAnnouncement, BrnPopoverBehaviors } from './brn-popover-behavior';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
+import type { BrnPopoverViewportRef } from './brn-popover-registry';
 import { BrnTimeExecutor } from './brn-popover-time-executor';
 import { type BrnPopoverDecision, brnDecisionCloses } from './model/brn-popover-decision';
-import type {
-	BrnHoverTimer,
-	BrnPopoverCommand,
-	BrnPopoverEvent,
-	BrnPopoverOwnerChange,
-	BrnTriggerId,
-} from './model/brn-popover-model';
+import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
 import type {
 	BrnOverlayMembership,
 	BrnOverlayOrigin,
@@ -44,7 +39,8 @@ export interface BrnPopoverRunnerHost {
 	emit(event: BrnPopoverEvent): BrnPopoverDecision;
 	completeChange(open: boolean): void;
 	announce(announcement: BrnPopoverAnnouncement): void;
-	ownerChanged(change: BrnPopoverOwnerChange): void;
+	readonly behavior: Pick<BrnPopoverBehaviors, 'ownerChanged'>;
+	viewport(): BrnPopoverViewportRef | null;
 }
 
 export class BrnPopoverRunner {
@@ -217,7 +213,12 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'owner-changed': {
-				this._host.ownerChanged(command.change);
+				this._host.behavior.ownerChanged(command.change);
+				this._host.viewport()?.ownerChanged(command.change);
+				return;
+			}
+			case 'payload-changed': {
+				this._host.viewport()?.payloadChanged(command.trigger);
 				return;
 			}
 		}

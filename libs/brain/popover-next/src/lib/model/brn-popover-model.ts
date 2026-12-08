@@ -153,6 +153,7 @@ export type BrnPopoverEvent =
 	| { type: 'owner-gone'; trigger: BrnTriggerId }
 	| { type: 'trigger-renamed'; from: BrnTriggerId; to: BrnTriggerId }
 	| { type: 'trigger-recycled'; trigger: BrnTriggerId; kept: boolean }
+	| { type: 'payload-changed'; trigger: BrnTriggerId }
 	| { type: 'program-open'; trigger: BrnTriggerId | null }
 	| { type: 'program-close' }
 	| { type: 'open-input'; open: boolean }
@@ -205,7 +206,8 @@ export type BrnPopoverCommand =
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
 	| { type: 'announce-closed' }
 	| { type: 'announce-hidden' }
-	| { type: 'owner-changed'; change: BrnPopoverOwnerChange };
+	| { type: 'owner-changed'; change: BrnPopoverOwnerChange }
+	| { type: 'payload-changed'; trigger: BrnTriggerId };
 
 export type BrnInstantRule = 'press-popup' | 'hover-popup';
 

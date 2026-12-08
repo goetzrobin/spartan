@@ -180,10 +180,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		announce: (announcement) => {
 			this.behavior.announced(announcement);
 		},
-		ownerChanged: (change) => {
-			this.behavior.ownerChanged(change);
-			this.parts.viewport()?.ownerChanged(change);
-		},
+		behavior: this.behavior,
+		viewport: () => this.parts.viewport(),
 	});
 
 	public readonly mounted = computed(() => brnPopoverMounted(this._state()));

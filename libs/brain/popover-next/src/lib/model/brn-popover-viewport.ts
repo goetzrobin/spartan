@@ -60,19 +60,22 @@ export type BrnPopoverViewportCaptured<Snapshot> =
 			readonly points: BrnPopoverViewportPoints;
 	  };
 
+export type BrnPopoverViewportPreviousPayload =
+	{ readonly kind: 'unknown' } | { readonly kind: 'known'; readonly payload: unknown };
+
 export type BrnPopoverViewportEvent<Snapshot> =
 	| {
 			readonly type: 'trigger-shown';
 			readonly trigger: BrnTriggerId;
 			readonly payload: unknown;
-			readonly previousPayload: unknown;
+			readonly previousPayload: BrnPopoverViewportPreviousPayload;
 			readonly captured: BrnPopoverViewportCaptured<Snapshot>;
 	  }
 	| { readonly type: 'trigger-renamed'; readonly from: BrnTriggerId; readonly to: BrnTriggerId }
 	| { readonly type: 'owner-lost' }
 	| { readonly type: 'popup-closing' }
 	| { readonly type: 'popup-closed' }
-	| { readonly type: 'payload-observed'; readonly payload: unknown }
+	| { readonly type: 'payload-changed'; readonly trigger: BrnTriggerId; readonly payload: unknown }
 	| { readonly type: 'frame-painted'; readonly run: number }
 	| { readonly type: 'animations-finished'; readonly run: number };
 

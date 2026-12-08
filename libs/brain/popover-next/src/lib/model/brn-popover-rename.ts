@@ -119,3 +119,8 @@ export function brnRecycleTrigger(
 	if (context.triggerRenamed === 'close') return requestClose(state, 'none', 'final', context);
 	return unchanged(kept ? state : { ...state, owner: programOwner(null, null, trigger) });
 }
+
+export function brnPayloadChanged(state: BrnPopoverState, trigger: BrnTriggerId): BrnPopoverStep {
+	if (state.kind !== 'open' || state.owner.trigger !== trigger) return unchanged(state);
+	return { state, commands: [{ type: 'payload-changed', trigger }], request: null };
+}

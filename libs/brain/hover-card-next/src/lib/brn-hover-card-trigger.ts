@@ -79,6 +79,10 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
 			throw new Error("BrnHoverCard: a trigger's handle cannot change once it is set.");
 		}
+		const shown = this._registered();
+		if (changes.payload !== undefined && !changes.payload.firstChange && shown !== null) {
+			this._owner()?.payloadChanged(shown);
+		}
 		const from = this._registered();
 		const owner = this._owner();
 		if (changes.disabled !== undefined && this.disabled() && from !== null) {

@@ -67,6 +67,7 @@ const transitions = `
 						<img data-testid="picture" alt="" [attr.data-payload]="card.payload" />
 						<span data-testid="content" id="card-label">Content {{ card.payload }}</span>
 						<i data-testid="late">{{ late() }}</i>
+						<input type="radio" name="card-choice" data-testid="choice" aria-label="Choice" checked />
 					</ng-template>
 				</div>
 			</div>
@@ -486,6 +487,49 @@ describe('BrnHoverCardViewport', () => {
 		activate('trigger2', 'trigger1');
 		await until(fixture, () => previous() !== null);
 		expect(get('viewport').hasAttribute('data-instant')).toBe(false);
+		fixture.destroy();
+	});
+
+	it('keeps the live radio checked while a clone of it is in the previous content', async () => {
+		style.textContent = keyframes('0.6s');
+		const fixture = create();
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => find('content')?.textContent === 'Content 0');
+		activate('trigger2', 'trigger1');
+		await until(fixture, () => previous() !== null);
+		const live = current()?.querySelector<HTMLInputElement>('[data-testid="choice"]');
+		const cloned = previous()?.querySelector<HTMLInputElement>('[data-testid="choice"]');
+		expect(live?.checked).toBe(true);
+		expect(cloned?.hasAttribute('name')).toBe(false);
+		fixture.destroy();
+	});
+
+	it('does not wait for a late payload when the previous trigger is gone, even for a null payload', async () => {
+		const fixture = create((host) => {
+			host.triggers.set([
+				{ key: 'a', id: 't1', payload: null, top: 10, left: 10 },
+				{ key: 'b', id: 't2', payload: null, top: 100, left: 200 },
+			]);
+		});
+		await settle(fixture);
+		activate('trigger1');
+		await until(fixture, () => current() !== null && get('popup').hasAttribute('data-open'));
+		const second = get('trigger2');
+		fixture.componentInstance.triggers.update((triggers) => triggers.filter((trigger) => trigger.id !== 't1'));
+		await settle(fixture, 20);
+		pointer('pointerenter', second);
+		await until(fixture, () => get('popup').hasAttribute('data-open') && current() !== null);
+		await settle(fixture, 20);
+		const shown = current()?.querySelector('[data-testid="picture"]');
+		fixture.componentInstance.triggers.update((triggers) =>
+			triggers.map((trigger) => (trigger.id === 't2' ? { ...trigger, payload: 'later' } : trigger)),
+		);
+		await until(
+			fixture,
+			() => current()?.querySelector('[data-testid="picture"]')?.getAttribute('data-payload') === 'later',
+		);
+		expect(current()?.querySelector('[data-testid="picture"]')).toBe(shown);
 		fixture.destroy();
 	});
 

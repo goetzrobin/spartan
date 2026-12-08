@@ -5,7 +5,6 @@ import {
 	Component,
 	DestroyRef,
 	Directive,
-	type DoCheck,
 	ElementRef,
 	Injector,
 	NgZone,
@@ -20,9 +19,8 @@ import {
 	signal,
 	viewChild,
 } from '@angular/core';
-import { brnPx } from '@spartan-ng/brain/core';
+import { type BrnTransitionPhase, brnPx } from '@spartan-ng/brain/core';
 import { BRN_POPOVER_INSTANT_RULE, brnPopoverFamilyMessage, injectBrnPopoverParent } from './brn-popover-parent';
-import type { BrnPopoverViewportRef } from './brn-popover-registry';
 import { BrnTimeExecutor } from './brn-popover-time-executor';
 import { brnPopoverInstantFor } from './model/brn-popover-derived';
 import type { BrnPopoverOwnerChange, BrnTriggerId } from './model/brn-popover-model';
@@ -33,6 +31,8 @@ import {
 	type BrnPopoverViewportEvent,
 	type BrnPopoverViewportPoint,
 	type BrnPopoverViewportPoints,
+	type BrnPopoverViewportPrevious,
+	type BrnPopoverViewportPreviousPayload,
 	initialBrnPopoverViewportState,
 } from './model/brn-popover-viewport';
 import {
@@ -59,18 +59,16 @@ function pointsBetween(from: HTMLElement | null, to: HTMLElement | null): BrnPop
 	return { kind: 'measured', from: centerOf(from), to: centerOf(to) };
 }
 
-function withoutIds(node: Node): Node {
+const SNAPSHOT_FORM_CONTROLS = 'input, select, textarea, button';
+
+function forSnapshot(node: Node): Node {
 	const copy = node.cloneNode(true);
-	if (copy instanceof Element) {
-		copy.removeAttribute('id');
-		for (const element of Array.from(copy.querySelectorAll('[id]'))) element.removeAttribute('id');
+	if (!(copy instanceof Element)) return copy;
+	for (const element of [copy, ...Array.from(copy.querySelectorAll('*'))]) {
+		element.removeAttribute('id');
+		if (element.matches(SNAPSHOT_FORM_CONTROLS)) element.removeAttribute('name');
 	}
 	return copy;
-}
-
-@Directive({ selector: '[brnPopoverViewportContent]' })
-export class BrnPopoverViewportContent {
-	public readonly template = inject<TemplateRef<unknown>>(TemplateRef);
 }
 
 @Directive({ selector: '[brnPopoverViewportSnapshot]' })
@@ -89,7 +87,7 @@ export class BrnPopoverViewportSnapshot implements OnChanges {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { '[style.display]': '"contents"' },
 	template: `
-		@if (viewport().previous(); as previous) {
+		@if (previous(); as previous) {
 			<div
 				data-previous
 				inert
@@ -97,19 +95,37 @@ export class BrnPopoverViewportSnapshot implements OnChanges {
 				[style.position]="'absolute'"
 				[style.--popup-width.px]="previous.width"
 				[style.--popup-height.px]="previous.height"
-				[attr.data-ending-style]="viewport().phase() === 'ending' ? '' : null"
+				[attr.data-ending-style]="phase() === 'ending' ? '' : null"
 			></div>
 		}
-		@for (current of viewport().currents(); track current.key) {
-			<div data-current [attr.data-starting-style]="viewport().phase() === 'starting' ? '' : null" #current>
-				<ng-container [ngTemplateOutlet]="viewport().template()" />
+		@for (current of _keys(); track current) {
+			<div data-current [attr.data-starting-style]="phase() === 'starting' ? '' : null" #current>
+				<ng-container [ngTemplateOutlet]="template()" />
 			</div>
 		}
 	`,
 })
 export class BrnPopoverViewportFrames {
-	public readonly viewport = input.required<BrnPopoverViewport>();
+	public readonly template = input.required<TemplateRef<unknown>>();
+	public readonly previous = input.required<BrnPopoverViewportPrevious<BrnPopoverViewportNodes> | null>();
+	public readonly phase = input.required<BrnTransitionPhase | null>();
+	public readonly key = input.required<number>();
+	protected readonly _keys = computed(() => [this.key()]);
 	public readonly current = viewChild<ElementRef<HTMLElement>>('current');
+}
+
+const INITIAL_KEY = brnPopoverViewportContentKey(initialBrnPopoverViewportState());
+
+@Directive({ selector: '[brnPopoverViewportContent]' })
+export class BrnPopoverViewportContent {
+	public readonly frames = inject(ViewContainerRef).createComponent(BrnPopoverViewportFrames);
+
+	constructor() {
+		this.frames.setInput('template', inject<TemplateRef<unknown>>(TemplateRef));
+		this.frames.setInput('previous', null);
+		this.frames.setInput('phase', null);
+		this.frames.setInput('key', INITIAL_KEY);
+	}
 }
 
 @Directive({
@@ -123,32 +139,26 @@ export class BrnPopoverViewportFrames {
 		'[attr.data-instant]': '_instant()',
 	},
 })
-export class BrnPopoverViewport implements BrnPopoverViewportRef, AfterContentInit, DoCheck {
+export class BrnPopoverViewport implements AfterContentInit {
 	private readonly _popover = injectBrnPopoverParent('brnPopoverViewport');
 	private readonly _rule = inject(BRN_POPOVER_INSTANT_RULE);
 	private readonly _injector = inject(Injector);
-	private readonly _zone = inject(NgZone);
 	private readonly _destroyRef = inject(DestroyRef);
-	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _content = contentChild(BrnPopoverViewportContent);
 	private readonly _untemplated = brnPopoverFamilyMessage(
 		'BrnPopover: brnPopoverViewport needs its content in an <ng-template brnPopoverViewportContent>.',
 	);
 	private readonly _state = signal(initialBrnPopoverViewportState<BrnPopoverViewportNodes>());
-	private readonly _frames = inject(ViewContainerRef).createComponent(BrnPopoverViewportFrames);
 	private readonly _time = new BrnTimeExecutor<BrnPopoverViewportEvent<BrnPopoverViewportNodes>>({
 		destroyRef: this._destroyRef,
-		zone: this._zone,
+		zone: inject(NgZone),
 		finished: (event) => {
 			this._dispatch(event);
 		},
 	});
 
-	public readonly template = computed(() => this._content()?.template ?? null);
 	public readonly transitioning = computed(() => brnPopoverViewportTransitioning(this._state()));
 	public readonly phase = computed(() => brnPopoverViewportMorphPhase(this._state()));
-	public readonly previous = computed(() => brnPopoverViewportPrevious(this._state()));
-	public readonly currents = computed(() => [{ key: brnPopoverViewportContentKey(this._state()) }]);
 	protected readonly _direction = computed(() => brnPopoverViewportDirection(this._state()));
 	protected readonly _instant = computed(() => brnPopoverInstantFor(this._popover.api.state(), this._rule));
 
@@ -160,20 +170,24 @@ export class BrnPopoverViewport implements BrnPopoverViewportRef, AfterContentIn
 				),
 			);
 		}
-		this._frames.setInput('viewport', this);
-		this._element.append((this._frames.location as ElementRef<HTMLElement>).nativeElement);
-		this._destroyRef.onDestroy(this._popover.parts.registerViewport(this));
+		this._destroyRef.onDestroy(
+			this._popover.parts.registerViewport({
+				ownerChanged: (change) => {
+					this._ownerChanged(change);
+				},
+				payloadChanged: (trigger) => {
+					this._payloadChanged(trigger);
+				},
+			}),
+		);
 	}
 
 	ngAfterContentInit(): void {
 		if (this._content() === undefined) throw new Error(this._untemplated);
+		this._render();
 	}
 
-	ngDoCheck(): void {
-		this._dispatch({ type: 'payload-observed', payload: this._popover.owner().payload() });
-	}
-
-	public ownerChanged(change: BrnPopoverOwnerChange): void {
+	private _ownerChanged(change: BrnPopoverOwnerChange): void {
 		switch (change.kind) {
 			case 'moved': {
 				this._dispatch(this._shown(change.to));
@@ -198,16 +212,28 @@ export class BrnPopoverViewport implements BrnPopoverViewportRef, AfterContentIn
 		}
 	}
 
+	private _payloadChanged(trigger: BrnTriggerId): void {
+		const entry = this._popover.owner().triggers().get(trigger);
+		if (entry === undefined) return;
+		this._dispatch({ type: 'payload-changed', trigger, payload: entry.payload() });
+	}
+
 	private _shown(trigger: BrnTriggerId): BrnPopoverViewportEvent<BrnPopoverViewportNodes> {
 		const owner = this._popover.owner();
+		const entry = owner.triggers().get(trigger);
 		const from = brnPopoverViewportShowing(this._state());
 		return {
 			type: 'trigger-shown',
 			trigger,
-			payload: owner.payload(),
-			previousPayload: from === null ? null : (owner.triggers().get(from)?.payload() ?? null),
+			payload: entry === undefined ? owner.payload() : entry.payload(),
+			previousPayload: this._payloadOf(from),
 			captured: this._capture(from, trigger),
 		};
+	}
+
+	private _payloadOf(trigger: BrnTriggerId | null): BrnPopoverViewportPreviousPayload {
+		const entry = trigger === null ? undefined : this._popover.owner().triggers().get(trigger);
+		return entry === undefined ? { kind: 'unknown' } : { kind: 'known', payload: entry.payload() };
 	}
 
 	private _capture(from: BrnTriggerId | null, to: BrnTriggerId): BrnPopoverViewportCaptured<BrnPopoverViewportNodes> {
@@ -217,7 +243,7 @@ export class BrnPopoverViewport implements BrnPopoverViewportRef, AfterContentIn
 		return {
 			kind: 'taken',
 			previous: {
-				snapshot: Array.from(current.childNodes, withoutIds),
+				snapshot: Array.from(current.childNodes, forSnapshot),
 				width: brnPx(popup.offsetWidth),
 				height: brnPx(popup.offsetHeight),
 			},
@@ -228,7 +254,17 @@ export class BrnPopoverViewport implements BrnPopoverViewportRef, AfterContentIn
 	private _dispatch(event: BrnPopoverViewportEvent<BrnPopoverViewportNodes>): void {
 		const step = nextBrnPopoverViewportState(this._state(), event, VIEWPORT_CONTEXT);
 		this._state.set(step.state);
+		this._render();
 		for (const command of step.commands) this._run(command);
+	}
+
+	private _render(): void {
+		const frames = this._content()?.frames;
+		if (frames === undefined) return;
+		const state = this._state();
+		frames.setInput('previous', brnPopoverViewportPrevious(state));
+		frames.setInput('phase', brnPopoverViewportMorphPhase(state));
+		frames.setInput('key', brnPopoverViewportContentKey(state));
 	}
 
 	private _run(command: BrnPopoverViewportCommand): void {
@@ -253,7 +289,7 @@ export class BrnPopoverViewport implements BrnPopoverViewportRef, AfterContentIn
 	}
 
 	private _currentElement(): HTMLElement | null {
-		return this._frames.instance.current()?.nativeElement ?? null;
+		return this._content()?.frames.instance.current()?.nativeElement ?? null;
 	}
 
 	private _afterRender(write: () => void): void {

@@ -4,8 +4,10 @@ import {
 	type BrnPopoverViewportCaptured,
 	type BrnPopoverViewportContext,
 	type BrnPopoverViewportEvent,
+	type BrnPopoverViewportPayloadWait,
 	type BrnPopoverViewportPoints,
 	type BrnPopoverViewportPrevious,
+	type BrnPopoverViewportPreviousPayload,
 	type BrnPopoverViewportShown,
 	type BrnPopoverViewportState,
 	type BrnPopoverViewportStep,
@@ -119,6 +121,20 @@ function morphAfterSwitch<Snapshot>(
 	}
 }
 
+function payloadAfterSwitch(
+	payload: unknown,
+	previous: BrnPopoverViewportPreviousPayload,
+): BrnPopoverViewportPayloadWait {
+	switch (previous.kind) {
+		case 'unknown': {
+			return { kind: 'settled' };
+		}
+		case 'known': {
+			return payload === previous.payload ? { kind: 'pending', stale: payload } : { kind: 'settled' };
+		}
+	}
+}
+
 function triggerShown<Snapshot>(
 	state: BrnPopoverViewportState<Snapshot>,
 	event: Extract<BrnPopoverViewportEvent<Snapshot>, { type: 'trigger-shown' }>,
@@ -130,7 +146,7 @@ function triggerShown<Snapshot>(
 		...state,
 		shown,
 		contentKey: state.contentKey + 1,
-		payload: event.payload === event.previousPayload ? { kind: 'pending', stale: event.payload } : { kind: 'settled' },
+		payload: payloadAfterSwitch(event.payload, event.previousPayload),
 	};
 	return morphAfterSwitch(state, switched, event.captured, context);
 }
@@ -156,10 +172,12 @@ function triggerRenamed<Snapshot>(
 	return rekeyed({ ...state, shown: renamed(state.shown, to), contentKey: state.contentKey + 1 });
 }
 
-function payloadObserved<Snapshot>(
+function payloadChanged<Snapshot>(
 	state: BrnPopoverViewportState<Snapshot>,
+	trigger: BrnTriggerId,
 	payload: unknown,
 ): BrnPopoverViewportStep<Snapshot> {
+	if (brnPopoverViewportShowing(state) !== trigger) return unchanged(state);
 	switch (state.payload.kind) {
 		case 'settled': {
 			return unchanged(state);
@@ -225,8 +243,8 @@ export function nextBrnPopoverViewportState<Snapshot>(
 		case 'popup-closed': {
 			return unchanged({ ...state, shown: hide(state.shown), morph: { kind: 'still' } });
 		}
-		case 'payload-observed': {
-			return payloadObserved(state, event.payload);
+		case 'payload-changed': {
+			return payloadChanged(state, event.trigger, event.payload);
 		}
 		case 'frame-painted': {
 			return framePainted(state, event.run);

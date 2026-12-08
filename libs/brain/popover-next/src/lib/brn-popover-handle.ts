@@ -92,6 +92,11 @@ export class BrnPopoverHandle<Payload = unknown> {
 		};
 	}
 
+	public payloadChanged(trigger: BrnTriggerId): void {
+		if (!this._triggers().has(trigger)) return;
+		this.target()?.send({ type: 'payload-changed', trigger });
+	}
+
 	private _startBatch(): void {
 		if (this._beforeRenames !== null) return;
 		this._beforeRenames = this._triggers();

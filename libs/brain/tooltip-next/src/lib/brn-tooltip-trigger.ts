@@ -102,6 +102,10 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
 			throw new Error("BrnTooltip: a trigger's handle cannot change once it is set.");
 		}
+		const shown = this._registered();
+		if (changes.payload !== undefined && !changes.payload.firstChange && shown !== null) {
+			this._owner()?.payloadChanged(shown);
+		}
 		if (changes.disabled !== undefined && !changes.disabled.firstChange) {
 			const trigger = this._registered();
 			if (!this.disabled()) this._enabled();
