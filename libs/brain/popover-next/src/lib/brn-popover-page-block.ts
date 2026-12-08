@@ -1,14 +1,7 @@
 import { type Injector, NgZone, afterNextRender } from '@angular/core';
 import { autoUpdate } from '@floating-ui/dom';
 import { brnCutoutPath } from './brn-popover-cutout';
-import {
-	BRN_NO_INERT_MARKS,
-	type BrnInertMarks,
-	brnLockPageScroll,
-	brnMakeInert,
-	brnRestoreInert,
-	brnUnlockPageScroll,
-} from './brn-popover-page-state';
+import { brnBlockOutside, brnLockPageScroll, brnUnblockOutside, brnUnlockPageScroll } from './brn-popover-page-state';
 import { BRN_POPOVER_SURFACE } from './brn-popover-positioning';
 import type { BrnScrollLockTiming } from './model/brn-popover-model';
 
@@ -20,7 +13,6 @@ function topLevel(element: Element, body: HTMLElement): Element {
 
 export class BrnPageBlock {
 	private _scrollLocked = false;
-	private _inertMarks: BrnInertMarks = BRN_NO_INERT_MARKS;
 	private _backdrop: HTMLElement | null = null;
 	private _lockWanted = false;
 	private _stopFollowing: (() => void) | null = null;
@@ -107,15 +99,14 @@ export class BrnPageBlock {
 
 	makeOutsideInert(): void {
 		const content = this._content();
-		if (content === null || this._inertMarks !== BRN_NO_INERT_MARKS) return;
+		if (content === null) return;
 		const keep: Element[] = [content];
 		if (this._backdrop !== null) keep.push(this._backdrop);
-		this._inertMarks = brnMakeInert(this._document, keep);
+		brnBlockOutside(this._document, this, keep);
 	}
 
 	restoreOutside(): void {
-		brnRestoreInert(this._document, this._inertMarks);
-		this._inertMarks = BRN_NO_INERT_MARKS;
+		brnUnblockOutside(this._document, this);
 	}
 
 	destroy(): void {

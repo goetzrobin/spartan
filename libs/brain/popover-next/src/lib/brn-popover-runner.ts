@@ -5,11 +5,12 @@ import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import { type BrnPopoverDecision, brnDecisionCloses } from './model/brn-popover-decision';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
-import type {
-	BrnOverlayMembership,
-	BrnOverlayOrigin,
-	BrnOverlayRegistration,
-	BrnOverlayTree,
+import {
+	type BrnOverlayMembership,
+	type BrnOverlayOrigin,
+	type BrnOverlayRegistration,
+	type BrnOverlayTree,
+	brnShadowRoots,
 } from './overlay-tree/brn-overlay-tree';
 
 type BrnTreePlace =
@@ -56,6 +57,7 @@ export class BrnPopoverRunner {
 			return trigger === null ? this._focus.beforeOpen() : this._host.triggerElement(trigger);
 		},
 		origin: () => this._origin(),
+		roots: () => brnShadowRoots(this._host.content()),
 		onOutsidePress: (press) => {
 			this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
 		},

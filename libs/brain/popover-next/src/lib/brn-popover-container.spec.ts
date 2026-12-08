@@ -114,6 +114,47 @@ describe('BrnPopover content outside <body>', () => {
 		expect(inert(box)).toBe(false);
 	});
 
+	it('keeps the page out of reach of the top modal when the modal below closes first', async () => {
+		const below = await render({ container: box, modal: true });
+		const above = await render({ container: sibling, modal: true });
+		below.destroy();
+		expect(inert(sibling)).toBe(false);
+		expect(inert(box)).toBe(true);
+
+		above.destroy();
+		expect(inert(sibling)).toBe(false);
+		expect(inert(box)).toBe(false);
+	});
+
+	it('makes a container a lower modal lifted inert again under a third modal opened into <body>', async () => {
+		const first = await render({ container: box, modal: true });
+		const second = await render({ container: sibling, modal: true });
+		const third = await render({ container: null, modal: true });
+		expect(inert(sibling)).toBe(true);
+		expect(inert(box)).toBe(true);
+
+		third.destroy();
+		expect(inert(sibling)).toBe(false);
+		expect(inert(box)).toBe(true);
+		second.destroy();
+		expect(inert(sibling)).toBe(true);
+		expect(inert(box)).toBe(false);
+		first.destroy();
+		expect(inert(sibling)).toBe(false);
+	});
+
+	it('makes a popover opened above the top modal inert under a newer modal, and gives it back after', async () => {
+		await render({ container: null, modal: true });
+		await render({ container: null, modal: false });
+		const popover = document.querySelectorAll('[data-testid="content"]')[1];
+		expect(popover !== undefined && inert(popover)).toBe(false);
+		const newer = await render({ container: null, modal: true });
+		expect(popover !== undefined && inert(popover)).toBe(true);
+
+		newer.destroy();
+		expect(popover !== undefined && inert(popover)).toBe(false);
+	});
+
 	it('a modal popover in an open shadow root keeps its host usable and puts its backdrop beside it', async () => {
 		host = document.body.appendChild(document.createElement('div'));
 		const shadow = host.attachShadow({ mode: 'open' });

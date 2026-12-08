@@ -12,6 +12,7 @@ export interface BrnOverlayRegistration {
 	popup?: () => Element | null;
 	opener: () => HTMLElement | null;
 	origin: () => BrnOverlayOrigin | null;
+	roots: () => readonly ShadowRoot[];
 	onOutsidePress: (press: BrnOutsidePress) => void;
 	onEscape: () => BrnEscapeOutcome;
 	onFocusOut: () => void;
@@ -47,11 +48,52 @@ function contains(overlay: BrnOverlayRegistration, path: readonly Element[]): bo
 	return path.some((node) => elements.includes(node));
 }
 
+interface BrnOverlayMember {
+	readonly overlay: BrnOverlayRegistration;
+	readonly roots: readonly ShadowRoot[];
+}
+
+export function brnShadowRoots(element: Element | null): ShadowRoot[] {
+	const roots: ShadowRoot[] = [];
+	if (typeof ShadowRoot === 'undefined') return roots;
+	for (
+		let node: Node | null = element;
+		node !== null;
+		node = node instanceof ShadowRoot ? node.host : node.parentNode
+	) {
+		if (node instanceof ShadowRoot) roots.push(node);
+	}
+	return roots;
+}
+
+function scopesAbove(root: ShadowRoot): Node[] {
+	let node = root.host.getRootNode();
+	const scopes = [node];
+	while (node instanceof ShadowRoot) {
+		node = node.host.getRootNode();
+		scopes.push(node);
+	}
+	return scopes;
+}
+
+function startedIn(event: Event, root: ShadowRoot): boolean {
+	const scopes = scopesAbove(root);
+	const scope = scopes.findIndex((node) => node === event.currentTarget);
+	if (scope === -1) return false;
+	const path = event.composedPath();
+	if (path.includes(root)) return true;
+	const hidden = [root, ...scopes.slice(0, scope)].filter(
+		(node) => node instanceof ShadowRoot && node.mode === 'closed',
+	);
+	const outermost = hidden.at(-1);
+	return outermost instanceof ShadowRoot && path[0] === outermost.host;
+}
+
 @Injectable({ providedIn: 'root' })
 export class BrnOverlayTree {
 	private readonly _document = inject(DOCUMENT);
 	private readonly _zone = inject(NgZone);
-	private readonly _stack: BrnOverlayRegistration[] = [];
+	private readonly _stack: BrnOverlayMember[] = [];
 	private readonly _claims = new Set<BrnEscapeClaim>();
 	private _pressStart: Element[] | null = null;
 	private readonly _pressSeen = new WeakSet<BrnOverlayRegistration>();
@@ -62,7 +104,7 @@ export class BrnOverlayTree {
 		clearTimeout(this._pressEnd);
 		this._pressStart = event.button === 0 ? pathElements(event) : null;
 		if (this._pressStart === null) return;
-		for (const overlay of this._stack) this._pressSeen.add(overlay);
+		for (const { overlay } of this._stack) this._pressSeen.add(overlay);
 	};
 
 	private readonly _onPointerEnd = (event: PointerEvent) => {
@@ -87,10 +129,11 @@ export class BrnOverlayTree {
 			target: path[0] ?? null,
 			onFocusable: path.some((node) => node.matches(FOCUSABLE)),
 		};
-		const owner = this._stack.findIndex((overlay) => press.target !== null && overlay.backdrop?.() === press.target);
-		const outside = this._stack.filter((overlay, index) => {
+		const overlays = this._overlays();
+		const owner = overlays.findIndex((overlay) => press.target !== null && overlay.backdrop?.() === press.target);
+		const outside = overlays.filter((overlay, index) => {
 			if (index < owner || (fromPointer && !this._pressSeen.has(overlay))) return false;
-			const family = this._stack.slice(index);
+			const family = overlays.slice(index);
 			const inFamily = (nodes: readonly Element[]) => family.some((member) => contains(member, nodes));
 			return !inFamily(path) && !(start && inFamily(start));
 		});
@@ -103,7 +146,7 @@ export class BrnOverlayTree {
 		if (this._seenInRoot(event) || event.key !== 'Escape' || event.isComposing || event.keyCode === IME_KEY_CODE) {
 			return;
 		}
-		const top = this._stack.at(-1);
+		const top = this._stack.at(-1)?.overlay;
 		if (!top) {
 			return;
 		}
@@ -115,13 +158,13 @@ export class BrnOverlayTree {
 	};
 
 	private readonly _onFocusIn = (event: FocusEvent) => {
-		const target = event.target;
-		if (this._seenInRoot(event) || this._pressStart !== null || !(target instanceof Element)) {
+		const path = pathElements(event);
+		if (this._seenInRoot(event) || this._pressStart !== null || path.length === 0) {
 			return;
 		}
-		for (const overlay of [...this._stack].reverse()) {
-			if (!this._holds(overlay, target)) overlay.onFocusOut();
-		}
+		const overlays = this._overlays();
+		const leaving = overlays.filter((_, index) => !overlays.slice(index).some((member) => contains(member, path)));
+		for (const overlay of leaving.reverse()) overlay.onFocusOut();
 	};
 
 	public register(overlay: BrnOverlayRegistration): BrnOverlayMembership {
@@ -129,10 +172,16 @@ export class BrnOverlayTree {
 			this._listen();
 		}
 		const opener = overlay.opener();
-		const holders = opener === null ? [] : this._stack.filter((other) => other.popup?.()?.contains(opener));
+		const holders = opener === null ? [] : this._overlays().filter((other) => other.popup?.()?.contains(opener));
 		const origin: BrnOverlayOrigin = Object.freeze({ opener, parent: holders.at(-1)?.origin() ?? null });
+		const roots = overlay.roots();
 		this._pressSeen.delete(overlay);
-		this._stack.push(overlay);
+		for (const root of roots.filter((root) => !this._listensOn(root))) {
+			this._zone.runOutsideAngular(() => {
+				this._listenOn(root);
+			});
+		}
+		this._stack.push({ overlay, roots });
 		return Object.freeze({
 			leave: () => {
 				this._unregister(overlay);
@@ -143,10 +192,11 @@ export class BrnOverlayTree {
 
 	within(popup: Element, node: Node): boolean {
 		if (popup.contains(node)) return true;
-		const start = this._stack.findIndex((overlay) => overlay.popup?.() === popup);
+		const overlays = this._overlays();
+		const start = overlays.findIndex((overlay) => overlay.popup?.() === popup);
 		if (start === -1) return false;
 		const branch: Element[] = [popup];
-		for (const overlay of this._stack.slice(start + 1)) {
+		for (const overlay of overlays.slice(start + 1)) {
 			const elements = overlay.elements();
 			if (!elements.some((element) => branch.some((member) => member.contains(element)))) continue;
 			if (elements.some((element) => element.contains(node))) return true;
@@ -163,49 +213,34 @@ export class BrnOverlayTree {
 		return null;
 	}
 
-	public observeRoot(content: Element): () => void {
-		const root = content.getRootNode();
-		if (!(root instanceof ShadowRoot) || root.mode === 'open') return () => undefined;
-		this._zone.runOutsideAngular(() => {
-			this._listenOn(root);
-		});
-		return () => {
-			const others = this._stack.some((overlay) =>
-				overlay.elements().some((element) => !content.contains(element) && element.getRootNode() === root),
-			);
-			if (!others) this._unlistenOn(root);
-		};
-	}
-
 	claimEscape(claim: BrnEscapeClaim): () => void {
 		this._claims.add(claim);
 		return () => this._claims.delete(claim);
 	}
 
 	private _unregister(overlay: BrnOverlayRegistration): void {
-		const index = this._stack.indexOf(overlay);
+		const index = this._stack.findIndex((member) => member.overlay === overlay);
 		if (index === -1) {
 			return;
 		}
-		this._stack.splice(index, 1);
+		for (const { roots } of this._stack.splice(index, 1)) {
+			for (const root of roots.filter((root) => !this._listensOn(root))) this._unlistenOn(root);
+		}
 		if (this._stack.length === 0) {
 			this._unlisten();
 		}
 	}
 
-	private _holds(overlay: BrnOverlayRegistration, target: Element): boolean {
-		const index = this._stack.indexOf(overlay);
-		return this._stack.slice(index).some((member) => member.elements().some((element) => element.contains(target)));
+	private _overlays(): BrnOverlayRegistration[] {
+		return this._stack.map((member) => member.overlay);
+	}
+
+	private _listensOn(root: ShadowRoot): boolean {
+		return this._stack.some((member) => member.roots.includes(root));
 	}
 
 	private _seenInRoot(event: Event): boolean {
-		if (event.currentTarget !== this._document) return false;
-		return this._stack.some((overlay) =>
-			overlay.elements().some((element) => {
-				const root = element.getRootNode();
-				return root instanceof ShadowRoot && root.mode === 'closed' && root.host === event.target;
-			}),
-		);
+		return this._stack.some(({ roots }) => roots.some((root) => startedIn(event, root)));
 	}
 
 	private _listen(): void {

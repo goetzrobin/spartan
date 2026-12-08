@@ -1,8 +1,13 @@
+interface BrnInertBlock {
+	readonly owner: object;
+	readonly outside: readonly Element[];
+}
+
 interface BrnPageState {
 	scrollLocks: number;
 	overflow: string;
-	inert: Map<Element, number>;
-	lifted: Map<Element, number>;
+	readonly blocks: BrnInertBlock[];
+	marked: ReadonlySet<Element>;
 }
 
 const pages = new WeakMap<Document, BrnPageState>();
@@ -10,7 +15,7 @@ const pages = new WeakMap<Document, BrnPageState>();
 function pageState(document: Document): BrnPageState {
 	let state = pages.get(document);
 	if (state === undefined) {
-		state = { scrollLocks: 0, overflow: '', inert: new Map(), lifted: new Map() };
+		state = { scrollLocks: 0, overflow: '', blocks: [], marked: new Set() };
 		pages.set(document, state);
 	}
 	return state;
@@ -77,41 +82,30 @@ function outside(
 	return found;
 }
 
-export interface BrnInertMarks {
-	readonly made: readonly Element[];
-	readonly lifted: readonly Element[];
+function syncInert(state: BrnPageState): void {
+	const wanted = new Set(state.blocks.at(-1)?.outside ?? []);
+	for (const element of state.marked) {
+		if (!wanted.has(element)) element.removeAttribute('inert');
+	}
+	for (const element of wanted) element.setAttribute('inert', '');
+	state.marked = wanted;
 }
 
-export const BRN_NO_INERT_MARKS: BrnInertMarks = { made: [], lifted: [] };
-
-function count(counts: Map<Element, number>, element: Element, step: 1 | -1): void {
-	const next = (counts.get(element) ?? 0) + step;
-	if (next > 0) counts.set(element, next);
-	else counts.delete(element);
-}
-
-function syncInert(state: BrnPageState, element: Element): void {
-	if (state.inert.has(element) && !state.lifted.has(element)) element.setAttribute('inert', '');
-	else element.removeAttribute('inert');
-}
-
-export function brnMakeInert(document: Document, keep: readonly Element[]): BrnInertMarks {
+export function brnBlockOutside(document: Document, owner: object, keep: readonly Element[]): void {
 	const state = pageState(document);
-	const live = Array.from(document.body.querySelectorAll('[aria-live]'));
-	const open = ancestorsOf([...keep, ...live], document.body);
-	const made = outside(document.body, [...keep, ...live], open).filter(
-		(element) => state.inert.has(element) || !element.hasAttribute('inert'),
+	if (state.blocks.some((block) => block.owner === owner)) return;
+	const kept = [...keep, ...Array.from(document.body.querySelectorAll('[aria-live]'))];
+	const outsideNow = outside(document.body, kept, ancestorsOf(kept, document.body)).filter(
+		(element) => state.marked.has(element) || !element.hasAttribute('inert'),
 	);
-	const lifted = [...open.keys()].filter((element) => state.inert.has(element));
-	for (const element of made) count(state.inert, element, 1);
-	for (const element of lifted) count(state.lifted, element, 1);
-	for (const element of [...made, ...lifted]) syncInert(state, element);
-	return { made, lifted };
+	state.blocks.push({ owner, outside: outsideNow });
+	syncInert(state);
 }
 
-export function brnRestoreInert(document: Document, marks: BrnInertMarks): void {
+export function brnUnblockOutside(document: Document, owner: object): void {
 	const state = pageState(document);
-	for (const element of marks.made) count(state.inert, element, -1);
-	for (const element of marks.lifted) count(state.lifted, element, -1);
-	for (const element of [...marks.made, ...marks.lifted]) syncInert(state, element);
+	const index = state.blocks.findIndex((block) => block.owner === owner);
+	if (index === -1) return;
+	state.blocks.splice(index, 1);
+	syncInert(state);
 }
