@@ -10,6 +10,7 @@ import {
 	type BrnPopoverViewportStep,
 	brnPopoverViewportActivationDirection,
 	brnPopoverViewportMorph,
+	brnPopoverViewportWaitEnded,
 	initialBrnPopoverViewportState,
 } from './brn-popover-viewport';
 import { nextBrnPopoverViewportState } from './brn-popover-viewport-steps';
@@ -709,5 +710,12 @@ describe('brnPopoverViewport model table', () => {
 		const covered = (Object.keys(rows) as Row[]).map((row) => combinationOf(rows[row].state));
 		expect([...covered].sort()).toEqual(all.sort());
 		expect(new Set(covered).size).toBe(covered.length);
+	});
+});
+
+describe('brnPopoverViewportWaitEnded', () => {
+	it('turns the end of an animation wait into the event for its run, by outcome', () => {
+		expect(brnPopoverViewportWaitEnded<string>(3, 'completed')).toEqual({ type: 'animations-finished', run: 3 });
+		expect(brnPopoverViewportWaitEnded<string>(4, 'interrupted')).toEqual({ type: 'animations-interrupted', run: 4 });
 	});
 });

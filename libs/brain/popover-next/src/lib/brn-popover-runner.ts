@@ -5,7 +5,7 @@ import type { BrnPopoverAnnouncement, BrnPopoverBehaviors } from './brn-popover-
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverViewportRef } from './brn-popover-registry';
-import { BrnTimeExecutor } from './brn-popover-time-executor';
+import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import { type BrnPopoverDecision, brnDecisionCloses } from './model/brn-popover-decision';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
 import type {
@@ -16,6 +16,8 @@ import type {
 } from './overlay-tree/brn-overlay-tree';
 
 type BrnHoverTimeout = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
+type BrnHoverDelay = Extract<BrnTimeCommand<BrnHoverTimeout>, { type: 'after-delay' }>;
+type BrnScrollFrame = Extract<BrnTimeCommand<(event: Event) => void>, { type: 'after-frame' }>;
 
 type BrnTreePlace =
 	{ kind: 'outside'; origin: BrnOverlayOrigin | null } | { kind: 'inside'; membership: BrnOverlayMembership };
@@ -46,8 +48,8 @@ export interface BrnPopoverRunnerHost {
 export class BrnPopoverRunner {
 	private _tree: BrnTreePlace = { kind: 'outside', origin: null };
 	private _unwatchScroll: (() => void) | null = null;
-	private readonly _timers: Readonly<Record<BrnHoverTimer, BrnTimeExecutor<BrnHoverTimeout>>>;
-	private readonly _scrollFrame: BrnTimeExecutor<(event: Event) => void>;
+	private readonly _timers: Readonly<Record<BrnHoverTimer, BrnTimeExecutor<BrnHoverDelay>>>;
+	private readonly _scrollFrame: BrnTimeExecutor<BrnScrollFrame>;
 
 	private readonly _page: BrnPageBlock;
 	private readonly _focus: BrnFocusMover;
@@ -77,20 +79,20 @@ export class BrnPopoverRunner {
 		const destroyRef = _host.injector.get(DestroyRef);
 		const zone = _host.injector.get(NgZone);
 		const timer = () =>
-			new BrnTimeExecutor<BrnHoverTimeout>({
+			new BrnTimeExecutor<BrnHoverDelay>({
 				destroyRef,
 				zone,
 				finished: (elapsed) => {
-					this._host.emit(elapsed);
+					this._host.emit(elapsed.token);
 				},
 			});
 		this._timers = { 'hover-open': timer(), 'hover-close': timer(), 'patient-click': timer() };
-		this._scrollFrame = new BrnTimeExecutor<(event: Event) => void>({
+		this._scrollFrame = new BrnTimeExecutor<BrnScrollFrame>({
 			destroyRef,
 			zone,
-			finished: (onScroll) => {
+			finished: (painted) => {
 				zone.runOutsideAngular(() => {
-					_host.document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+					_host.document.addEventListener('scroll', painted.token, { capture: true, passive: true });
 				});
 			},
 		});

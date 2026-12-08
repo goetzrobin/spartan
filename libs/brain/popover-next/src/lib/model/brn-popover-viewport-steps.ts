@@ -1,35 +1,54 @@
 import type { BrnTriggerId } from './brn-popover-model';
 import {
-	type BrnPopoverViewportActivation,
 	type BrnPopoverViewportContext,
 	type BrnPopoverViewportEvent,
 	type BrnPopoverViewportMorph,
-	type BrnPopoverViewportPayloadWait,
-	type BrnPopoverViewportPoints,
 	type BrnPopoverViewportPrevious,
-	type BrnPopoverViewportPreviousPayload,
 	type BrnPopoverViewportSeen,
 	type BrnPopoverViewportState,
 	type BrnPopoverViewportStep,
-	brnPopoverViewportActivationDirection,
+	brnPopoverViewportActivation,
+	brnPopoverViewportPayloadAfterSwitch,
+	brnPopoverViewportPayloadOnReturn,
 } from './brn-popover-viewport';
 
 type BrnTriggerShown<Snapshot> = Extract<BrnPopoverViewportEvent<Snapshot>, { type: 'trigger-shown' }>;
+type BrnMorphing<Snapshot> = Extract<BrnPopoverViewportMorph<Snapshot>, { kind: 'morphing' }>;
 
 function unchanged<Snapshot>(state: BrnPopoverViewportState<Snapshot>): BrnPopoverViewportStep<Snapshot> {
 	return { state, commands: [] };
 }
 
-function seenOf<Snapshot>(state: BrnPopoverViewportState<Snapshot>): BrnPopoverViewportSeen<Snapshot> | null {
+function whenSeen<Snapshot>(
+	state: BrnPopoverViewportState<Snapshot>,
+	step: (seen: BrnPopoverViewportSeen<Snapshot>) => BrnPopoverViewportStep<Snapshot>,
+): BrnPopoverViewportStep<Snapshot> {
 	switch (state.shown.kind) {
 		case 'never': {
-			return null;
+			return unchanged(state);
 		}
 		case 'hidden':
 		case 'showing': {
-			return state.shown;
+			return step(state.shown);
 		}
 	}
+}
+
+function whenMorphing<Snapshot>(
+	state: BrnPopoverViewportState<Snapshot>,
+	run: number,
+	step: (seen: BrnPopoverViewportSeen<Snapshot>, morph: BrnMorphing<Snapshot>) => BrnPopoverViewportStep<Snapshot>,
+): BrnPopoverViewportStep<Snapshot> {
+	return whenSeen(state, (seen) => {
+		switch (seen.morph.kind) {
+			case 'still': {
+				return unchanged(state);
+			}
+			case 'morphing': {
+				return run === seen.morph.run ? step(seen, seen.morph) : unchanged(state);
+			}
+		}
+	});
 }
 
 function withMorph<Snapshot>(
@@ -67,61 +86,6 @@ function rekeyed<Snapshot>(
 	}
 }
 
-function activationOf<Snapshot>(
-	state: BrnPopoverViewportState<Snapshot>,
-	points: BrnPopoverViewportPoints,
-	context: BrnPopoverViewportContext,
-): BrnPopoverViewportActivation {
-	switch (points.kind) {
-		case 'unmeasured': {
-			return state.activation;
-		}
-		case 'measured': {
-			return {
-				kind: 'activated',
-				direction: brnPopoverViewportActivationDirection(points.from, points.to, context.activationTolerance),
-			};
-		}
-	}
-}
-
-export function brnPopoverViewportShowing(state: BrnPopoverViewportState<unknown>): BrnTriggerId | null {
-	switch (state.shown.kind) {
-		case 'never':
-		case 'hidden': {
-			return null;
-		}
-		case 'showing': {
-			return state.shown.trigger;
-		}
-	}
-}
-
-function payloadAfterSwitch(
-	payload: unknown,
-	previous: BrnPopoverViewportPreviousPayload,
-): BrnPopoverViewportPayloadWait {
-	switch (previous.kind) {
-		case 'unknown': {
-			return { kind: 'settled' };
-		}
-		case 'known': {
-			return payload === previous.payload ? { kind: 'pending', stale: payload } : { kind: 'settled' };
-		}
-	}
-}
-
-function payloadOnReturn(wait: BrnPopoverViewportPayloadWait, payload: unknown): BrnPopoverViewportPayloadWait {
-	switch (wait.kind) {
-		case 'settled': {
-			return wait;
-		}
-		case 'pending': {
-			return payload === wait.stale ? wait : { kind: 'settled' };
-		}
-	}
-}
-
 function switchedFrom<Snapshot>(
 	state: BrnPopoverViewportState<Snapshot>,
 	seen: BrnPopoverViewportSeen<Snapshot>,
@@ -131,7 +95,7 @@ function switchedFrom<Snapshot>(
 	const switched: BrnPopoverViewportSeen<Snapshot> = {
 		kind: 'showing',
 		trigger: event.trigger,
-		payload: payloadAfterSwitch(event.payload, event.previousPayload),
+		payload: brnPopoverViewportPayloadAfterSwitch(event.payload, event.previousPayload),
 		morph: seen.morph,
 	};
 	const next = { ...state, contentKey: state.contentKey + 1 };
@@ -146,7 +110,7 @@ function switchedFrom<Snapshot>(
 				}
 				case 'taken': {
 					return startRun(
-						{ ...next, activation: activationOf(state, event.captured.points, context) },
+						{ ...next, activation: brnPopoverViewportActivation(state, event.captured.points, context) },
 						switched,
 						event.captured.previous,
 					);
@@ -170,7 +134,7 @@ function triggerShown<Snapshot>(
 				shown: {
 					kind: 'showing',
 					trigger: event.trigger,
-					payload: payloadAfterSwitch(event.payload, event.previousPayload),
+					payload: brnPopoverViewportPayloadAfterSwitch(event.payload, event.previousPayload),
 					morph: { kind: 'still' },
 				},
 			});
@@ -180,7 +144,7 @@ function triggerShown<Snapshot>(
 			if (event.trigger !== seen.trigger) return switchedFrom(state, seen, event, context);
 			return unchanged({
 				...state,
-				shown: { ...seen, kind: 'showing', payload: payloadOnReturn(seen.payload, event.payload) },
+				shown: { ...seen, kind: 'showing', payload: brnPopoverViewportPayloadOnReturn(seen.payload, event.payload) },
 			});
 		}
 	}
@@ -191,9 +155,11 @@ function triggerRenamed<Snapshot>(
 	from: BrnTriggerId,
 	to: BrnTriggerId,
 ): BrnPopoverViewportStep<Snapshot> {
-	const seen = seenOf(state);
-	if (seen?.trigger !== from) return unchanged(state);
-	return rekeyed({ ...state, contentKey: state.contentKey + 1 }, { ...seen, trigger: to });
+	return whenSeen(state, (seen) =>
+		seen.trigger === from
+			? rekeyed({ ...state, contentKey: state.contentKey + 1 }, { ...seen, trigger: to })
+			: unchanged(state),
+	);
 }
 
 function payloadChanged<Snapshot>(
@@ -202,59 +168,82 @@ function payloadChanged<Snapshot>(
 	payload: unknown,
 ): BrnPopoverViewportStep<Snapshot> {
 	const seen = state.shown;
-	if (seen.kind !== 'showing' || seen.trigger !== trigger) return unchanged(state);
-	switch (seen.payload.kind) {
-		case 'settled': {
+	switch (seen.kind) {
+		case 'never':
+		case 'hidden': {
 			return unchanged(state);
 		}
-		case 'pending': {
-			if (payload === seen.payload.stale) return unchanged(state);
-			return rekeyed({ ...state, contentKey: state.contentKey + 1 }, { ...seen, payload: { kind: 'settled' } });
+		case 'showing': {
+			if (seen.trigger !== trigger) return unchanged(state);
+			switch (seen.payload.kind) {
+				case 'settled': {
+					return unchanged(state);
+				}
+				case 'pending': {
+					if (payload === seen.payload.stale) return unchanged(state);
+					return rekeyed({ ...state, contentKey: state.contentKey + 1 }, { ...seen, payload: { kind: 'settled' } });
+				}
+			}
 		}
 	}
 }
 
-function hiddenState<Snapshot>(state: BrnPopoverViewportState<Snapshot>): BrnPopoverViewportState<Snapshot> {
-	const seen = seenOf(state);
-	return seen === null ? state : { ...state, shown: { ...seen, kind: 'hidden' } };
-}
-
-function stilled<Snapshot>(state: BrnPopoverViewportState<Snapshot>): BrnPopoverViewportState<Snapshot> {
-	const seen = seenOf(state);
-	return seen === null ? state : withMorph(state, seen, { kind: 'still' });
+function hidden<Snapshot>(
+	state: BrnPopoverViewportState<Snapshot>,
+	morph: (seen: BrnPopoverViewportSeen<Snapshot>) => BrnPopoverViewportMorph<Snapshot>,
+): BrnPopoverViewportStep<Snapshot> {
+	return whenSeen(state, (seen) => unchanged({ ...state, shown: { ...seen, kind: 'hidden', morph: morph(seen) } }));
 }
 
 function framePainted<Snapshot>(
 	state: BrnPopoverViewportState<Snapshot>,
 	run: number,
 ): BrnPopoverViewportStep<Snapshot> {
-	const seen = seenOf(state);
-	if (seen === null || seen.morph.kind === 'still') return unchanged(state);
-	if (run !== seen.morph.run || seen.morph.phase !== 'starting') return unchanged(state);
-	return {
-		state: withMorph(state, seen, { ...seen.morph, phase: 'ending' }),
-		commands: [{ type: 'await-animations', run }],
-	};
+	return whenMorphing(state, run, (seen, morph) => {
+		switch (morph.phase) {
+			case 'starting': {
+				return {
+					state: withMorph(state, seen, { ...morph, phase: 'ending' }),
+					commands: [{ type: 'await-animations', run }],
+				};
+			}
+			case 'ending': {
+				return unchanged(state);
+			}
+		}
+	});
 }
 
 function animationsFinished<Snapshot>(
 	state: BrnPopoverViewportState<Snapshot>,
 	run: number,
 ): BrnPopoverViewportStep<Snapshot> {
-	const seen = seenOf(state);
-	if (seen === null || seen.morph.kind === 'still') return unchanged(state);
-	if (run !== seen.morph.run || seen.morph.phase !== 'ending') return unchanged(state);
-	return unchanged(stilled(state));
+	return whenMorphing(state, run, (seen, morph) => {
+		switch (morph.phase) {
+			case 'starting': {
+				return unchanged(state);
+			}
+			case 'ending': {
+				return unchanged(withMorph(state, seen, { kind: 'still' }));
+			}
+		}
+	});
 }
 
 function animationsInterrupted<Snapshot>(
 	state: BrnPopoverViewportState<Snapshot>,
 	run: number,
 ): BrnPopoverViewportStep<Snapshot> {
-	const seen = seenOf(state);
-	if (seen === null || seen.morph.kind === 'still') return unchanged(state);
-	if (run !== seen.morph.run || seen.morph.phase !== 'ending') return unchanged(state);
-	return { state, commands: [{ type: 'await-animations', run }] };
+	return whenMorphing(state, run, (_seen, morph) => {
+		switch (morph.phase) {
+			case 'starting': {
+				return unchanged(state);
+			}
+			case 'ending': {
+				return { state, commands: [{ type: 'await-animations', run }] };
+			}
+		}
+	});
 }
 
 export function nextBrnPopoverViewportState<Snapshot>(
@@ -273,10 +262,10 @@ export function nextBrnPopoverViewportState<Snapshot>(
 			return unchanged(state);
 		}
 		case 'popup-closing': {
-			return unchanged(hiddenState(state));
+			return hidden(state, (seen) => seen.morph);
 		}
 		case 'popup-closed': {
-			return unchanged(stilled(hiddenState(state)));
+			return hidden(state, () => ({ kind: 'still' }));
 		}
 		case 'payload-changed': {
 			return payloadChanged(state, event.trigger, event.payload);

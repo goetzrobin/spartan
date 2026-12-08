@@ -25,6 +25,7 @@ export type BrnTriggerRegistration<Payload> =
 			readonly kind: 'registered';
 			readonly owner: BrnPopoverHandle<Payload> | BrnPopoverHandle;
 			readonly id: BrnTriggerId;
+			readonly handleRegistration: BrnHandleRegistration;
 	  };
 
 export function brnRegisteredOwner<Payload>(
@@ -36,6 +37,18 @@ export function brnRegisteredOwner<Payload>(
 		}
 		case 'registered': {
 			return registration.owner;
+		}
+	}
+}
+
+export function brnUnregister(registration: BrnTriggerRegistration<unknown>): void {
+	switch (registration.kind) {
+		case 'unregistered': {
+			return;
+		}
+		case 'registered': {
+			registration.handleRegistration.unregister();
+			return;
 		}
 	}
 }
@@ -95,7 +108,6 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
 	private _lastPointer: BrnPressInput = 'mouse';
-	private _handleRegistration: BrnHandleRegistration | null = null;
 	private readonly _entry = {
 		element: this._element,
 		disabled: () => this.disabled(),
@@ -122,13 +134,24 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
 			throw new Error("BrnPopover: a trigger's handle cannot change once it is set.");
 		}
-		if (changes.payload !== undefined && !changes.payload.firstChange) this._handleRegistration?.payloadChanged();
-		const from = this._registered();
-		const owner = this._owner();
-		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
-		const to = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._handleRegistration = this._handleRegistration?.rename(to) ?? null;
-		this._registration.set({ kind: 'registered', owner, id: to });
+		const registration = this._registration();
+		switch (registration.kind) {
+			case 'unregistered': {
+				return;
+			}
+			case 'registered': {
+				if (changes.payload !== undefined && !changes.payload.firstChange)
+					registration.handleRegistration.payloadChanged();
+				if (changes.id === undefined || changes.id.firstChange) return;
+				const to = toBrnTriggerId(this.id() ?? this._generatedId);
+				this._registration.set({
+					...registration,
+					id: to,
+					handleRegistration: registration.handleRegistration.rename(to),
+				});
+				return;
+			}
+		}
 	}
 
 	ngOnInit(): void {
@@ -137,12 +160,16 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			throw new Error(this._orphanMessage);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._registration.set({ kind: 'registered', owner, id });
-		this._handleRegistration = owner.registerTrigger(id, this._entry);
+		this._registration.set({
+			kind: 'registered',
+			owner,
+			id,
+			handleRegistration: owner.registerTrigger(id, this._entry),
+		});
 	}
 
 	ngOnDestroy(): void {
-		this._handleRegistration?.unregister();
+		brnUnregister(this._registration());
 	}
 
 	protected onPointerDown(event: PointerEvent): void {

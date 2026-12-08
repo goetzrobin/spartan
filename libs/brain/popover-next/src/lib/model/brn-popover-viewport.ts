@@ -96,15 +96,15 @@ export type BrnPopoverViewportCommand =
 export type BrnPopoverViewportWaitOutcome = 'completed' | 'interrupted';
 
 export function brnPopoverViewportWaitEnded<Snapshot>(
-	command: BrnPopoverViewportCommand,
+	run: number,
 	outcome: BrnPopoverViewportWaitOutcome,
 ): BrnPopoverViewportEvent<Snapshot> {
-	switch (command.type) {
-		case 'await-frame': {
-			return { type: 'frame-painted', run: command.run };
+	switch (outcome) {
+		case 'completed': {
+			return { type: 'animations-finished', run };
 		}
-		case 'await-animations': {
-			return { type: outcome === 'completed' ? 'animations-finished' : 'animations-interrupted', run: command.run };
+		case 'interrupted': {
+			return { type: 'animations-interrupted', run };
 		}
 	}
 }
@@ -154,4 +154,50 @@ export function brnPopoverViewportActivationDirection(
 	tolerance: BrnPx,
 ): BrnPopoverViewportDirection {
 	return `${towards(to.x - from.x, tolerance, 'right', 'left')} ${towards(to.y - from.y, tolerance, 'down', 'up')}`;
+}
+
+export function brnPopoverViewportActivation<Snapshot>(
+	state: BrnPopoverViewportState<Snapshot>,
+	points: BrnPopoverViewportPoints,
+	context: BrnPopoverViewportContext,
+): BrnPopoverViewportActivation {
+	switch (points.kind) {
+		case 'unmeasured': {
+			return state.activation;
+		}
+		case 'measured': {
+			return {
+				kind: 'activated',
+				direction: brnPopoverViewportActivationDirection(points.from, points.to, context.activationTolerance),
+			};
+		}
+	}
+}
+
+export function brnPopoverViewportPayloadAfterSwitch(
+	payload: unknown,
+	previous: BrnPopoverViewportPreviousPayload,
+): BrnPopoverViewportPayloadWait {
+	switch (previous.kind) {
+		case 'unknown': {
+			return { kind: 'settled' };
+		}
+		case 'known': {
+			return payload === previous.payload ? { kind: 'pending', stale: payload } : { kind: 'settled' };
+		}
+	}
+}
+
+export function brnPopoverViewportPayloadOnReturn(
+	wait: BrnPopoverViewportPayloadWait,
+	payload: unknown,
+): BrnPopoverViewportPayloadWait {
+	switch (wait.kind) {
+		case 'settled': {
+			return wait;
+		}
+		case 'pending': {
+			return payload === wait.stale ? wait : { kind: 'settled' };
+		}
+	}
 }

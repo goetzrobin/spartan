@@ -12,7 +12,6 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import {
-	type BrnHandleRegistration,
 	type BrnHoverVia,
 	brnMilliseconds,
 	BrnPopover,
@@ -20,8 +19,11 @@ import {
 	BrnPopoverIds,
 	brnPressInput,
 	type BrnPressInput,
-	type BrnTriggerId,
+	brnRegisteredId,
+	brnRegisteredOwner,
 	type BrnTriggerPress,
+	type BrnTriggerRegistration,
+	brnUnregister,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { brnTooltipOf } from './brn-tooltip';
@@ -64,13 +66,13 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 
 	private readonly _parent = inject(BrnPopover, { optional: true });
 	private readonly _origin = inject(BrnTooltipFocusOrigin);
-	private readonly _owner = signal<BrnPopoverHandle<Payload> | BrnPopoverHandle | null>(null);
+	private readonly _registration = signal<BrnTriggerRegistration<Payload>>({ kind: 'unregistered' });
+	private readonly _owner = computed(() => brnRegisteredOwner(this._registration()));
+	private readonly _registered = computed(() => brnRegisteredId(this._registration()));
 	private readonly _popover = computed(() => this._owner()?.target() ?? null);
 	private readonly _tooltip = computed(() => brnTooltipOf(this._popover()));
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
-	private readonly _registered = signal<BrnTriggerId | null>(null);
-	private _handleRegistration: BrnHandleRegistration | null = null;
 	private _hovering = false;
 	private _covered = false;
 	private _focusShows = false;
@@ -103,18 +105,28 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
 			throw new Error("BrnTooltip: a trigger's handle cannot change once it is set.");
 		}
-		if (changes.payload !== undefined && !changes.payload.firstChange) this._handleRegistration?.payloadChanged();
-		if (changes.disabled !== undefined && !changes.disabled.firstChange) {
-			const trigger = this._registered();
-			if (!this.disabled()) this._enabled();
-			else if (trigger !== null) this._popover()?.hover.triggerDisabled(trigger);
+		const registration = this._registration();
+		switch (registration.kind) {
+			case 'unregistered': {
+				return;
+			}
+			case 'registered': {
+				if (changes.payload !== undefined && !changes.payload.firstChange)
+					registration.handleRegistration.payloadChanged();
+				if (changes.disabled !== undefined && !changes.disabled.firstChange) {
+					if (!this.disabled()) this._enabled();
+					else this._popover()?.hover.triggerDisabled(registration.id);
+				}
+				if (changes.id === undefined || changes.id.firstChange) return;
+				const to = toBrnTriggerId(this.id() ?? this._generatedId);
+				this._registration.set({
+					...registration,
+					id: to,
+					handleRegistration: registration.handleRegistration.rename(to),
+				});
+				return;
+			}
 		}
-		const from = this._registered();
-		const owner = this._owner();
-		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
-		const to = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._handleRegistration = this._handleRegistration?.rename(to) ?? null;
-		this._registered.set(to);
 	}
 
 	ngOnInit(): void {
@@ -125,9 +137,12 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._owner.set(owner);
-		this._registered.set(id);
-		this._handleRegistration = owner.registerTrigger(id, this._entry);
+		this._registration.set({
+			kind: 'registered',
+			owner,
+			id,
+			handleRegistration: owner.registerTrigger(id, this._entry),
+		});
 	}
 
 	ngOnDestroy(): void {
@@ -135,7 +150,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const trigger = this._registered();
 		const tooltip = this._tooltip();
 		if (trigger !== null && tooltip !== null) tooltip.releaseFocus(trigger);
-		this._handleRegistration?.unregister();
+		brnUnregister(this._registration());
 	}
 
 	protected onPointerOver(event: PointerEvent): void {

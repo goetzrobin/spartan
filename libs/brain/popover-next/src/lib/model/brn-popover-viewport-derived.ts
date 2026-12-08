@@ -1,4 +1,5 @@
 import type { BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type { BrnTriggerId } from './brn-popover-model';
 import {
 	type BrnPopoverViewportDirection,
 	type BrnPopoverViewportPrevious,
@@ -56,6 +57,18 @@ export function brnPopoverViewportDirection(
 		}
 		case 'activated': {
 			return state.activation.direction;
+		}
+	}
+}
+
+export function brnPopoverViewportShowing(state: BrnPopoverViewportState<unknown>): BrnTriggerId | null {
+	switch (state.shown.kind) {
+		case 'never':
+		case 'hidden': {
+			return null;
+		}
+		case 'showing': {
+			return state.shown.trigger;
 		}
 	}
 }

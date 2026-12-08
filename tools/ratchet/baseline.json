@@ -100,12 +100,12 @@
 			"alert-dialog-next": 0,
 			"context-menu-next": 3,
 			"dialog-next": 2,
-			"hover-card-next": 3,
+			"hover-card-next": 2,
 			"menu-next": 16,
 			"menubar-next": 2,
 			"navigation-menu-next": 2,
-			"popover-next": 31,
-			"tooltip-next": 9
+			"popover-next": 30,
+			"tooltip-next": 8
 		},
 		"@nx/workspace-overlay-no-closure-state": {
 			"alert-dialog-next": 0,
@@ -259,7 +259,7 @@
 			"menubar-next": 3,
 			"navigation-menu-next": 4,
 			"popover-next": 18,
-			"tooltip-next": 3
+			"tooltip-next": 2
 		},
 		"@nx/workspace-overlay-branded-units": {
 			"alert-dialog-next": 0,
