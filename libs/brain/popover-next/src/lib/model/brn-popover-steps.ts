@@ -235,10 +235,11 @@ function requestCloseFor(
 ): BrnPopoverStep {
 	const close: BrnCloseRequest = { ...asked, exit: state.closeRequested?.exit ?? 'unmount' };
 	const request: BrnPopoverChange = { open: false, reason: close.reason, trigger: ownerTrigger(state.owner) };
+	const refused: BrnPopoverRefusal = { kind: 'step', state: { ...state, closes: state.closes + 1 }, commands: [] };
 	if (context.controlled) {
-		return { state: { ...state, closeRequested: close }, commands: [], ...brnAsked(request) };
+		return { state: { ...state, closeRequested: close }, commands: [], request, refused };
 	}
-	return closeFrom(state, close, context, request);
+	return { ...closeFrom(state, close, context, request), request, refused };
 }
 
 export function requestClose(

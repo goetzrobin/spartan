@@ -157,7 +157,7 @@ function brnRequestAnswered(
 		},
 		preventUnmountOnClose: () => {
 			if (asking.phase === 'asking') asking = { phase: 'asking', answer: brnHoldAnswer(asking.answer) };
-			else if (asking.answer.kind === 'allowed' && close !== null) holdLater(close);
+			else if (close !== null) holdLater(close);
 		},
 	});
 	asking = { phase: 'answered', answer: asking.answer };

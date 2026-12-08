@@ -90,6 +90,19 @@ describe('a hold names the close it belongs to', () => {
 		expect(state).toMatchObject({ kind: 'closing', close: 1, exit: 'unmount' });
 	});
 
+	it.each([
+		{ name: 'an uncontrolled', context: plain, from: openPlain, then: [escape] },
+		{ name: 'a controlled', context: controlled, from: openControlled, then: [escape, closeInput] },
+	])('uses up the number of $name close it refuses, so a hold for it cannot hold the next close', (row) => {
+		const refusedState = { ...row.from, closes: 1 };
+		expect(nextBrnPopoverState(row.from, escape, row.context)).toMatchObject({
+			request: { open: false, reason: 'escape-key' },
+			refused: { kind: 'step', state: refusedState, commands: [] },
+		});
+		const { state } = run(row.context, [{ type: 'hold', close: 1 }, ...row.then], refusedState);
+		expect(state).toMatchObject({ kind: 'closing', close: 2, exit: 'unmount' });
+	});
+
 	it('unmounts a held popup when code asks, and reports the close complete', () => {
 		const { state, steps } = run(
 			plain,
