@@ -97,12 +97,12 @@ export class BrnPageBlock {
 		});
 	}
 
-	makeOutsideInert(): void {
+	makeOutsideInert(depth: () => number): void {
 		const content = this._content();
 		if (content === null) return;
 		const keep: Element[] = [content];
 		if (this._backdrop !== null) keep.push(this._backdrop);
-		brnBlockOutside(this._document, this, keep);
+		brnBlockOutside(this._document, this, keep, depth);
 	}
 
 	restoreOutside(): void {

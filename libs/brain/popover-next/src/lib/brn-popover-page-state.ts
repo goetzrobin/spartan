@@ -1,6 +1,12 @@
+export interface BrnInertLayer {
+	readonly depth: number;
+	readonly outside: readonly Element[];
+}
+
 interface BrnInertBlock {
 	readonly owner: object;
 	readonly outside: readonly Element[];
+	readonly depth: () => number;
 }
 
 interface BrnPageState {
@@ -82,8 +88,16 @@ function outside(
 	return found;
 }
 
+export function brnInertWanted(layers: readonly BrnInertLayer[]): ReadonlySet<Element> {
+	const top = layers.reduce<BrnInertLayer | null>(
+		(best, layer) => (best === null || layer.depth >= best.depth ? layer : best),
+		null,
+	);
+	return new Set(top === null ? [] : top.outside);
+}
+
 function syncInert(state: BrnPageState): void {
-	const wanted = new Set(state.blocks.at(-1)?.outside ?? []);
+	const wanted = brnInertWanted(state.blocks.map((block) => ({ depth: block.depth(), outside: block.outside })));
 	for (const element of state.marked) {
 		if (!wanted.has(element)) element.removeAttribute('inert');
 	}
@@ -91,14 +105,19 @@ function syncInert(state: BrnPageState): void {
 	state.marked = wanted;
 }
 
-export function brnBlockOutside(document: Document, owner: object, keep: readonly Element[]): void {
+export function brnBlockOutside(
+	document: Document,
+	owner: object,
+	keep: readonly Element[],
+	depth: () => number,
+): void {
 	const state = pageState(document);
 	if (state.blocks.some((block) => block.owner === owner)) return;
 	const kept = [...keep, ...Array.from(document.body.querySelectorAll('[aria-live]'))];
 	const outsideNow = outside(document.body, kept, ancestorsOf(kept, document.body)).filter(
 		(element) => state.marked.has(element) || !element.hasAttribute('inert'),
 	);
-	state.blocks.push({ owner, outside: outsideNow });
+	state.blocks.push({ owner, outside: outsideNow, depth });
 	syncInert(state);
 }
 

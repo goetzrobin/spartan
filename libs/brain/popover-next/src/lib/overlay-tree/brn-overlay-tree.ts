@@ -28,6 +28,7 @@ export interface BrnOverlayOrigin {
 export interface BrnOverlayMembership {
 	readonly leave: () => void;
 	readonly origin: BrnOverlayOrigin;
+	readonly depth: () => number;
 }
 
 export interface BrnEscapeClaim {
@@ -188,6 +189,7 @@ export class BrnOverlayTree {
 				this._unregister(overlay);
 			},
 			origin,
+			depth: () => this._stack.findIndex((member) => member.overlay === overlay),
 		});
 	}
 

@@ -156,7 +156,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'make-outside-inert': {
-				this._page.makeOutsideInert();
+				this._page.makeOutsideInert(() => this._depth());
 				return;
 			}
 			case 'restore-outside': {
@@ -201,6 +201,10 @@ export class BrnPopoverRunner {
 
 	private _origin(): BrnOverlayOrigin | null {
 		return this._tree.kind === 'inside' ? this._tree.membership.origin : this._tree.origin;
+	}
+
+	private _depth(): number {
+		return this._tree.kind === 'inside' ? this._tree.membership.depth() : Number.NEGATIVE_INFINITY;
 	}
 
 	private _leave(): void {
