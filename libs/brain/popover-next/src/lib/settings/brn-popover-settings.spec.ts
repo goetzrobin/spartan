@@ -35,7 +35,10 @@ class AppLockedMenu {
 
 @Directive({ selector: '[brnTestRelativeMenu]', hostDirectives: [DsMenu] })
 class AppRelativeMenu {
-	public readonly popover = injectBrnPopover({ sideOffset: (below) => below + 7 }, { name: 'AppRelativeMenu' });
+	public readonly popover = injectBrnPopover(
+		{ sideOffset: (below) => (typeof below === 'number' ? below + 7 : below) },
+		{ name: 'AppRelativeMenu' },
+	);
 }
 
 @Component({

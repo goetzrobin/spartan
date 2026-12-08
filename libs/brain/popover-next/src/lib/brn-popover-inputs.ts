@@ -1,6 +1,7 @@
+import { booleanAttribute } from '@angular/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import type { BrnPressInput } from './model/brn-popover-model';
-import type { BrnAlign, BrnSide } from './positioning/brn-placement';
+import type { BrnAlign, BrnOffset, BrnSide } from './positioning/brn-placement';
 
 const sides: readonly BrnSide[] = ['top', 'right', 'bottom', 'left'];
 const aligns: readonly BrnAlign[] = ['start', 'center', 'end'];
@@ -17,6 +18,18 @@ function toNumber(name: string, value: unknown): number | undefined {
 export function brnPixels(name: string): (value: unknown) => number | undefined {
 	return (value) => toNumber(name, value);
 }
+
+export function brnOptionalBoolean(value: unknown): boolean | undefined {
+	return value === undefined ? undefined : booleanAttribute(value);
+}
+
+export function brnOffsetInput(name: string): (value: unknown) => BrnOffset | undefined {
+	return (value) => (typeof value === 'function' ? (value as BrnOffset) : toNumber(name, value));
+}
+
+export const brnSideOffsetInput = brnOffsetInput('sideOffset');
+
+export const brnAlignOffsetInput = brnOffsetInput('alignOffset');
 
 export function brnPositivePixels(name: string): (value: unknown) => number | undefined {
 	return (value) => {

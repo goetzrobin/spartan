@@ -15,6 +15,7 @@ export interface BrnPopoverApi {
 	readonly placement: Signal<BrnPlacement | null>;
 	open(): void;
 	close(): void;
+	unmount(): void;
 }
 
 export type BrnFinalFocus =
@@ -28,6 +29,7 @@ export interface BrnPopoverChangeDetails {
 	readonly reason: BrnPopoverReason;
 	readonly trigger: BrnTriggerId | null;
 	cancel(): void;
+	preventUnmountOnClose(): void;
 }
 
 export interface BrnPopoverPortalContext<TContext extends object, TPayload = unknown> {

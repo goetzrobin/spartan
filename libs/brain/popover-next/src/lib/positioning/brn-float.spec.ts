@@ -16,6 +16,8 @@ const defaults: BrnFloatOptions = {
 	collisionPadding: 5,
 	sideCollision: 'flip',
 	alignCollision: 'flip',
+	fallbackAxisSide: 'none',
+	arrowPadding: 5,
 };
 
 interface Box {
@@ -79,6 +81,15 @@ describe('brn float', () => {
 	it('centers below the anchor by default', async () => {
 		const floating = await place(middle);
 		expect([floating.style.left, floating.style.top, floating.dataset['side']]).toEqual(['200px', '120px', 'bottom']);
+	});
+
+	it('throws when an offset function returns something that is not a number of pixels [ng-19]', async () => {
+		await expect(place(middle, { sideOffset: () => Number.NaN })).rejects.toThrow(
+			'BrnPopover: the sideOffset function must return a number of pixels, got NaN.',
+		);
+		await expect(place(middle, { alignOffset: () => Number.POSITIVE_INFINITY })).rejects.toThrow(
+			'BrnPopover: the alignOffset function must return a number of pixels, got Infinity.',
+		);
 	});
 
 	it('moves away by sideOffset and along by alignOffset', async () => {

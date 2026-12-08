@@ -133,6 +133,7 @@ export interface BrnCloseRequest {
 	reason: BrnPopoverReason;
 	focus: BrnFocusTarget | 'final' | null;
 	cause: BrnCloseCause;
+	held: boolean;
 }
 
 export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';

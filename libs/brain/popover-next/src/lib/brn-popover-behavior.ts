@@ -124,13 +124,18 @@ export function brnCheckPopoverInputs(
 	}
 }
 
-function brnRequestAllowed(details: OutputEmitterRef<BrnPopoverChangeDetails>, request: BrnPopoverChange): boolean {
+function brnRequestAllowed(
+	details: OutputEmitterRef<BrnPopoverChangeDetails>,
+	request: BrnPopoverChange,
+	hold: () => void,
+): boolean {
 	let cancelled = false;
 	details.emit({
 		...request,
 		cancel: () => {
 			cancelled = true;
 		},
+		preventUnmountOnClose: hold,
 	});
 	return !cancelled;
 }
@@ -138,6 +143,7 @@ function brnRequestAllowed(details: OutputEmitterRef<BrnPopoverChangeDetails>, r
 export function brnStepDecided(
 	details: OutputEmitterRef<BrnPopoverChangeDetails>,
 	step: BrnPopoverStep,
+	hold: () => void,
 ): BrnPopoverDecision {
-	return brnPopoverDecision(step, (request) => brnRequestAllowed(details, request));
+	return brnPopoverDecision(step, (request) => brnRequestAllowed(details, request, hold));
 }

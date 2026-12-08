@@ -14,16 +14,26 @@ import {
 	shift,
 	size,
 } from '@floating-ui/dom';
-import type { BrnAlign, BrnAlignCollision, BrnPlacement, BrnSide, BrnSideCollision } from './brn-placement';
+import type {
+	BrnAlign,
+	BrnAlignCollision,
+	BrnFallbackAxisSide,
+	BrnOffset,
+	BrnPlacement,
+	BrnSide,
+	BrnSideCollision,
+} from './brn-placement';
 
 export interface BrnFloatOptions {
 	readonly side: BrnSide;
 	readonly align: BrnAlign;
-	readonly sideOffset: number;
-	readonly alignOffset: number;
+	readonly sideOffset: BrnOffset;
+	readonly alignOffset: BrnOffset;
 	readonly collisionPadding: number;
 	readonly sideCollision: BrnSideCollision;
 	readonly alignCollision: BrnAlignCollision;
+	readonly fallbackAxisSide: BrnFallbackAxisSide;
+	readonly arrowPadding: number;
 }
 
 const placements: Readonly<Record<Placement, BrnPlacement>> = {
@@ -79,7 +89,23 @@ export function brnTransformOrigin(
 	}
 }
 
-function writeSizes(sideOffset: number) {
+export function brnResolveOffset(name: string, offset: BrnOffset, state: MiddlewareState): number {
+	if (typeof offset === 'number') return offset;
+	const placement = brnPlacementOf(state.placement);
+	const { reference, floating } = state.rects;
+	const value = offset({
+		side: placement.side,
+		align: placement.align,
+		anchor: { width: reference.width, height: reference.height },
+		positioner: { width: floating.width, height: floating.height },
+	});
+	if (!Number.isFinite(value)) {
+		throw new Error(`BrnPopover: the ${name} function must return a number of pixels, got ${String(value)}.`);
+	}
+	return value;
+}
+
+function writeSizes(sideOffset: BrnOffset) {
 	return (state: MiddlewareState & { availableWidth: number; availableHeight: number }): void => {
 		const style = state.elements.floating.style;
 		const { side } = brnPlacementOf(state.placement);
@@ -87,25 +113,47 @@ function writeSizes(sideOffset: number) {
 		style.setProperty('--available-height', `${state.availableHeight}px`);
 		style.setProperty('--anchor-width', `${state.rects.reference.width}px`);
 		style.setProperty('--anchor-height', `${state.rects.reference.height}px`);
-		style.setProperty('--transform-origin', brnTransformOrigin(side, state.rects, state.x, state.y, sideOffset));
+		style.setProperty(
+			'--transform-origin',
+			brnTransformOrigin(side, state.rects, state.x, state.y, brnResolveOffset('sideOffset', sideOffset, state)),
+		);
 	};
 }
-
-const ARROW_PADDING = 5;
 
 export function brnFloatMiddleware(options: BrnFloatOptions, arrowElement: HTMLElement | null = null): Middleware[] {
 	const padding = options.collisionPadding;
 	const flipSide = options.sideCollision === 'flip';
 	const flipAlign = options.alignCollision === 'flip';
 	return [
-		offset({ mainAxis: options.sideOffset, alignmentAxis: options.alignOffset }),
+		offset((state) => {
+			const alignOffset = brnResolveOffset('alignOffset', options.alignOffset, state);
+			return {
+				mainAxis: brnResolveOffset('sideOffset', options.sideOffset, state),
+				crossAxis: alignOffset,
+				alignmentAxis: alignOffset,
+			};
+		}),
 		...(flipSide || flipAlign
-			? [flip({ mainAxis: flipSide, crossAxis: flipAlign ? 'alignment' : false, padding })]
+			? [
+					flip({
+						mainAxis: flipSide,
+						crossAxis: flipAlign ? 'alignment' : false,
+						fallbackAxisSideDirection: options.fallbackAxisSide,
+						padding,
+					}),
+				]
 			: []),
 		...(options.alignCollision === 'none'
 			? []
-			: [shift({ padding, limiter: limitShift({ offset: -Math.abs(options.alignOffset) }) })]),
-		...(arrowElement === null ? [] : [arrow({ element: arrowElement, padding: ARROW_PADDING })]),
+			: [
+					shift({
+						padding,
+						limiter: limitShift({
+							offset: (state) => -Math.abs(brnResolveOffset('alignOffset', options.alignOffset, state)),
+						}),
+					}),
+				]),
+		...(arrowElement === null ? [] : [arrow({ element: arrowElement, padding: options.arrowPadding })]),
 		size({ padding, apply: writeSizes(options.sideOffset) }),
 		hide({ padding }),
 	];

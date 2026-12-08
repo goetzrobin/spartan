@@ -44,6 +44,9 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 				'collisionPadding',
 				'sideCollision',
 				'alignCollision',
+				'fallbackAxisSide',
+				'arrowPadding',
+				'trackPosition',
 				'keepMounted',
 				'scrollBehavior',
 				'handle',
@@ -64,7 +67,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember {
 	private readonly _group = inject(BrnTooltipGroup, { optional: true });
 	private readonly _config = injectBrnTooltipConfig();
 
-	public readonly api = injectBrnPopover({ side: () => 'top' }, { name: 'BrnTooltip' });
+	public readonly api = injectBrnPopover({ side: () => 'top', fallbackAxisSide: () => 'end' }, { name: 'BrnTooltip' });
 	public readonly isOpen = this._popover.isOpen;
 	public readonly instant = computed(() => brnTooltipInstant(this._popover.api.state()));
 	public readonly inert = computed(() => this.disableHoverablePopup() ?? this._config.disableHoverablePopup);

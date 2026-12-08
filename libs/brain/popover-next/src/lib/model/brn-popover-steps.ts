@@ -214,7 +214,7 @@ export function closeFrom(
 			openRequested: null,
 			reason: close.reason,
 			cause: close.cause,
-			held: false,
+			held: close.held,
 			pendingOpen: null,
 		},
 		commands,
@@ -222,7 +222,12 @@ export function closeFrom(
 	};
 }
 
-function requestCloseFor(state: OpenState, close: BrnCloseRequest, context: BrnPopoverContext): BrnPopoverStep {
+function requestCloseFor(
+	state: OpenState,
+	asked: Omit<BrnCloseRequest, 'held'>,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	const close: BrnCloseRequest = { ...asked, held: state.closeRequested?.held === true };
 	const request: BrnPopoverChange = { open: false, reason: close.reason, trigger: ownerTrigger(state.owner) };
 	if (context.controlled) {
 		return { state: { ...state, closeRequested: close }, commands: [], ...brnAsked(request) };

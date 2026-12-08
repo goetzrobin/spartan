@@ -34,6 +34,9 @@ export type {
 export type {
 	BrnAlign,
 	BrnAlignCollision,
+	BrnFallbackAxisSide,
+	BrnOffset,
+	BrnOffsetData,
 	BrnPlacement,
 	BrnSide,
 	BrnSideCollision,
