@@ -185,6 +185,31 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
+			id: 'separator-next',
+			title: 'Separator Next',
+			source: 'apps/ui-stories/stories/separator-next.stories.ts',
+			group: 'next',
+			docs: '/components/separator',
+			parity: 'separator-next',
+			stories: [
+				{ id: 'default', name: 'Default', args: ['orientation', 'decorative'] },
+				{ id: 'semantic', name: 'Semantic', args: ['orientation', 'decorative'] },
+			],
+		},
+		{
+			id: 'toggle-next',
+			title: 'Toggle Next',
+			source: 'apps/ui-stories/stories/toggle-next.stories.ts',
+			group: 'next',
+			docs: '/components/toggle',
+			parity: 'toggle-next',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'with-text', name: 'With Text', args: [] },
+				{ id: 'pressed-and-cancelled', name: 'Pressed And Cancelled', args: [] },
+			],
+		},
+		{
 			id: 'tooltip-next',
 			title: 'Tooltip Next',
 			source: 'apps/ui-stories/stories/tooltip-next.stories.ts',

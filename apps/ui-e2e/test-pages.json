@@ -1892,6 +1892,20 @@
 			"args": ["orientation", "decorative"]
 		},
 		{
+			"id": "separator-next--default",
+			"route": "/test/separator-next/default",
+			"source": "apps/ui-stories/stories/separator-next.stories.ts",
+			"story": "Default",
+			"args": ["orientation", "decorative"]
+		},
+		{
+			"id": "separator-next--semantic",
+			"route": "/test/separator-next/semantic",
+			"source": "apps/ui-stories/stories/separator-next.stories.ts",
+			"story": "Semantic",
+			"args": ["orientation", "decorative"]
+		},
+		{
 			"id": "sheet--default",
 			"route": "/test/sheet/default",
 			"source": "apps/ui-stories/stories/sheet.stories.ts",
@@ -2540,6 +2554,27 @@
 			"route": "/test/toggle-group/toggle-group-single-nullable",
 			"source": "apps/ui-stories/stories/toggle-group.stories.ts",
 			"story": "ToggleGroupSingleNullable",
+			"args": []
+		},
+		{
+			"id": "toggle-next--default",
+			"route": "/test/toggle-next/default",
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "toggle-next--pressed-and-cancelled",
+			"route": "/test/toggle-next/pressed-and-cancelled",
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"story": "PressedAndCancelled",
+			"args": []
+		},
+		{
+			"id": "toggle-next--with-text",
+			"route": "/test/toggle-next/with-text",
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"story": "WithText",
 			"args": []
 		},
 		{

@@ -616,6 +616,12 @@
 			"pages": ["separator--default"],
 			"skipped": []
 		},
+		"separator-next": {
+			"source": "apps/ui-stories/stories/separator-next.stories.ts",
+			"title": "separator-next",
+			"pages": ["separator-next--default", "separator-next--semantic"],
+			"skipped": []
+		},
 		"sheet": {
 			"source": "apps/ui-stories/stories/sheet.stories.ts",
 			"title": "sheet",
@@ -741,6 +747,12 @@
 			],
 			"skipped": []
 		},
+		"toggle-next": {
+			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
+			"title": "toggle-next",
+			"pages": ["toggle-next--default", "toggle-next--with-text", "toggle-next--pressed-and-cancelled"],
+			"skipped": []
+		},
 		"tooltip": {
 			"source": "apps/ui-stories/stories/tooltip.stories.ts",
 			"title": "tooltip",
@@ -766,5 +778,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 79, "pages": 333, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 81, "pages": 338, "skippedStories": 0, "skippedFiles": 0 }
 }

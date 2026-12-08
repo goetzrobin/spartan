@@ -1098,6 +1098,29 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'placeholder', value: "'Select an option'" },
 		],
 	},
+	'separator-next/default': {
+		description: 'A horizontal separator between two blocks, and decorative vertical ones between links.',
+		notes: {
+			try: 'Read the page with a screen reader.',
+			expect:
+				'The horizontal line is announced as a separator. The two vertical lines between the links are decorative and are not announced.',
+		},
+		args: [
+			{ key: 'orientation', value: "'horizontal'" },
+			{ key: 'decorative', value: 'false' },
+		],
+	},
+	'separator-next/semantic': {
+		description: 'Separators that are not decorative, in both orientations.',
+		notes: {
+			try: 'Inspect the separators.',
+			expect: 'Each has the separator role and an aria-orientation that matches its direction.',
+		},
+		args: [
+			{ key: 'orientation', value: "'horizontal'" },
+			{ key: 'decorative', value: 'false' },
+		],
+	},
 	'separator/default': {
 		description: null,
 		notes: null,
@@ -1478,6 +1501,32 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [{ key: 'defaultValue', value: 'CITIES[0]' }],
+	},
+	'toggle-next/default': {
+		description: 'Every size and variant, and a disabled toggle.',
+		notes: {
+			try: 'Click each toggle, then Tab to one and press Space or Enter.',
+			expect:
+				'A toggle switches between pressed and not pressed and shows it. The last one is disabled and never changes.',
+		},
+		args: [],
+	},
+	'toggle-next/pressed-and-cancelled': {
+		description: 'A toggle that starts pressed, and one whose changes are cancelled.',
+		notes: {
+			try: 'Click "Starts on", then click "Locked".',
+			expect:
+				'"Starts on" is pressed at first and switches off. "Locked" asks for each change and the answer is no, so it never changes.',
+		},
+		args: [],
+	},
+	'toggle-next/with-text': {
+		description: null,
+		notes: {
+			try: 'Click a toggle with a label.',
+			expect: 'It switches between pressed and not pressed, as an icon-only toggle does.',
+		},
+		args: [],
 	},
 	'tooltip-next/default': {
 		description: 'One tooltip on each side, each with an arrow.',
