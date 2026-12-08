@@ -110,6 +110,11 @@
 			"schema": "./src/generators/migrate-radio/schema.json",
 			"description": "Migrate brn-radio to hlm-radio"
 		},
+		"migrate-resizable-sizes": {
+			"factory": "./src/generators/migrate-resizable-sizes/generator",
+			"schema": "./src/generators/migrate-resizable-sizes/schema.json",
+			"description": "Write numeric resizable panel sizes, which 1.x read as percentages, as percentages"
+		},
 		"migrate-scroll-area": {
 			"factory": "./src/generators/migrate-scroll-area/generator",
 			"schema": "./src/generators/migrate-scroll-area/schema.json",
@@ -251,6 +256,11 @@
 			"factory": "./src/generators/migrate-radio/compat",
 			"schema": "./src/generators/migrate-radio/schema.json",
 			"description": "Migrate brn-radio to hlm-radio"
+		},
+		"migrate-resizable-sizes": {
+			"factory": "./src/generators/migrate-resizable-sizes/compat",
+			"schema": "./src/generators/migrate-resizable-sizes/schema.json",
+			"description": "Write numeric resizable panel sizes, which 1.x read as percentages, as percentages"
 		},
 		"migrate-scroll-area": {
 			"factory": "./src/generators/migrate-scroll-area/compat",
