@@ -2,6 +2,7 @@ import { type Injector, afterNextRender } from '@angular/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import { brnTabbables } from './brn-popover-tabbables';
 import type {
+	BrnFocusable,
 	BrnFocusTarget,
 	BrnInputSource,
 	BrnPopoverInput,
@@ -16,7 +17,6 @@ export interface BrnFocusHost {
 	readonly document: Document;
 	content(): HTMLElement | null;
 	returnTarget(): HTMLElement | null;
-	pressedControl(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus?(): BrnInitialFocus;
@@ -91,6 +91,17 @@ export class BrnFocusMover {
 		);
 	}
 
+	moveToControl(control: BrnFocusable): void {
+		afterNextRender(
+			{
+				write: () => {
+					if (control instanceof HTMLElement && this._focusLost(control)) control.focus();
+				},
+			},
+			{ injector: this._host.injector },
+		);
+	}
+
 	moveFinal(reason: BrnPopoverReason, trigger: BrnTriggerId | null): void {
 		const value = this._host.finalFocus();
 		const picked = typeof value === 'function' ? value(reason) : value;
@@ -138,11 +149,6 @@ export class BrnFocusMover {
 			case 'after-trigger':
 			case 'before-trigger': {
 				this._focusBeside(triggerElement, target === 'after-trigger' ? 1 : -1);
-				return;
-			}
-			case 'pressed-control': {
-				const control = this._host.pressedControl();
-				if (control !== null && this._focusLost(control)) control.focus();
 				return;
 			}
 		}

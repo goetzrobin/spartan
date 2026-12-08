@@ -39,13 +39,6 @@ const FOCUSABLE =
 const IME_KEY_CODE = 229;
 const CLICK_TRIGGER = '[data-brn-click-trigger]';
 
-interface BrnPressRecord {
-	readonly start: Element[] | null;
-	readonly control: HTMLElement | null;
-}
-
-const NO_PRESS: BrnPressRecord = { start: null, control: null };
-
 function pathElements(event: Event): Element[] {
 	return event.composedPath().filter((node): node is Element => node instanceof Element);
 }
@@ -66,14 +59,14 @@ export class BrnOverlayTree {
 	private readonly _zone = inject(NgZone);
 	private readonly _stack: BrnOverlayRegistration[] = [];
 	private readonly _claims = new Set<BrnEscapeClaim>();
-	private _press: BrnPressRecord = NO_PRESS;
+	private _pressStart: Element[] | null = null;
 	private readonly _pressSeen = new WeakSet<BrnOverlayRegistration>();
 	private _pressEnd: ReturnType<typeof setTimeout> | undefined = undefined;
 
 	private readonly _onPointerDown = (event: PointerEvent) => {
 		clearTimeout(this._pressEnd);
 		const start = event.button === 0 ? pathElements(event) : null;
-		this._press = { ...this._press, start };
+		this._pressStart = start;
 		if (start === null) return;
 		for (const overlay of this._stack) this._pressSeen.add(overlay);
 	};
@@ -81,23 +74,23 @@ export class BrnOverlayTree {
 	private readonly _onPointerEnd = (event: PointerEvent) => {
 		clearTimeout(this._pressEnd);
 		if (event.type === 'pointercancel') {
-			this._press = { ...this._press, start: null };
+			this._pressStart = null;
 			return;
 		}
 		this._pressEnd = setTimeout(() => {
-			this._press = { ...this._press, start: null };
+			this._pressStart = null;
 		});
 	};
 
 	private readonly _onClick = (event: MouseEvent) => {
 		const fromPointer = event.detail !== 0;
-		const start = fromPointer ? this._press.start : null;
+		const start = fromPointer ? this._pressStart : null;
 		const path = pathElements(event);
 		const press: BrnOutsidePress = {
 			target: path[0] ?? null,
 			control: pressedControl(path),
 		};
-		this._press = { start: null, control: press.control };
+		this._pressStart = null;
 		const owner = this._stack.findIndex((overlay) => press.target !== null && overlay.backdrop?.() === press.target);
 		const outside = this._stack.filter((overlay, index) => {
 			if (index < owner || (fromPointer && !this._pressSeen.has(overlay))) return false;
@@ -167,10 +160,6 @@ export class BrnOverlayTree {
 		return false;
 	}
 
-	public pressedControl(): HTMLElement | null {
-		return this._press.control;
-	}
-
 	public returnTarget(origin: BrnOverlayOrigin | null): HTMLElement | null {
 		for (let step = origin; step !== null; step = step.parent) {
 			if (step.opener?.isConnected) return step.opener;
@@ -200,7 +189,7 @@ export class BrnOverlayTree {
 	}
 
 	private _pressOnClickTrigger(): boolean {
-		return this._press.start?.some((node) => node.matches(CLICK_TRIGGER)) === true;
+		return this._pressStart?.some((node) => node.matches(CLICK_TRIGGER)) === true;
 	}
 
 	private _listen(): void {
@@ -215,7 +204,7 @@ export class BrnOverlayTree {
 	}
 
 	private _unlisten(): void {
-		this._press = { ...this._press, start: null };
+		this._pressStart = null;
 		clearTimeout(this._pressEnd);
 		this._document.removeEventListener('pointerdown', this._onPointerDown, true);
 		this._document.removeEventListener('pointerup', this._onPointerEnd, true);

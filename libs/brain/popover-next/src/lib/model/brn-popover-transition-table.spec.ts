@@ -225,9 +225,9 @@ const columns: { readonly [Key in Column]: Sent } = {
 	'area-press': { event: { type: 'area-press', input: 'mouse' }, context: {} },
 	'item-press': { event: { type: 'item-press' }, context: {} },
 	'press-released-outside': { event: { type: 'press-released-outside' }, context: {} },
-	'outside-press': { event: { type: 'outside-press', pressed: 'none' }, context: {} },
+	'outside-press': { event: { type: 'outside-press', pressed: { kind: 'none' } }, context: {} },
 	'outside-press/control': {
-		event: { type: 'outside-press', pressed: 'control' },
+		event: { type: 'outside-press', pressed: { kind: 'control', element: document.createElement('button') } },
 		context: {},
 	},
 	'escape-key': { event: { type: 'escape-key' }, context: {} },

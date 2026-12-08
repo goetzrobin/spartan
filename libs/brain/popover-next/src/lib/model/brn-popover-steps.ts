@@ -1,8 +1,8 @@
 import type {
+	BrnCloseFocus,
 	BrnCloseRequest,
 	BrnDismissal,
 	BrnFocusScope,
-	BrnFocusTarget,
 	BrnHoverEndReason,
 	BrnInputSource,
 	BrnPatienceAtOpen,
@@ -32,7 +32,7 @@ export type PinnedMode = Extract<BrnPopoverMode, { kind: 'pinned' }>;
 
 export type BrnStateEvent = Exclude<BrnPopoverEvent, { type: 'trigger-renamed' | 'trigger-recycled' }>;
 
-export type BrnCloseFocus = BrnFocusTarget | 'final' | null;
+export type { BrnCloseFocus } from './brn-popover-model';
 
 export {
 	anchorTrigger,
@@ -206,6 +206,9 @@ function focusCommand(
 	}
 	if (focus === 'final') {
 		return finalFocus(owner, reason, context);
+	}
+	if (typeof focus === 'object') {
+		return [{ type: 'focus', ...focus }];
 	}
 	return [{ type: 'focus', target: focus, trigger: ownerTrigger(owner), source: ownerSource(owner) }];
 }

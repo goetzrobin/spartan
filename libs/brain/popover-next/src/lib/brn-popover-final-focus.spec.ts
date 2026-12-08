@@ -193,3 +193,44 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus after close (%s)', (_mo
 		expect(get('trigger').getAttribute('aria-controls')).toBe('my-popup');
 	});
 });
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button data-testid="outside-control">Outside</button>
+		<div brnPopover [open]="open()" (openChange)="asked.push($event)">
+			<button brnPopoverTrigger data-testid="trigger">Open</button>
+			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+				<button data-testid="inner-control">Inner</button>
+			</div>
+		</div>
+	`,
+})
+class ControlledFocusHost {
+	public readonly open = signal(true);
+	public readonly asked: boolean[] = [];
+}
+
+describe.each(brnChangeDetectionModes)('BrnPopover focus after a later controlled close (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
+	it('focuses the control of the outside press that asked to close, not the control of a later press [ngp-13]', async () => {
+		const fixture = TestBed.createComponent(ControlledFocusHost);
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
+		get('inner-control').focus();
+		await press(fixture, get('outside-control'));
+		expect(fixture.componentInstance.asked).toEqual([false]);
+		expect(isOpen()).toBe(true);
+		await press(fixture, get('inner-control'));
+		expect(focused()).toBe('inner-control');
+		get('content').focus();
+		fixture.componentInstance.open.set(false);
+		await settle(fixture);
+		expect(isOpen()).toBe(false);
+		expect(focused()).toBe('outside-control');
+	});
+});

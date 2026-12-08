@@ -50,7 +50,11 @@ export type BrnHoverExitCommand = Extract<
 export type BrnTriggerTarget =
 	{ kind: 'none' } | { kind: 'mounted'; trigger: BrnTriggerId } | { kind: 'unmounted'; trigger: BrnTriggerId };
 
-export type BrnOutsidePressed = 'control' | 'none';
+export interface BrnFocusable {
+	focus(): void;
+}
+
+export type BrnOutsidePressed = { kind: 'control'; element: BrnFocusable } | { kind: 'none' };
 
 export type BrnExitTracking = 'tracked' | 'untracked';
 
@@ -162,7 +166,7 @@ export type BrnPopoverState =
 
 export interface BrnCloseRequest {
 	reason: BrnPopoverReason;
-	focus: BrnFocusTarget | 'final' | null;
+	focus: BrnCloseFocus;
 	cause: BrnCloseCause;
 	by: BrnCloseBy;
 }
@@ -217,7 +221,14 @@ type BrnPopupFocus = 'popup-initial' | 'popup-first' | 'popup-last';
 
 type BrnTriggerFocus = 'trigger' | 'after-trigger' | 'before-trigger';
 
-export type BrnFocusTarget = BrnPopupFocus | BrnTriggerFocus | 'before-open' | 'pressed-control';
+export type BrnFocusTarget = BrnPopupFocus | BrnTriggerFocus | 'before-open';
+
+export interface BrnPressedControlFocus {
+	target: 'pressed-control';
+	control: BrnFocusable;
+}
+
+export type BrnCloseFocus = BrnFocusTarget | BrnPressedControlFocus | 'final' | null;
 
 export type BrnPopoverCommand =
 	| { type: 'remember-focus' }
@@ -227,6 +238,7 @@ export type BrnPopoverCommand =
 	| { type: 'unmount-view' }
 	| { type: 'remount-view' }
 	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; source: BrnInputSource | null }
+	| ({ type: 'focus' } & BrnPressedControlFocus)
 	| { type: 'focus-final'; reason: BrnPopoverReason; trigger: BrnTriggerId | null }
 	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
 	| { type: 'unlock-scroll' }

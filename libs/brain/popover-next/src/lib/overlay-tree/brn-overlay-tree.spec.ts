@@ -313,7 +313,6 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			press(label);
 			expect(a.outside.map((p) => p.control)).toEqual([host]);
 			expect(document.activeElement).toBe(document.body);
-			expect(tree.pressedControl()).toBe(host);
 		});
 
 		it('is the shadow button a slotted label belongs to, not the outer host [ngp-21]', () => {
@@ -325,7 +324,6 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			shadow.innerHTML = '<button><slot></slot></button>';
 			press(element('span', host));
 			expect(a.outside.map((p) => p.control)).toEqual([shadow.querySelector('button')]);
-			expect(tree.pressedControl()).toBe(shadow.querySelector('button'));
 		});
 	});
 

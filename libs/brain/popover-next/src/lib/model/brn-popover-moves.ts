@@ -173,9 +173,9 @@ export function brnTriggerIdInput(state: OpenState, target: BrnTriggerTarget): B
 }
 
 export function brnOutsidePressFocus(pressed: BrnOutsidePressed): BrnCloseFocus {
-	switch (pressed) {
+	switch (pressed.kind) {
 		case 'control': {
-			return 'pressed-control';
+			return { target: 'pressed-control', control: pressed.element };
 		}
 		case 'none': {
 			return 'final';

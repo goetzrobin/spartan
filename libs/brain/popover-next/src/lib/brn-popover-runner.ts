@@ -7,6 +7,7 @@ import { type BrnPopoverDecision, brnDecisionCloses } from './model/brn-popover-
 import type {
 	BrnHoverExitCommand,
 	BrnHoverTimer,
+	BrnOutsidePressed,
 	BrnPopoverCommand,
 	BrnPopoverEvent,
 	BrnTriggerId,
@@ -64,7 +65,9 @@ export class BrnPopoverRunner {
 		},
 		origin: () => this._origin(),
 		onOutsidePress: (press) => {
-			this._host.emit({ type: 'outside-press', pressed: press.control === null ? 'none' : 'control' });
+			const pressed: BrnOutsidePressed =
+				press.control === null ? { kind: 'none' } : { kind: 'control', element: press.control };
+			this._host.emit({ type: 'outside-press', pressed });
 		},
 		onEscape: () => (brnDecisionCloses(this._host.emit({ type: 'escape-key' })) ? 'dismissed' : 'kept'),
 		onFocusOut: () => {
@@ -82,7 +85,6 @@ export class BrnPopoverRunner {
 			finalFocus: () => _host.finalFocus(),
 			initialFocus: () => _host.initialFocus(),
 			returnTarget: () => _host.tree.returnTarget(this._origin()),
-			pressedControl: () => _host.tree.pressedControl(),
 		});
 	}
 
@@ -124,6 +126,10 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'focus': {
+				if (command.target === 'pressed-control') {
+					this._focus.moveToControl(command.control);
+					return;
+				}
 				this._focus.move(command.target, command.trigger, command.source);
 				return;
 			}
