@@ -316,7 +316,7 @@ function libraryCell(library) {
 
 function libraryColumn(row, summary, name) {
 	if ((row.notApplicable ?? []).includes(name)) return 'not applicable';
-	if (name === '1.x' && summary?.libraries[name] === undefined) return row.step === undefined ? '-' : 'unknown';
+	if (name === '1.x' && summary?.libraries[name] === undefined) return 'unknown';
 	return summary === undefined ? 'unknown' : libraryCell(summary.libraries[name]);
 }
 
@@ -386,9 +386,9 @@ export function renderMap(roadmap, summaries) {
 		'do not have. Tests of React itself and traces that wait for another rewrite are not in the total.',
 		'`unknown` means nobody has listed the upstream tests for that primitive yet.',
 		'',
-		'The 1.x column lists our own 1.x tests for a primitive that gets rewritten: each is done when a test of the',
-		'rewrite covers it or when it is a breaking change with a row in the 1.x migration. `-` means the primitive',
-		'keeps its 1.x code and tests.',
+		'The 1.x column lists our own 1.x tests of a primitive. Every primitive gets rewritten, so each is done when a',
+		'test of the rewrite covers it or when it is a breaking change with a row in the 1.x migration; until the',
+		'rewrite exists, all of them are open. `unknown` in this column means nobody has listed the 1.x tests yet.',
 		'',
 		...pad([header, ...rows]),
 		'',
