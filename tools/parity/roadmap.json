@@ -220,7 +220,8 @@
 	},
 	{
 		"primitive": "Separator",
-		"state": "existing tests only",
-		"inventory": "separator"
+		"state": "rewritten (separator-next), unmerged",
+		"inventory": "separator-next",
+		"notes": "Rewritten as separator-next; the 1.x separator is untouched. It has no state, so it has no model: role and orientation attributes are functions of its inputs."
 	}
 ]

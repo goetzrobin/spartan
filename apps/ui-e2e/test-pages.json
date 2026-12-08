@@ -1794,6 +1794,20 @@
 			"args": ["orientation", "decorative"]
 		},
 		{
+			"id": "separator-next--default",
+			"route": "/test/separator-next/default",
+			"source": "apps/ui-stories/stories/separator-next.stories.ts",
+			"story": "Default",
+			"args": ["orientation", "decorative"]
+		},
+		{
+			"id": "separator-next--semantic",
+			"route": "/test/separator-next/semantic",
+			"source": "apps/ui-stories/stories/separator-next.stories.ts",
+			"story": "Semantic",
+			"args": ["orientation", "decorative"]
+		},
+		{
 			"id": "sheet--default",
 			"route": "/test/sheet/default",
 			"source": "apps/ui-stories/stories/sheet.stories.ts",

@@ -584,6 +584,12 @@
 			"pages": ["separator--default"],
 			"skipped": []
 		},
+		"separator-next": {
+			"source": "apps/ui-stories/stories/separator-next.stories.ts",
+			"title": "separator-next",
+			"pages": ["separator-next--default", "separator-next--semantic"],
+			"skipped": []
+		},
 		"sheet": {
 			"source": "apps/ui-stories/stories/sheet.stories.ts",
 			"title": "sheet",
@@ -734,5 +740,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 77, "pages": 319, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 78, "pages": 321, "skippedStories": 0, "skippedFiles": 0 }
 }

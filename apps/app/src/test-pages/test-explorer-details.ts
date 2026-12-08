@@ -983,6 +983,29 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'placeholder', value: "'Select an option'" },
 		],
 	},
+	'separator-next/default': {
+		description: 'A horizontal separator between two blocks, and decorative vertical ones between links.',
+		notes: {
+			try: 'Read the page with a screen reader.',
+			expect:
+				'The horizontal line is announced as a separator. The two vertical lines between the links are decorative and are not announced.',
+		},
+		args: [
+			{ key: 'orientation', value: "'horizontal'" },
+			{ key: 'decorative', value: 'false' },
+		],
+	},
+	'separator-next/semantic': {
+		description: 'Separators that are not decorative, in both orientations.',
+		notes: {
+			try: 'Inspect the separators.',
+			expect: 'Each has the separator role and an aria-orientation that matches its direction.',
+		},
+		args: [
+			{ key: 'orientation', value: "'horizontal'" },
+			{ key: 'decorative', value: 'false' },
+		],
+	},
 	'separator/default': {
 		description: null,
 		notes: null,

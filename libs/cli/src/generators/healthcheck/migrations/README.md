@@ -40,3 +40,6 @@ check reads them.
 rows are pointed at by a 1.x test (`keyboard-step`, `enter-collapses-primary`,
 `layout-numbers-rounded`); the others record changes that no 1.x test covers. No health check reads
 it yet.
+
+`separator-1x.json` lists every intended change from 1.x to separator-next. No 1.x test points at a
+row; no health check reads it yet.
