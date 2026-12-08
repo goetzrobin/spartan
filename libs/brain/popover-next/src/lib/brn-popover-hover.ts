@@ -89,7 +89,6 @@ export class BrnHoverGlue {
 	constructor(private readonly _host: BrnHoverHost) {}
 
 	public triggerEntered(trigger: BrnTriggerId, delay: number, via: BrnHoverVia, warm: boolean): void {
-		this._stopBridge?.();
 		this._host.send({ type: 'hover-enter', trigger, delay, via, warm });
 	}
 
@@ -144,7 +143,6 @@ export class BrnHoverGlue {
 	}
 
 	public popupEntered(): void {
-		this._stopBridge?.();
 		const trigger = this._host.activeTrigger();
 		if (trigger !== null) this._host.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover', warm: false });
 	}
@@ -225,11 +223,7 @@ export class BrnHoverGlue {
 		const document = this._host.document;
 		const move = (event: PointerEvent) => {
 			const target = event.target;
-			if (target instanceof Node && content.contains(target)) {
-				stop();
-				return;
-			}
-			if (target instanceof Node && this._host.holds?.(target) === true) return;
+			if (target instanceof Node && (content.contains(target) || this._host.holds?.(target) === true)) return;
 			if (
 				trigger !== null &&
 				brnHoverCorridorHolds(
@@ -243,7 +237,6 @@ export class BrnHoverGlue {
 			gone();
 		};
 		const gone = () => {
-			stop();
 			this._host.zone.run(() => {
 				this._leave(from, closeDelay);
 			});

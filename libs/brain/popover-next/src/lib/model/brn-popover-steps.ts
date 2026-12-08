@@ -22,7 +22,7 @@ import type {
 	BrnTriggerId,
 	BrnTriggerPress,
 } from './brn-popover-model';
-import { BRN_BY_REQUEST, brnLastTrigger, ownerSource, ownerTrigger, programOwner } from './brn-popover-owner';
+import { BRN_BY_REQUEST, brnLastTrigger, ownerSource, ownerTrigger } from './brn-popover-owner';
 import { brnPatienceCommands } from './brn-popover-patience';
 import { brnLockCommands, brnScrollLock } from './brn-popover-scroll-lock';
 
@@ -74,13 +74,13 @@ export function brnModality(context: BrnPopoverContext): BrnPopoverModality {
 }
 
 export function pinned(since: BrnPinnedSince): PinnedMode {
-	return { kind: 'pinned', since, pendingOpen: null };
+	return { kind: 'pinned', since, pendingOpen: null, exit: 'untracked' };
 }
 
-function gestureModeAtOpen(gesture: BrnTriggerGesture): BrnPopoverMode {
+function gestureModeAtOpen(gesture: BrnTriggerGesture, patience: BrnPatienceAtOpen): BrnPopoverMode {
 	switch (gesture.kind) {
 		case 'hover': {
-			return { kind: 'hovering', phase: 'impatient' };
+			return { kind: 'hovering', phase: patience };
 		}
 		case 'press': {
 			return pinned('trigger-press');
@@ -88,10 +88,10 @@ function gestureModeAtOpen(gesture: BrnTriggerGesture): BrnPopoverMode {
 	}
 }
 
-function modeAtOpen(owner: BrnPopoverOwner): BrnPopoverMode {
+function modeAtOpen(owner: BrnPopoverOwner, patience: BrnPatienceAtOpen): BrnPopoverMode {
 	switch (owner.kind) {
 		case 'trigger': {
-			return gestureModeAtOpen(owner.gesture);
+			return gestureModeAtOpen(owner.gesture, patience);
 		}
 		case 'program': {
 			return pinned('program');
@@ -102,14 +102,20 @@ function modeAtOpen(owner: BrnPopoverOwner): BrnPopoverMode {
 	}
 }
 
-export function openState(owner: BrnPopoverOwner, entering: boolean, context: BrnPopoverContext): OpenState {
-	const mode = modeAtOpen(owner);
+export function openState(
+	owner: BrnPopoverOwner,
+	entering: boolean,
+	context: BrnPopoverContext,
+	patience: BrnPatienceAtOpen,
+): OpenState {
+	const mode = modeAtOpen(owner, patience);
 	return {
 		kind: 'open',
 		owner,
 		closeRequested: null,
 		entering,
 		switchedFrom: null,
+		pendingTrigger: null,
 		modality: brnModality(context),
 		mode,
 	};
@@ -145,20 +151,20 @@ export function leaveModeCommands(state: OpenState): BrnPopoverCommand[] {
 	}
 }
 
-export function openingCommands(
-	state: OpenState,
-	view: 'mount-view' | 'show-view' | null,
-	patience: BrnPatienceAtOpen,
-): BrnPopoverCommand[] {
+export function openingCommands(state: OpenState, view: 'mount-view' | 'show-view' | null): BrnPopoverCommand[] {
 	const { owner, mode } = state;
 	const commands: BrnPopoverCommand[] = [];
 	if (view) {
-		commands.push({ type: view }, { type: 'start-positioning', anchor: ownerTrigger(owner) });
+		commands.push(
+			{ type: 'remember-focus' },
+			{ type: view },
+			{ type: 'start-positioning', anchor: ownerTrigger(owner) },
+		);
 	}
 	commands.push({ type: 'enter-tree' });
 	switch (mode.kind) {
 		case 'hovering': {
-			return [...commands, ...brnPatienceCommands(patience)];
+			return [...commands, ...brnPatienceCommands(mode)];
 		}
 		case 'pinned': {
 			commands.push(...pinCommands(state.modality, owner, ownerSource(owner)));
@@ -270,8 +276,7 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 		state: {
 			kind: 'closed',
 			openRequested: state.openRequested,
-			lastReason: state.reason,
-			lastBy: state.by,
+			lastClose: { reason: state.reason, by: state.by },
 			lastTrigger: brnLastTrigger(state.owner),
 			kept: keep,
 			pendingOpen: state.pendingOpen,
@@ -282,19 +287,5 @@ export function finishClose(state: ClosingState, context: BrnPopoverContext, for
 			{ type: 'emit-change-complete', open: false },
 		],
 		request: null,
-	};
-}
-
-export function moveOwner(
-	state: OpenState,
-	trigger: BrnTriggerId | null,
-	request: BrnPopoverChange | null,
-): BrnPopoverStep {
-	const current = ownerTrigger(state.owner);
-	if (trigger === current) return unchanged(state);
-	return {
-		state: { ...state, owner: programOwner(trigger, null), switchedFrom: current },
-		commands: [{ type: 'start-positioning', anchor: trigger }],
-		...brnAsked(request),
 	};
 }

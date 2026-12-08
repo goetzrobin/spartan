@@ -142,7 +142,7 @@ describe('area-press', () => {
 
 	it('leaves no last trigger behind once closed', () => {
 		const { state } = run(plain, [areaPress('mouse'), { type: 'escape-key' }, { type: 'exit-finished' }]);
-		expect(state).toMatchObject({ kind: 'closed', lastTrigger: null, lastReason: 'escape-key' });
+		expect(state).toMatchObject({ kind: 'closed', lastTrigger: null, lastClose: { reason: 'escape-key' } });
 	});
 });
 
@@ -276,7 +276,7 @@ describe('a popover created open', () => {
 		const step = nextBrnPopoverState(created, { type: 'parts-settled', trigger: T1 }, plain);
 		expect(step.state).toMatchObject({ kind: 'open', owner: { kind: 'program', trigger: T1 } });
 		expect(step.request).toBeNull();
-		expect(step.commands[0]).toEqual({ type: 'mount-view' });
+		expect(step.commands.slice(0, 2)).toEqual([{ type: 'remember-focus' }, { type: 'mount-view' }]);
 	});
 
 	it('stays closed when the parent sets open to false, or close() runs, before the parts settle [root-2]', () => {

@@ -292,7 +292,7 @@ describe('BrnPopover model, a reopen by the open input after a close by it', () 
 
 	it('keeps the popup open when the last hovered trigger is pressed [detached-12]', () => {
 		const { state, steps } = run([...hoverThenPropClose, exited, opened, press(T1)], controlled);
-		expect(steps[6]?.state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'impatient' } });
+		expect(steps[6]?.state).toMatchObject({ kind: 'open', mode: { kind: 'hovering', phase: 'held' } });
 		expect(steps[6]?.commands).not.toContainEqual(expect.objectContaining({ timer: 'patient-click' }));
 		expect(steps[7]?.request).toBeNull();
 		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });

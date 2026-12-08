@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, type NgZone } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { brnMs } from '@spartan-ng/brain/core';
 import { BrnPopoverImports } from '../index';
 import { createBrnPopoverHandle } from './brn-popover-handle';
 import { BrnHoverGlue, brnHoverCorridorHolds } from './brn-popover-hover';
@@ -251,6 +252,21 @@ describe('BrnHoverGlue focus leaves', () => {
 				to: { kind: 'elsewhere' },
 			},
 		]);
+	});
+
+	it('keeps tracking the pointer until the model says stop, whatever the pointer reaches [root-13]', () => {
+		const removed = vi.spyOn(document, 'removeEventListener');
+		try {
+			glue.exit({ type: 'track-hover-exit', closeDelay: brnMs(0), from: { kind: 'trigger', trigger: T1 } });
+			glue.triggerEntered(T1, 0, 'hover', false);
+			glue.popupEntered();
+			content.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
+			expect(removed).not.toHaveBeenCalledWith('pointermove', expect.any(Function));
+			glue.exit({ type: 'stop-hover-exit-tracking' });
+			expect(removed).toHaveBeenCalledWith('pointermove', expect.any(Function));
+		} finally {
+			removed.mockRestore();
+		}
 	});
 
 	it('reports a sibling trigger as where focus went from the popup', () => {

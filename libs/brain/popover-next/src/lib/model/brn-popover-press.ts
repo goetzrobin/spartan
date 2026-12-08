@@ -71,7 +71,8 @@ function pressByPatience(
 	close: BrnPopoverStep,
 ): BrnPopoverStep {
 	switch (patience) {
-		case 'impatient': {
+		case 'impatient':
+		case 'held': {
 			return brnStick(state, brnPressGesture(input), 'early-click');
 		}
 		case 'patient': {
@@ -95,6 +96,7 @@ function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, input: Br
 					return pressByPatience(state, state.mode.patience, input, close);
 				}
 				case 'impatient':
+				case 'held':
 				case 'patient': {
 					return pressByPatience(state, state.mode.phase, input, close);
 				}

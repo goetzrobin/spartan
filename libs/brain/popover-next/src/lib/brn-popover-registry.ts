@@ -11,13 +11,12 @@ import type {
 
 export type BrnPopoverPartEvent = Extract<
 	BrnPopoverEvent,
-	{ type: 'close-parts-changed' | 'content-removed' | 'content-replaced' }
+	{ type: 'close-parts-changed' | 'content-removed' | 'content-replaced' | 'portal-registered' }
 >;
 
 export interface BrnPopoverPortalRef {
 	mount(close: () => void): void;
 	unmount(): void;
-	hasView(): boolean;
 }
 
 export class BrnPopoverRegistry {
@@ -49,7 +48,7 @@ export class BrnPopoverRegistry {
 
 	constructor(
 		private readonly _handle: () => BrnPopoverHandle,
-		private readonly _defer: (event: () => BrnPopoverPartEvent | null) => void,
+		private readonly _defer: (event: () => BrnPopoverPartEvent) => void,
 	) {}
 
 	public triggerSettings(): Pick<BrnPopoverContext, 'disabledTriggers' | 'triggerPress'> {
@@ -61,8 +60,8 @@ export class BrnPopoverRegistry {
 	}
 
 	public triggerTarget(trigger: BrnTriggerId | null): BrnTriggerTarget {
-		if (trigger === null) return 'none';
-		return this.triggerElement(trigger) === null ? 'unmounted' : 'mounted';
+		if (trigger === null) return { kind: 'none' };
+		return { kind: this.triggerElement(trigger) === null ? 'unmounted' : 'mounted', trigger };
 	}
 
 	public triggerElement(trigger: BrnTriggerId | null): HTMLElement | null {
@@ -116,14 +115,14 @@ export class BrnPopoverRegistry {
 	public registerPortal(portal: BrnPopoverPortalRef): () => void {
 		if (this._portal !== null) throw new Error('BrnPopover: a popover takes one *brnPopoverPortal.');
 		this._portal = portal;
-		this._defer(() => (portal.hasView() ? null : { type: 'content-replaced' }));
+		this._defer(() => ({ type: 'portal-registered' }));
 		return () => {
 			this._portal = null;
 		};
 	}
 
 	public contentGone(): void {
-		this._defer(() => (this._portal === null ? { type: 'content-removed' } : null));
+		this._defer(() => ({ type: this._portal === null ? 'content-removed' : 'content-replaced' }));
 	}
 
 	public registerTitle(id: Signal<string>): () => void {

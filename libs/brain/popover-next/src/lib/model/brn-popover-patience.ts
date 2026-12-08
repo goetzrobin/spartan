@@ -1,7 +1,7 @@
 import type {
 	BrnHoverPatience,
-	BrnPatienceAtOpen,
 	BrnPopoverCommand,
+	BrnPopoverMode,
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
@@ -10,12 +10,15 @@ type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
 export const BRN_PATIENT_CLICK_MS = 500;
 
-export function brnPatienceCommands(patience: BrnPatienceAtOpen): BrnPopoverCommand[] {
-	switch (patience) {
-		case 'timed': {
+export function brnPatienceCommands(mode: Extract<BrnPopoverMode, { kind: 'hovering' }>): BrnPopoverCommand[] {
+	switch (mode.phase) {
+		case 'impatient': {
 			return [{ type: 'start-timer', timer: 'patient-click', ms: BRN_PATIENT_CLICK_MS, trigger: null }];
 		}
-		case 'held': {
+		case 'held':
+		case 'patient':
+		case 'crossing':
+		case 'leaving': {
 			return [];
 		}
 	}
@@ -26,6 +29,7 @@ function patientNow(patience: BrnHoverPatience): BrnHoverPatience {
 		case 'impatient': {
 			return 'patient';
 		}
+		case 'held':
 		case 'patient': {
 			return patience;
 		}
@@ -41,6 +45,7 @@ export function brnPatienceElapsed(state: OpenState): BrnPopoverStep {
 	if (mode.kind !== 'hovering') return settled(state);
 	switch (mode.phase) {
 		case 'impatient':
+		case 'held':
 		case 'patient': {
 			return settled({ ...state, mode: { kind: 'hovering', phase: patientNow(mode.phase) } });
 		}

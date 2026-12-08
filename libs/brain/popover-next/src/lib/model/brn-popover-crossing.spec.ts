@@ -101,10 +101,32 @@ describe('BrnPopover model, the pointer crossing from the trigger to the popup',
 		expect(state.kind).toBe('open');
 	});
 
-	it('tracks without changing a pinned popup, so a program pin is released only outside the corridor', () => {
+	it('records the tracking on a pinned popup, so a program pin is released only outside the corridor', () => {
 		const { state, steps } = run([{ type: 'program-open', trigger: T1 }, cross()]);
 		expect(steps[1]?.commands).toEqual([track]);
-		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned' } });
+		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'program', exit: 'tracked' } });
+	});
+
+	it('stops the tracking a pinned popup started when it closes [root-13]', () => {
+		const { steps } = run([press(), cross(), { type: 'escape-key' }]);
+		expect(steps[1]?.state).toMatchObject({ mode: { kind: 'pinned', exit: 'tracked' } });
+		expect(steps[2]?.state.kind).toBe('closing');
+		expect(steps[2]?.commands).toContainEqual(stopTracking);
+	});
+
+	it('stops the tracking a pinned popup started when the pointer reaches the popup or leaves [root-13]', () => {
+		const reached = run([press(), cross(), enter(T1, 0)]);
+		expect(reached.state).toMatchObject({ mode: { kind: 'pinned', exit: 'untracked' } });
+		expect(reached.steps[2]?.commands).toContainEqual(stopTracking);
+		const left = run([press(), cross(), leave]);
+		expect(left.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', exit: 'untracked' } });
+		expect(left.steps[2]?.commands).toContainEqual(stopTracking);
+	});
+
+	it('a crossing that the pointer abandons over another trigger ends the tracking', () => {
+		const { steps } = run([enter(), openTimer(), cross(), enter(toBrnTriggerId('t2'))]);
+		expect(steps[3]?.commands).toContainEqual(stopTracking);
+		expect(steps[3]?.state).toMatchObject({ mode: { kind: 'hovering', phase: 'impatient' } });
 	});
 
 	it('does not track while closed or while the hover close delay runs', () => {

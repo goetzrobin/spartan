@@ -1,5 +1,6 @@
 import type {
 	BrnFocusScope,
+	BrnOutsidePressed,
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
@@ -7,6 +8,7 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 	BrnTriggerId,
+	BrnTriggerTarget,
 } from './brn-popover-model';
 import { ownerSource } from './brn-popover-owner';
 import {
@@ -20,6 +22,7 @@ import {
 	requestClose,
 	requestDismiss,
 	unchanged,
+	type BrnCloseFocus,
 } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -152,4 +155,45 @@ export function brnTriggerDisabled(
 	const forgotten = forgetPendingOf(state, trigger);
 	if (ownerTrigger(state.owner) === trigger) return closeAfterForgetting(forgotten, 'disabled', context);
 	return { ...forgotten, request: null };
+}
+
+export function brnTriggerIdInput(state: OpenState, target: BrnTriggerTarget): BrnPopoverStep {
+	const settled: OpenState = { ...state, pendingTrigger: null };
+	switch (target.kind) {
+		case 'none': {
+			return moveOwner(settled, null, null);
+		}
+		case 'mounted': {
+			return moveOwner(settled, target.trigger, null);
+		}
+		case 'unmounted': {
+			return unchanged({ ...state, pendingTrigger: target.trigger });
+		}
+	}
+}
+
+export function brnOutsidePressFocus(pressed: BrnOutsidePressed): BrnCloseFocus {
+	switch (pressed) {
+		case 'control': {
+			return 'pressed-control';
+		}
+		case 'none': {
+			return 'final';
+		}
+	}
+}
+
+export function brnTriggerMounted(state: OpenState, trigger: BrnTriggerId): BrnPopoverStep {
+	if (state.pendingTrigger !== trigger) return unchanged(state);
+	return moveOwner({ ...state, pendingTrigger: null }, trigger, null);
+}
+
+function moveOwner(state: OpenState, trigger: BrnTriggerId | null, request: BrnPopoverChange | null): BrnPopoverStep {
+	const current = ownerTrigger(state.owner);
+	if (trigger === current) return unchanged(state);
+	return {
+		state: { ...state, owner: programOwner(trigger, null), switchedFrom: current },
+		commands: [{ type: 'start-positioning', anchor: trigger }],
+		...brnAsked(request),
+	};
 }

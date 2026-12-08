@@ -111,13 +111,22 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(a.focusOuts).toBe(1);
 		});
 
-		it('does not report focus that a press on any popover or dialog trigger moves there, as Base UI', () => {
+		it('does not report focus that a press on a click trigger moves there, as Base UI', () => {
+			const a = overlay(tree);
+			const other = element('button');
+			other.setAttribute('data-brn-click-trigger', '');
+			other.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+			other.focus();
+			expect(a.focusOuts).toBe(0);
+		});
+
+		it('reports focus that a press moves to any other element that opens a dialog', () => {
 			const a = overlay(tree);
 			const other = element('button');
 			other.setAttribute('aria-haspopup', 'dialog');
 			other.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 			other.focus();
-			expect(a.focusOuts).toBe(0);
+			expect(a.focusOuts).toBe(1);
 		});
 
 		it('does not report focus that a pointer press moves to its trigger or into its popup', () => {
@@ -269,7 +278,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const button = element('button');
 			press(button.appendChild(document.createElement('span')));
 			press(element());
-			expect(a.outside.map((p) => p.onFocusable)).toEqual([true, false]);
+			expect(a.outside.map((p) => p.control)).toEqual([button, null]);
 		});
 
 		it('presses inside shadow content count by their real target [root-39, root-40, ngp-20]', () => {
@@ -291,38 +300,32 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			expect(outside).toEqual([]);
 			press(outsideButton);
 			expect(outside).toHaveLength(1);
-			expect(outside[0]).toMatchObject({ target: outsideButton, onFocusable: true });
+			expect(outside[0]).toMatchObject({ target: outsideButton, control: outsideButton });
 		});
 	});
 
-	describe('focus after a press on an outside control', () => {
-		it('focuses the control when the press did not move focus to it [ngp-20]', () => {
-			overlay(tree);
+	describe('the control an outside press landed on', () => {
+		it('is the shadow host a press in its shadow content landed on, and focus stays put [ngp-20]', () => {
+			const a = overlay(tree);
 			const host = element();
 			host.tabIndex = 0;
 			const label = host.attachShadow({ mode: 'open' }).appendChild(document.createElement('span'));
 			press(label);
-			expect(document.activeElement).toBe(host);
+			expect(a.outside.map((p) => p.control)).toEqual([host]);
+			expect(document.activeElement).toBe(document.body);
+			expect(tree.pressedControl()).toBe(host);
 		});
 
-		it('focuses the shadow button a slotted label belongs to [ngp-21]', () => {
-			overlay(tree);
+		it('is the shadow button a slotted label belongs to, not the outer host [ngp-21]', () => {
+			const a = overlay(tree);
 			const outer = element();
 			outer.tabIndex = 0;
 			const host = element('div', outer);
 			const shadow = host.attachShadow({ mode: 'open' });
 			shadow.innerHTML = '<button><slot></slot></button>';
 			press(element('span', host));
-			expect(shadow.activeElement).toBe(shadow.querySelector('button'));
-		});
-
-		it('leaves focus alone on a press that is inside, or on nothing focusable', () => {
-			const a = overlay(tree);
-			const field = element('input');
-			field.focus();
-			press(element('button', a.popup));
-			press(element());
-			expect(document.activeElement).toBe(field);
+			expect(a.outside.map((p) => p.control)).toEqual([shadow.querySelector('button')]);
+			expect(tree.pressedControl()).toBe(shadow.querySelector('button'));
 		});
 	});
 
@@ -412,7 +415,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const log: string[] = [];
 			overlay(tree, log, 'a');
 			const otherTrigger = element('button');
-			otherTrigger.setAttribute('aria-haspopup', 'dialog');
+			otherTrigger.setAttribute('data-brn-click-trigger', '');
 			pressFocusing(otherTrigger);
 			expect(log).toEqual(['a outside']);
 		});

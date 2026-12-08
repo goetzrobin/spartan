@@ -229,8 +229,8 @@ export function brnPopoverInstant(state: BrnPopoverState, rule: BrnInstantRule):
 			return closeInstant(state.reason, state.by, rule);
 		}
 		case 'closed': {
-			if (state.lastReason === null || state.lastBy === null) return null;
-			return closeInstant(state.lastReason, state.lastBy, rule);
+			if (state.lastClose === null) return null;
+			return closeInstant(state.lastClose.reason, state.lastClose.by, rule);
 		}
 		case 'destroyed': {
 			return null;
@@ -244,7 +244,7 @@ export function brnPopoverLabelledBy(state: BrnPopoverState, titleId: string | n
 
 export function brnPopoverReason(state: BrnPopoverState): BrnPopoverReason | null {
 	if (state.kind === 'closing') return state.reason;
-	if (state.kind === 'closed') return state.lastReason;
+	if (state.kind === 'closed') return state.lastClose?.reason ?? null;
 	return null;
 }
 

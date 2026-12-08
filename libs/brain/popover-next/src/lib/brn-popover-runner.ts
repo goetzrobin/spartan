@@ -64,7 +64,7 @@ export class BrnPopoverRunner {
 		},
 		origin: () => this._origin(),
 		onOutsidePress: (press) => {
-			this._host.emit({ type: 'outside-press', onFocusable: press.onFocusable });
+			this._host.emit({ type: 'outside-press', pressed: press.control === null ? 'none' : 'control' });
 		},
 		onEscape: () => (brnDecisionCloses(this._host.emit({ type: 'escape-key' })) ? 'dismissed' : 'kept'),
 		onFocusOut: () => {
@@ -82,6 +82,7 @@ export class BrnPopoverRunner {
 			finalFocus: () => _host.finalFocus(),
 			initialFocus: () => _host.initialFocus(),
 			returnTarget: () => _host.tree.returnTarget(this._origin()),
+			pressedControl: () => _host.tree.pressedControl(),
 		});
 	}
 
@@ -89,22 +90,23 @@ export class BrnPopoverRunner {
 		for (const command of commands) this._runOne(command);
 	}
 
-	public defer(event: () => BrnPopoverEvent | null): void {
+	public defer(event: () => BrnPopoverEvent): void {
 		queueMicrotask(() => {
-			const deferred = event();
-			if (deferred !== null) this._host.emit(deferred);
+			this._host.emit(event());
 		});
 	}
 
 	private _runOne(command: BrnPopoverCommand): void {
 		switch (command.type) {
-			case 'mount-view': {
+			case 'remember-focus': {
 				this._focus.remember();
+				return;
+			}
+			case 'mount-view': {
 				this._host.mountView();
 				return;
 			}
 			case 'show-view': {
-				this._focus.remember();
 				this._setHidden(false);
 				return;
 			}

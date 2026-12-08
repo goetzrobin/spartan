@@ -124,6 +124,7 @@ function enterOwnTrigger(state: OpenState): BrnPopoverStep {
 					return unchanged({ ...state, mode: { kind: 'hovering', phase: state.mode.patience } });
 				}
 				case 'impatient':
+				case 'held':
 				case 'patient': {
 					return unchanged(state);
 				}
@@ -213,6 +214,7 @@ export function leaveHovering(
 			return step(state, cancelSwitch);
 		}
 		case 'impatient':
+		case 'held':
 		case 'patient':
 		case 'crossing': {
 			return step(

@@ -139,7 +139,7 @@ describe('content-removed', () => {
 		expect(steps[0]).toMatchObject({ commands: [{ type: 'unmount-view' }], request: null });
 		expect(steps[0]?.state).toMatchObject({ kind: 'closed', kept: false });
 		expect(state).toMatchObject({ kind: 'open' });
-		expect(steps[1]?.commands[0]).toEqual({ type: 'mount-view' });
+		expect(steps[1]?.commands.slice(0, 2)).toEqual([{ type: 'remember-focus' }, { type: 'mount-view' }]);
 	});
 
 	it('finishes a close at once when the content goes during the exit animation', () => {
@@ -160,7 +160,14 @@ describe('reopening a kept-mounted popover', () => {
 		expect(steps[2]?.commands).toContainEqual({ type: 'hide-view' });
 		expect(state).toMatchObject({ kind: 'open', modality: { focus: 'trapped' } });
 		const types = steps[3]?.commands.map((command) => command.type) ?? [];
-		expect(types).toEqual(['show-view', 'start-positioning', 'enter-tree', 'make-outside-inert', 'focus']);
+		expect(types).toEqual([
+			'remember-focus',
+			'show-view',
+			'start-positioning',
+			'enter-tree',
+			'make-outside-inert',
+			'focus',
+		]);
 		expect(steps[3]?.commands.at(-1)).toEqual({
 			type: 'focus',
 			target: 'popup-initial',

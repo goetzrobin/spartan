@@ -58,7 +58,7 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
     `open{T hover}` —popup-pointer-enter→ —popup-pointer-leave→ `closing{hover-leave}` (closeDelay 0).
 13. `root-13` **cleans up the safe polygon handler after a hover-opened popup becomes click-sticky** (model + browser)
     `open{T hover impatient}` —hover-cross(from T)→ `open{T hover crossing}` [track-hover-exit] —trigger-press(T)→ `open{stuck}` [stop-hover-exit-tracking].
-    The model owns the tracking: leaving a hover-opened trigger or popup toward the popup is a `hover-cross` event, the model answers with `track-hover-exit`, and any step out of the crossing phase ends with `stop-hover-exit-tracking`. Browser half: the document `pointermove` listener is removed when the press makes the popup sticky.
+    The model owns the tracking: leaving a trigger or popup toward the popup is a `hover-cross` event, the model answers with `track-hover-exit`, and records it in the open mode: the hovering `crossing` phase (which keeps its patience: `impatient`, `held` or `patient`), or `exit: 'tracked'` on a pinned mode. Every step that leaves a tracked state ends with `stop-hover-exit-tracking`, a close by Escape from a pinned popup included; the pointer reaching the popup or a trigger (`hover-enter`) or leaving the corridor (`hover-leave`) untracks first. The hover glue never stops the tracking on its own. Browser half: the document `pointermove` listener is removed when the press makes the popup sticky, and the glue keeps it until the model says stop.
 
 ### nested menu interactions
 
@@ -141,7 +141,7 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 
 41. `root-41` **closes as soon as focus leaves the popup on pointer down outside** (model + browser)
     non-modal `open` —focus-out(to outside)→ `closing{focus-out}`, no focus command.
-    The overlay tree reports focus that leaves on a pointer down at once, as Base UI does. It used to ignore focus moves during a press and wait for the click, which made such a close an outside press; a press on the popover's own trigger or inside a nested popup still moves focus within the popover's family and reports nothing. As in Base UI's FloatingFocusManager, focus that a press on any popover or dialog trigger (an element with `aria-haspopup="dialog"`, which `brnPopoverTrigger` sets, like Base UI's click triggers) moves there is not reported either, so pressing another popover's trigger is still an outside press (ngp-45). Overlays that must stay open set `closeOnFocusOut` off, as Base UI's Dialog does with `disablePointerDismissal`. A press on a focusable element outside now closes with `focus-out`, as Base UI does in a browser; the outside-press tests press a non-focusable element, as Base UI's press the body.
+    The overlay tree reports focus that leaves on a pointer down at once, as Base UI does. It used to ignore focus moves during a press and wait for the click, which made such a close an outside press; a press on the popover's own trigger or inside a nested popup still moves focus within the popover's family and reports nothing. As in Base UI's FloatingFocusManager, focus that a press on any popover or dialog trigger moves there is not reported either. The tree finds those triggers by a dedicated marker, `data-brn-click-trigger`, set only by `brnPopoverTrigger` (and so by dialog-next's trigger), as Base UI's private `data-base-ui-click-trigger` is set only by its PopoverTrigger and DialogTrigger; other elements with `aria-haspopup="dialog"` do not count, so pressing another popover's trigger is still an outside press (ngp-45). Overlays that must stay open set `closeOnFocusOut` off, as Base UI's Dialog does with `disablePointerDismissal`. A press on a focusable element outside now closes with `focus-out`, as Base UI does in a browser; the outside-press tests press a non-focusable element, as Base UI's press the body.
 42. `root-42` **tabbing out of a nested menu inside the popover moves focus to the next element** (tree + browser; waits for the menu rewrite)
     The menu closes, the popover stays open.
 43. `root-43` **during the exit animation, tabbing forward from the trigger skips the closing popup** (model + browser)
@@ -271,7 +271,7 @@ Model gaps found in the root file, now to add:
 Triggers outside the popover, linked through a handle, as `brnPopoverTriggerFor` does today.
 
 1. `detached-1` **opens by trigger from a child's effect during the first render** (browser)
-   Angular form: a child inside the popover calls `handle.open(T)` in its `ngOnInit`. The popover attaches its handle in its own `ngOnInit`, which runs before its children's, so the open reaches it: no warning, open, owned by T. The `*brnPopoverPortal` is created after that child, so a portal that registers without a view reports `content-replaced`, and an open popover mounts its content then (the same step as a swapped portal).
+   Angular form: a child inside the popover calls `handle.open(T)` in its `ngOnInit`. The popover attaches its handle in its own `ngOnInit`, which runs before its children's, so the open reaches it: no warning, open, owned by T. The `*brnPopoverPortal` is created after that child, so its registration is reported as `portal-registered`, and an open popover answers with `mount-view` (mounting is idempotent, so a portal that already shows the view is unchanged); closed and closing popovers ignore it. The focus to return to is remembered once, by the `remember-focus` command of the opening step, not when the view mounts.
 2. `detached-2` **hands off hover between detached triggers when a component keeps a stale ref** (react-only: React refs)
 3. `detached-3` **keeps the registration when a stale-ref component swaps its element** (react-only: React refs)
 4. `detached-4` **does not detach the consumer's ref when the handle attaches** (react-only: React refs)
@@ -292,7 +292,7 @@ Base UI counts React renders of a third trigger. That count is React-only. Each 
 ### after a prop-only reopen
 
 12. `detached-12` **keeps the popup open when the last hovered trigger is pressed** (model)
-    controlled: hover open on T1, patient window over, the parent closes it through `open` (`closing{by prop, keeps T1 hover}`), the parent reopens it → `open{T1 hover, impatient}` with no patient-click timer, then a press on T1 sticks it (`pinned early-click`). Base UI's rule (PopoverStore, useClick): a close by the `open` prop alone does not clear the last open event, and the sticky flag is reset when the popup unmounts and only timed again by a hover open, so the reopened popup is still "opened by hover" and a press keeps it. A close the popover asked for (`by request`) clears it, as `dispatchOpenChange` does; a popup opened by a press closes on the press as usual.
+    controlled: hover open on T1, patient window over, the parent closes it through `open` (`closing{by prop, keeps T1 hover}`), the parent reopens it → `open{T1 hover, held}` (its own phase: no patient-click timer runs, and it stays held until the next press), then a press on T1 sticks it (`pinned early-click`). Base UI's rule (PopoverStore, useClick): a close by the `open` prop alone does not clear the last open event, and the sticky flag is reset when the popup unmounts and only timed again by a hover open, so the reopened popup is still "opened by hover" and a press keeps it. A close the popover asked for (`by request`) clears it, as `dispatchOpenChange` does; a popup opened by a press closes on the press as usual.
 13. `detached-13` **a virtual outside click closes a keyboard-reopened popup after a touch session** (tree)
     The input type from an earlier touch press must not stick: a keyboard-made click outside (detail 0) is an outside press.
 
@@ -378,7 +378,7 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 3. `close-3` **closes the popover when clicked** (model): `open` —close-press→ `closing{close-press}`.
 4. `close-4` **a Close part that is also a tooltip trigger still reports the popover's trigger** (model; waits for the tooltip rewrite)
 5. `close-5` **falls back to the active trigger element when the active trigger id is not registered** (model): request-change(close, trigger = the element that opened it).
-   The directive tells the model whether the new `triggerId` names a mounted trigger (`trigger-id-input` with `target: 'unmounted'`); then the popup stays with the trigger it is anchored to, and the close reports that trigger.
+   The directive reports the new `triggerId` as a tagged target: `{ kind: 'none' }`, `{ kind: 'mounted', trigger }` or `{ kind: 'unmounted', trigger }`. For an unmounted one the open popup stays with the trigger it is anchored to, keeps the requested id as `pendingTrigger`, and the close reports the anchored trigger; when that trigger registers (`trigger-mounted`), ownership moves to it, as in Base UI (popupRoot.test.tsx, "ownership moves to a trigger that has not registered yet"). A closing popover keeps its owner for an unmounted id too.
 6. `close-6` **reports no trigger when no trigger is mounted** (model): request-change(close, trigger null).
 7. `close-7-8` **`modal` `true` and `'trap-focus'` with a Close part make the rest of the page inert** (browser + derived)
 8. `close-9` **without a Close part, nothing outside becomes inert** (browser + derived)
@@ -409,8 +409,8 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 
 Positioning is geometry, so these are browser tests. Popover-next imports `@floating-ui/dom` for it.
 
-1. `positioner-1` **throws outside the portal** (not applicable)
-   There is no Positioner part. `brnPopoverContent` outside `*brnPopoverPortal` renders where it is written, and dialog-next's service relies on that when it creates a dialog's content view itself.
+1. `positioner-1` **throws outside the portal** (deliberate difference; not applicable)
+   A deliberate difference, not a missing case: Base UI throws when its Positioner is rendered outside the Portal; here `brnPopoverContent` outside `*brnPopoverPortal` is allowed and renders where it is written. dialog-next's service relies on that when it creates a dialog's content view itself, so throwing would break it. There is no Positioner part to carry the check either.
 2. `positionerConformanceTests(...)`: shared suite (browser), read separately.
 3. `positioner-3-4` **stays anchored with keepMounted off and on** (browser)
 4. `positioner-5` **does not follow the anchor when an ancestor scrolls** (browser)
@@ -524,7 +524,7 @@ Source: ng-primitives `packages/ng-primitives/popover`, clone of 2026-11-11, 3,5
 10. `ngp-10` **trigger removed while open, with `finalFocus` set: focus goes to `finalFocus`** (model + browser)
 11. `ngp-11` **`finalFocus` element on close** (model + browser)
 12. `ngp-12` **a `finalFocus` function receives how it was closed** (model + browser)
-13. `ngp-13` **an outside press on a focusable control keeps focus there, over `finalFocus`** (model + tree): the `focus` command after an outside press names the pressed control when it can take focus.
+13. `ngp-13` **an outside press on a focusable control keeps focus there, over `finalFocus`** (model + tree): an outside press on a control closes with `{ type: 'focus', target: 'pressed-control', control }`, never the final focus; the focus mover leaves focus on the control.
 14. `ngp-14` **`finalFocus` false: no focus move** (model)
 15. `ngp-15` **an outside click closes a nested tree: focus returns to the outermost trigger** (tree)
 16. `ngp-16` **the tree closes while focus is in a nested popover: focus returns to the outermost trigger** (tree)
@@ -533,7 +533,7 @@ Source: ng-primitives `packages/ng-primitives/popover`, clone of 2026-11-11, 3,5
 19. `ngp-19` **Safari: a clicked trigger the browser did not focus still gets focus back** (browser)
 20. `ngp-20` **shadow DOM: an outside click inside a control's shadow content focuses that control** (tree + browser)
 21. `ngp-21` **shadow DOM: a slotted label's click focuses the shadow button it belongs to, not the outer host** (tree + browser)
-    After an outside press closes overlays, the tree focuses the first focusable element on the press's composed path when focus would otherwise be lost (on `<body>` or inside a popup that just closed), as ng-primitives does for clicks that move no focus (Safari, synthetic events). Focus another overlay moved on purpose, to its trigger for example, is left alone.
+    The tree only reports the first focusable element on the press's composed path as a fact: `outside-press { pressed: { kind: 'control', element } }` (else `{ kind: 'none' }`). The model closes with a `focus` command whose target is `'pressed-control'` instead of the final focus, and the runner's focus mover runs it after the next render, focusing the control only when focus would otherwise be lost (on `<body>`, or inside this popover's content) and is not on the control already, as ng-primitives does for clicks that move no focus (Safari, synthetic events). So several overlays closing on one press agree, and focus another overlay moved on purpose is left alone.
 
 ## Lifecycle and destruction
 

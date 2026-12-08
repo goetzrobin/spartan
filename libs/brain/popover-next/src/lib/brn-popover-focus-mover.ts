@@ -16,6 +16,7 @@ export interface BrnFocusHost {
 	readonly document: Document;
 	content(): HTMLElement | null;
 	returnTarget(): HTMLElement | null;
+	pressedControl(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus?(): BrnInitialFocus;
@@ -109,6 +110,14 @@ export class BrnFocusMover {
 		);
 	}
 
+	private _focusLost(control: HTMLElement): boolean {
+		const document = this._host.document;
+		let active = document.activeElement;
+		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+		if (active === control) return false;
+		return active === null || active === document.body || this._host.content()?.contains(active) === true;
+	}
+
 	private _focusNow(target: BrnFocusTarget, trigger: BrnTriggerId | null, source: BrnInputSource | null): void {
 		const triggerElement = this._host.triggerElement(trigger);
 		switch (target) {
@@ -129,6 +138,11 @@ export class BrnFocusMover {
 			case 'after-trigger':
 			case 'before-trigger': {
 				this._focusBeside(triggerElement, target === 'after-trigger' ? 1 : -1);
+				return;
+			}
+			case 'pressed-control': {
+				const control = this._host.pressedControl();
+				if (control !== null && this._focusLost(control)) control.focus();
 				return;
 			}
 		}

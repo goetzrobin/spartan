@@ -152,7 +152,7 @@ describe('dismiss', () => {
 			'emit-change-complete',
 		]);
 		expect(steps[3]?.request).toBeNull();
-		expect(state).toMatchObject({ kind: 'closed', lastReason: 'escape-key', pendingOpen: null });
+		expect(state).toMatchObject({ kind: 'closed', lastClose: { reason: 'escape-key' }, pendingOpen: null });
 	});
 });
 

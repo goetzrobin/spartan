@@ -77,10 +77,6 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		this._view = null;
 	}
 
-	hasView(): boolean {
-		return this._view !== null;
-	}
-
 	private _containerElement(): Element {
 		const container = this.container();
 		if (typeof container !== 'string') return container ?? this._document.body;

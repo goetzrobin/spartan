@@ -218,7 +218,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		}
 		if (changes.triggerId === undefined || changes.triggerId.firstChange) return;
 		const trigger = this._controlledTrigger();
-		this.send({ type: 'trigger-id-input', trigger, target: this.parts.triggerTarget(trigger) });
+		this.send({ type: 'trigger-id-input', target: this.parts.triggerTarget(trigger) });
 	}
 
 	ngOnInit(): void {

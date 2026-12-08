@@ -3,7 +3,7 @@ import { Injectable, NgZone, inject } from '@angular/core';
 
 export interface BrnOutsidePress {
 	target: EventTarget | null;
-	onFocusable: boolean;
+	control: HTMLElement | null;
 }
 
 export interface BrnOverlayRegistration {
@@ -37,29 +37,22 @@ export interface BrnEscapeClaim {
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 const IME_KEY_CODE = 229;
-const CLICK_TRIGGER = '[aria-haspopup="dialog"]';
+const CLICK_TRIGGER = '[data-brn-click-trigger]';
+
+interface BrnPressRecord {
+	readonly start: Element[] | null;
+	readonly control: HTMLElement | null;
+}
+
+const NO_PRESS: BrnPressRecord = { start: null, control: null };
 
 function pathElements(event: Event): Element[] {
 	return event.composedPath().filter((node): node is Element => node instanceof Element);
 }
 
-function deepActiveElement(document: Document): Element | null {
-	let active = document.activeElement;
-	while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-	return active;
-}
-
-function focusPressedControl(path: readonly Element[], closed: readonly BrnOverlayRegistration[]): void {
+function pressedControl(path: readonly Element[]): HTMLElement | null {
 	const control = path.find((node) => node.matches(FOCUSABLE));
-	if (!(control instanceof HTMLElement)) return;
-	const document = control.ownerDocument;
-	const active = deepActiveElement(document);
-	if (active === control) return;
-	const lost =
-		active === null ||
-		active === document.body ||
-		closed.some((overlay) => overlay.popup?.()?.contains(active) === true);
-	if (lost) control.focus();
+	return control instanceof HTMLElement ? control : null;
 }
 
 function contains(overlay: BrnOverlayRegistration, path: readonly Element[]): boolean {
@@ -73,37 +66,38 @@ export class BrnOverlayTree {
 	private readonly _zone = inject(NgZone);
 	private readonly _stack: BrnOverlayRegistration[] = [];
 	private readonly _claims = new Set<BrnEscapeClaim>();
-	private _pressStart: Element[] | null = null;
+	private _press: BrnPressRecord = NO_PRESS;
 	private readonly _pressSeen = new WeakSet<BrnOverlayRegistration>();
 	private _pressEnd: ReturnType<typeof setTimeout> | undefined = undefined;
 
 	private readonly _onPointerDown = (event: PointerEvent) => {
 		clearTimeout(this._pressEnd);
-		this._pressStart = event.button === 0 ? pathElements(event) : null;
-		if (this._pressStart === null) return;
+		const start = event.button === 0 ? pathElements(event) : null;
+		this._press = { ...this._press, start };
+		if (start === null) return;
 		for (const overlay of this._stack) this._pressSeen.add(overlay);
 	};
 
 	private readonly _onPointerEnd = (event: PointerEvent) => {
 		clearTimeout(this._pressEnd);
 		if (event.type === 'pointercancel') {
-			this._pressStart = null;
+			this._press = { ...this._press, start: null };
 			return;
 		}
 		this._pressEnd = setTimeout(() => {
-			this._pressStart = null;
+			this._press = { ...this._press, start: null };
 		});
 	};
 
 	private readonly _onClick = (event: MouseEvent) => {
 		const fromPointer = event.detail !== 0;
-		const start = fromPointer ? this._pressStart : null;
-		this._pressStart = null;
+		const start = fromPointer ? this._press.start : null;
 		const path = pathElements(event);
 		const press: BrnOutsidePress = {
 			target: path[0] ?? null,
-			onFocusable: path.some((node) => node.matches(FOCUSABLE)),
+			control: pressedControl(path),
 		};
+		this._press = { start: null, control: press.control };
 		const owner = this._stack.findIndex((overlay) => press.target !== null && overlay.backdrop?.() === press.target);
 		const outside = this._stack.filter((overlay, index) => {
 			if (index < owner || (fromPointer && !this._pressSeen.has(overlay))) return false;
@@ -114,7 +108,6 @@ export class BrnOverlayTree {
 		for (const overlay of outside.reverse()) {
 			overlay.onOutsidePress(press);
 		}
-		if (outside.length > 0) focusPressedControl(path, outside);
 	};
 
 	private readonly _onKeyDown = (event: KeyboardEvent) => {
@@ -174,6 +167,10 @@ export class BrnOverlayTree {
 		return false;
 	}
 
+	public pressedControl(): HTMLElement | null {
+		return this._press.control;
+	}
+
 	public returnTarget(origin: BrnOverlayOrigin | null): HTMLElement | null {
 		for (let step = origin; step !== null; step = step.parent) {
 			if (step.opener?.isConnected) return step.opener;
@@ -203,7 +200,7 @@ export class BrnOverlayTree {
 	}
 
 	private _pressOnClickTrigger(): boolean {
-		return this._pressStart?.some((node) => node.matches(CLICK_TRIGGER)) === true;
+		return this._press.start?.some((node) => node.matches(CLICK_TRIGGER)) === true;
 	}
 
 	private _listen(): void {
@@ -218,7 +215,7 @@ export class BrnOverlayTree {
 	}
 
 	private _unlisten(): void {
-		this._pressStart = null;
+		this._press = { ...this._press, start: null };
 		clearTimeout(this._pressEnd);
 		this._document.removeEventListener('pointerdown', this._onPointerDown, true);
 		this._document.removeEventListener('pointerup', this._onPointerEnd, true);

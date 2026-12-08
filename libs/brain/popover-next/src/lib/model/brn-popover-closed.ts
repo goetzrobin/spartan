@@ -38,10 +38,10 @@ function openFromClosed(
 	request: BrnPopoverChange | null,
 	patience: BrnPatienceAtOpen,
 ): BrnPopoverStep {
-	const opened = openState(owner, true, context);
+	const opened = openState(owner, true, context, patience);
 	return {
 		state: opened,
-		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view', patience),
+		commands: openingCommands(opened, state.kept ? 'show-view' : 'mount-view'),
 		...brnAsked(request),
 	};
 }
@@ -56,7 +56,7 @@ function requestOpen(
 	if (context.controlled) {
 		return { state: { ...state, openRequested: owner }, commands: [], ...brnAsked(request) };
 	}
-	return openFromClosed(state, owner, context, request, 'timed');
+	return openFromClosed(state, owner, context, request, 'impatient');
 }
 
 function withoutPendingHover(state: ClosedState, step: BrnPopoverStep): BrnPopoverStep {
@@ -165,17 +165,17 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			if (!event.open) {
 				return unchanged(brnWithoutRequest(state));
 			}
-			if (state.openRequested !== null) return openFromClosed(state, state.openRequested, context, null, 'timed');
-			const kept = state.lastBy === null ? null : brnPropReopen(state.lastBy);
+			if (state.openRequested !== null) return openFromClosed(state, state.openRequested, context, null, 'impatient');
+			const kept = state.lastClose === null ? null : brnPropReopen(state.lastClose.by);
 			if (kept !== null) return openFromClosed(state, kept, context, null, 'held');
-			return openFromClosed(state, programOwner(context.triggerId, state.lastTrigger), context, null, 'timed');
+			return openFromClosed(state, programOwner(context.triggerId, state.lastTrigger), context, null, 'impatient');
 		}
 		case 'created-open': {
 			return context.controlled ? unchanged(state) : unchanged({ ...state, openRequested: programOwner(null, null) });
 		}
 		case 'parts-settled': {
 			if (context.controlled || state.openRequested === null) return unchanged(state);
-			return openFromClosed(state, brnSettledOwner(state.openRequested, event.trigger), context, null, 'timed');
+			return openFromClosed(state, brnSettledOwner(state.openRequested, event.trigger), context, null, 'impatient');
 		}
 		case 'content-removed':
 		case 'content-replaced': {
@@ -198,6 +198,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'focus-guard':
 		case 'scroll':
 		case 'owner-gone':
+		case 'portal-registered':
+		case 'trigger-mounted':
 		case 'trigger-id-input':
 		case 'hold':
 		case 'enter-started':
