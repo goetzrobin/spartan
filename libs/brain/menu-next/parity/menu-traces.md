@@ -1357,8 +1357,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 21. `menu-481` **uses bottom as the default side when the menubar is horizontal** (browser; gap)
     Missing: no menu test for this yet.
-22. `menu-482` **uses inline-end as the default side when the menubar is vertical** (browser; gap)
-    Missing: no menu test for this yet.
+22. `menu-482` **uses inline-end as the default side when the menubar is vertical** (browser; shared menubar:mb-38)
+    The menu of a vertical menubar asks the engine for `inline-end`, as Base UI's `MenuPositioner` does, and reports `data-side="inline-end"`; submenus default to it too. menubar: "opens a menu of a vertical $dir bar with $openKey, beside its trigger, and closes it with the opposite key" checks the side and that the menu is on the right in LTR and on the left in RTL.
 
 ### nodeOpenChange across popup families
 

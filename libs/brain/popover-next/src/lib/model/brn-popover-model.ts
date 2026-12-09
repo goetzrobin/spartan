@@ -1,4 +1,5 @@
 import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
+import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
 
 declare const brand: unique symbol;
@@ -33,9 +34,11 @@ export type BrnPatienceAtOpen = 'impatient' | 'held';
 
 export type BrnInstantRule = 'press-popup' | 'hover-popup' | 'none';
 
-export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click';
+export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'hover-intent';
 
 export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
+
+export type BrnPopupPress = 'pins' | 'keeps-hover';
 
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
@@ -132,7 +135,7 @@ export type BrnPopoverOwner =
 
 export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: BrnHoverPatience }
-	| { kind: 'hovering'; phase: 'crossing'; patience: BrnHoverPatience }
+	| BrnCrossingMode
 	| { kind: 'hovering'; phase: 'leaving'; returnsTo: BrnLeavingReturn; endReason: BrnHoverEndReason }
 	| { kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null; exit: BrnExitTracking };
 
@@ -213,7 +216,8 @@ export type BrnPopoverEvent =
 	| { type: 'hover-enter'; trigger: BrnTriggerId; delay: number; via: BrnHoverVia; warm: boolean }
 	| { type: 'hover-move'; trigger: BrnTriggerId; delay: number }
 	| { type: 'popup-press' }
-	| { type: 'hover-cross'; closeDelay: BrnMs; from: BrnHoverSource }
+	| { type: 'hover-cross'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
+	| { type: 'hover-aim'; zone: BrnCrossingAim; sample: BrnAimSample }
 	| ({ type: 'hover-leave'; closeDelay: number; from: BrnHoverSource } & (
 			{ via: 'hover' } | { via: 'focus'; to: BrnFocusDestination }
 	  ))
@@ -282,7 +286,7 @@ export type BrnPopoverCommand =
 	| { type: 'emit-change-complete'; open: boolean }
 	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }
-	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource }
+	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnAimPoint }
 	| { type: 'stop-hover-exit-tracking' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
 	| { type: 'announce-closed' }
