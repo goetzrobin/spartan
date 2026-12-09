@@ -1,4 +1,4 @@
-import { type Tree, updateJson } from '@nx/devkit';
+import { readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { HealthcheckStatus } from '../healthchecks';
 import map from '../migrations/tabs-1x.json';
@@ -82,7 +82,7 @@ describe('tabs activation mode healthcheck', () => {
 		it('and leaves a file with nothing more to report', async () => {
 			tree.write(TEMPLATE, `<hlm-tabs tab="a"></hlm-tabs><div brnTabs="b"></div>`);
 			await fix();
-			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
 			expect(await fix()).toBe(
 				`<hlm-tabs activationMode="automatic" tab="a"></hlm-tabs><div brnTabs="b" activationMode="automatic"></div>`,
 			);
@@ -123,8 +123,9 @@ describe('tabs activation mode healthcheck', () => {
 			],
 			['another element with a tab input', '<my-panel tab="a" (brnTabsChange)="x()"></my-panel>'],
 		])('%s', async (_, template) => {
-			expect(await rewrite(template)).toBe(template);
+			tree.write(TEMPLATE, template);
 			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect(await fix()).toBe(template);
 		});
 
 		it('only the tabs that say it, when a file has both', () => {
@@ -183,6 +184,86 @@ describe('tabs activation mode healthcheck', () => {
 			tree.write(TEMPLATE, '<div brnTabs="a"></div>');
 
 			expect((await run()).status).toBe(HealthcheckStatus.Failure);
+		});
+	});
+	describe('runs once, for a workspace that comes from 1.x', () => {
+		const BARE = '<hlm-tabs tab="a"></hlm-tabs>';
+		const applied = () =>
+			tree.exists('components.json') ? readJson(tree, 'components.json').appliedMigrations : undefined;
+
+		it('flags and fixes an upgrading workspace, records it, and is clean on the second run', async () => {
+			writeJson(tree, 'components.json', { componentsPath: 'libs/ui' });
+			tree.write(TEMPLATE, BARE);
+
+			const first = await run();
+			expect(first.status).toBe(HealthcheckStatus.Failure);
+			expect(first.fixable).toBe(true);
+			expect(applied()).toBeUndefined();
+
+			expect(await fix()).toBe('<hlm-tabs activationMode="automatic" tab="a"></hlm-tabs>');
+			expect(applied()).toEqual(['tabs-activation']);
+			expect(readJson(tree, 'components.json').componentsPath).toBe('libs/ui');
+
+			const second = await run();
+			expect(second.status).toBe(HealthcheckStatus.Skipped);
+			expect(second.reason).toContain('records this rewrite as applied');
+		});
+
+		it('leaves tabs written after the migration alone: they are written for 2.0', async () => {
+			tree.write(TEMPLATE, BARE);
+			await fix();
+			const later = 'libs/my-lib/src/later.component.html';
+			tree.write(later, BARE);
+
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
+			await fix();
+			expect(tree.read(later, 'utf-8')).toBe(BARE);
+		});
+
+		it('records an upgraded workspace that has nothing to rewrite, so tabs added later are not flagged', async () => {
+			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect(applied()).toEqual(['tabs-activation']);
+
+			tree.write(TEMPLATE, BARE);
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
+			expect(await fix()).toBe(BARE);
+		});
+
+		it('does not flag or rewrite a workspace that started on 2.0', async () => {
+			writeJson(tree, 'components.json', {
+				componentsPath: 'libs/ui',
+				appliedMigrations: ['resizable-sizes', 'tabs-activation'],
+			});
+			tree.write(TEMPLATE, BARE);
+			tree.write(COMPONENT, `${NEXT}@Component({ template: '<div brnTabs="a"></div>' })\nexport class Example {}\n`);
+
+			const report = await run();
+
+			expect(report.status).toBe(HealthcheckStatus.Skipped);
+			expect(report.issues).toBeUndefined();
+			expect(await fix()).toBe(BARE);
+			expect(tree.read(COMPONENT, 'utf-8')).toContain('<div brnTabs="a"></div>');
+		});
+
+		it('records nothing on 1.x, where only the files that import tabs-next are handled', async () => {
+			setBrainVersion('^1.11.0');
+			tree.write(
+				COMPONENT,
+				`${NEXT}@Component({ templateUrl: './example.component.html' })\nexport class Example {}\n`,
+			);
+			tree.write(TEMPLATE, BARE);
+
+			expect((await run()).status).toBe(HealthcheckStatus.Failure);
+			expect(await fix()).toBe('<hlm-tabs activationMode="automatic" tab="a"></hlm-tabs>');
+			expect(applied()).toBeUndefined();
+
+			setBrainVersion('^2.0.0');
+			const rest = 'libs/my-lib/src/rest.component.html';
+			tree.write(rest, BARE);
+			expect((await run()).status).toBe(HealthcheckStatus.Failure);
+			await fix();
+			expect(tree.read(rest, 'utf-8')).toBe('<hlm-tabs activationMode="automatic" tab="a"></hlm-tabs>');
+			expect(applied()).toEqual(['tabs-activation']);
 		});
 	});
 });

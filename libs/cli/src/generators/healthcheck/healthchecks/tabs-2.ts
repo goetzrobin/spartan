@@ -1,7 +1,13 @@
 import type { Tree } from '@nx/devkit';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/tabs-1x.json';
-import { visitRewriteFiles } from '../utils/rewrite-files';
+import {
+	type Rewrite,
+	REWRITE_APPLIED_REASON,
+	type RewriteVisit,
+	settleRewrite,
+	visitRewriteFiles,
+} from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateTag } from '../utils/template-tags';
 
 export interface TabsFinding {
@@ -67,36 +73,55 @@ export function applyTabsEdits(text: string, findings: TabsFinding[]): string {
 		);
 }
 
+const REWRITE: Rewrite = { primitive: 'tabs', migration: 'tabs-activation' };
+
 /**
  * The new tabs select a tab on Enter or Space; the arrow keys only move focus. They replace the 1.x
  * tabs with 2.0, and can be used before that from their tabs-next entry point. Code that stays on
- * 1.x selects on focus without saying so and is left alone.
+ * 1.x selects on focus without saying so and is left alone. A workspace that started on 2.0, or was
+ * migrated before, is left alone too: its bare tabs are manual on purpose. `always` is for a run by hand.
  */
-export function visitTabsFiles(tree: Tree, visit: (file: string, contents: string) => void): boolean {
-	return visitRewriteFiles(tree, 'tabs', visit);
+export function visitTabsFiles(
+	tree: Tree,
+	visit: (file: string, contents: string) => void,
+	always = false,
+): RewriteVisit {
+	return visitRewriteFiles(tree, REWRITE, visit, always);
 }
 
-/** Writes the activation mode on every tabs that leaves it to the default. Returns the files it changed. */
-export function migrateTabsActivation(tree: Tree): string[] {
+/**
+ * Writes the activation mode on every tabs that leaves it to the default, and records the rewrite
+ * as applied. Returns the files it changed.
+ */
+export function migrateTabsActivation(tree: Tree, always = false): string[] {
 	const changed: string[] = [];
-	visitTabsFiles(tree, (file, contents) => {
-		const fixed = applyTabsEdits(contents, findTabsActivationMigrations(contents));
-		if (fixed === contents) return;
-		tree.write(file, fixed);
-		changed.push(file);
-	});
+	const visit = visitTabsFiles(
+		tree,
+		(file, contents) => {
+			const fixed = applyTabsEdits(contents, findTabsActivationMigrations(contents));
+			if (fixed === contents) return;
+			tree.write(file, fixed);
+			changed.push(file);
+		},
+		always,
+	);
+	if (visit === 'visited') settleRewrite(tree, REWRITE, 0);
 	return changed;
 }
 
 export const tabs2Healthcheck: Healthcheck = {
 	name: 'Tabs activation mode',
 	detect(tree, failure, skip) {
-		const used = visitTabsFiles(tree, (file, contents) => {
+		let found = 0;
+		const visit = visitTabsFiles(tree, (file, contents) => {
 			for (const finding of findTabsActivationMigrations(contents)) {
+				found++;
 				failure(describeTabsFinding(file, finding), HealthcheckSeverity.Error, true);
 			}
 		});
-		if (!used) skip(SKIP_REASON);
+		if (visit === 'unused') skip(SKIP_REASON);
+		else if (visit === 'applied') skip(REWRITE_APPLIED_REASON);
+		else settleRewrite(tree, REWRITE, found);
 	},
 	fix(tree) {
 		migrateTabsActivation(tree);

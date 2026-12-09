@@ -44,7 +44,7 @@
 		"inventory": "drawer",
 		"thirdParty": "vaul",
 		"notApplicable": ["ng-primitives"],
-		"notes": "vaul is not inventoried."
+		"notes": "Base UI's own Drawer is the reference, and shadcn's Base UI flavour builds on it; vaul is not used there and is not inventoried."
 	},
 	{
 		"step": 4,
@@ -108,7 +108,7 @@
 		"inventory": "command",
 		"thirdParty": "cmdk",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "Our own traces only; cmdk is not inventoried."
+		"notes": "cmdk 1.1.1 is the scored reference: its Playwright tests are inventoried as `cmdk-<n>`. Neither Base UI nor ng-primitives has a command menu."
 	},
 	{
 		"step": 8,
@@ -117,21 +117,30 @@
 		"inventory": "date-picker",
 		"thirdParty": "react-day-picker",
 		"notApplicable": ["Base UI"],
-		"notes": "One inventory for both; react-day-picker is not inventoried."
+		"notes": "One inventory for both. react-day-picker 10.0.2 is the scored reference, all of it: the core, its examples, and its Buddhist, Ethiopic, Hebrew, Hijri and Persian calendars (the owner put those in scope). Many core tests are date maths that map onto our date adapter."
 	},
 	{
 		"primitive": "Sonner",
 		"state": "existing tests only",
 		"inventory": "sonner",
 		"thirdParty": "sonner",
-		"notes": "The sonner library is not inventoried."
+		"notes": "The sonner port stays as it is (1.x) and stays installable; its reference is the sonner library 2.0.8 (`sonner-<n>`). The Base UI and ng-primitives toast tests are scored on the Toast row. Moving from sonner to toast is optional for users.",
+		"notApplicable": ["Base UI", "ng-primitives"]
+	},
+	{
+		"primitive": "Toast",
+		"state": "not started",
+		"inventory": "sonner",
+		"unbuilt": true,
+		"notApplicable": ["1.x", "own"],
+		"notes": "A future brain toast-next follows Base UI; helm matches shadcn's Base UI toast. Until it exists the Base UI and ng-primitives toast traces stay in the sonner inventory and all count as open here: the sonner port's tests carry some of their tags, but they do not prove a toast that is not built. toast-next takes the traces into its own inventory and starts from its own tests."
 	},
 	{
 		"primitive": "Input OTP",
 		"state": "existing tests only",
 		"inventory": "input-otp",
 		"thirdParty": "input-otp",
-		"notes": "The input-otp library is not inventoried."
+		"notes": "Scored against Base UI and ng-primitives as before, and against the input-otp library 1.5.0 (`iotp-<n>`) as the third-party reference."
 	},
 	{
 		"primitive": "Resizable",
@@ -225,6 +234,34 @@
 		"state": "rewritten (input-next), unmerged",
 		"inventory": "input-next",
 		"notes": "Rewritten as input-next: BrnInput is the field control of field-next as a host directive, as Base UI's Input is Field.Control; the 1.x input is untouched. Seven ng-primitives hover and press traces are not applicable (Base UI's input has no such attributes)."
+	},
+	{
+		"primitive": "Button",
+		"state": "not started",
+		"notes": "Not inventoried yet. Base UI has a Button (9 tests at c89b313): a focusable disabled state and a native or non-native element."
+	},
+	{
+		"primitive": "Label",
+		"state": "not started",
+		"notApplicable": ["Base UI"],
+		"notes": "Not inventoried yet. Base UI has no label primitive: the label is the Field's label part, which the Field row scores. Helm gets a label styled as shadcn's."
+	},
+	{
+		"primitive": "Textarea",
+		"state": "not started",
+		"notApplicable": ["Base UI"],
+		"notes": "Not inventoried yet. Base UI has no textarea primitive: a textarea is rendered through the Field's control part. Auto-resize is our own behaviour."
+	},
+	{
+		"primitive": "Scroll area",
+		"state": "not started",
+		"notes": "Not inventoried yet. Base UI has a Scroll Area (104 tests at c89b313). 1.x wraps ngx-scrollbar in helm and has no brain library."
+	},
+	{
+		"primitive": "Pagination",
+		"state": "not started",
+		"notApplicable": ["Base UI"],
+		"notes": "Not inventoried yet. Helm only: shadcn's pagination is styled links and buttons, and Base UI has no pagination primitive."
 	},
 	{
 		"primitive": "Avatar",

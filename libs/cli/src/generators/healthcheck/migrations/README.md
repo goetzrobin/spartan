@@ -40,7 +40,8 @@ check reads them.
 rows are pointed at by a 1.x test (`keyboard-step`, `enter-collapses-primary`,
 `layout-numbers-rounded`, `numeric-size-pixels`); the others record changes that no 1.x test covers.
 The health check in `../healthchecks/resizable-2.ts` (and the `migrate-resizable-sizes` generator)
-reads its `numeric-size-pixels` row; no health check covers the other rows yet.
+reads its `numeric-size-pixels` row; no health check covers the other rows yet. It runs once per
+workspace, see "Rewrites that run once" below.
 
 `avatar-1x.json` lists every intended change from 1.x to avatar-next. One row is pointed at by a 1.x
 test (`no-source-status`); the others record changes that no 1.x test covers. No health check reads it
@@ -105,13 +106,13 @@ top: 0` and is moved with `transform: translate(…)` (`left`/`top` for the navi
   The popup keeps `data-open`/`data-closed`, `data-starting-style`/`data-ending-style`, `data-instant`
   and `data-side`/`data-align`. A test or script that read `style.left`, `data-anchor-hidden` or
   `--anchor-width` from the content reads them from `content.parentElement` now.
-- **Popups are block-level.** The positioner does not lay out its child. A popup written as an inline
-  element (`<span brnTooltipContent>`, or `display: inline-flex`) sits on a line box inside the
-  positioner, so the positioner is not the popup's box. Use a block-level popup (`div`, `display:
-flex`, `display: block`); helm's tooltip content changed from `inline-flex` to `flex`.
-- **Margins can collapse into the positioner.** The popup is no longer `position: fixed`, so the top
-  margin of a popup's first child collapses through a popup that has no padding or border, and shows
-  as a gap between the trigger and the popup. Give the popup a padding or a border, as helm does.
+- **The positioner lays its popup out as a block.** While the popup is shown the positioner is
+  `display: grid`, so an inline popup (`<span brnTooltipContent>`, or `display: inline-flex` as in
+  helm's and shadcn's tooltip) is blockified and sits on no line box: the positioner is exactly the
+  popup's box. Base UI's Positioner is a plain block, where a popup shorter than the inherited line
+  height leaves a gap below it. A kept-mounted closed positioner drops the grid and is `hidden`.
+- **Margins stay inside the popup.** As a grid item the popup starts its own formatting context, so the
+  top margin of its first child does not collapse through the popup into the positioner.
 - **Content must be rendered by its own portal.** A content outside its popover's portal template
   throws, as Base UI's Positioner and Popup do, for example "BrnTooltip: brnTooltipContent must be
   placed inside an element with *brnTooltipPortal."
@@ -129,10 +130,6 @@ overlay pane, never by the content, so the `*-1x.json` maps need no row for this
 `accordion-1x.json` lists every intended change from the 1.x accordion to accordion-next. One row is
 pointed at by 1.x tests (`arrow-keys`, by `old-acc-20` and `old-acc-21`); the others record changes that no
 1.x test covers, and what stays the same. No health check reads it yet.
-`tabs-1x.json` lists every intended change from the 1.x tabs to tabs-next. One row is pointed at by a
-1.x test (`disabled-tab-focusable`); the others record changes that no 1.x test is closed by, and where a
-ported 1.x test asserts a changed attribute or needs a changed template the trace names the row
-(`libs/brain/tabs-next/parity/tabs-next-traces.md`). No health check reads it yet.
 `tabs-1x.json` lists every intended change from the 1.x tabs to tabs-next. Two rows are pointed at by
 1.x tests (`disabled-tab-focusable`, `activation-mode-default`); the others record changes that no 1.x
 test is closed by, and where a ported 1.x test asserts a changed attribute or needs a changed template
@@ -148,6 +145,33 @@ on files that import `tabs-next`. No health check covers the other rows yet.
 test is closed by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a
 changed behaviour the trace names the row
 (`libs/brain/radio-group-next/parity/radio-group-next-traces.md`). No health check reads it yet.
+alone. Like the resizable one it runs once per workspace, see "Rewrites that run once" below. No
+health check covers the other rows yet.
+
+## Rewrites that run once
+
+The resizable sizes and the tabs activation mode are different from every other row: what 1.x code
+looks like is also valid 2.0 code, with another meaning (`[defaultSize]="30"` is 30 pixels, a bare
+`<hlm-tabs>` is manual). A template cannot say which it is, so whether the rewrite still has to run
+is recorded in the workspace: `components.json` lists it under `appliedMigrations`
+(`"resizable-sizes"`, `"tabs-activation"`). `libs/cli/src/utils/applied-migrations.ts` reads and
+writes the record; `../utils/rewrite-files.ts` applies it for both health checks.
+
+- A workspace that starts on 2.0 gets both entries when the CLI creates its `components.json`
+  (`@spartan-ng/brain` 2.0 or later is installed, or none is installed yet and the CLI is 2.0 or
+  later). The health checks skip it: nothing is flagged and nothing is rewritten.
+- A workspace that comes from 1.x has a `components.json` without the entry, or none. Once its
+  `@spartan-ng/brain` is 2.0 or later the health check flags the 1.x code and its fix rewrites it;
+  the entry is written when nothing is left to do (also when there was nothing to do), creating a
+  `components.json` that holds only the record if there is none. After that the health check skips
+  the workspace, so code written later is taken as written for 2.0.
+- Before 2.0 only the files whose component imports the `-next` entry point are handled, file by
+  file, and nothing is recorded: the rest of the workspace is still 1.x.
+- `migrate-resizable-sizes` and `migrate-tabs-activation` run when called by hand, whatever the
+  record says, and write it too.
+
+A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is
+nothing that says otherwise.
 
 `field-1x.json`, `forms-1x.json`, `label-1x.json` and `input-1x.json` list every intended change from the
 1.x field, forms, label and input libraries to `field-next`, `input-next` and the helm `label-next`.

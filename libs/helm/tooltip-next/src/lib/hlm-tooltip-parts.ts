@@ -57,7 +57,7 @@ export class HlmTooltipContent {
 	constructor() {
 		classes(
 			() =>
-				'spartan-tooltip-content bg-foreground text-background z-50 flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
+				'spartan-tooltip-content bg-foreground text-background z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
 		);
 	}
 }
