@@ -76,6 +76,11 @@ One row is pointed at by 1.x tests (`edges-disabled`, by the four numbered pagin
 Previous or Next was removed at an end; their ports assert it is disabled); the others record changes
 whose 1.x tests have a port in the rewrite, or that no 1.x test covers. No health check reads it yet.
 
+`button-1x.json` lists every intended change from the 1.x button to button-next. No 1.x test is closed by
+a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute the trace
+names the row (`data-disabled-empty`, in `libs/brain/button-next/parity/button-traces.md`). No health check
+reads it yet.
+
 ## Anchored popups get a positioner (the `-next` overlays)
 
 For users of the `-next` brain directives and of helm `-next` overlays.

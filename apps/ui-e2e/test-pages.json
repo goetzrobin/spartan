@@ -415,6 +415,34 @@
 			"args": []
 		},
 		{
+			"id": "button-next--default",
+			"route": "/test/button-next/default",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "button-next--disabled",
+			"route": "/test/button-next/disabled",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "button-next--non-native",
+			"route": "/test/button-next/non-native",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "NonNative",
+			"args": []
+		},
+		{
+			"id": "button-next--pending",
+			"route": "/test/button-next/pending",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Pending",
+			"args": []
+		},
+		{
 			"id": "calendar--default",
 			"route": "/test/calendar/default",
 			"source": "apps/ui-stories/stories/calendar.stories.ts",
