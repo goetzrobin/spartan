@@ -186,17 +186,12 @@ export function nextExplorerState(state: ExplorerState, event: ExplorerEvent): E
 }
 
 /**
- * Whether a component's stories show in the sidebar. A filter shows every match. Otherwise the new
- * overlays and the selected component start open, the rest closed, and a toggle flips that.
+ * Whether a component's stories show in the sidebar. A filter shows every match. Otherwise the
+ * selected component starts open, the rest closed, and a toggle flips that.
  */
-export function explorerExpanded(
-	state: ExplorerState,
-	id: string,
-	group: 'next' | 'other',
-	selected: boolean,
-): boolean {
+export function explorerExpanded(state: ExplorerState, id: string, selected: boolean): boolean {
 	if (state.filter.trim() !== '') return true;
-	return (group === 'next' || selected) !== state.toggled.includes(id);
+	return selected !== state.toggled.includes(id);
 }
 
 /**

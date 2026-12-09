@@ -5,12 +5,12 @@ import { JsonPipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
+import { HlmCheckbox } from '@spartan-ng/helm/checkbox-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
+import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group-next';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { HlmSwitch } from '@spartan-ng/helm/switch';
+import { HlmSwitch } from '@spartan-ng/helm/switch-next';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -45,7 +45,7 @@ export const routeMeta: RouteMeta = {
 						</p>
 						<div hlmFieldGroup data-slot="checkbox-group">
 							<div hlmField orientation="horizontal">
-								<hlm-checkbox inputId="field-group-push-notifications" disabled [checked]="true" />
+								<hlm-checkbox id="field-group-push-notifications" disabled defaultChecked />
 								<label hlmFieldLabel for="field-group-push-notifications" class="font-normal">Push notifications</label>
 							</div>
 						</div>
@@ -59,11 +59,11 @@ export const routeMeta: RouteMeta = {
 						</p>
 						<div hlmFieldGroup class="gap-3" data-slot="checkbox-group">
 							<div hlmField orientation="horizontal">
-								<hlm-checkbox inputId="field-group-push-task" />
+								<hlm-checkbox id="field-group-push-task" />
 								<label hlmFieldLabel for="field-group-push-task" class="font-normal">Push notifications</label>
 							</div>
 							<div hlmField orientation="horizontal">
-								<hlm-checkbox inputId="field-group-email-task" />
+								<hlm-checkbox id="field-group-email-task" />
 								<label hlmFieldLabel for="field-group-email-task" class="font-normal">Email notifications</label>
 							</div>
 						</div>

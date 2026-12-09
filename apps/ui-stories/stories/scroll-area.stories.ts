@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { HlmScrollArea } from '@spartan-ng/helm/scroll-area';
-import { HlmSeparator } from '@spartan-ng/helm/separator';
+import { HlmSeparator } from '@spartan-ng/helm/separator-next';
 import { NgScrollbar, NgScrollbarModule } from 'ngx-scrollbar';
 import { argsToTemplate, defineStories, type Story } from '../src/story';
 

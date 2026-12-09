@@ -2,8 +2,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowUp, lucideCheck, lucideInfo, lucidePlus, lucideSearch, lucideSend } from '@ng-icons/lucide';
 import { HlmInputGroup, HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { HlmSeparatorImports } from '@spartan-ng/helm/separator-next';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip-next';
 import { defineStories, type Story } from '../src/story';
 
 export default defineStories<HlmInputGroup>({
@@ -30,15 +30,12 @@ export const Default: Story<HlmInputGroup> = {
 				<span hlmInputGroupText>https://</span>
 			</div>
 			<div hlmInputGroupAddon align="inline-end">
-				<button
-					hlmInputGroupButton
-					class="rounded-full"
-					size="icon-xs"
-					aria-label="Info"
-					[hlmTooltip]="'This is content in a tooltip.'"
-				>
-					<ng-icon name="lucideInfo" />
-				</button>
+				<ng-container hlmTooltip>
+					<button hlmInputGroupButton hlmTooltipTrigger class="rounded-full" size="icon-xs" aria-label="Info">
+						<ng-icon name="lucideInfo" />
+					</button>
+					<hlm-tooltip-content *hlmTooltipPortal>This is content in a tooltip.<hlm-tooltip-arrow /></hlm-tooltip-content>
+				</ng-container>
 			</div>
 		</div>
 		<div hlmInputGroup>
