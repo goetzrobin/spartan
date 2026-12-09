@@ -134,10 +134,12 @@ function live<P extends BrnTabsParts>(state: Live<P>, event: BrnTabsEvent<P>): B
 			return brnTabsPatched(state, { activateOnFocus: event.value });
 		}
 		case 'list-added': {
-			return draftStep(state, brnTabsMeasured({ ...shared, list: event.list }));
+			return draftStep(state, brnTabsMeasured({ ...shared, list: event.list, activateOnFocus: null }));
 		}
 		case 'list-removed': {
-			return shared.list === event.list ? brnTabsPatched(state, { list: null, box: null }) : brnTabsUnchanged(state);
+			return shared.list === event.list
+				? brnTabsPatched(state, { list: null, box: null, activateOnFocus: null })
+				: brnTabsUnchanged(state);
 		}
 		case 'tab-added': {
 			return draftStep(

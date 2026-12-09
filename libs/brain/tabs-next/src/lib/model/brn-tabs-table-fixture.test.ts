@@ -107,6 +107,7 @@ export const rows = {
 	resting: RESTING,
 	'resting/controlled': { ...RESTING, control: 'controlled' },
 	'resting/unsettled': { ...RESTING, settled: false },
+	'resting/list-manual': { ...RESTING, activateOnFocus: false },
 	'resting/manual': { ...RESTING, activationMode: 'manual' },
 	'resting/implicit-pending': { ...RESTING, initial: { kind: 'implicit-pending' } },
 	'resting/implicit-unselected': {

@@ -346,6 +346,37 @@ class ReorderedPaginated {
 	public readonly focused: number[] = [];
 }
 
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="a">
+			@if (narrow()) {
+				<div brnTabsPaginatedList [activateOnFocus]="false" data-testid="swapped-list">
+					<div brnTabsPaginatedViewport>
+						<div brnTabsPaginatedTrack>
+							<div brnTabsPaginatedContent>
+								<button brnTabsTrigger="a" data-testid="swapped-a">A</button>
+								<button brnTabsTrigger="b" data-testid="swapped-b">B</button>
+								<button brnTabsTrigger="c" data-testid="swapped-c">C</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			} @else {
+				<div brnTabsList data-testid="swapped-list">
+					<button brnTabsTrigger="a" data-testid="swapped-a">A</button>
+					<button brnTabsTrigger="b" data-testid="swapped-b">B</button>
+					<button brnTabsTrigger="c" data-testid="swapped-c">C</button>
+				</div>
+			}
+		</div>
+	`,
+})
+class SwappedLists {
+	public readonly narrow = signal(true);
+}
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function mouse(type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', element: HTMLElement): Promise<void> {
@@ -746,5 +777,40 @@ describe('tabs and panels that only change their order', () => {
 		get('moved-tab-C').focus();
 		await settle(fixture);
 		expect(host.focused).toEqual([2, 1, 0]);
+	});
+});
+
+describe('a list that says activateOnFocus, swapped for a list that says nothing', () => {
+	it('takes its setting with it', async () => {
+		const fixture = await mount(SwappedLists);
+		const host = fixture.componentInstance;
+		const selectedTab = (): string | undefined =>
+			['a', 'b', 'c'].find((key) => get(`swapped-${key}`).getAttribute('aria-selected') === 'true');
+
+		get(`swapped-${selectedTab()}`).focus();
+		await settle(fixture);
+		await userEvent.keyboard('{ArrowRight}');
+		await settle(fixture);
+		expect(document.activeElement).toBe(get('swapped-b'));
+		expect(selectedTab()).toBe('a');
+
+		host.narrow.set(false);
+		await settle(fixture);
+		expect(get('swapped-list')).not.toHaveAttribute('brntabspaginatedlist');
+		get(`swapped-${selectedTab()}`).focus();
+		await settle(fixture);
+		await userEvent.keyboard('{ArrowRight}');
+		await settle(fixture);
+		expect(document.activeElement).toBe(get('swapped-b'));
+		expect(selectedTab()).toBe('b');
+
+		host.narrow.set(true);
+		await settle(fixture);
+		get(`swapped-${selectedTab()}`).focus();
+		await settle(fixture);
+		await userEvent.keyboard('{ArrowRight}');
+		await settle(fixture);
+		expect(document.activeElement).toBe(get('swapped-c'));
+		expect(selectedTab()).toBe('b');
 	});
 });
