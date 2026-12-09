@@ -1,4 +1,11 @@
-import { afterNextRender, type DestroyRef, type Injector, isDevMode, type OutputEmitterRef } from '@angular/core';
+import {
+	afterNextRender,
+	type DestroyRef,
+	type ErrorHandler,
+	type Injector,
+	isDevMode,
+	type OutputEmitterRef,
+} from '@angular/core';
 import type { BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { brnMeasureTabsIndicator, brnWatchTabsPointerEnd } from './brn-tabs-dom';
 import type { BrnTabsChangeDetails, BrnTabsDomParts, BrnTabsEffect, BrnTabsMessage } from './brn-tabs-token';
@@ -14,6 +21,7 @@ export interface BrnTabsRunTarget {
 	readonly injector: Injector;
 	readonly destroyRef: DestroyRef;
 	readonly document: Document;
+	readonly errors: ErrorHandler;
 	readonly time: BrnTimeExecutor<BrnTabsTimeCommand>;
 	readonly valueChange: OutputEmitterRef<unknown>;
 	readonly valueChangeDetails: OutputEmitterRef<BrnTabsChangeDetails>;
@@ -25,6 +33,14 @@ export interface BrnTabsRunTarget {
 function rendered(target: BrnTabsRunTarget, then: () => void): void {
 	if (target.destroyRef.destroyed) return;
 	afterNextRender({ mixedReadWrite: then }, { injector: target.injector });
+}
+
+function reported(target: BrnTabsRunTarget, emit: () => void): void {
+	try {
+		emit();
+	} catch (error) {
+		target.errors.handleError(error);
+	}
 }
 
 function ignored(): void {
@@ -42,7 +58,7 @@ export function brnTabsTimeEnded(ended: BrnTimeEnded<BrnTabsTimeCommand>, target
 export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarget): void {
 	switch (command.type) {
 		case 'ask-change': {
-			try {
+			reported(target, () => {
 				target.valueChangeDetails.emit({
 					value: command.value,
 					reason: 'none',
@@ -52,13 +68,12 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 						target.send({ type: 'change-cancelled', ask: command.ask });
 					},
 				});
-			} finally {
-				target.send({ type: 'change-answered', ask: command.ask });
-			}
+			});
+			target.send({ type: 'change-answered', ask: command.ask });
 			return;
 		}
 		case 'announce-change': {
-			try {
+			reported(target, () => {
 				target.valueChangeDetails.emit({
 					value: command.value,
 					reason: command.reason,
@@ -66,17 +81,22 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 					event: new Event(BRN_TABS_OWN_EVENT),
 					cancel: ignored,
 				});
-			} finally {
+			});
+			reported(target, () => {
 				target.valueChange.emit(command.value);
-			}
+			});
 			return;
 		}
 		case 'emit-value-change': {
-			target.valueChange.emit(command.value);
+			reported(target, () => {
+				target.valueChange.emit(command.value);
+			});
 			return;
 		}
 		case 'emit-activated': {
-			target.tabActivated.emit(command.value);
+			reported(target, () => {
+				target.tabActivated.emit(command.value);
+			});
 			return;
 		}
 		case 'mark-active': {

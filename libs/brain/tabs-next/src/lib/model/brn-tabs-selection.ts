@@ -153,7 +153,9 @@ export function brnTabsValueSet<P extends BrnTabsParts>(
 	placements: readonly BrnTabsPlacement<P>[],
 ): BrnTabsDraft<P> {
 	const from = brnTabsPreviousValue(shared);
-	if (from === value) return brnTabsSelected(shared, value, shared.direction, SETTLED);
+	if (from === value) {
+		return brnTabsSelected(shared, value, shared.value === value ? shared.direction : 'none', SETTLED);
+	}
 	const direction = brnTabsActivationDirection(from, value, shared.orientation, shared.tabs, placements);
 	const awaits = from !== null && value !== null && brnTabsEntryOfValue(shared.tabs, value) === null;
 	return brnTabsSelected(shared, value, direction, awaits ? { kind: 'awaiting-tab', from } : SETTLED);

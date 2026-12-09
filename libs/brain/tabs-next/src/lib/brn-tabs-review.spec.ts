@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ErrorHandler, signal, viewChild } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { cdp } from 'vitest/browser';
-import { BrnTabsImports, BrnTabsPaginatedList } from '../index';
+import { BrnTabs, BrnTabsImports, BrnTabsPaginatedList } from '../index';
+import { brnRunTabsCommand, type BrnTabsRunTarget } from './brn-tabs-runner';
 import { click, find, get, mount, settle } from './brn-tabs-testing.test';
 
 @Component({
@@ -160,6 +162,26 @@ class Stranger {
 	`,
 })
 class NestedInPresence {}
+
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="a" #tabs="brnTabs">
+			<div brnTabsList>
+				<button brnTabsTrigger="a" data-testid="tab-a">A</button>
+				<button brnTabsTrigger="b" data-testid="tab-b">B</button>
+				<button brnTabsTrigger="c" data-testid="tab-c">C</button>
+			</div>
+			<div brnTabsContent="a">A</div>
+			<div brnTabsContent="b">B</div>
+			<div brnTabsContent="c">C</div>
+		</div>
+	`,
+})
+class Throwing {
+	public readonly tabs = viewChild.required<BrnTabs<string>>('tabs');
+}
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -322,5 +344,62 @@ describe('tabs nested inside a presence of outer tabs', () => {
 		expect(find('outer-panel-1')).toBeNull();
 		expect(find('inner-root')).toBeNull();
 		expect(find('inner-panel-2')).toBeNull();
+	});
+});
+
+describe('a listener of the change that throws', () => {
+	it('is reported to the ErrorHandler and leaves the tabs able to change', async () => {
+		const handled: unknown[] = [];
+		TestBed.configureTestingModule({
+			providers: [{ provide: ErrorHandler, useValue: { handleError: (error: unknown) => handled.push(error) } }],
+		});
+		const fixture = await mount(Throwing);
+		const tabs = fixture.componentInstance.tabs();
+		const failure = new Error('listener failed');
+		const thrown: unknown[] = [];
+		tabs.valueChangeDetails.subscribe((details) => {
+			if (details.reason !== 'none' || thrown.length > 0) return;
+			thrown.push(failure);
+			throw failure;
+		});
+
+		await click(fixture, get('tab-b'));
+		expect(thrown).toEqual([failure]);
+		expect(handled).toEqual([failure]);
+		expect(tabs.machine().kind).toBe('resting');
+		expect(get('tab-b')).toHaveAttribute('aria-selected', 'true');
+
+		await click(fixture, get('tab-c'));
+		expect(tabs.machine().kind).toBe('resting');
+		expect(get('tab-c')).toHaveAttribute('aria-selected', 'true');
+		expect(handled).toEqual([failure]);
+	});
+
+	it('is caught by the runner itself when the output lets it through, and the ask is still answered', () => {
+		const failure = new Error('emit failed');
+		const handled: unknown[] = [];
+		const sent: unknown[] = [];
+		const throwing = {
+			emit: () => {
+				throw failure;
+			},
+		};
+		const target = {
+			errors: { handleError: (error: unknown) => handled.push(error) },
+			valueChangeDetails: throwing,
+			valueChange: throwing,
+			tabActivated: throwing,
+			send: (event: unknown) => sent.push(event),
+		} as unknown as BrnTabsRunTarget;
+
+		brnRunTabsCommand({ type: 'ask-change', ask: 3, value: 'b', direction: 'right', source: null }, target);
+		expect(handled).toEqual([failure]);
+		expect(sent).toEqual([{ type: 'change-answered', ask: 3 }]);
+
+		brnRunTabsCommand({ type: 'announce-change', value: 'b', reason: 'initial' }, target);
+		expect(handled).toEqual([failure, failure, failure]);
+		brnRunTabsCommand({ type: 'emit-value-change', value: 'b' }, target);
+		brnRunTabsCommand({ type: 'emit-activated', value: 'b' }, target);
+		expect(handled).toHaveLength(5);
 	});
 });

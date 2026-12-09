@@ -7,7 +7,6 @@ import {
 	input,
 	type OnChanges,
 	type OnInit,
-	type SimpleChanges,
 	TemplateRef,
 	ViewContainerRef,
 } from '@angular/core';
@@ -45,8 +44,7 @@ export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChang
 		});
 	}
 
-	ngOnChanges(changes: SimpleChanges<BrnTabsPresence<T>>): void {
-		if (!Object.values(changes).some((change) => !change.firstChange)) return;
+	ngOnChanges(): void {
 		this.tabs.send({
 			type: 'presence-input-changed',
 			presence: this,

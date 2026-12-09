@@ -1,18 +1,9 @@
-import {
-	computed,
-	DestroyRef,
-	Directive,
-	ElementRef,
-	inject,
-	input,
-	type OnChanges,
-	type OnInit,
-	type SimpleChanges,
-} from '@angular/core';
+import { computed, DestroyRef, Directive, ElementRef, inject, input, type OnChanges, type OnInit } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { BrnTabsPresence } from './brn-tabs-presence';
 import { brnTabsParent, type BrnTabsDomParts, type BrnTabsPanelRef, type BrnTabsRootRef } from './brn-tabs-token';
 import {
+	brnTabsPanelEntryOf,
 	brnTabsPanelIndex,
 	brnTabsPanelOpen,
 	brnTabsPanelSlot,
@@ -62,8 +53,9 @@ export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, 
 	public readonly id = input<string | null>(null);
 
 	public readonly value = computed(() => {
-		const own = this.contentFor();
-		return this._presence === null ? (own as T) : (this._presence.value() as T);
+		const entry = brnTabsPanelEntryOf(this._root.machine(), this);
+		if (entry !== null) return entry.value as T;
+		return this._presence === null ? (this.contentFor() as T) : (this._presence.value() as T);
 	});
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
 	public readonly open = computed(() => brnTabsPanelOpen(this._root.machine(), this));
@@ -91,8 +83,7 @@ export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, 
 		});
 	}
 
-	ngOnChanges(changes: SimpleChanges<BrnTabsContent<T>>): void {
-		if (!Object.values(changes).some((change) => !change.firstChange)) return;
+	ngOnChanges(): void {
 		this._root.send({
 			type: 'panel-input-changed',
 			panel: this,

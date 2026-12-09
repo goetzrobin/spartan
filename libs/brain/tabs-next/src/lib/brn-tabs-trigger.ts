@@ -79,7 +79,6 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnTabsTrigger<T>>): void {
-		if (!Object.values(changes).some((change) => !change.firstChange)) return;
 		if (changes.disabled !== undefined) this._item.changeInputs({ disabled: this.disabled() });
 		this._root.send({
 			type: 'tab-input-changed',

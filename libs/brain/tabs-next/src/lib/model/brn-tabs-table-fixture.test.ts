@@ -166,6 +166,7 @@ export const columns = {
 	'inputs-bound': { type: 'inputs-bound' },
 	'value-input-changed/c': { type: 'value-input-changed', value: 'c', placements: PLACEMENTS },
 	'value-input-changed/unknown': { type: 'value-input-changed', value: 'z', placements: PLACEMENTS },
+	'value-input-changed/origin': { type: 'value-input-changed', value: 'a', placements: PLACEMENTS },
 	'value-input-changed/null': { type: 'value-input-changed', value: null, placements: PLACEMENTS },
 	'value-input-unbound': { type: 'value-input-unbound' },
 	'default-value-input-changed/c': { type: 'default-value-input-changed', value: 'c' },
@@ -337,6 +338,10 @@ export const columns = {
 	'wait-ended/frame-presence': {
 		type: 'wait-ended',
 		wait: { kind: 'starting-frame', change: 1, owner: { kind: 'presence', presence: 'presence-c' } },
+	},
+	'wait-ended/lazy': {
+		type: 'wait-ended',
+		wait: { kind: 'ending-animations', change: 0, owner: { kind: 'presence', presence: 'lazy-c' } },
 	},
 	'wait-ended/frame-stale': {
 		type: 'wait-ended',

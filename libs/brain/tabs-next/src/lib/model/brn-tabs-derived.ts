@@ -2,6 +2,7 @@ import { brnTabsEntryOfTab, brnTabsEntryOfValue, brnTabsSlotPresence } from './b
 import {
 	BRN_TABS_CLOSED_SLOT,
 	type BrnTabsBox,
+	type BrnTabsPanelEntry,
 	type BrnTabsPanelStatus,
 	type BrnTabsParts,
 	type BrnTabsSlot,
@@ -38,6 +39,13 @@ export function brnTabsTabSelected<P extends BrnTabsParts>(state: BrnTabsState<P
 export function brnTabsPanelIdOfTab<P extends BrnTabsParts>(state: BrnTabsState<P>, tab: P['tab']): string | null {
 	const entry = brnTabsEntryOfTab(state.tabs, tab);
 	return entry === null ? null : brnTabsPanelIdFor(state, entry.value);
+}
+
+export function brnTabsPanelEntryOf<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	panel: P['panel'],
+): BrnTabsPanelEntry<P> | null {
+	return state.panels.find((candidate) => candidate.panel === panel) ?? null;
 }
 
 export function brnTabsPanelOpen<P extends BrnTabsParts>(state: BrnTabsState<P>, panel: P['panel']): boolean {

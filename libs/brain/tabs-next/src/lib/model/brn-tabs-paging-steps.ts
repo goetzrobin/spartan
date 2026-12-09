@@ -98,8 +98,9 @@ function holdElapsed<Label>(
 			if (state.holds !== event.hold) return unchanged(state);
 			if (event.metrics === null) return resting(state, sharedOf(state));
 			const shared = brnTabsPagingPaged(sharedOf(state), state.toward, event.metrics);
-			if (shared.mode !== 'paginated' || shared.distance === 0 || shared.distance >= shared.max) {
-				return { state: { ...shared, kind: 'resting' }, commands: [] };
+			const rested: BrnTabsPagingState = { ...shared, kind: 'resting' };
+			if (shared.mode !== 'paginated' || brnTabsPagingAtStart(rested) || brnTabsPagingAtEnd(rested)) {
+				return { state: rested, commands: [] };
 			}
 			return {
 				state: { ...shared, kind: 'holding', toward: state.toward },
