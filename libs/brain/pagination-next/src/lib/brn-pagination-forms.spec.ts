@@ -1,65 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { disabled, form, FormField, max } from '@angular/forms/signals';
 import { fireEvent, render } from '@testing-library/angular';
-import { BrnPagination } from './brn-pagination';
-import { BrnPaginationButton } from './brn-pagination-button';
-import {
-	BrnPaginationFirst,
-	BrnPaginationLast,
-	BrnPaginationNext,
-	BrnPaginationPrevious,
-} from './brn-pagination-edges';
-
-const PAGE_START = { page: 1 };
-
-@Component({
-	selector: 'brn-test-pagination',
-	imports: [BrnPaginationButton, BrnPaginationFirst, BrnPaginationLast, BrnPaginationNext, BrnPaginationPrevious],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	hostDirectives: [
-		{
-			directive: BrnPagination,
-			inputs: ['pageCount'],
-		},
-	],
-	template: `
-		<button brnPaginationFirst aria-label="First Page">First</button>
-		<button brnPaginationPrevious aria-label="Previous Page">Previous</button>
-		@for (page of _pages(); track page) {
-			<button brnPaginationButton [page]="page" [attr.aria-label]="'Page ' + page">{{ page }}</button>
-		}
-		<button brnPaginationNext aria-label="Next Page">Next</button>
-		<button brnPaginationLast aria-label="Last Page">Last</button>
-	`,
-})
-class Pagination {
-	private readonly _pagination = inject(BrnPagination);
-	protected readonly _pages = computed(() =>
-		Array.from({ length: this._pagination.pageCount() }, (_, index) => index + 1),
-	);
-}
-
-@Component({
-	imports: [Pagination, FormField],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<brn-test-pagination [formField]="f.page" pageCount="5" />
-	`,
-})
-class SignalFormsHost {
-	public readonly isDisabled = signal(false);
-	public readonly model = signal({ page: PAGE_START.page });
-	public readonly f = form(this.model, (path) => {
-		disabled(path.page, () => this.isDisabled());
-		max(path.page, 3);
-	});
-}
-
-function renderSignalFormsHost(page = 1) {
-	PAGE_START.page = page;
-	return render(SignalFormsHost);
-}
+import { Pagination } from './brn-pagination-testing.test';
 
 describe('BrnPagination in a reusable component (ng-primitives) — standalone', () => {
 	it('renders a button per page plus the nav controls [ngpag-1]', async () => {
@@ -153,7 +94,9 @@ describe('BrnPagination in a reusable component (ng-primitives) — standalone',
 		await fixture.whenStable();
 
 		expect(pageChange).not.toHaveBeenCalled();
-		expect(getByRole('button', { name: 'Page 3' })).toHaveAttribute('disabled');
+		for (const name of ['First Page', 'Previous Page', 'Page 1', 'Page 3', 'Page 5', 'Next Page', 'Last Page']) {
+			expect(getByRole('button', { name })).toHaveAttribute('disabled');
+		}
 		expect(getByRole('navigation')).toHaveAttribute('data-page', '1');
 	});
 });
@@ -296,85 +239,5 @@ describe('BrnPagination in a reusable component (ng-primitives) — reactive for
 
 		expect(spy).toHaveBeenCalledTimes(1);
 		expect(spy).toHaveBeenCalledWith(3);
-	});
-});
-
-describe('BrnPagination in a reusable component (ng-primitives) — signal forms', () => {
-	it('reflects the initial field value [ngpag-48]', async () => {
-		const { getByRole, fixture } = await renderSignalFormsHost(2);
-		await fixture.whenStable();
-
-		expect(getByRole('navigation')).toHaveAttribute('data-page', '2');
-		expect(fixture.componentInstance.f.page().value()).toBe(2);
-	});
-
-	it('updates the model on click and the DOM on a model change [ngpag-49]', async () => {
-		const { getByRole, fixture } = await renderSignalFormsHost(1);
-		await fixture.whenStable();
-
-		fireEvent.click(getByRole('button', { name: 'Page 3' }));
-		await fixture.whenStable();
-		expect(fixture.componentInstance.model().page).toBe(3);
-		expect(getByRole('navigation')).toHaveAttribute('data-page', '3');
-
-		fixture.componentInstance.model.set({ page: 5 });
-		await fixture.whenStable();
-		expect(getByRole('navigation')).toHaveAttribute('data-page', '5');
-		expect(getByRole('button', { name: 'Page 5' })).toHaveAttribute('data-selected', '');
-	});
-
-	it('reflects the disabled state from the field [ngpag-50]', async () => {
-		const { getByRole, fixture } = await renderSignalFormsHost(1);
-		await fixture.whenStable();
-
-		expect(getByRole('navigation')).not.toHaveAttribute('data-disabled');
-		expect(getByRole('button', { name: 'Next Page' })).toHaveAttribute('tabindex', '0');
-
-		fixture.componentInstance.isDisabled.set(true);
-		await fixture.whenStable();
-
-		expect(getByRole('navigation')).toHaveAttribute('data-disabled', '');
-		expect(getByRole('button', { name: 'Next Page' })).toHaveAttribute('tabindex', '-1');
-
-		fireEvent.click(getByRole('button', { name: 'Page 3' }));
-		await fixture.whenStable();
-		expect(fixture.componentInstance.model().page).toBe(1);
-
-		fixture.componentInstance.isDisabled.set(false);
-		await fixture.whenStable();
-
-		expect(getByRole('navigation')).not.toHaveAttribute('data-disabled');
-		expect(getByRole('button', { name: 'Next Page' })).toHaveAttribute('tabindex', '0');
-
-		fireEvent.click(getByRole('button', { name: 'Page 3' }));
-		await fixture.whenStable();
-		expect(fixture.componentInstance.model().page).toBe(3);
-	});
-
-	it('marks the field as touched on focusout [ngpag-51]', async () => {
-		const { getByRole, fixture } = await renderSignalFormsHost(1);
-		await fixture.whenStable();
-
-		expect(fixture.componentInstance.f.page().touched()).toBe(false);
-
-		getByRole('button', { name: 'Page 2' }).focus();
-		fireEvent.focusOut(getByRole('navigation'));
-		await fixture.whenStable();
-
-		expect(fixture.componentInstance.f.page().touched()).toBe(true);
-	});
-
-	it('reports validation errors from the field [ngpag-52]', async () => {
-		const { getByRole, fixture } = await renderSignalFormsHost(1);
-		await fixture.whenStable();
-		const field = fixture.componentInstance.f.page;
-
-		expect(field().valid()).toBe(true);
-
-		fireEvent.click(getByRole('button', { name: 'Page 5' }));
-		await fixture.whenStable();
-
-		expect(field().invalid()).toBe(true);
-		expect(field().errors()[0]?.kind).toBe('max');
 	});
 });

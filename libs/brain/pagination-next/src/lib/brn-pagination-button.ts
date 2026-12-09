@@ -26,11 +26,11 @@ export class BrnPaginationButton implements BrnPaginationControlRole {
 	protected readonly _current = computed(() => (this.selected() ? CURRENT : null));
 	protected readonly _selectedMark = computed(() => brnPaginationMark(this.selected()));
 
-	public activate(cause: Event, controlDisabled: boolean): void {
+	public activate(cause: Event, ownDisabled: boolean): void {
 		this._pagination.requestPage(
 			untracked(() => this.page()),
 			cause,
-			controlDisabled,
+			ownDisabled,
 		);
 	}
 }

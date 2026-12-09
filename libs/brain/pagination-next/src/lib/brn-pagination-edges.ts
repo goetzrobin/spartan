@@ -14,10 +14,11 @@ export class BrnPaginationFirst implements BrnPaginationControlRole {
 	private readonly _pagination = inject(BRN_PAGINATION);
 
 	public readonly blocked = this._pagination.firstPage;
+	public readonly selected = computed(() => false);
 	protected readonly _firstPageMark = computed(() => brnPaginationMark(this.blocked()));
 
-	public activate(cause: Event, controlDisabled: boolean): void {
-		this._pagination.requestEdge('first', cause, controlDisabled);
+	public activate(cause: Event, ownDisabled: boolean): void {
+		this._pagination.requestEdge('first', cause, ownDisabled);
 	}
 }
 
@@ -32,10 +33,11 @@ export class BrnPaginationPrevious implements BrnPaginationControlRole {
 	private readonly _pagination = inject(BRN_PAGINATION);
 
 	public readonly blocked = this._pagination.firstPage;
+	public readonly selected = computed(() => false);
 	protected readonly _firstPageMark = computed(() => brnPaginationMark(this.blocked()));
 
-	public activate(cause: Event, controlDisabled: boolean): void {
-		this._pagination.requestEdge('previous', cause, controlDisabled);
+	public activate(cause: Event, ownDisabled: boolean): void {
+		this._pagination.requestEdge('previous', cause, ownDisabled);
 	}
 }
 
@@ -50,10 +52,11 @@ export class BrnPaginationNext implements BrnPaginationControlRole {
 	private readonly _pagination = inject(BRN_PAGINATION);
 
 	public readonly blocked = this._pagination.lastPage;
+	public readonly selected = computed(() => false);
 	protected readonly _lastPageMark = computed(() => brnPaginationMark(this.blocked()));
 
-	public activate(cause: Event, controlDisabled: boolean): void {
-		this._pagination.requestEdge('next', cause, controlDisabled);
+	public activate(cause: Event, ownDisabled: boolean): void {
+		this._pagination.requestEdge('next', cause, ownDisabled);
 	}
 }
 
@@ -68,9 +71,10 @@ export class BrnPaginationLast implements BrnPaginationControlRole {
 	private readonly _pagination = inject(BRN_PAGINATION);
 
 	public readonly blocked = this._pagination.lastPage;
+	public readonly selected = computed(() => false);
 	protected readonly _lastPageMark = computed(() => brnPaginationMark(this.blocked()));
 
-	public activate(cause: Event, controlDisabled: boolean): void {
-		this._pagination.requestEdge('last', cause, controlDisabled);
+	public activate(cause: Event, ownDisabled: boolean): void {
+		this._pagination.requestEdge('last', cause, ownDisabled);
 	}
 }

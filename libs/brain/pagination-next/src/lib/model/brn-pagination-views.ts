@@ -3,6 +3,7 @@ import {
 	BRN_PAGINATION_NO_PAGES,
 	BRN_PAGINATION_STEP,
 	type BrnPaginationEdge,
+	type BrnPaginationFocusFacts,
 	type BrnPaginationState,
 } from './brn-pagination-model';
 
@@ -15,6 +16,17 @@ export function brnPaginationPageCount(state: BrnPaginationState<unknown>): numb
 		}
 		case 'destroyed': {
 			return BRN_PAGINATION_NO_PAGES;
+		}
+	}
+}
+
+export function brnPaginationControls<Target>(state: BrnPaginationState<Target>): readonly Target[] {
+	switch (state.kind) {
+		case 'live': {
+			return state.controls;
+		}
+		case 'destroyed': {
+			return [];
 		}
 	}
 }
@@ -61,6 +73,21 @@ export function brnPaginationEdgeBlocked(edge: BrnPaginationEdge, page: number, 
 	}
 }
 
+export function brnPaginationControlDisabled(
+	ownDisabled: boolean,
+	paginationDisabled: boolean,
+	blocked: boolean,
+): boolean {
+	return ownDisabled || paginationDisabled || blocked;
+}
+
+export function brnPaginationFocusPlan<Target>(facts: BrnPaginationFocusFacts<Target>): Target | null {
+	if (!facts.focusIdle) return null;
+	if (facts.controls.includes(facts.target) && facts.available(facts.target)) return null;
+	const options = facts.controls.filter(facts.available);
+	return options.find(facts.current) ?? options[0] ?? null;
+}
+
 export function brnPaginationActivationKey(key: string): boolean {
 	return ACTIVATION_KEYS.includes(key);
 }
@@ -68,12 +95,12 @@ export function brnPaginationActivationKey(key: string): boolean {
 export function brnParsePage(raw: unknown): number {
 	if (raw === null || raw === undefined || raw === '') return BRN_PAGINATION_FIRST_PAGE;
 	const page = Number(raw);
-	return Number.isFinite(page) ? page : BRN_PAGINATION_FIRST_PAGE;
+	return Number.isInteger(page) ? page : BRN_PAGINATION_FIRST_PAGE;
 }
 
 export function brnParsePageCount(raw: unknown): number {
 	const pageCount = Number(raw);
-	return Number.isFinite(pageCount) && pageCount > BRN_PAGINATION_NO_PAGES ? pageCount : BRN_PAGINATION_NO_PAGES;
+	return Number.isInteger(pageCount) && pageCount > BRN_PAGINATION_NO_PAGES ? pageCount : BRN_PAGINATION_NO_PAGES;
 }
 
 export function brnPaginationMark(present: boolean): '' | null {

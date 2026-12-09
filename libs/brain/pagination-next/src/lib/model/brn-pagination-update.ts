@@ -6,7 +6,12 @@ import type {
 	BrnPaginationState,
 	BrnPaginationStep,
 } from './brn-pagination-model';
-import { brnPaginationEdgeBlocked, brnPaginationEdgeTarget, brnPaginationInRange } from './brn-pagination-views';
+import {
+	brnPaginationControlDisabled,
+	brnPaginationEdgeBlocked,
+	brnPaginationEdgeTarget,
+	brnPaginationInRange,
+} from './brn-pagination-views';
 
 type Live<Target> = Extract<BrnPaginationState<Target>, { readonly kind: 'live' }>;
 
@@ -32,10 +37,10 @@ function requested<Cause, Target>(
 	state: Live<Target>,
 	page: number,
 	cause: Cause,
-	controlDisabled: boolean,
+	disabled: boolean,
 	context: BrnPaginationContext,
 ): BrnPaginationStep<Cause, Target> {
-	return controlDisabled || context.disabled ? stay(state) : propose(state, page, cause, context);
+	return disabled ? stay(state) : propose(state, page, cause, context);
 }
 
 function keepFocus<Cause, Target>(state: Live<Target>): BrnPaginationStep<Cause, Target> {
@@ -70,6 +75,17 @@ function focusEntered<Cause, Target>(state: Live<Target>, target: Target): BrnPa
 	}
 }
 
+function controlAdded<Cause, Target>(state: Live<Target>, control: Target): BrnPaginationStep<Cause, Target> {
+	if (state.controls.includes(control)) return stay(state);
+	return { state: { ...state, controls: [...state.controls, control] }, commands: [], result: ACCEPTED };
+}
+
+function controlRemoved<Cause, Target>(state: Live<Target>, control: Target): BrnPaginationStep<Cause, Target> {
+	if (!state.controls.includes(control)) return stay(state);
+	const next: Live<Target> = { ...state, controls: state.controls.filter((known) => known !== control) };
+	return { ...keepFocus<Cause, Target>(next), result: ACCEPTED };
+}
+
 function focusLeft<Cause, Target>(state: Live<Target>): BrnPaginationStep<Cause, Target> {
 	switch (state.focus.kind) {
 		case 'outside': {
@@ -77,6 +93,17 @@ function focusLeft<Cause, Target>(state: Live<Target>): BrnPaginationStep<Cause,
 		}
 		case 'inside': {
 			return { state: { ...state, focus: { kind: 'outside' } }, commands: [], result: ACCEPTED };
+		}
+	}
+}
+
+function focusBlurred<Cause, Target>(state: Live<Target>, target: Target): BrnPaginationStep<Cause, Target> {
+	switch (state.focus.kind) {
+		case 'outside': {
+			return stay(state);
+		}
+		case 'inside': {
+			return state.focus.target === target ? focusLeft(state) : stay(state);
 		}
 	}
 }
@@ -91,24 +118,34 @@ function live<Cause, Target>(
 			return pageCountChanged(state, event.pageCount);
 		}
 		case 'page-requested': {
-			return requested(state, event.page, event.cause, event.controlDisabled, context);
+			const disabled = brnPaginationControlDisabled(event.ownDisabled, context.disabled, false);
+			return requested(state, event.page, event.cause, disabled, context);
 		}
 		case 'edge-requested': {
-			if (brnPaginationEdgeBlocked(event.edge, context.page, state.pageCount)) return stay(state);
+			const blocked = brnPaginationEdgeBlocked(event.edge, context.page, state.pageCount);
+			const disabled = brnPaginationControlDisabled(event.ownDisabled, context.disabled, blocked);
 			const page = brnPaginationEdgeTarget(event.edge, context.page, state.pageCount);
-			return requested(state, page, event.cause, event.controlDisabled, context);
+			return requested(state, page, event.cause, disabled, context);
 		}
 		case 'program-page-requested': {
 			return propose<Cause, Target>(state, event.page, null, context);
 		}
 		case 'page-changed':
 		case 'disabled-changed':
-		case 'control-disabled-changed':
-		case 'control-removed': {
+		case 'control-disabled-changed': {
 			return keepFocus(state);
+		}
+		case 'control-added': {
+			return controlAdded(state, event.control);
+		}
+		case 'control-removed': {
+			return controlRemoved(state, event.control);
 		}
 		case 'focus-entered': {
 			return focusEntered(state, event.target);
+		}
+		case 'focus-blurred': {
+			return focusBlurred(state, event.target);
 		}
 		case 'focus-left': {
 			return focusLeft(state);

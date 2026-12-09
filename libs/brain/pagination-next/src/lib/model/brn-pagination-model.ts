@@ -2,7 +2,12 @@ export type BrnPaginationFocus<Target> =
 	{ readonly kind: 'outside' } | { readonly kind: 'inside'; readonly target: Target };
 
 export type BrnPaginationState<Target> =
-	| { readonly kind: 'live'; readonly pageCount: number; readonly focus: BrnPaginationFocus<Target> }
+	| {
+			readonly kind: 'live';
+			readonly pageCount: number;
+			readonly focus: BrnPaginationFocus<Target>;
+			readonly controls: readonly Target[];
+	  }
 	| { readonly kind: 'destroyed' };
 
 export interface BrnPaginationContext {
@@ -18,20 +23,22 @@ export type BrnPaginationEvent<Cause, Target> =
 			readonly type: 'page-requested';
 			readonly page: number;
 			readonly cause: Cause;
-			readonly controlDisabled: boolean;
+			readonly ownDisabled: boolean;
 	  }
 	| {
 			readonly type: 'edge-requested';
 			readonly edge: BrnPaginationEdge;
 			readonly cause: Cause;
-			readonly controlDisabled: boolean;
+			readonly ownDisabled: boolean;
 	  }
 	| { readonly type: 'program-page-requested'; readonly page: number }
 	| { readonly type: 'page-changed' }
 	| { readonly type: 'disabled-changed' }
 	| { readonly type: 'control-disabled-changed' }
-	| { readonly type: 'control-removed' }
+	| { readonly type: 'control-added'; readonly control: Target }
+	| { readonly type: 'control-removed'; readonly control: Target }
 	| { readonly type: 'focus-entered'; readonly target: Target }
+	| { readonly type: 'focus-blurred'; readonly target: Target }
 	| { readonly type: 'focus-left' }
 	| { readonly type: 'destroyed' };
 
@@ -43,6 +50,14 @@ export type BrnPaginationOutsideEvent<Cause, Target> = Extract<
 export type BrnPaginationCommand<Cause, Target> =
 	| { readonly type: 'propose-page'; readonly page: number; readonly cause: Cause | null }
 	| { readonly type: 'keep-focus'; readonly target: Target };
+
+export interface BrnPaginationFocusFacts<Target> {
+	readonly target: Target;
+	readonly controls: readonly Target[];
+	readonly focusIdle: boolean;
+	readonly available: (control: Target) => boolean;
+	readonly current: (control: Target) => boolean;
+}
 
 export type BrnPaginationDecision = 'proposed' | 'accepted' | 'ignored';
 
@@ -61,5 +76,5 @@ export const BRN_PAGINATION_NO_PAGES = 0;
 export const BRN_PAGINATION_STEP = 1;
 
 export function brnInitialPaginationState<Target>(pageCount: number): BrnPaginationState<Target> {
-	return { kind: 'live', pageCount, focus: { kind: 'outside' } };
+	return { kind: 'live', pageCount, focus: { kind: 'outside' }, controls: [] };
 }

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
+import { userEvent } from 'vitest/browser';
 import { BrnPagination } from './brn-pagination';
 import { BrnPaginationButton } from './brn-pagination-button';
 import { BrnPaginationNext, BrnPaginationPrevious } from './brn-pagination-edges';
@@ -18,9 +19,11 @@ import { BrnPaginationNext, BrnPaginationPrevious } from './brn-pagination-edges
 			}
 		</nav>
 		<button data-testid="outside">Outside</button>
+		<p data-testid="text">Text</p>
 	`,
 })
 class FocusHost {
+	public readonly pagination = viewChild.required(BrnPagination);
 	public readonly page = signal(2);
 	public readonly pageCount = signal(3);
 	public readonly showNext = signal(true);
@@ -85,7 +88,25 @@ describe('BrnPagination focus', () => {
 		expect(screen.getByTestId('outside')).toHaveFocus();
 	});
 
-	it('leaves Enter on a link to the browser, which follows the link and clicks it [ng-pag-34]', async () => {
+	it('forgets the focused control once a click on a non-focusable area blurs it [ng-pag-33]', async () => {
+		const { fixture } = await render(FocusHost);
+		await userEvent.click(button('3'));
+		await fixture.whenStable();
+		expect(button('3')).toHaveFocus();
+		expect(fixture.componentInstance.pagination().state()).toMatchObject({ focus: { kind: 'inside' } });
+
+		await userEvent.click(screen.getByTestId('text'));
+		await fixture.whenStable();
+		expect(document.body).toHaveFocus();
+		expect(fixture.componentInstance.pagination().state()).toMatchObject({ focus: { kind: 'outside' } });
+
+		fixture.componentInstance.pages.set([1, 2]);
+		await fixture.whenStable();
+		expect(screen.queryByRole('button', { name: '3' })).not.toBeInTheDocument();
+		expect(document.body).toHaveFocus();
+	});
+
+	it('leaves Enter on a link with an href to the browser and requests the page on its click [ng-pag-34]', async () => {
 		const { fixture } = await render(LinkHost);
 		const link = screen.getByTestId('page-3');
 

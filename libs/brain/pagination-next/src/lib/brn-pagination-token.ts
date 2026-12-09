@@ -5,21 +5,31 @@ import { brnParsePage } from './model/brn-pagination-views';
 
 export type BrnPaginationChangeDetails = BrnFormControlChangeDetails<number>;
 
+export interface BrnPaginationControlHandle {
+	readonly element: HTMLElement;
+	readonly disabled: Signal<boolean>;
+	readonly selected: Signal<boolean>;
+}
+
 export interface BrnPaginationRef {
 	readonly page: Signal<number>;
 	readonly pageCount: Signal<number>;
 	readonly disabled: Signal<boolean>;
 	readonly firstPage: Signal<boolean>;
 	readonly lastPage: Signal<boolean>;
-	requestPage(page: number, cause: Event, controlDisabled: boolean): void;
-	requestEdge(edge: BrnPaginationEdge, cause: Event, controlDisabled: boolean): void;
+	requestPage(page: number, cause: Event, ownDisabled: boolean): void;
+	requestEdge(edge: BrnPaginationEdge, cause: Event, ownDisabled: boolean): void;
 	controlDisabledChanged(): void;
-	controlRemoved(): void;
+	controlAdded(control: BrnPaginationControlHandle): void;
+	controlRemoved(control: BrnPaginationControlHandle): void;
+	focusEntered(control: BrnPaginationControlHandle): void;
+	focusBlurred(control: BrnPaginationControlHandle): void;
 }
 
 export interface BrnPaginationControlRole {
 	readonly blocked: Signal<boolean>;
-	activate(cause: Event, controlDisabled: boolean): void;
+	readonly selected: Signal<boolean>;
+	activate(cause: Event, ownDisabled: boolean): void;
 }
 
 export const BRN_PAGINATION = new InjectionToken<BrnPaginationRef>('BrnPagination');

@@ -20,8 +20,18 @@ import {
 	type BrnFormControlGovernor,
 	provideBrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
-import { brnPaginationFocusStaysInside, brnPaginationKeepFocus } from './brn-pagination-focus';
-import { BRN_PAGINATION, BRN_PAGINATION_CONTROL, type BrnPaginationRef } from './brn-pagination-token';
+import {
+	brnPaginationControlsInOrder,
+	brnPaginationFocusControl,
+	brnPaginationFocusIdle,
+	brnPaginationFocusStaysInside,
+} from './brn-pagination-focus';
+import {
+	BRN_PAGINATION,
+	BRN_PAGINATION_CONTROL,
+	type BrnPaginationControlHandle,
+	type BrnPaginationRef,
+} from './brn-pagination-token';
 import {
 	BRN_PAGINATION_NO_PAGES,
 	brnInitialPaginationState,
@@ -34,12 +44,16 @@ import {
 } from './model/brn-pagination-model';
 import { nextBrnPaginationState } from './model/brn-pagination-update';
 import {
+	brnPaginationControls,
 	brnPaginationFirstPage,
+	brnPaginationFocusPlan,
 	brnPaginationLastPage,
 	brnPaginationMark,
 	brnPaginationPageCount,
 	brnParsePageCount,
 } from './model/brn-pagination-views';
+
+type Control = BrnPaginationControlHandle;
 
 const ID_PREFIX = 'brn-pagination-';
 
@@ -65,7 +79,6 @@ const ID_PREFIX = 'brn-pagination-';
 		'[attr.data-first-page]': '_firstPageMark()',
 		'[attr.data-last-page]': '_lastPageMark()',
 		'[attr.data-disabled]': '_disabledMark()',
-		'(focusin)': '_focusedIn($event)',
 		'(document:focusin)': '_documentFocusedIn($event)',
 	},
 })
@@ -74,12 +87,12 @@ export class BrnPagination implements BrnPaginationRef, OnChanges {
 	private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _injector = inject(Injector);
 	private readonly _program = brnProgram<
-		BrnPaginationState<Element>,
-		BrnPaginationEvent<Event, Element>,
-		BrnPaginationCommand<Event, Element>,
+		BrnPaginationState<Control>,
+		BrnPaginationEvent<Event, Control>,
+		BrnPaginationCommand<Event, Control>,
 		BrnPaginationResult
 	>({
-		initial: brnInitialPaginationState<Element>(BRN_PAGINATION_NO_PAGES),
+		initial: brnInitialPaginationState<Control>(BRN_PAGINATION_NO_PAGES),
 		update: (state, event) =>
 			nextBrnPaginationState(
 				state,
@@ -132,24 +145,32 @@ export class BrnPagination implements BrnPaginationRef, OnChanges {
 		this._program.send({ type: 'program-page-requested', page });
 	}
 
-	public requestPage(page: number, cause: Event, controlDisabled: boolean): void {
-		this._program.send({ type: 'page-requested', page, cause, controlDisabled });
+	public requestPage(page: number, cause: Event, ownDisabled: boolean): void {
+		this._program.send({ type: 'page-requested', page, cause, ownDisabled });
 	}
 
-	public requestEdge(edge: BrnPaginationEdge, cause: Event, controlDisabled: boolean): void {
-		this._program.send({ type: 'edge-requested', edge, cause, controlDisabled });
+	public requestEdge(edge: BrnPaginationEdge, cause: Event, ownDisabled: boolean): void {
+		this._program.send({ type: 'edge-requested', edge, cause, ownDisabled });
 	}
 
 	public controlDisabledChanged(): void {
 		this._program.send({ type: 'control-disabled-changed' });
 	}
 
-	public controlRemoved(): void {
-		this._program.send({ type: 'control-removed' });
+	public controlAdded(control: Control): void {
+		this._program.send({ type: 'control-added', control });
 	}
 
-	protected _focusedIn(event: FocusEvent): void {
-		if (event.target instanceof Element) this._program.send({ type: 'focus-entered', target: event.target });
+	public controlRemoved(control: Control): void {
+		this._program.send({ type: 'control-removed', control });
+	}
+
+	public focusEntered(control: Control): void {
+		this._program.send({ type: 'focus-entered', target: control });
+	}
+
+	public focusBlurred(control: Control): void {
+		this._program.send({ type: 'focus-blurred', target: control });
 	}
 
 	protected _documentFocusedIn(event: FocusEvent): void {
@@ -160,7 +181,19 @@ export class BrnPagination implements BrnPaginationRef, OnChanges {
 		return { page: this.page(), disabled: this.disabled() };
 	}
 
-	private _run(command: BrnPaginationCommand<Event, Element>): void {
+	private _keepFocus(target: Control): void {
+		const controls = brnPaginationControlsInOrder(brnPaginationControls(untracked(() => this.state())));
+		const plan = brnPaginationFocusPlan<Control>({
+			target,
+			controls,
+			focusIdle: brnPaginationFocusIdle(this._host, target),
+			available: (control) => control.element.isConnected && !control.disabled(),
+			current: (control) => control.selected(),
+		});
+		brnPaginationFocusControl(plan);
+	}
+
+	private _run(command: BrnPaginationCommand<Event, Control>): void {
 		switch (command.type) {
 			case 'propose-page': {
 				this._control.propose(command.page, command.cause);
@@ -169,7 +202,7 @@ export class BrnPagination implements BrnPaginationRef, OnChanges {
 			case 'keep-focus': {
 				afterNextRender(
 					() => {
-						brnPaginationKeepFocus(this._host, command.target);
+						this._keepFocus(command.target);
 					},
 					{ injector: this._injector },
 				);
