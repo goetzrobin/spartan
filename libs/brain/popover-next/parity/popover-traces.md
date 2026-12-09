@@ -409,6 +409,8 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 
 Positioning is geometry, so these are browser tests. Popover-next imports `@floating-ui/dom` for it.
 
+Base UI's Positioner is a plain block `div`. Ours is `display: grid` while the popup is shown, so an inline popup such as shadcn's `inline-flex` tooltip is blockified and the positioner is exactly the popup's box: in a block positioner a popup shorter than the inherited line height sits on a line box, and the positioner is taller than the popup (a 16 px popup under a 24 px line height: positioner 24 px, popup 5 px down, gap to the trigger 7 px instead of 4). Geometry is otherwise unchanged; `brn-popover-positioner.spec.ts` pins both the blockified popup and the `hidden` kept-mounted positioner.
+
 1. `positioner-1` **throws outside the portal** (browser; covered)
    parent: "content inside its popover but outside its portal throws" and "content inside the portal of another popover throws". The portal creates the positioner, so the check sits on the popup: `brnPopoverContent` (and every family's content) throws unless the nearest `*brnPopoverPortal` is its own popover's. dialog-next's service renders its content inside `*brnDialogPortal`, so nothing relies on content outside a portal any more.
 2. `positionerConformanceTests(...)`: shared suite (browser), read separately.
