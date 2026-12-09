@@ -196,3 +196,18 @@ writes the record; `../utils/rewrite-files.ts` applies it for the three health c
 
 A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is
 nothing that says otherwise.
+
+## The docs page
+
+The "Migrating to 2.0" page of the docs app (`/documentation/migrating-to-2`) shows every row of every
+`*-1x.json` map, one table per primitive. Its rows are not written by hand:
+`tools/migration/migration-docs.mjs` reads the maps and writes
+`apps/app/src/app/pages/(documentation)/documentation/(ui)/migrating-to-2.data.ts`, which the page
+imports. After changing a map, run
+
+    pnpm migration-docs
+
+and commit the data file. `pnpm migration-docs --check` fails when the file is stale; CI runs it. The
+script also fails on a row it cannot show faithfully (an unknown `by`, a field it does not know), so a
+new field is added to the script and the page on purpose. A primitive says which health checks read
+its map: the script finds them by their import of the map.
