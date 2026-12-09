@@ -12,11 +12,11 @@ type Active = BrnFieldActive<unknown>;
 export function brnFieldTriggerOf(state: Active, context: BrnFieldContext): BrnFieldTrigger {
 	if (state.showsInput !== null) return { kind: 'rule', shows: state.showsInput };
 	if (state.modeInput !== null) return { kind: 'mode', mode: state.modeInput };
-	return context.trigger;
+	return state.formTrigger ?? context.trigger;
 }
 
-export function brnFieldForcedInvalid(state: Active, context: BrnFieldContext): boolean {
-	return state.invalidInput || context.externalInvalid;
+export function brnFieldForcedInvalid(state: Active): boolean {
+	return state.invalidInput || state.formErrors.length > 0;
 }
 
 export const brnShowErrorsOnSubmit: BrnFieldShowErrors = (field) => field.submitted;

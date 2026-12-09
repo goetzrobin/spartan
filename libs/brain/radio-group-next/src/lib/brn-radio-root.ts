@@ -3,7 +3,6 @@ import {
 	computed,
 	DestroyRef,
 	Directive,
-	type DoCheck,
 	forwardRef,
 	inject,
 	input,
@@ -59,7 +58,7 @@ const STANDALONE: BrnRadioControlFacts = {
 		'[attr.data-required]': 'marks().required',
 	},
 })
-export class BrnRadioRoot<T = unknown> implements BrnRadioRef, DoCheck, OnChanges, OnInit {
+export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit {
 	private readonly _group = inject(BRN_RADIO_GROUP, { optional: true });
 	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
@@ -116,14 +115,6 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef, DoCheck, OnChange
 	ngOnInit(): void {
 		this._group?.send({ type: 'radio-added', radio: this });
 		this._program.send({ type: 'initialised', checked: this.checked(), disabled: this.disabled() });
-	}
-
-	ngDoCheck(): void {
-		this._program.send({
-			type: 'display-observed',
-			checked: untracked(() => this.checked()),
-			disabled: untracked(() => this.disabled()),
-		});
 	}
 
 	public displayChanged(): void {

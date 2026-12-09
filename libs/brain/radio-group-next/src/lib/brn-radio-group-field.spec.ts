@@ -1,4 +1,14 @@
-import { Directive, inject, input, type OnInit, signal, TemplateRef, ViewContainerRef } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	Directive,
+	inject,
+	input,
+	type OnInit,
+	signal,
+	TemplateRef,
+	ViewContainerRef,
+} from '@angular/core';
 import { type BrnFieldFormValues, BrnFieldImports, type BrnFormSubmitDetails } from '@spartan-ng/brain/field-next';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -19,7 +29,17 @@ class TestPortal implements OnInit {
 	}
 }
 
-const imports = [BrnFieldImports, BrnRadioGroupImports, TestPortal];
+@Component({
+	selector: 'brn-test-quiet-radio',
+	imports: [BrnRadioGroupImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<brn-radio value="b" />
+	`,
+})
+class QuietRadio {}
+
+const imports = [BrnFieldImports, BrnRadioGroupImports, TestPortal, QuietRadio];
 
 const DISABLERS = {
 	field: (inner: string) => `<div brnField [disabled]="off()" data-testid="field">${inner}</div>`,
@@ -573,6 +593,31 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 			await fixture.whenStable();
 			expect(radioC).toHaveFocus();
 			expect(radioC).toHaveAttribute('aria-checked', 'true');
+		});
+
+		it('leaves a radio in an OnPush child out of the roving focus once its field item is disabled', async () => {
+			const disabled = signal(false);
+			const { fixture } = await render(
+				`<div brnField>
+					<div brnRadioGroup defaultValue="b">
+						<brn-radio value="a" />
+						<div brnFieldItem [disabled]="disabled()"><brn-test-quiet-radio /></div>
+						<brn-radio value="c" />
+					</div>
+				</div>`,
+				{ imports, componentProperties: { disabled } },
+			);
+			const [radioA, , radioC] = radios();
+			expect(tabIndexes()).toEqual([-1, 0, -1]);
+
+			disabled.set(true);
+			await fixture.whenStable();
+
+			expect(tabIndexes()).toEqual([0, -1, -1]);
+			radioA.focus();
+			fireEvent.keyDown(radioA, { key: 'ArrowRight' });
+			await fixture.whenStable();
+			expect(radioC).toHaveFocus();
 		});
 
 		it('leaves a radio out of the roving focus once its field item is disabled', async () => {

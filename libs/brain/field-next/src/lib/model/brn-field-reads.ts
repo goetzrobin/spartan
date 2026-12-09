@@ -31,7 +31,7 @@ function initialOf(state: Active): unknown {
 function activeData(state: Active, context: BrnFieldContext): BrnFieldValidityData {
 	const validity = brnFieldActiveValidity(state, context);
 	const messages = brnFieldErrorsOf(validity).map((error) => error.message);
-	const valid = brnFieldForcedInvalid(state, context) ? false : brnFieldValidityValid(validity);
+	const valid = brnFieldForcedInvalid(state) ? false : brnFieldValidityValid(validity);
 	return {
 		validity: { ...brnFieldFlagsOf(validity), valid },
 		error: messages[0] ?? '',
@@ -59,6 +59,22 @@ export function brnFieldValidityData(state: State, context: BrnFieldContext): Br
 		}
 		case 'destroyed': {
 			return BRN_FIELD_NO_VALIDITY_DATA;
+		}
+	}
+}
+
+const NO_FORM_ERRORS: readonly string[] = [];
+
+export function brnFieldFormErrorsOf(state: State): readonly string[] {
+	switch (state.kind) {
+		case 'idle':
+		case 'debouncing':
+		case 'committing':
+		case 'validating': {
+			return state.formErrors;
+		}
+		case 'destroyed': {
+			return NO_FORM_ERRORS;
 		}
 	}
 }
@@ -98,7 +114,7 @@ export function brnFieldSubmitBlocked(state: State, context: BrnFieldContext): b
 		case 'debouncing':
 		case 'committing':
 		case 'validating': {
-			return brnFieldForcedInvalid(state, context) || brnFieldActiveValidity(state, context).kind === 'invalid';
+			return brnFieldForcedInvalid(state) || brnFieldActiveValidity(state, context).kind === 'invalid';
 		}
 		case 'destroyed': {
 			return false;

@@ -11,7 +11,8 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
-import { BRN_FIELDSET, type BrnFieldsetRef } from './brn-field-token';
+import { BRN_FIELDSET, type BrnFieldsetRef, type BrnFieldWatcher } from './brn-field-token';
+import { brnFieldWatchers } from './brn-field-watchers';
 import {
 	BRN_LABELABLE_EMPTY,
 	type BrnLabelableEvent,
@@ -33,8 +34,17 @@ const LEGEND_ID_PREFIX = 'brn-fieldset-legend';
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 	},
 })
-export class BrnFieldset implements BrnFieldsetRef {
+export class BrnFieldset implements BrnFieldsetRef, OnChanges {
 	private readonly _parent = inject(BRN_FIELDSET, { optional: true, skipSelf: true });
+	private readonly _watchers = brnFieldWatchers();
+	private readonly _parentWatcher: BrnFieldWatcher = {
+		disabledChanged: (disabled) => {
+			this._watchers.inheritedChanged(disabled);
+		},
+	};
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._parent?.unwatch(this._parentWatcher);
+	});
 	private readonly _legend = brnProgram<BrnLabelableState, BrnLabelableEvent, never, BrnLabelableResult>({
 		initial: BRN_LABELABLE_EMPTY,
 		update: nextBrnLabelableState,
@@ -44,8 +54,24 @@ export class BrnFieldset implements BrnFieldsetRef {
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
 
-	public readonly disabled = computed(() => this.disabledInput() || (this._parent?.disabled() ?? false));
+	public readonly disabled = this._watchers.disabled;
 	public readonly legendId = computed(() => brnLabelableLabelId(this._legend.state()));
+
+	constructor() {
+		this._parent?.watch(this._parentWatcher);
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnFieldset>): void {
+		if (changes.disabledInput !== undefined) this._watchers.ownChanged(this.disabledInput());
+	}
+
+	public watch(watcher: BrnFieldWatcher): void {
+		this._watchers.join(watcher);
+	}
+
+	public unwatch(watcher: BrnFieldWatcher): void {
+		this._watchers.leave(watcher);
+	}
 
 	public legendRegistered(id: string): void {
 		this._legend.send({ type: 'label-registered', id });

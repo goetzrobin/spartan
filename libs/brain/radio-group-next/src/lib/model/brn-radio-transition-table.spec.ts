@@ -15,8 +15,6 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'display-changed': 'checked | accepted | {"kind":"checked"} | []',
 		'display-changed/unchecked': 'unchecked | accepted | {"kind":"unchecked"} | []',
 		'display-changed/disabled': 'checked | accepted | {"disabled":true,"kind":"checked"} | []',
-		'display-observed': 'checked | accepted | {"kind":"checked"} | []',
-		'display-observed/disabled': 'checked | accepted | {"disabled":true,"kind":"checked"} | []',
 		'button-attached': 'configuring | accepted | {"buttons":["other-knob"]} | []',
 		'button-attached/known': 'configuring | accepted | {"buttons":["knob"]} | []',
 		'button-detached': 'configuring | ignored | {} | []',
@@ -46,10 +44,6 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 			'unchecked | accepted | {"kind":"unchecked"} | [{"type":"sync-button","button":"knob","checked":false,"disabled":false}]',
 		'display-changed/disabled':
 			'checked | accepted | {"disabled":true,"kind":"checked"} | [{"type":"mount-indicator","presence":"slot"},{"type":"sync-button","button":"knob","checked":true,"disabled":true}]',
-		'display-observed':
-			'checked | accepted | {"kind":"checked"} | [{"type":"mount-indicator","presence":"slot"},{"type":"sync-button","button":"knob","checked":true,"disabled":false}]',
-		'display-observed/disabled':
-			'checked | accepted | {"disabled":true,"kind":"checked"} | [{"type":"mount-indicator","presence":"slot"},{"type":"sync-button","button":"knob","checked":true,"disabled":true}]',
 		'button-attached': 'configuring | accepted | {"buttons":["knob","other-knob"]} | []',
 		'button-attached/known': 'configuring | ignored | {} | []',
 		'button-detached': 'configuring | accepted | {"buttons":[]} | []',
@@ -75,10 +69,6 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 			'entering | accepted | {"change":4,"kind":"entering"} | [{"type":"mount-indicator","presence":"slot"},{"type":"await-frame","wait":{"kind":"frame","change":4}},{"type":"sync-button","button":"knob","checked":true,"disabled":false}]',
 		'display-changed/unchecked': 'unchecked | ignored | {} | []',
 		'display-changed/disabled':
-			'entering | accepted | {"change":4,"disabled":true,"kind":"entering"} | [{"type":"mount-indicator","presence":"slot"},{"type":"await-frame","wait":{"kind":"frame","change":4}},{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
-		'display-observed':
-			'entering | accepted | {"change":4,"kind":"entering"} | [{"type":"mount-indicator","presence":"slot"},{"type":"await-frame","wait":{"kind":"frame","change":4}},{"type":"sync-button","button":"knob","checked":true,"disabled":false}]',
-		'display-observed/disabled':
 			'entering | accepted | {"change":4,"disabled":true,"kind":"entering"} | [{"type":"mount-indicator","presence":"slot"},{"type":"await-frame","wait":{"kind":"frame","change":4}},{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
 		'button-attached':
 			'unchecked | accepted | {"buttons":["knob","other-knob"]} | [{"type":"sync-button","button":"other-knob","checked":false,"disabled":false}]',
@@ -106,9 +96,6 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'display-changed/unchecked':
 			'leaving | accepted | {"change":4,"kind":"leaving"} | [{"type":"await-animations","wait":{"kind":"animations","change":4},"indicator":"dot"},{"type":"sync-button","button":"knob","checked":false,"disabled":false}]',
 		'display-changed/disabled':
-			'entering | accepted | {"disabled":true} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
-		'display-observed': 'entering | ignored | {} | []',
-		'display-observed/disabled':
 			'entering | accepted | {"disabled":true} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
 		'button-attached':
 			'entering | accepted | {"buttons":["knob","other-knob"]} | [{"type":"sync-button","button":"other-knob","checked":true,"disabled":false}]',
@@ -138,9 +125,6 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 			'leaving | accepted | {"change":4,"kind":"leaving"} | [{"type":"await-animations","wait":{"kind":"animations","change":4},"indicator":"dot"},{"type":"sync-button","button":"knob","checked":false,"disabled":false}]',
 		'display-changed/disabled':
 			'checked | accepted | {"disabled":true} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
-		'display-observed': 'checked | ignored | {} | []',
-		'display-observed/disabled':
-			'checked | accepted | {"disabled":true} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
 		'button-attached':
 			'checked | accepted | {"buttons":["knob","other-knob"]} | [{"type":"sync-button","button":"other-knob","checked":true,"disabled":false}]',
 		'button-attached/known': 'checked | ignored | {} | []',
@@ -168,9 +152,6 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'display-changed/unchecked':
 			'leaving | accepted | {"change":4,"kind":"leaving"} | [{"type":"await-animations","wait":{"kind":"animations","change":4},"indicator":null}]',
 		'display-changed/disabled':
-			'checked | accepted | {"disabled":true} | [{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
-		'display-observed': 'checked | ignored | {} | []',
-		'display-observed/disabled':
 			'checked | accepted | {"disabled":true} | [{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
 		'button-attached':
 			'checked | accepted | {"buttons":["other-knob"]} | [{"type":"sync-button","button":"other-knob","checked":true,"disabled":false}]',
@@ -202,9 +183,6 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'display-changed/unchecked':
 			'leaving | accepted | {"change":4,"disabled":false,"kind":"leaving"} | [{"type":"await-animations","wait":{"kind":"animations","change":4},"indicator":"dot"},{"type":"sync-button","button":"knob","checked":false,"disabled":false},{"type":"sync-tab-stop"}]',
 		'display-changed/disabled': 'checked | ignored | {} | []',
-		'display-observed':
-			'checked | accepted | {"disabled":false} | [{"type":"sync-button","button":"knob","checked":true,"disabled":false},{"type":"sync-tab-stop"}]',
-		'display-observed/disabled': 'checked | ignored | {} | []',
 		'button-attached':
 			'checked | accepted | {"buttons":["knob","other-knob"]} | [{"type":"sync-button","button":"other-knob","checked":true,"disabled":true}]',
 		'button-attached/known': 'checked | ignored | {} | []',
@@ -233,10 +211,6 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'display-changed/unchecked': 'leaving | ignored | {} | []',
 		'display-changed/disabled':
 			'checked | accepted | {"change":4,"disabled":true,"kind":"checked"} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
-		'display-observed':
-			'checked | accepted | {"change":4,"kind":"checked"} | [{"type":"sync-button","button":"knob","checked":true,"disabled":false}]',
-		'display-observed/disabled':
-			'checked | accepted | {"change":4,"disabled":true,"kind":"checked"} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
 		'button-attached':
 			'leaving | accepted | {"buttons":["knob","other-knob"]} | [{"type":"sync-button","button":"other-knob","checked":false,"disabled":false}]',
 		'button-attached/known': 'leaving | ignored | {} | []',
@@ -264,8 +238,6 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'display-changed': 'destroyed | ignored | {} | []',
 		'display-changed/unchecked': 'destroyed | ignored | {} | []',
 		'display-changed/disabled': 'destroyed | ignored | {} | []',
-		'display-observed': 'destroyed | ignored | {} | []',
-		'display-observed/disabled': 'destroyed | ignored | {} | []',
 		'button-attached': 'destroyed | ignored | {} | []',
 		'button-attached/known': 'destroyed | ignored | {} | []',
 		'button-detached': 'destroyed | ignored | {} | []',

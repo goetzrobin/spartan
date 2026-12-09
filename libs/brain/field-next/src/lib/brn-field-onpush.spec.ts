@@ -1,0 +1,113 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { BrnSwitchImports } from '@spartan-ng/brain/switch-next';
+import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { BrnFieldImports } from '../index';
+
+@Component({
+	selector: 'brn-test-quiet-error',
+	imports: [BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnFieldError data-testid="error"></div>
+	`,
+})
+class QuietError {}
+
+@Component({
+	selector: 'brn-test-quiet-switch',
+	imports: [BrnSwitchImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<label data-testid="label">
+			<brn-switch />
+			Notifications
+		</label>
+	`,
+})
+class QuietSwitch {}
+
+const imports = [BrnFieldImports, BrnSwitchImports, QuietError, QuietSwitch];
+
+describe('field parts inside an OnPush child whose own inputs do not change', () => {
+	it('shows the new message of a field that stays invalid while it is typed into', async () => {
+		const user = userEvent.setup();
+		const validate = (value: unknown) => `too short: ${String(value)}`;
+		await render(
+			`<div brnField validationMode="onChange" [validate]="validate">
+				<input brnFieldControl />
+				<brn-test-quiet-error />
+			</div>`,
+			{ imports, componentProperties: { validate } },
+		);
+		const input = screen.getByRole('textbox');
+
+		await user.type(input, 'a');
+		await expect.element(screen.getByTestId('error')).toHaveTextContent('too short: a');
+
+		await user.type(input, 'b');
+		await expect.element(screen.getByTestId('error')).toHaveTextContent('too short: ab');
+	});
+
+	it('shows the new error the form gives a field that already has one', async () => {
+		const errors = signal<Record<string, string>>({ email: 'first' });
+		const { fixture } = await render(
+			`<form brnForm [errors]="errors()">
+				<div brnField name="email">
+					<input brnFieldControl />
+					<brn-test-quiet-error />
+				</div>
+			</form>`,
+			{ imports, componentProperties: { errors } },
+		);
+		await fixture.whenStable();
+		expect(screen.getByTestId('error')).toHaveTextContent('first');
+
+		errors.set({ email: 'second' });
+		await fixture.whenStable();
+		expect(screen.getByTestId('error')).toHaveTextContent('second');
+	});
+
+	it.each([
+		['field', `<div brnField [disabled]="off()"><brn-test-quiet-switch /></div>`],
+		['fieldset', `<fieldset brnFieldset [disabled]="off()"><div brnField><brn-test-quiet-switch /></div></fieldset>`],
+	])('tells a control that its %s was disabled and enabled', async (_by, template) => {
+		const off = signal(false);
+		const { fixture } = await render(template, { imports, componentProperties: { off } });
+		await fixture.whenStable();
+		const label = screen.getByTestId('label');
+		expect(label).toHaveAttribute('data-disabled', 'false');
+
+		off.set(true);
+		await fixture.whenStable();
+		expect(label).toHaveAttribute('data-disabled', 'true');
+
+		off.set(false);
+		await fixture.whenStable();
+		expect(label).toHaveAttribute('data-disabled', 'false');
+	});
+});
+
+describe('the focus a field reports', () => {
+	it('is gone once a fieldset disables the focused control, also after it is enabled again', async () => {
+		const off = signal(false);
+		const { fixture } = await render(
+			`<fieldset brnFieldset [disabled]="off()">
+				<div brnField data-testid="field"><brn-switch /></div>
+			</fieldset>`,
+			{ imports, componentProperties: { off } },
+		);
+		const field = screen.getByTestId('field');
+		screen.getByRole('switch').focus();
+		await fixture.whenStable();
+		expect(field).toHaveAttribute('data-focused', '');
+
+		off.set(true);
+		await fixture.whenStable();
+		expect(field).not.toHaveAttribute('data-focused');
+
+		off.set(false);
+		await fixture.whenStable();
+		expect(field).not.toHaveAttribute('data-focused');
+	});
+});

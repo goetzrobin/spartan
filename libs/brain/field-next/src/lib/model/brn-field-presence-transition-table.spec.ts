@@ -22,9 +22,9 @@ const starts = {
 type Row = keyof typeof starts;
 
 const columns = {
-	'display-observed/shown': { type: 'display-observed', shown: true, messages: ['Required'] },
-	'display-observed/shown-other': { type: 'display-observed', shown: true, messages: ['Too short'] },
-	'display-observed/not-shown': { type: 'display-observed', shown: false, messages: [] },
+	'display-changed/shown': { type: 'display-changed', shown: true, messages: ['Required'] },
+	'display-changed/shown-other': { type: 'display-changed', shown: true, messages: ['Too short'] },
+	'display-changed/not-shown': { type: 'display-changed', shown: false, messages: [] },
 	'frame-passed': { type: 'frame-passed', change: 2 },
 	'frame-passed/stale': { type: 'frame-passed', change: 1 },
 	'animations-finished': { type: 'animations-finished', change: 2 },
@@ -52,9 +52,9 @@ function outcomeOf(row: Row, column: ColumnName): string {
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	detached: {
-		'display-observed/shown': 'shown | accepted | {"kind":"shown","change":0,"messages":["Required"]} | []',
-		'display-observed/shown-other': 'shown | accepted | {"kind":"shown","change":0,"messages":["Too short"]} | []',
-		'display-observed/not-shown': 'hidden | accepted | {"kind":"hidden","change":0} | []',
+		'display-changed/shown': 'shown | accepted | {"kind":"shown","change":0,"messages":["Required"]} | []',
+		'display-changed/shown-other': 'shown | accepted | {"kind":"shown","change":0,"messages":["Too short"]} | []',
+		'display-changed/not-shown': 'hidden | accepted | {"kind":"hidden","change":0} | []',
 		'frame-passed': 'detached | ignored | {} | []',
 		'frame-passed/stale': 'detached | ignored | {} | []',
 		'animations-finished': 'detached | ignored | {} | []',
@@ -62,11 +62,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	hidden: {
-		'display-observed/shown':
+		'display-changed/shown':
 			'starting | accepted | {"kind":"starting","change":3,"messages":["Required"]} | [{"type":"await-frame","change":3}]',
-		'display-observed/shown-other':
+		'display-changed/shown-other':
 			'starting | accepted | {"kind":"starting","change":3,"messages":["Too short"]} | [{"type":"await-frame","change":3}]',
-		'display-observed/not-shown': 'hidden | ignored | {} | []',
+		'display-changed/not-shown': 'hidden | ignored | {} | []',
 		'frame-passed': 'hidden | ignored | {} | []',
 		'frame-passed/stale': 'hidden | ignored | {} | []',
 		'animations-finished': 'hidden | ignored | {} | []',
@@ -74,9 +74,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	starting: {
-		'display-observed/shown': 'starting | ignored | {} | []',
-		'display-observed/shown-other': 'starting | accepted | {"messages":["Too short"]} | []',
-		'display-observed/not-shown':
+		'display-changed/shown': 'starting | ignored | {} | []',
+		'display-changed/shown-other': 'starting | accepted | {"messages":["Too short"]} | []',
+		'display-changed/not-shown':
 			'ending | accepted | {"kind":"ending","change":3} | [{"type":"await-animations","change":3}]',
 		'frame-passed': 'shown | accepted | {"kind":"shown"} | []',
 		'frame-passed/stale': 'starting | ignored | {} | []',
@@ -85,9 +85,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	shown: {
-		'display-observed/shown': 'shown | ignored | {} | []',
-		'display-observed/shown-other': 'shown | accepted | {"messages":["Too short"]} | []',
-		'display-observed/not-shown':
+		'display-changed/shown': 'shown | ignored | {} | []',
+		'display-changed/shown-other': 'shown | accepted | {"messages":["Too short"]} | []',
+		'display-changed/not-shown':
 			'ending | accepted | {"kind":"ending","change":3} | [{"type":"await-animations","change":3}]',
 		'frame-passed': 'shown | ignored | {} | []',
 		'frame-passed/stale': 'shown | ignored | {} | []',
@@ -96,11 +96,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	ending: {
-		'display-observed/shown':
+		'display-changed/shown':
 			'starting | accepted | {"kind":"starting","change":3} | [{"type":"await-frame","change":3}]',
-		'display-observed/shown-other':
+		'display-changed/shown-other':
 			'starting | accepted | {"kind":"starting","change":3,"messages":["Too short"]} | [{"type":"await-frame","change":3}]',
-		'display-observed/not-shown': 'ending | ignored | {} | []',
+		'display-changed/not-shown': 'ending | ignored | {} | []',
 		'frame-passed': 'ending | ignored | {} | []',
 		'frame-passed/stale': 'ending | ignored | {} | []',
 		'animations-finished': 'hidden | accepted | {"kind":"hidden"} | []',
@@ -108,9 +108,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
-		'display-observed/shown': 'destroyed | ignored | {} | []',
-		'display-observed/shown-other': 'destroyed | ignored | {} | []',
-		'display-observed/not-shown': 'destroyed | ignored | {} | []',
+		'display-changed/shown': 'destroyed | ignored | {} | []',
+		'display-changed/shown-other': 'destroyed | ignored | {} | []',
+		'display-changed/not-shown': 'destroyed | ignored | {} | []',
 		'frame-passed': 'destroyed | ignored | {} | []',
 		'frame-passed/stale': 'destroyed | ignored | {} | []',
 		'animations-finished': 'destroyed | ignored | {} | []',
@@ -168,8 +168,8 @@ describe('field presence transition table', () => {
 				[true, ['Required']],
 				[false, []],
 			] as const) {
-				const next = nextBrnFieldPresenceState(starts[row], { type: 'display-observed', shown, messages }).state;
-				const again = nextBrnFieldPresenceState(next, { type: 'display-observed', shown, messages });
+				const next = nextBrnFieldPresenceState(starts[row], { type: 'display-changed', shown, messages }).state;
+				const again = nextBrnFieldPresenceState(next, { type: 'display-changed', shown, messages });
 				expect(again.result.decision).toBe('ignored');
 				expect(again.commands).toEqual([]);
 			}

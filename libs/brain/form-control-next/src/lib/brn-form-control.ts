@@ -5,7 +5,6 @@ import {
 	computed,
 	DestroyRef,
 	Directive,
-	type DoCheck,
 	DOCUMENT,
 	ElementRef,
 	forwardRef,
@@ -21,7 +20,7 @@ import {
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
-import { BRN_FORM, BrnFieldBinding } from '@spartan-ng/brain/field-next';
+import { BRN_FORM, BrnFieldBinding, type BrnFieldWatcher } from '@spartan-ng/brain/field-next';
 import { brnFocusIsVisible, brnFocusStaysInside } from './brn-form-control-dom';
 import { BRN_REQUIRED_ATTRIBUTE, brnFormControlFieldState } from './brn-form-control-field';
 import { brnFormControlHandle } from './brn-form-control-handle';
@@ -68,9 +67,7 @@ const SELF = { self: true, optional: true } as const;
 		'(focusout)': '_focusedOut($event)',
 	},
 })
-export class BrnFormControl<Value>
-	implements BrnFormControlRef<Value>, ControlValueAccessor, DoCheck, OnChanges, OnInit
-{
+export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlValueAccessor, OnChanges, OnInit {
 	private readonly _options = inject(BRN_FORM_CONTROL_OPTIONS) as BrnFormControlOptions<Value>;
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _document = inject(DOCUMENT);
@@ -129,6 +126,9 @@ export class BrnFormControl<Value>
 				fieldDisabledReported: (disabled) => {
 					this._binding.send({ type: 'control-disabled-changed', source: this._binding.source, disabled });
 				},
+				fieldUnfocused: () => {
+					this._binding.send({ type: 'control-unfocused', role: untracked(this._governance).kind });
+				},
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
@@ -153,7 +153,13 @@ export class BrnFormControl<Value>
 	private readonly _governance = computed<BrnFormControlGovernance<Value>>(
 		() => this._governor()?.governance() ?? BRN_FORM_CONTROL_OWN,
 	);
+	private readonly _fieldWatcher: BrnFieldWatcher = {
+		disabledChanged: (disabled) => {
+			this._program.send({ type: 'field-disabled-changed', disabled });
+		},
+	};
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._binding.unwatch(this._fieldWatcher);
 		this._program.send({ type: 'destroyed' });
 		this._binding.send({ type: 'control-unregistered', source: this._binding.source });
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._generatedId });
@@ -210,14 +216,10 @@ export class BrnFormControl<Value>
 	}
 
 	ngOnInit(): void {
-		this._program.send({ type: 'field-disabled-observed', disabled: untracked(this._binding.disabled) });
+		this._binding.watch(this._fieldWatcher);
 		this._program.send({ type: 'initialised' });
 		this._registerId();
 		this._register();
-	}
-
-	ngDoCheck(): void {
-		this._program.send({ type: 'field-disabled-observed', disabled: untracked(this._binding.disabled) });
 	}
 
 	private _registerId(): void {

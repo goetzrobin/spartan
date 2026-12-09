@@ -78,6 +78,9 @@ export interface BrnFieldActive<Handle> {
 	readonly modeInput: BrnFieldValidationMode | null;
 	readonly showsInput: BrnFieldShowErrors | null;
 	readonly debounceInput: BrnMs | null;
+	readonly fieldsetDisabled: boolean;
+	readonly formErrors: readonly string[];
+	readonly formTrigger: BrnFieldTrigger | null;
 	readonly touched: boolean;
 	readonly dirty: boolean;
 	readonly filled: boolean;
@@ -125,8 +128,6 @@ export type BrnFieldState<Handle> = BrnFieldLive<Handle> | { readonly kind: 'des
 
 export interface BrnFieldContext {
 	readonly native: BrnFieldNativeValidation;
-	readonly externalInvalid: boolean;
-	readonly fieldsetDisabled: boolean;
 	readonly trigger: BrnFieldTrigger;
 	readonly debounce: BrnMs;
 }
@@ -140,6 +141,10 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'validation-mode-input-changed'; readonly mode: BrnFieldValidationMode | null }
 	| { readonly type: 'show-errors-input-changed'; readonly shows: BrnFieldShowErrors | null }
 	| { readonly type: 'debounce-input-changed'; readonly debounce: BrnMs | null }
+	| { readonly type: 'fieldset-disabled-changed'; readonly disabled: boolean }
+	| { readonly type: 'form-errors-changed'; readonly errors: readonly string[] }
+	| { readonly type: 'form-trigger-changed'; readonly trigger: BrnFieldTrigger | null }
+	| { readonly type: 'control-unfocused'; readonly role: BrnFieldControlRole }
 	| {
 			readonly type: 'control-registered';
 			readonly source: string;
@@ -202,6 +207,7 @@ export type BrnFieldReportEvent<Handle> = Extract<
 			| 'control-disabled-changed'
 			| 'control-invalid-changed'
 			| 'control-focused'
+			| 'control-unfocused'
 			| 'control-blurred'
 			| 'control-value-observed'
 			| 'control-value-dismissed'
@@ -253,7 +259,9 @@ export type BrnFieldCommand<Handle> =
 			readonly control: BrnFieldRegistration<Handle>;
 	  }
 	| { readonly type: 'clear-form-error'; readonly name: string }
-	| { readonly type: 'report-name'; readonly name: string | null };
+	| { readonly type: 'report-name'; readonly name: string | null }
+	| { readonly type: 'report-disabled'; readonly disabled: boolean }
+	| { readonly type: 'report-display' };
 
 export interface BrnFieldResult {
 	readonly decision: BrnFieldDecision;
@@ -263,33 +271,4 @@ export interface BrnFieldStep<Handle> {
 	readonly state: BrnFieldState<Handle>;
 	readonly commands: readonly BrnFieldCommand<Handle>[];
 	readonly result: BrnFieldResult;
-}
-
-export function brnInitialFieldState<Handle>(): BrnFieldState<Handle> {
-	return {
-		kind: 'idle',
-		name: null,
-		disabledByInput: false,
-		invalidInput: false,
-		touchedInput: null,
-		dirtyInput: null,
-		modeInput: null,
-		showsInput: null,
-		debounceInput: null,
-		touched: false,
-		dirty: false,
-		filled: false,
-		focused: false,
-		reveal: { kind: 'hidden' },
-		required: 'suppressed',
-		source: { kind: 'native' },
-		validity: { kind: 'unchecked' },
-		value: null,
-		seen: null,
-		initialValue: { kind: 'uncaptured' },
-		control: { kind: 'none' },
-		custom: { kind: 'none' },
-		blur: { kind: 'none' },
-		commits: 0,
-	};
 }

@@ -76,7 +76,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
 		case 'governor-disabled-changed':
-		case 'field-disabled-observed':
+		case 'field-disabled-changed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered':
@@ -109,12 +109,14 @@ function settingsChanged<Value, Cause, Change, Touch>(
 	const now = brnSettingsDisabled(next);
 	if (brnSettingsDisabled(state) === now) return moved(next);
 	const settled: Ready<Value, Cause, Change, Touch> = now ? { ...next, focus: { kind: 'blurred' } } : next;
+	const unfocused: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] =
+		now && state.focus.kind === 'focused' ? [{ type: 'report-field-unfocused' }] : [];
 	switch (settled.label.kind) {
 		case 'none': {
-			return moved(settled);
+			return moved(settled, unfocused);
 		}
 		case 'marked': {
-			return moved(settled, [{ type: 'mark-label', id: settled.label.id, disabled: now }]);
+			return moved(settled, [...unfocused, { type: 'mark-label', id: settled.label.id, disabled: now }]);
 		}
 	}
 }
@@ -174,7 +176,7 @@ function ready<Value, Cause, Change, Touch>(
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
 		case 'governor-disabled-changed':
-		case 'field-disabled-observed':
+		case 'field-disabled-changed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered': {

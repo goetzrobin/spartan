@@ -137,6 +137,9 @@ export class BrnForm implements BrnFormRef, OnChanges {
 		if (changes.preventsDefault !== undefined) {
 			this._program.send({ type: 'prevents-default-input-changed', prevents: this.preventsDefault() });
 		}
+		if (changes.showErrors !== undefined || changes.validationModeInput !== undefined) {
+			this._program.send({ type: 'trigger-changed', trigger: untracked(this.trigger) });
+		}
 		if (changes.errorsInput !== undefined) {
 			this._program.send({ type: 'errors-input-changed', errors: this.errorsInput() ?? BRN_FORM_NO_ERRORS });
 		}
@@ -154,7 +157,7 @@ export class BrnForm implements BrnFormRef, OnChanges {
 	public snapshotOf(name: string): BrnFieldSnapshot | null {
 		const state = this.state();
 		if (state.kind === 'destroyed') return null;
-		return state.fields.find((entry) => entry.field.name() === name)?.field.snapshot() ?? null;
+		return state.fields.find((entry) => entry.name === name)?.field.snapshot() ?? null;
 	}
 
 	public clearError(name: string): void {
@@ -220,6 +223,14 @@ export class BrnForm implements BrnFormRef, OnChanges {
 			}
 			case 'read-invalid': {
 				this._program.send({ type: 'invalid-read', blocked: blockedInOrder(command.fields) });
+				return;
+			}
+			case 'notify-errors': {
+				command.field.formErrorsChanged(command.errors);
+				return;
+			}
+			case 'notify-trigger': {
+				for (const field of command.fields) field.formTriggerChanged(command.trigger);
 				return;
 			}
 			case 'focus-field': {

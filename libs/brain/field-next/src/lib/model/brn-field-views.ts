@@ -76,8 +76,8 @@ function formsDisabled(state: Active): boolean {
 	}
 }
 
-export function brnFieldDisabledOf(state: Active, context: BrnFieldContext): boolean {
-	return state.disabledByInput || context.fieldsetDisabled || formsDisabled(state);
+export function brnFieldDisabledOf(state: Active, _context: BrnFieldContext): boolean {
+	return state.disabledByInput || state.fieldsetDisabled || formsDisabled(state);
 }
 
 export function brnFieldValidityValid(validity: BrnFieldVerdict): boolean | null {
@@ -116,7 +116,7 @@ export function brnFieldSnapshotOf(state: Active, context: BrnFieldContext): Brn
 		touched: state.touchedInput ?? state.touched,
 		dirty: state.dirtyInput ?? state.dirty,
 		filled: state.filled,
-		focused: state.focused && !brnFieldDisabledOf(state, context),
+		focused: state.focused,
 		submitted: brnFieldRevealed(state.reveal),
 		errors: brnFieldErrorsOf(raw).map((error) => error.key),
 	};
@@ -160,7 +160,7 @@ export function brnFieldActiveValidity(state: Active, context: BrnFieldContext):
 }
 
 export function brnFieldShowsInvalid(state: Active, context: BrnFieldContext): boolean {
-	if (brnFieldForcedInvalid(state, context)) return true;
+	if (brnFieldForcedInvalid(state)) return true;
 	return !brnFieldDisabledOf(state, context) && brnFieldActiveValidity(state, context).kind === 'invalid';
 }
 
@@ -171,9 +171,9 @@ function activeFacts(state: Active, context: BrnFieldContext): BrnFieldFacts {
 		disabled,
 		touched: state.touchedInput ?? state.touched,
 		dirty: state.dirtyInput ?? state.dirty,
-		valid: brnFieldForcedInvalid(state, context) ? false : computed,
+		valid: brnFieldForcedInvalid(state) ? false : computed,
 		filled: state.filled,
-		focused: state.focused && !disabled,
+		focused: state.focused,
 	};
 }
 

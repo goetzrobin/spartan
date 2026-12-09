@@ -19,6 +19,7 @@ export interface BrnFormControlRunTarget<Value> {
 	governor(): BrnFormControlGovernor<Value> | null;
 	fieldValueReported(value: Value): void;
 	fieldDisabledReported(disabled: boolean): void;
+	fieldUnfocused(): void;
 	afterRender(callback: () => void): void;
 	send(event: BrnFormControlProgramEvent<Value>): void;
 }
@@ -87,6 +88,10 @@ export function brnRunFormControlCommand<Value>(
 		}
 		case 'report-field-disabled': {
 			target.fieldDisabledReported(command.disabled);
+			return;
+		}
+		case 'report-field-unfocused': {
+			target.fieldUnfocused();
 			return;
 		}
 		case 'report-change': {

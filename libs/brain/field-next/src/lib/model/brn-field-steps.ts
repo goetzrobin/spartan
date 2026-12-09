@@ -10,6 +10,7 @@ import {
 	brnFieldValidityRead,
 } from './brn-field-commit';
 import { brnFieldControlStep } from './brn-field-control-steps';
+import { brnFieldDisplayOf, brnFieldSameDisplay } from './brn-field-display';
 import { brnFieldFormsStep } from './brn-field-forms';
 import type {
 	BrnFieldCommand,
@@ -114,7 +115,10 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		case 'dirty-input-changed':
 		case 'validation-mode-input-changed':
 		case 'show-errors-input-changed':
-		case 'debounce-input-changed': {
+		case 'debounce-input-changed':
+		case 'fieldset-disabled-changed':
+		case 'form-errors-changed':
+		case 'form-trigger-changed': {
 			const next = brnFieldSettingsAfter(state, event);
 			return next === null ? stay(state) : moved(next);
 		}
@@ -124,6 +128,7 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		case 'control-disabled-changed':
 		case 'control-invalid-changed':
 		case 'control-focused':
+		case 'control-unfocused':
 		case 'control-blurred':
 		case 'render-passed': {
 			return brnFieldControlStep(state, event, context);
@@ -228,7 +233,13 @@ export function nextBrnFieldState<Handle>(
 	context: BrnFieldContext,
 ): Step<Handle> {
 	const step = stepped(state, event, context);
+	const [before, after] = [brnFieldDisplayOf(state, context), brnFieldDisplayOf(step.state, context)];
+	if (before === null || after === null) return step;
 	const name = brnFieldNameOf(step.state);
-	if (step.state.kind === 'destroyed' || name === brnFieldNameOf(state)) return step;
-	return { ...step, commands: [...step.commands, { type: 'report-name', name }] };
+	const reports: Command<Handle>[] = [
+		...(name === brnFieldNameOf(state) ? [] : [{ type: 'report-name' as const, name }]),
+		...(before.disabled === after.disabled ? [] : [{ type: 'report-disabled' as const, disabled: after.disabled }]),
+		...(brnFieldSameDisplay(before, after) ? [] : [{ type: 'report-display' as const }]),
+	];
+	return reports.length === 0 ? step : { ...step, commands: [...step.commands, ...reports] };
 }

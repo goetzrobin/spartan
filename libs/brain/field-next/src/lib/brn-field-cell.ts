@@ -14,7 +14,10 @@ import {
 	type BrnFieldRef,
 	type BrnFieldValidateFn,
 	type BrnFieldValidateResult,
+	type BrnFieldWatcher,
 } from './brn-field-token';
+import { brnFieldWatchers } from './brn-field-watchers';
+import { brnInitialFieldState } from './model/brn-field-initial';
 import {
 	type BrnFieldContext,
 	type BrnFieldNativeValidation,
@@ -22,9 +25,8 @@ import {
 	type BrnFieldResult,
 	type BrnFieldTrigger,
 	type BrnFieldValidationMode,
-	brnInitialFieldState,
 } from './model/brn-field-model';
-import { brnFieldControlOf, brnFieldNameOf } from './model/brn-field-reads';
+import { brnFieldControlOf, brnFieldFormErrorsOf, brnFieldNameOf } from './model/brn-field-reads';
 import { nextBrnFieldState } from './model/brn-field-steps';
 import { brnFieldFacts, brnFieldMarks, brnFieldSnapshot, brnFieldValidityOf } from './model/brn-field-views';
 
@@ -44,6 +46,8 @@ export interface BrnFieldCellOptions {
 export interface BrnFieldCell {
 	readonly program: BrnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldResult>;
 	readonly ref: BrnFieldRef;
+	formErrorsChanged(errors: readonly string[]): void;
+	formTriggerChanged(trigger: BrnFieldTrigger | null): void;
 }
 
 function handleOf(control: BrnFieldRegistration<BrnFieldControlHandle>): BrnFieldControlHandle | null {
@@ -84,14 +88,20 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 
 	const configured = brnFieldConfiguredTrigger(config, options.mode);
 	const name: Signal<string | null> = computed(() => brnFieldNameOf(program.state()));
-	const formErrors = computed(() => form?.errorsFor(name()) ?? []);
-	const context = computed<BrnFieldContext>(() => ({
+	const formErrors = computed(() => brnFieldFormErrorsOf(program.state()));
+	const fixed: BrnFieldContext = {
 		native: options.native,
-		externalInvalid: formErrors().length > 0,
-		fieldsetDisabled: fieldset?.disabled() ?? false,
-		trigger: form?.trigger() ?? configured,
+		trigger: configured,
 		debounce: config?.validationDebounceTime ?? NO_DEBOUNCE,
-	}));
+	};
+	const context = computed<BrnFieldContext>(() => fixed);
+	const disabledWatchers = brnFieldWatchers();
+	const displayWatchers = brnFieldWatchers();
+	const fieldsetWatcher: BrnFieldWatcher = {
+		disabledChanged: (disabled) => {
+			program.send({ type: 'fieldset-disabled-changed', disabled });
+		},
+	};
 	const controlValue = (): unknown => handleOf(brnFieldControlOf(untracked(program.state)))?.value() ?? null;
 
 	const time = new BrnTimeExecutor<FieldWait>({
@@ -196,6 +206,14 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				options.renamed(command.name);
 				return;
 			}
+			case 'report-disabled': {
+				disabledWatchers.ownChanged(command.disabled);
+				return;
+			}
+			case 'report-display': {
+				displayWatchers.ping();
+				return;
+			}
 		}
 	};
 
@@ -205,7 +223,9 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 		run,
 	});
 
+	fieldset?.watch(fieldsetWatcher);
 	destroyRef.onDestroy(() => {
+		fieldset?.unwatch(fieldsetWatcher);
 		program.send({ type: 'destroyed' });
 	});
 
@@ -223,6 +243,19 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 		send: (event) => {
 			program.send(event);
 		},
+		watchDisabled: disabledWatchers.join,
+		unwatchDisabled: disabledWatchers.leave,
+		watchDisplay: displayWatchers.join,
+		unwatchDisplay: displayWatchers.leave,
 	};
-	return { program, ref };
+	return {
+		program,
+		ref,
+		formErrorsChanged: (errors) => {
+			program.send({ type: 'form-errors-changed', errors });
+		},
+		formTriggerChanged: (trigger) => {
+			program.send({ type: 'form-trigger-changed', trigger });
+		},
+	};
 }

@@ -96,7 +96,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'default-value-input-changed'; readonly value: Value }
 	| { readonly type: 'disabled-input-changed'; readonly disabled: boolean }
 	| { readonly type: 'governor-disabled-changed'; readonly disabled: boolean }
-	| { readonly type: 'field-disabled-observed'; readonly disabled: boolean }
+	| { readonly type: 'field-disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'readonly-input-changed'; readonly readonly: boolean }
 	| { readonly type: 'id-input-changed' }
 	| { readonly type: 'initialised' }
@@ -137,6 +137,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'await-field-render' }
 	| { readonly type: 'report-field-value'; readonly value: Value }
 	| { readonly type: 'report-field-disabled'; readonly disabled: boolean }
+	| { readonly type: 'report-field-unfocused' }
 	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }

@@ -62,7 +62,7 @@ export function brnFieldDisabledFor(state: State, context: BrnFieldContext, scop
 export function brnFieldFactsFor(state: State, context: BrnFieldContext, scope: BrnFieldScope): BrnFieldFacts {
 	const facts = brnFieldFacts(state, context);
 	const disabled = brnFieldDisabledFor(state, context, scope);
-	return { ...facts, disabled, focused: facts.focused && !disabled };
+	return { ...facts, disabled };
 }
 
 export function brnFieldDetachedFacts(scope: BrnFieldScope): BrnFieldFacts {

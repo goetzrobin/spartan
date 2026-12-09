@@ -219,8 +219,7 @@ function live<Indicator, Presence, Button>(
 		case 'initialised': {
 			return initialised(state, event.checked, event.disabled);
 		}
-		case 'display-changed':
-		case 'display-observed': {
+		case 'display-changed': {
 			return displayChanged(state, event.checked, event.disabled);
 		}
 		case 'button-attached': {

@@ -1,4 +1,5 @@
 import { brnMs } from '@spartan-ng/brain/core';
+import { brnInitialFieldState } from './brn-field-initial';
 import type {
 	BrnFieldContext,
 	BrnFieldEvent,
@@ -8,7 +9,6 @@ import type {
 	BrnFieldSnapshot,
 	BrnFieldState,
 } from './brn-field-model';
-import { brnInitialFieldState } from './brn-field-model';
 import { nextBrnFieldState } from './brn-field-steps';
 import { BRN_FIELD_NO_FLAGS } from './brn-field-validity';
 
@@ -25,8 +25,6 @@ const STALE_ID = 99;
 
 export const context: BrnFieldContext = {
 	native: 'validated',
-	externalInvalid: false,
-	fieldsetDisabled: false,
 	trigger: { kind: 'mode', mode: 'onSubmit' },
 	debounce: NO_DEBOUNCE,
 };
@@ -159,6 +157,12 @@ export const columns = {
 	'show-errors-input-changed/unset': { type: 'show-errors-input-changed', shows: null },
 	'debounce-input-changed': { type: 'debounce-input-changed', debounce: DEBOUNCE },
 	'debounce-input-changed/unset': { type: 'debounce-input-changed', debounce: null },
+	'fieldset-disabled-changed': { type: 'fieldset-disabled-changed', disabled: true },
+	'fieldset-disabled-changed/off': { type: 'fieldset-disabled-changed', disabled: false },
+	'form-errors-changed': { type: 'form-errors-changed', errors: ['Taken'] },
+	'form-errors-changed/none': { type: 'form-errors-changed', errors: [] },
+	'form-trigger-changed': { type: 'form-trigger-changed', trigger: { kind: 'mode', mode: 'onBlur' } },
+	'form-trigger-changed/unset': { type: 'form-trigger-changed', trigger: null },
 	'control-registered': {
 		type: 'control-registered',
 		source: SOURCE,
@@ -202,6 +206,8 @@ export const columns = {
 	'control-invalid-changed/other': { type: 'control-invalid-changed', source: OTHER_SOURCE, invalid: true },
 	'control-focused': { type: 'control-focused', role: 'own' },
 	'control-focused/governed': { type: 'control-focused', role: 'governed' },
+	'control-unfocused': { type: 'control-unfocused', role: 'own' },
+	'control-unfocused/governed': { type: 'control-unfocused', role: 'governed' },
 	'control-blurred': { type: 'control-blurred', role: 'own', value: 'b' },
 	'control-blurred/governed': { type: 'control-blurred', role: 'governed', value: 'b' },
 	'render-passed': { type: 'render-passed', value: 'b' },

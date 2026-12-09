@@ -32,7 +32,7 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 		case 'governor-disabled-changed': {
 			return settings.disabledByGovernor === event.disabled ? null : { disabledByGovernor: event.disabled };
 		}
-		case 'field-disabled-observed': {
+		case 'field-disabled-changed': {
 			return settings.disabledByField === event.disabled ? null : { disabledByField: event.disabled };
 		}
 		case 'readonly-input-changed': {

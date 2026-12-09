@@ -16,6 +16,10 @@ import type { BrnFieldFacts, BrnFieldMarks } from './model/brn-field-views';
 import type { BrnFormErrors } from './model/brn-form-model';
 import type { BrnLabelableEvent } from './model/brn-labelable-model';
 
+export interface BrnFieldWatcher {
+	disabledChanged(disabled: boolean): void;
+}
+
 export type BrnFieldValidatable = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 export interface BrnFieldValidatableEntry {
@@ -55,6 +59,10 @@ export interface BrnFieldRef {
 	readonly formErrors: Signal<readonly string[]>;
 	readonly snapshot: Signal<BrnFieldSnapshot>;
 	send(event: BrnFieldProgramOutsideEvent): void;
+	watchDisabled(watcher: BrnFieldWatcher): void;
+	unwatchDisabled(watcher: BrnFieldWatcher): void;
+	watchDisplay(watcher: BrnFieldWatcher): void;
+	unwatchDisplay(watcher: BrnFieldWatcher): void;
 }
 
 export interface BrnFormFieldRef {
@@ -65,6 +73,8 @@ export interface BrnFormFieldRef {
 	focusTarget(): HTMLElement | null;
 	value(): unknown;
 	formValue(): unknown;
+	formErrorsChanged(errors: readonly string[]): void;
+	formTriggerChanged(trigger: BrnFieldTrigger | null): void;
 	requestValidation(submit: boolean): void;
 	resetObserved(): void;
 }
@@ -78,10 +88,14 @@ export interface BrnLabelableRef {
 
 export interface BrnFieldItemRef {
 	readonly disabled: Signal<boolean>;
+	watch(watcher: BrnFieldWatcher): void;
+	unwatch(watcher: BrnFieldWatcher): void;
 }
 
 export interface BrnFieldsetRef {
 	readonly disabled: Signal<boolean>;
+	watch(watcher: BrnFieldWatcher): void;
+	unwatch(watcher: BrnFieldWatcher): void;
 	readonly legendId: Signal<string | null>;
 	legendRegistered(id: string): void;
 	legendUnregistered(id: string): void;

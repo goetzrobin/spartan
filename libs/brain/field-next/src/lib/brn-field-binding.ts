@@ -23,6 +23,7 @@ import {
 	BRN_LABELABLE,
 	type BrnFieldProgramOutsideEvent,
 	type BrnFieldRef,
+	type BrnFieldWatcher,
 } from './brn-field-token';
 import { brnFieldClaimedControl, brnFieldOuterControl } from './model/brn-field-claim';
 import { brnFieldControlView } from './model/brn-field-control-views';
@@ -117,6 +118,16 @@ export class BrnFieldBinding implements DoCheck {
 
 	public send(event: BrnFieldProgramOutsideEvent): void {
 		this.field.send(event);
+	}
+
+	public watch(watcher: BrnFieldWatcher): void {
+		if (this._item === null) this.field.watchDisabled(watcher);
+		else this._item.watch(watcher);
+	}
+
+	public unwatch(watcher: BrnFieldWatcher): void {
+		if (this._item === null) this.field.unwatchDisabled(watcher);
+		else this._item.unwatch(watcher);
 	}
 
 	public describedBy(own: string | null): string | null {

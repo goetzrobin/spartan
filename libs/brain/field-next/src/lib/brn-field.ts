@@ -21,12 +21,13 @@ import {
 	type BrnFieldProgramOutsideEvent,
 	type BrnFieldRef,
 	type BrnFieldValidateFn,
+	type BrnFieldWatcher,
 	type BrnFormFieldRef,
 	type BrnLabelableRef,
 } from './brn-field-token';
 import { brnLabelableCell } from './brn-labelable-cell';
 import { brnFieldExcluded } from './model/brn-field-control-views';
-import type { BrnFieldShowErrors, BrnFieldValidationMode } from './model/brn-field-model';
+import type { BrnFieldShowErrors, BrnFieldTrigger, BrnFieldValidationMode } from './model/brn-field-model';
 import { brnFieldControlOf, brnFieldSubmitBlocked, brnFieldValidityData } from './model/brn-field-reads';
 import { BRN_FIELD_SCOPE } from './model/brn-field-scope';
 
@@ -138,6 +139,30 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 
 	public send(event: BrnFieldProgramOutsideEvent): void {
 		this._field.send(event);
+	}
+
+	public watchDisabled(watcher: BrnFieldWatcher): void {
+		this._field.watchDisabled(watcher);
+	}
+
+	public unwatchDisabled(watcher: BrnFieldWatcher): void {
+		this._field.unwatchDisabled(watcher);
+	}
+
+	public watchDisplay(watcher: BrnFieldWatcher): void {
+		this._field.watchDisplay(watcher);
+	}
+
+	public unwatchDisplay(watcher: BrnFieldWatcher): void {
+		this._field.unwatchDisplay(watcher);
+	}
+
+	public formErrorsChanged(errors: readonly string[]): void {
+		this._cell.formErrorsChanged(errors);
+	}
+
+	public formTriggerChanged(trigger: BrnFieldTrigger | null): void {
+		this._cell.formTriggerChanged(trigger);
 	}
 
 	public value(): unknown {

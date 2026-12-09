@@ -1,3 +1,5 @@
+import type { BrnFieldTrigger } from './brn-field-basics';
+
 export type BrnFormDecision = 'accepted' | 'ignored';
 
 export type BrnFormErrors = Readonly<Record<string, string | readonly string[]>>;
@@ -15,6 +17,7 @@ export interface BrnFormSettings<Field> {
 	readonly fields: readonly BrnFormField<Field>[];
 	readonly reset: BrnFormReset;
 	readonly preventsDefault: boolean;
+	readonly trigger: BrnFieldTrigger | null;
 }
 
 export type BrnFormState<Field> =
@@ -28,6 +31,7 @@ export type BrnFormEvent<Cause, Field> =
 	| { readonly type: 'field-unregistered'; readonly source: string }
 	| { readonly type: 'errors-input-changed'; readonly errors: BrnFormErrors }
 	| { readonly type: 'prevents-default-input-changed'; readonly prevents: boolean }
+	| { readonly type: 'trigger-changed'; readonly trigger: BrnFieldTrigger | null }
 	| { readonly type: 'error-cleared'; readonly name: string }
 	| { readonly type: 'submit-attempted'; readonly cause: Cause }
 	| { readonly type: 'fields-settled'; readonly cause: Cause; readonly blocked: readonly Field[] }
@@ -58,7 +62,9 @@ export type BrnFormCommand<Cause, Field> =
 	| { readonly type: 'read-invalid'; readonly fields: readonly Field[] }
 	| { readonly type: 'focus-field'; readonly field: Field }
 	| { readonly type: 'await-render' }
-	| { readonly type: 'reset-fields'; readonly fields: readonly Field[] };
+	| { readonly type: 'reset-fields'; readonly fields: readonly Field[] }
+	| { readonly type: 'notify-errors'; readonly field: Field; readonly errors: readonly string[] }
+	| { readonly type: 'notify-trigger'; readonly fields: readonly Field[]; readonly trigger: BrnFieldTrigger | null };
 
 export interface BrnFormResult {
 	readonly decision: BrnFormDecision;
@@ -78,6 +84,7 @@ export const BRN_FORM_INITIAL: BrnFormState<never> = {
 	fields: [],
 	reset: { kind: 'none' },
 	preventsDefault: true,
+	trigger: null,
 };
 
 const ACCEPTED: BrnFormResult = { decision: 'accepted' };
@@ -104,6 +111,20 @@ function named<Field>(fields: readonly BrnFormField<Field>[], name: string | nul
 	return fields.filter((entry) => name === null || entry.name === name).map((entry) => entry.field);
 }
 
+function messagesOf(errors: BrnFormErrors, name: string | null): readonly string[] {
+	if (name === null || !Object.hasOwn(errors, name)) return NO_MESSAGES;
+	const error = errors[name];
+	if (error === undefined) return NO_MESSAGES;
+	return (typeof error === 'string' ? [error] : error).filter((message) => message.length > 0);
+}
+
+function errorsTold<Cause, Field>(
+	fields: readonly BrnFormField<Field>[],
+	errors: BrnFormErrors,
+): readonly BrnFormCommand<Cause, Field>[] {
+	return fields.map((entry) => ({ type: 'notify-errors', field: entry.field, errors: messagesOf(errors, entry.name) }));
+}
+
 function focusFirst<Cause, Field>(blocked: readonly Field[]): readonly BrnFormCommand<Cause, Field>[] {
 	const [first] = blocked;
 	return first === undefined ? [] : [{ type: 'focus-field', field: first }];
@@ -119,14 +140,22 @@ function live<Cause, Field>(
 	switch (event.type) {
 		case 'field-registered': {
 			const entry = { source: event.source, name: event.name, field: event.field };
-			return { state: { ...state, fields: registered(state.fields, entry) }, commands: [], result: ACCEPTED };
+			return {
+				state: { ...state, fields: registered(state.fields, entry) },
+				commands: [
+					...errorsTold<Cause, Field>([entry], state.errors),
+					{ type: 'notify-trigger', fields: [event.field], trigger: state.trigger },
+				],
+				result: ACCEPTED,
+			};
 		}
 		case 'field-renamed': {
 			const known = state.fields.find((field) => field.source === event.source);
 			if (known === undefined || known.name === event.name) return stay(state);
+			const entry = { ...known, name: event.name };
 			return {
-				state: { ...state, fields: registered(state.fields, { ...known, name: event.name }) },
-				commands: [],
+				state: { ...state, fields: registered(state.fields, entry) },
+				commands: errorsTold<Cause, Field>([entry], state.errors),
 				result: ACCEPTED,
 			};
 		}
@@ -140,17 +169,31 @@ function live<Cause, Field>(
 		}
 		case 'errors-input-changed': {
 			if (state.errors === event.errors) return stay(state);
-			return { state: { ...state, kind: 'idle', errors: event.errors }, commands: refocus, result: ACCEPTED };
+			return {
+				state: { ...state, kind: 'idle', errors: event.errors },
+				commands: [...errorsTold<Cause, Field>(state.fields, event.errors), ...refocus],
+				result: ACCEPTED,
+			};
 		}
 		case 'prevents-default-input-changed': {
 			if (state.preventsDefault === event.prevents) return stay(state);
 			return { state: { ...state, preventsDefault: event.prevents }, commands: [], result: ACCEPTED };
 		}
+		case 'trigger-changed': {
+			if (state.trigger === event.trigger) return stay(state);
+			return {
+				state: { ...state, trigger: event.trigger },
+				commands: [{ type: 'notify-trigger', fields, trigger: event.trigger }],
+				result: ACCEPTED,
+			};
+		}
 		case 'error-cleared': {
 			if (!Object.hasOwn(state.errors, event.name)) return stay(state);
+			const errors = without(state.errors, event.name);
+			const matching = state.fields.filter((entry) => entry.name === event.name);
 			return {
-				state: { ...state, kind: 'idle', errors: without(state.errors, event.name) },
-				commands: refocus,
+				state: { ...state, kind: 'idle', errors },
+				commands: [...errorsTold<Cause, Field>(matching, errors), ...refocus],
 				result: ACCEPTED,
 			};
 		}
@@ -230,10 +273,7 @@ export function brnFormErrorsFor(state: BrnFormState<unknown>, name: string | nu
 		}
 		case 'idle':
 		case 'submitted': {
-			if (name === null || !Object.hasOwn(state.errors, name)) return NO_MESSAGES;
-			const error = state.errors[name];
-			if (error === undefined) return NO_MESSAGES;
-			return (typeof error === 'string' ? [error] : error).filter((message) => message.length > 0);
+			return messagesOf(state.errors, name);
 		}
 	}
 }

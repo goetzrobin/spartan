@@ -6,6 +6,10 @@ function brnFieldRequiredBy(dirty: boolean | null, required: BrnFieldRequired): 
 }
 
 type Live<Handle> = BrnFieldLive<Handle>;
+
+function sameErrors(a: readonly string[], b: readonly string[]): boolean {
+	return a.length === b.length && a.every((error, index) => error === b[index]);
+}
 type SettingEvent<Handle> = Extract<
 	BrnFieldEvent<Handle>,
 	{
@@ -17,7 +21,10 @@ type SettingEvent<Handle> = Extract<
 			| 'dirty-input-changed'
 			| 'validation-mode-input-changed'
 			| 'show-errors-input-changed'
-			| 'debounce-input-changed';
+			| 'debounce-input-changed'
+			| 'fieldset-disabled-changed'
+			| 'form-errors-changed'
+			| 'form-trigger-changed';
 	}
 >;
 
@@ -48,6 +55,16 @@ export function brnFieldSettingsAfter<Handle>(state: Live<Handle>, event: Settin
 		}
 		case 'debounce-input-changed': {
 			return state.debounceInput === event.debounce ? null : { ...state, debounceInput: event.debounce };
+		}
+		case 'fieldset-disabled-changed': {
+			if (state.fieldsetDisabled === event.disabled) return null;
+			return { ...state, fieldsetDisabled: event.disabled, focused: state.focused && !event.disabled };
+		}
+		case 'form-errors-changed': {
+			return sameErrors(state.formErrors, event.errors) ? null : { ...state, formErrors: event.errors };
+		}
+		case 'form-trigger-changed': {
+			return state.formTrigger === event.trigger ? null : { ...state, formTrigger: event.trigger };
 		}
 	}
 }

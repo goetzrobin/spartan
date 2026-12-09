@@ -15,6 +15,8 @@ import {
 } from './brn-field-reveal';
 import { brnFieldFactsEqual } from './brn-field-validity';
 
+const DISABLED = 'disabled';
+
 type Live<Handle> = BrnFieldLive<Handle>;
 type Step<Handle> = BrnFieldStep<Handle>;
 type FormsEvent<Handle> = Extract<
@@ -44,6 +46,7 @@ function observed<Handle>(state: Live<Handle>, facts: BrnFieldFormsFacts): Step<
 					touched: facts.touched,
 					dirty: facts.dirty,
 					filled: facts.filled,
+					focused: state.focused && facts.status !== DISABLED,
 					source: { kind: 'forms', ...facts },
 				},
 				commands: [],
@@ -58,6 +61,7 @@ function observed<Handle>(state: Live<Handle>, facts: BrnFieldFormsFacts): Step<
 					touched: facts.touched,
 					dirty: facts.dirty,
 					filled: facts.filled,
+					focused: state.focused && facts.status !== DISABLED,
 					validity: { kind: 'unchecked' },
 					source: { kind: 'forms', ...facts },
 				},

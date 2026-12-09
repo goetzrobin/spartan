@@ -18,7 +18,7 @@ export type BrnFieldPresenceState =
 	| { readonly kind: 'destroyed' };
 
 export type BrnFieldPresenceEvent =
-	| { readonly type: 'display-observed'; readonly shown: boolean; readonly messages: readonly string[] }
+	| { readonly type: 'display-changed'; readonly shown: boolean; readonly messages: readonly string[] }
 	| { readonly type: 'frame-passed'; readonly change: number }
 	| { readonly type: 'animations-finished'; readonly change: number }
 	| { readonly type: 'destroyed' };
@@ -95,7 +95,7 @@ export function nextBrnFieldPresenceState(
 ): BrnFieldPresenceStep {
 	if (state.kind === 'destroyed') return stay(state);
 	switch (event.type) {
-		case 'display-observed': {
+		case 'display-changed': {
 			return changed(state, event.shown, event.messages);
 		}
 		case 'frame-passed': {

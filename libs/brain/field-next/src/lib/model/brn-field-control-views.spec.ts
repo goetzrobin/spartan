@@ -201,12 +201,22 @@ describe('when a field reveals its errors', () => {
 });
 
 describe('the focus a field reports', () => {
-	it('is not reported while the field is disabled from anywhere', () => {
+	it('is cleared by every event that disables the field or unfocuses its control', () => {
 		const focused = after(idle, { type: 'control-focused', role: 'own' });
 		expect(brnFieldFacts(focused, context).focused).toBe(true);
-		expect(brnFieldFacts(focused, { ...context, fieldsetDisabled: true }).focused).toBe(false);
-		expect(brnFieldSnapshot(focused, { ...context, fieldsetDisabled: true }).focused).toBe(false);
-		expect(brnFieldControlView(focused, context, SOURCE, true).facts.focused).toBe(false);
+		for (const disabling of [
+			{ type: 'fieldset-disabled-changed', disabled: true },
+			{ type: 'disabled-input-changed', disabled: true },
+			{ type: 'control-unfocused', role: 'own' },
+		] as const) {
+			const cleared = after(focused, disabling);
+			expect(brnFieldFacts(cleared, context).focused).toBe(false);
+			expect(brnFieldSnapshot(cleared, context).focused).toBe(false);
+		}
+		expect(
+			brnFieldControlView(after(focused, { type: 'control-unfocused', role: 'governed' }), context, SOURCE, true).facts
+				.focused,
+		).toBe(true);
 	});
 });
 

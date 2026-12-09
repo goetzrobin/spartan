@@ -1,6 +1,5 @@
 import {
 	afterNextRender,
-	type AfterViewChecked,
 	ChangeDetectionStrategy,
 	ChangeDetectorRef,
 	Component,
@@ -14,11 +13,12 @@ import {
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
+	untracked,
 } from '@angular/core';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { BRN_FIELD_PART_HOST, brnFieldPart } from './brn-field-part';
-import { BRN_FIELD, BRN_LABELABLE } from './brn-field-token';
+import { BRN_FIELD, BRN_FIELD_ITEM, BRN_LABELABLE, type BrnFieldWatcher } from './brn-field-token';
 import {
 	brnFieldErrorMatchOf,
 	brnFieldErrorMessages,
@@ -78,8 +78,14 @@ function matchOf(value: unknown): BrnFieldMatch {
 		}
 	`,
 })
-export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
+export class BrnFieldError implements OnChanges, OnInit {
 	private readonly _field = inject(BRN_FIELD, { optional: true });
+	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
+	private readonly _watcher: BrnFieldWatcher = {
+		disabledChanged: () => {
+			this._displayChanged();
+		},
+	};
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
 	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
 	private readonly _part = brnFieldPart();
@@ -111,6 +117,8 @@ export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
 		},
 	});
 	protected readonly _teardown = this._destroyRef.onDestroy(() => {
+		this._field?.unwatchDisplay(this._watcher);
+		this._item?.unwatch(this._watcher);
 		this._labelable?.send({ type: 'message-unregistered', id: this.errorId() });
 		this._presence.send({ type: 'destroyed' });
 	});
@@ -148,15 +156,24 @@ export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
 		if (id !== undefined && !id.firstChange) {
 			this._labelable?.send({ type: 'message-unregistered', id: id.previousValue ?? this._generatedId });
 		}
-		if (Object.values(changes).some((change) => !change.firstChange)) this._register();
+		if (!Object.values(changes).some((change) => !change.firstChange)) return;
+		this._register();
+		this._displayChanged();
 	}
 
 	ngOnInit(): void {
 		this._register();
+		this._displayChanged();
+		this._field?.watchDisplay(this._watcher);
+		this._item?.watch(this._watcher);
 	}
 
-	ngAfterViewChecked(): void {
-		this._presence.send({ type: 'display-observed', shown: this.shown(), messages: this._liveMessages() });
+	private _displayChanged(): void {
+		this._presence.send({
+			type: 'display-changed',
+			shown: untracked(this.shown),
+			messages: untracked(this._liveMessages),
+		});
 	}
 
 	private _run(command: BrnFieldPresenceCommand): void {

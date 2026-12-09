@@ -24,7 +24,6 @@ export type BrnRadioState<Indicator, Presence, Button> =
 export type BrnRadioEvent<Indicator, Presence, Button> =
 	| { readonly type: 'initialised'; readonly checked: boolean; readonly disabled: boolean }
 	| { readonly type: 'display-changed'; readonly checked: boolean; readonly disabled: boolean }
-	| { readonly type: 'display-observed'; readonly checked: boolean; readonly disabled: boolean }
 	| { readonly type: 'button-attached'; readonly button: Button }
 	| { readonly type: 'button-detached'; readonly button: Button }
 	| { readonly type: 'indicator-attached'; readonly indicator: Indicator }
