@@ -18,7 +18,7 @@ export type BrnFieldPresenceState =
 	| { readonly kind: 'destroyed' };
 
 export type BrnFieldPresenceEvent =
-	| { readonly type: 'display-observed'; readonly shown: boolean; readonly messages: readonly string[] }
+	| { readonly type: 'display-changed'; readonly shown: boolean; readonly messages: readonly string[] }
 	| { readonly type: 'frame-passed'; readonly change: number }
 	| { readonly type: 'animations-finished'; readonly change: number }
 	| { readonly type: 'destroyed' };
@@ -53,7 +53,7 @@ function sameMessages(a: readonly string[], b: readonly string[]): boolean {
 	return a.length === b.length && a.every((message, index) => message === b[index]);
 }
 
-function observed(
+function changed(
 	state: Exclude<BrnFieldPresenceState, { readonly kind: 'destroyed' }>,
 	shown: boolean,
 	messages: readonly string[],
@@ -95,8 +95,8 @@ export function nextBrnFieldPresenceState(
 ): BrnFieldPresenceStep {
 	if (state.kind === 'destroyed') return stay(state);
 	switch (event.type) {
-		case 'display-observed': {
-			return observed(state, event.shown, event.messages);
+		case 'display-changed': {
+			return changed(state, event.shown, event.messages);
 		}
 		case 'frame-passed': {
 			if (state.kind !== 'starting' || state.change !== event.change) return stay(state);
@@ -112,9 +112,8 @@ export function nextBrnFieldPresenceState(
 	}
 }
 
-export function brnFieldPresencePhase(state: BrnFieldPresenceState, shown: boolean): BrnFieldPresencePhase {
-	const seen = nextBrnFieldPresenceState(state, { type: 'display-observed', shown, messages: NO_MESSAGES }).state;
-	switch (seen.kind) {
+export function brnFieldPresencePhase(state: BrnFieldPresenceState): BrnFieldPresencePhase {
+	switch (state.kind) {
 		case 'detached':
 		case 'destroyed':
 		case 'hidden': {
@@ -123,7 +122,30 @@ export function brnFieldPresencePhase(state: BrnFieldPresenceState, shown: boole
 		case 'starting':
 		case 'shown':
 		case 'ending': {
-			return seen.kind;
+			return state.kind;
+		}
+	}
+}
+
+export function brnFieldPresenceBehind(
+	state: BrnFieldPresenceState,
+	shown: boolean,
+	messages: readonly string[],
+): boolean {
+	switch (state.kind) {
+		case 'detached': {
+			return true;
+		}
+		case 'destroyed': {
+			return false;
+		}
+		case 'hidden':
+		case 'ending': {
+			return shown;
+		}
+		case 'starting':
+		case 'shown': {
+			return !shown || !sameMessages(state.messages, messages);
 		}
 	}
 }

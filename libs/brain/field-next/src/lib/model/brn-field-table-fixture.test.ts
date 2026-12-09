@@ -5,6 +5,7 @@ import type {
 	BrnFieldIdle,
 	BrnFieldLive,
 	BrnFieldNative,
+	BrnFieldSnapshot,
 	BrnFieldState,
 } from './brn-field-model';
 import { brnInitialFieldState } from './brn-field-model';
@@ -26,9 +27,12 @@ export const context: BrnFieldContext = {
 	native: 'validated',
 	externalInvalid: false,
 	fieldsetDisabled: false,
-	mode: 'onSubmit',
-	shows: null,
+	trigger: { kind: 'mode', mode: 'onSubmit' },
 };
+
+export function onlyFocused(field: BrnFieldSnapshot): boolean {
+	return field.invalid && field.focused;
+}
 export const ignoring: BrnFieldContext = { ...context, native: 'ignored' };
 
 export const present: BrnFieldNative = { present: true, flags: BRN_FIELD_NO_FLAGS, message: '' };
@@ -48,7 +52,7 @@ if (initial.kind !== 'idle') throw new Error('the initial field state is idle');
 
 export const idle: BrnFieldIdle<string> = {
 	...initial,
-	control: { kind: 'registered', source: SOURCE, name: 'email', handle: HANDLE },
+	control: { kind: 'registered', source: SOURCE, name: 'email', handle: HANDLE, disabled: false, invalid: false },
 	initialValue: { kind: 'captured', value: '' },
 	seen: '',
 	commits: 1,
@@ -82,6 +86,8 @@ export const starts = {
 	'idle/onBlur': { ...idle, modeInput: 'onBlur' },
 	'idle/onChange': { ...idle, modeInput: 'onChange' },
 	'idle/onChange/debounced': { ...idle, modeInput: 'onChange', debounce: DEBOUNCE },
+	'idle/rule': { ...idle, showsInput: onlyFocused },
+	'idle/settling': { ...idle, modeInput: 'onBlur', touched: true, blur: { kind: 'settling', value: 'b ' } },
 	'idle/invalid': invalid,
 	'idle/custom': {
 		...invalid,
@@ -126,30 +132,54 @@ export const columns = {
 	'validation-mode-input-changed': { type: 'validation-mode-input-changed', mode: 'onChange' },
 	'validation-mode-input-changed/onBlur': { type: 'validation-mode-input-changed', mode: 'onBlur' },
 	'validation-mode-input-changed/unset': { type: 'validation-mode-input-changed', mode: null },
+	'show-errors-input-changed': { type: 'show-errors-input-changed', shows: onlyFocused },
+	'show-errors-input-changed/unset': { type: 'show-errors-input-changed', shows: null },
 	'debounce-input-changed': { type: 'debounce-input-changed', debounce: DEBOUNCE },
 	'control-registered': {
 		type: 'control-registered',
 		source: SOURCE,
+		role: 'own',
 		name: 'email',
 		value: 'b',
 		filled: true,
+		disabled: false,
+		invalid: false,
 		handle: HANDLE,
 	},
 	'control-registered/other': {
 		type: 'control-registered',
 		source: OTHER_SOURCE,
+		role: 'own',
 		name: null,
 		value: 'b',
 		filled: true,
+		disabled: true,
+		invalid: true,
+		handle: HANDLE,
+	},
+	'control-registered/governed': {
+		type: 'control-registered',
+		source: OTHER_SOURCE,
+		role: 'governed',
+		name: null,
+		value: 'b',
+		filled: true,
+		disabled: false,
+		invalid: false,
 		handle: HANDLE,
 	},
 	'control-unregistered': { type: 'control-unregistered', source: SOURCE },
 	'control-unregistered/other': { type: 'control-unregistered', source: OTHER_SOURCE },
-	'control-focused': { type: 'control-focused' },
-	'control-disabled': { type: 'control-disabled' },
-	'control-blurred': { type: 'control-blurred', value: 'b' },
-	'control-settled': { type: 'control-settled', value: 'b', blurred: 'b ' },
-	'control-settled/same': { type: 'control-settled', value: 'b', blurred: 'b' },
+	'control-disabled-changed': { type: 'control-disabled-changed', source: SOURCE, disabled: true },
+	'control-disabled-changed/other': { type: 'control-disabled-changed', source: OTHER_SOURCE, disabled: true },
+	'control-invalid-changed': { type: 'control-invalid-changed', source: SOURCE, invalid: true },
+	'control-invalid-changed/other': { type: 'control-invalid-changed', source: OTHER_SOURCE, invalid: true },
+	'control-focused': { type: 'control-focused', role: 'own' },
+	'control-focused/governed': { type: 'control-focused', role: 'governed' },
+	'control-blurred': { type: 'control-blurred', role: 'own', value: 'b' },
+	'control-blurred/governed': { type: 'control-blurred', role: 'governed', value: 'b' },
+	'render-passed': { type: 'render-passed', value: 'b' },
+	'render-passed/same': { type: 'render-passed', value: 'b ' },
 	'control-value-observed': { type: 'control-value-observed', source: SOURCE, value: 'b', filled: true },
 	'control-value-observed/same': { type: 'control-value-observed', source: SOURCE, value: '', filled: false },
 	'control-value-observed/other': {
@@ -244,6 +274,8 @@ function featureOf(state: TestLive): string | null {
 			if (state.source.kind === 'forms') return state.source.touched ? 'forms/touched' : 'forms';
 			if (state.custom.kind === 'installed') return 'custom';
 			if (state.validity.kind === 'invalid') return 'invalid';
+			if (state.blur.kind === 'settling') return 'settling';
+			if (state.showsInput !== null) return 'rule';
 			if (state.modeInput === 'onChange') return state.debounce > 0 ? 'onChange/debounced' : 'onChange';
 			return state.modeInput === 'onBlur' ? 'onBlur' : null;
 		}
@@ -265,11 +297,15 @@ export function rowOf(state: TestState): string {
 	}
 }
 
+function named(_key: string, value: unknown): unknown {
+	return typeof value === 'function' ? `rule:${value.name}` : value;
+}
+
 function changes(before: TestState, after: TestState): Record<string, unknown> {
 	if (after.kind === 'destroyed') return before.kind === 'destroyed' ? {} : { ...after };
 	const was: Record<string, unknown> = { ...before };
 	return Object.fromEntries(
-		Object.entries(after).filter(([key, value]) => JSON.stringify(was[key]) !== JSON.stringify(value)),
+		Object.entries(after).filter(([key, value]) => JSON.stringify(was[key], named) !== JSON.stringify(value, named)),
 	);
 }
 
@@ -283,7 +319,7 @@ export function outcomeOf(
 	return [
 		rowOf(step.state),
 		step.result.decision,
-		JSON.stringify(changes(before, step.state)),
+		JSON.stringify(changes(before, step.state), named),
 		JSON.stringify(step.commands),
 	].join(' | ');
 }

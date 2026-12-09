@@ -1,8 +1,13 @@
 export type BrnLabelableDecision = 'accepted' | 'ignored';
 
+export type BrnLabelableScope = 'field' | 'item';
+
+export type BrnLabelableRole = 'own' | 'governed' | 'group';
+
 export interface BrnLabelableControl {
 	readonly source: string;
 	readonly id: string;
+	readonly role: BrnLabelableRole;
 }
 
 export type BrnLabelableLabel = { readonly kind: 'none' } | { readonly kind: 'registered'; readonly id: string };
@@ -12,6 +17,7 @@ export type BrnLabelableMessage =
 	| { readonly kind: 'error'; readonly id: string; readonly match: boolean | string };
 
 export interface BrnLabelableState {
+	readonly scope: BrnLabelableScope;
 	readonly controls: readonly BrnLabelableControl[];
 	readonly label: BrnLabelableLabel;
 	readonly messages: readonly BrnLabelableMessage[];
@@ -19,6 +25,12 @@ export interface BrnLabelableState {
 
 export type BrnLabelableEvent =
 	| { readonly type: 'control-id-registered'; readonly source: string; readonly id: string }
+	| {
+			readonly type: 'grouped-control-id-registered';
+			readonly source: string;
+			readonly id: string;
+			readonly role: Exclude<BrnLabelableRole, 'own'>;
+	  }
 	| { readonly type: 'control-id-unregistered'; readonly source: string }
 	| { readonly type: 'label-registered'; readonly id: string }
 	| { readonly type: 'label-unregistered'; readonly id: string }
@@ -37,7 +49,16 @@ export interface BrnLabelableStep {
 	readonly result: BrnLabelableResult;
 }
 
-export const BRN_LABELABLE_EMPTY: BrnLabelableState = { controls: [], label: { kind: 'none' }, messages: [] };
+export const BRN_LABELABLE_EMPTY: BrnLabelableState = {
+	scope: 'field',
+	controls: [],
+	label: { kind: 'none' },
+	messages: [],
+};
+
+export function brnLabelableInitial(scope: BrnLabelableScope): BrnLabelableState {
+	return { ...BRN_LABELABLE_EMPTY, scope };
+}
 
 const ACCEPTED: BrnLabelableResult = { decision: 'accepted' };
 const IGNORED: BrnLabelableResult = { decision: 'ignored' };
@@ -50,14 +71,28 @@ function moved(state: BrnLabelableState): BrnLabelableStep {
 	return { state, commands: [], result: ACCEPTED };
 }
 
-function controlRegistered(state: BrnLabelableState, source: string, id: string): BrnLabelableStep {
-	const known = state.controls.find((control) => control.source === source);
-	if (known === undefined) return moved({ ...state, controls: [...state.controls, { source, id }] });
-	if (known.id === id) return stay(state);
+function controlRegistered(state: BrnLabelableState, entry: BrnLabelableControl): BrnLabelableStep {
+	const known = state.controls.find((control) => control.source === entry.source);
+	if (known === undefined) return moved({ ...state, controls: [...state.controls, entry] });
+	if (known.id === entry.id && known.role === entry.role) return stay(state);
 	return moved({
 		...state,
-		controls: state.controls.map((control) => (control.source === source ? { source, id } : control)),
+		controls: state.controls.map((control) => (control.source === entry.source ? entry : control)),
 	});
+}
+
+function labelTarget(scope: BrnLabelableScope, control: BrnLabelableControl): boolean {
+	switch (control.role) {
+		case 'own': {
+			return true;
+		}
+		case 'governed': {
+			return scope === 'item';
+		}
+		case 'group': {
+			return false;
+		}
+	}
 }
 
 function sameMessage(a: BrnLabelableMessage, b: BrnLabelableMessage): boolean {
@@ -81,7 +116,10 @@ function messageRegistered(state: BrnLabelableState, message: BrnLabelableMessag
 export function nextBrnLabelableState(state: BrnLabelableState, event: BrnLabelableEvent): BrnLabelableStep {
 	switch (event.type) {
 		case 'control-id-registered': {
-			return controlRegistered(state, event.source, event.id);
+			return controlRegistered(state, { source: event.source, id: event.id, role: 'own' });
+		}
+		case 'grouped-control-id-registered': {
+			return controlRegistered(state, { source: event.source, id: event.id, role: event.role });
 		}
 		case 'control-id-unregistered': {
 			if (!state.controls.some((control) => control.source === event.source)) return stay(state);
@@ -106,7 +144,7 @@ export function nextBrnLabelableState(state: BrnLabelableState, event: BrnLabela
 }
 
 export function brnLabelableControlId(state: BrnLabelableState): string | null {
-	return state.controls[0]?.id ?? null;
+	return state.controls.find((control) => labelTarget(state.scope, control))?.id ?? null;
 }
 
 export function brnLabelableLabelId(state: BrnLabelableState): string | null {

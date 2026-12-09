@@ -17,7 +17,8 @@ export interface BrnFormControlRunTarget<Value> {
 	readonly touched: OutputEmitterRef<void>;
 	controlId(): string;
 	governor(): BrnFormControlGovernor<Value> | null;
-	valueRelayed(value: Value): void;
+	fieldValueReported(value: Value): void;
+	fieldDisabledReported(disabled: boolean): void;
 	afterRender(callback: () => void): void;
 	send(event: BrnFormControlProgramEvent<Value>): void;
 }
@@ -68,11 +69,24 @@ export function brnRunFormControlCommand<Value>(
 		}
 		case 'relay-value': {
 			target.governor()?.valueChanged(command.value);
-			target.valueRelayed(command.value);
 			return;
 		}
 		case 'relay-disabled': {
 			target.governor()?.disabledChanged(command.disabled);
+			return;
+		}
+		case 'await-field-render': {
+			target.afterRender(() => {
+				target.send({ type: 'field-render-passed' });
+			});
+			return;
+		}
+		case 'report-field-value': {
+			target.fieldValueReported(command.value);
+			return;
+		}
+		case 'report-field-disabled': {
+			target.fieldDisabledReported(command.disabled);
 			return;
 		}
 		case 'report-change': {

@@ -194,6 +194,7 @@ export const columns = {
 	'focused/pointer': { type: 'focused', visible: false },
 	blurred: { type: 'blurred' },
 	'focus-lost': { type: 'focus-lost' },
+	'field-render-passed': { type: 'field-render-passed' },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestEvent>;
 

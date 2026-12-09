@@ -34,6 +34,15 @@ const RULE_TEMPLATE = REACTIVE.replace('FIELD', '[showErrors]="rule"');
 @Component({
 	imports: [BrnFieldImports, ReactiveFormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: REACTIVE.replace('FIELD', 'validationMode="onBlur"'),
+})
+class BlurModeHost {
+	public readonly group = new FormGroup({ name: new FormControl('', [Validators.required]) });
+}
+
+@Component({
+	imports: [BrnFieldImports, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: RULE_TEMPLATE,
 })
 class RuleHost {
@@ -145,6 +154,16 @@ describe('when a field shows its error', () => {
 		await user.click(screen.getByLabelText('Name'));
 		await user.tab();
 		expect(field()).toHaveAttribute('data-invalid', '');
+	});
+
+	it('takes the mode given on the field over a rule from the injected configuration', async () => {
+		const user = userEvent.setup();
+		await render(BlurModeHost, config({ showErrors: () => false }));
+		expect(field()).not.toHaveAttribute('data-invalid');
+		await user.click(screen.getByLabelText('Name'));
+		await user.tab();
+		expect(field()).toHaveAttribute('data-invalid', '');
+		expect(screen.getByTestId('error')).not.toHaveAttribute('hidden');
 	});
 
 	it('follows a rule over its own state given on the field', async () => {

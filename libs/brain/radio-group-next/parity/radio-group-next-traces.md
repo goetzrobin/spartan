@@ -258,8 +258,8 @@ and its `(formSubmit)` values) is in `field`: rg-76, rg-84, rg-85, rg-89 to rg-9
    base-ui form. Read on the group. The browser fires no blur when the focused button becomes disabled, so the radio reports that it was disabled (`radio-disabled`), the group model knows which radio holds the focus and the form control is told the focus is lost (`focus-lost`). The disabled radio cannot be focused again.
 8. `rg-58` **is reacquired when a radio that kept focus while disabled is re-enabled** (browser; not applicable)
    Follows from rdo-13: a radio that becomes disabled is a disabled native button and loses the focus, so none is kept to reacquire. The losing half is rg-57.
-9. `rg-59` **is not acquired when a radio inherits disabled from Field.Item** (browser; covered)
-   field. `brnFieldItem disabled` disables the radio inside it, and a disabled native button takes no focus.
+9. `rg-59` **is not acquired when a radio inherits disabled from Field.Item** (browser; waits for a fix in radio-group-next)
+   A radio does not read the disabled state of the `brnFieldItem` around it (the 1.x radio root reads only its group and its own input); the lane may not change radio-group-next. The ported test is kept outside the suite until the fix lands.
 10. `rg-60` **is reacquired when an arrow key moves focus from a disabled radio to an enabled sibling** (browser; not applicable)
     Follows from rdo-13: no key reaches a disabled native button, so an arrow key cannot leave it. Arrow keys skip disabled radios (ngrg-38).
 11. `rg-61` **should receive disabled prop from Field.Root** (browser; covered)

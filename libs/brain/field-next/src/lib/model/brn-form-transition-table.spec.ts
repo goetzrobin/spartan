@@ -16,8 +16,9 @@ const NEXT_ERRORS: BrnFormErrors = { name: 'Required' };
 const FIELDS = [{ source: 'a', field: 'A' }] as const;
 
 const starts = {
-	idle: { kind: 'idle', errors: ERRORS, submits: 0, fields: FIELDS },
-	submitted: { kind: 'submitted', errors: ERRORS, submits: 1, fields: FIELDS },
+	idle: { kind: 'idle', errors: ERRORS, submits: 0, fields: FIELDS, resetting: false },
+	'idle/resetting': { kind: 'idle', errors: ERRORS, submits: 0, fields: FIELDS, resetting: true },
+	submitted: { kind: 'submitted', errors: ERRORS, submits: 1, fields: FIELDS, resetting: false },
 	destroyed: { kind: 'destroyed' },
 } as const satisfies Record<string, BrnFormState<string>>;
 type Row = keyof typeof starts;
@@ -32,9 +33,10 @@ const columns = {
 	'error-cleared': { type: 'error-cleared', name: 'email' },
 	'error-cleared/unknown': { type: 'error-cleared', name: 'phone' },
 	'submit-attempted': { type: 'submit-attempted', cause: 'submit' },
-	'submit-blocked': { type: 'submit-blocked' },
-	'submit-passed': { type: 'submit-passed', cause: 'submit' },
+	'fields-settled': { type: 'fields-settled', cause: 'submit', blocked: ['A'] },
+	'fields-settled/passed': { type: 'fields-settled', cause: 'submit', blocked: [] },
 	'reset-observed': { type: 'reset-observed' },
+	'render-passed': { type: 'render-passed' },
 	'validation-requested': { type: 'validation-requested', name: null },
 	'validation-requested/named': { type: 'validation-requested', name: 'email' },
 	destroyed: { type: 'destroyed' },
@@ -70,10 +72,35 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'error-cleared/unknown': 'idle | ignored | {} | []',
 		'submit-attempted':
 			'idle | accepted | {"submits":1} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
-		'submit-blocked': 'idle | ignored | {} | []',
-		'submit-passed':
+		'fields-settled':
+			'idle | accepted | {} | [{"type":"prevent-submit","cause":"submit"},{"type":"focus-first-invalid","fields":["A"]}]',
+		'fields-settled/passed':
 			'submitted | accepted | {"kind":"submitted"} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
-		'reset-observed': 'idle | accepted | {} | [{"type":"reset-fields","fields":["A"]}]',
+		'reset-observed': 'idle | accepted | {"resetting":true} | [{"type":"await-render"}]',
+		'render-passed': 'idle | ignored | {} | []',
+		'validation-requested':
+			'idle | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
+		'validation-requested/named':
+			'idle | accepted | {} | [{"type":"validate-fields","name":"email","submit":false,"fields":["A"]}]',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'idle/resetting': {
+		'field-registered': 'idle | accepted | {"fields":[{"source":"a","field":"A"},{"source":"b","field":"B"}]} | []',
+		'field-registered/again': 'idle | accepted | {"fields":[{"source":"a","field":"A2"}]} | []',
+		'field-unregistered': 'idle | accepted | {"fields":[]} | []',
+		'field-unregistered/unknown': 'idle | ignored | {} | []',
+		'errors-input-changed': 'idle | accepted | {"errors":{"name":"Required"}} | []',
+		'errors-input-changed/same': 'idle | ignored | {} | []',
+		'error-cleared': 'idle | accepted | {"errors":{"tags":["Too many",""]}} | []',
+		'error-cleared/unknown': 'idle | ignored | {} | []',
+		'submit-attempted':
+			'idle | accepted | {"submits":1} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
+		'fields-settled':
+			'idle | accepted | {} | [{"type":"prevent-submit","cause":"submit"},{"type":"focus-first-invalid","fields":["A"]}]',
+		'fields-settled/passed':
+			'submitted | accepted | {"kind":"submitted"} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
+		'reset-observed': 'idle | accepted | {} | [{"type":"await-render"}]',
+		'render-passed': 'idle | accepted | {"resetting":false} | [{"type":"reset-fields","fields":["A"]}]',
 		'validation-requested':
 			'idle | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
 		'validation-requested/named':
@@ -94,9 +121,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'error-cleared/unknown': 'submitted | ignored | {} | []',
 		'submit-attempted':
 			'submitted | accepted | {"submits":2} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
-		'submit-blocked': 'idle | accepted | {"kind":"idle"} | []',
-		'submit-passed': 'submitted | accepted | {} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
-		'reset-observed': 'idle | accepted | {"kind":"idle","submits":0} | [{"type":"reset-fields","fields":["A"]}]',
+		'fields-settled':
+			'idle | accepted | {"kind":"idle"} | [{"type":"prevent-submit","cause":"submit"},{"type":"focus-first-invalid","fields":["A"]}]',
+		'fields-settled/passed': 'submitted | accepted | {} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
+		'reset-observed': 'idle | accepted | {"kind":"idle","submits":0,"resetting":true} | [{"type":"await-render"}]',
+		'render-passed': 'submitted | ignored | {} | []',
 		'validation-requested':
 			'submitted | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
 		'validation-requested/named':
@@ -113,9 +142,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'error-cleared': 'destroyed | ignored | {} | []',
 		'error-cleared/unknown': 'destroyed | ignored | {} | []',
 		'submit-attempted': 'destroyed | ignored | {} | []',
-		'submit-blocked': 'destroyed | ignored | {} | []',
-		'submit-passed': 'destroyed | ignored | {} | []',
+		'fields-settled': 'destroyed | ignored | {} | []',
+		'fields-settled/passed': 'destroyed | ignored | {} | []',
 		'reset-observed': 'destroyed | ignored | {} | []',
+		'render-passed': 'destroyed | ignored | {} | []',
 		'validation-requested': 'destroyed | ignored | {} | []',
 		'validation-requested/named': 'destroyed | ignored | {} | []',
 		destroyed: 'destroyed | ignored | {} | []',
@@ -143,7 +173,9 @@ describe('form transition table', () => {
 			);
 			return [...new Set(found)].sort();
 		};
-		expect(Object.keys(table).sort()).toEqual(pick('BrnFormState', 'kind'));
+		expect([...new Set(Object.keys(table).map((row) => row.split('/')[0]))].sort()).toEqual(
+			pick('BrnFormState', 'kind'),
+		);
 		expect([...new Set(Object.keys(columns).map((column) => column.split('/')[0]))].sort()).toEqual(
 			pick('BrnFormEvent', 'type'),
 		);

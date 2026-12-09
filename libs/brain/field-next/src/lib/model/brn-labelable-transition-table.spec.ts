@@ -4,6 +4,7 @@ import {
 	BRN_LABELABLE_EMPTY,
 	brnLabelableControlId,
 	brnLabelableDescribedBy,
+	brnLabelableInitial,
 	brnLabelableLabelId,
 	brnLabelableMessageIds,
 	nextBrnLabelableState,
@@ -12,9 +13,10 @@ import {
 } from './brn-labelable-model';
 
 const filled: BrnLabelableState = {
+	scope: 'field',
 	controls: [
-		{ source: 'a', id: 'control-a' },
-		{ source: 'b', id: 'control-b' },
+		{ source: 'a', id: 'control-a', role: 'own' },
+		{ source: 'b', id: 'control-b', role: 'own' },
 	],
 	label: { kind: 'registered', id: 'label-1' },
 	messages: [
@@ -23,13 +25,39 @@ const filled: BrnLabelableState = {
 	],
 };
 
-const starts = { empty: BRN_LABELABLE_EMPTY, filled } as const;
+const grouped: BrnLabelableState = {
+	...filled,
+	controls: [
+		{ source: 'g', id: 'group-g', role: 'group' },
+		{ source: 'a', id: 'control-a', role: 'governed' },
+	],
+};
+
+const starts = {
+	empty: BRN_LABELABLE_EMPTY,
+	filled,
+	grouped,
+	'grouped/item': { ...grouped, scope: 'item' },
+	'empty/item': brnLabelableInitial('item'),
+} as const;
 type Row = keyof typeof starts;
 
 const columns = {
 	'control-id-registered': { type: 'control-id-registered', source: 'a', id: 'control-a' },
 	'control-id-registered/renamed': { type: 'control-id-registered', source: 'a', id: 'renamed' },
 	'control-id-registered/other': { type: 'control-id-registered', source: 'c', id: 'control-c' },
+	'grouped-control-id-registered/governed': {
+		type: 'grouped-control-id-registered',
+		source: 'a',
+		id: 'control-a',
+		role: 'governed',
+	},
+	'grouped-control-id-registered/group': {
+		type: 'grouped-control-id-registered',
+		source: 'c',
+		id: 'group-c',
+		role: 'group',
+	},
 	'control-id-unregistered': { type: 'control-id-unregistered', source: 'a' },
 	'control-id-unregistered/unknown': { type: 'control-id-unregistered', source: 'z' },
 	'label-registered': { type: 'label-registered', id: 'label-1' },
@@ -67,6 +95,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-id-registered': 'accepted | control-a | - | - | 1',
 		'control-id-registered/renamed': 'accepted | renamed | - | - | 1',
 		'control-id-registered/other': 'accepted | control-c | - | - | 1',
+		'grouped-control-id-registered/governed': 'accepted | - | - | - | 1',
+		'grouped-control-id-registered/group': 'accepted | - | - | - | 1',
 		'control-id-unregistered': 'ignored | - | - | - | 0',
 		'control-id-unregistered/unknown': 'ignored | - | - | - | 0',
 		'label-registered': 'accepted | - | label-1 | - | 0',
@@ -83,6 +113,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-id-registered': 'ignored | control-a | label-1 | description-1 error-1 | 2',
 		'control-id-registered/renamed': 'accepted | renamed | label-1 | description-1 error-1 | 2',
 		'control-id-registered/other': 'accepted | control-a | label-1 | description-1 error-1 | 3',
+		'grouped-control-id-registered/governed': 'accepted | control-b | label-1 | description-1 error-1 | 2',
+		'grouped-control-id-registered/group': 'accepted | control-a | label-1 | description-1 error-1 | 3',
 		'control-id-unregistered': 'accepted | control-b | label-1 | description-1 error-1 | 1',
 		'control-id-unregistered/unknown': 'ignored | control-a | label-1 | description-1 error-1 | 2',
 		'label-registered': 'ignored | control-a | label-1 | description-1 error-1 | 2',
@@ -94,6 +126,60 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'message-registered/rematched': 'accepted | control-a | label-1 | description-1 | 2',
 		'message-unregistered': 'accepted | control-a | label-1 | error-1 | 2',
 		'message-unregistered/unknown': 'ignored | control-a | label-1 | description-1 error-1 | 2',
+	},
+	grouped: {
+		'control-id-registered': 'accepted | control-a | label-1 | description-1 error-1 | 2',
+		'control-id-registered/renamed': 'accepted | renamed | label-1 | description-1 error-1 | 2',
+		'control-id-registered/other': 'accepted | control-c | label-1 | description-1 error-1 | 3',
+		'grouped-control-id-registered/governed': 'ignored | - | label-1 | description-1 error-1 | 2',
+		'grouped-control-id-registered/group': 'accepted | - | label-1 | description-1 error-1 | 3',
+		'control-id-unregistered': 'accepted | - | label-1 | description-1 error-1 | 1',
+		'control-id-unregistered/unknown': 'ignored | - | label-1 | description-1 error-1 | 2',
+		'label-registered': 'ignored | - | label-1 | description-1 error-1 | 2',
+		'label-registered/other': 'accepted | - | label-2 | description-1 error-1 | 2',
+		'label-unregistered': 'accepted | - | - | description-1 error-1 | 2',
+		'label-unregistered/other': 'ignored | - | label-1 | description-1 error-1 | 2',
+		'message-registered': 'ignored | - | label-1 | description-1 error-1 | 2',
+		'message-registered/other': 'accepted | - | label-1 | description-1 error-1 description-2 | 2',
+		'message-registered/rematched': 'accepted | - | label-1 | description-1 | 2',
+		'message-unregistered': 'accepted | - | label-1 | error-1 | 2',
+		'message-unregistered/unknown': 'ignored | - | label-1 | description-1 error-1 | 2',
+	},
+	'grouped/item': {
+		'control-id-registered': 'accepted | control-a | label-1 | description-1 error-1 | 2',
+		'control-id-registered/renamed': 'accepted | renamed | label-1 | description-1 error-1 | 2',
+		'control-id-registered/other': 'accepted | control-a | label-1 | description-1 error-1 | 3',
+		'grouped-control-id-registered/governed': 'ignored | control-a | label-1 | description-1 error-1 | 2',
+		'grouped-control-id-registered/group': 'accepted | control-a | label-1 | description-1 error-1 | 3',
+		'control-id-unregistered': 'accepted | - | label-1 | description-1 error-1 | 1',
+		'control-id-unregistered/unknown': 'ignored | control-a | label-1 | description-1 error-1 | 2',
+		'label-registered': 'ignored | control-a | label-1 | description-1 error-1 | 2',
+		'label-registered/other': 'accepted | control-a | label-2 | description-1 error-1 | 2',
+		'label-unregistered': 'accepted | control-a | - | description-1 error-1 | 2',
+		'label-unregistered/other': 'ignored | control-a | label-1 | description-1 error-1 | 2',
+		'message-registered': 'ignored | control-a | label-1 | description-1 error-1 | 2',
+		'message-registered/other': 'accepted | control-a | label-1 | description-1 error-1 description-2 | 2',
+		'message-registered/rematched': 'accepted | control-a | label-1 | description-1 | 2',
+		'message-unregistered': 'accepted | control-a | label-1 | error-1 | 2',
+		'message-unregistered/unknown': 'ignored | control-a | label-1 | description-1 error-1 | 2',
+	},
+	'empty/item': {
+		'control-id-registered': 'accepted | control-a | - | - | 1',
+		'control-id-registered/renamed': 'accepted | renamed | - | - | 1',
+		'control-id-registered/other': 'accepted | control-c | - | - | 1',
+		'grouped-control-id-registered/governed': 'accepted | control-a | - | - | 1',
+		'grouped-control-id-registered/group': 'accepted | - | - | - | 1',
+		'control-id-unregistered': 'ignored | - | - | - | 0',
+		'control-id-unregistered/unknown': 'ignored | - | - | - | 0',
+		'label-registered': 'accepted | - | label-1 | - | 0',
+		'label-registered/other': 'accepted | - | label-2 | - | 0',
+		'label-unregistered': 'ignored | - | - | - | 0',
+		'label-unregistered/other': 'ignored | - | - | - | 0',
+		'message-registered': 'accepted | - | - | description-1 | 0',
+		'message-registered/other': 'accepted | - | - | description-2 | 0',
+		'message-registered/rematched': 'accepted | - | - | - | 0',
+		'message-unregistered': 'ignored | - | - | - | 0',
+		'message-unregistered/unknown': 'ignored | - | - | - | 0',
 	},
 };
 

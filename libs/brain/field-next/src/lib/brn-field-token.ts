@@ -7,6 +7,7 @@ import type {
 	BrnFieldShowErrors,
 	BrnFieldSnapshot,
 	BrnFieldState,
+	BrnFieldTrigger,
 	BrnFieldValidationMode,
 	BrnFieldVerdict,
 } from './model/brn-field-model';
@@ -21,7 +22,6 @@ export interface BrnFieldControlHandle {
 	validatable(): BrnFieldValidatable | null;
 	value(): unknown;
 	filled(): boolean;
-	disabled(): boolean;
 }
 
 export type BrnFieldProgramState = BrnFieldState<BrnFieldControlHandle>;
@@ -52,9 +52,9 @@ export interface BrnFormFieldRef {
 	readonly name: Signal<string | null>;
 	readonly snapshot: Signal<BrnFieldSnapshot>;
 	readonly blocked: Signal<boolean>;
+	readonly excluded: Signal<boolean>;
 	focusTarget(): HTMLElement | null;
 	value(): unknown;
-	excluded(): boolean;
 	requestValidation(submit: boolean): void;
 	resetObserved(): void;
 }
@@ -80,6 +80,7 @@ export interface BrnFormRef {
 	readonly element: HTMLFormElement;
 	readonly validationMode: Signal<BrnFieldValidationMode | null>;
 	readonly showErrors: Signal<BrnFieldShowErrors | null>;
+	readonly trigger: Signal<BrnFieldTrigger | null>;
 	snapshotOf(name: string): BrnFieldSnapshot | null;
 	readonly errors: Signal<BrnFormErrors>;
 	errorsFor(name: string | null): readonly string[];

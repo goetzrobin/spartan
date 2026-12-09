@@ -22,7 +22,12 @@ import {
 	type BrnFormFieldRef,
 	type BrnFormRef,
 } from './brn-field-token';
-import type { BrnFieldShowErrors, BrnFieldSnapshot, BrnFieldValidationMode } from './model/brn-field-model';
+import type {
+	BrnFieldShowErrors,
+	BrnFieldSnapshot,
+	BrnFieldTrigger,
+	BrnFieldValidationMode,
+} from './model/brn-field-model';
 import {
 	BRN_FORM_INITIAL,
 	BRN_FORM_NO_ERRORS,
@@ -57,7 +62,7 @@ function valuesOf(fields: readonly BrnFormFieldRef[]): BrnFieldFormValues {
 	return Object.fromEntries(
 		fields.flatMap((field) => {
 			const name = untracked(field.name);
-			return name === null || field.excluded() ? [] : [[name, field.value()]];
+			return name === null || untracked(field.excluded) ? [] : [[name, field.value()]];
 		}),
 	);
 }
@@ -103,6 +108,12 @@ export class BrnForm implements BrnFormRef, OnChanges {
 	public readonly state = this._program.state;
 	public readonly showErrors = input<BrnFieldShowErrors | null>(null);
 	public readonly validationMode = computed(() => this.validationModeInput() ?? this._config?.validationMode ?? null);
+	public readonly trigger = computed<BrnFieldTrigger | null>(() => {
+		const shows = this.showErrors();
+		if (shows !== null) return { kind: 'rule', shows };
+		const mode = this.validationModeInput();
+		return mode === null ? null : { kind: 'mode', mode };
+	});
 	public readonly errors = computed(() => {
 		const state = this.state();
 		return state.kind === 'destroyed' ? BRN_FORM_NO_ERRORS : state.errors;
@@ -170,15 +181,16 @@ export class BrnForm implements BrnFormRef, OnChanges {
 				return;
 			}
 			case 'settle-submit': {
-				if (!command.fields.some((field) => untracked(field.blocked))) {
-					this._program.send({ type: 'submit-passed', cause: command.cause });
-					return;
-				}
+				this._program.send({
+					type: 'fields-settled',
+					cause: command.cause,
+					blocked: command.fields.filter((field) => untracked(field.blocked)),
+				});
+				return;
+			}
+			case 'prevent-submit': {
 				command.cause.preventDefault();
 				command.cause.stopImmediatePropagation();
-				const target = firstInvalid(command.fields);
-				if (target !== null) brnFieldFocusInvalid(target);
-				this._program.send({ type: 'submit-blocked' });
 				return;
 			}
 			case 'emit-submit': {
@@ -186,13 +198,17 @@ export class BrnForm implements BrnFormRef, OnChanges {
 				this.formSubmit.emit({ values: valuesOf(command.fields), event: command.cause, reason: 'none' });
 				return;
 			}
-			case 'reset-fields': {
+			case 'await-render': {
 				afterNextRender(
 					() => {
-						for (const field of command.fields) field.resetObserved();
+						this._program.send({ type: 'render-passed' });
 					},
 					{ injector: this._injector },
 				);
+				return;
+			}
+			case 'reset-fields': {
+				for (const field of command.fields) field.resetObserved();
 				return;
 			}
 			case 'focus-first-invalid': {

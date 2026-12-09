@@ -117,6 +117,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'focused'; readonly visible: boolean }
 	| { readonly type: 'blurred' }
 	| { readonly type: 'focus-lost' }
+	| { readonly type: 'field-render-passed' }
 	| { readonly type: 'destroyed' };
 
 export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
@@ -131,6 +132,9 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'settle-proposal'; readonly settle: BrnFormControlSettle; readonly taken: boolean }
 	| { readonly type: 'relay-value'; readonly value: Value }
 	| { readonly type: 'relay-disabled'; readonly disabled: boolean }
+	| { readonly type: 'await-field-render' }
+	| { readonly type: 'report-field-value'; readonly value: Value }
+	| { readonly type: 'report-field-disabled'; readonly disabled: boolean }
 	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }

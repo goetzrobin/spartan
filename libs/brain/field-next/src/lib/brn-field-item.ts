@@ -20,7 +20,7 @@ import { brnLabelableCell } from './brn-labelable-cell';
 })
 export class BrnFieldItem implements BrnFieldItemRef {
 	private readonly _field = inject(BRN_FIELD, { optional: true });
-	public readonly labelable: BrnLabelableRef = brnLabelableCell(() => this._field);
+	public readonly labelable: BrnLabelableRef = brnLabelableCell('item', () => this._field);
 
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 

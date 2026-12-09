@@ -3,14 +3,25 @@ import type {
 	BrnFieldActive,
 	BrnFieldContext,
 	BrnFieldFormsFacts,
-	BrnFieldShowErrors,
 	BrnFieldSnapshot,
 	BrnFieldState,
-	BrnFieldValidationMode,
 	BrnFieldValidityFlags,
 	BrnFieldVerdict,
 } from './brn-field-model';
+import { brnFieldForcedInvalid, brnFieldTriggerOf, brnShowErrorsFor } from './brn-field-trigger';
 import { brnFieldFormsVerdict } from './brn-field-validity';
+
+export {
+	brnFieldForcedInvalid,
+	brnFieldTriggerOf,
+	brnFieldValidatesOnBlur,
+	brnFieldValidatesOnChange,
+	brnFieldWaitsForSubmit,
+	brnShowErrorsFor,
+	brnShowErrorsOnBlur,
+	brnShowErrorsOnChange,
+	brnShowErrorsOnSubmit,
+} from './brn-field-trigger';
 
 type State = BrnFieldState<unknown>;
 type Active = BrnFieldActive<unknown>;
@@ -52,42 +63,6 @@ export const BRN_FIELD_NO_FACTS: BrnFieldFacts = {
 	filled: false,
 	focused: false,
 };
-
-export function brnFieldModeOf(state: Active, context: BrnFieldContext): BrnFieldValidationMode {
-	return state.modeInput ?? context.mode;
-}
-
-export const brnShowErrorsOnSubmit: BrnFieldShowErrors = (field) => field.submitted;
-export const brnShowErrorsOnBlur: BrnFieldShowErrors = (field) => field.touched || field.submitted;
-export const brnShowErrorsOnChange: BrnFieldShowErrors = (field) => field.dirty || field.submitted;
-
-export function brnShowErrorsFor(mode: BrnFieldValidationMode): BrnFieldShowErrors {
-	switch (mode) {
-		case 'onSubmit': {
-			return brnShowErrorsOnSubmit;
-		}
-		case 'onBlur': {
-			return brnShowErrorsOnBlur;
-		}
-		case 'onChange': {
-			return brnShowErrorsOnChange;
-		}
-	}
-}
-
-export function brnFieldValidatesOnChange(state: Active, context: BrnFieldContext): boolean {
-	switch (brnFieldModeOf(state, context)) {
-		case 'onChange': {
-			return true;
-		}
-		case 'onSubmit': {
-			return state.submitted;
-		}
-		case 'onBlur': {
-			return false;
-		}
-	}
-}
 
 function formsDisabled(state: Active): boolean {
 	switch (state.source.kind) {
@@ -159,16 +134,34 @@ export function brnFieldSnapshotOf(state: Active, context: BrnFieldContext): Brn
 
 function formsShown(state: Active, facts: BrnFieldFormsFacts, context: BrnFieldContext): boolean {
 	if (state.revealed) return true;
-	if (context.shows !== null) return context.shows(brnFieldSnapshotOf(state, context));
-	if (facts.matched !== null) return facts.matched;
-	return brnShowErrorsFor(brnFieldModeOf(state, context))(brnFieldSnapshotOf(state, context));
+	const trigger = brnFieldTriggerOf(state, context);
+	switch (trigger.kind) {
+		case 'rule': {
+			return trigger.shows(brnFieldSnapshotOf(state, context));
+		}
+		case 'mode': {
+			if (facts.matched !== null) return facts.matched;
+			return brnShowErrorsFor(trigger.mode)(brnFieldSnapshotOf(state, context));
+		}
+	}
+}
+
+function nativeShown(state: Active, context: BrnFieldContext): boolean {
+	const trigger = brnFieldTriggerOf(state, context);
+	switch (trigger.kind) {
+		case 'rule': {
+			return trigger.shows(brnFieldSnapshotOf(state, context));
+		}
+		case 'mode': {
+			return true;
+		}
+	}
 }
 
 export function brnFieldActiveValidity(state: Active, context: BrnFieldContext): BrnFieldVerdict {
 	switch (state.source.kind) {
 		case 'native': {
-			if (context.shows === null || context.shows(brnFieldSnapshotOf(state, context))) return state.validity;
-			return { kind: 'unchecked' };
+			return nativeShown(state, context) ? state.validity : { kind: 'unchecked' };
 		}
 		case 'forms': {
 			return formsShown(state, state.source, context) ? brnFieldFormsVerdict(state.source) : { kind: 'unchecked' };
@@ -177,7 +170,7 @@ export function brnFieldActiveValidity(state: Active, context: BrnFieldContext):
 }
 
 export function brnFieldShowsInvalid(state: Active, context: BrnFieldContext): boolean {
-	if (state.invalidInput || context.externalInvalid) return true;
+	if (brnFieldForcedInvalid(state, context)) return true;
 	return !brnFieldDisabledOf(state, context) && brnFieldActiveValidity(state, context).kind === 'invalid';
 }
 
@@ -188,7 +181,7 @@ function activeFacts(state: Active, context: BrnFieldContext): BrnFieldFacts {
 		disabled,
 		touched: state.touchedInput ?? state.touched,
 		dirty: state.dirtyInput ?? state.dirty,
-		valid: state.invalidInput || context.externalInvalid ? false : computed,
+		valid: brnFieldForcedInvalid(state, context) ? false : computed,
 		filled: state.filled,
 		focused: state.focused,
 	};

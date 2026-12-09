@@ -1,51 +1,34 @@
 import type { BrnMs } from '@spartan-ng/brain/core';
+import type {
+	BrnFieldControlRole,
+	BrnFieldDecision,
+	BrnFieldFormsFacts,
+	BrnFieldIssue,
+	BrnFieldNative,
+	BrnFieldNativeValidation,
+	BrnFieldReadPhase,
+	BrnFieldShowErrors,
+	BrnFieldTrigger,
+	BrnFieldValidationMode,
+	BrnFieldValidityFlags,
+} from './brn-field-basics';
 
-export type BrnFieldDecision = 'accepted' | 'ignored';
-export type BrnFieldValidationMode = 'onSubmit' | 'onBlur' | 'onChange';
-export type BrnFieldNativeValidation = 'validated' | 'ignored';
-export type BrnFieldReadPhase = 'revalidate' | 'resolved' | 'commit';
-export type BrnFieldFormsStatus = 'valid' | 'invalid' | 'pending' | 'disabled';
-
-export interface BrnFieldValidityFlags {
-	readonly badInput: boolean;
-	readonly customError: boolean;
-	readonly patternMismatch: boolean;
-	readonly rangeOverflow: boolean;
-	readonly rangeUnderflow: boolean;
-	readonly stepMismatch: boolean;
-	readonly tooLong: boolean;
-	readonly tooShort: boolean;
-	readonly typeMismatch: boolean;
-	readonly valueMissing: boolean;
-}
-
-export type BrnFieldValidityKey = keyof BrnFieldValidityFlags;
-
-export interface BrnFieldIssue {
-	readonly key: string;
-	readonly message: string;
-}
-
-export interface BrnFieldSnapshot {
-	readonly valid: boolean;
-	readonly invalid: boolean;
-	readonly pending: boolean;
-	readonly disabled: boolean;
-	readonly touched: boolean;
-	readonly dirty: boolean;
-	readonly filled: boolean;
-	readonly focused: boolean;
-	readonly submitted: boolean;
-	readonly errors: readonly string[];
-}
-
-export type BrnFieldShowErrors = (field: BrnFieldSnapshot) => boolean;
-
-export interface BrnFieldNative {
-	readonly present: boolean;
-	readonly flags: BrnFieldValidityFlags;
-	readonly message: string;
-}
+export type {
+	BrnFieldControlRole,
+	BrnFieldDecision,
+	BrnFieldFormsFacts,
+	BrnFieldFormsStatus,
+	BrnFieldIssue,
+	BrnFieldNative,
+	BrnFieldNativeValidation,
+	BrnFieldReadPhase,
+	BrnFieldShowErrors,
+	BrnFieldSnapshot,
+	BrnFieldTrigger,
+	BrnFieldValidationMode,
+	BrnFieldValidityFlags,
+	BrnFieldValidityKey,
+} from './brn-field-basics';
 
 export type BrnFieldVerdict =
 	| { readonly kind: 'unchecked' }
@@ -57,16 +40,6 @@ export type BrnFieldVerdict =
 			readonly errors: readonly BrnFieldIssue[];
 	  };
 
-export interface BrnFieldFormsFacts {
-	readonly status: BrnFieldFormsStatus;
-	readonly touched: boolean;
-	readonly dirty: boolean;
-	readonly submitted: boolean;
-	readonly filled: boolean;
-	readonly matched: boolean | null;
-	readonly errors: readonly BrnFieldIssue[];
-}
-
 export type BrnFieldSource = { readonly kind: 'native' } | ({ readonly kind: 'forms' } & BrnFieldFormsFacts);
 
 export type BrnFieldInitialValue =
@@ -74,10 +47,19 @@ export type BrnFieldInitialValue =
 
 export type BrnFieldRegistration<Handle> =
 	| { readonly kind: 'none' }
-	| { readonly kind: 'registered'; readonly source: string; readonly name: string | null; readonly handle: Handle };
+	| {
+			readonly kind: 'registered';
+			readonly source: string;
+			readonly name: string | null;
+			readonly handle: Handle;
+			readonly disabled: boolean;
+			readonly invalid: boolean;
+	  };
 
 export type BrnFieldCustomValidity =
 	{ readonly kind: 'none' } | { readonly kind: 'installed'; readonly message: string; readonly displaced: string };
+
+export type BrnFieldBlur = { readonly kind: 'none' } | { readonly kind: 'settling'; readonly value: unknown };
 
 export interface BrnFieldActive<Handle> {
 	readonly name: string | null;
@@ -86,6 +68,7 @@ export interface BrnFieldActive<Handle> {
 	readonly touchedInput: boolean | null;
 	readonly dirtyInput: boolean | null;
 	readonly modeInput: BrnFieldValidationMode | null;
+	readonly showsInput: BrnFieldShowErrors | null;
 	readonly debounce: BrnMs;
 	readonly touched: boolean;
 	readonly dirty: boolean;
@@ -101,6 +84,7 @@ export interface BrnFieldActive<Handle> {
 	readonly initialValue: BrnFieldInitialValue;
 	readonly control: BrnFieldRegistration<Handle>;
 	readonly custom: BrnFieldCustomValidity;
+	readonly blur: BrnFieldBlur;
 	readonly commits: number;
 }
 
@@ -133,8 +117,7 @@ export interface BrnFieldContext {
 	readonly native: BrnFieldNativeValidation;
 	readonly externalInvalid: boolean;
 	readonly fieldsetDisabled: boolean;
-	readonly mode: BrnFieldValidationMode;
-	readonly shows: BrnFieldShowErrors | null;
+	readonly trigger: BrnFieldTrigger;
 }
 
 export type BrnFieldEvent<Handle> =
@@ -144,20 +127,25 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'touched-input-changed'; readonly touched: boolean | null }
 	| { readonly type: 'dirty-input-changed'; readonly dirty: boolean | null }
 	| { readonly type: 'validation-mode-input-changed'; readonly mode: BrnFieldValidationMode | null }
+	| { readonly type: 'show-errors-input-changed'; readonly shows: BrnFieldShowErrors | null }
 	| { readonly type: 'debounce-input-changed'; readonly debounce: BrnMs }
 	| {
 			readonly type: 'control-registered';
 			readonly source: string;
+			readonly role: BrnFieldControlRole;
 			readonly name: string | null;
 			readonly value: unknown;
 			readonly filled: boolean;
+			readonly disabled: boolean;
+			readonly invalid: boolean;
 			readonly handle: Handle;
 	  }
 	| { readonly type: 'control-unregistered'; readonly source: string }
-	| { readonly type: 'control-focused' }
-	| { readonly type: 'control-disabled' }
-	| { readonly type: 'control-blurred'; readonly value: unknown }
-	| { readonly type: 'control-settled'; readonly value: unknown; readonly blurred: unknown }
+	| { readonly type: 'control-disabled-changed'; readonly source: string; readonly disabled: boolean }
+	| { readonly type: 'control-invalid-changed'; readonly source: string; readonly invalid: boolean }
+	| { readonly type: 'control-focused'; readonly role: BrnFieldControlRole }
+	| { readonly type: 'control-blurred'; readonly role: BrnFieldControlRole; readonly value: unknown }
+	| { readonly type: 'render-passed'; readonly value: unknown }
 	| {
 			readonly type: 'control-value-observed';
 			readonly source: string;
@@ -196,10 +184,10 @@ export type BrnFieldOutsideEvent<Handle> = Extract<
 		readonly type:
 			| 'control-registered'
 			| 'control-unregistered'
+			| 'control-disabled-changed'
+			| 'control-invalid-changed'
 			| 'control-focused'
-			| 'control-disabled'
 			| 'control-blurred'
-			| 'control-settled'
 			| 'control-value-observed'
 			| 'control-value-dismissed'
 			| 'control-value-changed'
@@ -215,6 +203,7 @@ export type BrnFieldOutsideEvent<Handle> = Extract<
 export type BrnFieldCommand<Handle> =
 	| { readonly type: 'start-timer'; readonly duration: BrnMs }
 	| { readonly type: 'await-submit' }
+	| { readonly type: 'await-render' }
 	| { readonly type: 'cancel-timer' }
 	| {
 			readonly type: 'read-validity';
@@ -257,6 +246,7 @@ export function brnInitialFieldState<Handle>(debounce: BrnMs): BrnFieldState<Han
 		touchedInput: null,
 		dirtyInput: null,
 		modeInput: null,
+		showsInput: null,
 		debounce,
 		touched: false,
 		dirty: false,
@@ -272,6 +262,7 @@ export function brnInitialFieldState<Handle>(debounce: BrnMs): BrnFieldState<Han
 		initialValue: { kind: 'uncaptured' },
 		control: { kind: 'none' },
 		custom: { kind: 'none' },
+		blur: { kind: 'none' },
 		commits: 0,
 	};
 }

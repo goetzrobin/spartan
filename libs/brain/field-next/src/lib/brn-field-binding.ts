@@ -23,6 +23,8 @@ import {
 	type BrnFieldProgramEvent,
 	type BrnFieldRef,
 } from './brn-field-token';
+import { brnFieldClaimedControl, brnFieldOuterControl } from './model/brn-field-claim';
+import { brnFieldControlView } from './model/brn-field-control-views';
 import { brnFieldFormsFactsOf } from './model/brn-field-reads';
 import { brnLabelableDescribedBy } from './model/brn-labelable-model';
 
@@ -59,18 +61,20 @@ export class BrnFieldBinding implements DoCheck {
 	public readonly ngControl: Signal<NgControl | null> = computed((): NgControl | null => {
 		const own = this._injector.get(NgControl, null, { self: true, optional: true });
 		const inherited = this._injector.get(NgControl, null, { skipSelf: true, optional: true });
-		const outer = inherited === null || this._parent?.ngControl() === inherited ? null : inherited;
-		return outer ?? own;
+		return brnFieldClaimedControl(own, brnFieldOuterControl(inherited, this._parent?.ngControl() ?? null));
 	});
 
 	public readonly labelable = inject(BRN_LABELABLE, { optional: true });
 	public readonly field: BrnFieldRef =
-		this._root ?? brnFieldCell({ native: 'ignored', mode: 'onBlur', showErrors: () => null, validate: () => null }).ref;
+		this._root ?? brnFieldCell({ native: 'ignored', mode: 'onBlur', validate: () => null }).ref;
 	public readonly inField = this._root !== null;
-	public readonly inItem = this._item !== null;
 	public readonly forms = computed(() => brnFieldFormsFactsOf(this.field.state()));
 	public readonly formsStyle = computed(() => this._adapter()?.style ?? null);
-	public readonly disabled = computed(() => this.field.disabled() || (this._item?.disabled() ?? false));
+	public readonly itemDisabled = computed(() => this._item?.disabled() ?? false);
+	public readonly disabled = computed(() => this.field.disabled() || this.itemDisabled());
+	public readonly control = computed(() =>
+		brnFieldControlView(this.field.state(), this.field.context(), this.source, this.itemDisabled()),
+	);
 	public readonly invalid = computed(() => this.field.facts().valid === false && !this.field.disabled());
 	public readonly labelId = computed(() => this.labelable?.labelId() ?? null);
 	public readonly messageIds = computed(() => this.labelable?.messageIds() ?? NO_IDS);
@@ -80,7 +84,8 @@ export class BrnFieldBinding implements DoCheck {
 			this._element.closest(FORM)?.addEventListener(
 				SUBMIT,
 				() => {
-					if (untracked(this._adapter)?.style === 'signal') this.field.send({ type: 'form-submitted', value: null });
+					if (untracked(this._adapter)?.style !== 'signal') return;
+					this.field.send({ type: 'form-submitted', value: untracked(this.ngControl)?.value ?? null });
 				},
 				{ capture: true, signal: this._listening.signal },
 			);

@@ -121,7 +121,8 @@ Each has a test of what we do.
 
 1. `fld-63` **reflects disabled state on the item** (browser)
 2. `fld-64` **disables a wrapped checkbox** (browser)
-3. `fld-65` **disables a wrapped radio** (browser)
+3. `fld-65` **disables a wrapped radio** (browser; waits for a fix in radio-group-next)
+   A radio does not read the disabled state of the `brnFieldItem` around it (the 1.x radio root reads only its group and its own input); the lane may not change radio-group-next. The ported test is kept outside the suite until the fix lands.
 4. `fld-66` **associates a Field.Item label with a parent checkbox** (browser)
 
 ## FieldLabel.test.tsx

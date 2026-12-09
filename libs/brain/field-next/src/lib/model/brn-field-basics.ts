@@ -1,0 +1,61 @@
+export type BrnFieldDecision = 'accepted' | 'ignored';
+export type BrnFieldValidationMode = 'onSubmit' | 'onBlur' | 'onChange';
+export type BrnFieldNativeValidation = 'validated' | 'ignored';
+export type BrnFieldReadPhase = 'revalidate' | 'resolved' | 'commit';
+export type BrnFieldFormsStatus = 'valid' | 'invalid' | 'pending' | 'disabled';
+export type BrnFieldControlRole = 'own' | 'governed';
+
+export interface BrnFieldValidityFlags {
+	readonly badInput: boolean;
+	readonly customError: boolean;
+	readonly patternMismatch: boolean;
+	readonly rangeOverflow: boolean;
+	readonly rangeUnderflow: boolean;
+	readonly stepMismatch: boolean;
+	readonly tooLong: boolean;
+	readonly tooShort: boolean;
+	readonly typeMismatch: boolean;
+	readonly valueMissing: boolean;
+}
+
+export type BrnFieldValidityKey = keyof BrnFieldValidityFlags;
+
+export interface BrnFieldIssue {
+	readonly key: string;
+	readonly message: string;
+}
+
+export interface BrnFieldSnapshot {
+	readonly valid: boolean;
+	readonly invalid: boolean;
+	readonly pending: boolean;
+	readonly disabled: boolean;
+	readonly touched: boolean;
+	readonly dirty: boolean;
+	readonly filled: boolean;
+	readonly focused: boolean;
+	readonly submitted: boolean;
+	readonly errors: readonly string[];
+}
+
+export type BrnFieldShowErrors = (field: BrnFieldSnapshot) => boolean;
+
+export type BrnFieldTrigger =
+	| { readonly kind: 'mode'; readonly mode: BrnFieldValidationMode }
+	| { readonly kind: 'rule'; readonly shows: BrnFieldShowErrors };
+
+export interface BrnFieldNative {
+	readonly present: boolean;
+	readonly flags: BrnFieldValidityFlags;
+	readonly message: string;
+}
+
+export interface BrnFieldFormsFacts {
+	readonly status: BrnFieldFormsStatus;
+	readonly touched: boolean;
+	readonly dirty: boolean;
+	readonly submitted: boolean;
+	readonly filled: boolean;
+	readonly matched: boolean | null;
+	readonly errors: readonly BrnFieldIssue[];
+}

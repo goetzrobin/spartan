@@ -1,4 +1,4 @@
-import { computed, DestroyRef, inject, NgZone, type Signal, untracked } from '@angular/core';
+import { afterNextRender, computed, DestroyRef, inject, Injector, NgZone, type Signal, untracked } from '@angular/core';
 import { brnMs, type BrnProgram, brnProgram } from '@spartan-ng/brain/core';
 import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { brnFieldReadNative, brnFieldRestoreCustomValidity, brnFieldSetCustomValidity } from './brn-field-dom';
@@ -6,6 +6,7 @@ import {
 	BRN_FIELD_CONFIG,
 	BRN_FIELDSET,
 	BRN_FORM,
+	type BrnFieldConfig,
 	type BrnFieldControlHandle,
 	type BrnFieldProgramCommand,
 	type BrnFieldProgramEvent,
@@ -19,7 +20,7 @@ import {
 	type BrnFieldNativeValidation,
 	type BrnFieldRegistration,
 	type BrnFieldResult,
-	type BrnFieldShowErrors,
+	type BrnFieldTrigger,
 	type BrnFieldValidationMode,
 	brnInitialFieldState,
 } from './model/brn-field-model';
@@ -29,14 +30,12 @@ import { brnFieldFacts, brnFieldMarks, brnFieldSnapshot, brnFieldValidityOf } fr
 
 const DEBOUNCE = 'validation-debounce';
 const NO_DEBOUNCE = brnMs(0);
-const SHOWN_BY_RULE: BrnFieldValidationMode = 'onChange';
 
 type DebounceWait = Extract<BrnTimeCommand<typeof DEBOUNCE>, { readonly type: 'after-delay' }>;
 
 export interface BrnFieldCellOptions {
 	readonly native: BrnFieldNativeValidation;
 	readonly mode: BrnFieldValidationMode;
-	showErrors(): BrnFieldShowErrors | null;
 	validate(): BrnFieldValidateFn | null;
 }
 
@@ -56,6 +55,15 @@ function handleOf(control: BrnFieldRegistration<BrnFieldControlHandle>): BrnFiel
 	}
 }
 
+function brnFieldConfiguredTrigger(
+	config: Partial<BrnFieldConfig> | null,
+	fallback: BrnFieldValidationMode,
+): BrnFieldTrigger {
+	const shows = config?.showErrorsFactory?.() ?? config?.showErrors ?? null;
+	if (shows !== null) return { kind: 'rule', shows };
+	return { kind: 'mode', mode: config?.validationMode ?? fallback };
+}
+
 function errorsOf(result: BrnFieldValidateResult): readonly string[] {
 	if (result === null || result === undefined) return [];
 	return (typeof result === 'string' ? [result] : result).filter((message) => message.length > 0);
@@ -70,25 +78,24 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 	const fieldset = inject(BRN_FIELDSET, { optional: true });
 	const config = inject(BRN_FIELD_CONFIG, { optional: true });
 	const destroyRef = inject(DestroyRef);
+	const injector = inject(Injector);
 
-	const configured = config?.showErrorsFactory?.() ?? config?.showErrors ?? null;
-	const shows = computed(() => options.showErrors() ?? form?.showErrors() ?? configured);
+	const configured = brnFieldConfiguredTrigger(config, options.mode);
 	const name: Signal<string | null> = computed(() => brnFieldNameOf(program.state()));
 	const formErrors = computed(() => form?.errorsFor(name()) ?? []);
 	const context = computed<BrnFieldContext>(() => ({
 		native: options.native,
 		externalInvalid: formErrors().length > 0,
 		fieldsetDisabled: fieldset?.disabled() ?? false,
-		mode: shows() === null ? (form?.validationMode() ?? config?.validationMode ?? options.mode) : SHOWN_BY_RULE,
-		shows: shows(),
+		trigger: form?.trigger() ?? configured,
 	}));
+	const controlValue = (): unknown => handleOf(brnFieldControlOf(untracked(program.state)))?.value() ?? null;
 
 	const time = new BrnTimeExecutor<DebounceWait>({
 		destroyRef,
 		zone: inject(NgZone),
 		finished: () => {
-			const control = brnFieldControlOf(untracked(program.state));
-			program.send({ type: 'wait-elapsed', value: handleOf(control)?.value() ?? null });
+			program.send({ type: 'wait-elapsed', value: controlValue() });
 		},
 	});
 
@@ -100,6 +107,15 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 			}
 			case 'await-submit': {
 				time.run({ type: 'after-delay', delay: NO_DEBOUNCE, token: DEBOUNCE });
+				return;
+			}
+			case 'await-render': {
+				afterNextRender(
+					() => {
+						program.send({ type: 'render-passed', value: controlValue() });
+					},
+					{ injector },
+				);
 				return;
 			}
 			case 'cancel-timer': {

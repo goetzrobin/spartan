@@ -7,7 +7,12 @@ import type {
 	BrnFieldState,
 } from './brn-field-model';
 import { BRN_FIELD_NO_FLAGS } from './brn-field-validity';
-import { brnFieldActiveValidity, type BrnFieldValidityData, brnFieldValidityValid } from './brn-field-views';
+import {
+	brnFieldActiveValidity,
+	brnFieldForcedInvalid,
+	type BrnFieldValidityData,
+	brnFieldValidityValid,
+} from './brn-field-views';
 
 type State = BrnFieldState<unknown>;
 type Active = BrnFieldActive<unknown>;
@@ -26,7 +31,7 @@ function initialOf(state: Active): unknown {
 function activeData(state: Active, context: BrnFieldContext): BrnFieldValidityData {
 	const validity = brnFieldActiveValidity(state, context);
 	const messages = brnFieldErrorsOf(validity).map((error) => error.message);
-	const valid = state.invalidInput || context.externalInvalid ? false : brnFieldValidityValid(validity);
+	const valid = brnFieldForcedInvalid(state, context) ? false : brnFieldValidityValid(validity);
 	return {
 		validity: { ...brnFieldFlagsOf(validity), valid },
 		error: messages[0] ?? '',
@@ -93,7 +98,7 @@ export function brnFieldSubmitBlocked(state: State, context: BrnFieldContext): b
 		case 'debouncing':
 		case 'committing':
 		case 'validating': {
-			return state.invalidInput || context.externalInvalid || brnFieldActiveValidity(state, context).kind === 'invalid';
+			return brnFieldForcedInvalid(state, context) || brnFieldActiveValidity(state, context).kind === 'invalid';
 		}
 		case 'destroyed': {
 			return false;

@@ -3,22 +3,23 @@ import { brnProgram } from '@spartan-ng/brain/core';
 import { BRN_LABELABLE, type BrnFieldRef, type BrnLabelableRef } from './brn-field-token';
 import { brnFieldErrorShown } from './model/brn-field-errors';
 import {
-	BRN_LABELABLE_EMPTY,
 	brnLabelableControlId,
 	type BrnLabelableEvent,
+	brnLabelableInitial,
 	brnLabelableLabelId,
 	brnLabelableMessageIds,
 	type BrnLabelableResult,
+	type BrnLabelableScope,
 	type BrnLabelableState,
 	nextBrnLabelableState,
 } from './model/brn-labelable-model';
 
 const NO_IDS: readonly string[] = [];
 
-export function brnLabelableCell(field: () => BrnFieldRef | null): BrnLabelableRef {
+export function brnLabelableCell(scope: BrnLabelableScope, field: () => BrnFieldRef | null): BrnLabelableRef {
 	const parent = inject(BRN_LABELABLE, { optional: true, skipSelf: true });
 	const program = brnProgram<BrnLabelableState, BrnLabelableEvent, never, BrnLabelableResult>({
-		initial: BRN_LABELABLE_EMPTY,
+		initial: brnLabelableInitial(scope),
 		update: nextBrnLabelableState,
 		run: () => undefined,
 	});

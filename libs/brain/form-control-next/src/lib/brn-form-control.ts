@@ -29,7 +29,7 @@ import {
 	brnFormControlValidatable,
 } from './brn-form-control-field';
 import { brnRunFormControlCommand } from './brn-form-control-runner';
-import { brnFormControlSignals } from './brn-form-control-signals';
+import { brnFormControlContext, brnFormControlSignals } from './brn-form-control-signals';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -44,15 +44,16 @@ import {
 	type BrnFormControlRef,
 	type BrnFormControlTouchFn,
 } from './brn-form-control-token';
+import { brnFormControlLabelRole } from './model/brn-form-control-label';
 import {
 	BRN_FORM_CONTROL_OWN,
-	type BrnFormControlContext,
 	type BrnFormControlGovernance,
 	type BrnFormControlResult,
 	type BrnFormControlSettle,
 	brnInitialFormControlState,
 } from './model/brn-form-control-model';
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
+import { brnFormControlDisabled } from './model/brn-form-control-views';
 
 @Directive({
 	selector: '[brnFormControl]',
@@ -114,7 +115,7 @@ export class BrnFormControl<Value>
 			nextBrnFormControlState(
 				state,
 				event,
-				untracked(() => this._context()),
+				untracked(() => brnFormControlContext(this._options, this._governance(), this._binding)),
 			),
 		run: (command) => {
 			brnRunFormControlCommand(command, {
@@ -126,8 +127,11 @@ export class BrnFormControl<Value>
 				touched: this.touchedChange,
 				controlId: () => this.controlId(),
 				governor: () => untracked(() => this._governor()),
-				valueRelayed: (value) => {
-					this._valueRelayed(value);
+				fieldValueReported: (value) => {
+					this._binding.send({ type: 'control-value-changed', value, filled: this.filled(value) });
+				},
+				fieldDisabledReported: (disabled) => {
+					this._binding.send({ type: 'control-disabled-changed', source: this._binding.source, disabled });
 				},
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
@@ -212,9 +216,19 @@ export class BrnFormControl<Value>
 	}
 
 	private _registerId(): void {
-		if (this._options.labelTarget === false) return;
-		if (untracked(this._governance).kind === 'governed' && !this._binding.inItem) return;
-		this._labelable?.send({ type: 'control-id-registered', source: this._generatedId, id: this.controlId() });
+		const [source, id] = [this._generatedId, this.controlId()];
+		const role = brnFormControlLabelRole(this._options.labelTarget ?? true, untracked(this._governance));
+		switch (role) {
+			case 'own': {
+				this._labelable?.send({ type: 'control-id-registered', source, id });
+				return;
+			}
+			case 'governed':
+			case 'group': {
+				this._labelable?.send({ type: 'grouped-control-id-registered', source, id, role });
+				return;
+			}
+		}
 	}
 
 	public filled(value: Value = untracked(this.value)): boolean {
@@ -222,26 +236,18 @@ export class BrnFormControl<Value>
 	}
 
 	private _register(): void {
-		if (untracked(this._governance).kind === 'governed') return;
 		const value = untracked(this.value);
 		this._binding.send({
 			type: 'control-registered',
 			source: this._binding.source,
+			role: untracked(this._governance).kind,
 			name: this.nameInput(),
 			value,
 			filled: this.filled(value),
+			disabled: brnFormControlDisabled(untracked(this.state)),
+			invalid: false,
 			handle: this,
 		});
-	}
-
-	private _valueRelayed(value: Value): void {
-		if (untracked(this._governance).kind === 'governed') return;
-		afterNextRender(
-			() => {
-				this._binding.send({ type: 'control-value-changed', value, filled: this.filled(value) });
-			},
-			{ injector: this._injector },
-		);
 	}
 
 	public propose(value: Value, cause: Event | null, settle: BrnFormControlSettle | null = null): void {
@@ -276,24 +282,18 @@ export class BrnFormControl<Value>
 		this._program.send({ type: 'form-disabled-changed', disabled });
 	}
 
-	private _context(): BrnFormControlContext<Value> {
-		return {
-			touchesOnChange: this._options.touchesOnChange ?? false,
-			equal: this._options.equal,
-			governance: this._governance(),
-			disabledByField: this._binding.disabled(),
-		};
-	}
-
 	protected _focusedIn(event: FocusEvent): void {
 		this._program.send({ type: 'focused', visible: brnFocusIsVisible(event) });
-		if (untracked(this._governance).kind === 'own') this._binding.send({ type: 'control-focused' });
+		this._binding.send({ type: 'control-focused', role: untracked(this._governance).kind });
 	}
 
 	protected _focusedOut(event: FocusEvent): void {
 		if (brnFocusStaysInside(this._element, event)) return;
 		this._program.send({ type: 'blurred' });
-		if (untracked(this._governance).kind !== 'own') return;
-		this._binding.send({ type: 'control-blurred', value: untracked(this.value) });
+		this._binding.send({
+			type: 'control-blurred',
+			role: untracked(this._governance).kind,
+			value: untracked(this.value),
+		});
 	}
 }

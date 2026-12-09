@@ -9,6 +9,7 @@ import {
 	brnFieldValidatorReturned,
 	brnFieldValidityRead,
 } from './brn-field-commit';
+import { brnFieldControlStep } from './brn-field-control-steps';
 import { brnFieldFormsStep } from './brn-field-forms';
 import type {
 	BrnFieldCommand,
@@ -22,7 +23,6 @@ import type {
 import { brnFieldNameOf } from './brn-field-reads';
 import { brnFieldSettingsAfter } from './brn-field-settings';
 import { brnFieldValuesEqual } from './brn-field-validity';
-import { brnFieldModeOf } from './brn-field-views';
 
 type Live<Handle> = BrnFieldLive<Handle>;
 type Step<Handle> = BrnFieldStep<Handle>;
@@ -47,21 +47,6 @@ function after<Handle>(before: readonly Command<Handle>[], step: Step<Handle>): 
 function errorCleared<Handle>(state: Live<Handle>): readonly Command<Handle>[] {
 	const name = brnFieldNameOf(state);
 	return name === null ? [] : [{ type: 'clear-form-error', name }];
-}
-
-function registered<Handle>(
-	state: Live<Handle>,
-	event: Extract<Event<Handle>, { readonly type: 'control-registered' }>,
-): Step<Handle> {
-	const control = { kind: 'registered' as const, source: event.source, name: event.name, handle: event.handle };
-	const replaces = state.control.kind === 'registered' && state.control.source !== event.source;
-	const base = replaces ? brnFieldInterrupted(state) : state;
-	const initialValue =
-		state.initialValue.kind === 'captured' ? state.initialValue : ({ kind: 'captured', value: event.value } as const);
-	return moved(
-		{ ...base, control, initialValue, seen: event.value, filled: event.filled },
-		replaces ? brnFieldTimerCanceled(state) : [],
-	);
 }
 
 function valueChanged<Handle>(
@@ -91,31 +76,6 @@ function valueChanged<Handle>(
 	}
 }
 
-function blurred<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
-	switch (state.source.kind) {
-		case 'forms': {
-			return state.focused ? moved({ ...state, focused: false }) : stay(state);
-		}
-		case 'native': {
-			const next = { ...state, focused: false, touched: true };
-			return brnFieldModeOf(state, context) === 'onBlur' ? brnFieldCommitted(next, value, false, context) : moved(next);
-		}
-	}
-}
-
-function settled<Handle>(
-	state: Live<Handle>,
-	event: Extract<Event<Handle>, { readonly type: 'control-settled' }>,
-	context: BrnFieldContext,
-): Step<Handle> {
-	if (state.source.kind === 'forms' || brnFieldModeOf(state, context) !== 'onBlur') return stay(state);
-	if (brnFieldValuesEqual(event.value, event.blurred)) return stay(state);
-	if (state.initialValue.kind === 'captured' && brnFieldValuesEqual(event.value, state.initialValue.value)) {
-		return stay(state);
-	}
-	return brnFieldCommitted(state, event.value, false, context);
-}
-
 function waited<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
 	switch (state.kind) {
 		case 'idle':
@@ -139,33 +99,19 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		case 'touched-input-changed':
 		case 'dirty-input-changed':
 		case 'validation-mode-input-changed':
+		case 'show-errors-input-changed':
 		case 'debounce-input-changed': {
 			const next = brnFieldSettingsAfter(state, event);
 			return next === null ? stay(state) : moved(next);
 		}
-		case 'control-registered': {
-			return registered(state, event);
-		}
-		case 'control-unregistered': {
-			if (state.control.kind !== 'registered' || state.control.source !== event.source) return stay(state);
-			const released =
-				state.source.kind === 'forms' ? { source: { kind: 'native' as const }, submitted: false, revealed: false } : {};
-			return moved(
-				{ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } },
-				brnFieldTimerCanceled(state),
-			);
-		}
-		case 'control-focused': {
-			return state.focused ? stay(state) : moved({ ...state, focused: true });
-		}
-		case 'control-disabled': {
-			return state.focused ? moved({ ...state, focused: false }) : stay(state);
-		}
-		case 'control-blurred': {
-			return blurred(state, event.value, context);
-		}
-		case 'control-settled': {
-			return settled(state, event, context);
+		case 'control-registered':
+		case 'control-unregistered':
+		case 'control-disabled-changed':
+		case 'control-invalid-changed':
+		case 'control-focused':
+		case 'control-blurred':
+		case 'render-passed': {
+			return brnFieldControlStep(state, event, context);
 		}
 		case 'control-value-observed': {
 			if (state.control.kind === 'none' || state.control.source !== event.source) return stay(state);

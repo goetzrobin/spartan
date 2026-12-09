@@ -11,6 +11,7 @@ type SettingEvent<Handle> = Extract<
 			| 'touched-input-changed'
 			| 'dirty-input-changed'
 			| 'validation-mode-input-changed'
+			| 'show-errors-input-changed'
 			| 'debounce-input-changed';
 	}
 >;
@@ -36,6 +37,9 @@ export function brnFieldSettingsAfter<Handle>(state: Live<Handle>, event: Settin
 		}
 		case 'validation-mode-input-changed': {
 			return state.modeInput === event.mode ? null : { ...state, modeInput: event.mode };
+		}
+		case 'show-errors-input-changed': {
+			return state.showsInput === event.shows ? null : { ...state, showsInput: event.shows };
 		}
 		case 'debounce-input-changed': {
 			return state.debounce === event.debounce ? null : { ...state, debounce: event.debounce };

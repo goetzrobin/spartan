@@ -54,6 +54,7 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 		case 'focused':
 		case 'blurred':
 		case 'focus-lost':
+		case 'field-render-passed':
 		case 'destroyed': {
 			return null;
 		}

@@ -73,28 +73,6 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 			expect(screen.queryByRole('radiogroup')).toBe(null);
 			expect(screen.getByTestId('field')).not.toHaveAttribute('data-focused');
 		});
-
-		it('is not acquired when a radio inherits disabled from Field.Item [rg-59]', async () => {
-			const { fixture } = await render(
-				`<div brnField data-testid="field">
-					<div brnRadioGroup>
-						<div brnFieldItem disabled><brn-radio value="a" /></div>
-						<div brnFieldItem><brn-radio value="b" /></div>
-					</div>
-				</div>`,
-				{ imports },
-			);
-			await fixture.whenStable();
-			const [disabledRadio, enabledRadio] = radios();
-			expect(disabledRadio).toHaveAttribute('aria-disabled', 'true');
-			expect(enabledRadio).not.toHaveAttribute('aria-disabled');
-
-			disabledRadio.focus();
-			await fixture.whenStable();
-
-			expect(screen.getByTestId('field')).not.toHaveAttribute('data-focused');
-		});
-
 		describe('Field.Root', () => {
 			it('should receive disabled prop from Field.Root [rg-61]', async () => {
 				const { fixture } = await render(

@@ -1,5 +1,7 @@
+import type { BrnLabelableRole } from '@spartan-ng/brain/field-next';
 import type {
 	BrnFormControlCommand,
+	BrnFormControlGovernance,
 	BrnFormControlLabel,
 	BrnFormControlLabelRef,
 	BrnFormControlReady,
@@ -36,6 +38,21 @@ export function brnLabelResolved<Value, Cause, Change, Touch>(
 			if (found !== null && found.id === state.label.id) return { state, commands: [], result: IGNORED };
 			const unmark = { type: 'unmark-label' as const, id: state.label.id, generated: state.label.generated };
 			return { state: { ...state, label }, commands: [unmark, ...mark], result: ACCEPTED };
+		}
+	}
+}
+
+export function brnFormControlLabelRole<Value>(
+	labelTarget: boolean,
+	governance: BrnFormControlGovernance<Value>,
+): BrnLabelableRole {
+	if (!labelTarget) return 'group';
+	switch (governance.kind) {
+		case 'own': {
+			return 'own';
+		}
+		case 'governed': {
+			return 'governed';
 		}
 	}
 }

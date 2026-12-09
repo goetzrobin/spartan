@@ -1,7 +1,7 @@
 import { computed, type Signal } from '@angular/core';
 import type { BrnFieldBinding } from '@spartan-ng/brain/field-next';
 import type { BrnFormControlOptions, BrnFormControlProgramState } from './brn-form-control-token';
-import type { BrnFormControlGovernance } from './model/brn-form-control-model';
+import type { BrnFormControlContext, BrnFormControlGovernance } from './model/brn-form-control-model';
 import {
 	brnFormControlDirtyWith,
 	brnFormControlDisabled,
@@ -46,5 +46,18 @@ export function brnFormControlSignals<Value>(
 		focusVisible: computed(() => brnFormControlFocusVisible(state())),
 		valueGiven: computed(() => brnFormControlValueGiven(state(), options.empty)),
 		labelId: computed(() => brnFormControlLabelId(state()) ?? binding.labelId()),
+	};
+}
+
+export function brnFormControlContext<Value>(
+	options: BrnFormControlOptions<Value>,
+	governance: BrnFormControlGovernance<Value>,
+	binding: BrnFieldBinding,
+): BrnFormControlContext<Value> {
+	return {
+		touchesOnChange: options.touchesOnChange ?? false,
+		equal: options.equal,
+		governance,
+		disabledByField: binding.disabled(),
 	};
 }

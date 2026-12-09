@@ -19,7 +19,7 @@ import {
 	brnFieldOtherErrorFails,
 	brnFieldPublished,
 } from './brn-field-validity';
-import { brnFieldModeOf, brnFieldShowsInvalid, brnFieldValidatesOnChange } from './brn-field-views';
+import { brnFieldShowsInvalid, brnFieldValidatesOnChange, brnFieldWaitsForSubmit } from './brn-field-views';
 
 type Live<Handle> = BrnFieldLive<Handle>;
 type Step<Handle> = BrnFieldStep<Handle>;
@@ -43,6 +43,7 @@ function activeOf<Handle>(state: Live<Handle>): BrnFieldActive<Handle> {
 		touchedInput: state.touchedInput,
 		dirtyInput: state.dirtyInput,
 		modeInput: state.modeInput,
+		showsInput: state.showsInput,
 		debounce: state.debounce,
 		touched: state.touched,
 		dirty: state.dirty,
@@ -58,6 +59,7 @@ function activeOf<Handle>(state: Live<Handle>): BrnFieldActive<Handle> {
 		initialValue: state.initialValue,
 		control: state.control,
 		custom: state.custom,
+		blur: state.blur,
 		commits: state.commits,
 	};
 }
@@ -223,7 +225,7 @@ export function brnFieldValidatorDeferred<Handle>(
 	const flags = brnFieldNativeFlags(event.native, state.markedDirty);
 	const fails = brnFieldFlagsFail(flags);
 	const keepsCustom = state.validity.kind === 'invalid' && state.validity.flags.customError;
-	if (!fails && brnFieldModeOf(state, context) !== 'onSubmit' && keepsCustom) {
+	if (!fails && !brnFieldWaitsForSubmit(state, context) && keepsCustom) {
 		return { state: { ...state, deferred: true }, commands: [], result: ACCEPTED };
 	}
 	return {

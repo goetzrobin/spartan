@@ -1,5 +1,4 @@
 import {
-	afterNextRender,
 	type AfterViewInit,
 	booleanAttribute,
 	computed,
@@ -8,7 +7,6 @@ import {
 	type DoCheck,
 	ElementRef,
 	inject,
-	Injector,
 	input,
 	type OnChanges,
 	output,
@@ -18,6 +16,8 @@ import { BrnIds } from '@spartan-ng/brain/core';
 import { BrnFieldBinding } from './brn-field-binding';
 import { BRN_FORM, type BrnFieldControlHandle, type BrnFieldValidatable } from './brn-field-token';
 import { brnFieldMarks } from './model/brn-field-views';
+
+const ROLE = 'own';
 
 const ID_PREFIX = 'brn-field-control';
 const INPUT_TAG = 'INPUT';
@@ -61,7 +61,6 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	private readonly _labelable = this._binding.labelable;
 	private readonly _form = inject(BRN_FORM, { optional: true });
 	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
-	private readonly _injector = inject(Injector);
 	private readonly _source = this._binding.source;
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._binding.send({ type: 'control-unregistered', source: this._source });
@@ -85,14 +84,10 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	public readonly field = this._binding.field;
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
 	public readonly name = computed(() => this._fieldName() ?? this.nameInput());
-	public readonly disabled = computed(
-		() => this._binding.disabled() || this.disabledInput() || this._binding.forms()?.status === 'disabled',
-	);
-	public readonly facts = computed(() => ({ ...this.field.facts(), disabled: this.disabled() }));
+	public readonly facts = computed(() => this._binding.control().facts);
+	public readonly disabled = computed(() => this.facts().disabled);
 	public readonly marks = computed(() => brnFieldMarks(this.facts()));
-	public readonly invalid = computed(
-		() => this.forceInvalid() || (this.field.facts().valid === false && !this.disabled()),
-	);
+	public readonly invalid = computed(() => this._binding.control().invalid);
 	public readonly ariaInvalid = computed(() => this.ariaInvalidInput() ?? this.invalid());
 	public readonly labelledBy = computed(() => this.ariaLabelledby() ?? this._binding.labelId());
 	public readonly describedBy = computed(() => this._binding.describedBy(this.ariaDescribedby()));
@@ -101,7 +96,12 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 
 	ngOnChanges(changes: SimpleChanges<BrnFieldControl>): void {
 		if (changes.id !== undefined && !changes.id.firstChange) this._registerId();
-		if (changes.disabledInput !== undefined && this.disabledInput()) this._binding.send({ type: 'control-disabled' });
+		if (changes.disabledInput !== undefined) {
+			this._binding.send({ type: 'control-disabled-changed', source: this._source, disabled: this.disabledInput() });
+		}
+		if (changes.forceInvalid !== undefined) {
+			this._binding.send({ type: 'control-invalid-changed', source: this._source, invalid: this.forceInvalid() });
+		}
 		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) this._register();
 	}
 
@@ -143,9 +143,12 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 		this._binding.send({
 			type: 'control-registered',
 			source: this._source,
+			role: ROLE,
 			name: this.nameInput(),
 			value: this.value(),
 			filled: this.filled(),
+			disabled: this.disabledInput(),
+			invalid: this.forceInvalid(),
 			handle: this,
 		});
 	}
@@ -170,18 +173,11 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	}
 
 	protected _focused(): void {
-		this._binding.send({ type: 'control-focused' });
+		this._binding.send({ type: 'control-focused', role: ROLE });
 	}
 
 	protected _blurred(): void {
-		const blurred = this.value();
-		this._binding.send({ type: 'control-blurred', value: blurred });
-		afterNextRender(
-			() => {
-				this._binding.send({ type: 'control-settled', value: this.value(), blurred });
-			},
-			{ injector: this._injector },
-		);
+		this._binding.send({ type: 'control-blurred', role: ROLE, value: this.value() });
 	}
 
 	protected _entered(event: Event): void {

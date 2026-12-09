@@ -1,11 +1,11 @@
 import {
 	afterNextRender,
+	type AfterViewChecked,
 	ChangeDetectionStrategy,
 	ChangeDetectorRef,
 	Component,
 	computed,
 	DestroyRef,
-	type DoCheck,
 	ElementRef,
 	inject,
 	Injector,
@@ -14,6 +14,7 @@ import {
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
+	untracked,
 } from '@angular/core';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
@@ -23,6 +24,7 @@ import { brnFieldErrorMessages, brnFieldErrorShown, type BrnFieldMatch } from '.
 import type { BrnFieldVerdict } from './model/brn-field-model';
 import {
 	BRN_FIELD_PRESENCE_INITIAL,
+	brnFieldPresenceBehind,
 	type BrnFieldPresenceCommand,
 	type BrnFieldPresenceEvent,
 	brnFieldPresenceMessages,
@@ -73,7 +75,7 @@ function matchOf(value: unknown): BrnFieldMatch {
 		}
 	`,
 })
-export class BrnFieldError implements DoCheck, OnChanges, OnInit {
+export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
 	private readonly _field = inject(BRN_FIELD, { optional: true });
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
 	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
@@ -136,10 +138,8 @@ export class BrnFieldError implements DoCheck, OnChanges, OnInit {
 			this._field?.formErrors() ?? NO_ERRORS,
 		),
 	);
-	public readonly phase = computed(() => brnFieldPresencePhase(this._presence.state(), this.shown()));
-	public readonly messages = computed(() =>
-		this.shown() ? this._liveMessages() : brnFieldPresenceMessages(this._presence.state()),
-	);
+	public readonly phase = computed(() => brnFieldPresencePhase(this._presence.state()));
+	public readonly messages = computed(() => brnFieldPresenceMessages(this._presence.state()));
 
 	ngOnChanges(changes: SimpleChanges<BrnFieldError>): void {
 		const id = changes.id;
@@ -153,8 +153,11 @@ export class BrnFieldError implements DoCheck, OnChanges, OnInit {
 		this._register();
 	}
 
-	ngDoCheck(): void {
-		this._presence.send({ type: 'display-observed', shown: this.shown(), messages: this._liveMessages() });
+	ngAfterViewChecked(): void {
+		const shown = this.shown();
+		const messages = this._liveMessages();
+		if (!brnFieldPresenceBehind(untracked(this._presence.state), shown, messages)) return;
+		this._presence.send({ type: 'display-changed', shown, messages });
 	}
 
 	private _run(command: BrnFieldPresenceCommand): void {

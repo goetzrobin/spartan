@@ -11,6 +11,7 @@ export interface BrnFormSettings<Field> {
 	readonly errors: BrnFormErrors;
 	readonly submits: number;
 	readonly fields: readonly BrnFormField<Field>[];
+	readonly resetting: boolean;
 }
 
 export type BrnFormState<Field> =
@@ -24,9 +25,9 @@ export type BrnFormEvent<Cause, Field> =
 	| { readonly type: 'errors-input-changed'; readonly errors: BrnFormErrors }
 	| { readonly type: 'error-cleared'; readonly name: string }
 	| { readonly type: 'submit-attempted'; readonly cause: Cause }
-	| { readonly type: 'submit-blocked' }
-	| { readonly type: 'submit-passed'; readonly cause: Cause }
+	| { readonly type: 'fields-settled'; readonly cause: Cause; readonly blocked: readonly Field[] }
 	| { readonly type: 'reset-observed' }
+	| { readonly type: 'render-passed' }
 	| { readonly type: 'validation-requested'; readonly name: string | null }
 	| { readonly type: 'destroyed' };
 
@@ -44,7 +45,9 @@ export type BrnFormCommand<Cause, Field> =
 	  }
 	| { readonly type: 'settle-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
 	| { readonly type: 'emit-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
+	| { readonly type: 'prevent-submit'; readonly cause: Cause }
 	| { readonly type: 'focus-first-invalid'; readonly fields: readonly Field[] }
+	| { readonly type: 'await-render' }
 	| { readonly type: 'reset-fields'; readonly fields: readonly Field[] };
 
 export interface BrnFormResult {
@@ -64,6 +67,7 @@ export const BRN_FORM_INITIAL: BrnFormState<never> = {
 	errors: BRN_FORM_NO_ERRORS,
 	submits: 0,
 	fields: [],
+	resetting: false,
 };
 
 const ACCEPTED: BrnFormResult = { decision: 'accepted' };
@@ -128,20 +132,34 @@ function live<Cause, Field>(
 				result: ACCEPTED,
 			};
 		}
-		case 'submit-blocked': {
-			if (state.kind === 'idle') return stay(state);
-			return { state: { ...state, kind: 'idle' }, commands: [], result: ACCEPTED };
-		}
-		case 'submit-passed': {
+		case 'fields-settled': {
+			if (event.blocked.length === 0) {
+				return {
+					state: { ...state, kind: 'submitted' },
+					commands: [{ type: 'emit-submit', cause: event.cause, fields }],
+					result: ACCEPTED,
+				};
+			}
 			return {
-				state: { ...state, kind: 'submitted' },
-				commands: [{ type: 'emit-submit', cause: event.cause, fields }],
+				state: { ...state, kind: 'idle' },
+				commands: [
+					{ type: 'prevent-submit', cause: event.cause },
+					{ type: 'focus-first-invalid', fields: event.blocked },
+				],
 				result: ACCEPTED,
 			};
 		}
 		case 'reset-observed': {
 			return {
-				state: { ...state, kind: 'idle', submits: 0 },
+				state: { ...state, kind: 'idle', submits: 0, resetting: true },
+				commands: [{ type: 'await-render' }],
+				result: ACCEPTED,
+			};
+		}
+		case 'render-passed': {
+			if (!state.resetting) return stay(state);
+			return {
+				state: { ...state, resetting: false },
 				commands: [{ type: 'reset-fields', fields }],
 				result: ACCEPTED,
 			};

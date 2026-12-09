@@ -6,6 +6,7 @@ import {
 	brnPendingRefused,
 	brnProposalRefused,
 } from './brn-form-control-changes';
+import { brnDisabledRelays, brnFieldRendered, brnValueRelays } from './brn-form-control-field';
 import { brnLabelResolved } from './brn-form-control-label';
 import type {
 	BrnFormControlCommand,
@@ -51,6 +52,9 @@ function configuring<Value, Cause, Change, Touch>(
 			return state.owner.kind === 'self'
 				? moved({ ...state, value: event.value, initialValue: event.value })
 				: stay(state);
+		}
+		case 'field-render-passed': {
+			return brnFieldRendered(state, context);
 		}
 		case 'initialised': {
 			return moved({
@@ -210,6 +214,9 @@ function ready<Value, Cause, Change, Touch>(
 		case 'focus-lost': {
 			return state.focus.kind === 'focused' ? moved({ ...state, focus: { kind: 'blurred' } }) : stay(state);
 		}
+		case 'field-render-passed': {
+			return brnFieldRendered(state, context);
+		}
 		case 'destroyed': {
 			return destroyed(state);
 		}
@@ -262,9 +269,13 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 	const before = relayedOf(state);
 	const after = relayedOf(step.state);
 	if (before === null || after === null) return step;
-	const relays: BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
-		...(context.equal(before.value, after.value) ? [] : [{ type: 'relay-value' as const, value: after.value }]),
-		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
+	const relays: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
+		...(context.equal(before.value, after.value)
+			? []
+			: brnValueRelays<Value, Cause, Change, Touch>(after.value, context)),
+		...(before.disabled === after.disabled
+			? []
+			: brnDisabledRelays<Value, Cause, Change, Touch>(after.disabled, context)),
 	];
 	return relays.length === 0 ? step : { ...step, commands: [...step.commands, ...relays] };
 }

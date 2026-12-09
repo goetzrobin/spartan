@@ -25,6 +25,7 @@ import {
 	type BrnLabelableRef,
 } from './brn-field-token';
 import { brnLabelableCell } from './brn-labelable-cell';
+import { brnFieldExcluded } from './model/brn-field-control-views';
 import type { BrnFieldShowErrors, BrnFieldValidationMode } from './model/brn-field-model';
 import { brnFieldControlOf, brnFieldSubmitBlocked, brnFieldValidityData } from './model/brn-field-reads';
 
@@ -74,11 +75,10 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	private readonly _cell = brnFieldCell({
 		native: 'validated',
 		mode: 'onSubmit',
-		showErrors: () => this.showErrors(),
 		validate: () => untracked(this.validate),
 	});
 	private readonly _field = this._cell.ref;
-	public readonly labelable: BrnLabelableRef = brnLabelableCell(() => this);
+	public readonly labelable: BrnLabelableRef = brnLabelableCell('field', () => this);
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._form?.fieldUnregistered(this._source));
 
 	public readonly state = this._cell.ref.state;
@@ -95,6 +95,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	public readonly messageIds = this.labelable.messageIds;
 	public readonly validityData = computed(() => brnFieldValidityData(this.state(), this.context()));
 	public readonly blocked = computed(() => brnFieldSubmitBlocked(this.state(), this.context()));
+	public readonly excluded = computed(() => brnFieldExcluded(this.state(), this.context()));
 
 	ngOnChanges(changes: SimpleChanges<BrnField>): void {
 		const program = this._field;
@@ -114,6 +115,9 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		if (changes.dirtyInput !== undefined) program.send({ type: 'dirty-input-changed', dirty: this.dirtyInput() });
 		if (changes.validationMode !== undefined) {
 			program.send({ type: 'validation-mode-input-changed', mode: this.validationMode() });
+		}
+		if (changes.showErrors !== undefined) {
+			program.send({ type: 'show-errors-input-changed', shows: this.showErrors() });
 		}
 		const debounce = this.validationDebounceTime();
 		if (changes.validationDebounceTime !== undefined && debounce !== null) {
@@ -157,11 +161,6 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		const value = this.value();
 		if (submit) this._field.send({ type: 'form-submitted', value });
 		else this._field.send({ type: 'validation-requested', value });
-	}
-
-	public excluded(): boolean {
-		const control = brnFieldControlOf(untracked(this.state));
-		return untracked(this.disabled) || (control.kind === 'registered' && control.handle.disabled());
 	}
 
 	public resetObserved(): void {
