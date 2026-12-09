@@ -7,12 +7,15 @@ export interface BrnPopoverSizeBox {
 	readonly height: BrnPx;
 }
 
+export type BrnPopoverSizeShown =
+	{ readonly kind: 'none' } | { readonly kind: 'sized'; readonly size: BrnPopoverSizeBox };
+
 export type BrnPopoverSizePopup = 'released' | 'fixed';
 
 export type BrnPopoverSizing =
 	| { readonly kind: 'unsized' }
 	| { readonly kind: 'resting' }
-	| { readonly kind: 'unmeasured'; readonly run: number }
+	| { readonly kind: 'unmeasured'; readonly run: number; readonly shown: BrnPopoverSizeShown }
 	| { readonly kind: 'auto'; readonly size: BrnPopoverSizeBox }
 	| {
 			readonly kind: 'remeasuring';

@@ -12,10 +12,12 @@ import {
 	firstMeasured,
 	fixed,
 	measureFirst,
+	measureMissed,
 	released,
 	remeasure,
 	remeasured,
 	removed,
+	resync,
 	stay,
 } from './brn-popover-size-moves';
 
@@ -33,7 +35,7 @@ function fromUnmeasured(
 		case 'content-mutated':
 		case 'payload-changed':
 		case 'layout-resized': {
-			return measureFirst(state);
+			return measureFirst(state, sizing.shown);
 		}
 		case 'popup-closed': {
 			return become(state, { kind: 'resting' });
@@ -42,7 +44,7 @@ function fromUnmeasured(
 			return firstMeasured(state, sizing, event, context);
 		}
 		case 'measure-skipped': {
-			return event.run === sizing.run ? become(state, { kind: 'resting' }) : stay(state);
+			return event.run === sizing.run ? measureMissed(state, sizing.shown) : stay(state);
 		}
 		case 'viewport-registered':
 		case 'popup-opened':
@@ -64,7 +66,7 @@ function fromAuto(
 ): BrnPopoverSizeStep {
 	switch (event.type) {
 		case 'layout-resized': {
-			return measureFirst(state);
+			return resync(state, sizing.size);
 		}
 		case 'viewport-removed': {
 			return removed(state);
@@ -105,7 +107,7 @@ function fromRemeasuring(
 			return become(state, { kind: 'auto', size: sizing.from }, [released(sizing.from)]);
 		}
 		case 'layout-resized': {
-			return measureFirst(state);
+			return resync(state, sizing.from);
 		}
 		case 'viewport-removed': {
 			return removed(state);
@@ -147,7 +149,7 @@ function fromMorphing(
 			return become(state, { kind: 'auto', size: sizing.to }, [released(sizing.to)]);
 		}
 		case 'layout-resized': {
-			return measureFirst(state);
+			return resync(state, sizing.to);
 		}
 		case 'viewport-removed': {
 			return removed(state);
@@ -189,7 +191,7 @@ function fromPinned(
 ): BrnPopoverSizeStep {
 	switch (event.type) {
 		case 'layout-resized': {
-			return measureFirst(state);
+			return resync(state, sizing.size);
 		}
 		case 'viewport-removed': {
 			return removed(state);

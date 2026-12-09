@@ -5,6 +5,7 @@ import type {
 	BrnPopoverSizeStep,
 } from './brn-popover-size';
 import {
+	BRN_POPOVER_NOTHING_SHOWN,
 	type BrnPopoverSizingOf,
 	become,
 	closing,
@@ -17,7 +18,7 @@ import {
 export function fromUnsized(state: BrnPopoverSizeState, event: BrnPopoverSizeEvent): BrnPopoverSizeStep {
 	switch (event.type) {
 		case 'viewport-registered': {
-			return event.open ? measureFirst(state) : become(state, { kind: 'resting' });
+			return event.open ? measureFirst(state, BRN_POPOVER_NOTHING_SHOWN) : become(state, { kind: 'resting' });
 		}
 		case 'viewport-removed':
 		case 'popup-opened':
@@ -41,13 +42,13 @@ export function fromUnsized(state: BrnPopoverSizeState, event: BrnPopoverSizeEve
 export function fromResting(state: BrnPopoverSizeState, event: BrnPopoverSizeEvent): BrnPopoverSizeStep {
 	switch (event.type) {
 		case 'viewport-registered': {
-			return event.open ? measureFirst(state) : stay(state);
+			return event.open ? measureFirst(state, BRN_POPOVER_NOTHING_SHOWN) : stay(state);
 		}
 		case 'viewport-removed': {
 			return removed(state);
 		}
 		case 'popup-opened': {
-			return measureFirst(state);
+			return measureFirst(state, BRN_POPOVER_NOTHING_SHOWN);
 		}
 		case 'content-swapped':
 		case 'content-mutated':

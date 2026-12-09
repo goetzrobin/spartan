@@ -4,6 +4,7 @@ import {
 	type BrnPopoverSizeContext,
 	type BrnPopoverSizeEvent,
 	type BrnPopoverSizePopup,
+	type BrnPopoverSizeShown,
 	type BrnPopoverSizeState,
 	type BrnPopoverSizeStep,
 	type BrnPopoverSizing,
@@ -28,9 +29,37 @@ export function become(
 	return { state: { sizing, runs: state.runs }, commands };
 }
 
-export function measureFirst(state: BrnPopoverSizeState): BrnPopoverSizeStep {
+export const BRN_POPOVER_NOTHING_SHOWN: BrnPopoverSizeShown = { kind: 'none' };
+
+export function measureFirst(state: BrnPopoverSizeState, shown: BrnPopoverSizeShown): BrnPopoverSizeStep {
 	const run = state.runs + 1;
-	return { state: { sizing: { kind: 'unmeasured', run }, runs: run }, commands: [{ type: 'measure', run }] };
+	return { state: { sizing: { kind: 'unmeasured', run, shown }, runs: run }, commands: [{ type: 'measure', run }] };
+}
+
+export function resync(state: BrnPopoverSizeState, size: BrnPopoverSizeBox): BrnPopoverSizeStep {
+	return measureFirst(state, { kind: 'sized', size });
+}
+
+export function measureMissed(state: BrnPopoverSizeState, shown: BrnPopoverSizeShown): BrnPopoverSizeStep {
+	switch (shown.kind) {
+		case 'none': {
+			return become(state, { kind: 'resting' });
+		}
+		case 'sized': {
+			return become(state, { kind: 'auto', size: shown.size }, [released(shown.size)]);
+		}
+	}
+}
+
+function keptShown(state: BrnPopoverSizeState, shown: BrnPopoverSizeShown): BrnPopoverSizeStep {
+	switch (shown.kind) {
+		case 'none': {
+			return stay(state);
+		}
+		case 'sized': {
+			return become(state, { kind: 'kept', size: shown.size }, [fixed(shown.size, shown.size)]);
+		}
+	}
 }
 
 export function remeasure(
@@ -89,19 +118,34 @@ export function keepsPrevious(natural: BrnPopoverSizeBox, context: BrnPopoverSiz
 	}
 }
 
+function fixedStart(
+	from: BrnPopoverSizeBox,
+	rendered: BrnPopoverSizeBox,
+	target: BrnPopoverSizeBox,
+	context: BrnPopoverSizeContext,
+): BrnPopoverSizeBox {
+	switch (context.method) {
+		case 'auto-resize': {
+			return from;
+		}
+		case 'fixed-size': {
+			return brnPopoverSizeIsEmpty(rendered) ? target : rendered;
+		}
+	}
+}
+
 export function morphStart(
 	sizing: BrnPopoverSizingOf<'remeasuring'>,
 	rendered: BrnPopoverSizeBox,
 	target: BrnPopoverSizeBox,
 	context: BrnPopoverSizeContext,
 ): BrnPopoverSizeBox {
-	if (sizing.popup === 'released') return sizing.from;
-	switch (context.method) {
-		case 'auto-resize': {
+	switch (sizing.popup) {
+		case 'released': {
 			return sizing.from;
 		}
-		case 'fixed-size': {
-			return brnPopoverSizeIsEmpty(rendered) ? target : rendered;
+		case 'fixed': {
+			return fixedStart(sizing.from, rendered, target, context);
 		}
 	}
 }
@@ -112,7 +156,8 @@ export function firstMeasured(
 	event: BrnPopoverSizeMeasured,
 	context: BrnPopoverSizeContext,
 ): BrnPopoverSizeStep {
-	if (event.run !== sizing.run || keepsPrevious(event.natural, context)) return stay(state);
+	if (event.run !== sizing.run) return stay(state);
+	if (keepsPrevious(event.natural, context)) return keptShown(state, sizing.shown);
 	return become(state, { kind: 'auto', size: event.natural }, [released(event.natural)]);
 }
 

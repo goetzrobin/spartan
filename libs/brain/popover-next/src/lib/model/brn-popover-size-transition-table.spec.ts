@@ -36,7 +36,8 @@ const METHODS: Record<BrnPopoverSizeMethod, BrnPopoverSizeContext> = {
 const rows = {
 	unsized: { kind: 'unsized' },
 	resting: { kind: 'resting' },
-	unmeasured: { kind: 'unmeasured', run: RUN },
+	'unmeasured, nothing shown': { kind: 'unmeasured', run: RUN, shown: { kind: 'none' } },
+	'unmeasured, size shown': { kind: 'unmeasured', run: RUN, shown: { kind: 'sized', size: OLD } },
 	auto: { kind: 'auto', size: OLD },
 	'remeasuring, popup fixed': { kind: 'remeasuring', from: OLD, popup: 'fixed', run: RUN },
 	'remeasuring, popup released': { kind: 'remeasuring', from: OLD, popup: 'released', run: RUN },
@@ -95,7 +96,7 @@ function describeSizing(sizing: BrnPopoverSizing): string {
 			return sizing.kind;
 		}
 		case 'unmeasured': {
-			return `unmeasured#${sizing.run}`;
+			return `unmeasured#${sizing.run}(${sizing.shown.kind === 'sized' ? `shown ${size(sizing.shown.size)}` : 'nothing shown'})`;
 		}
 		case 'auto':
 		case 'kept':
@@ -151,7 +152,7 @@ function expected(outcome: Outcome, method: BrnPopoverSizeMethod): string {
 
 const table: Record<Row, Record<ColumnName, Outcome>> = {
 	unsized: {
-		'viewport registered, open': 'unmeasured#4 | runs 4 | measure#4',
+		'viewport registered, open': 'unmeasured#4(nothing shown) | runs 4 | measure#4',
 		'viewport registered, closed': 'resting | runs 3',
 		'viewport removed': 'unsized | runs 3',
 		'popup opened': 'unsized | runs 3',
@@ -177,10 +178,10 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'animations interrupted for a stale run': 'unsized | runs 3',
 	},
 	resting: {
-		'viewport registered, open': 'unmeasured#4 | runs 4 | measure#4',
+		'viewport registered, open': 'unmeasured#4(nothing shown) | runs 4 | measure#4',
 		'viewport registered, closed': 'resting | runs 3',
 		'viewport removed': 'unsized | runs 3 | write(popup unset, positioner unset)',
-		'popup opened': 'unmeasured#4 | runs 4 | measure#4',
+		'popup opened': 'unmeasured#4(nothing shown) | runs 4 | measure#4',
 		'content swapped': 'resting | runs 3',
 		'content mutated': 'resting | runs 3',
 		'payload changed': 'resting | runs 3',
@@ -202,34 +203,63 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'animations interrupted': 'resting | runs 3',
 		'animations interrupted for a stale run': 'resting | runs 3',
 	},
-	unmeasured: {
-		'viewport registered, open': 'unmeasured#3 | runs 3',
-		'viewport registered, closed': 'unmeasured#3 | runs 3',
+	'unmeasured, nothing shown': {
+		'viewport registered, open': 'unmeasured#3(nothing shown) | runs 3',
+		'viewport registered, closed': 'unmeasured#3(nothing shown) | runs 3',
 		'viewport removed': 'unsized | runs 3 | write(popup unset, positioner unset)',
-		'popup opened': 'unmeasured#3 | runs 3',
-		'content swapped': 'unmeasured#4 | runs 4 | measure#4',
-		'content mutated': 'unmeasured#4 | runs 4 | measure#4',
-		'payload changed': 'unmeasured#4 | runs 4 | measure#4',
-		'layout resized': 'unmeasured#4 | runs 4 | measure#4',
-		'popup closing': 'unmeasured#3 | runs 3',
+		'popup opened': 'unmeasured#3(nothing shown) | runs 3',
+		'content swapped': 'unmeasured#4(nothing shown) | runs 4 | measure#4',
+		'content mutated': 'unmeasured#4(nothing shown) | runs 4 | measure#4',
+		'payload changed': 'unmeasured#4(nothing shown) | runs 4 | measure#4',
+		'layout resized': 'unmeasured#4(nothing shown) | runs 4 | measure#4',
+		'popup closing': 'unmeasured#3(nothing shown) | runs 3',
 		'popup closed': 'resting | runs 3',
 		'content measured': 'auto(200x90) | runs 3 | write(popup auto, positioner 200x90)',
 		'content measured, nothing rendered': 'auto(200x90) | runs 3 | write(popup auto, positioner 200x90)',
 		'content measured empty': {
 			'auto-resize': 'auto(0x0) | runs 3 | write(popup auto, positioner 0x0)',
-			'fixed-size': 'unmeasured#3 | runs 3',
+			'fixed-size': 'unmeasured#3(nothing shown) | runs 3',
 		},
-		'content measured for a stale run': 'unmeasured#3 | runs 3',
+		'content measured for a stale run': 'unmeasured#3(nothing shown) | runs 3',
 		'measure skipped': 'resting | runs 3',
-		'measure skipped for a stale run': 'unmeasured#3 | runs 3',
-		'frame refused': 'unmeasured#3 | runs 3',
-		'frame refused for a stale run': 'unmeasured#3 | runs 3',
-		'frame painted': 'unmeasured#3 | runs 3',
-		'frame painted for a stale run': 'unmeasured#3 | runs 3',
-		'animations finished': 'unmeasured#3 | runs 3',
-		'animations finished for a stale run': 'unmeasured#3 | runs 3',
-		'animations interrupted': 'unmeasured#3 | runs 3',
-		'animations interrupted for a stale run': 'unmeasured#3 | runs 3',
+		'measure skipped for a stale run': 'unmeasured#3(nothing shown) | runs 3',
+		'frame refused': 'unmeasured#3(nothing shown) | runs 3',
+		'frame refused for a stale run': 'unmeasured#3(nothing shown) | runs 3',
+		'frame painted': 'unmeasured#3(nothing shown) | runs 3',
+		'frame painted for a stale run': 'unmeasured#3(nothing shown) | runs 3',
+		'animations finished': 'unmeasured#3(nothing shown) | runs 3',
+		'animations finished for a stale run': 'unmeasured#3(nothing shown) | runs 3',
+		'animations interrupted': 'unmeasured#3(nothing shown) | runs 3',
+		'animations interrupted for a stale run': 'unmeasured#3(nothing shown) | runs 3',
+	},
+	'unmeasured, size shown': {
+		'viewport registered, open': 'unmeasured#3(shown 120x40) | runs 3',
+		'viewport registered, closed': 'unmeasured#3(shown 120x40) | runs 3',
+		'viewport removed': 'unsized | runs 3 | write(popup unset, positioner unset)',
+		'popup opened': 'unmeasured#3(shown 120x40) | runs 3',
+		'content swapped': 'unmeasured#4(shown 120x40) | runs 4 | measure#4',
+		'content mutated': 'unmeasured#4(shown 120x40) | runs 4 | measure#4',
+		'payload changed': 'unmeasured#4(shown 120x40) | runs 4 | measure#4',
+		'layout resized': 'unmeasured#4(shown 120x40) | runs 4 | measure#4',
+		'popup closing': 'unmeasured#3(shown 120x40) | runs 3',
+		'popup closed': 'resting | runs 3',
+		'content measured': 'auto(200x90) | runs 3 | write(popup auto, positioner 200x90)',
+		'content measured, nothing rendered': 'auto(200x90) | runs 3 | write(popup auto, positioner 200x90)',
+		'content measured empty': {
+			'auto-resize': 'auto(0x0) | runs 3 | write(popup auto, positioner 0x0)',
+			'fixed-size': 'kept(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
+		},
+		'content measured for a stale run': 'unmeasured#3(shown 120x40) | runs 3',
+		'measure skipped': 'auto(120x40) | runs 3 | write(popup auto, positioner 120x40)',
+		'measure skipped for a stale run': 'unmeasured#3(shown 120x40) | runs 3',
+		'frame refused': 'unmeasured#3(shown 120x40) | runs 3',
+		'frame refused for a stale run': 'unmeasured#3(shown 120x40) | runs 3',
+		'frame painted': 'unmeasured#3(shown 120x40) | runs 3',
+		'frame painted for a stale run': 'unmeasured#3(shown 120x40) | runs 3',
+		'animations finished': 'unmeasured#3(shown 120x40) | runs 3',
+		'animations finished for a stale run': 'unmeasured#3(shown 120x40) | runs 3',
+		'animations interrupted': 'unmeasured#3(shown 120x40) | runs 3',
+		'animations interrupted for a stale run': 'unmeasured#3(shown 120x40) | runs 3',
 	},
 	auto: {
 		'viewport registered, open': 'auto(120x40) | runs 3',
@@ -239,7 +269,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content swapped': 'remeasuring#4(from 120x40, popup released) | runs 4 | measure#4',
 		'content mutated': 'remeasuring#4(from 120x40, popup released) | runs 4 | measure#4',
 		'payload changed': 'remeasuring#4(from 120x40, popup released) | runs 4 | measure#4',
-		'layout resized': 'unmeasured#4 | runs 4 | measure#4',
+		'layout resized': 'unmeasured#4(shown 120x40) | runs 4 | measure#4',
 		'popup closing': {
 			'auto-resize': 'auto(120x40) | runs 3',
 			'fixed-size': 'held(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
@@ -268,7 +298,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content swapped': 'remeasuring#4(from 120x40, popup fixed) | runs 4 | measure#4',
 		'content mutated': 'remeasuring#4(from 120x40, popup fixed) | runs 4 | measure#4',
 		'payload changed': 'remeasuring#4(from 120x40, popup fixed) | runs 4 | measure#4',
-		'layout resized': 'unmeasured#4 | runs 4 | measure#4',
+		'layout resized': 'unmeasured#4(shown 120x40) | runs 4 | measure#4',
 		'popup closing': {
 			'auto-resize': 'remeasuring#3(from 120x40, popup fixed) | runs 3',
 			'fixed-size': 'held(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
@@ -306,7 +336,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content swapped': 'remeasuring#4(from 120x40, popup released) | runs 4 | measure#4',
 		'content mutated': 'remeasuring#4(from 120x40, popup released) | runs 4 | measure#4',
 		'payload changed': 'remeasuring#4(from 120x40, popup released) | runs 4 | measure#4',
-		'layout resized': 'unmeasured#4 | runs 4 | measure#4',
+		'layout resized': 'unmeasured#4(shown 120x40) | runs 4 | measure#4',
 		'popup closing': {
 			'auto-resize': 'remeasuring#3(from 120x40, popup released) | runs 3',
 			'fixed-size': 'held(120x40) | runs 3 | write(popup 120x40, positioner 120x40)',
@@ -340,7 +370,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content swapped': 'remeasuring#4(from 200x90, popup fixed) | runs 4 | measure#4',
 		'content mutated': 'remeasuring#4(from 200x90, popup fixed) | runs 4 | measure#4',
 		'payload changed': 'remeasuring#4(from 200x90, popup fixed) | runs 4 | measure#4',
-		'layout resized': 'unmeasured#4 | runs 4 | measure#4',
+		'layout resized': 'unmeasured#4(shown 200x90) | runs 4 | measure#4',
 		'popup closing': {
 			'auto-resize': 'morphing#3(120x40 -> 200x90) | runs 3',
 			'fixed-size': 'held(200x90) | runs 3 | write(popup 200x90, positioner 200x90)',
@@ -369,7 +399,7 @@ const table: Record<Row, Record<ColumnName, Outcome>> = {
 		'content swapped': 'remeasuring#4(from 200x90, popup fixed) | runs 4 | measure#4',
 		'content mutated': 'remeasuring#4(from 200x90, popup fixed) | runs 4 | measure#4',
 		'payload changed': 'remeasuring#4(from 200x90, popup fixed) | runs 4 | measure#4',
-		'layout resized': 'unmeasured#4 | runs 4 | measure#4',
+		'layout resized': 'unmeasured#4(shown 200x90) | runs 4 | measure#4',
 		'popup closing': {
 			'auto-resize': 'pinned#3(200x90) | runs 3',
 			'fixed-size': 'held(200x90) | runs 3 | write(popup 200x90, positioner 200x90)',
@@ -495,7 +525,7 @@ describe('brnPopoverSize model', () => {
 			state = step.state;
 		}
 		expect(steps).toEqual([
-			'unmeasured#1 | runs 1 | measure#1',
+			'unmeasured#1(nothing shown) | runs 1 | measure#1',
 			'auto(120x40) | runs 1 | write(popup auto, positioner 120x40)',
 			'remeasuring#2(from 120x40, popup released) | runs 2 | measure#2',
 			'morphing#2(120x40 -> 200x90) | runs 2 | write(popup 120x40, positioner 200x90) | await-frame#2',
@@ -571,6 +601,15 @@ describe('brnPopoverSize model table', () => {
 		);
 		const covered = (Object.keys(rows) as Row[]).map((row) => rows[row].kind);
 		expect([...new Set(covered)].sort()).toEqual([...new Set(kinds)].sort());
+	});
+
+	it('has an unmeasured row for every BrnPopoverSizeShown kind', () => {
+		const kinds = literalsOf(source, 'export type BrnPopoverSizeShown', ';', /kind: '([^']+)'/g);
+		const covered = (Object.keys(rows) as Row[]).flatMap((row) => {
+			const sizing: BrnPopoverSizing = rows[row];
+			return sizing.kind === 'unmeasured' ? [sizing.shown.kind] : [];
+		});
+		expect(covered.sort()).toEqual([...kinds].sort());
 	});
 
 	it('has a remeasuring row for every BrnPopoverSizePopup value', () => {
