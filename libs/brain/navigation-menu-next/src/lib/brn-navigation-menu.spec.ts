@@ -473,7 +473,7 @@ describe('BrnNavigationMenu', () => {
 			expect(focused()).toBe('products');
 		});
 
-		it('Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on [nav-69, nav-70, old-nav-9, old-nav-14, old-nav-17]', async () => {
+		it('Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu [nav-69, nav-70, nav-73, old-nav-9, old-nav-14, old-nav-17]', async () => {
 			await click('products');
 			await focus('products');
 			await press('{Tab}');
@@ -481,8 +481,15 @@ describe('BrnNavigationMenu', () => {
 			await press('{Tab}');
 			expect(focused()).toBe('two');
 			await press('{Tab}');
-			expect(find('popup')).toBeNull();
 			expect(focused()).toBe('docs');
+			expect(find('products-content')).not.toBeNull();
+			await press('{Shift>}{Tab}{/Shift}');
+			expect(focused()).toBe('two');
+			await press('{Tab}');
+			expect(focused()).toBe('docs');
+			await press('{Tab}');
+			expect(focused()).toBe('about');
+			expect(find('popup')).toBeNull();
 		});
 
 		it('Tab past the end of the content skips a disabled next trigger [old-nav-18]', async () => {

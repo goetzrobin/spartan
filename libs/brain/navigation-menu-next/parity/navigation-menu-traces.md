@@ -9,7 +9,7 @@ Sources, each test listed once:
 
 The navigation menu (`libs/brain/navigation-menu-next`) is one popover of `libs/brain/popover-next` with a trigger per item. The popup is shared: it shows the content of the item whose trigger opened it.
 
-Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `actions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-actions.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `server` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.server.spec.ts`; `size` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-size.spec.ts`; `lock` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.spec.ts`; `transitions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-transitions.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`; `switch` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.switch.spec.ts`.
+Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `actions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-actions.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `server` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.server.spec.ts`; `size` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-size.spec.ts`; `lock` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.spec.ts`; `exit` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-exit.spec.ts`; `transitions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-transitions.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`; `switch` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.switch.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -28,7 +28,7 @@ Where the two libraries differ, and what was chosen:
 - Arrow keys in the list. ng-primitives wraps from the last trigger to the first by default; Base UI does not. Not wrapping is the default here, and `loopFocus` on the list turns it on.
 - `data-instant`. ng-primitives sets it when another trigger takes over within its cooldown. Base UI sets it on the positioner only until a 0ms timeout after a positioner mounted open, and while the window resizes (until it has not resized for 100ms), listening for resizes only while open. The Base UI behaviour is the one here, from the menu's own model (an instant state with a 0ms mount timeout and a 100ms resize timeout as commands). Base UI's popup has no `data-instant`; the portal's positioner here carries the content's own instant (the popover's rule), so the menu's attribute stays on the popup. Before, the popup's `data-instant` came from the popover's own instant reasons (a click, a dismissal, focus or a trigger change); the menu no longer reads those. Base UI's comment speaks of a menu that is open initially, but its portal unmounts while closed, so a positioner mounts open, and is instant until the 0ms timeout, on every open unless the portal is kept mounted; that is what is done here.
 - Focus on open. Base UI leaves focus on the trigger when the keyboard opens the content. ng-primitives moves focus to the first item. The engine moves focus into the popup on a keyboard or pointer press, so the ng-primitives behaviour is the one here. Opening on hover never moves focus in either library, nor here.
-- Value. Both libraries let the consumer set the open item. Here `value` and `defaultValue` are inputs of the root and `valueChange` reports the changes the user makes; a change of the `value` input is not reported back. Binding `value`, even to null, makes the root controlled and `defaultValue` is then ignored; user interaction still opens and closes the popup, because the engine's controlled mode is set only by the popover's own `open` input, which the root cannot pass (engine change needed in popover-next). `close()` on the root is the Base UI `actionsRef` close action; there is no `unmount()` yet.
+- Value. Both libraries let the consumer set the open item. Here `value` and `defaultValue` are inputs of the root and `valueChange` reports the changes the user makes; a change of the `value` input is not reported back. Binding `value`, even to null, makes the root controlled and `defaultValue` is then ignored; user interaction still opens and closes the popup, because the engine's controlled mode is set only by the popover's own `open` input, which the root cannot pass (engine change needed in popover-next). `close()` on the root is the Base UI `actionsRef` close action, and `api.unmount()` its unmount action (nav-60 to nav-67).
 
 Where we differ from both on purpose:
 
@@ -180,8 +180,8 @@ Where we differ from both on purpose:
     parity: "moving to another trigger with the keyboard does not emit, opening it emits once".
 32. `nav-49` **treats a falsy item value (%s) as a valid open value** (browser; covered)
     parity: "treats a falsy item value (%s) as a valid open value".
-33. `nav-50` **should be controlled by value prop** (browser; missing feature)
-    The `value` input opens, switches and closes the menu (features: "opens, switches and closes with the value input, without emitting valueChange"), but a controlled root still opens and closes on a user press: engine change needed in popover-next, the engine takes controlled mode only from the popover's own `open` input, which the root cannot set.
+33. `nav-50` **should be controlled by value prop** (browser; covered)
+    features: "should be controlled by value prop". Base UI's test only checks that the `value` input opens and switches the menu. Where we still differ: a user press on a controlled root opens and closes the popup here, while Base UI only calls `onValueChange` (the engine takes controlled mode only from the popover's own `open` input).
 34. `nav-51` **preserves popup size when controlled value closes externally** (browser; covered)
     size: "keeps the open size while the value input closes it".
 35. `nav-52` **preserves popup size when controlled value closes externally with keepMounted portal** (browser; covered)
@@ -237,15 +237,15 @@ Where we differ from both on purpose:
 ### tabbing
 
 52. `nav-69` **moves focus through the menu correctly** (browser; covered)
-    brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on". e2e: "Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger".
+    brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu". e2e: "Tab goes from the open trigger through the links, past the last one to the next trigger with the menu open, and closes it once focus leaves the menu".
 53. `nav-70` **closes the menu when tabbing forward out** (browser; covered)
-    brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on". e2e: "Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger".
+    brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu". e2e: "Tab goes from the open trigger through the links, past the last one to the next trigger with the menu open, and closes it once focus leaves the menu".
 54. `nav-71` **closes after tabbing out of arbitrary tabbable content** (browser; covered)
     parity: "closes after tabbing out of content that holds other tabbable elements than links".
 55. `nav-72` **returns focus to the trigger when no viewport focus guard is rendered** (browser; covered)
     Deliberate difference. Base UI renders no content without a viewport, so its focus guard after the trigger sends focus back to the trigger and the menu stays open. Ours renders the popup through the popover engine, whose initial focus falls back to the popup itself when it holds nothing tabbable, so Tab moves focus there and the next Tab leaves the menu and closes it. Focus never stays caught on the trigger. parity: "moves focus to the popup itself and keeps the menu open when Tab finds nothing to focus in it".
-56. `nav-73` **returns to the last submenu item when shift+tabbing after tabbing out of it** (browser; missing feature)
-    Tab from the content onto the next top-level trigger closes the menu: the popover engine closes on focus leaving trigger and content, while Base UI keeps it open until focus leaves the whole menu. That needs a popover-next change.
+56. `nav-73` **returns to the last submenu item when shift+tabbing after tabbing out of it** (browser; covered)
+    brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu". Tab from the last item of the panel moves to the next top-level trigger and keeps the menu open; Shift+Tab from that trigger returns to the last item. The order comes from the menu's own tab model (`brnNavigationMenuTabTarget`), now used by the root triggers and the portal popup too, not only by inline nested menus.
 57. `nav-74` **closes the menu when tabbing back out** (browser; covered)
     brain: "Shift+Tab from the first link returns to the trigger and closes the menu".
 
@@ -330,14 +330,14 @@ Where we differ from both on purpose:
     size: "takes the size of kept content as soon as its trigger takes over".
 92. `nav-109` **ignores the initial open size reset once a trigger switch has started** (browser; covered)
     size: "keeps the size of a switch that starts while the popup still opens, and releases it when both have ended": the popup stays fixed at the new size while the open animation still runs, and goes to `auto` only when no animation is left.
-93. `nav-110` **seeds the popup width from the exiting panel when reopening after hovering a top-level link** (browser; missing feature)
-    The size transition itself is there since the popup uses the popover engine's size model (nav-105, nav-109). Not ported yet: nav-110 needs a top-level link that closes the popup on hover and a reopen during that close, with the order of the `--popup-width` writes checked (the model holds the closing size and starts the reopen from it, but no test pins it); nav-111 measures how long a close takes after a content switch.
-94. `nav-111` **closes on the short exit path after switching content** (browser; missing feature)
-    The size transition itself is there since the popup uses the popover engine's size model (nav-105, nav-109). Not ported yet: nav-110 needs a top-level link that closes the popup on hover and a reopen during that close, with the order of the `--popup-width` writes checked (the model holds the closing size and starts the reopen from it, but no test pins it); nav-111 measures how long a close takes after a content switch.
+93. `nav-110` **seeds the popup width from the exiting panel when reopening after hovering a top-level link** (browser; covered)
+    exit: "seeds the popup width from the exiting panel when reopening after hovering a top-level link". The recorded `--popup-width` values hold the exiting 675px before the reopening 500px, with no `auto` in between.
+94. `nav-111` **closes on the short exit path after switching content** (browser; covered)
+    exit: "closes on the short exit path after switching content". `openChangeComplete(false)` comes within 325ms of Escape, after the 150ms exit, not the 350ms size transition.
 95. `nav-112` **does not collapse auto-sized popup to zero on close if measurement temporarily returns 0** (browser; covered)
     size: "keeps the last size of a kept-mounted popup after it closes instead of collapsing to zero".
-96. `nav-113` **tabs from the last link of the last nested panel to the next top-level trigger** (browser; missing feature)
-    Tab from the content onto the next top-level trigger closes the menu: the popover engine closes on focus leaving trigger and content, while Base UI keeps it open until focus leaves the whole menu. That needs a popover-next change.
+96. `nav-113` **tabs from the last link of the last nested panel to the next top-level trigger** (browser; covered)
+    nested: "tabs from the last link of the last nested panel to the next top-level trigger".
 97. `nav-114` **tabs between nested triggers and links without opening inactive panels** (browser; covered)
     nested: "tabs between nested triggers and links without opening inactive panels".
 98. `nav-115` **returns to the last inline submenu item when shift+tabbing after leaving it** (browser; covered)
@@ -603,7 +603,7 @@ Behaviour of the content and the positioner that Base UI has in its source and n
 8. `old-nav-8` **leaves Escape to outer handlers when the menu is closed** (browser; covered)
    brain: "Escape while the menu is closed is left to outer handlers".
 9. `old-nav-9` **moves focus into the panel when tabbing from the trigger** (browser; covered)
-   brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on".
+   brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu".
 10. `old-nav-10` **enters the panel with ArrowDown in a horizontal menu** (browser; covered)
     brain: "Enter, Space and ArrowDown open the content and move focus into it".
 11. `old-nav-11` **enters the panel with ArrowRight in a vertical menu** (browser; covered)
@@ -613,13 +613,13 @@ Behaviour of the content and the positioner that Base UI has in its source and n
 13. `old-nav-13` **does not fall through to the key manager when ArrowRight carries a keyCode (vertical)** (browser; covered)
     brain: "in a vertical menu ArrowRight on the open trigger moves focus to the first link".
 14. `old-nav-14` **walks forward to the next item** (browser; covered)
-    brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on".
+    brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu".
 15. `old-nav-15` **walks backward to the previous item** (browser; covered)
     nested: "tabs between nested triggers and links without opening inactive panels" moves back with Shift+Tab inside the content.
 16. `old-nav-16` **returns focus to the trigger on Shift+Tab from the first item** (browser; covered)
     brain: "Shift+Tab from the first link returns to the trigger and closes the menu".
 17. `old-nav-17` **moves focus to the next top-level trigger after the last item** (browser; covered)
-    brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on".
+    brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu".
 18. `old-nav-18` **skips a disabled sibling when tabbing out** (browser; covered)
     brain: "Tab past the end of the content skips a disabled next trigger".
 19. `old-nav-19` **reveals the nested menu when the root panel opens** (browser; covered)
@@ -636,11 +636,11 @@ Behaviour of the content and the positioner that Base UI has in its source and n
 2. `old-nav-23` **enters the panel with ArrowDown** (browser; breaking navigation-menu-1x:arrow-down-hover-open)
    Follows Base UI on purpose: ArrowDown on the trigger of a hover-opened menu keeps focus on the trigger. The `arrow-down-hover-open` row in `navigation-menu-1x.json` records the change.
 3. `old-nav-24` **enters the panel when tabbing from the trigger** (browser; covered)
-   e2e: "Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger".
+   e2e: "Tab goes from the open trigger through the links, past the last one to the next trigger with the menu open, and closes it once focus leaves the menu".
 4. `old-nav-25` **walks through the panel items with Tab / Shift+Tab** (browser; covered)
-   e2e: "Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger" walks forward. nested: "tabs between nested triggers and links without opening inactive panels" walks back.
+   e2e: "Tab goes from the open trigger through the links, past the last one to the next trigger with the menu open, and closes it once focus leaves the menu" walks forward. nested: "tabs between nested triggers and links without opening inactive panels" walks back.
 5. `old-nav-26` **keeps focus in the menu when tabbing past the last item (issue #1484)** (browser; covered)
-   e2e: "Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger".
+   e2e: "Tab goes from the open trigger through the links, past the last one to the next trigger with the menu open, and closes it once focus leaves the menu".
 6. `old-nav-27` **returns focus to the trigger on Shift+Tab from the first item** (browser; covered)
    brain: "Shift+Tab from the first link returns to the trigger and closes the menu".
 7. `old-nav-28` **closes on Escape and restores focus to the trigger** (browser; covered)

@@ -135,7 +135,7 @@ class InlineHost {
 	public readonly direction = signal('row');
 }
 
-function fire(element: Element, type: string, init: PointerEventInit = {}): void {
+function fire(element: EventTarget, type: string, init: PointerEventInit = {}): void {
 	element.dispatchEvent(
 		new PointerEvent(type, {
 			pointerType: 'mouse',

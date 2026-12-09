@@ -192,6 +192,15 @@ export async function checkA11y(page: Page, selector?: string, options: Record<s
 	expect(result.violations, `Accessibility violations in ${selector ?? 'the document'}:\n${summary}`).toHaveLength(0);
 }
 
+// A hover-opened navigation menu sets pointer-events: none on its list while the pointer aims at the
+// popup, as Base UI does, so Playwright's hover() waits for the next trigger to take pointer events
+// forever. A user moves the mouse there; the moves on the way end the aim and release the list.
+export async function moveMouseTo(page: Page, selector: string, steps = 8): Promise<void> {
+	const box = await page.locator(selector).boundingBox();
+	if (box === null) throw new Error(`${selector} has no box to move to`);
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps });
+}
+
 // Playwright's force click still clicks a point on screen, so it lands on whatever covers the element.
 export async function forceClick(locator: Locator): Promise<void> {
 	await locator.evaluate((element) => {

@@ -15,6 +15,7 @@ import {
 	BrnPopoverArrow,
 	BrnPopoverContent,
 	BrnPopoverPortal,
+	brnTabbables,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
@@ -153,12 +154,20 @@ export class BrnNavigationMenuViewport {
 	}
 
 	private _tab(event: KeyboardEvent): void {
-		if (!this._inline) return;
-		const target = this._menu.tabTarget(event.target, event.shiftKey);
+		const target = this._menu.tabTarget(this._tabFrom(event), event.shiftKey);
 		if (target === null) return;
 		event.preventDefault();
 		event.stopPropagation();
 		target.focus();
+	}
+
+	private _tabFrom(event: KeyboardEvent): EventTarget | null {
+		const last = this._menu.panelStops(this._menu.shown()).at(-1)?.element;
+		if (event.shiftKey || last === undefined || !(event.target instanceof Element)) return event.target;
+		const after = brnTabbables(this._element).filter(
+			(element) => last.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+		);
+		return after.at(-1) === event.target ? last : event.target;
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {

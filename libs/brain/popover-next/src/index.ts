@@ -108,6 +108,7 @@ export {
 } from './lib/brn-popover-positioning';
 export { BrnPopoverRoot } from './lib/brn-popover-root';
 export type { BrnPopoverSizedViewport, BrnPopoverSizer } from './lib/brn-popover-sizer';
+export { brnTabbables } from './lib/brn-popover-tabbables';
 export {
 	BrnTimeExecutor,
 	type BrnTimeCommand,
