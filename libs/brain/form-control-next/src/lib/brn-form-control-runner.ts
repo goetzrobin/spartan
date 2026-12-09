@@ -16,6 +16,7 @@ export interface BrnFormControlRunTarget<Value> {
 	readonly valueChangeDetails: OutputEmitterRef<BrnFormControlChangeDetails<Value>>;
 	readonly touched: OutputEmitterRef<void>;
 	controlId(): string;
+	fieldLabelId(): string | null;
 	governor(): BrnFormControlGovernor<Value> | null;
 	fieldValueReported(value: Value): void;
 	fieldDisabledReported(disabled: boolean): void;
@@ -112,7 +113,7 @@ export function brnRunFormControlCommand<Value>(
 			const label = brnLabelOf(target.host, target.document, target.controlId());
 			target.send({
 				type: 'label-resolved',
-				label: label === null ? null : brnLabelRef(label, target.controlId()),
+				label: label === null ? null : brnLabelRef(label, target.controlId(), target.fieldLabelId()),
 			});
 			return;
 		}

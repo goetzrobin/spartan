@@ -59,6 +59,13 @@ export type BrnFieldRegistration<Handle> =
 export type BrnFieldCustomValidity =
 	{ readonly kind: 'none' } | { readonly kind: 'installed'; readonly message: string; readonly displaced: string };
 
+export type BrnFieldRevealCause = 'submit' | 'request' | 'forms-submit';
+
+export type BrnFieldReveal =
+	{ readonly kind: 'hidden' } | { readonly kind: 'revealed'; readonly by: BrnFieldRevealCause };
+
+export type BrnFieldRequired = 'suppressed' | 'enforced';
+
 export type BrnFieldBlur = { readonly kind: 'none' } | { readonly kind: 'settling'; readonly value: unknown };
 
 export interface BrnFieldActive<Handle> {
@@ -69,14 +76,13 @@ export interface BrnFieldActive<Handle> {
 	readonly dirtyInput: boolean | null;
 	readonly modeInput: BrnFieldValidationMode | null;
 	readonly showsInput: BrnFieldShowErrors | null;
-	readonly debounce: BrnMs;
+	readonly debounceInput: BrnMs | null;
 	readonly touched: boolean;
 	readonly dirty: boolean;
 	readonly filled: boolean;
 	readonly focused: boolean;
-	readonly submitted: boolean;
-	readonly revealed: boolean;
-	readonly markedDirty: boolean;
+	readonly reveal: BrnFieldReveal;
+	readonly required: BrnFieldRequired;
 	readonly source: BrnFieldSource;
 	readonly validity: BrnFieldVerdict;
 	readonly value: unknown;
@@ -118,6 +124,7 @@ export interface BrnFieldContext {
 	readonly externalInvalid: boolean;
 	readonly fieldsetDisabled: boolean;
 	readonly trigger: BrnFieldTrigger;
+	readonly debounce: BrnMs;
 }
 
 export type BrnFieldEvent<Handle> =
@@ -128,7 +135,7 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'dirty-input-changed'; readonly dirty: boolean | null }
 	| { readonly type: 'validation-mode-input-changed'; readonly mode: BrnFieldValidationMode | null }
 	| { readonly type: 'show-errors-input-changed'; readonly shows: BrnFieldShowErrors | null }
-	| { readonly type: 'debounce-input-changed'; readonly debounce: BrnMs }
+	| { readonly type: 'debounce-input-changed'; readonly debounce: BrnMs | null }
 	| {
 			readonly type: 'control-registered';
 			readonly source: string;
@@ -158,6 +165,7 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'forms-observed'; readonly source: string; readonly facts: BrnFieldFormsFacts }
 	| { readonly type: 'forms-released'; readonly source: string }
 	| { readonly type: 'form-submitted'; readonly value: unknown }
+	| { readonly type: 'form-submit-observed'; readonly source: string }
 	| { readonly type: 'form-reset'; readonly value: unknown; readonly filled: boolean }
 	| { readonly type: 'validation-requested'; readonly value: unknown }
 	| { readonly type: 'wait-elapsed'; readonly value: unknown }
@@ -195,6 +203,7 @@ export type BrnFieldOutsideEvent<Handle> = Extract<
 			| 'forms-observed'
 			| 'forms-released'
 			| 'form-submitted'
+			| 'form-submit-observed'
 			| 'form-reset'
 			| 'validation-requested';
 	}
@@ -237,7 +246,7 @@ export interface BrnFieldStep<Handle> {
 	readonly result: BrnFieldResult;
 }
 
-export function brnInitialFieldState<Handle>(debounce: BrnMs): BrnFieldState<Handle> {
+export function brnInitialFieldState<Handle>(): BrnFieldState<Handle> {
 	return {
 		kind: 'idle',
 		name: null,
@@ -247,14 +256,13 @@ export function brnInitialFieldState<Handle>(debounce: BrnMs): BrnFieldState<Han
 		dirtyInput: null,
 		modeInput: null,
 		showsInput: null,
-		debounce,
+		debounceInput: null,
 		touched: false,
 		dirty: false,
 		filled: false,
 		focused: false,
-		submitted: false,
-		revealed: false,
-		markedDirty: false,
+		reveal: { kind: 'hidden' },
+		required: 'suppressed',
 		source: { kind: 'native' },
 		validity: { kind: 'unchecked' },
 		value: null,

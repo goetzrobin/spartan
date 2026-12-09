@@ -7,11 +7,12 @@ export interface BrnFormField<Field> {
 	readonly field: Field;
 }
 
+export type BrnFormReset = { readonly kind: 'none' } | { readonly kind: 'awaiting-render' };
+
 export interface BrnFormSettings<Field> {
 	readonly errors: BrnFormErrors;
-	readonly submits: number;
 	readonly fields: readonly BrnFormField<Field>[];
-	readonly resetting: boolean;
+	readonly reset: BrnFormReset;
 }
 
 export type BrnFormState<Field> =
@@ -26,6 +27,7 @@ export type BrnFormEvent<Cause, Field> =
 	| { readonly type: 'error-cleared'; readonly name: string }
 	| { readonly type: 'submit-attempted'; readonly cause: Cause }
 	| { readonly type: 'fields-settled'; readonly cause: Cause; readonly blocked: readonly Field[] }
+	| { readonly type: 'invalid-read'; readonly blocked: readonly Field[] }
 	| { readonly type: 'reset-observed' }
 	| { readonly type: 'render-passed' }
 	| { readonly type: 'validation-requested'; readonly name: string | null }
@@ -46,7 +48,8 @@ export type BrnFormCommand<Cause, Field> =
 	| { readonly type: 'settle-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
 	| { readonly type: 'emit-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
 	| { readonly type: 'prevent-submit'; readonly cause: Cause }
-	| { readonly type: 'focus-first-invalid'; readonly fields: readonly Field[] }
+	| { readonly type: 'read-invalid'; readonly fields: readonly Field[] }
+	| { readonly type: 'focus-field'; readonly field: Field }
 	| { readonly type: 'await-render' }
 	| { readonly type: 'reset-fields'; readonly fields: readonly Field[] };
 
@@ -65,9 +68,8 @@ export const BRN_FORM_NO_ERRORS: BrnFormErrors = {};
 export const BRN_FORM_INITIAL: BrnFormState<never> = {
 	kind: 'idle',
 	errors: BRN_FORM_NO_ERRORS,
-	submits: 0,
 	fields: [],
-	resetting: false,
+	reset: { kind: 'none' },
 };
 
 const ACCEPTED: BrnFormResult = { decision: 'accepted' };
@@ -90,13 +92,18 @@ function registered<Field>(
 	return fields.map((field) => (field.source === entry.source ? entry : field));
 }
 
+function focusFirst<Cause, Field>(blocked: readonly Field[]): readonly BrnFormCommand<Cause, Field>[] {
+	const [first] = blocked;
+	return first === undefined ? [] : [{ type: 'focus-field', field: first }];
+}
+
 function live<Cause, Field>(
 	state: Exclude<BrnFormState<Field>, { readonly kind: 'destroyed' }>,
 	event: BrnFormEvent<Cause, Field>,
 ): BrnFormStep<Cause, Field> {
 	const fields = state.fields.map((entry) => entry.field);
 	const refocus: readonly BrnFormCommand<Cause, Field>[] =
-		state.kind === 'submitted' ? [{ type: 'focus-first-invalid', fields }] : [];
+		state.kind === 'submitted' ? [{ type: 'read-invalid', fields }] : [];
 	switch (event.type) {
 		case 'field-registered': {
 			const entry = { source: event.source, field: event.field };
@@ -124,7 +131,7 @@ function live<Cause, Field>(
 		}
 		case 'submit-attempted': {
 			return {
-				state: { ...state, submits: state.submits + 1 },
+				state,
 				commands: [
 					{ type: 'validate-fields', name: null, submit: true, fields },
 					{ type: 'settle-submit', cause: event.cause, fields },
@@ -142,24 +149,25 @@ function live<Cause, Field>(
 			}
 			return {
 				state: { ...state, kind: 'idle' },
-				commands: [
-					{ type: 'prevent-submit', cause: event.cause },
-					{ type: 'focus-first-invalid', fields: event.blocked },
-				],
+				commands: [{ type: 'prevent-submit', cause: event.cause }, ...focusFirst<Cause, Field>(event.blocked)],
 				result: ACCEPTED,
 			};
 		}
+		case 'invalid-read': {
+			const focus = focusFirst<Cause, Field>(event.blocked);
+			return focus.length === 0 ? stay(state) : { state, commands: focus, result: ACCEPTED };
+		}
 		case 'reset-observed': {
 			return {
-				state: { ...state, kind: 'idle', submits: 0, resetting: true },
+				state: { ...state, kind: 'idle', reset: { kind: 'awaiting-render' } },
 				commands: [{ type: 'await-render' }],
 				result: ACCEPTED,
 			};
 		}
 		case 'render-passed': {
-			if (!state.resetting) return stay(state);
+			if (state.reset.kind === 'none') return stay(state);
 			return {
-				state: { ...state, resetting: false },
+				state: { ...state, reset: { kind: 'none' } },
 				commands: [{ type: 'reset-fields', fields }],
 				result: ACCEPTED,
 			};
@@ -203,18 +211,6 @@ export function brnFormErrorsFor(state: BrnFormState<unknown>, name: string | nu
 			const error = state.errors[name];
 			if (error === undefined) return NO_MESSAGES;
 			return (typeof error === 'string' ? [error] : error).filter((message) => message.length > 0);
-		}
-	}
-}
-
-export function brnFormSubmitted(state: BrnFormState<unknown>): boolean {
-	switch (state.kind) {
-		case 'destroyed': {
-			return false;
-		}
-		case 'idle':
-		case 'submitted': {
-			return state.submits > 0;
 		}
 	}
 }

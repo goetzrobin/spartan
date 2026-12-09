@@ -1,4 +1,9 @@
-import type { BrnFieldEvent, BrnFieldLive } from './brn-field-model';
+import type { BrnFieldEvent, BrnFieldLive, BrnFieldRequired } from './brn-field-model';
+
+function brnFieldRequiredBy(dirty: boolean | null, required: BrnFieldRequired): BrnFieldRequired {
+	if (dirty === null) return required;
+	return dirty ? 'enforced' : 'suppressed';
+}
 
 type Live<Handle> = BrnFieldLive<Handle>;
 type SettingEvent<Handle> = Extract<
@@ -33,7 +38,7 @@ export function brnFieldSettingsAfter<Handle>(state: Live<Handle>, event: Settin
 		}
 		case 'dirty-input-changed': {
 			if (state.dirtyInput === event.dirty) return null;
-			return { ...state, dirtyInput: event.dirty, markedDirty: event.dirty ?? state.markedDirty };
+			return { ...state, dirtyInput: event.dirty, required: brnFieldRequiredBy(event.dirty, state.required) };
 		}
 		case 'validation-mode-input-changed': {
 			return state.modeInput === event.mode ? null : { ...state, modeInput: event.mode };
@@ -42,7 +47,7 @@ export function brnFieldSettingsAfter<Handle>(state: Live<Handle>, event: Settin
 			return state.showsInput === event.shows ? null : { ...state, showsInput: event.shows };
 		}
 		case 'debounce-input-changed': {
-			return state.debounce === event.debounce ? null : { ...state, debounce: event.debounce };
+			return state.debounceInput === event.debounce ? null : { ...state, debounceInput: event.debounce };
 		}
 	}
 }

@@ -4,7 +4,12 @@ export type BrnFieldPresenceDecision = 'accepted' | 'ignored';
 
 export type BrnFieldPresencePhase = 'hidden' | 'shown' | BrnTransitionPhase;
 
-export interface BrnFieldPresenceLive {
+export interface BrnFieldPresenceContext {
+	readonly shown: boolean;
+	readonly messages: readonly string[];
+}
+
+export interface BrnFieldPresenceShowing {
 	readonly change: number;
 	readonly messages: readonly string[];
 }
@@ -12,13 +17,13 @@ export interface BrnFieldPresenceLive {
 export type BrnFieldPresenceState =
 	| { readonly kind: 'detached' }
 	| { readonly kind: 'hidden'; readonly change: number }
-	| ({ readonly kind: 'starting' } & BrnFieldPresenceLive)
-	| ({ readonly kind: 'shown' } & BrnFieldPresenceLive)
-	| ({ readonly kind: 'ending' } & BrnFieldPresenceLive)
+	| ({ readonly kind: 'starting' } & BrnFieldPresenceShowing)
+	| ({ readonly kind: 'shown' } & BrnFieldPresenceShowing)
+	| ({ readonly kind: 'ending' } & BrnFieldPresenceShowing)
 	| { readonly kind: 'destroyed' };
 
 export type BrnFieldPresenceEvent =
-	| { readonly type: 'display-changed'; readonly shown: boolean; readonly messages: readonly string[] }
+	| { readonly type: 'view-checked' }
 	| { readonly type: 'frame-passed'; readonly change: number }
 	| { readonly type: 'animations-finished'; readonly change: number }
 	| { readonly type: 'destroyed' };
@@ -53,31 +58,33 @@ function sameMessages(a: readonly string[], b: readonly string[]): boolean {
 	return a.length === b.length && a.every((message, index) => message === b[index]);
 }
 
-function changed(
+function entering(change: number, messages: readonly string[]): BrnFieldPresenceStep {
+	const next = change + 1;
+	return {
+		state: { kind: 'starting', change: next, messages },
+		commands: [{ type: 'await-frame', change: next }],
+		result: ACCEPTED,
+	};
+}
+
+function checked(
 	state: Exclude<BrnFieldPresenceState, { readonly kind: 'destroyed' }>,
-	shown: boolean,
-	messages: readonly string[],
+	context: BrnFieldPresenceContext,
 ): BrnFieldPresenceStep {
 	switch (state.kind) {
 		case 'detached': {
-			if (shown) return { state: { kind: 'shown', change: 0, messages }, commands: [], result: ACCEPTED };
-			return { state: { kind: 'hidden', change: 0 }, commands: [], result: ACCEPTED };
+			if (!context.shown) return { state: { kind: 'hidden', change: 0 }, commands: [], result: ACCEPTED };
+			return { state: { kind: 'shown', change: 0, messages: context.messages }, commands: [], result: ACCEPTED };
 		}
 		case 'hidden':
 		case 'ending': {
-			if (!shown) return stay(state);
-			const change = state.change + 1;
-			return {
-				state: { kind: 'starting', change, messages },
-				commands: [{ type: 'await-frame', change }],
-				result: ACCEPTED,
-			};
+			return context.shown ? entering(state.change, context.messages) : stay(state);
 		}
 		case 'starting':
 		case 'shown': {
-			if (shown) {
-				if (sameMessages(state.messages, messages)) return stay(state);
-				return { state: { ...state, messages }, commands: [], result: ACCEPTED };
+			if (context.shown) {
+				if (sameMessages(state.messages, context.messages)) return stay(state);
+				return { state: { ...state, messages: context.messages }, commands: [], result: ACCEPTED };
 			}
 			const change = state.change + 1;
 			return {
@@ -92,11 +99,12 @@ function changed(
 export function nextBrnFieldPresenceState(
 	state: BrnFieldPresenceState,
 	event: BrnFieldPresenceEvent,
+	context: BrnFieldPresenceContext,
 ): BrnFieldPresenceStep {
 	if (state.kind === 'destroyed') return stay(state);
 	switch (event.type) {
-		case 'display-changed': {
-			return changed(state, event.shown, event.messages);
+		case 'view-checked': {
+			return checked(state, context);
 		}
 		case 'frame-passed': {
 			if (state.kind !== 'starting' || state.change !== event.change) return stay(state);
@@ -112,55 +120,45 @@ export function nextBrnFieldPresenceState(
 	}
 }
 
-export function brnFieldPresencePhase(state: BrnFieldPresenceState): BrnFieldPresencePhase {
-	switch (state.kind) {
-		case 'detached':
-		case 'destroyed':
-		case 'hidden': {
-			return 'hidden';
-		}
-		case 'starting':
-		case 'shown':
-		case 'ending': {
-			return state.kind;
-		}
-	}
-}
-
-export function brnFieldPresenceBehind(
+export function brnFieldPresencePhase(
 	state: BrnFieldPresenceState,
-	shown: boolean,
-	messages: readonly string[],
-): boolean {
+	context: BrnFieldPresenceContext,
+): BrnFieldPresencePhase {
 	switch (state.kind) {
 		case 'detached': {
-			return true;
+			return context.shown ? 'shown' : 'hidden';
 		}
 		case 'destroyed': {
-			return false;
+			return 'hidden';
 		}
-		case 'hidden':
-		case 'ending': {
-			return shown;
+		case 'hidden': {
+			return context.shown ? 'starting' : 'hidden';
 		}
 		case 'starting':
 		case 'shown': {
-			return !shown || !sameMessages(state.messages, messages);
+			return context.shown ? state.kind : 'ending';
+		}
+		case 'ending': {
+			return context.shown ? 'starting' : 'ending';
 		}
 	}
 }
 
-export function brnFieldPresenceMessages(state: BrnFieldPresenceState): readonly string[] {
+export function brnFieldPresenceMessages(
+	state: BrnFieldPresenceState,
+	context: BrnFieldPresenceContext,
+): readonly string[] {
+	if (context.shown) return context.messages;
 	switch (state.kind) {
-		case 'detached':
-		case 'destroyed':
-		case 'hidden': {
-			return NO_MESSAGES;
-		}
 		case 'starting':
 		case 'shown':
 		case 'ending': {
 			return state.messages;
+		}
+		case 'detached':
+		case 'destroyed':
+		case 'hidden': {
+			return NO_MESSAGES;
 		}
 	}
 }

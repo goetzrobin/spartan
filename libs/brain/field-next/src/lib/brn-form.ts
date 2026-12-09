@@ -48,14 +48,18 @@ export interface BrnFormSubmitDetails {
 	readonly reason: 'none';
 }
 
-function firstInvalid(fields: readonly BrnFormFieldRef[]): HTMLElement | null {
+function documentOrder(a: HTMLElement | null, b: HTMLElement | null): number {
+	if (a === null || b === null) return (a === null ? 1 : 0) - (b === null ? 1 : 0);
+	if (brnFieldComesBefore(a, b)) return -1;
+	return brnFieldComesBefore(b, a) ? 1 : 0;
+}
+
+function blockedInOrder(fields: readonly BrnFormFieldRef[]): readonly BrnFormFieldRef[] {
 	return fields
 		.filter((field) => untracked(field.blocked))
-		.map((field) => field.focusTarget())
-		.reduce<HTMLElement | null>((first, target) => {
-			if (target === null) return first;
-			return first === null || brnFieldComesBefore(target, first) ? target : first;
-		}, null);
+		.map((field) => ({ field, target: field.focusTarget() }))
+		.sort((a, b) => documentOrder(a.target, b.target))
+		.map((entry) => entry.field);
 }
 
 function valuesOf(fields: readonly BrnFormFieldRef[]): BrnFieldFormValues {
@@ -184,7 +188,7 @@ export class BrnForm implements BrnFormRef, OnChanges {
 				this._program.send({
 					type: 'fields-settled',
 					cause: command.cause,
-					blocked: command.fields.filter((field) => untracked(field.blocked)),
+					blocked: blockedInOrder(command.fields),
 				});
 				return;
 			}
@@ -211,8 +215,12 @@ export class BrnForm implements BrnFormRef, OnChanges {
 				for (const field of command.fields) field.resetObserved();
 				return;
 			}
-			case 'focus-first-invalid': {
-				const target = firstInvalid(command.fields);
+			case 'read-invalid': {
+				this._program.send({ type: 'invalid-read', blocked: blockedInOrder(command.fields) });
+				return;
+			}
+			case 'focus-field': {
+				const target = command.field.focusTarget();
 				if (target !== null) brnFieldFocusInvalid(target);
 				return;
 			}

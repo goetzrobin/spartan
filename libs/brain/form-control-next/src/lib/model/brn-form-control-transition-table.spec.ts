@@ -38,6 +38,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		rendered: 'configuring | ignored | {} | []',
 		'label-resolved': 'configuring | ignored | {} | []',
 		'label-resolved/other': 'configuring | ignored | {} | []',
+		'label-resolved/field': 'configuring | ignored | {} | []',
 		'label-resolved/none': 'configuring | ignored | {} | []',
 		'form-value-written':
 			'configuring | accepted | {"value":true,"initialValue":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -87,6 +88,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		rendered: 'configuring/input | ignored | {} | []',
 		'label-resolved': 'configuring/input | ignored | {} | []',
 		'label-resolved/other': 'configuring/input | ignored | {} | []',
+		'label-resolved/field': 'configuring/input | ignored | {} | []',
 		'label-resolved/none': 'configuring/input | ignored | {} | []',
 		'form-value-written':
 			'configuring/input | accepted | {"value":true,"initialValue":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -137,6 +139,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		rendered: 'configuring/form | ignored | {} | []',
 		'label-resolved': 'configuring/form | ignored | {} | []',
 		'label-resolved/other': 'configuring/form | ignored | {} | []',
+		'label-resolved/field': 'configuring/form | ignored | {} | []',
 		'label-resolved/none': 'configuring/form | ignored | {} | []',
 		'form-value-written':
 			'configuring/form | accepted | {"value":true,"initialValue":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -187,6 +190,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		rendered: 'configuring/input-and-form | ignored | {} | []',
 		'label-resolved': 'configuring/input-and-form | ignored | {} | []',
 		'label-resolved/other': 'configuring/input-and-form | ignored | {} | []',
+		'label-resolved/field': 'configuring/input-and-form | ignored | {} | []',
 		'label-resolved/none': 'configuring/input-and-form | ignored | {} | []',
 		'form-value-written':
 			'configuring/input-and-form | accepted | {"value":true,"initialValue":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -238,6 +242,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready | ignored | {} | []',
 		'label-resolved/none': 'ready | ignored | {} | []',
 		'form-value-written':
 			'ready | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -290,6 +295,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/input/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/input/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/input | ignored | {} | []',
 		'label-resolved/none': 'ready/input | ignored | {} | []',
 		'form-value-written':
 			'ready/input | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -343,6 +349,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/form/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/form | ignored | {} | []',
 		'label-resolved/none': 'ready/form | ignored | {} | []',
 		'form-value-written':
 			'ready/form | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -396,6 +403,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/input-and-form/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/input-and-form/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/input-and-form | ignored | {} | []',
 		'label-resolved/none': 'ready/input-and-form | ignored | {} | []',
 		'form-value-written':
 			'ready/input-and-form | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -447,6 +455,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/disabled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":true}]',
 		'label-resolved/other':
 			'ready/disabled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":true}]',
+		'label-resolved/field': 'ready/disabled | ignored | {} | []',
 		'label-resolved/none': 'ready/disabled | ignored | {} | []',
 		'form-value-written':
 			'ready/disabled | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -496,6 +505,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/readonly | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/readonly | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/readonly | ignored | {} | []',
 		'label-resolved/none': 'ready/readonly | ignored | {} | []',
 		'form-value-written':
 			'ready/readonly | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -546,6 +556,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/focused | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/focused | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/focused | ignored | {} | []',
 		'label-resolved/none': 'ready/focused | ignored | {} | []',
 		'form-value-written':
 			'ready/focused | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -599,6 +610,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/focused | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/form/focused | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/form/focused | ignored | {} | []',
 		'label-resolved/none': 'ready/form/focused | ignored | {} | []',
 		'form-value-written':
 			'ready/form/focused | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -650,6 +662,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/disabled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":true}]',
 		'label-resolved/other':
 			'ready/form/disabled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":true}]',
+		'label-resolved/field': 'ready/form/disabled | ignored | {} | []',
 		'label-resolved/none': 'ready/form/disabled | ignored | {} | []',
 		'form-value-written':
 			'ready/form/disabled | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -699,6 +712,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/disabled/governor | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":true}]',
 		'label-resolved/other':
 			'ready/disabled/governor | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":true}]',
+		'label-resolved/field': 'ready/disabled/governor | ignored | {} | []',
 		'label-resolved/none': 'ready/disabled/governor | ignored | {} | []',
 		'form-value-written':
 			'ready/disabled/governor | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -747,6 +761,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'label-resolved': 'ready/labelled | ignored | {} | []',
 		'label-resolved/other':
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"unmark-label","id":"label-1","generated":true},{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field':
+			'ready | accepted | {"label":{"kind":"none"}} | [{"type":"unmark-label","id":"label-1","generated":true}]',
 		'label-resolved/none':
 			'ready | accepted | {"label":{"kind":"none"}} | [{"type":"unmark-label","id":"label-1","generated":true}]',
 		'form-value-written':
@@ -801,6 +817,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/announcing | ignored | {} | []',
 		'label-resolved/none': 'ready/announcing | ignored | {} | []',
 		'form-value-written':
 			'ready/announcing | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -856,6 +873,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/input/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/input/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/input/announcing | ignored | {} | []',
 		'label-resolved/none': 'ready/input/announcing | ignored | {} | []',
 		'form-value-written':
 			'ready/input/announcing | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -911,6 +929,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/form/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/form/announcing | ignored | {} | []',
 		'label-resolved/none': 'ready/form/announcing | ignored | {} | []',
 		'form-value-written':
 			'ready/form/announcing | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -967,6 +986,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/input-and-form/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/input-and-form/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/input-and-form/announcing | ignored | {} | []',
 		'label-resolved/none': 'ready/input-and-form/announcing | ignored | {} | []',
 		'form-value-written':
 			'ready/input-and-form/announcing | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -1023,6 +1043,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/queued | ignored | {} | []',
 		'label-resolved/none': 'ready/queued | ignored | {} | []',
 		'form-value-written':
 			'ready/queued | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -1079,6 +1100,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/governing | ignored | {} | []',
 		'label-resolved/none': 'ready/governing | ignored | {} | []',
 		'form-value-written':
 			'ready/governing | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -1133,6 +1155,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/governing/queued | ignored | {} | []',
 		'label-resolved/none': 'ready/governing/queued | ignored | {} | []',
 		'form-value-written':
 			'ready/governing/queued | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -1188,6 +1211,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/form/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/form/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/form/governing | ignored | {} | []',
 		'label-resolved/none': 'ready/form/governing | ignored | {} | []',
 		'form-value-written':
 			'ready/form/governing | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -1243,6 +1267,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/announcing/asked | ignored | {} | []',
 		'label-resolved/none': 'ready/announcing/asked | ignored | {} | []',
 		'form-value-written':
 			'ready/announcing/asked | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -1300,6 +1325,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
 		'label-resolved/other':
 			'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+		'label-resolved/field': 'ready/governing/asked | ignored | {} | []',
 		'label-resolved/none': 'ready/governing/asked | ignored | {} | []',
 		'form-value-written':
 			'ready/governing/asked | accepted | {"value":true} | [{"type":"relay-value","value":true},{"type":"await-field-render"}]',
@@ -1352,6 +1378,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		rendered: 'destroyed | ignored | {} | []',
 		'label-resolved': 'destroyed | ignored | {} | []',
 		'label-resolved/other': 'destroyed | ignored | {} | []',
+		'label-resolved/field': 'destroyed | ignored | {} | []',
 		'label-resolved/none': 'destroyed | ignored | {} | []',
 		'form-value-written': 'destroyed | ignored | {} | []',
 		'form-disabled-changed': 'destroyed | ignored | {} | []',

@@ -41,9 +41,12 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  };
 
+export type BrnFormControlLabelOwner = 'control' | 'field';
+
 export interface BrnFormControlLabelRef {
 	readonly id: string;
 	readonly exists: boolean;
+	readonly owner: BrnFormControlLabelOwner;
 }
 
 export type BrnFormControlLabel =

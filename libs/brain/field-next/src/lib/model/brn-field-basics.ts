@@ -57,5 +57,6 @@ export interface BrnFieldFormsFacts {
 	readonly submitted: boolean;
 	readonly filled: boolean;
 	readonly matched: boolean | null;
+	readonly tracksSubmit: boolean;
 	readonly errors: readonly BrnFieldIssue[];
 }

@@ -723,7 +723,7 @@ Every 1.x test of the field, once, under its spec file, with its title word for 
 11. `old-fld-24` **should toggle switch** (browser)
 12. `old-fld-25` **should render fieldset with radio group** (browser)
 13. `old-fld-26` **should allow selecting an option** (browser; waits for the select rewrite)
-   The 1.x test drives `hlm-select`; there is no select-next library, so the field-next stories have no select.
+    The 1.x test drives `hlm-select`; there is no select-next library, so the field-next stories have no select.
 14. `old-fld-27` **should render field with textarea** (browser)
 15. `old-fld-28` **should render fields with error states** (browser)
 16. `old-fld-29` **should have data-invalid attribute on field wrapper** (browser)

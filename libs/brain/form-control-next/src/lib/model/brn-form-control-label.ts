@@ -18,8 +18,9 @@ const IGNORED: BrnFormControlResult = { decision: 'ignored' };
 
 export function brnLabelResolved<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
-	found: BrnFormControlLabelRef | null,
+	resolved: BrnFormControlLabelRef | null,
 ): Step<Value, Cause, Change, Touch> {
+	const found = resolved === null || resolved.owner === 'field' ? null : resolved;
 	const mark: BrnFormControlCommand<Value, Cause, Change, Touch>[] =
 		found === null
 			? []

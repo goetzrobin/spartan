@@ -32,7 +32,15 @@ export function brnFieldControlView(
 	const field = brnFieldFacts(state, context);
 	const own = ownFlags(state, source);
 	const disabled = field.disabled || itemDisabled || own.disabled;
-	return { facts: { ...field, disabled }, invalid: own.invalid || (field.valid === false && !disabled) };
+	return {
+		facts: { ...field, disabled, focused: field.focused && !disabled },
+		invalid: own.invalid || (field.valid === false && !disabled),
+	};
+}
+
+export function brnFieldRegisteredDisabled(state: State): boolean {
+	const control = brnFieldControlOf(state);
+	return control.kind === 'registered' && control.disabled;
 }
 
 export function brnFieldExcluded(state: State, context: BrnFieldContext): boolean {

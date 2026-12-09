@@ -80,11 +80,6 @@ export class BrnFormControl<Value>
 	private readonly _labelable = this._binding.labelable;
 	private readonly _generatedId = inject(BrnIds).next(this._options.idPrefix);
 	private readonly _staticRequired = inject(BRN_REQUIRED_ATTRIBUTE, { optional: true }) !== null;
-	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
-		this._program.send({ type: 'destroyed' });
-		this._binding.send({ type: 'control-unregistered', source: this._binding.source });
-		this._labelable?.send({ type: 'control-id-unregistered', source: this._generatedId });
-	});
 
 	public readonly valueInput = input<Value | undefined, unknown>(undefined, {
 		alias: 'value',
@@ -126,6 +121,7 @@ export class BrnFormControl<Value>
 				valueChangeDetails: this.valueChangeDetails,
 				touched: this.touchedChange,
 				controlId: () => this.controlId(),
+				fieldLabelId: () => untracked(this._binding.labelId),
 				governor: () => untracked(() => this._governor()),
 				fieldValueReported: (value) => {
 					this._binding.send({ type: 'control-value-changed', value, filled: this.filled(value) });
@@ -153,6 +149,11 @@ export class BrnFormControl<Value>
 	private readonly _governance = computed<BrnFormControlGovernance<Value>>(
 		() => this._governor()?.governance() ?? BRN_FORM_CONTROL_OWN,
 	);
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._program.send({ type: 'destroyed' });
+		this._binding.send({ type: 'control-unregistered', source: this._binding.source });
+		this._labelable?.send({ type: 'control-id-unregistered', source: this._generatedId });
+	});
 
 	public readonly state = this._program.state;
 	private readonly _views = brnFormControlSignals(this._program.state, this._options, this._governance, this._binding);
@@ -170,7 +171,7 @@ export class BrnFormControl<Value>
 	public readonly focused = this._views.focused;
 	public readonly focusVisible = this._views.focusVisible;
 	public readonly valueGiven = this._views.valueGiven;
-	public readonly invalid = this._binding.invalid;
+	public readonly invalid = computed(() => this._binding.control().invalid);
 	public readonly fieldState = computed(() => brnFormControlFieldState(this._binding.forms(), this.invalid()));
 	public readonly labelId = this._views.labelId;
 	public readonly fieldDescribedBy = computed(() => this._binding.describedBy(null));

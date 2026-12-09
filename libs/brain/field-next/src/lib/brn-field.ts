@@ -119,10 +119,9 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		if (changes.showErrors !== undefined) {
 			program.send({ type: 'show-errors-input-changed', shows: this.showErrors() });
 		}
+		if (changes.validationDebounceTime === undefined) return;
 		const debounce = this.validationDebounceTime();
-		if (changes.validationDebounceTime !== undefined && debounce !== null) {
-			program.send({ type: 'debounce-input-changed', debounce: brnMs(debounce) });
-		}
+		program.send({ type: 'debounce-input-changed', debounce: debounce === null ? null : brnMs(debounce) });
 	}
 
 	ngOnInit(): void {

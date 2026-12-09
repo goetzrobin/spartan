@@ -2,6 +2,7 @@ import type {
 	BrnFieldFormsFacts,
 	BrnFieldIssue,
 	BrnFieldNative,
+	BrnFieldRequired,
 	BrnFieldValidityFlags,
 	BrnFieldValidityKey,
 	BrnFieldVerdict,
@@ -71,9 +72,9 @@ function firstFailing(flags: BrnFieldValidityFlags): BrnFieldValidityKey {
 	return BRN_FIELD_VALIDITY_KEYS.find((key) => key !== CUSTOM_ERROR && flags[key]) ?? CUSTOM_ERROR;
 }
 
-export function brnFieldNativeFlags(native: BrnFieldNative, markedDirty: boolean): BrnFieldValidityFlags {
+export function brnFieldNativeFlags(native: BrnFieldNative, required: BrnFieldRequired): BrnFieldValidityFlags {
 	if (!native.present) return BRN_FIELD_NO_FLAGS;
-	if (native.flags.valueMissing && !markedDirty && !brnFieldOtherErrorFails(native.flags, null)) {
+	if (native.flags.valueMissing && required === 'suppressed' && !brnFieldOtherErrorFails(native.flags, null)) {
 		return { ...native.flags, valueMissing: false };
 	}
 	return native.flags;
@@ -142,6 +143,7 @@ export function brnFieldFactsEqual(a: BrnFieldFormsFacts, b: BrnFieldFormsFacts)
 		a.submitted === b.submitted &&
 		a.filled === b.filled &&
 		a.matched === b.matched &&
+		a.tracksSubmit === b.tracksSubmit &&
 		brnFieldErrorsEqual(a.errors, b.errors)
 	);
 }

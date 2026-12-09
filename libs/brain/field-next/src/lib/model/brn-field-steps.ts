@@ -21,6 +21,7 @@ import type {
 	BrnFieldStep,
 } from './brn-field-model';
 import { brnFieldNameOf } from './brn-field-reads';
+import { brnFieldRevealedBy } from './brn-field-reveal';
 import { brnFieldSettingsAfter } from './brn-field-settings';
 import { brnFieldValuesEqual } from './brn-field-validity';
 
@@ -68,7 +69,7 @@ function valueChanged<Handle>(
 				seen: event.value,
 				filled: event.filled,
 				dirty,
-				markedDirty: state.markedDirty || dirty,
+				required: dirty ? 'enforced' : state.required,
 			};
 			if (next.kind === 'committing') return moved(next, errorCleared(state));
 			return after(errorCleared(state), brnFieldChanged(next, event.value, context));
@@ -134,7 +135,12 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		}
 		case 'form-submitted': {
 			if (state.source.kind === 'forms') return brnFieldFormsStep(state, event);
-			return brnFieldCommitted({ ...state, submitted: true, markedDirty: true }, event.value, false, context);
+			return brnFieldCommitted(
+				{ ...state, reveal: brnFieldRevealedBy(state.reveal, 'submit'), required: 'enforced' },
+				event.value,
+				false,
+				context,
+			);
 		}
 		case 'form-reset': {
 			return moved(
@@ -143,9 +149,8 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 					touched: false,
 					dirty: false,
 					filled: event.filled,
-					submitted: false,
-					revealed: false,
-					markedDirty: false,
+					reveal: { kind: 'hidden' },
+					required: 'suppressed',
 					validity: { kind: 'unchecked' },
 					value: event.value,
 					seen: event.value,
@@ -157,10 +162,11 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		}
 		case 'validation-requested': {
 			if (state.source.kind === 'forms') return brnFieldFormsStep(state, event);
-			return brnFieldCommitted({ ...state, markedDirty: true }, event.value, false, context);
+			return brnFieldCommitted({ ...state, required: 'enforced' }, event.value, false, context);
 		}
 		case 'forms-observed':
-		case 'forms-released': {
+		case 'forms-released':
+		case 'form-submit-observed': {
 			return brnFieldFormsStep(state, event);
 		}
 		case 'wait-elapsed': {

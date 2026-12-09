@@ -24,8 +24,8 @@ import { brnFieldErrorMessages, brnFieldErrorShown, type BrnFieldMatch } from '.
 import type { BrnFieldVerdict } from './model/brn-field-model';
 import {
 	BRN_FIELD_PRESENCE_INITIAL,
-	brnFieldPresenceBehind,
 	type BrnFieldPresenceCommand,
+	type BrnFieldPresenceContext,
 	type BrnFieldPresenceEvent,
 	brnFieldPresenceMessages,
 	brnFieldPresencePhase,
@@ -102,7 +102,7 @@ export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
 		BrnFieldPresenceResult
 	>({
 		initial: BRN_FIELD_PRESENCE_INITIAL,
-		update: nextBrnFieldPresenceState,
+		update: (state, event) => nextBrnFieldPresenceState(state, event, untracked(this.display)),
 		run: (command) => {
 			this._run(command);
 		},
@@ -138,8 +138,12 @@ export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
 			this._field?.formErrors() ?? NO_ERRORS,
 		),
 	);
-	public readonly phase = computed(() => brnFieldPresencePhase(this._presence.state()));
-	public readonly messages = computed(() => brnFieldPresenceMessages(this._presence.state()));
+	public readonly display = computed<BrnFieldPresenceContext>(() => ({
+		shown: this.shown(),
+		messages: this._liveMessages(),
+	}));
+	public readonly phase = computed(() => brnFieldPresencePhase(this._presence.state(), this.display()));
+	public readonly messages = computed(() => brnFieldPresenceMessages(this._presence.state(), this.display()));
 
 	ngOnChanges(changes: SimpleChanges<BrnFieldError>): void {
 		const id = changes.id;
@@ -154,10 +158,7 @@ export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
 	}
 
 	ngAfterViewChecked(): void {
-		const shown = this.shown();
-		const messages = this._liveMessages();
-		if (!brnFieldPresenceBehind(untracked(this._presence.state), shown, messages)) return;
-		this._presence.send({ type: 'display-changed', shown, messages });
+		this._presence.send({ type: 'view-checked' });
 	}
 
 	private _run(command: BrnFieldPresenceCommand): void {

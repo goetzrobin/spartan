@@ -22,6 +22,7 @@ export * from './lib/brn-field-token';
 export * from './lib/brn-field-validity';
 export * from './lib/brn-fieldset';
 export * from './lib/brn-form';
+export * from './lib/model/brn-field-change-model';
 export * from './lib/model/brn-field-control-views';
 export * from './lib/model/brn-field-errors';
 export * from './lib/model/brn-field-model';

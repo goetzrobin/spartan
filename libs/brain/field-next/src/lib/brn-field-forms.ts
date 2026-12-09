@@ -94,6 +94,7 @@ function controlFacts(
 		submitted: submittedOf(container),
 		filled: filledBy(control.value),
 		matched: matchedBy(matcher, control, container),
+		tracksSubmit: true,
 		errors: errorsOf(control.errors, message),
 	};
 }
@@ -139,6 +140,7 @@ export function brnSignalFormsAdapter(ngControl: NgControl): BrnFieldFormsAdapte
 				submitted: false,
 				filled: filledBy(control.value),
 				matched: null,
+				tracksSubmit: false,
 				errors: errorsOf(control.errors, signalMessage),
 			};
 		},

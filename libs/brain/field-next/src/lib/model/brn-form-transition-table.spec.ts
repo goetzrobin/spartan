@@ -1,12 +1,10 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import {
-	BRN_FORM_INITIAL,
 	type BrnFormErrors,
 	brnFormErrorsFor,
 	type BrnFormEvent,
 	type BrnFormState,
-	brnFormSubmitted,
 	nextBrnFormState,
 } from './brn-form-model';
 
@@ -16,9 +14,10 @@ const NEXT_ERRORS: BrnFormErrors = { name: 'Required' };
 const FIELDS = [{ source: 'a', field: 'A' }] as const;
 
 const starts = {
-	idle: { kind: 'idle', errors: ERRORS, submits: 0, fields: FIELDS, resetting: false },
-	'idle/resetting': { kind: 'idle', errors: ERRORS, submits: 0, fields: FIELDS, resetting: true },
-	submitted: { kind: 'submitted', errors: ERRORS, submits: 1, fields: FIELDS, resetting: false },
+	idle: { kind: 'idle', errors: ERRORS, fields: FIELDS, reset: { kind: 'none' } },
+	'idle/resetting': { kind: 'idle', errors: ERRORS, fields: FIELDS, reset: { kind: 'awaiting-render' } },
+	submitted: { kind: 'submitted', errors: ERRORS, fields: FIELDS, reset: { kind: 'none' } },
+	'submitted/resetting': { kind: 'submitted', errors: ERRORS, fields: FIELDS, reset: { kind: 'awaiting-render' } },
 	destroyed: { kind: 'destroyed' },
 } as const satisfies Record<string, BrnFormState<string>>;
 type Row = keyof typeof starts;
@@ -35,6 +34,8 @@ const columns = {
 	'submit-attempted': { type: 'submit-attempted', cause: 'submit' },
 	'fields-settled': { type: 'fields-settled', cause: 'submit', blocked: ['A'] },
 	'fields-settled/passed': { type: 'fields-settled', cause: 'submit', blocked: [] },
+	'invalid-read': { type: 'invalid-read', blocked: ['A'] },
+	'invalid-read/none': { type: 'invalid-read', blocked: [] },
 	'reset-observed': { type: 'reset-observed' },
 	'render-passed': { type: 'render-passed' },
 	'validation-requested': { type: 'validation-requested', name: null },
@@ -71,12 +72,14 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'error-cleared': 'idle | accepted | {"errors":{"tags":["Too many",""]}} | []',
 		'error-cleared/unknown': 'idle | ignored | {} | []',
 		'submit-attempted':
-			'idle | accepted | {"submits":1} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
+			'idle | accepted | {} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
 		'fields-settled':
-			'idle | accepted | {} | [{"type":"prevent-submit","cause":"submit"},{"type":"focus-first-invalid","fields":["A"]}]',
+			'idle | accepted | {} | [{"type":"prevent-submit","cause":"submit"},{"type":"focus-field","field":"A"}]',
 		'fields-settled/passed':
 			'submitted | accepted | {"kind":"submitted"} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
-		'reset-observed': 'idle | accepted | {"resetting":true} | [{"type":"await-render"}]',
+		'invalid-read': 'idle | accepted | {} | [{"type":"focus-field","field":"A"}]',
+		'invalid-read/none': 'idle | ignored | {} | []',
+		'reset-observed': 'idle | accepted | {"reset":{"kind":"awaiting-render"}} | [{"type":"await-render"}]',
 		'render-passed': 'idle | ignored | {} | []',
 		'validation-requested':
 			'idle | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
@@ -94,13 +97,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'error-cleared': 'idle | accepted | {"errors":{"tags":["Too many",""]}} | []',
 		'error-cleared/unknown': 'idle | ignored | {} | []',
 		'submit-attempted':
-			'idle | accepted | {"submits":1} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
+			'idle | accepted | {} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
 		'fields-settled':
-			'idle | accepted | {} | [{"type":"prevent-submit","cause":"submit"},{"type":"focus-first-invalid","fields":["A"]}]',
+			'idle | accepted | {} | [{"type":"prevent-submit","cause":"submit"},{"type":"focus-field","field":"A"}]',
 		'fields-settled/passed':
 			'submitted | accepted | {"kind":"submitted"} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
+		'invalid-read': 'idle | accepted | {} | [{"type":"focus-field","field":"A"}]',
+		'invalid-read/none': 'idle | ignored | {} | []',
 		'reset-observed': 'idle | accepted | {} | [{"type":"await-render"}]',
-		'render-passed': 'idle | accepted | {"resetting":false} | [{"type":"reset-fields","fields":["A"]}]',
+		'render-passed': 'idle | accepted | {"reset":{"kind":"none"}} | [{"type":"reset-fields","fields":["A"]}]',
 		'validation-requested':
 			'idle | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
 		'validation-requested/named':
@@ -114,18 +119,48 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'field-unregistered': 'submitted | accepted | {"fields":[]} | []',
 		'field-unregistered/unknown': 'submitted | ignored | {} | []',
 		'errors-input-changed':
-			'idle | accepted | {"kind":"idle","errors":{"name":"Required"}} | [{"type":"focus-first-invalid","fields":["A"]}]',
+			'idle | accepted | {"kind":"idle","errors":{"name":"Required"}} | [{"type":"read-invalid","fields":["A"]}]',
 		'errors-input-changed/same': 'submitted | ignored | {} | []',
 		'error-cleared':
-			'idle | accepted | {"kind":"idle","errors":{"tags":["Too many",""]}} | [{"type":"focus-first-invalid","fields":["A"]}]',
+			'idle | accepted | {"kind":"idle","errors":{"tags":["Too many",""]}} | [{"type":"read-invalid","fields":["A"]}]',
 		'error-cleared/unknown': 'submitted | ignored | {} | []',
 		'submit-attempted':
-			'submitted | accepted | {"submits":2} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
+			'submitted | accepted | {} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
 		'fields-settled':
-			'idle | accepted | {"kind":"idle"} | [{"type":"prevent-submit","cause":"submit"},{"type":"focus-first-invalid","fields":["A"]}]',
+			'idle | accepted | {"kind":"idle"} | [{"type":"prevent-submit","cause":"submit"},{"type":"focus-field","field":"A"}]',
 		'fields-settled/passed': 'submitted | accepted | {} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
-		'reset-observed': 'idle | accepted | {"kind":"idle","submits":0,"resetting":true} | [{"type":"await-render"}]',
+		'invalid-read': 'submitted | accepted | {} | [{"type":"focus-field","field":"A"}]',
+		'invalid-read/none': 'submitted | ignored | {} | []',
+		'reset-observed':
+			'idle | accepted | {"kind":"idle","reset":{"kind":"awaiting-render"}} | [{"type":"await-render"}]',
 		'render-passed': 'submitted | ignored | {} | []',
+		'validation-requested':
+			'submitted | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
+		'validation-requested/named':
+			'submitted | accepted | {} | [{"type":"validate-fields","name":"email","submit":false,"fields":["A"]}]',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'submitted/resetting': {
+		'field-registered':
+			'submitted | accepted | {"fields":[{"source":"a","field":"A"},{"source":"b","field":"B"}]} | []',
+		'field-registered/again': 'submitted | accepted | {"fields":[{"source":"a","field":"A2"}]} | []',
+		'field-unregistered': 'submitted | accepted | {"fields":[]} | []',
+		'field-unregistered/unknown': 'submitted | ignored | {} | []',
+		'errors-input-changed':
+			'idle | accepted | {"kind":"idle","errors":{"name":"Required"}} | [{"type":"read-invalid","fields":["A"]}]',
+		'errors-input-changed/same': 'submitted | ignored | {} | []',
+		'error-cleared':
+			'idle | accepted | {"kind":"idle","errors":{"tags":["Too many",""]}} | [{"type":"read-invalid","fields":["A"]}]',
+		'error-cleared/unknown': 'submitted | ignored | {} | []',
+		'submit-attempted':
+			'submitted | accepted | {} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
+		'fields-settled':
+			'idle | accepted | {"kind":"idle"} | [{"type":"prevent-submit","cause":"submit"},{"type":"focus-field","field":"A"}]',
+		'fields-settled/passed': 'submitted | accepted | {} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
+		'invalid-read': 'submitted | accepted | {} | [{"type":"focus-field","field":"A"}]',
+		'invalid-read/none': 'submitted | ignored | {} | []',
+		'reset-observed': 'idle | accepted | {"kind":"idle"} | [{"type":"await-render"}]',
+		'render-passed': 'submitted | accepted | {"reset":{"kind":"none"}} | [{"type":"reset-fields","fields":["A"]}]',
 		'validation-requested':
 			'submitted | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
 		'validation-requested/named':
@@ -144,6 +179,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'submit-attempted': 'destroyed | ignored | {} | []',
 		'fields-settled': 'destroyed | ignored | {} | []',
 		'fields-settled/passed': 'destroyed | ignored | {} | []',
+		'invalid-read': 'destroyed | ignored | {} | []',
+		'invalid-read/none': 'destroyed | ignored | {} | []',
 		'reset-observed': 'destroyed | ignored | {} | []',
 		'render-passed': 'destroyed | ignored | {} | []',
 		'validation-requested': 'destroyed | ignored | {} | []',
@@ -188,10 +225,5 @@ describe('form transition table', () => {
 		expect(brnFormErrorsFor(starts.idle, 'phone')).toEqual([]);
 		expect(brnFormErrorsFor(starts.idle, null)).toEqual([]);
 		expect(brnFormErrorsFor(starts.destroyed, 'email')).toEqual([]);
-	});
-
-	it('counts as submitted from the first attempt on', () => {
-		expect(brnFormSubmitted(BRN_FORM_INITIAL)).toBe(false);
-		expect(brnFormSubmitted(starts.submitted)).toBe(true);
 	});
 });

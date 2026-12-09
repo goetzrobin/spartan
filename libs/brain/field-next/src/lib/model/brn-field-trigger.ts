@@ -5,6 +5,7 @@ import type {
 	BrnFieldTrigger,
 	BrnFieldValidationMode,
 } from './brn-field-model';
+import { brnFieldRevealed } from './brn-field-reveal';
 
 type Active = BrnFieldActive<unknown>;
 
@@ -48,7 +49,7 @@ export function brnFieldValidatesOnChange(state: Active, context: BrnFieldContex
 					return true;
 				}
 				case 'onSubmit': {
-					return state.submitted;
+					return brnFieldRevealed(state.reveal);
 				}
 				case 'onBlur': {
 					return false;

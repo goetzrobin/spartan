@@ -75,7 +75,6 @@ export class BrnFieldBinding implements DoCheck {
 	public readonly control = computed(() =>
 		brnFieldControlView(this.field.state(), this.field.context(), this.source, this.itemDisabled()),
 	);
-	public readonly invalid = computed(() => this.field.facts().valid === false && !this.field.disabled());
 	public readonly labelId = computed(() => this.labelable?.labelId() ?? null);
 	public readonly messageIds = computed(() => this.labelable?.messageIds() ?? NO_IDS);
 
@@ -84,8 +83,7 @@ export class BrnFieldBinding implements DoCheck {
 			this._element.closest(FORM)?.addEventListener(
 				SUBMIT,
 				() => {
-					if (untracked(this._adapter)?.style !== 'signal') return;
-					this.field.send({ type: 'form-submitted', value: untracked(this.ngControl)?.value ?? null });
+					this.field.send({ type: 'form-submit-observed', source: this.source });
 				},
 				{ capture: true, signal: this._listening.signal },
 			);

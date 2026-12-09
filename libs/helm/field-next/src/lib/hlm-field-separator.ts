@@ -7,7 +7,7 @@ import { classes } from '@spartan-ng/helm/utils';
 	exportAs: 'hlmFieldSeparator',
 	imports: [HlmSeparator],
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	host: { 'data-slot': 'field-separator' },
+	host: { 'data-slot': 'field-separator', class: 'spartan-field-separator' },
 	template: `
 		<hlm-separator class="absolute inset-0 top-1/2" />
 		<span

@@ -1,7 +1,9 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import { describe, expect, it } from 'vitest';
 import { brnFieldClaimedControl, brnFieldOuterControl } from './brn-field-claim';
 import { brnFieldControlView, brnFieldExcluded } from './brn-field-control-views';
 import type { BrnFieldContext } from './brn-field-model';
+import { BRN_FIELD_HIDDEN, brnFieldFormsReveal, brnFieldRevealedBy } from './brn-field-reveal';
 import { nextBrnFieldState } from './brn-field-steps';
 import {
 	context,
@@ -12,7 +14,13 @@ import {
 	type TestEvent,
 	type TestState,
 } from './brn-field-table-fixture.test';
-import { brnFieldTriggerOf, brnFieldValidatesOnBlur, brnFieldValidatesOnChange } from './brn-field-views';
+import {
+	brnFieldFacts,
+	brnFieldSnapshot,
+	brnFieldTriggerOf,
+	brnFieldValidatesOnBlur,
+	brnFieldValidatesOnChange,
+} from './brn-field-views';
 
 const OTHER = 'control-9';
 
@@ -156,5 +164,63 @@ describe('the NgControl a field binding claims', () => {
 		expect(brnFieldOuterControl(null, outer)).toEqual({ kind: 'none' });
 		expect(brnFieldOuterControl(outer, outer)).toEqual({ kind: 'claimed-by-outer-binding', control: outer });
 		expect(brnFieldOuterControl(outer, own)).toEqual({ kind: 'unclaimed', control: outer });
+	});
+});
+
+describe('when a field reveals its errors', () => {
+	const facts = {
+		status: 'invalid',
+		touched: true,
+		dirty: true,
+		submitted: false,
+		filled: false,
+		matched: null,
+		tracksSubmit: true,
+		errors: [],
+	} as const;
+
+	it('ranks a request over a submit over the submit of a forms library', () => {
+		const forms = brnFieldRevealedBy(BRN_FIELD_HIDDEN, 'forms-submit');
+		const submit = brnFieldRevealedBy(forms, 'submit');
+		expect(submit).toEqual({ kind: 'revealed', by: 'submit' });
+		expect(brnFieldRevealedBy(submit, 'forms-submit')).toBe(submit);
+		expect(brnFieldRevealedBy(submit, 'request')).toEqual({ kind: 'revealed', by: 'request' });
+	});
+
+	it('hides again when the forms library resets the control, or drops a submit only it reported', () => {
+		const submit = { kind: 'revealed', by: 'submit' } as const;
+		expect(brnFieldFormsReveal(submit, facts, true)).toEqual(BRN_FIELD_HIDDEN);
+		expect(brnFieldFormsReveal(submit, facts, false)).toBe(submit);
+		expect(brnFieldFormsReveal(submit, { ...facts, submitted: true }, true)).toEqual({
+			kind: 'revealed',
+			by: 'forms-submit',
+		});
+		const forms = { kind: 'revealed', by: 'forms-submit' } as const;
+		expect(brnFieldFormsReveal(forms, facts, false)).toEqual(BRN_FIELD_HIDDEN);
+	});
+});
+
+describe('the focus a field reports', () => {
+	it('is not reported while the field is disabled from anywhere', () => {
+		const focused = after(idle, { type: 'control-focused', role: 'own' });
+		expect(brnFieldFacts(focused, context).focused).toBe(true);
+		expect(brnFieldFacts(focused, { ...context, fieldsetDisabled: true }).focused).toBe(false);
+		expect(brnFieldSnapshot(focused, { ...context, fieldsetDisabled: true }).focused).toBe(false);
+		expect(brnFieldControlView(focused, context, SOURCE, true).facts.focused).toBe(false);
+	});
+});
+
+describe('the debounce of a field', () => {
+	it('falls back to the configured one when its own input is unset again', () => {
+		const set = after(starts['idle/onChange'], { type: 'debounce-input-changed', debounce: brnMs(50) });
+		const typed = nextBrnFieldState(set, { type: 'control-value-changed', value: 'a', filled: true }, context);
+		expect(typed.commands).toContainEqual({ type: 'start-timer', duration: 50 });
+		const unset = after(set, { type: 'debounce-input-changed', debounce: null });
+		const configured = nextBrnFieldState(
+			unset,
+			{ type: 'control-value-changed', value: 'a', filled: true },
+			{ ...context, debounce: brnMs(20) },
+		);
+		expect(configured.commands).toContainEqual({ type: 'start-timer', duration: 20 });
 	});
 });

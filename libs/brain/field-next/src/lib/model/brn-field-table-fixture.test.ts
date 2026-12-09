@@ -28,6 +28,7 @@ export const context: BrnFieldContext = {
 	externalInvalid: false,
 	fieldsetDisabled: false,
 	trigger: { kind: 'mode', mode: 'onSubmit' },
+	debounce: NO_DEBOUNCE,
 };
 
 export function onlyFocused(field: BrnFieldSnapshot): boolean {
@@ -47,7 +48,7 @@ export const mismatched: BrnFieldNative = {
 	message: 'Enter an email',
 };
 
-const initial = brnInitialFieldState<string>(NO_DEBOUNCE);
+const initial = brnInitialFieldState<string>();
 if (initial.kind !== 'idle') throw new Error('the initial field state is idle');
 
 export const idle: BrnFieldIdle<string> = {
@@ -62,37 +63,36 @@ const invalid: BrnFieldIdle<string> = {
 	...idle,
 	modeInput: 'onBlur',
 	touched: true,
-	markedDirty: true,
+	required: 'enforced',
 	validity: { kind: 'invalid', flags: missing.flags, errors: [{ key: 'valueMissing', message: missing.message }] },
 };
 
-const forms: BrnFieldIdle<string> = {
-	...idle,
-	modeInput: 'onBlur',
-	source: {
-		kind: 'forms',
-		status: 'invalid',
-		touched: false,
-		dirty: false,
-		submitted: false,
-		filled: false,
-		matched: null,
-		errors: [{ key: 'required', message: '' }],
-	},
-};
+const formsSource = {
+	kind: 'forms',
+	status: 'invalid',
+	touched: false,
+	dirty: false,
+	submitted: false,
+	filled: false,
+	matched: null,
+	tracksSubmit: true,
+	errors: [{ key: 'required', message: '' }],
+} as const;
+
+const forms: BrnFieldIdle<string> = { ...idle, modeInput: 'onBlur', source: formsSource };
 
 export const starts = {
 	idle,
 	'idle/onBlur': { ...idle, modeInput: 'onBlur' },
 	'idle/onChange': { ...idle, modeInput: 'onChange' },
-	'idle/onChange/debounced': { ...idle, modeInput: 'onChange', debounce: DEBOUNCE },
+	'idle/onChange/debounced': { ...idle, modeInput: 'onChange', debounceInput: DEBOUNCE },
 	'idle/rule': { ...idle, showsInput: onlyFocused },
 	'idle/settling': { ...idle, modeInput: 'onBlur', touched: true, blur: { kind: 'settling', value: 'b ' } },
 	'idle/invalid': invalid,
 	'idle/custom': {
 		...invalid,
 		modeInput: null,
-		submitted: true,
+		reveal: { kind: 'revealed', by: 'submit' },
 		validity: {
 			kind: 'invalid',
 			flags: { ...BRN_FIELD_NO_FLAGS, customError: true },
@@ -104,9 +104,16 @@ export const starts = {
 	'idle/forms/touched': {
 		...forms,
 		touched: true,
-		source: { ...forms.source, touched: true },
+		source: { ...formsSource, touched: true },
 	},
-	debouncing: { ...idle, kind: 'debouncing', modeInput: 'onChange', debounce: DEBOUNCE, awaited: 'a' },
+	'idle/forms/untracked': { ...forms, source: { ...formsSource, tracksSubmit: false } },
+	'idle/forms/revealed': {
+		...forms,
+		touched: true,
+		reveal: { kind: 'revealed', by: 'submit' },
+		source: { ...formsSource, touched: true },
+	},
+	debouncing: { ...idle, kind: 'debouncing', modeInput: 'onChange', debounceInput: DEBOUNCE, awaited: 'a' },
 	committing: { ...idle, kind: 'committing', touched: true },
 	validating: { ...idle, kind: 'validating', id: 1, candidate: 'a', deferred: false },
 	'validating/deferred': {
@@ -135,6 +142,7 @@ export const columns = {
 	'show-errors-input-changed': { type: 'show-errors-input-changed', shows: onlyFocused },
 	'show-errors-input-changed/unset': { type: 'show-errors-input-changed', shows: null },
 	'debounce-input-changed': { type: 'debounce-input-changed', debounce: DEBOUNCE },
+	'debounce-input-changed/unset': { type: 'debounce-input-changed', debounce: null },
 	'control-registered': {
 		type: 'control-registered',
 		source: SOURCE,
@@ -203,18 +211,37 @@ export const columns = {
 			submitted: false,
 			filled: false,
 			matched: null,
+			tracksSubmit: true,
 			errors: [{ key: 'required', message: '' }],
 		},
 	},
 	'forms-observed/valid': {
 		type: 'forms-observed',
 		source: SOURCE,
-		facts: { status: 'valid', touched: true, dirty: true, submitted: false, filled: false, matched: null, errors: [] },
+		facts: {
+			status: 'valid',
+			touched: true,
+			dirty: true,
+			submitted: false,
+			filled: false,
+			matched: null,
+			tracksSubmit: true,
+			errors: [],
+		},
 	},
 	'forms-observed/other': {
 		type: 'forms-observed',
 		source: OTHER_SOURCE,
-		facts: { status: 'valid', touched: true, dirty: true, submitted: false, filled: false, matched: null, errors: [] },
+		facts: {
+			status: 'valid',
+			touched: true,
+			dirty: true,
+			submitted: false,
+			filled: false,
+			matched: null,
+			tracksSubmit: true,
+			errors: [],
+		},
 	},
 	'forms-observed/pristine': {
 		type: 'forms-observed',
@@ -226,12 +253,15 @@ export const columns = {
 			submitted: false,
 			filled: false,
 			matched: null,
+			tracksSubmit: true,
 			errors: [{ key: 'required', message: '' }],
 		},
 	},
 	'forms-released': { type: 'forms-released', source: SOURCE },
 	'forms-released/other': { type: 'forms-released', source: OTHER_SOURCE },
 	'form-submitted': { type: 'form-submitted', value: 'b' },
+	'form-submit-observed': { type: 'form-submit-observed', source: SOURCE },
+	'form-submit-observed/other': { type: 'form-submit-observed', source: OTHER_SOURCE },
 	'form-reset': { type: 'form-reset', value: '', filled: false },
 	'validation-requested': { type: 'validation-requested', value: 'b' },
 	'wait-elapsed': { type: 'wait-elapsed', value: 'c' },
@@ -271,12 +301,16 @@ function featureOf(state: TestLive): string | null {
 			return state.deferred ? 'deferred' : null;
 		}
 		case 'idle': {
-			if (state.source.kind === 'forms') return state.source.touched ? 'forms/touched' : 'forms';
+			if (state.source.kind === 'forms') {
+				if (!state.source.tracksSubmit) return 'forms/untracked';
+				if (state.reveal.kind === 'revealed') return 'forms/revealed';
+				return state.source.touched ? 'forms/touched' : 'forms';
+			}
 			if (state.custom.kind === 'installed') return 'custom';
 			if (state.validity.kind === 'invalid') return 'invalid';
 			if (state.blur.kind === 'settling') return 'settling';
 			if (state.showsInput !== null) return 'rule';
-			if (state.modeInput === 'onChange') return state.debounce > 0 ? 'onChange/debounced' : 'onChange';
+			if (state.modeInput === 'onChange') return state.debounceInput === null ? 'onChange' : 'onChange/debounced';
 			return state.modeInput === 'onBlur' ? 'onBlur' : null;
 		}
 	}

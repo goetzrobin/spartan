@@ -88,6 +88,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 		externalInvalid: formErrors().length > 0,
 		fieldsetDisabled: fieldset?.disabled() ?? false,
 		trigger: form?.trigger() ?? configured,
+		debounce: config?.validationDebounceTime ?? NO_DEBOUNCE,
 	}));
 	const controlValue = (): unknown => handleOf(brnFieldControlOf(untracked(program.state)))?.value() ?? null;
 
@@ -180,7 +181,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 	};
 
 	const program = brnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldProgramCommand, BrnFieldResult>({
-		initial: brnInitialFieldState(config?.validationDebounceTime ?? NO_DEBOUNCE),
+		initial: brnInitialFieldState(),
 		update: (state, event) => nextBrnFieldState(state, event, untracked(context)),
 		run,
 	});

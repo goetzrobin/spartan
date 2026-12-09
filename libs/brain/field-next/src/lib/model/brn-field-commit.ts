@@ -44,14 +44,13 @@ function activeOf<Handle>(state: Live<Handle>): BrnFieldActive<Handle> {
 		dirtyInput: state.dirtyInput,
 		modeInput: state.modeInput,
 		showsInput: state.showsInput,
-		debounce: state.debounce,
+		debounceInput: state.debounceInput,
 		touched: state.touched,
 		dirty: state.dirty,
 		filled: state.filled,
 		focused: state.focused,
-		submitted: state.submitted,
-		revealed: state.revealed,
-		markedDirty: state.markedDirty,
+		reveal: state.reveal,
+		required: state.required,
 		source: state.source,
 		validity: state.validity,
 		value: state.value,
@@ -148,10 +147,11 @@ export function brnFieldCommitted<Handle>(
 
 export function brnFieldChanged<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
 	const onChange = brnFieldValidatesOnChange(state, context);
-	if (onChange && value !== EMPTY && state.debounce > 0 && context.native === 'validated') {
+	const debounce = state.debounceInput ?? context.debounce;
+	if (onChange && value !== EMPTY && debounce > 0 && context.native === 'validated') {
 		return {
 			state: { ...brnFieldInterrupted(state), kind: 'debouncing', awaited: value },
-			commands: [...brnFieldTimerCanceled(state), { type: 'start-timer', duration: state.debounce }],
+			commands: [...brnFieldTimerCanceled(state), { type: 'start-timer', duration: debounce }],
 			result: ACCEPTED,
 		};
 	}
@@ -202,7 +202,7 @@ export function brnFieldValidityRead<Handle>(
 			};
 		}
 		case 'commit': {
-			const flags = brnFieldNativeFlags(native, state.markedDirty);
+			const flags = brnFieldNativeFlags(native, state.required);
 			const messages = brnFieldNativeMessages(native);
 			if (messages.length === 0 || brnFieldValidatesOnChange(state, context)) return validating(state, event.value);
 			return {
@@ -222,7 +222,7 @@ export function brnFieldValidatorDeferred<Handle>(
 	if (state.kind !== 'validating' || event.id !== state.id || state.deferred) {
 		return { state, commands: [], result: IGNORED };
 	}
-	const flags = brnFieldNativeFlags(event.native, state.markedDirty);
+	const flags = brnFieldNativeFlags(event.native, state.required);
 	const fails = brnFieldFlagsFail(flags);
 	const keepsCustom = state.validity.kind === 'invalid' && state.validity.flags.customError;
 	if (!fails && !brnFieldWaitsForSubmit(state, context) && keepsCustom) {
@@ -243,7 +243,7 @@ export function brnFieldValidatorDeferred<Handle>(
 export function brnFieldValidatorReturned<Handle>(state: Live<Handle>, event: Returned<Handle>): Step<Handle> {
 	if (state.kind !== 'validating' || event.id !== state.id) return { state, commands: [], result: IGNORED };
 	const idle = { ...brnFieldIdleOf(state), value: state.candidate };
-	const flags = brnFieldNativeFlags(event.native, state.markedDirty);
+	const flags = brnFieldNativeFlags(event.native, state.required);
 	if (event.errors.length === 0) {
 		return {
 			state: { ...idle, validity: brnFieldPublished(flags, brnFieldNativeMessages(event.native)) },

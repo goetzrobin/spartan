@@ -22,7 +22,8 @@ export function brnFieldPart(ownDisabled: () => boolean = () => false): BrnField
 	const item = inject(BRN_FIELD_ITEM, { optional: true, skipSelf: true });
 	const facts = computed<BrnFieldFacts>(() => {
 		const base = field?.facts() ?? BRN_FIELD_NO_FACTS;
-		return { ...base, disabled: base.disabled || (item?.disabled() ?? false) || ownDisabled() };
+		const disabled = base.disabled || (item?.disabled() ?? false) || ownDisabled();
+		return { ...base, disabled, focused: base.focused && !disabled };
 	});
 	return { facts, marks: computed(() => brnFieldMarks(facts())) };
 }

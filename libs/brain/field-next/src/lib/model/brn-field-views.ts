@@ -8,6 +8,7 @@ import type {
 	BrnFieldValidityFlags,
 	BrnFieldVerdict,
 } from './brn-field-model';
+import { brnFieldRevealed, brnFieldRevealedByRequest } from './brn-field-reveal';
 import { brnFieldForcedInvalid, brnFieldTriggerOf, brnShowErrorsFor } from './brn-field-trigger';
 import { brnFieldFormsVerdict } from './brn-field-validity';
 
@@ -105,17 +106,6 @@ function rawValidity(state: Active): BrnFieldVerdict {
 	}
 }
 
-function submittedOf(state: Active): boolean {
-	switch (state.source.kind) {
-		case 'native': {
-			return state.submitted || state.revealed;
-		}
-		case 'forms': {
-			return state.submitted || state.revealed || state.source.submitted;
-		}
-	}
-}
-
 export function brnFieldSnapshotOf(state: Active, context: BrnFieldContext): BrnFieldSnapshot {
 	const raw = rawValidity(state);
 	return {
@@ -126,14 +116,14 @@ export function brnFieldSnapshotOf(state: Active, context: BrnFieldContext): Brn
 		touched: state.touchedInput ?? state.touched,
 		dirty: state.dirtyInput ?? state.dirty,
 		filled: state.filled,
-		focused: state.focused,
-		submitted: submittedOf(state),
+		focused: state.focused && !brnFieldDisabledOf(state, context),
+		submitted: brnFieldRevealed(state.reveal),
 		errors: brnFieldErrorsOf(raw).map((error) => error.key),
 	};
 }
 
 function formsShown(state: Active, facts: BrnFieldFormsFacts, context: BrnFieldContext): boolean {
-	if (state.revealed) return true;
+	if (brnFieldRevealedByRequest(state.reveal)) return true;
 	const trigger = brnFieldTriggerOf(state, context);
 	switch (trigger.kind) {
 		case 'rule': {
@@ -183,7 +173,7 @@ function activeFacts(state: Active, context: BrnFieldContext): BrnFieldFacts {
 		dirty: state.dirtyInput ?? state.dirty,
 		valid: brnFieldForcedInvalid(state, context) ? false : computed,
 		filled: state.filled,
-		focused: state.focused,
+		focused: state.focused && !disabled,
 	};
 }
 

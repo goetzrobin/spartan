@@ -15,7 +15,8 @@ import {
 import { BrnIds } from '@spartan-ng/brain/core';
 import { brnFieldControlById, brnFieldLabelInteractive } from './brn-field-dom';
 import { BRN_FIELD_PART_HOST, brnFieldPart } from './brn-field-part';
-import { BRN_LABELABLE } from './brn-field-token';
+import { BRN_FIELD, BRN_LABELABLE } from './brn-field-token';
+import { brnFieldRegisteredDisabled } from './model/brn-field-control-views';
 
 const ID_PREFIX = 'brn-field-label';
 const LABEL_TAG = 'LABEL';
@@ -41,7 +42,10 @@ export class BrnFieldLabel implements OnChanges, OnInit {
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
 	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
-	private readonly _part = brnFieldPart();
+	private readonly _field = inject(BRN_FIELD, { optional: true });
+	private readonly _part = brnFieldPart(() =>
+		this._field === null ? false : brnFieldRegisteredDisabled(this._field.state()),
+	);
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._labelable?.send({ type: 'label-unregistered', id: this.labelId() });
 	});

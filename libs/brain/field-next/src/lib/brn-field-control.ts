@@ -12,9 +12,17 @@ import {
 	output,
 	type SimpleChanges,
 } from '@angular/core';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { BrnFieldBinding } from './brn-field-binding';
 import { BRN_FORM, type BrnFieldControlHandle, type BrnFieldValidatable } from './brn-field-token';
+import {
+	BRN_FIELD_CHANGE_INITIAL,
+	type BrnFieldChangeCommand,
+	type BrnFieldChangeEvent,
+	type BrnFieldChangeResult,
+	type BrnFieldChangeState,
+	nextBrnFieldChangeState,
+} from './model/brn-field-change-model';
 import { brnFieldMarks } from './model/brn-field-views';
 
 const ROLE = 'own';
@@ -62,7 +70,20 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	private readonly _form = inject(BRN_FORM, { optional: true });
 	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
 	private readonly _source = this._binding.source;
+	private readonly _changes = brnProgram<
+		BrnFieldChangeState<string>,
+		BrnFieldChangeEvent<string, Event>,
+		BrnFieldChangeCommand<string, Event>,
+		BrnFieldChangeResult
+	>({
+		initial: BRN_FIELD_CHANGE_INITIAL,
+		update: nextBrnFieldChangeState,
+		run: (command) => {
+			this._run(command);
+		},
+	});
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._changes.send({ type: 'destroyed' });
 		this._binding.send({ type: 'control-unregistered', source: this._source });
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._source });
 	});
@@ -154,22 +175,37 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	}
 
 	protected _changed(event: Event): void {
-		const value = this.value();
-		const canceled = new AbortController();
-		this.valueChange.emit(value);
-		this.valueChangeDetails.emit({
-			value,
-			event,
-			reason: 'none',
-			cancel: () => {
-				canceled.abort();
-			},
-		});
-		if (canceled.signal.aborted || event.defaultPrevented) {
-			this._binding.send({ type: 'control-value-dismissed', value });
-			return;
+		this._changes.send({ type: 'input-observed', value: this.value(), cause: event });
+	}
+
+	private _run(command: BrnFieldChangeCommand<string, Event>): void {
+		switch (command.type) {
+			case 'announce-change': {
+				const { id, value, cause } = command;
+				try {
+					this.valueChange.emit(value);
+					this.valueChangeDetails.emit({
+						value,
+						event: cause,
+						reason: 'none',
+						cancel: () => {
+							this._changes.send({ type: 'change-canceled', id });
+						},
+					});
+				} finally {
+					this._changes.send({ type: 'change-announced', id, prevented: cause.defaultPrevented });
+				}
+				return;
+			}
+			case 'report-change': {
+				this._binding.send({ type: 'control-value-changed', value: command.value, filled: command.value !== EMPTY });
+				return;
+			}
+			case 'report-dismissed': {
+				this._binding.send({ type: 'control-value-dismissed', value: command.value });
+				return;
+			}
 		}
-		this._binding.send({ type: 'control-value-changed', value, filled: value !== EMPTY });
 	}
 
 	protected _focused(): void {

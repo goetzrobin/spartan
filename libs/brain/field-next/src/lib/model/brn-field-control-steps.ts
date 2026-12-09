@@ -7,6 +7,7 @@ import type {
 	BrnFieldResult,
 	BrnFieldStep,
 } from './brn-field-model';
+import { BRN_FIELD_HIDDEN } from './brn-field-reveal';
 import { brnFieldValuesEqual } from './brn-field-validity';
 import { brnFieldValidatesOnBlur } from './brn-field-views';
 
@@ -80,7 +81,7 @@ function registered<Handle>(
 function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle> {
 	if (state.control.kind !== 'registered' || state.control.source !== source) return stay(state);
 	const released =
-		state.source.kind === 'forms' ? { source: { kind: 'native' as const }, submitted: false, revealed: false } : {};
+		state.source.kind === 'forms' ? { source: { kind: 'native' as const }, reveal: BRN_FIELD_HIDDEN } : {};
 	return moved({ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } }, brnFieldTimerCanceled(state));
 }
 
