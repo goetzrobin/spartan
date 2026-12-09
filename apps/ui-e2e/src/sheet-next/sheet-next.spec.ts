@@ -34,7 +34,11 @@ async function tabTo(page: Page, target: Locator): Promise<void> {
 }
 
 async function atRest(sheet: Locator): Promise<void> {
-	await expect.poll(() => sheet.evaluate((element) => element.getAnimations().length)).toBe(0);
+	await expect
+		.poll(() =>
+			sheet.evaluate((element) => !element.hasAttribute('data-starting-style') && element.getAnimations().length === 0),
+		)
+		.toBe(true);
 }
 
 async function recordFrames(page: Page, id: string): Promise<void> {
