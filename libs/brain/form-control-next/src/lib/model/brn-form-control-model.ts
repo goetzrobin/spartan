@@ -107,6 +107,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'announce-change'; readonly id: number; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'emit-change'; readonly value: Value }
 	| { readonly type: 'relay-change'; readonly value: Value; readonly cause: Cause | null }
+	| { readonly type: 'relay-value'; readonly value: Value }
 	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }

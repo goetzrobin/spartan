@@ -67,6 +67,7 @@ export interface BrnFormControlLink<Value> {
 	readonly held: Signal<BrnFormControlHeld<Value>>;
 	readonly disabled: Signal<boolean>;
 	settled(value: Value, cause: Event | null): void;
+	valueChanged(value: Value): void;
 }
 
 export const BRN_FORM_CONTROL_LINK = new InjectionToken<BrnFormControlLink<unknown>>('BrnFormControlLink');

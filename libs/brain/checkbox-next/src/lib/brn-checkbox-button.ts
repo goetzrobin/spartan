@@ -27,7 +27,7 @@ import { injectBrnCheckbox } from './brn-checkbox-token';
 		'(click)': '_clicked($event)',
 		'(keydown.enter)': '_enterPressed($event)',
 		'(keyup.enter)': '_enterReleased()',
-		'(blur)': '_enterReleased()',
+		'(blur)': '_blurred()',
 	},
 })
 export class BrnCheckboxButton {
@@ -47,5 +47,9 @@ export class BrnCheckboxButton {
 
 	protected _enterReleased(): void {
 		this._program.send({ type: 'enter-key-released' });
+	}
+
+	protected _blurred(): void {
+		this._program.send({ type: 'button-blurred' });
 	}
 }

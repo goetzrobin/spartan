@@ -36,11 +36,16 @@ export function injectBrnCheckbox(part: string): BrnCheckboxRef {
 	return root;
 }
 
+export interface BrnCheckboxIndicatorListener {
+	displayChanged(): void;
+}
+
 export interface BrnCheckboxMemberRef {
 	readonly role: Signal<BrnCheckboxRole>;
 	readonly groupValue: Signal<string | null>;
 	readonly memberDisabled: Signal<boolean>;
 	readonly memberId: Signal<string>;
+	displayChanged(): void;
 }
 
 export type BrnCheckboxGroupMessage = BrnCheckboxGroupEvent<BrnCheckboxMemberRef, Event>;
@@ -52,7 +57,6 @@ export interface BrnCheckboxGroupRef {
 	readonly filled: Signal<boolean>;
 	readonly parent: Signal<BrnCheckboxGroupParent>;
 	readonly controls: Signal<string | null>;
-	send(event: BrnCheckboxGroupMessage): void;
 }
 
 export const BRN_CHECKBOX_GROUP = new InjectionToken<BrnCheckboxGroupRef>('BrnCheckboxGroup');

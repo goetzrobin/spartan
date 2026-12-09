@@ -1,4 +1,4 @@
-import { computed, Directive, forwardRef, inject, input } from '@angular/core';
+import { computed, Directive, forwardRef, inject, input, type OnChanges, type SimpleChanges } from '@angular/core';
 import {
 	BRN_FORM_CONTROL_LINK,
 	BRN_VALUES_CONTROL,
@@ -7,7 +7,7 @@ import {
 	provideBrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
 import { BrnCheckboxGroupProgram } from './brn-checkbox-group-program';
-import { BRN_CHECKBOX_GROUP, type BrnCheckboxGroupMessage, type BrnCheckboxGroupRef } from './brn-checkbox-token';
+import { BRN_CHECKBOX_GROUP, type BrnCheckboxGroupRef } from './brn-checkbox-token';
 import {
 	brnCheckboxGroupControls,
 	brnCheckboxGroupMarks,
@@ -50,7 +50,7 @@ function optionalValues(raw: readonly string[] | null | undefined): readonly str
 		'[attr.data-invalid]': 'marks().invalid',
 	},
 })
-export class BrnCheckboxGroup implements BrnCheckboxGroupRef {
+export class BrnCheckboxGroup implements BrnCheckboxGroupRef, OnChanges {
 	protected readonly _control = inject<BrnFormControl<readonly string[]>>(BrnFormControl, { self: true });
 	private readonly _program = inject(BrnCheckboxGroupProgram, { self: true });
 
@@ -82,8 +82,8 @@ export class BrnCheckboxGroup implements BrnCheckboxGroupRef {
 		}),
 	);
 
-	public send(event: BrnCheckboxGroupMessage): void {
-		this._program.send(event);
+	ngOnChanges(changes: SimpleChanges<BrnCheckboxGroup>): void {
+		if (changes.allValues !== undefined) this._program.send({ type: 'display-changed' });
 	}
 
 	public setValue(value: readonly string[]): void {

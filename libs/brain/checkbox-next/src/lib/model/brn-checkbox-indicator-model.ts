@@ -24,7 +24,6 @@ export type BrnCheckboxIndicatorOutsideEvent = never;
 export type BrnCheckboxIndicatorCommand =
 	| { readonly type: 'mount' }
 	| { readonly type: 'unmount' }
-	| { readonly type: 'watch-display' }
 	| { readonly type: 'await-frame'; readonly change: number }
 	| { readonly type: 'await-animations'; readonly change: number };
 

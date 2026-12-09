@@ -54,7 +54,7 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready | ignored | value false | []',
 			focused: 'ready/focused | accepted | value false | []',
 			blurred: 'ready | ignored | value false | []',
-			'form-value-written': 'ready | accepted | value true | []',
+			'form-value-written': 'ready | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 		'ready/form': {
 			'change-proposed': `ready/form/announcing | accepted | value false | ${ANNOUNCE}`,
@@ -63,7 +63,7 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready/form | ignored | value false | []',
 			focused: 'ready/form/focused | accepted | value false | []',
 			blurred: 'ready/form | ignored | value false | []',
-			'form-value-written': 'ready/form | accepted | value true | []',
+			'form-value-written': 'ready/form | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 		'ready/announcing': {
 			'change-proposed': 'ready/queued | accepted | value false | []',
@@ -72,7 +72,7 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready | accepted | value false | []',
 			focused: 'ready/focused | accepted | value false | []',
 			blurred: 'ready/announcing | ignored | value false | []',
-			'form-value-written': 'ready/announcing | accepted | value true | []',
+			'form-value-written': 'ready/announcing | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 		'ready/focused': {
 			'change-proposed': `ready/focused | accepted | value false | ${ANNOUNCE}`,
@@ -81,7 +81,7 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready/focused | ignored | value false | []',
 			focused: 'ready/focused | accepted | value false | []',
 			blurred: 'ready | accepted | value false | [{"type":"emit-touched"}]',
-			'form-value-written': 'ready/focused | accepted | value true | []',
+			'form-value-written': 'ready/focused | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 	},
 	'held/on': {
@@ -93,7 +93,7 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready | ignored | value false | []',
 			focused: 'ready/focused | accepted | value false | []',
 			blurred: 'ready | ignored | value false | []',
-			'form-value-written': 'ready | accepted | value true | []',
+			'form-value-written': 'ready | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 		'ready/form': {
 			'change-proposed': 'ready/form | ignored | value false | []',
@@ -103,7 +103,7 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready/form | ignored | value false | []',
 			focused: 'ready/form/focused | accepted | value false | []',
 			blurred: 'ready/form | ignored | value false | []',
-			'form-value-written': 'ready/form | accepted | value true | []',
+			'form-value-written': 'ready/form | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 		'ready/announcing': {
 			'change-proposed': 'ready/queued | accepted | value false | []',
@@ -112,7 +112,7 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready | accepted | value false | []',
 			focused: 'ready/focused | accepted | value false | []',
 			blurred: 'ready/announcing | ignored | value false | []',
-			'form-value-written': 'ready/announcing | accepted | value true | []',
+			'form-value-written': 'ready/announcing | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 		'ready/focused': {
 			'change-proposed': 'ready/focused | ignored | value false | []',
@@ -122,7 +122,7 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready/focused | ignored | value false | []',
 			focused: 'ready/focused | accepted | value false | []',
 			blurred: 'ready | accepted | value false | [{"type":"emit-touched"}]',
-			'form-value-written': 'ready/focused | accepted | value true | []',
+			'form-value-written': 'ready/focused | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 	},
 	disabled: {
@@ -133,7 +133,7 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready | ignored | value false | []',
 			focused: 'ready | ignored | value false | []',
 			blurred: 'ready | ignored | value false | []',
-			'form-value-written': 'ready | accepted | value true | []',
+			'form-value-written': 'ready | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 		'ready/form': {
 			'change-proposed': 'ready/form | ignored | value false | []',
@@ -142,16 +142,16 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready/form | ignored | value false | []',
 			focused: 'ready/form | ignored | value false | []',
 			blurred: 'ready/form | ignored | value false | []',
-			'form-value-written': 'ready/form | accepted | value true | []',
+			'form-value-written': 'ready/form | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 		'ready/announcing': {
 			'change-proposed': 'ready/announcing | ignored | value false | []',
 			'change-proposed/same': 'ready/announcing | ignored | value false | []',
-			'change-announced': `ready | accepted | value true | ${APPLY}`,
+			'change-announced': `ready | accepted | value true | ${APPLY.slice(0, -1)},{"type":"relay-value","value":true}]`,
 			'change-canceled': 'ready | accepted | value false | []',
 			focused: 'ready/announcing | ignored | value false | []',
 			blurred: 'ready/announcing | ignored | value false | []',
-			'form-value-written': 'ready/announcing | accepted | value true | []',
+			'form-value-written': 'ready/announcing | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 		'ready/focused': {
 			'change-proposed': 'ready/focused | ignored | value false | []',
@@ -160,7 +160,7 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'change-canceled': 'ready/focused | ignored | value false | []',
 			focused: 'ready/focused | ignored | value false | []',
 			blurred: 'ready | accepted | value false | [{"type":"emit-touched"}]',
-			'form-value-written': 'ready/focused | accepted | value true | []',
+			'form-value-written': 'ready/focused | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 	},
 };

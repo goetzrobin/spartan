@@ -7,6 +7,8 @@ import {
 	inject,
 	input,
 	numberAttribute,
+	type OnChanges,
+	type SimpleChanges,
 } from '@angular/core';
 import {
 	BRN_CHECKED_CONTROL,
@@ -80,7 +82,7 @@ const HOST_SUFFIX = '-checkbox';
 		'[attr.data-matches-spartan-invalid]': 'marks().spartanInvalid',
 	},
 })
-export class BrnCheckboxRoot implements BrnCheckboxRef {
+export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges {
 	private readonly _control = inject<BrnFormControl<boolean>>(BrnFormControl, { self: true });
 	private readonly _membership = inject(BrnCheckboxMembership, { self: true });
 	private readonly _program = inject(BrnCheckboxProgram);
@@ -132,7 +134,7 @@ export class BrnCheckboxRoot implements BrnCheckboxRef {
 			required: this._control.required(),
 			touched: this._control.touched(),
 			dirty: this._control.dirty(),
-			filled: this._membership.filled() ?? this.checked(),
+			filled: this._membership.filled(this.checked()),
 			focused: this._control.focused(),
 			focusVisible: this._control.focusVisible(),
 			invalid: this.invalid(),
@@ -148,6 +150,12 @@ export class BrnCheckboxRoot implements BrnCheckboxRef {
 		}),
 	);
 	protected readonly _hostId = computed(() => `${this._control.controlId()}${HOST_SUFFIX}`);
+
+	ngOnChanges(changes: SimpleChanges<BrnCheckboxRoot>): void {
+		if (changes.indeterminateInput !== undefined || changes.parent !== undefined || changes.value !== undefined) {
+			this._program.send({ type: 'display-changed' });
+		}
+	}
 
 	public toggle(): void {
 		this._program.send({ type: 'toggle-requested' });

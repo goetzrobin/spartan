@@ -47,14 +47,13 @@ import {
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
 import {
 	brnFormControlDirtyWith,
-	brnFormControlDisabled,
 	brnFormControlFocused,
 	brnFormControlFocusVisible,
 	brnFormControlLabelId,
 	brnFormControlReadonly,
+	brnFormControlShownDisabled,
+	brnFormControlShownValue,
 	brnFormControlTouched,
-	brnFormControlValue,
-	brnHeldOr,
 } from './model/brn-form-control-views';
 
 const REQUIRED_ATTRIBUTE = 'required';
@@ -128,6 +127,9 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				relay: (value, cause) => {
 					this._link?.settled(value, cause);
 				},
+				relayValue: (value) => {
+					this._link?.valueChanged(value);
+				},
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
@@ -144,11 +146,11 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public readonly state = this._program.state;
 	public readonly value = computed(() =>
-		brnHeldOr(this._upstream().held, brnFormControlValue(this.state(), this._options.empty)),
+		brnFormControlShownValue(this.state(), this._options.empty, { upstream: this._upstream() }),
 	);
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
 	public readonly labelableId = this.controlId;
-	public readonly disabled = computed(() => brnFormControlDisabled(this.state()) || this._upstream().disabled);
+	public readonly disabled = computed(() => brnFormControlShownDisabled(this.state(), { upstream: this._upstream() }));
 	public readonly readonly = computed(() => brnFormControlReadonly(this.state()));
 	public readonly required = computed(() => this._staticRequired || this.requiredInput());
 	public readonly touched = computed(() => brnFormControlTouched(this.state(), this._field.touched()));

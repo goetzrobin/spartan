@@ -25,7 +25,7 @@ import { injectBrnCheckbox } from './brn-checkbox-token';
 			#input
 			brnFormControlInput
 			type="checkbox"
-			[brnFormControlInputNamed]="_checkbox.role() !== 'parent'"
+			[brnFormControlInputNamed]="_checkbox.role().kind !== 'parent'"
 			[checked]="_checkbox.checked()"
 			[indeterminate]="_checkbox.indeterminate()"
 			[attr.checked]="_checkbox.checked() ? '' : null"

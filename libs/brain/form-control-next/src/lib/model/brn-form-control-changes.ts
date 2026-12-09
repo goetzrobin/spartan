@@ -7,7 +7,7 @@ import type {
 	BrnFormControlStep,
 } from './brn-form-control-model';
 import { brnOwnerListener, brnOwnerTakesChange } from './brn-form-control-owner';
-import { brnHeldValue, brnSettingsDisabled } from './brn-form-control-views';
+import { brnFormControlLocked, brnHeldValue } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Command<Value, Cause, Change, Touch> = BrnFormControlCommand<Value, Cause, Change, Touch>;
@@ -20,7 +20,7 @@ function locked<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): boolean {
-	return brnSettingsDisabled(state) || context.upstream.disabled || state.readonly;
+	return brnFormControlLocked(state, context) || state.readonly;
 }
 
 function takes<Value, Cause, Change, Touch>(

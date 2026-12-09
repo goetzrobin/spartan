@@ -45,9 +45,9 @@ const SAME = 'same | []';
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	detached: {
-		attached: 'shown#0 | [{"type":"mount"},{"type":"watch-display"}]',
-		'attached/hidden': 'hidden#0 | [{"type":"watch-display"}]',
-		'attached/hidden-kept': 'hidden/kept#0 | [{"type":"mount"},{"type":"watch-display"}]',
+		attached: 'shown#0 | [{"type":"mount"}]',
+		'attached/hidden': 'hidden#0 | []',
+		'attached/hidden-kept': 'hidden/kept#0 | [{"type":"mount"}]',
 		'keep-mounted-input-changed': SAME,
 		'keep-mounted-input-changed/off': SAME,
 		'display-changed': SAME,

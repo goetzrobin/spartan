@@ -252,4 +252,28 @@ describe('BrnCheckboxIndicator, Base UI CheckboxIndicator', () => {
 			expect(document.querySelectorAll('[data-testid^="indicator-"]').length).toBe(0);
 		});
 	});
+
+	it('follows the group: a parent press and a value set from outside mount and unmount the indicators [ng-cb-27]', async () => {
+		const view = await render(
+			`<div brnCheckboxGroup [value]="value" (valueChange)="value = $event" [allValues]="['a', 'b']">
+				<brn-checkbox parent><span *brnCheckboxIndicatorPresence brnCheckboxIndicator data-testid="tick-all"></span></brn-checkbox>
+				<brn-checkbox value="a"><span *brnCheckboxIndicatorPresence brnCheckboxIndicator data-testid="tick-a"></span></brn-checkbox>
+				<brn-checkbox value="b"><span *brnCheckboxIndicatorPresence brnCheckboxIndicator data-testid="tick-b"></span></brn-checkbox>
+			</div>`,
+			{ imports, componentProperties: { value: [] as readonly string[] } },
+		);
+		expect(document.querySelectorAll('[data-testid^="tick-"]').length).toBe(0);
+		await view.rerender({ componentProperties: { value: ['a'] } });
+		await settle(view.fixture);
+		expect(screen.getByTestId('tick-a')).toHaveAttribute('data-checked', '');
+		expect(screen.getByTestId('tick-all')).toHaveAttribute('data-indeterminate', '');
+		expect(screen.queryByTestId('tick-b')).toBe(null);
+		fireEvent.click(screen.getAllByRole('checkbox')[0] as HTMLElement);
+		await settle(view.fixture);
+		expect(screen.getByTestId('tick-b')).toHaveAttribute('data-checked', '');
+		expect(screen.getByTestId('tick-all')).toHaveAttribute('data-checked', '');
+		await view.rerender({ componentProperties: { value: [] } });
+		await settle(view.fixture);
+		expect(document.querySelectorAll('[data-testid^="tick-"]').length).toBe(0);
+	});
 });

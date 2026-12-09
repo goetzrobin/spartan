@@ -53,6 +53,30 @@ export function brnCheckboxGroupDisabledValues(members: readonly BrnCheckboxGrou
 	return [...states].filter(([, disabled]) => disabled).map(([value]) => value);
 }
 
+export type BrnCheckboxGroupParentMode = 'two-state' | 'three-state';
+
+export interface BrnCheckboxGroupParentTargets {
+	readonly mode: BrnCheckboxGroupParentMode;
+	readonly all: readonly string[];
+	readonly none: readonly string[];
+}
+
+export function brnCheckboxGroupParentTargets(
+	allValues: readonly string[],
+	members: readonly BrnCheckboxGroupMemberFacts[],
+	snapshot: readonly string[],
+): BrnCheckboxGroupParentTargets {
+	const disabled = brnCheckboxGroupDisabledValues(members);
+	const none = allValues.filter((value) => disabled.includes(value) && snapshot.includes(value));
+	const all = allValues.filter((value) => !disabled.includes(value) || snapshot.includes(value));
+	const mode = snapshot.length === all.length || snapshot.length === 0 ? 'two-state' : 'three-state';
+	return { mode, all, none };
+}
+
+export function brnCheckboxGroupSameValues(a: readonly string[], b: readonly string[]): boolean {
+	return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
 export function brnCheckboxGroupControls(
 	allValues: readonly string[],
 	members: readonly BrnCheckboxGroupMemberFacts[],

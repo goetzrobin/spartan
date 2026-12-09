@@ -19,12 +19,8 @@ function detached(state: BrnCheckboxIndicatorState, event: BrnCheckboxIndicatorE
 	switch (event.type) {
 		case 'attached': {
 			const live = { keepMounted: event.keepMounted, change: 0 };
-			if (event.shown)
-				return { state: { kind: 'shown', ...live }, commands: [{ type: 'mount' }, { type: 'watch-display' }] };
-			return {
-				state: { kind: 'hidden', ...live },
-				commands: [...(event.keepMounted ? [{ type: 'mount' as const }] : []), { type: 'watch-display' }],
-			};
+			if (event.shown) return { state: { kind: 'shown', ...live }, commands: [{ type: 'mount' }] };
+			return { state: { kind: 'hidden', ...live }, commands: event.keepMounted ? [{ type: 'mount' }] : [] };
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [] };

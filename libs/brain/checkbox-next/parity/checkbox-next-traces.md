@@ -29,6 +29,11 @@ formField work on it). A checkbox inside it with a `value` (or a `name`) shows w
 value and proposes its change to the group; a `parent` checkbox in a group with `allValues` shows and toggles
 them all. The group model holds the members, the parent's cycle and its snapshot.
 
+What a checkbox shows comes from three places (its form control, the `indeterminate` input, its group). An
+indicator learns of a change through commands, not through an effect: the form control relays every value change
+(`relay-value`), the root sends `display-changed` for its inputs, a group sends `notify-members`, and the
+checkbox model sends `notify-indicators`.
+
 Each note holds the layer and one status:
 
 - **covered**: a test of the rewrite proves it and carries the id as a tag. The spec follows.
@@ -677,7 +682,7 @@ The parent checkbox is a `brn-checkbox parent` inside a group with `allValues`. 
 6. `ng-cb-6` **the host carries the id with a -checkbox suffix, the button carries the id, and the name is only on the hidden checkbox** (browser; covered)
    1.x.
 7. `ng-cb-7` **renders on the server without reading the DOM** (server; covered)
-   server. The label lookup and the display watcher run only in the browser.
+   server. The label lookup runs only in the browser.
 8. `ng-cb-8` **a disabled checkbox sets aria-disabled and the HTML disabled attribute on its native button** (browser; covered)
    base-ui. The recorded difference from cb-19.
 9. `ng-cb-9` **every indicator is removed when many checkboxes are unchecked at once** (browser; covered)
@@ -716,6 +721,8 @@ The parent checkbox is a `brn-checkbox parent` inside a group with `allValues`. 
     e2e.
 26. `ng-cb-26` **a canceled change leaves the checkbox as it was** (browser; covered)
     e2e.
+27. `ng-cb-27` **the indicators of grouped checkboxes follow the group value, whoever set it** (browser; covered)
+    indicator. A value change is relayed by the form control to the group, the group tells its members, each member tells its indicators.
 
 # Differences
 

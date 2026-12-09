@@ -24,16 +24,10 @@ export class BrnCheckboxIndicator implements OnInit {
 					inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
 				)
 			: null;
-	private readonly _state = this._presence?.state ?? this._own?.state;
+	private readonly _state = this._presence?.state ?? this._own?.state ?? null;
 
-	protected readonly _starting = computed(() => {
-		const state = this._state?.();
-		return state !== undefined && brnCheckboxIndicatorStarting(state);
-	});
-	protected readonly _ending = computed(() => {
-		const state = this._state?.();
-		return state !== undefined && brnCheckboxIndicatorEnding(state);
-	});
+	protected readonly _starting = computed(() => this._state !== null && brnCheckboxIndicatorStarting(this._state()));
+	protected readonly _ending = computed(() => this._state !== null && brnCheckboxIndicatorEnding(this._state()));
 
 	ngOnInit(): void {
 		this._own?.send({ type: 'attached', shown: untracked(() => this._checkbox.shown()), keepMounted: true });

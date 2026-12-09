@@ -1,21 +1,30 @@
 import { computed, DestroyRef, inject, Injectable, Injector } from '@angular/core';
-import {
-	BRN_FORM_CONTROL,
-	type BrnFormControlHeld,
-	type BrnFormControlLink,
-	type BrnFormControlRef,
-} from '@spartan-ng/brain/form-control-next';
+import { BRN_FORM_CONTROL, type BrnFormControlLink, type BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
+import { BrnCheckboxGroupProgram } from './brn-checkbox-group-program';
+import { BrnCheckboxProgram } from './brn-checkbox-program';
 import { BRN_CHECKBOX, BRN_CHECKBOX_GROUP, type BrnCheckboxMemberRef } from './brn-checkbox-token';
-import { brnCheckboxRole } from './model/brn-checkbox-views';
-
-const OWN: BrnFormControlHeld<boolean> = { kind: 'own' };
+import {
+	brnCheckboxFilled,
+	type BrnCheckboxGroupView,
+	brnCheckboxHeld,
+	brnCheckboxMixed,
+	brnCheckboxRole,
+} from './model/brn-checkbox-views';
 
 @Injectable()
 export class BrnCheckboxMembership implements BrnFormControlLink<boolean>, BrnCheckboxMemberRef {
 	private readonly _group = inject(BRN_CHECKBOX_GROUP, { optional: true });
+	private readonly _groupProgram = inject(BrnCheckboxGroupProgram, { optional: true });
+	private readonly _program = inject(BrnCheckboxProgram);
 	private readonly _injector = inject(Injector);
 	private readonly _root = computed(() => this._injector.get(BRN_CHECKBOX));
 	private readonly _control = computed(() => this._injector.get(BRN_FORM_CONTROL) as BrnFormControlRef<boolean>);
+	private readonly _view = computed<BrnCheckboxGroupView | null>(() => {
+		const group = this._group;
+		if (group === null) return null;
+		const parent = group.parent();
+		return { value: group.value(), parentChecked: parent.checked, parentMixed: parent.mixed, filled: group.filled() };
+	});
 
 	public readonly grouped = this._group !== null;
 	public readonly groupValue = computed(() => this._root().groupValue());
@@ -27,31 +36,15 @@ export class BrnCheckboxMembership implements BrnFormControlLink<boolean>, BrnCh
 			value: this.groupValue(),
 		}),
 	);
-	public readonly held = computed<BrnFormControlHeld<boolean>>(() => {
-		const group = this._group;
-		if (group === null) return OWN;
-		switch (this.role()) {
-			case 'standalone': {
-				return OWN;
-			}
-			case 'parent': {
-				return { kind: 'upstream', value: group.parent().checked };
-			}
-			case 'child': {
-				const value = this.groupValue();
-				return value === null ? OWN : { kind: 'upstream', value: group.value().includes(value) };
-			}
-		}
-	});
+	public readonly held = computed(() => brnCheckboxHeld(this.role(), this._view()));
 	public readonly disabled = computed(() => this._group?.disabled() ?? false);
-	public readonly mixed = computed(() => this.role() === 'parent' && (this._group?.parent().mixed ?? false));
-	public readonly filled = computed(() => this._group?.filled() ?? null);
-	public readonly controls = computed(() => (this.role() === 'parent' ? (this._group?.controls() ?? null) : null));
+	public readonly mixed = computed(() => brnCheckboxMixed(this.role(), this._view()));
+	public readonly controls = computed(() => (this.role().kind === 'parent' ? (this._group?.controls() ?? null) : null));
 	public readonly memberDisabled = computed(() => this._control().disabled());
 	public readonly memberId = computed(() => this._control().controlId());
 
 	constructor() {
-		const group = this._group;
+		const group = this._groupProgram;
 		if (group === null) return;
 		group.send({ type: 'member-added', member: this });
 		inject(DestroyRef).onDestroy(() => {
@@ -59,20 +52,30 @@ export class BrnCheckboxMembership implements BrnFormControlLink<boolean>, BrnCh
 		});
 	}
 
+	public filled(checked: boolean): boolean {
+		return brnCheckboxFilled(checked, this._view());
+	}
+
+	public displayChanged(): void {
+		this._program.send({ type: 'display-changed' });
+	}
+
+	public valueChanged(): void {
+		this.displayChanged();
+	}
+
 	public settled(checked: boolean, cause: Event | null): void {
-		const group = this._group;
-		if (group === null) return;
-		switch (this.role()) {
+		const role = this.role();
+		switch (role.kind) {
 			case 'standalone': {
 				return;
 			}
 			case 'parent': {
-				group.send({ type: 'parent-toggled', cause });
+				this._groupProgram?.send({ type: 'parent-toggled', cause });
 				return;
 			}
 			case 'child': {
-				const value = this.groupValue();
-				if (value !== null) group.send({ type: 'child-toggled', value, checked, cause });
+				this._groupProgram?.send({ type: 'child-toggled', value: role.value, checked, cause });
 				return;
 			}
 		}

@@ -2,11 +2,10 @@ import type {
 	BrnCheckboxGroupContext,
 	BrnCheckboxGroupCycle,
 	BrnCheckboxGroupEvent,
-	BrnCheckboxGroupPending,
 	BrnCheckboxGroupState,
 	BrnCheckboxGroupStep,
 } from './brn-checkbox-group-model';
-import { brnCheckboxGroupDisabledValues } from './brn-checkbox-group-views';
+import { brnCheckboxGroupParentTargets, brnCheckboxGroupSameValues } from './brn-checkbox-group-views';
 
 type Live<Member> = Extract<BrnCheckboxGroupState<Member>, { readonly kind: 'live' }>;
 
@@ -34,7 +33,7 @@ function childToggled<Member, Cause>(
 ): BrnCheckboxGroupStep<Member, Cause> {
 	const next = checked ? [...context.value, value] : context.value.filter((item) => item !== value);
 	return {
-		state: { ...state, pending: { kind: 'child', snapshot: next } },
+		state: { ...state, pending: { kind: 'proposed', value: next, cycle: 'mixed', snapshot: next } },
 		commands: [{ type: 'propose-change', value: next, cause }],
 	};
 }
@@ -64,42 +63,41 @@ function parentToggled<Member, Cause>(
 	context: BrnCheckboxGroupContext<Member>,
 ): BrnCheckboxGroupStep<Member, Cause> {
 	const snapshot = snapshotOf(state, context);
-	const disabled = brnCheckboxGroupDisabledValues(state.members.map((member) => context.facts(member)));
-	const none = context.allValues.filter((value) => disabled.includes(value) && snapshot.includes(value));
-	const all = context.allValues.filter((value) => !disabled.includes(value) || snapshot.includes(value));
-	if (snapshot.length === all.length || snapshot.length === 0) {
-		return {
-			state: { ...state, snapshot: { kind: 'set', value: snapshot }, pending: { kind: 'none' } },
-			commands: [{ type: 'propose-change', value: context.value.length === all.length ? none : all, cause }],
-		};
+	const targets = brnCheckboxGroupParentTargets(
+		context.allValues,
+		state.members.map((member) => context.facts(member)),
+		snapshot,
+	);
+	switch (targets.mode) {
+		case 'two-state': {
+			const value = context.value.length === targets.all.length ? targets.none : targets.all;
+			return {
+				state: { ...state, pending: { kind: 'proposed', value, cycle: state.cycle, snapshot } },
+				commands: [{ type: 'propose-change', value, cause }],
+			};
+		}
+		case 'three-state': {
+			const next = nextCycle(state.cycle, targets.all, targets.none, snapshot);
+			return {
+				state: { ...state, pending: { kind: 'proposed', value: next.value, cycle: next.cycle, snapshot } },
+				commands: [{ type: 'propose-change', value: next.value, cause }],
+			};
+		}
 	}
-	const next = nextCycle(state.cycle, all, none, snapshot);
-	return {
-		state: { ...state, pending: { kind: 'parent', cycle: next.cycle, snapshot } },
-		commands: [{ type: 'propose-change', value: next.value, cause }],
-	};
 }
 
-function settled<Member, Cause>(state: Live<Member>): BrnCheckboxGroupStep<Member, Cause> {
-	const idle: BrnCheckboxGroupPending = { kind: 'none' };
+function settled<Member, Cause>(state: Live<Member>, value: readonly string[]): BrnCheckboxGroupStep<Member, Cause> {
 	switch (state.pending.kind) {
 		case 'none': {
 			return stay(state);
 		}
-		case 'parent': {
+		case 'proposed': {
+			if (!brnCheckboxGroupSameValues(state.pending.value, value)) return stay(state);
 			return stay({
 				...state,
 				cycle: state.pending.cycle,
 				snapshot: { kind: 'set', value: state.pending.snapshot },
-				pending: idle,
-			});
-		}
-		case 'child': {
-			return stay({
-				...state,
-				cycle: 'mixed',
-				snapshot: { kind: 'set', value: state.pending.snapshot },
-				pending: idle,
+				pending: { kind: 'none' },
 			});
 		}
 	}
@@ -128,10 +126,12 @@ function live<Member, Cause>(
 			return parentToggled(state, event.cause, context);
 		}
 		case 'change-settled': {
-			return settled(state);
+			return settled(state, event.value);
 		}
-		case 'proposal-closed': {
-			return state.pending.kind === 'none' ? stay(state) : stay({ ...state, pending: { kind: 'none' } });
+		case 'display-changed': {
+			return state.members.length === 0
+				? stay(state)
+				: { state, commands: [{ type: 'notify-members', members: state.members }] };
 		}
 		case 'destroyed': {
 			return stay({ kind: 'destroyed' });

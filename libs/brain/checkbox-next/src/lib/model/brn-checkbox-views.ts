@@ -37,7 +37,17 @@ const NO_VALUE = '';
 export type BrnCheckboxSubmission =
 	{ readonly kind: 'native' } | { readonly kind: 'unchecked'; readonly name: string; readonly value: string };
 
-export type BrnCheckboxRole = 'standalone' | 'child' | 'parent';
+export type BrnCheckboxRole =
+	{ readonly kind: 'standalone' } | { readonly kind: 'parent' } | { readonly kind: 'child'; readonly value: string };
+
+export type BrnCheckboxHeld = { readonly kind: 'own' } | { readonly kind: 'upstream'; readonly value: boolean };
+
+export interface BrnCheckboxGroupView {
+	readonly value: readonly string[];
+	readonly parentChecked: boolean;
+	readonly parentMixed: boolean;
+	readonly filled: boolean;
+}
 
 export interface BrnCheckboxRoleFacts {
 	readonly grouped: boolean;
@@ -91,10 +101,36 @@ export function brnCheckboxMarks(facts: BrnCheckboxFacts): BrnCheckboxMarks {
 	};
 }
 
+const STANDALONE: BrnCheckboxRole = { kind: 'standalone' };
+const OWN: BrnCheckboxHeld = { kind: 'own' };
+
 export function brnCheckboxRole(facts: BrnCheckboxRoleFacts): BrnCheckboxRole {
-	if (!facts.grouped) return 'standalone';
-	if (facts.parent) return facts.groupHasAllValues ? 'parent' : 'standalone';
-	return facts.value === null ? 'standalone' : 'child';
+	if (!facts.grouped) return STANDALONE;
+	if (facts.parent) return facts.groupHasAllValues ? { kind: 'parent' } : STANDALONE;
+	return facts.value === null ? STANDALONE : { kind: 'child', value: facts.value };
+}
+
+export function brnCheckboxHeld(role: BrnCheckboxRole, group: BrnCheckboxGroupView | null): BrnCheckboxHeld {
+	if (group === null) return OWN;
+	switch (role.kind) {
+		case 'standalone': {
+			return OWN;
+		}
+		case 'parent': {
+			return { kind: 'upstream', value: group.parentChecked };
+		}
+		case 'child': {
+			return { kind: 'upstream', value: group.value.includes(role.value) };
+		}
+	}
+}
+
+export function brnCheckboxMixed(role: BrnCheckboxRole, group: BrnCheckboxGroupView | null): boolean {
+	return group !== null && role.kind === 'parent' && group.parentMixed;
+}
+
+export function brnCheckboxFilled(checked: boolean, group: BrnCheckboxGroupView | null): boolean {
+	return group === null ? checked : group.filled;
 }
 
 export function brnCheckboxGroupValue(value: string | null, name: string | null): string | null {
@@ -105,7 +141,7 @@ export function brnCheckboxSubmission(facts: BrnCheckboxSubmissionFacts): BrnChe
 	if (
 		facts.checked ||
 		facts.grouped ||
-		facts.role === 'parent' ||
+		facts.role.kind === 'parent' ||
 		facts.name === null ||
 		facts.name.length === 0 ||
 		facts.uncheckedValue === null

@@ -13,8 +13,8 @@ import {
 } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
-import { brnWatchCheckboxDisplay } from './brn-checkbox-dom';
-import { injectBrnCheckbox } from './brn-checkbox-token';
+import { BrnCheckboxProgram } from './brn-checkbox-program';
+import { type BrnCheckboxIndicatorListener, injectBrnCheckbox } from './brn-checkbox-token';
 import {
 	BRN_INITIAL_CHECKBOX_INDICATOR_STATE,
 	type BrnCheckboxIndicatorCommand,
@@ -68,23 +68,13 @@ export function brnCheckboxIndicatorProgram(
 	const run = (command: BrnCheckboxIndicatorCommand): void => {
 		switch (command.type) {
 			case 'mount': {
-				if (slot === null || slot.container.length > 0) return;
+				if (slot === null) return;
 				slot.container.createEmbeddedView(slot.template);
 				changes.markForCheck();
 				return;
 			}
 			case 'unmount': {
 				slot?.container.clear();
-				return;
-			}
-			case 'watch-display': {
-				const stop = brnWatchCheckboxDisplay(checkbox.element, () => {
-					zone.run(() => {
-						program.send({ type: 'display-changed', shown: untracked(() => checkbox.shown()) });
-						changes.markForCheck();
-					});
-				});
-				destroyRef.onDestroy(stop);
 				return;
 			}
 			case 'await-frame': {
@@ -110,7 +100,16 @@ export function brnCheckboxIndicatorProgram(
 		update: (state, event) => ({ ...nextBrnCheckboxIndicatorState(state, event), result: null }),
 		run,
 	});
+	const owner = inject(BrnCheckboxProgram);
+	const listener: BrnCheckboxIndicatorListener = {
+		displayChanged: () => {
+			program.send({ type: 'display-changed', shown: untracked(() => checkbox.shown()) });
+			changes.markForCheck();
+		},
+	};
+	owner.send({ type: 'indicator-added', indicator: listener });
 	destroyRef.onDestroy(() => {
+		owner.send({ type: 'indicator-removed', indicator: listener });
 		program.send({ type: 'destroyed' });
 	});
 	return {

@@ -5,8 +5,12 @@ export type BrnCheckboxGroupSnapshot =
 
 export type BrnCheckboxGroupPending =
 	| { readonly kind: 'none' }
-	| { readonly kind: 'parent'; readonly cycle: BrnCheckboxGroupCycle; readonly snapshot: readonly string[] }
-	| { readonly kind: 'child'; readonly snapshot: readonly string[] };
+	| {
+			readonly kind: 'proposed';
+			readonly value: readonly string[];
+			readonly cycle: BrnCheckboxGroupCycle;
+			readonly snapshot: readonly string[];
+	  };
 
 export type BrnCheckboxGroupState<Member> =
 	| {
@@ -36,21 +40,19 @@ export type BrnCheckboxGroupEvent<Member, Cause> =
 	| { readonly type: 'member-removed'; readonly member: Member }
 	| { readonly type: 'child-toggled'; readonly value: string; readonly checked: boolean; readonly cause: Cause | null }
 	| { readonly type: 'parent-toggled'; readonly cause: Cause | null }
-	| { readonly type: 'change-settled' }
-	| { readonly type: 'proposal-closed' }
+	| { readonly type: 'change-settled'; readonly value: readonly string[] }
+	| { readonly type: 'display-changed' }
 	| { readonly type: 'destroyed' };
 
 export type BrnCheckboxGroupOutsideEvent = never;
 
-export type BrnCheckboxGroupCommand<Cause> = {
-	readonly type: 'propose-change';
-	readonly value: readonly string[];
-	readonly cause: Cause | null;
-};
+export type BrnCheckboxGroupCommand<Member, Cause> =
+	| { readonly type: 'propose-change'; readonly value: readonly string[]; readonly cause: Cause | null }
+	| { readonly type: 'notify-members'; readonly members: readonly Member[] };
 
 export interface BrnCheckboxGroupStep<Member, Cause> {
 	readonly state: BrnCheckboxGroupState<Member>;
-	readonly commands: readonly BrnCheckboxGroupCommand<Cause>[];
+	readonly commands: readonly BrnCheckboxGroupCommand<Member, Cause>[];
 }
 
 export function brnInitialCheckboxGroupState<Member>(): BrnCheckboxGroupState<Member> {

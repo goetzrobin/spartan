@@ -30,6 +30,28 @@ export function brnHeldOr<Value>(held: BrnFormControlHeld<Value>, own: Value): V
 	}
 }
 
+export function brnFormControlLocked<Value>(
+	settings: BrnFormControlSettings<Value, unknown, unknown>,
+	context: Pick<BrnFormControlContext<Value>, 'upstream'>,
+): boolean {
+	return brnSettingsDisabled(settings) || context.upstream.disabled;
+}
+
+export function brnFormControlShownValue<Value>(
+	state: State<Value>,
+	empty: Value,
+	context: Pick<BrnFormControlContext<Value>, 'upstream'>,
+): Value {
+	return brnHeldOr(context.upstream.held, brnFormControlValue(state, empty));
+}
+
+export function brnFormControlShownDisabled<Value>(
+	state: State<Value>,
+	context: Pick<BrnFormControlContext<Value>, 'upstream'>,
+): boolean {
+	return brnFormControlDisabled(state) || context.upstream.disabled;
+}
+
 export function brnFormControlValue<Value>(state: State<Value>, empty: Value): Value {
 	switch (state.kind) {
 		case 'configuring':

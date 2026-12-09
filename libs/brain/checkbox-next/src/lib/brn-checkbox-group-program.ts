@@ -22,7 +22,7 @@ const NO_VALUES: readonly string[] = [];
 function factsOf(member: BrnCheckboxMemberRef): BrnCheckboxGroupMemberFacts {
 	return {
 		value: member.groupValue(),
-		child: member.role() === 'child',
+		child: member.role().kind === 'child',
 		disabled: member.memberDisabled(),
 		id: member.memberId(),
 	};
@@ -38,7 +38,7 @@ export class BrnCheckboxGroupProgram implements BrnFormControlLink<readonly stri
 	private readonly _program = brnProgram<
 		BrnCheckboxGroupState<BrnCheckboxMemberRef>,
 		BrnCheckboxGroupMessage,
-		BrnCheckboxGroupCommand<Event>,
+		BrnCheckboxGroupCommand<BrnCheckboxMemberRef, Event>,
 		null
 	>({
 		initial: brnInitialCheckboxGroupState(),
@@ -65,12 +65,24 @@ export class BrnCheckboxGroupProgram implements BrnFormControlLink<readonly stri
 		this._program.send(event);
 	}
 
-	public settled(): void {
-		this._program.send({ type: 'change-settled' });
+	public settled(value: readonly string[]): void {
+		this._program.send({ type: 'change-settled', value });
 	}
 
-	private _run(command: BrnCheckboxGroupCommand<Event>): void {
-		untracked(() => this._control()).propose(command.value, command.cause);
-		this._program.send({ type: 'proposal-closed' });
+	public valueChanged(): void {
+		this._program.send({ type: 'display-changed' });
+	}
+
+	private _run(command: BrnCheckboxGroupCommand<BrnCheckboxMemberRef, Event>): void {
+		switch (command.type) {
+			case 'propose-change': {
+				untracked(() => this._control()).propose(command.value, command.cause);
+				return;
+			}
+			case 'notify-members': {
+				for (const member of command.members) member.displayChanged();
+				return;
+			}
+		}
 	}
 }
