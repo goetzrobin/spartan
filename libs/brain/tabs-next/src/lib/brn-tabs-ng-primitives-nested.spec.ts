@@ -30,8 +30,8 @@ function tabsWithPanelContent(content: string): string {
 }
 
 const toggleGroup = `<div brnCompositeRoot role="group" orientation="horizontal">
-		<button brnCompositeItem brnToggle value="bold" data-testid="bold">Bold</button>
-		<button brnCompositeItem brnToggle value="italic" data-testid="italic">Italic</button>
+		<button brnToggle value="bold" data-testid="bold">Bold</button>
+		<button brnToggle value="italic" data-testid="italic">Italic</button>
 	</div>`;
 
 const radioGroup = `<div brnCompositeRoot role="radiogroup" orientation="horizontal">
@@ -163,8 +163,8 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts, nesting', () => {
 					tabsWithPanelContent(`<div brnCompositeRoot role="toolbar" orientation="horizontal" loopFocus="false" enableHomeAndEndKeys>
 						<button brnCompositeItem type="button" data-testid="undo">Undo</button>
 						<div role="group">
-							<button brnCompositeItem brnToggle value="bold" data-testid="bold">Bold</button>
-							<button brnCompositeItem brnToggle value="italic" data-testid="italic">Italic</button>
+							<button brnToggle value="bold" data-testid="bold">Bold</button>
+							<button brnToggle value="italic" data-testid="italic">Italic</button>
 						</div>
 					</div>`),
 					groups,

@@ -172,6 +172,24 @@
 			],
 			"skipped": []
 		},
+		"checkbox-next": {
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"title": "checkbox-next",
+			"pages": [
+				"checkbox-next--default",
+				"checkbox-next--inside-label",
+				"checkbox-next--labeled-with-aria-labeled-by",
+				"checkbox-next--disabled",
+				"checkbox-next--disabled-with-forms",
+				"checkbox-next--indeterminate",
+				"checkbox-next--read-only",
+				"checkbox-next--with-hint-and-error",
+				"checkbox-next--native-form",
+				"checkbox-next--group",
+				"checkbox-next--controlled"
+			],
+			"skipped": []
+		},
 		"code-block": {
 			"source": "apps/ui-stories/stories/code-block.stories.ts",
 			"title": "code-block",
@@ -601,6 +619,21 @@
 			],
 			"skipped": []
 		},
+		"radio-group-next": {
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"title": "radio-group-next",
+			"pages": [
+				"radio-group-next--default",
+				"radio-group-next--label-for",
+				"radio-group-next--horizontal",
+				"radio-group-next--disabled",
+				"radio-group-next--read-only",
+				"radio-group-next--with-hint-and-error",
+				"radio-group-next--native-form",
+				"radio-group-next--controlled"
+			],
+			"skipped": []
+		},
 		"resizable": {
 			"source": "apps/ui-stories/stories/resizable.stories.ts",
 			"title": "resizable",
@@ -834,6 +867,24 @@
 			],
 			"skipped": []
 		},
+		"toggle-group-next": {
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"title": "toggle-group-next",
+			"pages": [
+				"toggle-group-next--default",
+				"toggle-group-next--outline",
+				"toggle-group-next--vertical",
+				"toggle-group-next--disabled",
+				"toggle-group-next--cancelled",
+				"toggle-group-next--toggle-group-single-nullable",
+				"toggle-group-next--toggle-group-multiple-nullable",
+				"toggle-group-next--toggle-group-single",
+				"toggle-group-next--toggle-group-disabled",
+				"toggle-group-next--toggle-group-multiple",
+				"toggle-group-next--toggle-group-form"
+			],
+			"skipped": []
+		},
 		"toggle-next": {
 			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
 			"title": "toggle-next",
@@ -865,5 +916,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 87, "pages": 384, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 90, "pages": 414, "skippedStories": 0, "skippedFiles": 0 }
 }

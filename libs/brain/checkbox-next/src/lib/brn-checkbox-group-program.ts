@@ -1,0 +1,102 @@
+import { computed, DestroyRef, inject, Injectable, Injector, untracked } from '@angular/core';
+import { brnProgram } from '@spartan-ng/brain/core';
+import {
+	BRN_FORM_CONTROL,
+	BRN_FORM_CONTROL_OWN,
+	type BrnFormControlGovernor,
+	type BrnFormControlRef,
+	type BrnFormControlSettle,
+} from '@spartan-ng/brain/form-control-next';
+import { BRN_CHECKBOX_GROUP, type BrnCheckboxGroupMessage, type BrnCheckboxMemberRef } from './brn-checkbox-token';
+import {
+	type BrnCheckboxGroupCommand,
+	type BrnCheckboxGroupMemberFacts,
+	type BrnCheckboxGroupState,
+	brnInitialCheckboxGroupState,
+} from './model/brn-checkbox-group-model';
+import { nextBrnCheckboxGroupState } from './model/brn-checkbox-group-steps';
+import { brnCheckboxGroupMembers } from './model/brn-checkbox-group-views';
+
+const NO_VALUES: readonly string[] = [];
+
+function factsOf(member: BrnCheckboxMemberRef): BrnCheckboxGroupMemberFacts {
+	return {
+		value: member.groupValue(),
+		child: member.role().kind === 'child',
+		disabled: member.memberDisabled(),
+		id: member.memberId(),
+	};
+}
+
+@Injectable()
+export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly string[]> {
+	private readonly _injector = inject(Injector);
+	private readonly _control = computed(
+		() => this._injector.get(BRN_FORM_CONTROL) as BrnFormControlRef<readonly string[]>,
+	);
+	private readonly _group = computed(() => this._injector.get(BRN_CHECKBOX_GROUP));
+	private readonly _program = brnProgram<
+		BrnCheckboxGroupState<BrnCheckboxMemberRef>,
+		BrnCheckboxGroupMessage,
+		BrnCheckboxGroupCommand<BrnCheckboxMemberRef, Event>,
+		null
+	>({
+		initial: brnInitialCheckboxGroupState(),
+		update: (state, event) => ({
+			...nextBrnCheckboxGroupState(state, event, {
+				value: untracked(() => this._control().value()),
+				allValues: untracked(() => this._group().allValues()) ?? NO_VALUES,
+				facts: (member) => untracked(() => factsOf(member)),
+			}),
+			result: null,
+		}),
+		run: (command) => {
+			this._run(command);
+		},
+	});
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
+
+	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
+	public readonly state = this._program.state;
+	public readonly members = computed(() => brnCheckboxGroupMembers(this.state()).map(factsOf));
+
+	public send(event: BrnCheckboxGroupMessage): void {
+		this._program.send(event);
+	}
+
+	public propose(_value: readonly string[], _cause: Event | null, settle: BrnFormControlSettle): void {
+		settle(false);
+	}
+
+	public valueChanged(): void {
+		this._program.send({ type: 'display-changed' });
+	}
+
+	public disabledChanged(disabled: boolean): void {
+		this._program.send({ type: 'disabled-changed', disabled });
+	}
+
+	private _run(command: BrnCheckboxGroupCommand<BrnCheckboxMemberRef, Event>): void {
+		switch (command.type) {
+			case 'propose-change': {
+				untracked(() => this._control()).propose(command.value, command.cause, (taken) => {
+					command.settle(taken);
+					this._program.send({ type: 'change-settled', id: command.id, taken });
+				});
+				return;
+			}
+			case 'refuse-member': {
+				command.settle(false);
+				return;
+			}
+			case 'notify-members-disabled': {
+				for (const member of command.members) member.groupDisabledChanged(command.disabled);
+				return;
+			}
+			case 'notify-members': {
+				for (const member of command.members) member.displayChanged();
+				return;
+			}
+		}
+	}
+}

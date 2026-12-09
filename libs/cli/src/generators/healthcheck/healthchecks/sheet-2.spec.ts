@@ -1,4 +1,4 @@
-import { type Tree, updateJson } from '@nx/devkit';
+import { readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { HealthcheckStatus } from '../healthchecks';
 import map from '../migrations/sheet-1x.json';
@@ -127,7 +127,7 @@ describe('sheet side healthcheck', () => {
 			expect(once).toBe(
 				`<hlm-sheet><hlm-sheet-content side="left" /></hlm-sheet><hlm-sheet><hlm-sheet-content side="top" /></hlm-sheet>`,
 			);
-			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
 			expect(await fix()).toBe(once);
 		});
 	});
@@ -259,8 +259,9 @@ describe('sheet side healthcheck', () => {
 			['a template reference named like the directive', '<button #brnSheet></button><hlm-sheet-content side="left" />'],
 			['a side output on a root', '<hlm-sheet (side)="x()"><hlm-sheet-content side="left" /></hlm-sheet>'],
 		])('%s', async (_, template) => {
-			expect(await rewrite(template)).toBe(template);
+			tree.write(TEMPLATE, template);
 			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect(await fix()).toBe(template);
 		});
 
 		it('the content of the next sheet, for a root that has none of its own', () => {
@@ -348,6 +349,106 @@ describe('sheet side healthcheck', () => {
 			tree.write(TEMPLATE, '<hlm-sheet><hlm-sheet-content /></hlm-sheet>');
 
 			expect((await run()).status).toBe(HealthcheckStatus.Failure);
+		});
+	});
+	describe('runs once, for a workspace that comes from 1.x', () => {
+		const BARE = '<hlm-sheet><hlm-sheet-content /></hlm-sheet>';
+		const FIXED = '<hlm-sheet><hlm-sheet-content side="top" /></hlm-sheet>';
+		const applied = () =>
+			tree.exists('components.json') ? readJson(tree, 'components.json').appliedMigrations : undefined;
+
+		it('flags and fixes an upgrading workspace, records it, and is clean on the second run', async () => {
+			writeJson(tree, 'components.json', { componentsPath: 'libs/ui' });
+			tree.write(TEMPLATE, BARE);
+
+			const first = await run();
+			expect(first.status).toBe(HealthcheckStatus.Failure);
+			expect(first.fixable).toBe(true);
+			expect(applied()).toBeUndefined();
+
+			expect(await fix()).toBe(FIXED);
+			expect(applied()).toEqual(['sheet-side']);
+			expect(readJson(tree, 'components.json').componentsPath).toBe('libs/ui');
+
+			const second = await run();
+			expect(second.status).toBe(HealthcheckStatus.Skipped);
+			expect(second.reason).toContain('records this rewrite as applied');
+		});
+
+		it('leaves sheets written after the migration alone: they are written for 2.0', async () => {
+			tree.write(TEMPLATE, BARE);
+			await fix();
+			const later = 'libs/my-lib/src/later.component.html';
+			tree.write(later, BARE);
+
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
+			await fix();
+			expect(tree.read(later, 'utf-8')).toBe(BARE);
+		});
+
+		it('records an upgraded workspace that has nothing to rewrite, so sheets added later are not flagged', async () => {
+			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect(applied()).toEqual(['sheet-side']);
+
+			tree.write(TEMPLATE, BARE);
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
+			expect(await fix()).toBe(BARE);
+		});
+
+		it('does not flag or rewrite a workspace that started on 2.0', async () => {
+			writeJson(tree, 'components.json', {
+				componentsPath: 'libs/ui',
+				appliedMigrations: ['resizable-sizes', 'sheet-side', 'tabs-activation'],
+			});
+			tree.write(TEMPLATE, BARE);
+			tree.write(
+				COMPONENT,
+				`${NEXT}@Component({ template: '<div brnSheet side="left"><div brnSheetContent></div></div>' })\nexport class Example {}\n`,
+			);
+
+			const report = await run();
+
+			expect(report.status).toBe(HealthcheckStatus.Skipped);
+			expect(report.issues).toBeUndefined();
+			expect(await fix()).toBe(BARE);
+			expect(tree.read(COMPONENT, 'utf-8')).toContain('<div brnSheet side="left"><div brnSheetContent></div></div>');
+		});
+
+		it('records nothing on 1.x, where only the files that import sheet-next are handled', async () => {
+			setBrainVersion('^1.11.0');
+			tree.write(
+				COMPONENT,
+				`${NEXT}@Component({ templateUrl: './example.component.html' })\nexport class Example {}\n`,
+			);
+			tree.write(TEMPLATE, BARE);
+
+			expect((await run()).status).toBe(HealthcheckStatus.Failure);
+			expect(await fix()).toBe(FIXED);
+			expect(applied()).toBeUndefined();
+
+			setBrainVersion('^2.0.0');
+			const rest = 'libs/my-lib/src/rest.component.html';
+			tree.write(rest, BARE);
+			expect((await run()).status).toBe(HealthcheckStatus.Failure);
+			await fix();
+			expect(tree.read(rest, 'utf-8')).toBe(FIXED);
+			expect(applied()).toEqual(['sheet-side']);
+		});
+
+		it('records nothing while something is left that it cannot write, and keeps reporting it', async () => {
+			const template = `${BARE}<hlm-sheet><button hlmSheetTrigger side="left"></button><hlm-sheet-content side="right" /></hlm-sheet>`;
+			tree.write(TEMPLATE, template);
+
+			expect(await fix()).toBe(template.replace(BARE, FIXED));
+			expect(applied()).toBeUndefined();
+			const report = await run();
+			expect(report.status).toBe(HealthcheckStatus.Failure);
+			expect(report.fixable).toBe(false);
+			expect(report.issues).toHaveLength(1);
+
+			tree.write(TEMPLATE, FIXED);
+			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect(applied()).toEqual(['sheet-side']);
 		});
 	});
 });

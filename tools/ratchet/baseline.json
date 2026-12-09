@@ -74,7 +74,7 @@
 			"helm": 281
 		},
 		"classesOnlyInShadcn": {
-			"helm": 376
+			"helm": 360
 		},
 		"partsMissingInHelm": {
 			"helm": 56
@@ -117,6 +117,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-no-closure-state": {
@@ -140,6 +143,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-no-module-state": {
@@ -163,6 +169,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-no-raw-timers": {
@@ -186,6 +195,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-no-output-veto": {
@@ -209,6 +221,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-true-events": {
@@ -232,6 +247,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-pure-model": {
@@ -255,6 +273,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-no-default-case": {
@@ -278,6 +299,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-explicit-state-types": {
@@ -301,6 +325,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@typescript-eslint/switch-exhaustiveness-check": {
@@ -324,6 +351,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"componentsWithoutModel": {
@@ -347,6 +377,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-shared-vocabulary": {
@@ -370,6 +403,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-no-effect": {
@@ -393,6 +429,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-no-linked-signal": {
@@ -416,6 +455,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-no-signal-fields": {
@@ -439,6 +481,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		},
 		"@nx/workspace-overlay-branded-units": {
@@ -462,6 +507,9 @@
 			"composite-next": 0,
 			"accordion-next": 0,
 			"tabs-next": 0,
+			"radio-group-next": 0,
+			"toggle-group-next": 0,
+			"checkbox-next": 0,
 			"sheet-next": 0
 		}
 	}

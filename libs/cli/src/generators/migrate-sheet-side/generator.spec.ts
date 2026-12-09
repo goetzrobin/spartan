@@ -1,4 +1,4 @@
-import { logger, type Tree, updateJson } from '@nx/devkit';
+import { logger, readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { migrateSheetSideGenerator } from './generator';
 
@@ -119,5 +119,22 @@ describe('migrate-sheet-side generator', () => {
 		await migrateSheetSideGenerator(tree, { skipFormat: true });
 
 		expect(tree.read(COMPONENT, 'utf-8')).toContain('<hlm-sheet><hlm-sheet-content side="left" /></hlm-sheet>');
+	});
+	it('records the migration, and still runs when asked by hand in a workspace that started on 2.0', async () => {
+		tree.write(TEMPLATE, `<hlm-sheet side="left"><hlm-sheet-content /></hlm-sheet>`);
+		await migrateSheetSideGenerator(tree, { skipFormat: true });
+		expect(readJson(tree, 'components.json').appliedMigrations).toEqual(['sheet-side']);
+
+		writeJson(tree, 'components.json', { appliedMigrations: ['resizable-sizes', 'sheet-side', 'tabs-activation'] });
+		const fresh = 'apps/app/src/app/fresh.component.html';
+		tree.write(fresh, `<div brnSheet><div brnSheetContent></div></div>`);
+		await migrateSheetSideGenerator(tree, { skipFormat: true });
+		expect(tree.read(fresh, 'utf-8')).toBe(`<div brnSheet><div brnSheetContent side="top"></div></div>`);
+	});
+
+	it('run by hand, records the migration also when something is left for a person', async () => {
+		tree.write(TEMPLATE, `<hlm-sheet side="left"><ng-content /></hlm-sheet>`);
+		await migrateSheetSideGenerator(tree, { skipFormat: true });
+		expect(readJson(tree, 'components.json').appliedMigrations).toEqual(['sheet-side']);
 	});
 });

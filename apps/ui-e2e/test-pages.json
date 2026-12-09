@@ -520,6 +520,83 @@
 			"args": []
 		},
 		{
+			"id": "checkbox-next--controlled",
+			"route": "/test/checkbox-next/controlled",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Controlled",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--default",
+			"route": "/test/checkbox-next/default",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--disabled",
+			"route": "/test/checkbox-next/disabled",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--disabled-with-forms",
+			"route": "/test/checkbox-next/disabled-with-forms",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "DisabledWithForms",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--group",
+			"route": "/test/checkbox-next/group",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Group",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--indeterminate",
+			"route": "/test/checkbox-next/indeterminate",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "Indeterminate",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--inside-label",
+			"route": "/test/checkbox-next/inside-label",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "InsideLabel",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--labeled-with-aria-labeled-by",
+			"route": "/test/checkbox-next/labeled-with-aria-labeled-by",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "LabeledWithAriaLabeledBy",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--native-form",
+			"route": "/test/checkbox-next/native-form",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "NativeForm",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--read-only",
+			"route": "/test/checkbox-next/read-only",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "ReadOnly",
+			"args": []
+		},
+		{
+			"id": "checkbox-next--with-hint-and-error",
+			"route": "/test/checkbox-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/checkbox-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "code-block--actions",
 			"route": "/test/code-block/actions",
 			"source": "apps/ui-stories/stories/code-block.stories.ts",
@@ -1829,6 +1906,62 @@
 			"args": []
 		},
 		{
+			"id": "radio-group-next--controlled",
+			"route": "/test/radio-group-next/controlled",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Controlled",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--default",
+			"route": "/test/radio-group-next/default",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--disabled",
+			"route": "/test/radio-group-next/disabled",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--horizontal",
+			"route": "/test/radio-group-next/horizontal",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Horizontal",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--label-for",
+			"route": "/test/radio-group-next/label-for",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "LabelFor",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--native-form",
+			"route": "/test/radio-group-next/native-form",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "NativeForm",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--read-only",
+			"route": "/test/radio-group-next/read-only",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "ReadOnly",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--with-hint-and-error",
+			"route": "/test/radio-group-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "resizable--default",
 			"route": "/test/resizable/default",
 			"source": "apps/ui-stories/stories/resizable.stories.ts",
@@ -2869,6 +3002,83 @@
 			"route": "/test/toggle-group/toggle-group-single-nullable",
 			"source": "apps/ui-stories/stories/toggle-group.stories.ts",
 			"story": "ToggleGroupSingleNullable",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--cancelled",
+			"route": "/test/toggle-group-next/cancelled",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Cancelled",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--default",
+			"route": "/test/toggle-group-next/default",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--disabled",
+			"route": "/test/toggle-group-next/disabled",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--outline",
+			"route": "/test/toggle-group-next/outline",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Outline",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-disabled",
+			"route": "/test/toggle-group-next/toggle-group-disabled",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupDisabled",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-form",
+			"route": "/test/toggle-group-next/toggle-group-form",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupForm",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-multiple",
+			"route": "/test/toggle-group-next/toggle-group-multiple",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupMultiple",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-multiple-nullable",
+			"route": "/test/toggle-group-next/toggle-group-multiple-nullable",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupMultipleNullable",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-single",
+			"route": "/test/toggle-group-next/toggle-group-single",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupSingle",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-single-nullable",
+			"route": "/test/toggle-group-next/toggle-group-single-nullable",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupSingleNullable",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--vertical",
+			"route": "/test/toggle-group-next/vertical",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Vertical",
 			"args": []
 		},
 		{

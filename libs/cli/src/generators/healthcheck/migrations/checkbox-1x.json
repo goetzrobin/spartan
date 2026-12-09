@@ -1,0 +1,159 @@
+{
+	"component": "checkbox",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/checkbox",
+		"helm": "@spartan-ng/helm/checkbox"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/checkbox-next",
+		"helm": "@spartan-ng/helm/checkbox-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "checked-controlled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "[checked] is the start value; after that the checkbox owns its state and a click always toggles it",
+			"to": "[checked] controls the checkbox: a click emits checkedChange and the checkbox shows the new value once the binding brings it",
+			"by": "agent",
+			"step": "Use defaultChecked for a start value. Keep [checked] only with (checkedChange) or as [(checked)], or with a forms directive.",
+			"note": "As Base UI (checked / defaultChecked) and ng-primitives. [(checked)], ngModel, formControl and formField work unchanged. A [checked] bound to undefined is uncontrolled."
+		},
+		{
+			"id": "checked-signal",
+			"kind": "property",
+			"lib": "brain",
+			"from": "checked is a writable signal: checkbox.checked.set(true)",
+			"to": "checked and isChecked are read-only signals; setChecked(value) sets the value without an output, toggle() changes it as a click does",
+			"by": "script",
+			"note": "The state lives in the form control model and changes only through events."
+		},
+		{
+			"id": "indeterminate-stays",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "indeterminate is a two-way model: [(indeterminate)]. A click or a key press clears it and the checkbox becomes checked",
+			"to": "indeterminate is an input. A click proposes the other checked value (checkedChange) and the mixed mark stays until the input changes; there is no indeterminateChange",
+			"by": "agent",
+			"step": "Replace [(indeterminate)] with [indeterminate]. Where the old behaviour is wanted, clear your own flag in (checkedChange).",
+			"note": "As Base UI: indeterminate is how the application shows \"some\", not a value the user sets. ng-primitives and 1.x cleared it. Inside a brnCheckboxGroup with allValues a parent checkbox does this by itself."
+		},
+		{
+			"id": "enter-key",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Enter toggles the checkbox, as on any native button",
+			"to": "Enter does not toggle. It submits the form the checkbox belongs to, through the form's default submit button, unless the keydown was prevented",
+			"by": "notice",
+			"note": "As Base UI, ng-primitives and WAI-ARIA: a checkbox is toggled with Space. A native checkbox input submits its form on Enter too."
+		},
+		{
+			"id": "name-on-input",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "name is on the button, and on the host with a -checkbox suffix",
+			"to": "name is only on the hidden checkbox, which submits it in a native form",
+			"by": "notice",
+			"note": "As Base UI. A named checkbox now takes part in native form submission (\"on\" or the value input when checked, uncheckedValue when unchecked) and in native required validation. The host keeps its id with the -checkbox suffix."
+		},
+		{
+			"id": "data-disabled-presence",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-disabled=\"true\" or \"false\" on the host and the button",
+			"to": "data-disabled is present (empty) only while the checkbox is disabled",
+			"by": "notice",
+			"note": "As Base UI. Style with data-disabled: or [data-disabled], not [data-disabled=true]. The label of the checkbox keeps data-disabled=\"true\" / \"false\"."
+		},
+		{
+			"id": "data-focus",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-focus=\"true\" or \"false\"",
+			"to": "data-focused is present only while focus is in the checkbox",
+			"by": "script",
+			"note": "As Base UI."
+		},
+		{
+			"id": "data-focus-visible",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-focus-visible=\"true\" or \"false\", from the CDK focus monitor",
+			"to": "data-focus-visible is present only while the browser shows keyboard focus (:focus-visible)",
+			"by": "notice",
+			"note": "No @angular/cdk in the rewrite."
+		},
+		{
+			"id": "data-touched-dirty",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-touched=\"true\" and data-dirty=\"true\", only with a form control; data-invalid=\"true\"",
+			"to": "data-touched, data-dirty and data-invalid are present (empty), also without a form",
+			"by": "notice",
+			"note": "As Base UI. data-matches-spartan-invalid=\"true\" is unchanged. data-checked, data-unchecked, data-indeterminate, data-readonly, data-required and data-filled are new; data-state is unchanged."
+		},
+		{
+			"id": "touched-on-blur",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the control is touched, and (touched) emits, on every toggle and on blur",
+			"to": "the control is touched, and (touched) emits, only when focus leaves the checkbox",
+			"by": "notice",
+			"note": "As Base UI and ng-primitives."
+		},
+		{
+			"id": "aria-label-wins",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "aria-labelledby is set from an associated label even when aria-label is given",
+			"to": "with a non-blank aria-label and no aria-labelledby input, no aria-labelledby is set",
+			"by": "notice",
+			"note": "As Base UI: the given aria-label is the name."
+		},
+		{
+			"id": "value-accessor-exports",
+			"kind": "export",
+			"lib": "both",
+			"from": "BRN_CHECKBOX_VALUE_ACCESSOR, HLM_CHECKBOX_VALUE_ACCESSOR",
+			"to": null,
+			"by": "agent",
+			"step": "Remove the imports; nothing replaces them.",
+			"note": "The shared BrnFormControl host directive is the value accessor."
+		},
+		{
+			"id": "helm-input-id",
+			"kind": "input",
+			"lib": "helm",
+			"from": "inputId",
+			"to": "id",
+			"by": "script",
+			"note": "The id goes to the button; the host carries it with a -checkbox suffix."
+		},
+		{
+			"id": "helm-structure",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlm-checkbox renders an inner brn-checkbox element around the button",
+			"to": "hlm-checkbox renders the button and the hidden inputs itself (brnCheckboxRoot is its host directive)",
+			"by": "notice",
+			"note": "Selectors that go through brn-checkbox must target hlm-checkbox. The data-* marks are on hlm-checkbox and on the button."
+		},
+		{
+			"id": "helm-indeterminate-icon",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "the indeterminate checkbox shows the check icon",
+			"to": "the indeterminate checkbox shows a minus icon",
+			"by": "notice",
+			"note": "The indicator is a brnCheckboxIndicator inside a presence, mounted only while the checkbox is ticked or mixed, with data-starting-style and data-ending-style for transitions."
+		}
+	]
+}

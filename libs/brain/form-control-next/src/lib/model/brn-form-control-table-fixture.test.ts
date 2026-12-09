@@ -12,7 +12,12 @@ export type TestState = BrnFormControlState<boolean, string, string, string>;
 export type TestReady = BrnFormControlReady<boolean, string, string, string>;
 export type TestEvent = BrnFormControlEvent<boolean, string, string, string>;
 
-export const context: BrnFormControlContext<boolean> = { equal: (a, b) => a === b };
+export const context: BrnFormControlContext<boolean> = {
+	touchesOnChange: false,
+	equal: (a, b) => a === b,
+	governance: { kind: 'own' },
+};
+export const touching: BrnFormControlContext<boolean> = { ...context, touchesOnChange: true };
 
 export const CHANGE_LISTENER = 'onChange';
 export const TOUCH_LISTENER = 'onTouched';
@@ -28,6 +33,7 @@ export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
 	owner: { kind: 'self' },
 	disabledByInput: false,
 	disabledByForm: false,
+	disabledByGovernor: false,
 	readonly: false,
 };
 
@@ -46,8 +52,12 @@ export const ready: TestReady = {
 
 const announcing: Pick<TestReady, 'pending' | 'proposals'> = {
 	proposals: PENDING_ID,
-	pending: { kind: 'announcing', id: PENDING_ID, value: true, queued: [] },
+	pending: { kind: 'announcing', id: PENDING_ID, value: true, cause: 'first', settle: null, queued: [] },
 };
+
+export function asked(): void {
+	return undefined;
+}
 
 export const starts = {
 	configuring,
@@ -67,6 +77,7 @@ export const starts = {
 		focus: { kind: 'focused', visible: true },
 	},
 	'ready/form/disabled': { ...ready, owner: form, disabledByForm: true },
+	'ready/disabled/governor': { ...ready, disabledByGovernor: true },
 	'ready/labelled': { ...ready, label: { kind: 'marked', id: LABEL, generated: true } },
 	'ready/announcing': { ...ready, ...announcing },
 	'ready/input/announcing': { ...ready, ...announcing, owner: { kind: 'input' } },
@@ -83,10 +94,60 @@ export const starts = {
 			kind: 'announcing',
 			id: PENDING_ID,
 			value: true,
+			cause: 'first',
+			settle: null,
 			queued: [
-				{ value: true, cause: 'second' },
-				{ value: false, cause: 'third' },
+				{ value: true, cause: 'second', settle: null },
+				{ value: false, cause: 'third', settle: null },
 			],
+		},
+	},
+	'ready/governing': {
+		...ready,
+		proposals: PENDING_ID,
+		pending: { kind: 'governing', id: PENDING_ID, value: true, settle: null, queued: [] },
+	},
+	'ready/governing/queued': {
+		...ready,
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'governing',
+			id: PENDING_ID,
+			value: true,
+			settle: null,
+			queued: [{ value: false, cause: 'second', settle: null }],
+		},
+	},
+	'ready/form/governing': {
+		...ready,
+		owner: form,
+		proposals: PENDING_ID,
+		pending: { kind: 'governing', id: PENDING_ID, value: true, settle: null, queued: [] },
+	},
+	'ready/announcing/asked': {
+		...ready,
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'announcing',
+			id: PENDING_ID,
+			value: true,
+			cause: 'first',
+			settle: asked,
+			queued: [
+				{ value: true, cause: 'second', settle: asked },
+				{ value: false, cause: 'third', settle: asked },
+			],
+		},
+	},
+	'ready/governing/asked': {
+		...ready,
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'governing',
+			id: PENDING_ID,
+			value: true,
+			settle: asked,
+			queued: [{ value: true, cause: 'second', settle: asked }],
 		},
 	},
 	destroyed: { kind: 'destroyed' },
@@ -101,6 +162,8 @@ export const columns = {
 	'default-value-input-changed': { type: 'default-value-input-changed', value: true },
 	'disabled-input-changed': { type: 'disabled-input-changed', disabled: true },
 	'disabled-input-changed/off': { type: 'disabled-input-changed', disabled: false },
+	'governor-disabled-changed': { type: 'governor-disabled-changed', disabled: true },
+	'governor-disabled-changed/off': { type: 'governor-disabled-changed', disabled: false },
 	'readonly-input-changed': { type: 'readonly-input-changed', readonly: true },
 	'readonly-input-changed/off': { type: 'readonly-input-changed', readonly: false },
 	'id-input-changed': { type: 'id-input-changed' },
@@ -114,22 +177,29 @@ export const columns = {
 	'form-disabled-changed/off': { type: 'form-disabled-changed', disabled: false },
 	'form-change-registered': { type: 'form-change-registered', listener: CHANGE_LISTENER },
 	'form-touch-registered': { type: 'form-touch-registered', listener: TOUCH_LISTENER },
-	'change-proposed': { type: 'change-proposed', value: true, cause: 'click' },
-	'change-proposed/same': { type: 'change-proposed', value: false, cause: null },
+	'change-proposed': { type: 'change-proposed', value: true, cause: 'click', settle: null },
+	'change-proposed/same': { type: 'change-proposed', value: false, cause: null, settle: null },
+	'change-proposed/asked': { type: 'change-proposed', value: true, cause: 'click', settle: asked },
+	'change-proposed/same/asked': { type: 'change-proposed', value: false, cause: null, settle: asked },
 	'change-canceled': { type: 'change-canceled', id: PENDING_ID },
 	'change-canceled/stale': { type: 'change-canceled', id: STALE_ID },
 	'change-announced': { type: 'change-announced', id: PENDING_ID },
 	'change-announced/stale': { type: 'change-announced', id: STALE_ID },
+	'change-governed': { type: 'change-governed', id: PENDING_ID, taken: true },
+	'change-governed/vetoed': { type: 'change-governed', id: PENDING_ID, taken: false },
+	'change-governed/stale': { type: 'change-governed', id: STALE_ID, taken: true },
 	'program-value-set': { type: 'program-value-set', value: true },
 	focused: { type: 'focused', visible: true },
 	'focused/pointer': { type: 'focused', visible: false },
 	blurred: { type: 'blurred' },
+	'focus-lost': { type: 'focus-lost' },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestEvent>;
 
 export type ColumnName = keyof typeof columns;
 
 function featureOf(state: TestReady): string | null {
+	if (state.disabledByGovernor) return 'disabled/governor';
 	if (brnSettingsDisabled(state)) return 'disabled';
 	if (state.readonly) return 'readonly';
 	if (state.focus.kind === 'focused') return 'focused';
@@ -139,7 +209,12 @@ function featureOf(state: TestReady): string | null {
 			return null;
 		}
 		case 'announcing': {
+			if (state.pending.settle !== null) return 'announcing/asked';
 			return state.pending.queued.length > 0 ? 'queued' : 'announcing';
+		}
+		case 'governing': {
+			if (state.pending.settle !== null) return 'governing/asked';
+			return state.pending.queued.length > 0 ? 'governing/queued' : 'governing';
 		}
 	}
 }
@@ -171,9 +246,13 @@ function changes(before: TestState, after: TestState): Record<string, unknown> {
 	);
 }
 
-export function outcomeOf(row: Row, column: ColumnName): string {
-	const before: TestState = starts[row];
-	const step = nextBrnFormControlState(before, columns[column] as TestEvent, context);
+export function outcomeOf(
+	row: Row,
+	column: ColumnName,
+	under: BrnFormControlContext<boolean> = context,
+	before: TestState = starts[row],
+): string {
+	const step = nextBrnFormControlState(before, columns[column] as TestEvent, under);
 	return [
 		rowOf(step.state),
 		step.result.decision,

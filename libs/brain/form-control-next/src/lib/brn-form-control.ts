@@ -17,6 +17,7 @@ import {
 	output,
 	PLATFORM_ID,
 	type SimpleChanges,
+	untracked,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
@@ -25,9 +26,11 @@ import { brnFocusIsVisible, brnFocusStaysInside } from './brn-form-control-dom';
 import { brnRunFormControlCommand } from './brn-form-control-runner';
 import {
 	BRN_FORM_CONTROL,
+	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
 	type BrnFormControlChangeDetails,
 	type BrnFormControlChangeFn,
+	type BrnFormControlGovernor,
 	type BrnFormControlOptions,
 	type BrnFormControlProgramCommand,
 	type BrnFormControlProgramEvent,
@@ -35,7 +38,14 @@ import {
 	type BrnFormControlRef,
 	type BrnFormControlTouchFn,
 } from './brn-form-control-token';
-import { type BrnFormControlResult, brnInitialFormControlState } from './model/brn-form-control-model';
+import {
+	BRN_FORM_CONTROL_OWN,
+	type BrnFormControlContext,
+	type BrnFormControlGovernance,
+	type BrnFormControlResult,
+	type BrnFormControlSettle,
+	brnInitialFormControlState,
+} from './model/brn-form-control-model';
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
 import {
 	brnFormControlDirtyWith,
@@ -46,6 +56,9 @@ import {
 	brnFormControlReadonly,
 	brnFormControlTouched,
 	brnFormControlValue,
+	brnFormControlValueGiven,
+	brnGovernedDirty,
+	brnGovernedValue,
 } from './model/brn-form-control-views';
 
 const REQUIRED_ATTRIBUTE = 'required';
@@ -101,7 +114,12 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		BrnFormControlResult
 	>({
 		initial: brnInitialFormControlState(this._options.empty),
-		update: (state, event) => nextBrnFormControlState(state, event, this._options),
+		update: (state, event) =>
+			nextBrnFormControlState(
+				state,
+				event,
+				untracked(() => this._context()),
+			),
 		run: (command) => {
 			brnRunFormControlCommand(command, {
 				host: this._element,
@@ -111,6 +129,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				valueChangeDetails: this.valueChangeDetails,
 				touched: this.touchedChange,
 				controlId: () => this.controlId(),
+				governor: () => untracked(() => this._governor()),
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
@@ -121,17 +140,33 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		},
 	});
 
+	private readonly _governor = computed(
+		() =>
+			this._injector.get(BRN_FORM_CONTROL_GOVERNOR, null, {
+				self: true,
+				optional: true,
+			}) as BrnFormControlGovernor<Value> | null,
+	);
+	private readonly _governance = computed<BrnFormControlGovernance<Value>>(
+		() => this._governor()?.governance() ?? BRN_FORM_CONTROL_OWN,
+	);
+
 	public readonly state = this._program.state;
-	public readonly value = computed(() => brnFormControlValue(this.state(), this._options.empty));
+	public readonly value = computed(() =>
+		brnGovernedValue(brnFormControlValue(this.state(), this._options.empty), this._governance()),
+	);
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
 	public readonly labelableId = this.controlId;
 	public readonly disabled = computed(() => brnFormControlDisabled(this.state()));
 	public readonly readonly = computed(() => brnFormControlReadonly(this.state()));
 	public readonly required = computed(() => this._staticRequired || this.requiredInput());
 	public readonly touched = computed(() => brnFormControlTouched(this.state(), this._field.touched()));
-	public readonly dirty = computed(() => brnFormControlDirtyWith(this.state(), this._options, this._field.dirty()));
+	public readonly dirty = computed(() =>
+		brnGovernedDirty(brnFormControlDirtyWith(this.state(), this._options, this._field.dirty()), this._governance()),
+	);
 	public readonly focused = computed(() => brnFormControlFocused(this.state()));
 	public readonly focusVisible = computed(() => brnFormControlFocusVisible(this.state()));
+	public readonly valueGiven = computed(() => brnFormControlValueGiven(this.state(), this._options.empty));
 	public readonly invalid = computed(() => this._field.spartanInvalid() ?? false);
 	public readonly fieldState = this._field.controlState;
 	public readonly labelId = computed(() => brnFormControlLabelId(this.state()));
@@ -163,8 +198,16 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		this._program.send({ type: 'initialised' });
 	}
 
-	public propose(value: Value, cause: Event | null): void {
-		this._program.send({ type: 'change-proposed', value, cause });
+	public propose(value: Value, cause: Event | null, settle: BrnFormControlSettle | null = null): void {
+		this._program.send({ type: 'change-proposed', value, cause, settle });
+	}
+
+	public governorDisabledChanged(disabled: boolean): void {
+		this._program.send({ type: 'governor-disabled-changed', disabled });
+	}
+
+	public focusLost(): void {
+		this._program.send({ type: 'focus-lost' });
 	}
 
 	public setValue(value: Value): void {
@@ -185,6 +228,14 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public setDisabledState(disabled: boolean): void {
 		this._program.send({ type: 'form-disabled-changed', disabled });
+	}
+
+	private _context(): BrnFormControlContext<Value> {
+		return {
+			touchesOnChange: this._options.touchesOnChange ?? false,
+			equal: this._options.equal,
+			governance: this._governance(),
+		};
 	}
 
 	protected _focusedIn(event: FocusEvent): void {

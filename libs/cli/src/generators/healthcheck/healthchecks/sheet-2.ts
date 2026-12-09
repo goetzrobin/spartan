@@ -1,7 +1,15 @@
 import type { Tree } from '@nx/devkit';
+import { recordAppliedMigration } from '../../../utils/applied-migrations';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/sheet-1x.json';
-import { visitRewriteFiles } from '../utils/rewrite-files';
+import {
+	isRewriteReleased,
+	type Rewrite,
+	REWRITE_APPLIED_REASON,
+	type RewriteVisit,
+	settleRewrite,
+	visitRewriteFiles,
+} from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 
 interface SheetEdit {
@@ -174,35 +182,60 @@ export function applySheetEdits(text: string, findings: SheetFinding[]): string 
 		.reduce((result, edit) => `${result.slice(0, edit.start)}${edit.text}${result.slice(edit.end)}`, text);
 }
 
+const REWRITE: Rewrite = { primitive: 'sheet', migration: 'sheet-side' };
+
 /**
  * The new sheet takes its side on the content and opens on the right. It replaces the 1.x sheet with
- * 2.0, and can be used before that from its sheet-next entry point. Code that stays on 1.x is left alone.
+ * 2.0, and can be used before that from its sheet-next entry point. Code that stays on 1.x is left
+ * alone. A workspace that started on 2.0, or was migrated before, is left alone too: its sheets that
+ * name no side open on the right on purpose. `always` is for a run by hand.
  */
-export function visitSheetFiles(tree: Tree, visit: (file: string, contents: string) => void): boolean {
-	return visitRewriteFiles(tree, 'sheet', visit);
+export function visitSheetFiles(
+	tree: Tree,
+	visit: (file: string, contents: string) => void,
+	always = false,
+): RewriteVisit {
+	return visitRewriteFiles(tree, REWRITE, visit, always);
 }
 
-/** Moves the side of every sheet to its content, and writes the 1.x default where none is named. Returns the files it changed. */
-export function migrateSheetSide(tree: Tree): string[] {
+/**
+ * Moves the side of every sheet to its content, and writes the 1.x default where none is named.
+ * Returns the files it changed. The rewrite is recorded as applied once nothing is left to report;
+ * a run by hand (`always`) records it whatever is left, which is how a person says the rest is dealt with.
+ */
+export function migrateSheetSide(tree: Tree, always = false): string[] {
 	const changed: string[] = [];
-	visitSheetFiles(tree, (file, contents) => {
-		const fixed = applySheetEdits(contents, findSheetSideMigrations(contents));
-		if (fixed === contents) return;
-		tree.write(file, fixed);
-		changed.push(file);
-	});
+	let remaining = 0;
+	const visit = visitSheetFiles(
+		tree,
+		(file, contents) => {
+			const fixed = applySheetEdits(contents, findSheetSideMigrations(contents));
+			remaining += findSheetSideMigrations(fixed).length;
+			if (fixed === contents) return;
+			tree.write(file, fixed);
+			changed.push(file);
+		},
+		always,
+	);
+	if (visit !== 'visited') return changed;
+	if (always && isRewriteReleased(tree)) recordAppliedMigration(tree, REWRITE.migration);
+	else settleRewrite(tree, REWRITE, remaining);
 	return changed;
 }
 
 export const sheet2Healthcheck: Healthcheck = {
 	name: 'Sheet side',
 	detect(tree, failure, skip) {
-		const used = visitSheetFiles(tree, (file, contents) => {
+		let found = 0;
+		const visit = visitSheetFiles(tree, (file, contents) => {
 			for (const finding of findSheetSideMigrations(contents)) {
+				found++;
 				failure(describeSheetFinding(file, finding), HealthcheckSeverity.Error, finding.edits.length > 0);
 			}
 		});
-		if (!used) skip(SKIP_REASON);
+		if (visit === 'unused') skip(SKIP_REASON);
+		else if (visit === 'applied') skip(REWRITE_APPLIED_REASON);
+		else settleRewrite(tree, REWRITE, found);
 	},
 	fix(tree) {
 		migrateSheetSide(tree);

@@ -100,6 +100,14 @@ export const routeMeta: RouteMeta = {
 
 			<p class="${hlmP}">Generate the components as a library or entrypoint.</p>
 
+			<h3 id="appliedMigrations" spartanH4>appliedMigrations</h3>
+
+			<p class="${hlmP}">
+				Written by the CLI, not by you. It lists the one-time rewrites of 1.x code that this workspace no longer needs,
+				because the health check has run them or because the workspace started on 2.0, so the health check does not
+				rewrite code that was written for 2.0.
+			</p>
+
 			<spartan-page-bottom-nav>
 				<spartan-page-bottom-nav-link href="theming" label="Theming" />
 				<spartan-page-bottom-nav-link direction="previous" href="installation" label="Installation" />

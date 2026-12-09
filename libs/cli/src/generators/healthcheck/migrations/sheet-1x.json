@@ -34,8 +34,8 @@
 			"from": "side defaults to top",
 			"to": "side defaults to right",
 			"by": "script",
-			"note": "A sheet opens on the right unless told now, as shadcn's does; 1.x opened at the top.",
-			"step": "Write side=\"top\" on the content of a sheet that names no side to keep the 1.x placement, or side=\"right\" to take the new default on purpose. A sheet written for 2.0 that relies on the new default is reported too, since the template cannot tell them apart: write side=\"right\" on it. Where a trigger of the sheet names a side, follow trigger-side first."
+			"note": "A sheet opens on the right unless told now, as shadcn's does; 1.x opened at the top. The health check rewrites a workspace that comes from 1.x once and records it in components.json (appliedMigrations: sheet-side); a workspace that started on 2.0 is not touched.",
+			"step": "Write side=\"top\" on the content of a sheet that names no side to keep the 1.x placement, or side=\"right\" to take the new default on purpose. What the health check cannot write stays reported until it is resolved, or until migrate-sheet-side is run by hand, which records the rewrite as applied. Where a trigger of the sheet names a side, follow trigger-side first."
 		},
 		{
 			"id": "trigger-side",

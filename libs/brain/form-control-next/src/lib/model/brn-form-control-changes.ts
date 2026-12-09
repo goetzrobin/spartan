@@ -4,6 +4,7 @@ import type {
 	BrnFormControlProposal,
 	BrnFormControlReady,
 	BrnFormControlResult,
+	BrnFormControlSettle,
 	BrnFormControlStep,
 } from './brn-form-control-model';
 import { brnOwnerListener, brnOwnerTakesChange } from './brn-form-control-owner';
@@ -16,8 +17,62 @@ type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
 
-function locked<Value, Cause, Change, Touch>(state: Ready<Value, Cause, Change, Touch>): boolean {
-	return brnSettingsDisabled(state) || state.readonly;
+function locked<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+	context: BrnFormControlContext<Value>,
+): boolean {
+	if (brnSettingsDisabled(state) || state.readonly) return true;
+	switch (context.governance.kind) {
+		case 'own': {
+			return false;
+		}
+		case 'governed': {
+			return context.governance.locked;
+		}
+	}
+}
+
+function current<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+	context: BrnFormControlContext<Value>,
+): Value {
+	switch (context.governance.kind) {
+		case 'own': {
+			return state.value;
+		}
+		case 'governed': {
+			return context.governance.value;
+		}
+	}
+}
+
+function settled<Value, Cause, Change, Touch>(
+	settle: BrnFormControlSettle | null,
+	taken: boolean,
+): readonly Command<Value, Cause, Change, Touch>[] {
+	return settle === null ? [] : [{ type: 'settle-proposal', settle, taken }];
+}
+
+export function brnProposalRefused<Value, Cause, Change, Touch>(
+	settle: BrnFormControlSettle | null,
+): readonly Command<Value, Cause, Change, Touch>[] {
+	return settled(settle, false);
+}
+
+export function brnPendingRefused<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+): readonly Command<Value, Cause, Change, Touch>[] {
+	switch (state.pending.kind) {
+		case 'none': {
+			return [];
+		}
+		case 'announcing':
+		case 'governing': {
+			return [state.pending, ...state.pending.queued].flatMap((proposal) =>
+				settled<Value, Cause, Change, Touch>(proposal.settle, false),
+			);
+		}
+	}
 }
 
 function announced<Value, Cause, Change, Touch>(
@@ -26,19 +81,23 @@ function announced<Value, Cause, Change, Touch>(
 	context: BrnFormControlContext<Value>,
 	before: readonly Command<Value, Cause, Change, Touch>[],
 ): Step<Value, Cause, Change, Touch> {
-	const index = locked(state) ? -1 : queue.findIndex((proposal) => !context.equal(state.value, proposal.value));
+	const value = current(state, context);
+	const index = locked(state, context) ? -1 : queue.findIndex((proposal) => !context.equal(value, proposal.value));
 	const next = queue[index];
+	const dropped = (next === undefined ? queue : queue.slice(0, index)).flatMap((proposal) =>
+		settled<Value, Cause, Change, Touch>(proposal.settle, false),
+	);
 	if (next === undefined) {
-		return { state: { ...state, pending: { kind: 'none' } }, commands: before, result: ACCEPTED };
+		return { state: { ...state, pending: { kind: 'none' } }, commands: [...before, ...dropped], result: ACCEPTED };
 	}
 	const id = state.proposals + 1;
 	return {
 		state: {
 			...state,
 			proposals: id,
-			pending: { kind: 'announcing', id, value: next.value, queued: queue.slice(index + 1) },
+			pending: { kind: 'announcing', id, ...next, queued: queue.slice(index + 1) },
 		},
-		commands: [...before, { type: 'announce-change', id, value: next.value, cause: next.cause }],
+		commands: [...before, ...dropped, { type: 'announce-change', id, value: next.value, cause: next.cause }],
 		result: ACCEPTED,
 	};
 }
@@ -48,13 +107,19 @@ export function brnChangeProposed<Value, Cause, Change, Touch>(
 	proposal: BrnFormControlProposal<Value, Cause>,
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
-	if (locked(state)) return { state, commands: [], result: IGNORED };
+	const refused: Step<Value, Cause, Change, Touch> = {
+		state,
+		commands: settled(proposal.settle, false),
+		result: IGNORED,
+	};
+	if (locked(state, context)) return refused;
 	switch (state.pending.kind) {
 		case 'none': {
-			if (context.equal(state.value, proposal.value)) return { state, commands: [], result: IGNORED };
+			if (context.equal(current(state, context), proposal.value)) return refused;
 			return announced(state, [proposal], context, []);
 		}
-		case 'announcing': {
+		case 'announcing':
+		case 'governing': {
 			const pending = { ...state.pending, queued: [...state.pending.queued, proposal] };
 			return { state: { ...state, pending }, commands: [], result: ACCEPTED };
 		}
@@ -67,12 +132,13 @@ export function brnChangeCanceled<Value, Cause, Change, Touch>(
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
 	switch (state.pending.kind) {
-		case 'none': {
+		case 'none':
+		case 'governing': {
 			return { state, commands: [], result: IGNORED };
 		}
 		case 'announcing': {
 			if (state.pending.id !== id) return { state, commands: [], result: IGNORED };
-			return announced(state, state.pending.queued, context, []);
+			return announced(state, state.pending.queued, context, settled(state.pending.settle, false));
 		}
 	}
 }
@@ -83,17 +149,58 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
 	switch (state.pending.kind) {
-		case 'none': {
+		case 'none':
+		case 'governing': {
 			return { state, commands: [], result: IGNORED };
 		}
 		case 'announcing': {
 			if (state.pending.id !== id) return { state, commands: [], result: IGNORED };
-			const value = state.pending.value;
+			const { value, cause, settle, queued } = state.pending;
+			switch (context.governance.kind) {
+				case 'governed': {
+					return {
+						state: { ...state, pending: { kind: 'governing', id, value, settle, queued } },
+						commands: [{ type: 'govern-change', id, value, cause }],
+						result: ACCEPTED,
+					};
+				}
+				case 'own': {
+					const listener = brnOwnerListener(state.owner);
+					const valued = brnOwnerTakesChange(state.owner) ? { ...state, value } : state;
+					const touches = context.touchesOnChange && !state.touched;
+					return announced(touches ? { ...valued, touched: true } : valued, queued, context, [
+						...settled<Value, Cause, Change, Touch>(settle, true),
+						...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
+						{ type: 'emit-change', value },
+						...(touches ? [{ type: 'emit-touched' as const }] : []),
+					]);
+				}
+			}
+		}
+	}
+}
+
+export function brnChangeGoverned<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+	id: number,
+	taken: boolean,
+	context: BrnFormControlContext<Value>,
+): Step<Value, Cause, Change, Touch> {
+	switch (state.pending.kind) {
+		case 'none':
+		case 'announcing': {
+			return { state, commands: [], result: IGNORED };
+		}
+		case 'governing': {
+			if (state.pending.id !== id) return { state, commands: [], result: IGNORED };
+			const { value, settle, queued } = state.pending;
 			const listener = brnOwnerListener(state.owner);
-			const settled = brnOwnerTakesChange(state.owner) ? { ...state, value } : state;
-			return announced(settled, state.pending.queued, context, [
-				...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
-				{ type: 'emit-change', value },
+			const touches = taken && context.touchesOnChange && !state.touched;
+			return announced(touches ? { ...state, touched: true } : state, queued, context, [
+				...settled<Value, Cause, Change, Touch>(settle, taken),
+				...(taken && listener !== null ? [{ type: 'report-change' as const, listener, value }] : []),
+				...(taken ? [{ type: 'emit-change' as const, value }] : []),
+				...(touches ? [{ type: 'emit-touched' as const }] : []),
 			]);
 		}
 	}

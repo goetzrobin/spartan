@@ -1,0 +1,41 @@
+import type {
+	BrnFormControlCommand,
+	BrnFormControlLabel,
+	BrnFormControlLabelRef,
+	BrnFormControlReady,
+	BrnFormControlResult,
+	BrnFormControlStep,
+} from './brn-form-control-model';
+import { brnSettingsDisabled } from './brn-form-control-views';
+
+type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
+type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
+
+const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
+const IGNORED: BrnFormControlResult = { decision: 'ignored' };
+
+export function brnLabelResolved<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+	found: BrnFormControlLabelRef | null,
+): Step<Value, Cause, Change, Touch> {
+	const mark: BrnFormControlCommand<Value, Cause, Change, Touch>[] =
+		found === null
+			? []
+			: [
+					...(found.exists ? [] : [{ type: 'assign-label-id' as const, id: found.id }]),
+					{ type: 'mark-label', id: found.id, disabled: brnSettingsDisabled(state) },
+				];
+	const label: BrnFormControlLabel =
+		found === null ? { kind: 'none' } : { kind: 'marked', id: found.id, generated: !found.exists };
+	switch (state.label.kind) {
+		case 'none': {
+			if (found === null) return { state, commands: [], result: IGNORED };
+			return { state: { ...state, label }, commands: mark, result: ACCEPTED };
+		}
+		case 'marked': {
+			if (found !== null && found.id === state.label.id) return { state, commands: [], result: IGNORED };
+			const unmark = { type: 'unmark-label' as const, id: state.label.id, generated: state.label.generated };
+			return { state: { ...state, label }, commands: [unmark, ...mark], result: ACCEPTED };
+		}
+	}
+}
