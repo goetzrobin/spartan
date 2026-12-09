@@ -4,6 +4,7 @@ import {
 	brnTabsActivationDirection,
 	brnTabsDrafted,
 	brnTabsEntryOfTab,
+	brnTabsEntryOfValue,
 	brnTabsIndexOfTab,
 	brnTabsPatched,
 	brnTabsSharedOf,
@@ -11,12 +12,14 @@ import {
 } from './brn-tabs-lookup';
 import type {
 	BrnTabsCommand,
+	BrnTabsControl,
 	BrnTabsParts,
 	BrnTabsPlacement,
 	BrnTabsPress,
 	BrnTabsShared,
 	BrnTabsState,
 	BrnTabsStep,
+	BrnTabsTabEntry,
 } from './brn-tabs-model';
 import { brnTabsResolved, brnTabsSelected } from './brn-tabs-selection';
 
@@ -105,6 +108,18 @@ export function brnTabsTabFocused<P extends BrnTabsParts>(
 	}
 }
 
+function selectable<P extends BrnTabsParts>(control: BrnTabsControl, entry: BrnTabsTabEntry<P> | null): boolean {
+	if (entry !== null) return !entry.disabled;
+	switch (control) {
+		case 'controlled': {
+			return true;
+		}
+		case 'uncontrolled': {
+			return false;
+		}
+	}
+}
+
 export function brnTabsProgramSelected<P extends BrnTabsParts>(
 	state: BrnTabsState<P>,
 	value: P['value'],
@@ -117,7 +132,8 @@ export function brnTabsProgramSelected<P extends BrnTabsParts>(
 			return brnTabsUnchanged(state);
 		}
 		case 'resting': {
-			if (state.value === value) return brnTabsUnchanged(state);
+			const entry = brnTabsEntryOfValue(state.tabs, value);
+			if (state.value === value || !selectable(state.control, entry)) return brnTabsUnchanged(state);
 			return proposed(state, brnTabsSharedOf(state), value, null, null, placements);
 		}
 	}

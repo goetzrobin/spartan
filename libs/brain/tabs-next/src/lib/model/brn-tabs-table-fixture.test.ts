@@ -274,6 +274,8 @@ export const columns = {
 		placements: PLACEMENTS,
 	},
 	'program-select': { type: 'program-select', value: 'c', placements: PLACEMENTS },
+	'program-select/disabled': { type: 'program-select', value: 'b', placements: PLACEMENTS },
+	'program-select/unknown': { type: 'program-select', value: 'z', placements: PLACEMENTS },
 	'program-select/same': { type: 'program-select', value: 'a', placements: PLACEMENTS },
 	'change-cancelled': { type: 'change-cancelled', ask: 1 },
 	'change-cancelled/stale': { type: 'change-cancelled', ask: 0 },

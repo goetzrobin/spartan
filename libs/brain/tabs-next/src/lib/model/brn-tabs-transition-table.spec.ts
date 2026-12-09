@@ -69,6 +69,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/disabled': 'unbound | {} | []',
 		'tab-pressed/selected': 'unbound | {} | []',
 		'program-select': 'unbound | {} | []',
+		'program-select/disabled': 'unbound | {} | []',
+		'program-select/unknown': 'unbound | {} | []',
 		'program-select/same': 'unbound | {} | []',
 		'change-cancelled': 'unbound | {} | []',
 		'change-cancelled/stale': 'unbound | {} | []',
@@ -166,6 +168,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/disabled': 'unbound | {} | []',
 		'tab-pressed/selected': 'unbound | {} | []',
 		'program-select': 'unbound | {} | []',
+		'program-select/disabled': 'unbound | {} | []',
+		'program-select/unknown': 'unbound | {} | []',
 		'program-select/same': 'unbound | {} | []',
 		'change-cancelled': 'unbound | {} | []',
 		'change-cancelled/stale': 'unbound | {} | []',
@@ -265,6 +269,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/disabled': 'unbound | {} | []',
 		'tab-pressed/selected': 'unbound | {} | []',
 		'program-select': 'unbound | {} | []',
+		'program-select/disabled': 'unbound | {} | []',
+		'program-select/unknown': 'unbound | {} | []',
 		'program-select/same': 'unbound | {} | []',
 		'change-cancelled': 'unbound | {} | []',
 		'change-cancelled/stale': 'unbound | {} | []',
@@ -376,6 +382,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -494,6 +502,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown':
+			'asking | {"asks":1,"proposal":{"value":"z","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"z","direction":"right","source":null}]',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -612,6 +623,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -729,6 +742,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -848,6 +863,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -970,6 +987,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'asking | {"asks":1,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":"click"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same':
 			'asking | {"asks":1,"proposal":{"value":"a","tab":null,"direction":"left","source":null}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":null}]',
 		'change-cancelled': 'resting | {} | []',
@@ -1089,6 +1108,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -1206,6 +1227,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {"press":{"kind":"none"}} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -1322,6 +1345,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {"press":{"kind":"none"}} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -1439,6 +1464,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {"press":{"kind":"none"}} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":2,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":2,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown':
+			'asking | {"asks":2,"proposal":{"value":"z","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":2,"value":"z","direction":"right","source":null}]',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -1554,6 +1582,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected':
 			'asking | {"press":{"kind":"none"},"asks":2,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"ask-change","ask":2,"value":"a","direction":"left","source":"click"}]',
 		'program-select': 'resting | {} | []',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same':
 			'asking | {"asks":2,"proposal":{"value":"a","tab":null,"direction":"left","source":null}} | [{"type":"ask-change","ask":2,"value":"a","direction":"left","source":null}]',
 		'change-cancelled': 'resting | {} | []',
@@ -1678,6 +1708,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'asking | {"asks":1,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":"click"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"left","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"left","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same':
 			'asking | {"asks":1,"proposal":{"value":"a","tab":null,"direction":"left","source":null}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":null}]',
 		'change-cancelled': 'resting | {} | []',
@@ -1797,6 +1829,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -1913,6 +1947,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected':
 			'asking | {"asks":1,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":"click"}]',
 		'program-select': 'resting | {} | []',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown':
+			'asking | {"asks":1,"proposal":{"value":"z","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"z","direction":"right","source":null}]',
 		'program-select/same':
 			'asking | {"asks":1,"proposal":{"value":"a","tab":null,"direction":"left","source":null}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":null}]',
 		'change-cancelled': 'resting | {} | []',
@@ -2034,6 +2071,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown':
+			'asking | {"asks":1,"proposal":{"value":"z","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"z","direction":"right","source":null}]',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -2154,6 +2194,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown':
+			'asking | {"asks":1,"proposal":{"value":"z","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"z","direction":"right","source":null}]',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -2263,8 +2306,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/script': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | []',
-		'program-select':
-			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"none","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"none","source":null}]',
+		'program-select': 'resting | {} | []',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
 		'program-select/same': 'resting | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'resting | {} | []',
@@ -2370,6 +2414,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/disabled': 'asking | {} | []',
 		'tab-pressed/selected': 'asking | {} | []',
 		'program-select': 'asking | {} | []',
+		'program-select/disabled': 'asking | {} | []',
+		'program-select/unknown': 'asking | {} | []',
 		'program-select/same': 'asking | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'asking | {} | []',
@@ -2483,6 +2529,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/disabled': 'asking | {} | []',
 		'tab-pressed/selected': 'asking | {} | []',
 		'program-select': 'asking | {} | []',
+		'program-select/disabled': 'asking | {} | []',
+		'program-select/unknown': 'asking | {} | []',
 		'program-select/same': 'asking | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'asking | {} | []',
@@ -2596,6 +2644,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/disabled': 'asking | {} | []',
 		'tab-pressed/selected': 'asking | {} | []',
 		'program-select': 'asking | {} | []',
+		'program-select/disabled': 'asking | {} | []',
+		'program-select/unknown': 'asking | {} | []',
 		'program-select/same': 'asking | {} | []',
 		'change-cancelled': 'resting | {} | []',
 		'change-cancelled/stale': 'asking | {} | []',
@@ -2694,6 +2744,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed/disabled': 'destroyed | {} | []',
 		'tab-pressed/selected': 'destroyed | {} | []',
 		'program-select': 'destroyed | {} | []',
+		'program-select/disabled': 'destroyed | {} | []',
+		'program-select/unknown': 'destroyed | {} | []',
 		'program-select/same': 'destroyed | {} | []',
 		'change-cancelled': 'destroyed | {} | []',
 		'change-cancelled/stale': 'destroyed | {} | []',
@@ -3039,6 +3091,29 @@ describe('a key that activates a tab', () => {
 		expect(announced('resting', 'tab-pressed/key-modified')).toEqual([]);
 		expect(announced('asking', 'tab-pressed/key')).toEqual([]);
 		expect(nextBrnTabsState<Parts>(rows.resting, columns['tab-pressed/key-modified']).state.kind).toBe('asking');
+	});
+});
+
+describe('a selection asked for by the program', () => {
+	const selected = nextBrnTabsState<Parts>(rows.resting, columns['program-select']).state;
+	const onC = nextBrnTabsState<Parts>(selected, { type: 'change-answered', ask: 1 }).state;
+
+	it('leaves the selection alone for a disabled tab, as a press on that tab does', () => {
+		expect(onC.value).toBe('c');
+		const step = nextBrnTabsState<Parts>(onC, columns['program-select/disabled']);
+		expect(step.state).toBe(onC);
+		expect(step.commands).toEqual([]);
+	});
+
+	it('leaves the selection alone for a value without a tab while uncontrolled, and proposes it while controlled', () => {
+		const step = nextBrnTabsState<Parts>(onC, columns['program-select/unknown']);
+		expect(step.state).toBe(onC);
+		expect(step.commands).toEqual([]);
+		const controlled = nextBrnTabsState<Parts>(rows['resting/controlled'], columns['program-select/unknown']);
+		expect(controlled.state.kind).toBe('asking');
+		expect(types(controlled.commands)).toEqual(['ask-change']);
+		const disabled = nextBrnTabsState<Parts>(rows['resting/controlled'], columns['program-select/disabled']);
+		expect(disabled.state).toBe(rows['resting/controlled']);
 	});
 });
 

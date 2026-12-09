@@ -244,6 +244,34 @@ class Links {
 	public readonly activations: unknown[] = [];
 }
 
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div
+			brnTabs
+			defaultValue="c"
+			#tabs="brnTabs"
+			(brnTabsChange)="changes.push($event)"
+			(valueChangeDetails)="details.push($event.value)"
+		>
+			<div brnTabsList>
+				<button brnTabsTrigger="a" data-testid="tab-a">A</button>
+				<button brnTabsTrigger="b" data-testid="tab-b" disabled>B</button>
+				<button brnTabsTrigger="c" data-testid="tab-c">C</button>
+			</div>
+			<div brnTabsContent="a">A</div>
+			<div brnTabsContent="b">B</div>
+			<div brnTabsContent="c">C</div>
+		</div>
+	`,
+})
+class Selecting {
+	public readonly tabs = viewChild.required<BrnTabs<string>>('tabs');
+	public readonly changes: unknown[] = [];
+	public readonly details: unknown[] = [];
+}
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function mouse(type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', element: HTMLElement): Promise<void> {
@@ -563,5 +591,32 @@ describe('a link as the tab', () => {
 		expect(host.changes).toEqual(['c']);
 		expect(host.activations).toEqual(['c']);
 		expect(get('link-c')).toHaveAttribute('aria-selected', 'true');
+	});
+});
+
+describe('select() on uncontrolled tabs', () => {
+	it.each([
+		['a disabled tab', 'b'],
+		['a value without a tab', 'zzz'],
+	])('leaves the selection alone and emits nothing for %s', async (_name, value) => {
+		const fixture = await mount(Selecting);
+		const host = fixture.componentInstance;
+		expect(get('tab-c')).toHaveAttribute('aria-selected', 'true');
+		expect(host.changes).toEqual([]);
+		expect(host.details).toEqual([]);
+
+		host.tabs().select(value);
+		await settle(fixture);
+		expect(get('tab-c')).toHaveAttribute('aria-selected', 'true');
+		expect(get('tab-a')).toHaveAttribute('aria-selected', 'false');
+		expect(host.tabs().machine().kind).toBe('resting');
+		expect(host.changes).toEqual([]);
+		expect(host.details).toEqual([]);
+
+		host.tabs().select('a');
+		await settle(fixture);
+		expect(get('tab-a')).toHaveAttribute('aria-selected', 'true');
+		expect(host.changes).toEqual(['a']);
+		expect(host.details).toEqual(['a']);
 	});
 });
