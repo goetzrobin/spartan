@@ -25,6 +25,7 @@
 		"release-ui": "nx run-many --target=release --projects=tag:scope:brain --parallel=1",
 		"smoke": "nx run cli-smoke:smoke",
 		"start": "nx serve app",
+		"tamper": "node tools/tamper/tamper.mjs",
 		"test": "nx run-many --target test --all",
 		"update-contributors": "nx generate @spartan-ng/tools:update-contributors",
 		"update-hlm-component-preview": "nx generate @spartan-ng/tools:generate-hlm-component-preview",

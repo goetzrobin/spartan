@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { checkA11y, expect, gotoStory, test } from '../support';
+import { checkA11y, expect, gotoStory, moveMouseTo, test } from '../support';
 
 const a11yRules = {
 	rules: {
@@ -82,16 +82,16 @@ test.describe('navigation-menu-next', () => {
 	test('opens on hover, switches when another trigger is hovered, stays open over the popup and closes when the pointer leaves [nav-21]', async ({
 		page,
 	}) => {
-		await page.locator('#products').hover();
+		await moveMouseTo(page, '#products');
 		await expect(page.locator('#analytics')).toBeVisible();
 		await expect(page.locator('#before')).not.toBeFocused();
-		await page.locator('#docs').hover();
+		await moveMouseTo(page, '#docs');
 		await expect(page.locator('#guide')).toBeVisible();
 		await expect(page.locator('#analytics')).toHaveCount(0);
-		await page.locator('#guide').hover();
+		await moveMouseTo(page, '#guide');
 		await page.waitForTimeout(300);
 		await expect(page.locator('#popup')).toBeVisible();
-		await page.locator('#after').hover();
+		await moveMouseTo(page, '#after');
 		await expect(page.locator('#popup')).toHaveCount(0);
 	});
 
@@ -126,7 +126,7 @@ test.describe('navigation-menu-next', () => {
 		await expect(page.locator('#analytics')).toBeVisible();
 	});
 
-	test('Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger [nav-69, nav-70, old-nav-24, old-nav-25, old-nav-26]', async ({
+	test('Tab goes from the open trigger through the links, past the last one to the next trigger with the menu open, and closes it once focus leaves the menu [nav-69, nav-70, old-nav-24, old-nav-25, old-nav-26]', async ({
 		page,
 	}) => {
 		await page.locator('#products').click();
@@ -137,8 +137,11 @@ test.describe('navigation-menu-next', () => {
 			await expect(page.locator(id)).toBeFocused();
 		}
 		await page.keyboard.press('Tab');
-		await expect(page.locator('#popup')).toHaveCount(0);
 		await expect(page.locator('#docs')).toBeFocused();
+		await expect(page.locator('#popup')).toBeVisible();
+		await page.keyboard.press('Tab');
+		await expect(page.locator('#pricing')).toBeFocused();
+		await expect(page.locator('#popup')).toHaveCount(0);
 	});
 
 	test('a link with closeOnClick closes the menu, another link keeps it open, and a press outside closes it [nav-9, nav-10]', async ({

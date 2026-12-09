@@ -1,4 +1,4 @@
-import type { BrnTimeOutcome } from '@spartan-ng/brain/core';
+import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import type { BrnNavigationMenuPanelsCommand } from './brn-navigation-menu-panels';
 import type { BrnNavigationMenuEvent } from './brn-navigation-menu-state';
 
@@ -19,17 +19,17 @@ export type BrnNavigationMenuWaitEnd<P> =
 	| {
 			readonly command: 'after-frame';
 			readonly token: BrnNavigationMenuFrameToken<P>;
-			readonly outcome: 'completed' | 'refused';
+			readonly outcome: BrnTimeOutcomes['after-frame'];
 	  }
 	| {
 			readonly command: 'after-delay';
 			readonly token: BrnNavigationMenuDelayToken;
-			readonly outcome: 'completed' | 'refused';
+			readonly outcome: BrnTimeOutcomes['after-delay'];
 	  }
 	| {
 			readonly command: 'after-animations';
 			readonly token: BrnNavigationMenuLeaveAnimationsToken;
-			readonly outcome: BrnTimeOutcome;
+			readonly outcome: BrnTimeOutcomes['after-animations'];
 	  };
 
 export type BrnNavigationMenuWaitNext<P> =
@@ -48,7 +48,7 @@ function brnNavigationMenuFramePainted<P>(token: BrnNavigationMenuFrameToken<P>)
 
 function brnNavigationMenuFrameEnded<P>(
 	token: BrnNavigationMenuFrameToken<P>,
-	outcome: 'completed' | 'refused',
+	outcome: BrnTimeOutcomes['after-frame'],
 ): BrnNavigationMenuWaitNext<P> {
 	switch (outcome) {
 		case 'completed':
@@ -58,25 +58,12 @@ function brnNavigationMenuFrameEnded<P>(
 	}
 }
 
-function brnNavigationMenuDelayEnded<P>(
-	token: BrnNavigationMenuDelayToken,
-	outcome: 'completed' | 'refused',
-): BrnNavigationMenuWaitNext<P> {
-	switch (outcome) {
-		case 'completed':
-		case 'refused': {
-			return token;
-		}
-	}
-}
-
 function brnNavigationMenuLeaveEnded<P>(
 	token: BrnNavigationMenuLeaveAnimationsToken,
-	outcome: BrnTimeOutcome,
+	outcome: BrnTimeOutcomes['after-animations'],
 ): BrnNavigationMenuWaitNext<P> {
 	switch (outcome) {
-		case 'completed':
-		case 'refused': {
+		case 'completed': {
 			return { type: 'leave-finished', change: token.change };
 		}
 		case 'interrupted': {
@@ -91,7 +78,7 @@ export function brnNavigationMenuWaitEnded<P>(ended: BrnNavigationMenuWaitEnd<P>
 			return brnNavigationMenuFrameEnded(ended.token, ended.outcome);
 		}
 		case 'after-delay': {
-			return brnNavigationMenuDelayEnded(ended.token, ended.outcome);
+			return ended.token;
 		}
 		case 'after-animations': {
 			return brnNavigationMenuLeaveEnded(ended.token, ended.outcome);

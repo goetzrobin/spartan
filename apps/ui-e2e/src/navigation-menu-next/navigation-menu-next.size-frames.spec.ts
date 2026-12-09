@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { type AnimationStepper, expect, FRAME_MS, gotoStory, stepAnimationFrames, test } from '../support';
+import { type AnimationStepper, expect, FRAME_MS, gotoStory, moveMouseTo, stepAnimationFrames, test } from '../support';
 
 interface Frame {
 	readonly width: number;
@@ -88,7 +88,7 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 		page,
 	}) => {
 		const popup = page.locator('#popup');
-		await page.locator('#products').hover();
+		await moveMouseTo(page, '#products');
 		await expect(page.locator('#analytics')).toBeVisible();
 		await expect(popup).not.toHaveAttribute('data-starting-style');
 		await expect.poll(() => popup.evaluate((element) => element.getAnimations().length)).toBe(0);
@@ -96,7 +96,7 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 		if (from === null) throw new Error('no popup before the switch');
 
 		await record(page, SETTLE_FRAMES);
-		await page.locator('#docs').hover();
+		await moveMouseTo(page, '#docs');
 		const all = await frames(page);
 		const first = all.findIndex((frame) => frame.switched);
 		expect(first, 'the frames start before the switch').toBeGreaterThan(0);
@@ -160,7 +160,7 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 
 	test('a switch back in the middle of a switch goes on from the size on screen, with no jump', async ({ page }) => {
 		const popup = page.locator('#popup');
-		await page.locator('#products').hover();
+		await moveMouseTo(page, '#products');
 		await expect(page.locator('#analytics')).toBeVisible();
 		await expect(popup).not.toHaveAttribute('data-starting-style');
 		await expect.poll(() => popup.evaluate((element) => element.getAnimations().length)).toBe(0);
@@ -168,9 +168,9 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 		if (from === null) throw new Error('no popup before the switch');
 
 		await record(page, SETTLE_FRAMES + INTERRUPT_AFTER_FRAMES, INTERRUPT_AFTER_FRAMES);
-		await page.locator('#docs').hover();
+		await moveMouseTo(page, '#docs');
 		await page.waitForFunction(() => (window as unknown as { __stepper: AnimationStepper }).__stepper.held);
-		await page.locator('#products').hover();
+		await moveMouseTo(page, '#products');
 		await expect(page.locator('#products')).toHaveAttribute('data-popup-open', '');
 		await page.evaluate(() => {
 			(window as unknown as { __stepper: AnimationStepper }).__stepper.held = false;

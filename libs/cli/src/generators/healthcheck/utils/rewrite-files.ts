@@ -6,6 +6,7 @@ import {
 	REWRITE_MAJOR,
 	type RewriteMigration,
 } from '../../../utils/applied-migrations';
+import { ownedHelmCopies } from '../../../utils/helm-files';
 
 export interface Rewrite {
 	/** The primitive whose `<primitive>-next` entry point is the rewrite, for example `tabs`. */
@@ -46,6 +47,10 @@ export function isRewriteReleased(tree: Tree): boolean {
  *
  * Before 2.0 it is only a file whose component imports the `<primitive>-next` entry point, whatever
  * components.json says.
+ *
+ * A helm copy the `Helm copies` check owns is never visited: components.json records it and it is still
+ * what the CLI generated, so it is brought up to date by replacing it with the helm of the CLI. A copy
+ * the user changed, or marked `custom`, is visited like any other file.
  */
 export function visitRewriteFiles(
 	tree: Tree,
@@ -56,8 +61,10 @@ export function visitRewriteFiles(
 	const released = isRewriteReleased(tree);
 	if (released && !always && isRewriteSettled(tree, migration)) return 'applied';
 	let found = released;
+	const owned = ownedHelmCopies(tree);
 	visitNotIgnoredFiles(tree, '/', (file) => {
 		if (!file.endsWith('.ts') && !file.endsWith('.html')) return;
+		if (owned(file)) return;
 		const contents = tree.read(file, 'utf-8');
 		if (!contents || !contents.toLowerCase().includes(primitive)) return;
 		const next = importsRewrite(tree, file, primitive);

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { type AutoUpdateOptions, autoUpdate, computePosition } from '@floating-ui/dom';
 import type { BrnPopoverSettingSignals } from './brn-popover-api';
+import type { BrnInlineReference } from './brn-popover-inline';
 import { type BrnAnchor, brnAnchorElement, brnAnchorGone } from './brn-popover-virtual-anchor';
 import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import type { BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
@@ -33,6 +34,7 @@ export interface BrnPositioningParts {
 	readonly positioner: Signal<HTMLElement | null>;
 	readonly arrow: Signal<HTMLElement | null>;
 	readonly anchor?: Signal<BrnAnchor | null>;
+	readonly inline?: { readonly reference: Signal<BrnInlineReference | null> };
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 }
 
@@ -56,6 +58,7 @@ interface BrnFloatElements {
 	readonly popup: HTMLElement | null;
 	readonly arrow: HTMLElement | null;
 	readonly method: BrnFloatMethod;
+	readonly inline: BrnInlineReference | null;
 }
 
 export class BrnPopoverPositioning {
@@ -100,9 +103,10 @@ export class BrnPopoverPositioning {
 					};
 					const arrowElement = this._parts.arrow();
 					const method = this._method();
+					const inline = this._parts.inline?.reference() ?? null;
 					if (!this._browser || anchor === null || positioner === null) return;
 					onCleanup(
-						this._follow(anchor, { positioner, popup, arrow: arrowElement, method }, options, trigger, follows),
+						this._follow(anchor, { positioner, popup, arrow: arrowElement, method, inline }, options, trigger, follows),
 					);
 				},
 			},
@@ -142,12 +146,14 @@ export class BrnPopoverPositioning {
 		trigger: BrnTriggerId | null,
 		follows: AutoUpdateOptions,
 	): () => void {
-		const { positioner, popup, arrow, method } = elements;
+		const { positioner, popup, arrow, method, inline } = elements;
 		let active = true;
 		const update = () => {
 			const reference = brnAnchorElement(anchor, positioner);
-			const options = brnFloatOptions(settings, brnFloatIsRtl(positioner, reference));
-			void computePosition(anchor, positioner, {
+			const rtl = brnFloatIsRtl(positioner, reference);
+			const options = brnFloatOptions(settings, rtl);
+			const placed = inline === null ? anchor : inline(anchor, trigger, options.side);
+			void computePosition(placed, positioner, {
 				strategy: 'fixed',
 				placement: brnFloatPlacement(options),
 				middleware: brnFloatMiddleware(options, arrow, method),

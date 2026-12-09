@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { type AnimationStepper, expect, gotoStory, stepAnimationFrames, test } from '../support';
+import { type AnimationStepper, expect, gotoStory, moveMouseTo, stepAnimationFrames, test } from '../support';
 
 const SETTLE_FRAMES = 36;
 
@@ -63,7 +63,7 @@ interface Switch {
 
 async function switchProductsToDocs(page: Page): Promise<Switch> {
 	const popup = page.locator('#popup');
-	await page.locator('#products').hover();
+	await moveMouseTo(page, '#products');
 	await expect(page.locator('#analytics')).toBeVisible();
 	await expect(popup).not.toHaveAttribute('data-starting-style');
 	await expect(popup).toHaveCSS('opacity', '1');
@@ -72,7 +72,7 @@ async function switchProductsToDocs(page: Page): Promise<Switch> {
 	const to = (await page.locator('#docs').boundingBox())?.x ?? NaN;
 
 	await recordSwitchFrames(page, SETTLE_FRAMES);
-	await page.locator('#docs').hover();
+	await moveMouseTo(page, '#docs');
 	const frames = await switchFrames(page);
 	test.info().annotations.push({ type: 'frames', description: JSON.stringify(frames) });
 	const switched = frames.findIndex((frame) => frame.next !== null);

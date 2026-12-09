@@ -56,8 +56,10 @@ describe('BrnHoverCard and the pointer', () => {
 		const trigger = get('trigger').getBoundingClientRect();
 		const card = get('content').getBoundingClientRect();
 		expect(card.top - trigger.bottom).toBeGreaterThan(15);
-		pointer('pointerleave', get('trigger'));
 		const x = trigger.left + trigger.width / 2;
+		get('trigger').dispatchEvent(
+			new PointerEvent('pointerleave', { pointerType: 'mouse', clientX: x, clientY: trigger.bottom }),
+		);
 		for (let y = trigger.bottom + 2; y < card.top; y += 4) moveTo(x, y);
 		await settle(fixture, 40);
 		expect(isOpen('content')).toBe(true);

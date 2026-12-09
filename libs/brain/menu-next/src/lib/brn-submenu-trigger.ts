@@ -10,6 +10,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
+import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId, brnMilliseconds } from '@spartan-ng/brain/popover-next';
 import { BRN_MENU_ITEM_LIST, BrnMenuItem } from './brn-menu-item';
 import { type BrnMenuTriggerEntry, brnPointerInput, brnRegisterMenuTrigger } from './brn-menu-registration';
@@ -51,7 +52,7 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 	private readonly _generatedId = inject(BrnPopoverIds).next('submenu-trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _entry: BrnMenuTriggerEntry | null = null;
-	private _lastPointer: 'mouse' | 'touch' | 'pen' = 'mouse';
+	private _lastPointer: BrnPointerType = 'mouse';
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
 	protected readonly _open = computed(() => this._submenu.popover.isOpen());

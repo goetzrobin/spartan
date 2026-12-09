@@ -140,6 +140,15 @@
 			"to": "the sheet is dialog-next with a side on its content",
 			"by": "notice",
 			"note": "Every row of dialog-1x.json applies to the sheet too: the description that names the content, aria-describedby on the content, Escape claimed on the overlay tree, form isolation and the nested backdrop."
+		},
+		{
+			"id": "escape-propagation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an Escape that closes the overlay goes on to listeners on window",
+			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
+			"by": "notice",
+			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
 		}
 	]
 }

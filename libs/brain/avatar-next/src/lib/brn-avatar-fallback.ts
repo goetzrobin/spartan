@@ -17,7 +17,6 @@ import {
 	BRN_AVATAR_FALLBACK_INITIAL_STATE,
 	BRN_AVATAR_NO_DELAY,
 	type BrnAvatarFallbackCommand,
-	brnAvatarFallbackDelayEnded,
 	type BrnAvatarFallbackEvent,
 	type BrnAvatarFallbackState,
 	nextBrnAvatarFallbackState,
@@ -41,8 +40,8 @@ export class BrnAvatarFallback implements OnChanges {
 	private readonly _runner = new BrnAvatarFallbackRunner({
 		destroyRef: inject(DestroyRef),
 		zone: inject(NgZone),
-		elapsed: (outcome) => {
-			this._program.send(brnAvatarFallbackDelayEnded(outcome));
+		elapsed: () => {
+			this._program.send({ type: 'delay-elapsed' });
 		},
 	});
 

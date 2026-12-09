@@ -71,6 +71,15 @@ health check reads it yet.
 by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
 the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
 it yet.
+`pagination-1x.json` lists every intended change from the 1.x pagination (helm only) to pagination-next.
+One row is pointed at by 1.x tests (`edges-disabled`, by the four numbered pagination tests that asserted
+Previous or Next was removed at an end; their ports assert it is disabled); the others record changes
+whose 1.x tests have a port in the rewrite, or that no 1.x test covers. No health check reads it yet.
+
+`button-1x.json` lists every intended change from the 1.x button to button-next. No 1.x test is closed by
+a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute the trace
+names the row (`data-disabled-empty`, in `libs/brain/button-next/parity/button-traces.md`). No health check
+reads it yet.
 
 ## Anchored popups get a positioner (the `-next` overlays)
 
@@ -247,12 +256,16 @@ unchanged; everything else is kept and reported:
 | a file of the user's own, whose name spartan never used                                     | none                                                                                           | nothing                                                                                |
 
 "Is" means equal after `normalizeHelmSource` (`libs/cli/src/utils/helm-files.ts`, digest format
-`HELM_DIGEST_FORMAT`, now 2): the TypeScript tokens are compared, so whitespace and line breaks between
-tokens, semicolons, trailing commas and the quotes around strings do not count, and the import alias is
-read as `@spartan-ng/helm`. The content of strings and templates counts exactly, and so do the line
-breaks and semicolons that decide how the code parses (before `(`, `[`, a template, `++` or `--`, after
-`return`). A comment the user added counts as a change; whitespace inside comments does not. So a copy
-whose inline template or class strings a formatter rewrote is kept and reported, never overwritten.
+`HELM_DIGEST_FORMAT`, now 3): the TypeScript tokens are compared, so whitespace and line breaks between
+tokens, semicolons, trailing commas, the parentheses around an arrow function's body and the quotes
+around strings do not count, and the import alias is read as `@spartan-ng/helm`. The content of strings
+and templates counts exactly, but for a component's inline template (`` template: `...` ``), whose
+whitespace counts as in a comment: Angular collapses it, and `ng generate` in an Angular CLI 21 workspace
+re-indents it with the workspace's Prettier right after the `ui` generator wrote it. The line breaks and
+semicolons that decide how the code parses (before `(`, `[`, a template, `++` or `--`, after `return`)
+count too. A comment the user added counts as a change; whitespace inside comments does not. So a copy
+whose class strings, or the text or quotes of its template, a formatter rewrote is kept and reported,
+never overwritten.
 
 The agent step names the file to merge in, the template in
 `node_modules/@spartan-ng/cli/src/generators/ui/libs/<name>/files/`, and what the rewrites need from it,

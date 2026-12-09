@@ -127,6 +127,26 @@ describe('BrnNavigationMenu features', () => {
 			expect(host.values).toEqual(['products']);
 		});
 
+		it('should be controlled by value prop [nav-50]', async () => {
+			host.value.set('products');
+			await settle(fixture);
+			const pointer = (type: string, id: string): void => {
+				get(id).dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', bubbles: type === 'pointermove' }));
+			};
+			pointer('pointerenter', 'products');
+			pointer('pointermove', 'products');
+			await settle(fixture, 60);
+			expect(get('products').getAttribute('aria-expanded')).toBe('true');
+			host.value.set('docs');
+			await settle(fixture);
+			pointer('pointerleave', 'products');
+			pointer('pointerenter', 'docs');
+			pointer('pointermove', 'docs');
+			await settle(fixture);
+			expect(get('products').getAttribute('aria-expanded')).toBe('false');
+			expect(get('docs').getAttribute('aria-expanded')).toBe('true');
+		});
+
 		it('clears the activation direction when the value input closes it after a switch [nav-53]', async () => {
 			const style = document.head.appendChild(document.createElement('style'));
 			style.textContent = '.fading { transition: opacity 300ms } .fading[data-ending-style] { opacity: 0 }';

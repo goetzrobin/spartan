@@ -65,12 +65,3 @@ export function nextBrnAvatarFallbackState(
 		}
 	}
 }
-
-export function brnAvatarFallbackDelayEnded(outcome: 'completed' | 'refused'): BrnAvatarFallbackEvent {
-	switch (outcome) {
-		case 'completed':
-		case 'refused': {
-			return { type: 'delay-elapsed' };
-		}
-	}
-}

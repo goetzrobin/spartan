@@ -10,6 +10,13 @@ type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
 export const BRN_PATIENT_CLICK_MS = 500;
 
+export const BRN_PATIENT_TIMER: BrnPopoverCommand = {
+	type: 'start-timer',
+	timer: 'patient-click',
+	ms: BRN_PATIENT_CLICK_MS,
+	trigger: null,
+};
+
 export function brnPatienceCommands(mode: Extract<BrnPopoverMode, { kind: 'hovering' }>): BrnPopoverCommand[] {
 	switch (mode.phase) {
 		case 'impatient': {

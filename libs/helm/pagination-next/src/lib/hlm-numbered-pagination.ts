@@ -1,0 +1,164 @@
+import {
+	booleanAttribute,
+	ChangeDetectionStrategy,
+	Component,
+	computed,
+	inject,
+	input,
+	model,
+	numberAttribute,
+	type OnChanges,
+	type SimpleChanges,
+	untracked,
+} from '@angular/core';
+import { BrnIds } from '@spartan-ng/brain/core';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmPagination } from './hlm-pagination';
+import { HlmPaginationButton } from './hlm-pagination-button';
+import { HlmPaginationContent } from './hlm-pagination-content';
+import { HlmPaginationEllipsis } from './hlm-pagination-ellipsis';
+import { HlmPaginationItem } from './hlm-pagination-item';
+import { HlmPaginationNext } from './hlm-pagination-next';
+import {
+	hlmPaginationCorrectPage,
+	hlmPaginationPageCount,
+	hlmPaginationPages,
+	hlmPaginationPageSizes,
+	hlmPaginationTrack,
+} from './hlm-pagination-pages';
+import { HlmPaginationPrevious } from './hlm-pagination-previous';
+import { injectHlmPaginationConfig } from './hlm-pagination.token';
+
+const DEFAULT_MAX_SIZE = 7;
+const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
+
+@Component({
+	selector: 'hlm-numbered-pagination',
+	exportAs: 'hlmNumberedPagination',
+	imports: [
+		HlmPagination,
+		HlmPaginationContent,
+		HlmPaginationItem,
+		HlmPaginationPrevious,
+		HlmPaginationNext,
+		HlmPaginationButton,
+		HlmPaginationEllipsis,
+		HlmSelectImports,
+	],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div class="flex items-center justify-between gap-2 px-4 py-2">
+			<div class="text-muted-foreground flex items-center gap-1 text-sm text-nowrap">
+				<b>{{ totalItems() }}</b>
+				{{ totalItemsLabel() }} |
+				<b>{{ _pageCount() }}</b>
+				{{ pagesLabel() }}
+			</div>
+
+			<nav
+				hlmPagination
+				[page]="_page()"
+				[pageCount]="_pageCount()"
+				[disabled]="disabled()"
+				(pageChange)="currentPage.set($event)"
+			>
+				<ul hlmPaginationContent>
+					@if (showEdges()) {
+						<li hlmPaginationItem>
+							<hlm-pagination-previous [aria-label]="previousAriaLabel()" [text]="previousLabel()" />
+						</li>
+					}
+
+					@for (page of _pages(); track _track($index, page)) {
+						<li hlmPaginationItem>
+							@if (page === '...') {
+								<hlm-pagination-ellipsis />
+							} @else {
+								<button type="button" hlmPaginationButton [page]="page">{{ page }}</button>
+							}
+						</li>
+					}
+
+					@if (showEdges()) {
+						<li hlmPaginationItem>
+							<hlm-pagination-next [aria-label]="nextAriaLabel()" [text]="nextLabel()" />
+						</li>
+					}
+				</ul>
+			</nav>
+
+			<label class="sr-only" [for]="_pageSizeTriggerId">{{ pageSizeAriaLabel() }}</label>
+			<hlm-select [value]="itemsPerPage()" (valueChange)="_pageSizeChosen($event)" class="ml-auto">
+				<hlm-select-trigger class="w-fit" [buttonId]="_pageSizeTriggerId">
+					<hlm-select-value />
+				</hlm-select-trigger>
+				<hlm-select-content *hlmSelectPortal>
+					<hlm-select-group>
+						@for (pageSize of _pageSizes(); track pageSize) {
+							<hlm-select-item [value]="pageSize">{{ pageSize }}</hlm-select-item>
+						}
+					</hlm-select-group>
+				</hlm-select-content>
+			</hlm-select>
+		</div>
+	`,
+})
+export class HlmNumberedPagination implements OnChanges {
+	private readonly _config = injectHlmPaginationConfig();
+
+	/** The current page. A page outside the range of pages is corrected to the nearest page. */
+	public readonly currentPage = model.required<number>();
+	/** The number of items on a page. */
+	public readonly itemsPerPage = model.required<number>();
+	/** The number of items in the collection. */
+	public readonly totalItems = input.required<number, unknown>({ transform: (raw) => numberAttribute(raw) });
+	/** The number of page buttons and ellipses to show. */
+	public readonly maxSize = input<number, unknown>(DEFAULT_MAX_SIZE, { transform: (raw) => numberAttribute(raw) });
+	/** Whether to show Previous and Next. */
+	public readonly showEdges = input<boolean, unknown>(true, { transform: booleanAttribute });
+	/** Disables every control. */
+	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	/** The page sizes to offer. */
+	public readonly pageSizes = input<readonly number[]>(DEFAULT_PAGE_SIZES);
+	/** The label after the number of items. */
+	public readonly totalItemsLabel = input<string>(this._config.totalItemsLabel);
+	/** The label after the number of pages. */
+	public readonly pagesLabel = input<string>(this._config.pagesLabel);
+	/** The text of Next. */
+	public readonly nextLabel = input<string>(this._config.nextLabel);
+	/** The accessible name of Next. */
+	public readonly nextAriaLabel = input<string>(this._config.nextAriaLabel);
+	/** The text of Previous. */
+	public readonly previousLabel = input<string>(this._config.previousLabel);
+	/** The accessible name of Previous. */
+	public readonly previousAriaLabel = input<string>(this._config.previousAriaLabel);
+	/** The accessible name of the page size select. */
+	public readonly pageSizeAriaLabel = input<string>(this._config.pageSizeAriaLabel);
+
+	protected readonly _pageSizeTriggerId = inject(BrnIds).next('hlm-numbered-pagination-page-size-');
+	protected readonly _pageSizes = computed(() => hlmPaginationPageSizes(this.pageSizes(), this.itemsPerPage()));
+	protected readonly _pageCount = computed(() => hlmPaginationPageCount(this.totalItems(), this.itemsPerPage()));
+	protected readonly _page = computed(() =>
+		hlmPaginationCorrectPage(this.totalItems(), this.itemsPerPage(), this.currentPage()),
+	);
+	protected readonly _pages = computed(() =>
+		hlmPaginationPages(this._page(), this.itemsPerPage(), this.totalItems(), this.maxSize()),
+	);
+	protected readonly _track = hlmPaginationTrack;
+
+	ngOnChanges(changes: SimpleChanges<HlmNumberedPagination>): void {
+		if (changes.currentPage !== undefined || changes.itemsPerPage !== undefined || changes.totalItems !== undefined) {
+			this._correctPage();
+		}
+	}
+
+	protected _pageSizeChosen(pageSize: unknown): void {
+		this.itemsPerPage.set(Number(pageSize));
+		this._correctPage();
+	}
+
+	private _correctPage(): void {
+		const corrected = untracked(() => this._page());
+		if (corrected !== untracked(() => this.currentPage())) this.currentPage.set(corrected);
+	}
+}

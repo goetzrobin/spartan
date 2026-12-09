@@ -116,7 +116,7 @@ describe('BrnTimeExecutor', () => {
 			destroyRef: child().get(DestroyRef),
 			zone: TestBed.inject(NgZone),
 			finished: (end) => {
-				const outcome: 'completed' | 'refused' = end.outcome;
+				const outcome: 'completed' = end.outcome;
 				ended.push({ ...end, outcome });
 			},
 		});
@@ -127,6 +127,20 @@ describe('BrnTimeExecutor', () => {
 		await vi.waitFor(() => {
 			expect(ended).toEqual([{ command: 'after-delay', token: 7, outcome: 'completed' }]);
 		});
+	});
+
+	it('types the outcomes each kind of wait can end with, and no other', () => {
+		type Ended = BrnTimeEnded<BrnTimeCommand<number>>;
+		const frame: Extract<Ended, { command: 'after-frame' }>['outcome'][] = ['completed', 'refused'];
+		const delay: Extract<Ended, { command: 'after-delay' }>['outcome'][] = ['completed'];
+		const animations: Extract<Ended, { command: 'after-animations' }>['outcome'][] = ['completed', 'interrupted'];
+		// @ts-expect-error a delay is never refused
+		const refusedDelay: Extract<Ended, { command: 'after-delay' }>['outcome'] = 'refused';
+		// @ts-expect-error an animation wait is never refused: it ends unanimated as completed
+		const refusedAnimations: Extract<Ended, { command: 'after-animations' }>['outcome'] = 'refused';
+		// @ts-expect-error a frame is never interrupted
+		const interruptedFrame: Extract<Ended, { command: 'after-frame' }>['outcome'] = 'interrupted';
+		expect([frame, delay, animations, refusedDelay, refusedAnimations, interruptedFrame]).toHaveLength(6);
 	});
 
 	it('delivers a frame wait it cannot start as refused, through finished, at once and inside the zone', () => {

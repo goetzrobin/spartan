@@ -158,7 +158,7 @@ describe('HlmDropdownMenu', () => {
 
 		const sub = get('sub-content');
 		expect(sub.getAttribute('data-slot')).toBe('dropdown-menu-sub-content');
-		expect(sub.getAttribute('data-side')).toBe('right');
+		expect(sub.getAttribute('data-side')).toBe('inline-end');
 		expect(sub.className).toContain('spartan-dropdown-menu-sub-content');
 		expect(sub.className).toContain('spartan-dropdown-menu-content-logical');
 		expect(get('sub-trigger').hasAttribute('data-popup-open')).toBe(true);

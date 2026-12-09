@@ -20,5 +20,6 @@ export function brnDefaultContext(controlled: boolean): BrnPopoverContext {
 		closeOnOutsidePress: true,
 		closeOnFocusOut: true,
 		programPinReleasedBy: 'owner-leave',
+		popupPress: 'pins',
 	};
 }

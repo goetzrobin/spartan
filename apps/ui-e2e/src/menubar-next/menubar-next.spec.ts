@@ -307,7 +307,7 @@ test.describe('menubar-next variants', () => {
 		await page.keyboard.press('ArrowRight');
 		const menu = page.locator('#file-menu');
 		await expect(menu).toBeVisible();
-		await expect(menu).toHaveAttribute('data-side', 'right');
+		await expect(menu).toHaveAttribute('data-side', 'inline-end');
 		await expect(page.locator('#new-tab')).toBeFocused();
 		await settled(menu);
 		const triggerBox = await page.locator('#file').boundingBox();

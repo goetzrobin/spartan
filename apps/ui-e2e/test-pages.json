@@ -415,6 +415,34 @@
 			"args": []
 		},
 		{
+			"id": "button-next--default",
+			"route": "/test/button-next/default",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "button-next--disabled",
+			"route": "/test/button-next/disabled",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "button-next--non-native",
+			"route": "/test/button-next/non-native",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "NonNative",
+			"args": []
+		},
+		{
+			"id": "button-next--pending",
+			"route": "/test/button-next/pending",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Pending",
+			"args": []
+		},
+		{
 			"id": "calendar--default",
 			"route": "/test/calendar/default",
 			"source": "apps/ui-stories/stories/calendar.stories.ts",
@@ -1602,6 +1630,48 @@
 			"route": "/test/pagination/default",
 			"source": "apps/ui-stories/stories/pagination.stories.ts",
 			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "pagination-next--default",
+			"route": "/test/pagination-next/default",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "pagination-next--disabled",
+			"route": "/test/pagination-next/disabled",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "pagination-next--first-and-last",
+			"route": "/test/pagination-next/first-and-last",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "FirstAndLast",
+			"args": []
+		},
+		{
+			"id": "pagination-next--form",
+			"route": "/test/pagination-next/form",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Form",
+			"args": []
+		},
+		{
+			"id": "pagination-next--numbered",
+			"route": "/test/pagination-next/numbered",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Numbered",
+			"args": []
+		},
+		{
+			"id": "pagination-next--query-params",
+			"route": "/test/pagination-next/query-params",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "QueryParams",
 			"args": []
 		},
 		{
