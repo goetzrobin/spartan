@@ -206,3 +206,23 @@ export function recordHelmFiles(tree: Tree, entries: Record<string, string | nul
 	if (tree.exists(CONFIG_PATH)) updateJson(tree, CONFIG_PATH, (json) => ({ ...json, [HELM_FILES_KEY]: sorted }));
 	else writeJson(tree, CONFIG_PATH, { [HELM_FILES_KEY]: sorted });
 }
+
+/**
+ * Whether a file is a helm copy the `Helm copies` check owns: components.json records what the CLI
+ * generated for it, with a digest of this format, and the file is still that. Such a copy is brought
+ * up to date by replacing it with the helm of the CLI, so a codemod leaves it alone. A copy the user
+ * changed, or marked `custom`, is theirs: a codemod migrates it like any other code.
+ */
+export function ownedHelmCopies(tree: Tree): (file: string) => boolean {
+	const recorded = recordedHelmFiles(tree);
+	if (Object.keys(recorded).length === 0) return () => false;
+	const alias = readJson(tree, CONFIG_PATH).importAlias;
+	const importAlias = typeof alias === 'string' && alias.length > 0 ? alias : CANONICAL_ALIAS;
+	return (file) => {
+		const path = file.replace(/\\/g, '/').replace(/^(\.?\/)+/, '');
+		const record = recorded[path];
+		if (record === undefined || record === HELM_FILE_CUSTOM || !isCurrentDigest(record)) return false;
+		const content = tree.read(path, 'utf-8');
+		return content !== null && helmDigest(content, importAlias) === record;
+	};
+}

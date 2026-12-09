@@ -1,18 +1,20 @@
 import { visitNotIgnoredFiles } from '@nx/devkit';
+import { ownedHelmCopies } from '../../../utils/helm-files';
 import migrateBrnToggleGroupGenerator from '../../migrate-brn-toggle-group/generator';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 
 export const brainToggleGroup2Healthcheck: Healthcheck = {
 	name: 'Brain Toggle Group',
 	async detect(tree, failure) {
+		const owned = ownedHelmCopies(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
 			// if the file is a .ts or .htlm file
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
 
-			// skip HlmToggleGroup itself
-			if (file.endsWith('hlm-toggle-group.ts') || file.endsWith('hlm-toggle-group-item.ts')) {
+			// skip HlmToggleGroup itself, and every helm copy the CLI replaces instead of migrating
+			if (owned(file) || file.endsWith('hlm-toggle-group.ts') || file.endsWith('hlm-toggle-group-item.ts')) {
 				return;
 			}
 

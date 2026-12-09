@@ -13,10 +13,16 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import * as prettier from 'prettier';
 import { helmDigest } from '../../utils/helm-files';
 import { HealthcheckStatus } from '../healthcheck/healthchecks';
+import { accordion2Healthcheck } from '../healthcheck/healthchecks/accordion-2';
+import { brainToggleGroup2Healthcheck } from '../healthcheck/healthchecks/brn-toggle-group-2';
 import { helmCopiesHealthcheck } from '../healthcheck/healthchecks/helm-copies';
+import { popover2Healthcheck } from '../healthcheck/healthchecks/popover-2';
+import { resizable2Healthcheck } from '../healthcheck/healthchecks/resizable-2';
+import { sheet2Healthcheck } from '../healthcheck/healthchecks/sheet-2';
+import { tabs2Healthcheck } from '../healthcheck/healthchecks/tabs-2';
 import { runHealthcheck } from '../healthcheck/utils/runner';
 import { dedupeEntrypointGlobs, hlmBaseGenerator } from './generator';
-import { renderHelmLibrary } from './lib/render-helm';
+import { helmLibraryNames, renderHelmLibrary } from './lib/render-helm';
 import { singleLibName } from './lib/single-lib-name';
 
 // Mock buildDependencyArray and buildDevDependencyArray
@@ -167,6 +173,67 @@ describe('hlmBaseGenerator', () => {
 
 		expect(report.issues ?? []).toEqual([]);
 		expect(report.status).toBe(HealthcheckStatus.Success);
+	});
+
+	describe('the rewrite checks on what it generated, on brain 2.0', () => {
+		const rewriteChecks = [
+			sheet2Healthcheck,
+			tabs2Healthcheck,
+			accordion2Healthcheck,
+			popover2Healthcheck,
+			resizable2Healthcheck,
+			brainToggleGroup2Healthcheck,
+		];
+		const sidebar = 'src/app/spartan/sidebar/src/lib/hlm-sidebar.ts';
+
+		beforeEach(async () => {
+			updateJson(tree, 'package.json', (json) => ({ ...json, dependencies: { '@spartan-ng/brain': '^2.0.0' } }));
+			writeJson(tree, 'components.json', {
+				componentsPath: 'src/app/spartan',
+				importAlias: '@spartan-ng/helm',
+				style: 'vega',
+			});
+			for (const name of await helmLibraryNames()) {
+				await hlmBaseGenerator(tree, {
+					name,
+					directory: 'src/app/spartan',
+					buildable: false,
+					generateAs: 'library',
+					importAlias: '@spartan-ng/helm',
+					style: 'vega',
+					angularCli: true,
+				});
+			}
+		});
+
+		it('finds nothing to rewrite in a helm copy the Helm copies check owns', async () => {
+			expect(tree.read(sidebar, 'utf-8')).toContain('<hlm-sheet');
+			for (const check of [...rewriteChecks, helmCopiesHealthcheck]) {
+				const report = await runHealthcheck(tree, check, '@spartan-ng/helm');
+				expect({ check: check.name, issues: report.issues ?? [] }).toEqual({ check: check.name, issues: [] });
+			}
+		});
+
+		it('still migrates a helm copy the user changed since it was generated', async () => {
+			tree.write(sidebar, `// mine\n${tree.read(sidebar, 'utf-8')}`);
+
+			const report = await runHealthcheck(tree, sheet2Healthcheck, '@spartan-ng/helm');
+
+			expect(report.issues?.map((issue) => issue.details)).toEqual([
+				expect.stringMatching(new RegExp(`^${sidebar}:\\d+ <hlm-sheet`)),
+			]);
+		});
+
+		it('still migrates a helm copy the user marked as their own', async () => {
+			updateJson(tree, 'components.json', (json) => ({
+				...json,
+				helmFiles: { ...json.helmFiles, [sidebar]: 'custom' },
+			}));
+
+			const report = await runHealthcheck(tree, sheet2Healthcheck, '@spartan-ng/helm');
+
+			expect(report.issues ?? []).toHaveLength(1);
+		});
 	});
 
 	it('should generate files correctly for a secondary entrypoint and buildable false', async () => {
