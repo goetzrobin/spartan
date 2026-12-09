@@ -64,13 +64,7 @@ export class BrnPopoverRunner {
 				destroyRef,
 				zone,
 				finished: (elapsed) => {
-					switch (elapsed.outcome) {
-						case 'completed':
-						case 'refused': {
-							this._host.emit(elapsed.token);
-							return;
-						}
-					}
+					this._host.emit(elapsed.token);
 				},
 			});
 		this._timers = { 'hover-open': timer(), 'hover-close': timer(), 'patient-click': timer() };

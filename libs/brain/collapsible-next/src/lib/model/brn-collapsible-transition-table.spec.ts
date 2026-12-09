@@ -1595,13 +1595,13 @@ describe('collapsible model, waits', () => {
 		);
 	});
 
-	test('ends a wait as completed or refused alike, and an interrupted animation wait as interrupted', () => {
+	test('ends an animation wait as completed or interrupted', () => {
 		const token = { kind: 'exited', change: CHANGE } as const;
 		expect(
-			(['completed', 'refused', 'interrupted'] as const).map(
+			(['completed', 'interrupted'] as const).map(
 				(outcome) => brnCollapsibleWaitEndEvent({ command: 'after-animations', token, outcome }).type,
 			),
-		).toEqual(['wait-ended', 'wait-ended', 'wait-interrupted']);
+		).toEqual(['wait-ended', 'wait-interrupted']);
 	});
 });
 

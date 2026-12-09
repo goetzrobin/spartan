@@ -3,7 +3,6 @@ import type { BrnTabsPagingEvent, BrnTabsPagingState } from './brn-tabs-paging-m
 import {
 	brnTabsPagingAtEnd,
 	brnTabsPagingAtStart,
-	brnTabsPagingHoldEnded,
 	brnTabsPagingOffset,
 	brnTabsScrollTargetOf,
 	nextBrnTabsPagingState,
@@ -379,17 +378,6 @@ describe('the tabs paging transition table', () => {
 
 	it('has an outcome for every pair', () => {
 		for (const row of rowNames) expect(Object.keys(table[row]).sort()).toEqual([...columnNames].sort());
-	});
-
-	it('settles at once when the hold cannot be awaited: a refused hold is the hold-elapsed column', () => {
-		const ended = columns['hold-elapsed'];
-		expect(brnTabsPagingHoldEnded<string>(ended.hold, ended.metrics, 'refused')).toEqual(ended);
-		for (const row of rowNames) {
-			const refused = brnTabsPagingHoldEnded<string>(ended.hold, ended.metrics, 'refused');
-			expect(outcomeOf(rows[row], nextBrnTabsPagingState<string>(rows[row], refused, TIMING))).toBe(
-				table[row]['hold-elapsed'],
-			);
-		}
 	});
 });
 

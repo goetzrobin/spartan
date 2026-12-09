@@ -1,5 +1,5 @@
 import { afterNextRender, DestroyRef, type Injector, type NgZone } from '@angular/core';
-import { BrnTimeExecutor, type BrnTimeEnded } from '@spartan-ng/brain/core';
+import { type BrnTimeEnded, BrnTimeExecutor, type BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import type { BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 
 export interface BrnAnimationHost {
@@ -70,7 +70,7 @@ export class BrnPopoverAnimations {
 		this._time.run({ type: 'after-animations', element: this._host.content(), token });
 	}
 
-	private _framePainted(outcome: 'completed' | 'refused'): void {
+	private _framePainted(outcome: BrnTimeOutcomes['after-frame']): void {
 		switch (outcome) {
 			case 'completed':
 			case 'refused': {
@@ -96,8 +96,7 @@ export class BrnPopoverAnimations {
 			}
 			case 'after-animations': {
 				switch (ended.outcome) {
-					case 'completed':
-					case 'refused': {
+					case 'completed': {
 						this._host.send({ type: ended.token });
 						return;
 					}

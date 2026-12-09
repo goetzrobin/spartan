@@ -265,10 +265,10 @@ describe('checkbox indicator transition table', () => {
 		expect(refused).toEqual(columns['frame-passed']);
 		expect(nextBrnCheckboxIndicatorState(starts.starting, refused).state).toEqual(starts.shown);
 		expect(
-			(['completed', 'interrupted', 'refused'] as const).map((outcome) =>
+			(['completed', 'interrupted'] as const).map((outcome) =>
 				brnCheckboxIndicatorWaitEnded({ command: 'after-animations', token: CHANGE, outcome }),
 			),
-		).toEqual([columns['animations-finished'], columns['animations-finished'], columns['animations-finished']]);
+		).toEqual([columns['animations-finished'], columns['animations-finished']]);
 	});
 
 	describe('coverage', () => {

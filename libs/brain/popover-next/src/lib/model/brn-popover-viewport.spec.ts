@@ -718,7 +718,6 @@ describe('brnPopoverViewportWaitEnded', () => {
 	it('turns the end of an animation wait into the event for its run, by outcome', () => {
 		expect(brnPopoverViewportWaitEnded<string>(3, 'completed')).toEqual({ type: 'animations-finished', run: 3 });
 		expect(brnPopoverViewportWaitEnded<string>(4, 'interrupted')).toEqual({ type: 'animations-interrupted', run: 4 });
-		expect(brnPopoverViewportWaitEnded<string>(5, 'refused')).toEqual({ type: 'animations-finished', run: 5 });
 	});
 
 	it('settles at once when no frame can be awaited: a refused frame wait moves on as a painted frame', () => {

@@ -280,14 +280,10 @@ describe('radio transition table', () => {
 		expect(refused).toEqual(radioColumns['wait-ended/frame']);
 		expect(nextBrnRadioState<string, string, string>(radioStarts.entering, refused).state.kind).toBe('checked');
 		expect(
-			(['completed', 'interrupted', 'refused'] as const).map((outcome) =>
+			(['completed', 'interrupted'] as const).map((outcome) =>
 				brnRadioWaitEnded<string, string, string>({ kind: 'animations', change: CHANGE }, outcome),
 			),
-		).toEqual([
-			radioColumns['wait-ended/animations'],
-			radioColumns['wait-ended/animations'],
-			radioColumns['wait-ended/animations'],
-		]);
+		).toEqual([radioColumns['wait-ended/animations'], radioColumns['wait-ended/animations']]);
 	});
 
 	describe('coverage', () => {
