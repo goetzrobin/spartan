@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { BrnCheckboxImports } from '../index';
+import { type BrnCheckbox, BrnCheckboxImports } from '../index';
 
 const imports = [BrnCheckboxImports];
 
@@ -203,6 +203,27 @@ describe('BrnCheckbox, Base UI CheckboxRoot', () => {
 			expect(checkbox).toHaveAttribute('aria-checked', 'false');
 			await user.keyboard('[Space]');
 			expect(checkbox).toHaveAttribute('aria-checked', 'true');
+		});
+	});
+
+	describe('toggle() from a handler', () => {
+		const ASK_LIMIT = 20;
+
+		it('a toggle() from inside the question asks nothing more: the change is still being decided', async () => {
+			const asked: boolean[] = [];
+			const changed = vi.fn();
+			const ask = (details: BrnFormControlChangeDetails<boolean>, instance: BrnCheckbox): void => {
+				asked.push(details.value);
+				if (asked.length < ASK_LIMIT) instance.toggle();
+			};
+			await render(
+				`<brn-checkbox #instance="brnCheckbox" (checkedChangeDetails)="ask($event, instance)" (checkedChange)="changed($event)" />`,
+				{ imports, componentProperties: { ask, changed } },
+			);
+			fireEvent.click(screen.getByRole('checkbox'));
+			expect(asked).toEqual([true]);
+			expect(changed.mock.calls).toEqual([[true]]);
+			expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'true');
 		});
 	});
 
