@@ -148,3 +148,9 @@ on files that import `tabs-next`. No health check covers the other rows yet.
 test is closed by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a
 changed behaviour the trace names the row
 (`libs/brain/radio-group-next/parity/radio-group-next-traces.md`). No health check reads it yet.
+
+`field-1x.json`, `forms-1x.json`, `label-1x.json` and `input-1x.json` list every intended change from the
+1.x field, forms, label and input libraries to `field-next`, `input-next` and the helm `label-next`.
+`@spartan-ng/brain/forms` and `@spartan-ng/brain/label` have no rewrite of their own: the error state
+matcher and the state trackers became the field model and its forms adapters, and the label is the field's
+label part. No health check reads these files yet.

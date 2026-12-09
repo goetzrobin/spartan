@@ -25,7 +25,7 @@ import { HlmFieldLabel } from '../hlm-field-label';
 class HlmMixedControlsHost {}
 
 describe('HlmField label association', () => {
-	it('gives auto-generated checkbox and switch ids distinct prefixes [old-fld-12]', async () => {
+	it('gives auto-generated checkbox and switch ids distinct prefixes [old-fld-12, ng-fld-4]', async () => {
 		const view = await render(HlmMixedControlsHost, { providers: [provideZonelessChangeDetection()] });
 		await view.fixture.whenStable();
 

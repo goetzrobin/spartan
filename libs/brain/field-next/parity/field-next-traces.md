@@ -26,6 +26,39 @@ Each note holds the layer and one status:
 
 A family (`it.each`) is one line.
 
+## Recorded differences from Base UI
+
+Each has a test of what we do.
+
+- **The error stays in the DOM.** Base UI unmounts `Field.Error` while it does not show. An Angular directive
+  cannot unmount its host, so `brnFieldError` keeps its element with the `hidden` attribute and renders its
+  content only while it shows. Upstream's "is not rendered" is asserted as hidden.
+- **Angular forms own validity where they are bound.** With `formControl`, `formControlName`, `ngModel` or
+  `[formField]` on the control, the field does not run native validation or `validate`: it mirrors what the
+  forms adapter observed (status, touched, dirty, submitted, errors) on each change detection pass, the same
+  moment Angular's own `ng-touched` classes update. `validationMode` then only decides when the verdict
+  shows: `onBlur` once touched, `onChange` once dirty, `onSubmit` once the form was submitted; a submitted
+  form always shows it. Without a mode a forms-owned field uses `onBlur`, the 1.x default and what signal
+  forms need (they have no submitted state; `submit()` marks every field touched). Without a forms library
+  the default is Base UI's `onSubmit`. `brn-field-forms-matrix.spec.ts` proves the same ten behaviours on all
+  four rows.
+- **Validator keys map onto the native validity flags.** Under Angular forms `match` takes the validator key
+  (`required`, `minlength`, a custom key; the `kind` of a signal forms error) and the native key the standard
+  validators map onto (`required` to `valueMissing`, `minlength` to `tooShort`, `maxlength` to `tooLong`,
+  `min` to `rangeUnderflow`, `max` to `rangeOverflow`, `pattern` to `patternMismatch`, `email` to
+  `typeMismatch`, any other key to `customError`).
+- **No controlled `value` input on the control.** Signal forms treat a directive with a `value` input as a
+  custom control, so `brnFieldControl` has none. The control observes its DOM value on each change detection
+  pass instead, which covers a `[value]` property binding and a value written by a forms directive.
+  `fld-18` (a custom element as the control) is not applicable: see its note.
+- **`formSubmit` and the native `submit`.** Base UI calls `onSubmit` and then `onFormSubmit`. `brnForm`
+  listens to `submit` in the capture phase: an invalid form stops the event before any other listener on the
+  form; a valid form emits `formSubmit` first and prevents the native submission unless
+  `[preventsDefault]="false"`.
+- **A native form reset resets the field.** Base UI does not handle `reset`. `brnForm` does: every field
+  goes back to untouched, pristine and unchecked and takes the reset value as its baseline.
+- **A legend works without a fieldset** (`fst-6`): see its note.
+
 # Base UI field tests
 
 ## FieldControl.test.tsx
@@ -35,7 +68,8 @@ A family (`it.each`) is one line.
 3. `fld-13` **does not set filled state on mount for an empty controlled value** (browser)
 4. `fld-14` **clears filled state when a controlled control remounts empty** (browser)
 5. `fld-15` **clears filled state when an uncontrolled control remounts empty** (browser)
-6. `fld-18` **sets filled state from a controlled value on a custom element** (browser)
+6. `fld-18` **sets filled state from a controlled value on a custom element** (browser; not applicable)
+   Recorded difference. Base UI renders Field.Control as any element with a `value` prop; `brnFieldControl` is a native input, textarea or select, because Angular's forms directives and the native constraint validation need one. A custom control is built on `BrnFormControl` (switch, checkbox, radio group), which registers with the field and reports filled; `brn-switch-field.spec.ts` proves the filled state of such a control.
 7. `fld-26` **shows a required error when a prefilled value is cleared** (browser)
 
 ### [data-focused]
@@ -188,7 +222,7 @@ Spartan's fieldset is the native `fieldset` with a native `legend`. The browser 
 
 ## FieldsetRoot.test.tsx
 
-1. `fst-15` **passes disabled to rendered Base UI roots** (browser)
+1. `fst-15` **passes disabled to rendered Base UI roots** (browser; waits for the slider rewrite)
 
 # Base UI form tests
 
@@ -230,7 +264,7 @@ Spartan has no form part. Angular forms (`NgForm`, `FormGroupDirective`) handle 
 
 ### prop: onFormSubmit
 
-1. `frm-30` **runs when the form is submitted** (browser)
+1. `frm-30` **runs when the form is submitted** (browser; waits for the number field rewrite)
 2. `frm-31` **does not run when the form is invalid** (browser)
 
 ### <Form />
@@ -244,8 +278,8 @@ Spartan has no form part. Angular forms (`NgForm`, `FormGroupDirective`) handle 
 
 ### prop: actionsRef
 
-1. `frm-35` **validates the form when the `validate` method is called** (browser)
-2. `frm-36` **validates a field when the `validate` method is called with the field name** (browser)
+1. `frm-35` **validates the form when the `validate` method is called** (browser; waits for the number field rewrite)
+2. `frm-36` **validates a field when the `validate` method is called with the field name** (browser; waits for the number field rewrite)
 
 # ng-primitives form-field tests
 
@@ -517,14 +551,14 @@ Our parts map to ng-primitives' parts: `NgpFormField` is `BrnField`, `NgpFormCon
 8. `fld-108` **keeps a native constraint failure published while the validator is in flight in %s mode** (browser)
 9. `fld-109` **retires a resolved async error to neutral while revalidating in onSubmit mode** (browser)
 10. `fld-110` **accepts synchronous and async validators with no return value** (browser)
-11. `fld-112` **receives all form values as the 2nd argument** (browser)
+11. `fld-112` **receives all form values as the 2nd argument** (browser; waits for the number field rewrite)
 12. `fld-113` **unmounted fields are excluded from the validate fn** (browser)
-13. `fld-114` **submits the replacement control value when swapping field-aware controls** (browser)
+13. `fld-114` **submits the replacement control value when swapping field-aware controls** (browser; waits for the select rewrite)
 14. `fld-115` **excludes registration-gated controls from onFormSubmit when their field name is removed** (browser)
 15. `fld-116` **uses the Field.Control name for form submission and form validation values** (browser)
 16. `fld-117` **updates the Field.Control name fallback when the name changes** (browser)
 17. `fld-118` **uses the Field.Control name fallback when the Field.Root name is removed** (browser)
-18. `fld-119` **updates field-aware control name fallbacks when the name changes** (browser)
+18. `fld-119` **updates field-aware control name fallbacks when the name changes** (browser; waits for the number field rewrite)
 19. `fld-121` **revalidates on change** (browser)
 20. `fld-124` **should not mark invalid if `valueMissing` is the only error and not yet dirtied** (browser)
 21. `fld-125` **does not publish errors while `valueMissing` is suppressed** (browser)
@@ -559,10 +593,10 @@ Our parts map to ng-primitives' parts: `NgpFormField` is `BrnField`, `NgpFormCon
 50. `fld-155` **keeps a message set outside the field on another input of the same field** (browser)
 51. `fld-156` **ignores a message set outside the field on a control barred from validation** (browser)
 52. `fld-157` **does not write its own message to a barred control** (browser)
-53. `fld-160` **should clear [data-dirty] when a null-valued control returns to its empty initial value** (browser)
-54. `fld-161` **should clear [data-dirty] when a Select returns to its null initial value** (browser)
+53. `fld-160` **should clear [data-dirty] when a null-valued control returns to its empty initial value** (browser; waits for the number field rewrite)
+54. `fld-161` **should clear [data-dirty] when a Select returns to its null initial value** (browser; waits for the select rewrite)
 55. `fld-162` **keeps [data-dirty] on a RadioGroup when returning to the first picked value** (browser)
-56. `fld-163` **clears dirty after an empty text control returns to empty following a null-valued control** (browser)
+56. `fld-163` **clears dirty after an empty text control returns to empty following a null-valued control** (browser; waits for the number field rewrite)
 57. `fld-164` **keeps the original baseline when a controlled control remounts** (browser)
 58. `fld-165` **keeps the field baseline when the control is swapped** (browser)
 59. `fld-173` **uses the controlled dirty state for required validation** (browser)
@@ -583,7 +617,8 @@ Our parts map to ng-primitives' parts: `NgpFormField` is `BrnField`, `NgpFormCon
 
 1. `fst-3` **should set aria-labelledby on the fieldset with custom id** (browser)
 2. `fst-5` **updates and clears the legend association** (browser)
-3. `fst-6` **throws a descriptive error when rendered outside <Fieldset.Root>** (browser)
+3. `fst-6` **throws a descriptive error when rendered outside <Fieldset.Root>** (browser; not applicable)
+   Recorded difference. Base UI throws when Fieldset.Legend has no Fieldset.Root. `brnFieldsetLegend` renders with its id and no association, because the 1.x `hlmFieldLegend` is used on a legend in a plain fieldset and must keep working; `brn-fieldset.base-ui.spec.ts` › renders outside a fieldset, with its id and no association proves it.
 
 ## FieldsetRoot.test.tsx
 
