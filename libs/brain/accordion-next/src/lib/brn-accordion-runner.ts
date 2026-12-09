@@ -77,6 +77,14 @@ export function brnRunAccordionCommand(command: BrnAccordionEffect, target: BrnA
 			target.emit(command.value);
 			return;
 		}
+		case 'prevent-key-default': {
+			command.source.preventDefault();
+			return;
+		}
+		case 'focus-trigger': {
+			command.trigger.element.focus();
+			return;
+		}
 		case 'warn-root-kept-mounted': {
 			brnWarnAccordion(BRN_ACCORDION_ROOT_KEPT_MOUNTED);
 			return;

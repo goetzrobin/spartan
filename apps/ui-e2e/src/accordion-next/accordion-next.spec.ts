@@ -238,6 +238,83 @@ test.describe('accordion-next', () => {
 		});
 	});
 
+	test.describe('arrow key navigation, the 1.x keyboard', () => {
+		test.beforeEach(async ({ page }) => {
+			await gotoStory(page, 'accordion-next--arrow-key-navigation');
+		});
+
+		test('the arrow keys, Home and End move focus between the enabled headers and wrap [ng-acc-30]', async ({
+			page,
+		}) => {
+			const headers = page.locator('#arrow-keys [brnAccordionTrigger]');
+			const [first, disabled, third, fourth] = [headers.nth(0), headers.nth(1), headers.nth(2), headers.nth(3)];
+			await expect(disabled).toBeDisabled();
+
+			await first.focus();
+			await page.keyboard.press('ArrowDown');
+			await expect(third).toBeFocused();
+			await page.keyboard.press('ArrowDown');
+			await expect(fourth).toBeFocused();
+			await page.keyboard.press('ArrowDown');
+			await expect(first).toBeFocused();
+			await page.keyboard.press('ArrowUp');
+			await expect(fourth).toBeFocused();
+			await page.keyboard.press('Home');
+			await expect(first).toBeFocused();
+			await page.keyboard.press('End');
+			await expect(fourth).toBeFocused();
+			await page.keyboard.press('ArrowRight');
+			await expect(fourth).toBeFocused();
+
+			for (const header of [first, third, fourth]) {
+				await expect(header).toHaveAttribute('aria-expanded', 'false');
+				await expect(header).not.toHaveAttribute('tabindex');
+			}
+		});
+
+		test('Tab still stops on every enabled header, and a field in a panel keeps its keys [ng-acc-30]', async ({
+			page,
+		}) => {
+			const headers = page.locator('#arrow-keys [brnAccordionTrigger]');
+			const [first, third, fourth] = [headers.nth(0), headers.nth(2), headers.nth(3)];
+			const field = page.getByRole('textbox', { name: 'Answer' });
+
+			await first.focus();
+			await page.keyboard.press('Tab');
+			await expect(third).toBeFocused();
+			await page.keyboard.press('Tab');
+			await expect(fourth).toBeFocused();
+			await page.keyboard.press('Shift+Tab');
+			await page.keyboard.press('Shift+Tab');
+			await expect(first).toBeFocused();
+
+			await page.keyboard.press('Enter');
+			await expect(field).toBeVisible();
+			await page.keyboard.press('Tab');
+			await expect(field).toBeFocused();
+			for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) {
+				await page.keyboard.press(key);
+				await expect(field).toBeFocused();
+			}
+			await expect(first).toHaveAttribute('aria-expanded', 'true');
+		});
+
+		test('a horizontal accordion moves with ArrowRight and ArrowLeft [ng-acc-30]', async ({ page }) => {
+			const headers = page.locator('#arrow-keys-horizontal [brnAccordionTrigger]');
+			const [first, second] = [headers.nth(0), headers.nth(1)];
+
+			await first.focus();
+			await page.keyboard.press('ArrowRight');
+			await expect(second).toBeFocused();
+			await page.keyboard.press('ArrowRight');
+			await expect(first).toBeFocused();
+			await page.keyboard.press('ArrowLeft');
+			await expect(second).toBeFocused();
+			await page.keyboard.press('ArrowDown');
+			await expect(second).toBeFocused();
+		});
+	});
+
 	test.describe('keyboard guarding with form inputs', () => {
 		test.beforeEach(async ({ page }) => {
 			await gotoStory(page, 'accordion-next--with-form-inputs');
@@ -519,6 +596,7 @@ test.describe('accordion-next', () => {
 			'unmounted',
 			'hidden-until-found',
 			'disabled',
+			'arrow-key-navigation',
 		];
 		for (const story of stories) {
 			test(`should have no accessibility violations in ${story} story [old-acc-30, ng-acc-11]`, async ({ page }) => {

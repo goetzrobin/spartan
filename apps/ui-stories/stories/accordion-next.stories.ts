@@ -377,3 +377,47 @@ export const Disabled: Story<BrnAccordion> = {
 		`,
 	}),
 };
+
+/** The 1.x keyboard: the arrow keys, Home and End move focus between the headers. Not in Base UI. */
+export const ArrowKeyNavigation: Story<BrnAccordion> = {
+	notes: {
+		try: 'Focus a header and press ArrowDown, ArrowUp, Home and End. Then Tab through the headers.',
+		expect:
+			'The arrow keys move focus between the enabled headers and wrap; the disabled one is skipped. Tab still stops on every enabled header. In the second accordion ArrowRight and ArrowLeft move.',
+	},
+	render: () => ({
+		template: /* HTML */ `
+			<hlm-accordion id="arrow-keys" arrowKeyNavigation>
+				<hlm-accordion-item>
+					<hlm-accordion-trigger>Is it accessible?</hlm-accordion-trigger>
+					<hlm-accordion-content>
+						<input hlmInput aria-label="Answer" value="Yes" />
+					</hlm-accordion-content>
+				</hlm-accordion-item>
+				<hlm-accordion-item disabled>
+					<hlm-accordion-trigger>Is it disabled?</hlm-accordion-trigger>
+					<hlm-accordion-content>Never shown.</hlm-accordion-content>
+				</hlm-accordion-item>
+				<hlm-accordion-item>
+					<hlm-accordion-trigger>Is it styled?</hlm-accordion-trigger>
+					<hlm-accordion-content>Yes.</hlm-accordion-content>
+				</hlm-accordion-item>
+				<hlm-accordion-item>
+					<hlm-accordion-trigger>Is it animated?</hlm-accordion-trigger>
+					<hlm-accordion-content>Yes.</hlm-accordion-content>
+				</hlm-accordion-item>
+			</hlm-accordion>
+
+			<hlm-accordion id="arrow-keys-horizontal" class="pt-8" arrowKeyNavigation orientation="horizontal">
+				<hlm-accordion-item>
+					<hlm-accordion-trigger>First</hlm-accordion-trigger>
+					<hlm-accordion-content>One.</hlm-accordion-content>
+				</hlm-accordion-item>
+				<hlm-accordion-item>
+					<hlm-accordion-trigger>Second</hlm-accordion-trigger>
+					<hlm-accordion-content>Two.</hlm-accordion-content>
+				</hlm-accordion-item>
+			</hlm-accordion>
+		`,
+	}),
+};

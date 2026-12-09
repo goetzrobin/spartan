@@ -29,7 +29,8 @@
 				"accordion-next--controlled",
 				"accordion-next--unmounted",
 				"accordion-next--hidden-until-found",
-				"accordion-next--disabled"
+				"accordion-next--disabled",
+				"accordion-next--arrow-key-navigation"
 			],
 			"skipped": []
 		},
@@ -903,5 +904,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 89, "pages": 408, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 89, "pages": 409, "skippedStories": 0, "skippedFiles": 0 }
 }

@@ -21,6 +21,7 @@ import {
 	brnAccordionTriggerDetached,
 	brnAccordionTriggerInputChanged,
 } from './brn-accordion-entries';
+import { brnAccordionKeyPressed } from './brn-accordion-keys';
 import type {
 	BrnAccordionCommand,
 	BrnAccordionContext,
@@ -96,13 +97,16 @@ function stepped<R extends BrnAccordionRefs>(
 			return brnAccordionItemsOrdered(state, event.items);
 		}
 		case 'trigger-attached': {
-			return brnAccordionTriggerAttached(state, event.item, event.trigger, event.id);
+			return brnAccordionTriggerAttached(state, event.item, event.trigger, event.id, event.disabled);
 		}
 		case 'trigger-input-changed': {
-			return brnAccordionTriggerInputChanged(state, event.item, event.trigger, event.id);
+			return brnAccordionTriggerInputChanged(state, event.item, event.trigger, event.id, event.disabled);
 		}
 		case 'trigger-detached': {
 			return brnAccordionTriggerDetached(state, event.item, event.trigger);
+		}
+		case 'trigger-key-pressed': {
+			return brnAccordionKeyPressed(state, event, context);
 		}
 		case 'panel-attached': {
 			return brnAccordionEntryStepped(state, event.item, context, panels, (entry, around) =>

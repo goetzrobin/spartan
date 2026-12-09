@@ -1,4 +1,5 @@
 import { isDevMode } from '@angular/core';
+import type { BrnTextDirection } from '@spartan-ng/brain/core';
 
 interface Part {
 	readonly element: HTMLElement;
@@ -26,4 +27,14 @@ export function brnWarnAccordion(message: string, ...elements: readonly HTMLElem
 
 export function brnReportAccordion(message: string, ...elements: readonly HTMLElement[]): void {
 	if (isDevMode()) console.error(message, ...elements);
+}
+
+export function brnAccordionModified(event: KeyboardEvent): boolean {
+	return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+}
+
+export function brnAccordionTextDirectionOf(element: HTMLElement): BrnTextDirection {
+	const view = element.ownerDocument.defaultView;
+	if (view === null || typeof view.getComputedStyle !== 'function') return 'ltr';
+	return view.getComputedStyle(element).direction === 'rtl' ? 'rtl' : 'ltr';
 }

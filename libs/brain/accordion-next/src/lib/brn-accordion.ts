@@ -61,6 +61,7 @@ export class BrnAccordion implements OnChanges, OnInit {
 	public readonly orientation = input<BrnOrientation>('vertical');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly collapsible = input<boolean, unknown>(true, { transform: booleanAttribute });
+	public readonly arrowKeyNavigation = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly value = input<BrnAccordionValue | undefined>(undefined);
 	public readonly defaultValue = input<BrnAccordionValue>(NO_VALUE);
 	public readonly hiddenUntilFound = input<boolean, unknown>(false, { transform: booleanAttribute });
@@ -105,6 +106,8 @@ export class BrnAccordion implements OnChanges, OnInit {
 		disabled: this.disabled(),
 		controlled: this.value() !== undefined,
 		revealDecisionDelay: BRN_ACCORDION_REVEAL_DECISION_DELAY,
+		arrowKeyNavigation: this.arrowKeyNavigation(),
+		orientation: this.orientation(),
 	}));
 	public readonly openValue = computed(() => brnAccordionValueOf(this.machine()));
 	public readonly state = computed<BrnAccordionDataState>(() =>

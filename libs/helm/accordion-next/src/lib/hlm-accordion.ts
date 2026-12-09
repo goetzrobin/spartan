@@ -13,6 +13,7 @@ import { classes } from '@spartan-ng/helm/utils';
 				'orientation',
 				'disabled',
 				'collapsible',
+				'arrowKeyNavigation',
 				'value',
 				'defaultValue',
 				'hiddenUntilFound',

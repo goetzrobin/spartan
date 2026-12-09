@@ -4,6 +4,7 @@ import type {
 	BrnAccordionContext,
 	BrnAccordionEntry,
 	BrnAccordionEvent,
+	BrnAccordionKey,
 	BrnAccordionLive,
 	BrnAccordionPanels,
 	BrnAccordionState,
@@ -35,6 +36,8 @@ export const context: BrnAccordionContext = {
 	disabled: false,
 	controlled: false,
 	revealDecisionDelay: brnMs(0),
+	arrowKeyNavigation: false,
+	orientation: 'vertical',
 };
 
 export const PROPOSAL = 0;
@@ -47,7 +50,7 @@ export function run(state: TestState, events: readonly TestEvent[], around: BrnA
 function part(item: string): readonly TestEvent[] {
 	return [
 		{ type: 'item-attached', item, value: item, disabled: false, opened: false },
-		{ type: 'trigger-attached', item, trigger: `t${item}`, id: null },
+		{ type: 'trigger-attached', item, trigger: `t${item}`, id: null, disabled: false },
 		{ type: 'presence-attached', item, presence: `r${item}`, keepMounted: null },
 		{ type: 'panel-attached', item, panel: `p${item}`, id: null, hiddenUntilFound: null },
 		{ type: 'lazy-attached', item, lazy: `l${item}` },
@@ -82,6 +85,22 @@ export interface Column {
 }
 
 const press = { type: 'trigger-pressed', source: 'click', triggerDisabled: false } as const;
+const navigating = { arrowKeyNavigation: true } as const;
+const sideways = { arrowKeyNavigation: true, orientation: 'horizontal' } as const;
+const third = part('c');
+
+function key(pressed: BrnAccordionKey, item = 'a'): Extract<TestEvent, { readonly type: 'trigger-key-pressed' }> {
+	return {
+		type: 'trigger-key-pressed',
+		item,
+		trigger: `t${item}`,
+		key: pressed,
+		modified: false,
+		cancelled: false,
+		direction: 'ltr',
+		source: 'keydown',
+	};
+}
 
 export const columns = {
 	initialized: { event: { type: 'initialized', value: ['a'], hiddenUntilFound: false, keepMounted: null } },
@@ -122,13 +141,66 @@ export const columns = {
 	'item-detached/unknown': { event: { type: 'item-detached', item: 'z' } },
 	'items-ordered': { event: { type: 'items-ordered', items: ['b', 'a'] } },
 	'items-ordered/same': { event: { type: 'items-ordered', items: ['a', 'b'] } },
-	'trigger-attached': { event: { type: 'trigger-attached', item: 'a', trigger: 'second', id: 'custom' } },
-	'trigger-input-changed': { event: { type: 'trigger-input-changed', item: 'a', trigger: 'ta', id: 'renamed' } },
+	'trigger-attached': {
+		event: { type: 'trigger-attached', item: 'a', trigger: 'second', id: 'custom', disabled: false },
+	},
+	'trigger-input-changed': {
+		event: { type: 'trigger-input-changed', item: 'a', trigger: 'ta', id: 'renamed', disabled: false },
+	},
+	'trigger-input-changed/disabled': {
+		event: { type: 'trigger-input-changed', item: 'a', trigger: 'ta', id: null, disabled: true },
+	},
 	'trigger-input-changed/other': {
-		event: { type: 'trigger-input-changed', item: 'a', trigger: 'second', id: 'renamed' },
+		event: { type: 'trigger-input-changed', item: 'a', trigger: 'second', id: 'renamed', disabled: false },
 	},
 	'trigger-detached': { event: { type: 'trigger-detached', item: 'a', trigger: 'ta' } },
 	'trigger-detached/other': { event: { type: 'trigger-detached', item: 'a', trigger: 'second' } },
+	'trigger-key-pressed': { event: key('ArrowDown') },
+	'trigger-key-pressed/next': { event: key('ArrowDown'), context: navigating, before: third },
+	'trigger-key-pressed/next-wraps': { event: key('ArrowDown', 'c'), context: navigating, before: third },
+	'trigger-key-pressed/previous': { event: key('ArrowUp', 'b'), context: navigating, before: third },
+	'trigger-key-pressed/previous-wraps': { event: key('ArrowUp'), context: navigating, before: third },
+	'trigger-key-pressed/home': { event: key('Home', 'c'), context: navigating, before: third },
+	'trigger-key-pressed/end': { event: key('End'), context: navigating, before: third },
+	'trigger-key-pressed/page-up': { event: key('PageUp', 'c'), context: navigating, before: third },
+	'trigger-key-pressed/page-down': { event: key('PageDown'), context: navigating, before: third },
+	'trigger-key-pressed/cross-axis': { event: key('ArrowRight'), context: navigating, before: third },
+	'trigger-key-pressed/horizontal': { event: key('ArrowRight'), context: sideways, before: third },
+	'trigger-key-pressed/horizontal-back': { event: key('ArrowLeft'), context: sideways, before: third },
+	'trigger-key-pressed/horizontal-rtl': {
+		event: { ...key('ArrowRight'), direction: 'rtl' },
+		context: sideways,
+		before: third,
+	},
+	'trigger-key-pressed/horizontal-rtl-back': {
+		event: { ...key('ArrowLeft'), direction: 'rtl' },
+		context: sideways,
+		before: third,
+	},
+	'trigger-key-pressed/horizontal-cross-axis': { event: key('ArrowDown'), context: sideways, before: third },
+	'trigger-key-pressed/modified': { event: { ...key('ArrowDown'), modified: true }, context: navigating },
+	'trigger-key-pressed/cancelled': { event: { ...key('ArrowDown'), cancelled: true }, context: navigating },
+	'trigger-key-pressed/skips-disabled-item': {
+		event: key('ArrowDown'),
+		context: navigating,
+		before: [...third, { type: 'item-input-changed', item: 'b', value: 'b', disabled: true }],
+	},
+	'trigger-key-pressed/skips-disabled-trigger': {
+		event: key('ArrowDown'),
+		context: navigating,
+		before: [...third, { type: 'trigger-input-changed', item: 'b', trigger: 'tb', id: null, disabled: true }],
+	},
+	'trigger-key-pressed/skips-detached-trigger': {
+		event: key('ArrowDown'),
+		context: navigating,
+		before: [...third, { type: 'trigger-detached', item: 'b', trigger: 'tb' }],
+	},
+	'trigger-key-pressed/accordion-disabled': {
+		event: key('ArrowDown'),
+		context: { ...navigating, disabled: true },
+	},
+	'trigger-key-pressed/other-trigger': { event: { ...key('ArrowDown'), trigger: 'second' }, context: navigating },
+	'trigger-key-pressed/unknown': { event: key('ArrowDown', 'z'), context: navigating },
 	'panel-attached': {
 		event: { type: 'panel-attached', item: 'a', panel: 'q', id: 'custom', hiddenUntilFound: null },
 		before: [{ type: 'panel-detached', item: 'a', panel: 'pa' }],
