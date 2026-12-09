@@ -109,6 +109,18 @@ export const rows = {
 	'resting/unsettled': { ...RESTING, settled: false },
 	'resting/manual': { ...RESTING, activationMode: 'manual' },
 	'resting/implicit-pending': { ...RESTING, initial: { kind: 'implicit-pending' } },
+	'resting/implicit-unselected': {
+		...RESTING,
+		value: 0,
+		initial: { kind: 'implicit-pending' },
+		settled: false,
+		panels: [
+			{ panel: 'panel-a', value: 'a', id: 'pid-a', link: { kind: 'own', slot: CLOSED } },
+			{ panel: 'panel-b', value: 'b', id: 'pid-b', link: { kind: 'own', slot: CLOSED } },
+		],
+		presences: [{ policy: 'while-selected', presence: 'presence-a', value: 'a', slot: CLOSED }],
+		box: null,
+	},
 	'resting/explicit-held': {
 		...RESTING,
 		value: 'b',
@@ -205,6 +217,7 @@ export const columns = {
 	'tab-input-changed/value': { type: 'tab-input-changed', tab: 'tab-a', value: 'x', disabled: false, id: 'id-a' },
 	'tab-removed': { type: 'tab-removed', tab: 'tab-a' },
 	'tab-removed/unknown': { type: 'tab-removed', tab: 'tab-z' },
+	'parts-moved': { type: 'parts-moved' },
 	'parts-settled': { type: 'parts-settled', placements: PLACEMENTS, panels: ['panel-b', 'panel-a'] },
 	'tab-pointer-down': { type: 'tab-pointer-down', tab: 'tab-c', primary: true },
 	'tab-pointer-down/other': { type: 'tab-pointer-down', tab: 'tab-a', primary: true },

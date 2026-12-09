@@ -49,6 +49,16 @@ Each is deliberate, and named again at the traces it touches.
    injector (`ngTemplateOutletInjector`): Angular resolves a directive's parents where the template is
    declared. A trigger inside another component that sits in the list works as is (`ngtab-65`).
 
+7. **The implicit first selection is placed at rest.** When uncontrolled tabs have no `defaultValue` and
+   their values are not numbers, the first enabled tab is selected with reason `initial` and its panel is
+   shown without `data-starting-style`, the same as with an explicit `defaultValue`. Base UI mounts that
+   panel through the starting style in the browser (and selects nothing on the server). Ours differs so
+   that the server render and the first client render agree and no frame is needed to finish the first
+   render. Who: a mount animation keyed on `data-starting-style` does not run for the first panel.
+8. **Keys are handled by the tab.** Enter and Space on a tab are observed as keys and the browser's click
+   for them is prevented, so a scripted `element.click()` is not taken for a key (migration row
+   `keyboard-no-click`). Base UI relies on the native button click.
+
 Where ng-primitives differs from Base UI, Base UI wins; the notes at `ngtab-12`, `ngtab-17`, `ngtab-19`,
 `ngtab-22`, `ngtab-30`, `ngtab-50` and `ngtab-67` say how.
 

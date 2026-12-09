@@ -41,6 +41,7 @@ export type BrnTabsEvent<P extends BrnTabsParts> =
 			readonly id: string;
 	  }
 	| { readonly type: 'tab-removed'; readonly tab: P['tab'] }
+	| { readonly type: 'parts-moved' }
 	| {
 			readonly type: 'parts-settled';
 			readonly placements: readonly BrnTabsPlacement<P>[];

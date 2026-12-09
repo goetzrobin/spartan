@@ -299,6 +299,53 @@ class Tapped {
 	public readonly activations: unknown[] = [];
 }
 
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="A">
+			<div brnTabsList style="display: flex; position: relative">
+				@for (key of keys(); track key) {
+					<button [brnTabsTrigger]="key" [attr.data-testid]="'moved-tab-' + key" style="flex: none; width: 100px">
+						{{ key }}
+					</button>
+				}
+				<span brnTabsIndicator data-testid="moved-indicator"></span>
+			</div>
+			@for (key of keys(); track key) {
+				<div [brnTabsContent]="key" [attr.data-testid]="'moved-panel-' + key">{{ key }}</div>
+			}
+		</div>
+	`,
+})
+class Reordered {
+	public readonly keys = signal(['A', 'B', 'C']);
+}
+
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="A" activationMode="manual">
+			<div brnTabsPaginatedList (indexFocused)="focused.push($event)">
+				<div brnTabsPaginatedViewport>
+					<div brnTabsPaginatedTrack>
+						<div brnTabsPaginatedContent>
+							@for (key of keys(); track key) {
+								<button [brnTabsTrigger]="key" [attr.data-testid]="'moved-tab-' + key">{{ key }}</button>
+							}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class ReorderedPaginated {
+	public readonly keys = signal(['A', 'B', 'C']);
+	public readonly focused: number[] = [];
+}
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function mouse(type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', element: HTMLElement): Promise<void> {
@@ -664,5 +711,40 @@ describe('a touch tap on a tab, whose focus comes after the pointer has ended', 
 		expect(host.changes).toEqual(['b']);
 		expect(host.activations).toEqual(['b']);
 		expect(tab).toHaveAttribute('aria-selected', controlled ? 'false' : 'true');
+	});
+});
+
+describe('tabs and panels that only change their order', () => {
+	it('give the panels their new index and move the indicator, without any resize', async () => {
+		const fixture = await mount(Reordered);
+		const indexes = (): (string | null)[] =>
+			['A', 'B', 'C'].map((key) => get(`moved-panel-${key}`).getAttribute('data-index'));
+		const left = (): string => get('moved-indicator').style.getPropertyValue('--active-tab-left');
+		expect(indexes()).toEqual(['0', '1', '2']);
+		expect(left()).toBe('0px');
+		const tab = get('moved-tab-A');
+
+		fixture.componentInstance.keys.set(['C', 'A', 'B']);
+		await settle(fixture);
+		expect(get('moved-tab-A')).toBe(tab);
+		expect(indexes()).toEqual(['1', '2', '0']);
+		expect(left()).toBe('100px');
+		expect(get('moved-tab-A')).toHaveAttribute('aria-selected', 'true');
+	});
+
+	it('make the paginated list report the new index of a focused tab', async () => {
+		const fixture = await mount(ReorderedPaginated);
+		const host = fixture.componentInstance;
+		get('moved-tab-C').focus();
+		await settle(fixture);
+		expect(host.focused).toEqual([2]);
+
+		host.keys.set(['C', 'A', 'B']);
+		await settle(fixture);
+		get('moved-tab-A').focus();
+		await settle(fixture);
+		get('moved-tab-C').focus();
+		await settle(fixture);
+		expect(host.focused).toEqual([2, 1, 0]);
 	});
 });

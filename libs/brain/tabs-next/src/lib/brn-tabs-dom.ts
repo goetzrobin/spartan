@@ -1,7 +1,8 @@
 import type { DestroyRef } from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import { BRN_TABS_PREHYDRATION_ATTRIBUTE, BRN_TABS_PREHYDRATION_SCRIPT } from './brn-tabs-prehydration';
-import type { BrnTabsDomParts, BrnTabsTabRef } from './brn-tabs-token';
+import type { BrnTabsDomParts, BrnTabsMachine, BrnTabsTabRef } from './brn-tabs-token';
+import { brnTabsRegistered, brnTabsRegisteredPanels } from './model/brn-tabs-derived';
 import type { BrnTabsBox, BrnTabsPlacement } from './model/brn-tabs-model';
 
 const MAX_LAYOUT_ROUNDING_ERROR = 2;
@@ -150,6 +151,34 @@ export function brnObserveTabsLayout(list: HTMLElement, destroyRef: DestroyRef, 
 	nodes.observe(list, { childList: true, subtree: true });
 	destroyRef.onDestroy(() => {
 		sizes.disconnect();
+		nodes.disconnect();
+	});
+}
+
+export function brnTabsRegisteredElements(machine: BrnTabsMachine): readonly HTMLElement[] {
+	return [...brnTabsRegistered(machine), ...brnTabsRegisteredPanels(machine)].map((part) => part.element);
+}
+
+function touches(nodes: NodeList, parts: readonly HTMLElement[]): boolean {
+	return Array.from(nodes).some((node) => parts.some((part) => node === part || node.contains(part)));
+}
+
+export function brnObserveTabsParts(
+	root: HTMLElement,
+	destroyRef: DestroyRef,
+	parts: () => readonly HTMLElement[],
+	moved: () => void,
+): void {
+	if (typeof MutationObserver === 'undefined') return;
+	const nodes = new MutationObserver((records) => {
+		const registered = parts();
+		const hit = records.some(
+			(record) => touches(record.addedNodes, registered) || touches(record.removedNodes, registered),
+		);
+		if (hit) moved();
+	});
+	nodes.observe(root, { childList: true, subtree: true });
+	destroyRef.onDestroy(() => {
 		nodes.disconnect();
 	});
 }

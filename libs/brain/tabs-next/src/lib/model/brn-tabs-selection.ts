@@ -18,6 +18,7 @@ import type {
 	BrnTabsShared,
 } from './brn-tabs-model';
 import { brnTabsSlotsSelected } from './brn-tabs-slots';
+import { brnTabsSlotsRested } from './brn-tabs-slots-rest';
 
 const SETTLED = { kind: 'settled' } as const;
 
@@ -28,11 +29,12 @@ export function brnTabsMeasured<P extends BrnTabsParts>(shared: BrnTabsShared<P>
 	return { shared, commands: [{ type: 'measure-indicator', tab: active.tab, list: shared.list }] };
 }
 
-export function brnTabsSelected<P extends BrnTabsParts>(
+function selected<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
 	value: P['value'] | null,
 	direction: BrnTabsActivationDirection,
 	basis: BrnTabsDirectionBasis<P>,
+	slotsOf: (next: BrnTabsShared<P>) => BrnTabsDraft<P>,
 ): BrnTabsDraft<P> {
 	const previous = shared.value;
 	if (previous === value) return { shared: { ...shared, direction, basis }, commands: [] };
@@ -40,9 +42,35 @@ export function brnTabsSelected<P extends BrnTabsParts>(
 	const marks: readonly BrnTabsCommand<P>[] = shared.tabs.flatMap((entry) =>
 		brnTabsActiveMarks(next, entry, brnTabsRovingActive(previous, entry)),
 	);
-	const slots = brnTabsSlotsSelected<P>(next);
+	const slots = slotsOf(next);
 	const measured = brnTabsMeasured(slots.shared);
 	return { shared: measured.shared, commands: [...marks, ...slots.commands, ...measured.commands] };
+}
+
+export function brnTabsSelected<P extends BrnTabsParts>(
+	shared: BrnTabsShared<P>,
+	value: P['value'] | null,
+	direction: BrnTabsActivationDirection,
+	basis: BrnTabsDirectionBasis<P>,
+): BrnTabsDraft<P> {
+	return selected(shared, value, direction, basis, brnTabsSlotsSelected);
+}
+
+function automaticallySelected<P extends BrnTabsParts>(
+	shared: BrnTabsShared<P>,
+	value: P['value'] | null,
+	reason: BrnTabsChangeReason,
+): BrnTabsDraft<P> {
+	switch (reason) {
+		case 'initial': {
+			return selected(shared, value, 'none', SETTLED, brnTabsSlotsRested);
+		}
+		case 'none':
+		case 'disabled':
+		case 'missing': {
+			return selected(shared, value, 'none', SETTLED, brnTabsSlotsSelected);
+		}
+	}
 }
 
 const ESTABLISHED = { kind: 'established' } as const;
@@ -92,10 +120,10 @@ function automatic<P extends BrnTabsParts>(
 	value: P['value'] | null,
 	reason: BrnTabsChangeReason,
 ): BrnTabsDraft<P> {
-	const selected = brnTabsSelected(draft.shared, value, 'none', SETTLED);
+	const next = automaticallySelected(draft.shared, value, reason);
 	return {
-		shared: { ...selected.shared, initial: notified(selected.shared.initial) },
-		commands: [...draft.commands, ...selected.commands, { type: 'announce-change', value, reason }],
+		shared: { ...next.shared, initial: notified(next.shared.initial) },
+		commands: [...draft.commands, ...next.commands, { type: 'announce-change', value, reason }],
 	};
 }
 

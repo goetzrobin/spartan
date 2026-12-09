@@ -25,7 +25,13 @@ import {
 	brnTabsTabFocused,
 	brnTabsTabPressed,
 } from './brn-tabs-proposals';
-import { brnTabsPartsSettled, brnTabsTabAdded, brnTabsTabChanged, brnTabsTabRemoved } from './brn-tabs-registry';
+import {
+	brnTabsPartsMoved,
+	brnTabsPartsSettled,
+	brnTabsTabAdded,
+	brnTabsTabChanged,
+	brnTabsTabRemoved,
+} from './brn-tabs-registry';
 import {
 	brnTabsFirstValue,
 	brnTabsIndicatorMeasured,
@@ -147,6 +153,9 @@ function live<P extends BrnTabsParts>(state: Live<P>, event: BrnTabsEvent<P>): B
 		}
 		case 'tab-removed': {
 			return draftStep(state, brnTabsTabRemoved(shared, event.tab));
+		}
+		case 'parts-moved': {
+			return draftStep(state, brnTabsPartsMoved(shared));
 		}
 		case 'parts-settled': {
 			return draftStep(state, brnTabsPartsSettled(shared, event.placements, event.panels));

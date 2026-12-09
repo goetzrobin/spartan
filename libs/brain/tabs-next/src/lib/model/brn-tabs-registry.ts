@@ -20,6 +20,10 @@ function unsettled<P extends BrnTabsParts>(
 	};
 }
 
+export function brnTabsPartsMoved<P extends BrnTabsParts>(shared: BrnTabsShared<P>): BrnTabsDraft<P> {
+	return unsettled(shared, {}, []);
+}
+
 export function brnTabsTabAdded<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
 	entry: BrnTabsTabEntry<P>,

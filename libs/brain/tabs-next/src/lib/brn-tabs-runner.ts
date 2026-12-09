@@ -21,6 +21,7 @@ export interface BrnTabsRunTarget {
 	readonly injector: Injector;
 	readonly destroyRef: DestroyRef;
 	readonly document: Document;
+	readonly browser: boolean;
 	readonly errors: ErrorHandler;
 	readonly time: BrnTimeExecutor<BrnTabsTimeCommand>;
 	readonly valueChange: OutputEmitterRef<unknown>;
@@ -136,10 +137,15 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			return;
 		}
 		case 'await-frame': {
-			target.time.run({ type: 'after-frame', token: command.wait });
+			if (target.browser) target.time.run({ type: 'after-frame', token: command.wait });
+			else target.send({ type: 'wait-ended', wait: command.wait });
 			return;
 		}
 		case 'await-animations': {
+			if (!target.browser) {
+				target.send({ type: 'wait-ended', wait: command.wait });
+				return;
+			}
 			rendered(target, () => {
 				target.time.run({
 					type: 'after-animations',

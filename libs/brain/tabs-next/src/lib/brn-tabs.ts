@@ -1,9 +1,12 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
+	afterNextRender,
 	type AfterViewChecked,
 	computed,
 	DestroyRef,
 	Directive,
 	DOCUMENT,
+	ElementRef,
 	ErrorHandler,
 	forwardRef,
 	inject,
@@ -13,13 +16,19 @@ import {
 	type OnChanges,
 	type OnInit,
 	output,
+	PLATFORM_ID,
 	type Signal,
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
-import { brnTabsInDocumentOrder, brnTabsPlacementsOf } from './brn-tabs-dom';
+import {
+	brnObserveTabsParts,
+	brnTabsInDocumentOrder,
+	brnTabsPlacementsOf,
+	brnTabsRegisteredElements,
+} from './brn-tabs-dom';
 import { brnRunTabsCommand, type BrnTabsRunTarget, type BrnTabsTimeCommand, brnTabsTimeEnded } from './brn-tabs-runner';
 import {
 	BRN_TABS_ROOT,
@@ -80,6 +89,7 @@ export class BrnTabs<T = unknown> implements BrnTabsRootRef, OnChanges, OnInit, 
 		injector: inject(Injector),
 		destroyRef: this._destroyRef,
 		document: inject(DOCUMENT),
+		browser: isPlatformBrowser(inject(PLATFORM_ID)),
 		errors: inject(ErrorHandler),
 		time: this._time,
 		valueChange: this.valueChange,
@@ -109,6 +119,17 @@ export class BrnTabs<T = unknown> implements BrnTabsRootRef, OnChanges, OnInit, 
 	constructor() {
 		this._destroyRef.onDestroy(() => {
 			this._program.send({ type: 'destroyed' });
+		});
+		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+		afterNextRender(() => {
+			brnObserveTabsParts(
+				element,
+				this._destroyRef,
+				() => brnTabsRegisteredElements(untracked(() => this.machine())),
+				() => {
+					this._program.send({ type: 'parts-moved' });
+				},
+			);
 		});
 	}
 
