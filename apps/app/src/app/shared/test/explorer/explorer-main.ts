@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePanelLeft, lucidePanelRight, lucideSearch } from '@ng-icons/lucide';
-import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmKbdImports } from '@spartan-ng/helm/kbd';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
@@ -17,7 +16,6 @@ import { ExplorerTraces } from './explorer-traces';
 	selector: 'spartan-explorer-main',
 	imports: [
 		NgIcon,
-		HlmBadge,
 		HlmButton,
 		HlmKbdImports,
 		HlmTabsImports,
@@ -53,9 +51,6 @@ import { ExplorerTraces } from './explorer-traces';
 							</span>
 							<span class="text-muted-foreground hidden sm:inline" aria-hidden="true">/</span>
 							<h1 class="truncate text-sm font-semibold" data-explorer="title">{{ selection.story.name }}</h1>
-							@if (selection.component.group === 'next') {
-								<span hlmBadge variant="outline" class="hidden md:inline-flex">next</span>
-							}
 						}
 						@case ('home') {
 							<h1 class="truncate text-sm font-semibold" data-explorer="title">Overview</h1>

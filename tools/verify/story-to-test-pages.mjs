@@ -195,23 +195,29 @@ function buildIndexPage() {
 
 /**
  * The test explorer's view of the pages, in two parts. `manifest` is what its story list needs and
- * loads with it: components with their stories' ids, names, routes and arg keys, the `-next`
- * overlays first, each with its docs page and its parity inventory when it has them. `details` is
+ * loads with it: components with their stories' ids, names, routes and arg keys, each with its docs
+ * page and its parity inventory when it has them. A `-next` primitive is the component, under its
+ * plain name (`popover-next` is "Popover", group `next`); the 1.x library it replaces is listed
+ * apart, after the rest, as "Popover 1.x" (group `legacy`). Components with no `-next` version are
+ * group `other`, sorted in with the `-next` ones by name. The routes do not change. `details` is
  * loaded when a story is chosen: each story's doc comment, notes and arg defaults, by
  * `<component>/<story>`, for the stories that have any.
  */
 export function explorerManifest(pages, { inventories = {}, docs = () => null } = {}) {
 	const components = new Map();
 	const details = {};
+	const ids = new Set(pages.map((page) => page.id.split('--')[0]));
 	for (const page of pages) {
 		const [id, story] = page.id.split('--');
 		if (!components.has(id)) {
 			const inventory = Object.entries(inventories).find(([, entry]) => entry.specs.includes(`apps/ui-e2e/src/${id}`));
+			const group = id.endsWith('-next') ? 'next' : ids.has(`${id}-next`) ? 'legacy' : 'other';
+			const title = page.title ?? id;
 			components.set(id, {
 				id,
-				title: page.title ?? id,
+				title: group === 'next' ? title.replace(/ Next$/, '') : group === 'legacy' ? `${title} 1.x` : title,
 				source: page.source,
-				group: id.endsWith('-next') ? 'next' : 'other',
+				group,
 				docs: docs(id.replace(/-next$/, '')),
 				parity: inventory ? inventory[0] : null,
 				stories: [],
@@ -230,8 +236,10 @@ export function explorerManifest(pages, { inventories = {}, docs = () => null } 
 			details[`${id}/${story}`] = { description: page.description ?? null, notes: page.notes ?? null, args };
 		}
 	}
-	const order = (component) => (component.group === 'next' ? 0 : 1);
-	const sorted = [...components.values()].sort((a, b) => order(a) - order(b) || a.id.localeCompare(b.id));
+	const order = (component) => (component.group === 'legacy' ? 1 : 0);
+	const sorted = [...components.values()].sort(
+		(a, b) => order(a) - order(b) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id),
+	);
 	return {
 		manifest: {
 			components: sorted.map((component) => ({

@@ -1,54 +1,50 @@
 import { type Page } from '@playwright/test';
 import { expect, STORY_ROOT, test } from '../support';
 
-const NEW_OVERLAYS = [
-	'alert-dialog-next',
-	'context-menu-next',
-	'dialog-next',
-	'dropdown-menu-next',
-	'hover-card-next',
-	'menubar-next',
-	'navigation-menu-next',
-	'popover-next',
-	'tooltip-next',
-];
-
 async function openExplorer(page: Page, query = ''): Promise<void> {
 	await page.goto(`/test${query}`);
 	await page.locator(`${STORY_ROOT}[data-test-ready]`).waitFor();
 }
 
+async function componentIds(page: Page, group: string): Promise<(string | null)[]> {
+	return page
+		.locator(`[data-explorer=${group}] li[data-component]`)
+		.evaluateAll((items) => items.map((item) => item.getAttribute('data-component')));
+}
+
 test.describe('the test explorer at /test', () => {
 	test.use({ viewport: { width: 1280, height: 800 } });
 
-	test('renders the rail, the story list with the new overlays first, and the overview', async ({ page }) => {
+	test('renders the rail, the story list with the -next primitives as the components, and the overview', async ({
+		page,
+	}) => {
 		await openExplorer(page);
 
 		await expect(page.getByRole('navigation', { name: 'Explorer' })).toBeVisible();
 		await expect(page.locator('[data-explorer=overview]')).toBeVisible();
 		await expect(page.locator('[data-explorer=title]')).toHaveText('Overview');
 
-		const components = page.locator('li[data-component]');
-		await expect(components.first()).toBeVisible();
-		const ids = await components.evaluateAll((items) => items.map((item) => item.getAttribute('data-component')));
-		expect(ids.slice(0, NEW_OVERLAYS.length)).toEqual(NEW_OVERLAYS);
-		expect(ids.length).toBeGreaterThan(NEW_OVERLAYS.length);
+		await expect(page.locator('li[data-component]').first()).toBeVisible();
+		const current = await componentIds(page, 'components');
+		const legacy = await componentIds(page, 'legacy');
+		expect(current).toContain('popover-next');
+		expect(current).toContain('select');
+		expect(current).not.toContain('popover');
+		expect(legacy).toContain('popover');
+		expect(legacy.every((id) => current.includes(`${id}-next`))).toBe(true);
+		await expect(page.locator('li[data-component=popover-next] > button')).toHaveText('Popover');
+		await expect(page.locator('li[data-component=popover] > button')).toHaveText('Popover 1.x');
 	});
 
-	test('first load stays small: only the new overlays list their stories, nothing waits on a click', async ({
-		page,
-	}) => {
+	test('first load stays small: no component lists its stories, nothing waits on a click', async ({ page }) => {
 		await openExplorer(page);
 		const navigation = page.locator('spartan-explorer-navigation');
 
-		const expanded = navigation.locator('li[data-component]:has(> ul)');
-		await expect(expanded).toHaveCount(NEW_OVERLAYS.length);
-		const links = await navigation
-			.locator('a[data-story]')
-			.evaluateAll((items) => items.map((item) => item.getAttribute('data-story')?.split('/')[0]));
-		expect(new Set(links)).toEqual(new Set(NEW_OVERLAYS));
-		// A budget, not a timing: the sidebar renders about 720 elements; a closed component's stories
-		// or a hover card per link would push it well past this.
+		await expect(navigation.locator('li[data-component]').first()).toBeVisible();
+		await expect(navigation.locator('li[data-component]:has(> ul)')).toHaveCount(0);
+		await expect(navigation.locator('a[data-story]')).toHaveCount(0);
+		// A budget, not a timing: a closed component's stories or a hover card per link would push it
+		// well past this.
 		expect(await navigation.locator('*').count()).toBeLessThan(1000);
 		await expect(page.locator('[data-explorer=palette]')).toHaveCount(0);
 		await expect(page.locator('iframe')).toHaveCount(0);
@@ -57,6 +53,7 @@ test.describe('the test explorer at /test', () => {
 	test('choosing a story loads its test page in the iframe and puts it in the URL', async ({ page }) => {
 		await openExplorer(page);
 
+		await page.locator('li[data-component=popover-next] > button').click();
 		await page.locator('a[data-story="popover-next/default"]').click();
 
 		await expect(page).toHaveURL(/[?&]story=popover-next%2Fdefault/);
@@ -153,6 +150,7 @@ test.describe('the test explorer at /test', () => {
 			await page.locator('[data-explorer=open-navigation]').click();
 			const navigation = page.locator('[data-explorer=navigation-sheet]');
 			await expect(navigation).toBeVisible();
+			await navigation.locator('li[data-component=tooltip-next] > button').click();
 			await navigation.locator('a[data-story="tooltip-next/default"]').click();
 
 			await expect(navigation).toBeHidden();
