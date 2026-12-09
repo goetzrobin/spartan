@@ -137,7 +137,9 @@ describe('Helm copies', () => {
 			'Step: merge into it node_modules/@spartan-ng/cli/src/generators/ui/libs/accordion/files/lib/hlm-accordion.ts.template',
 		);
 		expect(customised).toContain('hlm-accordion passes arrowKeyNavigation to the brain accordion');
-		expect(customised).toContain(`set "${at('lib/hlm-accordion.ts')}": "custom" under "helmFiles"`);
+		expect(customised).toContain(
+			`After merging, set "${at('lib/hlm-accordion.ts')}": "custom" under "helmFiles" in components.json, so this report stops`,
+		);
 
 		await fix();
 

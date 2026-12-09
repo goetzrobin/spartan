@@ -172,7 +172,9 @@ function describeKept(library: HelmLibrary, entry: HelmFile, importAlias: string
 	const what =
 		`what is new in it${needed ? `, in particular: ${needed}` : ''}; ` +
 		'the 2.0 migration guide lists what changed (/documentation/migrating-to-2)';
-	const accept = `When done, set "${entry.path}": "${HELM_FILE_CUSTOM}" under "helmFiles" in components.json.`;
+	const accept =
+		`After merging, set "${entry.path}": "${HELM_FILE_CUSTOM}" under "helmFiles" in components.json, ` +
+		'so this report stops: the CLI then leaves the file to you.';
 	if (!entry.generated) {
 		return (
 			`${entry.path}: a helm file of an earlier release that this CLI no longer generates, and you changed it or ` +

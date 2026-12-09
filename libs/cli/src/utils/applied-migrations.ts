@@ -75,8 +75,11 @@ export function isRewriteSettled(tree: Tree, migration: RewriteMigration): boole
  * What a components.json created now says about where the workspace started: the major version, when
  * it is 2 or later (its `@spartan-ng/brain` is 2.0 or later, or not installed yet and this CLI is 2.0 or
  * later); nothing when it is on 1.x, where the rewrites still have to run once after the upgrade.
+ * Nothing either when the file already lists applied migrations: a health check ran on the workspace
+ * before it had settings, so it came from 1.x and a rewrite added later must still run once.
  */
 export function startedOnOfNewWorkspace(tree: Tree): string | null {
+	if (tree.exists(CONFIG_PATH) && APPLIED_MIGRATIONS_KEY in readJson(tree, CONFIG_PATH)) return null;
 	const major = majorOfBrain(tree) ?? semver.major(getCliPackageVersion());
 	return major >= REWRITE_MAJOR ? String(major) : null;
 }

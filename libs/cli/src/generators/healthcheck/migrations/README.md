@@ -190,6 +190,8 @@ and a new one gets the same behaviour by going through it.
   CLI is 2.0 or later. It is one fact, not a list of rewrites, so a rewrite added in a later release
   skips the workspace too. Every 1.x-to-2.0 rewrite check skips it: nothing is flagged and nothing is
   rewritten. The other health checks run as before.
+  The marker is not written when the file already lists `appliedMigrations`: a health check ran on the
+  workspace before it had settings, so it came from 1.x, and a rewrite added later still runs once.
 - A workspace that comes from 1.x has no `startedOn` (or a `components.json` without it, or none). Once
   its `@spartan-ng/brain` is 2.0 or later the health check flags the 1.x code and its fix rewrites it;
   the rewrite is listed under `appliedMigrations` (`"accordion-arrow-keys"`, `"resizable-sizes"`,

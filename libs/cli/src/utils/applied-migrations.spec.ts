@@ -1,7 +1,7 @@
 import { readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { prompt } from 'enquirer';
-import { visitRewriteFiles } from '../generators/healthcheck/utils/rewrite-files';
+import { settleRewrite, visitRewriteFiles } from '../generators/healthcheck/utils/rewrite-files';
 import {
 	hasAppliedMigration,
 	hasConfigSettings,
@@ -118,6 +118,28 @@ describe('the record of applied migrations in components.json', () => {
 
 			expect(isRewriteSettled(tree, 'tabs-activation')).toBe(true);
 			expect(isRewriteSettled(tree, 'sheet-side')).toBe(false);
+		});
+
+		it('is not written for an upgraded workspace a health check ran on first: later rewrites still run once', async () => {
+			setBrainVersion('^2.0.0');
+			tree.write('libs/app/src/a.component.html', '<hlm-tabs tab="a"></hlm-tabs>');
+			// The health check ran before there were settings, rewrote the tabs and recorded it.
+			recordAppliedMigration(tree, 'tabs-activation');
+
+			await loadOrInitConfig(tree, { angularCli: false });
+
+			expect(readJson(tree, 'components.json')).toEqual({ ...ANSWERS, appliedMigrations: ['tabs-activation'] });
+			expect(startedOnMajor(tree)).toBeNull();
+			expect(isRewriteSettled(tree, 'tabs-activation')).toBe(true);
+			const later = 'widget-default' as RewriteMigration;
+			expect(isRewriteSettled(tree, later)).toBe(false);
+			tree.write('libs/app/src/b.component.html', '<hlm-widget></hlm-widget>');
+			const visited: string[] = [];
+			const rewrite = { primitive: 'widget', migration: later };
+			expect(visitRewriteFiles(tree, rewrite, (file) => visited.push(file))).toBe('visited');
+			expect(visited).toEqual(['libs/app/src/b.component.html']);
+			settleRewrite(tree, rewrite, 0);
+			expect(visitRewriteFiles(tree, rewrite, () => undefined)).toBe('applied');
 		});
 
 		it('is not a setting: a file that holds only records still counts as not configured', () => {
