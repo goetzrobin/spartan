@@ -518,7 +518,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/button.stories.ts',
 			group: 'other',
 			docs: '/components/button',
-			parity: null,
+			parity: 'button',
 			stories: [
 				{ id: 'default', name: 'Default', args: ['variant', 'size'] },
 				{ id: 'destructive', name: 'Destructive', args: ['variant', 'size'] },
@@ -871,7 +871,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/label.stories.ts',
 			group: 'other',
 			docs: '/components/label',
-			parity: null,
+			parity: 'label',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'input-required', name: 'Input Required', args: [] },
@@ -1554,7 +1554,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			source: 'apps/ui-stories/stories/textarea.stories.ts',
 			group: 'other',
 			docs: '/components/textarea',
-			parity: null,
+			parity: 'textarea',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'disabled', name: 'Disabled', args: [] },
