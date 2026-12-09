@@ -278,6 +278,7 @@ describe('parity scoreboard', () => {
 				{ primitive: 'Drawer', state: 'not started', thirdParty: 'vaul' },
 				{ primitive: 'Menubar', state: 'not started', notApplicable: ['ng-primitives'] },
 				{ primitive: 'Toast', state: 'not started', inventory: 'popover', notApplicable: ['1.x', 'own'] },
+				{ primitive: 'Preview card', state: 'not started', inventory: 'hover-card', unbuilt: true },
 			],
 			{ popover: summarize(results.popover), 'hover-card': summarize(results['hover-card'], prefixes) },
 		);
@@ -326,6 +327,7 @@ describe('parity scoreboard', () => {
 				'-',
 				'1 wait for another rewrite',
 			],
+			['-', 'Preview card', 'not started', '0/5 (0%), 5 open', '0/2 (0%), 2 open', 'unknown', '-', '-'],
 		]);
 		const widths = new Set(
 			map

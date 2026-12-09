@@ -1,13 +1,27 @@
-import { readJson, type Tree, visitNotIgnoredFiles } from '@nx/devkit';
-import * as semver from 'semver';
+import { type Tree, visitNotIgnoredFiles } from '@nx/devkit';
+import {
+	hasAppliedMigration,
+	majorOfBrain,
+	recordAppliedMigration,
+	type RewriteMigration,
+} from '../../../utils/applied-migrations';
 
-function majorOfBrain(tree: Tree): number | null {
-	if (!tree.exists('package.json')) return null;
-	const packageJson = readJson(tree, 'package.json');
-	const range = { ...packageJson.dependencies, ...packageJson.devDependencies }['@spartan-ng/brain'];
-	const version = typeof range === 'string' && semver.validRange(range) ? semver.minVersion(range) : null;
-	return version?.major ?? null;
+export interface Rewrite {
+	/** The primitive whose `<primitive>-next` entry point is the rewrite, for example `tabs`. */
+	primitive: string;
+	/** The name the rewrite is recorded under in components.json once it has run. */
+	migration: RewriteMigration;
 }
+
+/**
+ * - `visited`: the files that need a look were visited.
+ * - `applied`: components.json records the rewrite as applied, because the workspace started on 2.0
+ *   or was migrated before. Nothing was visited.
+ * - `unused`: the workspace is on 1.x and no file imports the `-next` entry point.
+ */
+export type RewriteVisit = 'visited' | 'applied' | 'unused';
+
+const RELEASED_MAJOR = 2;
 
 function componentOf(tree: Tree, file: string): string | null {
 	if (file.endsWith('.ts')) return tree.read(file, 'utf-8');
@@ -15,18 +29,29 @@ function componentOf(tree: Tree, file: string): string | null {
 	return tree.exists(component) ? tree.read(component, 'utf-8') : null;
 }
 
+export function isRewriteReleased(tree: Tree): boolean {
+	return (majorOfBrain(tree) ?? 0) >= RELEASED_MAJOR;
+}
+
 /**
- * Visits the `.ts` and `.html` files whose primitive is the rewrite: every file that names the
- * primitive once `@spartan-ng/brain` is 2.0 or later, and before that only a file whose component
- * imports the `<primitive>-next` entry point. Returns whether the project uses the rewrite at all.
+ * Visits the `.ts` and `.html` files that still hold 1.x code of a rewritten primitive.
+ *
+ * Once `@spartan-ng/brain` is 2.0 or later that is every file naming the primitive, unless
+ * components.json records the rewrite as applied: then nothing is visited, because what is in the
+ * files was written for 2.0. `always` visits them all the same, for a generator run by hand.
+ *
+ * Before 2.0 it is only a file whose component imports the `<primitive>-next` entry point, whatever
+ * components.json says.
  */
 export function visitRewriteFiles(
 	tree: Tree,
-	primitive: string,
+	{ primitive, migration }: Rewrite,
 	visit: (file: string, contents: string) => void,
-): boolean {
+	always = false,
+): RewriteVisit {
+	const released = isRewriteReleased(tree);
+	if (released && !always && hasAppliedMigration(tree, migration)) return 'applied';
 	const nextImport = new RegExp(`from\\s+['"][^'"]*/${primitive}-next['"]`);
-	const released = (majorOfBrain(tree) ?? 0) >= 2;
 	let found = released;
 	visitNotIgnoredFiles(tree, '/', (file) => {
 		if (!file.endsWith('.ts') && !file.endsWith('.html')) return;
@@ -36,5 +61,17 @@ export function visitRewriteFiles(
 		found ||= next;
 		if (released || next) visit(file, contents);
 	});
-	return found;
+	return found ? 'visited' : 'unused';
 }
+
+/**
+ * Records the rewrite as applied once nothing is left to do in a workspace on 2.0 or later, so it
+ * runs once: code written afterwards is written for 2.0 and is left alone. Never records on 1.x,
+ * where only the files that import the `-next` entry point were looked at.
+ */
+export function settleRewrite(tree: Tree, { migration }: Rewrite, remaining: number): void {
+	if (isRewriteReleased(tree) && remaining === 0) recordAppliedMigration(tree, migration);
+}
+
+export const REWRITE_APPLIED_REASON =
+	'components.json records this rewrite as applied: the workspace started on 2.0 or was migrated before.';

@@ -51,7 +51,7 @@
 			"kind": "output",
 			"lib": "both",
 			"from": null,
-			"to": "pressedChangeDetails emits { pressed, cancel() } before a change",
+			"to": "pressedChangeDetails emits { value, event, reason, cancel() } before a change",
 			"by": "nothing",
 			"note": "New. Calling cancel() in the handler stops the change: the state stays and pressedChange does not emit. As eventDetails.cancel() in Base UI. toggle() goes through the same question."
 		},

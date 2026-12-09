@@ -52,7 +52,7 @@ class Host {
 	}
 
 	public asked(details: BrnToggleChangeDetails): void {
-		this.asks.push(details.pressed);
+		this.asks.push(details.value);
 		this.kept.push(details);
 		if (this.cancels()) details.cancel();
 	}
@@ -617,7 +617,7 @@ describe('BrnToggle', () => {
 			await fixture.whenStable();
 			expect(reported).toHaveBeenCalled();
 			reported.mockRestore();
-			expect(instance.toggle().state().kind).toBe('resting');
+			expect(instance.toggle().isPressed()).toBe(true);
 			expect(button).toHaveAttribute('aria-pressed', 'true');
 
 			button.click();

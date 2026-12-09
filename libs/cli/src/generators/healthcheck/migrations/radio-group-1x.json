@@ -1,0 +1,215 @@
+{
+	"component": "radio-group",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/radio-group",
+		"helm": "@spartan-ng/helm/radio-group"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/radio-group-next",
+		"helm": "@spartan-ng/helm/radio-group-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "value-controlled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "[value] is the start value; after that the group owns its value and a click always selects",
+			"to": "[value] controls the group: a click emits valueChange and the group shows the new value once the binding brings it",
+			"by": "agent",
+			"step": "Use defaultValue for a start value. Keep [value] only with (valueChange) or as [(value)], or with a forms directive.",
+			"note": "As Base UI (value / defaultValue) and ng-primitives. [(value)], ngModel, formControl and formField work unchanged. A [value] bound to undefined is uncontrolled; bind null for no selection."
+		},
+		{
+			"id": "value-signal",
+			"kind": "property",
+			"lib": "brain",
+			"from": "value is a writable signal: group.value.set('a')",
+			"to": "value is a read-only signal; setValue(value) sets it without an output, select(value) changes it as a click does",
+			"by": "script",
+			"note": "The value lives in the form control model and changes only through events. 1.x select(radio, value) was internal; select(value) takes the value only."
+		},
+		{
+			"id": "change-output",
+			"kind": "output",
+			"lib": "both",
+			"from": "(change) on the group and on each radio, emitting a BrnRadioChange with the radio and the value",
+			"to": null,
+			"by": "agent",
+			"step": "Listen to (valueChange) on the group for the value, or to (valueChangeDetails) for the event that caused it and cancel(). Remove (change) from the radios.",
+			"note": "The value changes in one place, the group. A (change) left in a template compiles as a listener for the native DOM event, which no longer fires: the hidden input is driven by the model."
+		},
+		{
+			"id": "radio-is-button",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the element with role radio is the visually hidden native input, which takes the focus",
+			"to": "the element with role radio is a native button with aria-checked; the hidden input is aria-hidden, out of the tab order and has no id",
+			"by": "notice",
+			"note": "As Base UI (Radio.Root with a hidden input beside it). getByRole('radio') finds the button; read aria-checked or data-checked on it. Focus styles go on the button (focus-visible, data-focus-visible), no longer through has-[:focus-visible] on the host."
+		},
+		{
+			"id": "name-default",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a group without a name gives its radios a generated name (brn-radio-group-<n>)",
+			"to": "the hidden inputs carry a name only when the group has one",
+			"by": "notice",
+			"note": "As Base UI. A group without a name is not part of native form data. The radios of one group no longer need a shared name to exclude each other; the group does that."
+		},
+		{
+			"id": "data-checked",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-checked=\"true\" or \"false\" on brn-radio, and the classes brn-radio, brn-radio-checked and brn-radio-disabled",
+			"to": "data-checked or data-unchecked is present (empty) on the radio host, its button and its indicator, with data-state=\"checked\" or \"unchecked\"; the classes are gone",
+			"by": "notice",
+			"note": "As Base UI. A selector on [data-checked=true] becomes [data-checked]; one on [data-checked=false] becomes [data-unchecked]."
+		},
+		{
+			"id": "data-disabled-presence",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-disabled=\"true\" or \"false\" on brn-radio",
+			"to": "data-disabled is present (empty) only while the radio or the group is disabled, on the group too",
+			"by": "notice",
+			"note": "As Base UI. A selector on [data-disabled=true] becomes [data-disabled]."
+		},
+		{
+			"id": "data-state-presence",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-invalid, data-dirty and data-touched are \"true\" on the group and the radios",
+			"to": "data-invalid, data-dirty, data-touched, data-filled, data-focused, data-readonly and data-required are present (empty) or absent",
+			"by": "notice",
+			"note": "As Base UI. data-matches-spartan-invalid keeps its \"true\" value."
+		},
+		{
+			"id": "data-invalid",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "data-invalid follows the validity of the form control at once, while aria-invalid waits for the error state matcher",
+			"to": "data-invalid and aria-invalid both follow the error state matcher (or the aria-invalid input)",
+			"by": "notice",
+			"note": "The same state as the switch and as the visible error. An untouched required group is no longer marked data-invalid."
+		},
+		{
+			"id": "data-value",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-value on brn-radio holds the value",
+			"to": null,
+			"by": "notice",
+			"note": "Read the value attribute of the hidden input, which holds the value serialized as Base UI does (a string as it is, anything else as JSON)."
+		},
+		{
+			"id": "radio-id",
+			"kind": "attribute",
+			"lib": "brain",
+			"from": "the id input goes to the native input; the host gets it with a -radio suffix",
+			"to": "the id input goes to the radio button; the host keeps the -radio suffix",
+			"by": "nothing",
+			"note": "A label[for] keeps working: it now targets the button, which is labelable."
+		},
+		{
+			"id": "tab-stop-after-clear",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "when the value is cleared, Tab enters the group at its first enabled radio",
+			"to": "when the value is cleared, the tab stop stays on the radio that had it; a group that never had a value is entered at its first enabled radio",
+			"by": "notice",
+			"note": "As Base UI's composite and ng-primitives: Tab returns to where the user last was."
+		},
+		{
+			"id": "touched-on-leave",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the form control is touched on every focusout inside the group, also when focus moves from one radio to the next",
+			"to": "the form control is touched when focus leaves the group",
+			"by": "notice",
+			"note": "As Base UI. A form with updateOn: 'blur' commits when the group is left, not on each arrow key. A group that no Angular form owns is also marked data-touched by a change, as in Base UI."
+		},
+		{
+			"id": "direction",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the group sets its dir attribute from the CDK Directionality, and has a direction property",
+			"to": "the group reads the direction from its dir input, from provideBrnTextDirection or from the DOM, and sets the attribute only from the input",
+			"by": "notice",
+			"note": "No -next library depends on @angular/cdk. An app that sets dir on an ancestor element needs nothing."
+		},
+		{
+			"id": "brn-radio-content",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "brn-radio is the container: it projects [target] and [indicator] into a wrapper before the input, and the rest after it; class and inputStyles style it",
+			"to": "brn-radio renders the button and the hidden input and projects its content into the button; class goes to the button and the host is display: contents (hostStyles)",
+			"by": "agent",
+			"step": "Put brnRadioIndicator (with *brnRadioIndicatorPresence to remove it while unchecked) on the indicator element and drop the target and indicator attributes. Remove inputStyles.",
+			"note": "For a different element structure use brnRadioRoot with button[brnRadioButton] and brn-radio-input, as hlm-radio does."
+		},
+		{
+			"id": "brain-exports",
+			"kind": "export",
+			"lib": "brain",
+			"from": "BRN_RADIO_GROUP_CONTROL_VALUE_ACCESSOR, BrnRadioChange, provideBrnRadioGroupToken, injectBrnRadioGroup, and the radioButtons, disabledState and direction members of BrnRadioGroup",
+			"to": null,
+			"by": "agent",
+			"step": "Remove the import. The value accessor is BrnFormControl from @spartan-ng/brain/form-control-next, a host directive of the group; inject BRN_RADIO_GROUP for the group and BRN_RADIO for a radio.",
+			"note": "BrnRadioGroup no longer implements ControlValueAccessor itself. disabled is the read-only disabled state, forms included."
+		},
+		{
+			"id": "label-data-disabled",
+			"kind": "attribute",
+			"lib": "helm",
+			"from": "hlm-radio writes data-disabled=\"true\" or \"false\" on the label of each radio",
+			"to": "the label of the group gets data-disabled=\"true\" or \"false\"; the label of a radio gets nothing",
+			"by": "notice",
+			"note": "Style the label of a radio from the radio: the item carries the peer class (peer-disabled:), or use has-[:disabled] on a wrapping label."
+		},
+		{
+			"id": "helm-input-id",
+			"kind": "input",
+			"lib": "helm",
+			"from": "inputId",
+			"to": "id",
+			"by": "script",
+			"note": "The id goes to the radio button; the host gets it with a -radio suffix."
+		},
+		{
+			"id": "helm-indicator",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "<hlm-radio-indicator indicator /> inside hlm-radio",
+			"to": null,
+			"by": "script",
+			"note": "hlm-radio renders its indicator itself, as the shadcn radio item does. Remove the element and the HlmRadioIndicator import."
+		},
+		{
+			"id": "helm-structure",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlm-radio renders an inner brn-radio container that holds the indicator, the hidden input and the projected content (label text), and takes class",
+			"to": "hlm-radio renders the shadcn radio item: a round button with the indicator, and the hidden input beside it; it projects no content and class goes to the button",
+			"by": "agent",
+			"step": "Move the text out of hlm-radio into a label: wrap hlm-radio and its text in one label, or give hlm-radio an id and put a label[for] beside it.",
+			"note": "A selector such as hlm-radio brn-radio finds nothing; the state attributes are on hlm-radio and on its button. hlm-radio-group gains the w-full class of shadcn and no longer adds data-[invalid=true]:text-destructive."
+		},
+		{
+			"id": "helm-group-inputs",
+			"kind": "input",
+			"lib": "helm",
+			"from": "hlm-radio-group takes name, value, disabled, required and aria-invalid, and hlm-radio takes value, required, disabled and the aria inputs",
+			"to": "the same, plus defaultValue, readonly, id, form, orientation, compareWith and dir on the group and readonly, id and tabIndex on the radio",
+			"by": "nothing",
+			"note": "The 1.x names stay. Base UI calls readonly readOnly."
+		}
+	]
+}

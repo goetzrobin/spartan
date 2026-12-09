@@ -1,7 +1,13 @@
 import type { Tree } from '@nx/devkit';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/resizable-1x.json';
-import { visitRewriteFiles } from '../utils/rewrite-files';
+import {
+	type Rewrite,
+	REWRITE_APPLIED_REASON,
+	type RewriteVisit,
+	settleRewrite,
+	visitRewriteFiles,
+} from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateTag } from '../utils/template-tags';
 
 interface Edit {
@@ -87,37 +93,54 @@ export function applyResizableEdits(text: string, findings: ResizableFinding[]):
 	return edits.reduce((result, edit) => result.slice(0, edit.start) + edit.text + result.slice(edit.end), text);
 }
 
+const REWRITE: Rewrite = { primitive: 'resizable', migration: 'resizable-sizes' };
+
 /**
  * The new resizable reads a number as pixels. It replaces the 1.x resizable with 2.0, and can be
  * used before that from its resizable-next entry point. 1.x reads only numbers ('30%' is NaN
- * there), so code that stays on 1.x is left alone.
+ * there), so code that stays on 1.x is left alone. A workspace that started on 2.0, or was migrated
+ * before, is left alone too: its numbers are pixels on purpose. `always` is for a run by hand.
  */
-export function visitResizableFiles(tree: Tree, visit: (file: string, contents: string) => void): boolean {
-	return visitRewriteFiles(tree, 'resizable', visit);
+export function visitResizableFiles(
+	tree: Tree,
+	visit: (file: string, contents: string) => void,
+	always = false,
+): RewriteVisit {
+	return visitRewriteFiles(tree, REWRITE, visit, always);
 }
 
-export function migrateResizableSizes(tree: Tree): string[] {
+/** Rewrites the sizes it can and returns the reports of those it cannot. Records the rewrite once nothing is left. */
+export function migrateResizableSizes(tree: Tree, always = false): string[] {
 	const reports: string[] = [];
-	visitResizableFiles(tree, (file, contents) => {
-		const findings = findResizableSizeMigrations(contents);
-		const fixed = applyResizableEdits(contents, findings);
-		if (fixed !== contents) tree.write(file, fixed);
-		reports.push(
-			...findings.filter((finding) => !finding.edits).map((finding) => describeResizableFinding(file, finding)),
-		);
-	});
+	const visit = visitResizableFiles(
+		tree,
+		(file, contents) => {
+			const findings = findResizableSizeMigrations(contents);
+			const fixed = applyResizableEdits(contents, findings);
+			if (fixed !== contents) tree.write(file, fixed);
+			reports.push(
+				...findings.filter((finding) => !finding.edits).map((finding) => describeResizableFinding(file, finding)),
+			);
+		},
+		always,
+	);
+	if (visit === 'visited') settleRewrite(tree, REWRITE, reports.length);
 	return reports;
 }
 
 export const resizable2Healthcheck: Healthcheck = {
 	name: 'Resizable sizes',
 	detect(tree, failure, skip) {
-		const used = visitResizableFiles(tree, (file, contents) => {
+		let found = 0;
+		const visit = visitResizableFiles(tree, (file, contents) => {
 			for (const finding of findResizableSizeMigrations(contents)) {
+				found++;
 				failure(describeResizableFinding(file, finding), HealthcheckSeverity.Error, finding.edits !== undefined);
 			}
 		});
-		if (!used) skip(SKIP_REASON);
+		if (visit === 'unused') skip(SKIP_REASON);
+		else if (visit === 'applied') skip(REWRITE_APPLIED_REASON);
+		else settleRewrite(tree, REWRITE, found);
 	},
 	fix(tree) {
 		migrateResizableSizes(tree);

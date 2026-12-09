@@ -206,6 +206,94 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: null,
 		args: [{ key: 'plugins', value: '[Autoplay({ delay: 3000 })]' }],
 	},
+	'checkbox-next/controlled': {
+		description: null,
+		notes: {
+			try: 'Click "Keep me signed in", tick "Allow signing out", then click the first one again.',
+			expect: 'The first click is canceled and the tick stays; once allowed, it unticks.',
+		},
+		args: [],
+	},
+	'checkbox-next/default': {
+		description: null,
+		notes: {
+			try: 'Click the checkbox, then Tab to it and press Space and Enter.',
+			expect: 'A click and Space toggle it and show the tick. Enter does nothing here: a checkbox is not a button.',
+		},
+		args: [],
+	},
+	'checkbox-next/disabled': {
+		description: null,
+		notes: {
+			try: 'Click the first two checkboxes and their labels, then the third.',
+			expect: 'The disabled ones stay as they are and are skipped by Tab; the third toggles.',
+		},
+		args: [],
+	},
+	'checkbox-next/disabled-with-forms': {
+		description: null,
+		notes: {
+			try: 'Toggle the checkbox, press the button, try to toggle again, press the button once more.',
+			expect: 'While the form is disabled the checkbox does not change; the value below follows every change.',
+		},
+		args: [],
+	},
+	'checkbox-next/group': {
+		description: null,
+		notes: {
+			try: 'Click "All fruits" three times, then tick Apple and press Submit.',
+			expect:
+				'The parent shows the mixed mark while only some are ticked. Its clicks go: every enabled fruit, none, back to what you had. The disabled Cherry never changes. Submit sends the ticked fruits and never the parent.',
+		},
+		args: [],
+	},
+	'checkbox-next/indeterminate': {
+		description: null,
+		notes: {
+			try: 'Click the checkbox twice.',
+			expect:
+				'It keeps showing the mixed mark: indeterminate is an input the application sets, not a value a click changes.',
+		},
+		args: [],
+	},
+	'checkbox-next/inside-label': {
+		description: null,
+		notes: { try: 'Click the label text.', expect: 'The checkbox toggles and takes its name from the label.' },
+		args: [],
+	},
+	'checkbox-next/labeled-with-aria-labeled-by': {
+		description: null,
+		notes: {
+			try: 'Click the label, then the checkbox.',
+			expect: 'Both toggle it. Its name comes from aria-labelledby.',
+		},
+		args: [],
+	},
+	'checkbox-next/native-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, tick both checkboxes, press Submit again. Then focus a checkbox and press Enter.',
+			expect:
+				'The first submit is blocked by the required checkbox. With both ticked it submits marketing=yes terms=on. Enter on a checkbox submits the form without changing the checkbox.',
+		},
+		args: [],
+	},
+	'checkbox-next/read-only': {
+		description: null,
+		notes: {
+			try: 'Tab to the checkbox, press Space, then click it.',
+			expect: 'It takes focus and stays checked: a read-only checkbox cannot be changed by the user.',
+		},
+		args: [],
+	},
+	'checkbox-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Press Validate, tick the checkbox, then press Reset.',
+			expect: 'Validate shows the error and the invalid ring; ticking clears them; Reset unticks it.',
+		},
+		args: [],
+	},
 	'collapsible-next/animated': {
 		description: 'A height transition between 0 and the measured height, with the Base UI style hooks.',
 		notes: {
@@ -1031,6 +1119,73 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'progress/indeterminate': { description: null, notes: null, args: [{ key: 'value', value: 'null' }] },
 	'progress/loading-not-started': { description: null, notes: null, args: [{ key: 'value', value: '0' }] },
 	'progress/loading-started': { description: null, notes: null, args: [{ key: 'value', value: '30' }] },
+	'radio-group-next/controlled': {
+		description: null,
+		notes: {
+			try: 'Click pro, then enterprise, also with the arrow keys.',
+			expect: 'pro is checked; enterprise is refused and the checked radio stays, while the counter goes up.',
+		},
+		args: [],
+	},
+	'radio-group-next/default': {
+		description: null,
+		notes: {
+			try: 'Click the radios and their labels, use the two buttons, then Tab into the group and press the arrow keys.',
+			expect:
+				'One radio is checked at a time and the text below follows. Arrow keys move the focus and the selection, skip the disabled radio and wrap around. Tab enters the group at the checked radio.',
+		},
+		args: [],
+	},
+	'radio-group-next/disabled': {
+		description: null,
+		notes: {
+			try: 'Click the radios and their labels, then press Tab.',
+			expect: 'Nothing changes, every radio is dimmed and Tab skips the group.',
+		},
+		args: [],
+	},
+	'radio-group-next/horizontal': {
+		description: null,
+		notes: {
+			try: 'Tab into the group and press the left, right, up and down arrow keys.',
+			expect: 'Left and right move the selection and wrap around; up and down do nothing.',
+		},
+		args: [],
+	},
+	'radio-group-next/label-for': {
+		description: null,
+		notes: {
+			try: 'Click each label next to its radio, also the disabled one.',
+			expect: 'The radio of the label is checked. The disabled radio stays unchecked and dimmed.',
+		},
+		args: [],
+	},
+	'radio-group-next/native-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit with nothing chosen, choose a size, press Submit again.',
+			expect:
+				'The first submit is blocked by the browser and the focus goes to the first radio. The second shows the chosen size.',
+		},
+		args: [],
+	},
+	'radio-group-next/read-only': {
+		description: null,
+		notes: {
+			try: 'Tab into the group, press the arrow keys and click the other radio.',
+			expect: 'The focus moves, the checked radio stays the same.',
+		},
+		args: [],
+	},
+	'radio-group-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Press Validate, pick a plan, then press Reset.',
+			expect:
+				'Validate shows the error and marks the group and its radios invalid; picking a plan clears it; Reset unchecks every radio.',
+		},
+		args: [],
+	},
 	'resizable-next/default': {
 		description: 'A horizontal group with a nested vertical group, as in the shadcn example.',
 		notes: {
@@ -1761,6 +1916,88 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'tabs/lazy-loading': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/paginated': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/vertical': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
+	'toggle-group-next/cancelled': {
+		description: 'A group that refuses every change, and a group with one item that refuses its own.',
+		notes: {
+			try: 'Click Bold in the first group. In the second group click Bold, then Italic.',
+			expect: 'The first group never changes. In the second group Bold never changes, and Italic is pressed as usual.',
+		},
+		args: [],
+	},
+	'toggle-group-next/default': {
+		description: 'One item at a time, and the pressed one can be released.',
+		notes: {
+			try: 'Click Bold, then Italic, then Italic again. Tab into the group and move with the arrow keys.',
+			expect:
+				'One item is pressed at a time and a second click releases it. The group is one tab stop; Left and Right move between the items and wrap, Home and End jump to the ends.',
+		},
+		args: [],
+	},
+	'toggle-group-next/disabled': {
+		description: 'A disabled group, and a group with one disabled item.',
+		notes: {
+			try: 'Click an item of the first group. Tab into the second group and press Right.',
+			expect:
+				'Nothing in the first group can be pressed or focused. In the second group the arrow keys skip the disabled Italic.',
+		},
+		args: [],
+	},
+	'toggle-group-next/outline': {
+		description: 'Several items at once, outlined and small.',
+		notes: { try: 'Click Bold and Italic.', expect: 'Both stay pressed: the group is multiple.' },
+		args: [],
+	},
+	'toggle-group-next/toggle-group-disabled': {
+		description: null,
+		notes: { try: 'Click a city.', expect: 'Nothing changes: the group is disabled.' },
+		args: [],
+	},
+	'toggle-group-next/toggle-group-form': {
+		description: null,
+		notes: { try: 'Click Syracuse.', expect: 'The form control holds the pressed city, and the line below prints it.' },
+		args: [],
+	},
+	'toggle-group-next/toggle-group-multiple': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, then Syracuse, then Sparta.',
+			expect: 'The last pressed city cannot be released; with two pressed, either can.',
+		},
+		args: [],
+	},
+	'toggle-group-next/toggle-group-multiple-nullable': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, Syracuse and Athens, then Syracuse again.',
+			expect: 'Each click presses or releases one city; the others keep their state.',
+		},
+		args: [],
+	},
+	'toggle-group-next/toggle-group-single': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, then Syracuse, then "Add Piraeus" and click Piraeus.',
+			expect:
+				'Sparta starts pressed. The pressed city cannot be released, only replaced. The added city joins the group.',
+		},
+		args: [],
+	},
+	'toggle-group-next/toggle-group-single-nullable': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, then Syracuse, then "Set to Syracuse".',
+			expect: 'One city is pressed at a time and the line below names it.',
+		},
+		args: [],
+	},
+	'toggle-group-next/vertical': {
+		description: 'Stacked items; Up and Down move between them.',
+		notes: {
+			try: 'Tab into the group and press Down, Down, Down, then Right.',
+			expect: 'Down and Up move and wrap. Left and Right do nothing in a vertical group.',
+		},
+		args: [],
+	},
 	'toggle-group/toggle-group-multiple': {
 		description: null,
 		notes: null,

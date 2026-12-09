@@ -82,6 +82,7 @@ describe('HlmToggle in signal forms', () => {
 
 		expect(fixture.componentInstance.f.bold().touched()).toBe(false);
 
+		getByRole('button').focus();
 		fireEvent.focusOut(getByRole('button'));
 		await fixture.whenStable();
 

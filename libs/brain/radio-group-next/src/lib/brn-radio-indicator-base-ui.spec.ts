@@ -1,0 +1,142 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { render, screen, waitFor } from '@testing-library/angular';
+import { allowMotion, frame, imports } from './brn-radio-group-testing.test';
+
+const ENDING_ANIMATION = `
+	@keyframes test-anim { to { opacity: 0; } }
+	.animation-test-indicator[data-ending-style] { animation: test-anim 20ms; }
+`;
+const TRANSITION = `
+	.animation-test-indicator { transition: opacity 20ms; }
+	.animation-test-indicator[data-starting-style],
+	.animation-test-indicator[data-ending-style] { opacity: 0; }
+`;
+
+@Component({
+	imports,
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnRadioGroup [value]="value()">
+			<brn-radio value="a">
+				@if (keepMounted()) {
+					<span
+						brnRadioIndicator
+						class="animation-test-indicator"
+						data-testid="indicator-a"
+						(animationend)="ended.push('animation')"
+						(transitionend)="ended.push('transition')"
+					></span>
+				} @else {
+					<span
+						*brnRadioIndicatorPresence
+						brnRadioIndicator
+						class="animation-test-indicator"
+						data-testid="indicator-a"
+						(animationend)="ended.push('animation')"
+						(transitionend)="ended.push('transition')"
+					></span>
+				}
+			</brn-radio>
+			<brn-radio value="b">
+				<span
+					*brnRadioIndicatorPresence
+					brnRadioIndicator
+					class="animation-test-indicator"
+					data-testid="indicator-b"
+				></span>
+			</brn-radio>
+		</div>
+	`,
+})
+class Indicators {
+	public readonly value = signal('a');
+	public readonly keepMounted = signal(false);
+	public readonly ended: string[] = [];
+}
+
+describe('BrnRadioIndicator, Base UI RadioIndicator', () => {
+	it('should remove the indicator when there is no exit animation defined [rdo-19]', async () => {
+		const view = await render(Indicators);
+		expect(screen.getByTestId('indicator-a')).not.toBeNull();
+		expect(screen.queryByTestId('indicator-b')).toBeNull();
+		view.fixture.componentInstance.value.set('b');
+		view.detectChanges();
+		await waitFor(() => {
+			expect(screen.queryByTestId('indicator-a')).toBeNull();
+		});
+		expect(screen.getByTestId('indicator-b')).not.toBeNull();
+	});
+
+	it('should remove the indicator when the animation finishes [rdo-20]', async () => {
+		const restore = allowMotion(ENDING_ANIMATION);
+		const view = await render(Indicators, { detectChangesOnRender: false });
+		view.fixture.componentInstance.keepMounted.set(true);
+		view.detectChanges();
+		const indicator = screen.getByTestId('indicator-a');
+		view.fixture.componentInstance.value.set('b');
+		view.detectChanges();
+		expect(indicator).toHaveAttribute('data-ending-style', '');
+		await waitFor(() => {
+			expect(view.fixture.componentInstance.ended).toEqual(['animation']);
+		});
+		await waitFor(() => {
+			expect(indicator).not.toHaveAttribute('data-ending-style');
+		});
+		expect(screen.getByTestId('indicator-a')).toBe(indicator);
+		expect(indicator).toHaveAttribute('data-unchecked', '');
+		restore();
+	});
+
+	it('triggers enter animation via data-starting-style when mounting [rdo-21]', async () => {
+		const restore = allowMotion(TRANSITION);
+		const view = await render(Indicators, { detectChangesOnRender: false });
+		view.fixture.componentInstance.value.set('b');
+		view.detectChanges();
+		expect(screen.queryByTestId('indicator-a')).toBeNull();
+		view.fixture.componentInstance.value.set('a');
+		view.detectChanges();
+		expect(screen.getByTestId('indicator-a')).toHaveAttribute('data-starting-style', '');
+		await waitFor(() => {
+			expect(view.fixture.componentInstance.ended).toEqual(['transition']);
+		});
+		expect(screen.getByTestId('indicator-a')).not.toHaveAttribute('data-starting-style');
+		restore();
+	});
+
+	it('applies data-ending-style before unmount [rdo-22]', async () => {
+		const restore = allowMotion(ENDING_ANIMATION);
+		const view = await render(Indicators);
+		expect(screen.getByTestId('indicator-a')).not.toBeNull();
+		view.fixture.componentInstance.value.set('b');
+		view.detectChanges();
+		expect(screen.getByTestId('indicator-a')).toHaveAttribute('data-ending-style');
+		expect(screen.getByTestId('indicator-a').getAnimations()).toHaveLength(1);
+		await waitFor(() => {
+			expect(screen.queryByTestId('indicator-a')).toBeNull();
+		});
+		restore();
+	});
+
+	it('shows an indicator that starts checked without a starting style [ng-rg-9]', async () => {
+		await render(Indicators);
+		expect(screen.getByTestId('indicator-a')).not.toHaveAttribute('data-starting-style');
+		await frame();
+		expect(screen.getByTestId('indicator-a')).not.toHaveAttribute('data-starting-style');
+	});
+
+	it('keeps the indicator when the radio is checked again before the exit animation ends [ng-rg-10]', async () => {
+		const restore = allowMotion(ENDING_ANIMATION);
+		const view = await render(Indicators);
+		const indicator = screen.getByTestId('indicator-a');
+		view.fixture.componentInstance.value.set('b');
+		view.detectChanges();
+		expect(indicator).toHaveAttribute('data-ending-style');
+		view.fixture.componentInstance.value.set('a');
+		view.detectChanges();
+		expect(indicator).not.toHaveAttribute('data-ending-style');
+		await new Promise((resolve) => setTimeout(resolve, 60));
+		view.detectChanges();
+		expect(screen.getByTestId('indicator-a')).toBe(indicator);
+		restore();
+	});
+});

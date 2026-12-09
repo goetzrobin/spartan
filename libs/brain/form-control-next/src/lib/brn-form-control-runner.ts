@@ -2,9 +2,11 @@ import type { OutputEmitterRef } from '@angular/core';
 import { brnAssignLabelId, brnLabelOf, brnLabelRef, brnMarkLabel, brnUnmarkLabel } from './brn-form-control-dom';
 import type {
 	BrnFormControlChangeDetails,
+	BrnFormControlGovernor,
 	BrnFormControlProgramCommand,
 	BrnFormControlProgramEvent,
 } from './brn-form-control-token';
+import type { BrnFormControlSettle } from './model/brn-form-control-model';
 
 export interface BrnFormControlRunTarget<Value> {
 	readonly host: HTMLElement;
@@ -14,8 +16,19 @@ export interface BrnFormControlRunTarget<Value> {
 	readonly valueChangeDetails: OutputEmitterRef<BrnFormControlChangeDetails<Value>>;
 	readonly touched: OutputEmitterRef<void>;
 	controlId(): string;
+	governor(): BrnFormControlGovernor<Value> | null;
 	afterRender(callback: () => void): void;
 	send(event: BrnFormControlProgramEvent<Value>): void;
+}
+
+function brnGovernChange<Value>(
+	governor: BrnFormControlGovernor<Value> | null,
+	value: Value,
+	cause: Event | null,
+	settle: BrnFormControlSettle,
+): void {
+	if (governor === null) settle(false);
+	else governor.propose(value, cause, settle);
 }
 
 export function brnRunFormControlCommand<Value>(
@@ -40,6 +53,24 @@ export function brnRunFormControlCommand<Value>(
 		}
 		case 'emit-change': {
 			target.valueChange.emit(command.value);
+			return;
+		}
+		case 'govern-change': {
+			brnGovernChange(target.governor(), command.value, command.cause, (taken) => {
+				target.send({ type: 'change-governed', id: command.id, taken });
+			});
+			return;
+		}
+		case 'settle-proposal': {
+			command.settle(command.taken);
+			return;
+		}
+		case 'relay-value': {
+			target.governor()?.valueChanged(command.value);
+			return;
+		}
+		case 'relay-disabled': {
+			target.governor()?.disabledChanged(command.disabled);
 			return;
 		}
 		case 'report-change': {

@@ -247,7 +247,7 @@
 			"from": "activationMode defaults to automatic: an arrow key, Home or End selects the tab it moves focus to",
 			"to": "activationMode defaults to manual, as activateOnFocus (false) of Tabs.List in Base UI: the arrow keys, Home and End only move focus, and Enter or Space selects the focused tab. activationMode=\"automatic\" on the tabs, or activateOnFocus on the list, selects on focus",
 			"by": "script",
-			"note": "Tabs select on focus only when told to now, as in Base UI; 1.x selected on focus by default.",
+			"note": "Tabs select on focus only when told to now, as in Base UI; 1.x selected on focus by default. The health check rewrites a workspace that comes from 1.x once and records it in components.json (appliedMigrations: tabs-activation); a workspace that started on 2.0 is not touched.",
 			"step": "Write activationMode=\"automatic\" on brnTabs / hlmTabs / hlm-tabs to keep the 1.x behaviour, or activationMode=\"manual\" to take the new default on purpose."
 		}
 	]

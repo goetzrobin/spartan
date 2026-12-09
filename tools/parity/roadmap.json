@@ -44,7 +44,7 @@
 		"inventory": "drawer",
 		"thirdParty": "vaul",
 		"notApplicable": ["ng-primitives"],
-		"notes": "vaul is not inventoried."
+		"notes": "Base UI's own Drawer is the reference, and shadcn's Base UI flavour builds on it; vaul is not used there and is not inventoried."
 	},
 	{
 		"step": 4,
@@ -131,8 +131,9 @@
 		"primitive": "Toast",
 		"state": "not started",
 		"inventory": "sonner",
+		"unbuilt": true,
 		"notApplicable": ["1.x", "own"],
-		"notes": "A future brain toast-next follows Base UI; helm matches shadcn's Base UI toast. Until it exists the Base UI and ng-primitives toast traces stay in the sonner inventory, whose tests carry their tags, so these numbers are what the sonner port's tests prove; toast-next takes the traces into its own inventory and starts from its own tests."
+		"notes": "A future brain toast-next follows Base UI; helm matches shadcn's Base UI toast. Until it exists the Base UI and ng-primitives toast traces stay in the sonner inventory and all count as open here: the sonner port's tests carry some of their tags, but they do not prove a toast that is not built. toast-next takes the traces into its own inventory and starts from its own tests."
 	},
 	{
 		"primitive": "Input OTP",
@@ -165,9 +166,9 @@
 	},
 	{
 		"primitive": "Checkbox",
-		"state": "existing tests only",
-		"inventory": "checkbox",
-		"notes": "Base UI checkbox group is scored here; spartan has none."
+		"state": "rewritten (checkbox-next), unmerged",
+		"inventory": "checkbox-next",
+		"notes": "Rewritten as checkbox-next on the shared form control (form-control-next), with the checkbox group and the indicator as parts of the same library; the 1.x checkbox is untouched. The Field.Root, Field.Item and Form traces wait for the field rewrite. One ng-primitives test is a recorded difference (Base UI wins)."
 	},
 	{
 		"primitive": "Switch",
@@ -177,9 +178,9 @@
 	},
 	{
 		"primitive": "Radio group",
-		"state": "existing tests only",
-		"inventory": "radio-group",
-		"notes": "Base UI radio is scored here."
+		"state": "rewritten (radio-group-next), unmerged",
+		"inventory": "radio-group-next",
+		"notes": "Rewritten as radio-group-next on the shared form control (form-control-next) and the shared roving focus (composite-next); the 1.x radio group is untouched. Base UI radio is scored here. The Field, Fieldset and Form traces wait for the field rewrite."
 	},
 	{
 		"primitive": "Slider",
@@ -190,12 +191,13 @@
 		"primitive": "Toggle",
 		"state": "rewritten (toggle-next), unmerged",
 		"inventory": "toggle-next",
-		"notes": "Rewritten as toggle-next on the explicit-state model; the 1.x toggle is untouched. The grouped-toggle cancel (tgl-6) waits for the toggle group rewrite."
+		"notes": "Rewritten as toggle-next on the explicit-state model, on the shared form control; the 1.x toggle is untouched."
 	},
 	{
 		"primitive": "Toggle group",
-		"state": "existing tests only",
-		"inventory": "toggle-group"
+		"state": "rewritten (toggle-group-next), unmerged",
+		"inventory": "toggle-group-next",
+		"notes": "Rewritten as toggle-group-next on the explicit-state model: the shared form control holds the value, composite-next the roving focus, and a toggle-next toggle is the item. The 1.x toggle group is untouched."
 	},
 	{
 		"primitive": "Tabs",
@@ -231,6 +233,34 @@
 		"primitive": "Input",
 		"state": "existing tests only",
 		"inventory": "input"
+	},
+	{
+		"primitive": "Button",
+		"state": "not started",
+		"notes": "Not inventoried yet. Base UI has a Button (9 tests at c89b313): a focusable disabled state and a native or non-native element."
+	},
+	{
+		"primitive": "Label",
+		"state": "not started",
+		"notApplicable": ["Base UI"],
+		"notes": "Not inventoried yet. Base UI has no label primitive: the label is the Field's label part, which the Field row scores. Helm gets a label styled as shadcn's."
+	},
+	{
+		"primitive": "Textarea",
+		"state": "not started",
+		"notApplicable": ["Base UI"],
+		"notes": "Not inventoried yet. Base UI has no textarea primitive: a textarea is rendered through the Field's control part. Auto-resize is our own behaviour."
+	},
+	{
+		"primitive": "Scroll area",
+		"state": "not started",
+		"notes": "Not inventoried yet. Base UI has a Scroll Area (104 tests at c89b313). 1.x wraps ngx-scrollbar in helm and has no brain library."
+	},
+	{
+		"primitive": "Pagination",
+		"state": "not started",
+		"notApplicable": ["Base UI"],
+		"notes": "Not inventoried yet. Helm only: shadcn's pagination is styled links and buttons, and Base UI has no pagination primitive."
 	},
 	{
 		"primitive": "Avatar",

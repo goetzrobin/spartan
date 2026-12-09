@@ -84,5 +84,7 @@ describe('form control views', () => {
 		expect(brnLabelledBy('Wi-Fi', null, 'label')).toBeNull();
 		expect(brnLabelledBy(null, null, 'label')).toBe('label');
 		expect(brnLabelledBy(null, null, null)).toBeNull();
+		expect(brnLabelledBy('', null, 'label')).toBe('label');
+		expect(brnLabelledBy(' \n\t ', null, 'label')).toBe('label');
 	});
 });

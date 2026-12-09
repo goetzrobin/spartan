@@ -1,0 +1,86 @@
+import { booleanAttribute, computed, Directive, forwardRef, inject, input, numberAttribute } from '@angular/core';
+import { BrnIds } from '@spartan-ng/brain/core';
+import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
+import { BRN_RADIO, BRN_RADIO_GROUP, type BrnRadioRef, brnRadioValuesEqual } from './brn-radio-group-token';
+import { BrnRadioProgram } from './brn-radio-program';
+import {
+	type BrnRadioControlFacts,
+	brnRadioMarks,
+	brnRadioSerializedValue,
+	brnRadioStandaloneChecked,
+} from './model/brn-radio-views';
+
+const ID_PREFIX = 'brn-radio-';
+const HOST_SUFFIX = '-radio';
+
+const STANDALONE: BrnRadioControlFacts = {
+	disabled: false,
+	readonly: false,
+	required: false,
+	touched: false,
+	dirty: false,
+	filled: false,
+	focused: false,
+	focusVisible: false,
+	invalid: false,
+};
+
+@Directive({
+	selector: '[brnRadioRoot]',
+	exportAs: 'brnRadioRoot',
+	providers: [{ provide: BRN_RADIO, useExisting: forwardRef(() => BrnRadioRoot) }, BrnRadioProgram],
+	host: {
+		'[attr.id]': '_hostId()',
+		'[attr.aria-label]': 'null',
+		'[attr.aria-labelledby]': 'null',
+		'[attr.aria-describedby]': 'null',
+		'[attr.tabindex]': 'null',
+		'[attr.data-state]': 'marks().state',
+		'[attr.data-checked]': 'marks().checked',
+		'[attr.data-unchecked]': 'marks().unchecked',
+		'[attr.data-disabled]': 'marks().disabled',
+		'[attr.data-readonly]': 'marks().readonly',
+		'[attr.data-required]': 'marks().required',
+	},
+})
+export class BrnRadioRoot<T = unknown> implements BrnRadioRef {
+	private readonly _group = inject(BRN_RADIO_GROUP, { optional: true });
+	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
+
+	public readonly value = input.required<T>();
+	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
+	public readonly readonlyInput = input<boolean, unknown>(false, { alias: 'readonly', transform: booleanAttribute });
+	public readonly requiredInput = input<boolean, unknown>(false, { alias: 'required', transform: booleanAttribute });
+	public readonly id = input<string | null>(null);
+	public readonly tabIndex = input<number | null, unknown>(null, {
+		transform: (raw) => (raw === null || raw === undefined ? null : numberAttribute(raw)),
+	});
+	public readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
+	public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+
+	public readonly buttonId = computed(() => this.id() ?? this._generatedId);
+	public readonly checked = computed(() => {
+		const group = this._group;
+		if (group === null) return brnRadioStandaloneChecked(this.value());
+		return brnRadioValuesEqual(group.value(), this.value(), group.compareWith());
+	});
+	public readonly disabled = computed(() => (this._group?.disabled() ?? false) || this.disabledInput());
+	public readonly readonly = computed(() => (this._group?.readonly() ?? false) || this.readonlyInput());
+	public readonly required = computed(() => (this._group?.required() ?? false) || this.requiredInput());
+	public readonly blocked = computed(() => this.disabled() || this.readonly());
+	public readonly serializedValue = computed(() => brnRadioSerializedValue(this.value()));
+	public readonly labelledBy = computed(() => brnLabelledBy(this.ariaLabel(), this.ariaLabelledby(), null));
+	public readonly describedBy = computed(() =>
+		brnMergeDescribedBy(this.ariaDescribedby(), this._group?.fieldDescribedBy() ?? null),
+	);
+	public readonly marks = computed(() =>
+		brnRadioMarks(this.checked(), {
+			...(this._group?.facts() ?? STANDALONE),
+			disabled: this.disabled(),
+			readonly: this.readonly(),
+			required: this.required(),
+		}),
+	);
+	protected readonly _hostId = computed(() => `${this.buttonId()}${HOST_SUFFIX}`);
+}
