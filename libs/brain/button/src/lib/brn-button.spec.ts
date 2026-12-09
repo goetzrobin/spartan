@@ -17,7 +17,7 @@ class TestHost {
 }
 
 describe('BrnButton', () => {
-	it('should render and have default tabindex=0 and not have disabled class', async () => {
+	it('should render and have default tabindex=0 and not have disabled class [ng-btn-3]', async () => {
 		const { container } = await render(TestHost);
 		const button = container.querySelector('a');
 
@@ -26,7 +26,7 @@ describe('BrnButton', () => {
 		expect(button?.classList.contains('disabled')).toBe(false);
 	});
 
-	it('should reflect disabled state: tabindex -1, class added, and prevent click', async () => {
+	it('should reflect disabled state: tabindex -1, class added, and prevent click [ngbtn-14, ng-btn-1]', async () => {
 		const { fixture, container } = await render(TestHost, {
 			componentProperties: { disabled: true },
 		});
@@ -37,7 +37,7 @@ describe('BrnButton', () => {
 		expect(button.dataset['disabled']).toBe('true');
 	});
 
-	it('should allow click when not disabled', async () => {
+	it('should allow click when not disabled [ng-btn-3]', async () => {
 		const onClick = vi.fn();
 		const { fixture, container } = await render(TestHost, {
 			componentProperties: { disabled: false, onClick },
@@ -49,7 +49,7 @@ describe('BrnButton', () => {
 		expect(onClick).toHaveBeenCalled();
 	});
 
-	it('should not allow click when is disabled', async () => {
+	it('should not allow click when is disabled [ng-btn-1, ng-btn-2]', async () => {
 		const onClick = vi.fn();
 		const { fixture, container } = await render(TestHost, {
 			componentProperties: {
@@ -66,7 +66,7 @@ describe('BrnButton', () => {
 		expect(onClick).not.toHaveBeenCalled();
 	});
 
-	it('should toggle disabled dynamically and update attributes/classes accordingly', async () => {
+	it('should toggle disabled dynamically and update attributes/classes accordingly [ngbtn-16, ngbtn-17, ng-btn-4]', async () => {
 		const { fixture, container, rerender } = await render(TestHost, {
 			componentProperties: { disabled: false },
 		});
