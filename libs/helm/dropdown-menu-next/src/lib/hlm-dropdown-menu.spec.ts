@@ -102,6 +102,7 @@ describe('HlmDropdownMenu', () => {
 		expect(content.getAttribute('data-slot')).toBe('dropdown-menu-content');
 		expect(content.getAttribute('data-side')).toBe('bottom');
 		expect(content.className).toContain('spartan-dropdown-menu-content');
+		expect(content.className).toContain('spartan-dropdown-menu-content-logical');
 		expect(Math.round(box.top - trigger.bottom)).toBe(4);
 		expect(Math.round(box.left - trigger.left)).toBe(0);
 		expect(get('trigger').getAttribute('data-slot')).toBe('dropdown-menu-trigger');
@@ -159,6 +160,7 @@ describe('HlmDropdownMenu', () => {
 		expect(sub.getAttribute('data-slot')).toBe('dropdown-menu-sub-content');
 		expect(sub.getAttribute('data-side')).toBe('right');
 		expect(sub.className).toContain('spartan-dropdown-menu-sub-content');
+		expect(sub.className).toContain('spartan-dropdown-menu-content-logical');
 		expect(get('sub-trigger').hasAttribute('data-popup-open')).toBe(true);
 		expect(document.activeElement).toBe(get('sub-item'));
 		expect(sub.getBoundingClientRect().left).toBeGreaterThanOrEqual(

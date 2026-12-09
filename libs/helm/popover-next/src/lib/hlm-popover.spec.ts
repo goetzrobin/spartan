@@ -68,6 +68,7 @@ describe('HlmPopover (popover-next)', () => {
 		const title = content?.querySelector('[data-slot="popover-title"]');
 		const description = content?.querySelector('[data-slot="popover-description"]');
 		expect(content?.classList).toContain('spartan-popover-content');
+		expect(content?.classList).toContain('spartan-popover-content-logical');
 		expect(content?.getAttribute('data-slot')).toBe('popover-content');
 		expect(content?.getAttribute('aria-labelledby')).toBe(title?.id);
 		expect(content?.getAttribute('aria-describedby')).toBe(description?.id);

@@ -42,10 +42,10 @@ export class HlmContextMenuPortal {}
 })
 export class HlmContextMenuContent {
 	constructor() {
-		classes(
-			() =>
-				'spartan-context-menu-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
-		);
+		classes(() => [
+			'spartan-context-menu-content spartan-context-menu-content-logical z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
+			'spartan-context-menu-content block',
+		]);
 	}
 }
 
@@ -62,10 +62,10 @@ export class HlmContextMenuContent {
 })
 export class HlmContextMenuSubContent {
 	constructor() {
-		classes(
-			() =>
-				'spartan-context-menu-sub-content z-50 block origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
-		);
+		classes(() => [
+			'spartan-context-menu-sub-content z-50 block origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
+			'spartan-context-menu-content-logical',
+		]);
 	}
 }
 

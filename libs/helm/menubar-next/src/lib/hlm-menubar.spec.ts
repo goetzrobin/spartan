@@ -113,6 +113,7 @@ describe('HlmMenubar', () => {
 		expect(content.getAttribute('data-slot')).toBe('menubar-content');
 		expect(content.getAttribute('data-side')).toBe('bottom');
 		expect(content.className).toContain('spartan-menubar-content');
+		expect(content.className).toContain('spartan-menubar-content-logical');
 		expect(Math.round(box.top - trigger.bottom)).toBe(8);
 		expect(Math.round(box.left - trigger.left)).toBe(-4);
 		expect(get('bar').hasAttribute('data-has-submenu-open')).toBe(true);
@@ -173,6 +174,7 @@ describe('HlmMenubar', () => {
 		expect(sub.getAttribute('data-slot')).toBe('menubar-sub-content');
 		expect(sub.getAttribute('data-side')).toBe('right');
 		expect(sub.className).toContain('spartan-menubar-sub-content');
+		expect(sub.className).toContain('spartan-menubar-content-logical');
 		expect(get('sub-trigger').className).toContain('spartan-menubar-sub-trigger');
 		expect(get('sub-trigger').hasAttribute('data-popup-open')).toBe(true);
 		expect(document.activeElement).toBe(get('sub-item'));
