@@ -237,30 +237,35 @@
 	{
 		"primitive": "Button",
 		"state": "not started",
-		"notes": "Not inventoried yet. Base UI has a Button (9 tests at c89b313): a focusable disabled state and a native or non-native element."
+		"notes": "Inventoried: Base UI Button and ng-primitives button. 1.x has no focusable disabled state, no aria-disabled and no non-native host; those are the main open traces.",
+		"inventory": "button"
 	},
 	{
 		"primitive": "Label",
 		"state": "not started",
-		"notApplicable": ["Base UI"],
-		"notes": "Not inventoried yet. Base UI has no label primitive: the label is the Field's label part, which the Field row scores. Helm gets a label styled as shadcn's."
+		"notes": "Base UI's label is Field.Label and ng-primitives' is NgpLabel inside the form field: their traces are shared with the Field inventory and score here once Field passes them.",
+		"inventory": "label"
 	},
 	{
 		"primitive": "Textarea",
 		"state": "not started",
 		"notApplicable": ["Base UI"],
-		"notes": "Not inventoried yet. Base UI has no textarea primitive: a textarea is rendered through the Field's control part. Auto-resize is our own behaviour."
+		"notes": "Inventoried from ng-primitives textarea. Base UI renders a textarea through Field.Control, which the Field row scores. Auto-resize is our own trace.",
+		"inventory": "textarea"
 	},
 	{
 		"primitive": "Scroll area",
 		"state": "not started",
-		"notes": "Not inventoried yet. Base UI has a Scroll Area (104 tests at c89b313). 1.x wraps ngx-scrollbar in helm and has no brain library."
+		"notes": "Inventoried from Base UI Scroll Area, the reference for a scroll-area-next. 1.x wraps ngx-scrollbar in helm and has no tests, so its column has no traces.",
+		"inventory": "scroll-area",
+		"notApplicable": ["ng-primitives"]
 	},
 	{
 		"primitive": "Pagination",
 		"state": "not started",
 		"notApplicable": ["Base UI"],
-		"notes": "Not inventoried yet. Helm only: shadcn's pagination is styled links and buttons, and Base UI has no pagination primitive."
+		"notes": "Inventoried from ng-primitives pagination, the reference; Base UI has none. 1.x is helm only (shadcn's styled links and buttons) and its tests score as old- traces.",
+		"inventory": "pagination"
 	},
 	{
 		"primitive": "Avatar",
