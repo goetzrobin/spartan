@@ -22,8 +22,9 @@ const columns = {
 	'pressed/checked': { event: { type: 'pressed', cause: 'click' }, context: ON },
 	'native-input-clicked': { event: { type: 'native-input-clicked', cause: 'input' }, context: OFF },
 	'native-input-clicked/checked': { event: { type: 'native-input-clicked', cause: 'input' }, context: ON },
-	'toggle-requested': { event: { type: 'toggle-requested' }, context: OFF },
-	'toggle-requested/checked': { event: { type: 'toggle-requested' }, context: ON },
+	'toggle-requested': { event: { type: 'toggle-requested', checked: false }, context: OFF },
+	'toggle-requested/checked': { event: { type: 'toggle-requested', checked: true }, context: ON },
+	'toggle-requested/seen-before-the-change': { event: { type: 'toggle-requested', checked: false }, context: ON },
 	'enter-key-pressed': { event: { type: 'enter-key-pressed' }, context: OFF },
 	'native-input-focused': { event: { type: 'native-input-focused' }, context: OFF },
 	'toggle-on-enter-input-changed': {
@@ -48,6 +49,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'native-input-clicked/checked': 'live | proposed | [{"type":"propose-change","checked":false,"cause":"input"}]',
 		'toggle-requested': 'live | proposed | [{"type":"propose-change","checked":true,"cause":null}]',
 		'toggle-requested/checked': 'live | proposed | [{"type":"propose-change","checked":false,"cause":null}]',
+		'toggle-requested/seen-before-the-change':
+			'live | proposed | [{"type":"propose-change","checked":true,"cause":null}]',
 		'enter-key-pressed': 'live | ignored | []',
 		'native-input-focused': 'live | accepted | [{"type":"focus-button"}]',
 		'toggle-on-enter-input-changed': 'live | ignored | []',
@@ -65,6 +68,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'toggle-requested': 'live/no-toggle-on-enter | proposed | [{"type":"propose-change","checked":true,"cause":null}]',
 		'toggle-requested/checked':
 			'live/no-toggle-on-enter | proposed | [{"type":"propose-change","checked":false,"cause":null}]',
+		'toggle-requested/seen-before-the-change':
+			'live/no-toggle-on-enter | proposed | [{"type":"propose-change","checked":true,"cause":null}]',
 		'enter-key-pressed': 'live/no-toggle-on-enter | blocked | []',
 		'native-input-focused': 'live/no-toggle-on-enter | accepted | [{"type":"focus-button"}]',
 		'toggle-on-enter-input-changed': 'live | accepted | []',
@@ -78,6 +83,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'native-input-clicked/checked': 'destroyed | ignored | []',
 		'toggle-requested': 'destroyed | ignored | []',
 		'toggle-requested/checked': 'destroyed | ignored | []',
+		'toggle-requested/seen-before-the-change': 'destroyed | ignored | []',
 		'enter-key-pressed': 'destroyed | ignored | []',
 		'native-input-focused': 'destroyed | ignored | []',
 		'toggle-on-enter-input-changed': 'destroyed | ignored | []',
