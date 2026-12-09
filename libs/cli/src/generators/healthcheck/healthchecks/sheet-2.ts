@@ -84,11 +84,32 @@ function insertion(tag: TemplateTag, written: string): SheetEdit {
 	return { start: at, end: at, text: ` ${written}` };
 }
 
+/** The parts of a sheet: the tags inside its root element that are not inside a sheet nested in it. */
+function partsOf(text: string, tags: TemplateTag[], index: number, close: number): TemplateTag[] {
+	const parts: TemplateTag[] = [];
+	let skipUntil = 0;
+	for (const tag of tags.slice(index + 1)) {
+		if (tag.start >= close) break;
+		if (tag.start < skipUntil) continue;
+		if (isRoot(tag)) skipUntil = Math.max(closeOf(text, tags, tag), endOf(text, tag));
+		else parts.push(tag);
+	}
+	return parts;
+}
+
+/** The default side as it can be written at this place: with single quotes inside a "..." template string. */
+function defaultSideAt(text: string, at: number): string {
+	const delimiters = [...text.slice(0, at).matchAll(/\btemplate\s*:\s*(["'`])/g)];
+	const delimiter = delimiters[delimiters.length - 1]?.[1];
+	return delimiter === '"' ? SHEET_DEFAULT_SIDE_ATTRIBUTE.replaceAll('"', "'") : SHEET_DEFAULT_SIDE_ATTRIBUTE;
+}
+
 /**
  * Lists what a sheet written for 1.x says about its side in a place the new sheet does not read:
- * a side on the root, no side at all (1.x opened at the top), and a side on a trigger. The content of
- * a sheet is the first one inside its root element, before the next root. A sheet whose trigger names
- * a side opened there in 1.x, so its default is left for a person.
+ * a side on the root, no side at all (1.x opened at the top), and a side on a trigger. The health
+ * check writes only where one reading is possible: a sheet with exactly one content inside its root
+ * element, and for the default, with no trigger that names a side (it opened there in 1.x). Everything
+ * else is reported with its step and left for a person.
  */
 export function findSheetSideMigrations(text: string): SheetFinding[] {
 	const findings: SheetFinding[] = [];
@@ -100,28 +121,28 @@ export function findSheetSideMigrations(text: string): SheetFinding[] {
 		found: text.slice(tag.start, until),
 		edits,
 	});
+	const namesSide = (tag: TemplateTag) => sideOf(tag) !== undefined;
 	tags.forEach((tag, index) => {
 		const triggerSide = find(tag, TRIGGER_ATTRIBUTES) === undefined ? undefined : sideOf(tag);
 		if (triggerSide !== undefined) findings.push(finding(SHEET_TRIGGER_SIDE_ROW, tag, triggerSide.end, []));
 		if (!isRoot(tag)) return;
-		const close = closeOf(text, tags, tag);
-		const next = tags.slice(index + 1).find((candidate) => isRoot(candidate) || isContent(candidate));
-		const content = next !== undefined && isContent(next) && next.start < close ? next : undefined;
+		const parts = partsOf(text, tags, index, closeOf(text, tags, tag));
+		const contents = parts.filter(isContent);
+		const only = contents.length === 1 && !namesSide(contents[0]) ? contents[0] : undefined;
 		const rootSide = sideOf(tag);
-		if (rootSide === undefined) {
-			if (content === undefined || sideOf(content) !== undefined) return;
-			const triggerNamesSide = tags
-				.slice(index + 1, tags.indexOf(content))
-				.some((between) => find(between, TRIGGER_ATTRIBUTES) !== undefined && sideOf(between) !== undefined);
-			const edit = insertion(content, SHEET_DEFAULT_SIDE_ATTRIBUTE);
-			findings.push(finding(SHEET_DEFAULT_SIDE_ROW, content, edit.start, triggerNamesSide ? [] : [edit]));
+		if (rootSide !== undefined) {
+			const edits = only ? [removal(text, rootSide), insertion(only, text.slice(rootSide.start, rootSide.end))] : [];
+			findings.push(finding(SHEET_SIDE_ROW, tag, rootSide.end, edits));
 			return;
 		}
-		const movable = content !== undefined && sideOf(content) === undefined;
-		const edits = movable
-			? [removal(text, rootSide), insertion(content, text.slice(rootSide.start, rootSide.end))]
-			: [];
-		findings.push(finding(SHEET_SIDE_ROW, tag, rootSide.end, edits));
+		if (contents.length > 0 && contents.every(namesSide)) return;
+		if (only === undefined) {
+			findings.push(finding(SHEET_DEFAULT_SIDE_ROW, tag, tag.start + 1 + tag.name.length, []));
+			return;
+		}
+		const triggerNamesSide = parts.some((part) => find(part, TRIGGER_ATTRIBUTES) !== undefined && namesSide(part));
+		const edit = insertion(only, defaultSideAt(text, only.start));
+		findings.push(finding(SHEET_DEFAULT_SIDE_ROW, only, edit.start, triggerNamesSide ? [] : [edit]));
 	});
 	return findings.sort((a, b) => a.start - b.start);
 }

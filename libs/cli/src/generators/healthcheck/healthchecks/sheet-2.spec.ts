@@ -212,6 +212,28 @@ describe('sheet side healthcheck', () => {
 			]);
 		});
 
+		it.each([
+			['a sheet that names no side and has no content in the template', '<hlm-sheet><ng-content /></hlm-sheet>'],
+			['a 1.x brain content template', '<brn-sheet><div *brnSheetContent="let ctx"></div></brn-sheet>'],
+			[
+				'a sheet with two contents and no side',
+				'<hlm-sheet>@if (a) {<hlm-sheet-content />} @else {<hlm-sheet-content />}</hlm-sheet>',
+			],
+			[
+				'a sheet with two contents and a side on the root',
+				'<hlm-sheet side="left">@if (a) {<hlm-sheet-content />} @else {<hlm-sheet-content />}</hlm-sheet>',
+			],
+			[
+				'the default of a sheet whose trigger, after the content, names a side',
+				'<hlm-sheet><hlm-sheet-content /><button hlmSheetTrigger side="left"></button></hlm-sheet>',
+			],
+		])('%s', async (_, template) => {
+			expect(await rewrite(template)).toBe(template);
+			const report = await run();
+			expect(report.status).toBe(HealthcheckStatus.Failure);
+			expect(report.fixable).toBe(false);
+		});
+
 		it('a side on a root whose content names one too', async () => {
 			const template = `<hlm-sheet side="left"><hlm-sheet-content side="right" /></hlm-sheet>`;
 			expect(await rewrite(template)).toBe(template);
@@ -226,8 +248,6 @@ describe('sheet side healthcheck', () => {
 				'a bound side on the content',
 				'<div brnSheet><div brnSheetContent *brnSheetPortal [side]="side()"></div></div>',
 			],
-			['a root without a content in the template', '<hlm-sheet><ng-content /></hlm-sheet>'],
-			['a 1.x brain content template', '<brn-sheet><div *brnSheetContent="let ctx"></div></brn-sheet>'],
 			[
 				'the parts of a sheet',
 				'<hlm-sheet-header></hlm-sheet-header><h3 hlmSheetTitle></h3><button hlmSheetClose></button>',
@@ -249,6 +269,26 @@ describe('sheet side healthcheck', () => {
 			expect(found.map((finding) => [finding.line, finding.row, finding.edits.length])).toEqual([
 				[1, SHEET_SIDE_ROW, 0],
 			]);
+		});
+	});
+
+	describe('writes where the content is', () => {
+		it('with single quotes in a template written in double quotes', async () => {
+			tree.write(
+				COMPONENT,
+				`${NEXT}@Component({ template: "<hlm-sheet><hlm-sheet-content /></hlm-sheet>" })\nexport class A {}\n`,
+			);
+			expect(await fix(COMPONENT)).toContain(`template: "<hlm-sheet><hlm-sheet-content side='top' /></hlm-sheet>"`);
+		});
+
+		it('on the content of the outer sheet when a nested sheet comes before it', async () => {
+			expect(
+				await rewrite(
+					`<hlm-sheet side="left"><div><hlm-sheet><hlm-sheet-content side="top" /></hlm-sheet></div><hlm-sheet-content /></hlm-sheet>`,
+				),
+			).toBe(
+				`<hlm-sheet><div><hlm-sheet><hlm-sheet-content side="top" /></hlm-sheet></div><hlm-sheet-content side="left" /></hlm-sheet>`,
+			);
 		});
 	});
 

@@ -147,8 +147,9 @@ a changed template the trace names the row (`libs/brain/sheet-next/parity/sheet-
 The health check in `../healthchecks/sheet-2.ts` (and the `migrate-sheet-side` generator) reads three
 rows. `side-on-content`: the new sheet takes `side` on its content, as shadcn's `SheetContent`, so it
 moves `side` or `[side]` from `hlm-sheet`, `brn-sheet`, `brnSheet` or `hlmSheet` to the content of that
-sheet when the content is in the same template and names no side. `default-side`: the new sheet opens
+sheet when that sheet has exactly one content inside its root element and the content names no side. `default-side`: the new sheet opens
 on the right where 1.x opened at the top, so it writes `side="top"` on the content of a sheet that names
-no side. `trigger-side`: a `side` on a trigger is reported with its step and left for a person. Like the
+no side, unless a trigger of that sheet names one (it opened there in 1.x). A sheet it cannot read
+in one way only (no content or several in the template) is reported and left alone. `trigger-side`: a `side` on a trigger is reported with its step and left for a person. Like the
 tabs one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only on files that import
 `sheet-next`. No health check covers the other rows yet.
