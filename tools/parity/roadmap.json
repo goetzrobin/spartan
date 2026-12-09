@@ -262,9 +262,9 @@
 	},
 	{
 		"primitive": "Pagination",
-		"state": "not started",
+		"state": "rewritten (pagination-next), unmerged",
 		"notApplicable": ["Base UI"],
-		"notes": "Inventoried from ng-primitives pagination, the reference; Base UI has none. 1.x is helm only (shadcn's styled links and buttons) and its tests score as old- traces.",
+		"notes": "Rewritten as pagination-next on the explicit-state model, after ng-primitives pagination (Base UI has none): the shared form control holds the page, with First, Previous, Next, Last and page controls in brain and shadcn's parts plus the numbered paginations in helm. The 1.x helm pagination is untouched; its tests score as old- traces.",
 		"inventory": "pagination"
 	},
 	{
