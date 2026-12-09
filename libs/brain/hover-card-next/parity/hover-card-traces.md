@@ -15,7 +15,7 @@ The hover card is a thin layer over the popover engine (`libs/brain/popover-next
 
 Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser** (real DOM). A hover card test file is always a browser test.
 
-Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `backdrop` is `brn-hover-card-backdrop.spec.ts`, `viewport` is `brn-hover-card-viewport.spec.ts`, `portal` is `brn-hover-card-portal.spec.ts`, `direction` is `brn-hover-card-direction.spec.ts`.
+Spec files: `brain` is `libs/brain/hover-card-next/src/lib/brn-hover-card.spec.ts`, `helm` is `libs/helm/hover-card-next/src/lib/hlm-hover-card.spec.ts`, `e2e` is `apps/ui-e2e/src/hover-card-next/hover-card-next.spec.ts`. Other brain specs sit next to `brain` and are named by their last word: `nested` is `brn-hover-card-nested.spec.ts`, `triggers` is `brn-hover-card-triggers.spec.ts`, `open` is `brn-hover-card-open.spec.ts`, `focus` is `brn-hover-card-focus.spec.ts`, `pointer` is `brn-hover-card-pointer.spec.ts`, `parts` is `brn-hover-card-parts.spec.ts`, `features` is `brn-hover-card-features.spec.ts`, `backdrop` is `brn-hover-card-backdrop.spec.ts`, `viewport` is `brn-hover-card-viewport.spec.ts`, `portal` is `brn-hover-card-portal.spec.ts`, `direction` is `brn-hover-card-direction.spec.ts`, `inline` is `brn-hover-card-inline.spec.ts`.
 
 A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled open` to `prop: actionsRef` blocks three times: contained, detached and multiple detached triggers.
 
@@ -183,20 +183,30 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 ### multiline inline trigger
 
-Base UI anchors the card to the line of a wrapped inline link that the pointer is on. Ours anchors to the trigger's bounding box.
+Base UI anchors the card to the line of a wrapped inline link that the pointer is on (its `inline` middleware). Here the popover engine does the same: `BrnPopoverInline` keeps the aimed line as a tagged-union model (`off`, `unaimed`, `aimed`) and hands the positioning a virtual anchor built from the trigger's `getClientRects()`. The hovered line wins; with no aim (controlled open, focus) the rect on the popup's side is used; two disjoint lines with the point on neither use the bounding box. An aim taken during the close transition survives the end of that close; any other close, or focus, clears it.
 
-1. `pc-49` **positions the popup relative to the hovered line of a multiline trigger** (browser; missing feature)
-2. `pc-50` **uses the latest hovered line** (browser; missing feature)
-3. `pc-51` **keeps the popup aligned after page scroll** (browser; missing feature)
-4. `pc-52` **stays anchored to the opened line while already open** (browser; missing feature)
-5. `pc-53` **re-anchors to a newly entered line while reopening during close transition** (browser; missing feature)
-6. `pc-54` **positions the popup relative to the side-aligned rect when open is controlled** (browser; missing feature)
-7. `pc-55` **clears hovered-line coords after close before controlled reopen of the same trigger** (browser; missing feature)
-8. `pc-56` **ignores stale hovered coords when a controlled trigger switch reuses the popup** (browser; missing feature)
-9. `pc-57` **uses the hovered line with a custom anchor in a clipped keepMounted portal** (browser; missing feature)
-10. `pc-58` **positions the popup relative to the side-aligned rect when opened via focus** (browser; missing feature)
-11. `pc-59` **clears hovered-line coords when opened via focus** (browser; missing feature)
-    All eleven: hovered-line anchoring for a link that wraps over several lines.
+1. `pc-49` **positions the popup relative to the hovered line of a multiline trigger** (browser; covered)
+   inline: "positions the popup relative to the hovered line of a multiline trigger".
+2. `pc-50` **uses the latest hovered line** (browser; covered)
+   inline: "uses the latest hovered line".
+3. `pc-51` **keeps the popup aligned after page scroll** (browser; covered)
+   inline: "keeps the popup aligned after page scroll".
+4. `pc-52` **stays anchored to the opened line while already open** (browser; covered)
+   inline: "stays anchored to the opened line while already open".
+5. `pc-53` **re-anchors to a newly entered line while reopening during close transition** (browser; covered)
+   inline: "re-anchors to a newly entered line while reopening during close transition".
+6. `pc-54` **positions the popup relative to the side-aligned rect when open is controlled** (browser; covered)
+   inline: "positions the popup relative to the side-aligned rect when open is controlled".
+7. `pc-55` **clears hovered-line coords after close before controlled reopen of the same trigger** (browser; covered)
+   inline: "clears hovered-line coords after close before controlled reopen of the same trigger".
+8. `pc-56` **ignores stale hovered coords when a controlled trigger switch reuses the popup** (browser; covered)
+   inline: "ignores stale hovered coords when a controlled trigger switch reuses the popup".
+9. `pc-57` **uses the hovered line with a custom anchor in a clipped keepMounted portal** (browser; covered)
+   inline: "uses the hovered line with a custom anchor in a clipped keepMounted portal". The card is kept mounted in a portal container, anchored to the trigger through `anchor`, and flips to the top from the hovered second line. Base UI clips with a `collisionBoundary` rect of 300 by 120; the hover card has no collision boundary input, so the test places the mocked line rects at the bottom of the viewport, which clips the same way.
+10. `pc-58` **positions the popup relative to the side-aligned rect when opened via focus** (browser; covered)
+    inline: "positions the popup relative to the side-aligned rect when opened via focus".
+11. `pc-59` **clears hovered-line coords when opened via focus** (browser; covered)
+    inline: "clears hovered-line coords when opened via focus".
 
 ## Shared suite: popupConformanceTests
 

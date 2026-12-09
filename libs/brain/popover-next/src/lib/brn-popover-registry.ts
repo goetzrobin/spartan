@@ -1,6 +1,7 @@
 import { type Injector, type Signal, computed, signal } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
+import { BrnPopoverInline } from './brn-popover-inline';
 import { type BrnPopoverSizedViewport, BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
 import { type BrnHoverAreasState, brnLatestHoverArea, nextBrnHoverAreas } from './model/brn-popover-hover-areas';
@@ -130,6 +131,7 @@ export class BrnPopoverRegistry {
 	private _portal: BrnPopoverPortalRef | null = null;
 
 	public readonly size: BrnPopoverSizer;
+	public readonly inline = new BrnPopoverInline((trigger) => this.triggerElement(trigger));
 	public readonly anchor = signal<BrnAnchor | null>(null);
 	public readonly cutout = signal<HTMLElement | null>(null);
 	public readonly content = computed(() => popupElement(surfacePopup(this._surface())));

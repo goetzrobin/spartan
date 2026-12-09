@@ -117,6 +117,7 @@ export {
 } from './lib/brn-popover-time-executor';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
 export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
+export { brnInlinePopup, type BrnInlinePopup } from './lib/model/brn-popover-inline';
 export {
 	toBrnTriggerId,
 	type BrnInstantRule,

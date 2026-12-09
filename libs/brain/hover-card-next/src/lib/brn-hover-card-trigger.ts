@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import {
 	type BrnHoverVia,
+	brnInlinePopup,
 	brnMilliseconds,
 	BrnPopover,
 	type BrnPopoverHandle,
@@ -130,12 +131,15 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
-		if (event.pointerType === 'mouse') this._enter('hover');
+		if (event.pointerType !== 'mouse') return;
+		this._aim(event);
+		this._enter('hover');
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
 		const trigger = this._registered();
 		if (trigger === null || event.pointerType !== 'mouse') return;
+		this._aim(event);
 		this._popover()?.hover.triggerMoved(trigger, this.delay());
 	}
 
@@ -149,6 +153,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const returned = this._keptFocus;
 		this._keptFocus = false;
 		if (returned || this._holds(event.relatedTarget)) return;
+		this._popover()?.parts.inline.triggerFocused();
 		if (event.target instanceof Element && event.target.matches(':focus-visible')) this._enter('focus');
 	}
 
@@ -161,6 +166,19 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
 		const trigger = this._registered();
 		if (trigger !== null) popover.hover.triggerBlurred(trigger, 'close-delay', event.relatedTarget);
+	}
+
+	private _aim(event: PointerEvent): void {
+		const trigger = this._registered();
+		const popover = this._popover();
+		if (trigger === null || popover === null) return;
+		popover.parts.inline.pointerOnTrigger(
+			trigger,
+			this._element,
+			event.clientX,
+			event.clientY,
+			brnInlinePopup(popover.api.state()),
+		);
 	}
 
 	private _holds(target: EventTarget | null): boolean {

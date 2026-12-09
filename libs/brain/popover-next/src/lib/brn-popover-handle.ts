@@ -1,5 +1,6 @@
 import { type Signal, computed, isDevMode, signal } from '@angular/core';
 import type { BrnHoverGlue } from './brn-popover-hover';
+import type { BrnPopoverInline } from './brn-popover-inline';
 import { brnPopoverActiveTrigger, brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import {
 	type BrnPopoverEvent,
@@ -12,6 +13,7 @@ import {
 export interface BrnHandleTarget {
 	readonly api: { readonly state: Signal<BrnPopoverState> };
 	readonly hover: BrnHoverGlue;
+	readonly parts: { readonly inline: BrnPopoverInline };
 	readonly contentId: Signal<string>;
 	send(event: BrnPopoverEvent): void;
 }
