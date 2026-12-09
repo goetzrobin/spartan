@@ -69,7 +69,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextDefaultTestPage {
-	protected activationMode: any = 'automatic';
+	protected activationMode: any = 'manual';
 	protected disabled: any = undefined;
 
 	constructor() {

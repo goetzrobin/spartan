@@ -350,7 +350,7 @@ class ReorderedPaginated {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs defaultValue="a">
+		<div brnTabs defaultValue="a" activationMode="automatic">
 			@if (narrow()) {
 				<div brnTabsPaginatedList [activateOnFocus]="false" data-testid="swapped-list">
 					<div brnTabsPaginatedViewport>

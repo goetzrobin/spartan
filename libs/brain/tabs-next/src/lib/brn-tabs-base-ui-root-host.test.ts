@@ -67,7 +67,7 @@ export function panel(value: unknown, options: Partial<Omit<RootPanel, 'value'>>
 export class RootHost {
 	public readonly value = signal<unknown>(undefined);
 	public readonly defaultValue = signal<unknown>(undefined);
-	public readonly activateOnFocus = signal<boolean | null>(false);
+	public readonly activateOnFocus = signal<boolean | null>(null);
 	public readonly listKey = signal('populated');
 	public readonly tabs = signal<readonly RootTab[]>([]);
 	public readonly panels = signal<readonly RootPanel[]>([]);

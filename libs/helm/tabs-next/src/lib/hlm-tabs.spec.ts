@@ -46,6 +46,26 @@ class Paginated {
 })
 class Styled {}
 
+@Component({
+	imports: [HlmTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-tabs defaultValue="A">
+			<hlm-tabs-list>
+				<button hlmTabsTrigger="A" data-testid="default-A">A</button>
+				<button hlmTabsTrigger="B" data-testid="default-B">B</button>
+			</hlm-tabs-list>
+		</hlm-tabs>
+		<hlm-tabs defaultValue="A" activationMode="automatic">
+			<hlm-tabs-list>
+				<button hlmTabsTrigger="A" data-testid="automatic-A">A</button>
+				<button hlmTabsTrigger="B" data-testid="automatic-B">B</button>
+			</hlm-tabs-list>
+		</hlm-tabs>
+	`,
+})
+class Activation {}
+
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	for (let pass = 0; pass < 3; pass++) {
 		fixture.detectChanges();
@@ -115,6 +135,27 @@ describe('HlmTabsPaginatedList activateOnFocus', () => {
 });
 
 describe('HlmTabs', () => {
+	it('moves focus without selecting by default, and selects on focus when automatic', async () => {
+		const fixture = TestBed.createComponent(Activation);
+		await settle(fixture);
+
+		get('default-A').focus();
+		await userEvent.keyboard('{ArrowRight}');
+		await settle(fixture);
+		expect(get('default-B')).toHaveFocus();
+		expect(get('default-A')).toHaveAttribute('aria-selected', 'true');
+		expect(get('default-B')).toHaveAttribute('aria-selected', 'false');
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+		expect(get('default-B')).toHaveAttribute('aria-selected', 'true');
+
+		get('automatic-A').focus();
+		await userEvent.keyboard('{ArrowRight}');
+		await settle(fixture);
+		expect(get('automatic-B')).toHaveFocus();
+		expect(get('automatic-B')).toHaveAttribute('aria-selected', 'true');
+	});
+
 	it('carries the slots, the styles and the brain behaviour', async () => {
 		const fixture = TestBed.createComponent(Styled);
 		await settle(fixture);

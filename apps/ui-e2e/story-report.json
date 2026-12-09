@@ -773,6 +773,7 @@
 			"title": "tabs-next",
 			"pages": [
 				"tabs-next--default",
+				"tabs-next--automatic",
 				"tabs-next--vertical",
 				"tabs-next--paginated",
 				"tabs-next--lazy-loading",
@@ -851,5 +852,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 86, "pages": 377, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 86, "pages": 378, "skippedStories": 0, "skippedFiles": 0 }
 }

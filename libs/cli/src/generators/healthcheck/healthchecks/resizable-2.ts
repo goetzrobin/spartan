@@ -1,7 +1,7 @@
-import { readJson, type Tree, visitNotIgnoredFiles } from '@nx/devkit';
-import * as semver from 'semver';
+import type { Tree } from '@nx/devkit';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/resizable-1x.json';
+import { visitRewriteFiles } from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateTag } from '../utils/template-tags';
 
 interface Edit {
@@ -33,7 +33,6 @@ const RESIZABLE_IMPORT = /from\s+['"][^'"]*\/resizable(-next)?['"]/;
 const SKIP_REASON =
 	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import resizable-next: ' +
 	"1.x reads sizes only as numbers, so '30%' would break it.";
-const NEXT_IMPORT = /from\s+['"][^'"]*\/resizable-next['"]/;
 
 const isPanel = (tag: TemplateTag) =>
 	PANEL_TAGS.includes(tag.name) || tag.attributes.some((attribute) => PANEL_ATTRIBUTES.includes(attribute.name));
@@ -93,36 +92,8 @@ export function applyResizableEdits(text: string, findings: ResizableFinding[]):
  * used before that from its resizable-next entry point. 1.x reads only numbers ('30%' is NaN
  * there), so code that stays on 1.x is left alone.
  */
-function majorOfBrain(tree: Tree): number | null {
-	if (!tree.exists('package.json')) return null;
-	const packageJson = readJson(tree, 'package.json');
-	const range = { ...packageJson.dependencies, ...packageJson.devDependencies }['@spartan-ng/brain'];
-	const version = typeof range === 'string' && semver.validRange(range) ? semver.minVersion(range) : null;
-	return version?.major ?? null;
-}
-
-function componentOf(tree: Tree, file: string): string | null {
-	if (file.endsWith('.ts')) return tree.read(file, 'utf-8');
-	const component = file.replace(/\.html$/, '.ts');
-	return tree.exists(component) ? tree.read(component, 'utf-8') : null;
-}
-
-/**
- * Visits the files whose resizable is the new one: every resizable file from 2.0, the resizable-next
- * ones before. Returns whether the project uses the new resizable at all.
- */
 export function visitResizableFiles(tree: Tree, visit: (file: string, contents: string) => void): boolean {
-	const released = (majorOfBrain(tree) ?? 0) >= 2;
-	let found = released;
-	visitNotIgnoredFiles(tree, '/', (file) => {
-		if (!file.endsWith('.ts') && !file.endsWith('.html')) return;
-		const contents = tree.read(file, 'utf-8');
-		if (!contents || !contents.toLowerCase().includes('resizable')) return;
-		const next = NEXT_IMPORT.test(componentOf(tree, file) ?? '');
-		found ||= next;
-		if (released || next) visit(file, contents);
-	});
-	return found;
+	return visitRewriteFiles(tree, 'resizable', visit);
 }
 
 export function migrateResizableSizes(tree: Tree): string[] {

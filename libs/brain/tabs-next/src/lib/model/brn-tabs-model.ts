@@ -196,7 +196,7 @@ export function brnInitialTabsState<P extends BrnTabsParts>(implicit: P['value']
 		control: 'uncontrolled',
 		initial: { kind: 'implicit-pending' },
 		orientation: 'horizontal',
-		activationMode: 'automatic',
+		activationMode: 'manual',
 		activateOnFocus: null,
 		list: null,
 		direction: 'none',

@@ -8,6 +8,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
+import { applyTestArgs } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -20,7 +21,7 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, BrnTabsImports, HlmTabsImports, HlmCardImports, HlmLabel, HlmInput, HlmButton],
 	template: `
 		<spartan-test-shell>
-			<div brnTabs defaultValue="account" [activationMode]="activationMode" class="mx-auto block max-w-3xl">
+			<div brnTabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<div brnTabsList class="grid w-full grid-cols-2" [attr.aria-label]="'tabs example'">
 					<button brnTabsTrigger="account">Account</button>
 					<button brnTabsTrigger="password">Password</button>
@@ -32,5 +33,9 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextBrnOnlyTestPage {
-	protected activationMode: any = 'automatic';
+	protected activationMode: any = 'manual';
+
+	constructor() {
+		applyTestArgs(this, ['activationMode']);
+	}
 }
