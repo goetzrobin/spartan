@@ -14,7 +14,11 @@ import {
 	type BrnTabsPagingMetrics,
 	type BrnTabsPagingState,
 } from './model/brn-tabs-paging-model';
-import { type BrnTabsPagingTiming, nextBrnTabsPagingState } from './model/brn-tabs-paging-steps';
+import {
+	brnTabsPagingHoldEnded,
+	type BrnTabsPagingTiming,
+	nextBrnTabsPagingState,
+} from './model/brn-tabs-paging-steps';
 
 const TIMING: BrnTabsPagingTiming = { holdDelay: brnMs(650), holdInterval: brnMs(100) };
 
@@ -35,7 +39,7 @@ export function brnCreateTabsPaging(): BrnTabsPagingRef {
 		destroyRef,
 		zone: inject(NgZone),
 		finished: (ended) => {
-			program.send({ type: 'hold-elapsed', hold: ended.token, metrics: metrics() });
+			program.send(brnTabsPagingHoldEnded(ended.token, metrics(), ended.outcome));
 		},
 	});
 	const target: BrnTabsPagingRunTarget = {

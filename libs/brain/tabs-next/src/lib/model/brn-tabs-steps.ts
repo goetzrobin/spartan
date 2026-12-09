@@ -1,3 +1,4 @@
+import type { BrnTimeOutcome } from '@spartan-ng/brain/core';
 import {
 	brnTabsLazyAdded,
 	brnTabsPanelAdded,
@@ -15,7 +16,14 @@ import {
 	brnTabsSharedOf,
 	brnTabsUnchanged,
 } from './brn-tabs-lookup';
-import type { BrnTabsInitial, BrnTabsParts, BrnTabsShared, BrnTabsState, BrnTabsStep } from './brn-tabs-model';
+import type {
+	BrnTabsInitial,
+	BrnTabsParts,
+	BrnTabsShared,
+	BrnTabsState,
+	BrnTabsStep,
+	BrnTabsWait,
+} from './brn-tabs-model';
 import {
 	brnTabsChangeAnswered,
 	brnTabsChangeCancelled,
@@ -244,6 +252,19 @@ export function nextBrnTabsState<P extends BrnTabsParts>(
 		case 'resting':
 		case 'asking': {
 			return live(state, event);
+		}
+	}
+}
+
+export function brnTabsWaitEndEvent<P extends BrnTabsParts>(
+	wait: BrnTabsWait<P>,
+	outcome: BrnTimeOutcome,
+): BrnTabsEvent<P> {
+	switch (outcome) {
+		case 'completed':
+		case 'interrupted':
+		case 'refused': {
+			return { type: 'wait-ended', wait };
 		}
 	}
 }

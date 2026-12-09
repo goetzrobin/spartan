@@ -10,6 +10,7 @@ import type { BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnMeasureTabsIndicator, brnWatchTabsPointerEnd } from './brn-tabs-dom';
 import type { BrnTabsChangeDetails, BrnTabsDomParts, BrnTabsEffect, BrnTabsMessage } from './brn-tabs-token';
 import type { BrnTabsWait } from './model/brn-tabs-model';
+import { brnTabsWaitEndEvent } from './model/brn-tabs-steps';
 
 type Wait = BrnTabsWait<BrnTabsDomParts>;
 
@@ -53,7 +54,7 @@ export const BRN_TABS_DEFAULT_VALUE_CHANGED =
 	'BrnTabs: the defaultValue of uncontrolled tabs changed after they were initialized. It is read once; bind [brnTabs] to control the selected tab.';
 
 export function brnTabsTimeEnded(ended: BrnTimeEnded<BrnTabsTimeCommand>, target: BrnTabsRunTarget): void {
-	target.send({ type: 'wait-ended', wait: ended.token });
+	target.send(brnTabsWaitEndEvent(ended.token, ended.outcome));
 }
 
 export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarget): void {

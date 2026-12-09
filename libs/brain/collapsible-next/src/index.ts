@@ -12,6 +12,7 @@ export * from './lib/brn-collapsible-token';
 export * from './lib/brn-collapsible-trigger';
 export * from './lib/model/brn-collapsible-derived';
 export * from './lib/model/brn-collapsible-model';
+export { brnCollapsibleWaitEndEvent, type BrnCollapsibleWaitEnd } from './lib/model/brn-collapsible-motion';
 export * from './lib/model/brn-collapsible-steps';
 
 export const BrnCollapsibleImports = [

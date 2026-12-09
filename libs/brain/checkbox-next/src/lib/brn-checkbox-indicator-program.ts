@@ -20,7 +20,7 @@ import {
 	type BrnCheckboxIndicatorEvent,
 	type BrnCheckboxIndicatorState,
 } from './model/brn-checkbox-indicator-model';
-import { nextBrnCheckboxIndicatorState } from './model/brn-checkbox-indicator-steps';
+import { brnCheckboxIndicatorWaitEnded, nextBrnCheckboxIndicatorState } from './model/brn-checkbox-indicator-steps';
 
 type BrnCheckboxIndicatorTimeCommand =
 	| { readonly type: 'after-frame'; readonly token: number }
@@ -57,10 +57,7 @@ export function brnCheckboxIndicatorProgram(
 		destroyRef,
 		zone,
 		finished: (ended: BrnTimeEnded<BrnCheckboxIndicatorTimeCommand>) => {
-			program.send({
-				type: ended.command === 'after-frame' ? 'frame-passed' : 'animations-finished',
-				change: ended.token,
-			});
+			program.send(brnCheckboxIndicatorWaitEnded(ended));
 			changes.markForCheck();
 		},
 	});

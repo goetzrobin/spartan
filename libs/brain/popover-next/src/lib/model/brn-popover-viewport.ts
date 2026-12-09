@@ -95,12 +95,25 @@ export type BrnPopoverViewportCommand =
 
 export type BrnPopoverViewportWaitOutcome = BrnTimeOutcome;
 
+export function brnPopoverViewportFrameEnded<Snapshot>(
+	run: number,
+	outcome: 'completed' | 'refused',
+): BrnPopoverViewportEvent<Snapshot> {
+	switch (outcome) {
+		case 'completed':
+		case 'refused': {
+			return { type: 'frame-painted', run };
+		}
+	}
+}
+
 export function brnPopoverViewportWaitEnded<Snapshot>(
 	run: number,
 	outcome: BrnPopoverViewportWaitOutcome,
 ): BrnPopoverViewportEvent<Snapshot> {
 	switch (outcome) {
-		case 'completed': {
+		case 'completed':
+		case 'refused': {
 			return { type: 'animations-finished', run };
 		}
 		case 'interrupted': {

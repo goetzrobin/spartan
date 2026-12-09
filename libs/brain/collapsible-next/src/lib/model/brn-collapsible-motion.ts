@@ -1,7 +1,9 @@
+import type { BrnTimeOutcome } from '@spartan-ng/brain/core';
 import { brnCollapsibleShared } from './brn-collapsible-derived';
 import type {
 	BrnCollapsibleAnimationsWait,
 	BrnCollapsibleAnyWait,
+	BrnCollapsibleEvent,
 	BrnCollapsibleExtent,
 	BrnCollapsibleLive,
 	BrnCollapsibleMeasurement,
@@ -221,4 +223,30 @@ export function brnCollapsibleNaturalMeasured<P, R, S>(
 		return brnCollapsibleKept(state);
 	}
 	return { state: { ...state, natural: { kind: 'measured', size } }, commands: [] };
+}
+
+export type BrnCollapsibleWaitEnd =
+	| {
+			readonly command: 'after-animations';
+			readonly token: BrnCollapsibleWait<BrnCollapsibleAnimationsWait>;
+			readonly outcome: BrnTimeOutcome;
+	  }
+	| {
+			readonly command: 'after-frame' | 'after-delay';
+			readonly token: BrnCollapsibleAnyWait;
+			readonly outcome: 'completed' | 'refused';
+	  };
+
+export function brnCollapsibleWaitEndEvent(
+	ended: BrnCollapsibleWaitEnd,
+): Extract<BrnCollapsibleEvent<never, never, never>, { readonly type: 'wait-ended' | 'wait-interrupted' }> {
+	switch (ended.outcome) {
+		case 'completed':
+		case 'refused': {
+			return { type: 'wait-ended', wait: ended.token };
+		}
+		case 'interrupted': {
+			return { type: 'wait-interrupted', wait: ended.token };
+		}
+	}
 }

@@ -36,8 +36,14 @@ function after(command: TestWait): Promise<void> {
 		const executor = new BrnTimeExecutor<TestWait>({
 			destroyRef: whileTheTestRuns,
 			zone: new NgZone({}),
-			finished: () => {
-				resolve();
+			finished: (ended) => {
+				switch (ended.outcome) {
+					case 'completed':
+					case 'refused': {
+						resolve();
+						return;
+					}
+				}
 			},
 		});
 		executor.run(command);

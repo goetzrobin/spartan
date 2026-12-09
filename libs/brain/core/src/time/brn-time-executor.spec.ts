@@ -116,7 +116,7 @@ describe('BrnTimeExecutor', () => {
 			destroyRef: child().get(DestroyRef),
 			zone: TestBed.inject(NgZone),
 			finished: (end) => {
-				const outcome: 'completed' = end.outcome;
+				const outcome: 'completed' | 'refused' = end.outcome;
 				ended.push({ ...end, outcome });
 			},
 		});
@@ -127,6 +127,43 @@ describe('BrnTimeExecutor', () => {
 		await vi.waitFor(() => {
 			expect(ended).toEqual([{ command: 'after-delay', token: 7, outcome: 'completed' }]);
 		});
+	});
+
+	it('delivers a frame wait it cannot start as refused, through finished, at once and inside the zone', () => {
+		vi.stubGlobal('requestAnimationFrame', undefined);
+		try {
+			const finished: Finished[] = [];
+			const time = executorIn(child(), finished, new NgZone({ enableLongStackTrace: false }));
+			const returned: void = time.run({ type: 'after-frame', token: done(1) });
+			expect(returned).toBeUndefined();
+			expect(finished).toEqual([{ command: 'after-frame', token: done(1), outcome: 'refused', inZone: true }]);
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it('returns nothing from run: every end of a wait comes through finished', async () => {
+		const finished: Finished[] = [];
+		const time = executorIn(child(), finished);
+		expect(time.run({ type: 'after-frame', token: done(1) })).toBeUndefined();
+		expect(time.run({ type: 'after-animations', element: null, token: done(2) })).toBeUndefined();
+		await vi.waitFor(() => {
+			expect(ids(finished).sort()).toEqual([1, 2]);
+		});
+	});
+
+	it('delivers no refusal once its injector is destroyed', () => {
+		vi.stubGlobal('requestAnimationFrame', undefined);
+		try {
+			const finished: Finished[] = [];
+			const injector = child();
+			const time = executorIn(injector, finished);
+			injector.destroy();
+			time.run({ type: 'after-frame', token: done(1) });
+			expect(finished).toEqual([]);
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	});
 
 	it('sends nothing once its injector is destroyed, and starts nothing after', async () => {

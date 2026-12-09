@@ -13,14 +13,14 @@ type BrnAvatarDelayWait = Extract<BrnTimeCommand<typeof FALLBACK_DELAY>, { reado
 export interface BrnAvatarFallbackRunHost {
 	readonly destroyRef: DestroyRef;
 	readonly zone: NgZone;
-	elapsed(): void;
+	elapsed(outcome: 'completed' | 'refused'): void;
 }
 
 export interface BrnAvatarRunHost {
 	readonly injector: Injector;
 	readonly zone: NgZone;
 	rendered(): void;
-	elapsed(): void;
+	elapsed(outcome: 'completed' | 'refused'): void;
 }
 
 export class BrnAvatarRunner {
@@ -30,8 +30,8 @@ export class BrnAvatarRunner {
 		this._time = new BrnTimeExecutor<BrnAvatarFrameWait>({
 			destroyRef: _host.injector.get(DestroyRef),
 			zone: _host.zone,
-			finished: () => {
-				_host.elapsed();
+			finished: (ended) => {
+				_host.elapsed(ended.outcome);
 			},
 		});
 	}
@@ -73,8 +73,8 @@ export class BrnAvatarFallbackRunner {
 		this._time = new BrnTimeExecutor<BrnAvatarDelayWait>({
 			destroyRef: host.destroyRef,
 			zone: host.zone,
-			finished: () => {
-				host.elapsed();
+			finished: (ended) => {
+				host.elapsed(ended.outcome);
 			},
 		});
 	}

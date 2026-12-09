@@ -271,3 +271,16 @@ export function brnTabsPagingAtStart(state: BrnTabsPagingState): boolean {
 export function brnTabsPagingAtEnd(state: BrnTabsPagingState): boolean {
 	return state.mode === 'disabled' || state.distance === state.max;
 }
+
+export function brnTabsPagingHoldEnded<Label>(
+	hold: number,
+	metrics: BrnTabsPagingMetrics | null,
+	outcome: 'completed' | 'refused',
+): BrnTabsPagingEvent<Label> {
+	switch (outcome) {
+		case 'completed':
+		case 'refused': {
+			return { type: 'hold-elapsed', hold, metrics };
+		}
+	}
+}

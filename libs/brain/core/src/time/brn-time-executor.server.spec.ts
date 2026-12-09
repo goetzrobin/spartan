@@ -23,14 +23,15 @@ describe('BrnTimeExecutor on the server', () => {
 		expect(typeof globalThis.requestAnimationFrame).toBe('undefined');
 	});
 
-	it('refuses a frame wait: it does not throw and never reports a frame that was not painted [ng-30]', async () => {
+	it('refuses a frame wait: it does not throw, reports the refusal at once and never a painted frame [ng-30]', async () => {
 		const finished: string[] = [];
 		const time = executor(finished);
 		expect(() => {
 			time.run({ type: 'after-frame', token: 'frame' });
 		}).not.toThrow();
+		expect(finished).toEqual(['after-frame:frame:refused']);
 		await settle();
-		expect(finished).toEqual([]);
+		expect(finished).toEqual(['after-frame:frame:refused']);
 		expect(() => {
 			time.cancel('frame');
 			time.cancelAll();

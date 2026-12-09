@@ -13,6 +13,7 @@ import {
 	brnCollapsibleStatus,
 } from './brn-collapsible-derived';
 import { brnInitialCollapsibleState } from './brn-collapsible-model';
+import { brnCollapsibleWaitEndEvent } from './brn-collapsible-motion';
 import { nextBrnCollapsibleState } from './brn-collapsible-steps';
 import {
 	CHANGE,
@@ -1580,6 +1581,27 @@ describe('collapsible transition table', () => {
 			for (const wait of waitKinds) expect(Object.keys(columns)).toContain(`wait-ended/${wait}`);
 			for (const row of Object.keys(table) as Row[]) expect(Object.keys(table[row])).toEqual(Object.keys(columns));
 		});
+	});
+});
+
+describe('collapsible model, waits', () => {
+	test('settles at once when no frame can be awaited: a refused frame wait ends the wait', () => {
+		const refused = (kind: 'opening-frame' | 'ending-frame') =>
+			brnCollapsibleWaitEndEvent({ command: 'after-frame', token: { kind, change: CHANGE }, outcome: 'refused' });
+		expect(refused('opening-frame')).toEqual({ type: 'wait-ended', wait: { kind: 'opening-frame', change: CHANGE } });
+		expect(rowOf(nextBrnCollapsibleState(starts.entering, refused('opening-frame'), context).state)).toBe('settling');
+		expect(rowOf(nextBrnCollapsibleState(starts['ending/painting'], refused('ending-frame'), context).state)).toBe(
+			'ending/animating',
+		);
+	});
+
+	test('ends a wait as completed or refused alike, and an interrupted animation wait as interrupted', () => {
+		const token = { kind: 'exited', change: CHANGE } as const;
+		expect(
+			(['completed', 'refused', 'interrupted'] as const).map(
+				(outcome) => brnCollapsibleWaitEndEvent({ command: 'after-animations', token, outcome }).type,
+			),
+		).toEqual(['wait-ended', 'wait-ended', 'wait-interrupted']);
 	});
 });
 

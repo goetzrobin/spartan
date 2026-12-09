@@ -16,9 +16,15 @@ export class BrnPopoverScrollWatch {
 			destroyRef: _host.injector.get(DestroyRef),
 			zone,
 			finished: (painted) => {
-				zone.runOutsideAngular(() => {
-					_host.document.addEventListener('scroll', painted.token, { capture: true, passive: true });
-				});
+				switch (painted.outcome) {
+					case 'completed':
+					case 'refused': {
+						zone.runOutsideAngular(() => {
+							_host.document.addEventListener('scroll', painted.token, { capture: true, passive: true });
+						});
+						return;
+					}
+				}
 			},
 		});
 	}

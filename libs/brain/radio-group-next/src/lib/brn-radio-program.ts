@@ -16,7 +16,7 @@ import {
 	type BrnRadioResult,
 	type BrnRadioWait,
 } from './model/brn-radio-model';
-import { nextBrnRadioState } from './model/brn-radio-steps';
+import { brnRadioWaitEnded, nextBrnRadioState } from './model/brn-radio-steps';
 
 type Event = BrnRadioEvent<BrnRadioIndicatorRef, BrnRadioPresenceRef, BrnRadioButtonRef>;
 type Command = BrnRadioCommand<BrnRadioIndicatorRef, BrnRadioPresenceRef, BrnRadioButtonRef>;
@@ -42,7 +42,7 @@ export class BrnRadioProgram {
 		destroyRef: this._destroyRef,
 		zone: inject(NgZone),
 		finished: (ended) => {
-			this._program.send({ type: 'wait-ended', wait: ended.token });
+			this._program.send(brnRadioWaitEnded(ended.token, ended.outcome));
 		},
 	});
 	protected readonly _teardown = this._destroyRef.onDestroy(() => this._program.send({ type: 'destroyed' }));

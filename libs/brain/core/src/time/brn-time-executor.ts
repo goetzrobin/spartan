@@ -1,6 +1,6 @@
 import type { DestroyRef, NgZone } from '@angular/core';
 import type { BrnMs } from '../helpers/brn-units';
-import { type BrnTimeOutcome, type BrnTimeStart, type BrnTimeSurface, brnTimeStart } from './brn-time';
+import { type BrnTimeOutcome, type BrnTimeSurface, brnTimeStart } from './brn-time';
 
 export type BrnTimeCommand<Token> =
 	| { readonly type: 'after-frame'; readonly token: Token }
@@ -11,7 +11,11 @@ export type BrnTimeEnded<Command extends BrnTimeCommand<unknown>> = Command exte
 	readonly type: 'after-animations';
 }
 	? { readonly command: 'after-animations'; readonly token: Command['token']; readonly outcome: BrnTimeOutcome }
-	: { readonly command: Command['type']; readonly token: Command['token']; readonly outcome: 'completed' };
+	: {
+			readonly command: Command['type'];
+			readonly token: Command['token'];
+			readonly outcome: Extract<BrnTimeOutcome, 'completed' | 'refused'>;
+		};
 
 export interface BrnTimeExecutorHost<Command extends BrnTimeCommand<unknown>> {
 	readonly destroyRef: DestroyRef;
@@ -34,10 +38,13 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 		});
 	}
 
-	public run(command: Command): BrnTimeStart {
+	public run(command: Command): void {
+		if (this._host.destroyRef.destroyed) return;
 		const start = brnTimeStart(command.type, brnTimeSurface(command));
-		if (this._host.destroyRef.destroyed) return 'refuse';
-		if (start === 'refuse') return start;
+		if (start === 'refuse') {
+			this._deliver(command, 'refused');
+			return;
+		}
 		const key = {};
 		const finish = (outcome: BrnTimeOutcome) => {
 			this._finish(key, outcome);
@@ -46,7 +53,6 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 			start === 'end-unanimated' ? brnAfterAnimations([], finish) : this._start(command, finish),
 		);
 		this._waits.set(key, { command, stop });
-		return start;
 	}
 
 	public cancel(token: Command['token']): void {
@@ -90,8 +96,12 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 		const wait = this._waits.get(key);
 		if (wait === undefined) return;
 		this._waits.delete(key);
+		this._deliver(wait.command, outcome);
+	}
+
+	private _deliver(command: Command, outcome: BrnTimeOutcome): void {
 		if (this._host.destroyRef.destroyed) return;
-		const ended = { command: wait.command.type, token: wait.command.token, outcome } as BrnTimeEnded<Command>;
+		const ended = { command: command.type, token: command.token, outcome } as BrnTimeEnded<Command>;
 		this._host.zone.run(() => {
 			this._host.finished(ended);
 		});

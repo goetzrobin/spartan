@@ -38,6 +38,7 @@ import {
 	type BrnPopoverViewportEvent,
 	type BrnPopoverViewportPrevious,
 	type BrnPopoverViewportPreviousPayload,
+	brnPopoverViewportFrameEnded,
 	brnPopoverViewportWaitEnded,
 	initialBrnPopoverViewportState,
 } from './model/brn-popover-viewport';
@@ -132,7 +133,7 @@ export class BrnPopoverViewport implements AfterContentInit {
 		finished: (ended) => {
 			switch (ended.command) {
 				case 'after-frame': {
-					this._dispatch({ type: 'frame-painted', run: ended.token });
+					this._dispatch(brnPopoverViewportFrameEnded(ended.token, ended.outcome));
 					return;
 				}
 				case 'after-animations': {

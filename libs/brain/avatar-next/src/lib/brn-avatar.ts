@@ -9,7 +9,7 @@ import {
 	type BrnAvatarEvent,
 	type BrnAvatarState,
 } from './model/brn-avatar-model';
-import { nextBrnAvatarState } from './model/brn-avatar-steps';
+import { brnAvatarEntranceFrameEnded, nextBrnAvatarState } from './model/brn-avatar-steps';
 
 type State = BrnAvatarState<BrnAvatarImageRef>;
 type Event = BrnAvatarEvent<BrnAvatarImageRef>;
@@ -31,8 +31,8 @@ export class BrnAvatar implements BrnAvatarRef {
 		rendered: () => {
 			this._program.send({ type: 'entrance-rendered' });
 		},
-		elapsed: () => {
-			this._program.send({ type: 'entrance-frame-elapsed' });
+		elapsed: (outcome) => {
+			this._program.send(brnAvatarEntranceFrameEnded(outcome));
 		},
 	});
 

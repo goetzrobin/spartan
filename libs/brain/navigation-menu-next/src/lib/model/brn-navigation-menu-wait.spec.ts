@@ -39,6 +39,31 @@ const table: readonly [string, Ended, Next][] = [
 		{ command: 'after-animations', token: { type: 'leave-animations', change: 3 }, outcome: 'interrupted' },
 		{ type: 'leave-interrupted', change: 3 },
 	],
+	[
+		'settles at once when no frame can be awaited: a refused first frame reports first-frame-painted',
+		{ command: 'after-frame', token: { type: 'first-frame-painted', change: 3 }, outcome: 'refused' },
+		{ type: 'first-frame-painted', change: 3 },
+	],
+	[
+		'a refused leave frame goes on to the leave animations of its panel',
+		{ command: 'after-frame', token: { type: 'leave-painted', panel: 'a', change: 3 }, outcome: 'refused' },
+		{ type: 'await-leave-animations', panel: 'a', change: 3 },
+	],
+	[
+		'a refused mount delay reports mount-settled for its step',
+		{ command: 'after-delay', token: { type: 'mount-settled', step: 2 }, outcome: 'refused' },
+		{ type: 'mount-settled', step: 2 },
+	],
+	[
+		'a refused resize delay reports resize-settled for its step',
+		{ command: 'after-delay', token: { type: 'resize-settled', step: 2 }, outcome: 'refused' },
+		{ type: 'resize-settled', step: 2 },
+	],
+	[
+		'refused leave animations report leave-finished, as if none ran',
+		{ command: 'after-animations', token: { type: 'leave-animations', change: 3 }, outcome: 'refused' },
+		{ type: 'leave-finished', change: 3 },
+	],
 ];
 
 describe('brnNavigationMenuWaitEnded', () => {
@@ -55,6 +80,11 @@ describe('brnNavigationMenuWaitEnded', () => {
 				'after-delay resize-settled completed',
 				'after-animations leave-animations completed',
 				'after-animations leave-animations interrupted',
+				'after-frame first-frame-painted refused',
+				'after-frame leave-painted refused',
+				'after-delay mount-settled refused',
+				'after-delay resize-settled refused',
+				'after-animations leave-animations refused',
 			].sort(),
 		);
 	});

@@ -9,6 +9,7 @@ import {
 	type BrnPopoverSizeEvent,
 	type BrnPopoverSizeState,
 	brnPopoverSizeEventOf,
+	brnPopoverSizeFrameEnded,
 	brnPopoverSizeWaitEnded,
 	initialBrnPopoverSizeState,
 } from './model/brn-popover-size';
@@ -48,7 +49,7 @@ export class BrnPopoverSizer {
 			finished: (ended) => {
 				switch (ended.command) {
 					case 'after-frame': {
-						this._program.send({ type: 'frame-painted', run: ended.token });
+						this._program.send(brnPopoverSizeFrameEnded(ended.token, ended.outcome));
 						return;
 					}
 					case 'after-animations': {
@@ -88,8 +89,7 @@ export class BrnPopoverSizer {
 				return;
 			}
 			case 'await-frame': {
-				const start = this._time.run({ type: 'after-frame', token: command.run });
-				if (start === 'refuse') this._program.send({ type: 'frame-refused', run: command.run });
+				this._time.run({ type: 'after-frame', token: command.run });
 				return;
 			}
 			case 'await-animations': {
