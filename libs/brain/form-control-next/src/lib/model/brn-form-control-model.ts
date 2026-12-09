@@ -49,6 +49,8 @@ export interface BrnFormControlLabelRef {
 export type BrnFormControlLabel =
 	{ readonly kind: 'none' } | { readonly kind: 'marked'; readonly id: string; readonly generated: boolean };
 
+export type BrnFormControlFieldReport = { readonly kind: 'none' } | { readonly kind: 'awaiting-render' };
+
 export interface BrnFormControlSettings<Value, Change, Touch> {
 	readonly value: Value;
 	readonly initialValue: Value;
@@ -62,10 +64,12 @@ export interface BrnFormControlSettings<Value, Change, Touch> {
 
 export interface BrnFormControlConfiguring<Value, Change, Touch> extends BrnFormControlSettings<Value, Change, Touch> {
 	readonly kind: 'configuring';
+	readonly fieldReport: BrnFormControlFieldReport;
 }
 
 export interface BrnFormControlReady<Value, Cause, Change, Touch> extends BrnFormControlSettings<Value, Change, Touch> {
 	readonly kind: 'ready';
+	readonly fieldReport: BrnFormControlFieldReport;
 	readonly touched: boolean;
 	readonly focus: BrnFormControlFocus;
 	readonly pending: BrnFormControlPending<Value, Cause>;
@@ -88,7 +92,6 @@ export type BrnFormControlGovernance<Value> =
 export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Value> {
 	readonly touchesOnChange: boolean;
 	readonly governance: BrnFormControlGovernance<Value>;
-	readonly fieldLabelId: string | null;
 }
 
 export type BrnFormControlEvent<Value, Cause, Change, Touch> =
@@ -101,7 +104,11 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'id-input-changed' }
 	| { readonly type: 'initialised' }
 	| { readonly type: 'rendered' }
-	| { readonly type: 'label-resolved'; readonly label: BrnFormControlLabelRef | null }
+	| {
+			readonly type: 'label-resolved';
+			readonly label: BrnFormControlLabelRef | null;
+			readonly fieldLabelId: string | null;
+	  }
 	| { readonly type: 'form-value-written'; readonly value: Value }
 	| { readonly type: 'form-disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'form-change-registered'; readonly listener: Change }
@@ -172,5 +179,6 @@ export function brnInitialFormControlState<Value, Cause, Change, Touch>(
 		disabledByGovernor: false,
 		disabledByField: false,
 		readonly: false,
+		fieldReport: { kind: 'none' },
 	};
 }

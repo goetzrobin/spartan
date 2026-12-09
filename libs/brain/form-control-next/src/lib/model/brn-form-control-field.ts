@@ -2,26 +2,45 @@ import type {
 	BrnFormControlCommand,
 	BrnFormControlConfiguring,
 	BrnFormControlContext,
+	BrnFormControlFieldReport,
 	BrnFormControlReady,
 	BrnFormControlResult,
 	BrnFormControlStep,
 } from './brn-form-control-model';
 
 type Command<Value, Cause, Change, Touch> = BrnFormControlCommand<Value, Cause, Change, Touch>;
+type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
+type Reporting<Value, Cause, Change, Touch> =
+	BrnFormControlConfiguring<Value, Change, Touch> | BrnFormControlReady<Value, Cause, Change, Touch>;
 
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
+const NONE: BrnFormControlFieldReport = { kind: 'none' };
+const AWAITING: BrnFormControlFieldReport = { kind: 'awaiting-render' };
 
-export function brnValueRelays<Value, Cause, Change, Touch>(
-	value: Value,
+export function brnValueRelayed<Value, Cause, Change, Touch>(
+	step: Step<Value, Cause, Change, Touch>,
+	state: Reporting<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
-): readonly Command<Value, Cause, Change, Touch>[] {
+): Step<Value, Cause, Change, Touch> {
+	const relay: Command<Value, Cause, Change, Touch> = { type: 'relay-value', value: state.value };
 	switch (context.governance.kind) {
-		case 'own': {
-			return [{ type: 'relay-value', value }, { type: 'await-field-render' }];
-		}
 		case 'governed': {
-			return [{ type: 'relay-value', value }];
+			return { ...step, commands: [...step.commands, relay] };
+		}
+		case 'own': {
+			switch (state.fieldReport.kind) {
+				case 'awaiting-render': {
+					return { ...step, commands: [...step.commands, relay] };
+				}
+				case 'none': {
+					return {
+						...step,
+						state: { ...state, fieldReport: AWAITING },
+						commands: [...step.commands, relay, { type: 'await-field-render' }],
+					};
+				}
+			}
 		}
 	}
 }
@@ -41,15 +60,23 @@ export function brnOwnDisabledReports<Value, Cause, Change, Touch>(
 }
 
 export function brnFieldRendered<Value, Cause, Change, Touch>(
-	state: BrnFormControlConfiguring<Value, Change, Touch> | BrnFormControlReady<Value, Cause, Change, Touch>,
+	state: Reporting<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
-): BrnFormControlStep<Value, Cause, Change, Touch> {
-	switch (context.governance.kind) {
-		case 'own': {
-			return { state, commands: [{ type: 'report-field-value', value: state.value }], result: ACCEPTED };
-		}
-		case 'governed': {
+): Step<Value, Cause, Change, Touch> {
+	switch (state.fieldReport.kind) {
+		case 'none': {
 			return { state, commands: [], result: IGNORED };
+		}
+		case 'awaiting-render': {
+			const settled = { ...state, fieldReport: NONE };
+			switch (context.governance.kind) {
+				case 'own': {
+					return { state: settled, commands: [{ type: 'report-field-value', value: state.value }], result: ACCEPTED };
+				}
+				case 'governed': {
+					return { state: settled, commands: [], result: ACCEPTED };
+				}
+			}
 		}
 	}
 }

@@ -5,6 +5,8 @@ import {
 	Directive,
 	forwardRef,
 	inject,
+	InjectionToken,
+	Injector,
 	input,
 	numberAttribute,
 	untracked,
@@ -13,7 +15,8 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnIds, brnMs } from '@spartan-ng/brain/core';
-import { brnFieldCell } from './brn-field-cell';
+import { brnFieldCell, type BrnFieldCell } from './brn-field-cell';
+import { BRN_FIELD_REPORTS } from './brn-field-reports';
 import {
 	BRN_FIELD,
 	BRN_FORM,
@@ -38,6 +41,28 @@ import { brnFieldControlOf, brnFieldSubmitBlocked, brnFieldValidityData } from '
 
 const ID_PREFIX = 'brn-field';
 
+interface BrnFieldRoot {
+	readonly source: string;
+	readonly cell: BrnFieldCell;
+}
+
+const BRN_FIELD_ROOT = new InjectionToken<BrnFieldRoot>('BrnFieldRoot');
+
+function brnFieldRoot(): BrnFieldRoot {
+	const injector = inject(Injector);
+	const form = inject(BRN_FORM, { optional: true });
+	const source = inject(BrnIds).next(ID_PREFIX);
+	const cell = brnFieldCell({
+		native: 'validated',
+		mode: 'onSubmit',
+		validate: () => untracked(injector.get(BrnField).validate),
+		renamed: (name) => {
+			form?.fieldRenamed(source, name);
+		},
+	});
+	return { source, cell };
+}
+
 function optionalBoolean(value: unknown): boolean | null {
 	return value === null || value === undefined ? null : booleanAttribute(value);
 }
@@ -46,6 +71,8 @@ function optionalBoolean(value: unknown): boolean | null {
 	selector: '[brnField],brn-field',
 	exportAs: 'brnField',
 	providers: [
+		{ provide: BRN_FIELD_ROOT, useFactory: brnFieldRoot },
+		{ provide: BRN_FIELD_REPORTS, useFactory: () => inject(BRN_FIELD_ROOT, { self: true }).cell.reports },
 		{ provide: BRN_FIELD, useExisting: forwardRef(() => BrnField) },
 		{ provide: BRN_LABELABLE, useFactory: () => inject(BrnField).labelable },
 	],
@@ -62,7 +89,8 @@ function optionalBoolean(value: unknown): boolean | null {
 })
 export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit {
 	private readonly _form = inject(BRN_FORM, { optional: true });
-	private readonly _source = inject(BrnIds).next(ID_PREFIX);
+	private readonly _root = inject(BRN_FIELD_ROOT, { self: true });
+	private readonly _source = this._root.source;
 
 	public readonly nameInput = input<string | null>(null, { alias: 'name' });
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
@@ -79,15 +107,9 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 
 	public readonly showErrors = input<BrnFieldShowErrors | null>(null);
 
-	private readonly _cell = brnFieldCell({
-		native: 'validated',
-		mode: 'onSubmit',
-		validate: () => untracked(this.validate),
-		renamed: (name) => {
-			this._form?.fieldRenamed(this._source, name);
-		},
-	});
+	private readonly _cell = this._root.cell;
 	private readonly _field = this._cell.ref;
+	private readonly _reports = this._cell.reports;
 	public readonly labelable: BrnLabelableRef = brnLabelableCell('field');
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._form?.fieldUnregistered(this._source));
 
@@ -101,16 +123,6 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	public readonly formErrors = this._cell.ref.formErrors;
 	public readonly snapshot = this._cell.ref.snapshot;
 	public readonly controlId = this.labelable.controlId;
-	public readonly controlInvalidChanged = this._field.controlInvalidChanged;
-	public readonly controlValueObserved = this._field.controlValueObserved;
-	public readonly controlValueDismissed = this._field.controlValueDismissed;
-	public readonly controlCommitted = this._field.controlCommitted;
-	public readonly formsObserved = this._field.formsObserved;
-	public readonly formsReleased = this._field.formsReleased;
-	public readonly formSubmitObserved = this._field.formSubmitObserved;
-	public readonly formSubmitted = this._field.formSubmitted;
-	public readonly validationRequested = this._field.validationRequested;
-	public readonly formReset = this._field.formReset;
 	public readonly labelId = this.labelable.labelId;
 	public readonly messageIds = this.labelable.messageIds;
 	public readonly validityData = computed(() => brnFieldValidityData(this.state(), this.context()));
@@ -214,14 +226,14 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 
 	public requestValidation(submit: boolean): void {
 		const value = this.value();
-		if (submit) this._field.formSubmitted(value);
-		else this._field.validationRequested(value);
+		if (submit) this._reports.formSubmitted(value);
+		else this._reports.validationRequested(value);
 	}
 
 	public resetObserved(): void {
 		const control = brnFieldControlOf(untracked(this.state));
 		const filled = control.kind === 'registered' && control.handle.filled();
-		this._field.formReset(this.value(), filled);
+		this._reports.formReset(this.value(), filled);
 	}
 
 	public validateNow(): void {

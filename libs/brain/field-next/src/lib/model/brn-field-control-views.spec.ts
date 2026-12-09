@@ -70,7 +70,7 @@ describe('the value a blurred control settles on', () => {
 });
 
 describe('the facts of the control a field registered', () => {
-	it('take the disabled and invalid state the control reported, and only for that control', () => {
+	it('take the disabled state the control reported for that control only, and its forced invalid for the field', () => {
 		const reported = after(
 			idle,
 			{ type: 'control-disabled-changed', source: SOURCE, disabled: true },
@@ -81,8 +81,8 @@ describe('the facts of the control a field registered', () => {
 			invalid: true,
 		});
 		expect(brnFieldControlView(reported, context, OTHER, false)).toMatchObject({
-			facts: { disabled: false },
-			invalid: false,
+			facts: { disabled: false, valid: false },
+			invalid: true,
 		});
 		expect(brnFieldControlView(idle, context, SOURCE, true).facts.disabled).toBe(true);
 	});
@@ -236,5 +236,39 @@ describe('the debounce of a field', () => {
 			{ ...context, debounce: brnMs(20) },
 		);
 		expect(configured.commands).toContainEqual({ type: 'start-timer', duration: 20 });
+	});
+});
+
+describe('the forms source of a field with no registered control', () => {
+	it('is released only by the binding that supplied it', () => {
+		const unclaimed = { ...idle, control: { kind: 'none' } } as const;
+		const facts = {
+			status: 'valid',
+			touched: false,
+			dirty: false,
+			submitted: false,
+			filled: false,
+			matched: null,
+			tracksSubmit: true,
+			errors: [],
+		} as const;
+		const observed = after(unclaimed, { type: 'forms-observed', source: SOURCE, facts });
+		expect(after(observed, { type: 'forms-released', source: OTHER })).toMatchObject({ source: { kind: 'forms' } });
+		expect(after(observed, { type: 'forms-released', source: SOURCE })).toMatchObject({ source: { kind: 'native' } });
+	});
+});
+
+describe('a governed control the application marks invalid', () => {
+	it('shows invalid on its own until it is cleared or leaves, without making the field invalid', () => {
+		const forced = after(idle, { type: 'control-invalid-changed', source: OTHER, invalid: true });
+		expect(brnFieldControlView(forced, context, OTHER, false)).toMatchObject({
+			invalid: true,
+			facts: { valid: false },
+		});
+		expect(brnFieldControlView(forced, context, SOURCE, false).invalid).toBe(false);
+		const cleared = after(forced, { type: 'control-invalid-changed', source: OTHER, invalid: false });
+		expect(brnFieldControlView(cleared, context, OTHER, false).invalid).toBe(false);
+		const left = after(forced, { type: 'control-unregistered', source: OTHER });
+		expect(brnFieldControlView(left, context, OTHER, false).invalid).toBe(false);
 	});
 });

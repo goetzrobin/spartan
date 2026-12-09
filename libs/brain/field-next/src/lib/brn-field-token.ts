@@ -4,7 +4,6 @@ import type {
 	BrnFieldCommand,
 	BrnFieldContext,
 	BrnFieldEvent,
-	BrnFieldFormsFacts,
 	BrnFieldReportEvent,
 	BrnFieldShowErrors,
 	BrnFieldSnapshot,
@@ -43,18 +42,6 @@ export interface BrnFieldControlHandle {
 
 export type BrnFieldProgramState = BrnFieldState<BrnFieldControlHandle>;
 export type BrnFieldProgramEvent = BrnFieldEvent<BrnFieldControlHandle>;
-export interface BrnFieldReports {
-	controlInvalidChanged(source: string, invalid: boolean): void;
-	controlValueObserved(source: string, value: unknown, filled: boolean): void;
-	controlValueDismissed(value: unknown): void;
-	controlCommitted(value: unknown, deferred: boolean): void;
-	formsObserved(source: string, facts: BrnFieldFormsFacts): void;
-	formsReleased(source: string): void;
-	formSubmitObserved(source: string): void;
-	formSubmitted(value: unknown): void;
-	validationRequested(value: unknown): void;
-	formReset(value: unknown, filled: boolean): void;
-}
 export type BrnFieldProgramCommand = BrnFieldCommand<BrnFieldControlHandle>;
 
 export type BrnFieldValidateResult = string | readonly string[] | null | undefined | void;
@@ -64,7 +51,7 @@ export type BrnFieldValidateFn = (
 	formValues: BrnFieldFormValues,
 ) => BrnFieldValidateResult | Promise<BrnFieldValidateResult>;
 
-export interface BrnFieldRef extends BrnFieldReports {
+export interface BrnFieldRef {
 	readonly state: Signal<BrnFieldProgramState>;
 	readonly context: Signal<BrnFieldContext>;
 	readonly facts: Signal<BrnFieldFacts>;

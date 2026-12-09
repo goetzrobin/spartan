@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { BrnFieldBinding } from './brn-field-binding';
+import { BRN_FIELD_PORT } from './brn-field-reports';
 import {
 	BRN_FORM,
 	type BrnFieldControlHandle,
@@ -72,6 +73,7 @@ export interface BrnFieldControlChangeDetails {
 export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, DoCheck, OnChanges {
 	private readonly _element = inject<ElementRef<BrnFieldValidatable>>(ElementRef).nativeElement;
 	private readonly _binding = inject(BrnFieldBinding, { self: true });
+	private readonly _reports = inject(BRN_FIELD_PORT, { self: true }).reports;
 	private readonly _labelable = this._binding.labelable;
 	private readonly _form = inject(BRN_FORM, { optional: true });
 	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
@@ -127,7 +129,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 			this._binding.send({ type: 'control-disabled-changed', source: this._source, disabled: this.disabledInput() });
 		}
 		if (changes.forceInvalid !== undefined) {
-			this._binding.field.controlInvalidChanged(this._source, this.forceInvalid());
+			this._binding.send({ type: 'control-invalid-changed', source: this._source, invalid: this.forceInvalid() });
 		}
 		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) {
 			this._binding.send({ type: 'control-renamed', source: this._source, name: this.nameInput() });
@@ -135,7 +137,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	}
 
 	ngDoCheck(): void {
-		this._binding.field.controlValueObserved(this._source, this.value(), this.filled());
+		this._reports.controlValueObserved(this._source, this.value(), this.filled());
 	}
 
 	ngAfterViewInit(): void {
@@ -213,7 +215,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 				return;
 			}
 			case 'report-dismissed': {
-				this._binding.field.controlValueDismissed(command.value);
+				this._reports.controlValueDismissed(command.value);
 				return;
 			}
 		}
@@ -230,6 +232,6 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	protected _entered(event: Event): void {
 		if (this._element.tagName !== INPUT_TAG || event.defaultPrevented) return;
 		const deferred = this._form !== null && this._element.form === this._form.element;
-		this._binding.field.controlCommitted(this.value(), deferred);
+		this._reports.controlCommitted(this.value(), deferred);
 	}
 }

@@ -108,7 +108,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 			nextBrnFormControlState(
 				state,
 				event,
-				untracked(() => brnFormControlContext(this._options, this._governance(), this._binding)),
+				untracked(() => brnFormControlContext(this._options, this._governance())),
 			),
 		run: (command) => {
 			brnRunFormControlCommand(command, {
@@ -119,6 +119,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				valueChangeDetails: this.valueChangeDetails,
 				touched: this.touchedChange,
 				controlId: () => this.controlId(),
+				fieldLabelId: () => untracked(this._binding.labelId),
 				governor: () => untracked(() => this._governor()),
 				fieldValueReported: (value) => {
 					this._binding.send({ type: 'control-value-changed', value, filled: this.filled(value) });
@@ -170,9 +171,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly value = this._views.value;
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
 	public readonly labelableId = this.controlId;
-	public readonly name = computed(
-		() => (this._binding.inField ? this._binding.field.name() : null) ?? this.nameInput(),
-	);
+	public readonly name = computed(() => this._views.fieldName() ?? this.nameInput());
 	public readonly disabled = this._views.disabled;
 	public readonly readonly = this._views.readonly;
 	public readonly required = computed(() => this._staticRequired || this.requiredInput());
@@ -254,6 +253,10 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public governorDisabledChanged(disabled: boolean): void {
 		this._program.send({ type: 'governor-disabled-changed', disabled });
+	}
+
+	public forceInvalidChanged(invalid: boolean): void {
+		this._binding.send({ type: 'control-invalid-changed', source: this._binding.source, invalid });
 	}
 
 	public focusLost(): void {

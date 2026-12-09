@@ -20,13 +20,17 @@ export interface BrnFieldPart {
 
 export type BrnFieldPartScope = (itemDisabled: boolean) => BrnFieldScope;
 
-const ITEM_PART: BrnFieldPartScope = (itemDisabled) => ({ kind: 'item', itemDisabled });
+export const BRN_FIELD_ITEM_SCOPE: BrnFieldPartScope = (itemDisabled) => ({ kind: 'item', itemDisabled });
 
-export function brnFieldPart(scopeOf: BrnFieldPartScope = ITEM_PART): BrnFieldPart {
+export function brnFieldPart(
+	scopeOf: BrnFieldPartScope = BRN_FIELD_ITEM_SCOPE,
+	itemDisabled: Signal<boolean> | null = null,
+): BrnFieldPart {
 	const field = inject(BRN_FIELD, { optional: true });
 	const item = inject(BRN_FIELD_ITEM, { optional: true, skipSelf: true });
+	const disabled = itemDisabled ?? computed(() => item?.disabled() ?? false);
 	const facts = computed<BrnFieldFacts>(() => {
-		const scope = scopeOf(item?.disabled() ?? false);
+		const scope = scopeOf(disabled());
 		return field === null ? brnFieldDetachedFacts(scope) : brnFieldFactsFor(field.state(), field.context(), scope);
 	});
 	return { facts, marks: computed(() => brnFieldMarks(facts())) };

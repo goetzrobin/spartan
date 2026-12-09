@@ -14,8 +14,12 @@ describe('a control that reports to its field', () => {
 		const set = nextBrnFormControlState(ready, { type: 'program-value-set', value: true }, context);
 		expect(set.commands).toEqual([{ type: 'relay-value', value: true }, { type: 'await-field-render' }]);
 		const again = nextBrnFormControlState(set.state, { type: 'program-value-set', value: false }, context);
+		expect(again.commands).toEqual([{ type: 'relay-value', value: false }]);
 		const rendered = nextBrnFormControlState(again.state, { type: 'field-render-passed' }, context);
 		expect(rendered.commands).toEqual([{ type: 'report-field-value', value: false }]);
+		const late = nextBrnFormControlState(rendered.state, { type: 'field-render-passed' }, context);
+		expect(late.result.decision).toBe('ignored');
+		expect(late.commands).toEqual([]);
 	});
 
 	test('leaves the field to its governor when it is governed', () => {
@@ -55,13 +59,17 @@ describe('the label a control resolves', () => {
 	test('is left to the field when the field label part owns it, and marked otherwise', () => {
 		const owned = nextBrnFormControlState(
 			ready,
-			{ type: 'label-resolved', label: { elementId: 'field-label', fallbackId: 'x-label' } },
-			{ ...context, fieldLabelId: 'field-label' },
+			{
+				type: 'label-resolved',
+				label: { elementId: 'field-label', fallbackId: 'x-label' },
+				fieldLabelId: 'field-label',
+			},
+			context,
 		);
 		expect(owned.commands).toEqual([]);
 		const plain = nextBrnFormControlState(
 			ready,
-			{ type: 'label-resolved', label: { elementId: 'plain', fallbackId: 'x-label' } },
+			{ type: 'label-resolved', label: { elementId: 'plain', fallbackId: 'x-label' }, fieldLabelId: null },
 			context,
 		);
 		expect(plain.commands).toEqual([{ type: 'mark-label', id: 'plain', disabled: false }]);

@@ -8,7 +8,7 @@ import {
 	type OnChanges,
 	type SimpleChanges,
 } from '@angular/core';
-import { BRN_FIELD_PART_HOST, brnFieldPart } from './brn-field-part';
+import { BRN_FIELD_ITEM_SCOPE, BRN_FIELD_PART_HOST, brnFieldPart } from './brn-field-part';
 import {
 	BRN_FIELD,
 	BRN_FIELD_ITEM,
@@ -46,10 +46,7 @@ export class BrnFieldItem implements BrnFieldItemRef, OnChanges {
 
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 
-	private readonly _part = brnFieldPart((parentDisabled) => ({
-		kind: 'item',
-		itemDisabled: parentDisabled || this.disabledInput(),
-	}));
+	private readonly _part = brnFieldPart(BRN_FIELD_ITEM_SCOPE, this._watchers.disabled);
 
 	public readonly marks = this._part.marks;
 	public readonly disabled = this._watchers.disabled;

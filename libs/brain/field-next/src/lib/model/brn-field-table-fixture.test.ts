@@ -69,6 +69,7 @@ const invalid: BrnFieldIdle<string> = {
 
 const formsSource = {
 	kind: 'forms',
+	by: SOURCE,
 	status: 'invalid',
 	touched: false,
 	dirty: false,
@@ -100,6 +101,7 @@ export const starts = {
 		},
 		custom: { kind: 'installed', message: 'Taken', displaced: '', target: '' },
 	},
+	'idle/forced': { ...idle, forced: [OTHER_SOURCE] },
 	'idle/forms': forms,
 	'idle/forms/touched': {
 		...forms,
@@ -204,6 +206,7 @@ export const columns = {
 	'control-disabled-changed/other': { type: 'control-disabled-changed', source: OTHER_SOURCE, disabled: true },
 	'control-invalid-changed': { type: 'control-invalid-changed', source: SOURCE, invalid: true },
 	'control-invalid-changed/other': { type: 'control-invalid-changed', source: OTHER_SOURCE, invalid: true },
+	'control-invalid-changed/other-cleared': { type: 'control-invalid-changed', source: OTHER_SOURCE, invalid: false },
 	'control-focused': { type: 'control-focused', role: 'own' },
 	'control-focused/governed': { type: 'control-focused', role: 'governed' },
 	'control-disabled-while-focused': { type: 'control-disabled-while-focused', role: 'own' },
@@ -288,7 +291,7 @@ export const columns = {
 	'form-submit-observed/other': { type: 'form-submit-observed', source: OTHER_SOURCE },
 	'form-reset': { type: 'form-reset', value: '', filled: false },
 	'validation-requested': { type: 'validation-requested', value: 'b' },
-	'wait-elapsed': { type: 'wait-elapsed', value: 'c' },
+	'wait-elapsed': { type: 'wait-elapsed' },
 	'submit-wait-ended': { type: 'submit-wait-ended', value: 'c' },
 	'validity-read': { type: 'validity-read', id: 1, value: 'b', phase: 'commit', native: present },
 	'validity-read/missing': { type: 'validity-read', id: 1, value: '', phase: 'commit', native: missing },
@@ -337,7 +340,8 @@ function featureOf(state: TestLive): string | null {
 			if (state.blur.kind === 'settling') return 'settling';
 			if (state.showsInput !== null) return 'rule';
 			if (state.modeInput === 'onChange') return state.debounceInput === null ? 'onChange' : 'onChange/debounced';
-			return state.modeInput === 'onBlur' ? 'onBlur' : null;
+			if (state.modeInput === 'onBlur') return 'onBlur';
+			return state.forced.length > 0 ? 'forced' : null;
 		}
 	}
 }

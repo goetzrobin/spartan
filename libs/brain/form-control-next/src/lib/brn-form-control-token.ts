@@ -77,6 +77,7 @@ export interface BrnFormControlRef<Value> {
 	setValue(value: Value): void;
 	focusLost(): void;
 	governorDisabledChanged(disabled: boolean): void;
+	forceInvalidChanged(invalid: boolean): void;
 }
 
 export interface BrnFormControlGovernor<Value> {

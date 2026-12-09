@@ -26,6 +26,7 @@ export interface BrnFormControlSignals<Value> {
 	readonly focusVisible: Signal<boolean>;
 	readonly valueGiven: Signal<boolean>;
 	readonly labelId: Signal<string | null>;
+	readonly fieldName: Signal<string | null>;
 }
 
 export function brnFormControlSignals<Value>(
@@ -46,18 +47,17 @@ export function brnFormControlSignals<Value>(
 		focusVisible: computed(() => brnFormControlFocusVisible(state())),
 		valueGiven: computed(() => brnFormControlValueGiven(state(), options.empty)),
 		labelId: computed(() => brnFormControlLabelId(state()) ?? binding.labelId()),
+		fieldName: computed(() => (binding.inField ? binding.field.name() : null)),
 	};
 }
 
 export function brnFormControlContext<Value>(
 	options: BrnFormControlOptions<Value>,
 	governance: BrnFormControlGovernance<Value>,
-	binding: BrnFieldBinding,
 ): BrnFormControlContext<Value> {
 	return {
 		touchesOnChange: options.touchesOnChange ?? false,
 		equal: options.equal,
 		governance,
-		fieldLabelId: binding.labelId(),
 	};
 }

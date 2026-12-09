@@ -1,14 +1,34 @@
+import { InjectionToken } from '@angular/core';
 import type { BrnProgram } from '@spartan-ng/brain/core';
-import type { BrnFieldProgramEvent, BrnFieldProgramState, BrnFieldReports } from './brn-field-token';
-import type { BrnFieldResult } from './model/brn-field-model';
+import type { BrnFieldProgramEvent, BrnFieldProgramState, BrnFieldRef } from './brn-field-token';
+import type { BrnFieldFormsFacts, BrnFieldResult } from './model/brn-field-model';
+
+export interface BrnFieldReports {
+	controlValueObserved(source: string, value: unknown, filled: boolean): void;
+	controlValueDismissed(value: unknown): void;
+	controlCommitted(value: unknown, deferred: boolean): void;
+	formsObserved(source: string, facts: BrnFieldFormsFacts): void;
+	formsReleased(source: string): void;
+	formSubmitObserved(source: string): void;
+	formSubmitted(value: unknown): void;
+	validationRequested(value: unknown): void;
+	formReset(value: unknown, filled: boolean): void;
+}
+
+export interface BrnFieldPort {
+	readonly field: BrnFieldRef;
+	readonly reports: BrnFieldReports;
+	readonly inField: boolean;
+}
+
+export const BRN_FIELD_REPORTS = new InjectionToken<BrnFieldReports>('BrnFieldReports');
+
+export const BRN_FIELD_PORT = new InjectionToken<BrnFieldPort>('BrnFieldPort');
 
 export function brnFieldReports(
 	program: BrnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldResult>,
 ): BrnFieldReports {
 	return {
-		controlInvalidChanged: (source, invalid) => {
-			program.send({ type: 'control-invalid-changed', source, invalid });
-		},
 		controlValueObserved: (source, value, filled) => {
 			program.send({ type: 'control-value-observed', source, value, filled });
 		},

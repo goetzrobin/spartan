@@ -40,7 +40,8 @@ export type BrnFieldVerdict =
 			readonly errors: readonly BrnFieldIssue[];
 	  };
 
-export type BrnFieldSource = { readonly kind: 'native' } | ({ readonly kind: 'forms' } & BrnFieldFormsFacts);
+export type BrnFieldSource =
+	{ readonly kind: 'native' } | ({ readonly kind: 'forms'; readonly by: string } & BrnFieldFormsFacts);
 
 export type BrnFieldInitialValue =
 	{ readonly kind: 'uncaptured' } | { readonly kind: 'captured'; readonly value: unknown };
@@ -93,6 +94,7 @@ export interface BrnFieldActive<Handle> {
 	readonly seen: unknown;
 	readonly initialValue: BrnFieldInitialValue;
 	readonly control: BrnFieldRegistration<Handle>;
+	readonly forced: readonly string[];
 	readonly custom: BrnFieldCustomValidity;
 	readonly blur: BrnFieldBlur;
 	readonly commits: number;
@@ -178,7 +180,7 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'form-submit-observed'; readonly source: string }
 	| { readonly type: 'form-reset'; readonly value: unknown; readonly filled: boolean }
 	| { readonly type: 'validation-requested'; readonly value: unknown }
-	| { readonly type: 'wait-elapsed'; readonly value: unknown }
+	| { readonly type: 'wait-elapsed' }
 	| { readonly type: 'submit-wait-ended'; readonly value: unknown }
 	| {
 			readonly type: 'validity-read';
@@ -205,6 +207,7 @@ export type BrnFieldReportEvent<Handle> = Extract<
 			| 'control-unregistered'
 			| 'control-renamed'
 			| 'control-disabled-changed'
+			| 'control-invalid-changed'
 			| 'control-value-changed'
 			| 'control-focused'
 			| 'control-disabled-while-focused'

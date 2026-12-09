@@ -11,6 +11,7 @@ export interface BrnFieldControlView {
 }
 
 function forcedInvalid(state: State, source: string): boolean {
+	if (state.kind !== 'destroyed' && state.forced.includes(source)) return true;
 	const control = brnFieldControlOf(state);
 	switch (control.kind) {
 		case 'none': {
@@ -29,7 +30,8 @@ export function brnFieldControlView(
 	itemDisabled: boolean,
 ): BrnFieldControlView {
 	const facts = brnFieldFactsFor(state, context, { kind: 'control', itemDisabled, source });
-	return { facts, invalid: forcedInvalid(state, source) || brnFieldInvalidShown(facts.valid, facts.disabled) };
+	if (forcedInvalid(state, source)) return { facts: { ...facts, valid: false }, invalid: true };
+	return { facts, invalid: brnFieldInvalidShown(facts.valid, facts.disabled) };
 }
 
 export function brnFieldExcluded(state: State, context: BrnFieldContext): boolean {

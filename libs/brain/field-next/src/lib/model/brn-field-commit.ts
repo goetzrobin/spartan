@@ -61,6 +61,7 @@ function activeOf<Handle>(state: Live<Handle>): BrnFieldActive<Handle> {
 		seen: state.seen,
 		initialValue: state.initialValue,
 		control: state.control,
+		forced: state.forced,
 		custom: state.custom,
 		blur: state.blur,
 		commits: state.commits,

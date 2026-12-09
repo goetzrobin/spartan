@@ -18,7 +18,6 @@ export const context: BrnFormControlContext<boolean> = {
 	touchesOnChange: false,
 	equal: (a, b) => a === b,
 	governance: { kind: 'own' },
-	fieldLabelId: FIELD_LABEL,
 };
 export const touching: BrnFormControlContext<boolean> = { ...context, touchesOnChange: true };
 
@@ -39,6 +38,7 @@ export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
 	disabledByGovernor: false,
 	disabledByField: false,
 	readonly: false,
+	fieldReport: { kind: 'none' },
 };
 
 const form = { kind: 'form', listener: CHANGE_LISTENER, touchListener: null } as const;
@@ -68,7 +68,9 @@ export const starts = {
 	'configuring/input': { ...configuring, owner: { kind: 'input' } },
 	'configuring/form': { ...configuring, owner: form },
 	'configuring/input-and-form': { ...configuring, owner: inputAndForm },
+	'configuring/awaiting-render': { ...configuring, fieldReport: { kind: 'awaiting-render' } },
 	ready,
+	'ready/awaiting-render': { ...ready, fieldReport: { kind: 'awaiting-render' } },
 	'ready/input': { ...ready, owner: { kind: 'input' } },
 	'ready/form': { ...ready, owner: form },
 	'ready/input-and-form': { ...ready, owner: inputAndForm },
@@ -176,10 +178,22 @@ export const columns = {
 	'id-input-changed': { type: 'id-input-changed' },
 	initialised: { type: 'initialised' },
 	rendered: { type: 'rendered' },
-	'label-resolved': { type: 'label-resolved', label: { elementId: '', fallbackId: LABEL } },
-	'label-resolved/other': { type: 'label-resolved', label: { elementId: OTHER_LABEL, fallbackId: LABEL } },
-	'label-resolved/field': { type: 'label-resolved', label: { elementId: FIELD_LABEL, fallbackId: LABEL } },
-	'label-resolved/none': { type: 'label-resolved', label: null },
+	'label-resolved': {
+		type: 'label-resolved',
+		label: { elementId: '', fallbackId: LABEL },
+		fieldLabelId: FIELD_LABEL,
+	},
+	'label-resolved/other': {
+		type: 'label-resolved',
+		label: { elementId: OTHER_LABEL, fallbackId: LABEL },
+		fieldLabelId: FIELD_LABEL,
+	},
+	'label-resolved/field': {
+		type: 'label-resolved',
+		label: { elementId: FIELD_LABEL, fallbackId: LABEL },
+		fieldLabelId: FIELD_LABEL,
+	},
+	'label-resolved/none': { type: 'label-resolved', label: null, fieldLabelId: FIELD_LABEL },
 	'form-value-written': { type: 'form-value-written', value: true },
 	'form-disabled-changed': { type: 'form-disabled-changed', disabled: true },
 	'form-disabled-changed/off': { type: 'form-disabled-changed', disabled: false },
@@ -216,7 +230,7 @@ function featureOf(state: TestReady): string | null {
 	if (state.label.kind === 'marked') return 'labelled';
 	switch (state.pending.kind) {
 		case 'none': {
-			return null;
+			return state.fieldReport.kind === 'awaiting-render' ? 'awaiting-render' : null;
 		}
 		case 'announcing': {
 			if (state.pending.settle !== null) return 'announcing/asked';
@@ -235,7 +249,11 @@ export function rowOf(state: TestState): string {
 			return state.kind;
 		}
 		case 'configuring': {
-			return [state.kind, ...(state.owner.kind === 'self' ? [] : [state.owner.kind])].join('/');
+			return [
+				state.kind,
+				...(state.owner.kind === 'self' ? [] : [state.owner.kind]),
+				...(state.fieldReport.kind === 'none' ? [] : [state.fieldReport.kind]),
+			].join('/');
 		}
 		case 'ready': {
 			const feature = featureOf(state);

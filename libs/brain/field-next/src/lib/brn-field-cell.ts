@@ -3,7 +3,7 @@ import { brnMs, type BrnProgram, brnProgram } from '@spartan-ng/brain/core';
 import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { brnFieldDisplayListeners } from './brn-field-display-listeners';
 import { brnFieldReadNative, brnFieldRestoreCustomValidity, brnFieldSetCustomValidity } from './brn-field-dom';
-import { brnFieldReports } from './brn-field-reports';
+import { type BrnFieldReports, brnFieldReports } from './brn-field-reports';
 import {
 	BRN_FIELD_CONFIG,
 	BRN_FIELDSET,
@@ -48,6 +48,7 @@ export interface BrnFieldCellOptions {
 export interface BrnFieldCell {
 	readonly program: BrnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldResult>;
 	readonly ref: BrnFieldRef;
+	readonly reports: BrnFieldReports;
 	formErrorsChanged(errors: readonly string[]): void;
 	formTriggerChanged(trigger: BrnFieldTrigger | null): void;
 }
@@ -112,7 +113,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 		finished: (ended) => {
 			switch (ended.token) {
 				case DEBOUNCE: {
-					program.send({ type: 'wait-elapsed', value: controlValue() });
+					program.send({ type: 'wait-elapsed' });
 					return;
 				}
 				case SUBMIT_WAIT: {
@@ -249,11 +250,11 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 		unwatchDisabled: disabledWatchers.leave,
 		watchDisplay: displayWatchers.join,
 		unwatchDisplay: displayWatchers.leave,
-		...brnFieldReports(program),
 	};
 	return {
 		program,
 		ref,
+		reports: brnFieldReports(program),
 		formErrorsChanged: (errors) => {
 			program.send({ type: 'form-errors-changed', errors });
 		},

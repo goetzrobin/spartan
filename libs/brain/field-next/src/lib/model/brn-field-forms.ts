@@ -34,10 +34,10 @@ function stay<Handle>(state: Live<Handle>): Step<Handle> {
 	return { state, commands: [], result: IGNORED };
 }
 
-function observed<Handle>(state: Live<Handle>, facts: BrnFieldFormsFacts): Step<Handle> {
+function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsFacts): Step<Handle> {
 	switch (state.source.kind) {
 		case 'forms': {
-			if (brnFieldFactsEqual(state.source, facts)) return stay(state);
+			if (state.source.by === by && brnFieldFactsEqual(state.source, facts)) return stay(state);
 			const wentPristine = brnFieldFormsWentPristine(state.source, facts);
 			return {
 				state: {
@@ -47,7 +47,7 @@ function observed<Handle>(state: Live<Handle>, facts: BrnFieldFormsFacts): Step<
 					dirty: facts.dirty,
 					filled: facts.filled,
 					focused: state.focused && facts.status !== DISABLED,
-					source: { kind: 'forms', ...facts },
+					source: { kind: 'forms', by, ...facts },
 				},
 				commands: [],
 				result: ACCEPTED,
@@ -63,7 +63,7 @@ function observed<Handle>(state: Live<Handle>, facts: BrnFieldFormsFacts): Step<
 					filled: facts.filled,
 					focused: state.focused && facts.status !== DISABLED,
 					validity: { kind: 'unchecked' },
-					source: { kind: 'forms', ...facts },
+					source: { kind: 'forms', by, ...facts },
 				},
 				commands: brnFieldTimerCanceled(state),
 				result: ACCEPTED,
@@ -85,10 +85,10 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 	switch (event.type) {
 		case 'forms-observed': {
 			if (!brnFieldOwnSource(state, event.source)) return stay(state);
-			return observed(state, event.facts);
+			return observed(state, event.source, event.facts);
 		}
 		case 'forms-released': {
-			if (state.source.kind === 'native' || !brnFieldOwnSource(state, event.source)) return stay(state);
+			if (state.source.kind === 'native' || state.source.by !== event.source) return stay(state);
 			return {
 				state: { ...state, source: { kind: 'native' }, reveal: BRN_FIELD_HIDDEN },
 				commands: [],

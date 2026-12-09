@@ -15,8 +15,19 @@ export function brnFieldTriggerOf(state: Active, context: BrnFieldContext): BrnF
 	return state.formTrigger ?? context.trigger;
 }
 
+function controlForced(state: Active): boolean {
+	switch (state.control.kind) {
+		case 'none': {
+			return false;
+		}
+		case 'registered': {
+			return state.control.invalid;
+		}
+	}
+}
+
 export function brnFieldForcedInvalid(state: Active): boolean {
-	return state.invalidInput || state.formErrors.length > 0;
+	return state.invalidInput || state.formErrors.length > 0 || controlForced(state);
 }
 
 export const brnShowErrorsOnSubmit: BrnFieldShowErrors = (field) => field.submitted;

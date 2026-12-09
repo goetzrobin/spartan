@@ -57,7 +57,7 @@ function registered<Handle>(
 				name: event.name,
 				handle: event.handle,
 				disabled: event.disabled,
-				invalid: event.invalid,
+				invalid: event.invalid || state.forced.includes(event.source),
 			};
 			const replaces = state.control.kind === 'registered' && state.control.source !== event.source;
 			const base = replaces ? brnFieldInterrupted(state) : state;
@@ -69,6 +69,7 @@ function registered<Handle>(
 				{
 					...base,
 					control,
+					forced: state.forced.filter((forced) => forced !== event.source),
 					initialValue,
 					seen: event.value,
 					filled: event.filled,
@@ -81,6 +82,9 @@ function registered<Handle>(
 }
 
 function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle> {
+	if (state.forced.includes(source)) {
+		return moved({ ...state, forced: state.forced.filter((forced) => forced !== source) });
+	}
 	if (state.control.kind !== 'registered' || state.control.source !== source) return stay(state);
 	const released =
 		state.source.kind === 'forms' ? { source: { kind: 'native' as const }, reveal: BRN_FIELD_HIDDEN } : {};
@@ -101,8 +105,12 @@ function disabledChanged<Handle>(state: Live<Handle>, source: string, disabled: 
 
 function invalidChanged<Handle>(state: Live<Handle>, source: string, invalid: boolean): Step<Handle> {
 	const control = state.control;
-	if (control.kind !== 'registered' || control.source !== source || control.invalid === invalid) return stay(state);
-	return moved({ ...state, control: { ...control, invalid } });
+	if (control.kind === 'registered' && control.source === source) {
+		return control.invalid === invalid ? stay(state) : moved({ ...state, control: { ...control, invalid } });
+	}
+	if (state.forced.includes(source) === invalid) return stay(state);
+	const others = state.forced.filter((forced) => forced !== source);
+	return moved({ ...state, forced: invalid ? [...others, source] : others });
 }
 
 function blurred<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {

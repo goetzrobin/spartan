@@ -26,6 +26,7 @@ export function brnInitialFieldState<Handle>(): BrnFieldState<Handle> {
 		seen: null,
 		initialValue: { kind: 'uncaptured' },
 		control: { kind: 'none' },
+		forced: [],
 		custom: { kind: 'none' },
 		blur: { kind: 'none' },
 		commits: 0,

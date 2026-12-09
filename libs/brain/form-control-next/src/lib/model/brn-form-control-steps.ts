@@ -6,7 +6,7 @@ import {
 	brnPendingRefused,
 	brnProposalRefused,
 } from './brn-form-control-changes';
-import { brnFieldRendered, brnOwnDisabledReports, brnValueRelays } from './brn-form-control-field';
+import { brnFieldRendered, brnOwnDisabledReports, brnValueRelayed } from './brn-form-control-field';
 import { brnLabelResolved } from './brn-form-control-label';
 import type {
 	BrnFormControlCommand,
@@ -193,7 +193,7 @@ function ready<Value, Cause, Change, Touch>(
 			return moved(state, [{ type: 'resolve-label' }]);
 		}
 		case 'label-resolved': {
-			return brnLabelResolved(state, event.label, context);
+			return brnLabelResolved(state, event.label, event.fieldLabelId);
 		}
 		case 'change-proposed': {
 			return brnChangeProposed(state, { value: event.value, cause: event.cause, settle: event.settle }, context);
@@ -252,17 +252,9 @@ interface Relayed<Value> {
 }
 
 function relayedOf<Value, Cause, Change, Touch>(
-	state: BrnFormControlState<Value, Cause, Change, Touch>,
-): Relayed<Value> | null {
-	switch (state.kind) {
-		case 'destroyed': {
-			return null;
-		}
-		case 'configuring':
-		case 'ready': {
-			return { value: state.value, disabled: brnSettingsDisabled(state), own: brnSettingsOwnDisabled(state) };
-		}
-	}
+	state: BrnFormControlConfiguring<Value, Change, Touch> | Ready<Value, Cause, Change, Touch>,
+): Relayed<Value> {
+	return { value: state.value, disabled: brnSettingsDisabled(state), own: brnSettingsOwnDisabled(state) };
 }
 
 export function nextBrnFormControlState<Value, Cause, Change, Touch>(
@@ -271,15 +263,13 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
 	const step = stepped(state, event, context);
+	if (state.kind === 'destroyed' || step.state.kind === 'destroyed') return step;
 	const before = relayedOf(state);
 	const after = relayedOf(step.state);
-	if (before === null || after === null) return step;
+	const valued = context.equal(before.value, after.value) ? step : brnValueRelayed(step, step.state, context);
 	const relays: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
-		...(context.equal(before.value, after.value)
-			? []
-			: brnValueRelays<Value, Cause, Change, Touch>(after.value, context)),
 		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
 		...(before.own === after.own ? [] : brnOwnDisabledReports<Value, Cause, Change, Touch>(after.own, context)),
 	];
-	return relays.length === 0 ? step : { ...step, commands: [...step.commands, ...relays] };
+	return relays.length === 0 ? valued : { ...valued, commands: [...valued.commands, ...relays] };
 }

@@ -14,10 +14,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlContainer, NgControl } from '@angular/forms';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { ErrorStateMatcher } from '@spartan-ng/brain/forms';
-import { brnFieldCell } from './brn-field-cell';
 import { brnFieldFormsAdapter } from './brn-field-forms';
+import { BRN_FIELD_PORT_PROVIDER } from './brn-field-port';
+import { BRN_FIELD_PORT } from './brn-field-reports';
 import {
-	BRN_FIELD,
 	BRN_FIELD_ITEM,
 	BRN_FORM,
 	BRN_LABELABLE,
@@ -41,17 +41,19 @@ const SOURCE_PREFIX = 'brn-field-binding';
 @Directive({
 	selector: '[brnFieldBinding]',
 	exportAs: 'brnFieldBinding',
+	providers: [BRN_FIELD_PORT_PROVIDER],
 })
 export class BrnFieldBinding implements DoCheck {
 	private readonly _injector = inject(Injector);
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _listening = new AbortController();
 	private readonly _destroyRef = inject(DestroyRef);
+	private readonly _port = inject(BRN_FIELD_PORT, { self: true });
+	private readonly _reports = this._port.reports;
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._listening.abort();
-		this.field.formsReleased(this.source);
+		this._reports.formsReleased(this.source);
 	});
-	private readonly _root = inject(BRN_FIELD, { optional: true });
 	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
 	private readonly _form = inject(BRN_FORM, { optional: true });
 	private readonly _parent = inject(BrnFieldBinding, { optional: true, skipSelf: true });
@@ -73,10 +75,8 @@ export class BrnFieldBinding implements DoCheck {
 	});
 
 	public readonly labelable = inject(BRN_LABELABLE, { optional: true });
-	public readonly field: BrnFieldRef =
-		this._root ??
-		brnFieldCell({ native: 'ignored', mode: 'onBlur', validate: () => null, renamed: () => undefined }).ref;
-	public readonly inField = this._root !== null;
+	public readonly field: BrnFieldRef = this._port.field;
+	public readonly inField = this._port.inField;
 	public readonly forms = computed(() => brnFieldFormsFactsOf(this.field.state()));
 	public readonly formsStyle = computed(() => this._adapter()?.style ?? null);
 	public readonly itemDisabled = computed(() => this._item?.disabled() ?? false);
@@ -95,7 +95,7 @@ export class BrnFieldBinding implements DoCheck {
 			form?.addEventListener(
 				SUBMIT,
 				() => {
-					this.field.formSubmitObserved(this.source);
+					this._reports.formSubmitObserved(this.source);
 				},
 				{ capture: true, signal: this._listening.signal },
 			);
@@ -130,8 +130,8 @@ export class BrnFieldBinding implements DoCheck {
 		const adapter = untracked(this._adapter);
 		if (adapter === null) return;
 		const facts = adapter.observe();
-		if (facts === null) this.field.formsReleased(this.source);
-		else this.field.formsObserved(this.source, facts);
+		if (facts === null) this._reports.formsReleased(this.source);
+		else this._reports.formsObserved(this.source, facts);
 	}
 
 	public send(event: BrnFieldReportEvent<BrnFieldControlHandle>): void {
