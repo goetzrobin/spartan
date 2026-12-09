@@ -1,7 +1,9 @@
 import { type Injector, type Signal, computed, signal } from '@angular/core';
+import { brnProgram } from '@spartan-ng/brain/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { type BrnPopoverSizedViewport, BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
+import { type BrnHoverAreasState, brnLatestHoverArea, nextBrnHoverAreas } from './model/brn-popover-hover-areas';
 import type {
 	BrnPopoverContext,
 	BrnPopoverEvent,
@@ -111,6 +113,8 @@ export interface BrnPopoverPortalRef {
 	unmount(): void;
 }
 
+const BRN_NO_HOVER_AREAS: BrnHoverAreasState<HTMLElement> = { kind: 'none' };
+
 export class BrnPopoverRegistry {
 	private readonly _surface = signal<BrnPopoverSurfaceParts>({ kind: 'none' });
 	private readonly _viewport = signal<BrnPopoverViewportRef | null>(null);
@@ -118,7 +122,11 @@ export class BrnPopoverRegistry {
 	private readonly _descriptions = signal<readonly Signal<string>[]>([]);
 	private readonly _closeParts = signal(0);
 	private readonly _arrow = signal<HTMLElement | null>(null);
-	private readonly _hoverAreas = signal<readonly HTMLElement[]>([]);
+	private readonly _hoverAreas = brnProgram({
+		initial: BRN_NO_HOVER_AREAS,
+		update: nextBrnHoverAreas,
+		run: () => undefined,
+	});
 	private _portal: BrnPopoverPortalRef | null = null;
 
 	public readonly size: BrnPopoverSizer;
@@ -127,7 +135,7 @@ export class BrnPopoverRegistry {
 	public readonly content = computed(() => popupElement(surfacePopup(this._surface())));
 	public readonly positioner = computed(() => surfacePositioner(this._surface()));
 	public readonly placed = computed(() => this.positioner() ?? this.content());
-	public readonly hoverArea = computed(() => this.content() ?? this._hoverAreas().at(-1) ?? null);
+	public readonly hoverArea = computed(() => this.content() ?? brnLatestHoverArea(this._hoverAreas.state()));
 	public readonly ownContentId = computed(() => popupRegistration(surfacePopup(this._surface()))?.id());
 	public readonly popupInstant = computed(() => popupRegistration(surfacePopup(this._surface()))?.instant() ?? null);
 	public readonly positionerClass = computed(
@@ -222,9 +230,9 @@ export class BrnPopoverRegistry {
 	}
 
 	public registerHoverArea(element: HTMLElement): () => void {
-		this._hoverAreas.update((areas) => [...areas, element]);
+		this._hoverAreas.send({ type: 'area-added', element });
 		return () => {
-			this._hoverAreas.update((areas) => areas.filter((area) => area !== element));
+			this._hoverAreas.send({ type: 'area-removed', element });
 		};
 	}
 
