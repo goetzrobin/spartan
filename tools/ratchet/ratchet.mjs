@@ -11,6 +11,7 @@ import { countDependencies, formatDependencyReport, PUBLISHED } from './lib/depe
 import {
 	componentOf,
 	countExplicitState,
+	EXPLICIT_STATE_FILES,
 	formatExplicitStateReport,
 	startAtZero,
 	STATELESS_FILE,
@@ -74,7 +75,7 @@ let explicitStateResult;
 
 async function explicitStateCounts() {
 	const eslint = new ESLint({ cwd: ROOT, overrideConfigFile: EXPLICIT_STATE_CONFIG });
-	const results = await eslint.lintFiles(['libs/brain/*-next/src/**/*.ts']);
+	const results = await eslint.lintFiles(EXPLICIT_STATE_FILES);
 	const findings = results.flatMap((result) =>
 		result.messages.map((message) => ({
 			relativePath: path.relative(ROOT, result.filePath),
