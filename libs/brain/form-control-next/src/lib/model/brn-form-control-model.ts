@@ -87,6 +87,7 @@ export type BrnFormControlGovernance<Value> =
 export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Value> {
 	readonly touchesOnChange: boolean;
 	readonly governance: BrnFormControlGovernance<Value>;
+	readonly disabledByField: boolean;
 }
 
 export type BrnFormControlEvent<Value, Cause, Change, Touch> =

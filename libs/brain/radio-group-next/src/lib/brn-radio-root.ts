@@ -1,5 +1,6 @@
 import { booleanAttribute, computed, Directive, forwardRef, inject, input, numberAttribute } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
+import { BRN_FIELD_ITEM } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import { BRN_RADIO, BRN_RADIO_GROUP, type BrnRadioRef, brnRadioValuesEqual } from './brn-radio-group-token';
 import { BrnRadioProgram } from './brn-radio-program';
@@ -65,7 +66,10 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef {
 		if (group === null) return brnRadioStandaloneChecked(this.value());
 		return brnRadioValuesEqual(group.value(), this.value(), group.compareWith());
 	});
-	public readonly disabled = computed(() => (this._group?.disabled() ?? false) || this.disabledInput());
+	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
+	public readonly disabled = computed(
+		() => (this._group?.disabled() ?? false) || this.disabledInput() || (this._item?.disabled() ?? false),
+	);
 	public readonly readonly = computed(() => (this._group?.readonly() ?? false) || this.readonlyInput());
 	public readonly required = computed(() => (this._group?.required() ?? false) || this.requiredInput());
 	public readonly blocked = computed(() => this.disabled() || this.readonly());

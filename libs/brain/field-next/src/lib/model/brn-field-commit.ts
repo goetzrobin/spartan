@@ -11,6 +11,7 @@ import type {
 	BrnFieldValidating,
 } from './brn-field-model';
 import {
+	BRN_FIELD_NO_FLAGS,
 	brnFieldCustomInvalid,
 	brnFieldFlagsFail,
 	brnFieldNativeFlags,
@@ -31,6 +32,7 @@ const ACCEPTED: BrnFieldResult = { decision: 'accepted' };
 const IGNORED: BrnFieldResult = { decision: 'ignored' };
 const EMPTY = '';
 const MESSAGE_SEPARATOR = '\n';
+const CARRIAGE_RETURN = /\r\n?/g;
 const CUSTOM_ERROR = 'customError';
 
 function activeOf<Handle>(state: Live<Handle>): BrnFieldActive<Handle> {
@@ -52,6 +54,7 @@ function activeOf<Handle>(state: Live<Handle>): BrnFieldActive<Handle> {
 		source: state.source,
 		validity: state.validity,
 		value: state.value,
+		seen: state.seen,
 		initialValue: state.initialValue,
 		control: state.control,
 		custom: state.custom,
@@ -65,6 +68,7 @@ export function brnFieldIdleOf<Handle>(state: Live<Handle>): BrnFieldIdle<Handle
 			return state;
 		}
 		case 'debouncing':
+		case 'committing':
 		case 'validating': {
 			return { kind: 'idle', ...activeOf(state) };
 		}
@@ -73,7 +77,8 @@ export function brnFieldIdleOf<Handle>(state: Live<Handle>): BrnFieldIdle<Handle
 
 export function brnFieldTimerCanceled<Handle>(state: Live<Handle>): readonly Command<Handle>[] {
 	switch (state.kind) {
-		case 'debouncing': {
+		case 'debouncing':
+		case 'committing': {
 			return [{ type: 'cancel-timer' }];
 		}
 		case 'idle':
@@ -87,7 +92,7 @@ export function brnFieldInterrupted<Handle>(state: Live<Handle>): BrnFieldIdle<H
 	return { ...brnFieldIdleOf(state), commits: state.commits + 1 };
 }
 
-function restored<Handle>(state: Live<Handle>): readonly Command<Handle>[] {
+export function brnFieldCustomRestored<Handle>(state: Live<Handle>): readonly Command<Handle>[] {
 	switch (state.custom.kind) {
 		case 'none': {
 			return [];
@@ -133,7 +138,10 @@ export function brnFieldCommitted<Handle>(
 		if (!brnFieldShowsInvalid(state, context)) return { state: interrupted, commands: canceled, result: ACCEPTED };
 		return reading(interrupted, value, 'revalidate', canceled);
 	}
-	return reading({ ...interrupted, custom: { kind: 'none' } }, value, 'commit', [...canceled, ...restored(state)]);
+	return reading({ ...interrupted, custom: { kind: 'none' } }, value, 'commit', [
+		...canceled,
+		...brnFieldCustomRestored(state),
+	]);
 }
 
 export function brnFieldChanged<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
@@ -174,10 +182,10 @@ export function brnFieldValidityRead<Handle>(
 		case 'revalidate': {
 			if (!native.present) return { state, commands: [], result: IGNORED };
 			if (!native.flags.valueMissing) {
-				return reading({ ...state, custom: { kind: 'none' } }, event.value, 'resolved', restored(state));
+				return reading({ ...state, custom: { kind: 'none' } }, event.value, 'resolved', brnFieldCustomRestored(state));
 			}
 			if (brnFieldOtherErrorFails(native.flags, CUSTOM_ERROR)) return { state, commands: [], result: IGNORED };
-			return reading({ ...state, custom: { kind: 'none' } }, event.value, 'commit', restored(state));
+			return reading({ ...state, custom: { kind: 'none' } }, event.value, 'commit', brnFieldCustomRestored(state));
 		}
 		case 'resolved': {
 			const foreign = native.present && native.flags.customError ? brnFieldNativeMessages(native) : [];
@@ -185,7 +193,7 @@ export function brnFieldValidityRead<Handle>(
 				state: {
 					...state,
 					value: event.value,
-					validity: foreign.length > 0 ? brnFieldCustomInvalid(native.flags, foreign) : { kind: 'valid' },
+					validity: foreign.length > 0 ? brnFieldCustomInvalid(BRN_FIELD_NO_FLAGS, foreign) : { kind: 'valid' },
 				},
 				commands: [],
 				result: ACCEPTED,
@@ -248,7 +256,7 @@ export function brnFieldValidatorReturned<Handle>(state: Live<Handle>, event: Re
 			result: ACCEPTED,
 		};
 	}
-	const message = event.errors.join(MESSAGE_SEPARATOR);
+	const message = event.errors.join(MESSAGE_SEPARATOR).replace(CARRIAGE_RETURN, MESSAGE_SEPARATOR);
 	return {
 		state: {
 			...idle,

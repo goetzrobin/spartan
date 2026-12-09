@@ -1584,3 +1584,34 @@ describe('a control that is touched by a change', () => {
 		]);
 	});
 });
+
+describe('a control inside a disabled field', () => {
+	const inDisabledField = { ...context, disabledByField: true };
+
+	it('refuses a proposed change, as it does when it is disabled itself', () => {
+		const step = nextBrnFormControlState(
+			ready,
+			{ type: 'change-proposed', value: true, cause: null, settle: null },
+			inDisabledField,
+		);
+		expect(step.result.decision).toBe('ignored');
+		expect(step.commands).toEqual([]);
+		expect(step.state).toBe(ready);
+	});
+
+	it('still takes a value written by the form or set by the program', () => {
+		const written = nextBrnFormControlState(ready, { type: 'form-value-written', value: true }, inDisabledField);
+		expect(written.state).toMatchObject({ value: true });
+		const set = nextBrnFormControlState(ready, { type: 'program-value-set', value: true }, inDisabledField);
+		expect(set.state).toMatchObject({ value: true });
+	});
+
+	it('takes the change again once the field is enabled', () => {
+		const step = nextBrnFormControlState(
+			ready,
+			{ type: 'change-proposed', value: true, cause: null, settle: null },
+			context,
+		);
+		expect(step.result.decision).toBe('accepted');
+	});
+});

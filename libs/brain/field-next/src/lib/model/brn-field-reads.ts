@@ -53,6 +53,7 @@ export function brnFieldValidityData(state: State, context: BrnFieldContext): Br
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
+		case 'committing':
 		case 'validating': {
 			return activeData(state, context);
 		}
@@ -66,6 +67,7 @@ export function brnFieldNameOf(state: State): string | null {
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
+		case 'committing':
 		case 'validating': {
 			if (state.name !== null) return state.name;
 			return state.control.kind === 'registered' ? state.control.name : null;
@@ -80,6 +82,7 @@ export function brnFieldFormsFactsOf(state: State): BrnFieldFormsFacts | null {
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
+		case 'committing':
 		case 'validating': {
 			return state.source.kind === 'forms' ? state.source : null;
 		}
@@ -93,6 +96,7 @@ export function brnFieldSubmitBlocked(state: State, context: BrnFieldContext): b
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
+		case 'committing':
 		case 'validating': {
 			return state.invalidInput || context.externalInvalid || brnFieldActiveValidity(state, context).kind === 'invalid';
 		}
@@ -106,6 +110,7 @@ export function brnFieldControlOf<Handle>(state: BrnFieldState<Handle>): BrnFiel
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
+		case 'committing':
 		case 'validating': {
 			return state.control;
 		}

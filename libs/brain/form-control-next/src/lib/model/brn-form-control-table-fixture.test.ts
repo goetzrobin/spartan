@@ -16,6 +16,7 @@ export const context: BrnFormControlContext<boolean> = {
 	touchesOnChange: false,
 	equal: (a, b) => a === b,
 	governance: { kind: 'own' },
+	disabledByField: false,
 };
 export const touching: BrnFormControlContext<boolean> = { ...context, touchesOnChange: true };
 

@@ -17,6 +17,7 @@ export interface BrnFormControlRunTarget<Value> {
 	readonly touched: OutputEmitterRef<void>;
 	controlId(): string;
 	governor(): BrnFormControlGovernor<Value> | null;
+	valueRelayed(value: Value): void;
 	afterRender(callback: () => void): void;
 	send(event: BrnFormControlProgramEvent<Value>): void;
 }
@@ -67,6 +68,7 @@ export function brnRunFormControlCommand<Value>(
 		}
 		case 'relay-value': {
 			target.governor()?.valueChanged(command.value);
+			target.valueRelayed(command.value);
 			return;
 		}
 		case 'relay-disabled': {

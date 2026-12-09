@@ -1,0 +1,104 @@
+{
+	"component": "input",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/input",
+		"helm": "@spartan-ng/helm/input"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/input-next",
+		"helm": "@spartan-ng/helm/input-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "entry-points",
+			"kind": "export",
+			"lib": "both",
+			"from": "BrnInput from @spartan-ng/brain/input; HlmInput from @spartan-ng/helm/input",
+			"to": "BrnInput from @spartan-ng/brain/input-next; HlmInput from @spartan-ng/helm/input-next",
+			"by": "script",
+			"note": "BrnInput is BrnFieldControl of field-next as a host directive, as Base UI's Input is Field.Control. The selectors [brnInput] and [hlmInput] are unchanged."
+		},
+		{
+			"id": "generated-id",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "the generated id is brn-input-<n>",
+			"to": "the generated id is brn-field-control-<n>; an id input still wins",
+			"by": "notice"
+		},
+		{
+			"id": "data-invalid-shown",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "data-invalid is the raw invalid state of the form control; aria-invalid and data-matches-spartan-invalid follow the error state matcher",
+			"to": "data-invalid, aria-invalid and data-matches-spartan-invalid all follow the shown state",
+			"by": "notice",
+			"note": "See field-1x:data-invalid-shown."
+		},
+		{
+			"id": "data-attribute-presence",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-invalid=\"true\", data-touched=\"true\", data-dirty=\"true\"",
+			"to": "the attributes are present (empty) while the state holds; new: data-valid, data-disabled, data-filled, data-focused",
+			"by": "notice"
+		},
+		{
+			"id": "force-invalid",
+			"kind": "input",
+			"lib": "both",
+			"from": "forceInvalid and the aria-invalid override",
+			"to": "unchanged",
+			"by": "nothing"
+		},
+		{
+			"id": "aria-labelledby",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "no aria-labelledby",
+			"to": "inside a field with a label the input gets aria-labelledby with the label id, next to the native for",
+			"by": "notice"
+		},
+		{
+			"id": "described-by",
+			"kind": "export",
+			"lib": "helm",
+			"from": "HlmInput hosts BrnFieldControlDescribedBy for aria-describedby",
+			"to": "the input merges the consumer's aria-describedby with the field's ids itself",
+			"by": "nothing"
+		},
+		{
+			"id": "error-state-matcher",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an ErrorStateMatcher provider decides when the input is marked invalid",
+			"to": "validationMode decides; see forms-1x",
+			"by": "agent",
+			"step": "See field-1x:error-state-matcher-custom and forms-1x:show-on-dirty."
+		},
+		{
+			"id": "new-inputs",
+			"kind": "input",
+			"lib": "both",
+			"from": "id, forceInvalid, aria-invalid",
+			"to": "new: name (the field's name wins), disabled (the field's disabled also disables it), and the outputs valueChange and valueChangeDetails",
+			"by": "nothing"
+		},
+		{
+			"id": "native-validation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "without a forms directive the input has no validity state",
+			"to": "inside a field without a forms library the input validates natively (required, type, pattern, ...) by the field's validationMode, with validate for custom rules",
+			"by": "nothing"
+		}
+	]
+}

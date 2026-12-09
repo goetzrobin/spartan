@@ -1,6 +1,7 @@
 import {
 	brnFieldChanged,
 	brnFieldCommitted,
+	brnFieldCustomRestored,
 	brnFieldIdleOf,
 	brnFieldInterrupted,
 	brnFieldTimerCanceled,
@@ -57,7 +58,10 @@ function registered<Handle>(
 	const base = replaces ? brnFieldInterrupted(state) : state;
 	const initialValue =
 		state.initialValue.kind === 'captured' ? state.initialValue : ({ kind: 'captured', value: event.value } as const);
-	return moved({ ...base, control, initialValue, filled: event.filled }, replaces ? brnFieldTimerCanceled(state) : []);
+	return moved(
+		{ ...base, control, initialValue, seen: event.value, filled: event.filled },
+		replaces ? brnFieldTimerCanceled(state) : [],
+	);
 }
 
 function valueChanged<Handle>(
@@ -67,12 +71,20 @@ function valueChanged<Handle>(
 ): Step<Handle> {
 	switch (state.source.kind) {
 		case 'forms': {
-			return state.filled === event.filled ? stay(state) : moved({ ...state, filled: event.filled });
+			if (state.filled === event.filled && brnFieldValuesEqual(state.seen, event.value)) return stay(state);
+			return moved({ ...state, seen: event.value, filled: event.filled });
 		}
 		case 'native': {
 			const dirty =
 				state.initialValue.kind === 'captured' && !brnFieldValuesEqual(event.value, state.initialValue.value);
-			const next = { ...state, filled: event.filled, dirty, markedDirty: state.markedDirty || dirty };
+			const next = {
+				...state,
+				seen: event.value,
+				filled: event.filled,
+				dirty,
+				markedDirty: state.markedDirty || dirty,
+			};
+			if (next.kind === 'committing') return moved(next, errorCleared(state));
 			return after(errorCleared(state), brnFieldChanged(next, event.value, context));
 		}
 	}
@@ -86,6 +98,34 @@ function blurred<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldC
 		case 'native': {
 			const next = { ...state, focused: false, touched: true };
 			return brnFieldModeOf(state, context) === 'onBlur' ? brnFieldCommitted(next, value, false, context) : moved(next);
+		}
+	}
+}
+
+function settled<Handle>(
+	state: Live<Handle>,
+	event: Extract<Event<Handle>, { readonly type: 'control-settled' }>,
+	context: BrnFieldContext,
+): Step<Handle> {
+	if (state.source.kind === 'forms' || brnFieldModeOf(state, context) !== 'onBlur') return stay(state);
+	if (brnFieldValuesEqual(event.value, event.blurred)) return stay(state);
+	if (state.initialValue.kind === 'captured' && brnFieldValuesEqual(event.value, state.initialValue.value)) {
+		return stay(state);
+	}
+	return brnFieldCommitted(state, event.value, false, context);
+}
+
+function waited<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
+	switch (state.kind) {
+		case 'idle':
+		case 'validating': {
+			return stay(state);
+		}
+		case 'debouncing': {
+			return brnFieldCommitted(brnFieldIdleOf(state), state.awaited, false, context);
+		}
+		case 'committing': {
+			return brnFieldCommitted(brnFieldIdleOf(state), value, false, context);
 		}
 	}
 }
@@ -112,19 +152,56 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		case 'control-focused': {
 			return state.focused ? stay(state) : moved({ ...state, focused: true });
 		}
+		case 'control-disabled': {
+			return state.focused ? moved({ ...state, focused: false }) : stay(state);
+		}
 		case 'control-blurred': {
 			return blurred(state, event.value, context);
+		}
+		case 'control-settled': {
+			return settled(state, event, context);
+		}
+		case 'control-value-observed': {
+			if (state.control.kind === 'none' || state.control.source !== event.source) return stay(state);
+			if (brnFieldValuesEqual(state.seen, event.value)) return stay(state);
+			return valueChanged(state, { type: 'control-value-changed', value: event.value, filled: event.filled }, context);
+		}
+		case 'control-value-dismissed': {
+			return brnFieldValuesEqual(state.seen, event.value) ? stay(state) : moved({ ...state, seen: event.value });
 		}
 		case 'control-value-changed': {
 			return valueChanged(state, event, context);
 		}
 		case 'control-committed': {
 			if (state.source.kind === 'forms') return stay(state);
-			return brnFieldCommitted({ ...state, touched: true }, event.value, false, context);
+			if (!event.deferred) return brnFieldCommitted({ ...state, touched: true }, event.value, false, context);
+			return moved({ ...brnFieldInterrupted(state), kind: 'committing', touched: true }, [
+				...brnFieldTimerCanceled(state),
+				{ type: 'await-submit' },
+			]);
 		}
 		case 'form-submitted': {
 			if (state.source.kind === 'forms') return brnFieldFormsStep(state, event);
 			return brnFieldCommitted({ ...state, submitted: true, markedDirty: true }, event.value, false, context);
+		}
+		case 'form-reset': {
+			return moved(
+				{
+					...brnFieldInterrupted(state),
+					touched: false,
+					dirty: false,
+					filled: event.filled,
+					submitted: false,
+					revealed: false,
+					markedDirty: false,
+					validity: { kind: 'unchecked' },
+					value: event.value,
+					seen: event.value,
+					initialValue: { kind: 'captured', value: event.value },
+					custom: { kind: 'none' },
+				},
+				[...brnFieldTimerCanceled(state), ...brnFieldCustomRestored(state)],
+			);
 		}
 		case 'validation-requested': {
 			if (state.source.kind === 'forms') return brnFieldFormsStep(state, event);
@@ -134,9 +211,8 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		case 'forms-released': {
 			return brnFieldFormsStep(state, event);
 		}
-		case 'debounce-elapsed': {
-			if (state.kind !== 'debouncing') return stay(state);
-			return brnFieldCommitted(brnFieldIdleOf(state), state.awaited, false, context);
+		case 'wait-elapsed': {
+			return waited(state, event.value, context);
 		}
 		case 'validity-read': {
 			return brnFieldValidityRead(state, event, context);
@@ -165,6 +241,7 @@ export function nextBrnFieldState<Handle>(
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
+		case 'committing':
 		case 'validating': {
 			return live(state, event, context);
 		}

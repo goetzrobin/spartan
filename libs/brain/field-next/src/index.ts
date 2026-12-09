@@ -13,6 +13,7 @@ export * from './lib/brn-field';
 export * from './lib/brn-field-binding';
 export * from './lib/brn-field-control';
 export * from './lib/brn-field-description';
+export { brnFieldRepresentative } from './lib/brn-field-dom';
 export * from './lib/brn-field-error';
 export * from './lib/brn-field-forms';
 export * from './lib/brn-field-item';

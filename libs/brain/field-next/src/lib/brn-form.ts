@@ -1,10 +1,12 @@
 import {
+	afterNextRender,
 	computed,
 	DestroyRef,
 	Directive,
 	ElementRef,
 	forwardRef,
 	inject,
+	Injector,
 	input,
 	type OnChanges,
 	output,
@@ -34,6 +36,7 @@ import {
 } from './model/brn-form-model';
 
 const DEFAULT_MODE: BrnFieldValidationMode = 'onSubmit';
+const SUBMIT = 'submit';
 
 export interface BrnFormSubmitDetails {
 	readonly values: BrnFieldFormValues;
@@ -55,7 +58,7 @@ function valuesOf(fields: readonly BrnFormFieldRef[]): BrnFieldFormValues {
 	return Object.fromEntries(
 		fields.flatMap((field) => {
 			const name = untracked(field.name);
-			return name === null ? [] : [[name, field.value()]];
+			return name === null || field.excluded() ? [] : [[name, field.value()]];
 		}),
 	);
 }
@@ -66,13 +69,18 @@ function valuesOf(fields: readonly BrnFormFieldRef[]): BrnFieldFormValues {
 	providers: [{ provide: BRN_FORM, useExisting: forwardRef(() => BrnForm) }],
 	host: {
 		novalidate: '',
-		'(submit)': '_submitted($event)',
+		'(reset)': '_reset()',
 	},
 })
 export class BrnForm implements BrnFormRef, OnChanges {
 	private readonly _config = inject(BRN_FIELD_CONFIG, { optional: true });
+	private readonly _injector = inject(Injector);
 	public readonly element = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
-	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
+	private readonly _listening = new AbortController();
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._listening.abort();
+		this._program.send({ type: 'destroyed' });
+	});
 
 	public readonly errorsInput = input<BrnFormErrors | null>(null, { alias: 'errors' });
 	public readonly validationModeInput = input<BrnFieldValidationMode | null>(null, { alias: 'validationMode' });
@@ -101,6 +109,16 @@ export class BrnForm implements BrnFormRef, OnChanges {
 		const state = this.state();
 		return state.kind === 'destroyed' ? BRN_FORM_NO_ERRORS : state.errors;
 	});
+
+	constructor() {
+		this.element.addEventListener(
+			SUBMIT,
+			(event) => {
+				this._program.send({ type: 'submit-attempted', cause: event });
+			},
+			{ capture: true, signal: this._listening.signal },
+		);
+	}
 
 	ngOnChanges(changes: SimpleChanges<BrnForm>): void {
 		if (changes.errorsInput !== undefined) {
@@ -133,8 +151,8 @@ export class BrnForm implements BrnFormRef, OnChanges {
 		this._program.send({ type: 'validation-requested', name });
 	}
 
-	protected _submitted(event: Event): void {
-		this._program.send({ type: 'submit-attempted', cause: event });
+	protected _reset(): void {
+		this._program.send({ type: 'reset-observed' });
 	}
 
 	private _run(command: BrnFormCommand<Event, BrnFormFieldRef>): void {
@@ -162,6 +180,15 @@ export class BrnForm implements BrnFormRef, OnChanges {
 			case 'emit-submit': {
 				if (untracked(this.preventsDefault)) command.cause.preventDefault();
 				this.formSubmit.emit({ values: valuesOf(command.fields), event: command.cause, reason: 'none' });
+				return;
+			}
+			case 'reset-fields': {
+				afterNextRender(
+					() => {
+						for (const field of command.fields) field.resetObserved();
+					},
+					{ injector: this._injector },
+				);
 				return;
 			}
 			case 'focus-first-invalid': {

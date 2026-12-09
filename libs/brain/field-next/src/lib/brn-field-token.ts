@@ -18,6 +18,8 @@ export interface BrnFieldControlHandle {
 	focusTarget(): HTMLElement | null;
 	validatable(): BrnFieldValidatable | null;
 	value(): unknown;
+	filled(): boolean;
+	disabled(): boolean;
 }
 
 export type BrnFieldProgramState = BrnFieldState<BrnFieldControlHandle>;
@@ -48,7 +50,9 @@ export interface BrnFormFieldRef {
 	readonly blocked: Signal<boolean>;
 	focusTarget(): HTMLElement | null;
 	value(): unknown;
+	excluded(): boolean;
 	requestValidation(submit: boolean): void;
+	resetObserved(): void;
 }
 
 export interface BrnLabelableRef {

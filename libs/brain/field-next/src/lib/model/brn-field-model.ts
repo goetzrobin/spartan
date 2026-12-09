@@ -47,6 +47,7 @@ export interface BrnFieldFormsFacts {
 	readonly touched: boolean;
 	readonly dirty: boolean;
 	readonly submitted: boolean;
+	readonly filled: boolean;
 	readonly errors: readonly BrnFieldIssue[];
 }
 
@@ -80,6 +81,7 @@ export interface BrnFieldActive<Handle> {
 	readonly source: BrnFieldSource;
 	readonly validity: BrnFieldVerdict;
 	readonly value: unknown;
+	readonly seen: unknown;
 	readonly initialValue: BrnFieldInitialValue;
 	readonly control: BrnFieldRegistration<Handle>;
 	readonly custom: BrnFieldCustomValidity;
@@ -95,6 +97,10 @@ export interface BrnFieldDebouncing<Handle> extends BrnFieldActive<Handle> {
 	readonly awaited: unknown;
 }
 
+export interface BrnFieldCommitting<Handle> extends BrnFieldActive<Handle> {
+	readonly kind: 'committing';
+}
+
 export interface BrnFieldValidating<Handle> extends BrnFieldActive<Handle> {
 	readonly kind: 'validating';
 	readonly id: number;
@@ -102,7 +108,8 @@ export interface BrnFieldValidating<Handle> extends BrnFieldActive<Handle> {
 	readonly deferred: boolean;
 }
 
-export type BrnFieldLive<Handle> = BrnFieldIdle<Handle> | BrnFieldDebouncing<Handle> | BrnFieldValidating<Handle>;
+export type BrnFieldLive<Handle> =
+	BrnFieldIdle<Handle> | BrnFieldDebouncing<Handle> | BrnFieldCommitting<Handle> | BrnFieldValidating<Handle>;
 
 export type BrnFieldState<Handle> = BrnFieldLive<Handle> | { readonly kind: 'destroyed' };
 
@@ -131,14 +138,24 @@ export type BrnFieldEvent<Handle> =
 	  }
 	| { readonly type: 'control-unregistered'; readonly source: string }
 	| { readonly type: 'control-focused' }
+	| { readonly type: 'control-disabled' }
 	| { readonly type: 'control-blurred'; readonly value: unknown }
+	| { readonly type: 'control-settled'; readonly value: unknown; readonly blurred: unknown }
+	| {
+			readonly type: 'control-value-observed';
+			readonly source: string;
+			readonly value: unknown;
+			readonly filled: boolean;
+	  }
+	| { readonly type: 'control-value-dismissed'; readonly value: unknown }
 	| { readonly type: 'control-value-changed'; readonly value: unknown; readonly filled: boolean }
-	| { readonly type: 'control-committed'; readonly value: unknown }
+	| { readonly type: 'control-committed'; readonly value: unknown; readonly deferred: boolean }
 	| { readonly type: 'forms-observed'; readonly facts: BrnFieldFormsFacts }
 	| { readonly type: 'forms-released' }
 	| { readonly type: 'form-submitted'; readonly value: unknown }
+	| { readonly type: 'form-reset'; readonly value: unknown; readonly filled: boolean }
 	| { readonly type: 'validation-requested'; readonly value: unknown }
-	| { readonly type: 'debounce-elapsed' }
+	| { readonly type: 'wait-elapsed'; readonly value: unknown }
 	| {
 			readonly type: 'validity-read';
 			readonly id: number;
@@ -163,18 +180,24 @@ export type BrnFieldOutsideEvent<Handle> = Extract<
 			| 'control-registered'
 			| 'control-unregistered'
 			| 'control-focused'
+			| 'control-disabled'
 			| 'control-blurred'
+			| 'control-settled'
+			| 'control-value-observed'
+			| 'control-value-dismissed'
 			| 'control-value-changed'
 			| 'control-committed'
 			| 'forms-observed'
 			| 'forms-released'
 			| 'form-submitted'
+			| 'form-reset'
 			| 'validation-requested';
 	}
 >;
 
 export type BrnFieldCommand<Handle> =
 	| { readonly type: 'start-timer'; readonly duration: BrnMs }
+	| { readonly type: 'await-submit' }
 	| { readonly type: 'cancel-timer' }
 	| {
 			readonly type: 'read-validity';
@@ -228,6 +251,7 @@ export function brnInitialFieldState<Handle>(debounce: BrnMs): BrnFieldState<Han
 		source: { kind: 'native' },
 		validity: { kind: 'unchecked' },
 		value: null,
+		seen: null,
 		initialValue: { kind: 'uncaptured' },
 		control: { kind: 'none' },
 		custom: { kind: 'none' },

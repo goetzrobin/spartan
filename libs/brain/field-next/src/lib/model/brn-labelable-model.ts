@@ -145,6 +145,6 @@ export function brnLabelableDescribedBy(
 	inherited: readonly string[],
 	messages: readonly string[],
 ): string | null {
-	const ids = [...new Set([...idsOf(own), ...inherited, ...messages])];
+	const ids = [...new Set([...idsOf(own), ...inherited, ...messages])].filter((id) => id.length > 0);
 	return ids.length === 0 ? null : ids.join(' ');
 }

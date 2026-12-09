@@ -26,6 +26,7 @@ export type BrnFormEvent<Cause, Field> =
 	| { readonly type: 'submit-attempted'; readonly cause: Cause }
 	| { readonly type: 'submit-blocked' }
 	| { readonly type: 'submit-passed'; readonly cause: Cause }
+	| { readonly type: 'reset-observed' }
 	| { readonly type: 'validation-requested'; readonly name: string | null }
 	| { readonly type: 'destroyed' };
 
@@ -43,7 +44,8 @@ export type BrnFormCommand<Cause, Field> =
 	  }
 	| { readonly type: 'settle-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
 	| { readonly type: 'emit-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
-	| { readonly type: 'focus-first-invalid'; readonly fields: readonly Field[] };
+	| { readonly type: 'focus-first-invalid'; readonly fields: readonly Field[] }
+	| { readonly type: 'reset-fields'; readonly fields: readonly Field[] };
 
 export interface BrnFormResult {
 	readonly decision: BrnFormDecision;
@@ -134,6 +136,13 @@ function live<Cause, Field>(
 			return {
 				state: { ...state, kind: 'submitted' },
 				commands: [{ type: 'emit-submit', cause: event.cause, fields }],
+				result: ACCEPTED,
+			};
+		}
+		case 'reset-observed': {
+			return {
+				state: { ...state, kind: 'idle', submits: 0 },
+				commands: [{ type: 'reset-fields', fields }],
 				result: ACCEPTED,
 			};
 		}

@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { By } from '@angular/platform-browser';
-import { BrnField, BrnFieldA11yService } from '@spartan-ng/brain/field';
+import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { type BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -373,7 +372,7 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 					<brn-checkbox value="fuji" data-testid="fuji" />
 					<brn-checkbox value="gala" data-testid="gala" />
 				</div></div>`,
-				{ imports: [BrnField, BrnCheckboxImports] },
+				{ imports: [BrnFieldImports, BrnCheckboxImports] },
 			);
 			const ids = Array.from(screen.getByRole('group').querySelectorAll('[id]'), (element) => element.id);
 			expect(ids).toHaveLength(6);
@@ -384,7 +383,7 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 		it('keeps ids unique without allValues in a shared field [cbg-31]', async () => {
 			await render(
 				`<div brnField><div brnCheckboxGroup><brn-checkbox value="fuji" /><brn-checkbox value="gala" /></div></div>`,
-				{ imports: [BrnField, BrnCheckboxImports] },
+				{ imports: [BrnFieldImports, BrnCheckboxImports] },
 			);
 			const ids = Array.from(screen.getByRole('group').querySelectorAll('[id]'), (element) => element.id);
 			expect(ids).toHaveLength(4);
@@ -398,7 +397,7 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 					<label><brn-checkbox value="fuji" data-testid="fuji" />Fuji</label>
 					<label><brn-checkbox value="gala" data-testid="gala" />Gala</label>
 				</div></div>`,
-				{ imports: [BrnField, BrnCheckboxImports] },
+				{ imports: [BrnFieldImports, BrnCheckboxImports] },
 			);
 			['All', 'Fuji', 'Gala'].forEach((name, index) => {
 				const labelId = box(['parent', 'fuji', 'gala'][index] ?? '').getAttribute('aria-labelledby') ?? '';
@@ -444,18 +443,15 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 
 	describe('Field.Description', () => {
 		it('links the group and individual checkboxes [cbg-38]', async () => {
-			const view = await render(
+			await render(
 				`<div brnField>
 					<div brnCheckboxGroup [defaultValue]="[]" aria-describedby="external-description">
-						<p id="group-description">Group description</p>
+						<p brnFieldDescription id="group-description">Group description</p>
 						<label><brn-checkbox value="fuji-apple" aria-describedby="checkbox-description" />Fuji</label>
 					</div>
 				</div>`,
-				{ imports: [BrnField, BrnCheckboxImports] },
+				{ imports: [BrnFieldImports, BrnCheckboxImports] },
 			);
-			const a11y = view.fixture.debugElement.query(By.directive(BrnField)).injector.get(BrnFieldA11yService);
-			a11y.registerDescription('group-description');
-			view.detectChanges();
 			expect(screen.getByRole('checkbox')).toHaveAttribute(
 				'aria-describedby',
 				'checkbox-description group-description',

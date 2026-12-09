@@ -47,6 +47,7 @@ function optionalBoolean(value: unknown): boolean | null {
 		'[attr.data-dirty]': 'marks().dirty',
 		'[attr.data-valid]': 'marks().valid',
 		'[attr.data-invalid]': 'marks().invalid',
+		'[attr.data-matches-spartan-invalid]': 'marks().invalid === "" ? "true" : null',
 		'[attr.data-filled]': 'marks().filled',
 		'[attr.data-focused]': 'marks().focused',
 	},
@@ -59,6 +60,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 	public readonly invalidInput = input<boolean, unknown>(false, { alias: 'invalid', transform: booleanAttribute });
 	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly dataInvalid = input<boolean, unknown>(false, { alias: 'data-invalid', transform: booleanAttribute });
 	public readonly touchedInput = input<boolean | null, unknown>(null, { alias: 'touched', transform: optionalBoolean });
 	public readonly dirtyInput = input<boolean | null, unknown>(null, { alias: 'dirty', transform: optionalBoolean });
 	public readonly validate = input<BrnFieldValidateFn | null>(null);
@@ -92,8 +94,11 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		if (changes.disabledInput !== undefined) {
 			program.send({ type: 'disabled-input-changed', disabled: this.disabledInput() });
 		}
-		if (changes.invalidInput !== undefined || changes.forceInvalid !== undefined) {
-			program.send({ type: 'invalid-input-changed', invalid: this.invalidInput() || this.forceInvalid() });
+		if (changes.invalidInput !== undefined || changes.forceInvalid !== undefined || changes.dataInvalid !== undefined) {
+			program.send({
+				type: 'invalid-input-changed',
+				invalid: this.invalidInput() || this.forceInvalid() || this.dataInvalid(),
+			});
 		}
 		if (changes.touchedInput !== undefined) {
 			program.send({ type: 'touched-input-changed', touched: this.touchedInput() });
@@ -144,6 +149,17 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		const value = this.value();
 		if (submit) this._field.send({ type: 'form-submitted', value });
 		else this._field.send({ type: 'validation-requested', value });
+	}
+
+	public excluded(): boolean {
+		const control = brnFieldControlOf(untracked(this.state));
+		return untracked(this.disabled) || (control.kind === 'registered' && control.handle.disabled());
+	}
+
+	public resetObserved(): void {
+		const control = brnFieldControlOf(untracked(this.state));
+		const filled = control.kind === 'registered' && control.handle.filled();
+		this._field.send({ type: 'form-reset', value: this.value(), filled });
 	}
 
 	public validateNow(): void {

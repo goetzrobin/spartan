@@ -169,6 +169,7 @@ export function brnFieldFactsEqual(a: BrnFieldFormsFacts, b: BrnFieldFormsFacts)
 		a.touched === b.touched &&
 		a.dirty === b.dirty &&
 		a.submitted === b.submitted &&
+		a.filled === b.filled &&
 		brnFieldErrorsEqual(a.errors, b.errors)
 	);
 }

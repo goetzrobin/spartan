@@ -34,6 +34,7 @@ const columns = {
 	'submit-attempted': { type: 'submit-attempted', cause: 'submit' },
 	'submit-blocked': { type: 'submit-blocked' },
 	'submit-passed': { type: 'submit-passed', cause: 'submit' },
+	'reset-observed': { type: 'reset-observed' },
 	'validation-requested': { type: 'validation-requested', name: null },
 	'validation-requested/named': { type: 'validation-requested', name: 'email' },
 	destroyed: { type: 'destroyed' },
@@ -72,6 +73,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'submit-blocked': 'idle | ignored | {} | []',
 		'submit-passed':
 			'submitted | accepted | {"kind":"submitted"} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
+		'reset-observed': 'idle | accepted | {} | [{"type":"reset-fields","fields":["A"]}]',
 		'validation-requested':
 			'idle | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
 		'validation-requested/named':
@@ -94,6 +96,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'submitted | accepted | {"submits":2} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
 		'submit-blocked': 'idle | accepted | {"kind":"idle"} | []',
 		'submit-passed': 'submitted | accepted | {} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
+		'reset-observed': 'idle | accepted | {"kind":"idle","submits":0} | [{"type":"reset-fields","fields":["A"]}]',
 		'validation-requested':
 			'submitted | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
 		'validation-requested/named':
@@ -112,6 +115,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'submit-attempted': 'destroyed | ignored | {} | []',
 		'submit-blocked': 'destroyed | ignored | {} | []',
 		'submit-passed': 'destroyed | ignored | {} | []',
+		'reset-observed': 'destroyed | ignored | {} | []',
 		'validation-requested': 'destroyed | ignored | {} | []',
 		'validation-requested/named': 'destroyed | ignored | {} | []',
 		destroyed: 'destroyed | ignored | {} | []',

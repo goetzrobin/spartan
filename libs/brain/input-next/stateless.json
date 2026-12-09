@@ -1,0 +1,3 @@
+{
+	"reason": "The input is the field control of field-next under its own name, as Base UI's Input is Field.Control. Its state is the field model of libs/brain/field-next; this library adds no state, no events and no transitions."
+}

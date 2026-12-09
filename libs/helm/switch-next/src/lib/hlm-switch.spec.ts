@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { HlmSwitchImports } from '../index';
 

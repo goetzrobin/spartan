@@ -21,7 +21,8 @@ export function brnFieldSettingsAfter<Handle>(state: Live<Handle>, event: Settin
 			return state.name === event.name ? null : { ...state, name: event.name };
 		}
 		case 'disabled-input-changed': {
-			return state.disabledByInput === event.disabled ? null : { ...state, disabledByInput: event.disabled };
+			if (state.disabledByInput === event.disabled) return null;
+			return { ...state, disabledByInput: event.disabled, focused: state.focused && !event.disabled };
 		}
 		case 'invalid-input-changed': {
 			return state.invalidInput === event.invalid ? null : { ...state, invalidInput: event.invalid };

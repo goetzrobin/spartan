@@ -1,0 +1,201 @@
+{
+	"component": "field",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/field",
+		"helm": "@spartan-ng/helm/field"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/field-next",
+		"helm": "@spartan-ng/helm/field-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "entry-points",
+			"kind": "export",
+			"lib": "both",
+			"from": "import from @spartan-ng/brain/field and @spartan-ng/helm/field",
+			"to": "import from @spartan-ng/brain/field-next and @spartan-ng/helm/field-next",
+			"by": "script",
+			"note": "The brain parts are BrnField, BrnFieldControl, BrnFieldLabel, BrnFieldDescription, BrnFieldError, BrnFieldValidity, BrnFieldItem, BrnFieldset, BrnFieldsetLegend and BrnForm; BrnFieldImports holds them all. The helm selectors (hlmField, hlmFieldLabel, hlmFieldDescription, hlm-field-error, hlmFieldSet, hlmFieldLegend, hlmFieldGroup, hlmFieldContent, hlmFieldTitle, hlm-field-separator) are unchanged."
+		},
+		{
+			"id": "error-timing",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the error shows when the ErrorStateMatcher matches: the control is invalid and touched, or its NgForm was submitted",
+			"to": "a field whose validity Angular forms own shows its error once the control is touched or its form (NgForm or FormGroupDirective) was submitted; validationMode on the field, on brnForm or in provideBrnFieldConfig changes that to onChange (dirty or submitted) or onSubmit (submitted only)",
+			"by": "nothing",
+			"note": "The default timing under Angular forms is the 1.x default matcher. A reactive form now also shows errors after its FormGroupDirective was submitted, which the 1.x default matcher did not. Without a forms library the default is Base UI's onSubmit."
+		},
+		{
+			"id": "error-state-matcher-dirty",
+			"kind": "export",
+			"lib": "both",
+			"from": "provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)",
+			"to": "provideBrnFieldConfig({ validationMode: 'onChange' })",
+			"by": "script",
+			"note": "onChange shows the error once the control is dirty or its form was submitted, as ShowOnDirtyErrorStateMatcher did."
+		},
+		{
+			"id": "error-state-matcher-custom",
+			"kind": "export",
+			"lib": "both",
+			"from": "a custom ErrorStateMatcher class provided with provideErrorStateMatcher or { provide: ErrorStateMatcher }",
+			"to": null,
+			"by": "agent",
+			"step": "Express the rule with validationMode (onBlur, onChange, onSubmit) on the field, the form or provideBrnFieldConfig. For a rule none of them expresses, bind the field's invalid input to your own condition.",
+			"note": "The rewrite does not read ErrorStateMatcher. A matcher is an opaque predicate over the control and the form; the field model needs to know which event reveals the error."
+		},
+		{
+			"id": "data-invalid-shown",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "data-invalid on the field and the input is the raw invalid state of the form control (set while an untouched required control is empty); data-matches-spartan-invalid is the state the matcher shows",
+			"to": "data-invalid is the shown state, the one data-matches-spartan-invalid has: set only once the error shows. data-valid is its counterpart",
+			"by": "notice",
+			"note": "As Base UI, where data-invalid and data-valid follow the validated state. Styles that used data-invalid for the raw state and combined it with data-touched get the same result from data-invalid alone. data-matches-spartan-invalid=\"true\" is still set next to it."
+		},
+		{
+			"id": "data-attribute-presence",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-invalid=\"true\", data-touched=\"true\", data-dirty=\"true\" on the field and the control",
+			"to": "data-invalid, data-touched and data-dirty are present (empty) while the state holds and absent otherwise",
+			"by": "notice",
+			"note": "As Base UI. A selector [data-invalid=\"true\"] becomes [data-invalid]; Tailwind data-[invalid=true]: becomes data-invalid:. New: data-valid, data-disabled, data-filled, data-focused, on the root, control, label, description, error and item."
+		},
+		{
+			"id": "data-invalid-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "[data-invalid] and [forceInvalid] on brnField / hlmField force the field invalid",
+			"to": "the same inputs still work; [invalid] is the Base UI name",
+			"by": "nothing"
+		},
+		{
+			"id": "error-hidden",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "hlm-field-error stays in the DOM with role=\"alert\" and renders its content only while the error shows",
+			"to": "hlm-field-error stays in the DOM with role=\"alert\", renders its content only while the error shows, and carries the hidden attribute while it does not",
+			"by": "notice",
+			"note": "Base UI unmounts the element; an Angular directive cannot unmount its host. The hidden attribute keeps an empty alert out of the layout and the accessibility tree."
+		},
+		{
+			"id": "error-own-message",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "hlm-field-error shows only its projected content",
+			"to": "with nothing projected it shows the field's own message: the browser's validationMessage, the strings returned by validate, the message of a signal forms error, a string a validator returned as its error value, or the server error from brnForm [errors]",
+			"by": "nothing"
+		},
+		{
+			"id": "error-validator",
+			"kind": "input",
+			"lib": "helm",
+			"from": "hlm-field-error validator=\"required\" limits the error to one Angular validator key",
+			"to": "match=\"required\" is the Base UI name; validator still works. match also takes the native ValidityState keys (valueMissing, typeMismatch, tooShort, ...), which the Angular validator keys map onto",
+			"by": "nothing",
+			"note": "required maps to valueMissing, minlength to tooShort, maxlength to tooLong, min to rangeUnderflow, max to rangeOverflow, pattern to patternMismatch, email to typeMismatch, any other key to customError."
+		},
+		{
+			"id": "error-force-show",
+			"kind": "input",
+			"lib": "helm",
+			"from": "hlm-field-error forceShow always shows the error",
+			"to": "match (as a boolean attribute, or [match]=\"true\") is the Base UI name; forceShow still works",
+			"by": "nothing"
+		},
+		{
+			"id": "control-aria-labelledby",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "the label names the control through the native for attribute only",
+			"to": "the label still sets for; the control also gets aria-labelledby with the label id",
+			"by": "notice",
+			"note": "As Base UI. An explicit aria-labelledby on the control wins."
+		},
+		{
+			"id": "label-control-latest",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the field keeps the first control and the first labelable that register",
+			"to": "the label points at the first registered control id and keeps it while that control is registered; the field's validity follows the control that registered last",
+			"by": "notice",
+			"note": "As Base UI's labelable provider and field control registration."
+		},
+		{
+			"id": "brn-field-control",
+			"kind": "export",
+			"lib": "brain",
+			"from": "BrnFieldControl is a host directive that reads NgControl and exposes controlState, errors, dirty, invalid, spartanInvalid, touched and ngControl",
+			"to": "BrnFieldBinding is the host directive of a control: field.facts() has disabled, touched, dirty, valid, filled and focused; forms() has what the forms adapter observed (status, touched, dirty, submitted, errors); invalid() is the shown invalid state",
+			"by": "agent",
+			"step": "Replace hostDirectives: [BrnFieldControl] with [BrnFieldBinding] and read binding.field.facts(), binding.forms() and binding.invalid(). A native input uses BrnFieldControl (input[brnFieldControl]) or BrnInput instead.",
+			"note": "BrnFieldControl is now the name of the native text control, Base UI's Field.Control."
+		},
+		{
+			"id": "brn-field-a11y-service",
+			"kind": "export",
+			"lib": "brain",
+			"from": "BrnFieldA11yService with registerDescription, unregisterDescription, registerError, unregisterError and describedBy",
+			"to": null,
+			"by": "agent",
+			"step": "Use brnFieldDescription and brnFieldError; they register themselves. A custom part sends message-registered / message-unregistered to the BRN_LABELABLE ref and a control reads binding.describedBy(ownIds).",
+			"note": "The ids live in the labelable model of the field (or of a brnFieldItem)."
+		},
+		{
+			"id": "brn-field-control-described-by",
+			"kind": "export",
+			"lib": "brain",
+			"from": "BrnFieldControlDescribedBy merges the field's ids into aria-describedby",
+			"to": null,
+			"by": "script",
+			"note": "BrnFieldControl and BrnInput merge the consumer's aria-describedby with the field's description and shown error ids themselves. Remove the directive."
+		},
+		{
+			"id": "brn-labelable",
+			"kind": "export",
+			"lib": "brain",
+			"from": "BrnLabelable, provideBrnLabelable and injectBrnLabelable let a control give the field label its id",
+			"to": null,
+			"by": "agent",
+			"step": "Add BrnFieldBinding as a host directive and send control-id-registered with the control's id to binding.labelable (the BRN_LABELABLE ref), control-id-unregistered on destroy. Controls on BrnFormControl and BrnFieldControl do this already."
+		},
+		{
+			"id": "brn-field-registration",
+			"kind": "method",
+			"lib": "brain",
+			"from": "BrnField.registerFieldControl, unregisterFieldControl, registerLabelable, unregisterLabelable, brnFieldControl, labelableId, errors and controlState",
+			"to": null,
+			"by": "agent",
+			"step": "A control registers with events through BrnFieldBinding (control-registered, control-unregistered). Read field.state(), field.facts(), field.validity(), field.controlId() and field.validityData() instead.",
+			"note": "The field state lives in one model and changes only through events."
+		},
+		{
+			"id": "field-disabled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the field has no disabled state",
+			"to": "[disabled] on the field disables its control and sets data-disabled on every part; a disabled fieldset (brnFieldset / hlmFieldSet) does the same for its fields; a form control that Angular forms disabled marks its field disabled",
+			"by": "nothing"
+		},
+		{
+			"id": "field-new-inputs",
+			"kind": "input",
+			"lib": "both",
+			"from": "the field has data-invalid and forceInvalid",
+			"to": "new: name, disabled, invalid, touched, dirty, validate, validationMode and validationDebounceTime, as Base UI's Field.Root; validateNow() validates on demand",
+			"by": "nothing",
+			"note": "validate, the debounce and the native constraint validation apply to a field without a forms library. Under Angular forms the validators stay on the form control."
+		}
+	]
+}

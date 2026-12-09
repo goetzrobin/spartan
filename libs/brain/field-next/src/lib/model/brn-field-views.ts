@@ -85,8 +85,19 @@ export function brnFieldValidatesOnChange(state: Active, context: BrnFieldContex
 	}
 }
 
+function formsDisabled(state: Active): boolean {
+	switch (state.source.kind) {
+		case 'native': {
+			return false;
+		}
+		case 'forms': {
+			return state.source.status === 'disabled';
+		}
+	}
+}
+
 export function brnFieldDisabledOf(state: Active, context: BrnFieldContext): boolean {
-	return state.disabledByInput || context.fieldsetDisabled;
+	return state.disabledByInput || context.fieldsetDisabled || formsDisabled(state);
 }
 
 export function brnFieldValidityValid(validity: BrnFieldVerdict): boolean | null {
@@ -137,6 +148,7 @@ export function brnFieldFacts(state: State, context: BrnFieldContext): BrnFieldF
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
+		case 'committing':
 		case 'validating': {
 			return activeFacts(state, context);
 		}
@@ -166,6 +178,7 @@ export function brnFieldValidityOf(state: State, context: BrnFieldContext): BrnF
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
+		case 'committing':
 		case 'validating': {
 			return brnFieldActiveValidity(state, context);
 		}

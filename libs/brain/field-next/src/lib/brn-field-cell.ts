@@ -21,7 +21,7 @@ import {
 	type BrnFieldResult,
 	brnInitialFieldState,
 } from './model/brn-field-model';
-import { brnFieldNameOf } from './model/brn-field-reads';
+import { brnFieldControlOf, brnFieldNameOf } from './model/brn-field-reads';
 import { nextBrnFieldState } from './model/brn-field-steps';
 import { brnFieldFacts, brnFieldMarks, brnFieldValidityOf } from './model/brn-field-views';
 
@@ -79,7 +79,8 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 		destroyRef,
 		zone: inject(NgZone),
 		finished: () => {
-			program.send({ type: 'debounce-elapsed' });
+			const control = brnFieldControlOf(untracked(program.state));
+			program.send({ type: 'wait-elapsed', value: handleOf(control)?.value() ?? null });
 		},
 	});
 
@@ -87,6 +88,10 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 		switch (command.type) {
 			case 'start-timer': {
 				time.run({ type: 'after-delay', delay: command.duration, token: DEBOUNCE });
+				return;
+			}
+			case 'await-submit': {
+				time.run({ type: 'after-delay', delay: NO_DEBOUNCE, token: DEBOUNCE });
 				return;
 			}
 			case 'cancel-timer': {

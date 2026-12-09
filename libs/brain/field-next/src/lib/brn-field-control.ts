@@ -1,11 +1,14 @@
 import {
+	afterNextRender,
 	type AfterViewInit,
 	booleanAttribute,
 	computed,
 	DestroyRef,
 	Directive,
+	type DoCheck,
 	ElementRef,
 	inject,
+	Injector,
 	input,
 	type OnChanges,
 	output,
@@ -13,7 +16,7 @@ import {
 } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { BrnFieldBinding } from './brn-field-binding';
-import type { BrnFieldControlHandle, BrnFieldValidatable } from './brn-field-token';
+import { BRN_FORM, type BrnFieldControlHandle, type BrnFieldValidatable } from './brn-field-token';
 import { brnFieldMarks } from './model/brn-field-views';
 
 const ID_PREFIX = 'brn-field-control';
@@ -37,7 +40,8 @@ export interface BrnFieldControlChangeDetails {
 		'[disabled]': 'disabled()',
 		'[attr.aria-labelledby]': 'labelledBy()',
 		'[attr.aria-describedby]': 'describedBy()',
-		'[attr.aria-invalid]': 'invalid() ? "true" : null',
+		'[attr.aria-invalid]': 'ariaInvalid() ? "true" : null',
+		'[attr.data-matches-spartan-invalid]': 'invalid() ? "true" : null',
 		'[attr.data-disabled]': 'marks().disabled',
 		'[attr.data-touched]': 'marks().touched',
 		'[attr.data-dirty]': 'marks().dirty',
@@ -51,11 +55,13 @@ export interface BrnFieldControlChangeDetails {
 		'(keydown.enter)': '_entered($event)',
 	},
 })
-export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, OnChanges {
+export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, DoCheck, OnChanges {
 	private readonly _element = inject<ElementRef<BrnFieldValidatable>>(ElementRef).nativeElement;
 	private readonly _binding = inject(BrnFieldBinding, { self: true });
 	private readonly _labelable = this._binding.labelable;
+	private readonly _form = inject(BRN_FORM, { optional: true });
 	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
+	private readonly _injector = inject(Injector);
 	private readonly _source = this._generatedId;
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._binding.send({ type: 'control-unregistered', source: this._source });
@@ -68,6 +74,10 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, On
 	public readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
 	public readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
 	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly ariaInvalidInput = input<boolean | null, unknown>(null, {
+		alias: 'aria-invalid',
+		transform: (value) => (value === '' || value === null || value === undefined ? null : booleanAttribute(value)),
+	});
 
 	public readonly valueChange = output<string>();
 	public readonly valueChangeDetails = output<BrnFieldControlChangeDetails>();
@@ -83,6 +93,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, On
 	public readonly invalid = computed(
 		() => this.forceInvalid() || (this.field.facts().valid === false && !this.disabled()),
 	);
+	public readonly ariaInvalid = computed(() => this.ariaInvalidInput() ?? this.invalid());
 	public readonly labelledBy = computed(() => this.ariaLabelledby() ?? this._binding.labelId());
 	public readonly describedBy = computed(() => this._binding.describedBy(this.ariaDescribedby()));
 
@@ -90,7 +101,17 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, On
 
 	ngOnChanges(changes: SimpleChanges<BrnFieldControl>): void {
 		if (changes.id !== undefined && !changes.id.firstChange) this._registerId();
+		if (changes.disabledInput !== undefined && this.disabledInput()) this._binding.send({ type: 'control-disabled' });
 		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) this._register();
+	}
+
+	ngDoCheck(): void {
+		this._binding.send({
+			type: 'control-value-observed',
+			source: this._source,
+			value: this.value(),
+			filled: this.filled(),
+		});
 	}
 
 	ngAfterViewInit(): void {
@@ -110,6 +131,10 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, On
 		return this._element.value;
 	}
 
+	public filled(): boolean {
+		return this.value() !== EMPTY;
+	}
+
 	private _registerId(): void {
 		this._labelable?.send({ type: 'control-id-registered', source: this._source, id: this.controlId() });
 	}
@@ -119,14 +144,14 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, On
 			type: 'control-registered',
 			source: this._source,
 			name: this.nameInput(),
-			value: this._element.value,
-			filled: this._element.value !== EMPTY,
+			value: this.value(),
+			filled: this.filled(),
 			handle: this,
 		});
 	}
 
 	protected _changed(event: Event): void {
-		const value = this._element.value;
+		const value = this.value();
 		const canceled = new AbortController();
 		this.valueChange.emit(value);
 		this.valueChangeDetails.emit({
@@ -137,7 +162,10 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, On
 				canceled.abort();
 			},
 		});
-		if (canceled.signal.aborted || event.defaultPrevented) return;
+		if (canceled.signal.aborted || event.defaultPrevented) {
+			this._binding.send({ type: 'control-value-dismissed', value });
+			return;
+		}
 		this._binding.send({ type: 'control-value-changed', value, filled: value !== EMPTY });
 	}
 
@@ -146,11 +174,19 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, On
 	}
 
 	protected _blurred(): void {
-		this._binding.send({ type: 'control-blurred', value: this._element.value });
+		const blurred = this.value();
+		this._binding.send({ type: 'control-blurred', value: blurred });
+		afterNextRender(
+			() => {
+				this._binding.send({ type: 'control-settled', value: this.value(), blurred });
+			},
+			{ injector: this._injector },
+		);
 	}
 
 	protected _entered(event: Event): void {
 		if (this._element.tagName !== INPUT_TAG || event.defaultPrevented) return;
-		this._binding.send({ type: 'control-committed', value: this._element.value });
+		const deferred = this._form !== null && this._element.form === this._form.element;
+		this._binding.send({ type: 'control-committed', value: this.value(), deferred });
 	}
 }

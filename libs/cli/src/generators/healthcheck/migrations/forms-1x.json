@@ -1,0 +1,84 @@
+{
+	"component": "forms",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/forms",
+		"helm": null
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/field-next",
+		"helm": null
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "entry-point",
+			"kind": "export",
+			"lib": "brain",
+			"from": "import from @spartan-ng/brain/forms",
+			"to": "import from @spartan-ng/brain/field-next",
+			"by": "script",
+			"note": "@spartan-ng/brain/forms has no rewrite of its own: what it did is part of the field model and its three forms adapters."
+		},
+		{
+			"id": "error-state-matcher",
+			"kind": "export",
+			"lib": "brain",
+			"from": "ErrorStateMatcher decides when an invalid control shows its error (invalid and touched, or the NgForm submitted)",
+			"to": "BrnFieldValidationMode on the field (validationMode), the form (brnForm validationMode) or the application (provideBrnFieldConfig); under Angular forms the default is touched or submitted",
+			"by": "nothing",
+			"note": "See field-1x:error-timing."
+		},
+		{
+			"id": "show-on-dirty",
+			"kind": "export",
+			"lib": "brain",
+			"from": "provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)",
+			"to": "provideBrnFieldConfig({ validationMode: 'onChange' })",
+			"by": "script"
+		},
+		{
+			"id": "custom-matcher",
+			"kind": "export",
+			"lib": "brain",
+			"from": "a class that implements ErrorStateMatcher",
+			"to": null,
+			"by": "agent",
+			"step": "See field-1x:error-state-matcher-custom."
+		},
+		{
+			"id": "state-trackers",
+			"kind": "export",
+			"lib": "brain",
+			"from": "createStateTracker, ReactiveStateTracker, SignalStateTracker, StateTracker and controlStateEqual track a form control as signals",
+			"to": null,
+			"by": "agent",
+			"step": "Add BrnFieldBinding as a host directive; binding.forms() is what the adapter observed (status, touched, dirty, submitted, errors) and binding.field.facts() is the field state.",
+			"note": "brnReactiveFormsAdapter, brnTemplateFormsAdapter and brnSignalFormsAdapter read reactive forms, template-driven forms and signal forms; the binding picks one and sends what it observed to the field model on every change detection pass."
+		},
+		{
+			"id": "control-state",
+			"kind": "export",
+			"lib": "brain",
+			"from": "ControlState { dirty, errors, invalid, spartanInvalid, touched }",
+			"to": "BrnFieldFormsFacts { status, touched, dirty, submitted, errors } and BrnFieldFacts { disabled, touched, dirty, valid, filled, focused }",
+			"by": "agent",
+			"step": "errors is now a list of { key, message }; invalid is status === 'invalid'; spartanInvalid is facts.valid === false.",
+			"note": "The -next controls on BrnFormControl still expose controlState with the 1.x shape; its errors hold the message per key."
+		},
+		{
+			"id": "value-accessor-types",
+			"kind": "export",
+			"lib": "brain",
+			"from": "ChangeFn and TouchFn",
+			"to": "BrnFormControlChangeFn and BrnFormControlTouchFn from @spartan-ng/brain/form-control-next",
+			"by": "script"
+		}
+	]
+}

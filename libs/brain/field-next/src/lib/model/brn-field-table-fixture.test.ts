@@ -49,6 +49,7 @@ export const idle: BrnFieldIdle<string> = {
 	...initial,
 	control: { kind: 'registered', source: SOURCE, name: 'email', handle: HANDLE },
 	initialValue: { kind: 'captured', value: '' },
+	seen: '',
 	commits: 1,
 };
 
@@ -69,6 +70,7 @@ const forms: BrnFieldIdle<string> = {
 		touched: false,
 		dirty: false,
 		submitted: false,
+		filled: false,
 		errors: [{ key: 'required', message: '' }],
 	},
 };
@@ -97,6 +99,7 @@ export const starts = {
 		source: { ...forms.source, touched: true },
 	},
 	debouncing: { ...idle, kind: 'debouncing', modeInput: 'onChange', debounce: DEBOUNCE, awaited: 'a' },
+	committing: { ...idle, kind: 'committing', touched: true },
 	validating: { ...idle, kind: 'validating', id: 1, candidate: 'a', deferred: false },
 	'validating/deferred': {
 		...idle,
@@ -141,10 +144,23 @@ export const columns = {
 	'control-unregistered': { type: 'control-unregistered', source: SOURCE },
 	'control-unregistered/other': { type: 'control-unregistered', source: OTHER_SOURCE },
 	'control-focused': { type: 'control-focused' },
+	'control-disabled': { type: 'control-disabled' },
 	'control-blurred': { type: 'control-blurred', value: 'b' },
+	'control-settled': { type: 'control-settled', value: 'b', blurred: 'b ' },
+	'control-settled/same': { type: 'control-settled', value: 'b', blurred: 'b' },
+	'control-value-observed': { type: 'control-value-observed', source: SOURCE, value: 'b', filled: true },
+	'control-value-observed/same': { type: 'control-value-observed', source: SOURCE, value: '', filled: false },
+	'control-value-observed/other': {
+		type: 'control-value-observed',
+		source: OTHER_SOURCE,
+		value: 'b',
+		filled: true,
+	},
+	'control-value-dismissed': { type: 'control-value-dismissed', value: 'b' },
 	'control-value-changed': { type: 'control-value-changed', value: 'b', filled: true },
 	'control-value-changed/emptied': { type: 'control-value-changed', value: '', filled: false },
-	'control-committed': { type: 'control-committed', value: 'b' },
+	'control-committed': { type: 'control-committed', value: 'b', deferred: false },
+	'control-committed/deferred': { type: 'control-committed', value: 'b', deferred: true },
 	'forms-observed': {
 		type: 'forms-observed',
 		facts: {
@@ -152,12 +168,13 @@ export const columns = {
 			touched: true,
 			dirty: true,
 			submitted: false,
+			filled: false,
 			errors: [{ key: 'required', message: '' }],
 		},
 	},
 	'forms-observed/valid': {
 		type: 'forms-observed',
-		facts: { status: 'valid', touched: true, dirty: true, submitted: false, errors: [] },
+		facts: { status: 'valid', touched: true, dirty: true, submitted: false, filled: false, errors: [] },
 	},
 	'forms-observed/pristine': {
 		type: 'forms-observed',
@@ -166,13 +183,15 @@ export const columns = {
 			touched: false,
 			dirty: false,
 			submitted: false,
+			filled: false,
 			errors: [{ key: 'required', message: '' }],
 		},
 	},
 	'forms-released': { type: 'forms-released' },
 	'form-submitted': { type: 'form-submitted', value: 'b' },
+	'form-reset': { type: 'form-reset', value: '', filled: false },
 	'validation-requested': { type: 'validation-requested', value: 'b' },
-	'debounce-elapsed': { type: 'debounce-elapsed' },
+	'wait-elapsed': { type: 'wait-elapsed', value: 'c' },
 	'validity-read': { type: 'validity-read', id: 1, value: 'b', phase: 'commit', native: present },
 	'validity-read/missing': { type: 'validity-read', id: 1, value: '', phase: 'commit', native: missing },
 	'validity-read/mismatched': { type: 'validity-read', id: 1, value: 'b', phase: 'commit', native: mismatched },
@@ -201,7 +220,8 @@ export type ColumnName = keyof typeof columns;
 
 function featureOf(state: TestLive): string | null {
 	switch (state.kind) {
-		case 'debouncing': {
+		case 'debouncing':
+		case 'committing': {
 			return null;
 		}
 		case 'validating': {
@@ -224,6 +244,7 @@ export function rowOf(state: TestState): string {
 		}
 		case 'idle':
 		case 'debouncing':
+		case 'committing':
 		case 'validating': {
 			const feature = featureOf(state);
 			return feature === null ? state.kind : `${state.kind}/${feature}`;

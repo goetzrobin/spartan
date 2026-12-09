@@ -58,6 +58,16 @@ function submittedOf(container: ControlContainer | null): boolean {
 	return submittable(form) && form.submitted;
 }
 
+function filledBy(value: unknown): boolean {
+	if (value === null || value === undefined || value === EMPTY || value === false) return false;
+	return !Array.isArray(value) || value.length > 0;
+}
+
+function controlOf(ngControl: NgControl): AbstractControl | null {
+	const control: AbstractControl | null | undefined = ngControl.control;
+	return control ?? null;
+}
+
 function controlFacts(
 	control: AbstractControl,
 	container: ControlContainer | null,
@@ -68,6 +78,7 @@ function controlFacts(
 		touched: control.touched,
 		dirty: control.dirty,
 		submitted: submittedOf(container),
+		filled: filledBy(control.value),
 		errors: errorsOf(control.errors, message),
 	};
 }
@@ -79,7 +90,7 @@ export function brnReactiveFormsAdapter(
 	return {
 		style: 'reactive',
 		observe: () => {
-			const control = ngControl.control;
+			const control = controlOf(ngControl);
 			return control === null ? null : controlFacts(control, container, validatorMessage);
 		},
 	};
@@ -92,7 +103,7 @@ export function brnTemplateFormsAdapter(
 	return {
 		style: 'template',
 		observe: () => {
-			const control = ngControl.control;
+			const control = controlOf(ngControl);
 			return control === null ? null : controlFacts(control, container, validatorMessage);
 		},
 	};
@@ -102,13 +113,14 @@ export function brnSignalFormsAdapter(ngControl: NgControl): BrnFieldFormsAdapte
 	return {
 		style: 'signal',
 		observe: () => {
-			const control = ngControl.control;
+			const control = controlOf(ngControl);
 			if (control === null) return null;
 			return {
 				status: statusOf(control),
 				touched: control.touched,
 				dirty: control.dirty,
 				submitted: false,
+				filled: filledBy(control.value),
 				errors: errorsOf(control.errors, signalMessage),
 			};
 		},

@@ -61,14 +61,14 @@ export class BrnFieldset implements BrnFieldsetRef {
 	exportAs: 'brnFieldsetLegend',
 	host: {
 		'[id]': 'legendId()',
-		'[attr.data-disabled]': '_fieldset.disabled() ? "" : null',
+		'[attr.data-disabled]': '_fieldset?.disabled() ? "" : null',
 	},
 })
 export class BrnFieldsetLegend implements OnChanges, OnInit {
-	protected readonly _fieldset = inject(BRN_FIELDSET);
+	protected readonly _fieldset = inject(BRN_FIELDSET, { optional: true });
 	private readonly _generatedId = inject(BrnIds).next(LEGEND_ID_PREFIX);
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
-		this._fieldset.legendUnregistered(this.legendId());
+		this._fieldset?.legendUnregistered(this.legendId());
 	});
 
 	public readonly id = input<string | null>(null);
@@ -77,11 +77,11 @@ export class BrnFieldsetLegend implements OnChanges, OnInit {
 	ngOnChanges(changes: SimpleChanges<BrnFieldsetLegend>): void {
 		const id = changes.id;
 		if (id === undefined || id.firstChange) return;
-		this._fieldset.legendUnregistered(id.previousValue ?? this._generatedId);
-		this._fieldset.legendRegistered(this.legendId());
+		this._fieldset?.legendUnregistered(id.previousValue ?? this._generatedId);
+		this._fieldset?.legendRegistered(this.legendId());
 	}
 
 	ngOnInit(): void {
-		this._fieldset.legendRegistered(this.legendId());
+		this._fieldset?.legendRegistered(this.legendId());
 	}
 }

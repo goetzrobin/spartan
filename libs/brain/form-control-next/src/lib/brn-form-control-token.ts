@@ -37,10 +37,20 @@ export interface BrnFormControlChangeDetails<Value> {
 	cancel(): void;
 }
 
+export interface BrnFormControlFieldState {
+	readonly dirty: boolean;
+	readonly errors: Readonly<Record<string, string>> | null;
+	readonly invalid: boolean;
+	readonly spartanInvalid: boolean;
+	readonly touched: boolean;
+}
+
 export interface BrnFormControlOptions<Value> {
 	readonly idPrefix: string;
 	readonly empty: Value;
 	readonly touchesOnChange?: boolean;
+	readonly labelTarget?: boolean;
+	filled?(value: Value): boolean;
 	parse(raw: unknown): Value;
 	equal(a: Value, b: Value): boolean;
 }
