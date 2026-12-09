@@ -236,7 +236,11 @@ describe('BrnMenubar', () => {
 				await press(otherKey);
 				expect(find('file-menu')).toBeNull();
 				await press(openKey);
-				expect(get('file-menu').getAttribute('data-side')).toBe(side);
+				const menu = get('file-menu').getBoundingClientRect();
+				const trigger = get('file').getBoundingClientRect();
+				expect(get('file-menu').getAttribute('data-side')).toBe('inline-end');
+				if (side === 'right') expect(menu.left).toBeGreaterThanOrEqual(trigger.right - 1);
+				else expect(menu.right).toBeLessThanOrEqual(trigger.left + 1);
 				expect(focused()).toBe('open');
 				await press(otherKey);
 				expect(find('file-menu')).toBeNull();

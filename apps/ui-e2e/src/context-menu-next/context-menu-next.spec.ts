@@ -152,7 +152,7 @@ test.describe('context-menu-next items and submenus', () => {
 		const frames = await submenuFrames(page);
 		expect(frames.length).toBeGreaterThan(0);
 		for (const frame of frames) {
-			expect(frame).toEqual({ side: 'right', left: frame.triggerRight, triggerRight: frame.triggerRight });
+			expect(frame).toEqual({ side: 'inline-end', left: frame.triggerRight, triggerRight: frame.triggerRight });
 		}
 	});
 
@@ -192,7 +192,11 @@ test.describe('context-menu-next items and submenus', () => {
 		const submenu = page.locator('#rtl-invite-menu');
 		await expect(page.locator('#rtl-email')).toBeFocused();
 		await expect(submenu).not.toHaveAttribute('data-starting-style');
-		await expect(submenu).toHaveAttribute('data-side', 'left');
+		await expect(submenu).toHaveAttribute('data-side', 'inline-end');
+		const item = await page.locator('#rtl-invite').boundingBox();
+		const box = await submenu.boundingBox();
+		if (!item || !box) throw new Error('No box');
+		expect(box.x + box.width).toBeLessThanOrEqual(item.x + 1);
 		await checkA11y(page, undefined, a11yRules);
 		await page.keyboard.press('ArrowRight');
 		await expect(submenu).toHaveCount(0);

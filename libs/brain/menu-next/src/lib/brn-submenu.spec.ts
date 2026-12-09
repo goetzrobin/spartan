@@ -141,7 +141,7 @@ describe('BrnSubmenu', () => {
 			await hoverOpen('share');
 			const share = get('share').getBoundingClientRect();
 			const submenu = get('share-menu').getBoundingClientRect();
-			expect(get('share-menu').getAttribute('data-side')).toBe('right');
+			expect(get('share-menu').getAttribute('data-side')).toBe('inline-end');
 			expect(Math.abs(submenu.left - share.right)).toBeLessThanOrEqual(1);
 			expect(Math.abs(submenu.top - share.top)).toBeLessThanOrEqual(1);
 		});
@@ -312,7 +312,7 @@ describe('BrnSubmenu', () => {
 			expect(focused()).toBe('mail');
 			const share = get('share').getBoundingClientRect();
 			const submenu = get('share-menu').getBoundingClientRect();
-			expect(get('share-menu').getAttribute('data-side')).toBe('left');
+			expect(get('share-menu').getAttribute('data-side')).toBe('inline-end');
 			expect(get('share-menu').getAttribute('dir')).toBe('rtl');
 			expect(Math.abs(submenu.right - share.left)).toBeLessThanOrEqual(1);
 

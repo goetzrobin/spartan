@@ -58,10 +58,7 @@ export class BrnMenubarMenu {
 		this._popover.parts.cutout.set(menubar.element);
 		injectBrnPopover(
 			{
-				side: () => {
-					if (menubar.orientation() === 'horizontal') return 'bottom';
-					return this._state.direction() === 'rtl' ? 'left' : 'right';
-				},
+				side: () => (menubar.orientation() === 'horizontal' ? 'bottom' : 'inline-end'),
 				align: () => 'start',
 			},
 			{ name: 'brnMenubarMenu' },
