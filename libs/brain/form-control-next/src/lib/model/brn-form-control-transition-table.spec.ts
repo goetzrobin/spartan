@@ -1411,7 +1411,7 @@ describe('a change, from proposal to value', () => {
 		expect(announced.state).toMatchObject({ value: false, pending: { kind: 'none' } });
 		const brought = nextBrnFormControlState(announced.state, { type: 'value-input-changed', value: true }, context);
 		expect(brought.state).toMatchObject({ value: true });
-		expect(brought.commands).toEqual([]);
+		expect(brought.commands).toEqual([{ type: 'relay-value', value: true }]);
 	});
 
 	test('a canceled proposal is not applied when its announcement ends, and a late cancel changes nothing', () => {
@@ -1447,10 +1447,14 @@ describe('a change, from proposal to value', () => {
 		expect(ended.commands).toEqual([
 			{ type: 'emit-change', value: true },
 			{ type: 'announce-change', id: 2, value: false, cause: 'second' },
+			{ type: 'relay-value', value: true },
 		]);
 		const settled = nextBrnFormControlState(ended.state, { type: 'change-announced', id: 2 }, context);
 		expect(settled.state).toMatchObject({ value: false, pending: { kind: 'none' } });
-		expect(settled.commands).toEqual([{ type: 'emit-change', value: false }]);
+		expect(settled.commands).toEqual([
+			{ type: 'emit-change', value: false },
+			{ type: 'relay-value', value: false },
+		]);
 	});
 
 	test('a queued proposal is dropped when the control was disabled before its turn', () => {
@@ -1467,7 +1471,10 @@ describe('a change, from proposal to value', () => {
 		const disabled = nextBrnFormControlState(second.state, { type: 'disabled-input-changed', disabled: true }, context);
 		const ended = nextBrnFormControlState(disabled.state, { type: 'change-announced', id: 1 }, context);
 		expect(ended.state).toMatchObject({ value: true, pending: { kind: 'none' } });
-		expect(ended.commands).toEqual([{ type: 'emit-change', value: true }]);
+		expect(ended.commands).toEqual([
+			{ type: 'emit-change', value: true },
+			{ type: 'relay-value', value: true },
+		]);
 	});
 });
 
@@ -1517,13 +1524,20 @@ describe('a control that is touched by a change', () => {
 	test('a settled change touches the control and says so once', () => {
 		const settled = nextBrnFormControlState(announcing, { type: 'change-announced', id: 1 }, touching);
 		expect(settled.state).toMatchObject({ value: true, touched: true });
-		expect(settled.commands).toEqual([{ type: 'emit-change', value: true }, { type: 'emit-touched' }]);
+		expect(settled.commands).toEqual([
+			{ type: 'emit-change', value: true },
+			{ type: 'emit-touched' },
+			{ type: 'relay-value', value: true },
+		]);
 		const again = nextBrnFormControlState(
 			{ ...announcing, touched: true },
 			{ type: 'change-announced', id: 1 },
 			touching,
 		);
-		expect(again.commands).toEqual([{ type: 'emit-change', value: true }]);
+		expect(again.commands).toEqual([
+			{ type: 'emit-change', value: true },
+			{ type: 'relay-value', value: true },
+		]);
 	});
 
 	test('the touch listener of the form is left for the blur, so a form that updates on blur still does', () => {
@@ -1536,6 +1550,7 @@ describe('a control that is touched by a change', () => {
 			{ type: 'report-change', listener: CHANGE_LISTENER, value: true },
 			{ type: 'emit-change', value: true },
 			{ type: 'emit-touched' },
+			{ type: 'relay-value', value: true },
 		]);
 		const left = nextBrnFormControlState(
 			{ ...settled.state, focus: { kind: 'focused', visible: false } } as typeof bound,
@@ -1563,6 +1578,9 @@ describe('a control that is touched by a change', () => {
 	test('a control that is not touched by a change stays untouched', () => {
 		const settled = nextBrnFormControlState(announcing, { type: 'change-announced', id: 1 }, context);
 		expect(settled.state).toMatchObject({ value: true, touched: false });
-		expect(settled.commands).toEqual([{ type: 'emit-change', value: true }]);
+		expect(settled.commands).toEqual([
+			{ type: 'emit-change', value: true },
+			{ type: 'relay-value', value: true },
+		]);
 	});
 });

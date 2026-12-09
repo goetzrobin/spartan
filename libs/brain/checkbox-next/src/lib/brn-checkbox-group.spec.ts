@@ -191,7 +191,7 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 			expect(emitted.mock.calls).toEqual([[['red']], [[]]]);
 		});
 
-		it('tells the checkbox first, then the group [ng-cb-10]', async () => {
+		it('asks the checkbox first, then the group, and the checkbox emits once the group took the change [ng-cb-10]', async () => {
 			const order: string[] = [];
 			await render(
 				`<div brnCheckboxGroup (valueChangeDetails)="order.push('group details')" (valueChange)="order.push('group')">
@@ -200,7 +200,7 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 				{ imports, componentProperties: { order } },
 			);
 			fireEvent.click(screen.getByRole('checkbox'));
-			expect(order).toEqual(['checkbox details', 'group details', 'checkbox', 'group']);
+			expect(order).toEqual(['checkbox details', 'group details', 'group', 'checkbox']);
 		});
 	});
 

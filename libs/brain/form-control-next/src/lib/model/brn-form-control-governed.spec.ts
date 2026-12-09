@@ -1009,6 +1009,7 @@ describe('a governed control', () => {
 			expect(passed.commands).toEqual([
 				{ type: 'settle-proposal', settle, taken: true },
 				{ type: 'emit-change', value: true },
+				{ type: 'relay-value', value: true },
 			]);
 		});
 
@@ -1028,6 +1029,7 @@ describe('a governed control', () => {
 			expect(ended.commands).toEqual([
 				{ type: 'emit-change', value: true },
 				{ type: 'settle-proposal', settle, taken: false },
+				{ type: 'relay-value', value: true },
 			]);
 		});
 

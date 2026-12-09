@@ -689,8 +689,8 @@ The parent checkbox is a `brn-checkbox parent` inside a group with `allValues`. 
    base-ui. The recorded difference from cb-19.
 9. `ng-cb-9` **every indicator is removed when many checkboxes are unchecked at once** (browser; covered)
    indicator. The Angular form of cb-108.
-10. `ng-cb-10` **a grouped checkbox emits its own change first, then the group emits** (browser; covered)
-    group.
+10. `ng-cb-10` **a grouped checkbox is asked first, then the group; the checkbox emits once the group took the change** (browser; covered)
+    group. `checkedChangeDetails`, then the group's `valueChangeDetails` and `valueChange`, then `checkedChange`, as a grouped toggle does. A change the group cancels emits no `checkedChange`.
 11. `ng-cb-11` **two groups on a page do not share state** (browser; covered)
     group. The Angular form of cbg-11.
 12. `ng-cb-12` **the group is focused while focus is in one of its checkboxes and touched when focus leaves it** (browser; covered)
