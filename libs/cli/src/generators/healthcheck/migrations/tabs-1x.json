@@ -1,0 +1,244 @@
+{
+	"component": "tabs",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/tabs",
+		"helm": "@spartan-ng/helm/tabs"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/tabs-next",
+		"helm": "@spartan-ng/helm/tabs-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "value-controlled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "brnTabs (helm: tab) is a model: brnTabs=\"account\" is the start value, and a click or key changes the tab also when the parent does not follow",
+			"to": "a bound brnTabs (helm: tab) is controlled, as value in Base UI: a click emits brnTabsChange (helm: tabChange) and the tab changes when the bound value does. defaultValue=\"account\" is the start value of tabs that keep their own state",
+			"by": "agent",
+			"note": "As value and defaultValue in Base UI. [(brnTabs)] and [(tab)] keep working unchanged.",
+			"step": "Replace a static brnTabs=\"x\" or tab=\"x\" (and a one-way [brnTabs]=\"x\" / [tab]=\"x\" whose parent does not handle the change) with defaultValue=\"x\". Keep [(brnTabs)] / [(tab)]."
+		},
+		{
+			"id": "helm-tab-optional",
+			"kind": "input",
+			"lib": "helm",
+			"from": "tab = input.required<string>()",
+			"to": "tab is optional; without tab and defaultValue the first enabled tab is selected",
+			"by": "nothing",
+			"note": "hlm-tabs no longer needs a tab."
+		},
+		{
+			"id": "automatic-first-tab",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "nothing is selected until the value is set, and the value never changes on its own",
+			"to": "tabs that are not controlled select the first enabled tab when no default is given, and fall back to the first enabled tab when the selected tab is removed or becomes disabled; brnTabsChange emits that value and valueChangeDetails carries the reason initial, missing or disabled",
+			"by": "notice",
+			"note": "As Base UI. For tabs with nothing selected bind [brnTabs]=\"null\" or [defaultValue]=\"null\". Controlled tabs never change on their own."
+		},
+		{
+			"id": "value-type",
+			"kind": "input",
+			"lib": "both",
+			"from": "a tab value is a string",
+			"to": "a tab value is any value; triggers and contents are matched with ===",
+			"by": "nothing",
+			"note": "As Base UI. BrnTabs, BrnTabsTrigger and BrnTabsContent take the value type as a type parameter."
+		},
+		{
+			"id": "generated-ids",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "the trigger id is brn-tabs-label-<key> and the content id is brn-tabs-content-<key>; they cannot be set",
+			"to": "trigger and content have generated ids (brn-tabs-trigger-…, brn-tabs-content-…) or the id given with the id input",
+			"by": "notice",
+			"note": "A value is no longer a string, so an id cannot be made from it. A selector or test that builds the id from the key needs the id input, or should read aria-controls / aria-labelledby."
+		},
+		{
+			"id": "disabled-tab-focusable",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a disabled trigger is a disabled button with tabindex -1: it cannot be focused and the arrow keys skip it",
+			"to": "a disabled trigger has aria-disabled=\"true\" and data-disabled, no disabled attribute, stays focusable, and the arrow keys land on it without selecting it",
+			"by": "notice",
+			"note": "As Base UI (focusableWhenDisabled) and the ARIA authoring practices. Style it with data-disabled: or aria-disabled:, the :disabled pseudo-class no longer matches. The helm trigger uses aria-disabled:, as shadcn."
+		},
+		{
+			"id": "aria-disabled-absent",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "aria-disabled=\"false\" on an enabled trigger",
+			"to": "no aria-disabled on an enabled trigger",
+			"by": "notice",
+			"note": "As Base UI."
+		},
+		{
+			"id": "aria-orientation-vertical-only",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "the list always has aria-orientation, horizontal included",
+			"to": "the list has aria-orientation only when vertical; data-orientation is always there",
+			"by": "notice",
+			"note": "As Base UI; horizontal is the default of the tablist role."
+		},
+		{
+			"id": "trigger-inside-list",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "button[brnTabsTrigger] works anywhere inside brnTabs",
+			"to": "[brnTabsTrigger] must be inside [brnTabsList] (or the paginated list) and throws otherwise; it may be on any element, not only a button",
+			"by": "agent",
+			"note": "As Base UI: the list owns the roving focus.",
+			"step": "Wrap triggers that are not in a list in an element with brnTabsList."
+		},
+		{
+			"id": "panel-tabindex-inert",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "every content has tabindex=\"0\"",
+			"to": "the selected content has tabindex=\"0\"; the others have tabindex=\"-1\" and inert, next to hidden",
+			"by": "notice",
+			"note": "As Base UI."
+		},
+		{
+			"id": "root-dir-attribute",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "brnTabs sets dir from the CDK Directionality",
+			"to": "brnTabs sets no dir; the list reads the direction from provideBrnTextDirection or the computed style",
+			"by": "notice",
+			"note": "No CDK in the rewrite. A dir attribute on the element or an ancestor still works."
+		},
+		{
+			"id": "registry-api",
+			"kind": "method",
+			"lib": "brain",
+			"from": "BrnTabs.$tabs, registerTrigger, registerContent, unregisterTrigger, unregisterContent, emitTabActivated, $activeTab, $orientation, $activationMode, activeTab",
+			"to": "BrnTabs.machine (the state, read only), selectedValue, currentOrientation, activationDirection, select(value); setActiveTab(value) stays",
+			"by": "agent",
+			"note": "The registry is part of the model state and changes only through events.",
+			"step": "Read the selected value from selectedValue(); replace activeTab.set(x) with select(x) or a bound value."
+		},
+		{
+			"id": "set-active-tab-asks",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "setActiveTab(key) sets the model",
+			"to": "setActiveTab(value) / select(value) proposes the change like a click: valueChangeDetails can cancel it, and a controlled value changes only when the parent follows brnTabsChange",
+			"by": "notice",
+			"note": "One path for every change."
+		},
+		{
+			"id": "trigger-api",
+			"kind": "method",
+			"lib": "brain",
+			"from": "BrnTabsTrigger.focus(), activate(), key, disabled (getter), _disabled, triggerFor, elementRef",
+			"to": "BrnTabsTrigger.value, disabled (input signal), selected, tabId, element",
+			"by": "agent",
+			"note": "Focus is the composite's; activation is a click.",
+			"step": "Replace trigger.activate() with tabs.select(value) and trigger.focus() with trigger.element.focus()."
+		},
+		{
+			"id": "list-triggers-query",
+			"kind": "property",
+			"lib": "brain",
+			"from": "BrnTabsList.triggers (content children)",
+			"to": null,
+			"by": "agent",
+			"note": "The list no longer queries its triggers; they register with the tabs.",
+			"step": "Read the registered tabs from BrnTabs.machine().tabs."
+		},
+		{
+			"id": "paginated-list-composition",
+			"kind": "export",
+			"lib": "brain",
+			"from": "BrnTabsPaginatedList is an abstract base class to extend, with the abstract members items, itemsChanges, tabListContainer, tabList, tabListInner, nextPaginator, previousPaginator and _itemSelected",
+			"to": "[brnTabsPaginatedList] is a directive, with the parts brnTabsPaginatedViewport, brnTabsPaginatedTrack, brnTabsPaginatedContent and button[brnTabsPaginator]=\"'before' | 'after'\"",
+			"by": "agent",
+			"note": "Composition instead of inheritance; hlm-paginated-tabs-list is unchanged for its users.",
+			"step": "Replace a subclass by a template with the four part directives, as libs/helm/tabs-next/src/lib/hlm-tabs-paginated-list.ts."
+		},
+		{
+			"id": "paginated-list-members",
+			"kind": "method",
+			"lib": "both",
+			"from": "showPaginationControls (writable signal), disableScrollBefore / disableScrollAfter (fields), scrollDistance (getter and setter), focusIndex (getter and setter), updatePagination(), _handleKeydown, _handlePaginatorClick, _handlePaginatorPress, _stopInterval, _scrollHeader, _scrollToLabel, _setTabFocus and the other underscore members, animationMode, ScrollDirection, BrnPaginatedTabHeaderItem",
+			"to": "showPaginationControls, disableScrollBefore, disableScrollAfter, scrollDistance and offset are read-only signals; scrollTo(position), page(direction), startScrolling(direction, primary), stopScrolling(), updatePagination(); BrnTabsScrollDirection",
+			"by": "agent",
+			"note": "The scroll position is model state. There is no focusIndex: focus is the composite's.",
+			"step": "Replace list.scrollDistance = x with list.scrollTo(x)."
+		},
+		{
+			"id": "paginated-tablist-role",
+			"kind": "attribute",
+			"lib": "helm",
+			"from": "role=\"tablist\" is on the inner track element of hlm-paginated-tabs-list",
+			"to": "role=\"tablist\" is on hlm-paginated-tabs-list itself; the two scroll buttons inside it stay aria-hidden",
+			"by": "notice",
+			"note": "The triggers are projected content of the host, and the host owns their roving focus."
+		},
+		{
+			"id": "tab-activated-on-focus",
+			"kind": "output",
+			"lib": "both",
+			"from": "tabActivated emits before the change could be refused",
+			"to": "tabActivated emits once a change was not cancelled, and for a click on the selected tab as before",
+			"by": "nothing",
+			"note": "Changes can now be cancelled with valueChangeDetails."
+		},
+		{
+			"id": "change-details",
+			"kind": "output",
+			"lib": "both",
+			"from": null,
+			"to": "valueChangeDetails emits { value, reason, activationDirection, event, cancel() }",
+			"by": "nothing",
+			"note": "New, as onValueChange's eventDetails in Base UI. cancel() stops a user change; automatic changes (reason initial, missing, disabled) cannot be cancelled."
+		},
+		{
+			"id": "new-parts",
+			"kind": "export",
+			"lib": "both",
+			"from": null,
+			"to": "BrnTabsIndicator / HlmTabsIndicator ([brnTabsIndicator], hlm-tabs-indicator), BrnTabsPresence / HlmTabsPresence (ng-template[brnTabsPresence]), list inputs activateOnFocus and loopFocus, data-activation-direction, data-active, data-index, data-hidden, data-starting-style, data-ending-style",
+			"by": "nothing",
+			"note": "New, as Base UI. A content written bare stays in the DOM and is hidden while not selected (Base UI keepMounted); inside a presence template it is in the DOM only while selected."
+		},
+		{
+			"id": "type-names",
+			"kind": "export",
+			"lib": "brain",
+			"from": "BrnActivationMode, BrnTabsDirection, TabEntry",
+			"to": "BrnTabsActivationMode; BrnTextDirection from @spartan-ng/brain/core; BrnTabsTabEntry",
+			"by": "script",
+			"note": "Renamed."
+		},
+		{
+			"id": "keyboard-no-click",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Enter or Space on a trigger is the browser's click on the button, so a (click) listener on the trigger also runs for the keyboard",
+			"to": "the trigger handles Enter (keydown) and Space (keyup) itself and prevents the browser's click for them; a (click) listener on the trigger runs for the pointer and for element.click() only",
+			"by": "notice",
+			"note": "The tabs tell a key from a scripted click this way (selectFocusedIndex of the paginated list is for keys only). Listen to brnTabsChange, tabActivated or valueChangeDetails instead of (click) on a trigger. A held Enter does not repeat."
+		},
+		{
+			"id": "activation-follows-focus",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "in automatic mode a tab is selected when an arrow key, Home or End moves focus to it; focus that arrives another way selects nothing",
+			"to": "in automatic mode a tab that is not disabled is selected whenever it receives focus: by key, by the Tab key, by element.focus(), or when the window regains focus on it",
+			"by": "notice",
+			"note": "As activateOnFocus in Base UI. Use activationMode=\"manual\" (or [activateOnFocus]=\"false\" on the list) where focus must not select."
+		}
+	]
+}
