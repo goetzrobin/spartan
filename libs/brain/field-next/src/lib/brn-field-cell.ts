@@ -19,19 +19,24 @@ import {
 	type BrnFieldNativeValidation,
 	type BrnFieldRegistration,
 	type BrnFieldResult,
+	type BrnFieldShowErrors,
+	type BrnFieldValidationMode,
 	brnInitialFieldState,
 } from './model/brn-field-model';
 import { brnFieldControlOf, brnFieldNameOf } from './model/brn-field-reads';
 import { nextBrnFieldState } from './model/brn-field-steps';
-import { brnFieldFacts, brnFieldMarks, brnFieldValidityOf } from './model/brn-field-views';
+import { brnFieldFacts, brnFieldMarks, brnFieldSnapshot, brnFieldValidityOf } from './model/brn-field-views';
 
 const DEBOUNCE = 'validation-debounce';
 const NO_DEBOUNCE = brnMs(0);
+const SHOWN_BY_RULE: BrnFieldValidationMode = 'onChange';
 
 type DebounceWait = Extract<BrnTimeCommand<typeof DEBOUNCE>, { readonly type: 'after-delay' }>;
 
 export interface BrnFieldCellOptions {
 	readonly native: BrnFieldNativeValidation;
+	readonly mode: BrnFieldValidationMode;
+	showErrors(): BrnFieldShowErrors | null;
 	validate(): BrnFieldValidateFn | null;
 }
 
@@ -66,13 +71,16 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 	const config = inject(BRN_FIELD_CONFIG, { optional: true });
 	const destroyRef = inject(DestroyRef);
 
+	const configured = config?.showErrorsFactory?.() ?? config?.showErrors ?? null;
+	const shows = computed(() => options.showErrors() ?? form?.showErrors() ?? configured);
 	const name: Signal<string | null> = computed(() => brnFieldNameOf(program.state()));
 	const formErrors = computed(() => form?.errorsFor(name()) ?? []);
 	const context = computed<BrnFieldContext>(() => ({
 		native: options.native,
 		externalInvalid: formErrors().length > 0,
 		fieldsetDisabled: fieldset?.disabled() ?? false,
-		mode: form?.validationMode() ?? config?.validationMode ?? null,
+		mode: shows() === null ? (form?.validationMode() ?? config?.validationMode ?? options.mode) : SHOWN_BY_RULE,
+		shows: shows(),
 	}));
 
 	const time = new BrnTimeExecutor<DebounceWait>({
@@ -110,7 +118,9 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 			}
 			case 'run-validator': {
 				const handle = handleOf(command.control);
-				const result = options.validate()?.(command.value, form?.values() ?? {}) ?? null;
+				const own = untracked(name);
+				const values = form?.values() ?? (own === null ? {} : { [own]: command.value });
+				const result = options.validate()?.(command.value, values) ?? null;
 				if (!deferred(result)) {
 					program.send({
 						type: 'validator-returned',
@@ -173,6 +183,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 		name,
 		disabled: computed(() => facts().disabled),
 		formErrors,
+		snapshot: computed(() => brnFieldSnapshot(program.state(), context())),
 		send: (event) => {
 			program.send(event);
 		},

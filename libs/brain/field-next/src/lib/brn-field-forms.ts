@@ -1,10 +1,13 @@
 import {
 	type AbstractControl,
 	type ControlContainer,
+	FormGroupDirective,
 	type NgControl,
+	NgForm,
 	NgModel,
 	type ValidationErrors,
 } from '@angular/forms';
+import { ErrorStateMatcher } from '@spartan-ng/brain/forms';
 import type { BrnFieldFormsFacts, BrnFieldFormsStatus, BrnFieldIssue } from './model/brn-field-model';
 
 export type BrnFieldFormsStyle = 'reactive' | 'template' | 'signal';
@@ -68,9 +71,20 @@ function controlOf(ngControl: NgControl): AbstractControl | null {
 	return control ?? null;
 }
 
+function matchedBy(
+	matcher: ErrorStateMatcher,
+	control: AbstractControl,
+	container: ControlContainer | null,
+): boolean | null {
+	if (Object.getPrototypeOf(matcher) === ErrorStateMatcher.prototype) return null;
+	const form = container?.formDirective ?? null;
+	return matcher.isInvalid(control, form instanceof NgForm || form instanceof FormGroupDirective ? form : null);
+}
+
 function controlFacts(
 	control: AbstractControl,
 	container: ControlContainer | null,
+	matcher: ErrorStateMatcher,
 	message: (detail: unknown) => string,
 ): BrnFieldFormsFacts {
 	return {
@@ -79,6 +93,7 @@ function controlFacts(
 		dirty: control.dirty,
 		submitted: submittedOf(container),
 		filled: filledBy(control.value),
+		matched: matchedBy(matcher, control, container),
 		errors: errorsOf(control.errors, message),
 	};
 }
@@ -86,12 +101,13 @@ function controlFacts(
 export function brnReactiveFormsAdapter(
 	ngControl: NgControl,
 	container: ControlContainer | null,
+	matcher: ErrorStateMatcher,
 ): BrnFieldFormsAdapter {
 	return {
 		style: 'reactive',
 		observe: () => {
 			const control = controlOf(ngControl);
-			return control === null ? null : controlFacts(control, container, validatorMessage);
+			return control === null ? null : controlFacts(control, container, matcher, validatorMessage);
 		},
 	};
 }
@@ -99,12 +115,13 @@ export function brnReactiveFormsAdapter(
 export function brnTemplateFormsAdapter(
 	ngControl: NgControl,
 	container: ControlContainer | null,
+	matcher: ErrorStateMatcher,
 ): BrnFieldFormsAdapter {
 	return {
 		style: 'template',
 		observe: () => {
 			const control = controlOf(ngControl);
-			return control === null ? null : controlFacts(control, container, validatorMessage);
+			return control === null ? null : controlFacts(control, container, matcher, validatorMessage);
 		},
 	};
 }
@@ -121,6 +138,7 @@ export function brnSignalFormsAdapter(ngControl: NgControl): BrnFieldFormsAdapte
 				dirty: control.dirty,
 				submitted: false,
 				filled: filledBy(control.value),
+				matched: null,
 				errors: errorsOf(control.errors, signalMessage),
 			};
 		},
@@ -130,9 +148,12 @@ export function brnSignalFormsAdapter(ngControl: NgControl): BrnFieldFormsAdapte
 export function brnFieldFormsAdapter(
 	ngControl: NgControl | null,
 	container: ControlContainer | null,
+	matcher: ErrorStateMatcher,
 ): BrnFieldFormsAdapter | null {
 	if (ngControl === null) return null;
-	if (ngControl instanceof NgModel) return brnTemplateFormsAdapter(ngControl, container);
+	if (ngControl instanceof NgModel) return brnTemplateFormsAdapter(ngControl, container, matcher);
 	const interop: unknown = ngControl.control;
-	return interop === ngControl ? brnSignalFormsAdapter(ngControl) : brnReactiveFormsAdapter(ngControl, container);
+	return interop === ngControl
+		? brnSignalFormsAdapter(ngControl)
+		: brnReactiveFormsAdapter(ngControl, container, matcher);
 }

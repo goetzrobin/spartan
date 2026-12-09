@@ -58,13 +58,18 @@ function observed<Handle>(state: Live<Handle>, facts: BrnFieldFormsFacts): Step<
 	}
 }
 
+export function brnFieldOwnSource<Handle>(state: Live<Handle>, source: string): boolean {
+	return state.control.kind === 'none' || state.control.source === source;
+}
+
 export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent<Handle>): Step<Handle> {
 	switch (event.type) {
 		case 'forms-observed': {
+			if (!brnFieldOwnSource(state, event.source)) return stay(state);
 			return observed(state, event.facts);
 		}
 		case 'forms-released': {
-			if (state.source.kind === 'native') return stay(state);
+			if (state.source.kind === 'native' || !brnFieldOwnSource(state, event.source)) return stay(state);
 			return {
 				state: { ...state, source: { kind: 'native' }, submitted: false, revealed: false },
 				commands: [],

@@ -94,7 +94,7 @@ class TestLabelForWithoutControlComponent {}
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnField>
+		<div brnField validationMode="onBlur">
 			<label brnFieldLabel>Test Label</label>
 			<input brnFieldControl id="cva-input-id" />
 		</div>

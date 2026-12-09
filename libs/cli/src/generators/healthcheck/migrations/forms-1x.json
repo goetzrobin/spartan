@@ -31,9 +31,9 @@
 			"kind": "export",
 			"lib": "brain",
 			"from": "ErrorStateMatcher decides when an invalid control shows its error (invalid and touched, or the NgForm submitted)",
-			"to": "BrnFieldValidationMode on the field (validationMode), the form (brnForm validationMode) or the application (provideBrnFieldConfig); under Angular forms the default is touched or submitted",
+			"to": "ErrorStateMatcher keeps working for reactive and template-driven forms (deprecated); the field's validationMode or showErrors predicate is the replacement and works for every form style",
 			"by": "nothing",
-			"note": "See field-1x:error-timing."
+			"note": "See field-1x:error-timing, field-1x:custom-matcher and field-1x:custom-matcher-to-show-errors."
 		},
 		{
 			"id": "show-on-dirty",
@@ -41,16 +41,16 @@
 			"lib": "brain",
 			"from": "provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)",
 			"to": "provideBrnFieldConfig({ validationMode: 'onChange' })",
-			"by": "script"
+			"by": "script",
+			"note": "See field-1x:show-on-dirty."
 		},
 		{
 			"id": "custom-matcher",
 			"kind": "export",
 			"lib": "brain",
 			"from": "a class that implements ErrorStateMatcher",
-			"to": null,
-			"by": "agent",
-			"step": "See field-1x:error-state-matcher-custom."
+			"to": "keeps working; see field-1x:custom-matcher-to-show-errors",
+			"by": "nothing"
 		},
 		{
 			"id": "state-trackers",

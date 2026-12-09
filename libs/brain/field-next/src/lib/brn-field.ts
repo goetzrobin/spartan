@@ -25,7 +25,7 @@ import {
 	type BrnLabelableRef,
 } from './brn-field-token';
 import { brnLabelableCell } from './brn-labelable-cell';
-import type { BrnFieldValidationMode } from './model/brn-field-model';
+import type { BrnFieldShowErrors, BrnFieldValidationMode } from './model/brn-field-model';
 import { brnFieldControlOf, brnFieldSubmitBlocked, brnFieldValidityData } from './model/brn-field-reads';
 
 const ID_PREFIX = 'brn-field';
@@ -69,7 +69,14 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		transform: (value) => (value === null || value === undefined ? null : numberAttribute(value)),
 	});
 
-	private readonly _cell = brnFieldCell({ native: 'validated', validate: () => untracked(this.validate) });
+	public readonly showErrors = input<BrnFieldShowErrors | null>(null);
+
+	private readonly _cell = brnFieldCell({
+		native: 'validated',
+		mode: 'onSubmit',
+		showErrors: () => this.showErrors(),
+		validate: () => untracked(this.validate),
+	});
 	private readonly _field = this._cell.ref;
 	public readonly labelable: BrnLabelableRef = brnLabelableCell(() => this);
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._form?.fieldUnregistered(this._source));
@@ -82,6 +89,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	public readonly name = this._cell.ref.name;
 	public readonly disabled = this._cell.ref.disabled;
 	public readonly formErrors = this._cell.ref.formErrors;
+	public readonly snapshot = this._cell.ref.snapshot;
 	public readonly controlId = this.labelable.controlId;
 	public readonly labelId = this.labelable.labelId;
 	public readonly messageIds = this.labelable.messageIds;

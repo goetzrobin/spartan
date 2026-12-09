@@ -1,0 +1,376 @@
+import { Directive, inject, input, type OnInit, signal, TemplateRef, ViewContainerRef } from '@angular/core';
+import { type BrnFieldFormValues, BrnFieldImports, type BrnFormSubmitDetails } from '@spartan-ng/brain/field-next';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { BrnRadioGroupImports } from '../index';
+import { group, inputOf, radios } from './brn-radio-group-testing.test';
+
+@Directive({ selector: '[brnTestPortal]' })
+class TestPortal implements OnInit {
+	private readonly _template = inject<TemplateRef<unknown>>(TemplateRef);
+	private readonly _views = inject(ViewContainerRef);
+
+	public readonly container = input.required<HTMLElement>({ alias: 'brnTestPortal' });
+
+	ngOnInit(): void {
+		const view = this._views.createEmbeddedView(this._template);
+		view.detectChanges();
+		this.container().append(...(view.rootNodes as Node[]));
+	}
+}
+
+const imports = [BrnFieldImports, BrnRadioGroupImports, TestPortal];
+
+function submitSpy() {
+	return vi.fn((_details: BrnFormSubmitDetails): void => undefined);
+}
+
+function firstValues(spy: ReturnType<typeof submitSpy>): BrnFieldFormValues | undefined {
+	return spy.mock.calls[0]?.[0].values;
+}
+
+function portalContainer(): HTMLElement {
+	const container = document.createElement('div');
+	document.body.append(container);
+	return container;
+}
+
+describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
+	describe('Field', () => {
+		it('passes the `name` prop to the radio input [rg-51]', async () => {
+			const { fixture } = await render(
+				`<div brnField name="test" data-testid="field">
+					<div brnRadioGroup name="group">
+						<div brnFieldItem><brn-radio value="a" /></div>
+					</div>
+				</div>`,
+				{ imports },
+			);
+			await fixture.whenStable();
+
+			expect(inputOf(radios()[0])).toHaveAttribute('name', 'test');
+		});
+
+		it('is removed when the focused group unmounts [rg-53]', async () => {
+			const firstMounted = signal(true);
+			const { fixture } = await render(
+				`<div brnField data-testid="field">
+					@if (firstMounted()) {
+						<div brnRadioGroup><brn-radio value="a" /></div>
+					}
+				</div>`,
+				{ imports, componentProperties: { firstMounted } },
+			);
+
+			radios()[0].focus();
+			await fixture.whenStable();
+
+			expect(screen.getByTestId('field')).toHaveAttribute('data-focused', '');
+
+			firstMounted.set(false);
+			await fixture.whenStable();
+
+			expect(screen.queryByRole('radiogroup')).toBe(null);
+			expect(screen.getByTestId('field')).not.toHaveAttribute('data-focused');
+		});
+
+		it('is not acquired when a radio inherits disabled from Field.Item [rg-59]', async () => {
+			const { fixture } = await render(
+				`<div brnField data-testid="field">
+					<div brnRadioGroup>
+						<div brnFieldItem disabled><brn-radio value="a" /></div>
+						<div brnFieldItem><brn-radio value="b" /></div>
+					</div>
+				</div>`,
+				{ imports },
+			);
+			await fixture.whenStable();
+			const [disabledRadio, enabledRadio] = radios();
+			expect(disabledRadio).toHaveAttribute('aria-disabled', 'true');
+			expect(enabledRadio).not.toHaveAttribute('aria-disabled');
+
+			disabledRadio.focus();
+			await fixture.whenStable();
+
+			expect(screen.getByTestId('field')).not.toHaveAttribute('data-focused');
+		});
+
+		describe('Field.Root', () => {
+			it('should receive disabled prop from Field.Root [rg-61]', async () => {
+				const { fixture } = await render(
+					`<div brnField disabled>
+						<div brnRadioGroup>
+							<div brnFieldItem><brn-radio value="a" /></div>
+						</div>
+					</div>`,
+					{ imports },
+				);
+				await fixture.whenStable();
+
+				const radioGroup = group();
+				const [radio] = radios();
+
+				expect(radioGroup).toHaveAttribute('aria-disabled', 'true');
+				expect(radioGroup).toHaveAttribute('data-disabled');
+				expect(radio).toHaveAttribute('aria-disabled', 'true');
+				expect(radio).toHaveAttribute('data-disabled');
+			});
+
+			it('should receive name prop from Field.Root [rg-62]', async () => {
+				const { fixture } = await render(
+					`<div brnField name="field-radio">
+						<div brnRadioGroup value="a">
+							<div brnFieldItem><brn-radio value="a" /></div>
+						</div>
+					</div>`,
+					{ imports },
+				);
+				await fixture.whenStable();
+
+				expect(inputOf(radios()[0])).toHaveAttribute('name', 'field-radio');
+			});
+
+			it('revalidates when the controlled value changes externally [rg-63]', async () => {
+				const validateSpy = vi.fn((value: unknown) => (value === 'b' ? 'error' : null));
+				const { fixture } = await render(
+					`<div brnField validationMode="onChange" [validate]="validateSpy" name="choices">
+						<div brnRadioGroup [value]="value()" (valueChange)="value.set($event)">
+							<div brnFieldItem><brn-radio value="a" /></div>
+							<div brnFieldItem><brn-radio value="b" /></div>
+						</div>
+					</div>
+					<button type="button" (click)="value.set('b')">Select externally</button>`,
+					{ imports, componentProperties: { validateSpy, value: signal('a') } },
+				);
+				await fixture.whenStable();
+
+				const radioGroup = group();
+				const toggle = screen.getByText('Select externally');
+
+				expect(radioGroup).not.toHaveAttribute('aria-invalid');
+				const initialCallCount = validateSpy.mock.calls.length;
+
+				fireEvent.click(toggle);
+				await fixture.whenStable();
+
+				expect(validateSpy.mock.calls.length).toBe(initialCallCount + 1);
+				expect(validateSpy.mock.lastCall?.[0]).toBe('b');
+				expect(radioGroup).toHaveAttribute('aria-invalid', 'true');
+			});
+		});
+
+		describe('prop: validationMode', () => {
+			it('onSubmit [rg-67]', async () => {
+				const user = userEvent.setup();
+				const validate = (value: unknown): string | null => {
+					if (value === 'a') return 'custom error a';
+					if (value === 'c') return 'custom error c';
+					return null;
+				};
+				await render(
+					`<form brnForm>
+						<div brnField [validate]="validate">
+							<div brnRadioGroup>
+								<brn-radio value="a" />
+								<brn-radio value="b" />
+								<brn-radio value="c" />
+							</div>
+						</div>
+						<button type="submit">submit</button>
+					</form>`,
+					{ imports, componentProperties: { validate } },
+				);
+
+				const radioGroup = group();
+				const [radioA, radioB, radioC] = radios();
+				expect(radioGroup).not.toHaveAttribute('aria-invalid');
+
+				await user.click(radioA);
+				expect(radioA).toHaveAttribute('data-checked', '');
+				expect(radioGroup).not.toHaveAttribute('aria-invalid');
+
+				await user.click(radioC);
+				expect(radioC).toHaveAttribute('data-checked', '');
+				expect(radioGroup).not.toHaveAttribute('aria-invalid');
+
+				await user.click(screen.getByText('submit'));
+				expect(radioGroup).toHaveAttribute('aria-invalid');
+
+				await user.click(radioB);
+				expect(radioB).toHaveAttribute('data-checked', '');
+				expect(radioGroup).not.toHaveAttribute('aria-invalid');
+			});
+		});
+	});
+
+	describe('Form', () => {
+		it('runs the custom validator after every radio in the group unmounts [rg-76]', async () => {
+			const user = userEvent.setup();
+			const handleSubmit = submitSpy();
+			const validate = vi.fn(() => 'always invalid');
+
+			await render(
+				`<form brnForm (formSubmit)="handleSubmit($event)">
+					<div brnField name="choice" [validate]="validate">
+						<div brnRadioGroup>
+							@if (mounted()) {
+								<brn-radio value="a" />
+							}
+						</div>
+						<div brnFieldError data-testid="error"></div>
+					</div>
+					<button type="button" (click)="mounted.set(false)">Remove</button>
+					<button type="submit">Submit</button>
+				</form>`,
+				{ imports, componentProperties: { handleSubmit, validate, mounted: signal(true) } },
+			);
+
+			await user.click(screen.getByText('Remove'));
+			await user.click(screen.getByText('Submit'));
+
+			expect(handleSubmit).not.toHaveBeenCalled();
+			expect(screen.getByTestId('error')).not.toHaveAttribute('hidden');
+			expect(screen.getByTestId('error')).toHaveTextContent('always invalid');
+		});
+
+		it('includes a context-portaled radio without native form association in onFormSubmit [rg-84]', async () => {
+			const handleSubmit = submitSpy();
+			const container = portalContainer();
+			try {
+				const { fixture } = await render(
+					`<form brnForm (formSubmit)="handleSubmit($event)" data-testid="form">
+						<div brnField name="choice">
+							<div brnRadioGroup defaultValue="a">
+								<ng-template [brnTestPortal]="container"><brn-radio value="a" /></ng-template>
+							</div>
+						</div>
+						<button type="submit">Submit</button>
+					</form>`,
+					{ imports, componentProperties: { handleSubmit, container } },
+				);
+				await fixture.whenStable();
+				expect(within(container).getByRole('radio')).toHaveAttribute('aria-checked', 'true');
+
+				const form = screen.getByTestId<HTMLFormElement>('form');
+				expect(new FormData(form).getAll('choice')).toEqual([]);
+
+				fireEvent.click(screen.getByText('Submit'));
+				await fixture.whenStable();
+
+				expect(firstValues(handleSubmit)).toEqual({ choice: 'a' });
+			} finally {
+				container.remove();
+			}
+		});
+
+		it('includes a group fully portaled outside the form element in onFormSubmit [rg-85]', async () => {
+			const handleSubmit = submitSpy();
+			const container = portalContainer();
+			try {
+				const { fixture } = await render(
+					`<form brnForm (formSubmit)="handleSubmit($event)">
+						<ng-template [brnTestPortal]="container">
+							<div brnField name="choice">
+								<div brnRadioGroup defaultValue="a">
+									<brn-radio value="a" />
+									<brn-radio value="b" />
+								</div>
+							</div>
+						</ng-template>
+						<button type="submit">Submit</button>
+					</form>`,
+					{ imports, componentProperties: { handleSubmit, container } },
+				);
+				await fixture.whenStable();
+				expect(within(container).getAllByRole('radio')).toHaveLength(2);
+
+				fireEvent.click(screen.getByText('Submit'));
+				await fixture.whenStable();
+
+				expect(firstValues(handleSubmit)).toEqual({ choice: 'a' });
+			} finally {
+				container.remove();
+			}
+		});
+
+		it('focuses the first enabled radio when all radios start disabled [rg-89]', async () => {
+			const user = userEvent.setup();
+			await render(
+				`<form brnForm>
+					<div brnField name="test">
+						<div brnRadioGroup name="group" required>
+							<brn-radio value="a" [disabled]="disabled()" />
+							<brn-radio value="b" [disabled]="disabled()" />
+						</div>
+					</div>
+					<button type="button" (click)="disabled.set(false)">Enable</button>
+					<button type="submit">Submit</button>
+				</form>`,
+				{ imports, componentProperties: { disabled: signal(true) } },
+			);
+
+			await user.click(screen.getByText('Enable'));
+
+			const [radioA] = radios();
+
+			await user.click(screen.getByText('Submit'));
+
+			expect(document.activeElement).toBe(radioA);
+		});
+
+		it('validates and focuses the first radio after its ancestor fieldset is enabled [rg-90]', async () => {
+			const user = userEvent.setup();
+			await render(
+				`<form brnForm>
+					<fieldset [disabled]="disabled()">
+						<div brnField name="test">
+							<div brnRadioGroup required>
+								<brn-radio value="a" />
+								<brn-radio value="b" />
+							</div>
+							<div brnFieldError match="valueMissing">required</div>
+						</div>
+					</fieldset>
+					<button type="button" (click)="disabled.set(false)">Enable</button>
+					<button type="submit">Submit</button>
+				</form>`,
+				{ imports, componentProperties: { disabled: signal(true) } },
+			);
+
+			await user.click(screen.getByText('Enable'));
+			await user.click(screen.getByText('Submit'));
+
+			expect(screen.getByText('required')).toBeVisible();
+			expect(radios()[0]).toHaveFocus();
+		});
+
+		it('clears external errors on change [rg-91]', async () => {
+			const { fixture } = await render(
+				`<form brnForm [errors]="errors">
+					<div brnField name="test" data-testid="field">
+						<div brnRadioGroup>
+							<div brnFieldItem><brn-radio value="a" /></div>
+							<div brnFieldItem><brn-radio value="b" /></div>
+						</div>
+						<div brnFieldError data-testid="error"></div>
+					</div>
+				</form>`,
+				{ imports, componentProperties: { errors: { test: 'test' } } },
+			);
+			await fixture.whenStable();
+
+			const [itemA] = radios();
+			const radioGroup = group();
+
+			expect(screen.getByTestId('error')).not.toHaveAttribute('hidden');
+			expect(screen.getByTestId('error')).toHaveTextContent('test');
+			expect(radioGroup).toHaveAttribute('aria-invalid', 'true');
+
+			fireEvent.click(itemA);
+			await fixture.whenStable();
+
+			await waitFor(() => expect(screen.getByTestId('error')).toHaveAttribute('hidden'));
+			expect(radioGroup).not.toHaveAttribute('aria-invalid', 'true');
+		});
+	});
+});

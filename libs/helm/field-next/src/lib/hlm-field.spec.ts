@@ -38,7 +38,7 @@ class PartsHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form [formGroup]="form">
-			<div hlmField>
+			<div hlmField validationMode="onBlur">
 				<label hlmFieldLabel for="email">Email</label>
 				<input hlmInput id="email" formControlName="email" />
 				<p hlmFieldDescription>We will email you updates.</p>

@@ -18,6 +18,43 @@
 	},
 	"rows": [
 		{
+			"id": "error-timing",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an error shows when the default ErrorStateMatcher matches: the control is invalid and touched, or its NgForm was submitted",
+			"to": "inside a field the error shows after the form was submitted (Base UI's validationMode onSubmit), for every form style; a control with no field around it still shows it once touched or submitted",
+			"by": "script",
+			"note": "The codemod adds provideBrnFieldConfig({ validationMode: 'onBlur' }) to the application config, which keeps the 1.x timing: touched or submitted. validationMode is also an input of brnForm and brnField for one form or one field."
+		},
+		{
+			"id": "show-on-dirty",
+			"kind": "export",
+			"lib": "both",
+			"from": "provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)",
+			"to": "provideBrnFieldConfig({ validationMode: 'onChange' })",
+			"by": "script",
+			"note": "onChange shows the error once the control is dirty or its form was submitted. ShowOnDirtyErrorStateMatcher counted a submit of an NgForm only; onChange also counts a submitted FormGroupDirective and a signal forms submit."
+		},
+		{
+			"id": "custom-matcher",
+			"kind": "export",
+			"lib": "both",
+			"from": "a custom ErrorStateMatcher class provided with provideErrorStateMatcher or { provide: ErrorStateMatcher }",
+			"to": "keeps working for reactive and template-driven forms: the forms adapter asks isInvalid(control, form) on every check and the field follows the answer",
+			"by": "nothing",
+			"note": "Deprecated in favour of showErrors. It cannot apply to signal forms or to a field without a forms library, which have no AbstractControl to pass to it."
+		},
+		{
+			"id": "custom-matcher-to-show-errors",
+			"kind": "export",
+			"lib": "both",
+			"from": "a custom ErrorStateMatcher class",
+			"to": "provideBrnFieldConfig({ showErrors: (field) => boolean }), or showErrorsFactory: () => (field) => boolean to inject what the rule needs; [showErrors] on brnForm and brnField for one form or one field",
+			"by": "agent",
+			"step": "Rewrite isInvalid(control, form) as a predicate over the field snapshot: control.invalid is field.invalid, control.touched is field.touched, control.dirty is field.dirty, form.submitted is field.submitted; field.errors lists the error keys. Return the same boolean. Read other state with inject() inside showErrorsFactory (a store, or BRN_FORM and its snapshotOf(name) for another field). Keep the predicate free of writes. Then remove the provideErrorStateMatcher call.",
+			"note": "The predicate also works for signal forms and for a field without a forms library."
+		},
+		{
 			"id": "entry-points",
 			"kind": "export",
 			"lib": "both",
@@ -25,34 +62,6 @@
 			"to": "import from @spartan-ng/brain/field-next and @spartan-ng/helm/field-next",
 			"by": "script",
 			"note": "The brain parts are BrnField, BrnFieldControl, BrnFieldLabel, BrnFieldDescription, BrnFieldError, BrnFieldValidity, BrnFieldItem, BrnFieldset, BrnFieldsetLegend and BrnForm; BrnFieldImports holds them all. The helm selectors (hlmField, hlmFieldLabel, hlmFieldDescription, hlm-field-error, hlmFieldSet, hlmFieldLegend, hlmFieldGroup, hlmFieldContent, hlmFieldTitle, hlm-field-separator) are unchanged."
-		},
-		{
-			"id": "error-timing",
-			"kind": "behaviour",
-			"lib": "both",
-			"from": "the error shows when the ErrorStateMatcher matches: the control is invalid and touched, or its NgForm was submitted",
-			"to": "a field whose validity Angular forms own shows its error once the control is touched or its form (NgForm or FormGroupDirective) was submitted; validationMode on the field, on brnForm or in provideBrnFieldConfig changes that to onChange (dirty or submitted) or onSubmit (submitted only)",
-			"by": "nothing",
-			"note": "The default timing under Angular forms is the 1.x default matcher. A reactive form now also shows errors after its FormGroupDirective was submitted, which the 1.x default matcher did not. Without a forms library the default is Base UI's onSubmit."
-		},
-		{
-			"id": "error-state-matcher-dirty",
-			"kind": "export",
-			"lib": "both",
-			"from": "provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)",
-			"to": "provideBrnFieldConfig({ validationMode: 'onChange' })",
-			"by": "script",
-			"note": "onChange shows the error once the control is dirty or its form was submitted, as ShowOnDirtyErrorStateMatcher did."
-		},
-		{
-			"id": "error-state-matcher-custom",
-			"kind": "export",
-			"lib": "both",
-			"from": "a custom ErrorStateMatcher class provided with provideErrorStateMatcher or { provide: ErrorStateMatcher }",
-			"to": null,
-			"by": "agent",
-			"step": "Express the rule with validationMode (onBlur, onChange, onSubmit) on the field, the form or provideBrnFieldConfig. For a rule none of them expresses, bind the field's invalid input to your own condition.",
-			"note": "The rewrite does not read ErrorStateMatcher. A matcher is an opaque predicate over the control and the form; the field model needs to know which event reveals the error."
 		},
 		{
 			"id": "data-invalid-shown",

@@ -75,6 +75,7 @@ function valueChanged<Handle>(
 			return moved({ ...state, seen: event.value, filled: event.filled });
 		}
 		case 'native': {
+			if (state.filled === event.filled && brnFieldValuesEqual(state.seen, event.value)) return stay(state);
 			const dirty =
 				state.initialValue.kind === 'captured' && !brnFieldValuesEqual(event.value, state.initialValue.value);
 			const next = {
@@ -147,7 +148,12 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		}
 		case 'control-unregistered': {
 			if (state.control.kind !== 'registered' || state.control.source !== event.source) return stay(state);
-			return moved({ ...brnFieldInterrupted(state), control: { kind: 'none' } }, brnFieldTimerCanceled(state));
+			const released =
+				state.source.kind === 'forms' ? { source: { kind: 'native' as const }, submitted: false, revealed: false } : {};
+			return moved(
+				{ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } },
+				brnFieldTimerCanceled(state),
+			);
 		}
 		case 'control-focused': {
 			return state.focused ? stay(state) : moved({ ...state, focused: true });

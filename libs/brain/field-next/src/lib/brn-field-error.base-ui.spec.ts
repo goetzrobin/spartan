@@ -359,6 +359,15 @@ describe('BrnFieldError, Base UI FieldError', () => {
 	});
 
 	describe('animations', () => {
+		const guards = (): HTMLStyleElement[] =>
+			Array.from(document.querySelectorAll('style')).filter((style) => style.textContent.includes('transition: none'));
+		beforeEach(() => {
+			for (const guard of guards()) guard.disabled = true;
+		});
+		afterEach(() => {
+			for (const guard of guards()) guard.disabled = false;
+		});
+
 		it('triggers enter animation via data-starting-style when mounting [fld-57]', async () => {
 			const style = withStyle(`
 				.animation-test-error {

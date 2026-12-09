@@ -1,3 +1,4 @@
+import { brnFieldErrorsOf, brnFieldFlagsOf } from './brn-field-errors';
 import type {
 	BrnFieldActive,
 	BrnFieldContext,
@@ -6,13 +7,7 @@ import type {
 	BrnFieldState,
 } from './brn-field-model';
 import { BRN_FIELD_NO_FLAGS } from './brn-field-validity';
-import {
-	brnFieldActiveValidity,
-	brnFieldErrorsOf,
-	brnFieldFlagsOf,
-	type BrnFieldValidityData,
-	brnFieldValidityValid,
-} from './brn-field-views';
+import { brnFieldActiveValidity, type BrnFieldValidityData, brnFieldValidityValid } from './brn-field-views';
 
 type State = BrnFieldState<unknown>;
 type Active = BrnFieldActive<unknown>;

@@ -8,7 +8,6 @@ import {
 	DOCUMENT,
 	ElementRef,
 	forwardRef,
-	HostAttributeToken,
 	inject,
 	Injector,
 	input,
@@ -24,6 +23,7 @@ import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { BrnFieldBinding, type BrnFieldControlHandle, type BrnFieldValidatable } from '@spartan-ng/brain/field-next';
 import { brnFocusIsVisible, brnFocusStaysInside } from './brn-form-control-dom';
 import {
+	BRN_REQUIRED_ATTRIBUTE,
 	brnFormControlFieldState,
 	brnFormControlFocusTarget,
 	brnFormControlValidatable,
@@ -54,8 +54,6 @@ import {
 } from './model/brn-form-control-model';
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
 
-const REQUIRED_ATTRIBUTE = 'required';
-
 @Directive({
 	selector: '[brnFormControl]',
 	exportAs: 'brnFormControl',
@@ -80,10 +78,10 @@ export class BrnFormControl<Value>
 	private readonly _binding = inject(BrnFieldBinding, { self: true });
 	private readonly _labelable = this._binding.labelable;
 	private readonly _generatedId = inject(BrnIds).next(this._options.idPrefix);
-	private readonly _staticRequired = inject(new HostAttributeToken(REQUIRED_ATTRIBUTE), { optional: true }) !== null;
+	private readonly _staticRequired = inject(BRN_REQUIRED_ATTRIBUTE, { optional: true }) !== null;
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._program.send({ type: 'destroyed' });
-		this._binding.send({ type: 'control-unregistered', source: this._generatedId });
+		this._binding.send({ type: 'control-unregistered', source: this._binding.source });
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._generatedId });
 	});
 
@@ -205,7 +203,7 @@ export class BrnFormControl<Value>
 		this._register();
 	}
 
-	public focusTarget(): HTMLElement {
+	public focusTarget(): HTMLElement | null {
 		return brnFormControlFocusTarget(this._element);
 	}
 
@@ -228,7 +226,7 @@ export class BrnFormControl<Value>
 		const value = untracked(this.value);
 		this._binding.send({
 			type: 'control-registered',
-			source: this._generatedId,
+			source: this._binding.source,
 			name: this.nameInput(),
 			value,
 			filled: this.filled(value),
@@ -289,12 +287,13 @@ export class BrnFormControl<Value>
 
 	protected _focusedIn(event: FocusEvent): void {
 		this._program.send({ type: 'focused', visible: brnFocusIsVisible(event) });
-		this._binding.send({ type: 'control-focused' });
+		if (untracked(this._governance).kind === 'own') this._binding.send({ type: 'control-focused' });
 	}
 
 	protected _focusedOut(event: FocusEvent): void {
 		if (brnFocusStaysInside(this._element, event)) return;
 		this._program.send({ type: 'blurred' });
+		if (untracked(this._governance).kind !== 'own') return;
 		this._binding.send({ type: 'control-blurred', value: untracked(this.value) });
 	}
 }

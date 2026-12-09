@@ -26,6 +26,21 @@ export interface BrnFieldIssue {
 	readonly message: string;
 }
 
+export interface BrnFieldSnapshot {
+	readonly valid: boolean;
+	readonly invalid: boolean;
+	readonly pending: boolean;
+	readonly disabled: boolean;
+	readonly touched: boolean;
+	readonly dirty: boolean;
+	readonly filled: boolean;
+	readonly focused: boolean;
+	readonly submitted: boolean;
+	readonly errors: readonly string[];
+}
+
+export type BrnFieldShowErrors = (field: BrnFieldSnapshot) => boolean;
+
 export interface BrnFieldNative {
 	readonly present: boolean;
 	readonly flags: BrnFieldValidityFlags;
@@ -48,6 +63,7 @@ export interface BrnFieldFormsFacts {
 	readonly dirty: boolean;
 	readonly submitted: boolean;
 	readonly filled: boolean;
+	readonly matched: boolean | null;
 	readonly errors: readonly BrnFieldIssue[];
 }
 
@@ -117,7 +133,8 @@ export interface BrnFieldContext {
 	readonly native: BrnFieldNativeValidation;
 	readonly externalInvalid: boolean;
 	readonly fieldsetDisabled: boolean;
-	readonly mode: BrnFieldValidationMode | null;
+	readonly mode: BrnFieldValidationMode;
+	readonly shows: BrnFieldShowErrors | null;
 }
 
 export type BrnFieldEvent<Handle> =
@@ -150,8 +167,8 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'control-value-dismissed'; readonly value: unknown }
 	| { readonly type: 'control-value-changed'; readonly value: unknown; readonly filled: boolean }
 	| { readonly type: 'control-committed'; readonly value: unknown; readonly deferred: boolean }
-	| { readonly type: 'forms-observed'; readonly facts: BrnFieldFormsFacts }
-	| { readonly type: 'forms-released' }
+	| { readonly type: 'forms-observed'; readonly source: string; readonly facts: BrnFieldFormsFacts }
+	| { readonly type: 'forms-released'; readonly source: string }
 	| { readonly type: 'form-submitted'; readonly value: unknown }
 	| { readonly type: 'form-reset'; readonly value: unknown; readonly filled: boolean }
 	| { readonly type: 'validation-requested'; readonly value: unknown }

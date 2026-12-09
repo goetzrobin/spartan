@@ -1,9 +1,7 @@
 import type {
-	BrnFieldActive,
 	BrnFieldFormsFacts,
 	BrnFieldIssue,
 	BrnFieldNative,
-	BrnFieldValidationMode,
 	BrnFieldValidityFlags,
 	BrnFieldValidityKey,
 	BrnFieldVerdict,
@@ -123,33 +121,6 @@ export function brnFieldFormsVerdict(facts: BrnFieldFormsFacts): BrnFieldVerdict
 	}
 }
 
-function formsRevealed(
-	state: BrnFieldActive<unknown>,
-	facts: BrnFieldFormsFacts,
-	mode: BrnFieldValidationMode,
-): boolean {
-	if (state.submitted || state.revealed || facts.submitted) return true;
-	switch (mode) {
-		case 'onSubmit': {
-			return false;
-		}
-		case 'onBlur': {
-			return facts.touched;
-		}
-		case 'onChange': {
-			return facts.dirty;
-		}
-	}
-}
-
-export function brnFieldFormsValidity(
-	state: BrnFieldActive<unknown>,
-	facts: BrnFieldFormsFacts,
-	mode: BrnFieldValidationMode,
-): BrnFieldVerdict {
-	return formsRevealed(state, facts, mode) ? brnFieldFormsVerdict(facts) : { kind: 'unchecked' };
-}
-
 export function brnFieldValuesEqual(a: unknown, b: unknown): boolean {
 	if (Object.is(a, b)) return true;
 	if (!Array.isArray(a) || !Array.isArray(b)) return false;
@@ -170,6 +141,7 @@ export function brnFieldFactsEqual(a: BrnFieldFormsFacts, b: BrnFieldFormsFacts)
 		a.dirty === b.dirty &&
 		a.submitted === b.submitted &&
 		a.filled === b.filled &&
+		a.matched === b.matched &&
 		brnFieldErrorsEqual(a.errors, b.errors)
 	);
 }

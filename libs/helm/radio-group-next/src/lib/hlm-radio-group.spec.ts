@@ -30,7 +30,7 @@ class RadioGroupHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form [formGroup]="form">
-			<div hlmField>
+			<div hlmField validationMode="onBlur">
 				<label hlmFieldLabel for="plan">Plan *</label>
 				<hlm-radio-group id="plan" formControlName="plan" class="text-sm font-medium">
 					<hlm-radio value="monthly" aria-label="Monthly" />

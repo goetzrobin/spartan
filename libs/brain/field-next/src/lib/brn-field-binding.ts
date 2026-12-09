@@ -1,5 +1,19 @@
-import { computed, Directive, type DoCheck, inject, Injector, type Signal, untracked } from '@angular/core';
+import {
+	afterNextRender,
+	computed,
+	DestroyRef,
+	Directive,
+	type DoCheck,
+	ElementRef,
+	inject,
+	Injector,
+	type Signal,
+	untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlContainer, NgControl } from '@angular/forms';
+import { BrnIds } from '@spartan-ng/brain/core';
+import { ErrorStateMatcher } from '@spartan-ng/brain/forms';
 import { brnFieldCell } from './brn-field-cell';
 import { brnFieldFormsAdapter } from './brn-field-forms';
 import {
@@ -13,6 +27,9 @@ import { brnFieldFormsFactsOf } from './model/brn-field-reads';
 import { brnLabelableDescribedBy } from './model/brn-labelable-model';
 
 const NO_IDS: readonly string[] = [];
+const FORM = 'form';
+const SUBMIT = 'submit';
+const SOURCE_PREFIX = 'brn-field-binding';
 
 @Directive({
 	selector: '[brnFieldBinding]',
@@ -20,22 +37,35 @@ const NO_IDS: readonly string[] = [];
 })
 export class BrnFieldBinding implements DoCheck {
 	private readonly _injector = inject(Injector);
+	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _listening = new AbortController();
+	private readonly _destroyRef = inject(DestroyRef);
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._listening.abort();
+		this.field.send({ type: 'forms-released', source: this.source });
+	});
 	private readonly _root = inject(BRN_FIELD, { optional: true });
 	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
 	private readonly _parent = inject(BrnFieldBinding, { optional: true, skipSelf: true });
 	private readonly _adapter = computed(() =>
-		brnFieldFormsAdapter(this.ngControl(), this._injector.get(ControlContainer, null, { optional: true })),
+		brnFieldFormsAdapter(
+			this.ngControl(),
+			this._injector.get(ControlContainer, null, { optional: true }),
+			this._injector.get(ErrorStateMatcher),
+		),
 	);
 
+	public readonly source = inject(BrnIds).next(SOURCE_PREFIX);
 	public readonly ngControl: Signal<NgControl | null> = computed((): NgControl | null => {
 		const own = this._injector.get(NgControl, null, { self: true, optional: true });
-		if (own !== null) return own;
 		const inherited = this._injector.get(NgControl, null, { skipSelf: true, optional: true });
-		return inherited === null || this._parent?.ngControl() === inherited ? null : inherited;
+		const outer = inherited === null || this._parent?.ngControl() === inherited ? null : inherited;
+		return outer ?? own;
 	});
 
 	public readonly labelable = inject(BRN_LABELABLE, { optional: true });
-	public readonly field: BrnFieldRef = this._root ?? brnFieldCell({ native: 'ignored', validate: () => null }).ref;
+	public readonly field: BrnFieldRef =
+		this._root ?? brnFieldCell({ native: 'ignored', mode: 'onBlur', showErrors: () => null, validate: () => null }).ref;
 	public readonly inField = this._root !== null;
 	public readonly inItem = this._item !== null;
 	public readonly forms = computed(() => brnFieldFormsFactsOf(this.field.state()));
@@ -45,12 +75,34 @@ export class BrnFieldBinding implements DoCheck {
 	public readonly labelId = computed(() => this.labelable?.labelId() ?? null);
 	public readonly messageIds = computed(() => this.labelable?.messageIds() ?? NO_IDS);
 
+	constructor() {
+		afterNextRender(() => {
+			this._element.closest(FORM)?.addEventListener(
+				SUBMIT,
+				() => {
+					if (untracked(this._adapter)?.style === 'signal') this.field.send({ type: 'form-submitted', value: null });
+				},
+				{ capture: true, signal: this._listening.signal },
+			);
+			const control = untracked(this.ngControl);
+			for (const changes of [control?.valueChanges, control?.statusChanges]) {
+				changes?.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => {
+					this._observe();
+				});
+			}
+		});
+	}
+
 	ngDoCheck(): void {
+		this._observe();
+	}
+
+	private _observe(): void {
 		const adapter = untracked(this._adapter);
 		if (adapter === null) return;
 		const facts = adapter.observe();
-		if (facts === null) this.field.send({ type: 'forms-released' });
-		else this.field.send({ type: 'forms-observed', facts });
+		if (facts === null) this.field.send({ type: 'forms-released', source: this.source });
+		else this.field.send({ type: 'forms-observed', source: this.source, facts });
 	}
 
 	public send(event: BrnFieldProgramEvent): void {

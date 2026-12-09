@@ -80,9 +80,9 @@
 			"kind": "behaviour",
 			"lib": "both",
 			"from": "an ErrorStateMatcher provider decides when the input is marked invalid",
-			"to": "validationMode decides; see forms-1x",
-			"by": "agent",
-			"step": "See field-1x:error-state-matcher-custom and forms-1x:show-on-dirty."
+			"to": "inside a field the field's validationMode or showErrors decides; an ErrorStateMatcher provider still applies under reactive and template-driven forms",
+			"by": "nothing",
+			"note": "See field-1x:error-timing and field-1x:custom-matcher-to-show-errors."
 		},
 		{
 			"id": "new-inputs",

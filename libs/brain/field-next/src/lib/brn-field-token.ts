@@ -4,6 +4,8 @@ import type {
 	BrnFieldCommand,
 	BrnFieldContext,
 	BrnFieldEvent,
+	BrnFieldShowErrors,
+	BrnFieldSnapshot,
 	BrnFieldState,
 	BrnFieldValidationMode,
 	BrnFieldVerdict,
@@ -42,11 +44,13 @@ export interface BrnFieldRef {
 	readonly name: Signal<string | null>;
 	readonly disabled: Signal<boolean>;
 	readonly formErrors: Signal<readonly string[]>;
+	readonly snapshot: Signal<BrnFieldSnapshot>;
 	send(event: BrnFieldProgramEvent): void;
 }
 
 export interface BrnFormFieldRef {
 	readonly name: Signal<string | null>;
+	readonly snapshot: Signal<BrnFieldSnapshot>;
 	readonly blocked: Signal<boolean>;
 	focusTarget(): HTMLElement | null;
 	value(): unknown;
@@ -74,7 +78,9 @@ export interface BrnFieldsetRef {
 
 export interface BrnFormRef {
 	readonly element: HTMLFormElement;
-	readonly validationMode: Signal<BrnFieldValidationMode>;
+	readonly validationMode: Signal<BrnFieldValidationMode | null>;
+	readonly showErrors: Signal<BrnFieldShowErrors | null>;
+	snapshotOf(name: string): BrnFieldSnapshot | null;
 	readonly errors: Signal<BrnFormErrors>;
 	errorsFor(name: string | null): readonly string[];
 	values(): BrnFieldFormValues;
@@ -85,6 +91,8 @@ export interface BrnFormRef {
 
 export interface BrnFieldConfig {
 	readonly validationMode: BrnFieldValidationMode | null;
+	readonly showErrors: BrnFieldShowErrors | null;
+	readonly showErrorsFactory: (() => BrnFieldShowErrors) | null;
 	readonly validationDebounceTime: BrnMs;
 }
 

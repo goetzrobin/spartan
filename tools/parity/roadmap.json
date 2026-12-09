@@ -216,14 +216,15 @@
 	},
 	{
 		"primitive": "Field",
-		"state": "rewrite in progress (field-next)",
+		"state": "rewritten (field-next), unmerged",
 		"inventory": "field-next",
-		"notes": "Being rewritten as field-next on the explicit-state model, with the fieldset and the form as parts of the same library; the 1.x field, forms and label are untouched. Base UI fieldset and form are scored here. The Base UI validation tests that the 1.x field left to Angular forms are applicable to the rewrite."
+		"notes": "Rewritten as field-next on the explicit-state model, with the fieldset and the form as parts of the same library; the 1.x field, forms and label are untouched. Base UI fieldset and form are scored here. The Base UI validation tests that the 1.x field left to Angular forms are applicable to the rewrite."
 	},
 	{
 		"primitive": "Input",
-		"state": "existing tests only",
-		"inventory": "input"
+		"state": "rewritten (input-next), unmerged",
+		"inventory": "input-next",
+		"notes": "Rewritten as input-next: BrnInput is the field control of field-next as a host directive, as Base UI's Input is Field.Control; the 1.x input is untouched. Seven ng-primitives hover and press traces are not applicable (Base UI's input has no such attributes)."
 	},
 	{
 		"primitive": "Avatar",

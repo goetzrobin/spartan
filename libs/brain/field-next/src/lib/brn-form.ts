@@ -22,7 +22,7 @@ import {
 	type BrnFormFieldRef,
 	type BrnFormRef,
 } from './brn-field-token';
-import type { BrnFieldValidationMode } from './model/brn-field-model';
+import type { BrnFieldShowErrors, BrnFieldSnapshot, BrnFieldValidationMode } from './model/brn-field-model';
 import {
 	BRN_FORM_INITIAL,
 	BRN_FORM_NO_ERRORS,
@@ -35,7 +35,6 @@ import {
 	nextBrnFormState,
 } from './model/brn-form-model';
 
-const DEFAULT_MODE: BrnFieldValidationMode = 'onSubmit';
 const SUBMIT = 'submit';
 
 export interface BrnFormSubmitDetails {
@@ -102,9 +101,8 @@ export class BrnForm implements BrnFormRef, OnChanges {
 	});
 
 	public readonly state = this._program.state;
-	public readonly validationMode = computed(
-		() => this.validationModeInput() ?? this._config?.validationMode ?? DEFAULT_MODE,
-	);
+	public readonly showErrors = input<BrnFieldShowErrors | null>(null);
+	public readonly validationMode = computed(() => this.validationModeInput() ?? this._config?.validationMode ?? null);
 	public readonly errors = computed(() => {
 		const state = this.state();
 		return state.kind === 'destroyed' ? BRN_FORM_NO_ERRORS : state.errors;
@@ -133,6 +131,12 @@ export class BrnForm implements BrnFormRef, OnChanges {
 	public values(): BrnFieldFormValues {
 		const state = untracked(this.state);
 		return state.kind === 'destroyed' ? {} : valuesOf(state.fields.map((entry) => entry.field));
+	}
+
+	public snapshotOf(name: string): BrnFieldSnapshot | null {
+		const state = this.state();
+		if (state.kind === 'destroyed') return null;
+		return state.fields.find((entry) => entry.field.name() === name)?.field.snapshot() ?? null;
 	}
 
 	public clearError(name: string): void {

@@ -1,19 +1,21 @@
+import { brnFieldErrorsOf } from './brn-field-errors';
 import type {
 	BrnFieldActive,
 	BrnFieldContext,
-	BrnFieldIssue,
+	BrnFieldFormsFacts,
+	BrnFieldShowErrors,
+	BrnFieldSnapshot,
 	BrnFieldState,
 	BrnFieldValidationMode,
 	BrnFieldValidityFlags,
 	BrnFieldVerdict,
 } from './brn-field-model';
-import { BRN_FIELD_NO_FLAGS, brnFieldFormsValidity, brnFieldIsValidityKey } from './brn-field-validity';
+import { brnFieldFormsVerdict } from './brn-field-validity';
 
 type State = BrnFieldState<unknown>;
 type Active = BrnFieldActive<unknown>;
 
 export type BrnFieldMark = '' | null;
-export type BrnFieldMatch = boolean | string;
 
 export interface BrnFieldFacts {
 	readonly disabled: boolean;
@@ -51,24 +53,26 @@ export const BRN_FIELD_NO_FACTS: BrnFieldFacts = {
 	focused: false,
 };
 
-const NO_ERRORS: readonly BrnFieldIssue[] = [];
-
-const NATIVE_MODE: BrnFieldValidationMode = 'onSubmit';
-const FORMS_MODE: BrnFieldValidationMode = 'onBlur';
-
-function sourceMode(state: Active): BrnFieldValidationMode {
-	switch (state.source.kind) {
-		case 'native': {
-			return NATIVE_MODE;
-		}
-		case 'forms': {
-			return FORMS_MODE;
-		}
-	}
+export function brnFieldModeOf(state: Active, context: BrnFieldContext): BrnFieldValidationMode {
+	return state.modeInput ?? context.mode;
 }
 
-export function brnFieldModeOf(state: Active, context: BrnFieldContext): BrnFieldValidationMode {
-	return state.modeInput ?? context.mode ?? sourceMode(state);
+export const brnShowErrorsOnSubmit: BrnFieldShowErrors = (field) => field.submitted;
+export const brnShowErrorsOnBlur: BrnFieldShowErrors = (field) => field.touched || field.submitted;
+export const brnShowErrorsOnChange: BrnFieldShowErrors = (field) => field.dirty || field.submitted;
+
+export function brnShowErrorsFor(mode: BrnFieldValidationMode): BrnFieldShowErrors {
+	switch (mode) {
+		case 'onSubmit': {
+			return brnShowErrorsOnSubmit;
+		}
+		case 'onBlur': {
+			return brnShowErrorsOnBlur;
+		}
+		case 'onChange': {
+			return brnShowErrorsOnChange;
+		}
+	}
 }
 
 export function brnFieldValidatesOnChange(state: Active, context: BrnFieldContext): boolean {
@@ -115,13 +119,59 @@ export function brnFieldValidityValid(validity: BrnFieldVerdict): boolean | null
 	}
 }
 
-export function brnFieldActiveValidity(state: Active, context: BrnFieldContext): BrnFieldVerdict {
+function rawValidity(state: Active): BrnFieldVerdict {
 	switch (state.source.kind) {
 		case 'native': {
 			return state.validity;
 		}
 		case 'forms': {
-			return brnFieldFormsValidity(state, state.source, brnFieldModeOf(state, context));
+			return brnFieldFormsVerdict(state.source);
+		}
+	}
+}
+
+function submittedOf(state: Active): boolean {
+	switch (state.source.kind) {
+		case 'native': {
+			return state.submitted || state.revealed;
+		}
+		case 'forms': {
+			return state.submitted || state.revealed || state.source.submitted;
+		}
+	}
+}
+
+export function brnFieldSnapshotOf(state: Active, context: BrnFieldContext): BrnFieldSnapshot {
+	const raw = rawValidity(state);
+	return {
+		valid: raw.kind === 'valid',
+		invalid: raw.kind === 'invalid',
+		pending: raw.kind === 'pending',
+		disabled: brnFieldDisabledOf(state, context),
+		touched: state.touchedInput ?? state.touched,
+		dirty: state.dirtyInput ?? state.dirty,
+		filled: state.filled,
+		focused: state.focused,
+		submitted: submittedOf(state),
+		errors: brnFieldErrorsOf(raw).map((error) => error.key),
+	};
+}
+
+function formsShown(state: Active, facts: BrnFieldFormsFacts, context: BrnFieldContext): boolean {
+	if (state.revealed) return true;
+	if (context.shows !== null) return context.shows(brnFieldSnapshotOf(state, context));
+	if (facts.matched !== null) return facts.matched;
+	return brnShowErrorsFor(brnFieldModeOf(state, context))(brnFieldSnapshotOf(state, context));
+}
+
+export function brnFieldActiveValidity(state: Active, context: BrnFieldContext): BrnFieldVerdict {
+	switch (state.source.kind) {
+		case 'native': {
+			if (context.shows === null || context.shows(brnFieldSnapshotOf(state, context))) return state.validity;
+			return { kind: 'unchecked' };
+		}
+		case 'forms': {
+			return formsShown(state, state.source, context) ? brnFieldFormsVerdict(state.source) : { kind: 'unchecked' };
 		}
 	}
 }
@@ -174,6 +224,33 @@ export function brnFieldMarks(facts: BrnFieldFacts): BrnFieldMarks {
 	};
 }
 
+const NO_SNAPSHOT: BrnFieldSnapshot = {
+	valid: false,
+	invalid: false,
+	pending: false,
+	disabled: false,
+	touched: false,
+	dirty: false,
+	filled: false,
+	focused: false,
+	submitted: false,
+	errors: [],
+};
+
+export function brnFieldSnapshot(state: State, context: BrnFieldContext): BrnFieldSnapshot {
+	switch (state.kind) {
+		case 'idle':
+		case 'debouncing':
+		case 'committing':
+		case 'validating': {
+			return brnFieldSnapshotOf(state, context);
+		}
+		case 'destroyed': {
+			return NO_SNAPSHOT;
+		}
+	}
+}
+
 export function brnFieldValidityOf(state: State, context: BrnFieldContext): BrnFieldVerdict {
 	switch (state.kind) {
 		case 'idle':
@@ -186,73 +263,4 @@ export function brnFieldValidityOf(state: State, context: BrnFieldContext): BrnF
 			return { kind: 'unchecked' };
 		}
 	}
-}
-
-export function brnFieldErrorsOf(validity: BrnFieldVerdict): readonly BrnFieldIssue[] {
-	switch (validity.kind) {
-		case 'unchecked':
-		case 'valid':
-		case 'pending': {
-			return NO_ERRORS;
-		}
-		case 'invalid': {
-			return validity.errors;
-		}
-	}
-}
-
-export function brnFieldFlagsOf(validity: BrnFieldVerdict): BrnFieldValidityFlags {
-	switch (validity.kind) {
-		case 'unchecked':
-		case 'valid':
-		case 'pending': {
-			return BRN_FIELD_NO_FLAGS;
-		}
-		case 'invalid': {
-			return validity.flags;
-		}
-	}
-}
-
-function matches(validity: BrnFieldVerdict, match: string): boolean {
-	switch (validity.kind) {
-		case 'unchecked':
-		case 'valid':
-		case 'pending': {
-			return false;
-		}
-		case 'invalid': {
-			if (validity.errors.some((error) => error.key === match)) return true;
-			return brnFieldIsValidityKey(match) && validity.flags[match];
-		}
-	}
-}
-
-export function brnFieldErrorShown(
-	validity: BrnFieldVerdict,
-	match: BrnFieldMatch,
-	disabled: boolean,
-	formErrors: readonly string[],
-): boolean {
-	if (match === true) return true;
-	if (disabled) return false;
-	if (typeof match === 'string') return matches(validity, match);
-	return formErrors.length > 0 || validity.kind === 'invalid';
-}
-
-function worded(errors: readonly BrnFieldIssue[]): readonly string[] {
-	return errors.map((error) => error.message).filter((message) => message.length > 0);
-}
-
-export function brnFieldErrorMessages(
-	validity: BrnFieldVerdict,
-	match: BrnFieldMatch,
-	formErrors: readonly string[],
-): readonly string[] {
-	const errors = brnFieldErrorsOf(validity);
-	if (typeof match === 'string') {
-		const own = errors.filter((error) => error.key === match);
-		return worded(own.length > 0 ? own : errors);
-	}
-	return formErrors.length > 0 ? formErrors : worded(errors);
 }

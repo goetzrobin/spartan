@@ -10,7 +10,7 @@ import { HlmCheckboxImports } from '../index';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form [formGroup]="form">
-			<div hlmField>
+			<div hlmField validationMode="onBlur">
 				<!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
 				<label hlmFieldLabel>Accept terms *</label>
 				<hlm-checkbox formControlName="agreement" aria-describedby="agreement-hint" />

@@ -62,7 +62,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	private readonly _form = inject(BRN_FORM, { optional: true });
 	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
 	private readonly _injector = inject(Injector);
-	private readonly _source = this._generatedId;
+	private readonly _source = this._binding.source;
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._binding.send({ type: 'control-unregistered', source: this._source });
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._source });

@@ -28,7 +28,7 @@ class NativeHost {
 	imports: [BrnFieldImports, ReactiveFormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnField data-testid="field">
+		<div brnField validationMode="onBlur" data-testid="field">
 			<label brnFieldLabel>Name</label>
 			<input brnFieldControl [formControl]="control" />
 			<div brnFieldError match="required" data-testid="error">Required</div>
@@ -43,7 +43,7 @@ class ReactiveHost {
 	imports: [BrnFieldImports, FormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnField data-testid="field">
+		<div brnField validationMode="onBlur" data-testid="field">
 			<label brnFieldLabel>Name</label>
 			<input brnFieldControl [(ngModel)]="value" required name="name" />
 			<div brnFieldError match="required" data-testid="error">Required</div>
@@ -58,7 +58,7 @@ class TemplateHost {
 	imports: [BrnFieldImports, FormField],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnField data-testid="field">
+		<div brnField validationMode="onBlur" data-testid="field">
 			<label brnFieldLabel>Name</label>
 			<input brnFieldControl [formField]="f.name" />
 			<div brnFieldError match="required" data-testid="error"></div>

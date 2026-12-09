@@ -1,7 +1,7 @@
 import { computed, inject } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { BRN_LABELABLE, type BrnFieldRef, type BrnLabelableRef } from './brn-field-token';
-import { brnFieldErrorShown } from './model/brn-field-views';
+import { brnFieldErrorShown } from './model/brn-field-errors';
 import {
 	BRN_LABELABLE_EMPTY,
 	brnLabelableControlId,

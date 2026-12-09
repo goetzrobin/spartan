@@ -378,7 +378,8 @@ Our parts map to ng-primitives' parts: `NgpFormField` is `BrnField`, `NgpFormCon
 
 1. `ngfld-59` **should wire a projected control to labels and descriptions rendered in the host component view** (browser)
 2. `ngfld-60` **should keep a nested field with an isolated state from taking over the outer field** (browser)
-3. `ngfld-61` **should not register controls inside an isolated scope with the surrounding field** (browser)
+3. `ngfld-61` **should not register controls inside an isolated scope with the surrounding field** (browser; not applicable)
+   ng-primitives cuts a control off from the enclosing field with `provideFormFieldState({ inherit: false })` on a directive that is not a field. Base UI has no such API and neither do we: a nested `brnField` is the way to give a control its own field, and `brn-field.ngp-form-field-composition.spec.ts` proves it (`ngfld-60`).
 4. `ngfld-62` **should forward an id to a label composed as a host directive and expose its resolved for** (browser)
 5. `ngfld-63` **should label a non-form element that composes the form control as a host directive** (browser)
 6. `ngfld-64` **should let a control register its id manually and read labels and descriptions from the injected state** (browser)
