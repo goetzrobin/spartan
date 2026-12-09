@@ -35,7 +35,7 @@
 			"to": "side defaults to right",
 			"by": "script",
 			"note": "A sheet opens on the right unless told now, as shadcn's does; 1.x opened at the top.",
-			"step": "Write side=\"top\" on the content of a sheet that names no side to keep the 1.x placement, or side=\"right\" to take the new default on purpose."
+			"step": "Write side=\"top\" on the content of a sheet that names no side to keep the 1.x placement, or side=\"right\" to take the new default on purpose. A sheet written for 2.0 that relies on the new default is reported too, since the template cannot tell them apart: write side=\"right\" on it. Where a trigger of the sheet names a side, follow trigger-side first."
 		},
 		{
 			"id": "trigger-side",

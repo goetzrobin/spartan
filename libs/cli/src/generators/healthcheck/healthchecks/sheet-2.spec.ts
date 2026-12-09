@@ -32,6 +32,8 @@ describe('sheet side healthcheck', () => {
 		return fix();
 	};
 
+	const closing = (template: string) => `</${/^<([\w-]+)/.exec(template)?.[1]}>`;
+
 	beforeEach(() => {
 		tree = createTreeWithEmptyWorkspace();
 		setBrainVersion('^2.0.0');
@@ -65,13 +67,13 @@ describe('sheet side healthcheck', () => {
 				'<div brnSheet><section *brnSheetPortal brnSheetContent side="top">',
 			],
 		])('%s', async (before, after) => {
-			expect(await rewrite(before)).toBe(after);
+			expect(await rewrite(before + closing(before))).toBe(after + closing(before));
 		});
 
 		it('when the opening tag spans lines', async () => {
-			expect(await rewrite(`<hlm-sheet\n\tside="left"\n>\n\t<hlm-sheet-content\n\t\t*hlmSheetPortal\n\t>`)).toBe(
-				`<hlm-sheet\n>\n\t<hlm-sheet-content side="left"\n\t\t*hlmSheetPortal\n\t>`,
-			);
+			expect(
+				await rewrite(`<hlm-sheet\n\tside="left"\n>\n\t<hlm-sheet-content\n\t\t*hlmSheetPortal\n\t>\n</hlm-sheet>`),
+			).toBe(`<hlm-sheet\n>\n\t<hlm-sheet-content side="left"\n\t\t*hlmSheetPortal\n\t>\n</hlm-sheet>`);
 		});
 
 		it('of each sheet to its own content, nested ones included', async () => {
@@ -109,18 +111,21 @@ describe('sheet side healthcheck', () => {
 				'<ng-container hlmSheet><hlm-sheet-content side="top" [showCloseButton]="false">',
 			],
 			[
-				'<div brnSheet><div brnSheetContent *brnSheetPortal>',
-				'<div brnSheet><div brnSheetContent side="top" *brnSheetPortal>',
+				'<section brnSheet><div brnSheetContent *brnSheetPortal>',
+				'<section brnSheet><div brnSheetContent side="top" *brnSheetPortal>',
 			],
 		])('%s', async (before, after) => {
-			expect(await rewrite(before)).toBe(after);
+			expect(await rewrite(before + closing(before))).toBe(after + closing(before));
 		});
 
 		it('and leaves a file with nothing more to report', async () => {
-			tree.write(TEMPLATE, `<hlm-sheet side="left"><hlm-sheet-content /></hlm-sheet><hlm-sheet><hlm-sheet-content />`);
+			tree.write(
+				TEMPLATE,
+				`<hlm-sheet side="left"><hlm-sheet-content /></hlm-sheet><hlm-sheet><hlm-sheet-content /></hlm-sheet>`,
+			);
 			const once = await fix();
 			expect(once).toBe(
-				`<hlm-sheet><hlm-sheet-content side="left" /></hlm-sheet><hlm-sheet><hlm-sheet-content side="top" />`,
+				`<hlm-sheet><hlm-sheet-content side="left" /></hlm-sheet><hlm-sheet><hlm-sheet-content side="top" /></hlm-sheet>`,
 			);
 			expect((await run()).status).toBe(HealthcheckStatus.Success);
 			expect(await fix()).toBe(once);
@@ -173,6 +178,38 @@ describe('sheet side healthcheck', () => {
 			const report = await run();
 			expect(report.issues).toHaveLength(1);
 			expect(report.issues?.[0].details).toContain('Move side, or [side], from the sheet root');
+		});
+
+		it('a side on a root whose content is the template of another component in the same file', async () => {
+			const file = [
+				`@Component({ template: '<hlm-sheet [side]="mine()"><app-body /></hlm-sheet>' })`,
+				`export class A {}`,
+				`@Component({ template: '<hlm-sheet-content *hlmSheetPortal>Body</hlm-sheet-content>' })`,
+				`export class B {}`,
+			].join('\n');
+			tree.write(COMPONENT, file);
+			expect(await fix(COMPONENT)).toBe(file);
+			const report = await run();
+			expect(report.fixable).toBe(false);
+			expect(report.issues).toHaveLength(1);
+			expect(report.issues?.[0].details).toContain(`[${SHEET_SIDE_ROW}]`);
+		});
+
+		it('a content after the closing tag of a root of the same element name', async () => {
+			const template = `<div brnSheet side="left"><div><div></div></div></div><div brnSheetContent></div>`;
+			expect(await rewrite(template)).toBe(template);
+			expect((await run()).fixable).toBe(false);
+		});
+
+		it('the default of a sheet whose trigger names a side, where it opened in 1.x', async () => {
+			const template = `<hlm-sheet><button hlmSheetTrigger side="right"></button><hlm-sheet-content /></hlm-sheet>`;
+			expect(await rewrite(template)).toBe(template);
+			const report = await run();
+			expect(report.fixable).toBe(false);
+			expect(report.issues?.map((issue) => /\[([a-z-]+)\]$/.exec(issue.details)?.[1])).toEqual([
+				SHEET_TRIGGER_SIDE_ROW,
+				SHEET_DEFAULT_SIDE_ROW,
+			]);
 		});
 
 		it('a side on a root whose content names one too', async () => {

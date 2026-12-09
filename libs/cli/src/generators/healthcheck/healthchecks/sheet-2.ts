@@ -12,6 +12,8 @@ interface SheetEdit {
 
 export interface SheetFinding {
 	row: string;
+	/** Offset of the tag in the file. */
+	start: number;
 	line: number;
 	/** The opening of the tag the health check found, as written in the file. */
 	found: string;
@@ -46,6 +48,30 @@ const sideOf = (tag: TemplateTag) =>
 		(attribute) => attribute.name === SIDE && (attribute.kind === 'plain' || attribute.kind === 'input'),
 	);
 
+function endOf(text: string, tag: TemplateTag): number {
+	const last = tag.attributes[tag.attributes.length - 1];
+	return text.indexOf('>', last === undefined ? tag.start + 1 + tag.name.length : last.end);
+}
+
+/** Where the element a tag opens is closed, or -1 when the text does not close it. */
+function closeOf(text: string, tags: TemplateTag[], tag: TemplateTag): number {
+	const end = endOf(text, tag);
+	if (end === -1 || text[end - 1] === '/') return -1;
+	const opens = tags
+		.filter((other) => other.name === tag.name && other.start > tag.start)
+		.filter((other) => text[endOf(text, other) - 1] !== '/')
+		.map((other) => ({ at: other.start, step: 1 }));
+	const closes = [...text.matchAll(new RegExp(`</${tag.name}\\s*>`, 'gi'))]
+		.filter((match) => match.index > end)
+		.map((match) => ({ at: match.index, step: -1 }));
+	let depth = 1;
+	for (const { at, step } of [...opens, ...closes].sort((x, y) => x.at - y.at)) {
+		depth += step;
+		if (depth === 0) return at;
+	}
+	return -1;
+}
+
 function removal(text: string, attribute: TemplateAttribute): SheetEdit {
 	let start = attribute.start;
 	while (start > 0 && /\s/.test(text[start - 1])) start--;
@@ -61,13 +87,15 @@ function insertion(tag: TemplateTag, written: string): SheetEdit {
 /**
  * Lists what a sheet written for 1.x says about its side in a place the new sheet does not read:
  * a side on the root, no side at all (1.x opened at the top), and a side on a trigger. The content of
- * a sheet is the first one after its root, before the next root.
+ * a sheet is the first one inside its root element, before the next root. A sheet whose trigger names
+ * a side opened there in 1.x, so its default is left for a person.
  */
 export function findSheetSideMigrations(text: string): SheetFinding[] {
 	const findings: SheetFinding[] = [];
 	const tags = scanTemplateTags(text);
 	const finding = (row: string, tag: TemplateTag, until: number, edits: SheetEdit[]): SheetFinding => ({
 		row,
+		start: tag.start,
 		line: lineOf(text, tag.start),
 		found: text.slice(tag.start, until),
 		edits,
@@ -76,13 +104,17 @@ export function findSheetSideMigrations(text: string): SheetFinding[] {
 		const triggerSide = find(tag, TRIGGER_ATTRIBUTES) === undefined ? undefined : sideOf(tag);
 		if (triggerSide !== undefined) findings.push(finding(SHEET_TRIGGER_SIDE_ROW, tag, triggerSide.end, []));
 		if (!isRoot(tag)) return;
+		const close = closeOf(text, tags, tag);
 		const next = tags.slice(index + 1).find((candidate) => isRoot(candidate) || isContent(candidate));
-		const content = next !== undefined && isContent(next) ? next : undefined;
+		const content = next !== undefined && isContent(next) && next.start < close ? next : undefined;
 		const rootSide = sideOf(tag);
 		if (rootSide === undefined) {
 			if (content === undefined || sideOf(content) !== undefined) return;
+			const triggerNamesSide = tags
+				.slice(index + 1, tags.indexOf(content))
+				.some((between) => find(between, TRIGGER_ATTRIBUTES) !== undefined && sideOf(between) !== undefined);
 			const edit = insertion(content, SHEET_DEFAULT_SIDE_ATTRIBUTE);
-			findings.push(finding(SHEET_DEFAULT_SIDE_ROW, content, edit.start, [edit]));
+			findings.push(finding(SHEET_DEFAULT_SIDE_ROW, content, edit.start, triggerNamesSide ? [] : [edit]));
 			return;
 		}
 		const movable = content !== undefined && sideOf(content) === undefined;
@@ -91,7 +123,7 @@ export function findSheetSideMigrations(text: string): SheetFinding[] {
 			: [];
 		findings.push(finding(SHEET_SIDE_ROW, tag, rootSide.end, edits));
 	});
-	return findings.sort((a, b) => a.line - b.line);
+	return findings.sort((a, b) => a.start - b.start);
 }
 
 export function describeSheetFinding(file: string, finding: SheetFinding): string {
