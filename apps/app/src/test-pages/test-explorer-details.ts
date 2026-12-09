@@ -4,6 +4,81 @@
 import type { ExplorerDetails } from '../app/shared/test/explorer/explorer-manifest';
 
 export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
+	'accordion-next/button-state-sync': {
+		description: 'The 1.x way to open an item from outside: its isOpened input, kept in step through openedChange.',
+		notes: {
+			try: 'Press the headers, then the button below them.',
+			expect: 'The first item starts open. The button opens and closes the third item, whatever opened it last.',
+		},
+		args: [],
+	},
+	'accordion-next/controlled': {
+		description: "The Base UI way: the accordion's value is the list of open item values, bound two ways.",
+		notes: {
+			try: 'Press the headers and the two buttons.',
+			expect: 'The line under the accordion always names the open items, and the buttons open or close both.',
+		},
+		args: [],
+	},
+	'accordion-next/default': {
+		description: 'The shadcn example: one item open at a time, every panel in the DOM and hidden while closed.',
+		notes: {
+			try: 'Press a header, then another one, then the open one again. Tab through the headers.',
+			expect:
+				'One panel is open at a time and slides. Tab stops on every header; the arrow keys do not move between headers.',
+		},
+		args: [],
+	},
+	'accordion-next/disabled': {
+		description: 'One disabled item, one disabled trigger, and an accordion that always keeps one item open.',
+		notes: {
+			try: 'Press every header of both accordions.',
+			expect:
+				'The dimmed headers do nothing. In the second accordion the open item cannot be closed, only replaced by another one.',
+		},
+		args: [],
+	},
+	'accordion-next/hidden-until-found': {
+		description: "Closed panels can be found with the browser's find-in-page, which opens the item.",
+		notes: {
+			try: 'Use find-in-page (Ctrl or Cmd + F) and search for "marmalade", or add #found-match to the address.',
+			expect: 'The second item opens at once, without its animation, and the match is shown.',
+		},
+		args: [],
+	},
+	'accordion-next/multiple': {
+		description: 'Several items can be open at once.',
+		notes: {
+			try: 'Press each header in turn.',
+			expect: 'Every panel you opened stays open until you press its header again.',
+		},
+		args: [],
+	},
+	'accordion-next/unmounted': {
+		description: 'The panel is removed from the DOM while it is closed, and lazy content renders once and stays.',
+		notes: {
+			try: 'Open and close both items and look at the DOM.',
+			expect:
+				'The first panel element exists only while its item is open. The text of the second panel appears the first time it opens and then stays in the DOM.',
+		},
+		args: [],
+	},
+	'accordion-next/with-form-inputs': {
+		description: 'Keys typed into fields inside a panel stay in the field.',
+		notes: {
+			try: 'Open the first item and type into every field, including Enter, Space and the arrow keys.',
+			expect: 'The item stays open and every key does what it does in that field.',
+		},
+		args: [],
+	},
+	'accordion-next/with-tapable': {
+		description: null,
+		notes: {
+			try: 'Tab through the page with both panels closed, then open one and Tab again.',
+			expect: 'A button inside a closed panel is skipped. Inside an open panel it takes focus after its header.',
+		},
+		args: [],
+	},
 	'alert-dialog-next/default': {
 		description: 'A confirmation the user has to answer. A press outside does not close it; Escape and Cancel do.',
 		notes: {

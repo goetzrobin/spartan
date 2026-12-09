@@ -66,3 +66,6 @@ health check reads it yet.
 by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
 the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
 it yet.
+`accordion-1x.json` lists every intended change from the 1.x accordion to accordion-next. One row is
+pointed at by 1.x tests (`arrow-keys`, by `old-acc-20` and `old-acc-21`); the others record changes that no
+1.x test covers, and what stays the same. No health check reads it yet.
