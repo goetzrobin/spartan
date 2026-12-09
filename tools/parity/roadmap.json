@@ -182,12 +182,13 @@
 		"primitive": "Toggle",
 		"state": "rewritten (toggle-next), unmerged",
 		"inventory": "toggle-next",
-		"notes": "Rewritten as toggle-next on the explicit-state model; the 1.x toggle is untouched. The grouped-toggle cancel (tgl-6) waits for the toggle group rewrite."
+		"notes": "Rewritten as toggle-next on the explicit-state model, on the shared form control; the 1.x toggle is untouched."
 	},
 	{
 		"primitive": "Toggle group",
-		"state": "existing tests only",
-		"inventory": "toggle-group"
+		"state": "rewritten (toggle-group-next), unmerged",
+		"inventory": "toggle-group-next",
+		"notes": "Rewritten as toggle-group-next on the explicit-state model: the shared form control holds the value, composite-next the roving focus, and a toggle-next toggle is the item. The 1.x toggle group is untouched."
 	},
 	{
 		"primitive": "Tabs",

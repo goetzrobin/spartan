@@ -1,11 +1,17 @@
-import { brnChangeAnnounced, brnChangeCanceled, brnChangeProposed } from './brn-form-control-changes';
+import {
+	brnChangeAnnounced,
+	brnChangeCanceled,
+	brnChangeGoverned,
+	brnChangeProposed,
+	brnPendingRefused,
+	brnProposalRefused,
+} from './brn-form-control-changes';
+import { brnLabelResolved } from './brn-form-control-label';
 import type {
 	BrnFormControlCommand,
 	BrnFormControlConfiguring,
 	BrnFormControlContext,
 	BrnFormControlEvent,
-	BrnFormControlLabel,
-	BrnFormControlLabelRef,
 	BrnFormControlReady,
 	BrnFormControlResult,
 	BrnFormControlSettings,
@@ -85,6 +91,7 @@ function settingsAfter<Value, Cause, Change, Touch>(
 		case 'change-proposed':
 		case 'change-canceled':
 		case 'change-announced':
+		case 'change-governed':
 		case 'focused':
 		case 'blurred':
 		case 'focus-lost':
@@ -133,6 +140,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'change-proposed':
 		case 'change-canceled':
 		case 'change-announced':
+		case 'change-governed':
 		case 'focused':
 		case 'blurred':
 		case 'focus-lost': {
@@ -165,32 +173,6 @@ function settingsChanged<Value, Cause, Change, Touch>(
 	}
 }
 
-function labelResolved<Value, Cause, Change, Touch>(
-	state: Ready<Value, Cause, Change, Touch>,
-	found: BrnFormControlLabelRef | null,
-): Step<Value, Cause, Change, Touch> {
-	const mark: BrnFormControlCommand<Value, Cause, Change, Touch>[] =
-		found === null
-			? []
-			: [
-					...(found.exists ? [] : [{ type: 'assign-label-id' as const, id: found.id }]),
-					{ type: 'mark-label', id: found.id, disabled: brnSettingsDisabled(state) },
-				];
-	const label: BrnFormControlLabel =
-		found === null ? { kind: 'none' } : { kind: 'marked', id: found.id, generated: !found.exists };
-	switch (state.label.kind) {
-		case 'none': {
-			if (found === null) return stay(state);
-			return moved({ ...state, label }, mark);
-		}
-		case 'marked': {
-			if (found !== null && found.id === state.label.id) return stay(state);
-			const unmark = { type: 'unmark-label' as const, id: state.label.id, generated: state.label.generated };
-			return moved({ ...state, label }, [unmark, ...mark]);
-		}
-	}
-}
-
 function blurred<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 ): Step<Value, Cause, Change, Touch> {
@@ -211,16 +193,27 @@ function blurred<Value, Cause, Change, Touch>(
 function destroyed<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 ): Step<Value, Cause, Change, Touch> {
+	const refused = brnPendingRefused(state);
 	switch (state.label.kind) {
 		case 'none': {
-			return moved({ kind: 'destroyed' });
+			return moved({ kind: 'destroyed' }, refused);
 		}
 		case 'marked': {
 			return moved({ kind: 'destroyed' }, [
+				...refused,
 				{ type: 'unmark-label', id: state.label.id, generated: state.label.generated },
 			]);
 		}
 	}
+}
+
+function unready<Value, Cause, Change, Touch>(
+	state: BrnFormControlState<Value, Cause, Change, Touch>,
+	event: Event<Value, Cause, Change, Touch>,
+): Step<Value, Cause, Change, Touch> | null {
+	return event.type === 'change-proposed'
+		? { state, commands: brnProposalRefused(event.settle), result: IGNORED }
+		: null;
 }
 
 function ready<Value, Cause, Change, Touch>(
@@ -250,16 +243,19 @@ function ready<Value, Cause, Change, Touch>(
 			return moved(state, [{ type: 'resolve-label' }]);
 		}
 		case 'label-resolved': {
-			return labelResolved(state, event.label);
+			return brnLabelResolved(state, event.label);
 		}
 		case 'change-proposed': {
-			return brnChangeProposed(state, { value: event.value, cause: event.cause }, context);
+			return brnChangeProposed(state, { value: event.value, cause: event.cause, settle: event.settle }, context);
 		}
 		case 'change-canceled': {
 			return brnChangeCanceled(state, event.id, context);
 		}
 		case 'change-announced': {
 			return brnChangeAnnounced(state, event.id, context);
+		}
+		case 'change-governed': {
+			return brnChangeGoverned(state, event.id, event.taken, context);
 		}
 		case 'focused': {
 			return brnSettingsDisabled(state)
@@ -285,10 +281,10 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 ): Step<Value, Cause, Change, Touch> {
 	switch (state.kind) {
 		case 'destroyed': {
-			return stay(state);
+			return unready(state, event) ?? stay(state);
 		}
 		case 'configuring': {
-			return configuring(state, event, context);
+			return unready(state, event) ?? configuring(state, event, context);
 		}
 		case 'ready': {
 			return ready(state, event, context);

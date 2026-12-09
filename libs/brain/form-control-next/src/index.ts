@@ -3,6 +3,7 @@ export { BRN_VISUALLY_HIDDEN_INPUT } from './lib/brn-form-control-dom';
 export * from './lib/brn-form-control-input';
 export * from './lib/brn-form-control-token';
 export * from './lib/model/brn-form-control-changes';
+export * from './lib/model/brn-form-control-label';
 export * from './lib/model/brn-form-control-model';
 export * from './lib/model/brn-form-control-owner';
 export * from './lib/model/brn-form-control-steps';

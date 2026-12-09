@@ -835,6 +835,24 @@
 			],
 			"skipped": []
 		},
+		"toggle-group-next": {
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"title": "toggle-group-next",
+			"pages": [
+				"toggle-group-next--default",
+				"toggle-group-next--outline",
+				"toggle-group-next--vertical",
+				"toggle-group-next--disabled",
+				"toggle-group-next--cancelled",
+				"toggle-group-next--toggle-group-single-nullable",
+				"toggle-group-next--toggle-group-multiple-nullable",
+				"toggle-group-next--toggle-group-single",
+				"toggle-group-next--toggle-group-disabled",
+				"toggle-group-next--toggle-group-multiple",
+				"toggle-group-next--toggle-group-form"
+			],
+			"skipped": []
+		},
 		"toggle-next": {
 			"source": "apps/ui-stories/stories/toggle-next.stories.ts",
 			"title": "toggle-next",
@@ -866,5 +884,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 87, "pages": 385, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 88, "pages": 396, "skippedStories": 0, "skippedFiles": 0 }
 }

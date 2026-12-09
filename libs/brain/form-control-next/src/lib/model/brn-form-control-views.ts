@@ -1,4 +1,9 @@
-import type { BrnFormControlContext, BrnFormControlSettings, BrnFormControlState } from './brn-form-control-model';
+import type {
+	BrnFormControlEquality,
+	BrnFormControlGovernance,
+	BrnFormControlSettings,
+	BrnFormControlState,
+} from './brn-form-control-model';
 import { brnOwnerListener } from './brn-form-control-owner';
 
 type State<Value> = BrnFormControlState<Value, unknown, unknown, unknown>;
@@ -15,6 +20,71 @@ export function brnFormControlValue<Value>(state: State<Value>, empty: Value): V
 		}
 		case 'destroyed': {
 			return empty;
+		}
+	}
+}
+
+export function brnGovernedValue<Value>(own: Value, governance: BrnFormControlGovernance<Value>): Value {
+	switch (governance.kind) {
+		case 'own': {
+			return own;
+		}
+		case 'governed': {
+			return governance.value;
+		}
+	}
+}
+
+export function brnGovernedDisabled<Value>(own: boolean, governance: BrnFormControlGovernance<Value>): boolean {
+	switch (governance.kind) {
+		case 'own': {
+			return own;
+		}
+		case 'governed': {
+			return own || governance.disabled;
+		}
+	}
+}
+
+export function brnGovernedDirty<Value>(own: boolean, governance: BrnFormControlGovernance<Value>): boolean {
+	switch (governance.kind) {
+		case 'own': {
+			return own;
+		}
+		case 'governed': {
+			return false;
+		}
+	}
+}
+
+export function brnGovernedFocus<Value>(own: boolean, governance: BrnFormControlGovernance<Value>): boolean {
+	switch (governance.kind) {
+		case 'own': {
+			return own;
+		}
+		case 'governed': {
+			return own && !governance.disabled;
+		}
+	}
+}
+
+export function brnFormControlValueGiven<Value>(state: State<Value>, empty: Value): boolean {
+	switch (state.kind) {
+		case 'destroyed': {
+			return false;
+		}
+		case 'configuring':
+		case 'ready': {
+			switch (state.owner.kind) {
+				case 'input':
+				case 'input-and-form': {
+					return true;
+				}
+				case 'self':
+				case 'form': {
+					return state.initialValue !== empty;
+				}
+			}
 		}
 	}
 }
@@ -43,7 +113,7 @@ export function brnFormControlReadonly<Value>(state: State<Value>): boolean {
 	}
 }
 
-export function brnFormControlDirty<Value>(state: State<Value>, context: BrnFormControlContext<Value>): boolean {
+export function brnFormControlDirty<Value>(state: State<Value>, context: BrnFormControlEquality<Value>): boolean {
 	switch (state.kind) {
 		case 'configuring':
 		case 'ready': {
@@ -57,7 +127,7 @@ export function brnFormControlDirty<Value>(state: State<Value>, context: BrnForm
 
 export function brnFormControlDirtyWith<Value>(
 	state: State<Value>,
-	context: BrnFormControlContext<Value>,
+	context: BrnFormControlEquality<Value>,
 	formDirty: boolean | null,
 ): boolean {
 	return formDirty ?? brnFormControlDirty(state, context);

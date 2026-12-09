@@ -142,11 +142,12 @@ describe('HlmToggle in reactive forms', () => {
 			componentProperties: { formControl },
 		});
 		expect(formControl.touched).toBe(false);
+		getByRole('button').focus();
 		fireEvent.focusOut(getByRole('button'));
 		expect(formControl.touched).toBe(true);
 	});
 
-	it('a value the form writes while a change is being asked about wins over that change', async () => {
+	it('a value the form writes while a change is being asked about does not cancel that change', async () => {
 		const formControl = new FormControl(false);
 		const changes: boolean[] = [];
 		const { getByRole, fixture } = await render(
@@ -156,12 +157,12 @@ describe('HlmToggle in reactive forms', () => {
 		);
 		fireEvent.click(getByRole('button'));
 		await fixture.whenStable();
-		expect(formControl.value).toBe(false);
-		expect(changes).toEqual([]);
-		expect(getByRole('button')).toHaveAttribute('aria-pressed', 'false');
+		expect(formControl.value).toBe(true);
+		expect(changes).toEqual([true]);
+		expect(getByRole('button')).toHaveAttribute('aria-pressed', 'true');
 	});
 
-	it('a form control that is disabled while a change is being asked about stops that change', async () => {
+	it('a form control that is disabled while a change is being asked about still takes that change', async () => {
 		const formControl = new FormControl(false);
 		const changes: boolean[] = [];
 		const { getByRole, fixture } = await render(
@@ -171,9 +172,9 @@ describe('HlmToggle in reactive forms', () => {
 		);
 		fireEvent.click(getByRole('button'));
 		await fixture.whenStable();
-		expect(formControl.value).toBe(false);
-		expect(changes).toEqual([]);
-		expect(getByRole('button')).toHaveAttribute('aria-pressed', 'false');
+		expect(formControl.value).toBe(true);
+		expect(changes).toEqual([true]);
+		expect(getByRole('button')).toHaveAttribute('aria-pressed', 'true');
 		expect(getByRole('button')).toBeDisabled();
 	});
 });

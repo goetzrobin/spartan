@@ -1,20 +1,29 @@
-import { rows } from './brn-toggle-table-fixture.test';
-import { brnToggleDataState, brnToggleDisabled, brnToggleWrittenPressed } from './brn-toggle-views';
+import {
+	brnToggleDataState,
+	brnToggleGroupedDisabled,
+	brnToggleGroupValue,
+	brnToggleHasValue,
+} from './brn-toggle-views';
 
 describe('the toggle views', () => {
-	it('is disabled by its input or by its form control', () => {
-		expect(brnToggleDisabled(rows.resting)).toBe(false);
-		expect(brnToggleDisabled(rows['resting/disabled'])).toBe(true);
-		expect(brnToggleDisabled(rows['resting/form-disabled'])).toBe(true);
-	});
-
 	it('names the pressed state on and off', () => {
-		expect(brnToggleDataState(rows.resting)).toBe('off');
-		expect(brnToggleDataState(rows['resting/pressed'])).toBe('on');
+		expect(brnToggleDataState(false)).toBe('off');
+		expect(brnToggleDataState(true)).toBe('on');
 	});
 
-	it('reads only true from a form as pressed', () => {
-		expect(brnToggleWrittenPressed(true)).toBe(true);
-		for (const value of [false, null, undefined, 'true', 1, {}]) expect(brnToggleWrittenPressed(value)).toBe(false);
+	it('stands in a group for its value, and for its id when it has none', () => {
+		expect(brnToggleGroupValue('bold', 'id-1')).toBe('bold');
+		expect(brnToggleGroupValue(0, 'id-1')).toBe(0);
+		expect(brnToggleGroupValue(false, 'id-1')).toBe(false);
+		for (const none of [undefined, null, '']) {
+			expect(brnToggleHasValue(none)).toBe(false);
+			expect(brnToggleGroupValue(none, 'id-1')).toBe('id-1');
+		}
+	});
+
+	it('says aria-disabled only inside a group', () => {
+		expect(brnToggleGroupedDisabled(false, true)).toBeNull();
+		expect(brnToggleGroupedDisabled(true, true)).toBe(true);
+		expect(brnToggleGroupedDisabled(true, false)).toBe(false);
 	});
 });

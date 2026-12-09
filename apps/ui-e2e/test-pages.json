@@ -2879,6 +2879,83 @@
 			"args": []
 		},
 		{
+			"id": "toggle-group-next--cancelled",
+			"route": "/test/toggle-group-next/cancelled",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Cancelled",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--default",
+			"route": "/test/toggle-group-next/default",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--disabled",
+			"route": "/test/toggle-group-next/disabled",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--outline",
+			"route": "/test/toggle-group-next/outline",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Outline",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-disabled",
+			"route": "/test/toggle-group-next/toggle-group-disabled",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupDisabled",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-form",
+			"route": "/test/toggle-group-next/toggle-group-form",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupForm",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-multiple",
+			"route": "/test/toggle-group-next/toggle-group-multiple",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupMultiple",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-multiple-nullable",
+			"route": "/test/toggle-group-next/toggle-group-multiple-nullable",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupMultipleNullable",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-single",
+			"route": "/test/toggle-group-next/toggle-group-single",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupSingle",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--toggle-group-single-nullable",
+			"route": "/test/toggle-group-next/toggle-group-single-nullable",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "ToggleGroupSingleNullable",
+			"args": []
+		},
+		{
+			"id": "toggle-group-next--vertical",
+			"route": "/test/toggle-group-next/vertical",
+			"source": "apps/ui-stories/stories/toggle-group-next.stories.ts",
+			"story": "Vertical",
+			"args": []
+		},
+		{
 			"id": "toggle-next--default",
 			"route": "/test/toggle-next/default",
 			"source": "apps/ui-stories/stories/toggle-next.stories.ts",

@@ -1826,6 +1826,88 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'tabs/lazy-loading': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/paginated': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
 	'tabs/vertical': { description: null, notes: null, args: [{ key: 'activationMode', value: "'automatic'" }] },
+	'toggle-group-next/cancelled': {
+		description: 'A group that refuses every change, and a group with one item that refuses its own.',
+		notes: {
+			try: 'Click Bold in the first group. In the second group click Bold, then Italic.',
+			expect: 'The first group never changes. In the second group Bold never changes, and Italic is pressed as usual.',
+		},
+		args: [],
+	},
+	'toggle-group-next/default': {
+		description: 'One item at a time, and the pressed one can be released.',
+		notes: {
+			try: 'Click Bold, then Italic, then Italic again. Tab into the group and move with the arrow keys.',
+			expect:
+				'One item is pressed at a time and a second click releases it. The group is one tab stop; Left and Right move between the items and wrap, Home and End jump to the ends.',
+		},
+		args: [],
+	},
+	'toggle-group-next/disabled': {
+		description: 'A disabled group, and a group with one disabled item.',
+		notes: {
+			try: 'Click an item of the first group. Tab into the second group and press Right.',
+			expect:
+				'Nothing in the first group can be pressed or focused. In the second group the arrow keys skip the disabled Italic.',
+		},
+		args: [],
+	},
+	'toggle-group-next/outline': {
+		description: 'Several items at once, outlined and small.',
+		notes: { try: 'Click Bold and Italic.', expect: 'Both stay pressed: the group is multiple.' },
+		args: [],
+	},
+	'toggle-group-next/toggle-group-disabled': {
+		description: null,
+		notes: { try: 'Click a city.', expect: 'Nothing changes: the group is disabled.' },
+		args: [],
+	},
+	'toggle-group-next/toggle-group-form': {
+		description: null,
+		notes: { try: 'Click Syracuse.', expect: 'The form control holds the pressed city, and the line below prints it.' },
+		args: [],
+	},
+	'toggle-group-next/toggle-group-multiple': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, then Syracuse, then Sparta.',
+			expect: 'The last pressed city cannot be released; with two pressed, either can.',
+		},
+		args: [],
+	},
+	'toggle-group-next/toggle-group-multiple-nullable': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, Syracuse and Athens, then Syracuse again.',
+			expect: 'Each click presses or releases one city; the others keep their state.',
+		},
+		args: [],
+	},
+	'toggle-group-next/toggle-group-single': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, then Syracuse, then "Add Piraeus" and click Piraeus.',
+			expect:
+				'Sparta starts pressed. The pressed city cannot be released, only replaced. The added city joins the group.',
+		},
+		args: [],
+	},
+	'toggle-group-next/toggle-group-single-nullable': {
+		description: null,
+		notes: {
+			try: 'Click Sparta, then Syracuse, then "Set to Syracuse".',
+			expect: 'One city is pressed at a time and the line below names it.',
+		},
+		args: [],
+	},
+	'toggle-group-next/vertical': {
+		description: 'Stacked items; Up and Down move between them.',
+		notes: {
+			try: 'Tab into the group and press Down, Down, Down, then Right.',
+			expect: 'Down and Up move and wrap. Left and Right do nothing in a vertical group.',
+		},
+		args: [],
+	},
 	'toggle-group/toggle-group-multiple': {
 		description: null,
 		notes: null,
