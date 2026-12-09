@@ -247,5 +247,24 @@ describe('BrnCheckbox in the field parts, Base UI CheckboxRoot', () => {
 
 			expect(button).toHaveAttribute('aria-invalid', 'true');
 		});
+
+		it('[data-valid] [cb-75]', async () => {
+			const { fixture } = await render(`<div brnField validationMode="onBlur"><brn-checkbox required /></div>`, {
+				imports,
+			});
+
+			const button = screen.getByRole('checkbox');
+
+			expect(button).not.toHaveAttribute('data-valid');
+			expect(button).not.toHaveAttribute('data-invalid');
+
+			fireEvent.click(button);
+			button.focus();
+			button.blur();
+			await fixture.whenStable();
+
+			expect(button).toHaveAttribute('data-valid', '');
+			expect(button).not.toHaveAttribute('data-invalid');
+		});
 	});
 });

@@ -14,7 +14,12 @@ import {
 } from '@angular/core';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { BrnFieldBinding } from './brn-field-binding';
-import { BRN_FORM, type BrnFieldControlHandle, type BrnFieldValidatable } from './brn-field-token';
+import {
+	BRN_FORM,
+	type BrnFieldControlHandle,
+	type BrnFieldValidatable,
+	type BrnFieldValidatableEntry,
+} from './brn-field-token';
 import {
 	BRN_FIELD_CHANGE_INITIAL,
 	type BrnFieldChangeCommand,
@@ -30,6 +35,7 @@ const ROLE = 'own';
 const ID_PREFIX = 'brn-field-control';
 const INPUT_TAG = 'INPUT';
 const EMPTY = '';
+const ENTRY_KEY = '';
 
 export interface BrnFieldControlChangeDetails {
 	readonly value: string;
@@ -144,12 +150,20 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 		return this._element;
 	}
 
-	public validatable(): BrnFieldValidatable {
-		return this._element;
+	public validatable(): BrnFieldValidatableEntry {
+		return { key: ENTRY_KEY, input: this._element };
+	}
+
+	public validatables(): readonly BrnFieldValidatableEntry[] {
+		return [this.validatable()];
 	}
 
 	public value(): string {
 		return this._element.value;
+	}
+
+	public formValue(): string {
+		return this.value();
 	}
 
 	public filled(): boolean {

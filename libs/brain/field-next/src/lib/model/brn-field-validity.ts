@@ -34,7 +34,12 @@ export const BRN_FIELD_NO_FLAGS: BrnFieldValidityFlags = {
 	valueMissing: false,
 };
 
-export const BRN_FIELD_NO_NATIVE: BrnFieldNative = { present: false, flags: BRN_FIELD_NO_FLAGS, message: '' };
+export const BRN_FIELD_NO_NATIVE: BrnFieldNative = {
+	present: false,
+	flags: BRN_FIELD_NO_FLAGS,
+	message: '',
+	target: '',
+};
 
 const CUSTOM_ERROR: BrnFieldValidityKey = 'customError';
 const VALUE_MISSING: BrnFieldValidityKey = 'valueMissing';

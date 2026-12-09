@@ -65,6 +65,10 @@ export class BrnRadioProgram {
 				command.button.sync(command.checked, command.disabled);
 				return;
 			}
+			case 'announce-button-id': {
+				command.button.idChanged();
+				return;
+			}
 			case 'report-disabled': {
 				this._group?.send({ type: 'radio-disabled', radio: this._injector.get(BRN_RADIO) });
 				return;

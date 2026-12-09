@@ -57,7 +57,8 @@ export type BrnFieldRegistration<Handle> =
 	  };
 
 export type BrnFieldCustomValidity =
-	{ readonly kind: 'none' } | { readonly kind: 'installed'; readonly message: string; readonly displaced: string };
+	| { readonly kind: 'none' }
+	| { readonly kind: 'installed'; readonly message: string; readonly displaced: string; readonly target: string };
 
 export type BrnFieldRevealCause = 'submit' | 'request' | 'forms-submit';
 
@@ -231,11 +232,17 @@ export type BrnFieldCommand<Handle> =
 			readonly value: unknown;
 			readonly control: BrnFieldRegistration<Handle>;
 	  }
-	| { readonly type: 'set-custom-validity'; readonly message: string; readonly control: BrnFieldRegistration<Handle> }
+	| {
+			readonly type: 'set-custom-validity';
+			readonly message: string;
+			readonly target: string;
+			readonly control: BrnFieldRegistration<Handle>;
+	  }
 	| {
 			readonly type: 'restore-custom-validity';
 			readonly message: string;
 			readonly displaced: string;
+			readonly target: string;
 			readonly control: BrnFieldRegistration<Handle>;
 	  }
 	| { readonly type: 'clear-form-error'; readonly name: string };

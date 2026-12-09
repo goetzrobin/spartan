@@ -80,6 +80,7 @@ const HOST_SUFFIX = '-checkbox';
 		'[attr.data-filled]': 'marks().filled',
 		'[attr.data-focused]': 'marks().focused',
 		'[attr.data-focus-visible]': 'marks().focusVisible',
+		'[attr.data-valid]': 'marks().valid',
 		'[attr.data-invalid]': 'marks().invalid',
 		'[attr.data-matches-spartan-invalid]': 'marks().spartanInvalid',
 	},
@@ -139,6 +140,7 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 			filled: this._membership.filled(this.checked()),
 			focused: this._control.focused(),
 			focusVisible: this._control.focusVisible(),
+			valid: this._control.valid(),
 			invalid: this.invalid(),
 		}),
 	);

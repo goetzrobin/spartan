@@ -36,6 +36,10 @@ function lastValues(spy: ReturnType<typeof submitSpy>): BrnFieldFormValues | und
 	return spy.mock.lastCall?.[0].values;
 }
 
+function valuesValidator() {
+	return vi.fn((_value: unknown, _formValues: BrnFieldFormValues): string | null => null);
+}
+
 function pickTwo(value: unknown): string | null {
 	return (value as string[]).length < 2 ? 'pick two' : null;
 }
@@ -223,6 +227,37 @@ describe('BrnCheckboxGroup in the field parts, Base UI CheckboxGroup', () => {
 			fireEvent.click(http);
 			await fixture.whenStable();
 			expect(https).toHaveAttribute('aria-invalid', 'true');
+		});
+
+		it('clears custom validity from disabled registered inputs when the group becomes valid [cbg-23]', async () => {
+			const user = userEvent.setup();
+			await render(
+				`<div brnField name="protocols" validationMode="onChange" [validate]="validate">
+					<div brnCheckboxGroup [value]="value()" (valueChange)="value.set($event)">
+						<div brnFieldItem><brn-checkbox value="http" data-testid="cb-http" [disabled]="disabled()" /></div>
+						<div brnFieldItem><brn-checkbox value="https" data-testid="cb-https" /></div>
+					</div>
+					<button type="button" (click)="disabled.set(true)">disable</button>
+				</div>`,
+				{
+					imports,
+					componentProperties: {
+						validate: pickTwo,
+						disabled: signal(false),
+						value: signal<readonly string[]>([]),
+					},
+				},
+			);
+
+			await user.click(box('cb-http'));
+
+			const httpInput = document.querySelector<HTMLInputElement>('input[type="checkbox"][value="http"]');
+			expect(httpInput?.validity.customError).toBe(true);
+
+			await user.click(screen.getByText('disable'));
+			await user.click(box('cb-https'));
+
+			expect(httpInput?.validity.customError).toBe(false);
 		});
 
 		it('prop: validationMode=onSubmit [cbg-24]', async () => {
@@ -563,6 +598,171 @@ describe('BrnCheckboxGroup in the field parts, Base UI CheckboxGroup', () => {
 			} finally {
 				container.remove();
 			}
+		});
+
+		it('projects selected enabled checkboxes while preserving the logical validation value [cbg-39]', async () => {
+			const handleSubmit = submitSpy();
+			const validateGroup = valuesValidator();
+			const validateOther = valuesValidator();
+
+			const { fixture } = await render(
+				`<form brnForm (formSubmit)="handleSubmit($event)" data-testid="form">
+					<div brnField name="fruits" [validate]="validateGroup">
+						<div brnCheckboxGroup [defaultValue]="['apple', 'banana']">
+							<brn-checkbox value="apple" />
+							<brn-checkbox value="banana" [disabled]="disabled()" />
+						</div>
+					</div>
+					<div brnField name="other" [validate]="validateOther">
+						<input brnFieldControl value="value" />
+					</div>
+					<button type="button" (click)="disabled.set(false)">Enable</button>
+					<button type="submit">Submit</button>
+				</form>`,
+				{
+					imports,
+					componentProperties: { handleSubmit, validateGroup, validateOther, disabled: signal(true) },
+				},
+			);
+			await fixture.whenStable();
+
+			fireEvent.click(screen.getByText('Submit'));
+			await fixture.whenStable();
+
+			expect(validateGroup).toHaveBeenLastCalledWith(['apple', 'banana'], { fruits: ['apple'], other: 'value' });
+			expect(validateOther.mock.lastCall?.[1]['fruits']).toEqual(['apple']);
+			expect(lastValues(handleSubmit)?.['fruits']).toEqual(['apple']);
+
+			fireEvent.click(screen.getByText('Enable'));
+			await fixture.whenStable();
+			fireEvent.click(screen.getByText('Submit'));
+			await fixture.whenStable();
+
+			expect(validateGroup).toHaveBeenLastCalledWith(['apple', 'banana'], {
+				fruits: ['apple', 'banana'],
+				other: 'value',
+			});
+			expect(validateOther.mock.lastCall?.[1]['fruits']).toEqual(['apple', 'banana']);
+			expect(lastValues(handleSubmit)?.['fruits']).toEqual(['apple', 'banana']);
+		});
+
+		it('omits selected unmounted checkboxes while retaining group state across remounts [cbg-40]', async () => {
+			const handleSubmit = submitSpy();
+
+			const { fixture } = await render(
+				`<form brnForm (formSubmit)="handleSubmit($event)">
+					<div brnField name="fruits">
+						<div brnCheckboxGroup [defaultValue]="['apple', 'banana']">
+							<brn-checkbox value="apple" />
+							@if (mounted()) {
+								<brn-checkbox value="banana" data-testid="banana" />
+							}
+						</div>
+					</div>
+					<button type="button" (click)="mounted.set(!mounted())">Toggle</button>
+					<button type="submit">Submit</button>
+				</form>`,
+				{ imports, componentProperties: { handleSubmit, mounted: signal(true) } },
+			);
+			await fixture.whenStable();
+
+			fireEvent.click(screen.getByText('Toggle'));
+			await fixture.whenStable();
+			fireEvent.click(screen.getByText('Submit'));
+			await fixture.whenStable();
+			expect(lastValues(handleSubmit)).toEqual({ fruits: ['apple'] });
+
+			fireEvent.click(screen.getByText('Toggle'));
+			await fixture.whenStable();
+			expect(box('banana')).toHaveAttribute('aria-checked', 'true');
+
+			fireEvent.click(screen.getByText('Submit'));
+			await fixture.whenStable();
+			expect(lastValues(handleSubmit)).toEqual({ fruits: ['apple', 'banana'] });
+		});
+
+		it('omits selected checkboxes associated with another form [cbg-43]', async () => {
+			const handleSubmit = submitSpy();
+
+			const { fixture } = await render(
+				`<form id="external-form"></form>
+				<form brnForm (formSubmit)="handleSubmit($event)">
+					<div brnField name="fruits">
+						<div brnCheckboxGroup [defaultValue]="['apple', 'banana']">
+							<brn-checkbox value="apple" />
+							<brn-checkbox value="banana" form="external-form" />
+						</div>
+					</div>
+					<button type="submit">Submit</button>
+				</form>`,
+				{ imports, componentProperties: { handleSubmit } },
+			);
+			await fixture.whenStable();
+
+			fireEvent.click(screen.getByText('Submit'));
+			await fixture.whenStable();
+
+			expect(lastValues(handleSubmit)).toEqual({ fruits: ['apple'] });
+		});
+
+		it('includes a group fully portaled outside the form element [cbg-45]', async () => {
+			const handleSubmit = submitSpy();
+			const container = portalContainer();
+			try {
+				const { fixture } = await render(
+					`<form brnForm (formSubmit)="handleSubmit($event)">
+						<ng-template [brnTestPortal]="container">
+							<div brnField name="fruits">
+								<div brnCheckboxGroup [defaultValue]="['apple', 'banana']">
+									<brn-checkbox value="apple" />
+									<brn-checkbox value="banana" disabled />
+								</div>
+							</div>
+						</ng-template>
+						<button type="submit">Submit</button>
+					</form>`,
+					{ imports, componentProperties: { handleSubmit, container } },
+				);
+				await fixture.whenStable();
+				expect(within(container).getAllByRole('checkbox')).toHaveLength(2);
+
+				fireEvent.click(screen.getByText('Submit'));
+				await fixture.whenStable();
+
+				expect(lastValues(handleSubmit)).toEqual({ fruits: ['apple'] });
+			} finally {
+				container.remove();
+			}
+		});
+
+		it('omits checkboxes disabled by a fieldset [cbg-47]', async () => {
+			const handleSubmit = submitSpy();
+			const validate = valuesValidator();
+
+			const { fixture } = await render(
+				`<form brnForm (formSubmit)="handleSubmit($event)">
+					<div brnField name="fruits">
+						<div brnCheckboxGroup [defaultValue]="['apple', 'banana']">
+							<brn-checkbox value="apple" />
+							<fieldset disabled>
+								<brn-checkbox value="banana" />
+							</fieldset>
+						</div>
+					</div>
+					<div brnField name="other" [validate]="validate">
+						<input brnFieldControl value="value" />
+					</div>
+					<button type="submit">Submit</button>
+				</form>`,
+				{ imports, componentProperties: { handleSubmit, validate } },
+			);
+			await fixture.whenStable();
+
+			fireEvent.click(screen.getByText('Submit'));
+			await fixture.whenStable();
+
+			expect(validate.mock.lastCall?.[1]['fruits']).toEqual(['apple']);
+			expect(lastValues(handleSubmit)?.['fruits']).toEqual(['apple']);
 		});
 	});
 });

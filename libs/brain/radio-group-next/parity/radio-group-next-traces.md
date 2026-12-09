@@ -32,10 +32,12 @@ the radio is unchecked and through its exit animation, as Base UI's Indicator wi
 Each note holds the layer and one status:
 
 - **covered**: a test of the rewrite proves it and carries the id as a tag. The spec follows.
-- **waits for a fix**: the Field, Fieldset and Form parts are `libs/brain/field-next` (`brnField`, `brnFieldItem`,
-  `brnFieldLabel`, `brnFieldDescription`, `brnFieldError`, `brnFieldset`, `form[brnForm]`) and the group registers
-  with the field above it through `BrnFieldBinding`. The upstream test is ported with its tag and fails today; the
-  note names the spec and what is missing. Not in the total until the test passes and the note says covered.
+- **waits for a fix**: the upstream test is ported with its tag and fails until another library changes; the note
+  names the spec and what is missing. Not in the total until the test passes and the note says covered. No trace
+  waits today: the Field, Fieldset and Form parts are `libs/brain/field-next` (`brnField`, `brnFieldItem`,
+  `brnFieldLabel`, `brnFieldDescription`, `brnFieldError`, `brnFieldset`, `form[brnForm]`), the group registers with
+  the field above it through `BrnFieldBinding`, and each radio reads the `brnFieldItem` around it and registers its
+  button id with it.
 - **react-only**: the test is about React (render props, refs, `inputRef`, prop forwarding). Out of the total.
 - **not applicable**: the behaviour belongs to another part of the stack in Angular, or is a recorded deliberate
   difference. The reason follows. Out of the total.
@@ -258,8 +260,8 @@ and its `(formSubmit)` values) is in `field`: rg-76, rg-84, rg-85, rg-89 to rg-9
    base-ui form. Read on the group. The browser fires no blur when the focused button becomes disabled, so the radio reports that it was disabled (`radio-disabled`), the group model knows which radio holds the focus and the form control is told the focus is lost (`focus-lost`). The disabled radio cannot be focused again.
 8. `rg-58` **is reacquired when a radio that kept focus while disabled is re-enabled** (browser; not applicable)
    Follows from rdo-13: a radio that becomes disabled is a disabled native button and loses the focus, so none is kept to reacquire. The losing half is rg-57.
-9. `rg-59` **is not acquired when a radio inherits disabled from Field.Item** (browser; waits for a fix in radio-group-next)
-   A radio does not read the disabled state of the `brnFieldItem` around it (the 1.x radio root reads only its group and its own input); the lane may not change radio-group-next. The ported test is kept outside the suite until the fix lands.
+9. `rg-59` **is not acquired when a radio inherits disabled from Field.Item** (browser; covered)
+   field. A radio reads the disabled state of the `brnFieldItem` around it; a disabled radio button cannot take focus.
 10. `rg-60` **is reacquired when an arrow key moves focus from a disabled radio to an enabled sibling** (browser; not applicable)
     Follows from rdo-13: no key reaches a disabled native button, so an arrow key cannot leave it. Arrow keys skip disabled radios (ngrg-38).
 11. `rg-61` **should receive disabled prop from Field.Root** (browser; covered)
@@ -268,10 +270,10 @@ and its `(formSubmit)` values) is in `field`: rg-76, rg-84, rg-85, rg-89 to rg-9
     field. The `name` of `brnField` is the `name` of the hidden radios.
 13. `rg-63` **revalidates when the controlled value changes externally** (browser; covered)
     field. In a `brnField` without a forms library: `validationMode="onChange"` with `[validate]`; a change of the bound `value` is validated as a change. With Angular forms the forms run the validators.
-14. `rg-64` **Field.Label associates implicitly** (browser; waits for a fix in radio-group-next)
-    A radio does not register its button id with the label of the `brnFieldItem` around it. The ported test is kept outside the suite until the fix lands.
-15. `rg-65` **Field.Label associates explicitly** (browser; waits for a fix in radio-group-next)
-    The same registration with the field item's label and description (see rg-64). The ported test is kept outside the suite until the fix lands.
+14. `rg-64` **Field.Label associates implicitly** (browser; covered)
+    field. A radio registers its button id with the labelable scope it is in (`grouped-control-id-registered`), so the label of its `brnFieldItem` points at it.
+15. `rg-65` **Field.Label associates explicitly** (browser; covered)
+    field. The registration of rg-64; the radio takes `aria-describedby` from the description of its `brnFieldItem`.
 16. `rg-66` **links the group and individual radios** (browser; covered)
     base-ui form. With `brnField`, whose description and error ids are merged after the consumer ids, on the group and on each radio.
 17. `rg-67` **onSubmit** (browser; covered)
@@ -282,10 +284,10 @@ and its `(formSubmit)` values) is in `field`: rg-76, rg-84, rg-85, rg-89 to rg-9
 ### Fieldset
 
 1. `rg-69` **keeps inputRef available after an ancestor fieldset is enabled** (react-only: `inputRef`)
-2. `rg-70` **labels the radio group from the fieldset legend** (browser; waits for a fix in radio-group-next)
-   The radio group does not take `aria-labelledby` from a fieldset legend. The ported test is kept outside the suite until the fix lands.
-3. `rg-71` **updates label precedence without retaining replaced or unmounted IDs** (browser; waits for a fix in radio-group-next)
-   The same legend association (see rg-70). The ported test is kept outside the suite until the fix lands.
+2. `rg-70` **labels the radio group from the fieldset legend** (browser; covered)
+   field. Without a field label the group is labelled by the legend of the `brnFieldset` it is in.
+3. `rg-71` **updates label precedence without retaining replaced or unmounted IDs** (browser; covered)
+   field. An explicit `aria-labelledby` wins over the field label, which wins over the legend; the ids follow the registered label and legend.
 
 ### Form
 

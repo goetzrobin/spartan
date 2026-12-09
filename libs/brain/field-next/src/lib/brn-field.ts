@@ -149,6 +149,18 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		}
 	}
 
+	public formValue(): unknown {
+		const control = brnFieldControlOf(untracked(this.state));
+		switch (control.kind) {
+			case 'none': {
+				return untracked(this.validityData).value;
+			}
+			case 'registered': {
+				return control.handle.formValue();
+			}
+		}
+	}
+
 	public focusTarget(): HTMLElement | null {
 		const control = brnFieldControlOf(untracked(this.state));
 		switch (control.kind) {

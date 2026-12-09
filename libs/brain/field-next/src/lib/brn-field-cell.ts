@@ -166,11 +166,11 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				return;
 			}
 			case 'set-custom-validity': {
-				brnFieldSetCustomValidity(handleOf(command.control), command.message);
+				brnFieldSetCustomValidity(handleOf(command.control), command.target, command.message);
 				return;
 			}
 			case 'restore-custom-validity': {
-				brnFieldRestoreCustomValidity(handleOf(command.control), command.message, command.displaced);
+				brnFieldRestoreCustomValidity(handleOf(command.control), command.target, command.message, command.displaced);
 				return;
 			}
 			case 'clear-form-error': {

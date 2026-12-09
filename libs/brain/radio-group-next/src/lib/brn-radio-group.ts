@@ -10,6 +10,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
+import { BRN_FIELDSET } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
@@ -87,6 +88,7 @@ export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef, OnChanges {
 	protected readonly _control = inject<BrnFormControl<T | undefined>>(BrnFormControl, { self: true });
 	private readonly _program = inject(BrnRadioGroupProgram);
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _fieldset = inject(BRN_FIELDSET, { optional: true });
 
 	public readonly orientation = input<BrnOrientation | null>(null);
 	public readonly compareWith = input<BrnRadioCompareWith<T>>(BRN_RADIO_DEFAULT_COMPARE);
@@ -109,7 +111,11 @@ export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef, OnChanges {
 	public readonly send = this._program.send;
 	public readonly invalid = computed(() => this.ariaInvalid() ?? this._control.invalid());
 	public readonly labelledBy = computed(() =>
-		brnLabelledBy(this.ariaLabel(), this.ariaLabelledby(), this._control.labelId()),
+		brnLabelledBy(
+			this.ariaLabel(),
+			this.ariaLabelledby(),
+			this._control.labelId() ?? this._fieldset?.legendId() ?? null,
+		),
 	);
 	public readonly describedBy = computed(() =>
 		brnMergeDescribedBy(this.ariaDescribedby(), this._control.fieldDescribedBy()),

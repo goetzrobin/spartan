@@ -1,4 +1,5 @@
 import { BrnCheckboxImports } from '@spartan-ng/brain/checkbox-next';
+import { BrnRadioGroupImports } from '@spartan-ng/brain/radio-group-next';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnFieldImports } from '../index';
@@ -42,6 +43,29 @@ describe('BrnFieldItem, Base UI FieldItem', () => {
 			await user.click(checkbox1);
 			expect(onValueChange.mock.calls.length).toBe(0);
 			await user.click(checkbox2);
+			expect(onValueChange.mock.calls.length).toBe(1);
+		});
+
+		it('disables a wrapped radio [fld-65]', async () => {
+			const user = userEvent.setup();
+			const onValueChange = vi.fn();
+			await render(
+				`<div brnField name="apple">
+					<div brnRadioGroup defaultValue="" (valueChange)="onValueChange($event)">
+						<div brnFieldItem disabled>
+							<brn-radio value="fuji-apple" />
+						</div>
+						<div brnFieldItem>
+							<brn-radio value="gala-apple" />
+						</div>
+					</div>
+				</div>`,
+				{ imports: [...BrnFieldImports, ...BrnRadioGroupImports], componentProperties: { onValueChange } },
+			);
+			const [radio1, radio2] = screen.getAllByRole('radio') as [HTMLElement, HTMLElement];
+			await user.click(radio1);
+			expect(onValueChange.mock.calls.length).toBe(0);
+			await user.click(radio2);
 			expect(onValueChange.mock.calls.length).toBe(1);
 		});
 	});

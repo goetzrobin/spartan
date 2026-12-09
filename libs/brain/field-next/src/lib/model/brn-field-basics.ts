@@ -48,6 +48,7 @@ export interface BrnFieldNative {
 	readonly present: boolean;
 	readonly flags: BrnFieldValidityFlags;
 	readonly message: string;
+	readonly target: string;
 }
 
 export interface BrnFieldFormsFacts {

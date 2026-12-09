@@ -105,6 +105,7 @@ export function brnFieldCustomRestored<Handle>(state: Live<Handle>): readonly Co
 					type: 'restore-custom-validity',
 					message: state.custom.message,
 					displaced: state.custom.displaced,
+					target: state.custom.target,
 					control: state.control,
 				},
 			];
@@ -286,9 +287,14 @@ export function brnFieldValidatorReturned<Handle>(state: Live<Handle>, event: Re
 		state: {
 			...idle,
 			validity: brnFieldCustomInvalid(flags, event.errors),
-			custom: { kind: 'installed', message, displaced: flags.customError ? event.native.message : EMPTY },
+			custom: {
+				kind: 'installed',
+				message,
+				displaced: flags.customError ? event.native.message : EMPTY,
+				target: event.native.target,
+			},
 		},
-		commands: [{ type: 'set-custom-validity', message, control: state.control }],
+		commands: [{ type: 'set-custom-validity', message, target: event.native.target, control: state.control }],
 		result: ACCEPTED,
 	};
 }

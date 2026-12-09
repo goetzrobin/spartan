@@ -18,10 +18,17 @@ import type { BrnLabelableEvent } from './model/brn-labelable-model';
 
 export type BrnFieldValidatable = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
+export interface BrnFieldValidatableEntry {
+	readonly key: string;
+	readonly input: BrnFieldValidatable;
+}
+
 export interface BrnFieldControlHandle {
 	focusTarget(): HTMLElement | null;
-	validatable(): BrnFieldValidatable | null;
+	validatable(): BrnFieldValidatableEntry | null;
+	validatables(): readonly BrnFieldValidatableEntry[];
 	value(): unknown;
+	formValue(): unknown;
 	filled(): boolean;
 }
 
@@ -57,6 +64,7 @@ export interface BrnFormFieldRef {
 	readonly excluded: Signal<boolean>;
 	focusTarget(): HTMLElement | null;
 	value(): unknown;
+	formValue(): unknown;
 	requestValidation(submit: boolean): void;
 	resetObserved(): void;
 }
@@ -74,6 +82,7 @@ export interface BrnFieldItemRef {
 
 export interface BrnFieldsetRef {
 	readonly disabled: Signal<boolean>;
+	readonly legendId: Signal<string | null>;
 	legendRegistered(id: string): void;
 	legendUnregistered(id: string): void;
 }

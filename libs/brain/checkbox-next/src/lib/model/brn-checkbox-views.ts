@@ -12,6 +12,7 @@ export interface BrnCheckboxFacts {
 	readonly filled: boolean;
 	readonly focused: boolean;
 	readonly focusVisible: boolean;
+	readonly valid: boolean;
 	readonly invalid: boolean;
 }
 
@@ -28,6 +29,7 @@ export interface BrnCheckboxMarks {
 	readonly filled: '' | null;
 	readonly focused: '' | null;
 	readonly focusVisible: '' | null;
+	readonly valid: '' | null;
 	readonly invalid: '' | null;
 	readonly spartanInvalid: 'true' | null;
 }
@@ -95,6 +97,7 @@ export function brnCheckboxMarks(facts: BrnCheckboxFacts): BrnCheckboxMarks {
 		filled: mark(facts.filled),
 		focused: mark(facts.focused),
 		focusVisible: mark(facts.focusVisible),
+		valid: mark(facts.valid && !facts.invalid),
 		invalid: mark(facts.invalid),
 		spartanInvalid: facts.invalid ? 'true' : null,
 	};

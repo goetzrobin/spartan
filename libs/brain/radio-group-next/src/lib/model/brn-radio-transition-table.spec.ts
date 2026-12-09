@@ -30,6 +30,7 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'configuring | ignored | {} | []',
 		'wait-ended/animations': 'configuring | ignored | {} | []',
 		'wait-ended/stale': 'configuring | ignored | {} | []',
+		'id-changed': 'configuring | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'configuring/parts': {
@@ -58,6 +59,7 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'configuring | ignored | {} | []',
 		'wait-ended/animations': 'configuring | ignored | {} | []',
 		'wait-ended/stale': 'configuring | ignored | {} | []',
+		'id-changed': 'configuring | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	unchecked: {
@@ -84,6 +86,7 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'unchecked | ignored | {} | []',
 		'wait-ended/animations': 'unchecked | ignored | {} | []',
 		'wait-ended/stale': 'unchecked | ignored | {} | []',
+		'id-changed': 'unchecked | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	entering: {
@@ -111,6 +114,7 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'checked | accepted | {"kind":"checked"} | []',
 		'wait-ended/animations': 'entering | ignored | {} | []',
 		'wait-ended/stale': 'entering | ignored | {} | []',
+		'id-changed': 'entering | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	checked: {
@@ -138,6 +142,7 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'checked | ignored | {} | []',
 		'wait-ended/animations': 'checked | ignored | {} | []',
 		'wait-ended/stale': 'checked | ignored | {} | []',
+		'id-changed': 'checked | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'checked/bare': {
@@ -167,6 +172,7 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'checked | ignored | {} | []',
 		'wait-ended/animations': 'checked | ignored | {} | []',
 		'wait-ended/stale': 'checked | ignored | {} | []',
+		'id-changed': 'checked | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'checked/disabled': {
@@ -194,6 +200,7 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'checked | ignored | {} | []',
 		'wait-ended/animations': 'checked | ignored | {} | []',
 		'wait-ended/stale': 'checked | ignored | {} | []',
+		'id-changed': 'checked | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	leaving: {
@@ -222,6 +229,7 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/animations':
 			'unchecked | accepted | {"kind":"unchecked"} | [{"type":"unmount-indicator","presence":"slot"}]',
 		'wait-ended/stale': 'leaving | ignored | {} | []',
+		'id-changed': 'leaving | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
@@ -245,6 +253,7 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'destroyed | ignored | {} | []',
 		'wait-ended/animations': 'destroyed | ignored | {} | []',
 		'wait-ended/stale': 'destroyed | ignored | {} | []',
+		'id-changed': 'destroyed | ignored | {} | []',
 		destroyed: 'destroyed | ignored | {} | []',
 	},
 };

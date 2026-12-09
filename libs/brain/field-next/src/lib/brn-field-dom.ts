@@ -1,4 +1,4 @@
-import type { BrnFieldControlHandle, BrnFieldValidatable } from './brn-field-token';
+import type { BrnFieldControlHandle, BrnFieldValidatable, BrnFieldValidatableEntry } from './brn-field-token';
 import type { BrnFieldNative, BrnFieldValidityFlags } from './model/brn-field-model';
 import { BRN_FIELD_NO_NATIVE, BRN_FIELD_VALIDITY_KEYS } from './model/brn-field-validity';
 
@@ -21,6 +21,21 @@ export function brnFieldRepresentative(
 	return eligible.find((input) => !input.validity.valid) ?? eligible[0] ?? null;
 }
 
+export function brnFieldRepresentativeEntry(
+	entries: readonly BrnFieldValidatableEntry[],
+	form: HTMLFormElement | null,
+): BrnFieldValidatableEntry | null {
+	const input = brnFieldRepresentative(
+		entries.map((entry) => entry.input),
+		form,
+	);
+	return entries.find((entry) => entry.input === input) ?? null;
+}
+
+function targetOf(handle: BrnFieldControlHandle | null, target: string): BrnFieldValidatable | null {
+	return handle?.validatables().find((entry) => entry.key === target)?.input ?? null;
+}
+
 function flagsOf(validity: ValidityState): BrnFieldValidityFlags {
 	return Object.fromEntries(
 		BRN_FIELD_VALIDITY_KEYS.map((key) => [key, validity[key]]),
@@ -28,22 +43,24 @@ function flagsOf(validity: ValidityState): BrnFieldValidityFlags {
 }
 
 export function brnFieldReadNative(handle: BrnFieldControlHandle | null): BrnFieldNative {
-	const input = handle?.validatable() ?? null;
-	if (input === null) return BRN_FIELD_NO_NATIVE;
-	if (!input.willValidate) return { ...BRN_FIELD_NO_NATIVE, message: input.validationMessage };
-	return { present: true, flags: flagsOf(input.validity), message: input.validationMessage };
+	const entry = handle?.validatable() ?? null;
+	if (entry === null) return BRN_FIELD_NO_NATIVE;
+	const { key, input } = entry;
+	if (!input.willValidate) return { ...BRN_FIELD_NO_NATIVE, message: input.validationMessage, target: key };
+	return { present: true, flags: flagsOf(input.validity), message: input.validationMessage, target: key };
 }
 
-export function brnFieldSetCustomValidity(handle: BrnFieldControlHandle | null, message: string): void {
-	handle?.validatable()?.setCustomValidity(message);
+export function brnFieldSetCustomValidity(handle: BrnFieldControlHandle | null, target: string, message: string): void {
+	targetOf(handle, target)?.setCustomValidity(message);
 }
 
 export function brnFieldRestoreCustomValidity(
 	handle: BrnFieldControlHandle | null,
+	target: string,
 	message: string,
 	displaced: string,
 ): void {
-	const input = handle?.validatable() ?? null;
+	const input = targetOf(handle, target);
 	if (input === null) return;
 	if (!input.willValidate || input.validationMessage === message) input.setCustomValidity(displaced);
 }

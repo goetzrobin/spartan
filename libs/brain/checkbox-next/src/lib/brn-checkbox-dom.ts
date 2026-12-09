@@ -1,8 +1,12 @@
 const NATIVE_INPUT = 'input[type="checkbox"]';
 const SUBMIT = 'submit';
 
+export function brnCheckboxInput(host: HTMLElement): HTMLInputElement | null {
+	return host.querySelector<HTMLInputElement>(NATIVE_INPUT);
+}
+
 export function brnCheckboxForm(host: HTMLElement): HTMLFormElement | null {
-	return host.querySelector<HTMLInputElement>(NATIVE_INPUT)?.form ?? null;
+	return brnCheckboxInput(host)?.form ?? null;
 }
 
 export function brnDefaultSubmitter(form: HTMLFormElement | null): HTMLButtonElement | HTMLInputElement | null {

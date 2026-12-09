@@ -2,9 +2,10 @@ import { HostAttributeToken } from '@angular/core';
 import {
 	type BrnFieldFormsFacts,
 	brnFieldRepresentative,
-	type BrnFieldValidatable,
+	brnFieldRepresentativeEntry,
+	type BrnFieldValidatableEntry,
 } from '@spartan-ng/brain/field-next';
-import type { BrnFormControlFieldState } from './brn-form-control-token';
+import type { BrnFormControlFieldState, BrnFormControlMemberInput } from './brn-form-control-token';
 
 export const BRN_REQUIRED_ATTRIBUTE = new HostAttributeToken('required');
 
@@ -23,14 +24,35 @@ function nearestFocusable(from: Element, host: HTMLElement): HTMLElement | null 
 
 export function brnFormControlFocusTarget(host: HTMLElement): HTMLElement | null {
 	if (host.matches(FOCUSABLE)) return host;
-	const invalid = brnFormControlValidatable(host);
+	const inputs = Array.from(host.querySelectorAll<HTMLInputElement>(NATIVE_INPUT));
+	const invalid = brnFieldRepresentative(inputs, host.closest(FORM));
 	const near = invalid !== null && !invalid.validity.valid ? nearestFocusable(invalid, host) : null;
 	return near ?? host.querySelector<HTMLElement>(FOCUSABLE);
 }
 
-export function brnFormControlValidatable(host: HTMLElement): BrnFieldValidatable | null {
-	const inputs = Array.from(host.querySelectorAll<HTMLInputElement>(NATIVE_INPUT));
-	return brnFieldRepresentative(inputs, host.closest(FORM));
+export function brnFormControlMemberEntries(
+	members: readonly BrnFormControlMemberInput[],
+): readonly BrnFieldValidatableEntry[] {
+	return members.map(({ key, input }) => ({ key, input }));
+}
+
+export function brnFormControlHostEntries(host: HTMLElement): readonly BrnFieldValidatableEntry[] {
+	return Array.from(host.querySelectorAll<HTMLInputElement>(NATIVE_INPUT)).map((input, index) => ({
+		key: String(index),
+		input,
+	}));
+}
+
+export function brnFormControlFormOf(host: HTMLElement, form: HTMLFormElement | null): HTMLFormElement | null {
+	return form ?? host.closest(FORM);
+}
+
+export function brnFormControlMemberTarget(
+	members: readonly BrnFormControlMemberInput[],
+	form: HTMLFormElement | null,
+): HTMLElement | null {
+	const entry = brnFieldRepresentativeEntry(brnFormControlMemberEntries(members), form);
+	return members.find((member) => member.key === entry?.key)?.target ?? null;
 }
 
 export function brnFormControlFieldState(

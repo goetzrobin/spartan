@@ -439,4 +439,197 @@ describe('BrnCheckboxGroup in a brnForm, Base UI CheckboxGroup: Form', () => {
 		expect(screen.getByText('Description').id).not.toBe('');
 		expect(describedBy).toContain(screen.getByText('Description').id);
 	});
+
+	it('validates and focuses required portaled checkboxes within the form [cbg-54]', async () => {
+		const user = userEvent.setup();
+		const handleSubmit = submitSpy();
+		const container = document.createElement('div');
+		try {
+			const { fixture } = await render(
+				`<form brnForm (formSubmit)="handleSubmit($event)" data-testid="form">
+					<div brnField name="group">
+						<div brnCheckboxGroup [defaultValue]="[]">
+							<ng-template [brnTestPortal]="container"><brn-checkbox value="portaled" required /></ng-template>
+							<brn-checkbox value="current" />
+						</div>
+					</div>
+					<div data-testid="portal-slot"></div>
+					<button type="submit">Submit</button>
+				</form>`,
+				{ imports, componentProperties: { handleSubmit, container } },
+			);
+			screen.getByTestId('portal-slot').append(container);
+			await fixture.whenStable();
+			const portaled = within(container).getByRole('checkbox');
+
+			await user.click(screen.getByText('Submit'));
+
+			expect(handleSubmit).not.toHaveBeenCalled();
+			expect(portaled).toHaveFocus();
+
+			await user.click(portaled);
+			await user.click(screen.getByText('Submit'));
+
+			expect(handleSubmit).toHaveBeenCalledOnce();
+		} finally {
+			container.remove();
+		}
+	});
+
+	it('skips a checkbox disabled by a fieldset when focusing Form errors [cbg-56]', async () => {
+		const user = userEvent.setup();
+		const server = serverErrors();
+		const { fixture } = await render(
+			`<form brnForm [errors]="errors()" (submit)="fail()">
+				<div brnField name="group">
+					<div brnCheckboxGroup [defaultValue]="[]">
+						<fieldset disabled>
+							<brn-checkbox value="disabled" data-testid="disabled" />
+						</fieldset>
+						<brn-checkbox value="enabled" data-testid="enabled" />
+					</div>
+					<div brnFieldError></div>
+				</div>
+				<button type="submit">Submit</button>
+			</form>`,
+			{ imports, componentProperties: server },
+		);
+
+		await user.click(screen.getByText('Submit'));
+		await fixture.whenStable();
+
+		expect(box('enabled')).toHaveFocus();
+		expect(within(screen.getByTestId('disabled')).getByRole('checkbox')).not.toHaveFocus();
+	});
+
+	it('focuses a remaining checkbox when Form errors unmount the first checkbox [cbg-57]', async () => {
+		const user = userEvent.setup();
+		const errors = signal<Errors>({});
+		const showFirst = signal(true);
+		const fail = (): void => {
+			showFirst.set(false);
+			errors.set({ group: 'server error' });
+		};
+		const { fixture } = await render(
+			`<form brnForm [errors]="errors()" (submit)="fail()">
+				<div brnField name="group">
+					<div brnCheckboxGroup [defaultValue]="[]">
+						@if (showFirst()) {
+							<brn-checkbox value="one" data-testid="first" />
+						}
+						<brn-checkbox value="two" data-testid="second" />
+					</div>
+					<div brnFieldError></div>
+				</div>
+				<button type="submit">Submit</button>
+			</form>`,
+			{ imports, componentProperties: { errors, showFirst, fail } },
+		);
+
+		await user.click(screen.getByText('Submit'));
+		await fixture.whenStable();
+
+		expect(screen.queryByTestId('first')).toBe(null);
+		expect(box('second')).toHaveFocus();
+	});
+
+	it.each(['onSubmit', 'onBlur'] as const)(
+		'does not validate on change with validationMode=%s after the final checkbox unmounts [cbg-61]',
+		async (validationMode) => {
+			const user = userEvent.setup();
+			const validate = alwaysInvalid();
+
+			await render(
+				`<form brnForm>
+					<div brnField name="group" [validationMode]="validationMode" [validate]="validate">
+						<div brnCheckboxGroup [value]="value()">
+							@if (mounted()) {
+								<brn-checkbox value="one" />
+							}
+						</div>
+					</div>
+					<button type="button" (click)="mounted.set(false)">Remove</button>
+					<button type="button" (click)="value.set(['one'])">Select</button>
+					<button type="submit">Submit</button>
+				</form>`,
+				{
+					imports,
+					componentProperties: {
+						validationMode,
+						validate,
+						mounted: signal(true),
+						value: signal<readonly string[]>([]),
+					},
+				},
+			);
+
+			await user.click(screen.getByText('Remove'));
+			validate.mockClear();
+			await user.click(screen.getByText('Select'));
+
+			expect(validate).not.toHaveBeenCalled();
+
+			await user.click(screen.getByText('Submit'));
+
+			expect(validate).toHaveBeenCalledExactlyOnceWith(['one'], { group: [] });
+		},
+	);
+
+	it.each(['onSubmit', 'onBlur'] as const)(
+		'respects validationMode=%s when a controlled group starts without inputs [cbg-62]',
+		async (validationMode) => {
+			const user = userEvent.setup();
+			const validate = alwaysInvalid();
+
+			await render(
+				`<form brnForm>
+					<div brnField name="group" [validationMode]="validationMode" [validate]="validate">
+						<div brnCheckboxGroup [value]="value()"></div>
+					</div>
+					<button type="button" (click)="value.set(['one'])">Select one</button>
+					<button type="button" (click)="value.set(['two'])">Select two</button>
+					<button type="submit">Submit</button>
+				</form>`,
+				{ imports, componentProperties: { validationMode, validate, value: signal<readonly string[]>([]) } },
+			);
+
+			validate.mockClear();
+			await user.click(screen.getByText('Select one'));
+
+			expect(validate).not.toHaveBeenCalled();
+
+			await user.click(screen.getByText('Submit'));
+
+			expect(validate).toHaveBeenCalledExactlyOnceWith(['one'], { group: [] });
+
+			await user.click(screen.getByText('Select two'));
+
+			expect(validate).toHaveBeenCalledTimes(validationMode === 'onSubmit' ? 2 : 1);
+		},
+	);
+
+	it('focuses the first child checkbox instead of a parent checkbox for Form errors [cbg-66]', async () => {
+		const user = userEvent.setup();
+		const server = serverErrors();
+		const { fixture } = await render(
+			`<form brnForm [errors]="errors()" (submit)="fail()">
+				<div brnField name="group">
+					<div brnCheckboxGroup [defaultValue]="[]" [allValues]="['one', 'two']">
+						<brn-checkbox parent data-testid="parent" />
+						<brn-checkbox value="one" data-testid="first" />
+						<brn-checkbox value="two" />
+					</div>
+					<div brnFieldError></div>
+				</div>
+				<button type="submit">Submit</button>
+			</form>`,
+			{ imports, componentProperties: server },
+		);
+
+		await user.click(screen.getByText('Submit'));
+		await fixture.whenStable();
+
+		expect(box('first')).toHaveFocus();
+		expect(box('parent')).not.toHaveFocus();
+	});
 });

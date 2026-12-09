@@ -1,9 +1,12 @@
 import { computed, DestroyRef, inject, Injectable, Injector, untracked } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
+import { brnFieldEligible } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
 	type BrnFormControlGovernor,
+	type BrnFormControlMemberInput,
+	type BrnFormControlMembers,
 	type BrnFormControlRef,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
@@ -29,7 +32,7 @@ function factsOf(member: BrnCheckboxMemberRef): BrnCheckboxGroupMemberFacts {
 }
 
 @Injectable()
-export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly string[]> {
+export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly string[]>, BrnFormControlMembers {
 	private readonly _injector = inject(Injector);
 	private readonly _control = computed(
 		() => this._injector.get(BRN_FORM_CONTROL) as BrnFormControlRef<readonly string[]>,
@@ -63,6 +66,20 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 
 	public send(event: BrnCheckboxGroupMessage): void {
 		this._program.send(event);
+	}
+
+	public memberInputs(): readonly BrnFormControlMemberInput[] {
+		return brnCheckboxGroupMembers(untracked(this.state)).flatMap((member) => member.memberInput() ?? []);
+	}
+
+	public formValue(form: HTMLFormElement): readonly string[] {
+		const submitted = brnCheckboxGroupMembers(untracked(this.state)).flatMap((member) => {
+			const [value, entry] = [untracked(member.groupValue), member.memberInput()];
+			return value !== null && entry !== null && entry.input.checked && brnFieldEligible(entry.input, form)
+				? [value]
+				: [];
+		});
+		return untracked(() => this._control().value()).filter((value) => submitted.includes(value));
 	}
 
 	public propose(_value: readonly string[], _cause: Event | null, settle: BrnFormControlSettle): void {

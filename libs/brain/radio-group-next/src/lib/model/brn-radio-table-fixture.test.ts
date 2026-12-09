@@ -97,6 +97,7 @@ export const radioColumns = {
 	'wait-ended/frame': { type: 'wait-ended', wait: { kind: 'frame', change: CHANGE } },
 	'wait-ended/animations': { type: 'wait-ended', wait: { kind: 'animations', change: CHANGE } },
 	'wait-ended/stale': { type: 'wait-ended', wait: { kind: 'animations', change: STALE_CHANGE } },
+	'id-changed': { type: 'id-changed' },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestRadioEvent>;
 

@@ -66,7 +66,7 @@ function valuesOf(fields: readonly BrnFormFieldRef[]): BrnFieldFormValues {
 	return Object.fromEntries(
 		fields.flatMap((field) => {
 			const name = untracked(field.name);
-			return name === null || untracked(field.excluded) ? [] : [[name, field.value()]];
+			return name === null || untracked(field.excluded) ? [] : [[name, field.formValue()]];
 		}),
 	);
 }

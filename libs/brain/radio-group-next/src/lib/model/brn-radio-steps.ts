@@ -257,6 +257,14 @@ function live<Indicator, Presence, Button>(
 		case 'wait-ended': {
 			return waitEnded(state, event.wait);
 		}
+		case 'id-changed': {
+			if (state.buttons.length === 0) return stay(state);
+			return {
+				state,
+				commands: state.buttons.map((button) => ({ type: 'announce-button-id', button })),
+				result: ACCEPTED,
+			};
+		}
 		case 'destroyed': {
 			return moved({ kind: 'destroyed' });
 		}

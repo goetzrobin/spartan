@@ -13,7 +13,8 @@ import {
 	untracked,
 } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
-import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
+import { BRN_FIELD_ITEM, BRN_LABELABLE, brnLabelableDescribedBy } from '@spartan-ng/brain/field-next';
+import { brnLabelledBy } from '@spartan-ng/brain/form-control-next';
 import { BRN_RADIO, BRN_RADIO_GROUP, type BrnRadioRef, brnRadioValuesEqual } from './brn-radio-group-token';
 import { BrnRadioProgram } from './brn-radio-program';
 import {
@@ -25,6 +26,7 @@ import {
 
 const ID_PREFIX = 'brn-radio-';
 const HOST_SUFFIX = '-radio';
+const NO_IDS: readonly string[] = [];
 
 const STANDALONE: BrnRadioControlFacts = {
 	disabled: false,
@@ -58,6 +60,8 @@ const STANDALONE: BrnRadioControlFacts = {
 })
 export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit {
 	private readonly _group = inject(BRN_RADIO_GROUP, { optional: true });
+	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
+	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
 	private readonly _program = inject(BrnRadioProgram, { self: true });
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._group?.send({ type: 'radio-removed', radio: this });
@@ -82,14 +86,16 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit
 		if (group === null) return brnRadioStandaloneChecked(this.value());
 		return brnRadioValuesEqual(group.value(), this.value(), group.compareWith());
 	});
-	public readonly disabled = computed(() => (this._group?.disabled() ?? false) || this.disabledInput());
+	public readonly disabled = computed(
+		() => (this._group?.disabled() ?? false) || (this._item?.disabled() ?? false) || this.disabledInput(),
+	);
 	public readonly readonly = computed(() => (this._group?.readonly() ?? false) || this.readonlyInput());
 	public readonly required = computed(() => (this._group?.required() ?? false) || this.requiredInput());
 	public readonly blocked = computed(() => this.disabled() || this.readonly());
 	public readonly serializedValue = computed(() => brnRadioSerializedValue(this.value()));
 	public readonly labelledBy = computed(() => brnLabelledBy(this.ariaLabel(), this.ariaLabelledby(), null));
 	public readonly describedBy = computed(() =>
-		brnMergeDescribedBy(this.ariaDescribedby(), this._group?.fieldDescribedBy() ?? null),
+		brnLabelableDescribedBy(this.ariaDescribedby(), NO_IDS, this._labelable?.messageIds() ?? NO_IDS),
 	);
 	public readonly marks = computed(() =>
 		brnRadioMarks(this.checked(), {
@@ -103,6 +109,7 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit
 
 	ngOnChanges(changes: SimpleChanges<BrnRadioRoot<T>>): void {
 		if (changes.value !== undefined || changes.disabledInput !== undefined) this.displayChanged();
+		if (changes.id !== undefined && !changes.id.firstChange) this._program.send({ type: 'id-changed' });
 	}
 
 	ngOnInit(): void {

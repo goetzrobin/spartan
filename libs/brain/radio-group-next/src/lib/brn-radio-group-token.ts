@@ -39,6 +39,7 @@ export interface BrnRadioPresenceRef {
 
 export interface BrnRadioButtonRef {
 	sync(checked: boolean, disabled: boolean): void;
+	idChanged(): void;
 }
 
 export type BrnRadioProgramState = BrnRadioState<BrnRadioIndicatorRef, BrnRadioPresenceRef, BrnRadioButtonRef>;

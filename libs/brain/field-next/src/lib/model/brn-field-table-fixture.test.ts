@@ -36,16 +36,18 @@ export function onlyFocused(field: BrnFieldSnapshot): boolean {
 }
 export const ignoring: BrnFieldContext = { ...context, native: 'ignored' };
 
-export const present: BrnFieldNative = { present: true, flags: BRN_FIELD_NO_FLAGS, message: '' };
+export const present: BrnFieldNative = { present: true, flags: BRN_FIELD_NO_FLAGS, message: '', target: '' };
 export const missing: BrnFieldNative = {
 	present: true,
 	flags: { ...BRN_FIELD_NO_FLAGS, valueMissing: true },
 	message: 'Fill out this field',
+	target: '',
 };
 export const mismatched: BrnFieldNative = {
 	present: true,
 	flags: { ...BRN_FIELD_NO_FLAGS, typeMismatch: true },
 	message: 'Enter an email',
+	target: '',
 };
 
 const initial = brnInitialFieldState<string>();
@@ -98,7 +100,7 @@ export const starts = {
 			flags: { ...BRN_FIELD_NO_FLAGS, customError: true },
 			errors: [{ key: 'customError', message: 'Taken' }],
 		},
-		custom: { kind: 'installed', message: 'Taken', displaced: '' },
+		custom: { kind: 'installed', message: 'Taken', displaced: '', target: '' },
 	},
 	'idle/forms': forms,
 	'idle/forms/touched': {

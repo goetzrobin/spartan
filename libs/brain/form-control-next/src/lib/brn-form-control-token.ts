@@ -69,6 +69,7 @@ export interface BrnFormControlRef<Value> {
 	readonly focused: Signal<boolean>;
 	readonly focusVisible: Signal<boolean>;
 	readonly invalid: Signal<boolean>;
+	readonly valid: Signal<boolean>;
 	readonly labelId: Signal<string | null>;
 	readonly fieldDescribedBy: Signal<string | null>;
 	readonly valueGiven: Signal<boolean>;
@@ -84,6 +85,19 @@ export interface BrnFormControlGovernor<Value> {
 	valueChanged(value: Value): void;
 	disabledChanged(disabled: boolean): void;
 }
+
+export interface BrnFormControlMemberInput {
+	readonly key: string;
+	readonly input: HTMLInputElement;
+	readonly target: HTMLElement | null;
+}
+
+export interface BrnFormControlMembers {
+	memberInputs(): readonly BrnFormControlMemberInput[];
+	formValue(form: HTMLFormElement): unknown;
+}
+
+export const BRN_FORM_CONTROL_MEMBERS = new InjectionToken<BrnFormControlMembers>('BrnFormControlMembers');
 
 export const BRN_FORM_CONTROL_GOVERNOR = new InjectionToken<BrnFormControlGovernor<unknown>>('BrnFormControlGovernor');
 

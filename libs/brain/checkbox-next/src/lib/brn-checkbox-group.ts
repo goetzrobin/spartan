@@ -1,6 +1,7 @@
 import { computed, Directive, forwardRef, inject, input, type OnChanges, type SimpleChanges } from '@angular/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
+	BRN_FORM_CONTROL_MEMBERS,
 	BRN_VALUES_CONTROL,
 	BrnFormControl,
 	brnMergeDescribedBy,
@@ -29,6 +30,7 @@ function optionalValues(raw: readonly string[] | null | undefined): readonly str
 		{ provide: BRN_CHECKBOX_GROUP, useExisting: forwardRef(() => BrnCheckboxGroup) },
 		BrnCheckboxGroupProgram,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnCheckboxGroupProgram },
+		{ provide: BRN_FORM_CONTROL_MEMBERS, useExisting: BrnCheckboxGroupProgram },
 	],
 	hostDirectives: [
 		{

@@ -31,6 +31,7 @@ export type BrnRadioEvent<Indicator, Presence, Button> =
 	| { readonly type: 'presence-attached'; readonly presence: Presence }
 	| { readonly type: 'presence-detached'; readonly presence: Presence }
 	| { readonly type: 'wait-ended'; readonly wait: BrnRadioWait }
+	| { readonly type: 'id-changed' }
 	| { readonly type: 'destroyed' };
 
 export type BrnRadioOutsideEvent = never;
@@ -40,6 +41,7 @@ export type BrnRadioCommand<Indicator, Presence, Button> =
 	| { readonly type: 'unmount-indicator'; readonly presence: Presence }
 	| { readonly type: 'sync-button'; readonly button: Button; readonly checked: boolean; readonly disabled: boolean }
 	| { readonly type: 'sync-tab-stop' }
+	| { readonly type: 'announce-button-id'; readonly button: Button }
 	| { readonly type: 'report-disabled' }
 	| { readonly type: 'await-frame'; readonly wait: BrnRadioWait }
 	| { readonly type: 'await-animations'; readonly wait: BrnRadioWait; readonly indicator: Indicator | null };

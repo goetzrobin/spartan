@@ -137,6 +137,104 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 			});
 		});
 
+		it('is not acquired when a radio inherits disabled from Field.Item [rg-59]', async () => {
+			const { fixture } = await render(
+				`<div brnField data-testid="field">
+					<div brnRadioGroup>
+						<div brnFieldItem disabled><brn-radio value="a" /></div>
+						<div brnFieldItem><brn-radio value="b" /></div>
+					</div>
+				</div>`,
+				{ imports },
+			);
+			await fixture.whenStable();
+			const [disabledRadio, enabledRadio] = radios();
+			expect(disabledRadio).toHaveAttribute('aria-disabled', 'true');
+			expect(enabledRadio).not.toHaveAttribute('aria-disabled');
+
+			disabledRadio.focus();
+			await fixture.whenStable();
+
+			expect(screen.getByTestId('field')).not.toHaveAttribute('data-focused');
+		});
+
+		describe('Field.Label', () => {
+			it('associates implicitly [rg-64]', async () => {
+				const changeSpy = vi.fn((newValue: unknown) => newValue);
+				const { fixture } = await render(
+					`<div brnField name="options">
+						<div brnRadioGroup (valueChange)="changeSpy($event)">
+							<div brnFieldItem>
+								<label brnFieldLabel data-testid="label"><brn-radio value="apple" />Apple</label>
+							</div>
+							<div brnFieldItem>
+								<label brnFieldLabel data-testid="label"><brn-radio value="banana" />Banana</label>
+							</div>
+						</div>
+					</div>`,
+					{ imports, componentProperties: { changeSpy } },
+				);
+				await fixture.whenStable();
+
+				const labels = screen.getAllByTestId('label');
+				expect(labels.length).toBe(2);
+				for (const label of labels) expect(label).toHaveAttribute('for');
+
+				fireEvent.click(screen.getByText('Apple'));
+				await fixture.whenStable();
+				expect(changeSpy.mock.calls.length).toBe(1);
+				expect(changeSpy.mock.results.at(-1)?.value).toBe('apple');
+
+				fireEvent.click(screen.getByText('Banana'));
+				await fixture.whenStable();
+				expect(changeSpy.mock.calls.length).toBe(2);
+				expect(changeSpy.mock.results.at(-1)?.value).toBe('banana');
+			});
+
+			it('associates explicitly [rg-65]', async () => {
+				const changeSpy = vi.fn((newValue: unknown) => newValue);
+				const { fixture } = await render(
+					`<div brnField name="options">
+						<div brnRadioGroup (valueChange)="changeSpy($event)">
+							<div brnFieldItem>
+								<brn-radio value="apple" />
+								<label brnFieldLabel data-testid="label">Apple</label>
+								<p brnFieldDescription data-testid="description">
+									An apple is the round, edible fruit of an apple tree
+								</p>
+							</div>
+							<div brnFieldItem>
+								<brn-radio value="banana" />
+								<label brnFieldLabel data-testid="label">Banana</label>
+								<p brnFieldDescription data-testid="description">A banana is an elongated, edible fruit</p>
+							</div>
+						</div>
+					</div>`,
+					{ imports, componentProperties: { changeSpy } },
+				);
+				await fixture.whenStable();
+
+				const labels = screen.getAllByTestId('label');
+				const descriptions = screen.getAllByTestId('description');
+				const all = radios();
+				expect(all).toHaveLength(2);
+
+				all.forEach((radio, index) => {
+					const label = labels[index];
+					const description = descriptions[index];
+
+					expect(label.getAttribute('for')).not.toBe(null);
+					expect(label.getAttribute('for')).toBe(radio.getAttribute('id'));
+					expect(description.getAttribute('id')).not.toBe(null);
+					expect(description.getAttribute('id')).toBe(radio.getAttribute('aria-describedby'));
+				});
+
+				fireEvent.click(screen.getByText('Banana'));
+				await fixture.whenStable();
+				expect(changeSpy.mock.results.at(-1)?.value).toBe('banana');
+			});
+		});
+
 		describe('prop: validationMode', () => {
 			it('onSubmit [rg-67]', async () => {
 				const user = userEvent.setup();
@@ -178,6 +276,89 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 				expect(radioB).toHaveAttribute('data-checked', '');
 				expect(radioGroup).not.toHaveAttribute('aria-invalid');
 			});
+		});
+	});
+
+	describe('Fieldset', () => {
+		it('labels the radio group from the fieldset legend [rg-70]', async () => {
+			const { fixture } = await render(
+				`<div brnField name="test">
+					<div brnFieldset brnRadioGroup>
+						<div brnFieldsetLegend>Legend</div>
+						<div brnFieldItem><brn-radio value="a" /></div>
+					</div>
+				</div>`,
+				{ imports },
+			);
+			await fixture.whenStable();
+
+			const legend = screen.getByText('Legend');
+			const radioGroup = group();
+
+			expect(legend.getAttribute('id')).not.toBe(null);
+			expect(legend.getAttribute('id')).not.toBe('');
+			expect(radioGroup.getAttribute('aria-labelledby')).toBe(legend.getAttribute('id'));
+		});
+
+		it('updates label precedence without retaining replaced or unmounted IDs [rg-71]', async () => {
+			const user = userEvent.setup();
+			await render(
+				`<span id="explicit-label">Explicit label</span>
+				<div brnField name="choice">
+					@if (showFieldLabel()) {
+						<span brnFieldLabel [nativeLabel]="false" [id]="fieldLabel()">Field label</span>
+					}
+					<div brnFieldset>
+						@if (showLegend()) {
+							<div brnFieldsetLegend [id]="legend()">Legend</div>
+						}
+						<div brnRadioGroup [aria-labelledby]="explicit() ? 'explicit-label' : null">
+							<brn-radio value="a" />
+						</div>
+					</div>
+				</div>
+				<button type="button" (click)="explicit.set(false)">remove explicit</button>
+				<button type="button" (click)="fieldLabel.set('field-label-b'); showFieldLabel.set(true)">
+					mount field replacement
+				</button>
+				<button type="button" (click)="showFieldLabel.set(false)">remove field label</button>
+				<button type="button" (click)="legend.set('legend-b'); showLegend.set(true)">mount legend replacement</button>
+				<button type="button" (click)="showLegend.set(false)">remove legend</button>`,
+				{
+					imports,
+					componentProperties: {
+						explicit: signal(true),
+						fieldLabel: signal('field-label-a'),
+						showFieldLabel: signal(true),
+						legend: signal('legend-a'),
+						showLegend: signal(true),
+					},
+				},
+			);
+			const radioGroup = group();
+
+			expect(radioGroup).toHaveAttribute('aria-labelledby', 'explicit-label');
+
+			await user.click(screen.getByRole('button', { name: 'remove explicit' }));
+			expect(radioGroup).toHaveAttribute('aria-labelledby', 'field-label-a');
+
+			await user.click(screen.getByRole('button', { name: 'remove field label' }));
+			expect(radioGroup).toHaveAttribute('aria-labelledby', 'legend-a');
+
+			await user.click(screen.getByRole('button', { name: 'mount field replacement' }));
+			expect(radioGroup).toHaveAttribute('aria-labelledby', 'field-label-b');
+
+			await user.click(screen.getByRole('button', { name: 'remove field label' }));
+			expect(radioGroup).toHaveAttribute('aria-labelledby', 'legend-a');
+
+			await user.click(screen.getByRole('button', { name: 'remove legend' }));
+			expect(radioGroup).not.toHaveAttribute('aria-labelledby');
+
+			await user.click(screen.getByRole('button', { name: 'mount legend replacement' }));
+			expect(radioGroup).toHaveAttribute('aria-labelledby', 'legend-b');
+
+			await user.click(screen.getByRole('button', { name: 'remove legend' }));
+			expect(radioGroup).not.toHaveAttribute('aria-labelledby');
 		});
 	});
 
