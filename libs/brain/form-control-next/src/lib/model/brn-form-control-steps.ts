@@ -3,6 +3,8 @@ import {
 	brnChangeCanceled,
 	brnChangeGoverned,
 	brnChangeProposed,
+	brnPendingRefused,
+	brnProposalRefused,
 } from './brn-form-control-changes';
 import { brnLabelResolved } from './brn-form-control-label';
 import type {
@@ -189,16 +191,27 @@ function blurred<Value, Cause, Change, Touch>(
 function destroyed<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 ): Step<Value, Cause, Change, Touch> {
+	const refused = brnPendingRefused(state);
 	switch (state.label.kind) {
 		case 'none': {
-			return moved({ kind: 'destroyed' });
+			return moved({ kind: 'destroyed' }, refused);
 		}
 		case 'marked': {
 			return moved({ kind: 'destroyed' }, [
+				...refused,
 				{ type: 'unmark-label', id: state.label.id, generated: state.label.generated },
 			]);
 		}
 	}
+}
+
+function unready<Value, Cause, Change, Touch>(
+	state: BrnFormControlState<Value, Cause, Change, Touch>,
+	event: Event<Value, Cause, Change, Touch>,
+): Step<Value, Cause, Change, Touch> | null {
+	return event.type === 'change-proposed'
+		? { state, commands: brnProposalRefused(event.settle), result: IGNORED }
+		: null;
 }
 
 function ready<Value, Cause, Change, Touch>(
@@ -263,10 +276,10 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 ): Step<Value, Cause, Change, Touch> {
 	switch (state.kind) {
 		case 'destroyed': {
-			return stay(state);
+			return unready(state, event) ?? stay(state);
 		}
 		case 'configuring': {
-			return configuring(state, event, context);
+			return unready(state, event) ?? configuring(state, event, context);
 		}
 		case 'ready': {
 			return ready(state, event, context);

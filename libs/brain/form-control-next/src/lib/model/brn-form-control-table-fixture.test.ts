@@ -49,6 +49,10 @@ const announcing: Pick<TestReady, 'pending' | 'proposals'> = {
 	pending: { kind: 'announcing', id: PENDING_ID, value: true, cause: 'first', settle: null, queued: [] },
 };
 
+export function asked(): void {
+	return undefined;
+}
+
 export const starts = {
 	configuring,
 	'configuring/input': { ...configuring, owner: { kind: 'input' } },
@@ -113,6 +117,32 @@ export const starts = {
 		proposals: PENDING_ID,
 		pending: { kind: 'governing', id: PENDING_ID, value: true, settle: null, queued: [] },
 	},
+	'ready/announcing/asked': {
+		...ready,
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'announcing',
+			id: PENDING_ID,
+			value: true,
+			cause: 'first',
+			settle: asked,
+			queued: [
+				{ value: true, cause: 'second', settle: asked },
+				{ value: false, cause: 'third', settle: asked },
+			],
+		},
+	},
+	'ready/governing/asked': {
+		...ready,
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'governing',
+			id: PENDING_ID,
+			value: true,
+			settle: asked,
+			queued: [{ value: true, cause: 'second', settle: asked }],
+		},
+	},
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
 
@@ -140,6 +170,8 @@ export const columns = {
 	'form-touch-registered': { type: 'form-touch-registered', listener: TOUCH_LISTENER },
 	'change-proposed': { type: 'change-proposed', value: true, cause: 'click', settle: null },
 	'change-proposed/same': { type: 'change-proposed', value: false, cause: null, settle: null },
+	'change-proposed/asked': { type: 'change-proposed', value: true, cause: 'click', settle: asked },
+	'change-proposed/same/asked': { type: 'change-proposed', value: false, cause: null, settle: asked },
 	'change-canceled': { type: 'change-canceled', id: PENDING_ID },
 	'change-canceled/stale': { type: 'change-canceled', id: STALE_ID },
 	'change-announced': { type: 'change-announced', id: PENDING_ID },
@@ -166,9 +198,11 @@ function featureOf(state: TestReady): string | null {
 			return null;
 		}
 		case 'announcing': {
+			if (state.pending.settle !== null) return 'announcing/asked';
 			return state.pending.queued.length > 0 ? 'queued' : 'announcing';
 		}
 		case 'governing': {
+			if (state.pending.settle !== null) return 'governing/asked';
 			return state.pending.queued.length > 0 ? 'governing/queued' : 'governing';
 		}
 	}

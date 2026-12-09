@@ -70,7 +70,9 @@ export function nextBrnToggleGroupState<Value, Cause>(
 ): BrnToggleGroupStep<Value, Cause> {
 	switch (state.kind) {
 		case 'destroyed': {
-			return { state, commands: [], result: IGNORED };
+			return event.type === 'item-toggled' && event.settle !== null
+				? { state, commands: [{ type: 'settle-item', settle: event.settle }], result: IGNORED }
+				: { state, commands: [], result: IGNORED };
 		}
 		case 'live': {
 			return live(state, event, context);

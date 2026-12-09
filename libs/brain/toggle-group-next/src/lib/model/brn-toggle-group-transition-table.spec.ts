@@ -251,6 +251,15 @@ describe('toggle group transition table', () => {
 			expect(blocked.commands).toEqual([{ type: 'settle-item', settle }]);
 		});
 
+		test('hears no from a group that was destroyed', () => {
+			const step = nextBrnToggleGroupState<string, string>(
+				starts.destroyed,
+				{ type: 'item-toggled', value: 'one', pressed: true, cause: null, settle },
+				NONE,
+			);
+			expect(step.commands).toEqual([{ type: 'settle-item', settle }]);
+		});
+
 		test('is carried along with the value the group proposes', () => {
 			const step = nextBrnToggleGroupState(
 				starts.live,
