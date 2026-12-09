@@ -21,11 +21,6 @@ import {
 	startBrnNavigationMenuPanels,
 } from './brn-navigation-menu-panels';
 import {
-	type BrnNavigationMenuSizeState,
-	initialBrnNavigationMenuSize,
-	nextBrnNavigationMenuSize,
-} from './brn-navigation-menu-size';
-import {
 	type BrnNavigationMenuValueCommand,
 	type BrnNavigationMenuValueContext,
 	type BrnNavigationMenuValueEvent,
@@ -37,7 +32,6 @@ import {
 export interface BrnNavigationMenuState<P> {
 	readonly value: BrnNavigationMenuValueState;
 	readonly shown: P | null;
-	readonly size: BrnNavigationMenuSizeState;
 	readonly panels: BrnNavigationMenuPanelsState<P>;
 	readonly focus: BrnNavigationMenuFocusState<P>;
 	readonly instant: BrnNavigationMenuInstantState;
@@ -45,7 +39,6 @@ export interface BrnNavigationMenuState<P> {
 
 export type BrnNavigationMenuEvent<P> =
 	| BrnNavigationMenuValueEvent
-	| { readonly type: 'viewport-measured'; readonly width: number; readonly height: number }
 	| { readonly type: 'viewport-detached' }
 	| { readonly type: 'menu-rendered' }
 	| { readonly type: 'shown-changed'; readonly to: P | null }
@@ -84,7 +77,6 @@ export function startBrnNavigationMenu<P>(): BrnNavigationMenuStep<P> {
 		state: {
 			value: initialBrnNavigationMenuValue(),
 			shown: null,
-			size: initialBrnNavigationMenuSize(),
 			panels: panels.state,
 			focus: initialBrnNavigationMenuFocus(),
 			instant: initialBrnNavigationMenuInstant(),
@@ -129,11 +121,6 @@ function shownChanged<P>(state: BrnNavigationMenuState<P>, to: P | null): BrnNav
 	return { state: afterPanels.state, commands: [...afterInstant.commands, ...afterPanels.commands] };
 }
 
-function viewportDetached<P>(state: BrnNavigationMenuState<P>): BrnNavigationMenuStep<P> {
-	const sized = { ...state, size: nextBrnNavigationMenuSize(state.size, { type: 'viewport-detached' }) };
-	return panels(sized, { type: 'viewport-detached' });
-}
-
 export function nextBrnNavigationMenu<P>(
 	state: BrnNavigationMenuState<P>,
 	event: BrnNavigationMenuEvent<P>,
@@ -148,11 +135,8 @@ export function nextBrnNavigationMenu<P>(
 			const step = nextBrnNavigationMenuValue(state.value, event, context);
 			return { state: { ...state, value: step.state }, commands: step.commands };
 		}
-		case 'viewport-measured': {
-			return { state: { ...state, size: nextBrnNavigationMenuSize(state.size, event) }, commands: [] };
-		}
 		case 'viewport-detached': {
-			return viewportDetached(state);
+			return panels(state, event);
 		}
 		case 'shown-changed': {
 			return shownChanged(state, event.to);

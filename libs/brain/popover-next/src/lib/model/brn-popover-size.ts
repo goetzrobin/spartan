@@ -7,12 +7,19 @@ export interface BrnPopoverSizeBox {
 	readonly height: BrnPx;
 }
 
+export type BrnPopoverSizePopup = 'released' | 'fixed';
+
 export type BrnPopoverSizing =
 	| { readonly kind: 'unsized' }
 	| { readonly kind: 'resting' }
 	| { readonly kind: 'unmeasured'; readonly run: number }
 	| { readonly kind: 'auto'; readonly size: BrnPopoverSizeBox }
-	| { readonly kind: 'remeasuring'; readonly from: BrnPopoverSizeBox; readonly run: number }
+	| {
+			readonly kind: 'remeasuring';
+			readonly from: BrnPopoverSizeBox;
+			readonly popup: BrnPopoverSizePopup;
+			readonly run: number;
+	  }
 	| {
 			readonly kind: 'morphing';
 			readonly from: BrnPopoverSizeBox;
@@ -20,6 +27,7 @@ export type BrnPopoverSizing =
 			readonly run: number;
 	  }
 	| { readonly kind: 'pinned'; readonly size: BrnPopoverSizeBox; readonly run: number }
+	| { readonly kind: 'kept'; readonly size: BrnPopoverSizeBox }
 	| { readonly kind: 'held'; readonly size: BrnPopoverSizeBox };
 
 export interface BrnPopoverSizeState {
@@ -27,29 +35,24 @@ export interface BrnPopoverSizeState {
 	readonly runs: number;
 }
 
-export type BrnPopoverSizeMorphFrom = 'committed' | 'rendered';
-
-export type BrnPopoverSizeEmptyMeasure = 'commit' | 'keep';
-
-export type BrnPopoverSizeWhileClosing = 'follow' | 'hold';
+export type BrnPopoverSizeMethod = 'auto-resize' | 'fixed-size';
 
 export interface BrnPopoverSizeContext {
-	readonly morphFrom: BrnPopoverSizeMorphFrom;
-	readonly emptyMeasure: BrnPopoverSizeEmptyMeasure;
-	readonly whileClosing: BrnPopoverSizeWhileClosing;
+	readonly method: BrnPopoverSizeMethod;
 }
 
-export const BRN_POPOVER_AUTO_RESIZE: BrnPopoverSizeContext = {
-	morphFrom: 'committed',
-	emptyMeasure: 'commit',
-	whileClosing: 'follow',
-};
+export const BRN_POPOVER_AUTO_RESIZE: BrnPopoverSizeContext = { method: 'auto-resize' };
+
+export const BRN_POPOVER_FIXED_SIZE: BrnPopoverSizeContext = { method: 'fixed-size' };
 
 export type BrnPopoverSizeEvent =
 	| { readonly type: 'viewport-registered'; readonly open: boolean }
 	| { readonly type: 'viewport-removed' }
 	| { readonly type: 'popup-opened' }
 	| { readonly type: 'content-swapped' }
+	| { readonly type: 'content-mutated' }
+	| { readonly type: 'payload-changed' }
+	| { readonly type: 'layout-resized' }
 	| { readonly type: 'popup-closing' }
 	| { readonly type: 'popup-closed' }
 	| {
@@ -64,7 +67,10 @@ export type BrnPopoverSizeEvent =
 	| { readonly type: 'animations-finished'; readonly run: number }
 	| { readonly type: 'animations-interrupted'; readonly run: number };
 
-export type BrnPopoverSizeOutsideEvent = never;
+export type BrnPopoverSizeOutsideEvent = Extract<
+	BrnPopoverSizeEvent,
+	{ readonly type: 'content-mutated' | 'layout-resized' }
+>;
 
 export type BrnPopoverPopupSize =
 	{ readonly kind: 'unset' } | { readonly kind: 'auto' } | { readonly kind: 'fixed'; readonly size: BrnPopoverSizeBox };

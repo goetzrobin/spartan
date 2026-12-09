@@ -276,3 +276,17 @@ export function brnPopoverInstant(state: BrnPopoverState, rule: BrnInstantRule):
 		}
 	}
 }
+
+export type BrnPopoverPositionerInstant =
+	{ readonly kind: 'engine' } | { readonly kind: 'override'; readonly instant: string | null };
+
+export function brnPopoverPositionerInstant(choice: BrnPopoverPositionerInstant, engine: string | null): string | null {
+	switch (choice.kind) {
+		case 'engine': {
+			return engine;
+		}
+		case 'override': {
+			return choice.instant;
+		}
+	}
+}

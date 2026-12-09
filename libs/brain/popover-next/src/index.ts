@@ -106,6 +106,7 @@ export {
 	type BrnPopoverSurface,
 } from './lib/brn-popover-positioning';
 export { BrnPopoverRoot } from './lib/brn-popover-root';
+export type { BrnPopoverSizedViewport, BrnPopoverSizer } from './lib/brn-popover-sizer';
 export {
 	BrnTimeExecutor,
 	type BrnTimeCommand,
@@ -121,5 +122,12 @@ export {
 	type BrnPopoverCommand,
 	type BrnTriggerId,
 } from './lib/model/brn-popover-model';
+export { BRN_POPOVER_AUTO_RESIZE, BRN_POPOVER_FIXED_SIZE } from './lib/model/brn-popover-size';
+export type {
+	BrnPopoverSizeBox,
+	BrnPopoverSizeContext,
+	BrnPopoverSizeEvent,
+	BrnPopoverSizeOutsideEvent,
+} from './lib/model/brn-popover-size';
 export type { BrnOverlayOrigin } from './lib/overlay-tree/brn-overlay-registration';
 export { BrnOverlayTree } from './lib/overlay-tree/brn-overlay-tree';

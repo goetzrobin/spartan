@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, type Injector, NgZone, afterNextRender } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type BrnMs, brnMs } from '@spartan-ng/brain/core';
-import { type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { type BrnPopoverSizer, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { EMPTY, Subject, fromEvent } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import type { BrnNavigationMenuInstantCommand } from './model/brn-navigation-menu-instant';
@@ -20,6 +20,7 @@ export const BRN_NAVIGATION_MENU_RESIZE_SETTLE = brnMs(100);
 
 export interface BrnNavigationMenuMotionHost<P> {
 	send(event: BrnNavigationMenuEvent<P>): void;
+	readonly size: Pick<BrnPopoverSizer, 'send'>;
 	contentElement(panel: P): HTMLElement | null;
 }
 
@@ -36,12 +37,14 @@ export class BrnNavigationMenuMotion<P> {
 	private readonly _destroyRef: DestroyRef;
 	private readonly _time: BrnTimeExecutor<BrnNavigationMenuWait<P>>;
 	private readonly _listening = new Subject<boolean>();
+	private readonly _size: Pick<BrnPopoverSizer, 'send'>;
 
 	constructor(
 		private readonly _injector: Injector,
 		private readonly _host: BrnNavigationMenuMotionHost<P>,
 	) {
 		this._destroyRef = _injector.get(DestroyRef);
+		this._size = _host.size;
 		this._time = new BrnTimeExecutor<BrnNavigationMenuWait<P>>({
 			destroyRef: this._destroyRef,
 			zone: _injector.get(NgZone),
@@ -57,6 +60,7 @@ export class BrnNavigationMenuMotion<P> {
 			)
 			.subscribe(() => {
 				this._host.send({ type: 'window-resized' });
+				this._size.send({ type: 'layout-resized' });
 			});
 	}
 

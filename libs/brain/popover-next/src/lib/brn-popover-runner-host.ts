@@ -2,6 +2,7 @@ import type { Injector } from '@angular/core';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import type { BrnPopoverAnnouncement, BrnPopoverBehaviors } from './brn-popover-behavior';
 import type { BrnPopoverViewportRef } from './brn-popover-registry';
+import type { BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnPopoverDecision } from './model/brn-popover-decision';
 import type { BrnHoverExitCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
 import type { BrnOverlayKind } from './overlay-tree/brn-overlay-registration';
@@ -13,7 +14,7 @@ export interface BrnPopoverRunnerHost {
 	readonly tree: BrnOverlayTree;
 	content(): HTMLElement | null;
 	placed(): HTMLElement | null;
-	positioner(): HTMLElement | null;
+	readonly size: BrnPopoverSizer;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	activeTrigger(): BrnTriggerId | null;
 	triggerElements(): readonly HTMLElement[];

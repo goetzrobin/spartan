@@ -38,7 +38,8 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 
 	public run(command: Command): BrnTimeStart {
 		const start = brnTimeStart(command.type, brnTimeSurface(command));
-		if (this._host.destroyRef.destroyed || start === 'refuse') return start;
+		if (this._host.destroyRef.destroyed) return 'refuse';
+		if (start === 'refuse') return start;
 		const key = {};
 		const finish = (outcome: BrnTimeOutcome) => {
 			this._finish(key, outcome);

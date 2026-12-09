@@ -17,7 +17,6 @@ const start = startBrnNavigationMenu<Panel>().state;
 const rendered: State = { ...start, panels: { ...start.panels, entering: { kind: 'settled' } } };
 const openA: State = {
 	...rendered,
-	size: { kind: 'measured', width: 200, height: 100 },
 	shown: 'a',
 	panels: { changes: 1, entering: { kind: 'settled' }, leaving: [] },
 	instant: { kind: 'animated', step: 0 },
@@ -127,19 +126,12 @@ const table: readonly [string, State, Event, Step][] = [
 		{ state: rendered, commands: [] },
 	],
 	[
-		'viewport-measured goes to the size model',
-		rendered,
-		{ type: 'viewport-measured', width: 200, height: 100 },
-		{ state: { ...rendered, size: { kind: 'measured', width: 200, height: 100 } }, commands: [] },
-	],
-	[
-		'viewport-detached forgets the size, drops the panels and moves focus out of a removed panel',
+		'viewport-detached drops the panels and moves focus out of a removed panel',
 		leavingA,
 		{ type: 'viewport-detached' },
 		{
 			state: {
 				...leavingA,
-				size: { kind: 'unmeasured' },
 				panels: { changes: 2, entering: { kind: 'settled' }, leaving: [] },
 				focus: { kind: 'outside' },
 			},
@@ -275,7 +267,6 @@ describe('nextBrnNavigationMenu', () => {
 			state: {
 				value: { kind: 'reported', value: null },
 				shown: null,
-				size: { kind: 'unmeasured' },
 				panels: { changes: 0, entering: { kind: 'unrendered' }, leaving: [] },
 				focus: { kind: 'outside' },
 				instant: { kind: 'closed', step: 0 },
@@ -296,7 +287,6 @@ describe('nextBrnNavigationMenu', () => {
 				'shown',
 				'show-settled',
 				'show-unmatched',
-				'viewport-measured',
 				'viewport-detached',
 				'menu-rendered',
 				'shown-changed',

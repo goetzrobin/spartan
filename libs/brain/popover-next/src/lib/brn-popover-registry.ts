@@ -1,5 +1,6 @@
-import { type Signal, computed, signal } from '@angular/core';
+import { type Injector, type Signal, computed, signal } from '@angular/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
+import { type BrnPopoverSizedViewport, BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
 import type {
 	BrnPopoverContext,
@@ -9,13 +10,10 @@ import type {
 	BrnTriggerTarget,
 } from './model/brn-popover-model';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
-import type { BrnPopoverSizeContext } from './model/brn-popover-size';
 
-export interface BrnPopoverViewportRef {
-	readonly sizing: BrnPopoverSizeContext;
+export interface BrnPopoverViewportRef extends BrnPopoverSizedViewport {
 	ownerChanged(change: BrnPopoverOwnerChange): void;
 	payloadChanged(trigger: BrnTriggerId): void;
-	measuring(): () => void;
 }
 
 export interface BrnPopoverPopupRegistration {
@@ -122,6 +120,7 @@ export class BrnPopoverRegistry {
 	private readonly _arrow = signal<HTMLElement | null>(null);
 	private _portal: BrnPopoverPortalRef | null = null;
 
+	public readonly size: BrnPopoverSizer;
 	public readonly anchor = signal<BrnAnchor | null>(null);
 	public readonly cutout = signal<HTMLElement | null>(null);
 	public readonly content = computed(() => popupElement(surfacePopup(this._surface())));
@@ -150,8 +149,16 @@ export class BrnPopoverRegistry {
 	constructor(
 		private readonly _handle: () => BrnPopoverHandle,
 		private readonly _defer: (event: () => BrnPopoverPartEvent) => void,
-		private readonly _viewportChanged: (registered: boolean) => void,
-	) {}
+		injector: Injector,
+		private readonly _isOpen: () => boolean,
+	) {
+		this.size = new BrnPopoverSizer({
+			injector,
+			content: () => this.content(),
+			positioner: () => this.positioner(),
+			viewport: () => this._viewport(),
+		});
+	}
 
 	public triggerSettings(): Pick<BrnPopoverContext, 'disabledTriggers' | 'triggerPress'> {
 		return { disabledTriggers: this.disabledTriggers(), triggerPress: this.triggerPresses() };
@@ -222,9 +229,9 @@ export class BrnPopoverRegistry {
 	public registerViewport(viewport: BrnPopoverViewportRef): () => void {
 		if (this._viewport() !== null) throw new Error('BrnPopover: a popover takes one viewport.');
 		this._viewport.set(viewport);
-		this._viewportChanged(true);
+		this.size.send({ type: 'viewport-registered', open: this._isOpen() });
 		return () => {
-			this._viewportChanged(false);
+			this.size.send({ type: 'viewport-removed' });
 			this._viewport.set(null);
 		};
 	}

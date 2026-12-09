@@ -376,7 +376,7 @@ describe('BrnNavigationMenu popup size', () => {
 		get('overview').focus();
 		await press('{ArrowDown}');
 		expect(Math.abs(pixels('--positioner-height') - 18)).toBeLessThanOrEqual(1);
-		expect(Math.abs(pixels('--popup-height') - 18)).toBeLessThanOrEqual(1);
+		expect(Math.abs(get('positioner').offsetHeight - 18)).toBeLessThanOrEqual(1);
 		expect(focused()).toBe('overview-link');
 		await press('{Shift>}{Tab}{/Shift}');
 		expect(focused()).toBe('overview');
@@ -401,7 +401,7 @@ describe('BrnNavigationMenu popup size', () => {
 		await settle(fixture, 50);
 		expect(find('handbook-link')).not.toBeNull();
 		expect(Math.abs(pixels('--positioner-width') - 183)).toBeLessThanOrEqual(1);
-		expect(Math.abs(pixels('--popup-width') - 183)).toBeLessThanOrEqual(1);
+		expect(Math.abs(get('positioner').offsetWidth - 183)).toBeLessThanOrEqual(1);
 	});
 
 	it('moves the popup to the trigger it switches to on hover [nav-126]', async () => {

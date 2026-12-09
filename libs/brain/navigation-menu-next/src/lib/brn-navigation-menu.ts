@@ -131,13 +131,13 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly registry = new BrnNavigationMenuRegistry();
 	private readonly _start = startBrnNavigationMenu<BrnNavigationMenuItemRef>();
 	private readonly _state = signal(this._start.state);
-	public readonly size = computed(() => this._state().size);
 	public readonly leaving = computed(() => brnNavigationMenuLeavingPanels(this._state().panels));
 	public readonly instant = computed(() => brnNavigationMenuIsInstant(this._state().instant));
 	private readonly _motion = new BrnNavigationMenuMotion<BrnNavigationMenuItemRef>(inject(Injector), {
 		send: (event) => {
 			this.send(event);
 		},
+		size: this.popover.parts.size,
 		contentElement: (panel) => this.registry.contentElement(panel),
 	});
 
@@ -164,6 +164,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		);
 		this.popover.behavior.use({
 			initialFocus: () => (input) => input !== null,
+			positionerInstant: () => ({ kind: 'override', instant: this.instant() ? '' : null }),
 			ownerChanged: (change) => {
 				this.send({ type: 'shown-changed', to: this._itemOf(brnNavigationMenuShownTrigger(change)) });
 			},

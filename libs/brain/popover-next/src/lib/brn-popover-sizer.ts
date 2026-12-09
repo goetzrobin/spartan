@@ -1,12 +1,12 @@
 import { DestroyRef, type Injector, NgZone, afterNextRender } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
-import type { BrnPopoverViewportRef } from './brn-popover-registry';
 import { brnMeasurePopupSize, brnWritePopupSize, brnWritePositionerSize } from './brn-popover-size-dom';
 import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 import {
 	BRN_POPOVER_AUTO_RESIZE,
 	type BrnPopoverSizeCommand,
+	type BrnPopoverSizeContext,
 	type BrnPopoverSizeEvent,
 	type BrnPopoverSizeState,
 	brnPopoverSizeEventOf,
@@ -15,11 +15,16 @@ import {
 } from './model/brn-popover-size';
 import { nextBrnPopoverSizeState } from './model/brn-popover-size-steps';
 
+export interface BrnPopoverSizedViewport {
+	readonly sizing: BrnPopoverSizeContext;
+	measuring(): () => void;
+}
+
 export interface BrnPopoverSizerHost {
 	readonly injector: Injector;
 	content(): HTMLElement | null;
 	positioner(): HTMLElement | null;
-	viewport(): BrnPopoverViewportRef | null;
+	viewport(): BrnPopoverSizedViewport | null;
 }
 
 type BrnSizeWait = Exclude<BrnTimeCommand<number>, { readonly type: 'after-delay' }>;
@@ -56,17 +61,13 @@ export class BrnPopoverSizer {
 		});
 	}
 
-	public viewportChanged(registered: boolean, open: boolean): void {
-		this._program.send(registered ? { type: 'viewport-registered', open } : { type: 'viewport-removed' });
+	public send(event: BrnPopoverSizeEvent): void {
+		this._program.send(event);
 	}
 
 	public ownerChanged(change: BrnPopoverOwnerChange): void {
 		const event = brnPopoverSizeEventOf(change);
 		if (event !== null) this._program.send(event);
-	}
-
-	public contentSwapped(): void {
-		this._program.send({ type: 'content-swapped' });
 	}
 
 	private _run(command: BrnPopoverSizeCommand): void {
