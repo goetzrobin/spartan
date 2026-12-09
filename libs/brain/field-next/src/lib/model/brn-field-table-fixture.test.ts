@@ -194,6 +194,8 @@ export const columns = {
 	},
 	'control-unregistered': { type: 'control-unregistered', source: SOURCE },
 	'control-unregistered/other': { type: 'control-unregistered', source: OTHER_SOURCE },
+	'control-renamed': { type: 'control-renamed', source: SOURCE, name: 'mail' },
+	'control-renamed/other': { type: 'control-renamed', source: OTHER_SOURCE, name: 'mail' },
 	'control-disabled-changed': { type: 'control-disabled-changed', source: SOURCE, disabled: true },
 	'control-disabled-changed/other': { type: 'control-disabled-changed', source: OTHER_SOURCE, disabled: true },
 	'control-invalid-changed': { type: 'control-invalid-changed', source: SOURCE, invalid: true },

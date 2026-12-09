@@ -69,7 +69,8 @@ export class BrnFieldBinding implements DoCheck {
 
 	public readonly labelable = inject(BRN_LABELABLE, { optional: true });
 	public readonly field: BrnFieldRef =
-		this._root ?? brnFieldCell({ native: 'ignored', mode: 'onBlur', validate: () => null }).ref;
+		this._root ??
+		brnFieldCell({ native: 'ignored', mode: 'onBlur', validate: () => null, renamed: () => undefined }).ref;
 	public readonly inField = this._root !== null;
 	public readonly forms = computed(() => brnFieldFormsFactsOf(this.field.state()));
 	public readonly formsStyle = computed(() => this._adapter()?.style ?? null);

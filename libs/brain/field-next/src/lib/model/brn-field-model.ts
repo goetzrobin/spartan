@@ -152,6 +152,7 @@ export type BrnFieldEvent<Handle> =
 			readonly handle: Handle;
 	  }
 	| { readonly type: 'control-unregistered'; readonly source: string }
+	| { readonly type: 'control-renamed'; readonly source: string; readonly name: string | null }
 	| { readonly type: 'control-disabled-changed'; readonly source: string; readonly disabled: boolean }
 	| { readonly type: 'control-invalid-changed'; readonly source: string; readonly invalid: boolean }
 	| { readonly type: 'control-focused'; readonly role: BrnFieldControlRole }
@@ -197,6 +198,7 @@ export type BrnFieldReportEvent<Handle> = Extract<
 		readonly type:
 			| 'control-registered'
 			| 'control-unregistered'
+			| 'control-renamed'
 			| 'control-disabled-changed'
 			| 'control-invalid-changed'
 			| 'control-focused'
@@ -250,7 +252,8 @@ export type BrnFieldCommand<Handle> =
 			readonly target: string;
 			readonly control: BrnFieldRegistration<Handle>;
 	  }
-	| { readonly type: 'clear-form-error'; readonly name: string };
+	| { readonly type: 'clear-form-error'; readonly name: string }
+	| { readonly type: 'report-name'; readonly name: string | null };
 
 export interface BrnFieldResult {
 	readonly decision: BrnFieldDecision;

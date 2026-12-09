@@ -204,18 +204,20 @@ export class BrnFormControl<Value>
 			this._program.send({ type: 'id-input-changed' });
 			if (!changes.id.firstChange) this._registerId();
 		}
-		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) this._register();
+		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) {
+			this._binding.send({ type: 'control-renamed', source: this._binding.source, name: this.nameInput() });
+		}
 	}
 
 	ngOnInit(): void {
-		this.ngDoCheck();
+		this._program.send({ type: 'field-disabled-observed', disabled: untracked(this._binding.disabled) });
 		this._program.send({ type: 'initialised' });
 		this._registerId();
 		this._register();
 	}
 
 	ngDoCheck(): void {
-		this._program.send({ type: 'field-disabled-changed', disabled: untracked(this._binding.disabled) });
+		this._program.send({ type: 'field-disabled-observed', disabled: untracked(this._binding.disabled) });
 	}
 
 	private _registerId(): void {

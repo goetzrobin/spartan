@@ -76,7 +76,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
 		case 'governor-disabled-changed':
-		case 'field-disabled-changed':
+		case 'field-disabled-observed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered':
@@ -174,7 +174,7 @@ function ready<Value, Cause, Change, Touch>(
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
 		case 'governor-disabled-changed':
-		case 'field-disabled-changed':
+		case 'field-disabled-observed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered': {

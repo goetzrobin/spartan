@@ -96,7 +96,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'default-value-input-changed'; readonly value: Value }
 	| { readonly type: 'disabled-input-changed'; readonly disabled: boolean }
 	| { readonly type: 'governor-disabled-changed'; readonly disabled: boolean }
-	| { readonly type: 'field-disabled-changed'; readonly disabled: boolean }
+	| { readonly type: 'field-disabled-observed'; readonly disabled: boolean }
 	| { readonly type: 'readonly-input-changed'; readonly readonly: boolean }
 	| { readonly type: 'id-input-changed' }
 	| { readonly type: 'initialised' }

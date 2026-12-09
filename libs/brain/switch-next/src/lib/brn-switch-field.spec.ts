@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { BrnFieldImports } from '@spartan-ng/brain/field-next';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { BrnFieldImports, type BrnFieldValidationMode } from '@spartan-ng/brain/field-next';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -85,6 +86,26 @@ class SwitchesHost {
 class ExternalToggleHost {
 	public readonly checked = signal(false);
 	public readonly validateSpy = vi.fn((value: unknown) => (value === true ? 'error' : null));
+}
+
+@Component({
+	selector: 'brn-switch-reactive-field-host',
+	imports: [BrnFieldImports, BrnSwitchImports, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form [formGroup]="form">
+			<div brnField [validationMode]="mode()">
+				<brn-switch formControlName="test" />
+				<div brnFieldError data-testid="error">Test switch must be enabled.</div>
+			</div>
+			<button type="button" (click)="form.markAllAsTouched()">Validate</button>
+			<button type="submit">Submit</button>
+		</form>
+	`,
+})
+class ReactiveFieldHost {
+	public readonly mode = input<BrnFieldValidationMode | null>(null);
+	public readonly form = inject(FormBuilder).group({ test: [false, Validators.requiredTrue] });
 }
 
 describe('BrnSwitch in the field parts, Base UI SwitchRoot', () => {
@@ -351,6 +372,37 @@ describe('BrnSwitch in the field parts, Base UI SwitchRoot', () => {
 			fireEvent.click(switchElement);
 			await fixture.whenStable();
 			expect(switchElement).toHaveAttribute('aria-checked', 'true');
+		});
+	});
+
+	describe('with a reactive form and the default validation mode', () => {
+		it('shows neither the invalid state nor the error when the form is only touched, and both after a submit', async () => {
+			const { fixture } = await render(ReactiveFieldHost);
+			const control = screen.getByRole('switch');
+			const error = screen.getByTestId('error');
+
+			fireEvent.click(screen.getByText('Validate'));
+			await fixture.whenStable();
+			expect(control).not.toHaveAttribute('aria-invalid');
+			expect(control).not.toHaveAttribute('data-matches-spartan-invalid');
+			expect(error).toHaveAttribute('hidden');
+
+			fireEvent.click(screen.getByText('Submit'));
+			await fixture.whenStable();
+			expect(control).toHaveAttribute('aria-invalid', 'true');
+			expect(control).toHaveAttribute('data-matches-spartan-invalid', 'true');
+			expect(error).not.toHaveAttribute('hidden');
+		});
+
+		it('shows the invalid state and the error together once touched with validationMode="onBlur"', async () => {
+			const { fixture } = await render(ReactiveFieldHost, { inputs: { mode: 'onBlur' } });
+			const control = screen.getByRole('switch');
+
+			fireEvent.click(screen.getByText('Validate'));
+			await fixture.whenStable();
+			expect(control).toHaveAttribute('aria-invalid', 'true');
+			expect(control).toHaveAttribute('data-matches-spartan-invalid', 'true');
+			expect(screen.getByTestId('error')).not.toHaveAttribute('hidden');
 		});
 	});
 });

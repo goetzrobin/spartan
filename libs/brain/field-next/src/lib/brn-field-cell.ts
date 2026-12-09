@@ -38,6 +38,7 @@ export interface BrnFieldCellOptions {
 	readonly native: BrnFieldNativeValidation;
 	readonly mode: BrnFieldValidationMode;
 	validate(): BrnFieldValidateFn | null;
+	renamed(name: string | null): void;
 }
 
 export interface BrnFieldCell {
@@ -189,6 +190,10 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 			}
 			case 'clear-form-error': {
 				form?.clearError(command.name);
+				return;
+			}
+			case 'report-name': {
+				options.renamed(command.name);
 				return;
 			}
 		}

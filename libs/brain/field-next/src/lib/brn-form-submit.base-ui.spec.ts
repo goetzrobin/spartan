@@ -143,6 +143,35 @@ describe('BrnForm, Base UI Form: prop: actionsRef', () => {
 		expect(shown()[0]).toHaveTextContent('number field error');
 	});
 
+	it('validates a field by the name its control was given after it rendered', async () => {
+		const user = userEvent.setup();
+		const name = signal('quantity');
+		const handleSubmit = vi.fn();
+		const validate = vi.fn(() => null);
+		await render(
+			`<div>
+				<form brnForm #form="brnForm" (formSubmit)="handleSubmit($event.values)">
+					<div brnField [validate]="validate">
+						<input brnFieldControl [name]="name()" value="5" />
+						<div brnFieldError data-testid="error"></div>
+					</div>
+					<button type="submit">submit</button>
+				</form>
+				<button type="button" (click)="name.set('amount')">rename</button>
+				<button type="button" (click)="form.validate('amount')">validate amount</button>
+			</div>`,
+			{ imports, componentProperties: { name, handleSubmit, validate } },
+		);
+
+		await user.click(screen.getByText('rename'));
+		validate.mockClear();
+		await user.click(screen.getByText('validate amount'));
+		expect(validate).toHaveBeenCalledOnce();
+
+		await user.click(screen.getByText('submit'));
+		expect(handleSubmit).toHaveBeenLastCalledWith({ amount: '5' });
+	});
+
 	it('validates a field by the name it was given after it rendered', async () => {
 		const user = userEvent.setup();
 		const name = signal('quantity');

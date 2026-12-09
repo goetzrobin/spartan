@@ -129,7 +129,9 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 		if (changes.forceInvalid !== undefined) {
 			this._binding.send({ type: 'control-invalid-changed', source: this._source, invalid: this.forceInvalid() });
 		}
-		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) this._register();
+		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) {
+			this._binding.send({ type: 'control-renamed', source: this._source, name: this.nameInput() });
+		}
 	}
 
 	ngDoCheck(): void {

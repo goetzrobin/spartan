@@ -20,6 +20,7 @@ type ControlEvent<Handle> = Extract<
 		readonly type:
 			| 'control-registered'
 			| 'control-unregistered'
+			| 'control-renamed'
 			| 'control-disabled-changed'
 			| 'control-invalid-changed'
 			| 'control-focused'
@@ -85,6 +86,12 @@ function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle>
 	return moved({ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } }, brnFieldTimerCanceled(state));
 }
 
+function renamed<Handle>(state: Live<Handle>, source: string, name: string | null): Step<Handle> {
+	const control = state.control;
+	if (control.kind !== 'registered' || control.source !== source || control.name === name) return stay(state);
+	return moved({ ...state, control: { ...control, name } });
+}
+
 function disabledChanged<Handle>(state: Live<Handle>, source: string, disabled: boolean): Step<Handle> {
 	const control = state.control;
 	if (control.kind !== 'registered' || control.source !== source || control.disabled === disabled) return stay(state);
@@ -134,6 +141,9 @@ export function brnFieldControlStep<Handle>(
 		}
 		case 'control-unregistered': {
 			return unregistered(state, event.source);
+		}
+		case 'control-renamed': {
+			return renamed(state, event.source, event.name);
 		}
 		case 'control-disabled-changed': {
 			return disabledChanged(state, event.source, event.disabled);

@@ -8,7 +8,6 @@ import {
 	input,
 	numberAttribute,
 	untracked,
-	type DoCheck,
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
@@ -55,7 +54,7 @@ function optionalBoolean(value: unknown): boolean | null {
 		'[attr.data-focused]': 'marks().focused',
 	},
 })
-export class BrnField implements BrnFieldRef, BrnFormFieldRef, DoCheck, OnChanges, OnInit {
+export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit {
 	private readonly _form = inject(BRN_FORM, { optional: true });
 	private readonly _source = inject(BrnIds).next(ID_PREFIX);
 
@@ -78,6 +77,9 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, DoCheck, OnChange
 		native: 'validated',
 		mode: 'onSubmit',
 		validate: () => untracked(this.validate),
+		renamed: (name) => {
+			this._form?.fieldRenamed(this._source, name);
+		},
 	});
 	private readonly _field = this._cell.ref;
 	public readonly labelable: BrnLabelableRef = brnLabelableCell(
@@ -132,10 +134,6 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, DoCheck, OnChange
 
 	ngOnInit(): void {
 		this._form?.fieldRegistered(this._source, untracked(this.name), this);
-	}
-
-	ngDoCheck(): void {
-		this._form?.fieldRenamed(this._source, untracked(this.name));
 	}
 
 	public send(event: BrnFieldProgramOutsideEvent): void {

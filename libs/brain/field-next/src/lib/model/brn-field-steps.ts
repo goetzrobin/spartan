@@ -120,6 +120,7 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		}
 		case 'control-registered':
 		case 'control-unregistered':
+		case 'control-renamed':
 		case 'control-disabled-changed':
 		case 'control-invalid-changed':
 		case 'control-focused':
@@ -207,11 +208,7 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 	}
 }
 
-export function nextBrnFieldState<Handle>(
-	state: BrnFieldState<Handle>,
-	event: Event<Handle>,
-	context: BrnFieldContext,
-): Step<Handle> {
+function stepped<Handle>(state: BrnFieldState<Handle>, event: Event<Handle>, context: BrnFieldContext): Step<Handle> {
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
@@ -223,4 +220,15 @@ export function nextBrnFieldState<Handle>(
 			return stay(state);
 		}
 	}
+}
+
+export function nextBrnFieldState<Handle>(
+	state: BrnFieldState<Handle>,
+	event: Event<Handle>,
+	context: BrnFieldContext,
+): Step<Handle> {
+	const step = stepped(state, event, context);
+	const name = brnFieldNameOf(step.state);
+	if (step.state.kind === 'destroyed' || name === brnFieldNameOf(state)) return step;
+	return { ...step, commands: [...step.commands, { type: 'report-name', name }] };
 }
