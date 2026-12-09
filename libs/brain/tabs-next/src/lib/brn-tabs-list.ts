@@ -59,6 +59,9 @@ export class BrnTabsList implements BrnTabsListHost, OnChanges {
 		reveal: (label) => {
 			this._paging?.send({ type: 'active-label-changed', label });
 		},
+		keyActivated: (index) => {
+			this._paging?.send({ type: 'label-key-activated', index });
+		},
 	};
 
 	public readonly activateOnFocus = input<boolean | null, unknown>(null, { transform: brnTabsOptionalBoolean });

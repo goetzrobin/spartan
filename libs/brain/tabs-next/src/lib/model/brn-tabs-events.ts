@@ -57,6 +57,7 @@ export type BrnTabsEvent<P extends BrnTabsParts> =
 			readonly tab: P['tab'];
 			readonly source: P['source'];
 			readonly pointer: boolean;
+			readonly modified: boolean;
 			readonly placements: readonly BrnTabsPlacement<P>[];
 	  }
 	| {

@@ -89,6 +89,10 @@ export function brnTabsActiveMarks<P extends BrnTabsParts>(
 	return is && shared.list !== null ? [mark, { type: 'reveal-tab', tab: entry.tab, list: shared.list }] : [mark];
 }
 
+export function brnTabsIndexOfTab<P extends BrnTabsParts>(tabs: readonly BrnTabsTabEntry<P>[], tab: P['tab']): number {
+	return tabs.findIndex((entry) => entry.tab === tab);
+}
+
 export function brnTabsPreviousValue<P extends BrnTabsParts>(shared: BrnTabsShared<P>): P['value'] | null {
 	switch (shared.basis.kind) {
 		case 'settled': {

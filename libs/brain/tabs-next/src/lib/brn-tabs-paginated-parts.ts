@@ -27,8 +27,8 @@ export class BrnTabsPaginatedViewport {}
 export class BrnTabsPaginatedTrack {
 	private readonly _paging = pagingParent('paginated track');
 	protected readonly _transform = computed(() => {
-		const state = this._paging.state();
-		return state.mode === 'disabled' ? null : `translateX(${brnTabsPagingOffset(state)}px)`;
+		const offset = brnTabsPagingOffset(this._paging.state());
+		return offset === null ? null : `translateX(${offset}px)`;
 	});
 }
 

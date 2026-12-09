@@ -49,6 +49,7 @@ export function brnTabsPagingScrolled(
 		case 'fitting':
 		case 'paginated': {
 			const next = brnTabsPagingMeasured(shared, metrics);
+			if (next.mode !== 'paginated') return next;
 			return { ...next, distance: clamped(position, next.max) };
 		}
 	}
@@ -77,6 +78,7 @@ export function brnTabsPagingRevealed(
 		case 'fitting':
 		case 'paginated': {
 			const next = brnTabsPagingMeasured(shared, metrics);
+			if (next.mode !== 'paginated') return next;
 			const visibleBefore = next.distance;
 			const visibleAfter = next.distance + metrics.view;
 			if (label.before < visibleBefore) return { ...next, distance: clamped(label.before, next.max) };

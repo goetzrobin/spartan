@@ -62,6 +62,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-focused/selected': 'unbound | {} | []',
 		'tab-pressed': 'unbound | {} | []',
 		'tab-pressed/keyboard': 'unbound | {} | []',
+		'tab-pressed/keyboard-modified': 'unbound | {} | []',
+		'tab-pressed/disabled-keyboard': 'unbound | {} | []',
 		'tab-pressed/disabled': 'unbound | {} | []',
 		'tab-pressed/selected': 'unbound | {} | []',
 		'program-select': 'unbound | {} | []',
@@ -155,6 +157,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-focused/selected': 'unbound | {} | []',
 		'tab-pressed': 'unbound | {} | []',
 		'tab-pressed/keyboard': 'unbound | {} | []',
+		'tab-pressed/keyboard-modified': 'unbound | {} | []',
+		'tab-pressed/disabled-keyboard': 'unbound | {} | []',
 		'tab-pressed/disabled': 'unbound | {} | []',
 		'tab-pressed/selected': 'unbound | {} | []',
 		'program-select': 'unbound | {} | []',
@@ -250,6 +254,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-focused/selected': 'unbound | {} | []',
 		'tab-pressed': 'unbound | {} | []',
 		'tab-pressed/keyboard': 'unbound | {} | []',
+		'tab-pressed/keyboard-modified': 'unbound | {} | []',
+		'tab-pressed/disabled-keyboard': 'unbound | {} | []',
 		'tab-pressed/disabled': 'unbound | {} | []',
 		'tab-pressed/selected': 'unbound | {} | []',
 		'program-select': 'unbound | {} | []',
@@ -353,7 +359,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -465,7 +474,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -577,7 +589,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -688,7 +703,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -801,7 +819,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -915,10 +936,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected':
-			'asking | {"asks":1,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":"click"}]',
+			'asking | {"asks":1,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"announce-key-activation","list":"list","index":0},{"type":"ask-change","ask":1,"value":"a","direction":"left","source":"click"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
 		'program-select/same':
@@ -1029,7 +1053,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -1140,7 +1167,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"press":{"kind":"none"},"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"press":{"kind":"none"},"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"press":{"kind":"none"},"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {"press":{"kind":"none"}} | []',
 		'tab-pressed/disabled': 'resting | {"press":{"kind":"none"}} | []',
 		'tab-pressed/selected': 'resting | {"press":{"kind":"none"}} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -1250,7 +1280,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"press":{"kind":"none"},"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"press":{"kind":"none"},"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"press":{"kind":"none"},"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {"press":{"kind":"none"}} | []',
 		'tab-pressed/disabled': 'resting | {"press":{"kind":"none"}} | []',
 		'tab-pressed/selected': 'resting | {"press":{"kind":"none"}} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -1361,7 +1394,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-focused/selected': 'resting | {} | []',
 		'tab-pressed': 'resting | {"press":{"kind":"none"}} | []',
 		'tab-pressed/keyboard':
+			'asking | {"press":{"kind":"none"},"asks":2,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":2,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"press":{"kind":"none"},"asks":2,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":2,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {"press":{"kind":"none"}} | []',
 		'tab-pressed/disabled': 'resting | {"press":{"kind":"none"}} | []',
 		'tab-pressed/selected': 'resting | {"press":{"kind":"none"}} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -1472,9 +1508,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'asking | {"asks":2,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"focus"}} | [{"type":"ask-change","ask":2,"value":"a","direction":"left","source":"focus"}]',
 		'tab-pressed': 'resting | {"press":{"kind":"none"}} | []',
 		'tab-pressed/keyboard': 'resting | {"press":{"kind":"none"}} | [{"type":"emit-activated","value":"c"}]',
+		'tab-pressed/keyboard-modified': 'resting | {"press":{"kind":"none"}} | [{"type":"emit-activated","value":"c"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {"press":{"kind":"none"}} | []',
 		'tab-pressed/disabled': 'resting | {"press":{"kind":"none"}} | []',
 		'tab-pressed/selected':
-			'asking | {"press":{"kind":"none"},"asks":2,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"ask-change","ask":2,"value":"a","direction":"left","source":"click"}]',
+			'asking | {"press":{"kind":"none"},"asks":2,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"announce-key-activation","list":"list","index":0},{"type":"ask-change","ask":2,"value":"a","direction":"left","source":"click"}]',
 		'program-select': 'resting | {} | []',
 		'program-select/same':
 			'asking | {"asks":2,"proposal":{"value":"a","tab":null,"direction":"left","source":null}} | [{"type":"ask-change","ask":2,"value":"a","direction":"left","source":null}]',
@@ -1587,10 +1625,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"left","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"left","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"left","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"left","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"left","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"left","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected':
-			'asking | {"asks":1,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":"click"}]',
+			'asking | {"asks":1,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"announce-key-activation","list":"list","index":0},{"type":"ask-change","ask":1,"value":"a","direction":"left","source":"click"}]',
 		'program-select':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"left","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"left","source":null}]',
 		'program-select/same':
@@ -1701,7 +1742,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -1813,9 +1857,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'asking | {"asks":1,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"focus"}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":"focus"}]',
 		'tab-pressed': 'resting | {} | [{"type":"emit-activated","value":"c"}]',
 		'tab-pressed/keyboard': 'resting | {} | [{"type":"emit-activated","value":"c"}]',
+		'tab-pressed/keyboard-modified': 'resting | {} | [{"type":"emit-activated","value":"c"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected':
-			'asking | {"asks":1,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":"click"}]',
+			'asking | {"asks":1,"proposal":{"value":"a","tab":"tab-a","direction":"left","source":"click"}} | [{"type":"announce-key-activation","list":"list","index":0},{"type":"ask-change","ask":1,"value":"a","direction":"left","source":"click"}]',
 		'program-select': 'resting | {} | []',
 		'program-select/same':
 			'asking | {"asks":1,"proposal":{"value":"a","tab":null,"direction":"left","source":null}} | [{"type":"ask-change","ask":1,"value":"a","direction":"left","source":null}]',
@@ -1927,7 +1973,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -2041,7 +2090,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-pressed':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
 		'tab-pressed/keyboard':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/keyboard-modified':
 			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
 		'program-select':
@@ -2149,6 +2201,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-focused/selected': 'resting | {} | []',
 		'tab-pressed': 'resting | {} | []',
 		'tab-pressed/keyboard': 'resting | {} | []',
+		'tab-pressed/keyboard-modified': 'resting | {} | []',
+		'tab-pressed/disabled-keyboard': 'resting | {} | []',
 		'tab-pressed/disabled': 'resting | {} | []',
 		'tab-pressed/selected': 'resting | {} | []',
 		'program-select':
@@ -2251,6 +2305,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-focused/selected': 'asking | {} | []',
 		'tab-pressed': 'asking | {} | []',
 		'tab-pressed/keyboard': 'asking | {} | []',
+		'tab-pressed/keyboard-modified': 'asking | {} | []',
+		'tab-pressed/disabled-keyboard': 'asking | {} | []',
 		'tab-pressed/disabled': 'asking | {} | []',
 		'tab-pressed/selected': 'asking | {} | []',
 		'program-select': 'asking | {} | []',
@@ -2360,6 +2416,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-focused/selected': 'asking | {} | []',
 		'tab-pressed': 'asking | {} | []',
 		'tab-pressed/keyboard': 'asking | {} | []',
+		'tab-pressed/keyboard-modified': 'asking | {} | []',
+		'tab-pressed/disabled-keyboard': 'asking | {} | []',
 		'tab-pressed/disabled': 'asking | {} | []',
 		'tab-pressed/selected': 'asking | {} | []',
 		'program-select': 'asking | {} | []',
@@ -2469,6 +2527,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-focused/selected': 'asking | {} | []',
 		'tab-pressed': 'asking | {} | []',
 		'tab-pressed/keyboard': 'asking | {} | []',
+		'tab-pressed/keyboard-modified': 'asking | {} | []',
+		'tab-pressed/disabled-keyboard': 'asking | {} | []',
 		'tab-pressed/disabled': 'asking | {} | []',
 		'tab-pressed/selected': 'asking | {} | []',
 		'program-select': 'asking | {} | []',
@@ -2563,6 +2623,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'tab-focused/selected': 'destroyed | {} | []',
 		'tab-pressed': 'destroyed | {} | []',
 		'tab-pressed/keyboard': 'destroyed | {} | []',
+		'tab-pressed/keyboard-modified': 'destroyed | {} | []',
+		'tab-pressed/disabled-keyboard': 'destroyed | {} | []',
 		'tab-pressed/disabled': 'destroyed | {} | []',
 		'tab-pressed/selected': 'destroyed | {} | []',
 		'program-select': 'destroyed | {} | []',
@@ -2884,6 +2946,30 @@ describe('a controlled value that returns to where it came from', () => {
 		const same = nextBrnTabsState<Parts>(away, columns['value-input-changed/unknown']);
 		expect(same.state.direction).toBe('right');
 		expect(same.state.basis).toEqual({ kind: 'awaiting-tab', from: 'a' });
+	});
+});
+
+describe('a key that activates a tab', () => {
+	const announced = (row: keyof typeof rows, column: keyof typeof columns): readonly BrnTabsCommand<Parts>[] =>
+		nextBrnTabsState<Parts>(rows[row], columns[column]).commands.filter(
+			(command) => command.type === 'announce-key-activation',
+		);
+
+	it('is announced to the list with the index of the tab, whatever element the tab is', () => {
+		expect(announced('resting', 'tab-pressed/keyboard')).toEqual([
+			{ type: 'announce-key-activation', list: 'list', index: 2 },
+		]);
+		expect(announced('resting/controlled', 'tab-pressed/keyboard')).toHaveLength(1);
+		expect(announced('resting/manual', 'tab-pressed/keyboard')).toHaveLength(1);
+	});
+
+	it('is not announced for the selected tab, a disabled tab, a pointer, a modifier or during an ask', () => {
+		expect(announced('resting', 'tab-pressed/selected')).toEqual([]);
+		expect(announced('resting', 'tab-pressed/disabled-keyboard')).toEqual([]);
+		expect(announced('resting', 'tab-pressed')).toEqual([]);
+		expect(announced('resting', 'tab-pressed/keyboard-modified')).toEqual([]);
+		expect(announced('asking', 'tab-pressed/keyboard')).toEqual([]);
+		expect(nextBrnTabsState<Parts>(rows.resting, columns['tab-pressed/keyboard-modified']).state.kind).toBe('asking');
 	});
 });
 

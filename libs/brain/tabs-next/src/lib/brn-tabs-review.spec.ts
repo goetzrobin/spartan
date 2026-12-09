@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ErrorHandler, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { cdp } from 'vitest/browser';
+import { cdp, userEvent } from 'vitest/browser';
 import { BrnTabs, BrnTabsImports, BrnTabsPaginatedList } from '../index';
 import { brnRunTabsCommand, type BrnTabsRunTarget } from './brn-tabs-runner';
 import { click, find, get, mount, settle } from './brn-tabs-testing.test';
@@ -181,6 +181,59 @@ class NestedInPresence {}
 })
 class Throwing {
 	public readonly tabs = viewChild.required<BrnTabs<string>>('tabs');
+}
+
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="A" activationMode="manual">
+			<div brnTabsPaginatedList (selectFocusedIndex)="indexes.push($event)">
+				<div brnTabsPaginatedViewport>
+					<div brnTabsPaginatedTrack>
+						<div brnTabsPaginatedContent>
+							@for (key of keys; track key) {
+								@if (buttons()) {
+									<button [brnTabsTrigger]="key" [attr.data-testid]="'key-' + key">Tab {{ key }}</button>
+								} @else {
+									<div [brnTabsTrigger]="key" [attr.data-testid]="'key-' + key">Tab {{ key }}</div>
+								}
+							}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class KeyActivated {
+	public readonly keys = ['A', 'B', 'C'];
+	public readonly buttons = signal(true);
+	public readonly indexes: number[] = [];
+}
+
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div
+			brnTabs
+			defaultValue="a"
+			activationMode="manual"
+			(brnTabsChange)="changes.push($event)"
+			(tabActivated)="activations.push($event)"
+		>
+			<div brnTabsList>
+				<a href="#a" brnTabsTrigger="a" data-testid="link-a">A</a>
+				<a href="#b" brnTabsTrigger="b" data-testid="link-b">B</a>
+				<a href="#c" brnTabsTrigger="c" data-testid="link-c">C</a>
+			</div>
+		</div>
+	`,
+})
+class Links {
+	public readonly changes: unknown[] = [];
+	public readonly activations: unknown[] = [];
 }
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -401,5 +454,71 @@ describe('a listener of the change that throws', () => {
 		brnRunTabsCommand({ type: 'emit-value-change', value: 'b' }, target);
 		brnRunTabsCommand({ type: 'emit-activated', value: 'b' }, target);
 		expect(handled).toHaveLength(5);
+	});
+});
+
+describe('selectFocusedIndex of the paginated list', () => {
+	describe.each([
+		['a button', true],
+		['a div', false],
+	])('with %s as the tab', (_name, buttons) => {
+		it.each([
+			['Enter', '{Enter}'],
+			['Space', ' '],
+		])(
+			'is emitted once, with the index of the tab, when %s activates a tab that is not selected',
+			async (_key, keys) => {
+				const fixture = await mount(KeyActivated, (host) => host.buttons.set(buttons));
+				const host = fixture.componentInstance;
+				get('key-B').focus();
+				await settle(fixture);
+				expect(get('key-B')).toHaveAttribute('aria-selected', 'false');
+
+				await userEvent.keyboard(keys);
+				await settle(fixture);
+				expect(host.indexes).toEqual([1]);
+				expect(get('key-B')).toHaveAttribute('aria-selected', 'true');
+
+				await userEvent.keyboard(keys);
+				await settle(fixture);
+				expect(host.indexes).toEqual([1]);
+			},
+		);
+	});
+
+	it('is not emitted when the key has a modifier, although a native button still activates', async () => {
+		const fixture = await mount(KeyActivated);
+		get('key-C').focus();
+		await settle(fixture);
+		await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
+		await settle(fixture);
+		expect(get('key-C')).toHaveAttribute('aria-selected', 'true');
+		expect(fixture.componentInstance.indexes).toEqual([]);
+	});
+});
+
+describe('a link as the tab', () => {
+	it('is activated once by Enter, through the click of the browser', async () => {
+		const fixture = await mount(Links);
+		const host = fixture.componentInstance;
+		get('link-b').focus();
+		await settle(fixture);
+		await userEvent.keyboard('{Enter}');
+		await settle(fixture);
+		expect(host.changes).toEqual(['b']);
+		expect(host.activations).toEqual(['b']);
+		expect(get('link-b')).toHaveAttribute('aria-selected', 'true');
+	});
+
+	it('is activated once by Space, which a link does not turn into a click', async () => {
+		const fixture = await mount(Links);
+		const host = fixture.componentInstance;
+		get('link-c').focus();
+		await settle(fixture);
+		await userEvent.keyboard(' ');
+		await settle(fixture);
+		expect(host.changes).toEqual(['c']);
+		expect(host.activations).toEqual(['c']);
+		expect(get('link-c')).toHaveAttribute('aria-selected', 'true');
 	});
 });

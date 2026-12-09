@@ -1,4 +1,4 @@
-import { brnTabsEntryOfTab, brnTabsEntryOfValue, brnTabsSlotPresence } from './brn-tabs-lookup';
+import { brnTabsEntryOfTab, brnTabsEntryOfValue, brnTabsIndexOfTab, brnTabsSlotPresence } from './brn-tabs-lookup';
 import {
 	BRN_TABS_CLOSED_SLOT,
 	type BrnTabsBox,
@@ -117,4 +117,8 @@ export function brnTabsTabDisabled<P extends BrnTabsParts>(state: BrnTabsState<P
 
 export function brnTabsIndicatorShown(box: BrnTabsBox | null): boolean {
 	return box !== null && box.width > 0 && box.height > 0;
+}
+
+export function brnTabsTabIndex<P extends BrnTabsParts>(state: BrnTabsState<P>, tab: P['tab']): number {
+	return brnTabsIndexOfTab(state.tabs, tab);
 }

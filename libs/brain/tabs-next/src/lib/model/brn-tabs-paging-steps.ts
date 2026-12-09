@@ -191,7 +191,6 @@ function live<Label>(
 			return kept(state, brnTabsPagingRevealed(shared, event.label, event.metrics), []);
 		}
 		case 'label-key-activated': {
-			if (event.selected || event.disabled) return unchanged(state);
 			return { state, commands: [{ type: 'emit-select-focused', index: event.index }] };
 		}
 		case 'program-page': {
@@ -222,9 +221,17 @@ export function nextBrnTabsPagingState<Label>(
 	}
 }
 
-export function brnTabsPagingOffset(state: BrnTabsPagingState): BrnPx {
+export function brnTabsPagingOffset(state: BrnTabsPagingState): BrnPx | null {
 	const distance = Math.round(state.distance);
-	return brnTabsPixels(state.direction === 'ltr' ? -distance : distance);
+	switch (state.mode) {
+		case 'disabled': {
+			return null;
+		}
+		case 'fitting':
+		case 'paginated': {
+			return brnTabsPixels(state.direction === 'ltr' ? -distance : distance);
+		}
+	}
 }
 
 export function brnTabsPagingAtStart(state: BrnTabsPagingState): boolean {

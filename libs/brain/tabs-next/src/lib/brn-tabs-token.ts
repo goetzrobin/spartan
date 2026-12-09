@@ -41,6 +41,7 @@ export interface BrnTabsListHost {
 
 export interface BrnTabsListRef extends BrnTabsListHost {
 	reveal(label: HTMLElement): void;
+	keyActivated(index: number): void;
 }
 
 export interface BrnTabsDomParts {

@@ -19,6 +19,8 @@ export const TIMING: BrnTabsPagingTiming = { holdDelay: 650 as BrnMs, holdInterv
 export const METRICS: BrnTabsPagingMetrics = { view: px(300), content: px(1000), host: px(360), direction: 'ltr' };
 const FITTING: BrnTabsPagingMetrics = { view: px(300), content: px(200), host: px(360), direction: 'rtl' };
 
+const FITTING_WIDE: BrnTabsPagingMetrics = { view: px(300), content: px(340), host: px(360), direction: 'ltr' };
+
 const RESTING: Extract<State, { kind: 'resting' }> = {
 	...brnInitialTabsPagingState(),
 	kind: 'resting',
@@ -64,15 +66,19 @@ export const columns = {
 	'label-measured/before': { type: 'label-measured', label: { before: px(40), after: px(90) }, metrics: METRICS },
 	'label-measured/after': { type: 'label-measured', label: { before: px(500), after: px(560) }, metrics: METRICS },
 	'label-measured/visible': { type: 'label-measured', label: { before: px(150), after: px(200) }, metrics: METRICS },
+	'label-measured/fitting': {
+		type: 'label-measured',
+		label: { before: px(300), after: px(340) },
+		metrics: FITTING_WIDE,
+	},
 	'label-measured/unmeasured': { type: 'label-measured', label: null, metrics: null },
 	'label-measured/detached': { type: 'label-measured', label: null, metrics: METRICS },
-	'label-key-activated': { type: 'label-key-activated', index: 1, selected: false, disabled: false },
-	'label-key-activated/selected': { type: 'label-key-activated', index: 1, selected: true, disabled: false },
-	'label-key-activated/disabled': { type: 'label-key-activated', index: 1, selected: false, disabled: true },
+	'label-key-activated': { type: 'label-key-activated', index: 1 },
 	'program-page': { type: 'program-page', toward: 'after', metrics: METRICS },
 	'program-page/unmeasured': { type: 'program-page', toward: 'after', metrics: null },
 	'program-hold-stop': { type: 'program-hold-stop' },
 	'program-scroll': { type: 'program-scroll', position: px(5000), metrics: METRICS },
+	'program-scroll/fitting': { type: 'program-scroll', position: px(5000), metrics: FITTING_WIDE },
 	'program-scroll/unmeasured': { type: 'program-scroll', position: px(5000), metrics: null },
 	'program-reveal': { type: 'program-reveal', label: 'label' },
 	destroyed: { type: 'destroyed' },

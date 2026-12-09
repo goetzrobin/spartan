@@ -4,6 +4,7 @@ import {
 	brnTabsActivationDirection,
 	brnTabsDrafted,
 	brnTabsEntryOfTab,
+	brnTabsIndexOfTab,
 	brnTabsPatched,
 	brnTabsSharedOf,
 	brnTabsUnchanged,
@@ -40,6 +41,14 @@ function proposed<P extends BrnTabsParts>(
 	};
 }
 
+function keyAnnounced<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	event: Extract<BrnTabsEvent<P>, { type: 'tab-pressed' }>,
+): readonly BrnTabsCommand<P>[] {
+	if (event.pointer || event.modified || state.list === null) return [];
+	return [{ type: 'announce-key-activation', list: state.list, index: brnTabsIndexOfTab(state.tabs, event.tab) }];
+}
+
 export function brnTabsTabPressed<P extends BrnTabsParts>(
 	state: BrnTabsState<P>,
 	event: Extract<BrnTabsEvent<P>, { type: 'tab-pressed' }>,
@@ -57,7 +66,8 @@ export function brnTabsTabPressed<P extends BrnTabsParts>(
 			if (entry === null || entry.disabled || repeated) return brnTabsPatched(state, { press: NO_PRESS });
 			if (entry.value !== state.value) {
 				const shared: BrnTabsShared<P> = { ...brnTabsSharedOf(state), press: NO_PRESS };
-				return proposed(state, shared, entry.value, entry.tab, event.source, event.placements);
+				const step = proposed(state, shared, entry.value, entry.tab, event.source, event.placements);
+				return { state: step.state, commands: [...keyAnnounced(state, event), ...step.commands] };
 			}
 			return brnTabsPatched(state, { press: NO_PRESS }, [{ type: 'emit-activated', value: entry.value }]);
 		}

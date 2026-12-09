@@ -19,12 +19,10 @@ import { BrnTabsList, brnTabsOptionalBoolean } from './brn-tabs-list';
 import { brnObserveTabsPaging, brnTabsLabelAt, brnTabsPagingElementsOf } from './brn-tabs-paging-dom';
 import { brnCreateTabsPaging } from './brn-tabs-paging-program';
 import { BRN_TABS_PAGING, BRN_TABS_PAGING_OUTPUTS, type BrnTabsPagingOutputs, brnTabsParent } from './brn-tabs-token';
-import { brnTabsActiveTab, brnTabsRegistered, brnTabsTabDisabled } from './model/brn-tabs-derived';
+import { brnTabsRegistered, brnTabsTabIndex } from './model/brn-tabs-derived';
 import type { BrnTabsPagingMetrics, BrnTabsPagingState, BrnTabsScrollDirection } from './model/brn-tabs-paging-model';
 import { brnTabsPagingAtEnd, brnTabsPagingAtStart, brnTabsPagingOffset } from './model/brn-tabs-paging-steps';
 
-const ENTER = 'Enter';
-const SPACE = ' ';
 const UNREGISTERED = -1;
 
 @Directive({
@@ -38,7 +36,6 @@ const UNREGISTERED = -1;
 	host: {
 		'(mouseleave)': '_pointerLeft()',
 		'(focusin)': '_focusedIn($event)',
-		'(keydown)': '_keyDown($event)',
 	},
 })
 export class BrnTabsPaginatedList implements BrnTabsPagingOutputs, OnChanges {
@@ -59,7 +56,7 @@ export class BrnTabsPaginatedList implements BrnTabsPagingOutputs, OnChanges {
 	public readonly disableScrollBefore: Signal<boolean> = computed(() => brnTabsPagingAtStart(this.state()));
 	public readonly disableScrollAfter: Signal<boolean> = computed(() => brnTabsPagingAtEnd(this.state()));
 	public readonly scrollDistance: Signal<BrnPx> = computed(() => this.state().distance);
-	public readonly offset: Signal<BrnPx> = computed(() => brnTabsPagingOffset(this.state()));
+	public readonly offset: Signal<BrnPx | null> = computed(() => brnTabsPagingOffset(this.state()));
 
 	constructor() {
 		const destroyRef = inject(DestroyRef);
@@ -116,23 +113,9 @@ export class BrnTabsPaginatedList implements BrnTabsPagingOutputs, OnChanges {
 		this._paging.send({ type: 'label-focused', label, index });
 	}
 
-	protected _keyDown(event: KeyboardEvent): void {
-		if (event.key !== ENTER && event.key !== SPACE) return;
-		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-		const label = brnTabsLabelAt(event.target, this._element);
-		if (label === null) return;
+	private _indexOf(label: HTMLElement): number {
 		const machine = untracked(() => this._root.machine());
 		const tab = brnTabsRegistered(machine).find((candidate) => candidate.element === label);
-		if (tab === undefined) return;
-		this._paging.send({
-			type: 'label-key-activated',
-			index: this._indexOf(label),
-			selected: brnTabsActiveTab(machine) === tab,
-			disabled: brnTabsTabDisabled(machine, tab),
-		});
-	}
-
-	private _indexOf(label: HTMLElement): number {
-		return brnTabsRegistered(untracked(() => this._root.machine())).findIndex((tab) => tab.element === label);
+		return tab === undefined ? UNREGISTERED : brnTabsTabIndex(machine, tab);
 	}
 }

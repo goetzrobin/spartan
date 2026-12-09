@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { BrnCompositeItem } from '@spartan-ng/brain/composite-next';
 import { BrnIds } from '@spartan-ng/brain/core';
-import { brnTabsDropNativeDisabled, brnTabsNativeButton } from './brn-tabs-dom';
+import { brnTabsDropNativeDisabled, brnTabsNativeButton, brnTabsNativeClickKeys } from './brn-tabs-dom';
 import { brnTabsListParent, brnTabsParent, type BrnTabsTabRef } from './brn-tabs-token';
 import { brnTabsPanelIdOfTab, brnTabsTabSelected } from './model/brn-tabs-derived';
 
@@ -107,17 +107,45 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 	}
 
 	protected _keyDown(event: KeyboardEvent): void {
-		if (this._native || event.target !== this.element) return;
-		if (event.key === SPACE) event.preventDefault();
-		if (event.key === ENTER) this._pressed(event, false);
+		if (event.target !== this.element) return;
+		switch (brnTabsNativeClickKeys(this.element)) {
+			case 'enter-and-space': {
+				return;
+			}
+			case 'enter': {
+				if (event.key === SPACE) event.preventDefault();
+				return;
+			}
+			case 'none': {
+				if (event.key === SPACE) event.preventDefault();
+				if (event.key === ENTER) this._pressed(event, false);
+				return;
+			}
+		}
 	}
 
 	protected _keyUp(event: KeyboardEvent): void {
-		if (this._native || event.target !== this.element || event.key !== SPACE) return;
-		this._pressed(event, false);
+		if (event.target !== this.element || event.key !== SPACE) return;
+		switch (brnTabsNativeClickKeys(this.element)) {
+			case 'enter-and-space': {
+				return;
+			}
+			case 'enter':
+			case 'none': {
+				this._pressed(event, false);
+				return;
+			}
+		}
 	}
 
-	private _pressed(source: Event, pointer: boolean): void {
-		this._root.send({ type: 'tab-pressed', tab: this, source, pointer, placements: this._root.placements() });
+	private _pressed(source: KeyboardEvent | MouseEvent, pointer: boolean): void {
+		this._root.send({
+			type: 'tab-pressed',
+			tab: this,
+			source,
+			pointer,
+			modified: source.altKey || source.ctrlKey || source.metaKey || source.shiftKey,
+			placements: this._root.placements(),
+		});
 	}
 }

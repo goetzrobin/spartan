@@ -52,12 +52,7 @@ export type BrnTabsPagingEvent<Label> =
 			readonly label: BrnTabsPagingLabel | null;
 			readonly metrics: BrnTabsPagingMetrics | null;
 	  }
-	| {
-			readonly type: 'label-key-activated';
-			readonly index: number;
-			readonly selected: boolean;
-			readonly disabled: boolean;
-	  }
+	| { readonly type: 'label-key-activated'; readonly index: number }
 	| {
 			readonly type: 'program-page';
 			readonly toward: BrnTabsScrollDirection;

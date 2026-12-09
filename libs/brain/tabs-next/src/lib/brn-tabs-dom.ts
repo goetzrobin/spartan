@@ -174,6 +174,18 @@ export function brnTabsNativeButton(element: HTMLElement): boolean {
 	return element instanceof HTMLButtonElement;
 }
 
+export type BrnTabsNativeClickKeys = 'enter-and-space' | 'enter' | 'none';
+
+const INPUT_BUTTON_TYPES: readonly string[] = ['button', 'submit', 'reset', 'image'];
+
+export function brnTabsNativeClickKeys(element: HTMLElement): BrnTabsNativeClickKeys {
+	if (element instanceof HTMLButtonElement) return 'enter-and-space';
+	if (element instanceof HTMLInputElement && INPUT_BUTTON_TYPES.includes(element.type)) return 'enter-and-space';
+	if ((element instanceof HTMLAnchorElement || element instanceof HTMLAreaElement) && element.href !== '')
+		return 'enter';
+	return 'none';
+}
+
 export function brnTabsDropNativeDisabled(element: HTMLElement): void {
 	element.removeAttribute('disabled');
 }

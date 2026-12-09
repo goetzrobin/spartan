@@ -168,6 +168,7 @@ export type BrnTabsCommand<P extends BrnTabsParts> =
 	| { readonly type: 'emit-activated'; readonly value: P['value'] }
 	| { readonly type: 'mark-active'; readonly tab: P['tab']; readonly active: boolean }
 	| { readonly type: 'reveal-tab'; readonly tab: P['tab']; readonly list: P['list'] }
+	| { readonly type: 'announce-key-activation'; readonly list: P['list']; readonly index: number }
 	| { readonly type: 'settle-after-render' }
 	| { readonly type: 'warn-default-value-changed' }
 	| { readonly type: 'watch-pointer-end'; readonly press: number }

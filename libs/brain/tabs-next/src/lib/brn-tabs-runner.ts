@@ -103,6 +103,10 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			command.tab.markActive(command.active);
 			return;
 		}
+		case 'announce-key-activation': {
+			command.list.keyActivated(command.index);
+			return;
+		}
 		case 'reveal-tab': {
 			command.list.reveal(command.tab.element);
 			return;
