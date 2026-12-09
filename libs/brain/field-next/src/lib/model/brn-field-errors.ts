@@ -45,6 +45,15 @@ function matches(validity: BrnFieldVerdict, match: string): boolean {
 	}
 }
 
+export function brnFieldErrorMatchOf(
+	match: BrnFieldMatch,
+	validator: BrnFieldMatch,
+	forceShow: BrnFieldMatch,
+): BrnFieldMatch {
+	if (forceShow === true || match === true) return true;
+	return match === false ? validator : match;
+}
+
 export function brnFieldErrorShown(
 	validity: BrnFieldVerdict,
 	match: BrnFieldMatch,

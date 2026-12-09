@@ -59,5 +59,6 @@ export function brnFormControlContext<Value>(
 		equal: options.equal,
 		governance,
 		disabledByField: binding.disabled(),
+		fieldLabelId: binding.labelId(),
 	};
 }

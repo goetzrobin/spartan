@@ -10,6 +10,7 @@ import type {
 	BrnFieldStep,
 	BrnFieldValidating,
 } from './brn-field-model';
+import { brnFieldChangeTiming, brnFieldValidationOwner } from './brn-field-ownership';
 import {
 	BRN_FIELD_NO_FLAGS,
 	brnFieldCustomInvalid,
@@ -132,9 +133,25 @@ export function brnFieldCommitted<Handle>(
 ): Step<Handle> {
 	const interrupted = brnFieldInterrupted(state);
 	const canceled = brnFieldTimerCanceled(state);
-	if (context.native === 'ignored' || state.source.kind === 'forms') {
-		return { state: interrupted, commands: canceled, result: ACCEPTED };
+	switch (brnFieldValidationOwner(state, context).kind) {
+		case 'forms':
+		case 'none': {
+			return { state: interrupted, commands: canceled, result: ACCEPTED };
+		}
+		case 'native': {
+			return nativeCommitted(state, interrupted, canceled, value, revalidate, context);
+		}
 	}
+}
+
+function nativeCommitted<Handle>(
+	state: Live<Handle>,
+	interrupted: BrnFieldIdle<Handle>,
+	canceled: readonly Command<Handle>[],
+	value: unknown,
+	revalidate: boolean,
+	context: BrnFieldContext,
+): Step<Handle> {
 	if (revalidate) {
 		if (!brnFieldShowsInvalid(state, context)) return { state: interrupted, commands: canceled, result: ACCEPTED };
 		return reading(interrupted, value, 'revalidate', canceled);
@@ -146,16 +163,22 @@ export function brnFieldCommitted<Handle>(
 }
 
 export function brnFieldChanged<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
-	const onChange = brnFieldValidatesOnChange(state, context);
-	const debounce = state.debounceInput ?? context.debounce;
-	if (onChange && value !== EMPTY && debounce > 0 && context.native === 'validated') {
-		return {
-			state: { ...brnFieldInterrupted(state), kind: 'debouncing', awaited: value },
-			commands: [...brnFieldTimerCanceled(state), { type: 'start-timer', duration: debounce }],
-			result: ACCEPTED,
-		};
+	const timing = brnFieldChangeTiming(state, value, context);
+	switch (timing.kind) {
+		case 'debounce': {
+			return {
+				state: { ...brnFieldInterrupted(state), kind: 'debouncing', awaited: value },
+				commands: [...brnFieldTimerCanceled(state), { type: 'start-timer', duration: timing.duration }],
+				result: ACCEPTED,
+			};
+		}
+		case 'commit-now': {
+			return brnFieldCommitted(state, value, false, context);
+		}
+		case 'revalidate': {
+			return brnFieldCommitted(state, value, true, context);
+		}
 	}
-	return brnFieldCommitted(state, value, !onChange, context);
 }
 
 function validating<Handle>(state: BrnFieldIdle<Handle>, value: unknown): Step<Handle> {

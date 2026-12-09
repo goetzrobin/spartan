@@ -28,6 +28,7 @@ export * from './lib/model/brn-field-errors';
 export * from './lib/model/brn-field-model';
 export * from './lib/model/brn-field-presence-model';
 export * from './lib/model/brn-field-reads';
+export * from './lib/model/brn-field-scope';
 export * from './lib/model/brn-field-steps';
 export * from './lib/model/brn-field-validity';
 export * from './lib/model/brn-field-views';

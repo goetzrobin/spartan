@@ -55,13 +55,13 @@ describe('the label a control resolves', () => {
 	test('is left to the field when the field label part owns it, and marked otherwise', () => {
 		const owned = nextBrnFormControlState(
 			ready,
-			{ type: 'label-resolved', label: { id: 'field-label', exists: true, owner: 'field' } },
-			context,
+			{ type: 'label-resolved', label: { elementId: 'field-label', fallbackId: 'x-label' } },
+			{ ...context, fieldLabelId: 'field-label' },
 		);
 		expect(owned.commands).toEqual([]);
 		const plain = nextBrnFormControlState(
 			ready,
-			{ type: 'label-resolved', label: { id: 'plain', exists: true, owner: 'control' } },
+			{ type: 'label-resolved', label: { elementId: 'plain', fallbackId: 'x-label' } },
 			context,
 		);
 		expect(plain.commands).toEqual([{ type: 'mark-label', id: 'plain', disabled: false }]);

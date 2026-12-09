@@ -41,12 +41,9 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  };
 
-export type BrnFormControlLabelOwner = 'control' | 'field';
-
 export interface BrnFormControlLabelRef {
-	readonly id: string;
-	readonly exists: boolean;
-	readonly owner: BrnFormControlLabelOwner;
+	readonly elementId: string;
+	readonly fallbackId: string;
 }
 
 export type BrnFormControlLabel =
@@ -91,6 +88,7 @@ export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Val
 	readonly touchesOnChange: boolean;
 	readonly governance: BrnFormControlGovernance<Value>;
 	readonly disabledByField: boolean;
+	readonly fieldLabelId: string | null;
 }
 
 export type BrnFormControlEvent<Value, Cause, Change, Touch> =

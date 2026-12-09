@@ -12,11 +12,14 @@ export type TestState = BrnFormControlState<boolean, string, string, string>;
 export type TestReady = BrnFormControlReady<boolean, string, string, string>;
 export type TestEvent = BrnFormControlEvent<boolean, string, string, string>;
 
+export const FIELD_LABEL = 'field-label';
+
 export const context: BrnFormControlContext<boolean> = {
 	touchesOnChange: false,
 	equal: (a, b) => a === b,
 	governance: { kind: 'own' },
 	disabledByField: false,
+	fieldLabelId: FIELD_LABEL,
 };
 export const touching: BrnFormControlContext<boolean> = { ...context, touchesOnChange: true };
 
@@ -170,9 +173,9 @@ export const columns = {
 	'id-input-changed': { type: 'id-input-changed' },
 	initialised: { type: 'initialised' },
 	rendered: { type: 'rendered' },
-	'label-resolved': { type: 'label-resolved', label: { id: LABEL, exists: false, owner: 'control' } },
-	'label-resolved/other': { type: 'label-resolved', label: { id: OTHER_LABEL, exists: true, owner: 'control' } },
-	'label-resolved/field': { type: 'label-resolved', label: { id: OTHER_LABEL, exists: true, owner: 'field' } },
+	'label-resolved': { type: 'label-resolved', label: { elementId: '', fallbackId: LABEL } },
+	'label-resolved/other': { type: 'label-resolved', label: { elementId: OTHER_LABEL, fallbackId: LABEL } },
+	'label-resolved/field': { type: 'label-resolved', label: { elementId: FIELD_LABEL, fallbackId: LABEL } },
 	'label-resolved/none': { type: 'label-resolved', label: null },
 	'form-value-written': { type: 'form-value-written', value: true },
 	'form-disabled-changed': { type: 'form-disabled-changed', disabled: true },

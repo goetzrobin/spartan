@@ -186,7 +186,7 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'validator-failed'; readonly id: number }
 	| { readonly type: 'destroyed' };
 
-export type BrnFieldOutsideEvent<Handle> = Extract<
+export type BrnFieldReportEvent<Handle> = Extract<
 	BrnFieldEvent<Handle>,
 	{
 		readonly type:
@@ -208,6 +208,10 @@ export type BrnFieldOutsideEvent<Handle> = Extract<
 			| 'validation-requested';
 	}
 >;
+
+export type BrnFieldReportOutsideEvent<Handle> = BrnFieldReportEvent<Handle>;
+
+export type BrnFieldOutsideEvent<Handle> = BrnFieldReportEvent<Handle>;
 
 export type BrnFieldCommand<Handle> =
 	| { readonly type: 'start-timer'; readonly duration: BrnMs }

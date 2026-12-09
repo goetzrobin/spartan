@@ -14,18 +14,21 @@ import {
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
-	untracked,
 } from '@angular/core';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { BRN_FIELD_PART_HOST, brnFieldPart } from './brn-field-part';
 import { BRN_FIELD, BRN_LABELABLE } from './brn-field-token';
-import { brnFieldErrorMessages, brnFieldErrorShown, type BrnFieldMatch } from './model/brn-field-errors';
+import {
+	brnFieldErrorMatchOf,
+	brnFieldErrorMessages,
+	brnFieldErrorShown,
+	type BrnFieldMatch,
+} from './model/brn-field-errors';
 import type { BrnFieldVerdict } from './model/brn-field-model';
 import {
 	BRN_FIELD_PRESENCE_INITIAL,
 	type BrnFieldPresenceCommand,
-	type BrnFieldPresenceContext,
 	type BrnFieldPresenceEvent,
 	brnFieldPresenceMessages,
 	brnFieldPresencePhase,
@@ -102,7 +105,7 @@ export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
 		BrnFieldPresenceResult
 	>({
 		initial: BRN_FIELD_PRESENCE_INITIAL,
-		update: (state, event) => nextBrnFieldPresenceState(state, event, untracked(this.display)),
+		update: nextBrnFieldPresenceState,
 		run: (command) => {
 			this._run(command);
 		},
@@ -119,10 +122,9 @@ export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
 
 	public readonly marks = this._part.marks;
 	public readonly errorId = computed(() => this.id() ?? this._generatedId);
-	public readonly effectiveMatch = computed<BrnFieldMatch>(() => {
-		if (this.forceShow() === true || this.match() === true) return true;
-		return this.match() === false ? this.validator() : this.match();
-	});
+	public readonly effectiveMatch = computed<BrnFieldMatch>(() =>
+		brnFieldErrorMatchOf(this.match(), this.validator(), this.forceShow()),
+	);
 	public readonly shown = computed(() =>
 		brnFieldErrorShown(
 			this._field?.validity() ?? UNCHECKED,
@@ -138,12 +140,8 @@ export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
 			this._field?.formErrors() ?? NO_ERRORS,
 		),
 	);
-	public readonly display = computed<BrnFieldPresenceContext>(() => ({
-		shown: this.shown(),
-		messages: this._liveMessages(),
-	}));
-	public readonly phase = computed(() => brnFieldPresencePhase(this._presence.state(), this.display()));
-	public readonly messages = computed(() => brnFieldPresenceMessages(this._presence.state(), this.display()));
+	public readonly phase = computed(() => brnFieldPresencePhase(this._presence.state()));
+	public readonly messages = computed(() => brnFieldPresenceMessages(this._presence.state()));
 
 	ngOnChanges(changes: SimpleChanges<BrnFieldError>): void {
 		const id = changes.id;
@@ -158,7 +156,7 @@ export class BrnFieldError implements AfterViewChecked, OnChanges, OnInit {
 	}
 
 	ngAfterViewChecked(): void {
-		this._presence.send({ type: 'view-checked' });
+		this._presence.send({ type: 'display-observed', shown: this.shown(), messages: this._liveMessages() });
 	}
 
 	private _run(command: BrnFieldPresenceCommand): void {

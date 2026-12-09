@@ -18,7 +18,7 @@ import {
 	BRN_FIELD,
 	BRN_FORM,
 	BRN_LABELABLE,
-	type BrnFieldProgramEvent,
+	type BrnFieldProgramOutsideEvent,
 	type BrnFieldRef,
 	type BrnFieldValidateFn,
 	type BrnFormFieldRef,
@@ -28,6 +28,7 @@ import { brnLabelableCell } from './brn-labelable-cell';
 import { brnFieldExcluded } from './model/brn-field-control-views';
 import type { BrnFieldShowErrors, BrnFieldValidationMode } from './model/brn-field-model';
 import { brnFieldControlOf, brnFieldSubmitBlocked, brnFieldValidityData } from './model/brn-field-reads';
+import { BRN_FIELD_SCOPE } from './model/brn-field-scope';
 
 const ID_PREFIX = 'brn-field';
 
@@ -78,7 +79,11 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		validate: () => untracked(this.validate),
 	});
 	private readonly _field = this._cell.ref;
-	public readonly labelable: BrnLabelableRef = brnLabelableCell('field', () => this);
+	public readonly labelable: BrnLabelableRef = brnLabelableCell(
+		'field',
+		() => this,
+		() => BRN_FIELD_SCOPE,
+	);
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._form?.fieldUnregistered(this._source));
 
 	public readonly state = this._cell.ref.state;
@@ -98,7 +103,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	public readonly excluded = computed(() => brnFieldExcluded(this.state(), this.context()));
 
 	ngOnChanges(changes: SimpleChanges<BrnField>): void {
-		const program = this._field;
+		const program = this._cell.program;
 		if (changes.nameInput !== undefined) program.send({ type: 'name-input-changed', name: this.nameInput() });
 		if (changes.disabledInput !== undefined) {
 			program.send({ type: 'disabled-input-changed', disabled: this.disabledInput() });
@@ -128,7 +133,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		this._form?.fieldRegistered(this._source, this);
 	}
 
-	public send(event: BrnFieldProgramEvent): void {
+	public send(event: BrnFieldProgramOutsideEvent): void {
 		this._field.send(event);
 	}
 

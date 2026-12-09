@@ -13,6 +13,7 @@ export interface BrnFormSettings<Field> {
 	readonly errors: BrnFormErrors;
 	readonly fields: readonly BrnFormField<Field>[];
 	readonly reset: BrnFormReset;
+	readonly preventsDefault: boolean;
 }
 
 export type BrnFormState<Field> =
@@ -24,6 +25,7 @@ export type BrnFormEvent<Cause, Field> =
 	| { readonly type: 'field-registered'; readonly source: string; readonly field: Field }
 	| { readonly type: 'field-unregistered'; readonly source: string }
 	| { readonly type: 'errors-input-changed'; readonly errors: BrnFormErrors }
+	| { readonly type: 'prevents-default-input-changed'; readonly prevents: boolean }
 	| { readonly type: 'error-cleared'; readonly name: string }
 	| { readonly type: 'submit-attempted'; readonly cause: Cause }
 	| { readonly type: 'fields-settled'; readonly cause: Cause; readonly blocked: readonly Field[] }
@@ -46,7 +48,12 @@ export type BrnFormCommand<Cause, Field> =
 			readonly fields: readonly Field[];
 	  }
 	| { readonly type: 'settle-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
-	| { readonly type: 'emit-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
+	| {
+			readonly type: 'emit-submit';
+			readonly cause: Cause;
+			readonly fields: readonly Field[];
+			readonly preventDefault: boolean;
+	  }
 	| { readonly type: 'prevent-submit'; readonly cause: Cause }
 	| { readonly type: 'read-invalid'; readonly fields: readonly Field[] }
 	| { readonly type: 'focus-field'; readonly field: Field }
@@ -70,6 +77,7 @@ export const BRN_FORM_INITIAL: BrnFormState<never> = {
 	errors: BRN_FORM_NO_ERRORS,
 	fields: [],
 	reset: { kind: 'none' },
+	preventsDefault: true,
 };
 
 const ACCEPTED: BrnFormResult = { decision: 'accepted' };
@@ -121,6 +129,10 @@ function live<Cause, Field>(
 			if (state.errors === event.errors) return stay(state);
 			return { state: { ...state, kind: 'idle', errors: event.errors }, commands: refocus, result: ACCEPTED };
 		}
+		case 'prevents-default-input-changed': {
+			if (state.preventsDefault === event.prevents) return stay(state);
+			return { state: { ...state, preventsDefault: event.prevents }, commands: [], result: ACCEPTED };
+		}
 		case 'error-cleared': {
 			if (!Object.hasOwn(state.errors, event.name)) return stay(state);
 			return {
@@ -143,7 +155,7 @@ function live<Cause, Field>(
 			if (event.blocked.length === 0) {
 				return {
 					state: { ...state, kind: 'submitted' },
-					commands: [{ type: 'emit-submit', cause: event.cause, fields }],
+					commands: [{ type: 'emit-submit', cause: event.cause, fields, preventDefault: state.preventsDefault }],
 					result: ACCEPTED,
 				};
 			}

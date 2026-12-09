@@ -134,6 +134,9 @@ export class BrnForm implements BrnFormRef, OnChanges {
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnForm>): void {
+		if (changes.preventsDefault !== undefined) {
+			this._program.send({ type: 'prevents-default-input-changed', prevents: this.preventsDefault() });
+		}
 		if (changes.errorsInput !== undefined) {
 			this._program.send({ type: 'errors-input-changed', errors: this.errorsInput() ?? BRN_FORM_NO_ERRORS });
 		}
@@ -198,7 +201,7 @@ export class BrnForm implements BrnFormRef, OnChanges {
 				return;
 			}
 			case 'emit-submit': {
-				if (untracked(this.preventsDefault)) command.cause.preventDefault();
+				if (command.preventDefault) command.cause.preventDefault();
 				this.formSubmit.emit({ values: valuesOf(command.fields), event: command.cause, reason: 'none' });
 				return;
 			}

@@ -1,6 +1,7 @@
 import { computed, inject, type Signal } from '@angular/core';
 import { BRN_FIELD, BRN_FIELD_ITEM } from './brn-field-token';
-import { BRN_FIELD_NO_FACTS, type BrnFieldFacts, brnFieldMarks, type BrnFieldMarks } from './model/brn-field-views';
+import { brnFieldDetachedFacts, brnFieldFactsFor, type BrnFieldScope } from './model/brn-field-scope';
+import { type BrnFieldFacts, brnFieldMarks, type BrnFieldMarks } from './model/brn-field-views';
 
 export const BRN_FIELD_PART_HOST = {
 	'[attr.data-disabled]': 'marks().disabled',
@@ -17,13 +18,16 @@ export interface BrnFieldPart {
 	readonly marks: Signal<BrnFieldMarks>;
 }
 
-export function brnFieldPart(ownDisabled: () => boolean = () => false): BrnFieldPart {
+export type BrnFieldPartScope = (itemDisabled: boolean) => BrnFieldScope;
+
+const ITEM_PART: BrnFieldPartScope = (itemDisabled) => ({ kind: 'item', itemDisabled });
+
+export function brnFieldPart(scopeOf: BrnFieldPartScope = ITEM_PART): BrnFieldPart {
 	const field = inject(BRN_FIELD, { optional: true });
 	const item = inject(BRN_FIELD_ITEM, { optional: true, skipSelf: true });
 	const facts = computed<BrnFieldFacts>(() => {
-		const base = field?.facts() ?? BRN_FIELD_NO_FACTS;
-		const disabled = base.disabled || (item?.disabled() ?? false) || ownDisabled();
-		return { ...base, disabled, focused: base.focused && !disabled };
+		const scope = scopeOf(item?.disabled() ?? false);
+		return field === null ? brnFieldDetachedFacts(scope) : brnFieldFactsFor(field.state(), field.context(), scope);
 	});
 	return { facts, marks: computed(() => brnFieldMarks(facts())) };
 }

@@ -4,6 +4,7 @@ import type {
 	BrnFieldCommand,
 	BrnFieldContext,
 	BrnFieldEvent,
+	BrnFieldReportEvent,
 	BrnFieldShowErrors,
 	BrnFieldSnapshot,
 	BrnFieldState,
@@ -26,6 +27,7 @@ export interface BrnFieldControlHandle {
 
 export type BrnFieldProgramState = BrnFieldState<BrnFieldControlHandle>;
 export type BrnFieldProgramEvent = BrnFieldEvent<BrnFieldControlHandle>;
+export type BrnFieldProgramOutsideEvent = BrnFieldReportEvent<BrnFieldControlHandle>;
 export type BrnFieldProgramCommand = BrnFieldCommand<BrnFieldControlHandle>;
 
 export type BrnFieldValidateResult = string | readonly string[] | null | undefined | void;
@@ -45,7 +47,7 @@ export interface BrnFieldRef {
 	readonly disabled: Signal<boolean>;
 	readonly formErrors: Signal<readonly string[]>;
 	readonly snapshot: Signal<BrnFieldSnapshot>;
-	send(event: BrnFieldProgramEvent): void;
+	send(event: BrnFieldProgramOutsideEvent): void;
 }
 
 export interface BrnFormFieldRef {

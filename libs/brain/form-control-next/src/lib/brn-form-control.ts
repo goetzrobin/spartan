@@ -121,7 +121,6 @@ export class BrnFormControl<Value>
 				valueChangeDetails: this.valueChangeDetails,
 				touched: this.touchedChange,
 				controlId: () => this.controlId(),
-				fieldLabelId: () => untracked(this._binding.labelId),
 				governor: () => untracked(() => this._governor()),
 				fieldValueReported: (value) => {
 					this._binding.send({ type: 'control-value-changed', value, filled: this.filled(value) });

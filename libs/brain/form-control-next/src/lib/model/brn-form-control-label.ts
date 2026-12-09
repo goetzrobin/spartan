@@ -1,6 +1,7 @@
 import type { BrnLabelableRole } from '@spartan-ng/brain/field-next';
 import type {
 	BrnFormControlCommand,
+	BrnFormControlContext,
 	BrnFormControlGovernance,
 	BrnFormControlLabel,
 	BrnFormControlLabelRef,
@@ -16,11 +17,23 @@ type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
 
+interface Found {
+	readonly id: string;
+	readonly exists: boolean;
+}
+
+function brnLabelFound(resolved: BrnFormControlLabelRef | null, fieldLabelId: string | null): Found | null {
+	if (resolved === null) return null;
+	if (resolved.elementId.length === 0) return { id: resolved.fallbackId, exists: false };
+	return resolved.elementId === fieldLabelId ? null : { id: resolved.elementId, exists: true };
+}
+
 export function brnLabelResolved<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	resolved: BrnFormControlLabelRef | null,
+	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
-	const found = resolved === null || resolved.owner === 'field' ? null : resolved;
+	const found = brnLabelFound(resolved, context.fieldLabelId);
 	const mark: BrnFormControlCommand<Value, Cause, Change, Touch>[] =
 		found === null
 			? []

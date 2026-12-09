@@ -19,15 +19,8 @@ export function brnLabelOf(host: HTMLElement, document: Document, controlId: str
 	return host.closest(LABEL) ?? document.querySelector<HTMLLabelElement>(`${LABEL}[for="${CSS.escape(controlId)}"]`);
 }
 
-export function brnLabelRef(
-	label: HTMLLabelElement,
-	controlId: string,
-	fieldLabelId: string | null,
-): { id: string; exists: boolean; owner: 'control' | 'field' } {
-	const owner = label.id.length > 0 && label.id === fieldLabelId ? 'field' : 'control';
-	return label.id.length > 0
-		? { id: label.id, exists: true, owner }
-		: { id: `${controlId}${LABEL_SUFFIX}`, exists: false, owner };
+export function brnLabelRef(label: HTMLLabelElement, controlId: string): { elementId: string; fallbackId: string } {
+	return { elementId: label.id, fallbackId: `${controlId}${LABEL_SUFFIX}` };
 }
 
 export function brnAssignLabelId(label: HTMLLabelElement | null, id: string): void {

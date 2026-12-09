@@ -1,6 +1,7 @@
 import type { BrnFieldContext, BrnFieldState } from './brn-field-model';
 import { brnFieldControlOf } from './brn-field-reads';
-import { type BrnFieldFacts, brnFieldDisabledOf, brnFieldFacts } from './brn-field-views';
+import { brnFieldDisabledFor, brnFieldFactsFor } from './brn-field-scope';
+import type { BrnFieldFacts } from './brn-field-views';
 
 type State = BrnFieldState<unknown>;
 
@@ -9,16 +10,14 @@ export interface BrnFieldControlView {
 	readonly invalid: boolean;
 }
 
-function ownFlags(state: State, source: string): { readonly disabled: boolean; readonly invalid: boolean } {
+function forcedInvalid(state: State, source: string): boolean {
 	const control = brnFieldControlOf(state);
 	switch (control.kind) {
 		case 'none': {
-			return { disabled: false, invalid: false };
+			return false;
 		}
 		case 'registered': {
-			return control.source === source
-				? { disabled: control.disabled, invalid: control.invalid }
-				: { disabled: false, invalid: false };
+			return control.source === source && control.invalid;
 		}
 	}
 }
@@ -29,30 +28,10 @@ export function brnFieldControlView(
 	source: string,
 	itemDisabled: boolean,
 ): BrnFieldControlView {
-	const field = brnFieldFacts(state, context);
-	const own = ownFlags(state, source);
-	const disabled = field.disabled || itemDisabled || own.disabled;
-	return {
-		facts: { ...field, disabled, focused: field.focused && !disabled },
-		invalid: own.invalid || (field.valid === false && !disabled),
-	};
-}
-
-export function brnFieldRegisteredDisabled(state: State): boolean {
-	const control = brnFieldControlOf(state);
-	return control.kind === 'registered' && control.disabled;
+	const facts = brnFieldFactsFor(state, context, { kind: 'control', itemDisabled, source });
+	return { facts, invalid: forcedInvalid(state, source) || (facts.valid === false && !facts.disabled) };
 }
 
 export function brnFieldExcluded(state: State, context: BrnFieldContext): boolean {
-	switch (state.kind) {
-		case 'idle':
-		case 'debouncing':
-		case 'committing':
-		case 'validating': {
-			return brnFieldDisabledOf(state, context) || (state.control.kind === 'registered' && state.control.disabled);
-		}
-		case 'destroyed': {
-			return false;
-		}
-	}
+	return brnFieldDisabledFor(state, context, { kind: 'registered-control', itemDisabled: false });
 }

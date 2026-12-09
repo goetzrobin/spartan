@@ -189,7 +189,7 @@ function ready<Value, Cause, Change, Touch>(
 			return moved(state, [{ type: 'resolve-label' }]);
 		}
 		case 'label-resolved': {
-			return brnLabelResolved(state, event.label);
+			return brnLabelResolved(state, event.label, context);
 		}
 		case 'change-proposed': {
 			return brnChangeProposed(state, { value: event.value, cause: event.cause, settle: event.settle }, context);

@@ -20,12 +20,13 @@ import {
 	BRN_FIELD,
 	BRN_FIELD_ITEM,
 	BRN_LABELABLE,
-	type BrnFieldProgramEvent,
+	type BrnFieldProgramOutsideEvent,
 	type BrnFieldRef,
 } from './brn-field-token';
 import { brnFieldClaimedControl, brnFieldOuterControl } from './model/brn-field-claim';
 import { brnFieldControlView } from './model/brn-field-control-views';
 import { brnFieldFormsFactsOf } from './model/brn-field-reads';
+import { brnFieldDisabledFor } from './model/brn-field-scope';
 import { brnLabelableDescribedBy } from './model/brn-labelable-model';
 
 const NO_IDS: readonly string[] = [];
@@ -71,7 +72,9 @@ export class BrnFieldBinding implements DoCheck {
 	public readonly forms = computed(() => brnFieldFormsFactsOf(this.field.state()));
 	public readonly formsStyle = computed(() => this._adapter()?.style ?? null);
 	public readonly itemDisabled = computed(() => this._item?.disabled() ?? false);
-	public readonly disabled = computed(() => this.field.disabled() || this.itemDisabled());
+	public readonly disabled = computed(() =>
+		brnFieldDisabledFor(this.field.state(), this.field.context(), { kind: 'item', itemDisabled: this.itemDisabled() }),
+	);
 	public readonly control = computed(() =>
 		brnFieldControlView(this.field.state(), this.field.context(), this.source, this.itemDisabled()),
 	);
@@ -108,7 +111,7 @@ export class BrnFieldBinding implements DoCheck {
 		else this.field.send({ type: 'forms-observed', source: this.source, facts });
 	}
 
-	public send(event: BrnFieldProgramEvent): void {
+	public send(event: BrnFieldProgramOutsideEvent): void {
 		this.field.send(event);
 	}
 
