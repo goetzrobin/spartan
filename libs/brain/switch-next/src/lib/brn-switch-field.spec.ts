@@ -7,6 +7,12 @@ import { BrnSwitchImports } from '../index';
 
 const imports = [BrnFieldImports, BrnSwitchImports];
 
+const DISABLERS = {
+	field: (inner: string) => `<div brnField [disabled]="off()" data-testid="field">${inner}</div>`,
+	fieldset: (inner: string) =>
+		`<fieldset brnFieldset [disabled]="off()"><div brnField data-testid="field">${inner}</div></fieldset>`,
+} as const;
+
 @Component({
 	imports,
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -314,6 +320,37 @@ describe('BrnSwitch in the field parts, Base UI SwitchRoot', () => {
 			fireEvent.click(label);
 			await fixture.whenStable();
 			expect(switchEl).not.toHaveAttribute('aria-checked', 'true');
+		});
+	});
+
+	describe('disabled by its field after it rendered', () => {
+		it.each(['field', 'fieldset'] as const)('follows a %s that is disabled and enabled again', async (by) => {
+			const off = signal(false);
+			const { fixture } = await render(
+				DISABLERS[by]('<label data-testid="label"><brn-switch /> Notifications</label>'),
+				{ imports, componentProperties: { off } },
+			);
+			const switchElement = screen.getByRole('switch');
+
+			switchElement.focus();
+			await fixture.whenStable();
+			expect(switchElement).toHaveAttribute('data-focused', '');
+
+			expect(screen.getByTestId('label')).toHaveAttribute('data-disabled', 'false');
+
+			off.set(true);
+			await fixture.whenStable();
+			expect(screen.getByTestId('label')).toHaveAttribute('data-disabled', 'true');
+			expect(switchElement).toHaveAttribute('data-disabled', '');
+			expect(switchElement).not.toHaveAttribute('data-focused');
+
+			off.set(false);
+			await fixture.whenStable();
+			expect(screen.getByTestId('label')).toHaveAttribute('data-disabled', 'false');
+			expect(switchElement).not.toHaveAttribute('data-disabled');
+			fireEvent.click(switchElement);
+			await fixture.whenStable();
+			expect(switchElement).toHaveAttribute('aria-checked', 'true');
 		});
 	});
 });

@@ -82,6 +82,8 @@ export const radioColumns = {
 	'display-changed': { type: 'display-changed', checked: true, disabled: false },
 	'display-changed/unchecked': { type: 'display-changed', checked: false, disabled: false },
 	'display-changed/disabled': { type: 'display-changed', checked: true, disabled: true },
+	'display-observed': { type: 'display-observed', checked: true, disabled: false },
+	'display-observed/disabled': { type: 'display-observed', checked: true, disabled: true },
 	'button-attached': { type: 'button-attached', button: 'other-knob' },
 	'button-attached/known': { type: 'button-attached', button: BUTTON },
 	'button-detached': { type: 'button-detached', button: BUTTON },

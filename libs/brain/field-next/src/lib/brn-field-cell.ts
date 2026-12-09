@@ -29,9 +29,10 @@ import { nextBrnFieldState } from './model/brn-field-steps';
 import { brnFieldFacts, brnFieldMarks, brnFieldSnapshot, brnFieldValidityOf } from './model/brn-field-views';
 
 const DEBOUNCE = 'validation-debounce';
+const SUBMIT_WAIT = 'submit-wait';
 const NO_DEBOUNCE = brnMs(0);
 
-type DebounceWait = Extract<BrnTimeCommand<typeof DEBOUNCE>, { readonly type: 'after-delay' }>;
+type FieldWait = Extract<BrnTimeCommand<typeof DEBOUNCE | typeof SUBMIT_WAIT>, { readonly type: 'after-delay' }>;
 
 export interface BrnFieldCellOptions {
 	readonly native: BrnFieldNativeValidation;
@@ -92,11 +93,20 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 	}));
 	const controlValue = (): unknown => handleOf(brnFieldControlOf(untracked(program.state)))?.value() ?? null;
 
-	const time = new BrnTimeExecutor<DebounceWait>({
+	const time = new BrnTimeExecutor<FieldWait>({
 		destroyRef,
 		zone: inject(NgZone),
-		finished: () => {
-			program.send({ type: 'wait-elapsed', value: controlValue() });
+		finished: (ended) => {
+			switch (ended.token) {
+				case DEBOUNCE: {
+					program.send({ type: 'wait-elapsed', value: controlValue() });
+					return;
+				}
+				case SUBMIT_WAIT: {
+					program.send({ type: 'submit-wait-ended', value: controlValue() });
+					return;
+				}
+			}
 		},
 	});
 
@@ -107,7 +117,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				return;
 			}
 			case 'await-submit': {
-				time.run({ type: 'after-delay', delay: NO_DEBOUNCE, token: DEBOUNCE });
+				time.run({ type: 'after-delay', delay: NO_DEBOUNCE, token: SUBMIT_WAIT });
 				return;
 			}
 			case 'await-render': {
@@ -121,6 +131,10 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 			}
 			case 'cancel-timer': {
 				time.cancel(DEBOUNCE);
+				return;
+			}
+			case 'cancel-submit-wait': {
+				time.cancel(SUBMIT_WAIT);
 				return;
 			}
 			case 'read-validity': {

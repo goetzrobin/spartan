@@ -79,9 +79,11 @@ export function brnFieldIdleOf<Handle>(state: Live<Handle>): BrnFieldIdle<Handle
 
 export function brnFieldTimerCanceled<Handle>(state: Live<Handle>): readonly Command<Handle>[] {
 	switch (state.kind) {
-		case 'debouncing':
-		case 'committing': {
+		case 'debouncing': {
 			return [{ type: 'cancel-timer' }];
+		}
+		case 'committing': {
+			return [{ type: 'cancel-submit-wait' }];
 		}
 		case 'idle':
 		case 'validating': {
@@ -100,15 +102,8 @@ export function brnFieldCustomRestored<Handle>(state: Live<Handle>): readonly Co
 			return [];
 		}
 		case 'installed': {
-			return [
-				{
-					type: 'restore-custom-validity',
-					message: state.custom.message,
-					displaced: state.custom.displaced,
-					target: state.custom.target,
-					control: state.control,
-				},
-			];
+			const { message, displaced, target } = state.custom;
+			return [{ type: 'restore-custom-validity', message, displaced, target, control: state.control }];
 		}
 	}
 }
@@ -182,13 +177,15 @@ export function brnFieldChanged<Handle>(state: Live<Handle>, value: unknown, con
 	}
 }
 
-function validating<Handle>(state: BrnFieldIdle<Handle>, value: unknown): Step<Handle> {
+function validating<Handle>(state: BrnFieldIdle<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
+	const keepsCustom = state.validity.kind === 'invalid' && state.validity.flags.customError;
 	const next: BrnFieldValidating<Handle> = {
 		...state,
 		kind: 'validating',
 		id: state.commits,
 		candidate: value,
 		deferred: false,
+		shown: keepsCustom && !brnFieldWaitsForSubmit(state, context) ? 'previous' : 'pending',
 	};
 	return {
 		state: next,
@@ -228,7 +225,8 @@ export function brnFieldValidityRead<Handle>(
 		case 'commit': {
 			const flags = brnFieldNativeFlags(native, state.required);
 			const messages = brnFieldNativeMessages(native);
-			if (messages.length === 0 || brnFieldValidatesOnChange(state, context)) return validating(state, event.value);
+			if (messages.length === 0 || brnFieldValidatesOnChange(state, context))
+				return validating(state, event.value, context);
 			return {
 				state: { ...state, value: event.value, validity: brnFieldPublished(flags, messages) },
 				commands: [],
@@ -238,18 +236,12 @@ export function brnFieldValidityRead<Handle>(
 	}
 }
 
-export function brnFieldValidatorDeferred<Handle>(
-	state: Live<Handle>,
-	event: Deferred<Handle>,
-	context: BrnFieldContext,
-): Step<Handle> {
+export function brnFieldValidatorDeferred<Handle>(state: Live<Handle>, event: Deferred<Handle>): Step<Handle> {
 	if (state.kind !== 'validating' || event.id !== state.id || state.deferred) {
 		return { state, commands: [], result: IGNORED };
 	}
 	const flags = brnFieldNativeFlags(event.native, state.required);
-	const fails = brnFieldFlagsFail(flags);
-	const keepsCustom = state.validity.kind === 'invalid' && state.validity.flags.customError;
-	if (!fails && !brnFieldWaitsForSubmit(state, context) && keepsCustom) {
+	if (!brnFieldFlagsFail(flags) && state.shown === 'previous') {
 		return { state: { ...state, deferred: true }, commands: [], result: ACCEPTED };
 	}
 	return {
@@ -257,7 +249,9 @@ export function brnFieldValidatorDeferred<Handle>(
 			...state,
 			deferred: true,
 			value: state.candidate,
-			validity: fails ? brnFieldPublished(flags, brnFieldNativeMessages(event.native)) : { kind: 'pending' },
+			validity: brnFieldFlagsFail(flags)
+				? brnFieldPublished(flags, brnFieldNativeMessages(event.native))
+				: { kind: 'pending' },
 		},
 		commands: [],
 		result: ACCEPTED,

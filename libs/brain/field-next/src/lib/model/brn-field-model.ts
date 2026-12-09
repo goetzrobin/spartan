@@ -108,11 +108,14 @@ export interface BrnFieldCommitting<Handle> extends BrnFieldActive<Handle> {
 	readonly kind: 'committing';
 }
 
+export type BrnFieldPendingShown = 'previous' | 'pending';
+
 export interface BrnFieldValidating<Handle> extends BrnFieldActive<Handle> {
 	readonly kind: 'validating';
 	readonly id: number;
 	readonly candidate: unknown;
 	readonly deferred: boolean;
+	readonly shown: BrnFieldPendingShown;
 }
 
 export type BrnFieldLive<Handle> =
@@ -170,6 +173,7 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'form-reset'; readonly value: unknown; readonly filled: boolean }
 	| { readonly type: 'validation-requested'; readonly value: unknown }
 	| { readonly type: 'wait-elapsed'; readonly value: unknown }
+	| { readonly type: 'submit-wait-ended'; readonly value: unknown }
 	| {
 			readonly type: 'validity-read';
 			readonly id: number;
@@ -219,6 +223,7 @@ export type BrnFieldCommand<Handle> =
 	| { readonly type: 'await-submit' }
 	| { readonly type: 'await-render' }
 	| { readonly type: 'cancel-timer' }
+	| { readonly type: 'cancel-submit-wait' }
 	| {
 			readonly type: 'read-validity';
 			readonly id: number;

@@ -60,11 +60,14 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'governor-disabled-changed':
 				'configuring | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
 			'governor-disabled-changed/off': 'configuring | ignored | {} | []',
+			'field-disabled-changed':
+				'configuring | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'configuring | ignored | {} | []',
 			'readonly-input-changed': 'configuring | accepted | {"readonly":true} | []',
 			'readonly-input-changed/off': 'configuring | ignored | {} | []',
 			'id-input-changed': 'configuring | ignored | {} | []',
 			initialised:
-				'ready | accepted | {"kind":"ready","value":false,"initialValue":false,"owner":{"kind":"self"},"disabledByInput":false,"disabledByForm":false,"disabledByGovernor":false,"readonly":false,"touched":false,"focus":{"kind":"blurred"},"pending":{"kind":"none"},"proposals":0,"label":{"kind":"none"}} | []',
+				'ready | accepted | {"kind":"ready","value":false,"initialValue":false,"owner":{"kind":"self"},"disabledByInput":false,"disabledByForm":false,"disabledByGovernor":false,"disabledByField":false,"readonly":false,"touched":false,"focus":{"kind":"blurred"},"pending":{"kind":"none"},"proposals":0,"label":{"kind":"none"}} | []',
 			rendered: 'configuring | ignored | {} | []',
 			'label-resolved': 'configuring | ignored | {} | []',
 			'label-resolved/other': 'configuring | ignored | {} | []',
@@ -110,6 +113,9 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'governor-disabled-changed':
 				'ready/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
 			'governor-disabled-changed/off': 'ready | ignored | {} | []',
+			'field-disabled-changed':
+				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'ready | ignored | {} | []',
 			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 			'readonly-input-changed/off': 'ready | ignored | {} | []',
 			'id-input-changed': 'ready | accepted | {} | [{"type":"await-render"}]',
@@ -162,6 +168,9 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'governor-disabled-changed':
 				'ready/form/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
 			'governor-disabled-changed/off': 'ready/form | ignored | {} | []',
+			'field-disabled-changed':
+				'ready/form/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'ready/form | ignored | {} | []',
 			'readonly-input-changed': 'ready/form/readonly | accepted | {"readonly":true} | []',
 			'readonly-input-changed/off': 'ready/form | ignored | {} | []',
 			'id-input-changed': 'ready/form | accepted | {} | [{"type":"await-render"}]',
@@ -213,6 +222,9 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'governor-disabled-changed':
 				'ready/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
 			'governor-disabled-changed/off': 'ready/announcing | ignored | {} | []',
+			'field-disabled-changed':
+				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'ready/announcing | ignored | {} | []',
 			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 			'readonly-input-changed/off': 'ready/announcing | ignored | {} | []',
 			'id-input-changed': 'ready/announcing | accepted | {} | [{"type":"await-render"}]',
@@ -267,6 +279,9 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'governor-disabled-changed':
 				'ready/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
 			'governor-disabled-changed/off': 'ready/queued | ignored | {} | []',
+			'field-disabled-changed':
+				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'ready/queued | ignored | {} | []',
 			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 			'readonly-input-changed/off': 'ready/queued | ignored | {} | []',
 			'id-input-changed': 'ready/queued | accepted | {} | [{"type":"await-render"}]',
@@ -322,6 +337,9 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'governor-disabled-changed':
 				'ready/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
 			'governor-disabled-changed/off': 'ready/governing | ignored | {} | []',
+			'field-disabled-changed':
+				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'ready/governing | ignored | {} | []',
 			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 			'readonly-input-changed/off': 'ready/governing | ignored | {} | []',
 			'id-input-changed': 'ready/governing | accepted | {} | [{"type":"await-render"}]',
@@ -375,6 +393,9 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'governor-disabled-changed':
 				'ready/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
 			'governor-disabled-changed/off': 'ready/governing/queued | ignored | {} | []',
+			'field-disabled-changed':
+				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'ready/governing/queued | ignored | {} | []',
 			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 			'readonly-input-changed/off': 'ready/governing/queued | ignored | {} | []',
 			'id-input-changed': 'ready/governing/queued | accepted | {} | [{"type":"await-render"}]',
@@ -430,6 +451,9 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'governor-disabled-changed':
 				'ready/form/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
 			'governor-disabled-changed/off': 'ready/form/governing | ignored | {} | []',
+			'field-disabled-changed':
+				'ready/form/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'ready/form/governing | ignored | {} | []',
 			'readonly-input-changed': 'ready/form/readonly | accepted | {"readonly":true} | []',
 			'readonly-input-changed/off': 'ready/form/governing | ignored | {} | []',
 			'id-input-changed': 'ready/form/governing | accepted | {} | [{"type":"await-render"}]',
@@ -484,6 +508,9 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'governor-disabled-changed':
 				'ready/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
 			'governor-disabled-changed/off': 'ready/announcing/asked | ignored | {} | []',
+			'field-disabled-changed':
+				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'ready/announcing/asked | ignored | {} | []',
 			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 			'readonly-input-changed/off': 'ready/announcing/asked | ignored | {} | []',
 			'id-input-changed': 'ready/announcing/asked | accepted | {} | [{"type":"await-render"}]',
@@ -541,6 +568,9 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'governor-disabled-changed':
 				'ready/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
 			'governor-disabled-changed/off': 'ready/governing/asked | ignored | {} | []',
+			'field-disabled-changed':
+				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'ready/governing/asked | ignored | {} | []',
 			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
 			'readonly-input-changed/off': 'ready/governing/asked | ignored | {} | []',
 			'id-input-changed': 'ready/governing/asked | accepted | {} | [{"type":"await-render"}]',

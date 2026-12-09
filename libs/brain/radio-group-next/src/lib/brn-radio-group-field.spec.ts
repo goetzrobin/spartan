@@ -3,7 +3,7 @@ import { type BrnFieldFormValues, BrnFieldImports, type BrnFormSubmitDetails } f
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnRadioGroupImports } from '../index';
-import { group, inputOf, radios } from './brn-radio-group-testing.test';
+import { group, inputOf, radios, tabIndexes } from './brn-radio-group-testing.test';
 
 @Directive({ selector: '[brnTestPortal]' })
 class TestPortal implements OnInit {
@@ -20,6 +20,12 @@ class TestPortal implements OnInit {
 }
 
 const imports = [BrnFieldImports, BrnRadioGroupImports, TestPortal];
+
+const DISABLERS = {
+	field: (inner: string) => `<div brnField [disabled]="off()" data-testid="field">${inner}</div>`,
+	fieldset: (inner: string) =>
+		`<fieldset brnFieldset [disabled]="off()"><div brnField data-testid="field">${inner}</div></fieldset>`,
+} as const;
 
 function submitSpy() {
 	return vi.fn((_details: BrnFormSubmitDetails): void => undefined);
@@ -530,6 +536,69 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 
 			await waitFor(() => expect(screen.getByTestId('error')).toHaveAttribute('hidden'));
 			expect(radioGroup).not.toHaveAttribute('aria-invalid', 'true');
+		});
+	});
+
+	describe('disabled by its field after it rendered', () => {
+		it.each(['field', 'fieldset'] as const)('follows a %s that is disabled and enabled again', async (by) => {
+			const off = signal(false);
+			const { fixture } = await render(
+				DISABLERS[by](
+					'<label for="choice" data-testid="label">Choice</label><div brnRadioGroup id="choice" defaultValue="b"><brn-radio value="a" /><brn-radio value="b" /><brn-radio value="c" /></div>',
+				),
+				{ imports, componentProperties: { off } },
+			);
+			const radioGroup = group();
+			const [, radioB, radioC] = radios();
+
+			radioB.focus();
+			await fixture.whenStable();
+			expect(radioGroup).toHaveAttribute('data-focused', '');
+
+			expect(screen.getByTestId('label')).toHaveAttribute('data-disabled', 'false');
+
+			off.set(true);
+			await fixture.whenStable();
+			expect(screen.getByTestId('label')).toHaveAttribute('data-disabled', 'true');
+			expect(radioGroup).toHaveAttribute('data-disabled', '');
+			expect(radioGroup).not.toHaveAttribute('data-focused');
+
+			off.set(false);
+			await fixture.whenStable();
+			expect(screen.getByTestId('label')).toHaveAttribute('data-disabled', 'false');
+			expect(radioGroup).not.toHaveAttribute('data-disabled');
+			expect(tabIndexes()).toEqual([-1, 0, -1]);
+			radioB.focus();
+			fireEvent.keyDown(radioB, { key: 'ArrowRight' });
+			await fixture.whenStable();
+			expect(radioC).toHaveFocus();
+			expect(radioC).toHaveAttribute('aria-checked', 'true');
+		});
+
+		it('leaves a radio out of the roving focus once its field item is disabled', async () => {
+			const disabled = signal(false);
+			const { fixture } = await render(
+				`<div brnField>
+					<div brnRadioGroup value="b">
+						<brn-radio value="a" />
+						<div brnFieldItem [disabled]="disabled()"><brn-radio value="b" /></div>
+						<brn-radio value="c" />
+					</div>
+				</div>`,
+				{ imports, componentProperties: { disabled } },
+			);
+			const [radioA, radioB, radioC] = radios();
+			expect(tabIndexes()).toEqual([-1, 0, -1]);
+
+			disabled.set(true);
+			await fixture.whenStable();
+
+			expect(radioB).toHaveAttribute('aria-disabled', 'true');
+			expect(tabIndexes()).toEqual([0, -1, -1]);
+			radioA.focus();
+			fireEvent.keyDown(radioA, { key: 'ArrowRight' });
+			await fixture.whenStable();
+			expect(radioC).toHaveFocus();
 		});
 	});
 });

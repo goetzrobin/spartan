@@ -75,9 +75,7 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 	public formValue(form: HTMLFormElement): readonly string[] {
 		const submitted = brnCheckboxGroupMembers(untracked(this.state)).flatMap((member) => {
 			const [value, entry] = [untracked(member.groupValue), member.memberInput()];
-			return value !== null && entry !== null && entry.input.checked && brnFieldEligible(entry.input, form)
-				? [value]
-				: [];
+			return value !== null && entry !== null && brnFieldEligible(entry.input, form) ? [value] : [];
 		});
 		return untracked(() => this._control().value()).filter((value) => submitted.includes(value));
 	}

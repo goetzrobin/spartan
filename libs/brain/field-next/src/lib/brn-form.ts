@@ -161,8 +161,12 @@ export class BrnForm implements BrnFormRef, OnChanges {
 		this._program.send({ type: 'error-cleared', name });
 	}
 
-	public fieldRegistered(source: string, field: BrnFormFieldRef): void {
-		this._program.send({ type: 'field-registered', source, field });
+	public fieldRegistered(source: string, name: string | null, field: BrnFormFieldRef): void {
+		this._program.send({ type: 'field-registered', source, name, field });
+	}
+
+	public fieldRenamed(source: string, name: string | null): void {
+		this._program.send({ type: 'field-renamed', source, name });
 	}
 
 	public fieldUnregistered(source: string): void {
@@ -180,11 +184,7 @@ export class BrnForm implements BrnFormRef, OnChanges {
 	private _run(command: BrnFormCommand<Event, BrnFormFieldRef>): void {
 		switch (command.type) {
 			case 'validate-fields': {
-				for (const field of command.fields) {
-					if (command.name === null || untracked(field.name) === command.name) {
-						field.requestValidation(command.submit);
-					}
-				}
+				for (const field of command.fields) field.requestValidation(command.submit);
 				return;
 			}
 			case 'settle-submit': {

@@ -43,6 +43,7 @@ export type FieldVariants = VariantProps<typeof fieldVariants>;
 				'validationMode',
 				'validationDebounceTime',
 				'forceInvalid',
+				'showErrors',
 			],
 		},
 	],

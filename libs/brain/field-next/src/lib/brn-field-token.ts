@@ -97,7 +97,8 @@ export interface BrnFormRef {
 	errorsFor(name: string | null): readonly string[];
 	values(): BrnFieldFormValues;
 	clearError(name: string): void;
-	fieldRegistered(source: string, field: BrnFormFieldRef): void;
+	fieldRegistered(source: string, name: string | null, field: BrnFormFieldRef): void;
+	fieldRenamed(source: string, name: string | null): void;
 	fieldUnregistered(source: string): void;
 }
 

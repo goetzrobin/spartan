@@ -6,7 +6,7 @@ import {
 	brnPendingRefused,
 	brnProposalRefused,
 } from './brn-form-control-changes';
-import { brnDisabledRelays, brnFieldRendered, brnValueRelays } from './brn-form-control-field';
+import { brnFieldRendered, brnOwnDisabledReports, brnValueRelays } from './brn-form-control-field';
 import { brnLabelResolved } from './brn-form-control-label';
 import type {
 	BrnFormControlCommand,
@@ -20,7 +20,7 @@ import type {
 } from './brn-form-control-model';
 import { brnOwnerTouchListener } from './brn-form-control-owner';
 import { brnSettingsAfter } from './brn-form-control-settings';
-import { brnSettingsDisabled } from './brn-form-control-views';
+import { brnSettingsDisabled, brnSettingsOwnDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
@@ -76,6 +76,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
 		case 'governor-disabled-changed':
+		case 'field-disabled-changed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered':
@@ -173,6 +174,7 @@ function ready<Value, Cause, Change, Touch>(
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
 		case 'governor-disabled-changed':
+		case 'field-disabled-changed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered': {
@@ -244,6 +246,7 @@ function stepped<Value, Cause, Change, Touch>(
 interface Relayed<Value> {
 	readonly value: Value;
 	readonly disabled: boolean;
+	readonly own: boolean;
 }
 
 function relayedOf<Value, Cause, Change, Touch>(
@@ -255,7 +258,7 @@ function relayedOf<Value, Cause, Change, Touch>(
 		}
 		case 'configuring':
 		case 'ready': {
-			return { value: state.value, disabled: brnSettingsDisabled(state) };
+			return { value: state.value, disabled: brnSettingsDisabled(state), own: brnSettingsOwnDisabled(state) };
 		}
 	}
 }
@@ -273,9 +276,8 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 		...(context.equal(before.value, after.value)
 			? []
 			: brnValueRelays<Value, Cause, Change, Touch>(after.value, context)),
-		...(before.disabled === after.disabled
-			? []
-			: brnDisabledRelays<Value, Cause, Change, Touch>(after.disabled, context)),
+		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
+		...(before.own === after.own ? [] : brnOwnDisabledReports<Value, Cause, Change, Touch>(after.own, context)),
 	];
 	return relays.length === 0 ? step : { ...step, commands: [...step.commands, ...relays] };
 }

@@ -77,7 +77,7 @@ function valueChanged<Handle>(
 	}
 }
 
-function waited<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
+function waited<Handle>(state: Live<Handle>, context: BrnFieldContext): Step<Handle> {
 	switch (state.kind) {
 		case 'idle':
 		case 'validating': {
@@ -85,6 +85,19 @@ function waited<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldCo
 		}
 		case 'debouncing': {
 			return brnFieldCommitted(brnFieldIdleOf(state), state.awaited, false, context);
+		}
+		case 'committing': {
+			return stay(state);
+		}
+	}
+}
+
+function submitWaited<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
+	switch (state.kind) {
+		case 'idle':
+		case 'debouncing':
+		case 'validating': {
+			return stay(state);
 		}
 		case 'committing': {
 			return brnFieldCommitted(brnFieldIdleOf(state), value, false, context);
@@ -170,13 +183,16 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 			return brnFieldFormsStep(state, event);
 		}
 		case 'wait-elapsed': {
-			return waited(state, event.value, context);
+			return waited(state, context);
+		}
+		case 'submit-wait-ended': {
+			return submitWaited(state, event.value, context);
 		}
 		case 'validity-read': {
 			return brnFieldValidityRead(state, event, context);
 		}
 		case 'validator-deferred': {
-			return brnFieldValidatorDeferred(state, event, context);
+			return brnFieldValidatorDeferred(state, event);
 		}
 		case 'validator-returned': {
 			return brnFieldValidatorReturned(state, event);

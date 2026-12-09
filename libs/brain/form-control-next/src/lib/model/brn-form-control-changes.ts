@@ -21,7 +21,7 @@ function locked<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): boolean {
-	if (brnSettingsDisabled(state) || state.readonly || context.disabledByField) return true;
+	if (brnSettingsDisabled(state) || state.readonly) return true;
 	switch (context.governance.kind) {
 		case 'own': {
 			return false;

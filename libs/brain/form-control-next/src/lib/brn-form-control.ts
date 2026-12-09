@@ -5,6 +5,7 @@ import {
 	computed,
 	DestroyRef,
 	Directive,
+	type DoCheck,
 	DOCUMENT,
 	ElementRef,
 	forwardRef,
@@ -50,7 +51,9 @@ import {
 	brnInitialFormControlState,
 } from './model/brn-form-control-model';
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
-import { brnFormControlDisabled } from './model/brn-form-control-views';
+import { brnFormControlOwnDisabled } from './model/brn-form-control-views';
+
+const SELF = { self: true, optional: true } as const;
 
 @Directive({
 	selector: '[brnFormControl]',
@@ -65,7 +68,9 @@ import { brnFormControlDisabled } from './model/brn-form-control-views';
 		'(focusout)': '_focusedOut($event)',
 	},
 })
-export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlValueAccessor, OnChanges, OnInit {
+export class BrnFormControl<Value>
+	implements BrnFormControlRef<Value>, ControlValueAccessor, DoCheck, OnChanges, OnInit
+{
 	private readonly _options = inject(BRN_FORM_CONTROL_OPTIONS) as BrnFormControlOptions<Value>;
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _document = inject(DOCUMENT);
@@ -135,15 +140,9 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	});
 
 	private readonly _governor = computed(
-		() =>
-			this._injector.get(BRN_FORM_CONTROL_GOVERNOR, null, {
-				self: true,
-				optional: true,
-			}) as BrnFormControlGovernor<Value> | null,
+		() => this._injector.get(BRN_FORM_CONTROL_GOVERNOR, null, SELF) as BrnFormControlGovernor<Value> | null,
 	);
-	private readonly _members = computed(() =>
-		this._injector.get(BRN_FORM_CONTROL_MEMBERS, null, { self: true, optional: true }),
-	);
+	private readonly _members = computed(() => this._injector.get(BRN_FORM_CONTROL_MEMBERS, null, SELF));
 	private readonly _handle = brnFormControlHandle({
 		host: this._element,
 		form: () => this._form?.element ?? null,
@@ -209,25 +208,21 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	}
 
 	ngOnInit(): void {
+		this.ngDoCheck();
 		this._program.send({ type: 'initialised' });
 		this._registerId();
 		this._register();
 	}
 
+	ngDoCheck(): void {
+		this._program.send({ type: 'field-disabled-changed', disabled: untracked(this._binding.disabled) });
+	}
+
 	private _registerId(): void {
 		const [source, id] = [this._generatedId, this.controlId()];
 		const role = brnFormControlLabelRole(this._options.labelTarget ?? true, untracked(this._governance));
-		switch (role) {
-			case 'own': {
-				this._labelable?.send({ type: 'control-id-registered', source, id });
-				return;
-			}
-			case 'governed':
-			case 'group': {
-				this._labelable?.send({ type: 'grouped-control-id-registered', source, id, role });
-				return;
-			}
-		}
+		if (role === 'own') this._labelable?.send({ type: 'control-id-registered', source, id });
+		else this._labelable?.send({ type: 'grouped-control-id-registered', source, id, role });
 	}
 
 	public filled(value: Value = untracked(this.value)): boolean {
@@ -243,7 +238,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 			name: this.nameInput(),
 			value,
 			filled: this.filled(value),
-			disabled: brnFormControlDisabled(untracked(this.state)),
+			disabled: brnFormControlOwnDisabled(untracked(this.state)),
 			invalid: false,
 			handle: this._handle,
 		});

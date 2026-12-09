@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnFieldImports, type BrnFormSubmitDetails } from '../index';
@@ -140,6 +141,34 @@ describe('BrnForm, Base UI Form: prop: actionsRef', () => {
 
 		expect(shown().length).toBe(1);
 		expect(shown()[0]).toHaveTextContent('number field error');
+	});
+
+	it('validates a field by the name it was given after it rendered', async () => {
+		const user = userEvent.setup();
+		const name = signal('quantity');
+		await render(
+			`<div>
+				<form brnForm #form="brnForm">
+					<div brnField [name]="name()" [validate]="validate">
+						<input brnFieldControl value="5" />
+						<div brnFieldError data-testid="error"></div>
+					</div>
+				</form>
+				<button type="button" (click)="name.set('amount')">rename</button>
+				<button type="button" (click)="form.validate('quantity')">validate quantity</button>
+				<button type="button" (click)="form.validate('amount')">validate amount</button>
+			</div>`,
+			{ imports, componentProperties: { name, validate: () => 'amount error' } },
+		);
+		const error = screen.getByTestId('error');
+
+		await user.click(screen.getByText('rename'));
+		await user.click(screen.getByText('validate quantity'));
+		expect(error).toHaveAttribute('hidden');
+
+		await user.click(screen.getByText('validate amount'));
+		expect(error).not.toHaveAttribute('hidden');
+		expect(error).toHaveTextContent('amount error');
 	});
 });
 

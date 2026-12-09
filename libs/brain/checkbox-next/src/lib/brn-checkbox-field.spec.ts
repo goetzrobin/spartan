@@ -6,6 +6,12 @@ import { BrnCheckboxImports } from '../index';
 
 const imports = [BrnFieldImports, BrnCheckboxImports];
 
+const DISABLERS = {
+	field: (inner: string) => `<div brnField [disabled]="off()" data-testid="field">${inner}</div>`,
+	fieldset: (inner: string) =>
+		`<fieldset brnFieldset [disabled]="off()"><div brnField data-testid="field">${inner}</div></fieldset>`,
+} as const;
+
 function errorWhenChecked(value: unknown): string | null {
 	return value === true ? 'error' : null;
 }
@@ -265,6 +271,37 @@ describe('BrnCheckbox in the field parts, Base UI CheckboxRoot', () => {
 
 			expect(button).toHaveAttribute('data-valid', '');
 			expect(button).not.toHaveAttribute('data-invalid');
+		});
+	});
+
+	describe('disabled by its field after it rendered', () => {
+		it.each(['field', 'fieldset'] as const)('follows a %s that is disabled and enabled again', async (by) => {
+			const off = signal(false);
+			const { fixture } = await render(DISABLERS[by]('<label data-testid="label"><brn-checkbox /> Accept</label>'), {
+				imports,
+				componentProperties: { off },
+			});
+			const checkbox = screen.getByRole('checkbox');
+
+			checkbox.focus();
+			await fixture.whenStable();
+			expect(checkbox).toHaveAttribute('data-focused', '');
+
+			expect(screen.getByTestId('label')).toHaveAttribute('data-disabled', 'false');
+
+			off.set(true);
+			await fixture.whenStable();
+			expect(screen.getByTestId('label')).toHaveAttribute('data-disabled', 'true');
+			expect(checkbox).toHaveAttribute('data-disabled', '');
+			expect(checkbox).not.toHaveAttribute('data-focused');
+
+			off.set(false);
+			await fixture.whenStable();
+			expect(screen.getByTestId('label')).toHaveAttribute('data-disabled', 'false');
+			expect(checkbox).not.toHaveAttribute('data-disabled');
+			fireEvent.click(checkbox);
+			await fixture.whenStable();
+			expect(checkbox).toHaveAttribute('aria-checked', 'true');
 		});
 	});
 });

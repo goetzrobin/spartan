@@ -7,10 +7,11 @@ import {
 	inject,
 	input,
 	numberAttribute,
+	untracked,
+	type DoCheck,
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
-	untracked,
 } from '@angular/core';
 import { BrnIds, brnMs } from '@spartan-ng/brain/core';
 import { brnFieldCell } from './brn-field-cell';
@@ -54,7 +55,7 @@ function optionalBoolean(value: unknown): boolean | null {
 		'[attr.data-focused]': 'marks().focused',
 	},
 })
-export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit {
+export class BrnField implements BrnFieldRef, BrnFormFieldRef, DoCheck, OnChanges, OnInit {
 	private readonly _form = inject(BRN_FORM, { optional: true });
 	private readonly _source = inject(BrnIds).next(ID_PREFIX);
 
@@ -130,7 +131,11 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	}
 
 	ngOnInit(): void {
-		this._form?.fieldRegistered(this._source, this);
+		this._form?.fieldRegistered(this._source, untracked(this.name), this);
+	}
+
+	ngDoCheck(): void {
+		this._form?.fieldRenamed(this._source, untracked(this.name));
 	}
 
 	public send(event: BrnFieldProgramOutsideEvent): void {

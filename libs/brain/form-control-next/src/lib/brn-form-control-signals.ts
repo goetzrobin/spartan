@@ -36,7 +36,7 @@ export function brnFormControlSignals<Value>(
 ): BrnFormControlSignals<Value> {
 	return {
 		value: computed(() => brnGovernedValue(brnFormControlValue(state(), options.empty), governance())),
-		disabled: computed(() => brnFormControlDisabled(state()) || binding.disabled()),
+		disabled: computed(() => brnFormControlDisabled(state())),
 		readonly: computed(() => brnFormControlReadonly(state())),
 		touched: computed(() => brnFormControlTouched(state(), binding.forms()?.touched ?? null)),
 		dirty: computed(() =>
@@ -58,7 +58,6 @@ export function brnFormControlContext<Value>(
 		touchesOnChange: options.touchesOnChange ?? false,
 		equal: options.equal,
 		governance,
-		disabledByField: binding.disabled(),
 		fieldLabelId: binding.labelId(),
 	};
 }

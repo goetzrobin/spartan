@@ -56,6 +56,7 @@ export interface BrnFormControlSettings<Value, Change, Touch> {
 	readonly disabledByInput: boolean;
 	readonly disabledByForm: boolean;
 	readonly disabledByGovernor: boolean;
+	readonly disabledByField: boolean;
 	readonly readonly: boolean;
 }
 
@@ -87,7 +88,6 @@ export type BrnFormControlGovernance<Value> =
 export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Value> {
 	readonly touchesOnChange: boolean;
 	readonly governance: BrnFormControlGovernance<Value>;
-	readonly disabledByField: boolean;
 	readonly fieldLabelId: string | null;
 }
 
@@ -96,6 +96,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'default-value-input-changed'; readonly value: Value }
 	| { readonly type: 'disabled-input-changed'; readonly disabled: boolean }
 	| { readonly type: 'governor-disabled-changed'; readonly disabled: boolean }
+	| { readonly type: 'field-disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'readonly-input-changed'; readonly readonly: boolean }
 	| { readonly type: 'id-input-changed' }
 	| { readonly type: 'initialised' }
@@ -168,6 +169,7 @@ export function brnInitialFormControlState<Value, Cause, Change, Touch>(
 		disabledByInput: false,
 		disabledByForm: false,
 		disabledByGovernor: false,
+		disabledByField: false,
 		readonly: false,
 	};
 }

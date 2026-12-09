@@ -18,7 +18,6 @@ export const context: BrnFormControlContext<boolean> = {
 	touchesOnChange: false,
 	equal: (a, b) => a === b,
 	governance: { kind: 'own' },
-	disabledByField: false,
 	fieldLabelId: FIELD_LABEL,
 };
 export const touching: BrnFormControlContext<boolean> = { ...context, touchesOnChange: true };
@@ -38,6 +37,7 @@ export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
 	disabledByInput: false,
 	disabledByForm: false,
 	disabledByGovernor: false,
+	disabledByField: false,
 	readonly: false,
 };
 
@@ -82,6 +82,7 @@ export const starts = {
 	},
 	'ready/form/disabled': { ...ready, owner: form, disabledByForm: true },
 	'ready/disabled/governor': { ...ready, disabledByGovernor: true },
+	'ready/disabled/field': { ...ready, disabledByField: true },
 	'ready/labelled': { ...ready, label: { kind: 'marked', id: LABEL, generated: true } },
 	'ready/announcing': { ...ready, ...announcing },
 	'ready/input/announcing': { ...ready, ...announcing, owner: { kind: 'input' } },
@@ -168,6 +169,8 @@ export const columns = {
 	'disabled-input-changed/off': { type: 'disabled-input-changed', disabled: false },
 	'governor-disabled-changed': { type: 'governor-disabled-changed', disabled: true },
 	'governor-disabled-changed/off': { type: 'governor-disabled-changed', disabled: false },
+	'field-disabled-changed': { type: 'field-disabled-changed', disabled: true },
+	'field-disabled-changed/off': { type: 'field-disabled-changed', disabled: false },
 	'readonly-input-changed': { type: 'readonly-input-changed', readonly: true },
 	'readonly-input-changed/off': { type: 'readonly-input-changed', readonly: false },
 	'id-input-changed': { type: 'id-input-changed' },
@@ -206,6 +209,7 @@ export type ColumnName = keyof typeof columns;
 
 function featureOf(state: TestReady): string | null {
 	if (state.disabledByGovernor) return 'disabled/governor';
+	if (state.disabledByField) return 'disabled/field';
 	if (brnSettingsDisabled(state)) return 'disabled';
 	if (state.readonly) return 'readonly';
 	if (state.focus.kind === 'focused') return 'focused';

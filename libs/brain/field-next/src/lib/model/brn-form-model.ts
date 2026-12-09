@@ -4,6 +4,7 @@ export type BrnFormErrors = Readonly<Record<string, string | readonly string[]>>
 
 export interface BrnFormField<Field> {
 	readonly source: string;
+	readonly name: string | null;
 	readonly field: Field;
 }
 
@@ -22,7 +23,8 @@ export type BrnFormState<Field> =
 	| { readonly kind: 'destroyed' };
 
 export type BrnFormEvent<Cause, Field> =
-	| { readonly type: 'field-registered'; readonly source: string; readonly field: Field }
+	| { readonly type: 'field-registered'; readonly source: string; readonly name: string | null; readonly field: Field }
+	| { readonly type: 'field-renamed'; readonly source: string; readonly name: string | null }
 	| { readonly type: 'field-unregistered'; readonly source: string }
 	| { readonly type: 'errors-input-changed'; readonly errors: BrnFormErrors }
 	| { readonly type: 'prevents-default-input-changed'; readonly prevents: boolean }
@@ -37,16 +39,14 @@ export type BrnFormEvent<Cause, Field> =
 
 export type BrnFormOutsideEvent<Cause, Field> = Extract<
 	BrnFormEvent<Cause, Field>,
-	{ readonly type: 'field-registered' | 'field-unregistered' | 'error-cleared' | 'validation-requested' }
+	{
+		readonly type:
+			'field-registered' | 'field-renamed' | 'field-unregistered' | 'error-cleared' | 'validation-requested';
+	}
 >;
 
 export type BrnFormCommand<Cause, Field> =
-	| {
-			readonly type: 'validate-fields';
-			readonly name: string | null;
-			readonly submit: boolean;
-			readonly fields: readonly Field[];
-	  }
+	| { readonly type: 'validate-fields'; readonly submit: boolean; readonly fields: readonly Field[] }
 	| { readonly type: 'settle-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
 	| {
 			readonly type: 'emit-submit';
@@ -100,6 +100,10 @@ function registered<Field>(
 	return fields.map((field) => (field.source === entry.source ? entry : field));
 }
 
+function named<Field>(fields: readonly BrnFormField<Field>[], name: string | null): readonly Field[] {
+	return fields.filter((entry) => name === null || entry.name === name).map((entry) => entry.field);
+}
+
 function focusFirst<Cause, Field>(blocked: readonly Field[]): readonly BrnFormCommand<Cause, Field>[] {
 	const [first] = blocked;
 	return first === undefined ? [] : [{ type: 'focus-field', field: first }];
@@ -114,8 +118,17 @@ function live<Cause, Field>(
 		state.kind === 'submitted' ? [{ type: 'read-invalid', fields }] : [];
 	switch (event.type) {
 		case 'field-registered': {
-			const entry = { source: event.source, field: event.field };
+			const entry = { source: event.source, name: event.name, field: event.field };
 			return { state: { ...state, fields: registered(state.fields, entry) }, commands: [], result: ACCEPTED };
+		}
+		case 'field-renamed': {
+			const known = state.fields.find((field) => field.source === event.source);
+			if (known === undefined || known.name === event.name) return stay(state);
+			return {
+				state: { ...state, fields: registered(state.fields, { ...known, name: event.name }) },
+				commands: [],
+				result: ACCEPTED,
+			};
 		}
 		case 'field-unregistered': {
 			if (!state.fields.some((field) => field.source === event.source)) return stay(state);
@@ -145,7 +158,7 @@ function live<Cause, Field>(
 			return {
 				state,
 				commands: [
-					{ type: 'validate-fields', name: null, submit: true, fields },
+					{ type: 'validate-fields', submit: true, fields },
 					{ type: 'settle-submit', cause: event.cause, fields },
 				],
 				result: ACCEPTED,
@@ -185,11 +198,9 @@ function live<Cause, Field>(
 			};
 		}
 		case 'validation-requested': {
-			return {
-				state,
-				commands: [{ type: 'validate-fields', name: event.name, submit: false, fields }],
-				result: ACCEPTED,
-			};
+			const requested = named(state.fields, event.name);
+			if (requested.length === 0) return stay(state);
+			return { state, commands: [{ type: 'validate-fields', submit: false, fields: requested }], result: ACCEPTED };
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [], result: ACCEPTED };

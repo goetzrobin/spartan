@@ -764,5 +764,30 @@ describe('BrnCheckboxGroup in the field parts, Base UI CheckboxGroup', () => {
 			expect(validate.mock.lastCall?.[1]['fruits']).toEqual(['apple']);
 			expect(lastValues(handleSubmit)?.['fruits']).toEqual(['apple']);
 		});
+
+		it('submits a value the program set just before the submit', async () => {
+			const handleSubmit = submitSpy();
+
+			const { fixture } = await render(
+				`<form brnForm #form (formSubmit)="handleSubmit($event)">
+					<div brnField name="fruits">
+						<div brnCheckboxGroup #group="brnCheckboxGroup" [defaultValue]="['apple']">
+							<brn-checkbox value="apple" />
+							<brn-checkbox value="banana" />
+						</div>
+					</div>
+					<button type="button" (click)="group.setValue(['apple', 'banana']); form.requestSubmit()">
+						Select and submit
+					</button>
+				</form>`,
+				{ imports, componentProperties: { handleSubmit } },
+			);
+			await fixture.whenStable();
+
+			fireEvent.click(screen.getByText('Select and submit'));
+			await fixture.whenStable();
+
+			expect(lastValues(handleSubmit)).toEqual({ fruits: ['apple', 'banana'] });
+		});
 	});
 });

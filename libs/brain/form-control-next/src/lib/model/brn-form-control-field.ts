@@ -26,19 +26,16 @@ export function brnValueRelays<Value, Cause, Change, Touch>(
 	}
 }
 
-export function brnDisabledRelays<Value, Cause, Change, Touch>(
+export function brnOwnDisabledReports<Value, Cause, Change, Touch>(
 	disabled: boolean,
 	context: BrnFormControlContext<Value>,
 ): readonly Command<Value, Cause, Change, Touch>[] {
 	switch (context.governance.kind) {
 		case 'own': {
-			return [
-				{ type: 'relay-disabled', disabled },
-				{ type: 'report-field-disabled', disabled },
-			];
+			return [{ type: 'report-field-disabled', disabled }];
 		}
 		case 'governed': {
-			return [{ type: 'relay-disabled', disabled }];
+			return [];
 		}
 	}
 }

@@ -328,3 +328,37 @@ describe('HlmField without a forms library', () => {
 		await expect.element(input).toHaveAttribute('aria-invalid', 'true');
 	});
 });
+
+describe('HlmField parts, inputs bound through the directives', () => {
+	it('passes a bound for, id and nativeLabel to the field label', async () => {
+		await render(
+			`<div hlmField>
+				<label hlmFieldLabel [id]="'code-label'" [for]="'code'">Code</label>
+				<span hlmFieldLabel [nativeLabel]="false" data-testid="span">Span</span>
+				<input hlmInput [id]="'code'" />
+			</div>`,
+			{ imports: [...HlmFieldImports, HlmInput], ...zoneless },
+		);
+		const label = screen.getByText('Code');
+		expect(label).toHaveAttribute('id', 'code-label');
+		expect(label).toHaveAttribute('for', 'code');
+		expect(screen.getByTestId('span')).not.toHaveAttribute('for');
+	});
+
+	it('passes a bound showErrors to the field', async () => {
+		const view = await render(
+			`<div hlmField [showErrors]="always" [validate]="validate">
+				<input hlmInput />
+				<hlm-field-error />
+			</div>`,
+			{
+				imports: [...HlmFieldImports, HlmInput],
+				componentProperties: { always: () => true, validate: () => 'Always wrong.' },
+				...zoneless,
+			},
+		);
+		const error = view.container.querySelector<HTMLElement>('[data-slot="field-error"]')!;
+		await userEvent.type(screen.getByRole('textbox'), 'x');
+		await expect.element(error).toBeVisible();
+	});
+});

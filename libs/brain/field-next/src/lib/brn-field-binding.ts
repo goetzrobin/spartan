@@ -19,6 +19,7 @@ import { brnFieldFormsAdapter } from './brn-field-forms';
 import {
 	BRN_FIELD,
 	BRN_FIELD_ITEM,
+	BRN_FORM,
 	BRN_LABELABLE,
 	type BrnFieldProgramOutsideEvent,
 	type BrnFieldRef,
@@ -49,6 +50,7 @@ export class BrnFieldBinding implements DoCheck {
 	});
 	private readonly _root = inject(BRN_FIELD, { optional: true });
 	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
+	private readonly _form = inject(BRN_FORM, { optional: true });
 	private readonly _parent = inject(BrnFieldBinding, { optional: true, skipSelf: true });
 	private readonly _adapter = computed(() =>
 		brnFieldFormsAdapter(
@@ -83,7 +85,8 @@ export class BrnFieldBinding implements DoCheck {
 
 	constructor() {
 		afterNextRender(() => {
-			this._element.closest(FORM)?.addEventListener(
+			const form = this._form === null ? this._element.closest(FORM) : null;
+			form?.addEventListener(
 				SUBMIT,
 				() => {
 					this.field.send({ type: 'form-submit-observed', source: this.source });

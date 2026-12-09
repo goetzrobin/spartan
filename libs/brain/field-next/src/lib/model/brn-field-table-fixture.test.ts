@@ -117,13 +117,27 @@ export const starts = {
 	},
 	debouncing: { ...idle, kind: 'debouncing', modeInput: 'onChange', debounceInput: DEBOUNCE, awaited: 'a' },
 	committing: { ...idle, kind: 'committing', touched: true },
-	validating: { ...idle, kind: 'validating', id: 1, candidate: 'a', deferred: false },
+	validating: { ...idle, kind: 'validating', id: 1, candidate: 'a', deferred: false, shown: 'pending' },
+	'validating/previous': {
+		...idle,
+		kind: 'validating',
+		id: 1,
+		candidate: 'a',
+		deferred: false,
+		shown: 'previous',
+		validity: {
+			kind: 'invalid',
+			flags: { ...BRN_FIELD_NO_FLAGS, customError: true },
+			errors: [{ key: 'customError', message: 'Taken' }],
+		},
+	},
 	'validating/deferred': {
 		...idle,
 		kind: 'validating',
 		id: 1,
 		candidate: 'a',
 		deferred: true,
+		shown: 'pending',
 		value: 'a',
 		validity: { kind: 'pending' },
 	},
@@ -267,6 +281,7 @@ export const columns = {
 	'form-reset': { type: 'form-reset', value: '', filled: false },
 	'validation-requested': { type: 'validation-requested', value: 'b' },
 	'wait-elapsed': { type: 'wait-elapsed', value: 'c' },
+	'submit-wait-ended': { type: 'submit-wait-ended', value: 'c' },
 	'validity-read': { type: 'validity-read', id: 1, value: 'b', phase: 'commit', native: present },
 	'validity-read/missing': { type: 'validity-read', id: 1, value: '', phase: 'commit', native: missing },
 	'validity-read/mismatched': { type: 'validity-read', id: 1, value: 'b', phase: 'commit', native: mismatched },
@@ -300,7 +315,8 @@ function featureOf(state: TestLive): string | null {
 			return null;
 		}
 		case 'validating': {
-			return state.deferred ? 'deferred' : null;
+			if (state.deferred) return 'deferred';
+			return state.shown === 'previous' ? 'previous' : null;
 		}
 		case 'idle': {
 			if (state.source.kind === 'forms') {

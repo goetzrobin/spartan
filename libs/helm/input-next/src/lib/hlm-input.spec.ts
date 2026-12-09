@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, type OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideBrnFieldConfig } from '@spartan-ng/brain/field-next';
-import { render, type RenderResult } from '@testing-library/angular';
+import { render, type RenderResult, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 import { HlmInput } from './hlm-input';
 
 @Component({
@@ -192,5 +193,41 @@ describe('HlmInputDirective', () => {
 			expect(input).not.toHaveAttribute('data-invalid');
 			expect(input.value).toBe('test value');
 		});
+	});
+});
+
+describe('HlmInput, inputs bound through the directive', () => {
+	it('passes a bound id, name, disabled, forceInvalid and aria ids to the field control', async () => {
+		const valueChange = vi.fn();
+		await render(
+			`<input
+				hlmInput
+				[id]="'email'"
+				[name]="'email-name'"
+				[disabled]="disabled"
+				[forceInvalid]="true"
+				[aria-labelledby]="'label-id'"
+				[aria-describedby]="'help-id'"
+				(valueChange)="valueChange($event)"
+			/>
+			<input hlmInput [aria-invalid]="true" aria-label="Other" />`,
+			{ imports: [HlmInput], componentProperties: { disabled: false, valueChange } },
+		);
+		const [input, other] = screen.getAllByRole('textbox') as [HTMLInputElement, HTMLInputElement];
+
+		expect(input).toHaveAttribute('id', 'email');
+		expect(input).toHaveAttribute('name', 'email-name');
+		expect(input).toHaveAttribute('aria-invalid', 'true');
+		expect(input).toHaveAttribute('aria-labelledby', 'label-id');
+		expect(input).toHaveAttribute('aria-describedby', 'help-id');
+		expect(other).toHaveAttribute('aria-invalid', 'true');
+
+		await userEvent.type(input, 'a');
+		expect(valueChange).toHaveBeenCalledWith('a');
+	});
+
+	it('disables the input through a bound disabled', async () => {
+		await render(`<input hlmInput [disabled]="true" />`, { imports: [HlmInput] });
+		expect(screen.getByRole('textbox')).toBeDisabled();
 	});
 });
