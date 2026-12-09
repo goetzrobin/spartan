@@ -14,19 +14,19 @@ import {
 const PAGE_START = { page: 1 };
 
 @Component({
-	selector: 'app-pagination',
+	selector: 'brn-test-pagination',
+	imports: [BrnPaginationButton, BrnPaginationFirst, BrnPaginationLast, BrnPaginationNext, BrnPaginationPrevious],
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	hostDirectives: [
 		{
 			directive: BrnPagination,
 			inputs: ['pageCount'],
 		},
 	],
-	imports: [BrnPaginationButton, BrnPaginationFirst, BrnPaginationLast, BrnPaginationNext, BrnPaginationPrevious],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button brnPaginationFirst aria-label="First Page">First</button>
 		<button brnPaginationPrevious aria-label="Previous Page">Previous</button>
-		@for (page of pages(); track page) {
+		@for (page of _pages(); track page) {
 			<button brnPaginationButton [page]="page" [attr.aria-label]="'Page ' + page">{{ page }}</button>
 		}
 		<button brnPaginationNext aria-label="Next Page">Next</button>
@@ -35,7 +35,7 @@ const PAGE_START = { page: 1 };
 })
 class Pagination {
 	private readonly _pagination = inject(BrnPagination);
-	protected readonly pages = computed(() =>
+	protected readonly _pages = computed(() =>
 		Array.from({ length: this._pagination.pageCount() }, (_, index) => index + 1),
 	);
 }
@@ -44,7 +44,7 @@ class Pagination {
 	imports: [Pagination, FormField],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<app-pagination [formField]="f.page" pageCount="5" />
+		<brn-test-pagination [formField]="f.page" pageCount="5" />
 	`,
 })
 class SignalFormsHost {
@@ -63,7 +63,7 @@ function renderSignalFormsHost(page = 1) {
 
 describe('BrnPagination in a reusable component (ng-primitives) — standalone', () => {
 	it('renders a button per page plus the nav controls [ngpag-1]', async () => {
-		const { getByRole } = await render(`<app-pagination pageCount="3"></app-pagination>`, {
+		const { getByRole } = await render(`<brn-test-pagination pageCount="3"></brn-test-pagination>`, {
 			imports: [Pagination],
 		});
 
@@ -77,7 +77,7 @@ describe('BrnPagination in a reusable component (ng-primitives) — standalone',
 	});
 
 	it('starts on the first page and disables first/previous [ngpag-2]', async () => {
-		const { getByRole, fixture } = await render(`<app-pagination pageCount="3"></app-pagination>`, {
+		const { getByRole, fixture } = await render(`<brn-test-pagination pageCount="3"></brn-test-pagination>`, {
 			imports: [Pagination],
 		});
 		await fixture.whenStable();
@@ -91,7 +91,7 @@ describe('BrnPagination in a reusable component (ng-primitives) — standalone',
 	it('navigates to a specific page on click [ngpag-3]', async () => {
 		const pageChange = vi.fn();
 		const { getByRole, fixture } = await render(
-			`<app-pagination pageCount="5" (pageChange)="pageChange($event)"></app-pagination>`,
+			`<brn-test-pagination pageCount="5" (pageChange)="pageChange($event)"></brn-test-pagination>`,
 			{ imports: [Pagination], componentProperties: { pageChange } },
 		);
 		await fixture.whenStable();
@@ -105,7 +105,7 @@ describe('BrnPagination in a reusable component (ng-primitives) — standalone',
 	});
 
 	it('steps through pages with next/previous and disables at the ends [ngpag-4]', async () => {
-		const { getByRole, fixture } = await render(`<app-pagination pageCount="3"></app-pagination>`, {
+		const { getByRole, fixture } = await render(`<brn-test-pagination pageCount="3"></brn-test-pagination>`, {
 			imports: [Pagination],
 		});
 		await fixture.whenStable();
@@ -126,7 +126,7 @@ describe('BrnPagination in a reusable component (ng-primitives) — standalone',
 	});
 
 	it('jumps to the last and first page [ngpag-5]', async () => {
-		const { getByRole, fixture } = await render(`<app-pagination pageCount="7"></app-pagination>`, {
+		const { getByRole, fixture } = await render(`<brn-test-pagination pageCount="7"></brn-test-pagination>`, {
 			imports: [Pagination],
 		});
 		await fixture.whenStable();
@@ -143,7 +143,7 @@ describe('BrnPagination in a reusable component (ng-primitives) — standalone',
 	it('disables every control when the pagination is disabled [ngpag-6]', async () => {
 		const pageChange = vi.fn();
 		const { getByRole, fixture } = await render(
-			`<app-pagination pageCount="5" [disabled]="true" (pageChange)="pageChange($event)"></app-pagination>`,
+			`<brn-test-pagination pageCount="5" [disabled]="true" (pageChange)="pageChange($event)"></brn-test-pagination>`,
 			{ imports: [Pagination], componentProperties: { pageChange } },
 		);
 		await fixture.whenStable();
@@ -160,10 +160,13 @@ describe('BrnPagination in a reusable component (ng-primitives) — standalone',
 
 describe('BrnPagination in a reusable component (ng-primitives) — template-driven forms', () => {
 	it('reflects the initial [(ngModel)] value [ngpag-7]', async () => {
-		const { getByRole, fixture } = await render(`<app-pagination [(ngModel)]="value" pageCount="5"></app-pagination>`, {
-			imports: [Pagination, FormsModule],
-			componentProperties: { value: 3 },
-		});
+		const { getByRole, fixture } = await render(
+			`<brn-test-pagination [(ngModel)]="value" pageCount="5"></brn-test-pagination>`,
+			{
+				imports: [Pagination, FormsModule],
+				componentProperties: { value: 3 },
+			},
+		);
 
 		await fixture.whenStable();
 		expect(getByRole('navigation')).toHaveAttribute('data-page', '3');
@@ -173,7 +176,7 @@ describe('BrnPagination in a reusable component (ng-primitives) — template-dri
 	it('binds with [(ngModel)] two-way on click [ngpag-8]', async () => {
 		const ngModelChange = vi.fn();
 		const { getByRole, fixture } = await render(
-			`<app-pagination [(ngModel)]="value" (ngModelChange)="ngModelChange($event)" pageCount="5"></app-pagination>`,
+			`<brn-test-pagination [(ngModel)]="value" (ngModelChange)="ngModelChange($event)" pageCount="5"></brn-test-pagination>`,
 			{
 				imports: [Pagination, FormsModule],
 				componentProperties: { value: 1, ngModelChange },
@@ -195,7 +198,7 @@ describe('BrnPagination in a reusable component (ng-primitives) — reactive for
 	it('reflects the initial form control value [ngpag-9]', async () => {
 		const formControl = new FormControl(2);
 		const { getByRole, fixture } = await render(
-			`<app-pagination [formControl]="formControl" pageCount="5"></app-pagination>`,
+			`<brn-test-pagination [formControl]="formControl" pageCount="5"></brn-test-pagination>`,
 			{
 				imports: [Pagination, ReactiveFormsModule],
 				componentProperties: { formControl },
@@ -210,7 +213,7 @@ describe('BrnPagination in a reusable component (ng-primitives) — reactive for
 	it('falls back to the first page when the control is reset to null [ngpag-10]', async () => {
 		const formControl = new FormControl<number | null>(3);
 		const { getByRole, fixture } = await render(
-			`<app-pagination [formControl]="formControl" pageCount="5"></app-pagination>`,
+			`<brn-test-pagination [formControl]="formControl" pageCount="5"></brn-test-pagination>`,
 			{
 				imports: [Pagination, ReactiveFormsModule],
 				componentProperties: { formControl },
@@ -228,7 +231,7 @@ describe('BrnPagination in a reusable component (ng-primitives) — reactive for
 	it('updates the form control on click and the DOM on setValue [ngpag-11]', async () => {
 		const formControl = new FormControl(1);
 		const { getByRole, fixture } = await render(
-			`<app-pagination [formControl]="formControl" pageCount="5"></app-pagination>`,
+			`<brn-test-pagination [formControl]="formControl" pageCount="5"></brn-test-pagination>`,
 			{
 				imports: [Pagination, ReactiveFormsModule],
 				componentProperties: { formControl },
@@ -250,7 +253,7 @@ describe('BrnPagination in a reusable component (ng-primitives) — reactive for
 	it('reflects the disabled state from the form control [ngpag-12]', async () => {
 		const formControl = new FormControl(1);
 		const { getByRole, fixture } = await render(
-			`<app-pagination [formControl]="formControl" pageCount="5"></app-pagination>`,
+			`<brn-test-pagination [formControl]="formControl" pageCount="5"></brn-test-pagination>`,
 			{
 				imports: [Pagination, ReactiveFormsModule],
 				componentProperties: { formControl },
@@ -276,10 +279,13 @@ describe('BrnPagination in a reusable component (ng-primitives) — reactive for
 
 	it('does not loop writeValue back through onChange (regression) [ngpag-13]', async () => {
 		const formControl = new FormControl(1);
-		const { fixture } = await render(`<app-pagination [formControl]="formControl" pageCount="5"></app-pagination>`, {
-			imports: [Pagination, ReactiveFormsModule],
-			componentProperties: { formControl },
-		});
+		const { fixture } = await render(
+			`<brn-test-pagination [formControl]="formControl" pageCount="5"></brn-test-pagination>`,
+			{
+				imports: [Pagination, ReactiveFormsModule],
+				componentProperties: { formControl },
+			},
+		);
 		await fixture.whenStable();
 
 		const spy = vi.fn();

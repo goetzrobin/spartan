@@ -36,7 +36,9 @@ export class BrnPaginationControl implements OnChanges {
 	private readonly _role = inject(BRN_PAGINATION_CONTROL_ROLE, { self: true });
 	private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _native = inject(HOST_TAG_NAME) === BUTTON_TAG;
-	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._pagination.controlRemoved());
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._pagination.controlRemoved();
+	});
 
 	public readonly ownDisabled = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 
