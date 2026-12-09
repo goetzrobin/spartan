@@ -140,3 +140,15 @@ the tab that received focus. It writes `activationMode="automatic"` on every `br
 behave as before. Tabs that set `activationMode`, or whose list sets `activateOnFocus`, are left
 alone. Like the resizable one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only
 on files that import `tabs-next`. No health check covers the other rows yet.
+
+`sheet-1x.json` lists every intended change from the 1.x sheet to sheet-next. No 1.x test is closed by a
+row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute or needs
+a changed template the trace names the row (`libs/brain/sheet-next/parity/sheet-traces.md`).
+The health check in `../healthchecks/sheet-2.ts` (and the `migrate-sheet-side` generator) reads three
+rows. `side-on-content`: the new sheet takes `side` on its content, as shadcn's `SheetContent`, so it
+moves `side` or `[side]` from `hlm-sheet`, `brn-sheet`, `brnSheet` or `hlmSheet` to the content of that
+sheet when the content is in the same template and names no side. `default-side`: the new sheet opens
+on the right where 1.x opened at the top, so it writes `side="top"` on the content of a sheet that names
+no side. `trigger-side`: a `side` on a trigger is reported with its step and left for a person. Like the
+tabs one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only on files that import
+`sheet-next`. No health check covers the other rows yet.

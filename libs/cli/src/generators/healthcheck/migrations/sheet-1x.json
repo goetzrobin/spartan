@@ -1,0 +1,145 @@
+{
+	"component": "sheet",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/sheet",
+		"helm": "@spartan-ng/helm/sheet"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/sheet-next",
+		"helm": "@spartan-ng/helm/sheet-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "side-on-content",
+			"kind": "input",
+			"lib": "both",
+			"from": "side on the root: <hlm-sheet side=\"left\">, <brn-sheet side=\"left\">, brnSheet",
+			"to": "side on the content: <hlm-sheet-content side=\"left\">, brnSheetContent",
+			"by": "script",
+			"note": "As in shadcn's sheet on Base UI, where side is a prop of SheetContent and the root is Base UI's Dialog.Root, which has no side. The content writes it to data-side.",
+			"step": "Move side, or [side], from the sheet root to its content element. The health check does it when the content is in the same template and has no side yet."
+		},
+		{
+			"id": "default-side",
+			"kind": "input",
+			"lib": "both",
+			"from": "side defaults to top",
+			"to": "side defaults to right",
+			"by": "script",
+			"note": "A sheet opens on the right unless told now, as shadcn's does; 1.x opened at the top.",
+			"step": "Write side=\"top\" on the content of a sheet that names no side to keep the 1.x placement, or side=\"right\" to take the new default on purpose."
+		},
+		{
+			"id": "trigger-side",
+			"kind": "input",
+			"lib": "both",
+			"from": "side on brnSheetTrigger / hlmSheetTrigger overrides the side of the sheet for that open",
+			"to": null,
+			"by": "agent",
+			"note": "Neither Base UI's Dialog.Trigger nor shadcn's SheetTrigger has a side. A trigger says something about the open through its payload, as in Base UI.",
+			"step": "Create a handle with createBrnSheetHandle<BrnSide>(), bind it on the sheet ([handle]), on each trigger ([handle]) and on the portal (*hlmSheetPortal=\"let sheet; handle: handle\"). Replace side=\"left\" on a trigger with payload=\"left\", and bind the content: [side]=\"sheet.payload ?? 'right'\". With one trigger per sheet, write the side on the content instead."
+		},
+		{
+			"id": "side-state",
+			"kind": "export",
+			"lib": "brain",
+			"from": "BrnSheet.sideState (a writable signal), and BrnSheetContent as the provider of ExposesSide and ExposesState",
+			"to": null,
+			"by": "agent",
+			"note": "The side is an input of the content and nothing else holds it. The content carries data-side, data-open and data-closed.",
+			"step": "Bind [side] on the content from your own signal instead of writing sideState. Code that injected the exposed side or state reads the content's side input, or the sheet's isOpen."
+		},
+		{
+			"id": "physical-side",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "left and right are edges of the viewport, also in a right-to-left page",
+			"to": "unchanged",
+			"by": "nothing",
+			"note": "As shadcn's sheet, whose side classes are left-0 and right-0. Only the built-in close button follows the text direction (end-3 where shadcn has right-3)."
+		},
+		{
+			"id": "root-element",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "<hlm-sheet> is a component that renders <hlm-sheet-overlay /> and its content",
+			"to": "hlmSheet is a directive, on <hlm-sheet> or on any element or <ng-container hlmSheet>; it renders nothing",
+			"by": "nothing",
+			"note": "<hlm-sheet> and <brn-sheet> keep working. The root creates its backdrop itself when it opens."
+		},
+		{
+			"id": "overlay-part",
+			"kind": "export",
+			"lib": "both",
+			"from": "BrnSheetOverlay / HlmSheetOverlay, <brn-sheet-overlay> / <hlm-sheet-overlay>, and its class input",
+			"to": "provideBrnSheetBackdrop(backdropClass)",
+			"by": "agent",
+			"note": "The sheet creates its backdrop when it opens, as the dialog does. A nested sheet keeps an unstyled backdrop that catches presses, as in Base UI; pass { forceRender: true } to style every level.",
+			"step": "Remove <brn-sheet-overlay> / <hlm-sheet-overlay> from the template. For other classes than helm's, provide provideBrnSheetBackdrop('your classes') on the element that carries the sheet."
+		},
+		{
+			"id": "brain-content-portal",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "*brnSheetContent=\"let ctx\" is the template of the content, with context and class inputs",
+			"to": "*brnSheetPortal is the template, and brnSheetContent is the popup element inside it",
+			"by": "agent",
+			"note": "As Dialog.Portal and Dialog.Popup in Base UI. Helm is unchanged: <hlm-sheet-content *hlmSheetPortal=\"let ctx\">.",
+			"step": "Replace <div *brnSheetContent=\"let ctx\"> with <div brnSheetContent *brnSheetPortal=\"let ctx\">. Pass a context with the portal's context (*brnSheetPortal=\"let ctx; context: value\"), and write classes on the content element itself."
+		},
+		{
+			"id": "trigger-any-element",
+			"kind": "selector",
+			"lib": "both",
+			"from": "button[brnSheetTrigger], button[hlmSheetTrigger], button[brnSheetClose], button[hlmSheetClose]",
+			"to": "[brnSheetTrigger], [hlmSheetTrigger], [brnSheetClose], [hlmSheetClose]",
+			"by": "nothing",
+			"note": "The trigger and the close part are no longer limited to a button. The 1.x type input of the trigger is gone: write type on the button."
+		},
+		{
+			"id": "data-state",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state=\"open\" / data-state=\"closed\" on the content and the overlay",
+			"to": "data-open / data-closed, with data-starting-style and data-ending-style while it enters and leaves",
+			"by": "agent",
+			"note": "As Base UI's Dialog.Popup and Dialog.Backdrop.",
+			"step": "In your own styles and tests replace [data-state=open] with [data-open] and [data-state=closed] with [data-closed] (Tailwind: data-open: and data-closed:)."
+		},
+		{
+			"id": "slide-transition",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "the content slides the whole way in and out with keyframes (animate-in, slide-in-from-<side>, slide-out-to-<side>)",
+			"to": "the content moves 2.5rem and fades, as a transition from data-starting-style and to data-ending-style",
+			"by": "notice",
+			"note": "shadcn's Base UI sheet: data-starting-style:translate-x-[2.5rem] with opacity-0, over 200ms. The sheet stays mounted until the transition ends, and openChangeComplete fires then."
+		},
+		{
+			"id": "generated-ids",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "the title id is brn-dialog-title-<n>, the description id brn-dialog-description-<n>",
+			"to": "generated ids start with brn-popover-",
+			"by": "notice",
+			"note": "Ids are generated by the shared engine. Give the title, the description or the content an id of your own where a test or a style needs a fixed one."
+		},
+		{
+			"id": "dialog-rows",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the sheet is the 1.x dialog with a side",
+			"to": "the sheet is dialog-next with a side on its content",
+			"by": "notice",
+			"note": "Every row of dialog-1x.json applies to the sheet too: the description that names the content, aria-describedby on the content, Escape claimed on the overlay tree, form isolation and the nested backdrop."
+		}
+	]
+}

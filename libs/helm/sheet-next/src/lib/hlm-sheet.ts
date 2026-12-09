@@ -3,7 +3,7 @@ import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
 import { BrnSheet, BrnSheetTrigger, provideBrnSheetBackdrop } from '@spartan-ng/brain/sheet-next';
 
 @Directive({
-	selector: '[hlmSheet]',
+	selector: '[hlmSheet],hlm-sheet',
 	exportAs: 'hlmSheet',
 	providers: [provideBrnSheetBackdrop('spartan-sheet-overlay fixed inset-0 isolate z-50')],
 	hostDirectives: [BrnSheet],

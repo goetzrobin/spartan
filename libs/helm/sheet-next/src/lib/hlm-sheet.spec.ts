@@ -42,7 +42,7 @@ class SheetHost {
 	imports: [HlmSheetImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<ng-container hlmSheet>
+		<hlm-sheet>
 			<button hlmSheetTrigger data-testid="outer-trigger">Open Sheet</button>
 			<hlm-sheet-content *hlmSheetPortal side="top" data-testid="outer" style="position: fixed; top: 0; left: 0">
 				<ng-container hlmSheet>
@@ -58,7 +58,7 @@ class SheetHost {
 					</hlm-sheet-content>
 				</ng-container>
 			</hlm-sheet-content>
-		</ng-container>
+		</hlm-sheet>
 	`,
 })
 class NestedSheetHost {}
