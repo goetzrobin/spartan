@@ -78,12 +78,15 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
+		const trigger = this._item.trigger();
+		if (trigger !== null) this._menu.pointerLock.triggerRemoved(trigger);
 		this._unregister?.();
 		this._leaveStops();
 		this._item.trigger.set(null);
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
+		this._menu.pointerLock.triggerPressed();
 		if (event.pointerType === 'touch') this._lastPointer = 'touch';
 		else this._lastPointer = event.pointerType === 'pen' ? 'pen' : 'mouse';
 	}
@@ -92,12 +95,14 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		const trigger = this._usable();
 		if (trigger === null || event.pointerType !== 'mouse') return;
 		this._menu.popover.hover.triggerEntered(trigger, this._menu.delay(), 'hover', false);
+		this._menu.pointerLock.pointerOnTrigger(trigger, this._element);
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
 		const trigger = this._usable();
 		if (trigger === null || event.pointerType !== 'mouse') return;
 		this._menu.popover.hover.triggerMoved(trigger, this._menu.delay());
+		this._menu.pointerLock.pointerOnTrigger(trigger, this._element);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {

@@ -166,6 +166,7 @@ export class BrnPopoverRunner {
 			case 'track-hover-exit':
 			case 'stop-hover-exit-tracking': {
 				this._host.hoverExit(command);
+				this._host.behavior.hoverExit(command);
 				return;
 			}
 			case 'make-outside-inert': {

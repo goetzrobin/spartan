@@ -27,7 +27,7 @@ export interface BrnHoverHost {
 }
 
 export interface BrnHoverParts {
-	content(): HTMLElement | null;
+	hoverArea(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	closeDelayOf(trigger: BrnTriggerId | null): number;
 	triggerAt(node: EventTarget | null): BrnTriggerId | null;
@@ -251,14 +251,14 @@ export function injectBrnHoverGlue(
 	return new BrnHoverGlue({
 		document: inject(DOCUMENT),
 		zone: inject(NgZone),
-		content: () => parts.content(),
+		content: () => parts.hoverArea(),
 		triggerElement: (trigger) => parts.triggerElement(trigger),
 		activeTrigger: () => brnPopoverActiveTrigger(state()),
 		closeDelayOf: (trigger) => parts.closeDelayOf(trigger),
 		triggerAt: (node) => parts.triggerAt(node),
 		send,
 		holds: (node) => {
-			const content = parts.content();
+			const content = parts.hoverArea();
 			return content !== null && tree.within(content, node);
 		},
 	});

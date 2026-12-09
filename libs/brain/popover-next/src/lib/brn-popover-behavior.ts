@@ -5,6 +5,7 @@ import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } fr
 import type { BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type {
 	BrnFocusLeaveElsewhere,
+	BrnHoverExitCommand,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
 	BrnPopoverCommand,
@@ -36,6 +37,7 @@ export interface BrnPopoverBehavior {
 	initialFocus(): BrnInitialFocus;
 	role(): 'dialog' | 'alertdialog';
 	ownerChanged(change: BrnPopoverOwnerChange): void;
+	hoverExit(command: BrnHoverExitCommand): void;
 	positionerInstant(): BrnPopoverPositionerInstant;
 }
 
@@ -106,6 +108,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public ownerChanged(change: BrnPopoverOwnerChange): void {
 		this._source.ownerChanged?.(change);
+	}
+
+	public hoverExit(command: BrnHoverExitCommand): void {
+		this._source.hoverExit?.(command);
 	}
 
 	public dismissal(): Pick<

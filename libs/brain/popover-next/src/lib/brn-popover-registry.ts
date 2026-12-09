@@ -118,6 +118,7 @@ export class BrnPopoverRegistry {
 	private readonly _descriptions = signal<readonly Signal<string>[]>([]);
 	private readonly _closeParts = signal(0);
 	private readonly _arrow = signal<HTMLElement | null>(null);
+	private readonly _hoverAreas = signal<readonly HTMLElement[]>([]);
 	private _portal: BrnPopoverPortalRef | null = null;
 
 	public readonly size: BrnPopoverSizer;
@@ -126,6 +127,7 @@ export class BrnPopoverRegistry {
 	public readonly content = computed(() => popupElement(surfacePopup(this._surface())));
 	public readonly positioner = computed(() => surfacePositioner(this._surface()));
 	public readonly placed = computed(() => this.positioner() ?? this.content());
+	public readonly hoverArea = computed(() => this.content() ?? this._hoverAreas().at(-1) ?? null);
 	public readonly ownContentId = computed(() => popupRegistration(surfacePopup(this._surface()))?.id());
 	public readonly popupInstant = computed(() => popupRegistration(surfacePopup(this._surface()))?.instant() ?? null);
 	public readonly positionerClass = computed(
@@ -216,6 +218,13 @@ export class BrnPopoverRegistry {
 		this._surface.update((surface) => withPopup(surface, { kind: 'registered', element, registration }));
 		return () => {
 			this._surface.update((surface) => withPopup(surface, { kind: 'none' }));
+		};
+	}
+
+	public registerHoverArea(element: HTMLElement): () => void {
+		this._hoverAreas.update((areas) => [...areas, element]);
+		return () => {
+			this._hoverAreas.update((areas) => areas.filter((area) => area !== element));
 		};
 	}
 

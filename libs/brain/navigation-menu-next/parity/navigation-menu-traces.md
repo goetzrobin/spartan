@@ -9,7 +9,7 @@ Sources, each test listed once:
 
 The navigation menu (`libs/brain/navigation-menu-next`) is one popover of `libs/brain/popover-next` with a trigger per item. The popup is shared: it shows the content of the item whose trigger opened it.
 
-Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `actions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-actions.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `server` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.server.spec.ts`; `size` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-size.spec.ts`; `transitions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-transitions.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`; `switch` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.switch.spec.ts`.
+Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `actions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-actions.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `server` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.server.spec.ts`; `size` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-size.spec.ts`; `lock` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.spec.ts`; `transitions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-transitions.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`; `switch` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.switch.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -115,18 +115,18 @@ Where we differ from both on purpose:
 
 4. `nav-21` **opens on hover with mouse input** (browser; covered)
    brain: "opens on hover with the mouse after the delay and closes after the pointer leaves". e2e: "opens on hover, switches when another trigger is hovered, stays open over the popup and closes when the pointer leaves".
-5. `nav-22` **blocks pointer events on the list while traversing from a top-level trigger to the popup** (browser; missing feature)
-   No pointer-events lock: the engine keeps the popup open while the pointer travels to it, without blocking the elements on the way.
-6. `nav-23` **reapplies top-level safePolygon pointer events after returning from the popup and switching triggers** (browser; missing feature)
-   No pointer-events lock: the engine keeps the popup open while the pointer travels to it, without blocking the elements on the way.
-7. `nav-24` **keeps top-level safePolygon pointer events active when switching directly to a different trigger** (browser; missing feature)
-   No pointer-events lock: the engine keeps the popup open while the pointer travels to it, without blocking the elements on the way.
-8. `nav-25` **clears top-level safePolygon pointer events on trigger pointerdown** (browser; missing feature)
-   No pointer-events lock: the engine keeps the popup open while the pointer travels to it, without blocking the elements on the way.
-9. `nav-26` **scopes safePolygon pointer events to the document for a custom list element** (browser; missing feature)
-   No pointer-events lock: the engine keeps the popup open while the pointer travels to it, without blocking the elements on the way.
-10. `nav-27` **blocks pointer events on sibling top-level triggers when opened through real hover** (browser; missing feature)
-    No pointer-events lock: the engine keeps the popup open while the pointer travels to it, without blocking the elements on the way.
+5. `nav-22` **blocks pointer events on the list while traversing from a top-level trigger to the popup** (browser; covered)
+   lock: "blocks pointer events on the list while traversing from a top-level trigger to the popup".
+6. `nav-23` **reapplies top-level safePolygon pointer events after returning from the popup and switching triggers** (browser; covered)
+   lock: "reapplies top-level safePolygon pointer events after returning from the popup and switching triggers".
+7. `nav-24` **keeps top-level safePolygon pointer events active when switching directly to a different trigger** (browser; covered)
+   lock: "keeps top-level safePolygon pointer events active when switching directly to a different trigger".
+8. `nav-25` **clears top-level safePolygon pointer events on trigger pointerdown** (browser; covered)
+   lock: "clears top-level safePolygon pointer events on trigger pointerdown".
+9. `nav-26` **scopes safePolygon pointer events to the document for a custom list element** (browser; covered)
+   lock: "scopes safePolygon pointer events to the document for a custom list element".
+10. `nav-27` **blocks pointer events on sibling top-level triggers when opened through real hover** (browser; covered)
+    lock: "blocks pointer events on sibling top-level triggers when opened through real hover".
 11. `nav-28` **opens on click with mouse input** (browser; covered)
     brain: "opens on click, shows the content of that item and closes on a second click". e2e: "opens on click below its trigger, switches on a click on another trigger, and closes on a second click".
 12. `nav-29` **does not open on hover with touch input** (browser; covered)
@@ -286,14 +286,14 @@ Where we differ from both on purpose:
     nested: "shows the nested content in the inline viewport without a popup of its own".
 70. `nav-87` **switches content in viewport when hovering different nested triggers** (browser; covered)
     nested: "switches the inline viewport content when other nested triggers are hovered".
-71. `nav-88` **scopes inline safePolygon pointer events to the submenu list while traversing to the viewport** (browser; missing feature)
-    Nested menus work, but the popover engine has no safe-polygon pointer-events lock on the list while the pointer travels to the content; that needs a popover-next change.
-72. `nav-89` **keeps an inline submenu open while traversing toward a viewport on the %s** (browser; missing feature)
-    Nested menus work, but the popover engine has no safe-polygon pointer-events lock on the list while the pointer travels to the content; that needs a popover-next change.
-73. `nav-90` **clears inline safePolygon pointer events when the pointer leaves the traversal path** (browser; missing feature)
-    Nested menus work, but the popover engine has no safe-polygon pointer-events lock on the list while the pointer travels to the content; that needs a popover-next change.
-74. `nav-91` **keeps inline safePolygon pointer events when returning to the original trigger before traversing again** (browser; missing feature)
-    Nested menus work, but the popover engine has no safe-polygon pointer-events lock on the list while the pointer travels to the content; that needs a popover-next change.
+71. `nav-88` **scopes inline safePolygon pointer events to the submenu list while traversing to the viewport** (browser; covered)
+    lock: "scopes inline safePolygon pointer events to the submenu list while traversing to the viewport".
+72. `nav-89` **keeps an inline submenu open while traversing toward a viewport on the %s** (browser; covered)
+    lock: "keeps an inline submenu open while traversing toward a viewport on the %s". The four sides are laid out with flex-direction row, row-reverse, column and column-reverse instead of mocked rects.
+73. `nav-90` **clears inline safePolygon pointer events when the pointer leaves the traversal path** (browser; covered)
+    lock: "clears inline safePolygon pointer events when the pointer leaves the traversal path".
+74. `nav-91` **keeps inline safePolygon pointer events when returning to the original trigger before traversing again** (browser; covered)
+    lock: "keeps inline safePolygon pointer events when returning to the original trigger before traversing again".
 75. `nav-92` **closes inline nested viewport when parent menu closes** (browser; covered)
     nested: "removes the inline nested content when the parent closes".
 76. `nav-93` **maintains inline viewport state when hovering between triggers and content** (browser; covered)
@@ -345,10 +345,10 @@ Where we differ from both on purpose:
 
 ## NavigationMenuRoot.webkit.test.tsx
 
-1. `nav-117` **blocks top-level pointer events for hover-open menus** (browser; missing feature)
-   No pointer-events lock: the engine keeps the popup open while the pointer travels to it, without blocking the elements on the way.
-2. `nav-118` **keeps nested safePolygon pointer events scoped on WebKit** (browser; missing feature)
-   No pointer-events lock: the engine keeps the popup open while the pointer travels to it, without blocking the elements on the way.
+1. `nav-117` **blocks top-level pointer events for hover-open menus** (browser; covered)
+   lock: "blocks the list for a hover-open menu, with no engine branch for WebKit". The Base UI test mocks a WebKit engine; the lock here has no engine branch, so the same assertions hold in Chromium.
+2. `nav-118` **keeps nested safePolygon pointer events scoped on WebKit** (browser; covered)
+   lock: "keeps nested safePolygon pointer events scoped, with no engine branch for WebKit". The Base UI test mocks a WebKit engine; the lock here has no engine branch, so the same assertions hold in Chromium.
 
 ## NavigationMenuTrigger.test.tsx
 
@@ -368,10 +368,10 @@ Where we differ from both on purpose:
    size: "does not apply the size of a previously hovered trigger after a later switch". A regression guard: it also held before the size model was added.
 8. `nav-128` **does not let interrupted mutation resizing reapply popup sizes after a later switch** (browser; covered)
    size: "does not apply the size of a content change of the previous trigger after a later switch". A regression guard: it also held before the size model was added.
-9. `nav-129` **releases the pointer-events lock on the list when the open trigger unmounts** (browser; gap)
-   Missing: no test removes the open trigger.
-10. `nav-130` **releases the pointer-events lock when the pointer sweeps across a trigger without the menu opening** (browser; missing feature)
-    No pointer-events lock: the engine keeps the popup open while the pointer travels to it, without blocking the elements on the way.
+9. `nav-129` **releases the pointer-events lock on the list when the open trigger unmounts** (browser; covered)
+   lock: "releases the pointer-events lock on the list when the open trigger unmounts".
+10. `nav-130` **releases the pointer-events lock when the pointer sweeps across a trigger without the menu opening** (browser; covered)
+    lock: "releases the pointer-events lock when the pointer sweeps across a trigger without the menu opening".
 
 # Base UI navigation menu source
 

@@ -25,6 +25,7 @@ const popupStyle = 'display: block; background: white; border: 1px solid black';
 								orientation="vertical"
 								[defaultValue]="nestedDefault()"
 								(valueChange)="nestedValues.push($event)"
+								style="display: flex; align-items: flex-start; gap: 16px"
 							>
 								<ul brnNavigationMenuList data-testid="nested-list" style="list-style: none; margin: 0; padding: 0">
 									<li brnNavigationMenuItem [value]="nestedItemValue()">

@@ -42,6 +42,7 @@ export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-
 export type {
 	BrnDismissReason,
 	BrnFocusDestination,
+	BrnHoverExitCommand,
 	BrnHoverVia,
 	BrnOwnerRemoved,
 	BrnPopoverOpenedBy,
