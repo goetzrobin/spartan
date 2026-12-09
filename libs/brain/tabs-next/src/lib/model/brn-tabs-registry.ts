@@ -44,6 +44,7 @@ function unpressed<P extends BrnTabsParts>(press: BrnTabsPress<P>, tab: P['tab']
 			return press;
 		}
 		case 'primary-down':
+		case 'primary-released':
 		case 'secondary-down':
 		case 'activated': {
 			return press.tab === tab ? { kind: 'none' } : press;

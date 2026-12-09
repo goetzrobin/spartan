@@ -136,6 +136,18 @@ export function brnTabsFirstValue<P extends BrnTabsParts>(
 	return brnTabsSelected(shared, value, 'none', SETTLED);
 }
 
+function sameBox(before: BrnTabsBox | null, after: BrnTabsBox | null): boolean {
+	if (before === null || after === null) return before === after;
+	return (
+		before.left === after.left &&
+		before.right === after.right &&
+		before.top === after.top &&
+		before.bottom === after.bottom &&
+		before.width === after.width &&
+		before.height === after.height
+	);
+}
+
 export function brnTabsIndicatorMeasured<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
 	tab: P['tab'],
@@ -144,7 +156,7 @@ export function brnTabsIndicatorMeasured<P extends BrnTabsParts>(
 ): BrnTabsShared<P> {
 	const active = brnTabsEntryOfValue(shared.tabs, shared.value);
 	if (shared.indicators === 0 || active === null || active.tab !== tab || shared.list !== list) return shared;
-	return { ...shared, box };
+	return sameBox(shared.box, box) ? shared : { ...shared, box };
 }
 
 export function brnTabsValueSet<P extends BrnTabsParts>(

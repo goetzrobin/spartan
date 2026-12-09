@@ -207,7 +207,8 @@ function live<P extends BrnTabsParts>(state: Live<P>, event: BrnTabsEvent<P>): B
 			return draftStep(state, brnTabsMeasured(shared));
 		}
 		case 'indicator-measured': {
-			return sharedStep(state, brnTabsIndicatorMeasured(shared, event.tab, event.list, event.box));
+			const measured = brnTabsIndicatorMeasured(shared, event.tab, event.list, event.box);
+			return measured === shared ? brnTabsUnchanged(state) : sharedStep(state, measured);
 		}
 		case 'destroyed': {
 			return { state: { ...shared, kind: 'destroyed' }, commands: [] };

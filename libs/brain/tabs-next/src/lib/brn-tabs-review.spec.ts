@@ -272,6 +272,33 @@ class Selecting {
 	public readonly details: unknown[] = [];
 }
 
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		@if (controlled()) {
+			<div [brnTabs]="'a'" (brnTabsChange)="changes.push($event)" (tabActivated)="activations.push($event)">
+				<div brnTabsList>
+					<button brnTabsTrigger="a" data-testid="tap-a">A</button>
+					<button brnTabsTrigger="b" data-testid="tap-b">B</button>
+				</div>
+			</div>
+		} @else {
+			<div brnTabs defaultValue="a" (brnTabsChange)="changes.push($event)" (tabActivated)="activations.push($event)">
+				<div brnTabsList>
+					<button brnTabsTrigger="a" data-testid="tap-a">A</button>
+					<button brnTabsTrigger="b" data-testid="tap-b">B</button>
+				</div>
+			</div>
+		}
+	`,
+})
+class Tapped {
+	public readonly controlled = signal(false);
+	public readonly changes: unknown[] = [];
+	public readonly activations: unknown[] = [];
+}
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function mouse(type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', element: HTMLElement): Promise<void> {
@@ -618,5 +645,24 @@ describe('select() on uncontrolled tabs', () => {
 		expect(get('tab-a')).toHaveAttribute('aria-selected', 'true');
 		expect(host.changes).toEqual(['a']);
 		expect(host.details).toEqual(['a']);
+	});
+});
+
+describe('a touch tap on a tab, whose focus comes after the pointer has ended', () => {
+	it.each([
+		['uncontrolled', false],
+		['controlled by a parent that does not follow', true],
+	])('is one change and one activation (%s)', async (_name, controlled) => {
+		const fixture = await mount(Tapped, (host) => host.controlled.set(controlled));
+		const host = fixture.componentInstance;
+		const tab = get('tap-b');
+		tab.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerType: 'touch', bubbles: true }));
+		tab.dispatchEvent(new PointerEvent('pointerup', { button: 0, pointerType: 'touch', bubbles: true }));
+		tab.focus();
+		tab.dispatchEvent(new MouseEvent('click', { button: 0, detail: 1, bubbles: true, cancelable: true }));
+		await settle(fixture);
+		expect(host.changes).toEqual(['b']);
+		expect(host.activations).toEqual(['b']);
+		expect(tab).toHaveAttribute('aria-selected', controlled ? 'false' : 'true');
 	});
 });

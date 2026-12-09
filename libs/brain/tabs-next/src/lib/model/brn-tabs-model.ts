@@ -92,6 +92,7 @@ export type BrnTabsDirectionBasis<P extends BrnTabsParts> =
 export type BrnTabsPress<P extends BrnTabsParts> =
 	| { readonly kind: 'none' }
 	| { readonly kind: 'primary-down'; readonly tab: P['tab'] }
+	| { readonly kind: 'primary-released'; readonly tab: P['tab'] }
 	| { readonly kind: 'secondary-down'; readonly tab: P['tab'] }
 	| { readonly kind: 'activated'; readonly tab: P['tab'] };
 
