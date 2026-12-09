@@ -78,8 +78,8 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 
 ### prop: actionsRef
 
-17. `pc-17` **unmounts the preview card when the `unmount` method is called** (browser; missing feature)
-    Waits for change ids in the popover model: `preventUnmountOnClose()` and the `unmount()` action need each hold to name its change.
+17. `pc-17` **unmounts the preview card when the `unmount` method is called** (browser; covered)
+    brain (`brn-hover-card-unmount.spec.ts`): "unmounts a card held mounted when code calls unmount()".
 18. `pc-18` **closes the preview card when the `close` method is called** (model; shared root-56)
     `brnHoverCard`'s `api.close()` is the popover's. Browser half: popover trace conformance-13.
 
@@ -219,23 +219,23 @@ Called from PreviewCardRoot.test.tsx with hover triggers and no popup role, so t
 11. `pc-70` **is not called when the `close` action is called after the `open` prop opened and closed the popup** (model; shared conformance-12)
 12. `pc-71` **is called when the `close` action is called while open** (model; shared conformance-13)
 13. `pc-72` **cancels a pending hover open when the `close` action is called** (model; shared root-82)
-14. `pc-73` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; missing feature)
-    Waits for change ids in the popover model, which `preventUnmountOnClose()` needs.
-15. `pc-74` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; missing feature)
-    Waits for change ids in the popover model, which `preventUnmountOnClose()` needs.
+14. `pc-73` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; covered)
+    brain (`brn-hover-card-unmount.spec.ts`): "cancels a pending hover open when code closes it while it is still mounted".
+15. `pc-74` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; covered)
+    brain (`brn-hover-card-unmount.spec.ts`): "opens again in place once the hover delay ends while it is still mounted".
 16. `pc-75` **is not called when the pointer leaves the trigger before the hover delay ends** (browser; covered)
     brain: "does not open when the pointer leaves before the delay is over".
 17. `pc-76` **opens once the hover delay ends without a `close` action** (browser; covered)
     brain: "opens after the delay when the pointer rests on the trigger, and not before".
-18. `pc-77` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
-    Waits for change ids in the popover model, which `preventUnmountOnClose()` needs.
-19. `pc-78` **keeps a controlled popup from finishing its close when it prevents unmounting after an await** (browser; missing feature)
-    Three variants. Waits for change ids in the popover model, which `preventUnmountOnClose()` needs.
+18. `pc-77` **closes normally after a canceled close that asked to keep the popup mounted** (browser; covered)
+    brain (`brn-hover-card-unmount.spec.ts`): "closes and completes normally after a cancelled close that asked to stay mounted".
+19. `pc-78` **keeps a controlled popup from finishing its close when it prevents unmounting after an await** (browser; covered)
+    brain (`brn-hover-card-unmount.spec.ts`): "keeps a controlled card from finishing its close with $name", all three variants.
 20. `pc-79` **onOpenChangeComplete is not called on mount when closed** (model; shared conformance-24)
 21. `pc-80` **onOpenChangeComplete is called on open when there is no enter animation** (model; shared conformance-25)
 22. `pc-81` **onOpenChangeComplete is called on close when there is no exit animation** (model; shared conformance-26)
-23. `pc-82` **onOpenChangeComplete is not called on close when onOpenChange prevents unmounting after an await** (browser; missing feature)
-    Waits for change ids in the popover model, which `preventUnmountOnClose()` needs.
+23. `pc-82` **onOpenChangeComplete is not called on close when onOpenChange prevents unmounting after an await** (browser; covered)
+    brain (`brn-hover-card-unmount.spec.ts`): "reports no close completion when the hold came after an await".
 24. `pc-83` **onOpenChangeComplete is called on open once the enter animation finishes** (browser; shared conformance-28)
 25. `pc-84` **onOpenChangeComplete is called on close once the exit animation finishes** (browser; shared conformance-29)
 26. `pc-85` **removes the popup when there is no exit animation defined** (browser; covered)
