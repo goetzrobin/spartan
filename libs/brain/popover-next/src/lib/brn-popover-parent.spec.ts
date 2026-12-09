@@ -104,6 +104,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover parts outside a popover (%s)'
 		const errors: unknown[] = [];
 		TestBed.configureTestingModule({
 			providers: [{ provide: ErrorHandler, useValue: { handleError: (error: unknown) => errors.push(error) } }],
+			rethrowApplicationErrors: false,
 		});
 		const fixture = TestBed.createComponent(ContentInAnotherPortal);
 		fixture.detectChanges();
