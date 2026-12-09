@@ -106,7 +106,7 @@ class ShadowPaginationHost {
 }
 
 describe('HlmNumberedPagination accessibility', () => {
-	it('renders page numbers as focusable buttons and marks the current page', async () => {
+	it('renders page numbers as focusable buttons and marks the current page [ngpag-21, ng-pag-1]', async () => {
 		await render(NumberedPaginationHost);
 
 		const current = screen.getByRole('button', { name: '2' });
@@ -114,7 +114,7 @@ describe('HlmNumberedPagination accessibility', () => {
 		expect(screen.getByRole('button', { name: '1' })).not.toHaveAttribute('aria-current');
 	});
 
-	it('changes page with the keyboard', async () => {
+	it('changes page with the keyboard [ngpag-3, ngpag-18, ngpag-27, ng-pag-11]', async () => {
 		const user = userEvent.setup();
 		const { fixture } = await render(NumberedPaginationHost);
 
@@ -131,7 +131,7 @@ describe('HlmNumberedPagination accessibility', () => {
 		expect(fixture.componentInstance.page()).toBe(3);
 	});
 
-	it('reaches every control with Tab', async () => {
+	it('reaches every control with Tab [ng-pag-12]', async () => {
 		const user = userEvent.setup();
 		await render(NumberedPaginationHost);
 
@@ -141,19 +141,19 @@ describe('HlmNumberedPagination accessibility', () => {
 		expect(screen.getByRole('button', { name: '1' })).toHaveFocus();
 	});
 
-	it('labels the page size selector', async () => {
+	it('labels the page size selector [ng-pag-19]', async () => {
 		await render(NumberedPaginationHost);
 		expect(screen.getByRole('combobox', { name: 'Items per page' })).toBeInTheDocument();
 	});
 
-	it('uses the configured page size label', async () => {
+	it('uses the configured page size label [ng-pag-20]', async () => {
 		await render(NumberedPaginationHost, {
 			providers: [provideHlmPaginationConfig({ pageSizeAriaLabel: 'Rows per page' })],
 		});
 		expect(screen.getByRole('combobox', { name: 'Rows per page' })).toBeInTheDocument();
 	});
 
-	it('moves focus to the current page when Previous disappears on the first page', async () => {
+	it('moves focus to the current page when Previous disappears on the first page [ng-pag-3, ng-pag-13]', async () => {
 		const user = userEvent.setup();
 		const { fixture } = await render(NumberedPaginationHost);
 
@@ -166,7 +166,7 @@ describe('HlmNumberedPagination accessibility', () => {
 		expect(screen.getByRole('button', { name: '1' })).toHaveFocus();
 	});
 
-	it('moves focus to the current page when Next disappears on the last page', async () => {
+	it('moves focus to the current page when Next disappears on the last page [ng-pag-14]', async () => {
 		const user = userEvent.setup();
 		const { fixture } = await render(NumberedPaginationHost);
 		fixture.componentInstance.page.set(9);
@@ -180,7 +180,7 @@ describe('HlmNumberedPagination accessibility', () => {
 		expect(screen.getByRole('button', { name: '10' })).toHaveFocus();
 	});
 
-	it('gives each page size selector its own label when both variants are on the page', async () => {
+	it('gives each page size selector its own label when both variants are on the page [ng-pag-21]', async () => {
 		const { container } = await render(BothPaginationsHost, { providers: [provideRouter([])] });
 
 		const labels = [...container.querySelectorAll<HTMLLabelElement>('label[for]')];
@@ -189,7 +189,7 @@ describe('HlmNumberedPagination accessibility', () => {
 		expect(screen.getAllByRole('combobox', { name: 'Items per page' })).toHaveLength(2);
 	});
 
-	it('moves focus to the current page when the edges are hidden', async () => {
+	it('moves focus to the current page when the edges are hidden [ng-pag-5, ng-pag-15]', async () => {
 		const { fixture } = await render(EdgesToggleHost);
 
 		screen.getByRole('button', { name: 'Go to previous page' }).focus();
@@ -200,7 +200,7 @@ describe('HlmNumberedPagination accessibility', () => {
 		expect(screen.getByRole('button', { name: '2' })).toHaveFocus();
 	});
 
-	it('restores focus in the pagination that last had it when both share the page', async () => {
+	it('restores focus in the pagination that last had it when both share the page [ng-pag-16]', async () => {
 		const user = userEvent.setup();
 		const { fixture } = await render(SharedPageHost);
 		const first = within(screen.getByTestId('first'));
@@ -216,7 +216,7 @@ describe('HlmNumberedPagination accessibility', () => {
 		expect(second.getByRole('button', { name: '1' })).toHaveFocus();
 	});
 
-	it('keeps focus on the only page when the other pages disappear (query params variant)', async () => {
+	it('keeps focus on the only page when the other pages disappear (query params variant) [ng-pag-17]', async () => {
 		const { fixture } = await render(QueryParamsPaginationHost, { providers: [provideRouter([])] });
 
 		screen.getByRole('link', { name: 'Go to next page' }).focus();
@@ -227,7 +227,7 @@ describe('HlmNumberedPagination accessibility', () => {
 		expect(screen.getByText('1', { selector: 'a[aria-current="page"]' })).toHaveFocus();
 	});
 
-	it('restores focus when the pagination is rendered inside a shadow root', async () => {
+	it('restores focus when the pagination is rendered inside a shadow root [ng-pag-4, ng-pag-18]', async () => {
 		const { fixture } = await render(ShadowPaginationHost);
 		const root = (fixture.nativeElement as HTMLElement).shadowRoot as ShadowRoot;
 
