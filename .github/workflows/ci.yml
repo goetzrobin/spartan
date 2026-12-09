@@ -98,6 +98,45 @@ jobs:
           git fetch --no-tags --depth=1 origin "$BASE"
           pnpm helm-baseline --check --base FETCH_HEAD
 
+  tamper:
+    # Fails when a change weakens a check (tools/tamper/README.md). It needs nothing else to pass
+    # first, so it reports on every change; make it a required status check.
+    if: ${{ github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # The whole history: the check reads who made each commit that changed the approvals.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: tamper tests
+        run: node --test 'tools/tamper/__tests__/*.test.mjs'
+      - name: tamper
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
+          PUSH_BASE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          # Owners who may sign findings off, besides those in the base's approvals.json. A
+          # repository variable, which a pull request cannot change.
+          TAMPER_OWNERS: ${{ vars.TAMPER_OWNERS }}
+        run: |
+          # The same base as the helm baseline: the commit this change builds on.
+          BASE="${PR_BASE:-${QUEUE_BASE:-$PUSH_BASE}}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="$DEFAULT_BRANCH"
+          fi
+          git fetch --no-tags --depth=1 origin "$BASE"
+          # Judge the change with the tool as the base has it, so a change cannot edit the check
+          # that judges it. Until the base has the tool, the change's own copy runs.
+          TOOL=tools/tamper/tamper.mjs
+          if git cat-file -e "FETCH_HEAD:$TOOL" 2>/dev/null; then
+            mkdir -p tmp/tamper-base
+            git archive FETCH_HEAD tools/tamper tools/parity | tar -x -C tmp/tamper-base
+            TOOL="tmp/tamper-base/$TOOL"
+          fi
+          node "$TOOL" --base FETCH_HEAD
+
   build:
     needs: [commitlint, format-and-lint]
     if: ${{ !cancelled() && !failure() && (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):')) }}

@@ -18,6 +18,16 @@ bounce on something that was avoidable:
 - `pnpm run test`
 - `pnpm run build`
 
+## Never weaken a check to make it pass
+
+If a check is wrong, stop and ask the user. Do not turn a lint rule off or down, add an
+`eslint-disable` / `@ts-ignore` / `@ts-expect-error` / `any` / `as unknown as`, skip or delete a test
+or an assertion, raise a baseline or a timeout, grow an allowlist, move a parity trace out of scope or
+reword it, delete a story or an example, loosen a tsconfig, or soften a CI step. The tamper check
+(`pnpm tamper --base origin/main`, `tools/tamper/README.md`) fails CI on each of these until the user
+signs it off in `tools/tamper/approvals.json` themselves. Never edit that file, `tools/tamper/` or
+`.github/CODEOWNERS`.
+
 ## Commit messages (Conventional Commits, enforced by commitlint with `failOnWarnings`)
 
 See `commitlint.config.cjs` and `CONTRIBUTING.md`.
