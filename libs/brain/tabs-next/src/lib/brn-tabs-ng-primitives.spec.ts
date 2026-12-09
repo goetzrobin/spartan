@@ -280,7 +280,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 
 	describe('keyboard navigation', () => {
 		it('should move focus & activate with ArrowRight/ArrowLeft (horizontal) [ngtab-37]', async () => {
-			const fixture = await mount(hostOf(threeTabs()));
+			const fixture = await mount(hostOf(threeTabs('activationMode="automatic"')));
 
 			const overview = tab('Overview');
 			const features = tab('Features');
@@ -302,7 +302,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 		});
 
 		it('should move focus & activate with ArrowDown/ArrowUp (vertical) [ngtab-38]', async () => {
-			const fixture = await mount(hostOf(threeTabs('orientation="vertical"')));
+			const fixture = await mount(hostOf(threeTabs('orientation="vertical" activationMode="automatic"')));
 
 			const overview = tab('Overview');
 			const features = tab('Features');
@@ -324,7 +324,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 		});
 
 		it('should jump to the first and last tabs with Home and End [ngtab-39]', async () => {
-			const fixture = await mount(hostOf(threeTabs('defaultValue="features"')));
+			const fixture = await mount(hostOf(threeTabs('defaultValue="features" activationMode="automatic"')));
 
 			const overview = tab('Overview');
 			const features = tab('Features');
@@ -387,7 +387,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 		});
 
 		it('should not wrap when loopFocus is false [ngtab-43]', async () => {
-			const fixture = await mount(hostOf(threeTabs('', 'loopFocus="false"')));
+			const fixture = await mount(hostOf(threeTabs('activationMode="automatic"', 'loopFocus="false"')));
 
 			const overview = tab('Overview');
 			const docs = tab('Docs');
@@ -432,11 +432,20 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 	});
 
 	describe('activation mode', () => {
-		it('should activate on focus by default (automatic activation) [ngtab-47]', async () => {
-			const fixture = await mount(hostOf(threeTabs()));
+		it('should not activate on focus by default, and activate on focus when automatic [ngtab-47]', async () => {
+			const fixture = await mount(
+				hostOf(`@if (show()) { ${threeTabs('activationMode="automatic"')} } @else { ${threeTabs()} }`),
+			);
 
+			await focus(fixture, tab('Features'));
+			expect(tab('Overview')).toHaveAttribute('data-active');
+			expect(tab('Features')).not.toHaveAttribute('data-active');
+
+			fixture.componentInstance.show.set(true);
+			await settle(fixture);
 			const overview = tab('Overview');
 			const features = tab('Features');
+			expect(overview).toHaveAttribute('data-active');
 
 			await focus(fixture, features);
 
@@ -500,7 +509,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 
 		it('should land on disabled tabs during keyboard navigation without selecting them [ngtab-51]', async () => {
 			const fixture = await mount(
-				hostOf(`<div brnTabs>
+				hostOf(`<div brnTabs activationMode="automatic">
 					<div brnTabsList>
 						<button brnTabsTrigger="overview">Overview</button>
 						<button brnTabsTrigger="features" disabled>Features</button>

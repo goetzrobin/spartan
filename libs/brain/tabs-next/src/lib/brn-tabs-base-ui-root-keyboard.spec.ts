@@ -48,7 +48,7 @@ class Vertical {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnTabs [defaultValue]="0">
-			<div brnTabsList [activateOnFocus]="false">
+			<div brnTabsList>
 				<button [brnTabsTrigger]="0" data-testid="tab-1">Tab 1</button>
 				<button [brnTabsTrigger]="1" data-testid="tab-2" [disabled]="disabled()">Tab 2</button>
 				<button [brnTabsTrigger]="2" data-testid="tab-3">Tab 3</button>

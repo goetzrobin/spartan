@@ -275,10 +275,11 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			parity: 'tabs-next',
 			stories: [
 				{ id: 'default', name: 'Default', args: ['activationMode', 'disabled'] },
+				{ id: 'automatic', name: 'Automatic', args: ['activationMode'] },
 				{ id: 'vertical', name: 'Vertical', args: ['activationMode'] },
 				{ id: 'paginated', name: 'Paginated', args: ['activationMode'] },
 				{ id: 'lazy-loading', name: 'Lazy Loading', args: ['activationMode'] },
-				{ id: 'brn-only', name: 'Brn Only', args: [] },
+				{ id: 'brn-only', name: 'Brn Only', args: ['activationMode'] },
 				{ id: 'disabled', name: 'Disabled', args: ['activationMode', 'disabled'] },
 				{ id: 'indicator', name: 'Indicator', args: ['activationMode'] },
 				{ id: 'unmounted', name: 'Unmounted', args: ['activationMode'] },

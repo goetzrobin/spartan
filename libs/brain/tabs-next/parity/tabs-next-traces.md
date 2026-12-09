@@ -28,44 +28,43 @@ only while its tab is selected; `BrnTabsContentLazy` renders once its tab was se
 
 Each is deliberate, and named again at the traces it touches.
 
-1. **Activation on focus is on by default.** Base UI: `Tabs.List activateOnFocus` defaults to `false`.
-   Ours: the root's `activationMode` defaults to `automatic` (the list's `activateOnFocus` overrides it when
-   set). Why: 1.x and ng-primitives both default to automatic, and a changed default would silently change
-   every existing tabs: an arrow key would stop selecting. Who: users coming from Base UI get manual
-   activation with `[activateOnFocus]="false"` or `activationMode="manual"`.
-2. **A bare panel stays in the DOM.** Base UI: `Tabs.Panel` is unmounted while not selected unless
+1. **A bare panel stays in the DOM.** Base UI: `Tabs.Panel` is unmounted while not selected unless
    `keepMounted`. Ours: an Angular directive cannot remove its own host element, so `[brnTabsContent]`
    written bare is hidden with `hidden` (Base UI's `keepMounted`), as 1.x. The unmounting form is the
    structural `ng-template[brnTabsPresence]` (or `*brnTabsPresence`), with `brnTabsPresenceKeepMounted`.
    Who: users who rely on inactive content not being instantiated use the presence or the lazy template.
-3. **The indicator stays in the DOM without a selection.** Base UI renders none; ours is `hidden`, for
+2. **The indicator stays in the DOM without a selection.** Base UI renders none; ours is `hidden`, for
    the same reason. Who: CSS or tests that count indicator elements.
-4. **Names.** The value is the input `brnTabs` (helm `tab`), the change output `brnTabsChange` (helm
+3. **Names.** The value is the input `brnTabs` (helm `tab`), the change output `brnTabsChange` (helm
    `tabChange`), with `valueChangeDetails` for Base UI's `eventDetails`; `tabActivated` and
-   `activationMode` are kept from 1.x. Base UI: `value`, `onValueChange`, `activateOnFocus`.
-5. **A natively disabled tab** is `[attr.disabled]`, because a static `disabled` attribute is the
+   `activationMode` are kept from 1.x. Base UI: `value`, `onValueChange`, `activateOnFocus`. The root's
+   `activationMode` (`manual` by default, or `automatic`) is a second way to say what the list's
+   `activateOnFocus` says (unset by default, which is Base UI's `false`); the list wins when it is set.
+   It stays so that 1.x tabs can keep selecting on focus with one attribute, which the migration writes
+   (`activation-mode-default`).
+4. **A natively disabled tab** is `[attr.disabled]`, because a static `disabled` attribute is the
    `disabled` input in Angular and is removed from the element.
-6. **A trigger stamped from a template declared outside the list** (`ngTemplateOutlet`) needs the list's
+5. **A trigger stamped from a template declared outside the list** (`ngTemplateOutlet`) needs the list's
    injector (`ngTemplateOutletInjector`): Angular resolves a directive's parents where the template is
    declared. A trigger inside another component that sits in the list works as is (`ngtab-65`).
 
-7. **The implicit first selection is placed at rest.** When uncontrolled tabs have no `defaultValue` and
+6. **The implicit first selection is placed at rest.** When uncontrolled tabs have no `defaultValue` and
    their values are not numbers, the first enabled tab is selected with reason `initial` and its panel is
    shown without `data-starting-style`, the same as with an explicit `defaultValue`. Base UI mounts that
    panel through the starting style in the browser (and selects nothing on the server). Ours differs so
    that the server render and the first client render agree and no frame is needed to finish the first
    render. Who: a mount animation keyed on `data-starting-style` does not run for the first panel.
-8. **Keys are handled by the tab.** Enter and Space on a tab are observed as keys and the browser's click
+7. **Keys are handled by the tab.** Enter and Space on a tab are observed as keys and the browser's click
    for them is prevented, so a scripted `element.click()` is not taken for a key (migration row
    `keyboard-no-click`). Base UI relies on the native button click.
 
-9. **A bound value counts as a choice.** Tabs that start with a bound value and later become unbound
+8. **A bound value counts as a choice.** Tabs that start with a bound value and later become unbound
    announce nothing (or reason `missing` when the value has no tab). In Base UI the first-selection
    notice stays armed while controlled and would fire with reason `initial` at that later moment; React
    warns about such a switch, here it is supported, so the late `initial` would be a surprise.
 
 Where ng-primitives differs from Base UI, Base UI wins; the notes at `ngtab-12`, `ngtab-17`, `ngtab-19`,
-`ngtab-22`, `ngtab-30`, `ngtab-50` and `ngtab-67` say how.
+`ngtab-22`, `ngtab-30`, `ngtab-37`, `ngtab-47`, `ngtab-50` and `ngtab-67` say how.
 
 Each note holds the layer; every test here is a **browser** test, except the server render of the
 pre-hydration script (**server**).
@@ -201,7 +200,6 @@ pre-hydration script (**server**).
 10. `tab-79` **does not cancel automatic value changes** (browser)
     The synthetic event of an automatic change has the type `brn-tabs`, where Base UI's is `base-ui`.
 11. `tab-80` **does not move an uncontrolled selection when a user-initiated change is canceled** (browser)
-    Recorded difference (default activation): Base UI's list defaults to `activateOnFocus = false`; ours activates on focus by default (`activationMode="automatic"` on the root, as 1.x and ng-primitives). The test sets the mode the upstream test runs in.
 12. `tab-81` **calls onValueChange with null when all tabs are initially disabled** (browser)
 13. `tab-82` **does not emit missing when an enabled tab appears after all tabs were disabled** (browser)
 14. `tab-83` **does not call onValueChange on initial render when defaultValue is provided** (browser)
@@ -217,7 +215,6 @@ pre-hydration script (**server**).
 24. `tab-93` **does not emit a second change when the fallback resolves to the current value** (browser)
 25. `tab-94` **does not call onValueChange when a controlled selected tab becomes disabled** (browser)
 26. `tab-95` **keeps a roving focus entry point when a controlled selected tab is removed** (browser)
-    Recorded difference (default activation): Base UI's list defaults to `activateOnFocus = false`; ours activates on focus by default (`activationMode="automatic"` on the root, as 1.x and ng-primitives). The test sets the mode the upstream test runs in.
 
 ### prop: orientation
 
@@ -273,14 +270,11 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 ### nested tabs
 
 1. `tab-130` **keeps a nested root independent from the one hosting its panel** (browser)
-   Recorded difference (default activation): Base UI's list defaults to `activateOnFocus = false`; ours activates on focus by default (`activationMode="automatic"` on the root, as 1.x and ng-primitives). The test sets the mode the upstream test runs in.
 
 ### popups
 
 1. `tab-131` **works inside Popover** (browser)
-   Recorded difference (default activation): Base UI's list defaults to `activateOnFocus = false`; ours activates on focus by default (`activationMode="automatic"` on the root, as 1.x and ng-primitives). The test sets the mode the upstream test runs in.
 2. `tab-132` **works inside Dialog** (browser)
-   Recorded difference (default activation): Base UI's list defaults to `activateOnFocus = false`; ours activates on focus by default (`activationMode="automatic"` on the root, as 1.x and ng-primitives). The test sets the mode the upstream test runs in.
 
 ### highlight synchronization on external value change relative to focus
 
@@ -315,6 +309,7 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 4. `ngtab-4` **should reflect the two-way bound value from the host** (browser)
 5. `ngtab-5` **should show only the active panel content** (browser)
 6. `ngtab-6` **should navigate tabs with the arrow keys** (browser)
+   As `ngtab-37`.
 7. `ngtab-7` **should wire aria-controls/aria-labelledby between tab and panel** (browser)
 
 ## tabs-host-directive.test.ts
@@ -370,12 +365,16 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 ### keyboard navigation
 
 1. `ngtab-37` **should move focus & activate with ArrowRight/ArrowLeft (horizontal)** (browser)
+   Recorded difference (Base UI wins): ng-primitives selects on focus by default; ours only moves focus, as Base UI's `activateOnFocus = false`. The test sets `activationMode="automatic"`, the mode the upstream test runs in.
 2. `ngtab-38` **should move focus & activate with ArrowDown/ArrowUp (vertical)** (browser)
+   As `ngtab-37`.
 3. `ngtab-39` **should jump to the first and last tabs with Home and End** (browser)
+   As `ngtab-37`.
 4. `ngtab-40` **should ignore vertical keys in horizontal orientation** (browser)
 5. `ngtab-41` **should ignore horizontal keys in vertical orientation** (browser)
 6. `ngtab-42` **should wrap arrow navigation around the tab list (config wrap defaults to true)** (browser)
 7. `ngtab-43` **should not wrap when ngpTabsetWrap is false** (browser)
+   As `ngtab-37`.
    ng-primitives' `ngpTabsetWrap` is `loopFocus` on the list.
 
 ### orientation
@@ -387,6 +386,7 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 ### activation mode
 
 1. `ngtab-47` **should activate on focus by default (automatic activation)** (browser)
+   Recorded difference (Base UI wins): activation on focus is off by default. The test asserts that focus selects nothing by default, and selects with `activationMode="automatic"`.
 2. `ngtab-48` **should not activate on focus in manual mode; click activates** (browser)
 3. `ngtab-49` **should rove focus without activating in manual mode** (browser)
 
@@ -395,7 +395,7 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 1. `ngtab-50` **should expose disabled/data-disabled and block click selection** (browser)
    Recorded difference (Base UI wins): ng-primitives sets the native `disabled`; ours sets `aria-disabled="true"` and `data-disabled`.
 2. `ngtab-51` **should skip disabled tabs during keyboard navigation** (browser)
-   As `ngtab-12`.
+   As `ngtab-12`. The arrow key that follows selects the next enabled tab because the test sets `activationMode="automatic"` (`ngtab-37`).
 3. `ngtab-52` **should default selection to the first non-disabled tab** (browser)
 
 ### direction (RTL)
@@ -488,6 +488,8 @@ These were listed as not applicable to the 1.x tabs. The rewrite has the feature
 
 Every 1.x test of the tabs, once, under its spec file, with its title word for word. Each is covered by a test of the rewrite that carries its id (`libs/brain/tabs-next/src/lib/brn-tabs-1x.spec.ts`, `libs/helm/tabs-next/src/lib/hlm-tabs.spec.ts`, `apps/ui-e2e/src/tabs-next/tabs-next.spec.ts`), or is an intended change with a row in `libs/cli/src/generators/healthcheck/migrations/tabs-1x.json`.
 
+The 1.x tabs selected on focus by default and the rewrite does not (`activation-mode-default`, which the `migrate-tabs-activation` generator applies). The 1.x fixtures in `brn-tabs.spec.ts` bind `activationMode` themselves, so their ports are unchanged; the stories that said nothing are the two breaking traces below, and `old-tab-39` runs on the story that says `automatic`.
+
 ### libs/brain/tabs/src/lib/brn-tabs.spec.ts
 
 1. `old-tab-1` **should register trigger and content on init** (browser)
@@ -545,17 +547,20 @@ Every 1.x test of the tabs, once, under its spec file, with its title word for w
 
 1. `old-tab-34` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
    One spec file, `apps/ui-e2e/src/tabs-next/tabs-next.spec.ts`. Ids are read from the elements (tabs-1x:generated-ids) and `aria-orientation` is absent when horizontal (tabs-1x:aria-orientation-vertical-only).
-2. `old-tab-35` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser)
+2. `old-tab-35` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser; breaking tabs-1x:activation-mode-default)
+   The story says nothing about activation, so the arrow keys only move focus now. The port asserts that: "the arrow keys move focus without selecting, Enter and Space select, and Tab moves into the content". The migration writes `activationMode="automatic"` on such tabs.
 
 ### apps/ui-e2e/src/tabs/tabs--default--manual.spec.ts
 
 1. `old-tab-36` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
+   1.x passed `activationMode:manual` to the default story; the default story of the rewrite is manual without it.
 2. `old-tab-37` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused and confirmed with enter with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser)
 
 ### apps/ui-e2e/src/tabs/tabs--default.spec.ts
 
 1. `old-tab-38` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
 2. `old-tab-39` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser)
+   Runs on the `Automatic` story, which sets `activationMode="automatic"` as the migration writes it (tabs-1x:activation-mode-default); the default story no longer selects on focus.
 
 ### apps/ui-e2e/src/tabs/tabs--disabled.spec.ts
 
@@ -568,4 +573,5 @@ Every 1.x test of the tabs, once, under its spec file, with its title word for w
 ### apps/ui-e2e/src/tabs/tabs--vertical.spec.ts
 
 1. `old-tab-43` **click interactions should render with first tab selected and change to second tab when second tab is clicked** (browser)
-2. `old-tab-44` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser)
+2. `old-tab-44` **tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down** (browser; breaking tabs-1x:activation-mode-default)
+   As `old-tab-35`, vertical. The port asserts: "the arrow keys and End move focus without selecting when vertical, and Enter selects".

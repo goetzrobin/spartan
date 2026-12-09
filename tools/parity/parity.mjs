@@ -354,7 +354,8 @@ function pad(rows) {
 /**
  * Renders PARITY.md. `roadmap` is the rows of roadmap.json; `summaries` is `{ inventory: summarize() }`
  * for the inventories that exist. A row without one shows `unknown`; a library named in the row's
- * `notApplicable` list shows `not applicable`, for a primitive that library does not have.
+ * `notApplicable` list shows `not applicable`, for a primitive that library does not have. `own` in that
+ * list leaves out the own-traces note, for a row that shares an inventory with another row.
  */
 export function renderMap(roadmap, summaries) {
 	const rows = roadmap.map((row) => {
@@ -362,7 +363,8 @@ export function renderMap(roadmap, summaries) {
 		const notes = [];
 		if (summary !== undefined) {
 			const own = summary.libraries.own;
-			if (own !== undefined && own.total > 0) notes.push(`own traces: ${libraryCell(own)}`);
+			const ownApplies = !(row.notApplicable ?? []).includes('own');
+			if (own !== undefined && own.total > 0 && ownApplies) notes.push(`own traces: ${libraryCell(own)}`);
 			if (summary.total.waits > 0) notes.push(`${summary.total.waits} wait for another rewrite`);
 		} else if (row.inventory !== undefined) {
 			notes.push('no inventory yet');
