@@ -41,7 +41,8 @@
 			"lib": "both",
 			"from": "the generated id is brn-label-<n>",
 			"to": "the generated id is brn-field-label-<n>; an id input still wins",
-			"by": "notice"
+			"by": "notice",
+			"note": "Only code or tests that hard-code the generated id see a difference. Set an id on the label to keep a fixed one."
 		},
 		{
 			"id": "for-input",
@@ -49,7 +50,8 @@
 			"lib": "both",
 			"from": "[for] names the control; without it the label takes the id of the field's labelable control",
 			"to": "unchanged",
-			"by": "nothing"
+			"by": "nothing",
+			"note": "No change needed."
 		},
 		{
 			"id": "native-label",
@@ -75,7 +77,8 @@
 			"lib": "both",
 			"from": "the label has no state attributes",
 			"to": "inside a field the label has data-disabled, data-touched, data-dirty, data-valid, data-invalid, data-filled and data-focused",
-			"by": "nothing"
+			"by": "nothing",
+			"note": "New attributes, nothing to migrate. Styles can target them."
 		}
 	]
 }

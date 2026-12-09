@@ -146,16 +146,37 @@ test is closed by a row alone: each 1.x test has a port in the rewrite, and wher
 changed behaviour the trace names the row
 (`libs/brain/radio-group-next/parity/radio-group-next-traces.md`). No health check reads it yet.
 alone. Like the resizable one it runs once per workspace, see "Rewrites that run once" below. No
+alone. A component or directive that applies `BrnTabs` or `HlmTabs` through `hostDirectives`
+(`healthchecks/tabs-wrappers.ts`) is a tabs root too: when the entry exposes `activationMode`, under
+its own name or an alias, the wrapper's selector is rewritten wherever it is used, with the exposed
+name; when it does not, the wrapper is reported with row `activation-mode-host-directive`, which
+needs a manual step, and the record below is held back while such a wrapper is left. Wrappers are
+found by reading the decorator's text and followed by class name, a wrapper of a wrapper included. Like the resizable one it runs once per workspace, see "Rewrites that run once" below. No
 health check covers the other rows yet.
+
+`sheet-1x.json` lists every intended change from the 1.x sheet to sheet-next. No 1.x test is closed by a
+row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute or needs
+a changed template the trace names the row (`libs/brain/sheet-next/parity/sheet-traces.md`).
+The health check in `../healthchecks/sheet-2.ts` (and the `migrate-sheet-side` generator) reads three
+rows. `side-on-content`: the new sheet takes `side` on its content, as shadcn's `SheetContent`, so it
+moves `side` or `[side]` from `hlm-sheet`, `brn-sheet`, `brnSheet` or `hlmSheet` to the content of that
+sheet when that sheet has exactly one content inside its root element and the content names no side.
+`default-side`: the new sheet opens on the right where 1.x opened at the top, so it writes `side="top"`
+on the content of a sheet that names no side, unless a trigger of that sheet names one (it opened there
+in 1.x). A sheet it cannot read in one way only (no content or several in the template) is reported and
+left alone. `trigger-side`: a `side` on a trigger is reported with its step and left for a person. Like
+the tabs one it runs once per workspace, see "Rewrites that run once" below. No health check covers the
+other rows yet.
 
 ## Rewrites that run once
 
-The resizable sizes and the tabs activation mode are different from every other row: what 1.x code
-looks like is also valid 2.0 code, with another meaning (`[defaultSize]="30"` is 30 pixels, a bare
-`<hlm-tabs>` is manual). A template cannot say which it is, so whether the rewrite still has to run
+The resizable sizes, the tabs activation mode and the sheet side are different from every other row:
+what 1.x code looks like is also valid 2.0 code, with another meaning (`[defaultSize]="30"` is 30
+pixels, a bare `<hlm-tabs>` is manual, a sheet that names no side opens on the right). A template cannot say which it is, so whether the rewrite still has to run
 is recorded in the workspace: `components.json` lists it under `appliedMigrations`
-(`"resizable-sizes"`, `"tabs-activation"`, `"field-forms"`). `libs/cli/src/utils/applied-migrations.ts` reads and
-writes the record; `../utils/rewrite-files.ts` applies it for these health checks.
+(`"resizable-sizes"`, `"sheet-side"`, `"tabs-activation"`, `"field-forms"`).
+`libs/cli/src/utils/applied-migrations.ts` reads and writes the record; `../utils/rewrite-files.ts`
+applies it for these health checks.
 
 - A workspace that starts on 2.0 gets every entry when the CLI creates its `components.json`
   (`@spartan-ng/brain` 2.0 or later is installed, or none is installed yet and the CLI is 2.0 or
@@ -167,8 +188,12 @@ writes the record; `../utils/rewrite-files.ts` applies it for these health check
   the workspace, so code written later is taken as written for 2.0.
 - Before 2.0 only the files whose component imports the `-next` entry point are handled, file by
   file, and nothing is recorded: the rest of the workspace is still 1.x.
-- `migrate-resizable-sizes`, `migrate-tabs-activation` and `migrate-field-forms` run when called by hand, whatever the
-  record says, and write it too.
+- `migrate-resizable-sizes`, `migrate-tabs-activation`, `migrate-sheet-side` and `migrate-field-forms`
+  run when called by hand, whatever the record says, and write it too.
+- The sheet check also reports what it cannot write (a side on a trigger, a sheet whose content is
+  not in the template). Those count as left to do: the entry is written by the health check only
+  once none is left, or by `migrate-sheet-side` run by hand, which is how a person says the rest is
+  dealt with.
 
 A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is
 nothing that says otherwise.
@@ -211,3 +236,18 @@ The helm libraries in the components path of `components.json` are left alone: t
 of their own version. The rewrite runs once, as the resizable and tabs ones do (recorded as
 `field-forms`): a field with no validation mode in the application config is valid 2.0 code with
 another timing.
+
+## The docs page
+
+The "Migrating to 2.0" page of the docs app (`/documentation/migrating-to-2`) shows every row of every
+`*-1x.json` map, one table per primitive. Its rows are not written by hand:
+`tools/migration/migration-docs.mjs` reads the maps and writes
+`apps/app/src/app/pages/(documentation)/documentation/(ui)/migrating-to-2.data.ts`, which the page
+imports. After changing a map, run
+
+    pnpm migration-docs
+
+and commit the data file. `pnpm migration-docs --check` fails when the file is stale; CI runs it. The
+script also fails on a row it cannot show faithfully (an unknown `by`, a field it does not know), so a
+new field is added to the script and the page on purpose. A primitive says which health checks read
+its map: the script finds them by their import of the map.

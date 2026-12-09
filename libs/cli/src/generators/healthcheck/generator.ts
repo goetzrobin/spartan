@@ -36,6 +36,7 @@ import { namingConventionHealthcheck } from './healthchecks/naming-conventions';
 import { popover2Healthcheck } from './healthchecks/popover-2';
 import { resizable2Healthcheck } from './healthchecks/resizable-2';
 import { scaffoldIntegrityHealthcheck } from './healthchecks/scaffold-integrity';
+import { sheet2Healthcheck } from './healthchecks/sheet-2';
 import { sonnerHealthcheck } from './healthchecks/sonner';
 import { tabs2Healthcheck } from './healthchecks/tabs-2';
 import { versionHealthcheck } from './healthchecks/version';
@@ -83,6 +84,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		resizable2Healthcheck,
 		tabs2Healthcheck,
 		field2Healthcheck,
+		sheet2Healthcheck,
 		scaffoldIntegrityHealthcheck,
 	];
 

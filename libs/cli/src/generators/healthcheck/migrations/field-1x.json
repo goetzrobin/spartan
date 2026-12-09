@@ -87,7 +87,8 @@
 			"lib": "both",
 			"from": "[data-invalid] and [forceInvalid] on brnField / hlmField force the field invalid",
 			"to": "the same inputs still work; [invalid] is the Base UI name",
-			"by": "nothing"
+			"by": "nothing",
+			"note": "No change needed. Prefer [invalid] in new code; data-invalid and forceInvalid are kept for 1.x templates."
 		},
 		{
 			"id": "error-hidden",
@@ -104,7 +105,8 @@
 			"lib": "both",
 			"from": "hlm-field-error shows only its projected content",
 			"to": "with nothing projected it shows the field's own message: the browser's validationMessage, the strings returned by validate, the message of a signal forms error, a string a validator returned as its error value, or the server error from brnForm [errors]",
-			"by": "nothing"
+			"by": "nothing",
+			"note": "An error that projects its own text behaves as before. An empty error now shows the field's message instead of nothing."
 		},
 		{
 			"id": "error-validator",
@@ -121,7 +123,8 @@
 			"lib": "helm",
 			"from": "hlm-field-error forceShow always shows the error",
 			"to": "match (as a boolean attribute, or [match]=\"true\") is the Base UI name; forceShow still works",
-			"by": "nothing"
+			"by": "nothing",
+			"note": "No change needed. Prefer match in new code; forceShow is kept for 1.x templates."
 		},
 		{
 			"id": "control-aria-labelledby",
@@ -177,6 +180,7 @@
 			"from": "BrnLabelable, provideBrnLabelable and injectBrnLabelable let a control give the field label its id",
 			"to": null,
 			"by": "agent",
+			"note": "The field model now gives the label the id of its control, so a control no longer registers itself.",
 			"step": "Add BrnFieldBinding as a host directive and send control-id-registered with the control's id to binding.labelable (the BRN_LABELABLE ref), control-id-unregistered on destroy. Controls on BrnFormControl and BrnFieldControl do this already."
 		},
 		{
@@ -195,7 +199,8 @@
 			"lib": "both",
 			"from": "the field has no disabled state",
 			"to": "[disabled] on the field disables its control and sets data-disabled on every part; a disabled fieldset (brnFieldset / hlmFieldSet) does the same for its fields; a form control that Angular forms disabled marks its field disabled",
-			"by": "nothing"
+			"by": "nothing",
+			"note": "New behaviour, nothing to migrate: a 1.x field never disabled its control."
 		},
 		{
 			"id": "field-new-inputs",

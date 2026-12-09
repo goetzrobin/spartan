@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, type NgZone } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, type NgZone } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { brnMs } from '@spartan-ng/brain/core';
 import { BrnPopoverImports } from '../index';
@@ -200,6 +200,8 @@ describe('BrnHoverGlue focus leaves', () => {
 		registry = new BrnPopoverRegistry(
 			() => handle,
 			() => undefined,
+			TestBed.inject(Injector),
+			() => false,
 		);
 		sent = [];
 		glue = new BrnHoverGlue({

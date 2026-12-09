@@ -300,8 +300,8 @@ How it works, and the choices on purpose:
    viewport: "remounts the current container when the active trigger changes" and "starts every switch with a new user element in the current container".
 3. `pc-106` **does not restart a transition when the active trigger remounts while closed and retained** (browser; covered)
    viewport: "does not start a transition when the open trigger is created again while the card is closed and kept". `keepMounted` stands in for `preventUnmountOnClose()`; strict mode is React-only.
-4. `pc-107` **anchors the popup for each side in ltr and rtl mode** (browser; missing feature)
-   Base UI pins the popup inside its positioner (`position: absolute` with `bottom`/`right`) while it resizes, so it grows away from the trigger. Engine change needed in popover-next: the portal now creates a positioner around the content, but nothing pins the popup inside it to the side next to the trigger with `position: absolute` while the size changes.
+4. `pc-107` **anchors the popup for each side in ltr and rtl mode** (browser; covered)
+   anchoring (`brn-hover-card-anchoring.spec.ts`): "anchors the card for side=$side in $dir mode", all twelve cases. The popover engine anchors a popup with a viewport inside its positioner from the far edge (popover `viewport-conformance-5`); `inline-start` and `inline-end` resolve by direction (popover `ng-32`).
 5. `pc-108` **creates morphing containers during transitions** (browser; covered)
    viewport: "shows the previous content in a frozen container while the new content comes in".
 6. `pc-109` **sets `data-activation-direction` from the previous to the new trigger** (browser; covered)

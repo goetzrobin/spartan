@@ -1,19 +1,30 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { BrnSideSetting } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
 import { find, get, settle, visible } from './brn-navigation-menu-testing';
 
 const fadingStyle = '.fading { transition: opacity 400ms !important } .fading[data-ending-style] { opacity: 0 }';
 
+function positioner(): HTMLElement {
+	return get('popup-root').closest<HTMLElement>('[data-brn-popover-positioner]') as HTMLElement;
+}
+
 function pixels(name: string): number {
-	return parseFloat(get('popup-root').style.getPropertyValue(name));
+	return parseFloat(positioner().style.getPropertyValue(name));
+}
+
+function popupSize(popup: HTMLElement, name: string, rendered: number): number {
+	const fixed = popup.style.getPropertyValue(name);
+	return fixed.endsWith('px') ? parseFloat(fixed) : rendered;
 }
 
 function size(): readonly [number, number, number, number] {
+	const popup = get('popup-root');
 	return [
-		pixels('--popup-width'),
-		pixels('--popup-height'),
+		popupSize(popup, '--popup-width', popup.offsetWidth),
+		popupSize(popup, '--popup-height', popup.offsetHeight),
 		pixels('--positioner-width'),
 		pixels('--positioner-height'),
 	];
@@ -40,13 +51,15 @@ function record(name: string): { readonly values: string[]; stop(): void } {
 			brnNavigationMenu
 			[value]="value()"
 			[keepMounted]="keepPopup()"
-			style="display: block; width: max-content; margin: 40px 200px"
+			[side]="side()"
+			[attr.dir]="dir()"
+			style="display: block; width: max-content; margin: 40px 400px"
 		>
 			<ul brnNavigationMenuList style="display: flex; gap: 8px; list-style: none; margin: 0">
 				<li brnNavigationMenuItem value="product">
 					<button brnNavigationMenuTrigger data-testid="product">Product</button>
 					<ng-template brnNavigationMenuContent [keepMounted]="keepContent()">
-						<div data-testid="product-panel" style="width: 300px" [style.display]="blank() ? 'none' : null">
+						<div data-testid="product-panel" style="width: 300px" [hidden]="blank()">
 							<div style="height: 100px">Product panel</div>
 							@if (extra()) {
 								<div data-testid="extra" style="height: 60px">Extra</div>
@@ -81,6 +94,8 @@ class SizeHost {
 	public readonly fading = signal(false);
 	public readonly extra = signal(false);
 	public readonly blank = signal(false);
+	public readonly side = signal<BrnSideSetting>('bottom');
+	public readonly dir = signal<'ltr' | 'rtl'>('ltr');
 }
 
 function addStyle(text: string): void {
@@ -169,6 +184,72 @@ describe('BrnNavigationMenu popup size', () => {
 		expect(size()).toEqual([300, 160, 300, 160]);
 	});
 
+	it.each([
+		['left in ltr', 'ltr', 'left'],
+		['inline-start in ltr', 'ltr', 'inline-start'],
+		['inline-end in rtl', 'rtl', 'inline-end'],
+	] as const)(
+		'pins the popup to its right edge when the side is %s, so it grows leftward [nav-68]',
+		async (_label, dir, side) => {
+			host.side.set(side);
+			host.dir.set(dir);
+			await settle(fixture);
+			await click('product');
+			const popup = get('popup-root');
+			expect(popup.getAttribute('data-side')).toBe('left');
+			expect([popup.style.position, popup.style.top, popup.style.right]).toEqual(['absolute', '0px', '0px']);
+		},
+	);
+
+	it('follows a second content change that comes while the first one still animates [nav-105]', async () => {
+		addStyle('.fading { height: var(--popup-height); overflow: hidden; transition: height 300ms linear !important }');
+		host.fading.set(true);
+		await click('product');
+		expect(size()).toEqual([300, 100, 300, 100]);
+		const heights: string[] = [];
+		const observer = new MutationObserver(() => {
+			const height = positioner().style.getPropertyValue('--positioner-height');
+			if (heights.at(-1) !== height) heights.push(height);
+		});
+		observer.observe(positioner(), { attributes: true, attributeFilter: ['style'] });
+		host.extra.set(true);
+		fixture.detectChanges();
+		await vi.waitFor(() => {
+			expect(get('popup-root').getAnimations().length).toBeGreaterThan(0);
+		});
+		host.extra.set(false);
+		await settle(fixture, 60);
+		await vi.waitFor(() => {
+			expect(get('popup-root').getAnimations()).toHaveLength(0);
+			expect(get('popup-root').style.getPropertyValue('--popup-height')).toBe('auto');
+		});
+		observer.disconnect();
+		expect(heights.filter((height) => height.endsWith('px'))).toEqual(['160px', '100px']);
+		expect(size()).toEqual([300, 100, 300, 100]);
+	});
+
+	it('keeps the size of a switch that starts while the popup still opens, and releases it when both have ended [nav-109]', async () => {
+		addStyle('.fading { transition: opacity 400ms linear !important } .fading[data-starting-style] { opacity: 0 }');
+		host.fading.set(true);
+		await userEvent.click(get('product'));
+		await settle(fixture);
+		expect(get('popup-root').getAnimations().length).toBeGreaterThan(0);
+		await userEvent.click(get('learn'));
+		await settle(fixture, 60);
+		const popup = get('popup-root');
+		expect(popup.getAnimations().length).toBeGreaterThan(0);
+		expect([pixels('--positioner-width'), pixels('--positioner-height')]).toEqual([200, 50]);
+		expect([popup.style.getPropertyValue('--popup-width'), popup.style.getPropertyValue('--popup-height')]).toEqual([
+			'200px',
+			'50px',
+		]);
+		await vi.waitFor(() => {
+			expect(popup.getAnimations()).toHaveLength(0);
+			expect(popup.style.getPropertyValue('--popup-width')).toBe('auto');
+		});
+		expect(size()).toEqual([200, 50, 200, 50]);
+	});
+
 	it('takes the size of kept content as soon as its trigger takes over [nav-108]', async () => {
 		host.keepContent.set(true);
 		await settle(fixture);
@@ -191,7 +272,7 @@ describe('BrnNavigationMenu popup size', () => {
 		await settle(fixture, 150);
 		widths.stop();
 		expect(size()).toEqual([200, 50, 200, 50]);
-		expect(widths.values.slice(widths.values.indexOf('200px') + 1)).toEqual([]);
+		expect(widths.values.slice(widths.values.indexOf('200px') + 1)).toEqual(['auto']);
 	});
 
 	it('does not apply the size of a content change of the previous trigger after a later switch [nav-128]', async () => {
@@ -206,7 +287,7 @@ describe('BrnNavigationMenu popup size', () => {
 		await settle(fixture, 150);
 		heights.stop();
 		expect(size()).toEqual([200, 50, 200, 50]);
-		expect(heights.values.slice(heights.values.indexOf('50px') + 1)).toEqual([]);
+		expect(heights.values.slice(heights.values.indexOf('50px') + 1)).toEqual(['auto']);
 	});
 });
 
@@ -276,7 +357,7 @@ describe('BrnNavigationMenu popup size with an inline nested menu', () => {
 		const heights = await open();
 		expect(find('nested-popup-1')).not.toBeNull();
 		expect(size()).toEqual([250, 140, 250, 140]);
-		expect(heights.values.filter((value) => value !== '')).toEqual(['140px']);
+		expect(heights.values.filter((value) => value !== '' && value !== 'auto')).toEqual(['140px']);
 	});
 
 	it('takes the size with kept nested default content at once, without a smaller step first [nav-102]', async () => {
@@ -285,7 +366,7 @@ describe('BrnNavigationMenu popup size with an inline nested menu', () => {
 		const heights = await open();
 		expect(visible('nested-popup-1')).toBe(true);
 		expect(size()).toEqual([250, 140, 250, 140]);
-		expect(heights.values.filter((value) => value !== '')).toEqual(['140px']);
+		expect(heights.values.filter((value) => value !== '' && value !== 'auto')).toEqual(['140px']);
 	});
 
 	it('follows a switch between kept nested contents [nav-103]', async () => {

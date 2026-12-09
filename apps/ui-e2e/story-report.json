@@ -750,6 +750,19 @@
 			"pages": ["sheet--default"],
 			"skipped": []
 		},
+		"sheet-next": {
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"title": "sheet-next",
+			"pages": [
+				"sheet-next--default",
+				"sheet-next--side",
+				"sheet-next--trigger-side",
+				"sheet-next--no-close-button",
+				"sheet-next--nested",
+				"sheet-next--right-to-left"
+			],
+			"skipped": []
+		},
 		"sidebar": {
 			"source": "apps/ui-stories/stories/sidebar.stories.ts",
 			"title": "sidebar",
@@ -952,5 +965,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 92, "pages": 436, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 93, "pages": 442, "skippedStories": 0, "skippedFiles": 0 }
 }

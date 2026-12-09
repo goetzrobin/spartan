@@ -135,6 +135,11 @@
 			"schema": "./src/generators/migrate-separator/schema.json",
 			"description": "Migrate brn-separator to hlm-separator"
 		},
+		"migrate-sheet-side": {
+			"factory": "./src/generators/migrate-sheet-side/generator",
+			"schema": "./src/generators/migrate-sheet-side/schema.json",
+			"description": "Move the side of each sheet to its content, and write side=\"top\" on sheets that name none, so they open where they did in 1.x"
+		},
 		"migrate-tabs-activation": {
 			"factory": "./src/generators/migrate-tabs-activation/generator",
 			"schema": "./src/generators/migrate-tabs-activation/schema.json",
@@ -291,6 +296,11 @@
 			"factory": "./src/generators/migrate-separator/compat",
 			"schema": "./src/generators/migrate-separator/schema.json",
 			"description": "Migrate brn-separator to hlm-separator"
+		},
+		"migrate-sheet-side": {
+			"factory": "./src/generators/migrate-sheet-side/compat",
+			"schema": "./src/generators/migrate-sheet-side/schema.json",
+			"description": "Move the side of each sheet to its content, and write side=\"top\" on sheets that name none, so they open where they did in 1.x"
 		},
 		"migrate-tabs-activation": {
 			"factory": "./src/generators/migrate-tabs-activation/compat",

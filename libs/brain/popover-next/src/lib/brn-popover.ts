@@ -117,6 +117,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		(event) => {
 			this._runner.defer(event);
 		},
+		this._injector,
+		() => this.isOpen(),
 	);
 	private readonly _state = signal<BrnPopoverState>(initialBrnPopoverState(false, brnDefaultContext(false)));
 	private _settled = false;
@@ -149,6 +151,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		tree: inject(BrnOverlayTree),
 		content: () => this.parts.content(),
 		placed: () => this.parts.placed(),
+		size: this.parts.size,
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
 		activeTrigger: () => brnPopoverActiveTrigger(this._state()),
 		triggerElements: () => {

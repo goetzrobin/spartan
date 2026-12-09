@@ -343,6 +343,22 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
+			id: 'sheet-next',
+			title: 'Sheet Next',
+			source: 'apps/ui-stories/stories/sheet-next.stories.ts',
+			group: 'next',
+			docs: '/components/sheet',
+			parity: 'sheet',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'side', name: 'Side', args: [] },
+				{ id: 'trigger-side', name: 'Trigger Side', args: [] },
+				{ id: 'no-close-button', name: 'No Close Button', args: [] },
+				{ id: 'nested', name: 'Nested', args: [] },
+				{ id: 'right-to-left', name: 'Right To Left', args: [] },
+			],
+		},
+		{
 			id: 'switch-next',
 			title: 'Switch Next',
 			source: 'apps/ui-stories/stories/switch-next.stories.ts',

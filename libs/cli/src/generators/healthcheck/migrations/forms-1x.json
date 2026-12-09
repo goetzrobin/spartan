@@ -50,7 +50,8 @@
 			"lib": "brain",
 			"from": "a class that implements ErrorStateMatcher",
 			"to": "keeps working; see field-1x:custom-matcher-to-show-errors",
-			"by": "nothing"
+			"by": "nothing",
+			"note": "A custom ErrorStateMatcher still decides when errors show for reactive and template-driven forms. It is deprecated; the showErrors predicate replaces it."
 		},
 		{
 			"id": "state-trackers",
@@ -78,7 +79,8 @@
 			"lib": "brain",
 			"from": "ChangeFn and TouchFn",
 			"to": "BrnFormControlChangeFn and BrnFormControlTouchFn from @spartan-ng/brain/form-control-next",
-			"by": "script"
+			"by": "script",
+			"note": "The health check renames both types and moves their import."
 		}
 	]
 }

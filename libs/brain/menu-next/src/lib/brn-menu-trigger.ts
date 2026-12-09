@@ -11,7 +11,7 @@ import {
 	signal,
 } from '@angular/core';
 import type { BrnPointerType } from '@spartan-ng/brain/core';
-import { BrnPopoverIds, type BrnTriggerId } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverIds, type BrnTriggerId, brnPhysicalSide } from '@spartan-ng/brain/popover-next';
 import { type BrnMenuTriggerEntry, brnPointerInput, brnRegisterMenuTrigger } from './brn-menu-registration';
 import { BrnMenuState } from './brn-menu-state';
 import { type BrnMenuEdge, brnMenuTriggerOpenEdge } from './model/brn-menu-navigation';
@@ -80,7 +80,7 @@ export class BrnMenuTrigger implements OnInit, OnDestroy {
 		if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') this._menu.readDirection();
 		const edge = brnMenuTriggerOpenEdge(event.key, {
 			orientation: this._menu.orientation(),
-			side: this._menu.popover.api.settings.side(),
+			side: brnPhysicalSide(this._menu.popover.api.settings.side(), this._menu.direction() === 'rtl'),
 			rtl: this._menu.direction() === 'rtl',
 		});
 		if (edge !== null) {

@@ -15,14 +15,16 @@ import {
 } from '@floating-ui/dom';
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import { type BrnFloatMethod, brnAdaptiveOrigin, brnPlaceFloating } from './brn-float-place';
-import type {
-	BrnAlign,
-	BrnAlignCollision,
-	BrnFallbackAxisSide,
-	BrnOffset,
-	BrnPlacement,
-	BrnSide,
-	BrnSideCollision,
+import {
+	type BrnAlign,
+	type BrnAlignCollision,
+	type BrnFallbackAxisSide,
+	type BrnOffset,
+	type BrnPlacement,
+	type BrnSide,
+	type BrnSideCollision,
+	type BrnSideSetting,
+	brnPhysicalSide,
 } from './brn-placement';
 
 export type { BrnFloatMethod, BrnFloatSides } from './brn-float-place';
@@ -37,6 +39,12 @@ export interface BrnFloatOptions {
 	readonly alignCollision: BrnAlignCollision;
 	readonly fallbackAxisSide: BrnFallbackAxisSide;
 	readonly arrowPadding: BrnPx;
+}
+
+export type BrnFloatSettings = Omit<BrnFloatOptions, 'side'> & { readonly side: BrnSideSetting };
+
+export function brnFloatOptions(settings: BrnFloatSettings, rtl: boolean): BrnFloatOptions {
+	return { ...settings, side: brnPhysicalSide(settings.side, rtl) };
 }
 
 const placements: Readonly<Record<Placement, BrnPlacement>> = {
@@ -238,8 +246,12 @@ function isRtl(element: Element): boolean {
 	return getComputedStyle(element).direction === 'rtl';
 }
 
+export function brnFloatIsRtl(floating: Element, anchor: Element): boolean {
+	return isRtl(floating) || isRtl(anchor);
+}
+
 export function brnFloatPlatform(anchor: Element): Platform {
-	return { ...platform, isRTL: (element) => isRtl(element) || isRtl(anchor) };
+	return { ...platform, isRTL: (element) => brnFloatIsRtl(element, anchor) };
 }
 
 function applyArrow(arrowElement: HTMLElement, result: ComputePositionReturn, placement: BrnPlacement): void {

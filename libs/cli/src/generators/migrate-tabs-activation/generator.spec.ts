@@ -153,4 +153,29 @@ describe('migrate-tabs-activation generator', () => {
 		await migrateTabsActivationGenerator(tree, { skipFormat: true });
 		expect(tree.read(fresh, 'utf-8')).toBe(`<div brnTabs="a" activationMode="automatic"></div>`);
 	});
+
+	it('rewrites the usages of a wrapper that exposes the input, and warns about one that hides it', async () => {
+		const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+		tree.write(
+			'apps/app/src/app/wrappers.ts',
+			[
+				`import { BrnTabs } from '@spartan-ng/brain/tabs';`,
+				`@Directive({ selector: 'open-tabs', hostDirectives: [{ directive: BrnTabs, inputs: ['activationMode'] }] })`,
+				`export class OpenTabs {}`,
+				`@Directive({ selector: 'closed-tabs', hostDirectives: [BrnTabs] })`,
+				`export class ClosedTabs {}`,
+			].join('\n'),
+		);
+		tree.write(TEMPLATE, `<open-tabs></open-tabs>\n<closed-tabs></closed-tabs>`);
+
+		await migrateTabsActivationGenerator(tree, { skipFormat: true });
+
+		expect(tree.read(TEMPLATE, 'utf-8')).toBe(
+			`<open-tabs activationMode="automatic"></open-tabs>\n<closed-tabs></closed-tabs>`,
+		);
+		expect(warn).toHaveBeenCalledTimes(1);
+		expect(warn.mock.calls[0][0]).toContain('apps/app/src/app/wrappers.ts:4 ClosedTabs hosts BrnTabs');
+		expect(tree.exists('components.json')).toBe(false);
+		warn.mockRestore();
+	});
 });

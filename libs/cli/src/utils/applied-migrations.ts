@@ -8,12 +8,12 @@ const CONFIG_PATH = 'components.json';
 export const APPLIED_MIGRATIONS_KEY = 'appliedMigrations';
 
 /**
- * The rewrites of 1.x code whose result reads like code written for 2.0: bare tabs and numeric
- * resizable sizes are valid in both, with a different meaning, and so is a field without a validation
- * mode in its application config. Whether one still has to run is therefore recorded, never read off
- * a template.
+ * The rewrites of 1.x code whose result reads like code written for 2.0: bare tabs, numeric
+ * resizable sizes and a sheet that names no side are valid in both, with a different meaning, and so
+ * is a field without a validation mode in its application config. Whether one still has to run is
+ * therefore recorded, never read off a template.
  */
-export const REWRITE_MIGRATIONS = ['field-forms', 'resizable-sizes', 'tabs-activation'] as const;
+export const REWRITE_MIGRATIONS = ['field-forms', 'resizable-sizes', 'sheet-side', 'tabs-activation'] as const;
 export type RewriteMigration = (typeof REWRITE_MIGRATIONS)[number];
 
 /** The major version of the installed `@spartan-ng/brain`, or null when package.json does not say. */

@@ -132,7 +132,7 @@ export class HlmNavigationMenuPortal {}
 	imports: [BrnNavigationMenuViewport],
 	providers: [
 		provideBrnPopoverPositionerClass(
-			'z-50 max-w-(--available-width) transition-[top,left,right,bottom] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] has-[>[data-instant]]:transition-none data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+			'isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-instant:transition-none data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,

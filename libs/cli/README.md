@@ -85,6 +85,7 @@ The CLI ships with a suite of generators that automate breaking changes between 
 | `migrate-scroll-area`                | Migrate `hlm-scroll-area` to `ngx-scrollbar`.                                                          |
 | `migrate-select`                     | Migrate `brn-select` / `hlm-select` to `openChange` and active descendants.                            |
 | `migrate-separator`                  | Migrate `brn-separator` to `hlm-separator`.                                                            |
+| `migrate-sheet-side`                 | Move a sheet's `side` to its content; write `side="top"` where none is named (1.x default).            |
 | `migrate-tabs-activation`            | Write `activationMode="automatic"` on tabs that say nothing (the 1.x default).                         |
 | `migrate-toggle-group`               | Move `brn-toggle-group` from `@spartan-ng/brain/toggle` to `@spartan-ng/brain/toggle-group`.           |
 

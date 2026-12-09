@@ -178,6 +178,7 @@ export default defineConfig(({ mode }) => {
 							'/documentation/version-support',
 							'/documentation/health-checks',
 							'/documentation/update-guide',
+							'/documentation/migrating-to-2',
 							'/documentation/mcp',
 							'/documentation/skills',
 							'/documentation/rtl',

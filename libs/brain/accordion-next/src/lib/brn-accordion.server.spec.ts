@@ -66,6 +66,11 @@ function attributeOf(tag: string, name: string): string | null {
 	return new RegExp(` ${name}="([^"]*)"`).exec(tag)?.[1] ?? null;
 }
 
+function withStableTemplateIds(body: string): string {
+	const ids = new Map<string, string>();
+	return body.replace(/"t\d+"/g, (id) => ids.get(id) ?? ids.set(id, `"t${ids.size}"`).get(id) ?? id);
+}
+
 describe('BrnAccordion on the server', () => {
 	const inline = () =>
 		renderApp(
@@ -108,6 +113,6 @@ describe('BrnAccordion on the server', () => {
 	it('keeps the page the hydration spec hydrates up to date', async () => {
 		const html = await renderApp(BrnAccordionHydrationApp, HYDRATION_DOCUMENT, true);
 		const body = (/<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? '').replace(/ ng-version="[^"]*"/, '');
-		await expect(body).toMatchFileSnapshot('./__tests__/brn-accordion-hydration.html');
+		await expect(withStableTemplateIds(body)).toMatchFileSnapshot('./__tests__/brn-accordion-hydration.html');
 	});
 });
