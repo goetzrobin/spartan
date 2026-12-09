@@ -247,12 +247,16 @@ unchanged; everything else is kept and reported:
 | a file of the user's own, whose name spartan never used                                     | none                                                                                           | nothing                                                                                |
 
 "Is" means equal after `normalizeHelmSource` (`libs/cli/src/utils/helm-files.ts`, digest format
-`HELM_DIGEST_FORMAT`, now 2): the TypeScript tokens are compared, so whitespace and line breaks between
-tokens, semicolons, trailing commas and the quotes around strings do not count, and the import alias is
-read as `@spartan-ng/helm`. The content of strings and templates counts exactly, and so do the line
-breaks and semicolons that decide how the code parses (before `(`, `[`, a template, `++` or `--`, after
-`return`). A comment the user added counts as a change; whitespace inside comments does not. So a copy
-whose inline template or class strings a formatter rewrote is kept and reported, never overwritten.
+`HELM_DIGEST_FORMAT`, now 3): the TypeScript tokens are compared, so whitespace and line breaks between
+tokens, semicolons, trailing commas, the parentheses around an arrow function's body and the quotes
+around strings do not count, and the import alias is read as `@spartan-ng/helm`. The content of strings
+and templates counts exactly, but for a component's inline template (`` template: `...` ``), whose
+whitespace counts as in a comment: Angular collapses it, and `ng generate` in an Angular CLI 21 workspace
+re-indents it with the workspace's Prettier right after the `ui` generator wrote it. The line breaks and
+semicolons that decide how the code parses (before `(`, `[`, a template, `++` or `--`, after `return`)
+count too. A comment the user added counts as a change; whitespace inside comments does not. So a copy
+whose class strings, or the text or quotes of its template, a formatter rewrote is kept and reported,
+never overwritten.
 
 The agent step names the file to merge in, the template in
 `node_modules/@spartan-ng/cli/src/generators/ui/libs/<name>/files/`, and what the rewrites need from it,
