@@ -42,11 +42,43 @@ test.describe('avatar-next', () => {
 	});
 
 	test('shows a delayed fallback only after its delay [av-5, ngav-9]', async ({ page }) => {
+		const DELAY_MS = 600;
+		const FRAME_SLACK_MS = 50;
+		// Element Timing reports when the browser first paints the fallback's text. A state the DOM
+		// passes through between two Angular passes is never painted, so it does not count.
+		await page.addInitScript(() => {
+			const record: { inserted: number | null; painted: number | null } = { inserted: null, painted: null };
+			(window as unknown as { __fallback: typeof record }).__fallback = record;
+			new PerformanceObserver((list) => {
+				for (const entry of list.getEntries()) {
+					record.painted ??= (entry as PerformanceEntry & { renderTime: number }).renderTime;
+				}
+			}).observe({ type: 'element', buffered: true });
+			const observer = new MutationObserver(() => {
+				const fallback = document.getElementById('fallback');
+				if (fallback === null) return;
+				record.inserted = performance.now();
+				fallback.setAttribute('elementtiming', 'fallback');
+				observer.disconnect();
+			});
+			observer.observe(document, { subtree: true, childList: true });
+		});
 		await gotoStory(page, 'avatar-next--delayed-fallback');
 		const fallback = page.locator('#fallback');
 
-		await expect(fallback).toHaveCSS('visibility', HIDDEN);
 		await expect(fallback).toHaveCSS('visibility', VISIBLE);
+		const record = await page.evaluate(async () => {
+			const read = () =>
+				(window as unknown as { __fallback: { inserted: number | null; painted: number | null } }).__fallback;
+			while (read().painted === null) await new Promise((resolve) => requestAnimationFrame(resolve));
+			return read();
+		});
+		test.info().annotations.push({ type: 'fallback', description: JSON.stringify(record) });
+		if (record.inserted === null || record.painted === null) throw new Error('the fallback was not recorded');
+		expect(
+			record.painted - record.inserted,
+			'its text is first painted only once the delay has passed',
+		).toBeGreaterThanOrEqual(DELAY_MS - FRAME_SLACK_MS);
 		await checkA11y(page, '#avatar');
 	});
 
