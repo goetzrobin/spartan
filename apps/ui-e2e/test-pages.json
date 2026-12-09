@@ -2046,6 +2046,48 @@
 			"args": ["side"]
 		},
 		{
+			"id": "sheet-next--default",
+			"route": "/test/sheet-next/default",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "sheet-next--nested",
+			"route": "/test/sheet-next/nested",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "Nested",
+			"args": []
+		},
+		{
+			"id": "sheet-next--no-close-button",
+			"route": "/test/sheet-next/no-close-button",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "NoCloseButton",
+			"args": []
+		},
+		{
+			"id": "sheet-next--right-to-left",
+			"route": "/test/sheet-next/right-to-left",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "RightToLeft",
+			"args": []
+		},
+		{
+			"id": "sheet-next--side",
+			"route": "/test/sheet-next/side",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "Side",
+			"args": []
+		},
+		{
+			"id": "sheet-next--trigger-side",
+			"route": "/test/sheet-next/trigger-side",
+			"source": "apps/ui-stories/stories/sheet-next.stories.ts",
+			"story": "TriggerSide",
+			"args": []
+		},
+		{
 			"id": "sidebar--default",
 			"route": "/test/sidebar/default",
 			"source": "apps/ui-stories/stories/sidebar.stories.ts",
