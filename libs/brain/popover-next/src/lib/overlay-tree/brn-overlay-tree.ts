@@ -108,9 +108,10 @@ export class BrnOverlayTree {
 		}
 		const path = brnPathElements(event);
 		const claimed = [...this._claims].some((claim) => path.includes(claim.element) && claim.handles(event));
-		if (!claimed && top.onEscape() === 'dismissed') {
-			event.preventDefault();
-		}
+		if (claimed) return;
+		const outcome = top.onEscape();
+		if (outcome.dismissed) event.preventDefault();
+		if (outcome.propagation === 'stopped') event.stopPropagation();
 	};
 
 	private readonly _onFocusIn = (event: FocusEvent) => {

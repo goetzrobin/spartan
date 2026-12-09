@@ -5,7 +5,7 @@ import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
 import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
-import { brnDecisionCloses } from './model/brn-popover-decision';
+import { brnEscapeDecision } from './model/brn-popover-decision';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
 import type {
@@ -51,7 +51,7 @@ export class BrnPopoverRunner {
 		onOutsidePress: (press) => {
 			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press) });
 		},
-		onEscape: () => (brnDecisionCloses(this._host.emit({ type: 'escape-key' })) ? 'dismissed' : 'kept'),
+		onEscape: () => brnEscapeDecision(this._host.emit({ type: 'escape-key' })),
 		onFocusOut: () => {
 			this._host.emit({ type: 'focus-out' });
 		},

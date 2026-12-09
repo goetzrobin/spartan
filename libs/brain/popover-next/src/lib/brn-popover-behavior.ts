@@ -137,12 +137,12 @@ interface BrnRequestAsking {
 	readonly answer: BrnRequestAnswer;
 }
 
-const BRN_ALLOWED: BrnRequestAnswer = { kind: 'allowed', exit: 'unmount' };
+const BRN_ALLOWED: BrnRequestAnswer = { kind: 'allowed', exit: 'unmount', propagation: 'stopped' };
 
 function brnHoldAnswer(answer: BrnRequestAnswer): BrnRequestAnswer {
 	switch (answer.kind) {
 		case 'allowed': {
-			return { kind: 'allowed', exit: 'hold' };
+			return { ...answer, exit: 'hold' };
 		}
 		case 'refused': {
 			return answer;
@@ -160,7 +160,12 @@ function brnRequestAnswered(
 	details.emit({
 		...request,
 		cancel: () => {
-			if (asking.phase === 'asking') asking = { phase: 'asking', answer: { kind: 'refused' } };
+			if (asking.phase === 'asking') {
+				asking = { phase: 'asking', answer: { kind: 'refused', propagation: asking.answer.propagation } };
+			}
+		},
+		allowPropagation: () => {
+			if (asking.phase === 'asking') asking = { phase: 'asking', answer: { ...asking.answer, propagation: 'allowed' } };
 		},
 		preventUnmountOnClose: () => {
 			if (asking.phase === 'asking') asking = { phase: 'asking', answer: brnHoldAnswer(asking.answer) };
