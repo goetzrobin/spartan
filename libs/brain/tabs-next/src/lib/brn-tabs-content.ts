@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { BrnTabsPresence } from './brn-tabs-presence';
-import { brnTabsParent, type BrnTabsDomParts, type BrnTabsPanelRef } from './brn-tabs-token';
+import { brnTabsParent, type BrnTabsDomParts, type BrnTabsPanelRef, type BrnTabsRootRef } from './brn-tabs-token';
 import {
 	brnTabsPanelIndex,
 	brnTabsPanelOpen,
@@ -24,6 +24,11 @@ import type { BrnTabsPanelValue } from './model/brn-tabs-model';
 
 function optionalValue<T>(value: T | undefined | ''): T | undefined {
 	return value === '' ? undefined : value;
+}
+
+function ownPresence(root: BrnTabsRootRef): BrnTabsPresence | null {
+	const presence = inject(BrnTabsPresence, { optional: true });
+	return presence !== null && presence.tabs === root ? presence : null;
 }
 
 @Directive({
@@ -46,7 +51,7 @@ function optionalValue<T>(value: T | undefined | ''): T | undefined {
 })
 export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, OnInit {
 	private readonly _root = brnTabsParent('content');
-	private readonly _presence = inject(BrnTabsPresence, { optional: true });
+	private readonly _presence = ownPresence(this._root);
 	private readonly _generatedId = inject(BrnIds).next('brn-tabs-content-');
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -58,7 +63,7 @@ export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, 
 
 	public readonly value = computed(() => {
 		const own = this.contentFor();
-		return own === undefined && this._presence !== null ? (this._presence.value() as T) : (own as T);
+		return this._presence === null ? (own as T) : (this._presence.value() as T);
 	});
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
 	public readonly open = computed(() => brnTabsPanelOpen(this._root.machine(), this));

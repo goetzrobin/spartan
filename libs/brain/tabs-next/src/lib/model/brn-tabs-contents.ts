@@ -50,47 +50,47 @@ function followed<P extends BrnTabsParts>(draft: BrnTabsDraft<P>, panel: P['pane
 	};
 }
 
+function given<P extends BrnTabsParts>(value: BrnTabsPanelValue<P>, fallback: P['value']): P['value'] {
+	switch (value.kind) {
+		case 'inherited': {
+			return fallback;
+		}
+		case 'own': {
+			return value.value;
+		}
+	}
+}
+
+function bareAdded<P extends BrnTabsParts>(shared: BrnTabsShared<P>, event: Sent<P, 'panel-added'>): BrnTabsDraft<P> {
+	switch (event.value.kind) {
+		case 'inherited': {
+			return { shared, commands: [] };
+		}
+		case 'own': {
+			const value = event.value.value;
+			const link: BrnTabsPanelLink<P> = { kind: 'own', slot: brnTabsRestingSlot(value === shared.value) };
+			return unsettled(shared, { panels: [...shared.panels, { panel: event.panel, value, id: event.id, link }] });
+		}
+	}
+}
+
 export function brnTabsPanelAdded<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
 	event: Sent<P, 'panel-added'>,
 ): BrnTabsDraft<P> {
 	if (shared.panels.some((entry) => entry.panel === event.panel)) return { shared, commands: [] };
 	const presence = event.presence === null ? null : brnTabsSlotPresence(shared, event.presence);
-	switch (event.value.kind) {
-		case 'inherited': {
-			if (presence === null) return { shared, commands: [] };
-			const link: BrnTabsPanelLink<P> = { kind: 'presence', presence: presence.presence, inherited: true };
-			const entry: BrnTabsPanelEntry<P> = { panel: event.panel, value: presence.value, id: event.id, link };
-			return unsettled(shared, { panels: [...shared.panels, entry] });
-		}
-		case 'own': {
-			const value = event.value.value;
-			const link: BrnTabsPanelLink<P> =
-				event.presence === null
-					? { kind: 'own', slot: brnTabsRestingSlot(value === shared.value) }
-					: { kind: 'presence', presence: event.presence, inherited: false };
-			return unsettled(shared, { panels: [...shared.panels, { panel: event.panel, value, id: event.id, link }] });
-		}
-	}
+	if (presence === null) return bareAdded(shared, event);
+	const entry: BrnTabsPanelEntry<P> = {
+		panel: event.panel,
+		value: presence.value,
+		id: event.id,
+		link: { kind: 'presence', presence: presence.presence },
+	};
+	return unsettled(shared, { panels: [...shared.panels, entry] });
 }
 
 type Relinked<P extends BrnTabsParts> = Pick<BrnTabsPanelEntry<P>, 'value' | 'link'>;
-
-function bareRelinked<P extends BrnTabsParts>(
-	shared: BrnTabsShared<P>,
-	before: BrnTabsPanelEntry<P>,
-	value: BrnTabsPanelValue<P>,
-): Relinked<P> {
-	switch (value.kind) {
-		case 'inherited': {
-			return before;
-		}
-		case 'own': {
-			if (before.value === value.value) return before;
-			return { value: value.value, link: { kind: 'own', slot: brnTabsRestingSlot(value.value === shared.value) } };
-		}
-	}
-}
 
 function relinked<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
@@ -100,18 +100,13 @@ function relinked<P extends BrnTabsParts>(
 	const link = before.link;
 	switch (link.kind) {
 		case 'own': {
-			return bareRelinked(shared, before, value);
+			const own = given(value, before.value);
+			if (before.value === own) return before;
+			return { value: own, link: { kind: 'own', slot: brnTabsRestingSlot(own === shared.value) } };
 		}
 		case 'presence': {
-			const presence = value.kind === 'inherited' ? brnTabsSlotPresence(shared, link.presence) : null;
-			switch (value.kind) {
-				case 'inherited': {
-					return { value: presence === null ? before.value : presence.value, link: { ...link, inherited: true } };
-				}
-				case 'own': {
-					return { value: value.value, link: { ...link, inherited: false } };
-				}
-			}
+			const presence = brnTabsSlotPresence(shared, link.presence);
+			return { value: presence === null ? before.value : presence.value, link };
 		}
 	}
 }
@@ -162,7 +157,7 @@ function inherits<P extends BrnTabsParts>(entry: BrnTabsPanelEntry<P>, presence:
 			return false;
 		}
 		case 'presence': {
-			return entry.link.inherited && entry.link.presence === presence;
+			return entry.link.presence === presence;
 		}
 	}
 }

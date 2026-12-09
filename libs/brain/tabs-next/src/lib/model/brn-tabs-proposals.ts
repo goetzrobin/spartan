@@ -122,7 +122,7 @@ export function brnTabsChangeCancelled<P extends BrnTabsParts>(state: BrnTabsSta
 function activatedPress<P extends BrnTabsParts>(press: BrnTabsPress<P>, tab: P['tab'] | null): BrnTabsPress<P> {
 	switch (press.kind) {
 		case 'primary-down': {
-			return press.tab === tab ? { kind: 'activated', tab: press.tab, held: true } : press;
+			return press.tab === tab ? { kind: 'activated', tab: press.tab } : press;
 		}
 		case 'none':
 		case 'secondary-down':
@@ -150,7 +150,7 @@ function released<P extends BrnTabsParts>(press: BrnTabsPress<P>): BrnTabsPress<
 			return NO_PRESS;
 		}
 		case 'activated': {
-			return press.held ? { kind: 'activated', tab: press.tab, held: false } : press;
+			return press;
 		}
 	}
 }

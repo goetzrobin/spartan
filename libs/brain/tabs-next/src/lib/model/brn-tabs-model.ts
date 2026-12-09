@@ -40,7 +40,7 @@ export type BrnTabsSlot =
 
 export type BrnTabsPanelLink<P extends BrnTabsParts> =
 	| { readonly kind: 'own'; readonly slot: BrnTabsSlot }
-	| { readonly kind: 'presence'; readonly presence: P['presence']; readonly inherited: boolean };
+	| { readonly kind: 'presence'; readonly presence: P['presence'] };
 
 export type BrnTabsPanelValue<P extends BrnTabsParts> =
 	{ readonly kind: 'own'; readonly value: P['value'] } | { readonly kind: 'inherited' };
@@ -93,7 +93,7 @@ export type BrnTabsPress<P extends BrnTabsParts> =
 	| { readonly kind: 'none' }
 	| { readonly kind: 'primary-down'; readonly tab: P['tab'] }
 	| { readonly kind: 'secondary-down'; readonly tab: P['tab'] }
-	| { readonly kind: 'activated'; readonly tab: P['tab']; readonly held: boolean };
+	| { readonly kind: 'activated'; readonly tab: P['tab'] };
 
 export type BrnTabsInitial<P extends BrnTabsParts> =
 	| { readonly kind: 'implicit-pending' }

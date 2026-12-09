@@ -132,6 +132,35 @@ class Stranger {
 	public readonly focused: number[] = [];
 }
 
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs>
+			<div brnTabsList>
+				<button brnTabsTrigger="outer-1" data-testid="outer-tab-1">Outer 1</button>
+				<button brnTabsTrigger="outer-2" data-testid="outer-tab-2">Outer 2</button>
+			</div>
+			<ng-template brnTabsPresence="outer-1">
+				<div brnTabsContent data-testid="outer-panel-1">
+					<div brnTabs data-testid="inner-root">
+						<div brnTabsList>
+							<button brnTabsTrigger="inner-1" data-testid="inner-tab-1">Inner 1</button>
+							<button brnTabsTrigger="inner-2" data-testid="inner-tab-2">Inner 2</button>
+						</div>
+						<div brnTabsContent="inner-1" data-testid="inner-panel-1">Inner 1 content</div>
+						<div brnTabsContent="inner-2" data-testid="inner-panel-2">Inner 2 content</div>
+					</div>
+				</div>
+			</ng-template>
+			<ng-template brnTabsPresence="outer-2">
+				<div brnTabsContent data-testid="outer-panel-2">Outer 2 content</div>
+			</ng-template>
+		</div>
+	`,
+})
+class NestedInPresence {}
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function mouse(type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', element: HTMLElement): Promise<void> {
@@ -263,5 +292,35 @@ describe('the paginated list and a role="tab" element it does not know', () => {
 		get('tab-a').focus();
 		await settle(fixture);
 		expect(fixture.componentInstance.focused).toEqual([0]);
+	});
+});
+
+describe('tabs nested inside a presence of outer tabs', () => {
+	it('show their own selected panel, switch on their own, and go away with the outer panel', async () => {
+		const fixture = await mount(NestedInPresence);
+		expect(get('outer-panel-1')).not.toHaveAttribute('hidden');
+		expect(get('inner-tab-1')).toHaveAttribute('aria-selected', 'true');
+		expect(get('inner-panel-1')).not.toHaveAttribute('hidden');
+		expect(get('inner-panel-1')).not.toHaveAttribute('inert');
+		expect(get('inner-panel-1')).toHaveAttribute('tabindex', '0');
+		expect(get('inner-panel-1')).toHaveAttribute('aria-labelledby', get('inner-tab-1').id);
+		expect(get('inner-panel-2')).toHaveAttribute('hidden');
+		expect(get('inner-panel-2')).toHaveAttribute('inert');
+		expect(get('inner-panel-2')).toHaveAttribute('tabindex', '-1');
+
+		await click(fixture, get('inner-tab-2'));
+		expect(get('inner-tab-2')).toHaveAttribute('aria-selected', 'true');
+		expect(get('inner-panel-2')).not.toHaveAttribute('hidden');
+		expect(get('inner-panel-2')).not.toHaveAttribute('inert');
+		expect(get('inner-panel-2')).toHaveAttribute('tabindex', '0');
+		expect(get('inner-panel-1')).toHaveAttribute('hidden');
+		expect(get('outer-tab-1')).toHaveAttribute('aria-selected', 'true');
+		expect(get('outer-panel-1')).not.toHaveAttribute('hidden');
+
+		await click(fixture, get('outer-tab-2'));
+		expect(get('outer-panel-2')).not.toHaveAttribute('hidden');
+		expect(find('outer-panel-1')).toBeNull();
+		expect(find('inner-root')).toBeNull();
+		expect(find('inner-panel-2')).toBeNull();
 	});
 });

@@ -8,6 +8,7 @@ import {
 	type BrnTabsState,
 	type BrnTabsStep,
 } from './brn-tabs-model';
+import { nextBrnTabsState } from './brn-tabs-steps';
 
 export interface Parts {
 	readonly tab: string;
@@ -71,6 +72,34 @@ const ASKING: Extract<State, { kind: 'asking' }> = {
 	proposal: { value: 'c', tab: 'tab-c', direction: 'right', source: 'click' },
 };
 
+function run(state: State, ...events: Event[]): State {
+	return events.reduce<State>((current, event) => nextBrnTabsState<Parts>(current, event).state, state);
+}
+
+const TO_C: Event = { type: 'value-input-changed', value: 'c', placements: PLACEMENTS };
+const TO_A: Event = { type: 'value-input-changed', value: 'a', placements: PLACEMENTS };
+const ACTIVATED_BY_FOCUS: readonly Event[] = [
+	{ type: 'tab-pointer-down', tab: 'tab-c', primary: true },
+	{ type: 'tab-focused', tab: 'tab-c', source: 'focus', placements: PLACEMENTS },
+	{ type: 'change-answered', ask: 1 },
+	{ type: 'pointer-ended', press: 1 },
+];
+const CONTROLLED: State = { ...RESTING, control: 'controlled' };
+const SWITCHED = run(CONTROLLED, TO_C, {
+	type: 'wait-ended',
+	wait: { kind: 'starting-paint', change: 1, owner: { kind: 'presence', presence: 'presence-c' } },
+});
+const STARTING = run(
+	CONTROLLED,
+	TO_C,
+	{ type: 'wait-ended', wait: { kind: 'ending-animations', change: 1, owner: { kind: 'panel', panel: 'panel-a' } } },
+	TO_A,
+);
+const PAINTED = run(STARTING, {
+	type: 'wait-ended',
+	wait: { kind: 'starting-paint', change: 2, owner: { kind: 'panel', panel: 'panel-a' } },
+});
+
 export const rows = {
 	unbound: UNBOUND,
 	'unbound/controlled': { ...UNBOUND, control: 'controlled', value: 'b' },
@@ -80,28 +109,20 @@ export const rows = {
 	'resting/unsettled': { ...RESTING, settled: false },
 	'resting/manual': { ...RESTING, activationMode: 'manual' },
 	'resting/implicit-pending': { ...RESTING, initial: { kind: 'implicit-pending' } },
-	'resting/explicit-held': { ...RESTING, value: 'b', initial: { kind: 'explicit-held', value: 'b' } },
+	'resting/explicit-held': {
+		...RESTING,
+		value: 'b',
+		initial: { kind: 'explicit-held', value: 'b' },
+		panels: [
+			{ panel: 'panel-a', value: 'a', id: 'pid-a', link: { kind: 'own', slot: CLOSED } },
+			{ panel: 'panel-b', value: 'b', id: 'pid-b', link: { kind: 'own', slot: BRN_TABS_OPEN_SLOT } },
+		],
+	},
 	'resting/explicit-held-elsewhere': { ...RESTING, initial: { kind: 'explicit-held', value: 'b' } },
 	'resting/primary-press': { ...RESTING, presses: 1, press: { kind: 'primary-down', tab: 'tab-c' } },
 	'resting/secondary-press': { ...RESTING, presses: 1, press: { kind: 'secondary-down', tab: 'tab-c' } },
-	'resting/activated-press-held': {
-		...RESTING,
-		value: 'c',
-		presses: 1,
-		press: { kind: 'activated', tab: 'tab-c', held: true },
-	},
-	'resting/activated-press-unfollowed': {
-		...RESTING,
-		control: 'controlled',
-		presses: 1,
-		press: { kind: 'activated', tab: 'tab-c', held: false },
-	},
-	'resting/activated-press': {
-		...RESTING,
-		value: 'c',
-		presses: 1,
-		press: { kind: 'activated', tab: 'tab-c', held: false },
-	},
+	'resting/activated-press-unfollowed': run(CONTROLLED, ...ACTIVATED_BY_FOCUS),
+	'resting/activated-press': run(RESTING, ...ACTIVATED_BY_FOCUS),
 	'resting/awaiting-tab': {
 		...RESTING,
 		control: 'controlled',
@@ -122,7 +143,7 @@ export const rows = {
 				panel: 'panel-c',
 				value: 'c',
 				id: 'pid-c',
-				link: { kind: 'presence', presence: 'presence-c', inherited: true },
+				link: { kind: 'presence', presence: 'presence-c' },
 			},
 		],
 		presences: [
@@ -131,39 +152,9 @@ export const rows = {
 			{ policy: 'once-selected', presence: 'lazy-b', panel: 'panel-b', rendered: false },
 		],
 	},
-	'resting/starting': {
-		...RESTING,
-		panels: [
-			{
-				panel: 'panel-a',
-				value: 'a',
-				id: 'pid-a',
-				link: { kind: 'own', slot: { kind: 'starting', since: 0, painted: false } },
-			},
-		],
-		presences: [{ policy: 'while-selected', presence: 'presence-c', value: 'c', slot: { kind: 'ending', since: 0 } }],
-	},
-	'resting/painted': {
-		...RESTING,
-		value: 'c',
-		panels: [
-			{
-				panel: 'panel-a',
-				value: 'a',
-				id: 'pid-a',
-				link: { kind: 'own', slot: { kind: 'starting', since: 0, painted: true } },
-			},
-			{ panel: 'panel-b', value: 'b', id: 'pid-b', link: { kind: 'own', slot: { kind: 'ending', since: 0 } } },
-		],
-		presences: [
-			{
-				policy: 'while-selected',
-				presence: 'presence-c',
-				value: 'c',
-				slot: { kind: 'starting', since: 0, painted: true },
-			},
-		],
-	},
+	'resting/switched': SWITCHED,
+	'resting/starting': STARTING,
+	'resting/painted': PAINTED,
 	'resting/empty': { ...RESTING, tabs: [], panels: [], presences: [], box: null },
 	asking: ASKING,
 	'asking/controlled': { ...ASKING, control: 'controlled' },
@@ -246,6 +237,13 @@ export const columns = {
 		id: 'pid-c2',
 		presence: 'presence-c',
 	},
+	'panel-added/own-differs': {
+		type: 'panel-added',
+		panel: 'panel-c4',
+		value: { kind: 'own', value: 'a' },
+		id: 'pid-c4',
+		presence: 'presence-c',
+	},
 	'panel-added/inherited': {
 		type: 'panel-added',
 		panel: 'panel-c3',
@@ -279,7 +277,7 @@ export const columns = {
 		value: { kind: 'inherited' },
 		id: 'pid-c9',
 	},
-	'panel-input-changed/disinherited': {
+	'panel-input-changed/own-in-presence': {
 		type: 'panel-input-changed',
 		panel: 'panel-c',
 		value: { kind: 'own', value: 'a' },
@@ -318,15 +316,15 @@ export const columns = {
 	'presence-removed': { type: 'presence-removed', presence: 'presence-c' },
 	'wait-ended/frame': {
 		type: 'wait-ended',
-		wait: { kind: 'starting-frame', change: 0, owner: { kind: 'panel', panel: 'panel-a' } },
+		wait: { kind: 'starting-frame', change: 2, owner: { kind: 'panel', panel: 'panel-a' } },
 	},
 	'wait-ended/paint': {
 		type: 'wait-ended',
-		wait: { kind: 'starting-paint', change: 0, owner: { kind: 'panel', panel: 'panel-a' } },
+		wait: { kind: 'starting-paint', change: 2, owner: { kind: 'panel', panel: 'panel-a' } },
 	},
 	'wait-ended/animations': {
 		type: 'wait-ended',
-		wait: { kind: 'ending-animations', change: 0, owner: { kind: 'presence', presence: 'presence-c' } },
+		wait: { kind: 'ending-animations', change: 2, owner: { kind: 'presence', presence: 'presence-c' } },
 	},
 	'wait-ended/animations-stale': {
 		type: 'wait-ended',
@@ -334,11 +332,11 @@ export const columns = {
 	},
 	'wait-ended/animations-panel': {
 		type: 'wait-ended',
-		wait: { kind: 'ending-animations', change: 0, owner: { kind: 'panel', panel: 'panel-b' } },
+		wait: { kind: 'ending-animations', change: 1, owner: { kind: 'panel', panel: 'panel-a' } },
 	},
 	'wait-ended/frame-presence': {
 		type: 'wait-ended',
-		wait: { kind: 'starting-frame', change: 0, owner: { kind: 'presence', presence: 'presence-c' } },
+		wait: { kind: 'starting-frame', change: 1, owner: { kind: 'presence', presence: 'presence-c' } },
 	},
 	'wait-ended/frame-stale': {
 		type: 'wait-ended',

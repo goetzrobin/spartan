@@ -11,7 +11,7 @@ import {
 	TemplateRef,
 	ViewContainerRef,
 } from '@angular/core';
-import { brnTabsParent, type BrnTabsPresenceRef } from './brn-tabs-token';
+import { brnTabsParent, type BrnTabsPresenceRef, type BrnTabsRootRef } from './brn-tabs-token';
 import type { BrnTabsSlotPolicy } from './model/brn-tabs-model';
 
 @Directive({
@@ -19,7 +19,7 @@ import type { BrnTabsSlotPolicy } from './model/brn-tabs-model';
 	exportAs: 'brnTabsPresence',
 })
 export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChanges, OnInit {
-	private readonly _root = brnTabsParent('presence');
+	public readonly tabs: BrnTabsRootRef = brnTabsParent('presence');
 	private readonly _template = inject<TemplateRef<unknown>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _changes = inject(ChangeDetectorRef);
@@ -32,12 +32,12 @@ export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChang
 
 	constructor() {
 		inject(DestroyRef).onDestroy(() => {
-			this._root.send({ type: 'presence-removed', presence: this });
+			this.tabs.send({ type: 'presence-removed', presence: this });
 		});
 	}
 
 	ngOnInit(): void {
-		this._root.send({
+		this.tabs.send({
 			type: 'presence-added',
 			presence: this,
 			value: this.value(),
@@ -47,7 +47,7 @@ export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChang
 
 	ngOnChanges(changes: SimpleChanges<BrnTabsPresence<T>>): void {
 		if (!Object.values(changes).some((change) => !change.firstChange)) return;
-		this._root.send({
+		this.tabs.send({
 			type: 'presence-input-changed',
 			presence: this,
 			value: this.value(),
