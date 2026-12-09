@@ -1,4 +1,4 @@
-import { type BrnTooltip } from '@spartan-ng/brain/tooltip-next';
+import { BrnTooltip, createBrnTooltipHandle } from '@spartan-ng/brain/tooltip-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmTooltip, HlmTooltipImports } from '@spartan-ng/helm/tooltip-next';
 import { defineStories, type Story } from '../src/story';
@@ -36,6 +36,46 @@ export const Default: Story<BrnTooltip> = {
         <hlm-tooltip-content id='left-tooltip' *hlmTooltipPortal>Add to library<hlm-tooltip-arrow /></hlm-tooltip-content>
       </ng-container>
     </div>
+    `,
+	}),
+};
+
+const longTip = 'Bravo: a considerably longer tooltip text that wraps onto a second line inside its maximum width';
+
+/**
+ * Two rows of three adjacent detached triggers share one tooltip each: one row in the middle of the
+ * page, one against its right edge. Each trigger's payload is a text of a different length.
+ */
+export const DetachedTriggersNearEdge: Story<BrnTooltip> = {
+	notes: {
+		try: 'Hover Save in the row at the right edge, then move straight to Bravo.',
+		expect:
+			'The tooltip shows the long text at its final size in the first frame, centred under the shift of the edge, with the same gap to the trigger and the arrow on Bravo in every frame.',
+	},
+	imports: [BrnTooltip],
+	render: () => ({
+		props: { centre: createBrnTooltipHandle<string>(), edge: createBrnTooltipHandle<string>() },
+		template: `
+    <div class='flex justify-center py-16'>
+      <button id='centre-save' variant='outline' hlmTooltipTrigger [handle]='centre' payload='Save' delay='0' hlmBtn>Save</button>
+      <button id='centre-bravo' variant='outline' hlmTooltipTrigger [handle]='centre' payload='${longTip}' delay='0' hlmBtn>Bravo</button>
+      <button id='centre-charlie' variant='outline' hlmTooltipTrigger [handle]='centre' payload='Charlie medium text' delay='0' hlmBtn>Charlie</button>
+    </div>
+    <div class='flex justify-end py-16'>
+      <button id='edge-save' variant='outline' hlmTooltipTrigger [handle]='edge' payload='Save' delay='0' hlmBtn>Save</button>
+      <button id='edge-bravo' variant='outline' hlmTooltipTrigger [handle]='edge' payload='${longTip}' delay='0' hlmBtn>Bravo</button>
+      <button id='edge-charlie' variant='outline' hlmTooltipTrigger [handle]='edge' payload='Charlie medium text' delay='0' hlmBtn>Charlie</button>
+    </div>
+    <ng-container brnTooltip [handle]='centre' sideOffset='4'>
+      <hlm-tooltip-content id='centre-tooltip' *hlmTooltipPortal='let tip; handle: centre'>
+        <span id='centre-text'>{{ tip.payload }}</span><hlm-tooltip-arrow id='centre-arrow' />
+      </hlm-tooltip-content>
+    </ng-container>
+    <ng-container brnTooltip [handle]='edge' sideOffset='4'>
+      <hlm-tooltip-content id='edge-tooltip' *hlmTooltipPortal='let tip; handle: edge'>
+        <span id='edge-text'>{{ tip.payload }}</span><hlm-tooltip-arrow id='edge-arrow' />
+      </hlm-tooltip-content>
+    </ng-container>
     `,
 	}),
 };

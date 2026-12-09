@@ -162,7 +162,11 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 1. `pc-45` **throws a descriptive error when rendered outside <PreviewCard.Root>** (browser; covered)
    parts: "content with no hover card around it throws".
-2. `pc-46` **should render the children** (browser; covered)
+2. `pc-132` **throws a descriptive error when rendered outside <PreviewCard.Positioner>** (browser; covered)
+   parts: "content outside its own portal throws". The portal creates the positioner, so content outside the portal is content outside the positioner.
+3. `pc-133` **throws a descriptive error when rendered outside <PreviewCard.Portal>** (browser; covered)
+   parts: "content outside its own portal throws".
+4. `pc-46` **should render the children** (browser; covered)
    brain: "shows the payload of the trigger the pointer is on".
 
 ## PreviewCardBackdrop.test.tsx
@@ -173,7 +177,7 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 ## PreviewCardViewport.test.tsx
 
 1. `pc-48` **throws a descriptive error when rendered outside <PreviewCard.Positioner>** (browser; covered)
-   viewport: "throws when it is not inside brnHoverCardContent". Our content is the positioner and the popup in one element.
+   viewport: "throws when it is not inside brnHoverCardContent". The portal creates the positioner around the content; the content is the popup.
 
 ## PreviewCardPositioner.test.tsx
 
@@ -285,7 +289,7 @@ How it works, and the choices on purpose:
 - The popover engine's step emits an `owner-changed` command (moved, renamed, unowned-open, closing, closed), always as the last command of the step, and its runner hands it to the registered viewport. It runs in the same call that changes the state and before the view renders again, so the viewport clones its current container while it still shows the previous content, with the popup's size and both trigger centres. When the open trigger is destroyed and the popup stays open without an owner (`unowned-open`), the popup still shows that trigger's content, so the viewport keeps it as the shown content and the next trigger morphs from it.
 - The viewport waits for a painted frame and for the current container's animations through the engine's one time executor (`BrnTimeExecutor`), which hands the model's own command back with an outcome and does nothing once the viewport is destroyed. When an awaited animation is cancelled, the model gets `animations-interrupted` and waits again only while that run is still ending.
 - A late payload is guessed from identity: when the trigger changes and its payload is the same value as the previous trigger's, the model marks it pending; the first different value it sees bumps the content key once and settles it (Base UI's `usePopupContentKey`). A payload change is an event: the trigger reports it from `ngOnChanges` (not on the first change) through the registration its handle returned, which sends `payload-changed` to the popover; the engine turns it into a `payload-changed` command only while that trigger owns the open popup, and its runner hands it to the registered viewport, which reads the trigger's current payload. The viewport does no check on change detection. When the previous trigger is gone, its payload is `unknown`, not `null`, so a `null` payload is compared like any other value and an unknown one never waits. The wait belongs to the shown trigger (the `hidden` / `showing` state): when the card shows the same trigger again, the wait is settled against the payload it carries now, so a payload that arrived while the card was closed does not remount the content later. Any new content key during a morph starts the entry again with the same previous content.
-- The frames that hold the current and previous containers are a component created in the content template's own container inside the viewport element, with its template, previous snapshot, phase and key as inputs, so no node is moved and the server renders the same structure (`brn-popover.server.spec.ts`). A hydration test is not possible yet: closed popovers render nothing on the server and defaultOpen content goes to the end of the body (ng-21, ng-23).
+- The frames that hold the current and previous containers are a component created in the content template's own container inside the viewport element, with its template, previous snapshot, phase and key as inputs, so no node is moved and the server renders the same structure (`brn-popover.server.spec.ts`). No hydration test is needed: as in Base UI, no popup content is rendered on the server (popover traces ng-21, ng-23), so the viewport is created in the browser only.
 - `data-instant` on the popup and on the viewport comes from `brnPopoverInstant(state, rule)` with the hover card's `hover-popup` rule, so only a dismiss or a focus change reports it, as in Base UI's preview card.
 - The morph ends when the current container's animations finish, as in Base UI; the previous container's own animations are not waited for. Closing during a morph keeps the previous content until then; only the closed (or unmounted) popup drops it. One previous container is kept for the whole morph and gets the newest snapshot, as Base UI's `key="previous"` element does.
 - The snapshot is a DOM clone, as in Base UI. Ids are removed from it, so `getElementById` and `aria-labelledby` find the live content only. The `name` of its form fields is removed too, so a cloned radio does not uncheck the live one of the same group. Content that a clone cannot copy is lost in the snapshot: an open shadow root of a component (it clones empty), the current value of form fields, and canvas pixels.
@@ -297,7 +301,7 @@ How it works, and the choices on purpose:
 3. `pc-106` **does not restart a transition when the active trigger remounts while closed and retained** (browser; covered)
    viewport: "does not start a transition when the open trigger is created again while the card is closed and kept". `keepMounted` stands in for `preventUnmountOnClose()`; strict mode is React-only.
 4. `pc-107` **anchors the popup for each side in ltr and rtl mode** (browser; missing feature)
-   Base UI pins the popup inside its positioner (`position: absolute` with `bottom`/`right`) while it resizes, so it grows away from the trigger. Engine change needed in popover-next: the content is its own positioned element, so there is no popup inside a positioner to pin to the side next to the trigger with `position: absolute` while the size changes.
+   Base UI pins the popup inside its positioner (`position: absolute` with `bottom`/`right`) while it resizes, so it grows away from the trigger. Engine change needed in popover-next: the portal now creates a positioner around the content, but nothing pins the popup inside it to the side next to the trigger with `position: absolute` while the size changes.
 5. `pc-108` **creates morphing containers during transitions** (browser; covered)
    viewport: "shows the previous content in a frozen container while the new content comes in".
 6. `pc-109` **sets `data-activation-direction` from the previous to the new trigger** (browser; covered)
@@ -333,8 +337,8 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
    features: "flips to the other side by default and stays put with sideCollision none". The inputs are `sideCollision` (`flip`, `none`) and `alignCollision` (`flip`, `shift`, `none`), not Base UI's `collisionAvoidance` object.
 9. `pc-122` **uses top/left positioning with Viewport** (browser; covered)
    viewport: "places the card with top and left, centred for the size of its viewport".
-10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; not applicable)
-    Base UI places the positioner with a transform when there is no viewport and switches to top and left when one mounts, and back. Our engine always places the card with top and left, so there is no switch to test. viewport: "centres the card again when a viewport is added and when it is removed" only checks that the card is placed again for its new width.
+10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; covered)
+    viewport: "places by a transform without a viewport and by top and left with one, centred again each time". As in Base UI, the portal's positioner is placed with a transform when there is no viewport and switches to `left`/`top` when one mounts, and back.
 
 # ng-primitives preview card tests
 
@@ -472,15 +476,13 @@ Base UI, React itself:
 6. `pc-129` **describeConformance in PreviewCardViewport.test.tsx** (react-only: ref type and render prop)
 7. `pc-130` **describeConformance in PreviewCardPositioner.test.tsx** (react-only: ref type and render prop)
 8. `pc-131` **keeps a default-open root open while a detached trigger migrates after the initial commit** (react-only: PreviewCardRoot.detached-triggers.test.tsx, the order of a microtask and a passive effect subscription)
-9. `pc-132` **throws a descriptive error when rendered outside <PreviewCard.Positioner>** (PreviewCardPopup.test.tsx: we have no Positioner part, the content positions itself)
-10. `pc-133` **throws a descriptive error when rendered outside <PreviewCard.Portal>** (PreviewCardPositioner.test.tsx: we have no Positioner part)
-11. `pc-134` **keeps the same trigger node from the first commit through open and close** (react-only: popupConformanceTests, React replacing a DOM node between renders)
-12. `pc-135` **keeps the same trigger node when the `id` prop changes** (react-only: popupConformanceTests, React replacing a DOM node between renders)
-13. `pc-136` **onOpenChangeComplete is called on open in the commit that mounts the popup** (react-only: popupConformanceTests, React commits)
-14. `pc-137` **resolves a trigger still registered to the previous root during a transient overlap** (react-only: detachedTriggersConformanceTests, React mount order)
-15. `pc-138` **keeps a detached trigger working during Fast Refresh-like handle recreation** (react-only: detachedTriggersConformanceTests, two variants; our handle cannot change once set)
-16. `pc-139` **passes the same state object while nothing it holds changes** (react-only: positionerConformanceTests, the state argument of a render prop)
-17. `pc-140` **uses transform positioning without Viewport** (positionerConformanceTests: we always write `top` and `left`)
+9. `pc-134` **keeps the same trigger node from the first commit through open and close** (react-only: popupConformanceTests, React replacing a DOM node between renders)
+10. `pc-135` **keeps the same trigger node when the `id` prop changes** (react-only: popupConformanceTests, React replacing a DOM node between renders)
+11. `pc-136` **onOpenChangeComplete is called on open in the commit that mounts the popup** (react-only: popupConformanceTests, React commits)
+12. `pc-137` **resolves a trigger still registered to the previous root during a transient overlap** (react-only: detachedTriggersConformanceTests, React mount order)
+13. `pc-138` **keeps a detached trigger working during Fast Refresh-like handle recreation** (react-only: detachedTriggersConformanceTests, two variants; our handle cannot change once set)
+14. `pc-139` **passes the same state object while nothing it holds changes** (react-only: positionerConformanceTests, the state argument of a render prop)
+15. `pc-140` **uses transform positioning without Viewport** (positionerConformanceTests: we always write `top` and `left`)
 
 ng-primitives, its own API:
 

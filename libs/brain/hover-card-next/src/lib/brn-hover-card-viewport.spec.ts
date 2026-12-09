@@ -121,7 +121,7 @@ class Alone {}
 			>
 				Anchor
 			</a>
-			<div brnHoverCardContent *brnHoverCardPortal data-testid="positioner">
+			<div brnHoverCardContent *brnHoverCardPortal data-testid="card">
 				@if (viewport()) {
 					<div brnHoverCardViewport style="width: 120px; height: 40px">
 						<span *brnHoverCardViewportContent>Content</span>
@@ -647,35 +647,41 @@ describe('BrnHoverCardViewport', () => {
 	});
 
 	describe('positioning', () => {
-		async function placed(fixture: ComponentFixture<Positioned>, left: number, width: number): Promise<void> {
-			await until(
-				fixture,
-				() =>
-					get('positioner').style.left === `${left}px` &&
-					get('positioner').style.top === '36px' &&
-					get('positioner').offsetWidth === width,
-			);
-			expect(get('positioner').style.transform).toBe('');
+		async function placed(
+			fixture: ComponentFixture<Positioned>,
+			left: number,
+			width: number,
+			by: 'transform' | 'left-top',
+		): Promise<void> {
+			const positioner = () => get('card').parentElement;
+			await until(fixture, () => {
+				const style = positioner()?.style;
+				const at =
+					by === 'left-top'
+						? style?.left === `${left}px` && style.top === '36px' && style.transform === ''
+						: style?.transform === `translate(${left}px, 36px)` && style.left === '0px' && style.top === '0px';
+				return at && positioner()?.offsetWidth === width;
+			});
 		}
 
 		it('places the card with top and left, centred for the size of its viewport [pc-122]', async () => {
 			const fixture = TestBed.createComponent(Positioned);
 			fixture.componentInstance.viewport.set(true);
 			await settle(fixture, 20);
-			await placed(fixture, 176, 120);
+			await placed(fixture, 176, 120, 'left-top');
 			fixture.destroy();
 		});
 
-		it('centres the card again when a viewport is added and when it is removed', async () => {
+		it('places by a transform without a viewport and by top and left with one, centred again each time [pc-123]', async () => {
 			const fixture = TestBed.createComponent(Positioned);
 			await settle(fixture, 20);
-			await placed(fixture, 210, 52);
+			await placed(fixture, 210, 52, 'transform');
 			fixture.componentInstance.viewport.set(true);
 			await settle(fixture);
-			await placed(fixture, 176, 120);
+			await placed(fixture, 176, 120, 'left-top');
 			fixture.componentInstance.viewport.set(false);
 			await settle(fixture);
-			await placed(fixture, 210, 52);
+			await placed(fixture, 210, 52, 'transform');
 			fixture.destroy();
 		});
 	});

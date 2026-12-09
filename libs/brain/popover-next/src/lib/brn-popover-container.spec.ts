@@ -97,7 +97,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover content outside <body> (%s)',
 		plain.destroy();
 
 		await render({ container: null });
-		expect(query(document, 'content')?.parentElement).toBe(document.body);
+		expect(query(document, 'content')?.parentElement?.parentElement).toBe(document.body);
 	});
 
 	it('a modal popover in a container leaves the container usable and makes the page beside it inert', async () => {
@@ -256,7 +256,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover nested in another popover (%s
 		await settle(fixture);
 		box.querySelector<HTMLElement>('[data-testid="child-trigger"]')?.click();
 		await settle(fixture);
-		expect(box.querySelector('[data-testid="child"]')?.parentElement).toBe(box);
+		expect(box.querySelector('[data-testid="child"]')?.parentElement?.parentElement).toBe(box);
 		fixture.destroy();
 		box.remove();
 	});
@@ -284,7 +284,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover without a container (%s)', (_
 		await settle(fixture);
 		document.querySelector<HTMLElement>('[data-testid="trigger"]')?.click();
 		await settle(fixture);
-		expect(document.querySelector('[data-testid="content"]')?.parentElement).toBe(document.body);
+		expect(document.querySelector('[data-testid="content"]')?.parentElement?.parentElement).toBe(document.body);
 		fixture.destroy();
 	});
 });

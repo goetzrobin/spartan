@@ -38,14 +38,14 @@ class ClosesOnScroll {}
 					>
 						Save
 					</button>
-					<span brnTooltipContent *brnTooltipPortal class="tip" data-testid="content">
+					<div brnTooltipContent *brnTooltipPortal class="tip" data-testid="content">
 						Save the file
 						<span brnTooltipArrow data-testid="arrow" style="width: 8px; height: 8px"></span>
-					</span>
+					</div>
 				</span>
 				<span brnTestClosesOnScroll>
 					<button brnTooltipTrigger delay="0" data-testid="wrapped">Wrapped</button>
-					<span brnTooltipContent *brnTooltipPortal data-testid="wrapped-content">Wrapped</span>
+					<div brnTooltipContent *brnTooltipPortal data-testid="wrapped-content">Wrapped</div>
 				</span>
 			</div>
 		</div>
@@ -77,7 +77,7 @@ const ALIGNS = ['start', 'center', 'end'] as const;
 			@for (place of places; track place.id) {
 				<span brnTooltip defaultOpen [side]="place.side" [align]="place.align">
 					<button brnTooltipTrigger [attr.aria-label]="place.id" style="width: 30px; height: 30px"></button>
-					<span brnTooltipContent *brnTooltipPortal [attr.data-place]="place.id">Tip</span>
+					<div brnTooltipContent *brnTooltipPortal [attr.data-place]="place.id">Tip</div>
 				</span>
 			}
 		</div>
@@ -93,7 +93,7 @@ class PlacesHost {
 	template: `
 		<span brnTooltip defaultOpen side="bottom" [collisionPadding]="20">
 			<button brnTooltipTrigger style="position: fixed; top: 100px; left: 0; width: 20px" data-testid="edge">E</button>
-			<span brnTooltipContent *brnTooltipPortal data-testid="edge-content" style="width: 200px">Near the edge</span>
+			<div brnTooltipContent *brnTooltipPortal data-testid="edge-content" style="width: 200px">Near the edge</div>
 		</span>
 	`,
 })
@@ -112,10 +112,22 @@ class LoneTrigger {}
 	imports: [BrnTooltipImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<span brnTooltipContent>Alone</span>
+		<div brnTooltipContent>Alone</div>
 	`,
 })
 class LoneContent {}
+
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTooltip>
+			<button brnTooltipTrigger>Save</button>
+			<div brnTooltipContent>Outside the portal</div>
+		</div>
+	`,
+})
+class ContentWithoutPortal {}
 
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -441,7 +453,7 @@ describe('BrnTooltip parts and inputs', () => {
 		const content = get('content').getBoundingClientRect();
 		expect(Math.round(trigger.top - content.bottom)).toBe(12);
 		expect(Math.round(content.left - trigger.left)).toBe(10);
-		expect(get('content').style.getPropertyValue('--transform-origin')).toMatch(/px .*px/);
+		expect(get('content').parentElement?.style.getPropertyValue('--transform-origin')).toMatch(/px .*px/);
 	});
 
 	it('reports the close when its api closes it while it is open [tt-127]', async () => {
@@ -490,6 +502,12 @@ describe('BrnTooltip parts without a tooltip', () => {
 	it('throws for content with no tooltip [tt-108]', () => {
 		expect(() => TestBed.createComponent(LoneContent)).toThrowError(
 			'BrnTooltip: brnTooltipContent must be placed inside an element with brnTooltip.',
+		);
+	});
+
+	it('throws for content outside its own portal [tt-191, tt-192]', () => {
+		expect(() => TestBed.createComponent(ContentWithoutPortal)).toThrowError(
+			'BrnTooltip: brnTooltipContent must be placed inside an element with *brnTooltipPortal.',
 		);
 	});
 });

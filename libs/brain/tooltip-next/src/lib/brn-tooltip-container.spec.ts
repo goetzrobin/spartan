@@ -67,22 +67,22 @@ describe('BrnTooltip portal container', () => {
 
 	it('renders the tooltip into the container it is given [ngtt-49]', async () => {
 		await hover(fixture);
-		expect(get('content').parentElement).toBe(get('one'));
+		expect(get('content').parentElement?.parentElement).toBe(get('one'));
 	});
 
 	it('renders into the new container when it changes between opens [ngtt-50]', async () => {
 		await hover(fixture);
-		expect(get('content').parentElement).toBe(get('one'));
+		expect(get('content').parentElement?.parentElement).toBe(get('one'));
 		await unhover(fixture);
 		expect(find('content')).toBeNull();
 		fixture.componentInstance.container.set('#tooltip-host-two');
 		await settle(fixture);
 		await hover(fixture);
-		expect(get('content').parentElement).toBe(get('two'));
+		expect(get('content').parentElement?.parentElement).toBe(get('two'));
 		await unhover(fixture);
 		fixture.componentInstance.container.set(null);
 		await settle(fixture);
 		await hover(fixture);
-		expect(get('content').parentElement).toBe(document.body);
+		expect(get('content').parentElement?.parentElement).toBe(document.body);
 	});
 });

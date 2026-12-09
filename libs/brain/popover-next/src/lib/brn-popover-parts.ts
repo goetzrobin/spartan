@@ -14,12 +14,15 @@ import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { injectBrnPopoverContentInstantRule } from './brn-popover-instant-rule';
 import { injectBrnPopoverParent } from './brn-popover-parent';
+import { BrnPopoverPopup } from './brn-popover-popup';
+import { injectBrnPopoverPositionerClass } from './brn-popover-positioner-class';
 import { brnTabbables } from './brn-popover-tabbables';
 import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-derived';
 
 @Directive({
 	selector: '[brnPopoverContent]',
 	exportAs: 'brnPopoverContent',
+	hostDirectives: [BrnPopoverPopup],
 	host: {
 		role: 'dialog',
 		tabindex: '-1',
@@ -28,12 +31,7 @@ import { brnPopoverInstant, brnPopoverLabelledBy } from './model/brn-popover-der
 		'[attr.aria-labelledby]': '_labelledBy()',
 		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.aria-modal]': '_popover.modal() === true ? "true" : null',
-		'[attr.data-open]': '_popover.isOpen() ? "" : null',
-		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
-		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
-		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
 		'[attr.data-instant]': '_instant()',
-		'[style.position]': '_popover.surface === null ? "fixed" : null',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
@@ -44,7 +42,12 @@ export class BrnPopoverContent implements OnDestroy {
 	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	public readonly id = input<string | undefined>(undefined);
-	private readonly _unregister = this._popover.parts.registerContent(this._element, this.id);
+	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
+	private readonly _unregister = this._popover.parts.registerContent(this._element, {
+		id: this.id,
+		instant: computed(() => this._instant()),
+		positionerClass: this.positionerClass,
+	});
 	private readonly _release =
 		typeof MutationObserver === 'undefined'
 			? null

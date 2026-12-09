@@ -1,17 +1,25 @@
 import { InjectionToken, type Provider, inject } from '@angular/core';
 import { BrnPopover } from './brn-popover';
 
-export const BRN_POPOVER_FAMILY = new InjectionToken<string>('BrnPopoverFamily');
+interface BrnPopoverFamily {
+	readonly name: string;
+	readonly popup: string;
+}
 
-export function provideBrnPopoverFamily(name: string): Provider {
-	return { provide: BRN_POPOVER_FAMILY, useValue: name };
+export const BRN_POPOVER_FAMILY = new InjectionToken<BrnPopoverFamily>('BrnPopoverFamily');
+
+export function provideBrnPopoverFamily(name: string, popup = `${name}Content`): Provider {
+	return { provide: BRN_POPOVER_FAMILY, useValue: { name, popup } };
 }
 
 export function brnPopoverFamilyMessage(message: string): string {
 	const family = inject(BRN_POPOVER_FAMILY, { optional: true });
 	if (family === null) return message;
-	const label = family.charAt(0).toUpperCase() + family.slice(1);
-	return message.replaceAll('brnPopover', family).replaceAll('BrnPopover', label);
+	const label = family.name.charAt(0).toUpperCase() + family.name.slice(1);
+	return message
+		.replaceAll('brnPopoverContent', family.popup)
+		.replaceAll('brnPopover', family.name)
+		.replaceAll('BrnPopover', label);
 }
 
 export function injectBrnPopoverParent(part: string): BrnPopover {

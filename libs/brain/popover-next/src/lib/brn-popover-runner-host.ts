@@ -12,6 +12,7 @@ export interface BrnPopoverRunnerHost {
 	readonly document: Document;
 	readonly tree: BrnOverlayTree;
 	content(): HTMLElement | null;
+	placed(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	activeTrigger(): BrnTriggerId | null;
 	triggerElements(): readonly HTMLElement[];

@@ -43,14 +43,14 @@ describe('BrnTooltip keepMounted before the first open', () => {
 		await settle(fixture);
 		const content = find('content');
 		expect(content).not.toBeNull();
-		expect(content?.hidden).toBe(true);
+		expect(content?.parentElement?.hidden).toBe(true);
 		expect(content?.hasAttribute('data-closed')).toBe(true);
 		expect(content?.checkVisibility()).toBe(false);
 
 		find('trigger')?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
 		await settle(fixture, 20);
 		expect(find('content')).toBe(content);
-		expect(content?.hidden).toBe(false);
+		expect(content?.parentElement?.hidden).toBe(false);
 		expect(content?.hasAttribute('data-open')).toBe(true);
 	});
 

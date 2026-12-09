@@ -47,22 +47,22 @@ describe('BrnPopover server rendering for hydration', () => {
 	it('points the trigger at the popup with ids that the next render, like the browser, repeats [ng-22]', async () => {
 		const first = await render();
 		const controls = attributeOf(first, 'id="trigger"', 'aria-controls');
-		expect(controls).not.toBeNull();
-		expect(attributeOf(first, 'data-testid="popup"', 'id')).toBe(controls);
-		expect(attributeOf(first, 'data-testid="popup"', 'aria-labelledby')).toMatch(/^brn-popover-title-/);
+		expect(controls).toMatch(/^brn-popover-content-/);
 		expect(attributeOf(first, 'data-testid="closed-trigger"', 'id')).toMatch(/^brn-popover-trigger-/);
 
 		const second = await render();
-		for (const marker of ['id="trigger"', 'data-testid="popup"', 'data-testid="closed-trigger"']) {
+		for (const marker of ['id="trigger"', 'data-testid="closed-trigger"']) {
 			for (const name of ['id', 'aria-controls', 'aria-labelledby']) {
 				expect(attributeOf(second, marker, name)).toBe(attributeOf(first, marker, name));
 			}
 		}
 	});
 
-	it('renders the defaultOpen popup after the app at the end of the body, with the hydration state [ng-23]', async () => {
+	it('leaves the defaultOpen popup out of the server HTML and the hydration state [ng-23]', async () => {
 		const html = await render();
-		expect(html).toMatch(/<\/brn-test-hydration-app><div [^>]*data-testid="popup"/);
+		expect(html).not.toContain('data-testid="popup"');
+		expect(html).not.toContain('data-brn-popover-positioner');
+		expect(html).toMatch(/<button [^>]*id="trigger"[^>]*aria-expanded="true"/);
 		expect(html).toMatch(/<brn-test-hydration-app[^>]*\bngh="/);
 		expect(html).toContain('<script id="ng-state" type="application/json">');
 		expect(html).not.toContain('Not rendered');

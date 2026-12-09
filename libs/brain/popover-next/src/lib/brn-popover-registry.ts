@@ -15,28 +15,87 @@ export interface BrnPopoverViewportRef {
 	payloadChanged(trigger: BrnTriggerId): void;
 }
 
+export interface BrnPopoverPopupRegistration {
+	readonly id: Signal<string | undefined>;
+	readonly instant: Signal<string | null>;
+	readonly positionerClass: Signal<string>;
+}
+
+type BrnPopoverPopupPart =
+	| { readonly kind: 'none' }
+	| { readonly kind: 'registered'; readonly element: HTMLElement; readonly registration: BrnPopoverPopupRegistration };
+
 type BrnPopoverSurfaceParts =
 	| { readonly kind: 'none' }
-	| { readonly kind: 'registered'; readonly content: HTMLElement; readonly contentId: Signal<string | undefined> };
+	| { readonly kind: 'anchored'; readonly positioner: HTMLElement; readonly popup: BrnPopoverPopupPart }
+	| { readonly kind: 'surface'; readonly popup: BrnPopoverPopupPart };
 
-function surfaceContent(surface: BrnPopoverSurfaceParts): HTMLElement | null {
+function surfacePopup(surface: BrnPopoverSurfaceParts): BrnPopoverPopupPart {
 	switch (surface.kind) {
 		case 'none': {
-			return null;
+			return surface;
 		}
-		case 'registered': {
-			return surface.content;
+		case 'anchored':
+		case 'surface': {
+			return surface.popup;
 		}
 	}
 }
 
-function surfaceContentId(surface: BrnPopoverSurfaceParts): string | undefined {
-	switch (surface.kind) {
+function popupElement(popup: BrnPopoverPopupPart): HTMLElement | null {
+	switch (popup.kind) {
 		case 'none': {
-			return undefined;
+			return null;
 		}
 		case 'registered': {
-			return surface.contentId();
+			return popup.element;
+		}
+	}
+}
+
+function popupRegistration(popup: BrnPopoverPopupPart): BrnPopoverPopupRegistration | null {
+	switch (popup.kind) {
+		case 'none': {
+			return null;
+		}
+		case 'registered': {
+			return popup.registration;
+		}
+	}
+}
+
+function surfacePositioner(surface: BrnPopoverSurfaceParts): HTMLElement | null {
+	switch (surface.kind) {
+		case 'none':
+		case 'surface': {
+			return null;
+		}
+		case 'anchored': {
+			return surface.positioner;
+		}
+	}
+}
+
+function withPopup(surface: BrnPopoverSurfaceParts, popup: BrnPopoverPopupPart): BrnPopoverSurfaceParts {
+	switch (surface.kind) {
+		case 'none':
+		case 'surface': {
+			return popup.kind === 'none' ? { kind: 'none' } : { kind: 'surface', popup };
+		}
+		case 'anchored': {
+			return { kind: 'anchored', positioner: surface.positioner, popup };
+		}
+	}
+}
+
+function withoutPositioner(surface: BrnPopoverSurfaceParts): BrnPopoverSurfaceParts {
+	switch (surface.kind) {
+		case 'none':
+		case 'surface': {
+			return surface;
+		}
+		case 'anchored': {
+			return withPopup({ kind: 'none' }, surface.popup);
 		}
 	}
 }
@@ -62,8 +121,14 @@ export class BrnPopoverRegistry {
 
 	public readonly anchor = signal<BrnAnchor | null>(null);
 	public readonly cutout = signal<HTMLElement | null>(null);
-	public readonly content = computed(() => surfaceContent(this._surface()));
-	public readonly ownContentId = computed(() => surfaceContentId(this._surface()));
+	public readonly content = computed(() => popupElement(surfacePopup(this._surface())));
+	public readonly positioner = computed(() => surfacePositioner(this._surface()));
+	public readonly placed = computed(() => this.positioner() ?? this.content());
+	public readonly ownContentId = computed(() => popupRegistration(surfacePopup(this._surface()))?.id());
+	public readonly popupInstant = computed(() => popupRegistration(surfacePopup(this._surface()))?.instant() ?? null);
+	public readonly positionerClass = computed(
+		() => popupRegistration(surfacePopup(this._surface()))?.positionerClass() ?? '',
+	);
 	public readonly viewport = this._viewport.asReadonly();
 	public readonly arrow = this._arrow.asReadonly();
 	public readonly titleId = computed(() => this._titles().at(-1)?.() ?? null);
@@ -136,10 +201,17 @@ export class BrnPopoverRegistry {
 		};
 	}
 
-	public registerContent(element: HTMLElement, id: Signal<string | undefined>): () => void {
-		this._surface.set({ kind: 'registered', content: element, contentId: id });
+	public registerContent(element: HTMLElement, registration: BrnPopoverPopupRegistration): () => void {
+		this._surface.update((surface) => withPopup(surface, { kind: 'registered', element, registration }));
 		return () => {
-			this._surface.set({ kind: 'none' });
+			this._surface.update((surface) => withPopup(surface, { kind: 'none' }));
+		};
+	}
+
+	public registerPositioner(positioner: HTMLElement): () => void {
+		this._surface.update((surface) => ({ kind: 'anchored', positioner, popup: surfacePopup(surface) }));
+		return () => {
+			this._surface.update(withoutPositioner);
 		};
 	}
 

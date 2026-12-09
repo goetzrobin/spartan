@@ -19,6 +19,7 @@ import { brnSourcedAnchor } from './brn-popover-anchor-source';
 import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnStepDecided } from './brn-popover-behavior';
+import { injectBrnFloatMethod } from './brn-popover-float-method';
 import { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -139,6 +140,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		computed(() => brnSourcedAnchor(this._injector, this.anchor())),
 		this._state,
 		this.disableAnchorTracking,
+		injectBrnFloatMethod(() => this.parts.viewport()),
 	);
 
 	private readonly _runner = new BrnPopoverRunner({
@@ -146,6 +148,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		document: inject(DOCUMENT),
 		tree: inject(BrnOverlayTree),
 		content: () => this.parts.content(),
+		placed: () => this.parts.placed(),
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
 		activeTrigger: () => brnPopoverActiveTrigger(this._state()),
 		triggerElements: () => {

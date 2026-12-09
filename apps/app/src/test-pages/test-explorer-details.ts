@@ -676,6 +676,19 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'align', value: "'center'" },
 		],
 	},
+	'popover-next/default-open': {
+		description:
+			'Open from the start: as with Base UI, the server leaves the content out and the browser shows it once the page has hydrated.',
+		notes: {
+			try: 'Reload the page and watch the open popover, then press Close.',
+			expect:
+				'The page hydrates without errors and the popover then appears next to its trigger, which points at it with aria-controls. Close closes it.',
+		},
+		args: [
+			{ key: 'side', value: "'bottom'" },
+			{ key: 'align', value: "'center'" },
+		],
+	},
 	'popover-next/detached-triggers': {
 		description:
 			'Triggers outside the popover share it through a handle; the popup opens next to whichever was pressed and shows its payload.',
@@ -1692,6 +1705,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Hover each button, then Tab to one and press it.',
 			expect:
 				'Each tooltip opens on its side with its arrow pointing at the trigger and closes when the pointer leaves. Keyboard focus opens it; pressing the trigger closes it.',
+		},
+		args: [],
+	},
+	'tooltip-next/detached-triggers-near-edge': {
+		description:
+			"Two rows of three adjacent detached triggers share one tooltip each: one row in the middle of the page, one against its right edge. Each trigger's payload is a text of a different length.",
+		notes: {
+			try: 'Hover Save in the row at the right edge, then move straight to Bravo.',
+			expect:
+				'The tooltip shows the long text at its final size in the first frame, centred under the shift of the edge, with the same gap to the trigger and the arrow on Bravo in every frame.',
 		},
 		args: [],
 	},

@@ -14,6 +14,7 @@ import {
 	size,
 } from '@floating-ui/dom';
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
+import { type BrnFloatMethod, brnAdaptiveOrigin, brnPlaceFloating } from './brn-float-place';
 import type {
 	BrnAlign,
 	BrnAlignCollision,
@@ -23,6 +24,8 @@ import type {
 	BrnSide,
 	BrnSideCollision,
 } from './brn-placement';
+
+export type { BrnFloatMethod, BrnFloatSides } from './brn-float-place';
 
 export interface BrnFloatOptions {
 	readonly side: BrnSide;
@@ -177,7 +180,11 @@ function shiftsFirst(options: BrnFloatOptions): boolean {
 	return options.sideCollision === 'shift' || options.alignCollision === 'shift' || options.align === 'center';
 }
 
-export function brnFloatMiddleware(options: BrnFloatOptions, arrowElement: HTMLElement | null = null): Middleware[] {
+export function brnFloatMiddleware(
+	options: BrnFloatOptions,
+	arrowElement: HTMLElement | null = null,
+	method: BrnFloatMethod = 'transform',
+): Middleware[] {
 	const padding = options.collisionPadding;
 	const flipSide = options.sideCollision === 'flip';
 	const flipAlign = options.alignCollision === 'flip';
@@ -223,6 +230,7 @@ export function brnFloatMiddleware(options: BrnFloatOptions, arrowElement: HTMLE
 		})),
 		transformOrigin(options, arrowElement),
 		hide({ padding }),
+		...(method === 'adaptive-origin' ? [brnAdaptiveOrigin((placement) => brnPlacementOf(placement).side)] : []),
 	];
 }
 
@@ -232,10 +240,6 @@ function isRtl(element: Element): boolean {
 
 export function brnFloatPlatform(anchor: Element): Platform {
 	return { ...platform, isRTL: (element) => isRtl(element) || isRtl(anchor) };
-}
-
-function round(value: number, ratio: number): string {
-	return `${Math.round(value * ratio) / ratio}px`;
 }
 
 function applyArrow(arrowElement: HTMLElement, result: ComputePositionReturn, placement: BrnPlacement): void {
@@ -256,14 +260,15 @@ export function brnApplyFloat(
 	floating: HTMLElement,
 	result: ComputePositionReturn,
 	arrowElement: HTMLElement | null = null,
+	popup: HTMLElement | null = null,
+	method: BrnFloatMethod = 'transform',
 ): BrnPlacement {
-	const ratio = floating.ownerDocument.defaultView?.devicePixelRatio || 1;
 	const placement = brnPlacementOf(result.placement);
-	floating.style.position = result.strategy;
-	floating.style.left = round(result.x, ratio);
-	floating.style.top = round(result.y, ratio);
-	floating.dataset['side'] = placement.side;
-	floating.dataset['align'] = placement.align;
+	brnPlaceFloating(floating, result, method);
+	for (const element of popup === null ? [floating] : [floating, popup]) {
+		element.dataset['side'] = placement.side;
+		element.dataset['align'] = placement.align;
+	}
 	const hidden = result.middlewareData.hide?.referenceHidden === true;
 	if (!hidden && floating.hasAttribute('data-anchor-hidden')) commitPositionWhileHidden(floating);
 	floating.toggleAttribute('data-anchor-hidden', hidden);

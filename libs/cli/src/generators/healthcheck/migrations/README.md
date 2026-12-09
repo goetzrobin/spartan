@@ -66,3 +66,59 @@ health check reads it yet.
 by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
 the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
 it yet.
+
+## Anchored popups get a positioner (the `-next` overlays)
+
+For users of the `-next` brain directives and of helm `-next` overlays.
+
+The portal (`*brnPopoverPortal` and every family portal built on it) now wraps an anchored popup in a
+positioner element it creates, as Base UI's Positioner part does:
+
+    container (body or your portal container)
+    └─ <brn-popover-positioner data-brn-popover-positioner role="presentation">   ← placed and moved
+       └─ your content (brnPopoverContent, brnTooltipContent, …)   ← the popup
+
+Anchored popups are popover, tooltip, hover card, menu, context menu, menubar and navigation menu.
+Modal surfaces (dialog, alert dialog, sheet, drawer) have no positioner.
+
+Your markup does not change. What changes:
+
+- **Position styling belongs on the positioner.** The positioner is `position: fixed` at `left: 0;
+top: 0` and is moved with `transform: translate(…)` (`left`/`top` for the navigation menu and for a
+  popover with a viewport). `z-index`, `data-anchor-hidden:*` rules and transitions of the position go
+  on it: a `z-index` on the popup no longer competes with the page, because the positioner is its
+  stacking context. Give the class through the content's `positionerClass` input (on
+  `brnPopoverContent`, `brnTooltipContent`, `brnHoverCardContent`, `brnMenuContent` and
+  `brnNavigationMenuPopup`), or provide a default with `provideBrnPopoverPositionerClass(...)`
+  (`BRN_POPOVER_POSITIONER_CLASS`) on the content element. Helm content parts provide `z-50` and the
+  `data-anchor-hidden:*` rules, and the navigation menu popup its position transition; the helm
+  popups keep `z-50` as well, as shadcn's do.
+- **Attributes and CSS variables moved.** The positioner carries `data-side`, `data-align`,
+  `data-anchor-hidden`, `data-open`/`data-closed`, `data-instant`, `--transform-origin`,
+  `--available-width/height`, `--anchor-width/height` (the variables inherit, so
+  `origin-(--transform-origin)` and `max-h-(--available-height)` on the popup keep working). It has
+  `pointer-events: none` while the popup is not open, and `hidden` when a kept-mounted popup is closed.
+  The popup keeps `data-open`/`data-closed`, `data-starting-style`/`data-ending-style`, `data-instant`
+  and `data-side`/`data-align`. A test or script that read `style.left`, `data-anchor-hidden` or
+  `--anchor-width` from the content reads them from `content.parentElement` now.
+- **Popups are block-level.** The positioner does not lay out its child. A popup written as an inline
+  element (`<span brnTooltipContent>`, or `display: inline-flex`) sits on a line box inside the
+  positioner, so the positioner is not the popup's box. Use a block-level popup (`div`, `display:
+flex`, `display: block`); helm's tooltip content changed from `inline-flex` to `flex`.
+- **Margins can collapse into the positioner.** The popup is no longer `position: fixed`, so the top
+  margin of a popup's first child collapses through a popup that has no padding or border, and shows
+  as a gap between the trigger and the popup. Give the popup a padding or a border, as helm does.
+- **Content must be rendered by its own portal.** A content outside its popover's portal template
+  throws, as Base UI's Positioner and Popup do, for example "BrnTooltip: brnTooltipContent must be
+  placed inside an element with *brnTooltipPortal."
+- Outside-press and the touch scroll lock measure the positioner, as Base UI does.
+- **No portal content on the server.** As with Base UI's portal, a popup is not rendered on the server
+  (a `defaultOpen` popover's trigger is, with `aria-expanded="true"`); the browser shows the popup
+  once the page has hydrated. This also fixes a `defaultOpen` popover breaking hydration.
+
+A popup's shrink-to-fit width no longer depends on where it is placed, so a tooltip that switches to a
+longer text near the right edge of the page reaches its final size in the first frame instead of
+creeping 5px per frame.
+
+1.x users are not affected beyond the 2.0 move itself: the 1.x overlays were positioned by the CDK
+overlay pane, never by the content, so the `*-1x.json` maps need no row for this.

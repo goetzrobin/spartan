@@ -365,6 +365,30 @@ export const Default: Story<BrnPopover> = {
 	}),
 };
 
+/** Open from the start: as with Base UI, the server leaves the content out and the browser shows it once the page has hydrated. */
+export const DefaultOpen: Story<BrnPopover> = {
+	notes: {
+		try: 'Reload the page and watch the open popover, then press Close.',
+		expect:
+			'The page hydrates without errors and the popover then appears next to its trigger, which points at it with aria-controls. Close closes it.',
+	},
+	render: ({ ...args }) => ({
+		props: { ...args },
+		template: `
+    <ng-container hlmPopover [defaultOpen]='true' ${argsToTemplate(args)}>
+      <div class='flex justify-center py-40'>
+        <button id='default-open-trigger' variant='outline' hlmPopoverTrigger hlmBtn>Dimensions</button>
+      </div>
+      <hlm-popover-content class='w-64 gap-2' *hlmPopoverPortal='let ctx'>
+        <h4 hlmPopoverTitle>Dimensions</h4>
+        <p id='default-open-text' class='text-sm'>Open from the start.</p>
+        <button id='default-open-close' variant='outline' hlmPopoverClose hlmBtn>Close</button>
+      </hlm-popover-content>
+    </ng-container>
+    `,
+	}),
+};
+
 /** Escape closes the popover while a tooltip inside it is open. */
 export const EscapeWithTooltip: Story<BrnPopover> = {
 	notes: {

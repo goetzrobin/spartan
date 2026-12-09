@@ -161,6 +161,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			parity: 'popover',
 			stories: [
 				{ id: 'default', name: 'Default', args: ['side', 'align'] },
+				{ id: 'default-open', name: 'Default Open', args: ['side', 'align'] },
 				{ id: 'escape-with-tooltip', name: 'Escape With Tooltip', args: ['side', 'align'] },
 				{ id: 'wide-centered-near-edge', name: 'Wide Centered Near Edge', args: ['side', 'align'] },
 				{ id: 'non-button-trigger', name: 'Non Button Trigger', args: ['side', 'align'] },
@@ -266,7 +267,10 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			group: 'next',
 			docs: '/components/tooltip',
 			parity: 'tooltip',
-			stories: [{ id: 'default', name: 'Default', args: [] }],
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'detached-triggers-near-edge', name: 'Detached Triggers Near Edge', args: [] },
+			],
 		},
 		{
 			id: 'accordion',

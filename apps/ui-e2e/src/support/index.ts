@@ -240,7 +240,7 @@ export interface SubmenuFrame {
 
 // Samples every frame as it was painted (after its animation-frame callbacks, where a zoneless app
 // renders), from the first frame a submenu shows until `ms` later, where it is
-// laid out (its computed `left`, which leaves out the enter animation's transform) against the right
+// laid out (its positioner's box, which leaves out the popup's enter animation) against the right
 // edge of its trigger.
 export async function recordSubmenuFrames(page: Page, submenu: string, trigger: string, ms = 300): Promise<void> {
 	await page.evaluate(
@@ -252,11 +252,17 @@ export async function recordSubmenuFrames(page: Page, submenu: string, trigger: 
 			const sample = () => {
 				const element = document.querySelector<HTMLElement>(submenu);
 				const anchor = document.querySelector<HTMLElement>(trigger);
-				if (element !== null && anchor !== null && !element.hasAttribute('data-anchor-hidden')) {
+				const positioner = element?.closest<HTMLElement>('[data-brn-popover-positioner]') ?? null;
+				if (
+					element !== null &&
+					positioner !== null &&
+					anchor !== null &&
+					!positioner.hasAttribute('data-anchor-hidden')
+				) {
 					shownAt ??= performance.now();
 					frames.push({
 						side: element.getAttribute('data-side'),
-						left: Math.round(parseFloat(getComputedStyle(element).left)),
+						left: Math.round(positioner.getBoundingClientRect().left),
 						triggerRight: Math.round(anchor.getBoundingClientRect().right),
 					});
 				}

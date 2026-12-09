@@ -122,7 +122,7 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 ### prop: trackCursorAxis
 
 30. `tt-30` **makes the positioner inert when tracking both axes** (browser; covered)
-    brain (`brn-tooltip-cursor.spec.ts`): "lets pointer events through the tooltip when it tracks both axes". `trackCursorAxis` is an input of `brnTooltip`; `both` makes the content inert, as `disableHoverablePopup` does. We have no Positioner, so the style is on the content.
+    brain (`brn-tooltip-cursor.spec.ts`): "lets pointer events through the tooltip when it tracks both axes". `trackCursorAxis` is an input of `brnTooltip`; `both` makes the content inert, as `disableHoverablePopup` does. The portal's positioner gets `pointer-events: none` only while the tooltip is not open; this inert style stays on the content.
 31. `tt-31` **keeps the positioner hoverable when tracking a single axis** (browser; covered)
     brain (`brn-tooltip-cursor.spec.ts`): "keeps the tooltip hoverable when it tracks one axis".
 
@@ -348,19 +348,23 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
 
 ## TooltipPositioner.test.tsx
 
-We have no Positioner part: `brnTooltipContent` positions itself, and `side` is an input of `brnTooltip`.
+The portal creates the positioner (`[data-brn-popover-positioner]`) around `brnTooltipContent` and places it; `side` is an input of `brnTooltip`, as there is no Positioner part to put it on.
 
 1. `tt-107` **uses the side prop over the default** (browser; covered)
    helm: "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". e2e: "opens on the ${side} with its arrow pointing at the trigger".
 2. `tt-108` **throws a descriptive error when rendered outside <Tooltip.Root>** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "throws for content with no tooltip".
+3. `tt-191` **throws a descriptive error when rendered outside <Tooltip.Positioner>** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "throws for content outside its own portal". The portal creates the positioner, so content outside the portal is content outside the positioner.
+4. `tt-192` **throws a descriptive error when rendered outside <Tooltip.Portal>** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "throws for content outside its own portal".
 
 ## TooltipArrow.test.tsx
 
 1. `tt-109` **is hidden from assistive technology and mirrors the resolved side** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "renders its text and an arrow that is hidden from screen readers, on the side of the tooltip and centred".
 2. `tt-110` **is marked uncentered when it cannot point at the anchor** (browser; covered)
-   brain (`brn-tooltip-collision.spec.ts`): "keeps the arrow off the corners by arrowPadding and marks it uncentered". The engine change: an `arrowPadding` setting and input on the popover (default 5, the old constant), which the tooltip forwards. Base UI puts it on the Positioner, which we do not have, so it is on the root.
+   brain (`brn-tooltip-collision.spec.ts`): "keeps the arrow off the corners by arrowPadding and marks it uncentered". The engine change: an `arrowPadding` setting and input on the popover (default 5, the old constant), which the tooltip forwards. Base UI puts it on the Positioner part; our positioner is created by the portal and takes no inputs, so it is on the root.
 3. `tt-111` **is not marked uncentered when it can point at the anchor** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "renders its text and an arrow that is hidden from screen readers, on the side of the tooltip and centred".
 
@@ -797,14 +801,12 @@ Base UI, React itself:
 10. `tt-188` **keeps a default-open root open until its detached trigger hydrates** (react-only: TooltipRoot.detached-triggers.test.tsx, hydration of separate React roots)
 11. `tt-189` **keeps an open root open when ownership moves to a trigger that has not hydrated** (react-only: TooltipRoot.detached-triggers.test.tsx, hydration of separate React roots)
 12. `tt-190` **keeps a default-open root open while a detached trigger migrates after the initial commit** (react-only: TooltipRoot.detached-triggers.test.tsx, the order of a microtask and a passive effect subscription)
-13. `tt-191` **throws a descriptive error when rendered outside <Tooltip.Positioner>** (TooltipPopup.test.tsx: we have no Positioner part, the content positions itself)
-14. `tt-192` **throws a descriptive error when rendered outside <Tooltip.Portal>** (TooltipPositioner.test.tsx: we have no Positioner part)
-15. `tt-193` **keeps the same trigger node from the first commit through open and close** (react-only: popupConformanceTests, React replacing a DOM node between renders)
-16. `tt-194` **keeps the same trigger node when the `id` prop changes** (react-only: popupConformanceTests, React replacing a DOM node between renders)
-17. `tt-195` **onOpenChangeComplete is called on open in the commit that mounts the popup** (react-only: popupConformanceTests, React commits)
-18. `tt-196` **resolves a trigger still registered to the previous root during a transient overlap** (react-only: detachedTriggersConformanceTests, React mount order)
-19. `tt-197` **passes the same state object while nothing it holds changes** (react-only: positionerConformanceTests, the state argument of a render prop)
-20. `tt-198` **uses transform positioning without Viewport** (positionerConformanceTests: we always write `top` and `left`)
+13. `tt-193` **keeps the same trigger node from the first commit through open and close** (react-only: popupConformanceTests, React replacing a DOM node between renders)
+14. `tt-194` **keeps the same trigger node when the `id` prop changes** (react-only: popupConformanceTests, React replacing a DOM node between renders)
+15. `tt-195` **onOpenChangeComplete is called on open in the commit that mounts the popup** (react-only: popupConformanceTests, React commits)
+16. `tt-196` **resolves a trigger still registered to the previous root during a transient overlap** (react-only: detachedTriggersConformanceTests, React mount order)
+17. `tt-197` **passes the same state object while nothing it holds changes** (react-only: positionerConformanceTests, the state argument of a render prop)
+18. `tt-198` **uses transform positioning without Viewport** (positionerConformanceTests: we always write `top` and `left`)
 
 ng-primitives, its own API:
 

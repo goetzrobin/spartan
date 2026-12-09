@@ -36,19 +36,13 @@ function render(): Promise<string> {
 }
 
 describe('BrnPopover on the server', () => {
-	it('renders defaultOpen content at the end of the body, and nothing for a closed popover [ng-21]', async () => {
+	it('renders no popup on the server, as the Base UI portal does, and marks the defaultOpen trigger open [ng-23]', async () => {
 		const html = await render();
-		expect(html).toContain('Rendered on the server');
+		expect(html).toMatch(/<button [^>]*id="trigger"[^>]*aria-expanded="true"/);
+		expect(html).not.toContain('Rendered on the server');
+		expect(html).not.toContain('Viewport content');
 		expect(html).not.toContain('Not rendered');
-		expect(html).toMatch(/<\/brn-test-server-app><div role="dialog"[^>]*id="popup"[^>]*data-open=""/);
-	});
-
-	it('renders the viewport content inside the viewport element, where the client creates it too', async () => {
-		const html = await render();
-		const viewport = html.slice(html.indexOf('id="viewport"'));
-		expect(viewport.slice(0, viewport.indexOf('</div></div>'))).toMatch(
-			/^id="viewport"[^>]*><brn-popover-viewport-frames[^>]*><!--container--><div data-current[^>]*><span>Viewport content<\/span>/,
-		);
+		expect(html).not.toContain('data-brn-popover-positioner');
 	});
 
 	it('renders in Node, where window and document globals do not exist [ng-24]', async () => {

@@ -30,7 +30,7 @@ import { BrnTooltip, BrnTooltipImports } from '../index';
 			>
 				T
 			</button>
-			<span brnTooltipContent *brnTooltipPortal data-testid="content" style="width: 200px; height: 30px">Tip</span>
+			<div brnTooltipContent *brnTooltipPortal data-testid="content" style="width: 200px; height: 30px">Tip</div>
 		</span>
 	`,
 })
@@ -114,8 +114,7 @@ describe('BrnTooltip positioning inputs', () => {
 		await settle(fixture);
 		const content = await show();
 		const box = content.getBoundingClientRect();
-		expect(content.style.left).not.toBe('');
-		expect(content.style.top).not.toBe('');
+		expect(content.parentElement?.style.transform).toMatch(/^translate\(/);
 		expect(Math.round(box.bottom)).toBe(250);
 		expect(Math.round(box.left + box.width / 2)).toBe(150);
 	});

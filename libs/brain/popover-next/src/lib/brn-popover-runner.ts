@@ -34,8 +34,8 @@ export class BrnPopoverRunner {
 
 	private readonly _registration: BrnOverlayRegistration = {
 		elements: () => {
-			const content = this._host.content();
-			return content === null ? this._host.triggerElements() : [content, ...this._host.triggerElements()];
+			const placed = this._host.placed();
+			return placed === null ? this._host.triggerElements() : [placed, ...this._host.triggerElements()];
 		},
 		backdrop: () => this._page.backdrop,
 		popup: () => this._host.content(),
@@ -69,7 +69,7 @@ export class BrnPopoverRunner {
 			});
 		this._timers = { 'hover-open': timer(), 'hover-close': timer(), 'patient-click': timer() };
 		this._scroll = new BrnPopoverScrollWatch(_host);
-		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.content());
+		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.placed());
 		this._focus = new BrnFocusMover({
 			injector: _host.injector,
 			document: _host.document,
@@ -214,8 +214,8 @@ export class BrnPopoverRunner {
 	}
 
 	private _setHidden(hidden: boolean): void {
-		const content = this._host.content();
-		if (content !== null) content.hidden = hidden;
+		const placed = this._host.placed();
+		if (placed !== null) placed.hidden = hidden;
 	}
 
 	private _origin(): BrnOverlayOrigin | null {

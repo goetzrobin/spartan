@@ -1,5 +1,5 @@
 import { Directive } from '@angular/core';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { BrnTooltipArrow, BrnTooltipContent, BrnTooltipTrigger } from '@spartan-ng/brain/tooltip-next';
 import { classes } from '@spartan-ng/helm/utils';
 
@@ -45,14 +45,19 @@ export class HlmTooltipPortal {}
 @Directive({
 	selector: '[hlmTooltipContent],hlm-tooltip-content',
 	exportAs: 'hlmTooltipContent',
-	hostDirectives: [{ directive: BrnTooltipContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnTooltipContent, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'tooltip-content' },
 })
 export class HlmTooltipContent {
 	constructor() {
 		classes(
 			() =>
-				'spartan-tooltip-content bg-foreground text-background z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 has-data-[slot=kbd]:pr-1.5 data-anchor-hidden:invisible data-anchor-hidden:transition-none **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
+				'spartan-tooltip-content bg-foreground text-background z-50 flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
 		);
 	}
 }
