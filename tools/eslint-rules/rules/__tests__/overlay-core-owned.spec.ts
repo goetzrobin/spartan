@@ -6,6 +6,7 @@ const options = [
 		names: ['BrnTimeExecutor', 'BrnTimeEnded', 'BrnOrientation', 'BrnTextDirection', 'brnTimeStart'],
 		importFrom: '@spartan-ng/brain/core',
 		home: ['/libs/brain/core/src/'],
+		formerHomes: ['/libs/brain/popover-next/src/lib/brn-popover-time-executor$'],
 	},
 ] as const;
 
@@ -33,7 +34,11 @@ run(RULE_NAME, rule, {
 		},
 		{ code: 'export class BrnTimeExecutor {}', options, filename: core },
 		{ code: "export { BrnTimeExecutor } from '@spartan-ng/brain/core';", options, filename: tabs },
-		{ code: 'const BrnOrientation = 1;', options, filename: tabs },
+		{ code: "const orientation: BrnOrientation = 'vertical';", options, filename: tabs },
+		{ code: "type Timer = import('@spartan-ng/brain/core').BrnTimeExecutor<number>;", options, filename: tabs },
+		{ code: "type Other = import('@spartan-ng/brain/popover-next').BrnPopover;", options, filename: tabs },
+		{ code: "export * from './lib/brn-tabs';", options, filename: '/repo/libs/brain/tabs-next/src/index.ts' },
+		{ code: "export * from './time/brn-time-executor';", options, filename: '/repo/libs/brain/core/src/index.ts' },
 	],
 	invalid: [
 		{
@@ -70,7 +75,7 @@ run(RULE_NAME, rule, {
 			errors: [{ messageId: 'importedElsewhere' }],
 		},
 		{
-			code: "export { BrnTimeExecutor, type BrnTimeEnded } from './lib/brn-popover-time-executor';",
+			code: "export { BrnTimeExecutor, type BrnTimeEnded } from './lib/brn-popover-runner';",
 			options,
 			filename: '/repo/libs/brain/popover-next/src/index.ts',
 			errors: [{ messageId: 'importedElsewhere' }, { messageId: 'importedElsewhere' }],
@@ -106,6 +111,62 @@ run(RULE_NAME, rule, {
 			options,
 			filename: '/repo/libs/helm/tabs-next/src/lib/hlm-tabs.ts',
 			errors: [{ messageId: 'importedElsewhere' }],
+		},
+		{
+			code: "import { BrnOrientation } from '../../../core/src/helpers/orientation';",
+			options,
+			filename: tabs,
+			errors: [{ messageId: 'reachesIntoCore' }],
+		},
+		{
+			code: "import { brnMs } from '../../../core/src/helpers/brn-units';",
+			options,
+			filename: tabs,
+			errors: [{ messageId: 'reachesIntoCore' }],
+		},
+		{
+			code: "export * from '../../core/src/time/brn-time';",
+			options,
+			filename: '/repo/libs/brain/popover-next/src/index.ts',
+			errors: [{ messageId: 'reachesIntoCore' }],
+		},
+		{
+			code: "export * from './lib/brn-popover-time-executor';",
+			options,
+			filename: '/repo/libs/brain/popover-next/src/index.ts',
+			errors: [{ messageId: 'formerHome' }],
+		},
+		{
+			code: "import { BrnTimeExecutor } from './brn-popover-time-executor';",
+			options,
+			filename: '/repo/libs/brain/popover-next/src/lib/brn-popover-runner.ts',
+			errors: [{ messageId: 'formerHome' }],
+		},
+		{
+			code: "const brnTimeStart = (): 'wait' => 'wait';",
+			options,
+			filename: tabs,
+			errors: [
+				{ messageId: 'declaredElsewhere', data: { name: 'brnTimeStart', importFrom: '@spartan-ng/brain/core' } },
+			],
+		},
+		{
+			code: 'export const BrnOrientation = 1;',
+			options,
+			filename: tabs,
+			errors: [{ messageId: 'declaredElsewhere' }],
+		},
+		{
+			code: "type Timer = import('@spartan-ng/brain/popover-next').BrnTimeExecutor<number>;",
+			options,
+			filename: tabs,
+			errors: [{ messageId: 'importedElsewhere' }],
+		},
+		{
+			code: "type Ended = import('../../../core/src/time/brn-time-executor').BrnTimeEnded<never>;",
+			options,
+			filename: tabs,
+			errors: [{ messageId: 'reachesIntoCore' }],
 		},
 	],
 });

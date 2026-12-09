@@ -5,9 +5,9 @@ import { matchesAny, posixPath } from './overlay-utils';
 // NOTE: The rule will be available in ESLint configs as "@nx/workspace-overlay-core-owned"
 export const RULE_NAME = 'overlay-core-owned';
 
-type Options = [{ names: string[]; importFrom: string; home: string[] }];
+type Options = [{ names: string[]; importFrom: string; home: string[]; formerHomes?: string[] }];
 
-type MessageIds = 'importedElsewhere' | 'declaredElsewhere';
+type MessageIds = 'importedElsewhere' | 'declaredElsewhere' | 'reachesIntoCore' | 'formerHome';
 
 function importedName(specifier: TSESTree.ImportClause | TSESTree.ExportSpecifier): string | undefined {
 	switch (specifier.type) {
@@ -35,7 +35,24 @@ function declaredName(node: TSESTree.Node): TSESTree.Identifier | null {
 		case 'FunctionDeclaration': {
 			return node.id;
 		}
+		case 'VariableDeclarator': {
+			return node.id.type === 'Identifier' ? node.id : null;
+		}
 		default: {
+			return null;
+		}
+	}
+}
+
+function qualifierHead(name: TSESTree.EntityName): string | null {
+	switch (name.type) {
+		case 'Identifier': {
+			return name.name;
+		}
+		case 'TSQualifiedName': {
+			return qualifierHead(name.left);
+		}
+		case 'ThisExpression': {
 			return null;
 		}
 	}
@@ -56,6 +73,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, MessageId
 					names: { type: 'array', items: { type: 'string' } },
 					importFrom: { type: 'string' },
 					home: { type: 'array', items: { type: 'string' } },
+					formerHomes: { type: 'array', items: { type: 'string' } },
 				},
 				required: ['names', 'importFrom', 'home'],
 				additionalProperties: false,
@@ -65,25 +83,38 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, MessageId
 			importedElsewhere: '{{name}} belongs to "{{importFrom}}". Import it from there, not from "{{source}}".',
 			declaredElsewhere:
 				'{{name}} belongs to "{{importFrom}}". Use that one instead of declaring another {{name}} here.',
+			reachesIntoCore: '"{{source}}" reaches into core by a relative path. Import from "{{importFrom}}" instead.',
+			formerHome: '"{{source}}" is where core-owned building blocks used to live. Use "{{importFrom}}" instead.',
 		},
 	},
-	defaultOptions: [{ names: [], importFrom: '@spartan-ng/brain/core', home: [] }],
-	create(context, [{ names, importFrom, home }]) {
+	defaultOptions: [{ names: [], importFrom: '@spartan-ng/brain/core', home: [], formerHomes: [] }],
+	create(context, [{ names, importFrom, home, formerHomes = [] }]) {
 		const filename = posixPath(context.filename);
-		if (names.length === 0 || matchesAny(filename, home)) return {};
+		if (matchesAny(filename, home)) return {};
 		const owned = new Set(names);
 
-		function allowedSource(source: string): boolean {
-			if (source === importFrom) return true;
-			if (!source.startsWith('.')) return false;
-			return matchesAny(posixPath(path.resolve(path.dirname(filename), source)), home);
+		function resolved(source: string): string {
+			return source.startsWith('.') ? posixPath(path.resolve(path.dirname(filename), source)) : source;
+		}
+
+		function checkSource(source: TSESTree.StringLiteral): boolean {
+			const target = resolved(source.value);
+			if (source.value.startsWith('.') && matchesAny(target, home)) {
+				context.report({ node: source, messageId: 'reachesIntoCore', data: { source: source.value, importFrom } });
+				return false;
+			}
+			if (matchesAny(target, formerHomes)) {
+				context.report({ node: source, messageId: 'formerHome', data: { source: source.value, importFrom } });
+				return false;
+			}
+			return true;
 		}
 
 		function checkSpecifiers(
 			source: TSESTree.StringLiteral,
 			specifiers: readonly (TSESTree.ImportClause | TSESTree.ExportSpecifier)[],
 		): void {
-			if (allowedSource(source.value)) return;
+			if (!checkSource(source) || source.value === importFrom) return;
 			for (const specifier of specifiers) {
 				const name = importedName(specifier);
 				if (name === undefined || !owned.has(name)) continue;
@@ -108,11 +139,25 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, MessageId
 			ExportNamedDeclaration(node): void {
 				if (node.source !== null) checkSpecifiers(node.source, node.specifiers);
 			},
+			ExportAllDeclaration(node): void {
+				checkSource(node.source);
+			},
+			TSImportType(node): void {
+				if (!checkSource(node.source) || node.source.value === importFrom || node.qualifier === null) return;
+				const name = qualifierHead(node.qualifier);
+				if (name === null || !owned.has(name)) return;
+				context.report({
+					node,
+					messageId: 'importedElsewhere',
+					data: { name, importFrom, source: node.source.value },
+				});
+			},
 			TSTypeAliasDeclaration: checkDeclaration,
 			TSInterfaceDeclaration: checkDeclaration,
 			TSEnumDeclaration: checkDeclaration,
 			ClassDeclaration: checkDeclaration,
 			FunctionDeclaration: checkDeclaration,
+			VariableDeclarator: checkDeclaration,
 		};
 	},
 });

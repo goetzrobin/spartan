@@ -8,6 +8,10 @@ const root = path.resolve(__dirname, '../..');
 
 const TIMER_RUNNERS = ['/libs/brain/core/src/time/brn-time-executor\\.ts$'];
 const CORE = ['/libs/brain/core/src/'];
+const FORMER_CORE_HOMES = [
+	'/libs/brain/popover-next/src/lib/brn-popover-time-executor$',
+	'/libs/brain/popover-next/src/lib/model/brn-popover-time$',
+];
 const CORE_OWNED = [
 	'BrnTimeExecutor',
 	'BrnTimeExecutorHost',
@@ -35,7 +39,7 @@ const everywhere = {
 	'@nx/workspace-overlay-no-effect': 'error',
 	'@nx/workspace-overlay-core-owned': [
 		'error',
-		{ names: CORE_OWNED, importFrom: '@spartan-ng/brain/core', home: CORE },
+		{ names: CORE_OWNED, importFrom: '@spartan-ng/brain/core', home: CORE, formerHomes: FORMER_CORE_HOMES },
 	],
 };
 
