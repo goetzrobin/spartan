@@ -2115,4 +2115,13 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'tooltip-next/logical-sides': {
+		description: 'A tooltip on each logical side. The text direction decides which physical side that is.',
+		notes: {
+			try: 'Hover each button, then switch the page to right-to-left and hover them again.',
+			expect:
+				'Inline start opens before the trigger in the reading direction and inline end after it. Each reports its logical side in data-side, slides in from the trigger and points its arrow at it.',
+		},
+		args: [],
+	},
 };

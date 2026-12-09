@@ -3145,6 +3145,13 @@
 			"args": []
 		},
 		{
+			"id": "tooltip-next--logical-sides",
+			"route": "/test/tooltip-next/logical-sides",
+			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
+			"story": "LogicalSides",
+			"args": []
+		},
+		{
 			"id": "trace--default",
 			"route": "/test/trace/default",
 			"source": "apps/ui-stories/stories/trace.stories.ts",
