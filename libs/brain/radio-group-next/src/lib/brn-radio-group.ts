@@ -1,6 +1,17 @@
-import { booleanAttribute, computed, Directive, ElementRef, forwardRef, inject, input } from '@angular/core';
+import {
+	booleanAttribute,
+	computed,
+	Directive,
+	ElementRef,
+	forwardRef,
+	inject,
+	input,
+	type OnChanges,
+	type SimpleChanges,
+} from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
 import {
+	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
 	brnLabelledBy,
@@ -37,6 +48,7 @@ const MODIFIER_KEYS = ['Shift'] as const;
 			};
 		}),
 		BrnRadioGroupProgram,
+		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnRadioGroupProgram },
 	],
 	hostDirectives: [
 		{
@@ -71,7 +83,7 @@ const MODIFIER_KEYS = ['Shift'] as const;
 		'(focusout)': '_focusedOut($event)',
 	},
 })
-export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef {
+export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef, OnChanges {
 	protected readonly _control = inject<BrnFormControl<T | undefined>>(BrnFormControl, { self: true });
 	private readonly _program = inject(BrnRadioGroupProgram);
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -114,6 +126,10 @@ export class BrnRadioGroup<T = unknown> implements BrnRadioGroupRef {
 		invalid: this.invalid(),
 	}));
 	public readonly marks = computed(() => brnRadioGroupMarks(this.facts()));
+
+	ngOnChanges(changes: SimpleChanges<BrnRadioGroup<T>>): void {
+		if (changes.compareWith !== undefined) this._program.send({ type: 'display-changed' });
+	}
 
 	public select(value: T): void {
 		this._program.send({ type: 'select-requested', value });

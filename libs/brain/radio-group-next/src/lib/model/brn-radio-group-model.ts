@@ -1,6 +1,6 @@
 export type BrnRadioGroupState<Radio> =
-	| { readonly kind: 'resting'; readonly focused: Radio | null }
-	| { readonly kind: 'navigating'; readonly focused: Radio | null }
+	| { readonly kind: 'resting'; readonly focused: Radio | null; readonly radios: readonly Radio[] }
+	| { readonly kind: 'navigating'; readonly focused: Radio | null; readonly radios: readonly Radio[] }
 	| { readonly kind: 'destroyed' };
 
 export interface BrnRadioFacts<Radio, Value> {
@@ -10,6 +10,9 @@ export interface BrnRadioFacts<Radio, Value> {
 }
 
 export type BrnRadioGroupEvent<Radio, Value, Cause> =
+	| { readonly type: 'radio-added'; readonly radio: Radio }
+	| { readonly type: 'radio-removed'; readonly radio: Radio }
+	| { readonly type: 'display-changed' }
 	| { readonly type: 'arrow-key-pressed' }
 	| { readonly type: 'arrow-key-released' }
 	| { readonly type: 'radio-focused'; readonly facts: BrnRadioFacts<Radio, Value>; readonly cause: Cause }
@@ -26,6 +29,7 @@ export type BrnRadioGroupOutsideEvent = never;
 export type BrnRadioGroupCommand<Radio, Value, Cause> =
 	| { readonly type: 'propose-change'; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'focus-radio'; readonly radio: Radio }
+	| { readonly type: 'notify-radios'; readonly radios: readonly Radio[] }
 	| { readonly type: 'report-focus-lost' };
 
 export type BrnRadioGroupDecision = 'proposed' | 'accepted' | 'ignored';
@@ -41,5 +45,5 @@ export interface BrnRadioGroupStep<Radio, Value, Cause> {
 }
 
 export function brnInitialRadioGroupState<Radio>(): BrnRadioGroupState<Radio> {
-	return { kind: 'resting', focused: null };
+	return { kind: 'resting', focused: null, radios: [] };
 }

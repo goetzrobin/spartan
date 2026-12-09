@@ -28,7 +28,7 @@ import { BrnRadioRoot } from './brn-radio-root';
 		'[style]': 'hostStyles()',
 	},
 	template: `
-		<button #radio brnRadioButton [class]="class()" [checked]="_root.checked()" [disabled]="_root.disabled()">
+		<button #radio brnRadioButton [class]="class()">
 			<ng-content />
 		</button>
 		<brn-radio-input />
