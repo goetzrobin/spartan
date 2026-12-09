@@ -7,10 +7,14 @@ export interface BrnLabelableControl {
 
 export type BrnLabelableLabel = { readonly kind: 'none' } | { readonly kind: 'registered'; readonly id: string };
 
+export type BrnLabelableMessage =
+	| { readonly kind: 'description'; readonly id: string }
+	| { readonly kind: 'error'; readonly id: string; readonly match: boolean | string };
+
 export interface BrnLabelableState {
 	readonly controls: readonly BrnLabelableControl[];
 	readonly label: BrnLabelableLabel;
-	readonly messages: readonly string[];
+	readonly messages: readonly BrnLabelableMessage[];
 }
 
 export type BrnLabelableEvent =
@@ -18,7 +22,7 @@ export type BrnLabelableEvent =
 	| { readonly type: 'control-id-unregistered'; readonly source: string }
 	| { readonly type: 'label-registered'; readonly id: string }
 	| { readonly type: 'label-unregistered'; readonly id: string }
-	| { readonly type: 'message-registered'; readonly id: string }
+	| { readonly type: 'message-registered'; readonly message: BrnLabelableMessage }
 	| { readonly type: 'message-unregistered'; readonly id: string };
 
 export type BrnLabelableOutsideEvent = BrnLabelableEvent;
@@ -56,6 +60,24 @@ function controlRegistered(state: BrnLabelableState, source: string, id: string)
 	});
 }
 
+function sameMessage(a: BrnLabelableMessage, b: BrnLabelableMessage): boolean {
+	switch (a.kind) {
+		case 'description': {
+			return b.kind === 'description' && a.id === b.id;
+		}
+		case 'error': {
+			return b.kind === 'error' && a.id === b.id && a.match === b.match;
+		}
+	}
+}
+
+function messageRegistered(state: BrnLabelableState, message: BrnLabelableMessage): BrnLabelableStep {
+	const known = state.messages.find((other) => other.id === message.id);
+	if (known === undefined) return moved({ ...state, messages: [...state.messages, message] });
+	if (sameMessage(known, message)) return stay(state);
+	return moved({ ...state, messages: state.messages.map((other) => (other.id === message.id ? message : other)) });
+}
+
 export function nextBrnLabelableState(state: BrnLabelableState, event: BrnLabelableEvent): BrnLabelableStep {
 	switch (event.type) {
 		case 'control-id-registered': {
@@ -74,12 +96,11 @@ export function nextBrnLabelableState(state: BrnLabelableState, event: BrnLabela
 			return moved({ ...state, label: { kind: 'none' } });
 		}
 		case 'message-registered': {
-			if (state.messages.includes(event.id)) return stay(state);
-			return moved({ ...state, messages: [...state.messages, event.id] });
+			return messageRegistered(state, event.message);
 		}
 		case 'message-unregistered': {
-			if (!state.messages.includes(event.id)) return stay(state);
-			return moved({ ...state, messages: state.messages.filter((id) => id !== event.id) });
+			if (!state.messages.some((message) => message.id === event.id)) return stay(state);
+			return moved({ ...state, messages: state.messages.filter((message) => message.id !== event.id) });
 		}
 	}
 }
@@ -103,11 +124,27 @@ function idsOf(list: string | null): readonly string[] {
 	return list === null ? [] : list.split(/\s+/).filter((id) => id.length > 0);
 }
 
+export function brnLabelableMessageIds(
+	state: BrnLabelableState,
+	shows: (match: boolean | string) => boolean,
+): readonly string[] {
+	return state.messages.flatMap((message) => {
+		switch (message.kind) {
+			case 'description': {
+				return [message.id];
+			}
+			case 'error': {
+				return shows(message.match) ? [message.id] : [];
+			}
+		}
+	});
+}
+
 export function brnLabelableDescribedBy(
 	own: string | null,
 	inherited: readonly string[],
-	state: BrnLabelableState,
+	messages: readonly string[],
 ): string | null {
-	const ids = [...new Set([...idsOf(own), ...inherited, ...state.messages])];
+	const ids = [...new Set([...idsOf(own), ...inherited, ...messages])];
 	return ids.length === 0 ? null : ids.join(' ');
 }

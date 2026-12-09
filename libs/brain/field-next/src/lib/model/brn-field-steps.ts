@@ -123,7 +123,7 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 			return brnFieldCommitted({ ...state, touched: true }, event.value, false, context);
 		}
 		case 'form-submitted': {
-			if (state.source.kind === 'forms') return brnFieldFormsStep(state, { type: 'forms-submitted' });
+			if (state.source.kind === 'forms') return brnFieldFormsStep(state, event);
 			return brnFieldCommitted({ ...state, submitted: true, markedDirty: true }, event.value, false, context);
 		}
 		case 'validation-requested': {
@@ -131,9 +131,7 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 			return brnFieldCommitted({ ...state, markedDirty: true }, event.value, false, context);
 		}
 		case 'forms-observed':
-		case 'forms-released':
-		case 'forms-submitted':
-		case 'forms-reset': {
+		case 'forms-released': {
 			return brnFieldFormsStep(state, event);
 		}
 		case 'debounce-elapsed': {

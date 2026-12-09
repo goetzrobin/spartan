@@ -1,0 +1,174 @@
+import {
+	computed,
+	DestroyRef,
+	Directive,
+	ElementRef,
+	forwardRef,
+	inject,
+	input,
+	type OnChanges,
+	output,
+	type SimpleChanges,
+	untracked,
+} from '@angular/core';
+import { brnProgram } from '@spartan-ng/brain/core';
+import { brnFieldComesBefore, brnFieldFocusInvalid } from './brn-field-dom';
+import {
+	BRN_FIELD_CONFIG,
+	BRN_FORM,
+	type BrnFieldFormValues,
+	type BrnFormFieldRef,
+	type BrnFormRef,
+} from './brn-field-token';
+import type { BrnFieldValidationMode } from './model/brn-field-model';
+import {
+	BRN_FORM_INITIAL,
+	BRN_FORM_NO_ERRORS,
+	type BrnFormCommand,
+	type BrnFormErrors,
+	brnFormErrorsFor,
+	type BrnFormEvent,
+	type BrnFormResult,
+	type BrnFormState,
+	nextBrnFormState,
+} from './model/brn-form-model';
+
+const DEFAULT_MODE: BrnFieldValidationMode = 'onSubmit';
+
+export interface BrnFormSubmitDetails {
+	readonly values: BrnFieldFormValues;
+	readonly event: Event;
+	readonly reason: 'none';
+}
+
+function firstInvalid(fields: readonly BrnFormFieldRef[]): HTMLElement | null {
+	return fields
+		.filter((field) => untracked(field.blocked))
+		.map((field) => field.focusTarget())
+		.reduce<HTMLElement | null>((first, target) => {
+			if (target === null) return first;
+			return first === null || brnFieldComesBefore(target, first) ? target : first;
+		}, null);
+}
+
+function valuesOf(fields: readonly BrnFormFieldRef[]): BrnFieldFormValues {
+	return Object.fromEntries(
+		fields.flatMap((field) => {
+			const name = untracked(field.name);
+			return name === null ? [] : [[name, field.value()]];
+		}),
+	);
+}
+
+@Directive({
+	selector: 'form[brnForm]',
+	exportAs: 'brnForm',
+	providers: [{ provide: BRN_FORM, useExisting: forwardRef(() => BrnForm) }],
+	host: {
+		novalidate: '',
+		'(submit)': '_submitted($event)',
+	},
+})
+export class BrnForm implements BrnFormRef, OnChanges {
+	private readonly _config = inject(BRN_FIELD_CONFIG, { optional: true });
+	public readonly element = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
+
+	public readonly errorsInput = input<BrnFormErrors | null>(null, { alias: 'errors' });
+	public readonly validationModeInput = input<BrnFieldValidationMode | null>(null, { alias: 'validationMode' });
+	public readonly preventsDefault = input<boolean>(true);
+
+	public readonly formSubmit = output<BrnFormSubmitDetails>();
+
+	private readonly _program = brnProgram<
+		BrnFormState<BrnFormFieldRef>,
+		BrnFormEvent<Event, BrnFormFieldRef>,
+		BrnFormCommand<Event, BrnFormFieldRef>,
+		BrnFormResult
+	>({
+		initial: BRN_FORM_INITIAL,
+		update: nextBrnFormState,
+		run: (command) => {
+			this._run(command);
+		},
+	});
+
+	public readonly state = this._program.state;
+	public readonly validationMode = computed(
+		() => this.validationModeInput() ?? this._config?.validationMode ?? DEFAULT_MODE,
+	);
+	public readonly errors = computed(() => {
+		const state = this.state();
+		return state.kind === 'destroyed' ? BRN_FORM_NO_ERRORS : state.errors;
+	});
+
+	ngOnChanges(changes: SimpleChanges<BrnForm>): void {
+		if (changes.errorsInput !== undefined) {
+			this._program.send({ type: 'errors-input-changed', errors: this.errorsInput() ?? BRN_FORM_NO_ERRORS });
+		}
+	}
+
+	public errorsFor(name: string | null): readonly string[] {
+		return brnFormErrorsFor(this.state(), name);
+	}
+
+	public values(): BrnFieldFormValues {
+		const state = untracked(this.state);
+		return state.kind === 'destroyed' ? {} : valuesOf(state.fields.map((entry) => entry.field));
+	}
+
+	public clearError(name: string): void {
+		this._program.send({ type: 'error-cleared', name });
+	}
+
+	public fieldRegistered(source: string, field: BrnFormFieldRef): void {
+		this._program.send({ type: 'field-registered', source, field });
+	}
+
+	public fieldUnregistered(source: string): void {
+		this._program.send({ type: 'field-unregistered', source });
+	}
+
+	public validate(name: string | null = null): void {
+		this._program.send({ type: 'validation-requested', name });
+	}
+
+	protected _submitted(event: Event): void {
+		this._program.send({ type: 'submit-attempted', cause: event });
+	}
+
+	private _run(command: BrnFormCommand<Event, BrnFormFieldRef>): void {
+		switch (command.type) {
+			case 'validate-fields': {
+				for (const field of command.fields) {
+					if (command.name === null || untracked(field.name) === command.name) {
+						field.requestValidation(command.submit);
+					}
+				}
+				return;
+			}
+			case 'settle-submit': {
+				if (!command.fields.some((field) => untracked(field.blocked))) {
+					this._program.send({ type: 'submit-passed', cause: command.cause });
+					return;
+				}
+				command.cause.preventDefault();
+				command.cause.stopImmediatePropagation();
+				const target = firstInvalid(command.fields);
+				if (target !== null) brnFieldFocusInvalid(target);
+				this._program.send({ type: 'submit-blocked' });
+				return;
+			}
+			case 'emit-submit': {
+				if (untracked(this.preventsDefault)) command.cause.preventDefault();
+				this.formSubmit.emit({ values: valuesOf(command.fields), event: command.cause, reason: 'none' });
+				return;
+			}
+			case 'focus-first-invalid': {
+				const target = firstInvalid(command.fields);
+				if (target !== null) brnFieldFocusInvalid(target);
+				return;
+			}
+		}
+	}
+}

@@ -5,6 +5,7 @@ import {
 	brnLabelableControlId,
 	brnLabelableDescribedBy,
 	brnLabelableLabelId,
+	brnLabelableMessageIds,
 	nextBrnLabelableState,
 	type BrnLabelableEvent,
 	type BrnLabelableState,
@@ -16,7 +17,10 @@ const filled: BrnLabelableState = {
 		{ source: 'b', id: 'control-b' },
 	],
 	label: { kind: 'registered', id: 'label-1' },
-	messages: ['description-1', 'error-1'],
+	messages: [
+		{ kind: 'description', id: 'description-1' },
+		{ kind: 'error', id: 'error-1', match: 'valueMissing' },
+	],
 };
 
 const starts = { empty: BRN_LABELABLE_EMPTY, filled } as const;
@@ -32,8 +36,12 @@ const columns = {
 	'label-registered/other': { type: 'label-registered', id: 'label-2' },
 	'label-unregistered': { type: 'label-unregistered', id: 'label-1' },
 	'label-unregistered/other': { type: 'label-unregistered', id: 'label-2' },
-	'message-registered': { type: 'message-registered', id: 'description-1' },
-	'message-registered/other': { type: 'message-registered', id: 'description-2' },
+	'message-registered': { type: 'message-registered', message: { kind: 'description', id: 'description-1' } },
+	'message-registered/other': { type: 'message-registered', message: { kind: 'description', id: 'description-2' } },
+	'message-registered/rematched': {
+		type: 'message-registered',
+		message: { kind: 'error', id: 'error-1', match: true },
+	},
 	'message-unregistered': { type: 'message-unregistered', id: 'description-1' },
 	'message-unregistered/unknown': { type: 'message-unregistered', id: 'description-9' },
 } as const satisfies Record<string, BrnLabelableEvent>;
@@ -45,7 +53,11 @@ function outcomeOf(row: Row, column: ColumnName): string {
 		step.result.decision,
 		brnLabelableControlId(step.state) ?? '-',
 		brnLabelableLabelId(step.state) ?? '-',
-		brnLabelableDescribedBy(null, [], step.state) ?? '-',
+		brnLabelableDescribedBy(
+			null,
+			[],
+			brnLabelableMessageIds(step.state, (match) => match !== true),
+		) ?? '-',
 		step.state.controls.length,
 	].join(' | ');
 }
@@ -63,6 +75,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'label-unregistered/other': 'ignored | - | - | - | 0',
 		'message-registered': 'accepted | - | - | description-1 | 0',
 		'message-registered/other': 'accepted | - | - | description-2 | 0',
+		'message-registered/rematched': 'accepted | - | - | - | 0',
 		'message-unregistered': 'ignored | - | - | - | 0',
 		'message-unregistered/unknown': 'ignored | - | - | - | 0',
 	},
@@ -78,6 +91,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'label-unregistered/other': 'ignored | control-a | label-1 | description-1 error-1 | 2',
 		'message-registered': 'ignored | control-a | label-1 | description-1 error-1 | 2',
 		'message-registered/other': 'accepted | control-a | label-1 | description-1 error-1 description-2 | 2',
+		'message-registered/rematched': 'accepted | control-a | label-1 | description-1 | 2',
 		'message-unregistered': 'accepted | control-a | label-1 | error-1 | 2',
 		'message-unregistered/unknown': 'ignored | control-a | label-1 | description-1 error-1 | 2',
 	},
@@ -104,6 +118,8 @@ describe('labelable transition table', () => {
 	});
 
 	it('puts the ids of the consumer first, then the inherited ones, each once', () => {
-		expect(brnLabelableDescribedBy('own error-1', ['outer'], filled)).toBe('own error-1 outer description-1');
+		const shown = brnLabelableMessageIds(filled, () => true);
+		expect(brnLabelableDescribedBy('own error-1', ['outer'], shown)).toBe('own error-1 outer description-1');
+		expect(brnLabelableMessageIds(filled, () => false)).toEqual(['description-1']);
 	});
 });

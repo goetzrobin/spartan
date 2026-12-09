@@ -2,17 +2,25 @@ export type BrnFormDecision = 'accepted' | 'ignored';
 
 export type BrnFormErrors = Readonly<Record<string, string | readonly string[]>>;
 
-export interface BrnFormSettings {
-	readonly errors: BrnFormErrors;
-	readonly submits: number;
+export interface BrnFormField<Field> {
+	readonly source: string;
+	readonly field: Field;
 }
 
-export type BrnFormState =
-	| ({ readonly kind: 'idle' } & BrnFormSettings)
-	| ({ readonly kind: 'submitted' } & BrnFormSettings)
+export interface BrnFormSettings<Field> {
+	readonly errors: BrnFormErrors;
+	readonly submits: number;
+	readonly fields: readonly BrnFormField<Field>[];
+}
+
+export type BrnFormState<Field> =
+	| ({ readonly kind: 'idle' } & BrnFormSettings<Field>)
+	| ({ readonly kind: 'submitted' } & BrnFormSettings<Field>)
 	| { readonly kind: 'destroyed' };
 
-export type BrnFormEvent<Cause> =
+export type BrnFormEvent<Cause, Field> =
+	| { readonly type: 'field-registered'; readonly source: string; readonly field: Field }
+	| { readonly type: 'field-unregistered'; readonly source: string }
 	| { readonly type: 'errors-input-changed'; readonly errors: BrnFormErrors }
 	| { readonly type: 'error-cleared'; readonly name: string }
 	| { readonly type: 'submit-attempted'; readonly cause: Cause }
@@ -21,36 +29,46 @@ export type BrnFormEvent<Cause> =
 	| { readonly type: 'validation-requested'; readonly name: string | null }
 	| { readonly type: 'destroyed' };
 
-export type BrnFormOutsideEvent<Cause> = Extract<
-	BrnFormEvent<Cause>,
-	{ readonly type: 'error-cleared' | 'validation-requested' }
+export type BrnFormOutsideEvent<Cause, Field> = Extract<
+	BrnFormEvent<Cause, Field>,
+	{ readonly type: 'field-registered' | 'field-unregistered' | 'error-cleared' | 'validation-requested' }
 >;
 
-export type BrnFormCommand<Cause> =
-	| { readonly type: 'validate-fields'; readonly name: string | null; readonly submit: boolean }
-	| { readonly type: 'settle-submit'; readonly cause: Cause }
-	| { readonly type: 'emit-submit'; readonly cause: Cause }
-	| { readonly type: 'focus-first-invalid' };
+export type BrnFormCommand<Cause, Field> =
+	| {
+			readonly type: 'validate-fields';
+			readonly name: string | null;
+			readonly submit: boolean;
+			readonly fields: readonly Field[];
+	  }
+	| { readonly type: 'settle-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
+	| { readonly type: 'emit-submit'; readonly cause: Cause; readonly fields: readonly Field[] }
+	| { readonly type: 'focus-first-invalid'; readonly fields: readonly Field[] };
 
 export interface BrnFormResult {
 	readonly decision: BrnFormDecision;
 }
 
-export interface BrnFormStep<Cause> {
-	readonly state: BrnFormState;
-	readonly commands: readonly BrnFormCommand<Cause>[];
+export interface BrnFormStep<Cause, Field> {
+	readonly state: BrnFormState<Field>;
+	readonly commands: readonly BrnFormCommand<Cause, Field>[];
 	readonly result: BrnFormResult;
 }
 
 export const BRN_FORM_NO_ERRORS: BrnFormErrors = {};
 
-export const BRN_FORM_INITIAL: BrnFormState = { kind: 'idle', errors: BRN_FORM_NO_ERRORS, submits: 0 };
+export const BRN_FORM_INITIAL: BrnFormState<never> = {
+	kind: 'idle',
+	errors: BRN_FORM_NO_ERRORS,
+	submits: 0,
+	fields: [],
+};
 
 const ACCEPTED: BrnFormResult = { decision: 'accepted' };
 const IGNORED: BrnFormResult = { decision: 'ignored' };
 const NO_MESSAGES: readonly string[] = [];
 
-function stay<Cause>(state: BrnFormState): BrnFormStep<Cause> {
+function stay<Cause, Field>(state: BrnFormState<Field>): BrnFormStep<Cause, Field> {
 	return { state, commands: [], result: IGNORED };
 }
 
@@ -58,12 +76,34 @@ function without(errors: BrnFormErrors, name: string): BrnFormErrors {
 	return Object.fromEntries(Object.entries(errors).filter(([key]) => key !== name));
 }
 
-function live<Cause>(
-	state: Exclude<BrnFormState, { readonly kind: 'destroyed' }>,
-	event: BrnFormEvent<Cause>,
-): BrnFormStep<Cause> {
-	const refocus: readonly BrnFormCommand<Cause>[] = state.kind === 'submitted' ? [{ type: 'focus-first-invalid' }] : [];
+function registered<Field>(
+	fields: readonly BrnFormField<Field>[],
+	entry: BrnFormField<Field>,
+): readonly BrnFormField<Field>[] {
+	if (!fields.some((field) => field.source === entry.source)) return [...fields, entry];
+	return fields.map((field) => (field.source === entry.source ? entry : field));
+}
+
+function live<Cause, Field>(
+	state: Exclude<BrnFormState<Field>, { readonly kind: 'destroyed' }>,
+	event: BrnFormEvent<Cause, Field>,
+): BrnFormStep<Cause, Field> {
+	const fields = state.fields.map((entry) => entry.field);
+	const refocus: readonly BrnFormCommand<Cause, Field>[] =
+		state.kind === 'submitted' ? [{ type: 'focus-first-invalid', fields }] : [];
 	switch (event.type) {
+		case 'field-registered': {
+			const entry = { source: event.source, field: event.field };
+			return { state: { ...state, fields: registered(state.fields, entry) }, commands: [], result: ACCEPTED };
+		}
+		case 'field-unregistered': {
+			if (!state.fields.some((field) => field.source === event.source)) return stay(state);
+			return {
+				state: { ...state, fields: state.fields.filter((field) => field.source !== event.source) },
+				commands: [],
+				result: ACCEPTED,
+			};
+		}
 		case 'errors-input-changed': {
 			if (state.errors === event.errors) return stay(state);
 			return { state: { ...state, kind: 'idle', errors: event.errors }, commands: refocus, result: ACCEPTED };
@@ -80,28 +120,27 @@ function live<Cause>(
 			return {
 				state: { ...state, submits: state.submits + 1 },
 				commands: [
-					{ type: 'validate-fields', name: null, submit: true },
-					{ type: 'settle-submit', cause: event.cause },
+					{ type: 'validate-fields', name: null, submit: true, fields },
+					{ type: 'settle-submit', cause: event.cause, fields },
 				],
 				result: ACCEPTED,
 			};
 		}
 		case 'submit-blocked': {
-			return state.kind === 'idle'
-				? stay(state)
-				: { state: { ...state, kind: 'idle' }, commands: [], result: ACCEPTED };
+			if (state.kind === 'idle') return stay(state);
+			return { state: { ...state, kind: 'idle' }, commands: [], result: ACCEPTED };
 		}
 		case 'submit-passed': {
 			return {
 				state: { ...state, kind: 'submitted' },
-				commands: [{ type: 'emit-submit', cause: event.cause }],
+				commands: [{ type: 'emit-submit', cause: event.cause, fields }],
 				result: ACCEPTED,
 			};
 		}
 		case 'validation-requested': {
 			return {
 				state,
-				commands: [{ type: 'validate-fields', name: event.name, submit: false }],
+				commands: [{ type: 'validate-fields', name: event.name, submit: false, fields }],
 				result: ACCEPTED,
 			};
 		}
@@ -111,7 +150,10 @@ function live<Cause>(
 	}
 }
 
-export function nextBrnFormState<Cause>(state: BrnFormState, event: BrnFormEvent<Cause>): BrnFormStep<Cause> {
+export function nextBrnFormState<Cause, Field>(
+	state: BrnFormState<Field>,
+	event: BrnFormEvent<Cause, Field>,
+): BrnFormStep<Cause, Field> {
 	switch (state.kind) {
 		case 'idle':
 		case 'submitted': {
@@ -123,7 +165,7 @@ export function nextBrnFormState<Cause>(state: BrnFormState, event: BrnFormEvent
 	}
 }
 
-export function brnFormErrorsFor(state: BrnFormState, name: string | null): readonly string[] {
+export function brnFormErrorsFor(state: BrnFormState<unknown>, name: string | null): readonly string[] {
 	switch (state.kind) {
 		case 'destroyed': {
 			return NO_MESSAGES;
@@ -138,7 +180,7 @@ export function brnFormErrorsFor(state: BrnFormState, name: string | null): read
 	}
 }
 
-export function brnFormSubmitted(state: BrnFormState): boolean {
+export function brnFormSubmitted(state: BrnFormState<unknown>): boolean {
 	switch (state.kind) {
 		case 'destroyed': {
 			return false;

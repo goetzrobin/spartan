@@ -1,0 +1,176 @@
+import { computed, DestroyRef, inject, NgZone, type Signal, untracked } from '@angular/core';
+import { brnMs, type BrnProgram, brnProgram } from '@spartan-ng/brain/core';
+import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnFieldReadNative, brnFieldRestoreCustomValidity, brnFieldSetCustomValidity } from './brn-field-dom';
+import {
+	BRN_FIELD_CONFIG,
+	BRN_FIELDSET,
+	BRN_FORM,
+	type BrnFieldControlHandle,
+	type BrnFieldProgramCommand,
+	type BrnFieldProgramEvent,
+	type BrnFieldProgramState,
+	type BrnFieldRef,
+	type BrnFieldValidateFn,
+	type BrnFieldValidateResult,
+} from './brn-field-token';
+import {
+	type BrnFieldContext,
+	type BrnFieldNativeValidation,
+	type BrnFieldRegistration,
+	type BrnFieldResult,
+	brnInitialFieldState,
+} from './model/brn-field-model';
+import { brnFieldNameOf } from './model/brn-field-reads';
+import { nextBrnFieldState } from './model/brn-field-steps';
+import { brnFieldFacts, brnFieldMarks, brnFieldValidityOf } from './model/brn-field-views';
+
+const DEBOUNCE = 'validation-debounce';
+const NO_DEBOUNCE = brnMs(0);
+
+type DebounceWait = Extract<BrnTimeCommand<typeof DEBOUNCE>, { readonly type: 'after-delay' }>;
+
+export interface BrnFieldCellOptions {
+	readonly native: BrnFieldNativeValidation;
+	validate(): BrnFieldValidateFn | null;
+}
+
+export interface BrnFieldCell {
+	readonly program: BrnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldResult>;
+	readonly ref: BrnFieldRef;
+}
+
+function handleOf(control: BrnFieldRegistration<BrnFieldControlHandle>): BrnFieldControlHandle | null {
+	switch (control.kind) {
+		case 'none': {
+			return null;
+		}
+		case 'registered': {
+			return control.handle;
+		}
+	}
+}
+
+function errorsOf(result: BrnFieldValidateResult): readonly string[] {
+	if (result === null || result === undefined) return [];
+	return (typeof result === 'string' ? [result] : result).filter((message) => message.length > 0);
+}
+
+function deferred(result: unknown): result is Promise<BrnFieldValidateResult> {
+	return typeof result === 'object' && result !== null && 'then' in result;
+}
+
+export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
+	const form = inject(BRN_FORM, { optional: true });
+	const fieldset = inject(BRN_FIELDSET, { optional: true });
+	const config = inject(BRN_FIELD_CONFIG, { optional: true });
+	const destroyRef = inject(DestroyRef);
+
+	const name: Signal<string | null> = computed(() => brnFieldNameOf(program.state()));
+	const formErrors = computed(() => form?.errorsFor(name()) ?? []);
+	const context = computed<BrnFieldContext>(() => ({
+		native: options.native,
+		externalInvalid: formErrors().length > 0,
+		fieldsetDisabled: fieldset?.disabled() ?? false,
+		mode: form?.validationMode() ?? config?.validationMode ?? null,
+	}));
+
+	const time = new BrnTimeExecutor<DebounceWait>({
+		destroyRef,
+		zone: inject(NgZone),
+		finished: () => {
+			program.send({ type: 'debounce-elapsed' });
+		},
+	});
+
+	const run = (command: BrnFieldProgramCommand): void => {
+		switch (command.type) {
+			case 'start-timer': {
+				time.run({ type: 'after-delay', delay: command.duration, token: DEBOUNCE });
+				return;
+			}
+			case 'cancel-timer': {
+				time.cancel(DEBOUNCE);
+				return;
+			}
+			case 'read-validity': {
+				program.send({
+					type: 'validity-read',
+					id: command.id,
+					value: command.value,
+					phase: command.phase,
+					native: brnFieldReadNative(handleOf(command.control)),
+				});
+				return;
+			}
+			case 'run-validator': {
+				const handle = handleOf(command.control);
+				const result = options.validate()?.(command.value, form?.values() ?? {}) ?? null;
+				if (!deferred(result)) {
+					program.send({
+						type: 'validator-returned',
+						id: command.id,
+						errors: errorsOf(result),
+						native: brnFieldReadNative(handle),
+					});
+					return;
+				}
+				program.send({ type: 'validator-deferred', id: command.id, native: brnFieldReadNative(handle) });
+				result.then(
+					(settled) => {
+						if (destroyRef.destroyed) return;
+						program.send({
+							type: 'validator-returned',
+							id: command.id,
+							errors: errorsOf(settled),
+							native: brnFieldReadNative(handle),
+						});
+					},
+					() => {
+						if (destroyRef.destroyed) return;
+						program.send({ type: 'validator-failed', id: command.id });
+					},
+				);
+				return;
+			}
+			case 'set-custom-validity': {
+				brnFieldSetCustomValidity(handleOf(command.control), command.message);
+				return;
+			}
+			case 'restore-custom-validity': {
+				brnFieldRestoreCustomValidity(handleOf(command.control), command.message, command.displaced);
+				return;
+			}
+			case 'clear-form-error': {
+				form?.clearError(command.name);
+				return;
+			}
+		}
+	};
+
+	const program = brnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldProgramCommand, BrnFieldResult>({
+		initial: brnInitialFieldState(config?.validationDebounceTime ?? NO_DEBOUNCE),
+		update: (state, event) => nextBrnFieldState(state, event, untracked(context)),
+		run,
+	});
+
+	destroyRef.onDestroy(() => {
+		program.send({ type: 'destroyed' });
+	});
+
+	const facts = computed(() => brnFieldFacts(program.state(), context()));
+	const ref: BrnFieldRef = {
+		state: program.state,
+		context,
+		facts,
+		marks: computed(() => brnFieldMarks(facts())),
+		validity: computed(() => brnFieldValidityOf(program.state(), context())),
+		name,
+		disabled: computed(() => facts().disabled),
+		formErrors,
+		send: (event) => {
+			program.send(event);
+		},
+	};
+	return { program, ref };
+}

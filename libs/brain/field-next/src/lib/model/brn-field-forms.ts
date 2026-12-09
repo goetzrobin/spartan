@@ -7,7 +7,7 @@ type Step<Handle> = BrnFieldStep<Handle>;
 type FormsEvent<Handle> = Extract<
 	BrnFieldEvent<Handle>,
 	{
-		readonly type: 'forms-observed' | 'forms-released' | 'forms-submitted' | 'forms-reset' | 'validation-requested';
+		readonly type: 'forms-observed' | 'forms-released' | 'form-submitted' | 'validation-requested';
 	}
 >;
 
@@ -69,14 +69,9 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 				result: ACCEPTED,
 			};
 		}
-		case 'forms-submitted': {
+		case 'form-submitted': {
 			if (state.source.kind === 'native' || state.submitted) return stay(state);
 			return { state: { ...state, submitted: true }, commands: [], result: ACCEPTED };
-		}
-		case 'forms-reset': {
-			if (state.source.kind === 'native') return stay(state);
-			if (!state.submitted && !state.revealed) return stay(state);
-			return { state: { ...state, submitted: false, revealed: false }, commands: [], result: ACCEPTED };
 		}
 		case 'validation-requested': {
 			if (state.source.kind === 'native' || state.revealed) return stay(state);

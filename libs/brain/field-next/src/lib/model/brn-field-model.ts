@@ -21,7 +21,7 @@ export interface BrnFieldValidityFlags {
 
 export type BrnFieldValidityKey = keyof BrnFieldValidityFlags;
 
-export interface BrnFieldError {
+export interface BrnFieldIssue {
 	readonly key: string;
 	readonly message: string;
 }
@@ -32,21 +32,22 @@ export interface BrnFieldNative {
 	readonly message: string;
 }
 
-export type BrnFieldValidity =
+export type BrnFieldVerdict =
 	| { readonly kind: 'unchecked' }
 	| { readonly kind: 'valid' }
 	| { readonly kind: 'pending' }
 	| {
 			readonly kind: 'invalid';
 			readonly flags: BrnFieldValidityFlags;
-			readonly errors: readonly BrnFieldError[];
+			readonly errors: readonly BrnFieldIssue[];
 	  };
 
 export interface BrnFieldFormsFacts {
 	readonly status: BrnFieldFormsStatus;
 	readonly touched: boolean;
 	readonly dirty: boolean;
-	readonly errors: readonly BrnFieldError[];
+	readonly submitted: boolean;
+	readonly errors: readonly BrnFieldIssue[];
 }
 
 export type BrnFieldSource = { readonly kind: 'native' } | ({ readonly kind: 'forms' } & BrnFieldFormsFacts);
@@ -54,7 +55,7 @@ export type BrnFieldSource = { readonly kind: 'native' } | ({ readonly kind: 'fo
 export type BrnFieldInitialValue =
 	{ readonly kind: 'uncaptured' } | { readonly kind: 'captured'; readonly value: unknown };
 
-export type BrnFieldControl<Handle> =
+export type BrnFieldRegistration<Handle> =
 	| { readonly kind: 'none' }
 	| { readonly kind: 'registered'; readonly source: string; readonly name: string | null; readonly handle: Handle };
 
@@ -77,10 +78,10 @@ export interface BrnFieldActive<Handle> {
 	readonly revealed: boolean;
 	readonly markedDirty: boolean;
 	readonly source: BrnFieldSource;
-	readonly validity: BrnFieldValidity;
+	readonly validity: BrnFieldVerdict;
 	readonly value: unknown;
 	readonly initialValue: BrnFieldInitialValue;
-	readonly control: BrnFieldControl<Handle>;
+	readonly control: BrnFieldRegistration<Handle>;
 	readonly custom: BrnFieldCustomValidity;
 	readonly commits: number;
 }
@@ -109,7 +110,7 @@ export interface BrnFieldContext {
 	readonly native: BrnFieldNativeValidation;
 	readonly externalInvalid: boolean;
 	readonly fieldsetDisabled: boolean;
-	readonly mode: BrnFieldValidationMode;
+	readonly mode: BrnFieldValidationMode | null;
 }
 
 export type BrnFieldEvent<Handle> =
@@ -135,8 +136,6 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'control-committed'; readonly value: unknown }
 	| { readonly type: 'forms-observed'; readonly facts: BrnFieldFormsFacts }
 	| { readonly type: 'forms-released' }
-	| { readonly type: 'forms-submitted' }
-	| { readonly type: 'forms-reset' }
 	| { readonly type: 'form-submitted'; readonly value: unknown }
 	| { readonly type: 'validation-requested'; readonly value: unknown }
 	| { readonly type: 'debounce-elapsed' }
@@ -169,8 +168,6 @@ export type BrnFieldOutsideEvent<Handle> = Extract<
 			| 'control-committed'
 			| 'forms-observed'
 			| 'forms-released'
-			| 'forms-submitted'
-			| 'forms-reset'
 			| 'form-submitted'
 			| 'validation-requested';
 	}
@@ -184,20 +181,20 @@ export type BrnFieldCommand<Handle> =
 			readonly id: number;
 			readonly value: unknown;
 			readonly phase: BrnFieldReadPhase;
-			readonly control: BrnFieldControl<Handle>;
+			readonly control: BrnFieldRegistration<Handle>;
 	  }
 	| {
 			readonly type: 'run-validator';
 			readonly id: number;
 			readonly value: unknown;
-			readonly control: BrnFieldControl<Handle>;
+			readonly control: BrnFieldRegistration<Handle>;
 	  }
-	| { readonly type: 'set-custom-validity'; readonly message: string; readonly control: BrnFieldControl<Handle> }
+	| { readonly type: 'set-custom-validity'; readonly message: string; readonly control: BrnFieldRegistration<Handle> }
 	| {
 			readonly type: 'restore-custom-validity';
 			readonly message: string;
 			readonly displaced: string;
-			readonly control: BrnFieldControl<Handle>;
+			readonly control: BrnFieldRegistration<Handle>;
 	  }
 	| { readonly type: 'clear-form-error'; readonly name: string };
 

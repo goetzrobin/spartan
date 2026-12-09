@@ -1,0 +1,96 @@
+import { InjectionToken, type Provider, type Signal } from '@angular/core';
+import type { BrnMs } from '@spartan-ng/brain/core';
+import type {
+	BrnFieldCommand,
+	BrnFieldContext,
+	BrnFieldEvent,
+	BrnFieldState,
+	BrnFieldValidationMode,
+	BrnFieldVerdict,
+} from './model/brn-field-model';
+import type { BrnFieldFacts, BrnFieldMarks } from './model/brn-field-views';
+import type { BrnFormErrors } from './model/brn-form-model';
+import type { BrnLabelableEvent } from './model/brn-labelable-model';
+
+export type BrnFieldValidatable = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
+export interface BrnFieldControlHandle {
+	focusTarget(): HTMLElement | null;
+	validatable(): BrnFieldValidatable | null;
+	value(): unknown;
+}
+
+export type BrnFieldProgramState = BrnFieldState<BrnFieldControlHandle>;
+export type BrnFieldProgramEvent = BrnFieldEvent<BrnFieldControlHandle>;
+export type BrnFieldProgramCommand = BrnFieldCommand<BrnFieldControlHandle>;
+
+export type BrnFieldValidateResult = string | readonly string[] | null | undefined | void;
+export type BrnFieldFormValues = Readonly<Record<string, unknown>>;
+export type BrnFieldValidateFn = (
+	value: unknown,
+	formValues: BrnFieldFormValues,
+) => BrnFieldValidateResult | Promise<BrnFieldValidateResult>;
+
+export interface BrnFieldRef {
+	readonly state: Signal<BrnFieldProgramState>;
+	readonly context: Signal<BrnFieldContext>;
+	readonly facts: Signal<BrnFieldFacts>;
+	readonly marks: Signal<BrnFieldMarks>;
+	readonly validity: Signal<BrnFieldVerdict>;
+	readonly name: Signal<string | null>;
+	readonly disabled: Signal<boolean>;
+	readonly formErrors: Signal<readonly string[]>;
+	send(event: BrnFieldProgramEvent): void;
+}
+
+export interface BrnFormFieldRef {
+	readonly name: Signal<string | null>;
+	readonly blocked: Signal<boolean>;
+	focusTarget(): HTMLElement | null;
+	value(): unknown;
+	requestValidation(submit: boolean): void;
+}
+
+export interface BrnLabelableRef {
+	readonly controlId: Signal<string | null>;
+	readonly labelId: Signal<string | null>;
+	readonly messageIds: Signal<readonly string[]>;
+	send(event: BrnLabelableEvent): void;
+}
+
+export interface BrnFieldItemRef {
+	readonly disabled: Signal<boolean>;
+}
+
+export interface BrnFieldsetRef {
+	readonly disabled: Signal<boolean>;
+	legendRegistered(id: string): void;
+	legendUnregistered(id: string): void;
+}
+
+export interface BrnFormRef {
+	readonly element: HTMLFormElement;
+	readonly validationMode: Signal<BrnFieldValidationMode>;
+	readonly errors: Signal<BrnFormErrors>;
+	errorsFor(name: string | null): readonly string[];
+	values(): BrnFieldFormValues;
+	clearError(name: string): void;
+	fieldRegistered(source: string, field: BrnFormFieldRef): void;
+	fieldUnregistered(source: string): void;
+}
+
+export interface BrnFieldConfig {
+	readonly validationMode: BrnFieldValidationMode | null;
+	readonly validationDebounceTime: BrnMs;
+}
+
+export const BRN_FIELD = new InjectionToken<BrnFieldRef>('BrnField');
+export const BRN_LABELABLE = new InjectionToken<BrnLabelableRef>('BrnLabelable');
+export const BRN_FIELD_ITEM = new InjectionToken<BrnFieldItemRef>('BrnFieldItem');
+export const BRN_FIELDSET = new InjectionToken<BrnFieldsetRef>('BrnFieldset');
+export const BRN_FORM = new InjectionToken<BrnFormRef>('BrnForm');
+export const BRN_FIELD_CONFIG = new InjectionToken<Partial<BrnFieldConfig>>('BrnFieldConfig');
+
+export function provideBrnFieldConfig(config: Partial<BrnFieldConfig>): Provider {
+	return { provide: BRN_FIELD_CONFIG, useValue: config };
+}

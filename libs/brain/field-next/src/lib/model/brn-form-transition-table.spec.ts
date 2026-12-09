@@ -13,14 +13,20 @@ import {
 const ERRORS: BrnFormErrors = { email: 'Taken', tags: ['Too many', ''] };
 const NEXT_ERRORS: BrnFormErrors = { name: 'Required' };
 
+const FIELDS = [{ source: 'a', field: 'A' }] as const;
+
 const starts = {
-	idle: { kind: 'idle', errors: ERRORS, submits: 0 },
-	submitted: { kind: 'submitted', errors: ERRORS, submits: 1 },
+	idle: { kind: 'idle', errors: ERRORS, submits: 0, fields: FIELDS },
+	submitted: { kind: 'submitted', errors: ERRORS, submits: 1, fields: FIELDS },
 	destroyed: { kind: 'destroyed' },
-} as const satisfies Record<string, BrnFormState>;
+} as const satisfies Record<string, BrnFormState<string>>;
 type Row = keyof typeof starts;
 
 const columns = {
+	'field-registered': { type: 'field-registered', source: 'b', field: 'B' },
+	'field-registered/again': { type: 'field-registered', source: 'a', field: 'A2' },
+	'field-unregistered': { type: 'field-unregistered', source: 'a' },
+	'field-unregistered/unknown': { type: 'field-unregistered', source: 'z' },
 	'errors-input-changed': { type: 'errors-input-changed', errors: NEXT_ERRORS },
 	'errors-input-changed/same': { type: 'errors-input-changed', errors: ERRORS },
 	'error-cleared': { type: 'error-cleared', name: 'email' },
@@ -31,10 +37,10 @@ const columns = {
 	'validation-requested': { type: 'validation-requested', name: null },
 	'validation-requested/named': { type: 'validation-requested', name: 'email' },
 	destroyed: { type: 'destroyed' },
-} as const satisfies Record<string, BrnFormEvent<string>>;
+} as const satisfies Record<string, BrnFormEvent<string, string>>;
 type ColumnName = keyof typeof columns;
 
-function changes(before: BrnFormState, after: BrnFormState): Record<string, unknown> {
+function changes(before: BrnFormState<string>, after: BrnFormState<string>): Record<string, unknown> {
 	const was: Record<string, unknown> = { ...before };
 	return Object.fromEntries(
 		Object.entries(after).filter(([key, value]) => JSON.stringify(was[key]) !== JSON.stringify(value)),
@@ -42,7 +48,7 @@ function changes(before: BrnFormState, after: BrnFormState): Record<string, unkn
 }
 
 function outcomeOf(row: Row, column: ColumnName): string {
-	const step = nextBrnFormState<string>(starts[row], columns[column]);
+	const step = nextBrnFormState<string, string>(starts[row], columns[column]);
 	return [
 		step.state.kind,
 		step.result.decision,
@@ -53,35 +59,52 @@ function outcomeOf(row: Row, column: ColumnName): string {
 
 const table: Record<Row, Record<ColumnName, string>> = {
 	idle: {
+		'field-registered': 'idle | accepted | {"fields":[{"source":"a","field":"A"},{"source":"b","field":"B"}]} | []',
+		'field-registered/again': 'idle | accepted | {"fields":[{"source":"a","field":"A2"}]} | []',
+		'field-unregistered': 'idle | accepted | {"fields":[]} | []',
+		'field-unregistered/unknown': 'idle | ignored | {} | []',
 		'errors-input-changed': 'idle | accepted | {"errors":{"name":"Required"}} | []',
 		'errors-input-changed/same': 'idle | ignored | {} | []',
 		'error-cleared': 'idle | accepted | {"errors":{"tags":["Too many",""]}} | []',
 		'error-cleared/unknown': 'idle | ignored | {} | []',
 		'submit-attempted':
-			'idle | accepted | {"submits":1} | [{"type":"validate-fields","name":null,"submit":true},{"type":"settle-submit","cause":"submit"}]',
+			'idle | accepted | {"submits":1} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
 		'submit-blocked': 'idle | ignored | {} | []',
-		'submit-passed': 'submitted | accepted | {"kind":"submitted"} | [{"type":"emit-submit","cause":"submit"}]',
-		'validation-requested': 'idle | accepted | {} | [{"type":"validate-fields","name":null,"submit":false}]',
-		'validation-requested/named': 'idle | accepted | {} | [{"type":"validate-fields","name":"email","submit":false}]',
+		'submit-passed':
+			'submitted | accepted | {"kind":"submitted"} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
+		'validation-requested':
+			'idle | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
+		'validation-requested/named':
+			'idle | accepted | {} | [{"type":"validate-fields","name":"email","submit":false,"fields":["A"]}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	submitted: {
+		'field-registered':
+			'submitted | accepted | {"fields":[{"source":"a","field":"A"},{"source":"b","field":"B"}]} | []',
+		'field-registered/again': 'submitted | accepted | {"fields":[{"source":"a","field":"A2"}]} | []',
+		'field-unregistered': 'submitted | accepted | {"fields":[]} | []',
+		'field-unregistered/unknown': 'submitted | ignored | {} | []',
 		'errors-input-changed':
-			'idle | accepted | {"kind":"idle","errors":{"name":"Required"}} | [{"type":"focus-first-invalid"}]',
+			'idle | accepted | {"kind":"idle","errors":{"name":"Required"}} | [{"type":"focus-first-invalid","fields":["A"]}]',
 		'errors-input-changed/same': 'submitted | ignored | {} | []',
 		'error-cleared':
-			'idle | accepted | {"kind":"idle","errors":{"tags":["Too many",""]}} | [{"type":"focus-first-invalid"}]',
+			'idle | accepted | {"kind":"idle","errors":{"tags":["Too many",""]}} | [{"type":"focus-first-invalid","fields":["A"]}]',
 		'error-cleared/unknown': 'submitted | ignored | {} | []',
 		'submit-attempted':
-			'submitted | accepted | {"submits":2} | [{"type":"validate-fields","name":null,"submit":true},{"type":"settle-submit","cause":"submit"}]',
+			'submitted | accepted | {"submits":2} | [{"type":"validate-fields","name":null,"submit":true,"fields":["A"]},{"type":"settle-submit","cause":"submit","fields":["A"]}]',
 		'submit-blocked': 'idle | accepted | {"kind":"idle"} | []',
-		'submit-passed': 'submitted | accepted | {} | [{"type":"emit-submit","cause":"submit"}]',
-		'validation-requested': 'submitted | accepted | {} | [{"type":"validate-fields","name":null,"submit":false}]',
+		'submit-passed': 'submitted | accepted | {} | [{"type":"emit-submit","cause":"submit","fields":["A"]}]',
+		'validation-requested':
+			'submitted | accepted | {} | [{"type":"validate-fields","name":null,"submit":false,"fields":["A"]}]',
 		'validation-requested/named':
-			'submitted | accepted | {} | [{"type":"validate-fields","name":"email","submit":false}]',
+			'submitted | accepted | {} | [{"type":"validate-fields","name":"email","submit":false,"fields":["A"]}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
+		'field-registered': 'destroyed | ignored | {} | []',
+		'field-registered/again': 'destroyed | ignored | {} | []',
+		'field-unregistered': 'destroyed | ignored | {} | []',
+		'field-unregistered/unknown': 'destroyed | ignored | {} | []',
 		'errors-input-changed': 'destroyed | ignored | {} | []',
 		'errors-input-changed/same': 'destroyed | ignored | {} | []',
 		'error-cleared': 'destroyed | ignored | {} | []',

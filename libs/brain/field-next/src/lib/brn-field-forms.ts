@@ -1,0 +1,126 @@
+import {
+	type AbstractControl,
+	type ControlContainer,
+	type NgControl,
+	NgModel,
+	type ValidationErrors,
+} from '@angular/forms';
+import type { BrnFieldFormsFacts, BrnFieldFormsStatus, BrnFieldIssue } from './model/brn-field-model';
+
+export type BrnFieldFormsStyle = 'reactive' | 'template' | 'signal';
+
+export interface BrnFieldFormsAdapter {
+	readonly style: BrnFieldFormsStyle;
+	observe(): BrnFieldFormsFacts | null;
+}
+
+interface Messaged {
+	readonly message: unknown;
+}
+
+interface Submittable {
+	readonly submitted: boolean;
+}
+
+const NO_ERRORS: readonly BrnFieldIssue[] = [];
+const EMPTY = '';
+const SUBMITTED = 'submitted';
+
+function statusOf(control: Pick<AbstractControl, 'disabled' | 'pending' | 'invalid'>): BrnFieldFormsStatus {
+	if (control.disabled) return 'disabled';
+	if (control.pending) return 'pending';
+	return control.invalid ? 'invalid' : 'valid';
+}
+
+function messaged(detail: unknown): detail is Messaged {
+	return typeof detail === 'object' && detail !== null && 'message' in detail;
+}
+
+function submittable(form: unknown): form is Submittable {
+	return typeof form === 'object' && form !== null && SUBMITTED in form;
+}
+
+function validatorMessage(detail: unknown): string {
+	return typeof detail === 'string' ? detail : EMPTY;
+}
+
+function signalMessage(detail: unknown): string {
+	return messaged(detail) && typeof detail.message === 'string' ? detail.message : EMPTY;
+}
+
+function errorsOf(errors: ValidationErrors | null, message: (detail: unknown) => string): readonly BrnFieldIssue[] {
+	if (errors === null) return NO_ERRORS;
+	return Object.entries(errors).map(([key, detail]) => ({ key, message: message(detail) }));
+}
+
+function submittedOf(container: ControlContainer | null): boolean {
+	const form: unknown = container?.formDirective ?? null;
+	return submittable(form) && form.submitted;
+}
+
+function controlFacts(
+	control: AbstractControl,
+	container: ControlContainer | null,
+	message: (detail: unknown) => string,
+): BrnFieldFormsFacts {
+	return {
+		status: statusOf(control),
+		touched: control.touched,
+		dirty: control.dirty,
+		submitted: submittedOf(container),
+		errors: errorsOf(control.errors, message),
+	};
+}
+
+export function brnReactiveFormsAdapter(
+	ngControl: NgControl,
+	container: ControlContainer | null,
+): BrnFieldFormsAdapter {
+	return {
+		style: 'reactive',
+		observe: () => {
+			const control = ngControl.control;
+			return control === null ? null : controlFacts(control, container, validatorMessage);
+		},
+	};
+}
+
+export function brnTemplateFormsAdapter(
+	ngControl: NgControl,
+	container: ControlContainer | null,
+): BrnFieldFormsAdapter {
+	return {
+		style: 'template',
+		observe: () => {
+			const control = ngControl.control;
+			return control === null ? null : controlFacts(control, container, validatorMessage);
+		},
+	};
+}
+
+export function brnSignalFormsAdapter(ngControl: NgControl): BrnFieldFormsAdapter {
+	return {
+		style: 'signal',
+		observe: () => {
+			const control = ngControl.control;
+			if (control === null) return null;
+			return {
+				status: statusOf(control),
+				touched: control.touched,
+				dirty: control.dirty,
+				submitted: false,
+				errors: errorsOf(control.errors, signalMessage),
+			};
+		},
+	};
+}
+
+export function brnFieldFormsAdapter(
+	ngControl: NgControl | null,
+	container: ControlContainer | null,
+): BrnFieldFormsAdapter | null {
+	if (ngControl === null) return null;
+	if (ngControl instanceof NgModel) return brnTemplateFormsAdapter(ngControl, container);
+	const interop: unknown = ngControl.control;
+	return interop === ngControl ? brnSignalFormsAdapter(ngControl) : brnReactiveFormsAdapter(ngControl, container);
+}

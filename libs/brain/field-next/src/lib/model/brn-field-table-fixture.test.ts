@@ -26,7 +26,7 @@ export const context: BrnFieldContext = {
 	native: 'validated',
 	externalInvalid: false,
 	fieldsetDisabled: false,
-	mode: 'onSubmit',
+	mode: null,
 };
 export const ignoring: BrnFieldContext = { ...context, native: 'ignored' };
 
@@ -68,6 +68,7 @@ const forms: BrnFieldIdle<string> = {
 		status: 'invalid',
 		touched: false,
 		dirty: false,
+		submitted: false,
 		errors: [{ key: 'required', message: '' }],
 	},
 };
@@ -146,19 +147,29 @@ export const columns = {
 	'control-committed': { type: 'control-committed', value: 'b' },
 	'forms-observed': {
 		type: 'forms-observed',
-		facts: { status: 'invalid', touched: true, dirty: true, errors: [{ key: 'required', message: '' }] },
+		facts: {
+			status: 'invalid',
+			touched: true,
+			dirty: true,
+			submitted: false,
+			errors: [{ key: 'required', message: '' }],
+		},
 	},
 	'forms-observed/valid': {
 		type: 'forms-observed',
-		facts: { status: 'valid', touched: true, dirty: true, errors: [] },
+		facts: { status: 'valid', touched: true, dirty: true, submitted: false, errors: [] },
 	},
 	'forms-observed/pristine': {
 		type: 'forms-observed',
-		facts: { status: 'invalid', touched: false, dirty: false, errors: [{ key: 'required', message: '' }] },
+		facts: {
+			status: 'invalid',
+			touched: false,
+			dirty: false,
+			submitted: false,
+			errors: [{ key: 'required', message: '' }],
+		},
 	},
 	'forms-released': { type: 'forms-released' },
-	'forms-submitted': { type: 'forms-submitted' },
-	'forms-reset': { type: 'forms-reset' },
 	'form-submitted': { type: 'form-submitted', value: 'b' },
 	'validation-requested': { type: 'validation-requested', value: 'b' },
 	'debounce-elapsed': { type: 'debounce-elapsed' },

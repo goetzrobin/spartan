@@ -1,8 +1,8 @@
 import type {
 	BrnFieldActive,
 	BrnFieldContext,
-	BrnFieldControl,
 	BrnFieldFormsFacts,
+	BrnFieldRegistration,
 	BrnFieldState,
 } from './brn-field-model';
 import { BRN_FIELD_NO_FLAGS } from './brn-field-validity';
@@ -102,7 +102,7 @@ export function brnFieldSubmitBlocked(state: State, context: BrnFieldContext): b
 	}
 }
 
-export function brnFieldControlOf<Handle>(state: BrnFieldState<Handle>): BrnFieldControl<Handle> {
+export function brnFieldControlOf<Handle>(state: BrnFieldState<Handle>): BrnFieldRegistration<Handle> {
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':

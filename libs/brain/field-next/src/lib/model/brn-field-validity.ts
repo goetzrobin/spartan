@@ -1,12 +1,12 @@
 import type {
 	BrnFieldActive,
-	BrnFieldError,
 	BrnFieldFormsFacts,
+	BrnFieldIssue,
 	BrnFieldNative,
 	BrnFieldValidationMode,
-	BrnFieldValidity,
 	BrnFieldValidityFlags,
 	BrnFieldValidityKey,
+	BrnFieldVerdict,
 } from './brn-field-model';
 
 export const BRN_FIELD_VALIDITY_KEYS: readonly BrnFieldValidityKey[] = [
@@ -85,13 +85,13 @@ export function brnFieldNativeMessages(native: BrnFieldNative): readonly string[
 	return native.present && native.message.length > 0 ? [native.message] : [];
 }
 
-export function brnFieldPublished(flags: BrnFieldValidityFlags, messages: readonly string[]): BrnFieldValidity {
+export function brnFieldPublished(flags: BrnFieldValidityFlags, messages: readonly string[]): BrnFieldVerdict {
 	if (!brnFieldFlagsFail(flags)) return { kind: 'valid' };
 	const key = firstFailing(flags);
 	return { kind: 'invalid', flags, errors: messages.map((message) => ({ key, message })) };
 }
 
-export function brnFieldCustomInvalid(flags: BrnFieldValidityFlags, messages: readonly string[]): BrnFieldValidity {
+export function brnFieldCustomInvalid(flags: BrnFieldValidityFlags, messages: readonly string[]): BrnFieldVerdict {
 	return {
 		kind: 'invalid',
 		flags: { ...flags, customError: true },
@@ -99,14 +99,14 @@ export function brnFieldCustomInvalid(flags: BrnFieldValidityFlags, messages: re
 	};
 }
 
-function formsFlags(errors: readonly BrnFieldError[]): BrnFieldValidityFlags {
+function formsFlags(errors: readonly BrnFieldIssue[]): BrnFieldValidityFlags {
 	return errors.reduce<BrnFieldValidityFlags>(
 		(flags, error) => ({ ...flags, [brnFieldFlagOf(error.key)]: true }),
 		errors.length === 0 ? { ...BRN_FIELD_NO_FLAGS, customError: true } : BRN_FIELD_NO_FLAGS,
 	);
 }
 
-export function brnFieldFormsVerdict(facts: BrnFieldFormsFacts): BrnFieldValidity {
+export function brnFieldFormsVerdict(facts: BrnFieldFormsFacts): BrnFieldVerdict {
 	switch (facts.status) {
 		case 'valid': {
 			return { kind: 'valid' };
@@ -128,7 +128,7 @@ function formsRevealed(
 	facts: BrnFieldFormsFacts,
 	mode: BrnFieldValidationMode,
 ): boolean {
-	if (state.submitted || state.revealed) return true;
+	if (state.submitted || state.revealed || facts.submitted) return true;
 	switch (mode) {
 		case 'onSubmit': {
 			return false;
@@ -146,7 +146,7 @@ export function brnFieldFormsValidity(
 	state: BrnFieldActive<unknown>,
 	facts: BrnFieldFormsFacts,
 	mode: BrnFieldValidationMode,
-): BrnFieldValidity {
+): BrnFieldVerdict {
 	return formsRevealed(state, facts, mode) ? brnFieldFormsVerdict(facts) : { kind: 'unchecked' };
 }
 
@@ -156,7 +156,7 @@ export function brnFieldValuesEqual(a: unknown, b: unknown): boolean {
 	return a.length === b.length && a.every((item, index) => Object.is(item, b[index]));
 }
 
-export function brnFieldErrorsEqual(a: readonly BrnFieldError[], b: readonly BrnFieldError[]): boolean {
+export function brnFieldErrorsEqual(a: readonly BrnFieldIssue[], b: readonly BrnFieldIssue[]): boolean {
 	if (a.length !== b.length) return false;
 	return a.every((error, index) =>
 		b.some((other, at) => at === index && other.key === error.key && other.message === error.message),
@@ -165,6 +165,10 @@ export function brnFieldErrorsEqual(a: readonly BrnFieldError[], b: readonly Brn
 
 export function brnFieldFactsEqual(a: BrnFieldFormsFacts, b: BrnFieldFormsFacts): boolean {
 	return (
-		a.status === b.status && a.touched === b.touched && a.dirty === b.dirty && brnFieldErrorsEqual(a.errors, b.errors)
+		a.status === b.status &&
+		a.touched === b.touched &&
+		a.dirty === b.dirty &&
+		a.submitted === b.submitted &&
+		brnFieldErrorsEqual(a.errors, b.errors)
 	);
 }

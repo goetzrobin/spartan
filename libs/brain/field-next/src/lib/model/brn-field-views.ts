@@ -1,11 +1,11 @@
 import type {
 	BrnFieldActive,
 	BrnFieldContext,
-	BrnFieldError,
+	BrnFieldIssue,
 	BrnFieldState,
 	BrnFieldValidationMode,
-	BrnFieldValidity,
 	BrnFieldValidityFlags,
+	BrnFieldVerdict,
 } from './brn-field-model';
 import { BRN_FIELD_NO_FLAGS, brnFieldFormsValidity, brnFieldIsValidityKey } from './brn-field-validity';
 
@@ -51,10 +51,24 @@ export const BRN_FIELD_NO_FACTS: BrnFieldFacts = {
 	focused: false,
 };
 
-const NO_ERRORS: readonly BrnFieldError[] = [];
+const NO_ERRORS: readonly BrnFieldIssue[] = [];
+
+const NATIVE_MODE: BrnFieldValidationMode = 'onSubmit';
+const FORMS_MODE: BrnFieldValidationMode = 'onBlur';
+
+function sourceMode(state: Active): BrnFieldValidationMode {
+	switch (state.source.kind) {
+		case 'native': {
+			return NATIVE_MODE;
+		}
+		case 'forms': {
+			return FORMS_MODE;
+		}
+	}
+}
 
 export function brnFieldModeOf(state: Active, context: BrnFieldContext): BrnFieldValidationMode {
-	return state.modeInput ?? context.mode;
+	return state.modeInput ?? context.mode ?? sourceMode(state);
 }
 
 export function brnFieldValidatesOnChange(state: Active, context: BrnFieldContext): boolean {
@@ -75,7 +89,7 @@ export function brnFieldDisabledOf(state: Active, context: BrnFieldContext): boo
 	return state.disabledByInput || context.fieldsetDisabled;
 }
 
-export function brnFieldValidityValid(validity: BrnFieldValidity): boolean | null {
+export function brnFieldValidityValid(validity: BrnFieldVerdict): boolean | null {
 	switch (validity.kind) {
 		case 'unchecked':
 		case 'pending': {
@@ -90,7 +104,7 @@ export function brnFieldValidityValid(validity: BrnFieldValidity): boolean | nul
 	}
 }
 
-export function brnFieldActiveValidity(state: Active, context: BrnFieldContext): BrnFieldValidity {
+export function brnFieldActiveValidity(state: Active, context: BrnFieldContext): BrnFieldVerdict {
 	switch (state.source.kind) {
 		case 'native': {
 			return state.validity;
@@ -148,7 +162,7 @@ export function brnFieldMarks(facts: BrnFieldFacts): BrnFieldMarks {
 	};
 }
 
-export function brnFieldValidityOf(state: State, context: BrnFieldContext): BrnFieldValidity {
+export function brnFieldValidityOf(state: State, context: BrnFieldContext): BrnFieldVerdict {
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
@@ -161,7 +175,7 @@ export function brnFieldValidityOf(state: State, context: BrnFieldContext): BrnF
 	}
 }
 
-export function brnFieldErrorsOf(validity: BrnFieldValidity): readonly BrnFieldError[] {
+export function brnFieldErrorsOf(validity: BrnFieldVerdict): readonly BrnFieldIssue[] {
 	switch (validity.kind) {
 		case 'unchecked':
 		case 'valid':
@@ -174,7 +188,7 @@ export function brnFieldErrorsOf(validity: BrnFieldValidity): readonly BrnFieldE
 	}
 }
 
-export function brnFieldFlagsOf(validity: BrnFieldValidity): BrnFieldValidityFlags {
+export function brnFieldFlagsOf(validity: BrnFieldVerdict): BrnFieldValidityFlags {
 	switch (validity.kind) {
 		case 'unchecked':
 		case 'valid':
@@ -187,7 +201,7 @@ export function brnFieldFlagsOf(validity: BrnFieldValidity): BrnFieldValidityFla
 	}
 }
 
-function matches(validity: BrnFieldValidity, match: string): boolean {
+function matches(validity: BrnFieldVerdict, match: string): boolean {
 	switch (validity.kind) {
 		case 'unchecked':
 		case 'valid':
@@ -202,7 +216,7 @@ function matches(validity: BrnFieldValidity, match: string): boolean {
 }
 
 export function brnFieldErrorShown(
-	validity: BrnFieldValidity,
+	validity: BrnFieldVerdict,
 	match: BrnFieldMatch,
 	disabled: boolean,
 	formErrors: readonly string[],
@@ -213,12 +227,12 @@ export function brnFieldErrorShown(
 	return formErrors.length > 0 || validity.kind === 'invalid';
 }
 
-function worded(errors: readonly BrnFieldError[]): readonly string[] {
+function worded(errors: readonly BrnFieldIssue[]): readonly string[] {
 	return errors.map((error) => error.message).filter((message) => message.length > 0);
 }
 
 export function brnFieldErrorMessages(
-	validity: BrnFieldValidity,
+	validity: BrnFieldVerdict,
 	match: BrnFieldMatch,
 	formErrors: readonly string[],
 ): readonly string[] {
