@@ -37,7 +37,13 @@ export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChang
 	}
 
 	ngOnInit(): void {
-		this._root.send({ type: 'presence-added', presence: this, value: this.value(), policy: this._policy() });
+		this._root.send({
+			type: 'presence-added',
+			presence: this,
+			value: this.value(),
+			policy: this._policy(),
+			panel: null,
+		});
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnTabsPresence<T>>): void {

@@ -117,12 +117,8 @@ export class BrnTabs<T = unknown> implements BrnTabsRootRef, OnChanges, OnInit, 
 		if (changes.activationMode !== undefined) {
 			this._program.send({ type: 'activation-mode-input-changed', mode: this.activationMode() });
 		}
-		if (changes.defaultValue !== undefined) {
-			this._program.send({ type: 'default-value-input-changed', value: this.defaultValue() });
-		}
-		if (changes.value !== undefined) {
-			this._program.send({ type: 'value-input-changed', value: this.value(), placements: this.placements() });
-		}
+		if (changes.defaultValue !== undefined) this._program.send(this._defaultValueEvent());
+		if (changes.value !== undefined) this._program.send(this._valueEvent());
 	}
 
 	ngOnInit(): void {
@@ -153,5 +149,19 @@ export class BrnTabs<T = unknown> implements BrnTabsRootRef, OnChanges, OnInit, 
 
 	public placements(): readonly BrnTabsPlacement<BrnTabsDomParts>[] {
 		return brnTabsPlacementsOf(brnTabsRegistered(untracked(() => this.machine())));
+	}
+
+	private _defaultValueEvent(): BrnTabsMessage {
+		const value = this.defaultValue();
+		return value === undefined
+			? { type: 'default-value-input-unbound' }
+			: { type: 'default-value-input-changed', value };
+	}
+
+	private _valueEvent(): BrnTabsMessage {
+		const value = this.value();
+		return value === undefined
+			? { type: 'value-input-unbound' }
+			: { type: 'value-input-changed', value, placements: this.placements() };
 	}
 }

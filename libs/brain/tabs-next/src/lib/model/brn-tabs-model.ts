@@ -42,6 +42,7 @@ export interface BrnTabsPanelEntry<P extends BrnTabsParts> {
 	readonly value: P['value'];
 	readonly id: string;
 	readonly presence: P['presence'] | null;
+	readonly inherited: boolean;
 	readonly slot: BrnTabsSlot;
 }
 
@@ -49,6 +50,7 @@ export interface BrnTabsPresenceEntry<P extends BrnTabsParts> {
 	readonly presence: P['presence'];
 	readonly value: P['value'];
 	readonly policy: BrnTabsMountPolicy;
+	readonly panel: P['panel'] | null;
 	readonly rendered: boolean;
 	readonly slot: BrnTabsSlot;
 }
@@ -67,20 +69,19 @@ export type BrnTabsDirectionBasis<P extends BrnTabsParts> =
 
 export type BrnTabsPress<P extends BrnTabsParts> =
 	| { readonly kind: 'none' }
-	| {
-			readonly kind: 'pointer';
-			readonly tab: P['tab'];
-			readonly held: boolean;
-			readonly primary: boolean;
-			readonly activated: boolean;
-	  };
+	| { readonly kind: 'primary-down'; readonly tab: P['tab'] }
+	| { readonly kind: 'secondary-down'; readonly tab: P['tab'] }
+	| { readonly kind: 'activated'; readonly tab: P['tab']; readonly held: boolean };
+
+export type BrnTabsInitial<P extends BrnTabsParts> =
+	| { readonly kind: 'implicit-pending' }
+	| { readonly kind: 'explicit-held'; readonly value: P['value'] | null }
+	| { readonly kind: 'established' };
 
 export interface BrnTabsShared<P extends BrnTabsParts> {
 	readonly value: P['value'] | null;
 	readonly control: BrnTabsControl;
-	readonly initialDefault: P['value'] | null;
-	readonly notifiesInitial: boolean;
-	readonly honorsDisabledDefault: boolean;
+	readonly initial: BrnTabsInitial<P>;
 	readonly orientation: BrnTabsOrientation;
 	readonly activationMode: BrnTabsActivationMode;
 	readonly activateOnFocus: boolean | null;
@@ -127,97 +128,6 @@ export type BrnTabsSlotOwner<P extends BrnTabsParts> =
 	| { readonly kind: 'panel'; readonly panel: P['panel'] }
 	| { readonly kind: 'presence'; readonly presence: P['presence'] };
 
-export type BrnTabsEvent<P extends BrnTabsParts> =
-	| { readonly type: 'inputs-bound' }
-	| {
-			readonly type: 'value-input-changed';
-			readonly value: P['value'] | null | undefined;
-			readonly placements: readonly BrnTabsPlacement<P>[];
-	  }
-	| { readonly type: 'default-value-input-changed'; readonly value: P['value'] | null | undefined }
-	| { readonly type: 'orientation-input-changed'; readonly orientation: BrnTabsOrientation }
-	| { readonly type: 'activation-mode-input-changed'; readonly mode: BrnTabsActivationMode }
-	| { readonly type: 'activate-on-focus-input-changed'; readonly value: boolean | null }
-	| { readonly type: 'list-added'; readonly list: P['list'] }
-	| { readonly type: 'list-removed'; readonly list: P['list'] }
-	| {
-			readonly type: 'tab-added';
-			readonly tab: P['tab'];
-			readonly value: P['value'];
-			readonly disabled: boolean;
-			readonly id: string;
-	  }
-	| {
-			readonly type: 'tab-input-changed';
-			readonly tab: P['tab'];
-			readonly value: P['value'];
-			readonly disabled: boolean;
-			readonly id: string;
-	  }
-	| { readonly type: 'tab-removed'; readonly tab: P['tab'] }
-	| {
-			readonly type: 'parts-settled';
-			readonly placements: readonly BrnTabsPlacement<P>[];
-			readonly panels: readonly P['panel'][];
-	  }
-	| { readonly type: 'tab-pointer-down'; readonly tab: P['tab']; readonly primary: boolean }
-	| { readonly type: 'pointer-ended' }
-	| {
-			readonly type: 'tab-focused';
-			readonly tab: P['tab'];
-			readonly source: P['source'];
-			readonly placements: readonly BrnTabsPlacement<P>[];
-	  }
-	| {
-			readonly type: 'tab-pressed';
-			readonly tab: P['tab'];
-			readonly source: P['source'];
-			readonly pointer: boolean;
-			readonly placements: readonly BrnTabsPlacement<P>[];
-	  }
-	| {
-			readonly type: 'program-select';
-			readonly value: P['value'];
-			readonly placements: readonly BrnTabsPlacement<P>[];
-	  }
-	| { readonly type: 'change-cancelled'; readonly ask: number }
-	| { readonly type: 'change-answered'; readonly ask: number }
-	| {
-			readonly type: 'panel-added';
-			readonly panel: P['panel'];
-			readonly value: P['value'];
-			readonly id: string;
-			readonly presence: P['presence'] | null;
-	  }
-	| {
-			readonly type: 'panel-input-changed';
-			readonly panel: P['panel'];
-			readonly value: P['value'];
-			readonly id: string;
-	  }
-	| { readonly type: 'panel-removed'; readonly panel: P['panel'] }
-	| {
-			readonly type: 'presence-added';
-			readonly presence: P['presence'];
-			readonly value: P['value'];
-			readonly policy: BrnTabsMountPolicy;
-	  }
-	| {
-			readonly type: 'presence-input-changed';
-			readonly presence: P['presence'];
-			readonly value: P['value'];
-			readonly policy: BrnTabsMountPolicy;
-	  }
-	| { readonly type: 'presence-removed'; readonly presence: P['presence'] }
-	| { readonly type: 'wait-ended'; readonly wait: BrnTabsWait<P> }
-	| { readonly type: 'indicator-added' }
-	| { readonly type: 'indicator-removed' }
-	| { readonly type: 'layout-changed' }
-	| { readonly type: 'indicator-measured'; readonly box: BrnTabsBox | null }
-	| { readonly type: 'destroyed' };
-
-export type BrnTabsOutsideEvent = never;
-
 export type BrnTabsCommand<P extends BrnTabsParts> =
 	| {
 			readonly type: 'ask-change';
@@ -234,6 +144,7 @@ export type BrnTabsCommand<P extends BrnTabsParts> =
 	| { readonly type: 'emit-value-change'; readonly value: P['value'] | null }
 	| { readonly type: 'emit-activated'; readonly value: P['value'] }
 	| { readonly type: 'mark-active'; readonly tab: P['tab']; readonly active: boolean }
+	| { readonly type: 'reveal-tab'; readonly tab: P['tab']; readonly list: P['list'] }
 	| { readonly type: 'settle-after-render' }
 	| { readonly type: 'warn-default-value-changed' }
 	| { readonly type: 'watch-pointer-end' }
@@ -258,9 +169,7 @@ export function brnInitialTabsState<P extends BrnTabsParts>(implicit: P['value']
 		kind: 'unbound',
 		value: implicit,
 		control: 'uncontrolled',
-		initialDefault: implicit,
-		notifiesInitial: true,
-		honorsDisabledDefault: false,
+		initial: { kind: 'implicit-pending' },
 		orientation: 'horizontal',
 		activationMode: 'automatic',
 		activateOnFocus: null,

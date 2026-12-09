@@ -1,12 +1,14 @@
-import { afterNextRender, type DestroyRef, type Injector, type OutputEmitterRef } from '@angular/core';
+import { afterNextRender, type DestroyRef, type Injector } from '@angular/core';
 import type { BrnMs, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnWatchTabsPointerEnd } from './brn-tabs-dom';
 import {
 	brnResetTabsPagingScroll,
 	brnTabsPagingElementsOf,
 	brnTabsPagingLabelOf,
 	brnTabsPagingMetricsOf,
 } from './brn-tabs-paging-dom';
+import type { BrnTabsPagingOutputs } from './brn-tabs-token';
 import type { BrnTabsPagingCommand, BrnTabsPagingEvent } from './model/brn-tabs-paging-model';
 
 export interface BrnTabsPagingTimeCommand {
@@ -18,10 +20,10 @@ export interface BrnTabsPagingTimeCommand {
 export interface BrnTabsPagingRunTarget {
 	readonly injector: Injector;
 	readonly destroyRef: DestroyRef;
+	readonly document: Document;
 	readonly host: HTMLElement;
 	readonly time: BrnTimeExecutor<BrnTabsPagingTimeCommand>;
-	readonly selectFocusedIndex: OutputEmitterRef<number>;
-	readonly indexFocused: OutputEmitterRef<number>;
+	outputs(): BrnTabsPagingOutputs;
 	direction(): BrnTextDirection;
 	send(event: BrnTabsPagingEvent<HTMLElement>): void;
 }
@@ -39,21 +41,31 @@ export function brnRunTabsPagingCommand(
 		case 'measure-track': {
 			rendered(target, () => {
 				const elements = brnTabsPagingElementsOf(target.host);
-				if (elements === null) return;
-				target.send({ type: 'track-measured', metrics: brnTabsPagingMetricsOf(elements, target.direction()) });
+				target.send({
+					type: 'track-measured',
+					metrics: elements === null ? null : brnTabsPagingMetricsOf(elements, target.direction()),
+				});
+			});
+			return;
+		}
+		case 'reset-native-scroll': {
+			rendered(target, () => {
+				const elements = brnTabsPagingElementsOf(target.host);
+				if (elements !== null) brnResetTabsPagingScroll(elements.viewport, target.direction());
 			});
 			return;
 		}
 		case 'measure-label': {
 			rendered(target, () => {
 				const elements = brnTabsPagingElementsOf(target.host);
-				if (elements === null || !command.label.isConnected) return;
 				const direction = target.direction();
-				brnResetTabsPagingScroll(elements.viewport, direction);
 				target.send({
 					type: 'label-measured',
-					label: brnTabsPagingLabelOf(command.label, elements.content, direction),
-					metrics: brnTabsPagingMetricsOf(elements, direction),
+					label:
+						elements === null || !command.label.isConnected
+							? null
+							: brnTabsPagingLabelOf(command.label, elements.content, direction),
+					metrics: elements === null ? null : brnTabsPagingMetricsOf(elements, direction),
 				});
 			});
 			return;
@@ -66,12 +78,18 @@ export function brnRunTabsPagingCommand(
 			target.time.cancel(command.hold);
 			return;
 		}
+		case 'watch-pointer-end': {
+			brnWatchTabsPointerEnd(target.document, target.destroyRef, () => {
+				target.send({ type: 'pointer-ended', hold: command.hold });
+			});
+			return;
+		}
 		case 'emit-index-focused': {
-			target.indexFocused.emit(command.index);
+			target.outputs().indexFocused.emit(command.index);
 			return;
 		}
 		case 'emit-select-focused': {
-			target.selectFocusedIndex.emit(command.index);
+			target.outputs().selectFocusedIndex.emit(command.index);
 			return;
 		}
 	}

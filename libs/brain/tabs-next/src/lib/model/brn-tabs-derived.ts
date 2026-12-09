@@ -29,6 +29,26 @@ export function brnTabsTabActive<P extends BrnTabsParts>(state: BrnTabsState<P>,
 	return state.value === value;
 }
 
+export function brnTabsTabSelected<P extends BrnTabsParts>(state: BrnTabsState<P>, tab: P['tab']): boolean {
+	const entry = brnTabsEntryOfTab(state.tabs, tab);
+	return entry !== null && entry.value === state.value;
+}
+
+export function brnTabsPanelIdOfTab<P extends BrnTabsParts>(state: BrnTabsState<P>, tab: P['tab']): string | null {
+	const entry = brnTabsEntryOfTab(state.tabs, tab);
+	return entry === null ? null : brnTabsPanelIdFor(state, entry.value);
+}
+
+export function brnTabsPanelOpen<P extends BrnTabsParts>(state: BrnTabsState<P>, panel: P['panel']): boolean {
+	const entry = state.panels.find((candidate) => candidate.panel === panel);
+	return entry !== undefined && entry.value === state.value;
+}
+
+export function brnTabsTabIdOfPanel<P extends BrnTabsParts>(state: BrnTabsState<P>, panel: P['panel']): string | null {
+	const entry = state.panels.find((candidate) => candidate.panel === panel);
+	return entry === undefined ? null : brnTabsTabIdFor(state, entry.value);
+}
+
 export function brnTabsPanelIdFor<P extends BrnTabsParts>(state: BrnTabsState<P>, value: P['value']): string | null {
 	return state.panels.filter((entry) => entry.value === value).at(-1)?.id ?? null;
 }

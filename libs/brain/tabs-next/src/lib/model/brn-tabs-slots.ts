@@ -3,7 +3,6 @@ import {
 	BRN_TABS_CLOSED_SLOT,
 	BRN_TABS_OPEN_SLOT,
 	type BrnTabsCommand,
-	type BrnTabsMountPolicy,
 	type BrnTabsPanelEntry,
 	type BrnTabsParts,
 	type BrnTabsPresenceEntry,
@@ -179,18 +178,18 @@ export function brnTabsWaitEnded<P extends BrnTabsParts>(
 }
 
 export function brnTabsPresencePlaced<P extends BrnTabsParts>(
-	presence: P['presence'],
-	value: P['value'],
-	policy: BrnTabsMountPolicy,
+	seed: Pick<BrnTabsPresenceEntry<P>, 'presence' | 'value' | 'policy' | 'panel'>,
 	rendered: boolean,
 	shared: BrnTabsShared<P>,
 ): { readonly entry: BrnTabsPresenceEntry<P>; readonly commands: readonly BrnTabsCommand<P>[] } {
-	const open = value === shared.value;
-	const wanted = policy === 'always' || open || (policy === 'once-selected' && rendered);
+	const presence = seed.presence;
+	const open = seed.value === shared.value;
+	const wanted = seed.policy === 'always' || open || (seed.policy === 'once-selected' && rendered);
 	const entry: BrnTabsPresenceEntry<P> = {
 		presence,
-		value,
-		policy,
+		value: seed.value,
+		policy: seed.policy,
+		panel: seed.panel,
 		rendered: wanted,
 		slot: brnTabsRestingSlot(open),
 	};

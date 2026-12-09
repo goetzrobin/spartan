@@ -1,14 +1,17 @@
 import {
 	brnTabsActivationDirection,
+	brnTabsActiveMarks,
 	type BrnTabsDraft,
 	brnTabsEntryOfValue,
 	brnTabsPreviousValue,
+	brnTabsRovingActive,
 } from './brn-tabs-lookup';
 import type {
 	BrnTabsActivationDirection,
 	BrnTabsChangeReason,
 	BrnTabsCommand,
 	BrnTabsDirectionBasis,
+	BrnTabsInitial,
 	BrnTabsParts,
 	BrnTabsPlacement,
 	BrnTabsShared,
@@ -32,12 +35,55 @@ export function brnTabsSelected<P extends BrnTabsParts>(
 ): BrnTabsDraft<P> {
 	const previous = shared.value;
 	if (previous === value) return { shared: { ...shared, direction, basis }, commands: [] };
-	const marks: BrnTabsCommand<P>[] = shared.tabs
-		.filter((entry) => (entry.value === previous) !== (entry.value === value))
-		.map((entry) => ({ type: 'mark-active', tab: entry.tab, active: entry.value === value && !entry.disabled }));
-	const slots = brnTabsSlotsSelected<P>({ ...shared, value, direction, basis, change: shared.change + 1 });
+	const next: BrnTabsShared<P> = { ...shared, value, direction, basis, change: shared.change + 1 };
+	const marks: readonly BrnTabsCommand<P>[] = shared.tabs.flatMap((entry) =>
+		brnTabsActiveMarks(next, entry, brnTabsRovingActive(previous, entry)),
+	);
+	const slots = brnTabsSlotsSelected<P>(next);
 	const measured = brnTabsMeasured(slots.shared);
 	return { shared: measured.shared, commands: [...marks, ...slots.commands, ...measured.commands] };
+}
+
+const ESTABLISHED = { kind: 'established' } as const;
+
+function notified<P extends BrnTabsParts>(initial: BrnTabsInitial<P>): BrnTabsInitial<P> {
+	switch (initial.kind) {
+		case 'implicit-pending': {
+			return ESTABLISHED;
+		}
+		case 'explicit-held':
+		case 'established': {
+			return initial;
+		}
+	}
+}
+
+function validated<P extends BrnTabsParts>(
+	initial: BrnTabsInitial<P>,
+	value: P['value'] | null,
+	disabled: boolean,
+): BrnTabsInitial<P> {
+	switch (initial.kind) {
+		case 'explicit-held': {
+			return !disabled && value === initial.value ? ESTABLISHED : initial;
+		}
+		case 'implicit-pending':
+		case 'established': {
+			return initial;
+		}
+	}
+}
+
+function holds<P extends BrnTabsParts>(initial: BrnTabsInitial<P>, value: P['value'] | null): boolean {
+	switch (initial.kind) {
+		case 'explicit-held': {
+			return value === initial.value;
+		}
+		case 'implicit-pending':
+		case 'established': {
+			return false;
+		}
+	}
 }
 
 function automatic<P extends BrnTabsParts>(
@@ -47,13 +93,13 @@ function automatic<P extends BrnTabsParts>(
 ): BrnTabsDraft<P> {
 	const selected = brnTabsSelected(draft.shared, value, 'none', SETTLED);
 	return {
-		shared: { ...selected.shared, notifiesInitial: false },
+		shared: { ...selected.shared, initial: notified(selected.shared.initial) },
 		commands: [...draft.commands, ...selected.commands, { type: 'announce-change', value, reason }],
 	};
 }
 
-function fallbackReason(initial: boolean, disabled: boolean): BrnTabsChangeReason {
-	if (initial) return 'initial';
+function fallbackReason(pending: boolean, disabled: boolean): BrnTabsChangeReason {
+	if (pending) return 'initial';
 	return disabled ? 'disabled' : 'missing';
 }
 
@@ -66,19 +112,18 @@ export function brnTabsResolved<P extends BrnTabsParts>(draft: BrnTabsDraft<P>):
 	const selected = brnTabsEntryOfValue(shared.tabs, shared.value);
 	const disabled = selected?.disabled ?? false;
 	const missing = selected === null && shared.value !== null;
-	const atDefault = shared.value === shared.initialDefault;
-	const honors = shared.honorsDisabledDefault && (disabled || !atDefault);
-	const flagged: BrnTabsDraft<P> = { shared: { ...shared, honorsDisabledDefault: honors }, commands: draft.commands };
-	if (honors && disabled && atDefault) return flagged;
+	const pending = shared.initial.kind === 'implicit-pending';
+	const initial = validated(shared.initial, shared.value, disabled);
+	const flagged: BrnTabsDraft<P> = { shared: { ...shared, initial }, commands: draft.commands };
+	if (disabled && holds(initial, shared.value)) return flagged;
 	if (disabled || missing) {
 		const fallback = shared.tabs.find((entry) => !entry.disabled)?.value ?? null;
-		if (shared.value === fallback) return { ...flagged, shared: { ...flagged.shared, notifiesInitial: false } };
-		const reason = fallbackReason(shared.notifiesInitial, disabled);
-		return brnTabsResolved(automatic(flagged, fallback, reason));
+		if (shared.value === fallback) return { ...flagged, shared: { ...flagged.shared, initial: notified(initial) } };
+		return brnTabsResolved(automatic(flagged, fallback, fallbackReason(pending, disabled)));
 	}
-	if (!shared.notifiesInitial || selected === null) return flagged;
+	if (!pending || selected === null) return flagged;
 	return {
-		shared: { ...flagged.shared, notifiesInitial: false },
+		shared: { ...flagged.shared, initial: notified(initial) },
 		commands: [...flagged.commands, { type: 'announce-change', value: shared.value, reason: 'initial' }],
 	};
 }

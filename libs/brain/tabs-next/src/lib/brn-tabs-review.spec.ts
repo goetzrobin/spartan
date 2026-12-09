@@ -1,0 +1,185 @@
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { cdp } from 'vitest/browser';
+import { BrnTabsImports, BrnTabsPaginatedList } from '../index';
+import { click, find, get, mount, settle } from './brn-tabs-testing.test';
+
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="tab0">
+			<div
+				brnTabsPaginatedList
+				#list="brnTabsPaginatedList"
+				data-testid="list"
+				style="display: flex; width: 300px; overflow: hidden"
+			>
+				<button brnTabsPaginator="before" data-testid="previous" style="flex: none; width: 30px">‹</button>
+				<div brnTabsPaginatedViewport style="display: flex; flex: 1 1 0; min-width: 0; overflow: hidden">
+					<div brnTabsPaginatedTrack style="flex: 1 0 auto">
+						<div brnTabsPaginatedContent style="display: flex">
+							@for (key of keys; track key) {
+								<button [brnTabsTrigger]="key" [attr.data-testid]="key" style="flex: none; width: 100px; height: 30px">
+									{{ key }}
+								</button>
+							}
+						</div>
+					</div>
+				</div>
+				<button brnTabsPaginator="after" data-testid="next" style="flex: none; width: 30px">›</button>
+			</div>
+		</div>
+	`,
+})
+class Paged {
+	public readonly keys = Array.from({ length: 30 }, (_, index) => `tab${index}`);
+	public readonly list = viewChild.required<BrnTabsPaginatedList>('list');
+}
+
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="a">
+			<div brnTabsList>
+				<button brnTabsTrigger="a" data-testid="tab-a">A</button>
+				<button brnTabsTrigger="b" data-testid="tab-b">B</button>
+			</div>
+			<ng-template [brnTabsPresence]="value()" brnTabsPresenceKeepMounted>
+				<div brnTabsContent data-testid="panel">
+					<ng-template brnTabsContentLazy><span data-testid="inner">Inner</span></ng-template>
+				</div>
+			</ng-template>
+		</div>
+	`,
+})
+class Inherited {
+	public readonly value = signal('a');
+}
+
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="a">
+			<div brnTabsList>
+				<button brnTabsTrigger="a" data-testid="tab-a">A</button>
+				<button brnTabsTrigger="b" data-testid="tab-b">B</button>
+			</div>
+			<div [brnTabsContent]="value()" data-testid="panel">
+				<ng-template brnTabsContentLazy><span data-testid="inner">Inner</span></ng-template>
+			</div>
+		</div>
+	`,
+})
+class LazyMoved {
+	public readonly value = signal('b');
+}
+
+const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function mouse(type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', element: HTMLElement): Promise<void> {
+	const frame = window.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0, width: window.innerWidth };
+	const scale = window.innerWidth > 0 ? frame.width / window.innerWidth : 1;
+	const rect = element.getBoundingClientRect();
+	await cdp().send('Input.dispatchMouseEvent', {
+		type,
+		x: frame.left + (rect.left + rect.width / 2) * scale,
+		y: frame.top + (rect.top + rect.height / 2) * scale,
+		button: type === 'mouseMoved' ? 'none' : 'left',
+		buttons: type === 'mouseReleased' ? 0 : 1,
+		clickCount: 1,
+	});
+}
+
+describe('the paginated list while a paginator is held', () => {
+	it('stops scrolling when the press is dragged off the button inside the list and released there', async () => {
+		const fixture = await mount(Paged);
+		const list = fixture.componentInstance.list();
+		expect(list.showPaginationControls()).toBe(true);
+		expect(list.scrollDistance()).toBe(0);
+
+		await mouse('mouseMoved', get('next'));
+		await mouse('mousePressed', get('next'));
+		await wait(1000);
+		expect(list.state().kind).toBe('holding');
+		expect(list.scrollDistance()).toBeGreaterThan(0);
+
+		const inside = document.elementFromPoint(
+			get('list').getBoundingClientRect().left + 150,
+			get('list').getBoundingClientRect().top + 15,
+		);
+		expect(inside?.getAttribute('role')).toBe('tab');
+		await mouse('mouseMoved', inside as HTMLElement);
+		expect(list.state().kind).toBe('holding');
+		await mouse('mouseReleased', inside as HTMLElement);
+		await settle(fixture);
+
+		expect(list.state().kind).toBe('resting');
+		const stopped = list.scrollDistance();
+		expect(stopped).toBeLessThan(list.state().max);
+		await wait(400);
+		await settle(fixture);
+		expect(list.scrollDistance()).toBe(stopped);
+	});
+
+	it('pages once for a click and not at all for a secondary button', async () => {
+		const fixture = await mount(Paged);
+		const list = fixture.componentInstance.list();
+		get('next').dispatchEvent(new MouseEvent('mousedown', { button: 2, bubbles: true }));
+		expect(list.state().kind).toBe('resting');
+		await click(fixture, get('next'));
+		const view = list.metrics()?.view ?? 0;
+		expect(view).toBeGreaterThan(0);
+		expect(list.scrollDistance()).toBeCloseTo(view / 3, 5);
+	});
+});
+
+describe('a panel whose value comes from elsewhere', () => {
+	it('follows the value of its presence, and its lazy template follows the panel', async () => {
+		const fixture = await mount(Inherited);
+		const panel = get('panel');
+		expect(panel).not.toHaveAttribute('hidden');
+		expect(get('tab-a')).toHaveAttribute('aria-controls', panel.id);
+		expect(get('tab-b')).not.toHaveAttribute('aria-controls');
+		expect(panel).toHaveAttribute('aria-labelledby', get('tab-a').id);
+		expect(get('inner')).toBeInTheDocument();
+
+		fixture.componentInstance.value.set('b');
+		await settle(fixture);
+		expect(get('panel')).toBe(panel);
+		expect(panel).toHaveAttribute('hidden');
+		expect(panel).toHaveAttribute('inert');
+		expect(get('tab-a')).not.toHaveAttribute('aria-controls');
+		expect(get('tab-b')).toHaveAttribute('aria-controls', panel.id);
+		expect(panel).toHaveAttribute('aria-labelledby', get('tab-b').id);
+
+		await click(fixture, get('tab-b'));
+		expect(panel).not.toHaveAttribute('hidden');
+		expect(panel).not.toHaveAttribute('inert');
+		expect(panel).toHaveAttribute('tabindex', '0');
+	});
+
+	it('renders a lazy template the first time the presence moves its panel to the selected tab', async () => {
+		const fixture = await mount(Inherited, (host) => host.value.set('b'));
+		expect(find('inner')).toBeNull();
+		fixture.componentInstance.value.set('a');
+		await settle(fixture);
+		expect(get('inner')).toBeInTheDocument();
+		expect(get('panel')).not.toHaveAttribute('hidden');
+	});
+
+	it('renders a lazy template when the value of its content changes to the selected tab', async () => {
+		const fixture = await mount(LazyMoved);
+		expect(find('inner')).toBeNull();
+		expect(get('panel')).toHaveAttribute('hidden');
+		fixture.componentInstance.value.set('a');
+		await settle(fixture);
+		expect(get('inner')).toBeInTheDocument();
+		expect(get('panel')).not.toHaveAttribute('hidden');
+		fixture.componentInstance.value.set('b');
+		await settle(fixture);
+		expect(get('inner')).toBeInTheDocument();
+		expect(get('panel')).toHaveAttribute('hidden');
+	});
+});

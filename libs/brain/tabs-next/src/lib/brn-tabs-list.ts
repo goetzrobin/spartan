@@ -13,7 +13,14 @@ import {
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
 import { brnObserveTabsLayout } from './brn-tabs-dom';
-import { BRN_TABS_LIST, BRN_TABS_ROOT, brnTabsParent, type BrnTabsListRef } from './brn-tabs-token';
+import {
+	BRN_TABS_LIST,
+	BRN_TABS_PAGING,
+	BRN_TABS_ROOT,
+	brnTabsParent,
+	type BrnTabsListHost,
+	type BrnTabsListRef,
+} from './brn-tabs-token';
 
 export function brnTabsOptionalBoolean(value: unknown): boolean | null {
 	return value === undefined || value === null ? null : booleanAttribute(value);
@@ -42,10 +49,17 @@ export function brnTabsOptionalBoolean(value: unknown): boolean | null {
 		'[attr.data-activation-direction]': '_direction()',
 	},
 })
-export class BrnTabsList implements BrnTabsListRef, OnChanges {
+export class BrnTabsList implements BrnTabsListHost, OnChanges {
 	private readonly _root = brnTabsParent('list');
 	private readonly _destroyRef = inject(DestroyRef);
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _paging = inject(BRN_TABS_PAGING, { optional: true, self: true });
+	private readonly _ref: BrnTabsListRef = {
+		element: this.element,
+		reveal: (label) => {
+			this._paging?.send({ type: 'active-label-changed', label });
+		},
+	};
 
 	public readonly activateOnFocus = input<boolean | null, unknown>(null, { transform: brnTabsOptionalBoolean });
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
@@ -54,9 +68,9 @@ export class BrnTabsList implements BrnTabsListRef, OnChanges {
 	protected readonly _direction = computed(() => this._root.machine().direction);
 
 	constructor() {
-		this._root.send({ type: 'list-added', list: this });
+		this._root.send({ type: 'list-added', list: this._ref });
 		this._destroyRef.onDestroy(() => {
-			this._root.send({ type: 'list-removed', list: this });
+			this._root.send({ type: 'list-removed', list: this._ref });
 		});
 		afterNextRender(() => {
 			brnObserveTabsLayout(this.element, this._destroyRef, () => {
@@ -66,8 +80,10 @@ export class BrnTabsList implements BrnTabsListRef, OnChanges {
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnTabsList>): void {
-		if (changes.activateOnFocus !== undefined) {
-			this._root.send({ type: 'activate-on-focus-input-changed', value: this.activateOnFocus() });
-		}
+		if (changes.activateOnFocus !== undefined) this.changeInputs({ activateOnFocus: this.activateOnFocus() });
+	}
+
+	public changeInputs(inputs: { readonly activateOnFocus: boolean | null }): void {
+		this._root.send({ type: 'activate-on-focus-input-changed', value: inputs.activateOnFocus });
 	}
 }

@@ -1,13 +1,14 @@
-import { inject, InjectionToken, type Signal } from '@angular/core';
+import { inject, InjectionToken, type OutputEmitterRef, type Signal } from '@angular/core';
 import type { BrnProgramOutcome } from '@spartan-ng/brain/core';
+import type { BrnTabsEvent } from './model/brn-tabs-events';
 import type {
 	BrnTabsActivationDirection,
 	BrnTabsChangeReason,
 	BrnTabsCommand,
-	BrnTabsEvent,
 	BrnTabsPlacement,
 	BrnTabsState,
 } from './model/brn-tabs-model';
+import type { BrnTabsPagingEvent, BrnTabsPagingMetrics, BrnTabsPagingState } from './model/brn-tabs-paging-model';
 
 export interface BrnTabsTabRef {
 	readonly element: HTMLElement;
@@ -23,8 +24,23 @@ export interface BrnTabsPresenceRef {
 	unmount(): void;
 }
 
-export interface BrnTabsListRef {
+export interface BrnTabsPagingRef {
+	readonly state: Signal<BrnTabsPagingState>;
+	send(event: BrnTabsPagingEvent<HTMLElement>): void;
+	metrics(): BrnTabsPagingMetrics | null;
+}
+
+export interface BrnTabsPagingOutputs {
+	readonly selectFocusedIndex: OutputEmitterRef<number>;
+	readonly indexFocused: OutputEmitterRef<number>;
+}
+
+export interface BrnTabsListHost {
 	readonly element: HTMLElement;
+}
+
+export interface BrnTabsListRef extends BrnTabsListHost {
+	reveal(label: HTMLElement): void;
 }
 
 export interface BrnTabsDomParts {
@@ -57,7 +73,7 @@ export interface BrnTabsRootRef {
 export type BrnTabsPart = 'list' | 'trigger' | 'content' | 'presence' | 'indicator' | 'paginated list';
 
 export const BRN_TABS_ROOT = new InjectionToken<BrnTabsRootRef>('BrnTabs');
-export const BRN_TABS_LIST = new InjectionToken<BrnTabsListRef>('BrnTabsList');
+export const BRN_TABS_LIST = new InjectionToken<BrnTabsListHost>('BrnTabsList');
 
 export function brnTabsParent(part: BrnTabsPart): BrnTabsRootRef {
 	const root = inject(BRN_TABS_ROOT, { optional: true });
@@ -67,7 +83,7 @@ export function brnTabsParent(part: BrnTabsPart): BrnTabsRootRef {
 	return root;
 }
 
-export function brnTabsListParent(part: BrnTabsPart): BrnTabsListRef {
+export function brnTabsListParent(part: BrnTabsPart): BrnTabsListHost {
 	const list = inject(BRN_TABS_LIST, { optional: true });
 	if (list === null) {
 		throw new Error(`BrnTabsList: the tabs ${part} must be placed inside an element with brnTabsList.`);
@@ -75,8 +91,5 @@ export function brnTabsListParent(part: BrnTabsPart): BrnTabsListRef {
 	return list;
 }
 
-export interface BrnTabsPagingRef {
-	reveal(label: HTMLElement): void;
-}
-
-export const BRN_TABS_PAGING = new InjectionToken<BrnTabsPagingRef>('BrnTabsPaginatedList');
+export const BRN_TABS_PAGING = new InjectionToken<BrnTabsPagingRef>('BrnTabsPaging');
+export const BRN_TABS_PAGING_OUTPUTS = new InjectionToken<BrnTabsPagingOutputs>('BrnTabsPagingOutputs');

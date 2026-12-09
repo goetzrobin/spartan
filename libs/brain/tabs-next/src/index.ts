@@ -24,6 +24,7 @@ export * from './lib/brn-tabs-presence';
 export * from './lib/brn-tabs-token';
 export * from './lib/brn-tabs-trigger';
 export * from './lib/model/brn-tabs-derived';
+export * from './lib/model/brn-tabs-events';
 export * from './lib/model/brn-tabs-model';
 export * from './lib/model/brn-tabs-paging-model';
 export * from './lib/model/brn-tabs-paging-steps';

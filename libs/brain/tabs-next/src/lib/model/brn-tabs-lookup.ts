@@ -19,9 +19,7 @@ export function brnTabsSharedOf<P extends BrnTabsParts>(state: BrnTabsState<P>):
 	return {
 		value: state.value,
 		control: state.control,
-		initialDefault: state.initialDefault,
-		notifiesInitial: state.notifiesInitial,
-		honorsDisabledDefault: state.honorsDisabledDefault,
+		initial: state.initial,
 		orientation: state.orientation,
 		activationMode: state.activationMode,
 		activateOnFocus: state.activateOnFocus,
@@ -69,6 +67,24 @@ export function brnTabsEntryOfTab<P extends BrnTabsParts>(
 	tab: P['tab'],
 ): BrnTabsTabEntry<P> | null {
 	return tabs.find((entry) => entry.tab === tab) ?? null;
+}
+
+export function brnTabsRovingActive<P extends BrnTabsParts>(
+	value: P['value'] | null,
+	entry: BrnTabsTabEntry<P>,
+): boolean {
+	return entry.value === value && !entry.disabled;
+}
+
+export function brnTabsActiveMarks<P extends BrnTabsParts>(
+	shared: BrnTabsShared<P>,
+	entry: BrnTabsTabEntry<P>,
+	was: boolean,
+): readonly BrnTabsCommand<P>[] {
+	const is = brnTabsRovingActive(shared.value, entry);
+	if (was === is) return [];
+	const mark: BrnTabsCommand<P> = { type: 'mark-active', tab: entry.tab, active: is };
+	return is && shared.list !== null ? [mark, { type: 'reveal-tab', tab: entry.tab, list: shared.list }] : [mark];
 }
 
 export function brnTabsPreviousValue<P extends BrnTabsParts>(shared: BrnTabsShared<P>): P['value'] | null {

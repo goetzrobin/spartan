@@ -33,6 +33,7 @@ export class BrnTabsContentLazy implements BrnTabsPresenceRef, OnInit {
 			presence: this,
 			value: this._content.value(),
 			policy: 'once-selected',
+			panel: this._content,
 		});
 	}
 

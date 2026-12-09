@@ -13,8 +13,8 @@ import {
 import { BrnCompositeItem } from '@spartan-ng/brain/composite-next';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { brnTabsDropNativeDisabled, brnTabsNativeButton } from './brn-tabs-dom';
-import { BRN_TABS_PAGING, brnTabsListParent, brnTabsParent, type BrnTabsTabRef } from './brn-tabs-token';
-import { brnTabsPanelIdFor, brnTabsTabActive } from './model/brn-tabs-derived';
+import { brnTabsListParent, brnTabsParent, type BrnTabsTabRef } from './brn-tabs-token';
+import { brnTabsPanelIdOfTab, brnTabsTabSelected } from './model/brn-tabs-derived';
 
 const ENTER = 'Enter';
 const SPACE = ' ';
@@ -46,7 +46,6 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 	protected readonly _list = brnTabsListParent('trigger');
 	private readonly _root = brnTabsParent('trigger');
 	private readonly _item = inject(BrnCompositeItem);
-	private readonly _paging = inject(BRN_TABS_PAGING, { optional: true });
 	private readonly _generatedId = inject(BrnIds).next('brn-tabs-trigger-');
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _native = brnTabsNativeButton(this.element);
@@ -56,8 +55,8 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 	public readonly id = input<string | null>(null);
 
 	public readonly tabId = computed(() => this.id() ?? this._generatedId);
-	public readonly selected = computed(() => brnTabsTabActive(this._root.machine(), this.value()));
-	protected readonly _panelId = computed(() => brnTabsPanelIdFor(this._root.machine(), this.value()));
+	public readonly selected = computed(() => brnTabsTabSelected(this._root.machine(), this));
+	protected readonly _panelId = computed(() => brnTabsPanelIdOfTab(this._root.machine(), this));
 	protected readonly _orientation = computed(() => this._root.machine().orientation);
 	protected readonly _direction = computed(() => this._root.machine().direction);
 
@@ -93,7 +92,6 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 
 	public markActive(active: boolean): void {
 		this._item.changeInputs({ active });
-		if (active) this._paging?.reveal(this.element);
 	}
 
 	protected _clicked(event: MouseEvent): void {

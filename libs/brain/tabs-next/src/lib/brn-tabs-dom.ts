@@ -154,14 +154,20 @@ export function brnObserveTabsLayout(list: HTMLElement, destroyRef: DestroyRef, 
 	});
 }
 
-export function brnWatchTabsPointerEnd(document: Document, ended: () => void): void {
+export function brnWatchTabsPointerEnd(document: Document, destroyRef: DestroyRef, ended: () => void): void {
+	if (destroyRef.destroyed) return;
 	const controller = new AbortController();
+	const forget = destroyRef.onDestroy(() => {
+		controller.abort();
+	});
 	const end = (): void => {
 		controller.abort();
+		forget();
 		ended();
 	};
 	document.addEventListener('pointerup', end, { signal: controller.signal });
 	document.addEventListener('pointercancel', end, { signal: controller.signal });
+	document.addEventListener('mouseup', end, { signal: controller.signal });
 }
 
 export function brnTabsNativeButton(element: HTMLElement): boolean {

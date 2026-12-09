@@ -1,7 +1,18 @@
 import { computed, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
-import { BrnTabsPaginatedList } from './brn-tabs-paginated-list';
 import { brnListenPassively } from './brn-tabs-paging-dom';
+import { BRN_TABS_PAGING, type BrnTabsPagingRef } from './brn-tabs-token';
 import type { BrnTabsScrollDirection } from './model/brn-tabs-paging-model';
+import { brnTabsPagingAtEnd, brnTabsPagingAtStart, brnTabsPagingOffset } from './model/brn-tabs-paging-steps';
+
+function pagingParent(part: string): BrnTabsPagingRef {
+	const paging = inject(BRN_TABS_PAGING, { optional: true });
+	if (paging === null) {
+		throw new Error(
+			`BrnTabsPaginatedList: the tabs ${part} must be placed inside an element with brnTabsPaginatedList.`,
+		);
+	}
+	return paging;
+}
 
 @Directive({
 	selector: '[brnTabsPaginatedViewport]',
@@ -14,10 +25,11 @@ export class BrnTabsPaginatedViewport {}
 	host: { '[style.transform]': '_transform()' },
 })
 export class BrnTabsPaginatedTrack {
-	private readonly _list = inject(BrnTabsPaginatedList);
-	protected readonly _transform = computed(() =>
-		this._list.disablePagination() ? null : `translateX(${this._list.offset()}px)`,
-	);
+	private readonly _paging = pagingParent('paginated track');
+	protected readonly _transform = computed(() => {
+		const state = this._paging.state();
+		return state.mode === 'disabled' ? null : `translateX(${brnTabsPagingOffset(state)}px)`;
+	});
 }
 
 @Directive({
@@ -35,19 +47,20 @@ export class BrnTabsPaginatedContent {}
 		tabindex: '-1',
 		'[attr.data-pagination]': 'toward() === "before" ? "previous" : "next"',
 		'[attr.disabled]': '_disabled() ? "" : null',
-		'[attr.data-shown]': '_list.showPaginationControls() ? "" : null',
-		'(click)': '_list.page(toward())',
-		'(mousedown)': '_list.startScrolling(toward(), $event.button === 0)',
-		'(touchend)': '_list.stopScrolling()',
+		'[attr.data-shown]': '_shown() ? "" : null',
+		'(click)': '_clicked()',
+		'(mousedown)': '_mouseDown($event)',
+		'(touchend)': '_touchEnded()',
 	},
 })
 export class BrnTabsPaginator {
-	protected readonly _list = inject(BrnTabsPaginatedList);
+	private readonly _paging = pagingParent('paginator');
 
 	public readonly toward = input.required<BrnTabsScrollDirection>({ alias: 'brnTabsPaginator' });
 
+	protected readonly _shown = computed(() => this._paging.state().mode === 'paginated');
 	protected readonly _disabled = computed(() =>
-		this.toward() === 'before' ? this._list.disableScrollBefore() : this._list.disableScrollAfter(),
+		this.toward() === 'before' ? brnTabsPagingAtStart(this._paging.state()) : brnTabsPagingAtEnd(this._paging.state()),
 	);
 
 	constructor() {
@@ -56,8 +69,20 @@ export class BrnTabsPaginator {
 			'touchstart',
 			inject(DestroyRef),
 			() => {
-				this._list.startScrolling(this.toward(), true);
+				this._paging.send({ type: 'paginator-pressed', toward: this.toward(), primary: true });
 			},
 		);
+	}
+
+	protected _clicked(): void {
+		this._paging.send({ type: 'paginator-clicked', toward: this.toward(), metrics: this._paging.metrics() });
+	}
+
+	protected _mouseDown(event: MouseEvent): void {
+		this._paging.send({ type: 'paginator-pressed', toward: this.toward(), primary: event.button === 0 });
+	}
+
+	protected _touchEnded(): void {
+		this._paging.send({ type: 'paginator-released' });
 	}
 }

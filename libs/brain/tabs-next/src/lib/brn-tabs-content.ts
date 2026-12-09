@@ -12,7 +12,7 @@ import {
 import { BrnIds } from '@spartan-ng/brain/core';
 import { BrnTabsPresence } from './brn-tabs-presence';
 import { brnTabsParent, type BrnTabsPanelRef } from './brn-tabs-token';
-import { brnTabsPanelIndex, brnTabsPanelSlot, brnTabsTabActive, brnTabsTabIdFor } from './model/brn-tabs-derived';
+import { brnTabsPanelIndex, brnTabsPanelOpen, brnTabsPanelSlot, brnTabsTabIdOfPanel } from './model/brn-tabs-derived';
 
 function optionalValue<T>(value: T | undefined | ''): T | undefined {
 	return value === '' ? undefined : value;
@@ -53,12 +53,12 @@ export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, 
 		return own === undefined && this._presence !== null ? (this._presence.value() as T) : (own as T);
 	});
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
-	public readonly open = computed(() => brnTabsTabActive(this._root.machine(), this.value()));
+	public readonly open = computed(() => brnTabsPanelOpen(this._root.machine(), this));
 	protected readonly _slot = computed(() => brnTabsPanelSlot(this._root.machine(), this));
 	protected readonly _hidden = computed(() => !this._slot().mounted);
 	protected readonly _status = computed(() => this._slot().status);
 	protected readonly _index = computed(() => brnTabsPanelIndex(this._root.machine(), this));
-	protected readonly _tabId = computed(() => brnTabsTabIdFor(this._root.machine(), this.value()));
+	protected readonly _tabId = computed(() => brnTabsTabIdOfPanel(this._root.machine(), this));
 	protected readonly _orientation = computed(() => this._root.machine().orientation);
 	protected readonly _direction = computed(() => this._root.machine().direction);
 
@@ -75,11 +75,22 @@ export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, 
 			value: this.value(),
 			id: this.panelId(),
 			presence: this._presence,
+			inherited: this._inherited(),
 		});
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnTabsContent<T>>): void {
 		if (!Object.values(changes).some((change) => !change.firstChange)) return;
-		this._root.send({ type: 'panel-input-changed', panel: this, value: this.value(), id: this.panelId() });
+		this._root.send({
+			type: 'panel-input-changed',
+			panel: this,
+			value: this.value(),
+			id: this.panelId(),
+			inherited: this._inherited(),
+		});
+	}
+
+	private _inherited(): boolean {
+		return this.contentFor() === undefined && this._presence !== null;
 	}
 }

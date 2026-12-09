@@ -83,6 +83,10 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			command.tab.markActive(command.active);
 			return;
 		}
+		case 'reveal-tab': {
+			command.list.reveal(command.tab.element);
+			return;
+		}
 		case 'warn-default-value-changed': {
 			if (isDevMode()) console.error(BRN_TABS_DEFAULT_VALUE_CHANGED);
 			return;
@@ -94,7 +98,7 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			return;
 		}
 		case 'watch-pointer-end': {
-			brnWatchTabsPointerEnd(target.document, () => {
+			brnWatchTabsPointerEnd(target.document, target.destroyRef, () => {
 				target.send({ type: 'pointer-ended' });
 			});
 			return;

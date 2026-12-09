@@ -1,14 +1,17 @@
 import type { BrnMs, BrnPx } from '@spartan-ng/brain/core';
 import {
-	BRN_TABS_PAGING_VIEW_FRACTION,
-	type BrnTabsPagingCommand,
-	type BrnTabsPagingEvent,
-	type BrnTabsPagingLabel,
-	type BrnTabsPagingMetrics,
-	type BrnTabsPagingShared,
-	type BrnTabsPagingState,
-	type BrnTabsPagingStep,
-	type BrnTabsScrollDirection,
+	brnTabsPagingMeasured,
+	brnTabsPagingPaged,
+	brnTabsPagingRevealed,
+	brnTabsPagingScrolled,
+} from './brn-tabs-paging-geometry';
+import type {
+	BrnTabsPagingCommand,
+	BrnTabsPagingEvent,
+	BrnTabsPagingShared,
+	BrnTabsPagingState,
+	BrnTabsPagingStep,
+	BrnTabsScrollDirection,
 } from './brn-tabs-paging-model';
 import { brnTabsPixels } from './brn-tabs-pixels';
 
@@ -23,8 +26,7 @@ function sharedOf(state: BrnTabsPagingState): BrnTabsPagingShared {
 	return {
 		distance: state.distance,
 		max: state.max,
-		paginated: state.paginated,
-		disabled: state.disabled,
+		mode: state.mode,
 		direction: state.direction,
 		holds: state.holds,
 	};
@@ -34,70 +36,53 @@ function unchanged<Label>(state: BrnTabsPagingState): BrnTabsPagingStep<Label> {
 	return { state, commands: [] };
 }
 
-function clamped(position: number, max: BrnPx): BrnPx {
-	return brnTabsPixels(Math.max(0, Math.min(max, position)));
-}
-
-function measured(shared: BrnTabsPagingShared, metrics: BrnTabsPagingMetrics): BrnTabsPagingShared {
-	if (shared.disabled) return { ...shared, paginated: false, direction: metrics.direction };
-	const paginated = metrics.content > metrics.host;
-	const max = clamped(metrics.content - metrics.view, metrics.content);
-	return {
-		...shared,
-		paginated,
-		max,
-		direction: metrics.direction,
-		distance: paginated ? clamped(shared.distance, max) : clamped(0, max),
-	};
-}
-
-function scrolled(shared: BrnTabsPagingShared, position: number, metrics: BrnTabsPagingMetrics): BrnTabsPagingShared {
-	if (shared.disabled) return shared;
-	const next = measured(shared, metrics);
-	return { ...next, distance: clamped(position, next.max) };
-}
-
-function paged(
-	shared: BrnTabsPagingShared,
-	toward: BrnTabsScrollDirection,
-	metrics: BrnTabsPagingMetrics,
-): BrnTabsPagingShared {
-	const amount = ((toward === 'before' ? -1 : 1) * metrics.view) / BRN_TABS_PAGING_VIEW_FRACTION;
-	return scrolled(shared, shared.distance + amount, metrics);
-}
-
-function revealed(
-	shared: BrnTabsPagingShared,
-	label: BrnTabsPagingLabel,
-	metrics: BrnTabsPagingMetrics,
-): BrnTabsPagingShared {
-	if (shared.disabled) return shared;
-	const next = measured(shared, metrics);
-	const visibleBefore = next.distance;
-	const visibleAfter = next.distance + metrics.view;
-	if (label.before < visibleBefore) return { ...next, distance: clamped(label.before, next.max) };
-	if (label.after > visibleAfter) {
-		const shift = Math.min(label.after - visibleAfter, label.before - visibleBefore);
-		return { ...next, distance: clamped(next.distance + shift, next.max) };
-	}
-	return next;
-}
-
-function released<Label>(state: Live): BrnTabsPagingStep<Label> {
+function stops<Label>(state: Live): readonly BrnTabsPagingCommand<Label>[] {
 	switch (state.kind) {
 		case 'resting': {
-			return unchanged(state);
+			return [];
 		}
 		case 'holding': {
-			return { state: { ...sharedOf(state), kind: 'resting' }, commands: [{ type: 'cancel-hold', hold: state.holds }] };
+			return [{ type: 'cancel-hold', hold: state.holds }];
 		}
 	}
 }
 
 function resting<Label>(state: Live, shared: BrnTabsPagingShared): BrnTabsPagingStep<Label> {
-	const stop: readonly BrnTabsPagingCommand<Label>[] =
-		state.kind === 'holding' ? [{ type: 'cancel-hold', hold: state.holds }] : [];
-	return { state: { ...shared, kind: 'resting' }, commands: stop };
+	return { state: { ...shared, kind: 'resting' }, commands: stops(state) };
+}
+
+function kept<Label>(
+	state: Live,
+	shared: BrnTabsPagingShared,
+	commands: readonly BrnTabsPagingCommand<Label>[],
+): BrnTabsPagingStep<Label> {
+	switch (state.kind) {
+		case 'resting': {
+			return { state: { ...shared, kind: 'resting' }, commands };
+		}
+		case 'holding': {
+			if (shared.mode !== 'paginated') {
+				return { state: { ...shared, kind: 'resting' }, commands: [...stops<Label>(state), ...commands] };
+			}
+			return { state: { ...shared, kind: 'holding', toward: state.toward }, commands };
+		}
+	}
+}
+
+function pressed<Label>(
+	state: Live,
+	toward: BrnTabsScrollDirection,
+	timing: BrnTabsPagingTiming,
+): BrnTabsPagingStep<Label> {
+	const hold = state.holds + 1;
+	return {
+		state: { ...sharedOf(state), kind: 'holding', toward, holds: hold },
+		commands: [
+			...stops<Label>(state),
+			{ type: 'await-hold', hold, delay: timing.holdDelay },
+			{ type: 'watch-pointer-end', hold },
+		],
+	};
 }
 
 function holdElapsed<Label>(
@@ -111,14 +96,41 @@ function holdElapsed<Label>(
 		}
 		case 'holding': {
 			if (state.holds !== event.hold) return unchanged(state);
-			const shared = paged(sharedOf(state), state.toward, event.metrics);
-			if (shared.distance === 0 || shared.distance >= shared.max) {
+			if (event.metrics === null) return resting(state, sharedOf(state));
+			const shared = brnTabsPagingPaged(sharedOf(state), state.toward, event.metrics);
+			if (shared.mode !== 'paginated' || shared.distance === 0 || shared.distance >= shared.max) {
 				return { state: { ...shared, kind: 'resting' }, commands: [] };
 			}
 			return {
 				state: { ...shared, kind: 'holding', toward: state.toward },
 				commands: [{ type: 'await-hold', hold: state.holds, delay: timing.holdInterval }],
 			};
+		}
+	}
+}
+
+function pointerEnded<Label>(state: Live, hold: number): BrnTabsPagingStep<Label> {
+	switch (state.kind) {
+		case 'resting': {
+			return unchanged(state);
+		}
+		case 'holding': {
+			return state.holds === hold ? resting(state, sharedOf(state)) : unchanged(state);
+		}
+	}
+}
+
+function disabledChanged<Label>(state: Live, disabled: boolean): BrnTabsPagingStep<Label> {
+	const shared = sharedOf(state);
+	const measure: readonly BrnTabsPagingCommand<Label>[] = [{ type: 'measure-track' }];
+	if (disabled) return kept(state, { ...shared, mode: 'disabled' }, measure);
+	switch (state.mode) {
+		case 'disabled': {
+			return kept(state, { ...shared, mode: 'fitting' }, measure);
+		}
+		case 'fitting':
+		case 'paginated': {
+			return kept(state, shared, measure);
 		}
 	}
 }
@@ -131,62 +143,62 @@ function live<Label>(
 	const shared = sharedOf(state);
 	switch (event.type) {
 		case 'disabled-input-changed': {
-			return {
-				state: { ...state, disabled: event.disabled, paginated: event.disabled ? false : state.paginated },
-				commands: [{ type: 'measure-track' }],
-			};
+			return disabledChanged(state, event.disabled);
 		}
 		case 'layout-changed': {
 			return { state, commands: [{ type: 'measure-track' }] };
 		}
 		case 'track-measured': {
-			return { state: { ...state, ...measured(shared, event.metrics) }, commands: [] };
+			return kept(state, brnTabsPagingMeasured(shared, event.metrics), []);
 		}
 		case 'paginator-clicked': {
-			return resting(state, paged(shared, event.toward, event.metrics));
+			if (state.mode !== 'paginated') return unchanged(state);
+			return resting(state, brnTabsPagingPaged(shared, event.toward, event.metrics));
 		}
 		case 'paginator-pressed': {
-			if (!event.primary) return unchanged(state);
-			const hold = state.holds + 1;
-			const stop: readonly BrnTabsPagingCommand<Label>[] =
-				state.kind === 'holding' ? [{ type: 'cancel-hold', hold: state.holds }] : [];
-			return {
-				state: { ...shared, kind: 'holding', toward: event.toward, holds: hold },
-				commands: [...stop, { type: 'await-hold', hold, delay: timing.holdDelay }],
-			};
+			if (!event.primary || state.mode !== 'paginated') return unchanged(state);
+			return pressed(state, event.toward, timing);
+		}
+		case 'pointer-ended': {
+			return pointerEnded(state, event.hold);
 		}
 		case 'hold-elapsed': {
 			return holdElapsed(state, event, timing);
 		}
-		case 'hold-released': {
-			return released(state);
+		case 'paginator-released':
+		case 'pointer-left':
+		case 'program-hold-stop': {
+			return resting(state, shared);
 		}
 		case 'label-focused': {
 			return {
 				state,
 				commands: [
 					{ type: 'emit-index-focused', index: event.index },
+					{ type: 'reset-native-scroll' },
 					{ type: 'measure-label', label: event.label },
 				],
 			};
 		}
-		case 'label-activated': {
-			return { state, commands: [{ type: 'measure-label', label: event.label }] };
+		case 'active-label-changed':
+		case 'program-reveal': {
+			return { state, commands: [{ type: 'reset-native-scroll' }, { type: 'measure-label', label: event.label }] };
 		}
 		case 'label-measured': {
-			return { state: { ...state, ...revealed(shared, event.label, event.metrics) }, commands: [] };
+			return kept(state, brnTabsPagingRevealed(shared, event.label, event.metrics), []);
 		}
 		case 'label-key-activated': {
 			if (event.selected || event.disabled) return unchanged(state);
 			return { state, commands: [{ type: 'emit-select-focused', index: event.index }] };
 		}
+		case 'program-page': {
+			return resting(state, brnTabsPagingPaged(shared, event.toward, event.metrics));
+		}
 		case 'program-scroll': {
-			return { state: { ...state, ...scrolled(shared, event.position, event.metrics) }, commands: [] };
+			return kept(state, brnTabsPagingScrolled(shared, event.position, event.metrics), []);
 		}
 		case 'destroyed': {
-			return resting<Label>(state, shared).commands.length === 0
-				? { state: { ...shared, kind: 'destroyed' }, commands: [] }
-				: { state: { ...shared, kind: 'destroyed' }, commands: [{ type: 'cancel-hold', hold: state.holds }] };
+			return { state: { ...shared, kind: 'destroyed' }, commands: stops(state) };
 		}
 	}
 }
@@ -207,15 +219,15 @@ export function nextBrnTabsPagingState<Label>(
 	}
 }
 
-export function brnTabsPagingOffset(state: BrnTabsPagingState): number {
+export function brnTabsPagingOffset(state: BrnTabsPagingState): BrnPx {
 	const distance = Math.round(state.distance);
-	return state.direction === 'ltr' ? -distance : distance;
+	return brnTabsPixels(state.direction === 'ltr' ? -distance : distance);
 }
 
 export function brnTabsPagingAtStart(state: BrnTabsPagingState): boolean {
-	return state.disabled || state.distance === 0;
+	return state.mode === 'disabled' || state.distance === 0;
 }
 
 export function brnTabsPagingAtEnd(state: BrnTabsPagingState): boolean {
-	return state.disabled || state.distance === state.max;
+	return state.mode === 'disabled' || state.distance === state.max;
 }

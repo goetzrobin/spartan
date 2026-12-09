@@ -8,7 +8,7 @@ import { HlmTabsImports } from '../index';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<hlm-tabs [(tab)]="active" activationMode="manual" (tabActivated)="activations.push($event)">
-			<hlm-paginated-tabs-list (selectFocusedIndex)="focusedIndexes.push($event)">
+			<hlm-paginated-tabs-list [activateOnFocus]="activateOnFocus()" (selectFocusedIndex)="focusedIndexes.push($event)">
 				@for (key of keys; track key) {
 					<button [hlmTabsTrigger]="key" [attr.data-testid]="'trigger-' + key">Tab {{ key }}</button>
 				}
@@ -22,6 +22,7 @@ import { HlmTabsImports } from '../index';
 class Paginated {
 	public readonly keys = ['A', 'B', 'C'];
 	public readonly active = signal<string | null | undefined>('A');
+	public readonly activateOnFocus = signal<boolean | null>(null);
 	public readonly activations: unknown[] = [];
 	public readonly focusedIndexes: number[] = [];
 }
@@ -95,6 +96,21 @@ describe('HlmTabsPaginatedList manual activation', () => {
 		await settle(fixture);
 		expect(fixture.componentInstance.focusedIndexes).toEqual([0]);
 		expect(fixture.componentInstance.active()).toBe('A');
+	});
+});
+
+describe('HlmTabsPaginatedList activateOnFocus', () => {
+	it('forwards the input to the one list that owns it, over the activation mode of the root', async () => {
+		const fixture = TestBed.createComponent(Paginated);
+		await settle(fixture);
+		get('trigger-B').focus();
+		await settle(fixture);
+		expect(fixture.componentInstance.active()).toBe('A');
+		fixture.componentInstance.activateOnFocus.set(true);
+		await settle(fixture);
+		get('trigger-C').focus();
+		await settle(fixture);
+		expect(fixture.componentInstance.active()).toBe('C');
 	});
 });
 
