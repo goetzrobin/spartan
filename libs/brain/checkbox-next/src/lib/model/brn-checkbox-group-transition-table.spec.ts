@@ -294,6 +294,71 @@ describe('checkbox group transition table', () => {
 		expect(step.commands).toEqual([{ type: 'propose-change', id: 1, value: ['c'], cause: null, settle: asked }]);
 	});
 
+	describe('one answer per proposal', () => {
+		function after(state: State, events: readonly Event[], value: readonly string[]): State {
+			return events.reduce<State>(
+				(current, event) => nextBrnCheckboxGroupState(current, event, contextOf(value)).state,
+				state,
+			);
+		}
+
+		it('cancel, then a different press: the refused proposal leaves nothing behind', () => {
+			const refusedParent = after(
+				starts.live,
+				[
+					{ type: 'parent-toggled', cause: 'click', settle: asked },
+					{ type: 'change-settled', id: 1, taken: false },
+				],
+				['a'],
+			);
+			expect(refusedParent).toEqual({ ...starts.live, proposals: 1 });
+
+			const pressed = nextBrnCheckboxGroupState(
+				refusedParent,
+				{ type: 'child-toggled', value: 'b', checked: true, cause: 'click', settle: asked },
+				contextOf(['a']),
+			);
+			expect(pressed.commands).toEqual([
+				{ type: 'propose-change', id: 2, value: ['a', 'b'], cause: 'click', settle: asked },
+			]);
+			const taken = after(pressed.state, [{ type: 'change-settled', id: 2, taken: true }], ['a', 'b']);
+			expect(taken).toEqual({
+				...starts.live,
+				proposals: 2,
+				cycle: 'mixed',
+				snapshot: { kind: 'set', value: ['a', 'b'] },
+			});
+		});
+
+		it('never gives two proposals the same id, also after a refusal', () => {
+			const twice = after(
+				starts.live,
+				[
+					{ type: 'parent-toggled', cause: 'click', settle: asked },
+					{ type: 'change-settled', id: 1, taken: false },
+					{ type: 'parent-toggled', cause: 'click', settle: asked },
+				],
+				['a'],
+			);
+			expect(twice).toMatchObject({ proposals: 2, pending: [{ id: 2, cycle: 'on', snapshot: ['a'] }] });
+		});
+
+		it('an answer settles its own proposal and no other, whatever the value is now', () => {
+			const both = after(
+				starts.live,
+				[
+					{ type: 'parent-toggled', cause: 'click', settle: asked },
+					{ type: 'child-toggled', value: 'b', checked: true, cause: 'click', settle: asked },
+				],
+				['a'],
+			);
+			const second = after(both, [{ type: 'change-settled', id: 2, taken: false }], ['a', 'b']);
+			expect(second).toMatchObject({ cycle: 'mixed', pending: [{ id: 1, cycle: 'on', snapshot: ['a'] }] });
+			const first = after(second, [{ type: 'change-settled', id: 1, taken: true }], ['c']);
+			expect(first).toMatchObject({ cycle: 'on', snapshot: { kind: 'set', value: ['a'] }, pending: [] });
+		});
+	});
+
 	describe('views', () => {
 		it('derives the parent state from the value and all values', () => {
 			expect(brnCheckboxGroupParent([], ['a', 'b'])).toEqual({ checked: false, mixed: false });

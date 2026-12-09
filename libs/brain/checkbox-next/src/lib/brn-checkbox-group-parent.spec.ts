@@ -284,6 +284,30 @@ describe('BrnCheckboxGroup parent checkbox, Base UI useCheckboxGroupParent', () 
 		expect(change.mock.calls[1]?.[0].value).toEqual([]);
 	});
 
+	it('cancel, then a different press: the canceled change leaves nothing behind', async () => {
+		const asked: (readonly string[])[] = [];
+		const change = (details: Details<readonly string[]>): void => {
+			asked.push(details.value);
+			if (asked.length === 1) details.cancel();
+		};
+		await render(
+			`<div brnCheckboxGroup [defaultValue]="['a']" [allValues]="allValues" (valueChangeDetails)="change($event)">
+				<brn-checkbox parent data-testid="parent" />
+				<brn-checkbox value="a" /><brn-checkbox value="b" data-testid="b" /><brn-checkbox value="c" />
+			</div>`,
+			{ imports, componentProperties: { change, allValues } },
+		);
+		fireEvent.click(box('parent'));
+		expect(box('parent')).toHaveAttribute('aria-checked', 'mixed');
+		fireEvent.click(box('b'));
+		fireEvent.click(box('parent'));
+		fireEvent.click(box('parent'));
+		fireEvent.click(box('parent'));
+		expect(asked).toEqual([allValues, ['a', 'b'], allValues, [], ['a', 'b']]);
+		expect(box('parent')).toHaveAttribute('aria-checked', 'mixed');
+		expect(box('b')).toHaveAttribute('aria-checked', 'true');
+	});
+
 	it('handles unchecked disabled checkboxes [cbg-89]', async () => {
 		await renderGroup([], true);
 		fireEvent.click(box('parent'));

@@ -168,6 +168,29 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 			expect(box('green')).toHaveAttribute('aria-checked', 'false');
 		});
 
+		it('a press from inside the question of a value already asked for is refused, not added twice', async () => {
+			const asked: (readonly string[])[] = [];
+			const emitted = vi.fn();
+			const ask = (details: Details): void => {
+				asked.push(details.value);
+				if (asked.length === 1) fireEvent.click(box('second'));
+			};
+			await render(
+				`<div brnCheckboxGroup (valueChangeDetails)="ask($event)" (valueChange)="emitted($event)">
+					<brn-checkbox value="red" data-testid="first" />
+					<brn-checkbox value="red" data-testid="second" />
+				</div>`,
+				{ imports, componentProperties: { ask, emitted } },
+			);
+			fireEvent.click(box('first'));
+			expect(asked).toEqual([['red']]);
+			expect(emitted.mock.calls).toEqual([[['red']]]);
+			expect(box('first')).toHaveAttribute('aria-checked', 'true');
+			expect(box('second')).toHaveAttribute('aria-checked', 'true');
+			fireEvent.click(box('second'));
+			expect(emitted.mock.calls).toEqual([[['red']], [[]]]);
+		});
+
 		it('tells the checkbox first, then the group [ng-cb-10]', async () => {
 			const order: string[] = [];
 			await render(
