@@ -1,4 +1,4 @@
-import { logger, type Tree, updateJson } from '@nx/devkit';
+import { logger, readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { migrateResizableSizesGenerator } from './generator';
 
@@ -53,5 +53,17 @@ describe('migrate-resizable-sizes generator', () => {
 		expect(warn).not.toHaveBeenCalled();
 		warn.mockRestore();
 		expect(tree.read('apps/app/src/app/app.component.html', 'utf-8')).toBe(template);
+	});
+
+	it('records the migration, and still runs when asked by hand in a workspace that started on 2.0', async () => {
+		const template = 'apps/app/src/app/app.component.html';
+		tree.write(template, `<hlm-resizable-panel [defaultSize]="30" />`);
+		await migrateResizableSizesGenerator(tree, { skipFormat: true });
+		expect(readJson(tree, 'components.json').appliedMigrations).toEqual(['resizable-sizes']);
+
+		writeJson(tree, 'components.json', { appliedMigrations: ['resizable-sizes', 'tabs-activation'] });
+		tree.write(template, `<hlm-resizable-panel [minSize]="20" />`);
+		await migrateResizableSizesGenerator(tree, { skipFormat: true });
+		expect(tree.read(template, 'utf-8')).toBe(`<hlm-resizable-panel minSize="20%" />`);
 	});
 });

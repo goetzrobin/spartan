@@ -1,4 +1,4 @@
-import { logger, type Tree, updateJson } from '@nx/devkit';
+import { logger, readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { migrateTabsActivationGenerator } from './generator';
 
@@ -140,5 +140,17 @@ describe('migrate-tabs-activation generator', () => {
 		await migrateTabsActivationGenerator(tree, { skipFormat: true });
 
 		expect(tree.read(COMPONENT, 'utf-8')).toContain('<hlm-tabs activationMode="automatic"></hlm-tabs>');
+	});
+
+	it('records the migration, and still runs when asked by hand in a workspace that started on 2.0', async () => {
+		tree.write(TEMPLATE, `<hlm-tabs tab="account"></hlm-tabs>`);
+		await migrateTabsActivationGenerator(tree, { skipFormat: true });
+		expect(readJson(tree, 'components.json').appliedMigrations).toEqual(['tabs-activation']);
+
+		writeJson(tree, 'components.json', { appliedMigrations: ['resizable-sizes', 'tabs-activation'] });
+		const fresh = 'apps/app/src/app/fresh.component.html';
+		tree.write(fresh, `<div brnTabs="a"></div>`);
+		await migrateTabsActivationGenerator(tree, { skipFormat: true });
+		expect(tree.read(fresh, 'utf-8')).toBe(`<div brnTabs="a" activationMode="automatic"></div>`);
 	});
 });

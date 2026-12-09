@@ -33,7 +33,7 @@
 			"from": "defaultSize, minSize and maxSize are numbers, read as percentages ([defaultSize]=\"30\" is 30%)",
 			"to": "a number is pixels; a string without a unit (\"30\") or with % (\"30%\") is a percentage; \"200px\", \"1rem\", \"2em\", \"50vh\" and \"50vw\" are those units",
 			"by": "script",
-			"note": "In the new resizable a number is pixels, as in react-resizable-panels 4; 1.x read it as a percentage.",
+			"note": "In the new resizable a number is pixels, as in react-resizable-panels 4; 1.x read it as a percentage. The health check rewrites a workspace that comes from 1.x once and records it in components.json (appliedMigrations: resizable-sizes); a workspace that started on 2.0 is not touched.",
 			"step": "If the value is a percentage, pass it as a string with %: defaultSize=\"30%\", or [defaultSize]=\"size() + '%'\". If it is meant as pixels, write \"200px\" so the size states its unit."
 		},
 		{

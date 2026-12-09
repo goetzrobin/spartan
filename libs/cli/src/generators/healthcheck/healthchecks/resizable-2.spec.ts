@@ -1,4 +1,4 @@
-import { type Tree, updateJson } from '@nx/devkit';
+import { readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { HealthcheckStatus } from '../healthchecks';
 import map from '../migrations/resizable-1x.json';
@@ -84,7 +84,7 @@ describe('resizable sizes healthcheck', () => {
 		it('and leaves a file with nothing more to report', async () => {
 			tree.write(TEMPLATE, `<hlm-resizable-panel [defaultSize]="30" [maxSize]="80" />`);
 			await fix();
-			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
 		});
 	});
 
@@ -181,6 +181,78 @@ describe('resizable sizes healthcheck', () => {
 			tree.write(TEMPLATE, '<hlm-resizable-panel [defaultSize]="30" />');
 
 			expect((await run()).status).toBe(HealthcheckStatus.Failure);
+		});
+	});
+	describe('runs once, for a workspace that comes from 1.x', () => {
+		const NUMERIC = '<hlm-resizable-panel [defaultSize]="30" />';
+		const applied = () =>
+			tree.exists('components.json') ? readJson(tree, 'components.json').appliedMigrations : undefined;
+
+		it('flags and fixes an upgrading workspace, records it, and is clean on the second run', async () => {
+			writeJson(tree, 'components.json', { componentsPath: 'libs/ui' });
+			tree.write(TEMPLATE, NUMERIC);
+
+			const first = await run();
+			expect(first.status).toBe(HealthcheckStatus.Failure);
+			expect(first.fixable).toBe(true);
+			expect(applied()).toBeUndefined();
+
+			expect(await fix()).toBe('<hlm-resizable-panel defaultSize="30%" />');
+			expect(applied()).toEqual(['resizable-sizes']);
+
+			const second = await run();
+			expect(second.status).toBe(HealthcheckStatus.Skipped);
+			expect(second.reason).toContain('records this rewrite as applied');
+		});
+
+		it('leaves sizes written after the migration alone: there a number is pixels on purpose', async () => {
+			tree.write(TEMPLATE, NUMERIC);
+			await fix();
+			const later = 'libs/my-lib/src/later.component.html';
+			tree.write(later, '<hlm-resizable-panel [defaultSize]="240" />');
+
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
+			await fix();
+			expect(tree.read(later, 'utf-8')).toBe('<hlm-resizable-panel [defaultSize]="240" />');
+		});
+
+		it('keeps running while a binding it cannot rewrite is left, and records once it is gone', async () => {
+			tree.write(TEMPLATE, '<hlm-resizable-panel [defaultSize]="size()" [minSize]="10" />');
+
+			expect(await fix()).toBe('<hlm-resizable-panel [defaultSize]="size()" minSize="10%" />');
+			expect(applied()).toBeUndefined();
+			expect((await run()).status).toBe(HealthcheckStatus.Failure);
+
+			tree.write(TEMPLATE, '<hlm-resizable-panel defaultSize="50%" minSize="10%" />');
+			expect((await run()).status).toBe(HealthcheckStatus.Success);
+			expect(applied()).toEqual(['resizable-sizes']);
+		});
+
+		it('does not flag or rewrite a workspace that started on 2.0', async () => {
+			writeJson(tree, 'components.json', {
+				componentsPath: 'libs/ui',
+				appliedMigrations: ['resizable-sizes', 'tabs-activation'],
+			});
+			tree.write(TEMPLATE, '<hlm-resizable-panel [defaultSize]="240" [minSize]="size()" />');
+
+			const report = await run();
+
+			expect(report.status).toBe(HealthcheckStatus.Skipped);
+			expect(report.issues).toBeUndefined();
+			expect(await fix()).toBe('<hlm-resizable-panel [defaultSize]="240" [minSize]="size()" />');
+		});
+
+		it('records nothing on 1.x, where only the files that import resizable-next are handled', async () => {
+			setBrainVersion('^1.11.0');
+			tree.write(
+				COMPONENT,
+				`${NEXT}@Component({ templateUrl: './example.component.html' })\nexport class Example {}\n`,
+			);
+			tree.write(TEMPLATE, NUMERIC);
+
+			expect((await run()).status).toBe(HealthcheckStatus.Failure);
+			expect(await fix()).toBe('<hlm-resizable-panel defaultSize="30%" />');
+			expect(applied()).toBeUndefined();
 		});
 	});
 });
