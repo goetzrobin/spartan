@@ -377,7 +377,7 @@ describe('BrnNavigationMenu', () => {
 			expect(focused()).toBe('about');
 		});
 
-		it('Enter, Space and ArrowDown open the content and move focus into it [ngnav-16, ngnav-17, ngnav-18, ngnav-19, old-nav-10, old-nav-12]', async () => {
+		it('Enter, Space and ArrowDown open the content and move focus into it [ngnav-16, ngnav-17, ngnav-18, ngnav-19, old-nav-10, old-nav-12, nav-123]', async () => {
 			for (const key of ['{Enter}', ' ', '{ArrowDown}']) {
 				await focus('products');
 				await press(key);

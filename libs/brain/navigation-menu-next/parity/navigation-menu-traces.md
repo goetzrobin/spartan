@@ -356,8 +356,8 @@ Where we differ from both on purpose:
    brain: "a disabled trigger does not open on click, hover or the keyboard".
 2. `nav-122` **opens a vertical menu with the mirrored arrow key in RTL mode** (browser; covered)
    brain: "in a vertical right-to-left menu ArrowLeft opens".
-3. `nav-123` **keeps focus on the trigger when opened with %s** (browser; missing feature)
-   Spartan differs here on purpose: the two libraries disagree, and the ng-primitives behaviour was chosen. A keyboard or pointer press moves focus into the popup (ngnav-16 to ngnav-19); Base UI leaves it on the trigger.
+3. `nav-123` **keeps focus on the trigger when opened with %s** (browser; covered)
+   Deliberate difference. Base UI leaves focus on the trigger when Enter, Space or the open arrow key opens the menu. ng-primitives and 1.x move focus into the content (ngnav-16 to ngnav-19, old-nav-10, old-nav-12). Ours follows ng-primitives and 1.x, so a keyboard user lands on the first link. Affected: nobody migrating from 1.x. brain: "Enter, Space and ArrowDown open the content and move focus into it".
 4. `nav-124` **handles focus and positioner height** (browser; covered)
    features: "follows the height of the open content and keeps the focus flow between trigger and content".
 5. `nav-125` **handles positioner width correctly** (browser; covered)
