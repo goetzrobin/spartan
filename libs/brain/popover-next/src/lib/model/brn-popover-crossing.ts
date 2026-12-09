@@ -123,18 +123,22 @@ export function brnCrossingSettled<M extends Move>(before: BrnPopoverState, move
 	return { ...move, commands: [...move.commands, ...intent, STOP_TRACKING] };
 }
 
+function aimIntoTrough(state: OpenState, mode: BrnCrossingMode): BrnPopoverStep {
+	switch (mode.aim) {
+		case 'trough': {
+			return unchanged(state);
+		}
+		case 'triangle': {
+			return { state: { ...state, mode: { ...mode, aim: 'trough' } }, commands: [CANCEL_INTENT], request: null };
+		}
+	}
+}
+
 function aimWhileCrossing(state: OpenState, mode: BrnCrossingMode, event: AimEvent): BrnPopoverStep {
 	const last = brnAimLatest(mode.last, event.sample);
 	switch (event.zone) {
 		case 'trough': {
-			switch (mode.aim) {
-				case 'trough': {
-					return unchanged(state);
-				}
-				case 'triangle': {
-					return { state: { ...state, mode: { ...mode, aim: event.zone } }, commands: [CANCEL_INTENT], request: null };
-				}
-			}
+			return aimIntoTrough(state, mode);
 		}
 		case 'triangle': {
 			if (brnAimTooSlow(mode.last, event.sample)) return leaveHovering(state, mode, mode.closeDelay, 'trigger-hover');
