@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports, createBrnPopoverHandle } from '../index';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
-import { type BrnSide, type BrnSideSetting, brnPhysicalSide } from './positioning/brn-placement';
+import type { BrnSideSetting } from './positioning/brn-placement';
 
 interface Place {
 	readonly top: number;
@@ -201,8 +201,7 @@ describe.each(brnChangeDetectionModes)('BrnPopoverViewport conformance (%s)', (_
 			const fixture = TestBed.createComponent(Open);
 			fixture.componentInstance.side.set(side);
 			fixture.componentInstance.dir.set(dir);
-			const physical: BrnSide = brnPhysicalSide(side, dir === 'rtl');
-			await until(fixture, () => one('[data-brn-popover-positioner]')?.getAttribute('data-side') === physical);
+			await until(fixture, () => one('[data-brn-popover-positioner]')?.getAttribute('data-side') === side);
 			await until(fixture, () => (byTestId('popup')?.style.position ?? '') === (expected.position ?? ''));
 			const popup = byTestId('popup') as HTMLElement;
 			expect({

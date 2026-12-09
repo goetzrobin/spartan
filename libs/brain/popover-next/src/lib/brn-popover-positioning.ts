@@ -159,7 +159,7 @@ export class BrnPopoverPositioning {
 					return;
 				}
 				const revealing = positioner.hasAttribute('data-anchor-hidden');
-				this._setPlacement(brnApplyFloat(positioner, result, arrow, popup, method));
+				this._setPlacement(brnApplyFloat(positioner, result, options.naming, arrow, popup, method));
 				if (positioner.hasAttribute('data-anchor-hidden')) return;
 				if (revealing && this._shownFor !== undefined && this._shownFor !== trigger) {
 					replayEnterAnimation(popup ?? positioner);
@@ -178,7 +178,13 @@ export class BrnPopoverPositioning {
 
 	private _setPlacement(placement: BrnPlacement): void {
 		const current = this._placement();
-		if (current?.side === placement.side && current.align === placement.align) return;
+		if (
+			current?.side === placement.side &&
+			current.physicalSide === placement.physicalSide &&
+			current.align === placement.align
+		) {
+			return;
+		}
 		this._zone.run(() => {
 			this._placement.set(placement);
 		});

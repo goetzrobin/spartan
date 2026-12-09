@@ -74,6 +74,15 @@
 			"to": "only the outermost dialog's backdrop is styled; a nested dialog keeps an unstyled backdrop that catches presses",
 			"by": "notice",
 			"note": "As in Base UI, where Dialog.Backdrop renders only for the root dialog unless forceRender is set. Pass { forceRender: true } to provideBrnDialogBackdrop (or provideBrnAlertDialogBackdrop) to style every level."
+		},
+		{
+			"id": "escape-propagation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an Escape that closes the overlay goes on to listeners on window",
+			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
+			"by": "notice",
+			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it."
 		}
 	]
 }

@@ -1,3 +1,5 @@
+import type { BrnEscapeDecision } from '../model/brn-popover-decision';
+
 export interface BrnOutsidePress {
 	target: EventTarget | null;
 	control: HTMLElement | null;
@@ -17,7 +19,7 @@ export interface BrnOverlayRegistration {
 	onFocusOut: () => void;
 }
 
-export type BrnEscapeOutcome = 'dismissed' | 'kept';
+export type BrnEscapeOutcome = BrnEscapeDecision;
 
 export type BrnOverlayKind = 'popup' | 'dialog';
 

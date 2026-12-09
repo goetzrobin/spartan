@@ -128,9 +128,9 @@ describe('BrnNavigationMenu', () => {
 	async function escapeHandled(): Promise<boolean> {
 		const seen: KeyboardEvent[] = [];
 		const record = (event: KeyboardEvent) => seen.push(event);
-		window.addEventListener('keydown', record);
+		document.addEventListener('keydown', record);
 		await press('{Escape}');
-		window.removeEventListener('keydown', record);
+		document.removeEventListener('keydown', record);
 		expect(seen.length).toBe(1);
 		return seen[0].defaultPrevented;
 	}

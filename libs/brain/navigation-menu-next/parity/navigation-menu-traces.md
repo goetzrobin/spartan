@@ -232,7 +232,7 @@ Where we differ from both on purpose:
 ### prop: side
 
 51. `nav-68` **pins the popup to the right edge when side is %s so it grows leftward** (browser; covered)
-    size: "pins the popup to its right edge when the side is ... so it grows leftward", for `left`, `inline-start` in ltr and `inline-end` in rtl. The popup's viewport registers with the popover's size model, and the engine anchors a sized popup on the left side with `position: absolute; top: 0; right: 0`. One difference: Base UI's `data-side` is the logical name (`inline-start`) when a logical side was asked for; ours is the physical side (`left`), as in popover `ng-32`.
+    size: "pins the popup to its right edge when the side is ... so it grows leftward", for `left`, `inline-start` in ltr and `inline-end` in rtl. The popup's viewport registers with the popover's size model, and the engine anchors a sized popup on the left side with `position: absolute; top: 0; right: 0`. The popup's `data-side` is the side as asked for (`inline-start`, `inline-end`), as Base UI's; the engine anchors by the physical side it resolved (popover `ng-32`).
 
 ### tabbing
 

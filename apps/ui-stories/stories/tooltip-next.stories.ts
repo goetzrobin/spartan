@@ -40,6 +40,29 @@ export const Default: Story<BrnTooltip> = {
 	}),
 };
 
+/** A tooltip on each logical side. The text direction decides which physical side that is. */
+export const LogicalSides: Story<BrnTooltip> = {
+	notes: {
+		try: 'Hover each button, then switch the page to right-to-left and hover them again.',
+		expect:
+			'Inline start opens before the trigger in the reading direction and inline end after it. Each reports its logical side in data-side, slides in from the trigger and points its arrow at it.',
+	},
+	render: () => ({
+		template: `
+    <div class='flex justify-center gap-6 py-40'>
+      <ng-container hlmTooltip side='inline-start'>
+        <button id='inline-start-trigger' variant='outline' hlmTooltipTrigger delay='0' hlmBtn>Inline start</button>
+        <hlm-tooltip-content id='inline-start-tooltip' *hlmTooltipPortal>Add to library<hlm-tooltip-arrow /></hlm-tooltip-content>
+      </ng-container>
+      <ng-container hlmTooltip side='inline-end'>
+        <button id='inline-end-trigger' variant='outline' hlmTooltipTrigger delay='0' hlmBtn>Inline end</button>
+        <hlm-tooltip-content id='inline-end-tooltip' *hlmTooltipPortal>Add to library<hlm-tooltip-arrow /></hlm-tooltip-content>
+      </ng-container>
+    </div>
+    `,
+	}),
+};
+
 const longTip = 'Bravo: a considerably longer tooltip text that wraps onto a second line inside its maximum width';
 
 /**
