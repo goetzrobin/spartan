@@ -101,13 +101,13 @@ top: 0` and is moved with `transform: translate(…)` (`left`/`top` for the navi
   The popup keeps `data-open`/`data-closed`, `data-starting-style`/`data-ending-style`, `data-instant`
   and `data-side`/`data-align`. A test or script that read `style.left`, `data-anchor-hidden` or
   `--anchor-width` from the content reads them from `content.parentElement` now.
-- **Popups are block-level.** The positioner does not lay out its child. A popup written as an inline
-  element (`<span brnTooltipContent>`, or `display: inline-flex`) sits on a line box inside the
-  positioner, so the positioner is not the popup's box. Use a block-level popup (`div`, `display:
-flex`, `display: block`); helm's tooltip content changed from `inline-flex` to `flex`.
-- **Margins can collapse into the positioner.** The popup is no longer `position: fixed`, so the top
-  margin of a popup's first child collapses through a popup that has no padding or border, and shows
-  as a gap between the trigger and the popup. Give the popup a padding or a border, as helm does.
+- **The positioner lays its popup out as a block.** While the popup is shown the positioner is
+  `display: grid`, so an inline popup (`<span brnTooltipContent>`, or `display: inline-flex` as in
+  helm's and shadcn's tooltip) is blockified and sits on no line box: the positioner is exactly the
+  popup's box. Base UI's Positioner is a plain block, where a popup shorter than the inherited line
+  height leaves a gap below it. A kept-mounted closed positioner drops the grid and is `hidden`.
+- **Margins stay inside the popup.** As a grid item the popup starts its own formatting context, so the
+  top margin of its first child does not collapse through the popup into the positioner.
 - **Content must be rendered by its own portal.** A content outside its popover's portal template
   throws, as Base UI's Positioner and Popup do, for example "BrnTooltip: brnTooltipContent must be
   placed inside an element with *brnTooltipPortal."

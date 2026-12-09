@@ -45,6 +45,34 @@ class PositionerHost {
 	public readonly container = signal<HTMLElement | null>(null);
 }
 
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div style="padding: 120px 200px">
+			<div brnPopover>
+				<button brnPopoverTrigger id="inline-trigger" style="display: block; width: 80px; height: 30px">Open</button>
+				<span
+					brnPopoverContent
+					*brnPopoverPortal="let ctx; container: container"
+					data-testid="inline"
+					style="display: inline-flex; height: 16px; font-size: 12px; line-height: 16px"
+				>
+					Short
+				</span>
+			</div>
+		</div>
+	`,
+})
+class InlinePopupHost {
+	public readonly container = document.body.appendChild(document.createElement('div'));
+
+	constructor() {
+		this.container.style.lineHeight = '40px';
+		this.container.style.fontSize = '24px';
+	}
+}
+
 const q = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 const positioner = () => q('content')?.parentElement ?? null;
 
@@ -141,12 +169,14 @@ describe.each(brnChangeDetectionModes)('BrnPopover positioner (%s)', (_mode, pro
 		await settle(fixture);
 		expect(element?.isConnected).toBe(true);
 		expect(element?.hidden).toBe(true);
+		expect(element === null ? null : getComputedStyle(element).display).toBe('none');
 		expect(content?.hidden).toBe(false);
 		expect(element?.hasAttribute('data-closed')).toBe(true);
 		await press(fixture, document.getElementById('trigger'));
 		expect(positioner()).toBe(element);
 		expect(q('content')).toBe(content);
 		expect(element?.hidden).toBe(false);
+		expect(element === null ? null : getComputedStyle(element).display).toBe('grid');
 		expect(element?.style.transform).toMatch(/^translate\(/);
 		fixture.destroy();
 	});
@@ -171,5 +201,22 @@ describe.each(brnChangeDetectionModes)('BrnPopover positioner (%s)', (_mode, pro
 		await settle(fixture);
 		expect(q('content')?.hasAttribute('data-open')).toBe(true);
 		fixture.destroy();
+	});
+
+	it('lays an inline-level popup out as a block, so no line box makes the positioner taller than it', async () => {
+		const fixture = TestBed.createComponent(InlinePopupHost);
+		await settle(fixture);
+		await press(fixture, document.getElementById('inline-trigger'));
+		const popup = q('inline');
+		const element = popup?.parentElement ?? null;
+		if (popup === null || element === null) throw new Error('no popup');
+		expect(getComputedStyle(popup).display).toBe('flex');
+		expect(element.getBoundingClientRect().height).toBe(popup.getBoundingClientRect().height);
+		expect(popup.getBoundingClientRect().top).toBe(element.getBoundingClientRect().top);
+		const anchor = document.getElementById('inline-trigger')?.getBoundingClientRect();
+		expect(Math.abs(popup.getBoundingClientRect().top - (anchor?.bottom ?? 0))).toBeLessThan(1);
+		const container = fixture.componentInstance.container;
+		fixture.destroy();
+		container.remove();
 	});
 });

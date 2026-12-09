@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject } from '@angular/core';
 import { injectBrnPopoverParent } from './brn-popover-parent';
 
 @Component({
@@ -12,6 +12,7 @@ import { injectBrnPopoverParent } from './brn-popover-parent';
 		'[attr.data-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
 		'[attr.data-instant]': '_popover.parts.popupInstant()',
+		'[style.display]': '_shown() ? "grid" : null',
 		'[style.pointer-events]': '_popover.isOpen() ? null : "none"',
 		'[style.transition]': '_popover.startingStyle() ? "none" : null',
 	},
@@ -19,6 +20,7 @@ import { injectBrnPopoverParent } from './brn-popover-parent';
 })
 export class BrnPopoverPositioner {
 	protected readonly _popover = injectBrnPopoverParent('positioner');
+	protected readonly _shown = computed(() => this._popover.isOpen() || this._popover.endingStyle());
 
 	constructor() {
 		const element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
