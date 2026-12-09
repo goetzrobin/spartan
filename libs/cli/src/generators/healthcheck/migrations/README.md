@@ -66,7 +66,14 @@ health check reads it yet.
 by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
 the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
 it yet.
-`tabs-1x.json` lists every intended change from the 1.x tabs to tabs-next. One row is pointed at by a
-1.x test (`disabled-tab-focusable`); the others record changes that no 1.x test is closed by, and where a
-ported 1.x test asserts a changed attribute or needs a changed template the trace names the row
-(`libs/brain/tabs-next/parity/tabs-next-traces.md`). No health check reads it yet.
+`tabs-1x.json` lists every intended change from the 1.x tabs to tabs-next. Two rows are pointed at by
+1.x tests (`disabled-tab-focusable`, `activation-mode-default`); the others record changes that no 1.x
+test is closed by, and where a ported 1.x test asserts a changed attribute or needs a changed template
+the trace names the row (`libs/brain/tabs-next/parity/tabs-next-traces.md`).
+The health check in `../healthchecks/tabs-2.ts` (and the `migrate-tabs-activation` generator) reads its
+`activation-mode-default` row: the new tabs select on Enter or Space, as Base UI, where 1.x selected
+the tab that received focus. It writes `activationMode="automatic"` on every `brnTabs`, `hlmTabs` and
+`hlm-tabs` that says nothing about activation, in inline and external templates, so migrated tabs
+behave as before. Tabs that set `activationMode`, or whose list sets `activateOnFocus`, are left
+alone. Like the resizable one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only
+on files that import `tabs-next`. No health check covers the other rows yet.
