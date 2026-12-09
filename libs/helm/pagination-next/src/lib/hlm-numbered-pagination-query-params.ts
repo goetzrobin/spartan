@@ -15,7 +15,7 @@ import { BrnIds } from '@spartan-ng/brain/core';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmPagination } from './hlm-pagination';
-import { HlmPaginationButton } from './hlm-pagination-button';
+import { HlmPaginationLinkButton } from './hlm-pagination-button';
 import { HlmPaginationContent } from './hlm-pagination-content';
 import { HlmPaginationEllipsis } from './hlm-pagination-ellipsis';
 import { HlmPaginationItem } from './hlm-pagination-item';
@@ -42,7 +42,7 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 		HlmPaginationItem,
 		HlmPaginationPrevious,
 		HlmPaginationNext,
-		HlmPaginationButton,
+		HlmPaginationLinkButton,
 		HlmPaginationEllipsis,
 		HlmSelectImports,
 	],
@@ -77,7 +77,7 @@ const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50, 100];
 							<a
 								hlmPaginationButton
 								[page]="page"
-								[link]="_page() !== page ? link() : undefined"
+								[link]="_pageLink(page)"
 								[queryParams]="{ page }"
 								queryParamsHandling="merge"
 							>
@@ -169,6 +169,10 @@ export class HlmNumberedPaginationQueryParams implements OnChanges {
 		if (changes.currentPage !== undefined || changes.itemsPerPage !== undefined || changes.totalItems !== undefined) {
 			this._correctPage();
 		}
+	}
+
+	protected _pageLink(page: number): string | undefined {
+		return page === this._page() || this.disabled() ? undefined : this.link();
 	}
 
 	protected _pageSizeChosen(pageSize: unknown): void {

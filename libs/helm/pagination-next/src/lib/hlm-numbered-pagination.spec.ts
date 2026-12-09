@@ -153,7 +153,7 @@ describe('HlmNumberedPagination (1.x tests)', () => {
 		expect(screen.getByRole('combobox', { name: 'Rows per page' })).toBeInTheDocument();
 	});
 
-	it('moves focus to the current page when Previous is disabled on the first page [old-pag-6, ng-pag-3, ng-pag-13]', async () => {
+	it('moves focus to the current page when Previous is disabled on the first page [old-pag-6]', async () => {
 		const user = userEvent.setup();
 		const { fixture } = await render(NumberedPaginationHost);
 
@@ -166,7 +166,7 @@ describe('HlmNumberedPagination (1.x tests)', () => {
 		expect(screen.getByRole('button', { name: '1' })).toHaveFocus();
 	});
 
-	it('moves focus to the current page when Next is disabled on the last page [old-pag-7, ng-pag-4, ng-pag-14]', async () => {
+	it('moves focus to the current page when Next is disabled on the last page [old-pag-7]', async () => {
 		const user = userEvent.setup();
 		const { fixture } = await render(NumberedPaginationHost);
 		fixture.componentInstance.page.set(9);

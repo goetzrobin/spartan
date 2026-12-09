@@ -50,11 +50,13 @@ class NumberedHost {
 			[currentPage]="2"
 			[(itemsPerPage)]="pageSize"
 			[totalItems]="100"
+			[disabled]="disabled()"
 		/>
 	`,
 })
 class QueryParamsHost {
 	public readonly pageSize = signal(10);
+	public readonly disabled = signal(false);
 }
 
 @Component({
@@ -146,7 +148,7 @@ describe('HlmNumberedPagination', () => {
 		expect(button('1')).toHaveAttribute('aria-current', 'page');
 	});
 
-	it('shows one page and disables Previous and Next when there are no items [ng-pag-8]', async () => {
+	it('shows one page and disables Previous and Next when there are no items', async () => {
 		const { fixture } = await render(NumberedHost);
 		fixture.componentInstance.totalItems.set(0);
 		await fixture.whenStable();
@@ -207,6 +209,26 @@ describe('HlmNumberedPaginationQueryParams', () => {
 			'/items?sort=name&page=1',
 		);
 		expect(screen.getByText('2', { selector: 'a[aria-current="page"]' })).not.toHaveAttribute('href');
+	});
+
+	it('takes the href off every link and cancels a click when it is disabled [ng-pag-37]', async () => {
+		const { fixture } = await render(QueryParamsHost, { providers: [provideRouter([{ path: '**', children: [] }])] });
+		const router = fixture.debugElement.injector.get(Router);
+		await fixture.ngZone?.run(() => router.navigateByUrl('/items?page=2'));
+		fixture.componentInstance.disabled.set(true);
+		await fixture.whenStable();
+
+		const links = ['Go to previous page', '1', '2', '3', 'Go to next page'].map((name) =>
+			screen.getByRole('link', { name }),
+		);
+		for (const link of links) {
+			expect(link).not.toHaveAttribute('href');
+			expect(link).toHaveAttribute('aria-disabled', 'true');
+			expect(link).toHaveAttribute('tabindex', '-1');
+		}
+		expect(fireEvent.click(screen.getByRole('link', { name: '3' }))).toBe(false);
+		await fixture.whenStable();
+		expect(router.url).toBe('/items?page=2');
 	});
 });
 

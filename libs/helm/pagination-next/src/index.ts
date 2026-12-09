@@ -1,7 +1,7 @@
 import { HlmNumberedPagination } from './lib/hlm-numbered-pagination';
 import { HlmNumberedPaginationQueryParams } from './lib/hlm-numbered-pagination-query-params';
 import { HlmPagination } from './lib/hlm-pagination';
-import { HlmPaginationButton } from './lib/hlm-pagination-button';
+import { HlmPaginationButton, HlmPaginationLinkButton } from './lib/hlm-pagination-button';
 import { HlmPaginationContent } from './lib/hlm-pagination-content';
 import { HlmPaginationEllipsis } from './lib/hlm-pagination-ellipsis';
 import { HlmPaginationFirst } from './lib/hlm-pagination-first';
@@ -32,6 +32,7 @@ export const HlmPaginationImports = [
 	HlmPaginationItem,
 	HlmPaginationLink,
 	HlmPaginationButton,
+	HlmPaginationLinkButton,
 	HlmPaginationFirst,
 	HlmPaginationPrevious,
 	HlmPaginationNext,

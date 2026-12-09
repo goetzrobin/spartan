@@ -2,7 +2,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject,
 import type { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronsRight } from '@ng-icons/lucide';
-import { BRN_PAGINATION, BrnPaginationLast } from '@spartan-ng/brain/pagination-next';
+import { BRN_PAGINATION, brnPaginationControlDisabled, BrnPaginationLast } from '@spartan-ng/brain/pagination-next';
 import type { ButtonVariants } from '@spartan-ng/helm/button';
 import { hlm } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'cn';
@@ -76,6 +76,8 @@ export class HlmPaginationLast {
 		hlm(!this.iconOnly() && 'spartan-pagination-next', this.userClass()),
 	);
 	protected readonly _link = computed(() =>
-		this.disabled() || this._pagination.disabled() || this._pagination.lastPage() ? undefined : this.link(),
+		brnPaginationControlDisabled(this.disabled(), this._pagination.disabled(), this._pagination.lastPage())
+			? undefined
+			: this.link(),
 	);
 }
