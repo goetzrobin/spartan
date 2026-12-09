@@ -1,0 +1,907 @@
+import { describe, expect, it, test } from 'vitest';
+import { commands } from 'vitest/browser';
+import type { BrnFieldContext } from './brn-field-model';
+import { nextBrnFieldState } from './brn-field-steps';
+import {
+	type ColumnName,
+	columns,
+	context,
+	idle,
+	ignoring,
+	missing,
+	outcomeOf,
+	present,
+	type Row,
+	rowOf,
+	starts,
+	type TestEvent,
+	type TestState,
+} from './brn-field-table-fixture.test';
+import { brnFieldFacts, brnFieldValidityOf } from './brn-field-views';
+
+const table: Record<Row, Record<ColumnName, string>> = {
+	idle: {
+		'name-input-changed': 'idle | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'idle | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'idle | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'idle | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'idle | accepted | {"dirtyInput":true,"markedDirty":true} | []',
+		'validation-mode-input-changed': 'idle/onChange | accepted | {"modeInput":"onChange"} | []',
+		'validation-mode-input-changed/onBlur': 'idle/onBlur | accepted | {"modeInput":"onBlur"} | []',
+		'validation-mode-input-changed/unset': 'idle | ignored | {} | []',
+		'debounce-input-changed': 'idle | accepted | {"debounce":300} | []',
+		'control-registered': 'idle | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle | accepted | {"filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | []',
+		'control-unregistered': 'idle | accepted | {"control":{"kind":"none"},"commits":2} | []',
+		'control-unregistered/other': 'idle | ignored | {} | []',
+		'control-focused': 'idle | accepted | {"focused":true} | []',
+		'control-blurred': 'idle | accepted | {"touched":true} | []',
+		'control-value-changed':
+			'idle | accepted | {"dirty":true,"filled":true,"markedDirty":true,"commits":2} | [{"type":"clear-form-error","name":"email"}]',
+		'control-value-changed/emptied': 'idle | accepted | {"commits":2} | [{"type":"clear-form-error","name":"email"}]',
+		'control-committed':
+			'idle | accepted | {"touched":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"touched":true,"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]},"commits":2} | []',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"touched":true,"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]},"commits":2} | []',
+		'forms-observed/pristine':
+			'idle/forms | accepted | {"source":{"kind":"forms","status":"invalid","touched":false,"dirty":false,"errors":[{"key":"required","message":""}]},"commits":2} | []',
+		'forms-released': 'idle | ignored | {} | []',
+		'forms-submitted': 'idle | ignored | {} | []',
+		'forms-reset': 'idle | ignored | {} | []',
+		'form-submitted':
+			'idle | accepted | {"submitted":true,"markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validation-requested':
+			'idle | accepted | {"markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'debounce-elapsed': 'idle | ignored | {} | []',
+		'validity-read':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/missing': 'idle | accepted | {"validity":{"kind":"valid"},"value":""} | []',
+		'validity-read/mismatched':
+			'idle/invalid | accepted | {"validity":{"kind":"invalid","flags":{"badInput":false,"customError":false,"patternMismatch":false,"rangeOverflow":false,"rangeUnderflow":false,"stepMismatch":false,"tooLong":false,"tooShort":false,"typeMismatch":true,"valueMissing":false},"errors":[{"key":"typeMismatch","message":"Enter an email"}]},"value":"b"} | []',
+		'validity-read/revalidate':
+			'idle | accepted | {} | [{"type":"read-validity","id":1,"value":"b","phase":"resolved","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/missing':
+			'idle | accepted | {} | [{"type":"read-validity","id":1,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/mismatched': 'idle | ignored | {} | []',
+		'validity-read/resolved': 'idle | accepted | {"validity":{"kind":"valid"},"value":"b"} | []',
+		'validity-read/stale': 'idle | ignored | {} | []',
+		'validator-deferred': 'idle | ignored | {} | []',
+		'validator-deferred/stale': 'idle | ignored | {} | []',
+		'validator-returned': 'idle | ignored | {} | []',
+		'validator-returned/errors': 'idle | ignored | {} | []',
+		'validator-returned/stale': 'idle | ignored | {} | []',
+		'validator-failed': 'idle | ignored | {} | []',
+		'validator-failed/stale': 'idle | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'idle/onBlur': {
+		'name-input-changed': 'idle/onBlur | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'idle/onBlur | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'idle/onBlur | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'idle/onBlur | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'idle/onBlur | accepted | {"dirtyInput":true,"markedDirty":true} | []',
+		'validation-mode-input-changed': 'idle/onChange | accepted | {"modeInput":"onChange"} | []',
+		'validation-mode-input-changed/onBlur': 'idle/onBlur | ignored | {} | []',
+		'validation-mode-input-changed/unset': 'idle | accepted | {"modeInput":null} | []',
+		'debounce-input-changed': 'idle/onBlur | accepted | {"debounce":300} | []',
+		'control-registered': 'idle/onBlur | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle/onBlur | accepted | {"filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | []',
+		'control-unregistered': 'idle/onBlur | accepted | {"control":{"kind":"none"},"commits":2} | []',
+		'control-unregistered/other': 'idle/onBlur | ignored | {} | []',
+		'control-focused': 'idle/onBlur | accepted | {"focused":true} | []',
+		'control-blurred':
+			'idle/onBlur | accepted | {"touched":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'control-value-changed':
+			'idle/onBlur | accepted | {"dirty":true,"filled":true,"markedDirty":true,"commits":2} | [{"type":"clear-form-error","name":"email"}]',
+		'control-value-changed/emptied':
+			'idle/onBlur | accepted | {"commits":2} | [{"type":"clear-form-error","name":"email"}]',
+		'control-committed':
+			'idle/onBlur | accepted | {"touched":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"touched":true,"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]},"commits":2} | []',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"touched":true,"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]},"commits":2} | []',
+		'forms-observed/pristine':
+			'idle/forms | accepted | {"source":{"kind":"forms","status":"invalid","touched":false,"dirty":false,"errors":[{"key":"required","message":""}]},"commits":2} | []',
+		'forms-released': 'idle/onBlur | ignored | {} | []',
+		'forms-submitted': 'idle/onBlur | ignored | {} | []',
+		'forms-reset': 'idle/onBlur | ignored | {} | []',
+		'form-submitted':
+			'idle/onBlur | accepted | {"submitted":true,"markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validation-requested':
+			'idle/onBlur | accepted | {"markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'debounce-elapsed': 'idle/onBlur | ignored | {} | []',
+		'validity-read':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/missing': 'idle/onBlur | accepted | {"validity":{"kind":"valid"},"value":""} | []',
+		'validity-read/mismatched':
+			'idle/invalid | accepted | {"validity":{"kind":"invalid","flags":{"badInput":false,"customError":false,"patternMismatch":false,"rangeOverflow":false,"rangeUnderflow":false,"stepMismatch":false,"tooLong":false,"tooShort":false,"typeMismatch":true,"valueMissing":false},"errors":[{"key":"typeMismatch","message":"Enter an email"}]},"value":"b"} | []',
+		'validity-read/revalidate':
+			'idle/onBlur | accepted | {} | [{"type":"read-validity","id":1,"value":"b","phase":"resolved","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/missing':
+			'idle/onBlur | accepted | {} | [{"type":"read-validity","id":1,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/mismatched': 'idle/onBlur | ignored | {} | []',
+		'validity-read/resolved': 'idle/onBlur | accepted | {"validity":{"kind":"valid"},"value":"b"} | []',
+		'validity-read/stale': 'idle/onBlur | ignored | {} | []',
+		'validator-deferred': 'idle/onBlur | ignored | {} | []',
+		'validator-deferred/stale': 'idle/onBlur | ignored | {} | []',
+		'validator-returned': 'idle/onBlur | ignored | {} | []',
+		'validator-returned/errors': 'idle/onBlur | ignored | {} | []',
+		'validator-returned/stale': 'idle/onBlur | ignored | {} | []',
+		'validator-failed': 'idle/onBlur | ignored | {} | []',
+		'validator-failed/stale': 'idle/onBlur | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'idle/onChange': {
+		'name-input-changed': 'idle/onChange | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'idle/onChange | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'idle/onChange | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'idle/onChange | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'idle/onChange | accepted | {"dirtyInput":true,"markedDirty":true} | []',
+		'validation-mode-input-changed': 'idle/onChange | ignored | {} | []',
+		'validation-mode-input-changed/onBlur': 'idle/onBlur | accepted | {"modeInput":"onBlur"} | []',
+		'validation-mode-input-changed/unset': 'idle | accepted | {"modeInput":null} | []',
+		'debounce-input-changed': 'idle/onChange/debounced | accepted | {"debounce":300} | []',
+		'control-registered': 'idle/onChange | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle/onChange | accepted | {"filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | []',
+		'control-unregistered': 'idle/onChange | accepted | {"control":{"kind":"none"},"commits":2} | []',
+		'control-unregistered/other': 'idle/onChange | ignored | {} | []',
+		'control-focused': 'idle/onChange | accepted | {"focused":true} | []',
+		'control-blurred': 'idle/onChange | accepted | {"touched":true} | []',
+		'control-value-changed':
+			'idle/onChange | accepted | {"dirty":true,"filled":true,"markedDirty":true,"commits":2} | [{"type":"clear-form-error","name":"email"},{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'control-value-changed/emptied':
+			'idle/onChange | accepted | {"commits":2} | [{"type":"clear-form-error","name":"email"},{"type":"read-validity","id":2,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'control-committed':
+			'idle/onChange | accepted | {"touched":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"touched":true,"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]},"commits":2} | []',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"touched":true,"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]},"commits":2} | []',
+		'forms-observed/pristine':
+			'idle/forms | accepted | {"source":{"kind":"forms","status":"invalid","touched":false,"dirty":false,"errors":[{"key":"required","message":""}]},"commits":2} | []',
+		'forms-released': 'idle/onChange | ignored | {} | []',
+		'forms-submitted': 'idle/onChange | ignored | {} | []',
+		'forms-reset': 'idle/onChange | ignored | {} | []',
+		'form-submitted':
+			'idle/onChange | accepted | {"submitted":true,"markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validation-requested':
+			'idle/onChange | accepted | {"markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'debounce-elapsed': 'idle/onChange | ignored | {} | []',
+		'validity-read':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/missing':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"","deferred":false} | [{"type":"run-validator","id":1,"value":"","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/mismatched':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate':
+			'idle/onChange | accepted | {} | [{"type":"read-validity","id":1,"value":"b","phase":"resolved","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/missing':
+			'idle/onChange | accepted | {} | [{"type":"read-validity","id":1,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/mismatched': 'idle/onChange | ignored | {} | []',
+		'validity-read/resolved': 'idle/onChange | accepted | {"validity":{"kind":"valid"},"value":"b"} | []',
+		'validity-read/stale': 'idle/onChange | ignored | {} | []',
+		'validator-deferred': 'idle/onChange | ignored | {} | []',
+		'validator-deferred/stale': 'idle/onChange | ignored | {} | []',
+		'validator-returned': 'idle/onChange | ignored | {} | []',
+		'validator-returned/errors': 'idle/onChange | ignored | {} | []',
+		'validator-returned/stale': 'idle/onChange | ignored | {} | []',
+		'validator-failed': 'idle/onChange | ignored | {} | []',
+		'validator-failed/stale': 'idle/onChange | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'idle/onChange/debounced': {
+		'name-input-changed': 'idle/onChange/debounced | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'idle/onChange/debounced | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'idle/onChange/debounced | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'idle/onChange/debounced | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'idle/onChange/debounced | accepted | {"dirtyInput":true,"markedDirty":true} | []',
+		'validation-mode-input-changed': 'idle/onChange/debounced | ignored | {} | []',
+		'validation-mode-input-changed/onBlur': 'idle/onBlur | accepted | {"modeInput":"onBlur"} | []',
+		'validation-mode-input-changed/unset': 'idle | accepted | {"modeInput":null} | []',
+		'debounce-input-changed': 'idle/onChange/debounced | ignored | {} | []',
+		'control-registered': 'idle/onChange/debounced | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle/onChange/debounced | accepted | {"filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | []',
+		'control-unregistered': 'idle/onChange/debounced | accepted | {"control":{"kind":"none"},"commits":2} | []',
+		'control-unregistered/other': 'idle/onChange/debounced | ignored | {} | []',
+		'control-focused': 'idle/onChange/debounced | accepted | {"focused":true} | []',
+		'control-blurred': 'idle/onChange/debounced | accepted | {"touched":true} | []',
+		'control-value-changed':
+			'debouncing | accepted | {"kind":"debouncing","dirty":true,"filled":true,"markedDirty":true,"commits":2,"awaited":"b"} | [{"type":"clear-form-error","name":"email"},{"type":"start-timer","duration":300}]',
+		'control-value-changed/emptied':
+			'idle/onChange/debounced | accepted | {"commits":2} | [{"type":"clear-form-error","name":"email"},{"type":"read-validity","id":2,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'control-committed':
+			'idle/onChange/debounced | accepted | {"touched":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"touched":true,"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]},"commits":2} | []',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"touched":true,"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]},"commits":2} | []',
+		'forms-observed/pristine':
+			'idle/forms | accepted | {"source":{"kind":"forms","status":"invalid","touched":false,"dirty":false,"errors":[{"key":"required","message":""}]},"commits":2} | []',
+		'forms-released': 'idle/onChange/debounced | ignored | {} | []',
+		'forms-submitted': 'idle/onChange/debounced | ignored | {} | []',
+		'forms-reset': 'idle/onChange/debounced | ignored | {} | []',
+		'form-submitted':
+			'idle/onChange/debounced | accepted | {"submitted":true,"markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validation-requested':
+			'idle/onChange/debounced | accepted | {"markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'debounce-elapsed': 'idle/onChange/debounced | ignored | {} | []',
+		'validity-read':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/missing':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"","deferred":false} | [{"type":"run-validator","id":1,"value":"","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/mismatched':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate':
+			'idle/onChange/debounced | accepted | {} | [{"type":"read-validity","id":1,"value":"b","phase":"resolved","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/missing':
+			'idle/onChange/debounced | accepted | {} | [{"type":"read-validity","id":1,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/mismatched': 'idle/onChange/debounced | ignored | {} | []',
+		'validity-read/resolved': 'idle/onChange/debounced | accepted | {"validity":{"kind":"valid"},"value":"b"} | []',
+		'validity-read/stale': 'idle/onChange/debounced | ignored | {} | []',
+		'validator-deferred': 'idle/onChange/debounced | ignored | {} | []',
+		'validator-deferred/stale': 'idle/onChange/debounced | ignored | {} | []',
+		'validator-returned': 'idle/onChange/debounced | ignored | {} | []',
+		'validator-returned/errors': 'idle/onChange/debounced | ignored | {} | []',
+		'validator-returned/stale': 'idle/onChange/debounced | ignored | {} | []',
+		'validator-failed': 'idle/onChange/debounced | ignored | {} | []',
+		'validator-failed/stale': 'idle/onChange/debounced | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'idle/invalid': {
+		'name-input-changed': 'idle/invalid | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'idle/invalid | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'idle/invalid | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'idle/invalid | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'idle/invalid | accepted | {"dirtyInput":true} | []',
+		'validation-mode-input-changed': 'idle/invalid | accepted | {"modeInput":"onChange"} | []',
+		'validation-mode-input-changed/onBlur': 'idle/invalid | ignored | {} | []',
+		'validation-mode-input-changed/unset': 'idle/invalid | accepted | {"modeInput":null} | []',
+		'debounce-input-changed': 'idle/invalid | accepted | {"debounce":300} | []',
+		'control-registered': 'idle/invalid | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle/invalid | accepted | {"filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | []',
+		'control-unregistered': 'idle/invalid | accepted | {"control":{"kind":"none"},"commits":2} | []',
+		'control-unregistered/other': 'idle/invalid | ignored | {} | []',
+		'control-focused': 'idle/invalid | accepted | {"focused":true} | []',
+		'control-blurred':
+			'idle/invalid | accepted | {"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'control-value-changed':
+			'idle/invalid | accepted | {"dirty":true,"filled":true,"commits":2} | [{"type":"clear-form-error","name":"email"},{"type":"read-validity","id":2,"value":"b","phase":"revalidate","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'control-value-changed/emptied':
+			'idle/invalid | accepted | {"commits":2} | [{"type":"clear-form-error","name":"email"},{"type":"read-validity","id":2,"value":"","phase":"revalidate","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'control-committed':
+			'idle/invalid | accepted | {"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]},"validity":{"kind":"unchecked"},"commits":2} | []',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]},"validity":{"kind":"unchecked"},"commits":2} | []',
+		'forms-observed/pristine':
+			'idle/forms | accepted | {"touched":false,"source":{"kind":"forms","status":"invalid","touched":false,"dirty":false,"errors":[{"key":"required","message":""}]},"validity":{"kind":"unchecked"},"commits":2} | []',
+		'forms-released': 'idle/invalid | ignored | {} | []',
+		'forms-submitted': 'idle/invalid | ignored | {} | []',
+		'forms-reset': 'idle/invalid | ignored | {} | []',
+		'form-submitted':
+			'idle/invalid | accepted | {"submitted":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validation-requested':
+			'idle/invalid | accepted | {"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'debounce-elapsed': 'idle/invalid | ignored | {} | []',
+		'validity-read':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/missing': 'idle/invalid | accepted | {"value":""} | []',
+		'validity-read/mismatched':
+			'idle/invalid | accepted | {"validity":{"kind":"invalid","flags":{"badInput":false,"customError":false,"patternMismatch":false,"rangeOverflow":false,"rangeUnderflow":false,"stepMismatch":false,"tooLong":false,"tooShort":false,"typeMismatch":true,"valueMissing":false},"errors":[{"key":"typeMismatch","message":"Enter an email"}]},"value":"b"} | []',
+		'validity-read/revalidate':
+			'idle/invalid | accepted | {} | [{"type":"read-validity","id":1,"value":"b","phase":"resolved","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/missing':
+			'idle/invalid | accepted | {} | [{"type":"read-validity","id":1,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/mismatched': 'idle/invalid | ignored | {} | []',
+		'validity-read/resolved': 'idle/onBlur | accepted | {"validity":{"kind":"valid"},"value":"b"} | []',
+		'validity-read/stale': 'idle/invalid | ignored | {} | []',
+		'validator-deferred': 'idle/invalid | ignored | {} | []',
+		'validator-deferred/stale': 'idle/invalid | ignored | {} | []',
+		'validator-returned': 'idle/invalid | ignored | {} | []',
+		'validator-returned/errors': 'idle/invalid | ignored | {} | []',
+		'validator-returned/stale': 'idle/invalid | ignored | {} | []',
+		'validator-failed': 'idle/invalid | ignored | {} | []',
+		'validator-failed/stale': 'idle/invalid | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'idle/custom': {
+		'name-input-changed': 'idle/custom | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'idle/custom | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'idle/custom | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'idle/custom | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'idle/custom | accepted | {"dirtyInput":true} | []',
+		'validation-mode-input-changed': 'idle/custom | accepted | {"modeInput":"onChange"} | []',
+		'validation-mode-input-changed/onBlur': 'idle/custom | accepted | {"modeInput":"onBlur"} | []',
+		'validation-mode-input-changed/unset': 'idle/custom | ignored | {} | []',
+		'debounce-input-changed': 'idle/custom | accepted | {"debounce":300} | []',
+		'control-registered': 'idle/custom | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle/custom | accepted | {"filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | []',
+		'control-unregistered': 'idle/custom | accepted | {"control":{"kind":"none"},"commits":2} | []',
+		'control-unregistered/other': 'idle/custom | ignored | {} | []',
+		'control-focused': 'idle/custom | accepted | {"focused":true} | []',
+		'control-blurred': 'idle/custom | accepted | {} | []',
+		'control-value-changed':
+			'idle/invalid | accepted | {"dirty":true,"filled":true,"custom":{"kind":"none"},"commits":2} | [{"type":"clear-form-error","name":"email"},{"type":"restore-custom-validity","message":"Taken","displaced":"","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}},{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'control-value-changed/emptied':
+			'idle/invalid | accepted | {"custom":{"kind":"none"},"commits":2} | [{"type":"clear-form-error","name":"email"},{"type":"restore-custom-validity","message":"Taken","displaced":"","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}},{"type":"read-validity","id":2,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'control-committed':
+			'idle/invalid | accepted | {"custom":{"kind":"none"},"commits":2} | [{"type":"restore-custom-validity","message":"Taken","displaced":"","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}},{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]},"validity":{"kind":"unchecked"},"commits":2} | []',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]},"validity":{"kind":"unchecked"},"commits":2} | []',
+		'forms-observed/pristine':
+			'idle/forms | accepted | {"touched":false,"source":{"kind":"forms","status":"invalid","touched":false,"dirty":false,"errors":[{"key":"required","message":""}]},"validity":{"kind":"unchecked"},"commits":2} | []',
+		'forms-released': 'idle/custom | ignored | {} | []',
+		'forms-submitted': 'idle/custom | ignored | {} | []',
+		'forms-reset': 'idle/custom | ignored | {} | []',
+		'form-submitted':
+			'idle/invalid | accepted | {"custom":{"kind":"none"},"commits":2} | [{"type":"restore-custom-validity","message":"Taken","displaced":"","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}},{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validation-requested':
+			'idle/invalid | accepted | {"custom":{"kind":"none"},"commits":2} | [{"type":"restore-custom-validity","message":"Taken","displaced":"","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}},{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'debounce-elapsed': 'idle/custom | ignored | {} | []',
+		'validity-read':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/missing':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"","deferred":false} | [{"type":"run-validator","id":1,"value":"","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/mismatched':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate':
+			'idle/invalid | accepted | {"custom":{"kind":"none"}} | [{"type":"restore-custom-validity","message":"Taken","displaced":"","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}},{"type":"read-validity","id":1,"value":"b","phase":"resolved","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/missing':
+			'idle/invalid | accepted | {"custom":{"kind":"none"}} | [{"type":"restore-custom-validity","message":"Taken","displaced":"","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}},{"type":"read-validity","id":1,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/mismatched': 'idle/custom | ignored | {} | []',
+		'validity-read/resolved': 'idle/custom | accepted | {"validity":{"kind":"valid"},"value":"b"} | []',
+		'validity-read/stale': 'idle/custom | ignored | {} | []',
+		'validator-deferred': 'idle/custom | ignored | {} | []',
+		'validator-deferred/stale': 'idle/custom | ignored | {} | []',
+		'validator-returned': 'idle/custom | ignored | {} | []',
+		'validator-returned/errors': 'idle/custom | ignored | {} | []',
+		'validator-returned/stale': 'idle/custom | ignored | {} | []',
+		'validator-failed': 'idle/custom | ignored | {} | []',
+		'validator-failed/stale': 'idle/custom | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'idle/forms': {
+		'name-input-changed': 'idle/forms | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'idle/forms | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'idle/forms | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'idle/forms | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'idle/forms | accepted | {"dirtyInput":true,"markedDirty":true} | []',
+		'validation-mode-input-changed': 'idle/forms | accepted | {"modeInput":"onChange"} | []',
+		'validation-mode-input-changed/onBlur': 'idle/forms | ignored | {} | []',
+		'validation-mode-input-changed/unset': 'idle/forms | accepted | {"modeInput":null} | []',
+		'debounce-input-changed': 'idle/forms | accepted | {"debounce":300} | []',
+		'control-registered': 'idle/forms | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle/forms | accepted | {"filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | []',
+		'control-unregistered': 'idle/forms | accepted | {"control":{"kind":"none"},"commits":2} | []',
+		'control-unregistered/other': 'idle/forms | ignored | {} | []',
+		'control-focused': 'idle/forms | accepted | {"focused":true} | []',
+		'control-blurred': 'idle/forms | ignored | {} | []',
+		'control-value-changed': 'idle/forms | accepted | {"filled":true} | []',
+		'control-value-changed/emptied': 'idle/forms | ignored | {} | []',
+		'control-committed': 'idle/forms | ignored | {} | []',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"touched":true,"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]}} | []',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"touched":true,"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]}} | []',
+		'forms-observed/pristine': 'idle/forms | ignored | {} | []',
+		'forms-released': 'idle/onBlur | accepted | {"source":{"kind":"native"}} | []',
+		'forms-submitted': 'idle/forms | accepted | {"submitted":true} | []',
+		'forms-reset': 'idle/forms | ignored | {} | []',
+		'form-submitted': 'idle/forms | accepted | {"submitted":true} | []',
+		'validation-requested': 'idle/forms | accepted | {"revealed":true} | []',
+		'debounce-elapsed': 'idle/forms | ignored | {} | []',
+		'validity-read':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/missing': 'idle/forms | accepted | {"validity":{"kind":"valid"},"value":""} | []',
+		'validity-read/mismatched':
+			'idle/forms | accepted | {"validity":{"kind":"invalid","flags":{"badInput":false,"customError":false,"patternMismatch":false,"rangeOverflow":false,"rangeUnderflow":false,"stepMismatch":false,"tooLong":false,"tooShort":false,"typeMismatch":true,"valueMissing":false},"errors":[{"key":"typeMismatch","message":"Enter an email"}]},"value":"b"} | []',
+		'validity-read/revalidate':
+			'idle/forms | accepted | {} | [{"type":"read-validity","id":1,"value":"b","phase":"resolved","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/missing':
+			'idle/forms | accepted | {} | [{"type":"read-validity","id":1,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/mismatched': 'idle/forms | ignored | {} | []',
+		'validity-read/resolved': 'idle/forms | accepted | {"validity":{"kind":"valid"},"value":"b"} | []',
+		'validity-read/stale': 'idle/forms | ignored | {} | []',
+		'validator-deferred': 'idle/forms | ignored | {} | []',
+		'validator-deferred/stale': 'idle/forms | ignored | {} | []',
+		'validator-returned': 'idle/forms | ignored | {} | []',
+		'validator-returned/errors': 'idle/forms | ignored | {} | []',
+		'validator-returned/stale': 'idle/forms | ignored | {} | []',
+		'validator-failed': 'idle/forms | ignored | {} | []',
+		'validator-failed/stale': 'idle/forms | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'idle/forms/touched': {
+		'name-input-changed': 'idle/forms/touched | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'idle/forms/touched | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'idle/forms/touched | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'idle/forms/touched | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'idle/forms/touched | accepted | {"dirtyInput":true,"markedDirty":true} | []',
+		'validation-mode-input-changed': 'idle/forms/touched | accepted | {"modeInput":"onChange"} | []',
+		'validation-mode-input-changed/onBlur': 'idle/forms/touched | ignored | {} | []',
+		'validation-mode-input-changed/unset': 'idle/forms/touched | accepted | {"modeInput":null} | []',
+		'debounce-input-changed': 'idle/forms/touched | accepted | {"debounce":300} | []',
+		'control-registered': 'idle/forms/touched | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle/forms/touched | accepted | {"filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | []',
+		'control-unregistered': 'idle/forms/touched | accepted | {"control":{"kind":"none"},"commits":2} | []',
+		'control-unregistered/other': 'idle/forms/touched | ignored | {} | []',
+		'control-focused': 'idle/forms/touched | accepted | {"focused":true} | []',
+		'control-blurred': 'idle/forms/touched | ignored | {} | []',
+		'control-value-changed': 'idle/forms/touched | accepted | {"filled":true} | []',
+		'control-value-changed/emptied': 'idle/forms/touched | ignored | {} | []',
+		'control-committed': 'idle/forms/touched | ignored | {} | []',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]}} | []',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]}} | []',
+		'forms-observed/pristine':
+			'idle/forms | accepted | {"touched":false,"source":{"kind":"forms","status":"invalid","touched":false,"dirty":false,"errors":[{"key":"required","message":""}]}} | []',
+		'forms-released': 'idle/onBlur | accepted | {"source":{"kind":"native"}} | []',
+		'forms-submitted': 'idle/forms/touched | accepted | {"submitted":true} | []',
+		'forms-reset': 'idle/forms/touched | ignored | {} | []',
+		'form-submitted': 'idle/forms/touched | accepted | {"submitted":true} | []',
+		'validation-requested': 'idle/forms/touched | accepted | {"revealed":true} | []',
+		'debounce-elapsed': 'idle/forms/touched | ignored | {} | []',
+		'validity-read':
+			'validating | accepted | {"kind":"validating","id":1,"candidate":"b","deferred":false} | [{"type":"run-validator","id":1,"value":"b","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/missing': 'idle/forms/touched | accepted | {"validity":{"kind":"valid"},"value":""} | []',
+		'validity-read/mismatched':
+			'idle/forms/touched | accepted | {"validity":{"kind":"invalid","flags":{"badInput":false,"customError":false,"patternMismatch":false,"rangeOverflow":false,"rangeUnderflow":false,"stepMismatch":false,"tooLong":false,"tooShort":false,"typeMismatch":true,"valueMissing":false},"errors":[{"key":"typeMismatch","message":"Enter an email"}]},"value":"b"} | []',
+		'validity-read/revalidate':
+			'idle/forms/touched | accepted | {} | [{"type":"read-validity","id":1,"value":"b","phase":"resolved","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/missing':
+			'idle/forms/touched | accepted | {} | [{"type":"read-validity","id":1,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read/revalidate/mismatched': 'idle/forms/touched | ignored | {} | []',
+		'validity-read/resolved': 'idle/forms/touched | accepted | {"validity":{"kind":"valid"},"value":"b"} | []',
+		'validity-read/stale': 'idle/forms/touched | ignored | {} | []',
+		'validator-deferred': 'idle/forms/touched | ignored | {} | []',
+		'validator-deferred/stale': 'idle/forms/touched | ignored | {} | []',
+		'validator-returned': 'idle/forms/touched | ignored | {} | []',
+		'validator-returned/errors': 'idle/forms/touched | ignored | {} | []',
+		'validator-returned/stale': 'idle/forms/touched | ignored | {} | []',
+		'validator-failed': 'idle/forms/touched | ignored | {} | []',
+		'validator-failed/stale': 'idle/forms/touched | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	debouncing: {
+		'name-input-changed': 'debouncing | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'debouncing | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'debouncing | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'debouncing | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'debouncing | accepted | {"dirtyInput":true,"markedDirty":true} | []',
+		'validation-mode-input-changed': 'debouncing | ignored | {} | []',
+		'validation-mode-input-changed/onBlur': 'debouncing | accepted | {"modeInput":"onBlur"} | []',
+		'validation-mode-input-changed/unset': 'debouncing | accepted | {"modeInput":null} | []',
+		'debounce-input-changed': 'debouncing | ignored | {} | []',
+		'control-registered': 'debouncing | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle/onChange/debounced | accepted | {"kind":"idle","filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | [{"type":"cancel-timer"}]',
+		'control-unregistered':
+			'idle/onChange/debounced | accepted | {"kind":"idle","control":{"kind":"none"},"commits":2} | [{"type":"cancel-timer"}]',
+		'control-unregistered/other': 'debouncing | ignored | {} | []',
+		'control-focused': 'debouncing | accepted | {"focused":true} | []',
+		'control-blurred': 'debouncing | accepted | {"touched":true} | []',
+		'control-value-changed':
+			'debouncing | accepted | {"dirty":true,"filled":true,"markedDirty":true,"commits":2,"awaited":"b"} | [{"type":"clear-form-error","name":"email"},{"type":"cancel-timer"},{"type":"start-timer","duration":300}]',
+		'control-value-changed/emptied':
+			'idle/onChange/debounced | accepted | {"kind":"idle","commits":2} | [{"type":"clear-form-error","name":"email"},{"type":"cancel-timer"},{"type":"read-validity","id":2,"value":"","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'control-committed':
+			'idle/onChange/debounced | accepted | {"kind":"idle","touched":true,"commits":2} | [{"type":"cancel-timer"},{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"kind":"idle","touched":true,"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]},"commits":2} | [{"type":"cancel-timer"}]',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"kind":"idle","touched":true,"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]},"commits":2} | [{"type":"cancel-timer"}]',
+		'forms-observed/pristine':
+			'idle/forms | accepted | {"kind":"idle","source":{"kind":"forms","status":"invalid","touched":false,"dirty":false,"errors":[{"key":"required","message":""}]},"commits":2} | [{"type":"cancel-timer"}]',
+		'forms-released': 'debouncing | ignored | {} | []',
+		'forms-submitted': 'debouncing | ignored | {} | []',
+		'forms-reset': 'debouncing | ignored | {} | []',
+		'form-submitted':
+			'idle/onChange/debounced | accepted | {"kind":"idle","submitted":true,"markedDirty":true,"commits":2} | [{"type":"cancel-timer"},{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validation-requested':
+			'idle/onChange/debounced | accepted | {"kind":"idle","markedDirty":true,"commits":2} | [{"type":"cancel-timer"},{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'debounce-elapsed':
+			'idle/onChange/debounced | accepted | {"kind":"idle","commits":2} | [{"type":"read-validity","id":2,"value":"a","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validity-read': 'debouncing | ignored | {} | []',
+		'validity-read/missing': 'debouncing | ignored | {} | []',
+		'validity-read/mismatched': 'debouncing | ignored | {} | []',
+		'validity-read/revalidate': 'debouncing | ignored | {} | []',
+		'validity-read/revalidate/missing': 'debouncing | ignored | {} | []',
+		'validity-read/revalidate/mismatched': 'debouncing | ignored | {} | []',
+		'validity-read/resolved': 'debouncing | ignored | {} | []',
+		'validity-read/stale': 'debouncing | ignored | {} | []',
+		'validator-deferred': 'debouncing | ignored | {} | []',
+		'validator-deferred/stale': 'debouncing | ignored | {} | []',
+		'validator-returned': 'debouncing | ignored | {} | []',
+		'validator-returned/errors': 'debouncing | ignored | {} | []',
+		'validator-returned/stale': 'debouncing | ignored | {} | []',
+		'validator-failed': 'debouncing | ignored | {} | []',
+		'validator-failed/stale': 'debouncing | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | [{"type":"cancel-timer"}]',
+	},
+	validating: {
+		'name-input-changed': 'validating | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'validating | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'validating | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'validating | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'validating | accepted | {"dirtyInput":true,"markedDirty":true} | []',
+		'validation-mode-input-changed': 'validating | accepted | {"modeInput":"onChange"} | []',
+		'validation-mode-input-changed/onBlur': 'validating | accepted | {"modeInput":"onBlur"} | []',
+		'validation-mode-input-changed/unset': 'validating | ignored | {} | []',
+		'debounce-input-changed': 'validating | accepted | {"debounce":300} | []',
+		'control-registered': 'validating | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle | accepted | {"kind":"idle","filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | []',
+		'control-unregistered': 'idle | accepted | {"kind":"idle","control":{"kind":"none"},"commits":2} | []',
+		'control-unregistered/other': 'validating | ignored | {} | []',
+		'control-focused': 'validating | accepted | {"focused":true} | []',
+		'control-blurred': 'validating | accepted | {"touched":true} | []',
+		'control-value-changed':
+			'idle | accepted | {"kind":"idle","dirty":true,"filled":true,"markedDirty":true,"commits":2} | [{"type":"clear-form-error","name":"email"}]',
+		'control-value-changed/emptied':
+			'idle | accepted | {"kind":"idle","commits":2} | [{"type":"clear-form-error","name":"email"}]',
+		'control-committed':
+			'idle | accepted | {"kind":"idle","touched":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"kind":"idle","touched":true,"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]},"commits":2} | []',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"kind":"idle","touched":true,"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]},"commits":2} | []',
+		'forms-observed/pristine':
+			'idle/forms | accepted | {"kind":"idle","source":{"kind":"forms","status":"invalid","touched":false,"dirty":false,"errors":[{"key":"required","message":""}]},"commits":2} | []',
+		'forms-released': 'validating | ignored | {} | []',
+		'forms-submitted': 'validating | ignored | {} | []',
+		'forms-reset': 'validating | ignored | {} | []',
+		'form-submitted':
+			'idle | accepted | {"kind":"idle","submitted":true,"markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validation-requested':
+			'idle | accepted | {"kind":"idle","markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'debounce-elapsed': 'validating | ignored | {} | []',
+		'validity-read': 'validating | ignored | {} | []',
+		'validity-read/missing': 'validating | ignored | {} | []',
+		'validity-read/mismatched': 'validating | ignored | {} | []',
+		'validity-read/revalidate': 'validating | ignored | {} | []',
+		'validity-read/revalidate/missing': 'validating | ignored | {} | []',
+		'validity-read/revalidate/mismatched': 'validating | ignored | {} | []',
+		'validity-read/resolved': 'validating | ignored | {} | []',
+		'validity-read/stale': 'validating | ignored | {} | []',
+		'validator-deferred':
+			'validating/deferred | accepted | {"validity":{"kind":"pending"},"value":"a","deferred":true} | []',
+		'validator-deferred/stale': 'validating | ignored | {} | []',
+		'validator-returned': 'idle | accepted | {"kind":"idle","validity":{"kind":"valid"},"value":"a"} | []',
+		'validator-returned/errors':
+			'idle/custom | accepted | {"kind":"idle","validity":{"kind":"invalid","flags":{"badInput":false,"customError":true,"patternMismatch":false,"rangeOverflow":false,"rangeUnderflow":false,"stepMismatch":false,"tooLong":false,"tooShort":false,"typeMismatch":false,"valueMissing":false},"errors":[{"key":"customError","message":"Taken"},{"key":"customError","message":"Too short"}]},"value":"a","custom":{"kind":"installed","message":"Taken\\nToo short","displaced":""}} | [{"type":"set-custom-validity","message":"Taken\\nToo short","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validator-returned/stale': 'validating | ignored | {} | []',
+		'validator-failed': 'idle | accepted | {"kind":"idle"} | []',
+		'validator-failed/stale': 'validating | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'validating/deferred': {
+		'name-input-changed': 'validating/deferred | accepted | {"name":"user"} | []',
+		'disabled-input-changed': 'validating/deferred | accepted | {"disabledByInput":true} | []',
+		'invalid-input-changed': 'validating/deferred | accepted | {"invalidInput":true} | []',
+		'touched-input-changed': 'validating/deferred | accepted | {"touchedInput":true} | []',
+		'dirty-input-changed': 'validating/deferred | accepted | {"dirtyInput":true,"markedDirty":true} | []',
+		'validation-mode-input-changed': 'validating/deferred | accepted | {"modeInput":"onChange"} | []',
+		'validation-mode-input-changed/onBlur': 'validating/deferred | accepted | {"modeInput":"onBlur"} | []',
+		'validation-mode-input-changed/unset': 'validating/deferred | ignored | {} | []',
+		'debounce-input-changed': 'validating/deferred | accepted | {"debounce":300} | []',
+		'control-registered': 'validating/deferred | accepted | {"filled":true} | []',
+		'control-registered/other':
+			'idle | accepted | {"kind":"idle","filled":true,"control":{"kind":"registered","source":"control-2","name":null,"handle":"input"},"commits":2} | []',
+		'control-unregistered': 'idle | accepted | {"kind":"idle","control":{"kind":"none"},"commits":2} | []',
+		'control-unregistered/other': 'validating/deferred | ignored | {} | []',
+		'control-focused': 'validating/deferred | accepted | {"focused":true} | []',
+		'control-blurred': 'validating/deferred | accepted | {"touched":true} | []',
+		'control-value-changed':
+			'idle | accepted | {"kind":"idle","dirty":true,"filled":true,"markedDirty":true,"commits":2} | [{"type":"clear-form-error","name":"email"}]',
+		'control-value-changed/emptied':
+			'idle | accepted | {"kind":"idle","commits":2} | [{"type":"clear-form-error","name":"email"}]',
+		'control-committed':
+			'idle | accepted | {"kind":"idle","touched":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'forms-observed':
+			'idle/forms/touched | accepted | {"kind":"idle","touched":true,"dirty":true,"source":{"kind":"forms","status":"invalid","touched":true,"dirty":true,"errors":[{"key":"required","message":""}]},"validity":{"kind":"unchecked"},"commits":2} | []',
+		'forms-observed/valid':
+			'idle/forms/touched | accepted | {"kind":"idle","touched":true,"dirty":true,"source":{"kind":"forms","status":"valid","touched":true,"dirty":true,"errors":[]},"validity":{"kind":"unchecked"},"commits":2} | []',
+		'forms-observed/pristine':
+			'idle/forms | accepted | {"kind":"idle","source":{"kind":"forms","status":"invalid","touched":false,"dirty":false,"errors":[{"key":"required","message":""}]},"validity":{"kind":"unchecked"},"commits":2} | []',
+		'forms-released': 'validating/deferred | ignored | {} | []',
+		'forms-submitted': 'validating/deferred | ignored | {} | []',
+		'forms-reset': 'validating/deferred | ignored | {} | []',
+		'form-submitted':
+			'idle | accepted | {"kind":"idle","submitted":true,"markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validation-requested':
+			'idle | accepted | {"kind":"idle","markedDirty":true,"commits":2} | [{"type":"read-validity","id":2,"value":"b","phase":"commit","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'debounce-elapsed': 'validating/deferred | ignored | {} | []',
+		'validity-read': 'validating/deferred | ignored | {} | []',
+		'validity-read/missing': 'validating/deferred | ignored | {} | []',
+		'validity-read/mismatched': 'validating/deferred | ignored | {} | []',
+		'validity-read/revalidate': 'validating/deferred | ignored | {} | []',
+		'validity-read/revalidate/missing': 'validating/deferred | ignored | {} | []',
+		'validity-read/revalidate/mismatched': 'validating/deferred | ignored | {} | []',
+		'validity-read/resolved': 'validating/deferred | ignored | {} | []',
+		'validity-read/stale': 'validating/deferred | ignored | {} | []',
+		'validator-deferred': 'validating/deferred | ignored | {} | []',
+		'validator-deferred/stale': 'validating/deferred | ignored | {} | []',
+		'validator-returned': 'idle | accepted | {"kind":"idle","validity":{"kind":"valid"}} | []',
+		'validator-returned/errors':
+			'idle/custom | accepted | {"kind":"idle","validity":{"kind":"invalid","flags":{"badInput":false,"customError":true,"patternMismatch":false,"rangeOverflow":false,"rangeUnderflow":false,"stepMismatch":false,"tooLong":false,"tooShort":false,"typeMismatch":false,"valueMissing":false},"errors":[{"key":"customError","message":"Taken"},{"key":"customError","message":"Too short"}]},"custom":{"kind":"installed","message":"Taken\\nToo short","displaced":""}} | [{"type":"set-custom-validity","message":"Taken\\nToo short","control":{"kind":"registered","source":"control-1","name":"email","handle":"input"}}]',
+		'validator-returned/stale': 'validating/deferred | ignored | {} | []',
+		'validator-failed': 'idle | accepted | {"kind":"idle"} | []',
+		'validator-failed/stale': 'validating/deferred | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	destroyed: {
+		'name-input-changed': 'destroyed | ignored | {} | []',
+		'disabled-input-changed': 'destroyed | ignored | {} | []',
+		'invalid-input-changed': 'destroyed | ignored | {} | []',
+		'touched-input-changed': 'destroyed | ignored | {} | []',
+		'dirty-input-changed': 'destroyed | ignored | {} | []',
+		'validation-mode-input-changed': 'destroyed | ignored | {} | []',
+		'validation-mode-input-changed/onBlur': 'destroyed | ignored | {} | []',
+		'validation-mode-input-changed/unset': 'destroyed | ignored | {} | []',
+		'debounce-input-changed': 'destroyed | ignored | {} | []',
+		'control-registered': 'destroyed | ignored | {} | []',
+		'control-registered/other': 'destroyed | ignored | {} | []',
+		'control-unregistered': 'destroyed | ignored | {} | []',
+		'control-unregistered/other': 'destroyed | ignored | {} | []',
+		'control-focused': 'destroyed | ignored | {} | []',
+		'control-blurred': 'destroyed | ignored | {} | []',
+		'control-value-changed': 'destroyed | ignored | {} | []',
+		'control-value-changed/emptied': 'destroyed | ignored | {} | []',
+		'control-committed': 'destroyed | ignored | {} | []',
+		'forms-observed': 'destroyed | ignored | {} | []',
+		'forms-observed/valid': 'destroyed | ignored | {} | []',
+		'forms-observed/pristine': 'destroyed | ignored | {} | []',
+		'forms-released': 'destroyed | ignored | {} | []',
+		'forms-submitted': 'destroyed | ignored | {} | []',
+		'forms-reset': 'destroyed | ignored | {} | []',
+		'form-submitted': 'destroyed | ignored | {} | []',
+		'validation-requested': 'destroyed | ignored | {} | []',
+		'debounce-elapsed': 'destroyed | ignored | {} | []',
+		'validity-read': 'destroyed | ignored | {} | []',
+		'validity-read/missing': 'destroyed | ignored | {} | []',
+		'validity-read/mismatched': 'destroyed | ignored | {} | []',
+		'validity-read/revalidate': 'destroyed | ignored | {} | []',
+		'validity-read/revalidate/missing': 'destroyed | ignored | {} | []',
+		'validity-read/revalidate/mismatched': 'destroyed | ignored | {} | []',
+		'validity-read/resolved': 'destroyed | ignored | {} | []',
+		'validity-read/stale': 'destroyed | ignored | {} | []',
+		'validator-deferred': 'destroyed | ignored | {} | []',
+		'validator-deferred/stale': 'destroyed | ignored | {} | []',
+		'validator-returned': 'destroyed | ignored | {} | []',
+		'validator-returned/errors': 'destroyed | ignored | {} | []',
+		'validator-returned/stale': 'destroyed | ignored | {} | []',
+		'validator-failed': 'destroyed | ignored | {} | []',
+		'validator-failed/stale': 'destroyed | ignored | {} | []',
+		destroyed: 'destroyed | ignored | {} | []',
+	},
+};
+
+function declared(source: string, union: string, discriminant: string): string[] {
+	const typed = source.indexOf(`export type ${union}`);
+	const start = typed === -1 ? source.indexOf(`export interface ${union}`) : typed;
+	if (start === -1) throw new Error(`${union} is not declared in brn-field-model.ts`);
+	const end = source.indexOf('\n\n', start);
+	const block = source.slice(start, end === -1 ? undefined : end);
+	const found = [...block.matchAll(new RegExp(`\\b${discriminant}: '([^']+)'`, 'g'))].map((match) => match[1] ?? '');
+	return [...new Set(found)].sort();
+}
+
+function typeOf(column: string): string {
+	return column.split('/')[0] ?? column;
+}
+
+function run(start: TestState, events: readonly TestEvent[], under: BrnFieldContext = context): TestState {
+	return events.reduce((state, event) => nextBrnFieldState(state, event, under).state, start);
+}
+
+describe('field transition table', () => {
+	for (const row of Object.keys(table) as Row[]) {
+		describe(row, () => {
+			for (const column of Object.keys(table[row]) as ColumnName[]) {
+				test(column, () => {
+					expect(outcomeOf(row, column)).toBe(table[row][column]);
+				});
+			}
+		});
+	}
+
+	describe('coverage', () => {
+		let stateKinds: string[] = [];
+		let sourceKinds: string[] = [];
+		let validityKinds: string[] = [];
+		let customKinds: string[] = [];
+		let eventTypes: string[] = [];
+
+		it('reads the declared kinds and event types', async () => {
+			const source = await commands.readFile('field-next/src/lib/model/brn-field-model.ts');
+			stateKinds = [
+				...declared(source, 'BrnFieldState', 'kind'),
+				...declared(source, 'BrnFieldIdle', 'kind'),
+				...declared(source, 'BrnFieldDebouncing', 'kind'),
+				...declared(source, 'BrnFieldValidating', 'kind'),
+			].sort();
+			sourceKinds = declared(source, 'BrnFieldSource', 'kind');
+			validityKinds = declared(source, 'BrnFieldValidity =', 'kind');
+			customKinds = declared(source, 'BrnFieldCustomValidity', 'kind');
+			eventTypes = declared(source, 'BrnFieldEvent', 'type');
+			expect(eventTypes.length).toBeGreaterThan(0);
+		});
+
+		it('has a row for every state kind, every source and every validation mode', () => {
+			const rows = Object.keys(table);
+			expect(stateKinds).toEqual(['debouncing', 'destroyed', 'idle', 'validating']);
+			for (const kind of stateKinds) expect(rows).toContain(kind);
+			expect(sourceKinds).toEqual(['forms', 'native']);
+			expect(rows).toContain('idle/forms');
+			expect(rows).toContain('idle/forms/touched');
+			expect(rows).toContain('idle/onBlur');
+			expect(rows).toContain('idle/onChange');
+			expect(rows).toContain('idle/onChange/debounced');
+		});
+
+		it('has a row for a shown error, an installed custom error and a deferred validator', () => {
+			const rows = Object.keys(table);
+			expect(validityKinds).toEqual(['invalid', 'pending', 'unchecked', 'valid']);
+			expect(rows).toContain('idle/invalid');
+			expect(customKinds).toEqual(['installed', 'none']);
+			expect(rows).toContain('idle/custom');
+			expect(rows).toContain('validating/deferred');
+		});
+
+		it('has a representative state of the right kind for every row', () => {
+			expect(Object.entries(starts).map(([row, state]) => [row, rowOf(state)])).toEqual(
+				Object.keys(starts).map((row) => [row, row]),
+			);
+		});
+
+		it('has a column for every event type, and every row has every column', () => {
+			expect([...new Set(Object.keys(columns).map(typeOf))].sort()).toEqual(eventTypes);
+			expect(Object.entries(columns).map(([column, sent]) => [column, sent.type])).toEqual(
+				Object.keys(columns).map((column) => [column, typeOf(column)]),
+			);
+			for (const row of Object.keys(table) as Row[]) expect(Object.keys(table[row])).toEqual(Object.keys(columns));
+		});
+	});
+});
+
+describe('a field that validates natively', () => {
+	it('reports a missing value only once the field was changed or submitted', () => {
+		const untouched = run(idle, [{ type: 'validity-read', id: 1, value: '', phase: 'commit', native: missing }]);
+		expect(untouched).toMatchObject({ validity: { kind: 'valid' } });
+		const submitted = run(idle, [
+			{ type: 'form-submitted', value: '' },
+			{ type: 'validity-read', id: 2, value: '', phase: 'commit', native: missing },
+			{ type: 'validator-returned', id: 2, errors: [], native: missing },
+		]);
+		expect(submitted).toMatchObject({
+			submitted: true,
+			validity: { kind: 'invalid', errors: [{ key: 'valueMissing', message: 'Fill out this field' }] },
+		});
+	});
+
+	it('drops the result of a validator that a later change overtook', () => {
+		const state = run(idle, [
+			{ type: 'validation-requested', value: 'a' },
+			{ type: 'validity-read', id: 2, value: 'a', phase: 'commit', native: present },
+			{ type: 'control-value-changed', value: 'ab', filled: true },
+			{ type: 'validator-returned', id: 2, errors: ['Taken'], native: present },
+		]);
+		expect(state).toMatchObject({ kind: 'idle', validity: { kind: 'unchecked' }, commits: 3 });
+	});
+
+	it('keeps a rejected validator from retiring the state it published', () => {
+		const state = run(idle, [
+			{ type: 'validation-requested', value: 'a' },
+			{ type: 'validity-read', id: 2, value: 'a', phase: 'commit', native: present },
+			{ type: 'validator-deferred', id: 2, native: present },
+			{ type: 'validator-failed', id: 2 },
+		]);
+		expect(state).toMatchObject({ kind: 'idle', validity: { kind: 'pending' } });
+	});
+
+	it('validates on blur when the form above it says so and the field says nothing', () => {
+		const step = nextBrnFieldState(idle, { type: 'control-blurred', value: 'a' }, { ...context, mode: 'onBlur' });
+		expect(step.commands).toMatchObject([{ type: 'read-validity', phase: 'commit', value: 'a' }]);
+	});
+
+	it('validates nothing for a control that has no field around it', () => {
+		const step = nextBrnFieldState(idle, { type: 'form-submitted', value: '' }, ignoring);
+		expect(step.commands).toEqual([]);
+		expect(step.state).toMatchObject({ submitted: true, validity: { kind: 'unchecked' } });
+	});
+
+	it('is not valid or invalid while its fieldset is disabled, unless the application says invalid', () => {
+		const invalid = starts['idle/invalid'];
+		expect(brnFieldFacts(invalid, context).valid).toBe(false);
+		expect(brnFieldFacts(invalid, { ...context, fieldsetDisabled: true })).toMatchObject({
+			disabled: true,
+			valid: null,
+		});
+		expect(brnFieldFacts(invalid, { ...context, fieldsetDisabled: true, externalInvalid: true }).valid).toBe(false);
+	});
+});
+
+describe('a field whose validity Angular forms own', () => {
+	const invalid = {
+		status: 'invalid',
+		touched: false,
+		dirty: false,
+		errors: [{ key: 'required', message: '' }],
+	} as const;
+
+	it('shows the error after a submit in the default mode, and hides it again on reset', () => {
+		const bound = run(idle, [{ type: 'forms-observed', facts: invalid }]);
+		expect(brnFieldValidityOf(bound, context)).toEqual({ kind: 'unchecked' });
+		const submitted = run(bound, [{ type: 'forms-submitted' }]);
+		expect(brnFieldValidityOf(submitted, context)).toMatchObject({ kind: 'invalid', flags: { valueMissing: true } });
+		expect(brnFieldValidityOf(run(submitted, [{ type: 'forms-reset' }]), context)).toEqual({ kind: 'unchecked' });
+	});
+
+	it('shows the error once touched on blur mode, and once dirty on change mode', () => {
+		const touched = run(idle, [{ type: 'forms-observed', facts: { ...invalid, touched: true } }]);
+		expect(brnFieldValidityOf(touched, { ...context, mode: 'onBlur' }).kind).toBe('invalid');
+		expect(brnFieldValidityOf(touched, { ...context, mode: 'onChange' }).kind).toBe('unchecked');
+		const dirty = run(idle, [{ type: 'forms-observed', facts: { ...invalid, dirty: true } }]);
+		expect(brnFieldValidityOf(dirty, { ...context, mode: 'onChange' }).kind).toBe('invalid');
+		expect(brnFieldValidityOf(dirty, { ...context, mode: 'onBlur' }).kind).toBe('unchecked');
+	});
+
+	it('forgets the submit when the form control goes back to untouched and pristine', () => {
+		const state = run(idle, [
+			{ type: 'forms-observed', facts: { ...invalid, touched: true } },
+			{ type: 'forms-submitted' },
+			{ type: 'forms-observed', facts: invalid },
+		]);
+		expect(state).toMatchObject({ submitted: false });
+		expect(brnFieldValidityOf(state, context)).toEqual({ kind: 'unchecked' });
+	});
+
+	it('mirrors a pending async validator as pending, and maps validator keys onto the native flags', () => {
+		const pending = run(idle, [
+			{ type: 'forms-observed', facts: { status: 'pending', touched: false, dirty: true, errors: [] } },
+		]);
+		expect(brnFieldValidityOf(pending, { ...context, mode: 'onChange' })).toEqual({ kind: 'pending' });
+		const mixed = run(idle, [
+			{
+				type: 'forms-observed',
+				facts: {
+					status: 'invalid',
+					touched: true,
+					dirty: true,
+					errors: [
+						{ key: 'minlength', message: '' },
+						{ key: 'email', message: 'Not an email' },
+						{ key: 'taken', message: 'Taken' },
+					],
+				},
+			},
+		]);
+		expect(brnFieldValidityOf(mixed, { ...context, mode: 'onBlur' })).toMatchObject({
+			kind: 'invalid',
+			flags: { tooShort: true, typeMismatch: true, customError: true, valueMissing: false },
+		});
+	});
+
+	it('shows the verdict at once when validation is requested', () => {
+		const state = run(idle, [
+			{ type: 'forms-observed', facts: invalid },
+			{ type: 'validation-requested', value: '' },
+		]);
+		expect(brnFieldValidityOf(state, context).kind).toBe('invalid');
+	});
+});

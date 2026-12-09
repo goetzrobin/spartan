@@ -61,6 +61,7 @@
 			"@spartan-ng/brain/dialog-next": ["libs/brain/dialog-next/src/index.ts"],
 			"@spartan-ng/brain/drawer": ["libs/brain/drawer/src/index.ts"],
 			"@spartan-ng/brain/field": ["libs/brain/field/src/index.ts"],
+			"@spartan-ng/brain/field-next": ["libs/brain/field-next/src/index.ts"],
 			"@spartan-ng/brain/form-control-next": ["libs/brain/form-control-next/src/index.ts"],
 			"@spartan-ng/brain/forms": ["libs/brain/forms/src/index.ts"],
 			"@spartan-ng/brain/hover-card": ["libs/brain/hover-card/src/index.ts"],

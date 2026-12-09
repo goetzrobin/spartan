@@ -1,0 +1,43 @@
+import type { BrnFieldEvent, BrnFieldLive } from './brn-field-model';
+
+type Live<Handle> = BrnFieldLive<Handle>;
+type SettingEvent<Handle> = Extract<
+	BrnFieldEvent<Handle>,
+	{
+		readonly type:
+			| 'name-input-changed'
+			| 'disabled-input-changed'
+			| 'invalid-input-changed'
+			| 'touched-input-changed'
+			| 'dirty-input-changed'
+			| 'validation-mode-input-changed'
+			| 'debounce-input-changed';
+	}
+>;
+
+export function brnFieldSettingsAfter<Handle>(state: Live<Handle>, event: SettingEvent<Handle>): Live<Handle> | null {
+	switch (event.type) {
+		case 'name-input-changed': {
+			return state.name === event.name ? null : { ...state, name: event.name };
+		}
+		case 'disabled-input-changed': {
+			return state.disabledByInput === event.disabled ? null : { ...state, disabledByInput: event.disabled };
+		}
+		case 'invalid-input-changed': {
+			return state.invalidInput === event.invalid ? null : { ...state, invalidInput: event.invalid };
+		}
+		case 'touched-input-changed': {
+			return state.touchedInput === event.touched ? null : { ...state, touchedInput: event.touched };
+		}
+		case 'dirty-input-changed': {
+			if (state.dirtyInput === event.dirty) return null;
+			return { ...state, dirtyInput: event.dirty, markedDirty: event.dirty ?? state.markedDirty };
+		}
+		case 'validation-mode-input-changed': {
+			return state.modeInput === event.mode ? null : { ...state, modeInput: event.mode };
+		}
+		case 'debounce-input-changed': {
+			return state.debounce === event.debounce ? null : { ...state, debounce: event.debounce };
+		}
+	}
+}

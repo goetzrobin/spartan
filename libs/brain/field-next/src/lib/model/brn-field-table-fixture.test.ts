@@ -1,0 +1,244 @@
+import { brnMs } from '@spartan-ng/brain/core';
+import type {
+	BrnFieldContext,
+	BrnFieldEvent,
+	BrnFieldIdle,
+	BrnFieldLive,
+	BrnFieldNative,
+	BrnFieldState,
+} from './brn-field-model';
+import { brnInitialFieldState } from './brn-field-model';
+import { nextBrnFieldState } from './brn-field-steps';
+import { BRN_FIELD_NO_FLAGS } from './brn-field-validity';
+
+export type TestState = BrnFieldState<string>;
+export type TestLive = BrnFieldLive<string>;
+export type TestEvent = BrnFieldEvent<string>;
+
+export const HANDLE = 'input';
+export const SOURCE = 'control-1';
+export const OTHER_SOURCE = 'control-2';
+export const DEBOUNCE = brnMs(300);
+const NO_DEBOUNCE = brnMs(0);
+const STALE_ID = 99;
+
+export const context: BrnFieldContext = {
+	native: 'validated',
+	externalInvalid: false,
+	fieldsetDisabled: false,
+	mode: 'onSubmit',
+};
+export const ignoring: BrnFieldContext = { ...context, native: 'ignored' };
+
+export const present: BrnFieldNative = { present: true, flags: BRN_FIELD_NO_FLAGS, message: '' };
+export const missing: BrnFieldNative = {
+	present: true,
+	flags: { ...BRN_FIELD_NO_FLAGS, valueMissing: true },
+	message: 'Fill out this field',
+};
+export const mismatched: BrnFieldNative = {
+	present: true,
+	flags: { ...BRN_FIELD_NO_FLAGS, typeMismatch: true },
+	message: 'Enter an email',
+};
+
+const initial = brnInitialFieldState<string>(NO_DEBOUNCE);
+if (initial.kind !== 'idle') throw new Error('the initial field state is idle');
+
+export const idle: BrnFieldIdle<string> = {
+	...initial,
+	control: { kind: 'registered', source: SOURCE, name: 'email', handle: HANDLE },
+	initialValue: { kind: 'captured', value: '' },
+	commits: 1,
+};
+
+const invalid: BrnFieldIdle<string> = {
+	...idle,
+	modeInput: 'onBlur',
+	touched: true,
+	markedDirty: true,
+	validity: { kind: 'invalid', flags: missing.flags, errors: [{ key: 'valueMissing', message: missing.message }] },
+};
+
+const forms: BrnFieldIdle<string> = {
+	...idle,
+	modeInput: 'onBlur',
+	source: {
+		kind: 'forms',
+		status: 'invalid',
+		touched: false,
+		dirty: false,
+		errors: [{ key: 'required', message: '' }],
+	},
+};
+
+export const starts = {
+	idle,
+	'idle/onBlur': { ...idle, modeInput: 'onBlur' },
+	'idle/onChange': { ...idle, modeInput: 'onChange' },
+	'idle/onChange/debounced': { ...idle, modeInput: 'onChange', debounce: DEBOUNCE },
+	'idle/invalid': invalid,
+	'idle/custom': {
+		...invalid,
+		modeInput: null,
+		submitted: true,
+		validity: {
+			kind: 'invalid',
+			flags: { ...BRN_FIELD_NO_FLAGS, customError: true },
+			errors: [{ key: 'customError', message: 'Taken' }],
+		},
+		custom: { kind: 'installed', message: 'Taken', displaced: '' },
+	},
+	'idle/forms': forms,
+	'idle/forms/touched': {
+		...forms,
+		touched: true,
+		source: { ...forms.source, touched: true },
+	},
+	debouncing: { ...idle, kind: 'debouncing', modeInput: 'onChange', debounce: DEBOUNCE, awaited: 'a' },
+	validating: { ...idle, kind: 'validating', id: 1, candidate: 'a', deferred: false },
+	'validating/deferred': {
+		...idle,
+		kind: 'validating',
+		id: 1,
+		candidate: 'a',
+		deferred: true,
+		value: 'a',
+		validity: { kind: 'pending' },
+	},
+	destroyed: { kind: 'destroyed' },
+} as const satisfies Record<string, TestState>;
+
+export type Row = keyof typeof starts;
+
+export const columns = {
+	'name-input-changed': { type: 'name-input-changed', name: 'user' },
+	'disabled-input-changed': { type: 'disabled-input-changed', disabled: true },
+	'invalid-input-changed': { type: 'invalid-input-changed', invalid: true },
+	'touched-input-changed': { type: 'touched-input-changed', touched: true },
+	'dirty-input-changed': { type: 'dirty-input-changed', dirty: true },
+	'validation-mode-input-changed': { type: 'validation-mode-input-changed', mode: 'onChange' },
+	'validation-mode-input-changed/onBlur': { type: 'validation-mode-input-changed', mode: 'onBlur' },
+	'validation-mode-input-changed/unset': { type: 'validation-mode-input-changed', mode: null },
+	'debounce-input-changed': { type: 'debounce-input-changed', debounce: DEBOUNCE },
+	'control-registered': {
+		type: 'control-registered',
+		source: SOURCE,
+		name: 'email',
+		value: 'b',
+		filled: true,
+		handle: HANDLE,
+	},
+	'control-registered/other': {
+		type: 'control-registered',
+		source: OTHER_SOURCE,
+		name: null,
+		value: 'b',
+		filled: true,
+		handle: HANDLE,
+	},
+	'control-unregistered': { type: 'control-unregistered', source: SOURCE },
+	'control-unregistered/other': { type: 'control-unregistered', source: OTHER_SOURCE },
+	'control-focused': { type: 'control-focused' },
+	'control-blurred': { type: 'control-blurred', value: 'b' },
+	'control-value-changed': { type: 'control-value-changed', value: 'b', filled: true },
+	'control-value-changed/emptied': { type: 'control-value-changed', value: '', filled: false },
+	'control-committed': { type: 'control-committed', value: 'b' },
+	'forms-observed': {
+		type: 'forms-observed',
+		facts: { status: 'invalid', touched: true, dirty: true, errors: [{ key: 'required', message: '' }] },
+	},
+	'forms-observed/valid': {
+		type: 'forms-observed',
+		facts: { status: 'valid', touched: true, dirty: true, errors: [] },
+	},
+	'forms-observed/pristine': {
+		type: 'forms-observed',
+		facts: { status: 'invalid', touched: false, dirty: false, errors: [{ key: 'required', message: '' }] },
+	},
+	'forms-released': { type: 'forms-released' },
+	'forms-submitted': { type: 'forms-submitted' },
+	'forms-reset': { type: 'forms-reset' },
+	'form-submitted': { type: 'form-submitted', value: 'b' },
+	'validation-requested': { type: 'validation-requested', value: 'b' },
+	'debounce-elapsed': { type: 'debounce-elapsed' },
+	'validity-read': { type: 'validity-read', id: 1, value: 'b', phase: 'commit', native: present },
+	'validity-read/missing': { type: 'validity-read', id: 1, value: '', phase: 'commit', native: missing },
+	'validity-read/mismatched': { type: 'validity-read', id: 1, value: 'b', phase: 'commit', native: mismatched },
+	'validity-read/revalidate': { type: 'validity-read', id: 1, value: 'b', phase: 'revalidate', native: present },
+	'validity-read/revalidate/missing': { type: 'validity-read', id: 1, value: '', phase: 'revalidate', native: missing },
+	'validity-read/revalidate/mismatched': {
+		type: 'validity-read',
+		id: 1,
+		value: 'b',
+		phase: 'revalidate',
+		native: { ...mismatched, flags: { ...mismatched.flags, valueMissing: true } },
+	},
+	'validity-read/resolved': { type: 'validity-read', id: 1, value: 'b', phase: 'resolved', native: present },
+	'validity-read/stale': { type: 'validity-read', id: STALE_ID, value: 'b', phase: 'commit', native: present },
+	'validator-deferred': { type: 'validator-deferred', id: 1, native: present },
+	'validator-deferred/stale': { type: 'validator-deferred', id: STALE_ID, native: present },
+	'validator-returned': { type: 'validator-returned', id: 1, errors: [], native: present },
+	'validator-returned/errors': { type: 'validator-returned', id: 1, errors: ['Taken', 'Too short'], native: present },
+	'validator-returned/stale': { type: 'validator-returned', id: STALE_ID, errors: ['Taken'], native: present },
+	'validator-failed': { type: 'validator-failed', id: 1 },
+	'validator-failed/stale': { type: 'validator-failed', id: STALE_ID },
+	destroyed: { type: 'destroyed' },
+} as const satisfies Record<string, TestEvent>;
+
+export type ColumnName = keyof typeof columns;
+
+function featureOf(state: TestLive): string | null {
+	switch (state.kind) {
+		case 'debouncing': {
+			return null;
+		}
+		case 'validating': {
+			return state.deferred ? 'deferred' : null;
+		}
+		case 'idle': {
+			if (state.source.kind === 'forms') return state.source.touched ? 'forms/touched' : 'forms';
+			if (state.custom.kind === 'installed') return 'custom';
+			if (state.validity.kind === 'invalid') return 'invalid';
+			if (state.modeInput === 'onChange') return state.debounce > 0 ? 'onChange/debounced' : 'onChange';
+			return state.modeInput === 'onBlur' ? 'onBlur' : null;
+		}
+	}
+}
+
+export function rowOf(state: TestState): string {
+	switch (state.kind) {
+		case 'destroyed': {
+			return state.kind;
+		}
+		case 'idle':
+		case 'debouncing':
+		case 'validating': {
+			const feature = featureOf(state);
+			return feature === null ? state.kind : `${state.kind}/${feature}`;
+		}
+	}
+}
+
+function changes(before: TestState, after: TestState): Record<string, unknown> {
+	if (after.kind === 'destroyed') return before.kind === 'destroyed' ? {} : { ...after };
+	const was: Record<string, unknown> = { ...before };
+	return Object.fromEntries(
+		Object.entries(after).filter(([key, value]) => JSON.stringify(was[key]) !== JSON.stringify(value)),
+	);
+}
+
+export function outcomeOf(
+	row: Row,
+	column: ColumnName,
+	under: BrnFieldContext = context,
+	before: TestState = starts[row],
+): string {
+	const step = nextBrnFieldState(before, columns[column] as TestEvent, under);
+	return [
+		rowOf(step.state),
+		step.result.decision,
+		JSON.stringify(changes(before, step.state)),
+		JSON.stringify(step.commands),
+	].join(' | ');
+}

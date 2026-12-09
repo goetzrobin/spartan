@@ -1,0 +1,116 @@
+import type {
+	BrnFieldActive,
+	BrnFieldContext,
+	BrnFieldControl,
+	BrnFieldFormsFacts,
+	BrnFieldState,
+} from './brn-field-model';
+import { BRN_FIELD_NO_FLAGS } from './brn-field-validity';
+import {
+	brnFieldActiveValidity,
+	brnFieldErrorsOf,
+	brnFieldFlagsOf,
+	type BrnFieldValidityData,
+	brnFieldValidityValid,
+} from './brn-field-views';
+
+type State = BrnFieldState<unknown>;
+type Active = BrnFieldActive<unknown>;
+
+function initialOf(state: Active): unknown {
+	switch (state.initialValue.kind) {
+		case 'uncaptured': {
+			return null;
+		}
+		case 'captured': {
+			return state.initialValue.value;
+		}
+	}
+}
+
+function activeData(state: Active, context: BrnFieldContext): BrnFieldValidityData {
+	const validity = brnFieldActiveValidity(state, context);
+	const messages = brnFieldErrorsOf(validity).map((error) => error.message);
+	const valid = state.invalidInput || context.externalInvalid ? false : brnFieldValidityValid(validity);
+	return {
+		validity: { ...brnFieldFlagsOf(validity), valid },
+		error: messages[0] ?? '',
+		errors: messages,
+		value: state.value,
+		initialValue: initialOf(state),
+	};
+}
+
+export const BRN_FIELD_NO_VALIDITY_DATA: BrnFieldValidityData = {
+	validity: { ...BRN_FIELD_NO_FLAGS, valid: null },
+	error: '',
+	errors: [],
+	value: null,
+	initialValue: null,
+};
+
+export function brnFieldValidityData(state: State, context: BrnFieldContext): BrnFieldValidityData {
+	switch (state.kind) {
+		case 'idle':
+		case 'debouncing':
+		case 'validating': {
+			return activeData(state, context);
+		}
+		case 'destroyed': {
+			return BRN_FIELD_NO_VALIDITY_DATA;
+		}
+	}
+}
+
+export function brnFieldNameOf(state: State): string | null {
+	switch (state.kind) {
+		case 'idle':
+		case 'debouncing':
+		case 'validating': {
+			if (state.name !== null) return state.name;
+			return state.control.kind === 'registered' ? state.control.name : null;
+		}
+		case 'destroyed': {
+			return null;
+		}
+	}
+}
+
+export function brnFieldFormsFactsOf(state: State): BrnFieldFormsFacts | null {
+	switch (state.kind) {
+		case 'idle':
+		case 'debouncing':
+		case 'validating': {
+			return state.source.kind === 'forms' ? state.source : null;
+		}
+		case 'destroyed': {
+			return null;
+		}
+	}
+}
+
+export function brnFieldSubmitBlocked(state: State, context: BrnFieldContext): boolean {
+	switch (state.kind) {
+		case 'idle':
+		case 'debouncing':
+		case 'validating': {
+			return state.invalidInput || context.externalInvalid || brnFieldActiveValidity(state, context).kind === 'invalid';
+		}
+		case 'destroyed': {
+			return false;
+		}
+	}
+}
+
+export function brnFieldControlOf<Handle>(state: BrnFieldState<Handle>): BrnFieldControl<Handle> {
+	switch (state.kind) {
+		case 'idle':
+		case 'debouncing':
+		case 'validating': {
+			return state.control;
+		}
+		case 'destroyed': {
+			return { kind: 'none' };
+		}
+	}
+}

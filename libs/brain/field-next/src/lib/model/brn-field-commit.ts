@@ -1,0 +1,261 @@
+import type {
+	BrnFieldActive,
+	BrnFieldCommand,
+	BrnFieldContext,
+	BrnFieldEvent,
+	BrnFieldIdle,
+	BrnFieldLive,
+	BrnFieldReadPhase,
+	BrnFieldResult,
+	BrnFieldStep,
+	BrnFieldValidating,
+} from './brn-field-model';
+import {
+	brnFieldCustomInvalid,
+	brnFieldFlagsFail,
+	brnFieldNativeFlags,
+	brnFieldNativeMessages,
+	brnFieldOtherErrorFails,
+	brnFieldPublished,
+} from './brn-field-validity';
+import { brnFieldModeOf, brnFieldShowsInvalid, brnFieldValidatesOnChange } from './brn-field-views';
+
+type Live<Handle> = BrnFieldLive<Handle>;
+type Step<Handle> = BrnFieldStep<Handle>;
+type Command<Handle> = BrnFieldCommand<Handle>;
+type Read<Handle> = Extract<BrnFieldEvent<Handle>, { readonly type: 'validity-read' }>;
+type Returned<Handle> = Extract<BrnFieldEvent<Handle>, { readonly type: 'validator-returned' }>;
+type Deferred<Handle> = Extract<BrnFieldEvent<Handle>, { readonly type: 'validator-deferred' }>;
+
+const ACCEPTED: BrnFieldResult = { decision: 'accepted' };
+const IGNORED: BrnFieldResult = { decision: 'ignored' };
+const EMPTY = '';
+const MESSAGE_SEPARATOR = '\n';
+const CUSTOM_ERROR = 'customError';
+
+function activeOf<Handle>(state: Live<Handle>): BrnFieldActive<Handle> {
+	return {
+		name: state.name,
+		disabledByInput: state.disabledByInput,
+		invalidInput: state.invalidInput,
+		touchedInput: state.touchedInput,
+		dirtyInput: state.dirtyInput,
+		modeInput: state.modeInput,
+		debounce: state.debounce,
+		touched: state.touched,
+		dirty: state.dirty,
+		filled: state.filled,
+		focused: state.focused,
+		submitted: state.submitted,
+		revealed: state.revealed,
+		markedDirty: state.markedDirty,
+		source: state.source,
+		validity: state.validity,
+		value: state.value,
+		initialValue: state.initialValue,
+		control: state.control,
+		custom: state.custom,
+		commits: state.commits,
+	};
+}
+
+export function brnFieldIdleOf<Handle>(state: Live<Handle>): BrnFieldIdle<Handle> {
+	switch (state.kind) {
+		case 'idle': {
+			return state;
+		}
+		case 'debouncing':
+		case 'validating': {
+			return { kind: 'idle', ...activeOf(state) };
+		}
+	}
+}
+
+export function brnFieldTimerCanceled<Handle>(state: Live<Handle>): readonly Command<Handle>[] {
+	switch (state.kind) {
+		case 'debouncing': {
+			return [{ type: 'cancel-timer' }];
+		}
+		case 'idle':
+		case 'validating': {
+			return [];
+		}
+	}
+}
+
+export function brnFieldInterrupted<Handle>(state: Live<Handle>): BrnFieldIdle<Handle> {
+	return { ...brnFieldIdleOf(state), commits: state.commits + 1 };
+}
+
+function restored<Handle>(state: Live<Handle>): readonly Command<Handle>[] {
+	switch (state.custom.kind) {
+		case 'none': {
+			return [];
+		}
+		case 'installed': {
+			return [
+				{
+					type: 'restore-custom-validity',
+					message: state.custom.message,
+					displaced: state.custom.displaced,
+					control: state.control,
+				},
+			];
+		}
+	}
+}
+
+function reading<Handle>(
+	state: BrnFieldIdle<Handle>,
+	value: unknown,
+	phase: BrnFieldReadPhase,
+	before: readonly Command<Handle>[],
+): Step<Handle> {
+	return {
+		state,
+		commands: [...before, { type: 'read-validity', id: state.commits, value, phase, control: state.control }],
+		result: ACCEPTED,
+	};
+}
+
+export function brnFieldCommitted<Handle>(
+	state: Live<Handle>,
+	value: unknown,
+	revalidate: boolean,
+	context: BrnFieldContext,
+): Step<Handle> {
+	const interrupted = brnFieldInterrupted(state);
+	const canceled = brnFieldTimerCanceled(state);
+	if (context.native === 'ignored' || state.source.kind === 'forms') {
+		return { state: interrupted, commands: canceled, result: ACCEPTED };
+	}
+	if (revalidate) {
+		if (!brnFieldShowsInvalid(state, context)) return { state: interrupted, commands: canceled, result: ACCEPTED };
+		return reading(interrupted, value, 'revalidate', canceled);
+	}
+	return reading({ ...interrupted, custom: { kind: 'none' } }, value, 'commit', [...canceled, ...restored(state)]);
+}
+
+export function brnFieldChanged<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
+	const onChange = brnFieldValidatesOnChange(state, context);
+	if (onChange && value !== EMPTY && state.debounce > 0 && context.native === 'validated') {
+		return {
+			state: { ...brnFieldInterrupted(state), kind: 'debouncing', awaited: value },
+			commands: [...brnFieldTimerCanceled(state), { type: 'start-timer', duration: state.debounce }],
+			result: ACCEPTED,
+		};
+	}
+	return brnFieldCommitted(state, value, !onChange, context);
+}
+
+function validating<Handle>(state: BrnFieldIdle<Handle>, value: unknown): Step<Handle> {
+	const next: BrnFieldValidating<Handle> = {
+		...state,
+		kind: 'validating',
+		id: state.commits,
+		candidate: value,
+		deferred: false,
+	};
+	return {
+		state: next,
+		commands: [{ type: 'run-validator', id: state.commits, value, control: state.control }],
+		result: ACCEPTED,
+	};
+}
+
+export function brnFieldValidityRead<Handle>(
+	state: Live<Handle>,
+	event: Read<Handle>,
+	context: BrnFieldContext,
+): Step<Handle> {
+	if (state.kind !== 'idle' || event.id !== state.commits) return { state, commands: [], result: IGNORED };
+	const { native } = event;
+	switch (event.phase) {
+		case 'revalidate': {
+			if (!native.present) return { state, commands: [], result: IGNORED };
+			if (!native.flags.valueMissing) {
+				return reading({ ...state, custom: { kind: 'none' } }, event.value, 'resolved', restored(state));
+			}
+			if (brnFieldOtherErrorFails(native.flags, CUSTOM_ERROR)) return { state, commands: [], result: IGNORED };
+			return reading({ ...state, custom: { kind: 'none' } }, event.value, 'commit', restored(state));
+		}
+		case 'resolved': {
+			const foreign = native.present && native.flags.customError ? brnFieldNativeMessages(native) : [];
+			return {
+				state: {
+					...state,
+					value: event.value,
+					validity: foreign.length > 0 ? brnFieldCustomInvalid(native.flags, foreign) : { kind: 'valid' },
+				},
+				commands: [],
+				result: ACCEPTED,
+			};
+		}
+		case 'commit': {
+			const flags = brnFieldNativeFlags(native, state.markedDirty);
+			const messages = brnFieldNativeMessages(native);
+			if (messages.length === 0 || brnFieldValidatesOnChange(state, context)) return validating(state, event.value);
+			return {
+				state: { ...state, value: event.value, validity: brnFieldPublished(flags, messages) },
+				commands: [],
+				result: ACCEPTED,
+			};
+		}
+	}
+}
+
+export function brnFieldValidatorDeferred<Handle>(
+	state: Live<Handle>,
+	event: Deferred<Handle>,
+	context: BrnFieldContext,
+): Step<Handle> {
+	if (state.kind !== 'validating' || event.id !== state.id || state.deferred) {
+		return { state, commands: [], result: IGNORED };
+	}
+	const flags = brnFieldNativeFlags(event.native, state.markedDirty);
+	const fails = brnFieldFlagsFail(flags);
+	const keepsCustom = state.validity.kind === 'invalid' && state.validity.flags.customError;
+	if (!fails && brnFieldModeOf(state, context) !== 'onSubmit' && keepsCustom) {
+		return { state: { ...state, deferred: true }, commands: [], result: ACCEPTED };
+	}
+	return {
+		state: {
+			...state,
+			deferred: true,
+			value: state.candidate,
+			validity: fails ? brnFieldPublished(flags, brnFieldNativeMessages(event.native)) : { kind: 'pending' },
+		},
+		commands: [],
+		result: ACCEPTED,
+	};
+}
+
+export function brnFieldValidatorReturned<Handle>(state: Live<Handle>, event: Returned<Handle>): Step<Handle> {
+	if (state.kind !== 'validating' || event.id !== state.id) return { state, commands: [], result: IGNORED };
+	const idle = { ...brnFieldIdleOf(state), value: state.candidate };
+	const flags = brnFieldNativeFlags(event.native, state.markedDirty);
+	if (event.errors.length === 0) {
+		return {
+			state: { ...idle, validity: brnFieldPublished(flags, brnFieldNativeMessages(event.native)) },
+			commands: [],
+			result: ACCEPTED,
+		};
+	}
+	if (!event.native.present) {
+		return {
+			state: { ...idle, validity: brnFieldCustomInvalid(flags, event.errors) },
+			commands: [],
+			result: ACCEPTED,
+		};
+	}
+	const message = event.errors.join(MESSAGE_SEPARATOR);
+	return {
+		state: {
+			...idle,
+			validity: brnFieldCustomInvalid(flags, event.errors),
+			custom: { kind: 'installed', message, displaced: flags.customError ? event.native.message : EMPTY },
+		},
+		commands: [{ type: 'set-custom-validity', message, control: state.control }],
+		result: ACCEPTED,
+	};
+}
