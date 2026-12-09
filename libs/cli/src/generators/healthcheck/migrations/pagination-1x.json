@@ -59,7 +59,7 @@
 			"kind": "selector",
 			"lib": "helm",
 			"from": null,
-			"to": "[hlmPaginationButton] with page (and an optional link): a page control that is outlined and has aria-current=\"page\" while its page is the current one",
+			"to": "[hlmPaginationButton] with page: a page control that is outlined and has aria-current=\"page\" while its page is the current one. On an a it also takes link, queryParams and queryParamsHandling",
 			"by": "nothing",
 			"note": "New, as NgpPaginationButton. hlmPaginationLink with isActive stays for links the app manages itself."
 		},
@@ -79,7 +79,7 @@
 			"from": null,
 			"to": "disabled = input<boolean>(false) on hlm-numbered-pagination and hlm-numbered-pagination-query-params",
 			"by": "nothing",
-			"note": "New. Disables every page control, Previous and Next."
+			"note": "New. Disables every page control, Previous and Next; in the query params variant the links also lose their href."
 		},
 		{
 			"id": "current-page-link-focusable",
@@ -95,7 +95,7 @@
 			"kind": "behaviour",
 			"lib": "helm",
 			"from": "page buttons, Previous and Next are native buttons that the browser clicks on Enter and Space, also on every repeat of a held key",
-			"to": "Enter and Space activate a control once per press: a held key does not repeat. A link with an href keeps the browser's keys",
+			"to": "Enter and Space activate a control once per press, on keydown: Space no longer waits for keyup, and a held key does not repeat. A link with an href keeps the browser's keys, except that Enter on a disabled one is cancelled",
 			"by": "notice",
 			"note": "As ng-primitives' pagination controls, which also handle Enter and Space on hosts that are not buttons."
 		},
