@@ -1,5 +1,5 @@
 import type { DestroyRef } from '@angular/core';
-import { brnPx, type BrnPx } from '@spartan-ng/brain/core';
+import { brnPx, type BrnOrientation, type BrnPx } from '@spartan-ng/brain/core';
 import { brnListenToPointer, brnPointerPrecisionOf, brnRegionAt } from './brn-resizable-dom';
 import {
 	brnConsumed,
@@ -8,7 +8,7 @@ import {
 	type BrnResizablePanelRef,
 } from './brn-resizable-token';
 import { brnHitTargetSize, type BrnResizeTargetMinimumSize } from './model/brn-resizable-hit-regions';
-import type { BrnOrientation, BrnSeparation } from './model/brn-resizable-model';
+import type { BrnSeparation } from './model/brn-resizable-model';
 
 type Panel = BrnResizablePanelRef;
 type Handle = BrnResizableHandleRef;

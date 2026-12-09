@@ -1,13 +1,9 @@
 import type { Injector } from '@angular/core';
 import { createEnvironmentInjector, DestroyRef, EnvironmentInjector, NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { brnMs } from '@spartan-ng/brain/core';
-import {
-	type BrnTimeCommand,
-	type BrnTimeEnded,
-	BrnTimeExecutor,
-	type BrnTimeOutcome,
-} from './brn-popover-time-executor';
+import { brnMs } from '../helpers/brn-units';
+import type { BrnTimeOutcome } from './brn-time';
+import { type BrnTimeCommand, type BrnTimeEnded, BrnTimeExecutor } from './brn-time-executor';
 
 type Token = { readonly type: 'done'; readonly id: number };
 

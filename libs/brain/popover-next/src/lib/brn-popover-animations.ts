@@ -1,5 +1,5 @@
 import { afterNextRender, DestroyRef, type Injector, type NgZone } from '@angular/core';
-import { BrnTimeExecutor, type BrnTimeEnded } from './brn-popover-time-executor';
+import { BrnTimeExecutor, type BrnTimeEnded } from '@spartan-ng/brain/core';
 import type { BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 
 export interface BrnAnimationHost {

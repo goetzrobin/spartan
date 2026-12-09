@@ -1,4 +1,4 @@
-import type { BrnTimeOutcome } from '@spartan-ng/brain/popover-next';
+import type { BrnTimeOutcome } from '@spartan-ng/brain/core';
 import type { BrnNavigationMenuPanelsCommand } from './brn-navigation-menu-panels';
 import type { BrnNavigationMenuEvent } from './brn-navigation-menu-state';
 

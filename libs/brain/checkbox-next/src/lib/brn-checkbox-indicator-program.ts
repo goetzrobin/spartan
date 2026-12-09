@@ -11,8 +11,7 @@ import {
 	untracked,
 	type ViewContainerRef,
 } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
-import { type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnProgram, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { BrnCheckboxProgram } from './brn-checkbox-program';
 import { type BrnCheckboxIndicatorListener, injectBrnCheckbox } from './brn-checkbox-token';
 import {

@@ -1,6 +1,5 @@
-import type { BrnActivationDirection, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type { BrnActivationDirection, BrnPx, BrnTimeOutcome, BrnTransitionPhase } from '@spartan-ng/brain/core';
 import type { BrnTriggerId } from './brn-popover-model';
-import type { BrnTimeOutcome } from './brn-popover-time';
 
 export interface BrnPopoverViewportPoint {
 	readonly x: BrnPx;

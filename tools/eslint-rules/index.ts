@@ -9,6 +9,7 @@ import {
 	RULE_NAME as componentTemplateLastName,
 } from './rules/component-directive-key-order';
 import { rule as overlayBrandedUnits, RULE_NAME as overlayBrandedUnitsName } from './rules/overlay-branded-units';
+import { rule as overlayCoreOwned, RULE_NAME as overlayCoreOwnedName } from './rules/overlay-core-owned';
 import {
 	rule as overlayExplicitStateTypes,
 	RULE_NAME as overlayExplicitStateTypesName,
@@ -86,5 +87,6 @@ module.exports = {
 		[overlayNoEffectName]: overlayNoEffect,
 		[overlayNoLinkedSignalName]: overlayNoLinkedSignal,
 		[overlayNoSignalFieldsName]: overlayNoSignalFields,
+		[overlayCoreOwnedName]: overlayCoreOwned,
 	},
 };

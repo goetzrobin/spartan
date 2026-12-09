@@ -1,6 +1,7 @@
 import { inject, InjectionToken, type ValueProvider } from '@angular/core';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 
-export type BrnSeparatorOrientation = 'horizontal' | 'vertical';
+export type BrnSeparatorOrientation = BrnOrientation;
 
 export interface BrnSeparatorConfig {
 	readonly orientation: BrnSeparatorOrientation;

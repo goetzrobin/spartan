@@ -1,5 +1,4 @@
-import type { BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
+import type { BrnOrientation, BrnTextDirection } from '@spartan-ng/brain/core';
 import type {
 	BrnAccordionContext,
 	BrnAccordionEvent,

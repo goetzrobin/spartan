@@ -13,9 +13,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
-import { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
-import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
+import { BrnIds, type BrnOrientation, brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	type BrnCollapsibleRunTarget,
 	type BrnCollapsibleTimeCommand,

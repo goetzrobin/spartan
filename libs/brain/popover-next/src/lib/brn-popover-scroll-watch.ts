@@ -1,6 +1,6 @@
 import { DestroyRef, NgZone } from '@angular/core';
+import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
-import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 
 type BrnScrollFrame = Extract<BrnTimeCommand<(event: Event) => void>, { type: 'after-frame' }>;
 

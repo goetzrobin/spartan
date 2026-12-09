@@ -1,6 +1,6 @@
 import { InjectionToken, type Provider } from '@angular/core';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 import type { BrnFormControlChangeDetails, BrnFormControlOptions } from '@spartan-ng/brain/form-control-next';
-import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
 import {
 	BRN_TOGGLE_GROUP_LOOP_FOCUS,
 	BRN_TOGGLE_GROUP_MULTIPLE,

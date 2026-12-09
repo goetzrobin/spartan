@@ -18,10 +18,9 @@ import {
 	signal,
 	viewChild,
 } from '@angular/core';
-import { type BrnTransitionPhase, brnPx } from '@spartan-ng/brain/core';
+import { type BrnTimeCommand, BrnTimeExecutor, type BrnTransitionPhase, brnPx } from '@spartan-ng/brain/core';
 import { injectBrnPopoverInstantRule } from './brn-popover-instant-rule';
 import { brnPopoverFamilyMessage, injectBrnPopoverParent } from './brn-popover-parent';
-import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import {
 	brnPopoverViewportForSnapshot,
 	brnPopoverViewportPointsBetween,

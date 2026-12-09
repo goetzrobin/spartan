@@ -1,9 +1,8 @@
-import type { BrnPx } from '@spartan-ng/brain/core';
+import type { BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
 import type { BrnCursorMember } from './brn-resizable-cursor';
 import { type BrnLayout, brnLayoutsEqual, type BrnPanelConstraints } from './brn-resizable-layout';
 import {
 	type BrnLayoutState,
-	type BrnOrientation,
 	type BrnOrientedPivots,
 	type BrnPanelEntry,
 	type BrnPanelMetrics,

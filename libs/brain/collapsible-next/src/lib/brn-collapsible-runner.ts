@@ -1,6 +1,5 @@
 import { afterNextRender, type DestroyRef, type Injector, isDevMode } from '@angular/core';
-import type { BrnMs } from '@spartan-ng/brain/core';
-import type { BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import type { BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	BRN_COLLAPSIBLE_KEPT_MOUNTED,
 	BRN_COLLAPSIBLE_SECOND_PANEL,

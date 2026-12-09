@@ -1,6 +1,5 @@
-import type { BrnPx } from '@spartan-ng/brain/core';
+import type { BrnPx, BrnTimeOutcome } from '@spartan-ng/brain/core';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
-import type { BrnTimeOutcome } from './brn-popover-time';
 
 export interface BrnPopoverSizeBox {
 	readonly width: BrnPx;

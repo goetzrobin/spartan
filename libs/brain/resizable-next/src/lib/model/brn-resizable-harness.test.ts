@@ -1,11 +1,11 @@
-import { brnPx } from '@spartan-ng/brain/core';
+import { brnPx, type BrnOrientation, type BrnTextDirection } from '@spartan-ng/brain/core';
 import { brnCurrentLayout } from './brn-resizable-derived';
 import type { BrnPanelConstraints } from './brn-resizable-layout';
 import {
 	BRN_DEFAULT_GROUP_OPTIONS,
+	brnInitialResizableState,
 	type BrnElementOffset,
 	type BrnGroupOptions,
-	brnInitialResizableState,
 	type BrnPanelMetrics,
 	type BrnResizableCommand,
 	type BrnResizableContext,
@@ -28,8 +28,8 @@ export interface Harness {
 }
 
 export interface HarnessOptions {
-	readonly orientation?: 'horizontal' | 'vertical';
-	readonly direction?: 'ltr' | 'rtl';
+	readonly orientation?: BrnOrientation;
+	readonly direction?: BrnTextDirection;
 	readonly disabled?: boolean;
 	readonly keyboardStep?: number;
 	readonly groupSize?: number;

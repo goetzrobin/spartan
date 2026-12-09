@@ -1,7 +1,6 @@
 import { DestroyRef, type Injector, NgZone, afterNextRender } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
+import { type BrnTimeCommand, BrnTimeExecutor, brnProgram } from '@spartan-ng/brain/core';
 import { brnMeasurePopupSize, brnWritePopupSize, brnWritePositionerSize } from './brn-popover-size-dom';
-import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 import {
 	BRN_POPOVER_AUTO_RESIZE,

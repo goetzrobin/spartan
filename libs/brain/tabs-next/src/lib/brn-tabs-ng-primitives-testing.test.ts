@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal, type Type, type WritableSignal } from '@angular/core';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { BrnTabsImports } from '../index';
 
 export interface NgpHost {
 	readonly changes: unknown[];
 	readonly value: WritableSignal<string | null>;
-	readonly orientation: WritableSignal<'horizontal' | 'vertical'>;
+	readonly orientation: WritableSignal<BrnOrientation>;
 	readonly show: WritableSignal<boolean>;
 }
 
@@ -17,7 +18,7 @@ export function hostOf(template: string, imports: readonly unknown[] = []): Type
 	class Host implements NgpHost {
 		public readonly changes: unknown[] = [];
 		public readonly value = signal<string | null>('overview');
-		public readonly orientation = signal<'horizontal' | 'vertical'>('horizontal');
+		public readonly orientation = signal<BrnOrientation>('horizontal');
 		public readonly show = signal(false);
 	}
 	return Host;

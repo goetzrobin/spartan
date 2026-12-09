@@ -1,4 +1,4 @@
-import { type BrnTimeStart, type BrnTimeSurface, type BrnTimeWaitKind, brnTimeStart } from './brn-popover-time';
+import { type BrnTimeStart, type BrnTimeSurface, type BrnTimeWaitKind, brnTimeStart } from './brn-time';
 
 const BROWSER: BrnTimeSurface = { frames: true, animations: true };
 const SERVER: BrnTimeSurface = { frames: false, animations: false };

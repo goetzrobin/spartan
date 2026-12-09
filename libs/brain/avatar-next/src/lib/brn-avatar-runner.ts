@@ -1,5 +1,5 @@
 import { afterNextRender, DestroyRef, type Injector, type NgZone } from '@angular/core';
-import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import type { BrnAvatarImageRef } from './brn-avatar-token';
 import type { BrnAvatarFallbackCommand } from './model/brn-avatar-fallback-model';
 import type { BrnAvatarCommand } from './model/brn-avatar-model';

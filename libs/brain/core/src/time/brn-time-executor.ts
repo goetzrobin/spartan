@@ -1,8 +1,6 @@
 import type { DestroyRef, NgZone } from '@angular/core';
-import type { BrnMs } from '@spartan-ng/brain/core';
-import { type BrnTimeOutcome, type BrnTimeStart, type BrnTimeSurface, brnTimeStart } from './model/brn-popover-time';
-
-export type { BrnTimeOutcome, BrnTimeStart } from './model/brn-popover-time';
+import type { BrnMs } from '../helpers/brn-units';
+import { type BrnTimeOutcome, type BrnTimeStart, type BrnTimeSurface, brnTimeStart } from './brn-time';
 
 export type BrnTimeCommand<Token> =
 	| { readonly type: 'after-frame'; readonly token: Token }

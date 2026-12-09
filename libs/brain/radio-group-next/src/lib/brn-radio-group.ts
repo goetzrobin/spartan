@@ -10,6 +10,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
@@ -17,7 +18,6 @@ import {
 	brnLabelledBy,
 	brnMergeDescribedBy,
 } from '@spartan-ng/brain/form-control-next';
-import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
 import { brnRadioFocusStaysInside } from './brn-radio-group-dom';
 import { BrnRadioGroupProgram } from './brn-radio-group-program';
 import {

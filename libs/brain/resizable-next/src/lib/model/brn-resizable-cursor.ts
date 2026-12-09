@@ -1,4 +1,5 @@
-import type { BrnOrientation, BrnSeparatorState } from './brn-resizable-model';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
+import type { BrnSeparatorState } from './brn-resizable-model';
 
 export type BrnCursorEdge = 'none' | 'min' | 'max';
 

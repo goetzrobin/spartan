@@ -1,7 +1,6 @@
 import { afterNextRender, DestroyRef, inject, Injectable, Injector, NgZone } from '@angular/core';
 import { BRN_COMPOSITE_ROOT } from '@spartan-ng/brain/composite-next';
-import { brnProgram } from '@spartan-ng/brain/core';
-import { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	BRN_RADIO,
 	BRN_RADIO_GROUP,

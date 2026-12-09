@@ -6,7 +6,7 @@ import {
 	isDevMode,
 	type OutputEmitterRef,
 } from '@angular/core';
-import type { BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import type { BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnMeasureTabsIndicator, brnWatchTabsPointerEnd } from './brn-tabs-dom';
 import type { BrnTabsChangeDetails, BrnTabsDomParts, BrnTabsEffect, BrnTabsMessage } from './brn-tabs-token';
 import type { BrnTabsWait } from './model/brn-tabs-model';

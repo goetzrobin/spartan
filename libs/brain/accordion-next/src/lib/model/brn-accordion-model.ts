@@ -6,8 +6,7 @@ import type {
 	BrnCollapsibleState,
 	BrnCollapsibleStep,
 } from '@spartan-ng/brain/collapsible-next';
-import type { BrnMs, BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
+import type { BrnMs, BrnOrientation, BrnTextDirection } from '@spartan-ng/brain/core';
 
 export interface BrnAccordionRefs {
 	readonly item: unknown;
