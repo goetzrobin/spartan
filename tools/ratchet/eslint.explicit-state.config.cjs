@@ -15,6 +15,7 @@ const CORE_OWNED = [
 	'BrnTimeEnded',
 	'BrnTimeStart',
 	'BrnTimeOutcome',
+	'BrnTimeOutcomes',
 	'BrnTimeSurface',
 	'BrnTimeWaitKind',
 	'brnTimeStart',

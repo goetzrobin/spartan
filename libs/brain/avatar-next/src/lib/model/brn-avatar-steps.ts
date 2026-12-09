@@ -1,3 +1,4 @@
+import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import { brnAvatarImageEntering, brnAvatarOwns } from './brn-avatar-derived';
 import type {
 	BrnAvatarCommand,
@@ -98,7 +99,7 @@ export function nextBrnAvatarState<Image>(
 	}
 }
 
-export function brnAvatarEntranceFrameEnded<Image>(outcome: 'completed' | 'refused'): BrnAvatarEvent<Image> {
+export function brnAvatarEntranceFrameEnded<Image>(outcome: BrnTimeOutcomes['after-frame']): BrnAvatarEvent<Image> {
 	switch (outcome) {
 		case 'completed':
 		case 'refused': {

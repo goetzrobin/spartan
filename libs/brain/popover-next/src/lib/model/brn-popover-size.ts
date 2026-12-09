@@ -1,4 +1,4 @@
-import type { BrnPx, BrnTimeOutcome } from '@spartan-ng/brain/core';
+import type { BrnPx, BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
 
 export interface BrnPopoverSizeBox {
@@ -98,7 +98,7 @@ export function initialBrnPopoverSizeState(): BrnPopoverSizeState {
 	return { sizing: { kind: 'unsized' }, runs: 0 };
 }
 
-export function brnPopoverSizeFrameEnded(run: number, outcome: 'completed' | 'refused'): BrnPopoverSizeEvent {
+export function brnPopoverSizeFrameEnded(run: number, outcome: BrnTimeOutcomes['after-frame']): BrnPopoverSizeEvent {
 	switch (outcome) {
 		case 'completed': {
 			return { type: 'frame-painted', run };
@@ -109,10 +109,12 @@ export function brnPopoverSizeFrameEnded(run: number, outcome: 'completed' | 're
 	}
 }
 
-export function brnPopoverSizeWaitEnded(run: number, outcome: BrnTimeOutcome): BrnPopoverSizeEvent {
+export function brnPopoverSizeWaitEnded(
+	run: number,
+	outcome: BrnTimeOutcomes['after-animations'],
+): BrnPopoverSizeEvent {
 	switch (outcome) {
-		case 'completed':
-		case 'refused': {
+		case 'completed': {
 			return { type: 'animations-finished', run };
 		}
 		case 'interrupted': {

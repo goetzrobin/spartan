@@ -1,4 +1,4 @@
-import type { BrnTimeOutcome } from '@spartan-ng/brain/core';
+import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import { brnCollapsibleShared } from './brn-collapsible-derived';
 import type {
 	BrnCollapsibleAnimationsWait,
@@ -229,12 +229,17 @@ export type BrnCollapsibleWaitEnd =
 	| {
 			readonly command: 'after-animations';
 			readonly token: BrnCollapsibleWait<BrnCollapsibleAnimationsWait>;
-			readonly outcome: BrnTimeOutcome;
+			readonly outcome: BrnTimeOutcomes['after-animations'];
 	  }
 	| {
-			readonly command: 'after-frame' | 'after-delay';
+			readonly command: 'after-frame';
 			readonly token: BrnCollapsibleAnyWait;
-			readonly outcome: 'completed' | 'refused';
+			readonly outcome: BrnTimeOutcomes['after-frame'];
+	  }
+	| {
+			readonly command: 'after-delay';
+			readonly token: BrnCollapsibleAnyWait;
+			readonly outcome: BrnTimeOutcomes['after-delay'];
 	  };
 
 export function brnCollapsibleWaitEndEvent(
