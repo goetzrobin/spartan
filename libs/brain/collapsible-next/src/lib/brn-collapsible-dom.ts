@@ -68,7 +68,8 @@ export function brnMeasureCollapsiblePanel(
 	return { motion, size, held, override: replaced(element, duration, INSTANT, '') };
 }
 
-export function brnMeasureCollapsibleNatural(element: HTMLElement): BrnCollapsibleSize {
+export function brnMeasureCollapsibleNatural(element: HTMLElement): BrnCollapsibleSize | null {
+	if (element.getClientRects().length === 0) return null;
 	const height = replaced(element, 'height', 'auto', '');
 	const size = sizeOf(element);
 	brnRestoreCollapsibleStyles(element, [height]);

@@ -196,8 +196,9 @@
 	},
 	{
 		"primitive": "Accordion",
-		"state": "existing tests only",
-		"inventory": "accordion"
+		"state": "rewritten (accordion-next), unmerged",
+		"inventory": "accordion-next",
+		"notes": "Rewritten as accordion-next on the explicit-state model, each item's panel on the collapsible's model; the 1.x accordion is untouched. No arrow keys, as Base UI since its APG alignment (the 1.x migration row arrow-keys). Two ng-primitives tests are recorded differences (Base UI wins)."
 	},
 	{
 		"primitive": "Collapsible",

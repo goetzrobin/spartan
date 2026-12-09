@@ -1,0 +1,158 @@
+{
+	"component": "accordion",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/accordion",
+		"helm": "@spartan-ng/helm/accordion"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/accordion-next",
+		"helm": "@spartan-ng/helm/accordion-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "arrow-keys",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "ArrowDown and ArrowUp (ArrowLeft and ArrowRight when horizontal), Home, End, PageUp and PageDown move focus between the triggers, and wrap",
+			"to": "these keys do nothing on a trigger; Tab and Shift+Tab move between the triggers, which are all tab stops as before",
+			"by": "notice",
+			"note": "As Base UI's accordion since its APG alignment (mui/base-ui#4965): the APG accordion pattern no longer has roving focus, and Base UI's loopFocus prop is deprecated and has no effect. ng-primitives has no arrow keys either. A page that scrolls keeps scrolling with these keys while a trigger has focus, where 1.x prevented it."
+		},
+		{
+			"id": "content-hidden",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "closed content is inert, has data-state=\"closed\" and is shrunk to height 0 by the helm classes",
+			"to": "closed content has the hidden attribute (hidden=\"until-found\" with hiddenUntilFound); it is not inert",
+			"by": "notice",
+			"note": "As Base UI. Nothing inside a closed panel can take focus, as before. data-state stays, and is closed while the panel animates out as well, so a rule like [data-state=closed]{display:none} cuts the exit animation: style [hidden] instead, or nothing."
+		},
+		{
+			"id": "content-unmounted",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the content is always in the DOM",
+			"to": "the same, unless the content sits in *brnAccordionPresence (*hlmAccordionPresence), which removes it while its item is closed",
+			"by": "nothing",
+			"note": "Base UI removes a closed panel unless keepMounted is set. An Angular directive cannot remove its own host element, so that is a second directive here, and the 1.x form stays the default. keepMounted on the accordion is the default for every presence."
+		},
+		{
+			"id": "content-size-while-open",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "--brn-accordion-content-height and --brn-accordion-content-width are set always, open or closed",
+			"to": "they hold the measured size while open and are unset until the item has been open once, and while the accordion is not rendered",
+			"by": "notice",
+			"note": "A hidden panel measures as 0, so it is not measured. To animate, use --accordion-panel-height and --accordion-panel-width with [data-starting-style] and [data-ending-style] (a transition) or [data-open] and [data-closed] (keyframes), as in Base UI."
+		},
+		{
+			"id": "content-style-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "style on brn-accordion-content, default \"overflow: hidden\"",
+			"to": null,
+			"by": "agent",
+			"note": "The content no longer writes a style attribute, so a style on the element is a plain style again. The helm content has the overflow-hidden class.",
+			"step": "With the brain content alone, add overflow: hidden to the element yourself if you animate its height."
+		},
+		{
+			"id": "helm-content-animation",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "hlm-accordion-content animates with transition-all between data-[state=closed]:h-0 and data-[state=open]:h-(--brn-accordion-content-height)",
+			"to": "it animates with shadcn's data-open:animate-accordion-down and data-closed:animate-accordion-up, sized by --accordion-panel-height",
+			"by": "notice",
+			"note": "The classes of shadcn's Base UI accordion. tw-animate-css sizes those keyframes from --radix-accordion-content-height, which the helm content sets to var(--accordion-panel-height). An item that starts open does not animate in."
+		},
+		{
+			"id": "trigger-aria-disabled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the trigger of a disabled item has disabled and aria-disabled=\"true\"; the helm trigger dims with aria-disabled:opacity-50",
+			"to": "it has disabled and data-disabled, no aria-disabled; the item, header and content get data-disabled too, and the helm header dims with has-disabled:opacity-50",
+			"by": "notice",
+			"note": "As Base UI's Accordion.Trigger: a disabled native button needs no aria-disabled. aria-disabled=\"true\" now marks only the open trigger of an accordion with collapsible=\"false\", which stays focusable."
+		},
+		{
+			"id": "aria-controls-while-open",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "the trigger always has aria-controls with the content id",
+			"to": "the trigger has aria-controls only while its item is open and a content is registered",
+			"by": "notice",
+			"note": "As Base UI's Accordion.Trigger. A test or a selector that reads aria-controls on a closed item finds nothing. The content keeps its id."
+		},
+		{
+			"id": "generated-ids",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "ids are brn-accordion-trigger-<n> and brn-accordion-content-<n>, from a counter shared by the page, and cannot be set",
+			"to": "ids are brn-accordion-trigger-<app id>-<n> and brn-accordion-content-<app id>-<n>; id on the trigger or the content replaces the generated one",
+			"by": "notice",
+			"note": "The prefixes stay, so a selector like [id^=brn-accordion-content-] keeps matching. aria-labelledby and aria-controls follow an id you set."
+		},
+		{
+			"id": "trigger-heading-check",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "brnAccordionTrigger throws unless its parent is a heading (h1 to h6, or role=\"heading\" with aria-level)",
+			"to": "it does not look at its parent; it throws only outside a brnAccordionItem",
+			"by": "notice",
+			"note": "As Base UI, whose trigger can sit anywhere in its item. Keep the trigger in a heading (brnAccordionHeader on an h3, as hlm-accordion-trigger renders it) for the accordion pattern."
+		},
+		{
+			"id": "dir-attribute",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "the accordion writes dir on its host from the CDK Directionality",
+			"to": "the accordion writes no dir attribute and does not use @angular/cdk",
+			"by": "notice",
+			"note": "As Base UI (mui/base-ui#5117). With no arrow keys the accordion has no use for the direction; the document's dir applies as to any element."
+		},
+		{
+			"id": "open-item-ids",
+			"kind": "property",
+			"lib": "brain",
+			"from": "openItemIds(), openItem(id), closeItem(id) on BrnAccordion, and the numeric id of BrnAccordionItem",
+			"to": "openValue() on BrnAccordion; value, defaultValue and valueChange hold the values of the open items",
+			"by": "agent",
+			"note": "Items are named by their value input (any value; a generated string when unset), not by a number. registerTrigger(), unregisterTrigger() and setActiveItem() are gone with the key manager.",
+			"step": "Give each item a value and bind [(value)] on the accordion, or call open() and close() on the item."
+		},
+		{
+			"id": "is-opened-with-value",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "isOpened on an item opens and closes it whenever the input changes",
+			"to": "the same while the accordion has no bound value; with [value] or [(value)] on the accordion the value decides and isOpened is ignored",
+			"by": "nothing",
+			"note": "isOpened, openedChange and stateChange keep their names and meaning. Base UI has no per-item open input; the accordion's value is its way. openedChangeDetails on the item and valueChangeDetails on the accordion are new and can cancel a change."
+		},
+		{
+			"id": "open-all-emits-once",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "openAll() and closeAll() call open() or close() on every item",
+			"to": "they change the value once: one valueChange with every enabled item added or removed, then openedChange on each item that changed",
+			"by": "notice",
+			"note": "Disabled items are left as they are, as before. openAll() still warns and does nothing with type=\"single\"."
+		},
+		{
+			"id": "data-attributes",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "data-state (open or closed) on the accordion, the items, triggers and contents; data-orientation on the accordion, headers and triggers",
+			"to": "the same, plus Base UI's data-open and data-closed on items, headers and contents, data-panel-open on triggers, data-disabled, data-index and data-orientation on every part",
+			"by": "nothing",
+			"note": "1.x selectors keep matching."
+		}
+	]
+}

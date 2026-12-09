@@ -29,10 +29,10 @@ export class BrnCollapsibleTrigger {
 	protected readonly _disabled = computed(() => this.disabled() || this._collapsible.disabled());
 
 	protected _pressed(event: Event): void {
-		this._collapsible.send({ type: 'trigger-pressed', source: event });
+		this._collapsible.send({ type: 'trigger-pressed', source: event, triggerDisabled: this.disabled() });
 	}
 
 	public toggle(): void {
-		this._collapsible.toggle();
+		this._collapsible.send({ type: 'trigger-toggle', triggerDisabled: this.disabled() });
 	}
 }

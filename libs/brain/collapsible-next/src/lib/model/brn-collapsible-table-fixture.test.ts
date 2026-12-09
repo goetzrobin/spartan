@@ -125,10 +125,17 @@ export const columns = {
 	'expanded-input-changed': { event: { type: 'expanded-input-changed', expanded: true } },
 	'expanded-input-changed/collapsed': { event: { type: 'expanded-input-changed', expanded: false } },
 	'expanded-input-changed/unbound': { event: { type: 'expanded-input-changed', expanded: undefined } },
-	'trigger-pressed': { event: { type: 'trigger-pressed', source: 'click' } },
-	'trigger-pressed/disabled': { event: { type: 'trigger-pressed', source: 'click' }, context: { disabled: true } },
+	'trigger-pressed': { event: { type: 'trigger-pressed', source: 'click', triggerDisabled: false } },
+	'trigger-pressed/disabled': {
+		event: { type: 'trigger-pressed', source: 'click', triggerDisabled: false },
+		context: { disabled: true },
+	},
+	'trigger-pressed/trigger-disabled': { event: { type: 'trigger-pressed', source: 'click', triggerDisabled: true } },
 	'program-toggle': { event: { type: 'program-toggle' } },
 	'program-toggle/disabled': { event: { type: 'program-toggle' }, context: { disabled: true } },
+	'trigger-toggle': { event: { type: 'trigger-toggle', triggerDisabled: false } },
+	'trigger-toggle/disabled': { event: { type: 'trigger-toggle', triggerDisabled: false }, context: { disabled: true } },
+	'trigger-toggle/trigger-disabled': { event: { type: 'trigger-toggle', triggerDisabled: true } },
 	'match-found': { event: { type: 'match-found', panel: PANEL, source: 'beforematch' } },
 	'match-found/disabled': {
 		event: { type: 'match-found', panel: PANEL, source: 'beforematch' },
@@ -220,6 +227,7 @@ export const columns = {
 	'wait-interrupted/stale': { event: { type: 'wait-interrupted', wait: { kind: 'exited', change: STALE } } },
 	'natural-measured': { event: { type: 'natural-measured', panel: PANEL, size: SIZE } },
 	'natural-measured/other': { event: { type: 'natural-measured', panel: 'q', size: SIZE } },
+	'natural-unavailable': { event: { type: 'natural-unavailable', panel: PANEL } },
 	destroyed: { event: { type: 'destroyed' } },
 } satisfies Record<string, Column>;
 

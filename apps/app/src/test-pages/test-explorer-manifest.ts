@@ -5,6 +5,25 @@ import type { ExplorerManifest } from '../app/shared/test/explorer/explorer-mani
 export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 	components: [
 		{
+			id: 'accordion-next',
+			title: 'Accordion Next',
+			source: 'apps/ui-stories/stories/accordion-next.stories.ts',
+			group: 'next',
+			docs: '/components/accordion',
+			parity: 'accordion-next',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'multiple', name: 'Multiple', args: [] },
+				{ id: 'with-form-inputs', name: 'With Form Inputs', args: [] },
+				{ id: 'with-tapable', name: 'With Tapable', args: [] },
+				{ id: 'button-state-sync', name: 'Button State Sync', args: [] },
+				{ id: 'controlled', name: 'Controlled', args: [] },
+				{ id: 'unmounted', name: 'Unmounted', args: [] },
+				{ id: 'hidden-until-found', name: 'Hidden Until Found', args: [] },
+				{ id: 'disabled', name: 'Disabled', args: [] },
+			],
+		},
+		{
 			id: 'alert-dialog-next',
 			title: 'Alert Dialog Next',
 			source: 'apps/ui-stories/stories/alert-dialog-next.stories.ts',

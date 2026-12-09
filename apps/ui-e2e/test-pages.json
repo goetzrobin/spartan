@@ -65,6 +65,69 @@
 			"args": []
 		},
 		{
+			"id": "accordion-next--button-state-sync",
+			"route": "/test/accordion-next/button-state-sync",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "ButtonStateSync",
+			"args": []
+		},
+		{
+			"id": "accordion-next--controlled",
+			"route": "/test/accordion-next/controlled",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "Controlled",
+			"args": []
+		},
+		{
+			"id": "accordion-next--default",
+			"route": "/test/accordion-next/default",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "accordion-next--disabled",
+			"route": "/test/accordion-next/disabled",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "accordion-next--hidden-until-found",
+			"route": "/test/accordion-next/hidden-until-found",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "HiddenUntilFound",
+			"args": []
+		},
+		{
+			"id": "accordion-next--multiple",
+			"route": "/test/accordion-next/multiple",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "Multiple",
+			"args": []
+		},
+		{
+			"id": "accordion-next--unmounted",
+			"route": "/test/accordion-next/unmounted",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "Unmounted",
+			"args": []
+		},
+		{
+			"id": "accordion-next--with-form-inputs",
+			"route": "/test/accordion-next/with-form-inputs",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "WithFormInputs",
+			"args": []
+		},
+		{
+			"id": "accordion-next--with-tapable",
+			"route": "/test/accordion-next/with-tapable",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "WithTapable",
+			"args": []
+		},
+		{
 			"id": "alert--default",
 			"route": "/test/alert/default",
 			"source": "apps/ui-stories/stories/alert.stories.ts",

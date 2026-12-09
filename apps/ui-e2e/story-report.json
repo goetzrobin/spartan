@@ -17,6 +17,22 @@
 			],
 			"skipped": []
 		},
+		"accordion-next": {
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"title": "accordion-next",
+			"pages": [
+				"accordion-next--default",
+				"accordion-next--multiple",
+				"accordion-next--with-form-inputs",
+				"accordion-next--with-tapable",
+				"accordion-next--button-state-sync",
+				"accordion-next--controlled",
+				"accordion-next--unmounted",
+				"accordion-next--hidden-until-found",
+				"accordion-next--disabled"
+			],
+			"skipped": []
+		},
 		"alert": {
 			"source": "apps/ui-stories/stories/alert.stories.ts",
 			"title": "alert",
@@ -820,5 +836,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 84, "pages": 360, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 85, "pages": 369, "skippedStories": 0, "skippedFiles": 0 }
 }

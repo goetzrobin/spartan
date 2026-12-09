@@ -304,6 +304,21 @@ describe('BrnCollapsibleContent', () => {
 			expect(screen.getByTestId('content').clientHeight).toBe(60);
 		});
 
+		it('does not publish a size while the open panel is not rendered, and measures it once it is [ng-col-4]', async () => {
+			const view = await render(
+				`<div data-testid="container" style="display: none">
+					<div brnCollapsible defaultExpanded>
+						<div data-testid="content" brnCollapsibleContent><div style="height: 60px"></div></div>
+					</div>
+				</div>`,
+				{ imports },
+			);
+			await settle(view.fixture);
+			expect(variable('--brn-collapsible-content-height')).toBe('');
+			screen.getByTestId('container').style.display = 'block';
+			await waitFor(() => expect(variable('--brn-collapsible-content-height')).toBe('60px'));
+		});
+
 		it('should not set the height variable when closed [ngcol-34]', async () => {
 			const view = await render(
 				`<div brnCollapsible><div data-testid="content" brnCollapsibleContent>Content</div></div>`,

@@ -429,6 +429,28 @@ describe('BrnCollapsibleTrigger', () => {
 		expect(screen.getByRole('button', { name: 'Trigger' })).toBeDisabled();
 		expect(screen.getByTestId('root')).not.toHaveAttribute('data-disabled');
 	});
+
+	it('does not toggle through toggle() or a click the model receives while only the trigger is disabled [ng-col-3]', async () => {
+		const change = vi.fn();
+		const view = await render(
+			`<brn-collapsible data-testid="root" (expandedChange)="change($event)">
+				<button brnCollapsibleTrigger #trigger="brnCollapsibleTrigger" [disabled]="disabled">Trigger</button>
+				<button data-testid="outside" (click)="trigger.toggle()">outside</button>
+			</brn-collapsible>`,
+			{ imports, componentProperties: { change, disabled: true } },
+		);
+		const root = screen.getByTestId('root');
+		fireEvent.click(screen.getByTestId('outside'));
+		fireEvent.click(screen.getByRole('button', { name: 'Trigger' }));
+		await settle(view.fixture);
+		expect(root).toHaveAttribute('data-closed');
+		expect(change).not.toHaveBeenCalled();
+		await view.rerender({ componentProperties: { disabled: false }, partialUpdate: true });
+		fireEvent.click(screen.getByTestId('outside'));
+		await settle(view.fixture);
+		expect(root).toHaveAttribute('data-open');
+		expect(change).toHaveBeenCalledWith(true);
+	});
 });
 
 describe('BrnCollapsible, the 1.x behaviour', () => {

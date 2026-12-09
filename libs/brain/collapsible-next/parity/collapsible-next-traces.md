@@ -308,6 +308,15 @@ Spec files, all in `libs/brain/collapsible-next/src/lib`: `root` is `brn-collaps
    content.
 2. `ng-col-2` **measures content that starts with a text node** (browser)
    content.
+3. `ng-col-3` **a disabled trigger does not toggle, also through its toggle() method** (browser)
+   A press (`trigger-pressed`) and the trigger's `toggle()` (`trigger-toggle`) tell the model whether the
+   trigger that sent them is disabled (`triggerDisabled`), so the check does not rest on the native button
+   alone. The root's `toggle()` is `program-toggle`, which has no trigger.
+4. `ng-col-4` **does not publish a natural size while the open panel is not rendered** (browser)
+   content. An open panel inside a `display: none` container has no size to measure: the runner reports
+   `natural-unavailable`, the model keeps what it has, and
+   `--brn-collapsible-content-height` and `--brn-collapsible-content-width` stay unset until it is rendered. The
+   accordion's ng-primitives test for a hidden container (`ngacc-43`) rests on this.
 
 ## Not applicable
 
