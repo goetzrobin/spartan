@@ -9,7 +9,7 @@ Sources, each test listed once:
 
 The navigation menu (`libs/brain/navigation-menu-next`) is one popover of `libs/brain/popover-next` with a trigger per item. The popup is shared: it shows the content of the item whose trigger opened it.
 
-Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `server` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.server.spec.ts`; `size` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-size.spec.ts`; `transitions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-transitions.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`; `switch` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.switch.spec.ts`.
+Spec files: `brain` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.spec.ts`; `actions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-actions.spec.ts`; `parity` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-parity.spec.ts`; `features` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-features.spec.ts`; `nested` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts`; `server` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.server.spec.ts`; `size` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-size.spec.ts`; `transitions` is `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-transitions.spec.ts`; `helm` is `libs/helm/navigation-menu-next/src/lib/hlm-navigation-menu.spec.ts`; `e2e` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.spec.ts`; `switch` is `apps/ui-e2e/src/navigation-menu-next/navigation-menu-next.switch.spec.ts`.
 
 Each note holds the layer and one status:
 
@@ -141,8 +141,8 @@ Where we differ from both on purpose:
     nested: "opens on hover again after a touch press on a nested trigger and a press outside".
 17. `nav-34` **restores hover open after a quick click then trigger switch** (browser; covered)
     parity: "opens on hover again after a quick click, a hover switch and a leave".
-18. `nav-35` **closes after pointerdown on a link in a hover-open popup when pointer leaves** (browser; missing feature)
-    A press inside the popup pins a hover-opened popover (the popover engine sends `popup-press`, and the hover model sticks), so leaving afterwards keeps the menu open. Base UI keeps hover mode for the navigation menu; that needs a popover-next option to not pin on a popup press.
+18. `nav-35` **closes after pointerdown on a link in a hover-open popup when pointer leaves** (browser; covered)
+    parity: "closes when the pointer leaves after a press on a link in a hover-opened popup". The root sets the popover behaviour `popupPress: 'keeps-hover'`, so a press inside the popup no longer pins a hover-opened menu, as in Base UI; other popovers still pin.
 19. `nav-36` **does not close menu when clicking a different trigger with mouse** (browser; covered)
     brain: "a click on another trigger switches the content without closing". e2e: "opens on click below its trigger, switches on a click on another trigger, and closes on a second click".
 20. `nav-37` **does not close menu when clicking a different trigger on touch** (browser; covered)
@@ -212,22 +212,22 @@ Where we differ from both on purpose:
 
 ### prop: actionsRef
 
-43. `nav-60` **automatically unmounts with an actions ref and completes closing once** (browser; missing feature)
-    The root has `close()`, but no `unmount()`: the popover engine has no public unmount action yet (engine change needed in popover-next).
-44. `nav-61` **keeps the popup mounted until the unmount action completes closing** (browser; missing feature)
-    The root has `close()`, but no `unmount()` and no way to keep the popup mounted after a close (`preventUnmountOnClose`): the popover engine has neither as a public action yet (engine change needed in popover-next).
+43. `nav-60` **automatically unmounts with an actions ref and completes closing once** (browser; covered)
+    actions: "unmounts by itself on a controlled close and completes the close once, also after unmount()". The root exposes the popover actions as `api` (`api.unmount()`), and `openChangeDetails` offers `preventUnmountOnClose()`.
+44. `nav-61` **keeps the popup mounted until the unmount action completes closing** (browser; covered)
+    actions: "keeps a held popup mounted after close until unmount() completes the close". The root exposes the popover actions as `api` (`api.unmount()`), and `openChangeDetails` offers `preventUnmountOnClose()`.
 45. `nav-62` **closes through the `close` action so `onValueChange` can opt out** (browser; covered)
     features: "close() closes with the reason imperative-action and emits valueChange null", "close() can be cancelled through openChangeDetails, and then emits nothing".
-46. `nav-63` **keeps the opt-out when the `close` action is called again while closed** (browser; missing feature)
-    The root has `close()`, but no `unmount()` and no way to keep the popup mounted after a close (`preventUnmountOnClose`): the popover engine has neither as a public action yet (engine change needed in popover-next).
-47. `nav-64` **keeps the opt-out when focus leaves the trigger during a manual exit** (browser; missing feature)
-    The root has `close()`, but no `unmount()` and no way to keep the popup mounted after a close (`preventUnmountOnClose`): the popover engine has neither as a public action yet (engine change needed in popover-next).
-48. `nav-65` **ignores `unmount` while the popup is open** (browser; missing feature)
-    The root has `close()`, but no `unmount()`: the popover engine has no public unmount action yet (engine change needed in popover-next).
-49. `nav-66` **still unmounts on a later close after `unmount` was called while open** (browser; missing feature)
-    The root has `close()`, but no `unmount()`: the popover engine has no public unmount action yet (engine change needed in popover-next).
-50. `nav-67` **unmounts immediately when called while the popup is closing** (browser; missing feature)
-    The root has `close()`, but no `unmount()` and no way to keep the popup mounted after a close (`preventUnmountOnClose`): the popover engine has neither as a public action yet (engine change needed in popover-next).
+46. `nav-63` **keeps the opt-out when the `close` action is called again while closed** (browser; covered)
+    actions: "keeps the hold when close() is called again while closed". The root exposes the popover actions as `api` (`api.unmount()`), and `openChangeDetails` offers `preventUnmountOnClose()`.
+47. `nav-64` **keeps the opt-out when focus leaves the trigger during a manual exit** (browser; covered)
+    actions: "keeps the hold when focus leaves the trigger after close()". The root exposes the popover actions as `api` (`api.unmount()`), and `openChangeDetails` offers `preventUnmountOnClose()`.
+48. `nav-65` **ignores `unmount` while the popup is open** (browser; covered)
+    actions: "ignores unmount() while the popup is open". The root exposes the popover actions as `api` (`api.unmount()`), and `openChangeDetails` offers `preventUnmountOnClose()`.
+49. `nav-66` **still unmounts on a later close after `unmount` was called while open** (browser; covered)
+    actions: "still unmounts on a later close after unmount() was called while open". The root exposes the popover actions as `api` (`api.unmount()`), and `openChangeDetails` offers `preventUnmountOnClose()`.
+50. `nav-67` **unmounts immediately when called while the popup is closing** (browser; covered)
+    actions: "removes a closing popup at once when unmount() is called during its exit animation". The root exposes the popover actions as `api` (`api.unmount()`), and `openChangeDetails` offers `preventUnmountOnClose()`.
 
 ### prop: side
 
@@ -242,8 +242,8 @@ Where we differ from both on purpose:
     brain: "Tab from the open trigger goes into the content, and Tab past its end closes the menu and moves on". e2e: "Tab goes from the open trigger through the links, and past the last one closes the menu and moves to the next trigger".
 54. `nav-71` **closes after tabbing out of arbitrary tabbable content** (browser; covered)
     parity: "closes after tabbing out of content that holds other tabbable elements than links".
-55. `nav-72` **returns focus to the trigger when no viewport focus guard is rendered** (browser; gap)
-    Missing: no test tabs out of a popup that has no viewport.
+55. `nav-72` **returns focus to the trigger when no viewport focus guard is rendered** (browser; covered)
+    Deliberate difference. Base UI renders no content without a viewport, so its focus guard after the trigger sends focus back to the trigger and the menu stays open. Ours renders the popup through the popover engine, whose initial focus falls back to the popup itself when it holds nothing tabbable, so Tab moves focus there and the next Tab leaves the menu and closes it. Focus never stays caught on the trigger. parity: "moves focus to the popup itself and keeps the menu open when Tab finds nothing to focus in it".
 56. `nav-73` **returns to the last submenu item when shift+tabbing after tabbing out of it** (browser; missing feature)
     Tab from the content onto the next top-level trigger closes the menu: the popover engine closes on focus leaving trigger and content, while Base UI keeps it open until focus leaves the whole menu. That needs a popover-next change.
 57. `nav-74` **closes the menu when tabbing back out** (browser; covered)
