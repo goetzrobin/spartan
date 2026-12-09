@@ -153,6 +153,39 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'badge/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'badge/outline': { description: null, notes: null, args: [{ key: 'variant', value: "'outline'" }] },
 	'badge/secondary': { description: null, notes: null, args: [{ key: 'variant', value: "'secondary'" }] },
+	'button-next/default': {
+		description: 'Every variant and size.',
+		notes: {
+			try: 'Hover, press and Tab through the buttons.',
+			expect: 'Each button shows its variant and size, and a focus ring when reached with the keyboard.',
+		},
+		args: [],
+	},
+	'button-next/disabled': {
+		description: 'A disabled button, one that is focusable when disabled, and a disabled link.',
+		notes: {
+			try: 'Tab through the row and click each button.',
+			expect:
+				'"Disabled" is skipped by Tab. "Focusable" takes focus but a click does nothing. The disabled link cannot be followed.',
+		},
+		args: [],
+	},
+	'button-next/non-native': {
+		description: 'Elements that are not buttons, made into buttons.',
+		notes: {
+			try: 'Tab to "Span button" and press Enter, then Space. Tab to "Link button" and press Space.',
+			expect: 'Each key press counts one click. The link button follows its link on Space.',
+		},
+		args: [],
+	},
+	'button-next/pending': {
+		description: 'A button that is pending while its request runs.',
+		notes: {
+			try: 'Click "Save", then click it again while it is pending.',
+			expect: 'The first click makes it pending; it keeps focus and ignores clicks until "Done" ends it.',
+		},
+		args: [],
+	},
 	'button/default': {
 		description: null,
 		notes: null,

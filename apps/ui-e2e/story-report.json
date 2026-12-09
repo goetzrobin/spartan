@@ -135,6 +135,12 @@
 			"pages": ["button-group--default", "button-group--split", "button-group--nested", "button-group--with-text"],
 			"skipped": []
 		},
+		"button-next": {
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"title": "button-next",
+			"pages": ["button-next--default", "button-next--disabled", "button-next--non-native", "button-next--pending"],
+			"skipped": []
+		},
 		"calendar": {
 			"source": "apps/ui-stories/stories/calendar.stories.ts",
 			"title": "calendar",
@@ -917,5 +923,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 90, "pages": 416, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 91, "pages": 420, "skippedStories": 0, "skippedFiles": 0 }
 }
