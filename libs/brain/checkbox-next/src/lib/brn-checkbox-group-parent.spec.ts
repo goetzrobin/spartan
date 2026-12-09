@@ -327,6 +327,28 @@ describe('BrnCheckboxGroup parent checkbox, Base UI useCheckboxGroupParent', () 
 		expect(box('b')).toHaveAttribute('aria-checked', 'false');
 	});
 
+	it('the parent emits the checked state its input took, as Base UI, also when it ends up mixed', async () => {
+		const view = await renderGroup();
+		const { parentChanged } = view.fixture.componentInstance;
+		const parent = box('parent');
+		fireEvent.click(box('a'));
+		fireEvent.click(parent);
+		expect(parent).toHaveAttribute('aria-checked', 'true');
+		fireEvent.click(parent);
+		expect(parent).toHaveAttribute('aria-checked', 'false');
+		fireEvent.click(parent);
+		expect(parent).toHaveAttribute('aria-checked', 'mixed');
+		expect(parentChanged.mock.calls).toEqual([[true], [false], [true]]);
+	});
+
+	it('the parent emits checked when a disabled unchecked child keeps it mixed, as Base UI', async () => {
+		const view = await renderGroup([], true);
+		const { parentChanged } = view.fixture.componentInstance;
+		fireEvent.click(box('parent'));
+		expect(box('parent')).toHaveAttribute('aria-checked', 'mixed');
+		expect(parentChanged.mock.calls).toEqual([[true]]);
+	});
+
 	it('the parent is asked, then the group, then the group emits, then the parent, also from inside the group handler', async () => {
 		const order: string[] = [];
 		const again = (value: readonly string[], parent: BrnCheckbox): void => {

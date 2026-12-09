@@ -27,7 +27,9 @@ The group is the `brnCheckboxGroup` directive. It is a form control of its own (
 string[]>`, so `value`, `defaultValue`, `disabled`, `valueChange`, `valueChangeDetails`, ngModel, formControl and
 formField work on it). A checkbox inside it with a `value` (or a `name`) shows whether the group holds that
 value and proposes its change to the group; a `parent` checkbox in a group with `allValues` shows and toggles
-them all. The group model holds the members, the parent's cycle and its snapshot.
+them all. The group model holds the members, the parent's cycle and its snapshot. The parent's
+`checkedChange` carries the checked state its press asked for, as Base UI passes the flipped state of the hidden
+input (`CheckboxRoot.tsx`, `event.currentTarget.checked`), also when the group then leaves the parent mixed.
 
 What a checkbox shows comes from three places (its form control, the `indeterminate` input, its group). An
 indicator learns of a change through commands, not through an effect: the form control relays every value change
