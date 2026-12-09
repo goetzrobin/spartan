@@ -48,17 +48,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/accordion-next',
 			helm: '@spartan-ng/helm/accordion-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Accordion arrow keys'],
 		rows: [
-			{
-				id: 'arrow-keys',
-				kind: 'behaviour',
-				lib: 'both',
-				from: 'ArrowDown and ArrowUp (ArrowLeft and ArrowRight when horizontal), Home, End, PageUp and PageDown move focus between the triggers, and wrap',
-				to: 'these keys do nothing on a trigger; Tab and Shift+Tab move between the triggers, which are all tab stops as before',
-				by: 'notice',
-				note: "As Base UI's accordion since its APG alignment (mui/base-ui#4965): the APG accordion pattern no longer has roving focus, and Base UI's loopFocus prop is deprecated and has no effect. ng-primitives has no arrow keys either. A page that scrolls keeps scrolling with these keys while a trigger has focus, where 1.x prevented it.",
-			},
 			{
 				id: 'content-hidden',
 				kind: 'behaviour',
@@ -159,6 +150,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'Items are named by their value input (any value; a generated string when unset), not by a number. registerTrigger(), unregisterTrigger() and setActiveItem() are gone with the key manager.',
 				step: 'Give each item a value and bind [(value)] on the accordion, or call open() and close() on the item.',
+			},
+			{
+				id: 'arrow-keys',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'ArrowDown and ArrowUp (ArrowLeft and ArrowRight when horizontal), Home, End, PageUp and PageDown move focus between the triggers, and wrap',
+				to: 'these keys do nothing on a trigger unless the accordion sets arrowKeyNavigation; Tab and Shift+Tab move between the triggers, which are all tab stops as before, with or without it',
+				by: 'script',
+				note: "As Base UI's accordion since its APG alignment (mui/base-ui#4965): the APG accordion pattern no longer has roving focus, and Base UI's loopFocus prop is deprecated and has no effect. ng-primitives has no arrow keys either. A page that scrolls keeps scrolling with these keys while a trigger has focus, where 1.x prevented it. The arrowKeyNavigation input is ours, not Base UI's: it brings the 1.x keys back for one accordion (focus moves and wraps, disabled triggers are skipped, no roving tab index). The health check writes it once on the accordions of a workspace that comes from 1.x and records it in components.json (appliedMigrations: accordion-arrow-keys); a workspace that started on 2.0 is not touched.",
+				step: 'Write arrowKeyNavigation on brnAccordion / hlmAccordion / hlm-accordion to keep the 1.x arrow keys, or leave it out to take the new default on purpose.',
 			},
 			{
 				id: 'content-unmounted',
