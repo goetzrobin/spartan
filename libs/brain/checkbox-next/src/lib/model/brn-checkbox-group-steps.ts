@@ -196,6 +196,18 @@ function destroyed<Member, Cause>(state: Live<Member, Cause>): BrnCheckboxGroupS
 	}
 }
 
+function memberAdded<Member, Cause>(
+	state: Live<Member, Cause>,
+	member: Member,
+	context: BrnCheckboxGroupContext<Member>,
+): BrnCheckboxGroupStep<Member, Cause> {
+	if (state.members.includes(member)) return stay(state);
+	return {
+		state: { ...state, members: [...state.members, member] },
+		commands: context.disabled ? [{ type: 'notify-members-disabled', members: [member], disabled: true }] : [],
+	};
+}
+
 function live<Member, Cause>(
 	state: Live<Member, Cause>,
 	event: BrnCheckboxGroupEvent<Member, Cause>,
@@ -203,9 +215,7 @@ function live<Member, Cause>(
 ): BrnCheckboxGroupStep<Member, Cause> {
 	switch (event.type) {
 		case 'member-added': {
-			return state.members.includes(event.member)
-				? stay(state)
-				: stay({ ...state, members: [...state.members, event.member] });
+			return memberAdded(state, event.member, context);
 		}
 		case 'member-removed': {
 			return state.members.includes(event.member)

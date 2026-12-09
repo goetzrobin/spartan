@@ -36,6 +36,7 @@ export interface BrnCheckboxGroupMemberFacts {
 export interface BrnCheckboxGroupContext<Member> {
 	readonly value: readonly string[];
 	readonly allValues: readonly string[];
+	readonly disabled: boolean;
 	facts(member: Member): BrnCheckboxGroupMemberFacts;
 }
 

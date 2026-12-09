@@ -27,8 +27,8 @@ const facts: Record<Member, BrnCheckboxGroupMemberFacts> = {
 	P: { value: null, child: false, disabled: false, id: 'id-p' },
 };
 
-function contextOf(value: readonly string[]): BrnCheckboxGroupContext<Member> {
-	return { value, allValues: ['a', 'b', 'c'], facts: (member) => facts[member] };
+function contextOf(value: readonly string[], disabled = false): BrnCheckboxGroupContext<Member> {
+	return { value, disabled, allValues: ['a', 'b', 'c'], facts: (member) => facts[member] };
 }
 
 const members: readonly Member[] = ['P', 'A', 'B', 'C'];
@@ -75,31 +75,48 @@ const starts = {
 interface Column {
 	readonly event: Event;
 	readonly value: readonly string[];
+	readonly disabled: boolean;
 }
 
 const columns = {
-	'member-added': { event: { type: 'member-added', member: 'A' }, value: [] },
-	'member-removed': { event: { type: 'member-removed', member: 'A' }, value: [] },
+	'member-added': { event: { type: 'member-added', member: 'A' }, value: [], disabled: false },
+	'member-added/group-disabled': { event: { type: 'member-added', member: 'A' }, value: [], disabled: true },
+	'member-removed': { event: { type: 'member-removed', member: 'A' }, value: [], disabled: false },
 	'child-toggled': {
 		event: { type: 'child-toggled', value: 'b', checked: true, cause: 'click', settle: asked },
 		value: ['a'],
+		disabled: false,
 	},
 	'child-toggled/off': {
 		event: { type: 'child-toggled', value: 'a', checked: false, cause: 'click', settle: asked },
 		value: ['a'],
+		disabled: false,
 	},
 	'child-toggled/already': {
 		event: { type: 'child-toggled', value: 'a', checked: true, cause: 'click', settle: asked },
 		value: ['a'],
+		disabled: false,
 	},
-	'parent-toggled': { event: { type: 'parent-toggled', cause: 'click', settle: asked }, value: ['a'] },
-	'parent-toggled/none': { event: { type: 'parent-toggled', cause: null, settle: asked }, value: [] },
-	'change-settled': { event: { type: 'change-settled', id: PENDING_ID, taken: true }, value: ['a', 'b'] },
-	'change-settled/refused': { event: { type: 'change-settled', id: PENDING_ID, taken: false }, value: ['a'] },
-	'change-settled/stale': { event: { type: 'change-settled', id: STALE_ID, taken: true }, value: ['c'] },
-	'display-changed': { event: { type: 'display-changed' }, value: ['a'] },
-	'disabled-changed': { event: { type: 'disabled-changed', disabled: true }, value: ['a'] },
-	destroyed: { event: { type: 'destroyed' }, value: ['a'] },
+	'parent-toggled': { event: { type: 'parent-toggled', cause: 'click', settle: asked }, value: ['a'], disabled: false },
+	'parent-toggled/none': { event: { type: 'parent-toggled', cause: null, settle: asked }, value: [], disabled: false },
+	'change-settled': {
+		event: { type: 'change-settled', id: PENDING_ID, taken: true },
+		value: ['a', 'b'],
+		disabled: false,
+	},
+	'change-settled/refused': {
+		event: { type: 'change-settled', id: PENDING_ID, taken: false },
+		value: ['a'],
+		disabled: false,
+	},
+	'change-settled/stale': {
+		event: { type: 'change-settled', id: STALE_ID, taken: true },
+		value: ['c'],
+		disabled: false,
+	},
+	'display-changed': { event: { type: 'display-changed' }, value: ['a'], disabled: false },
+	'disabled-changed': { event: { type: 'disabled-changed', disabled: true }, value: ['a'], disabled: false },
+	destroyed: { event: { type: 'destroyed' }, value: ['a'], disabled: false },
 } satisfies Record<string, Column>;
 
 type Row = keyof typeof starts;
@@ -108,6 +125,7 @@ type ColumnName = keyof typeof columns;
 const table: Record<Row, Record<ColumnName, string>> = {
 	live: {
 		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
 		'member-removed': 'live | {"members":["P","B","C"]} | []',
 		'child-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
@@ -127,6 +145,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'live/snapshot': {
 		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
 		'member-removed': 'live/snapshot | {"members":["P","B","C"]} | []',
 		'child-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
@@ -146,6 +165,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'live/on': {
 		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
 		'member-removed': 'live/on | {"members":["P","B","C"]} | []',
 		'child-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
@@ -165,6 +185,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'live/off': {
 		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
 		'member-removed': 'live/off | {"members":["P","B","C"]} | []',
 		'child-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
@@ -184,6 +205,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'live/pending': {
 		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
 		'member-removed': 'live/pending | {"members":["P","B","C"]} | []',
 		'child-toggled':
 			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"b","checked":true,"cause":"click"}]}} | []',
@@ -204,6 +226,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'live/pending/waiting': {
 		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
 		'member-removed': 'live/pending/waiting | {"members":["P","B","C"]} | []',
 		'child-toggled':
 			'live/pending/waiting | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[{"type":"child-toggled","value":"a","checked":true,"cause":"key"},{"type":"parent-toggled","cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"key"},{"type":"child-toggled","value":"b","checked":true,"cause":"click"}]}} | []',
@@ -227,6 +250,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'live/bare': {
 		'member-added': 'live | {"members":["A"]} | []',
+		'member-added/group-disabled':
+			'live | {"members":["A"]} | [{"type":"notify-members-disabled","members":["A"],"disabled":true}]',
 		'member-removed': 'same | []',
 		'child-toggled':
 			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
@@ -246,6 +271,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	destroyed: {
 		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
 		'member-removed': 'same | []',
 		'child-toggled': 'same | [{"type":"refuse-member"}]',
 		'child-toggled/off': 'same | [{"type":"refuse-member"}]',
@@ -288,7 +314,7 @@ function changes(before: State, after: State): Record<string, unknown> {
 function outcomeOf(row: Row, column: ColumnName): string {
 	const before: State = starts[row];
 	const sent: Column = columns[column];
-	const step = nextBrnCheckboxGroupState(before, sent.event, contextOf(sent.value));
+	const step = nextBrnCheckboxGroupState(before, sent.event, contextOf(sent.value, sent.disabled));
 	const commandList = JSON.stringify(step.commands);
 	if (JSON.stringify(step.state) === JSON.stringify(before)) return `same | ${commandList}`;
 	return [rowOf(step.state), JSON.stringify(changes(before, step.state)), commandList].join(' | ');

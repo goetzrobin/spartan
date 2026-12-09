@@ -311,6 +311,19 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 			expect(change).not.toHaveBeenCalled();
 		});
 
+		it('disables a checkbox that joins a group that is already disabled', async () => {
+			const view = await render(
+				`<div brnCheckboxGroup disabled>
+					<brn-checkbox value="red" />
+					@if (late) { <brn-checkbox value="green" data-testid="late" /> }
+				</div>`,
+				{ imports, componentProperties: { late: false } },
+			);
+			await view.rerender({ componentProperties: { late: true } });
+			expect(box('late')).toHaveAttribute('aria-disabled', 'true');
+			expect(box('late')).toBeDisabled();
+		});
+
 		it('takes focus away from a focused checkbox when the group becomes disabled [ng-cb-28]', async () => {
 			const view = await render(
 				`<label for="red">Red</label><div brnCheckboxGroup [disabled]="disabled"><brn-checkbox id="red" value="red" /></div>`,

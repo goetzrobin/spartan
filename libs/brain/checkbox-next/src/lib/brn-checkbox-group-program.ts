@@ -46,6 +46,7 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 			...nextBrnCheckboxGroupState(state, event, {
 				value: untracked(() => this._control().value()),
 				allValues: untracked(() => this._group().allValues()) ?? NO_VALUES,
+				disabled: untracked(() => this._control().disabled()),
 				facts: (member) => untracked(() => factsOf(member)),
 			}),
 			result: null,
