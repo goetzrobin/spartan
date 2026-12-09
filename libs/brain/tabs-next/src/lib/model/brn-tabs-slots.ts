@@ -9,11 +9,18 @@ import {
 	type BrnTabsShared,
 	type BrnTabsSlot,
 	type BrnTabsSlotOwner,
+	type BrnTabsSlotPolicy,
+	type BrnTabsSlotPresenceEntry,
 	type BrnTabsWait,
 } from './brn-tabs-model';
 
 interface Moved<P extends BrnTabsParts> {
 	readonly slot: BrnTabsSlot;
+	readonly commands: readonly BrnTabsCommand<P>[];
+}
+
+interface Placed<P extends BrnTabsParts, Entry extends BrnTabsPresenceEntry<P>> {
+	readonly entry: Entry;
 	readonly commands: readonly BrnTabsCommand<P>[];
 }
 
@@ -30,7 +37,49 @@ function panelOf<P extends BrnTabsParts>(
 			return owner.panel;
 		}
 		case 'presence': {
-			return panels.find((entry) => entry.presence === owner.presence)?.panel ?? null;
+			return (
+				panels.find((entry) => entry.link.kind === 'presence' && entry.link.presence === owner.presence)?.panel ?? null
+			);
+		}
+	}
+}
+
+function opened<P extends BrnTabsParts>(slot: BrnTabsSlot, owner: BrnTabsSlotOwner<P>, change: number): Moved<P> {
+	switch (slot.kind) {
+		case 'closed': {
+			return {
+				slot: { kind: 'starting', since: change, painted: false },
+				commands: [{ type: 'await-frame', wait: { kind: 'starting-paint', change, owner } }],
+			};
+		}
+		case 'ending': {
+			return { slot: BRN_TABS_OPEN_SLOT, commands: [] };
+		}
+		case 'starting':
+		case 'open': {
+			return { slot, commands: [] };
+		}
+	}
+}
+
+function closed<P extends BrnTabsParts>(
+	slot: BrnTabsSlot,
+	owner: BrnTabsSlotOwner<P>,
+	change: number,
+	panels: readonly BrnTabsPanelEntry<P>[],
+): Moved<P> {
+	switch (slot.kind) {
+		case 'closed':
+		case 'ending': {
+			return { slot, commands: [] };
+		}
+		case 'starting':
+		case 'open': {
+			const wait: BrnTabsWait<P> = { kind: 'ending-animations', change, owner };
+			return {
+				slot: { kind: 'ending', since: change },
+				commands: [{ type: 'await-animations', wait, panel: panelOf(panels, owner) }],
+			};
 		}
 	}
 }
@@ -39,68 +88,62 @@ function moved<P extends BrnTabsParts>(
 	slot: BrnTabsSlot,
 	open: boolean,
 	owner: BrnTabsSlotOwner<P>,
-	change: number,
-	panels: readonly BrnTabsPanelEntry<P>[],
+	shared: BrnTabsShared<P>,
 ): Moved<P> {
-	if (open) {
-		if (slot.mounted) {
-			return { slot: slot.status === 'ending' ? { ...slot, status: 'idle', since: change } : slot, commands: [] };
-		}
-		const wait: BrnTabsWait<P> = { kind: 'starting-paint', change, owner };
-		return {
-			slot: { mounted: true, status: 'starting', since: change },
-			commands: [{ type: 'await-frame', wait }],
-		};
-	}
-	if (!slot.mounted || slot.status === 'ending') return { slot, commands: [] };
-	const wait: BrnTabsWait<P> = { kind: 'ending-animations', change, owner };
-	return {
-		slot: { mounted: true, status: 'ending', since: change },
-		commands: [{ type: 'await-animations', wait, panel: panelOf(panels, owner) }],
-	};
+	return open ? opened(slot, owner, shared.change) : closed(slot, owner, shared.change, shared.panels);
+}
+
+export function brnTabsLazyShown<P extends BrnTabsParts>(
+	entry: Extract<BrnTabsPresenceEntry<P>, { policy: 'once-selected' }>,
+	shared: BrnTabsShared<P>,
+): Placed<P, BrnTabsPresenceEntry<P>> {
+	const panel = shared.panels.find((candidate) => candidate.panel === entry.panel);
+	if (entry.rendered || panel === undefined || panel.value !== shared.value) return { entry, commands: [] };
+	return { entry: { ...entry, rendered: true }, commands: [{ type: 'mount-presence', presence: entry.presence }] };
 }
 
 function presenceSelected<P extends BrnTabsParts>(
 	entry: BrnTabsPresenceEntry<P>,
 	shared: BrnTabsShared<P>,
-): { readonly entry: BrnTabsPresenceEntry<P>; readonly commands: readonly BrnTabsCommand<P>[] } {
-	const open = entry.value === shared.value;
-	const mount: readonly BrnTabsCommand<P>[] =
-		open && !entry.rendered ? [{ type: 'mount-presence', presence: entry.presence }] : [];
+): Placed<P, BrnTabsPresenceEntry<P>> {
 	switch (entry.policy) {
 		case 'once-selected': {
-			return { entry: { ...entry, rendered: entry.rendered || open }, commands: mount };
+			return brnTabsLazyShown(entry, shared);
 		}
-		case 'always':
 		case 'while-selected': {
-			const next = moved(
-				entry.slot,
-				open,
-				{ kind: 'presence', presence: entry.presence },
-				shared.change,
-				shared.panels,
-			);
-			return {
-				entry: { ...entry, rendered: entry.rendered || open, slot: next.slot },
-				commands: [...mount, ...next.commands],
-			};
+			const owner: BrnTabsSlotOwner<P> = { kind: 'presence', presence: entry.presence };
+			const next = moved(entry.slot, entry.value === shared.value, owner, shared);
+			const mounts = entry.slot.kind === 'closed' && next.slot.kind !== 'closed';
+			const mount: readonly BrnTabsCommand<P>[] = mounts ? [{ type: 'mount-presence', presence: entry.presence }] : [];
+			return { entry: { ...entry, slot: next.slot }, commands: [...mount, ...next.commands] };
+		}
+		case 'always': {
+			const owner: BrnTabsSlotOwner<P> = { kind: 'presence', presence: entry.presence };
+			const next = moved(entry.slot, entry.value === shared.value, owner, shared);
+			return { entry: { ...entry, slot: next.slot }, commands: next.commands };
+		}
+	}
+}
+
+function panelSelected<P extends BrnTabsParts>(
+	entry: BrnTabsPanelEntry<P>,
+	shared: BrnTabsShared<P>,
+): { readonly entry: BrnTabsPanelEntry<P>; readonly commands: readonly BrnTabsCommand<P>[] } {
+	switch (entry.link.kind) {
+		case 'presence': {
+			return { entry, commands: [] };
+		}
+		case 'own': {
+			const owner: BrnTabsSlotOwner<P> = { kind: 'panel', panel: entry.panel };
+			const next = moved(entry.link.slot, entry.value === shared.value, owner, shared);
+			return { entry: { ...entry, link: { kind: 'own', slot: next.slot } }, commands: next.commands };
 		}
 	}
 }
 
 export function brnTabsSlotsSelected<P extends BrnTabsParts>(shared: BrnTabsShared<P>): BrnTabsDraft<P> {
 	const presences = shared.presences.map((entry) => presenceSelected(entry, shared));
-	const panels = shared.panels.map((entry) => {
-		if (entry.presence !== null) return { entry, commands: [] };
-		const next = moved<P>(
-			entry.slot,
-			entry.value === shared.value,
-			{ kind: 'panel', panel: entry.panel },
-			shared.change,
-			shared.panels,
-		);
-		return { entry: { ...entry, slot: next.slot }, commands: next.commands };
-	});
+	const panels = shared.panels.map((entry) => panelSelected(entry, shared));
 	return {
 		shared: {
 			...shared,
@@ -111,36 +154,63 @@ export function brnTabsSlotsSelected<P extends BrnTabsParts>(shared: BrnTabsShar
 	};
 }
 
-function ended(slot: BrnTabsSlot, wait: BrnTabsWait<BrnTabsParts>): BrnTabsSlot {
-	if (slot.since !== wait.change) return slot;
+function waited<P extends BrnTabsParts>(slot: BrnTabsSlot, wait: BrnTabsWait<P>): Moved<P> {
+	const unchanged: Moved<P> = { slot, commands: [] };
 	switch (wait.kind) {
 		case 'starting-paint': {
-			return slot;
+			if (slot.kind !== 'starting' || slot.since !== wait.change || slot.painted) return unchanged;
+			return {
+				slot: { ...slot, painted: true },
+				commands: [{ type: 'await-frame', wait: { ...wait, kind: 'starting-frame' } }],
+			};
 		}
 		case 'starting-frame': {
-			return slot.status === 'starting' ? { ...slot, status: 'idle' } : slot;
+			if (slot.kind !== 'starting' || slot.since !== wait.change || !slot.painted) return unchanged;
+			return { slot: BRN_TABS_OPEN_SLOT, commands: [] };
 		}
 		case 'ending-animations': {
-			return slot.status === 'ending' ? { ...BRN_TABS_CLOSED_SLOT, since: slot.since } : slot;
+			if (slot.kind !== 'ending' || slot.since !== wait.change) return unchanged;
+			return { slot: BRN_TABS_CLOSED_SLOT, commands: [] };
 		}
 	}
 }
 
-function slotOf<P extends BrnTabsParts>(shared: BrnTabsShared<P>, owner: BrnTabsSlotOwner<P>): BrnTabsSlot | null {
-	switch (owner.kind) {
-		case 'panel': {
-			return shared.panels.find((entry) => entry.panel === owner.panel && entry.presence === null)?.slot ?? null;
+function presenceWaited<P extends BrnTabsParts>(
+	entry: BrnTabsPresenceEntry<P>,
+	wait: BrnTabsWait<P>,
+): Placed<P, BrnTabsPresenceEntry<P>> {
+	switch (entry.policy) {
+		case 'once-selected': {
+			return { entry, commands: [] };
 		}
+		case 'while-selected': {
+			const next = waited(entry.slot, wait);
+			const unmounts = entry.slot.kind !== 'closed' && next.slot.kind === 'closed';
+			const unmount: readonly BrnTabsCommand<P>[] = unmounts
+				? [{ type: 'unmount-presence', presence: entry.presence }]
+				: [];
+			return { entry: { ...entry, slot: next.slot }, commands: [...next.commands, ...unmount] };
+		}
+		case 'always': {
+			const next = waited(entry.slot, wait);
+			return { entry: { ...entry, slot: next.slot }, commands: next.commands };
+		}
+	}
+}
+
+function panelWaited<P extends BrnTabsParts>(
+	entry: BrnTabsPanelEntry<P>,
+	wait: BrnTabsWait<P>,
+): { readonly entry: BrnTabsPanelEntry<P>; readonly commands: readonly BrnTabsCommand<P>[] } {
+	switch (entry.link.kind) {
 		case 'presence': {
-			return shared.presences.find((entry) => entry.presence === owner.presence)?.slot ?? null;
+			return { entry, commands: [] };
+		}
+		case 'own': {
+			const next = waited(entry.link.slot, wait);
+			return { entry: { ...entry, link: { kind: 'own', slot: next.slot } }, commands: next.commands };
 		}
 	}
-}
-
-function painted<P extends BrnTabsParts>(shared: BrnTabsShared<P>, wait: BrnTabsWait<P>): BrnTabsDraft<P> {
-	const slot = slotOf(shared, wait.owner);
-	if (slot?.since !== wait.change || slot.status !== 'starting') return { shared, commands: [] };
-	return { shared, commands: [{ type: 'await-frame', wait: { ...wait, kind: 'starting-frame' } }] };
 }
 
 export function brnTabsWaitEnded<P extends BrnTabsParts>(
@@ -148,54 +218,61 @@ export function brnTabsWaitEnded<P extends BrnTabsParts>(
 	wait: BrnTabsWait<P>,
 ): BrnTabsDraft<P> {
 	const owner = wait.owner;
-	if (wait.kind === 'starting-paint') return painted(shared, wait);
 	switch (owner.kind) {
 		case 'panel': {
+			const results = shared.panels.map((entry) =>
+				entry.panel === owner.panel ? panelWaited(entry, wait) : { entry, commands: [] },
+			);
 			return {
-				shared: {
-					...shared,
-					panels: shared.panels.map((entry) =>
-						entry.panel === owner.panel && entry.presence === null
-							? { ...entry, slot: ended(entry.slot, wait) }
-							: entry,
-					),
-				},
-				commands: [],
+				shared: { ...shared, panels: results.map((result) => result.entry) },
+				commands: results.flatMap((result) => result.commands),
 			};
 		}
 		case 'presence': {
-			const before = shared.presences.find((entry) => entry.presence === owner.presence);
-			if (before === undefined) return { shared, commands: [] };
-			const slot = ended(before.slot, wait);
-			const unmounts = !slot.mounted && before.rendered && before.policy === 'while-selected';
-			const after: BrnTabsPresenceEntry<P> = { ...before, slot, rendered: before.rendered && !unmounts };
+			const results = shared.presences.map((entry) =>
+				entry.presence === owner.presence ? presenceWaited(entry, wait) : { entry, commands: [] },
+			);
 			return {
-				shared: { ...shared, presences: shared.presences.map((entry) => (entry === before ? after : entry)) },
-				commands: unmounts ? [{ type: 'unmount-presence', presence: before.presence }] : [],
+				shared: { ...shared, presences: results.map((result) => result.entry) },
+				commands: results.flatMap((result) => result.commands),
 			};
 		}
 	}
 }
 
+export function brnTabsPresenceRendered<P extends BrnTabsParts>(entry: BrnTabsPresenceEntry<P>): boolean {
+	switch (entry.policy) {
+		case 'once-selected': {
+			return entry.rendered;
+		}
+		case 'while-selected': {
+			return entry.slot.kind !== 'closed';
+		}
+		case 'always': {
+			return true;
+		}
+	}
+}
+
 export function brnTabsPresencePlaced<P extends BrnTabsParts>(
-	seed: Pick<BrnTabsPresenceEntry<P>, 'presence' | 'value' | 'policy' | 'panel'>,
+	presence: P['presence'],
+	value: P['value'],
+	policy: BrnTabsSlotPolicy,
 	rendered: boolean,
 	shared: BrnTabsShared<P>,
-): { readonly entry: BrnTabsPresenceEntry<P>; readonly commands: readonly BrnTabsCommand<P>[] } {
-	const presence = seed.presence;
-	const open = seed.value === shared.value;
-	const wanted = seed.policy === 'always' || open || (seed.policy === 'once-selected' && rendered);
-	const entry: BrnTabsPresenceEntry<P> = {
-		presence,
-		value: seed.value,
-		policy: seed.policy,
-		panel: seed.panel,
-		rendered: wanted,
-		slot: brnTabsRestingSlot(open),
-	};
-	if (wanted === rendered) return { entry, commands: [] };
-	return {
-		entry,
-		commands: [wanted ? { type: 'mount-presence', presence } : { type: 'unmount-presence', presence }],
-	};
+): Placed<P, BrnTabsSlotPresenceEntry<P>> {
+	const open = value === shared.value;
+	const entry: BrnTabsSlotPresenceEntry<P> = { policy, presence, value, slot: brnTabsRestingSlot(open) };
+	switch (policy) {
+		case 'while-selected': {
+			if (open === rendered) return { entry, commands: [] };
+			return {
+				entry,
+				commands: [open ? { type: 'mount-presence', presence } : { type: 'unmount-presence', presence }],
+			};
+		}
+		case 'always': {
+			return { entry, commands: rendered ? [] : [{ type: 'mount-presence', presence }] };
+		}
+	}
 }

@@ -42,6 +42,8 @@ export const columns = {
 	'disabled-input-changed/true': { type: 'disabled-input-changed', disabled: true },
 	'disabled-input-changed/false': { type: 'disabled-input-changed', disabled: false },
 	'layout-changed': { type: 'layout-changed' },
+	'track-rendered': { type: 'track-rendered' },
+	'program-measure': { type: 'program-measure' },
 	'track-measured': { type: 'track-measured', metrics: METRICS },
 	'track-measured/fitting': { type: 'track-measured', metrics: FITTING },
 	'track-measured/unmeasured': { type: 'track-measured', metrics: null },

@@ -1,3 +1,12 @@
+import {
+	brnTabsLazyAdded,
+	brnTabsPanelAdded,
+	brnTabsPanelChanged,
+	brnTabsPanelRemoved,
+	brnTabsPresenceAdded,
+	brnTabsPresenceChanged,
+	brnTabsPresenceRemoved,
+} from './brn-tabs-contents';
 import type { BrnTabsEvent } from './brn-tabs-events';
 import {
 	type BrnTabsDraft,
@@ -16,19 +25,14 @@ import {
 	brnTabsTabFocused,
 	brnTabsTabPressed,
 } from './brn-tabs-proposals';
+import { brnTabsPartsSettled, brnTabsTabAdded, brnTabsTabChanged, brnTabsTabRemoved } from './brn-tabs-registry';
 import {
-	brnTabsPanelAdded,
-	brnTabsPanelChanged,
-	brnTabsPanelRemoved,
-	brnTabsPartsSettled,
-	brnTabsPresenceAdded,
-	brnTabsPresenceChanged,
-	brnTabsPresenceRemoved,
-	brnTabsTabAdded,
-	brnTabsTabChanged,
-	brnTabsTabRemoved,
-} from './brn-tabs-registry';
-import { brnTabsMeasured, brnTabsResolved, brnTabsValueSet } from './brn-tabs-selection';
+	brnTabsFirstValue,
+	brnTabsIndicatorMeasured,
+	brnTabsMeasured,
+	brnTabsResolved,
+	brnTabsValueSet,
+} from './brn-tabs-selection';
 import { brnTabsWaitEnded } from './brn-tabs-slots';
 
 type Live<P extends BrnTabsParts> = Exclude<BrnTabsState<P>, { kind: 'destroyed' }>;
@@ -42,7 +46,7 @@ function defaultValueInputChanged<P extends BrnTabsParts>(state: Live<P>, value:
 		case 'unbound': {
 			const initial: BrnTabsInitial<P> = { kind: 'explicit-held', value };
 			if (state.control === 'controlled') return brnTabsPatched(state, { initial });
-			return brnTabsDrafted(state, brnTabsValueSet({ ...brnTabsSharedOf(state), initial }, value, []));
+			return brnTabsDrafted(state, brnTabsFirstValue({ ...brnTabsSharedOf(state), initial }, value));
 		}
 	}
 }
@@ -56,6 +60,22 @@ function defaultValueInputUnbound<P extends BrnTabsParts>(state: Live<P>): BrnTa
 		}
 		case 'unbound': {
 			return brnTabsUnchanged(state);
+		}
+	}
+}
+
+function valueInputChanged<P extends BrnTabsParts>(
+	state: Live<P>,
+	event: Extract<BrnTabsEvent<P>, { type: 'value-input-changed' }>,
+): BrnTabsStep<P> {
+	const shared: BrnTabsShared<P> = { ...brnTabsSharedOf(state), control: 'controlled' };
+	switch (state.kind) {
+		case 'unbound': {
+			return brnTabsDrafted(state, brnTabsFirstValue(shared, event.value));
+		}
+		case 'resting':
+		case 'asking': {
+			return brnTabsDrafted(state, brnTabsValueSet(shared, event.value, event.placements));
 		}
 	}
 }
@@ -87,7 +107,7 @@ function live<P extends BrnTabsParts>(state: Live<P>, event: BrnTabsEvent<P>): B
 			return inputsBound(state);
 		}
 		case 'value-input-changed': {
-			return draftStep(state, brnTabsValueSet({ ...shared, control: 'controlled' }, event.value, event.placements));
+			return valueInputChanged(state, event);
 		}
 		case 'value-input-unbound': {
 			return draftStep(state, brnTabsResolved({ shared: { ...shared, control: 'uncontrolled' }, commands: [] }));
@@ -135,7 +155,7 @@ function live<P extends BrnTabsParts>(state: Live<P>, event: BrnTabsEvent<P>): B
 			return brnTabsPointerDown(state, event.tab, event.primary);
 		}
 		case 'pointer-ended': {
-			return brnTabsPatched(state, { press: brnTabsPointerEnded(state.press) });
+			return brnTabsPointerEnded(state, event.press);
 		}
 		case 'tab-focused': {
 			return brnTabsTabFocused(state, event);
@@ -164,8 +184,11 @@ function live<P extends BrnTabsParts>(state: Live<P>, event: BrnTabsEvent<P>): B
 		case 'presence-added': {
 			return draftStep(state, brnTabsPresenceAdded(shared, event));
 		}
+		case 'lazy-added': {
+			return draftStep(state, brnTabsLazyAdded(shared, event));
+		}
 		case 'presence-input-changed': {
-			return draftStep(state, brnTabsPresenceChanged(shared, event.presence, event.value, event.policy));
+			return draftStep(state, brnTabsPresenceChanged(shared, event));
 		}
 		case 'presence-removed': {
 			return sharedStep(state, brnTabsPresenceRemoved(shared, event.presence));
@@ -184,7 +207,7 @@ function live<P extends BrnTabsParts>(state: Live<P>, event: BrnTabsEvent<P>): B
 			return draftStep(state, brnTabsMeasured(shared));
 		}
 		case 'indicator-measured': {
-			return brnTabsPatched(state, { box: shared.indicators === 0 ? null : event.box });
+			return sharedStep(state, brnTabsIndicatorMeasured(shared, event.tab, event.list, event.box));
 		}
 		case 'destroyed': {
 			return { state: { ...shared, kind: 'destroyed' }, commands: [] };

@@ -32,6 +32,8 @@ export type BrnTabsPagingState =
 export type BrnTabsPagingEvent<Label> =
 	| { readonly type: 'disabled-input-changed'; readonly disabled: boolean }
 	| { readonly type: 'layout-changed' }
+	| { readonly type: 'track-rendered' }
+	| { readonly type: 'program-measure' }
 	| { readonly type: 'track-measured'; readonly metrics: BrnTabsPagingMetrics | null }
 	| {
 			readonly type: 'paginator-clicked';

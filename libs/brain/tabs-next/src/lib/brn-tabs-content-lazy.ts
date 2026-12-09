@@ -28,13 +28,7 @@ export class BrnTabsContentLazy implements BrnTabsPresenceRef, OnInit {
 	}
 
 	ngOnInit(): void {
-		this._root.send({
-			type: 'presence-added',
-			presence: this,
-			value: this._content.value(),
-			policy: 'once-selected',
-			panel: this._content,
-		});
+		this._root.send({ type: 'lazy-added', presence: this, panel: this._content });
 	}
 
 	public mount(): void {

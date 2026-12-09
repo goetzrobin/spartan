@@ -12,7 +12,7 @@ import {
 	ViewContainerRef,
 } from '@angular/core';
 import { brnTabsParent, type BrnTabsPresenceRef } from './brn-tabs-token';
-import type { BrnTabsMountPolicy } from './model/brn-tabs-model';
+import type { BrnTabsSlotPolicy } from './model/brn-tabs-model';
 
 @Directive({
 	selector: 'ng-template[brnTabsPresence]',
@@ -42,7 +42,6 @@ export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChang
 			presence: this,
 			value: this.value(),
 			policy: this._policy(),
-			panel: null,
 		});
 	}
 
@@ -65,7 +64,7 @@ export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChang
 		this._viewContainer.clear();
 	}
 
-	private _policy(): BrnTabsMountPolicy {
+	private _policy(): BrnTabsSlotPolicy {
 		return this.keepMounted() ? 'always' : 'while-selected';
 	}
 }

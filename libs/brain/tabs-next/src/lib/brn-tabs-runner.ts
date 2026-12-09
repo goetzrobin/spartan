@@ -99,7 +99,7 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 		}
 		case 'watch-pointer-end': {
 			brnWatchTabsPointerEnd(target.document, target.destroyRef, () => {
-				target.send({ type: 'pointer-ended' });
+				target.send({ type: 'pointer-ended', press: command.press });
 			});
 			return;
 		}
@@ -129,6 +129,8 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			rendered(target, () => {
 				target.send({
 					type: 'indicator-measured',
+					tab: command.tab,
+					list: command.list,
 					box: brnMeasureTabsIndicator(command.list.element, command.tab.element),
 				});
 			});

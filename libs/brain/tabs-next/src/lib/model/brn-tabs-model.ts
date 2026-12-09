@@ -7,7 +7,8 @@ export type BrnTabsActivationMode = 'automatic' | 'manual';
 export type BrnTabsControl = 'controlled' | 'uncontrolled';
 export type BrnTabsChangeReason = 'none' | 'initial' | 'disabled' | 'missing';
 export type BrnTabsPanelStatus = BrnTransitionPhase | 'idle';
-export type BrnTabsMountPolicy = 'while-selected' | 'always' | 'once-selected';
+export type BrnTabsSlotPolicy = 'while-selected' | 'always';
+export type BrnTabsMountPolicy = BrnTabsSlotPolicy | 'once-selected';
 
 export interface BrnTabsParts {
 	readonly tab: unknown;
@@ -31,29 +32,50 @@ export interface BrnTabsPlacement<P extends BrnTabsParts> {
 	readonly top: BrnPx;
 }
 
-export interface BrnTabsSlot {
-	readonly mounted: boolean;
-	readonly status: BrnTabsPanelStatus;
-	readonly since: number;
-}
+export type BrnTabsSlot =
+	| { readonly kind: 'closed' }
+	| { readonly kind: 'starting'; readonly since: number; readonly painted: boolean }
+	| { readonly kind: 'open' }
+	| { readonly kind: 'ending'; readonly since: number };
+
+export type BrnTabsPanelLink<P extends BrnTabsParts> =
+	| { readonly kind: 'own'; readonly slot: BrnTabsSlot }
+	| { readonly kind: 'presence'; readonly presence: P['presence']; readonly inherited: boolean };
+
+export type BrnTabsPanelValue<P extends BrnTabsParts> =
+	{ readonly kind: 'own'; readonly value: P['value'] } | { readonly kind: 'inherited' };
 
 export interface BrnTabsPanelEntry<P extends BrnTabsParts> {
 	readonly panel: P['panel'];
 	readonly value: P['value'];
 	readonly id: string;
-	readonly presence: P['presence'] | null;
-	readonly inherited: boolean;
-	readonly slot: BrnTabsSlot;
+	readonly link: BrnTabsPanelLink<P>;
 }
 
-export interface BrnTabsPresenceEntry<P extends BrnTabsParts> {
-	readonly presence: P['presence'];
-	readonly value: P['value'];
-	readonly policy: BrnTabsMountPolicy;
-	readonly panel: P['panel'] | null;
-	readonly rendered: boolean;
-	readonly slot: BrnTabsSlot;
-}
+export type BrnTabsPresenceEntry<P extends BrnTabsParts> =
+	| {
+			readonly policy: 'once-selected';
+			readonly presence: P['presence'];
+			readonly panel: P['panel'];
+			readonly rendered: boolean;
+	  }
+	| {
+			readonly policy: 'while-selected';
+			readonly presence: P['presence'];
+			readonly value: P['value'];
+			readonly slot: BrnTabsSlot;
+	  }
+	| {
+			readonly policy: 'always';
+			readonly presence: P['presence'];
+			readonly value: P['value'];
+			readonly slot: BrnTabsSlot;
+	  };
+
+export type BrnTabsSlotPresenceEntry<P extends BrnTabsParts> = Exclude<
+	BrnTabsPresenceEntry<P>,
+	{ policy: 'once-selected' }
+>;
 
 export interface BrnTabsBox {
 	readonly left: BrnPx;
@@ -94,6 +116,7 @@ export interface BrnTabsShared<P extends BrnTabsParts> {
 	readonly panels: readonly BrnTabsPanelEntry<P>[];
 	readonly presences: readonly BrnTabsPresenceEntry<P>[];
 	readonly press: BrnTabsPress<P>;
+	readonly presses: number;
 	readonly indicators: number;
 	readonly box: BrnTabsBox | null;
 	readonly asks: number;
@@ -147,7 +170,7 @@ export type BrnTabsCommand<P extends BrnTabsParts> =
 	| { readonly type: 'reveal-tab'; readonly tab: P['tab']; readonly list: P['list'] }
 	| { readonly type: 'settle-after-render' }
 	| { readonly type: 'warn-default-value-changed' }
-	| { readonly type: 'watch-pointer-end' }
+	| { readonly type: 'watch-pointer-end'; readonly press: number }
 	| { readonly type: 'mount-presence'; readonly presence: P['presence'] }
 	| { readonly type: 'unmount-presence'; readonly presence: P['presence'] }
 	| { readonly type: 'await-frame'; readonly wait: BrnTabsWait<P> }
@@ -161,8 +184,8 @@ export interface BrnTabsStep<P extends BrnTabsParts> {
 
 export const BRN_TABS_IMPLICIT_VALUE = 0;
 
-export const BRN_TABS_CLOSED_SLOT: BrnTabsSlot = { mounted: false, status: 'idle', since: 0 };
-export const BRN_TABS_OPEN_SLOT: BrnTabsSlot = { mounted: true, status: 'idle', since: 0 };
+export const BRN_TABS_CLOSED_SLOT: BrnTabsSlot = { kind: 'closed' };
+export const BRN_TABS_OPEN_SLOT: BrnTabsSlot = { kind: 'open' };
 
 export function brnInitialTabsState<P extends BrnTabsParts>(implicit: P['value']): BrnTabsState<P> {
 	return {
@@ -182,6 +205,7 @@ export function brnInitialTabsState<P extends BrnTabsParts>(implicit: P['value']
 		panels: [],
 		presences: [],
 		press: { kind: 'none' },
+		presses: 0,
 		indicators: 0,
 		box: null,
 		asks: 0,

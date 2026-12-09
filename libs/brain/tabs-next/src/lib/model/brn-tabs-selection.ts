@@ -8,6 +8,7 @@ import {
 } from './brn-tabs-lookup';
 import type {
 	BrnTabsActivationDirection,
+	BrnTabsBox,
 	BrnTabsChangeReason,
 	BrnTabsCommand,
 	BrnTabsDirectionBasis,
@@ -126,6 +127,24 @@ export function brnTabsResolved<P extends BrnTabsParts>(draft: BrnTabsDraft<P>):
 		shared: { ...flagged.shared, initial: notified(initial) },
 		commands: [...flagged.commands, { type: 'announce-change', value: shared.value, reason: 'initial' }],
 	};
+}
+
+export function brnTabsFirstValue<P extends BrnTabsParts>(
+	shared: BrnTabsShared<P>,
+	value: P['value'] | null,
+): BrnTabsDraft<P> {
+	return brnTabsSelected(shared, value, 'none', SETTLED);
+}
+
+export function brnTabsIndicatorMeasured<P extends BrnTabsParts>(
+	shared: BrnTabsShared<P>,
+	tab: P['tab'],
+	list: P['list'],
+	box: BrnTabsBox | null,
+): BrnTabsShared<P> {
+	const active = brnTabsEntryOfValue(shared.tabs, shared.value);
+	if (shared.indicators === 0 || active === null || active.tab !== tab || shared.list !== list) return shared;
+	return { ...shared, box };
 }
 
 export function brnTabsValueSet<P extends BrnTabsParts>(

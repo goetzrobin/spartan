@@ -25,6 +25,7 @@ import { brnTabsPagingAtEnd, brnTabsPagingAtStart, brnTabsPagingOffset } from '.
 
 const ENTER = 'Enter';
 const SPACE = ' ';
+const UNREGISTERED = -1;
 
 @Directive({
 	selector: '[brnTabsPaginatedList]',
@@ -69,7 +70,7 @@ export class BrnTabsPaginatedList implements BrnTabsPagingOutputs, OnChanges {
 					this._paging.send({ type: 'layout-changed' });
 				});
 			}
-			this._paging.send({ type: 'layout-changed' });
+			this._paging.send({ type: 'track-rendered' });
 		});
 	}
 
@@ -81,7 +82,7 @@ export class BrnTabsPaginatedList implements BrnTabsPagingOutputs, OnChanges {
 	}
 
 	public updatePagination(): void {
-		this._paging.send({ type: 'layout-changed' });
+		this._paging.send({ type: 'program-measure' });
 	}
 
 	public scrollTo(position: number): void {
@@ -110,8 +111,9 @@ export class BrnTabsPaginatedList implements BrnTabsPagingOutputs, OnChanges {
 
 	protected _focusedIn(event: FocusEvent): void {
 		const label = brnTabsLabelAt(event.target, this._element);
-		if (label === null) return;
-		this._paging.send({ type: 'label-focused', label, index: this._indexOf(label) });
+		const index = label === null ? UNREGISTERED : this._indexOf(label);
+		if (label === null || index === UNREGISTERED) return;
+		this._paging.send({ type: 'label-focused', label, index });
 	}
 
 	protected _keyDown(event: KeyboardEvent): void {

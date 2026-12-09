@@ -1,10 +1,11 @@
 import type {
 	BrnTabsActivationMode,
 	BrnTabsBox,
-	BrnTabsMountPolicy,
 	BrnTabsOrientation,
+	BrnTabsPanelValue,
 	BrnTabsParts,
 	BrnTabsPlacement,
+	BrnTabsSlotPolicy,
 	BrnTabsWait,
 } from './brn-tabs-model';
 
@@ -44,7 +45,7 @@ export type BrnTabsEvent<P extends BrnTabsParts> =
 			readonly panels: readonly P['panel'][];
 	  }
 	| { readonly type: 'tab-pointer-down'; readonly tab: P['tab']; readonly primary: boolean }
-	| { readonly type: 'pointer-ended' }
+	| { readonly type: 'pointer-ended'; readonly press: number }
 	| {
 			readonly type: 'tab-focused';
 			readonly tab: P['tab'];
@@ -68,38 +69,41 @@ export type BrnTabsEvent<P extends BrnTabsParts> =
 	| {
 			readonly type: 'panel-added';
 			readonly panel: P['panel'];
-			readonly value: P['value'];
+			readonly value: BrnTabsPanelValue<P>;
 			readonly id: string;
 			readonly presence: P['presence'] | null;
-			readonly inherited: boolean;
 	  }
 	| {
 			readonly type: 'panel-input-changed';
 			readonly panel: P['panel'];
-			readonly value: P['value'];
+			readonly value: BrnTabsPanelValue<P>;
 			readonly id: string;
-			readonly inherited: boolean;
 	  }
 	| { readonly type: 'panel-removed'; readonly panel: P['panel'] }
 	| {
 			readonly type: 'presence-added';
 			readonly presence: P['presence'];
 			readonly value: P['value'];
-			readonly policy: BrnTabsMountPolicy;
-			readonly panel: P['panel'] | null;
+			readonly policy: BrnTabsSlotPolicy;
 	  }
+	| { readonly type: 'lazy-added'; readonly presence: P['presence']; readonly panel: P['panel'] }
 	| {
 			readonly type: 'presence-input-changed';
 			readonly presence: P['presence'];
 			readonly value: P['value'];
-			readonly policy: BrnTabsMountPolicy;
+			readonly policy: BrnTabsSlotPolicy;
 	  }
 	| { readonly type: 'presence-removed'; readonly presence: P['presence'] }
 	| { readonly type: 'wait-ended'; readonly wait: BrnTabsWait<P> }
 	| { readonly type: 'indicator-added' }
 	| { readonly type: 'indicator-removed' }
 	| { readonly type: 'layout-changed' }
-	| { readonly type: 'indicator-measured'; readonly box: BrnTabsBox | null }
+	| {
+			readonly type: 'indicator-measured';
+			readonly tab: P['tab'];
+			readonly list: P['list'];
+			readonly box: BrnTabsBox | null;
+	  }
 	| { readonly type: 'destroyed' };
 
 export type BrnTabsOutsideEvent = never;

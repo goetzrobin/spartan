@@ -145,7 +145,9 @@ function live<Label>(
 		case 'disabled-input-changed': {
 			return disabledChanged(state, event.disabled);
 		}
-		case 'layout-changed': {
+		case 'layout-changed':
+		case 'track-rendered':
+		case 'program-measure': {
 			return { state, commands: [{ type: 'measure-track' }] };
 		}
 		case 'track-measured': {

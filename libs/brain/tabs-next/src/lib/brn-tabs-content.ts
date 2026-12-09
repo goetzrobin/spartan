@@ -11,8 +11,16 @@ import {
 } from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { BrnTabsPresence } from './brn-tabs-presence';
-import { brnTabsParent, type BrnTabsPanelRef } from './brn-tabs-token';
-import { brnTabsPanelIndex, brnTabsPanelOpen, brnTabsPanelSlot, brnTabsTabIdOfPanel } from './model/brn-tabs-derived';
+import { brnTabsParent, type BrnTabsDomParts, type BrnTabsPanelRef } from './brn-tabs-token';
+import {
+	brnTabsPanelIndex,
+	brnTabsPanelOpen,
+	brnTabsPanelSlot,
+	brnTabsSlotMounted,
+	brnTabsSlotStatus,
+	brnTabsTabIdOfPanel,
+} from './model/brn-tabs-derived';
+import type { BrnTabsPanelValue } from './model/brn-tabs-model';
 
 function optionalValue<T>(value: T | undefined | ''): T | undefined {
 	return value === '' ? undefined : value;
@@ -55,8 +63,8 @@ export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, 
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
 	public readonly open = computed(() => brnTabsPanelOpen(this._root.machine(), this));
 	protected readonly _slot = computed(() => brnTabsPanelSlot(this._root.machine(), this));
-	protected readonly _hidden = computed(() => !this._slot().mounted);
-	protected readonly _status = computed(() => this._slot().status);
+	protected readonly _hidden = computed(() => !brnTabsSlotMounted(this._slot()));
+	protected readonly _status = computed(() => brnTabsSlotStatus(this._slot()));
 	protected readonly _index = computed(() => brnTabsPanelIndex(this._root.machine(), this));
 	protected readonly _tabId = computed(() => brnTabsTabIdOfPanel(this._root.machine(), this));
 	protected readonly _orientation = computed(() => this._root.machine().orientation);
@@ -72,10 +80,9 @@ export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, 
 		this._root.send({
 			type: 'panel-added',
 			panel: this,
-			value: this.value(),
+			value: this._given(),
 			id: this.panelId(),
 			presence: this._presence,
-			inherited: this._inherited(),
 		});
 	}
 
@@ -84,13 +91,13 @@ export class BrnTabsContent<T = unknown> implements BrnTabsPanelRef, OnChanges, 
 		this._root.send({
 			type: 'panel-input-changed',
 			panel: this,
-			value: this.value(),
+			value: this._given(),
 			id: this.panelId(),
-			inherited: this._inherited(),
 		});
 	}
 
-	private _inherited(): boolean {
-		return this.contentFor() === undefined && this._presence !== null;
+	private _given(): BrnTabsPanelValue<BrnTabsDomParts> {
+		const own = this.contentFor();
+		return own === undefined && this._presence !== null ? { kind: 'inherited' } : { kind: 'own', value: own };
 	}
 }

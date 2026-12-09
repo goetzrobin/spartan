@@ -76,6 +76,62 @@ class LazyMoved {
 	public readonly value = signal('b');
 }
 
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		@if (controlled()) {
+			<div [brnTabs]="2" data-testid="root">
+				<div brnTabsList data-testid="list">
+					@for (value of values; track value) {
+						<button [brnTabsTrigger]="value" [attr.data-testid]="'tab-' + value">Tab {{ value }}</button>
+					}
+				</div>
+				@for (value of values; track value) {
+					<div [brnTabsContent]="value" [attr.data-testid]="'panel-' + value">Panel {{ value }}</div>
+				}
+			</div>
+		} @else {
+			<div brnTabs [defaultValue]="2" data-testid="root">
+				<div brnTabsList data-testid="list">
+					@for (value of values; track value) {
+						<button [brnTabsTrigger]="value" [attr.data-testid]="'tab-' + value">Tab {{ value }}</button>
+					}
+				</div>
+				@for (value of values; track value) {
+					<div [brnTabsContent]="value" [attr.data-testid]="'panel-' + value">Panel {{ value }}</div>
+				}
+			</div>
+		}
+	`,
+})
+class Numbered {
+	public readonly values = [0, 1, 2];
+	public readonly controlled = signal(true);
+}
+
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="a">
+			<div brnTabsPaginatedList (indexFocused)="focused.push($event)">
+				<div brnTabsPaginatedViewport>
+					<div brnTabsPaginatedTrack>
+						<div brnTabsPaginatedContent>
+							<button brnTabsTrigger="a" data-testid="tab-a">A</button>
+							<span role="tab" tabindex="0" data-testid="stranger">Not a tab of these tabs</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class Stranger {
+	public readonly focused: number[] = [];
+}
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function mouse(type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', element: HTMLElement): Promise<void> {
@@ -181,5 +237,31 @@ describe('a panel whose value comes from elsewhere', () => {
 		await settle(fixture);
 		expect(get('inner')).toBeInTheDocument();
 		expect(get('panel')).toHaveAttribute('hidden');
+	});
+});
+
+describe('the first value of numeric tabs', () => {
+	it.each([
+		['[brnTabs]="2"', true],
+		['[defaultValue]="2"', false],
+	])('given by %s is not an activation away from the implicit 0', async (_name, controlled) => {
+		await mount(Numbered, (host) => host.controlled.set(controlled));
+		expect(get('tab-2')).toHaveAttribute('aria-selected', 'true');
+		expect(get('panel-2')).not.toHaveAttribute('hidden');
+		for (const testId of ['root', 'list', 'tab-0', 'tab-2', 'panel-2']) {
+			expect(get(testId)).toHaveAttribute('data-activation-direction', 'none');
+		}
+	});
+});
+
+describe('the paginated list and a role="tab" element it does not know', () => {
+	it('reports no focused index for it', async () => {
+		const fixture = await mount(Stranger);
+		get('stranger').focus();
+		await settle(fixture);
+		expect(fixture.componentInstance.focused).toEqual([]);
+		get('tab-a').focus();
+		await settle(fixture);
+		expect(fixture.componentInstance.focused).toEqual([0]);
 	});
 });

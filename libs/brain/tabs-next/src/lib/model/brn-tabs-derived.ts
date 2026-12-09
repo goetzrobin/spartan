@@ -1,7 +1,8 @@
-import { brnTabsEntryOfTab, brnTabsEntryOfValue } from './brn-tabs-lookup';
+import { brnTabsEntryOfTab, brnTabsEntryOfValue, brnTabsSlotPresence } from './brn-tabs-lookup';
 import {
 	BRN_TABS_CLOSED_SLOT,
 	type BrnTabsBox,
+	type BrnTabsPanelStatus,
 	type BrnTabsParts,
 	type BrnTabsSlot,
 	type BrnTabsState,
@@ -64,8 +65,42 @@ export function brnTabsPanelIndex<P extends BrnTabsParts>(state: BrnTabsState<P>
 export function brnTabsPanelSlot<P extends BrnTabsParts>(state: BrnTabsState<P>, panel: P['panel']): BrnTabsSlot {
 	const entry = state.panels.find((candidate) => candidate.panel === panel);
 	if (entry === undefined) return BRN_TABS_CLOSED_SLOT;
-	if (entry.presence === null) return entry.slot;
-	return state.presences.find((candidate) => candidate.presence === entry.presence)?.slot ?? BRN_TABS_CLOSED_SLOT;
+	switch (entry.link.kind) {
+		case 'own': {
+			return entry.link.slot;
+		}
+		case 'presence': {
+			return brnTabsSlotPresence(state, entry.link.presence)?.slot ?? BRN_TABS_CLOSED_SLOT;
+		}
+	}
+}
+
+export function brnTabsSlotMounted(slot: BrnTabsSlot): boolean {
+	switch (slot.kind) {
+		case 'closed': {
+			return false;
+		}
+		case 'starting':
+		case 'open':
+		case 'ending': {
+			return true;
+		}
+	}
+}
+
+export function brnTabsSlotStatus(slot: BrnTabsSlot): BrnTabsPanelStatus {
+	switch (slot.kind) {
+		case 'closed':
+		case 'open': {
+			return 'idle';
+		}
+		case 'starting': {
+			return 'starting';
+		}
+		case 'ending': {
+			return 'ending';
+		}
+	}
 }
 
 export function brnTabsTabDisabled<P extends BrnTabsParts>(state: BrnTabsState<P>, tab: P['tab']): boolean {

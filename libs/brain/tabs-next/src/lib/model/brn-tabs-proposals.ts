@@ -137,22 +137,12 @@ export function brnTabsPointerDown<P extends BrnTabsParts>(
 	tab: P['tab'],
 	primary: boolean,
 ): BrnTabsStep<P> {
+	const presses = state.presses + 1;
 	const press: BrnTabsPress<P> = primary ? { kind: 'primary-down', tab } : { kind: 'secondary-down', tab };
-	switch (state.press.kind) {
-		case 'none': {
-			return brnTabsPatched(state, { press }, [{ type: 'watch-pointer-end' }]);
-		}
-		case 'primary-down':
-		case 'secondary-down': {
-			return brnTabsPatched(state, { press });
-		}
-		case 'activated': {
-			return brnTabsPatched(state, { press }, state.press.held ? [] : [{ type: 'watch-pointer-end' }]);
-		}
-	}
+	return brnTabsPatched(state, { press, presses }, [{ type: 'watch-pointer-end', press: presses }]);
 }
 
-export function brnTabsPointerEnded<P extends BrnTabsParts>(press: BrnTabsPress<P>): BrnTabsPress<P> {
+function released<P extends BrnTabsParts>(press: BrnTabsPress<P>): BrnTabsPress<P> {
 	switch (press.kind) {
 		case 'none':
 		case 'primary-down':
@@ -163,6 +153,11 @@ export function brnTabsPointerEnded<P extends BrnTabsParts>(press: BrnTabsPress<
 			return press.held ? { kind: 'activated', tab: press.tab, held: false } : press;
 		}
 	}
+}
+
+export function brnTabsPointerEnded<P extends BrnTabsParts>(state: BrnTabsState<P>, press: number): BrnTabsStep<P> {
+	if (state.presses !== press) return brnTabsUnchanged(state);
+	return brnTabsPatched(state, { press: released(state.press) });
 }
 
 export function brnTabsChangeAnswered<P extends BrnTabsParts>(state: BrnTabsState<P>, ask: number): BrnTabsStep<P> {

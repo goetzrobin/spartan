@@ -5,6 +5,7 @@ import type {
 	BrnTabsParts,
 	BrnTabsPlacement,
 	BrnTabsShared,
+	BrnTabsSlotPresenceEntry,
 	BrnTabsState,
 	BrnTabsStep,
 	BrnTabsTabEntry,
@@ -32,6 +33,7 @@ export function brnTabsSharedOf<P extends BrnTabsParts>(state: BrnTabsState<P>):
 		panels: state.panels,
 		presences: state.presences,
 		press: state.press,
+		presses: state.presses,
 		indicators: state.indicators,
 		box: state.box,
 		asks: state.asks,
@@ -140,4 +142,21 @@ export function brnTabsActivationDirection<P extends BrnTabsParts>(
 
 export function brnTabsActivatesOnFocus<P extends BrnTabsParts>(shared: BrnTabsShared<P>): boolean {
 	return shared.activateOnFocus ?? shared.activationMode === 'automatic';
+}
+
+export function brnTabsSlotPresence<P extends BrnTabsParts>(
+	shared: BrnTabsShared<P>,
+	presence: P['presence'],
+): BrnTabsSlotPresenceEntry<P> | null {
+	const entry = shared.presences.find((candidate) => candidate.presence === presence);
+	if (entry === undefined) return null;
+	switch (entry.policy) {
+		case 'once-selected': {
+			return null;
+		}
+		case 'while-selected':
+		case 'always': {
+			return entry;
+		}
+	}
 }
