@@ -20,7 +20,9 @@ const brnFloatPadding = (options: BrnFloatOptions): BrnFloatOptions['collisionPa
 
 describe('BrnPopover input checks', () => {
 	it('names the allowed values for an unknown side, align or modal [ng-16]', () => {
-		expect(() => brnSideInput('up')).toThrow('side must be one of top, right, bottom, left, got "up"');
+		expect(() => brnSideInput('up')).toThrow(
+			'side must be one of top, right, bottom, left, inline-start, inline-end, got "up"',
+		);
 		expect(() => brnAlignInput('middle')).toThrow('align must be one of start, center, end, got "middle"');
 		expect(() => brnModalInput('yes')).toThrow('modal must be one of true, false, trap-focus, got "yes"');
 		expect(brnModalInput('trap-focus')).toBe('trap-focus');

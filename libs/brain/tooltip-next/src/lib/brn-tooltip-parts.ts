@@ -4,6 +4,8 @@ import {
 	BrnPopoverArrow,
 	BrnPopoverPopup,
 	BrnPopoverPortal,
+	BrnPopoverViewport,
+	BrnPopoverViewportContent,
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
@@ -77,3 +79,16 @@ export class BrnTooltipPortal {}
 	hostDirectives: [BrnPopoverArrow],
 })
 export class BrnTooltipArrow {}
+
+@Directive({
+	selector: '[brnTooltipViewport]',
+	exportAs: 'brnTooltipViewport',
+	hostDirectives: [BrnPopoverViewport],
+	host: { '[attr.data-instant]': '_tooltip?.dataInstant() ?? null' },
+})
+export class BrnTooltipViewport {
+	protected readonly _tooltip = brnTooltipOf(injectTooltip('brnTooltipViewport'));
+}
+
+@Directive({ selector: '[brnTooltipViewportContent]', hostDirectives: [BrnPopoverViewportContent] })
+export class BrnTooltipViewportContent {}

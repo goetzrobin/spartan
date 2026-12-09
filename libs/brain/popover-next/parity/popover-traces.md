@@ -498,9 +498,12 @@ All 13 are model + browser: the `focus` command carries the input type so the ru
 
 1. `viewport-conformance-1` **content renders in the `current` container, with no `data-previous`, `data-transitioning` or `data-activation-direction`** (browser)
 2. `viewport-conformance-2` **switching the active trigger remounts the `current` container** (browser)
+   Both are ported in `brn-popover-viewport-conformance.spec.ts`, with a shared popup, detached triggers and a payload per trigger, as the Base UI suite sets it up.
 3. `viewport-conformance-3-4` **closing while a switch animates leaves no `data-previous` or `data-transitioning`** (browser; StrictMode on and off, React-only for the StrictMode variant)
 4. `viewport-conformance-5` **positioning styles of the containers** (browser; one test per case in the suite)
-5. `viewport-conformance-6-11` **morphing containers**: created during a switch; `data-activation-direction` from the previous to the new trigger; again after a kept-mounted close and reopen; the latest content after rapid switches; the latest transition stays active; cleanup when a late payload remounts the current container (browser)
+   Base UI anchors the popup inside its positioner so that a size change grows away from the anchor: `position: absolute; bottom: 0; left: 0` for the top side, `position: absolute; top: 0; right: 0` for the physical left side, nothing for bottom and right. `brnPopoverPopupAnchoring` derives the same styles from the resolved side whenever a viewport is registered, and `BrnPopoverPopup` binds them. The test runs every case of the suite: `top`, `bottom`, `left`, `right`, `inline-start` and `inline-end`, each in `ltr` and `rtl`.
+5. `viewport-conformance-6-11` **morphing containers** (browser): created during a switch; `data-activation-direction` from the previous to the new trigger; again after a kept-mounted close and reopen; the latest content after rapid switches; the latest transition stays active; cleanup when a late payload remounts the current container
+   One test per Base UI case in `brn-popover-viewport-conformance.spec.ts`. The brain test setup switches every animation off with `!important`, so the test styles carry `!important` too; without it the morph ends in the frame it starts.
 
 ## Shared suite: positionerConformanceTests (browser, geometry)
 
@@ -656,6 +659,19 @@ From our own design discussion. None of these exist in Base UI or ng-primitives 
 25. `ng-25` **two Angular apps on one page each have their own tree** (browser; deliberate difference; not applicable): Escape in one app does not close the other app's popover.
     A deliberate difference from this trace, because Base UI wins: each app's root injector has its own tree (nesting and the top overlay are per app), but every tree listens on the shared `document`, so one Escape closes the top popover of each app. Base UI does the same: every open popup's dismiss hook listens on the document, whatever React root it is in. `brn-popover-two-apps.spec.ts` pins that: two bootstrapped apps, two trees, one Escape from inside app A closes A's nested popover and B's popover and leaves A's outer one open. No migration row: 1.x used the CDK keyboard dispatcher, one per root injector on the shared body, which also closes the top overlay of each app.
 26. `ng-26` **the tree adds its document listeners with the first open overlay and removes them with the last** (browser)
+
+## Popup size
+
+The engine owns one size state per popup (`model/brn-popover-size.ts`), after Base UI's `usePopupAutoResize`. A popup has it only while a viewport is registered.
+
+27. `ng-27` **the size model lists one outcome for every kind and every event** (model): `brn-popover-size-transition-table.spec.ts`, with meta tests for every kind, every event type, every context value and every pair.
+28. `ng-28` **on open the positioner gets the measured size and the popup stays `auto`; without a viewport nothing is written** (browser): `--positioner-width` and `--positioner-height` on the positioner, `--popup-width` and `--popup-height` on the popup, as in Base UI.
+29. `ng-29` **a content change goes from the old size to the new one** (browser): the popup variables hold the old size, then the new one a frame later, then `auto` once the popup's animations end; the positioner has the new size at once. Sampled frame by frame: the width and height only grow, pass through sizes in between, and a popup above its trigger keeps its bottom edge.
+30. `ng-30` **off the browser a frame wait is refused and nothing measures** (server): `brnTimeStart` is the rule; `BrnTimeExecutor` used to call `requestAnimationFrame` there and throw.
+31. `ng-31` **removing the viewport removes the size variables** (browser; deliberate difference)
+    Base UI leaves `--popup-*` and `--positioner-*` on the elements when the Viewport unmounts while the popup stays open: its effect only restores the anchoring styles. We remove them, because a positioner with a fixed size and nothing left to update it keeps the size of content that is gone. Affects only a popup whose viewport is removed while it is open. No migration row: 1.x has no viewport.
+32. `ng-32` **the logical sides `inline-start` and `inline-end` follow the text direction** (browser)
+    `side` takes Base UI's two logical sides. `brnPhysicalSide` turns them into `left` or `right` when the popup is placed, by the direction of the anchor, and again when the direction changes. `data-side` and `placement()` report the physical side; Base UI reports the logical name there when a logical side was asked for, which the tooltip and hover card traces `tt-172` and `pc-117` still need.
 
 ## 1.x
 

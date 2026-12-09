@@ -10,29 +10,18 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { injectElementSize } from '@spartan-ng/brain/core';
 import {
+	BRN_POPOVER_FIXED_SIZE,
 	BrnPopoverArrow,
 	BrnPopoverContent,
 	BrnPopoverPortal,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
+import { brnNavigationMenuContentChanges } from './brn-navigation-menu-content-changes';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
-import type { BrnNavigationMenuSizeState } from './model/brn-navigation-menu-size';
-
-function brnNavigationMenuPixels(state: BrnNavigationMenuSizeState, side: 'width' | 'height'): string | null {
-	switch (state.kind) {
-		case 'unmeasured': {
-			return null;
-		}
-		case 'measured': {
-			return `${state[side]}px`;
-		}
-	}
-}
 
 @Directive({
 	selector: '[brnNavigationMenuPortal]',
@@ -53,10 +42,6 @@ export class BrnNavigationMenuPortal {}
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
 		'[attr.data-instant]': '_menu.instant() ? "" : null',
 		'[style.transition]': '_menu.popover.startingStyle() ? "none" : null',
-		'[style.--popup-width]': '_width()',
-		'[style.--popup-height]': '_height()',
-		'[style.--positioner-width]': '_width()',
-		'[style.--positioner-height]': '_height()',
 	},
 })
 export class BrnNavigationMenuPopup {
@@ -66,8 +51,6 @@ export class BrnNavigationMenuPopup {
 		'brnNavigationMenuPopup',
 		'*brnNavigationMenuPortal',
 	);
-	protected readonly _width = computed(() => brnNavigationMenuPixels(this._menu.size(), 'width'));
-	protected readonly _height = computed(() => brnNavigationMenuPixels(this._menu.size(), 'height'));
 
 	constructor() {
 		this._menu.send({ type: 'popup-mounted', open: this._menu.popover.api.state().kind === 'open' });
@@ -104,6 +87,7 @@ export class BrnNavigationMenuViewport {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _popup = inject(BrnNavigationMenuPopup, { optional: true });
 	private readonly _inline = this._popup === null;
+	private readonly _size = this._menu.popover.parts.size;
 	protected readonly _kept = computed(() =>
 		this._menu.registry.keptHost() === this ? this._menu.registry.items().filter((item) => item.keepMounted()) : [],
 	);
@@ -118,12 +102,21 @@ export class BrnNavigationMenuViewport {
 		inject(DestroyRef).onDestroy(this._menu.registry.registerViewport(this));
 		if (this._popup === null) return;
 		const menu = this._menu;
-		injectElementSize({
-			onResize: (size) => {
-				menu.send({ type: 'viewport-measured', width: size.width, height: size.height });
-			},
-		});
-		inject(DestroyRef).onDestroy(() => {
+		const destroyRef = inject(DestroyRef);
+		destroyRef.onDestroy(
+			menu.popover.parts.registerViewport({
+				sizing: BRN_POPOVER_FIXED_SIZE,
+				measuring: () => () => undefined,
+				ownerChanged: () => undefined,
+				payloadChanged: () => undefined,
+			}),
+		);
+		destroyRef.onDestroy(
+			brnNavigationMenuContentChanges(this._element, () => {
+				this._size.send({ type: 'content-mutated' });
+			}),
+		);
+		destroyRef.onDestroy(() => {
 			menu.send({ type: 'viewport-detached' });
 		});
 	}

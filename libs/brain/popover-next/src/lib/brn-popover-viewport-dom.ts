@@ -1,4 +1,5 @@
 import { brnPx } from '@spartan-ng/brain/core';
+import { brnOverrideStyle } from './brn-popover-size-dom';
 import type { BrnPopoverViewportPoint, BrnPopoverViewportPoints } from './model/brn-popover-viewport';
 
 const SNAPSHOT_FORM_CONTROLS = 'input, select, textarea, button';
@@ -24,4 +25,16 @@ export function brnPopoverViewportForSnapshot(node: Node): Node {
 		if (element.matches(SNAPSHOT_FORM_CONTROLS)) element.removeAttribute('name');
 	}
 	return copy;
+}
+
+export function brnPopoverViewportStill(current: HTMLElement | null, previous: HTMLElement | null): () => void {
+	const restores = [
+		...(current === null
+			? []
+			: [brnOverrideStyle(current, 'animation', 'none'), brnOverrideStyle(current, 'transition', 'none')]),
+		...(previous === null ? [] : [brnOverrideStyle(previous, 'display', 'none')]),
+	];
+	return () => {
+		for (const restore of restores) restore();
+	};
 }

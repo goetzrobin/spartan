@@ -231,8 +231,8 @@ Where we differ from both on purpose:
 
 ### prop: side
 
-51. `nav-68` **pins the popup to the right edge when side is %s so it grows leftward** (browser; missing feature)
-    Engine change needed in popover-next: the portal now creates a positioner, placed by `left`/`top` (or `right`/`bottom` while it transitions on a left or top side), but the positioner is not sized by `--positioner-width/height` yet, so the popup cannot be pinned to its right edge to grow leftward.
+51. `nav-68` **pins the popup to the right edge when side is %s so it grows leftward** (browser; covered)
+    size: "pins the popup to its right edge when the side is ... so it grows leftward", for `left`, `inline-start` in ltr and `inline-end` in rtl. The popup's viewport registers with the popover's size model, and the engine anchors a sized popup on the left side with `position: absolute; top: 0; right: 0`. One difference: Base UI's `data-side` is the logical name (`inline-start`) when a logical side was asked for; ours is the physical side (`left`), as in popover `ng-32`.
 
 ### tabbing
 
@@ -320,20 +320,20 @@ Where we differ from both on purpose:
     size: "follows a switch between kept nested contents".
 87. `nav-104` **updates popup sizing when a kept nested content hidden attribute changes** (browser; covered)
     size: "follows a change of the hidden attribute of kept nested content".
-88. `nav-105` **keeps inline mutation resize interruptible when content updates again mid-transition** (browser; missing feature)
-    No JavaScript size transition yet (nav-105, nav-109, nav-110 and nav-111 are open): the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes).
+88. `nav-105` **keeps inline mutation resize interruptible when content updates again mid-transition** (browser; covered)
+    size: "follows a second content change that comes while the first one still animates". The popup's size is the popover engine's size model now (`model/brn-popover-size.ts`): a content change fixes the popup at the size on screen, gives the positioner the new size at once, moves the popup to it a frame later and releases it to `auto` when its animations end. A change that comes meanwhile starts again from the size on screen.
 89. `nav-106` **preserves the current size when an interrupted mutation temporarily measures zero** (browser; covered)
     size: "keeps the current size while a content change measures zero, then takes the new size".
 90. `nav-107` **updates popup sizing when the window is resized while the popup is open** (browser; covered)
     transitions: "is set while the window resizes and cleared once it has not resized for a while". The size variables follow a window resize through the viewport's ResizeObserver, as they follow any other size change (size).
 91. `nav-108` **updates popup sizing immediately when switching to a keepMounted trigger** (browser; covered)
     size: "takes the size of kept content as soon as its trigger takes over".
-92. `nav-109` **ignores the initial open size reset once a trigger switch has started** (browser; missing feature)
-    No JavaScript size transition yet (nav-105, nav-109, nav-110 and nav-111 are open): the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes).
+92. `nav-109` **ignores the initial open size reset once a trigger switch has started** (browser; covered)
+    size: "keeps the size of a switch that starts while the popup still opens, and releases it when both have ended": the popup stays fixed at the new size while the open animation still runs, and goes to `auto` only when no animation is left.
 93. `nav-110` **seeds the popup width from the exiting panel when reopening after hovering a top-level link** (browser; missing feature)
-    No JavaScript size transition yet (nav-105, nav-109, nav-110 and nav-111 are open): the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes).
+    The size transition itself is there since the popup uses the popover engine's size model (nav-105, nav-109). Not ported yet: nav-110 needs a top-level link that closes the popup on hover and a reopen during that close, with the order of the `--popup-width` writes checked (the model holds the closing size and starts the reopen from it, but no test pins it); nav-111 measures how long a close takes after a content switch.
 94. `nav-111` **closes on the short exit path after switching content** (browser; missing feature)
-    No JavaScript size transition yet (nav-105, nav-109, nav-110 and nav-111 are open): the size variables follow the measured viewport (a zero measurement keeps the last size), and a consumer animates them with CSS. Base UI fixes the popup at the old size and animates to the new one in the next frame; this trace tests that mechanism (interrupting it, seeding it, or how long it takes).
+    The size transition itself is there since the popup uses the popover engine's size model (nav-105, nav-109). Not ported yet: nav-110 needs a top-level link that closes the popup on hover and a reopen during that close, with the order of the `--popup-width` writes checked (the model holds the closing size and starts the reopen from it, but no test pins it); nav-111 measures how long a close takes after a content switch.
 95. `nav-112` **does not collapse auto-sized popup to zero on close if measurement temporarily returns 0** (browser; covered)
     size: "keeps the last size of a kept-mounted popup after it closes instead of collapsing to zero".
 96. `nav-113` **tabs from the last link of the last nested panel to the next top-level trigger** (browser; missing feature)

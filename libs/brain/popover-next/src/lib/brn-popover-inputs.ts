@@ -2,9 +2,9 @@ import { type SimpleChange, booleanAttribute } from '@angular/core';
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import { type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
-import type { BrnAlign, BrnOffset, BrnSide } from './positioning/brn-placement';
+import type { BrnAlign, BrnOffset, BrnSideSetting } from './positioning/brn-placement';
 
-const sides: readonly BrnSide[] = ['top', 'right', 'bottom', 'left'];
+const sides: readonly BrnSideSetting[] = ['top', 'right', 'bottom', 'left', 'inline-start', 'inline-end'];
 const aligns: readonly BrnAlign[] = ['start', 'center', 'end'];
 
 function toNumber(name: string, value: unknown): number | undefined {

@@ -2,6 +2,7 @@ import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
 import { brnCloseNumber } from './model/brn-popover-close-exit';
 import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
+import type { BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type {
 	BrnFocusLeaveElsewhere,
 	BrnOwnerRemoved,
@@ -33,6 +34,7 @@ export interface BrnPopoverBehavior {
 	initialFocus(): BrnInitialFocus;
 	role(): 'dialog' | 'alertdialog';
 	ownerChanged(change: BrnPopoverOwnerChange): void;
+	positionerInstant(): BrnPopoverPositionerInstant;
 }
 
 export type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
@@ -90,6 +92,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public role(): 'dialog' | 'alertdialog' {
 		return this._source.role?.() ?? 'dialog';
+	}
+
+	public positionerInstant(): BrnPopoverPositionerInstant {
+		return this._source.positionerInstant?.() ?? { kind: 'engine' };
 	}
 
 	public ownerChanged(change: BrnPopoverOwnerChange): void {

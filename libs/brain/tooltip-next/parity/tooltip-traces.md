@@ -377,10 +377,10 @@ The portal creates the positioner (`[data-brn-popover-positioner]`) around `brnT
 
 ## TooltipViewport.test.tsx
 
-1. `tt-114` **anchors the positioner from the far edge while it transitions** (browser; missing feature)
-   No Viewport part.
-2. `tt-115` **should mirror the instant animation type of the tooltip** (browser; missing feature)
-   No Viewport part. No `data-instant` either.
+1. `tt-114` **anchors the positioner from the far edge while it transitions** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "anchors the positioner from its far edge while it transitions". `brnTooltipViewport` wraps the popover engine viewport, so a tooltip with one is placed by the adaptive origin: on the left side, by `right`.
+2. `tt-115` **should mirror the instant animation type of the tooltip** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "mirrors the instant animation type of the tooltip": the viewport binds the tooltip's own `data-instant` (`focus` after a focus open).
 
 ## Shared suite: popupConformanceTests
 
@@ -447,8 +447,8 @@ Called from TooltipRoot.detached-triggers.test.tsx with hover and focus as the w
 7. `tt-149` **opens initially with the payload of a non-first `defaultTriggerId`** (model + browser; shared detached-conformance-7)
 8. `tt-150` **allows controlling the open state and active trigger programmatically** (model + browser; shared detached-conformance-8)
 9. `tt-151` **keeps the trigger a controlled `triggerId` moved the popup to while it closes** (model; shared detached-conformance-9)
-10. `tt-152` **does not leave an inline scale style on the popup after switching triggers** (browser; missing feature)
-    No Viewport part.
+10. `tt-152` **does not leave an inline scale style on the popup after switching triggers** (browser; covered)
+    viewport (`brn-tooltip-viewport.spec.ts`): "leaves no inline scale on the popup after a trigger switch". The size model's measurement sets `scale: 1` only inside one synchronous measure and restores it.
 
 ### detached triggers only
 
@@ -467,19 +467,28 @@ Called from TooltipRoot.detached-triggers.test.tsx with hover and focus as the w
 
 ## Shared suite: viewportConformanceTests
 
-Called from TooltipViewport.test.tsx. The Viewport part animates the content between triggers. We have no such part.
+Called from TooltipViewport.test.tsx. `brnTooltipViewport` with a `brnTooltipViewportContent` template is the Viewport part: it wraps the popover engine's viewport and its size model.
 
-1. `tt-159` **renders children in the `current` container by default** (browser; missing feature)
-2. `tt-160` **remounts the `current` container when the active trigger changes** (browser; missing feature)
-3. `tt-161` **does not restart a transition when the active trigger remounts while closed and retained (strict: $strict)** (browser; missing feature)
-4. `tt-162` **anchors the popup for side=$side in $direction mode** (browser; missing feature)
-5. `tt-163` **creates morphing containers during transitions** (browser; missing feature)
-6. `tt-164` **sets `data-activation-direction` from the previous to the new trigger** (browser; missing feature)
-7. `tt-165` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; missing feature)
-8. `tt-166` **shows the latest content after rapid trigger changes** (browser; missing feature)
-9. `tt-167` **keeps the latest transition active during rapid trigger changes** (browser; missing feature)
-10. `tt-168` **cleans up the transition when a lagging payload remounts the current container** (browser; missing feature)
-    All ten: the Viewport part.
+1. `tt-159` **renders children in the `current` container by default** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "renders the content in the current container, with no previous one and no transition attributes".
+2. `tt-160` **remounts the `current` container when the active trigger changes** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "remounts the current container when the active trigger changes".
+3. `tt-161` **does not restart a transition when the active trigger remounts while closed and retained (strict: $strict)** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "does not start a transition when the open trigger is created again while the tooltip is closed and kept". React StrictMode has no Angular counterpart; the case runs once.
+4. `tt-162` **anchors the popup for side=$side in $direction mode** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "anchors the popup for side=$side in $dir mode". All twelve cases, including `inline-start` and `inline-end`; the popup is anchored by the popover engine's size model (popover `viewport-conformance-5`).
+5. `tt-163` **creates morphing containers during transitions** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "creates morphing containers during a switch and removes the previous one when the animations end".
+6. `tt-164` **sets `data-activation-direction` from the previous to the new trigger** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "sets data-activation-direction from the previous to the new trigger".
+7. `tt-165` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "creates morphing containers again after a kept-mounted tooltip closes and reopens".
+8. `tt-166` **shows the latest content after rapid trigger changes** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "shows the latest content after rapid trigger changes".
+9. `tt-167` **keeps the latest transition active during rapid trigger changes** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "keeps the latest transition active during rapid trigger changes".
+10. `tt-168` **cleans up the transition when a lagging payload remounts the current container** (browser; covered)
+    viewport (`brn-tooltip-viewport.spec.ts`): "cleans up the transition when a late payload remounts the current container".
 
 ## Shared suite: positionerConformanceTests
 
@@ -501,10 +510,10 @@ Called from TooltipPositioner.test.tsx with a Viewport, `top` as the default sid
    brain (`brn-tooltip-collision.spec.ts`): "moves beside the trigger when it fits neither above nor below it". The engine change: a `fallbackAxisSide` setting and input on the popover (`start`, `end` or `none`, default `none`), passed to Floating UI's `flip` as `fallbackAxisSideDirection`. The tooltip's own layer sets `end`, Base UI's popup default.
 8. `tt-176` **uses the prop over the default** (browser; covered)
    brain (`brn-tooltip-collision.spec.ts`): "stays above or below the trigger with fallbackAxisSide none". Base UI's prop is `collisionAvoidance.fallbackAxisSide`; ours is the `fallbackAxisSide` input next to `sideCollision` and `alignCollision`.
-9. `tt-177` **uses top/left positioning with Viewport** (browser; missing feature)
-   No Viewport part.
-10. `tt-178` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
-    No Viewport part.
+9. `tt-177` **uses top/left positioning with Viewport** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "places by top and left with a viewport".
+10. `tt-178` **updates positioning when Viewport mounts and unmounts** (browser; covered)
+    viewport (`brn-tooltip-viewport.spec.ts`): "places by a transform without a viewport and by top and left with one, again on each change".
 
 # ng-primitives tooltip tests
 

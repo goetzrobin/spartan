@@ -1,12 +1,13 @@
 import type { DestroyRef, NgZone } from '@angular/core';
 import type { BrnMs } from '@spartan-ng/brain/core';
+import { type BrnTimeOutcome, type BrnTimeStart, type BrnTimeSurface, brnTimeStart } from './model/brn-popover-time';
+
+export type { BrnTimeOutcome, BrnTimeStart } from './model/brn-popover-time';
 
 export type BrnTimeCommand<Token> =
 	| { readonly type: 'after-frame'; readonly token: Token }
 	| { readonly type: 'after-delay'; readonly delay: BrnMs; readonly token: Token }
 	| { readonly type: 'after-animations'; readonly element: HTMLElement | null; readonly token: Token };
-
-export type BrnTimeOutcome = 'completed' | 'interrupted';
 
 export type BrnTimeEnded<Command extends BrnTimeCommand<unknown>> = Command extends {
 	readonly type: 'after-animations';
@@ -35,14 +36,19 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 		});
 	}
 
-	public run(command: Command): void {
-		if (this._host.destroyRef.destroyed) return;
+	public run(command: Command): BrnTimeStart {
+		const start = brnTimeStart(command.type, brnTimeSurface(command));
+		if (this._host.destroyRef.destroyed) return 'refuse';
+		if (start === 'refuse') return start;
 		const key = {};
 		const finish = (outcome: BrnTimeOutcome) => {
 			this._finish(key, outcome);
 		};
-		const stop = this._host.zone.runOutsideAngular(() => this._start(command, finish));
+		const stop = this._host.zone.runOutsideAngular(() =>
+			start === 'end-unanimated' ? brnAfterAnimations([], finish) : this._start(command, finish),
+		);
 		this._waits.set(key, { command, stop });
+		return start;
 	}
 
 	public cancel(token: Command['token']): void {
@@ -77,16 +83,7 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 				};
 			}
 			case 'after-animations': {
-				const running = command.element?.getAnimations() ?? [];
-				void Promise.all(running.map((animation) => animation.finished)).then(
-					() => {
-						finish('completed');
-					},
-					() => {
-						finish('interrupted');
-					},
-				);
-				return () => undefined;
+				return brnAfterAnimations(command.element?.getAnimations() ?? [], finish);
 			}
 		}
 	}
@@ -101,4 +98,26 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 			this._host.finished(ended);
 		});
 	}
+}
+
+function brnTimeSurface(command: BrnTimeCommand<unknown>): BrnTimeSurface {
+	return {
+		frames: typeof requestAnimationFrame === 'function',
+		animations:
+			command.type !== 'after-animations' ||
+			command.element === null ||
+			typeof command.element.getAnimations === 'function',
+	};
+}
+
+function brnAfterAnimations(running: readonly Animation[], finish: (outcome: BrnTimeOutcome) => void): () => void {
+	void Promise.all(running.map((animation) => animation.finished)).then(
+		() => {
+			finish('completed');
+		},
+		() => {
+			finish('interrupted');
+		},
+	);
+	return () => undefined;
 }
