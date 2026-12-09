@@ -5,7 +5,7 @@ Sources, each test listed once:
 - Base UI `packages/react/src/otp-field`, commit c89b313. Ids `otp-<n>`. Its `describeConformance` and `hiddenInputSizeTests` calls are one line each.
 - ng-primitives `packages/ng-primitives/input-otp`, commit 9c4c57d. Ids `ngotp-<n>`.
 - Our own Angular-specific traces: ids `ng-otp-<n>`, in the last part.
-- Not inventoried: the `input-otp` library shadcn uses. It is not checked out here.
+- shadcn third-party lib input-otp 1.5.0, commit cf81845 (github.com/guilhermerodz/input-otp). Ids `iotp-<n>`: its 20 Playwright tests in `apps/playground/src/tests`, run against the playground pages. It is the third-party reference of the Input OTP row, beside Base UI and ng-primitives.
 - 1.x tests of the input OTP, commit 1018df53. Ids `old-otp-<n>`, in the last part.
 
 The OTP (`libs/brain/input-otp`) is one real `<input brnInputOtpInput>` laid over the root, as in the `input-otp` library shadcn uses. The slots (`brn-input-otp-slot`) only show the character at their `index`, the fake caret and `data-active`. The caret is always after the last character. So there is no slot navigation, no slot selection and no edit in the middle of a code: those Base UI tests are `missing feature`. Base UI renders one input per slot plus a hidden input for native form validation; tests about the slot inputs or the hidden input as such are `not applicable`.
@@ -21,7 +21,7 @@ Every test here runs in a browser, so the layer is always `browser`.
 
 Spec files: `brn-input-otp.spec.ts` is in `libs/brain/input-otp/src/lib`, `hlm-input-otp.spec.ts` in `libs/helm/input-otp/src/lib`. There are no e2e tests.
 
-A family (`it.each`) is one line. "Reading" means I read our code and ran nothing.
+A family (`it.each`) is one line. On a third-party trace, **covered** names the test of ours that proves it, but that test does not carry the id as a tag yet: the inventory was added without touching any test. Until someone adds the tag, the tool counts the trace open and prints a drift warning for it. "Reading" means I read our code and ran nothing.
 
 # Base UI OTP field tests
 
@@ -651,6 +651,99 @@ No `form`input and no`autoSubmit`.
    As `ngotp-69`.
 7. `ngotp-75` **reports validation errors from the field** (browser; gap)
    As `ngotp-69`.
+
+# input-otp library tests
+
+The Playwright tests of the input-otp library 1.5.0 (`apps/playground/src/tests`), file by file. Each runs a playground page in a browser. The `test.skip(process.env.CI === true, …)` call in `base.selections.spec.ts` only skips its block in CI; it is not a test and has no id.
+
+## apps/playground/src/tests/base.delete-word.spec.ts
+
+### Backspace
+
+1. `iotp-1` **should backspace previous word (even if there is not a selected character)** (browser; gap)
+   Reading: the OTP is one native input and BrnInputOtpInput.onInputChange syncs whatever the browser deleted, so Ctrl+Backspace word delete should work. No test.
+2. `iotp-2` **should backspace selected char** (browser; gap)
+   Reading: deleting a native selection in the single input is picked up by onInputChange. No test of deleting a selected middle character.
+
+### Delete
+
+3. `iotp-3` **should forward-delete character when pressing delete** (browser; missing feature)
+   No slot selection: when the code is full, input-otp selects the last slot so Delete removes it; ours leaves a collapsed caret at the end, so Delete does nothing.
+
+## apps/playground/src/tests/base.props.spec.ts
+
+### Props tests
+
+4. `iotp-4` **should receive props accordingly** (browser; gap)
+   Partly covered: libs/brain/input-otp/src/lib/brn-input-otp.spec.ts: "disables input when disabled prop is true [ngotp-6, ngotp-51]" and "renders input with correct attributes [otp-68, otp-97]" (id, inputMode). Reading: no maxlength attribute is set from length; name, pattern and container class are not tested.
+
+## apps/playground/src/tests/base.render.spec.ts
+
+### Base tests - Render
+
+5. `iotp-5` **should expose focus flags** (browser; gap)
+   Reading: focus is the protected _focused signal, shown only through slot data-active. libs/brain/input-otp/src/lib/brn-input-otp.spec.ts: "marks active slot correctly [otp-6, ngotp-43]" proves the focus side; no test that blur clears it.
+6. `iotp-6` **should expose hover flags** (browser; missing feature)
+   No hover state: BrnInputOtp tracks focus only, there is no isHovering flag or data attribute.
+
+## apps/playground/src/tests/base.selections.spec.ts
+
+### Base tests - Selections
+
+7. `iotp-7` **should replace selected char if another is pressed** (browser; missing feature)
+   No slot selection or replace-in-place: ArrowLeft then typing inserts a character instead of replacing the selected slot.
+8. `iotp-8` **should replace last char if another one is pressed** (browser; covered)
+   libs/brain/input-otp/src/lib/brn-input-otp.spec.ts: "enforces length [ng-otp-1]". Typing past the length keeps replacing the last character.
+9. `iotp-9` **should move slot selection with arrow keys when input is full** (browser; missing feature)
+   No slot selection mirror (mss/mse) and no arrow-key slot navigation; the caret is always after the last character.
+10. `iotp-10` **should select previous slot when pressing arrow left in insert mode** (browser; missing feature)
+    No insert/replace modes or arrow-key slot selection.
+
+### Base tests - Shift Selections
+
+11. `iotp-11` **should replace multi-selected chars if another is pressed** (browser; missing feature)
+    No multi-slot selection with Shift+Arrow and replacement. Upstream skips this test in CI (test.skip when CI is true).
+
+## apps/playground/src/tests/base.slot.spec.ts
+
+### Base tests - Slots
+
+12. `iotp-12` **should expose the slot value** (browser; covered)
+    libs/brain/input-otp/src/lib/brn-input-otp.spec.ts: "displays characters in slots [otp-103, ngotp-5]".
+
+## apps/playground/src/tests/base.typing.spec.ts
+
+### Base tests - Typing
+
+13. `iotp-13` **should start as empty value** (browser; covered)
+    libs/brain/input-otp/src/lib/brn-input-otp.spec.ts: "starts empty".
+14. `iotp-14` **should change the input value** (browser; covered)
+    libs/brain/input-otp/src/lib/brn-input-otp.spec.ts: "accepts typed input up to length [ngotp-35]".
+15. `iotp-15` **should prevent typing greater than max length** (browser; covered)
+    libs/brain/input-otp/src/lib/brn-input-otp.spec.ts: "replaces last character when exceeding length [ng-otp-1]".
+
+## apps/playground/src/tests/pwm-space.spec.ts
+
+### Password manager badge space
+
+16. `iotp-16` **pushes the badge when the gutter fits** (browser; missing feature)
+    No password manager badge detection or input widening (pushPasswordManagerStrategy).
+17. `iotp-17` **does not push inside a constrained scroll container** (browser; missing feature)
+    No password manager badge handling at all, so no constrained-container check.
+
+## apps/playground/src/tests/with-autofocus.spec.ts
+
+### With autofocus tests
+
+18. `iotp-18` **should autofocus** (browser; covered)
+    libs/brain/input-otp/src/lib/brn-input-otp.spec.ts: "autofocus input [ngotp-55, ng-otp-6]".
+
+## apps/playground/src/tests/with-on-complete.spec.ts
+
+### With on complete tests
+
+19. `iotp-19` **should change the input value** (browser; gap)
+    Reading: BrnInputOtp emits `completed` when the value reaches length (hlm forwards it). No test of the completed output.
 
 # Our own traces
 
