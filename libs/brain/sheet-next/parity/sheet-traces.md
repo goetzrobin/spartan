@@ -29,6 +29,15 @@ Layers: **browser** (real DOM). Every sheet trace is a browser test: placement, 
    The legacy `brnSheetTrigger` has a `side` input that overrides the sheet's for that open. shadcn has no such input.
 4. `sheet-4` **a nested sheet uses its own side, not the side of the sheet it is in** (browser; missing feature)
 
+## nesting, animation and parts
+
+1. `sheet-29` **a sheet opened from a dialog is nested in it: the dialog counts it and stays open when the sheet closes** (browser)
+2. `sheet-30` **a dialog opened from a sheet is nested in it: the sheet counts it and stays open when the dialog closes** (browser)
+3. `sheet-31` **`side` is physical: `left` is the left edge of the viewport in a right-to-left page too** (browser)
+4. `sheet-32` **carries `data-starting-style` when it is first shown and `data-ending-style` while it closes, with `data-side` kept** (browser)
+5. `sheet-33` **takes the inputs of the dialog parts under the sheet names, and names the sheet in its errors** (browser)
+6. `sheet-34` **renders its triggers and no content on the server, also when it starts open** (server)
+
 ## Styled sheet (helm)
 
 1. `sheet-5` **slides in from its side when it opens, and out to its side when it closes, before it is removed** (browser; missing feature)
