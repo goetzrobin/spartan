@@ -72,7 +72,7 @@ export class BrnTabs<T = unknown> implements BrnTabsRootRef, OnChanges, OnInit, 
 	});
 	public readonly defaultValue = input<T | null | undefined>(undefined);
 	public readonly orientation = input<BrnTabsOrientation>('horizontal');
-	public readonly activationMode = input<BrnTabsActivationMode>('automatic');
+	public readonly activationMode = input<BrnTabsActivationMode>('manual');
 
 	public readonly valueChange = output<T | null>({ alias: 'brnTabsChange' });
 	public readonly valueChangeDetails = output<BrnTabsChangeDetails<T>>();

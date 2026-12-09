@@ -11,13 +11,13 @@ import { find, focus, get, mount, press, settle, tabs } from './brn-tabs-testing
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnTabs defaultValue="outer-1">
-			<div brnTabsList data-testid="outer-list" [activateOnFocus]="false">
+			<div brnTabsList data-testid="outer-list">
 				<button brnTabsTrigger="outer-1">Outer 1</button>
 				<button brnTabsTrigger="outer-2">Outer 2</button>
 			</div>
 			<div *brnTabsPresence="'outer-1'" brnTabsContent data-testid="outer-panel-1">
 				<div brnTabs defaultValue="inner-1">
-					<div brnTabsList data-testid="inner-list" [activateOnFocus]="false">
+					<div brnTabsList data-testid="inner-list">
 						<button brnTabsTrigger="inner-1">Inner 1</button>
 						<button brnTabsTrigger="inner-2">Inner 2</button>
 					</div>
@@ -39,7 +39,7 @@ class Nested {}
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
 			<div brnPopoverContent *brnPopoverPortal data-testid="popup">
 				<div brnTabs defaultValue="overview">
-					<div brnTabsList [activateOnFocus]="false">
+					<div brnTabsList>
 						<button brnTabsTrigger="overview" data-testid="overview">Overview</button>
 						<button brnTabsTrigger="projects" data-testid="projects">Projects</button>
 						<button brnTabsTrigger="account" data-testid="account">Account</button>
@@ -62,7 +62,7 @@ class InPopover {}
 			<button brnDialogTrigger data-testid="trigger">Open</button>
 			<div brnDialogContent *brnDialogPortal data-testid="popup">
 				<div brnTabs defaultValue="overview">
-					<div brnTabsList [activateOnFocus]="false">
+					<div brnTabsList>
 						<button brnTabsTrigger="overview" data-testid="overview">Overview</button>
 						<button brnTabsTrigger="projects" data-testid="projects">Projects</button>
 						<button brnTabsTrigger="account" data-testid="account">Account</button>
@@ -108,7 +108,7 @@ class AsyncControlled {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div [brnTabs]="value()">
-			<div brnTabsList [activateOnFocus]="false">
+			<div brnTabsList>
 				<button [brnTabsTrigger]="0">Tab 1</button>
 				<button [brnTabsTrigger]="1">Tab 2</button>
 				<button [brnTabsTrigger]="2">Tab 3</button>

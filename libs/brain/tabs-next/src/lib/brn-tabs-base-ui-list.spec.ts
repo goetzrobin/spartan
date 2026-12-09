@@ -81,7 +81,7 @@ class NativelyDisabled {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnTabs [defaultValue]="0">
-			<div brnTabsList [activateOnFocus]="false">
+			<div brnTabsList>
 				<button [brnTabsTrigger]="0">Tab 0</button>
 				@if (showMiddleTab()) {
 					<button [brnTabsTrigger]="1">Tab 1</button>

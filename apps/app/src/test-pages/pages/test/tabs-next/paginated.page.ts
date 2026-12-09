@@ -69,7 +69,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextPaginatedTestPage {
-	protected activationMode: any = 'automatic';
+	protected activationMode: any = 'manual';
 
 	constructor() {
 		applyTestArgs(this, ['activationMode']);
