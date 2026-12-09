@@ -10,6 +10,7 @@ import {
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
+	untracked,
 } from '@angular/core';
 import {
 	BRN_CHECKED_CONTROL,
@@ -163,7 +164,7 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 	}
 
 	public toggle(): void {
-		this._program.send({ type: 'toggle-requested' });
+		this._program.send({ type: 'toggle-requested', checked: untracked(() => this._control.value()) });
 	}
 
 	public setChecked(checked: boolean): void {

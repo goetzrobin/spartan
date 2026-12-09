@@ -20,7 +20,7 @@ export type BrnCheckboxEvent<Cause, Indicator> =
 	| { readonly type: 'indicator-added'; readonly indicator: Indicator }
 	| { readonly type: 'indicator-removed'; readonly indicator: Indicator }
 	| { readonly type: 'display-changed' }
-	| { readonly type: 'toggle-requested' }
+	| { readonly type: 'toggle-requested'; readonly checked: boolean }
 	| { readonly type: 'destroyed' };
 
 export type BrnCheckboxOutsideEvent = never;

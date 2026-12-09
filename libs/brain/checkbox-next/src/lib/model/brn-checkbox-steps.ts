@@ -15,10 +15,10 @@ const SUBMITTED: BrnCheckboxResult = { decision: 'submitted' };
 
 function proposed<Cause, Indicator>(
 	state: Live<Indicator>,
-	context: BrnCheckboxContext,
+	checked: boolean,
 	cause: Cause | null,
 ): BrnCheckboxStep<Cause, Indicator> {
-	return { state, commands: [{ type: 'propose-change', checked: !context.checked, cause }], result: PROPOSED };
+	return { state, commands: [{ type: 'propose-change', checked, cause }], result: PROPOSED };
 }
 
 function pressed<Cause, Indicator>(
@@ -31,7 +31,7 @@ function pressed<Cause, Indicator>(
 			return { state: { ...state, enterKey: 'idle' }, commands: [{ type: 'submit-form' }], result: SUBMITTED };
 		}
 		case 'idle': {
-			return proposed(state, context, cause);
+			return proposed(state, !context.checked, cause);
 		}
 	}
 }
@@ -55,10 +55,10 @@ function live<Cause, Indicator>(
 			return pressed(state, context, event.cause);
 		}
 		case 'native-input-clicked': {
-			return proposed(state, context, event.cause);
+			return proposed(state, !context.checked, event.cause);
 		}
 		case 'toggle-requested': {
-			return proposed<Cause, Indicator>(state, context, null);
+			return proposed<Cause, Indicator>(state, !event.checked, null);
 		}
 		case 'native-input-focused': {
 			return { state, commands: [{ type: 'focus-button' }], result: ACCEPTED };
