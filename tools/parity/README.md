@@ -101,5 +101,8 @@ rewrite or is a written-down breaking change. A 1.x title its file no longer has
 the done/total count per upstream library. The rows come from `tools/parity/roadmap.json`
 (`step`, `primitive`, `state`, optional `inventory`, `thirdParty`, `notes`, `notApplicable`); a row whose
 inventory does not exist yet shows `unknown`, and a library listed in `notApplicable` (one that does not have
-the primitive) shows `not applicable`. `pnpm parity --map --check` exits 1 when `PARITY.md` is stale, and CI runs it,
+the primitive) shows `not applicable`. Two rows may score one inventory, each showing only its own columns: the
+Toast row scores the Base UI and ng-primitives toast tests of the sonner inventory, and lists `1.x` and `own`
+in `notApplicable` (`own` leaves out the own-traces note), while the Sonner row lists `Base UI` and
+`ng-primitives`. `pnpm parity --map --check` exits 1 when `PARITY.md` is stale, and CI runs it,
 so regenerate the map in the same commit as a new test tag, baseline or traces file.

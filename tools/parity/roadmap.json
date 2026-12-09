@@ -108,7 +108,7 @@
 		"inventory": "command",
 		"thirdParty": "cmdk",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "Our own traces only; cmdk is not inventoried."
+		"notes": "cmdk 1.1.1 is the scored reference: its Playwright tests are inventoried as `cmdk-<n>`. Neither Base UI nor ng-primitives has a command menu."
 	},
 	{
 		"step": 8,
@@ -117,21 +117,29 @@
 		"inventory": "date-picker",
 		"thirdParty": "react-day-picker",
 		"notApplicable": ["Base UI"],
-		"notes": "One inventory for both; react-day-picker is not inventoried."
+		"notes": "One inventory for both. react-day-picker 10.0.2 is the scored reference, all of it: the core, its examples, and its Buddhist, Ethiopic, Hebrew, Hijri and Persian calendars (the owner put those in scope). Many core tests are date maths that map onto our date adapter."
 	},
 	{
 		"primitive": "Sonner",
 		"state": "existing tests only",
 		"inventory": "sonner",
 		"thirdParty": "sonner",
-		"notes": "The sonner library is not inventoried."
+		"notes": "The sonner port stays as it is (1.x) and stays installable; its reference is the sonner library 2.0.8 (`sonner-<n>`). The Base UI and ng-primitives toast tests are scored on the Toast row. Moving from sonner to toast is optional for users.",
+		"notApplicable": ["Base UI", "ng-primitives"]
+	},
+	{
+		"primitive": "Toast",
+		"state": "not started",
+		"inventory": "sonner",
+		"notApplicable": ["1.x", "own"],
+		"notes": "A future brain toast-next follows Base UI; helm matches shadcn's Base UI toast. Until it exists the Base UI and ng-primitives toast traces stay in the sonner inventory, whose tests carry their tags, so these numbers are what the sonner port's tests prove; toast-next takes the traces into its own inventory and starts from its own tests."
 	},
 	{
 		"primitive": "Input OTP",
 		"state": "existing tests only",
 		"inventory": "input-otp",
 		"thirdParty": "input-otp",
-		"notes": "The input-otp library is not inventoried."
+		"notes": "Scored against Base UI and ng-primitives as before, and against the input-otp library 1.5.0 (`iotp-<n>`) as the third-party reference."
 	},
 	{
 		"primitive": "Resizable",
