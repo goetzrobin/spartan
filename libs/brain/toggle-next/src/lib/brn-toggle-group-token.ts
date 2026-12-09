@@ -1,11 +1,10 @@
-import { InjectionToken, type Signal } from '@angular/core';
+import { InjectionToken } from '@angular/core';
 
 export interface BrnToggleGroupMember {
 	groupDisabledChanged(disabled: boolean): void;
 }
 
 export interface BrnToggleGroupRef {
-	readonly disabled: Signal<boolean>;
 	memberAdded(member: BrnToggleGroupMember): void;
 	memberRemoved(member: BrnToggleGroupMember): void;
 	pressed(value: unknown): boolean;
