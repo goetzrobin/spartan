@@ -16,6 +16,7 @@ import { brainToggleGroupHealthcheck } from './healthchecks/brn-toggle-group';
 import { brainToggleGroup2Healthcheck } from './healthchecks/brn-toggle-group-2';
 import { cnHealthcheck } from './healthchecks/cn';
 import { coreImportsHealthcheck } from './healthchecks/core-imports';
+import { field2Healthcheck } from './healthchecks/field-2';
 import { helmImportsHealthcheck } from './healthchecks/helm-imports';
 import { hlmImportHealthcheck } from './healthchecks/hlm';
 import { datePickerHealthcheck } from './healthchecks/hlm-date-picker';
@@ -81,6 +82,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		popover2Healthcheck,
 		resizable2Healthcheck,
 		tabs2Healthcheck,
+		field2Healthcheck,
 		scaffoldIntegrityHealthcheck,
 	];
 

@@ -93,7 +93,7 @@ export function applyResizableEdits(text: string, findings: ResizableFinding[]):
 	return edits.reduce((result, edit) => result.slice(0, edit.start) + edit.text + result.slice(edit.end), text);
 }
 
-const REWRITE: Rewrite = { primitive: 'resizable', migration: 'resizable-sizes' };
+const REWRITE: Rewrite = { primitives: ['resizable'], migration: 'resizable-sizes' };
 
 /**
  * The new resizable reads a number as pixels. It replaces the 1.x resizable with 2.0, and can be

@@ -73,7 +73,7 @@ export function applyTabsEdits(text: string, findings: TabsFinding[]): string {
 		);
 }
 
-const REWRITE: Rewrite = { primitive: 'tabs', migration: 'tabs-activation' };
+const REWRITE: Rewrite = { primitives: ['tabs'], migration: 'tabs-activation' };
 
 /**
  * The new tabs select a tab on Enter or Space; the arrow keys only move focus. They replace the 1.x

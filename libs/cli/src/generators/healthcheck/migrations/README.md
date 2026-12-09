@@ -154,10 +154,10 @@ The resizable sizes and the tabs activation mode are different from every other 
 looks like is also valid 2.0 code, with another meaning (`[defaultSize]="30"` is 30 pixels, a bare
 `<hlm-tabs>` is manual). A template cannot say which it is, so whether the rewrite still has to run
 is recorded in the workspace: `components.json` lists it under `appliedMigrations`
-(`"resizable-sizes"`, `"tabs-activation"`). `libs/cli/src/utils/applied-migrations.ts` reads and
-writes the record; `../utils/rewrite-files.ts` applies it for both health checks.
+(`"resizable-sizes"`, `"tabs-activation"`, `"field-forms"`). `libs/cli/src/utils/applied-migrations.ts` reads and
+writes the record; `../utils/rewrite-files.ts` applies it for these health checks.
 
-- A workspace that starts on 2.0 gets both entries when the CLI creates its `components.json`
+- A workspace that starts on 2.0 gets every entry when the CLI creates its `components.json`
   (`@spartan-ng/brain` 2.0 or later is installed, or none is installed yet and the CLI is 2.0 or
   later). The health checks skip it: nothing is flagged and nothing is rewritten.
 - A workspace that comes from 1.x has a `components.json` without the entry, or none. Once its
@@ -167,7 +167,7 @@ writes the record; `../utils/rewrite-files.ts` applies it for both health checks
   the workspace, so code written later is taken as written for 2.0.
 - Before 2.0 only the files whose component imports the `-next` entry point are handled, file by
   file, and nothing is recorded: the rest of the workspace is still 1.x.
-- `migrate-resizable-sizes` and `migrate-tabs-activation` run when called by hand, whatever the
+- `migrate-resizable-sizes`, `migrate-tabs-activation` and `migrate-field-forms` run when called by hand, whatever the
   record says, and write it too.
 
 A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is
@@ -177,4 +177,37 @@ nothing that says otherwise.
 1.x field, forms, label and input libraries to `field-next`, `input-next` and the helm `label-next`.
 `@spartan-ng/brain/forms` and `@spartan-ng/brain/label` have no rewrite of their own: the error state
 matcher and the state trackers became the field model and its forms adapters, and the label is the field's
-label part. No health check reads these files yet.
+label part.
+
+The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` generator) reads their
+`script` rows and reports each finding with its row, as `[field-1x:entry-points]`:
+
+- `field-1x:entry-points`, `label-1x:entry-points`, `input-1x:entry-points`, `forms-1x:entry-point`: an
+  import of `@spartan-ng/brain/field`, `/label` or `/input`, or of the helm `field`, `label` or `input`
+  (under the workspace's import alias), moves to its `-next` entry point. `BrnLabel` and
+  `BrnLabelImports` become `BrnFieldLabel` from `field-next`, renamed where they are used. An import moves
+  whole or not at all: one that also imports a name with no counterpart (`BrnFieldControl`,
+  `BrnFieldA11yService`, `BrnLabelable`, a spread `...BrnLabelImports`) is left, and each such name is
+  reported with the `step` of its agent row. The forms import keeps the names it cannot move
+  (`ErrorStateMatcher` and a custom matcher's `provideErrorStateMatcher`, which keep working and are only a
+  warning; the state trackers and `ControlState`, reported with their step) and loses the rest.
+- `forms-1x:value-accessor-types`: `ChangeFn` and `TouchFn` become `BrnFormControlChangeFn` and
+  `BrnFormControlTouchFn` from `form-control-next`.
+- `field-1x:show-on-dirty` and `forms-1x:show-on-dirty`: `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)`
+  becomes `provideBrnFieldConfig({ validationMode: 'onChange' })`; the imports that are no longer used go.
+  `ShowOnDirtyErrorStateMatcher` used any other way is reported.
+- `field-1x:brn-field-control-described-by`: `BrnFieldControlDescribedBy` is removed from `hostDirectives`
+  and `imports`, with its import. Used any other way, or in a file that keeps the 1.x field import, it is
+  reported.
+- `label-1x:selector`: the `brnLabel` attribute becomes `brnFieldLabel`, in inline and external templates,
+  unless the component keeps the 1.x label import.
+- `field-1x:error-timing`: when a file imports `@spartan-ng/brain/field`, `@spartan-ng/brain/forms` or the
+  helm `field`, `provideBrnFieldConfig({ validationMode: 'onBlur' })` is added once to the providers of
+  each application config (an `ApplicationConfig` object, or the providers given to `bootstrapApplication`;
+  `*.server.ts` files are left), unless they provide a field config or `ShowOnDirtyErrorStateMatcher`
+  already. Providers that are not an array are reported; no application config at all is a warning.
+
+The helm libraries in the components path of `components.json` are left alone: they are generated code
+of their own version. The rewrite runs once, as the resizable and tabs ones do (recorded as
+`field-forms`): a field with no validation mode in the application config is valid 2.0 code with
+another timing.
