@@ -230,6 +230,15 @@
 			"to": "the trigger handles Enter (keydown) and Space (keyup) itself and prevents the browser's click for them; a (click) listener on the trigger runs for the pointer and for element.click() only",
 			"by": "notice",
 			"note": "The tabs tell a key from a scripted click this way (selectFocusedIndex of the paginated list is for keys only). Listen to brnTabsChange, tabActivated or valueChangeDetails instead of (click) on a trigger. A held Enter does not repeat."
+		},
+		{
+			"id": "activation-follows-focus",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "in automatic mode a tab is selected when an arrow key, Home or End moves focus to it; focus that arrives another way selects nothing",
+			"to": "in automatic mode a tab that is not disabled is selected whenever it receives focus: by key, by the Tab key, by element.focus(), or when the window regains focus on it",
+			"by": "notice",
+			"note": "As activateOnFocus in Base UI. Use activationMode=\"manual\" (or [activateOnFocus]=\"false\" on the list) where focus must not select."
 		}
 	]
 }
