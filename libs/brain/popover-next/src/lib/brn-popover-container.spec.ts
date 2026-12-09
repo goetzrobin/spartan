@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, inputBinding, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BRN_POPOVER_CONTAINER, type BrnPopoverContainer, BrnPopoverImports } from '../index';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
@@ -251,8 +251,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover nested in another popover (%s
 
 	it('puts a nested portal without a container into the container of the portal it sits in', async () => {
 		const box = document.body.appendChild(document.createElement('div'));
-		const fixture = TestBed.createComponent(NestedHost);
-		fixture.componentRef.setInput('container', box);
+		const fixture = TestBed.createComponent(NestedHost, { bindings: [inputBinding('container', () => box)] });
 		await settle(fixture);
 		box.querySelector<HTMLElement>('[data-testid="child-trigger"]')?.click();
 		await settle(fixture);

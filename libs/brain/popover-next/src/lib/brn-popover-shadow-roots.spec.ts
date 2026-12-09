@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, inputBinding, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
@@ -92,9 +92,8 @@ describe.each(brnChangeDetectionModes)('BrnPopover in shadow roots (%s)', (_mode
 	}
 
 	async function render(root: ShadowRoot): Promise<ComponentFixture<ShadowHost>> {
-		const fixture = TestBed.createComponent(ShadowHost);
+		const fixture = TestBed.createComponent(ShadowHost, { bindings: [inputBinding('root', () => root)] });
 		root.appendChild(fixture.nativeElement);
-		fixture.componentRef.setInput('root', root);
 		await settle(fixture);
 		return fixture;
 	}

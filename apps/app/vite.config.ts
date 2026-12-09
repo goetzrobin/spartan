@@ -61,6 +61,7 @@ export default defineConfig(({ mode }) => {
 				'@stackblitz/sdk',
 				'@tanstack/angular-charts',
 				'@tanstack/angular-table',
+				'@tanstack/angular-virtual',
 				'@tanstack/charts',
 				'@tanstack/charts/scales/band',
 				'@tanstack/charts/scales/linear',
