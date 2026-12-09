@@ -14,6 +14,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlContainer, NgControl } from '@angular/forms';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { ErrorStateMatcher } from '@spartan-ng/brain/forms';
+import { EMPTY, Subject } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+import type { BrnFieldFormsBinder } from './brn-field-binders';
 import { brnFieldFormsAdapter } from './brn-field-forms';
 import { BRN_FIELD_PORT_PROVIDER } from './brn-field-port';
 import { BRN_FIELD_PORT } from './brn-field-reports';
@@ -53,6 +56,7 @@ export class BrnFieldBinding implements DoCheck {
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._listening.abort();
 		this._reports.formsReleased(this.source);
+		this._reports.formsBinderLeft(this._binder);
 	});
 	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
 	private readonly _form = inject(BRN_FORM, { optional: true });
@@ -65,9 +69,15 @@ export class BrnFieldBinding implements DoCheck {
 		),
 	);
 
-	private readonly _events = computed(() => untracked(this._adapter)?.events() ?? null);
+	private readonly _bound = new Subject<object | null>();
+	private readonly _binder: BrnFieldFormsBinder = {
+		source: inject(BrnIds).next(SOURCE_PREFIX),
+		bind: (control) => {
+			this._bound.next(control);
+		},
+	};
 
-	public readonly source = inject(BrnIds).next(SOURCE_PREFIX);
+	public readonly source = this._binder.source;
 	public readonly ngControl: Signal<NgControl | null> = computed((): NgControl | null => {
 		const own = this._injector.get(NgControl, null, { self: true, optional: true });
 		const inherited = this._injector.get(NgControl, null, { skipSelf: true, optional: true });
@@ -90,6 +100,16 @@ export class BrnFieldBinding implements DoCheck {
 	public readonly messageIds = computed(() => this.labelable?.messageIds() ?? NO_IDS);
 
 	constructor() {
+		this._bound
+			.pipe(
+				switchMap((control) => (control === null ? EMPTY : (untracked(this._adapter)?.events(control) ?? EMPTY))),
+				takeUntilDestroyed(this._destroyRef),
+			)
+			.subscribe((event) => {
+				this._observe();
+				if (untracked(this._adapter)?.resets(event) === true) this._reports.formsReset(this.source);
+			});
+		this._reports.formsBinderJoined(this._binder);
 		afterNextRender(() => {
 			const form = this._form === null ? this._element.closest(FORM) : null;
 			form?.addEventListener(
@@ -114,12 +134,6 @@ export class BrnFieldBinding implements DoCheck {
 				);
 			}
 			this._observe();
-			untracked(this._events)
-				?.pipe(takeUntilDestroyed(this._destroyRef))
-				.subscribe((event) => {
-					this._observe();
-					if (untracked(this._adapter)?.resets(event) === true) this._reports.formsReset(this.source);
-				});
 		});
 	}
 

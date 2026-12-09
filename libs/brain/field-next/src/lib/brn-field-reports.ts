@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import type { BrnProgram } from '@spartan-ng/brain/core';
+import type { BrnFieldBinders, BrnFieldFormsBinder } from './brn-field-binders';
 import type { BrnFieldProgramEvent, BrnFieldProgramState, BrnFieldRef } from './brn-field-token';
 import type { BrnFieldFormsFacts, BrnFieldResult, BrnFieldTrigger } from './model/brn-field-model';
 
@@ -16,6 +17,8 @@ export interface BrnFieldReports {
 	formsReset(source: string): void;
 	formErrorsChanged(errors: readonly string[]): void;
 	formTriggerChanged(trigger: BrnFieldTrigger | null): void;
+	formsBinderJoined(binder: BrnFieldFormsBinder): void;
+	formsBinderLeft(binder: BrnFieldFormsBinder): void;
 }
 
 export interface BrnFieldPort {
@@ -30,8 +33,11 @@ export const BRN_FIELD_PORT = new InjectionToken<BrnFieldPort>('BrnFieldPort');
 
 export function brnFieldReports(
 	program: BrnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldResult>,
+	binders: BrnFieldBinders,
 ): BrnFieldReports {
 	return {
+		formsBinderJoined: binders.join,
+		formsBinderLeft: binders.leave,
 		controlValueObserved: (source, value, filled) => {
 			program.send({ type: 'control-value-observed', source, value, filled });
 		},

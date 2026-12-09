@@ -12,7 +12,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BRN_FIELD_CONFIG, BRN_FORM, type BrnFieldFormValues, type BrnFormRef } from './brn-field-token';
+import { BRN_FORM, type BrnFieldFormValues, type BrnFormRef } from './brn-field-token';
 import {
 	BRN_FORM_CELL,
 	BRN_FORM_REGISTRY,
@@ -53,7 +53,6 @@ function brnFormRoot(): BrnFormCell {
 	},
 })
 export class BrnForm implements BrnFormRef, OnChanges {
-	private readonly _config = inject(BRN_FIELD_CONFIG, { optional: true });
 	public readonly element = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
 	private readonly _listening = new AbortController();
 	private readonly _cell = inject(BRN_FORM_CELL, { self: true });
@@ -70,12 +69,15 @@ export class BrnForm implements BrnFormRef, OnChanges {
 	public readonly formSubmit = output<BrnFormSubmitDetails>();
 
 	public readonly showErrors = input<BrnFieldShowErrors | null>(null);
-	public readonly validationMode = computed(() => this.validationModeInput() ?? this._config?.validationMode ?? null);
 	public readonly trigger = computed<BrnFieldTrigger | null>(() => {
 		const shows = this.showErrors();
 		if (shows !== null) return { kind: 'rule', shows };
 		const mode = this.validationModeInput();
 		return mode === null ? null : { kind: 'mode', mode };
+	});
+	public readonly validationMode = computed<BrnFieldValidationMode | null>(() => {
+		const trigger = this.trigger();
+		return trigger?.kind === 'mode' ? trigger.mode : null;
 	});
 	public readonly errors = computed(() => {
 		const state = this._state();

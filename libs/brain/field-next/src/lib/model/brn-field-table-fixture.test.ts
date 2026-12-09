@@ -48,6 +48,9 @@ export const mismatched: BrnFieldNative = {
 	target: '',
 };
 
+const FORM_CONTROL = { name: 'form-control' } as const;
+const SWAPPED_CONTROL = { name: 'swapped-control' } as const;
+
 const INSTALLED = { kind: 'installed', message: 'Taken', displaced: 'external', target: '' } as const;
 
 const initial = brnInitialFieldState<string>();
@@ -80,6 +83,7 @@ const formsSource = {
 	matched: null,
 	tracksSubmit: true,
 	errors: [{ key: 'required', message: '' }],
+	control: FORM_CONTROL,
 } as const;
 
 const forms: BrnFieldIdle<string> = { ...idle, modeInput: 'onBlur', source: formsSource };
@@ -242,6 +246,7 @@ export const columns = {
 			matched: null,
 			tracksSubmit: true,
 			errors: [{ key: 'required', message: '' }],
+			control: FORM_CONTROL,
 		},
 	},
 	'forms-observed/valid': {
@@ -256,6 +261,7 @@ export const columns = {
 			matched: null,
 			tracksSubmit: true,
 			errors: [],
+			control: FORM_CONTROL,
 		},
 	},
 	'forms-observed/other': {
@@ -270,6 +276,7 @@ export const columns = {
 			matched: null,
 			tracksSubmit: true,
 			errors: [],
+			control: FORM_CONTROL,
 		},
 	},
 	'forms-observed/pristine': {
@@ -284,6 +291,22 @@ export const columns = {
 			matched: null,
 			tracksSubmit: true,
 			errors: [{ key: 'required', message: '' }],
+			control: FORM_CONTROL,
+		},
+	},
+	'forms-observed/swapped': {
+		type: 'forms-observed',
+		source: SOURCE,
+		facts: {
+			status: 'invalid',
+			touched: false,
+			dirty: false,
+			submitted: false,
+			filled: false,
+			matched: null,
+			tracksSubmit: true,
+			errors: [{ key: 'required', message: '' }],
+			control: SWAPPED_CONTROL,
 		},
 	},
 	'forms-released': { type: 'forms-released', source: SOURCE },

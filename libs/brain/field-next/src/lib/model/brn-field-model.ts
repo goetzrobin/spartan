@@ -43,6 +43,8 @@ export type BrnFieldVerdict =
 export type BrnFieldSource =
 	{ readonly kind: 'native' } | ({ readonly kind: 'forms'; readonly by: string } & BrnFieldFormsFacts);
 
+export type BrnFieldFormsSource = Extract<BrnFieldSource, { readonly kind: 'forms' }>;
+
 export type BrnFieldInitialValue =
 	{ readonly kind: 'uncaptured' } | { readonly kind: 'captured'; readonly value: unknown };
 
@@ -269,7 +271,8 @@ export type BrnFieldCommand<Handle> =
 	| { readonly type: 'clear-form-error'; readonly name: string }
 	| { readonly type: 'report-name'; readonly name: string | null }
 	| { readonly type: 'report-disabled'; readonly disabled: boolean }
-	| { readonly type: 'report-display' };
+	| { readonly type: 'report-display' }
+	| { readonly type: 'bind-forms-events'; readonly source: string; readonly control: object | null };
 
 export interface BrnFieldResult {
 	readonly decision: BrnFieldDecision;

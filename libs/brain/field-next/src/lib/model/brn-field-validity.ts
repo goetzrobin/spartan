@@ -149,6 +149,7 @@ export function brnFieldFactsEqual(a: BrnFieldFormsFacts, b: BrnFieldFormsFacts)
 		a.filled === b.filled &&
 		a.matched === b.matched &&
 		a.tracksSubmit === b.tracksSubmit &&
+		a.control === b.control &&
 		brnFieldErrorsEqual(a.errors, b.errors)
 	);
 }

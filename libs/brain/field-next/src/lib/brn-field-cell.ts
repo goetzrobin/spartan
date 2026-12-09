@@ -1,6 +1,7 @@
 import { afterNextRender, computed, DestroyRef, inject, Injector, NgZone, type Signal, untracked } from '@angular/core';
 import { brnMs, type BrnProgram, brnProgram } from '@spartan-ng/brain/core';
 import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnFieldBinders } from './brn-field-binders';
 import { brnFieldDisplayListeners } from './brn-field-display-listeners';
 import { brnFieldInspectCustomValidity, brnFieldReadNative, brnFieldSetCustomValidity } from './brn-field-dom';
 import { type BrnFieldReports, brnFieldReports } from './brn-field-reports';
@@ -98,6 +99,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 	const context = computed<BrnFieldContext>(() => fixed);
 	const disabledWatchers = brnFieldWatchers();
 	const displayWatchers = brnFieldDisplayListeners();
+	const binders = brnFieldBinders();
 	const fieldsetWatcher: BrnFieldWatcher = {
 		disabledChanged: (disabled) => {
 			program.send({ type: 'fieldset-disabled-changed', disabled });
@@ -221,12 +223,16 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				displayWatchers.changed();
 				return;
 			}
+			case 'bind-forms-events': {
+				binders.bind(command.source, command.control);
+				return;
+			}
 		}
 	};
 
 	const program = brnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldProgramCommand, BrnFieldResult>({
 		initial: brnInitialFieldState(),
-		update: (state, event) => nextBrnFieldState(state, event, untracked(context)),
+		update: (state, event) => nextBrnFieldState(state, event, fixed),
 		run,
 	});
 
@@ -258,6 +264,6 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 	return {
 		program,
 		ref,
-		reports: brnFieldReports(program),
+		reports: brnFieldReports(program, binders),
 	};
 }

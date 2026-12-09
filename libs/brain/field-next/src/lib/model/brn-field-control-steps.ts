@@ -88,7 +88,12 @@ function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle>
 	if (state.control.kind !== 'registered' || state.control.source !== source) return stay(state);
 	const released =
 		state.source.kind === 'forms' ? { source: { kind: 'native' as const }, reveal: BRN_FIELD_HIDDEN } : {};
-	return moved({ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } }, brnFieldTimerCanceled(state));
+	const unbound: readonly BrnFieldCommand<Handle>[] =
+		state.source.kind === 'forms' ? [{ type: 'bind-forms-events', source: state.source.by, control: null }] : [];
+	return moved({ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } }, [
+		...brnFieldTimerCanceled(state),
+		...unbound,
+	]);
 }
 
 function renamed<Handle>(state: Live<Handle>, source: string, name: string | null): Step<Handle> {

@@ -1,7 +1,9 @@
 import { brnFieldInterrupted, brnFieldTimerCanceled } from './brn-field-commit';
 import type {
+	BrnFieldCommand,
 	BrnFieldEvent,
 	BrnFieldFormsFacts,
+	BrnFieldFormsSource,
 	BrnFieldLive,
 	BrnFieldResult,
 	BrnFieldRevealCause,
@@ -35,10 +37,24 @@ function stay<Handle>(state: Live<Handle>): Step<Handle> {
 	return { state, commands: [], result: IGNORED };
 }
 
+function bound<Handle>(source: string, control: object | null): BrnFieldCommand<Handle> {
+	return { type: 'bind-forms-events', source, control };
+}
+
+function rebound<Handle>(
+	was: BrnFieldFormsSource,
+	by: string,
+	facts: BrnFieldFormsFacts,
+): readonly BrnFieldCommand<Handle>[] {
+	if (was.by !== by) return [bound(was.by, null), bound(by, facts.control)];
+	return was.control === facts.control ? [] : [bound(by, facts.control)];
+}
+
 function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsFacts): Step<Handle> {
 	switch (state.source.kind) {
 		case 'forms': {
 			if (state.source.by === by && brnFieldFactsEqual(state.source, facts)) return stay(state);
+			const commands = rebound<Handle>(state.source, by, facts);
 			return {
 				state: {
 					...state,
@@ -49,7 +65,7 @@ function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsF
 					focused: state.focused && facts.status !== DISABLED,
 					source: { kind: 'forms', by, ...facts },
 				},
-				commands: [],
+				commands,
 				result: ACCEPTED,
 			};
 		}
@@ -65,7 +81,7 @@ function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsF
 					validity: { kind: 'unchecked' },
 					source: { kind: 'forms', by, ...facts },
 				},
-				commands: brnFieldTimerCanceled(state),
+				commands: [...brnFieldTimerCanceled(state), bound(by, facts.control)],
 				result: ACCEPTED,
 			};
 		}
@@ -91,7 +107,7 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 			if (state.source.kind === 'native' || state.source.by !== event.source) return stay(state);
 			return {
 				state: { ...state, source: { kind: 'native' }, reveal: BRN_FIELD_HIDDEN },
-				commands: [],
+				commands: [bound(event.source, null)],
 				result: ACCEPTED,
 			};
 		}

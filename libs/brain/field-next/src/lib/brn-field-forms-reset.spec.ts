@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { BrnField, BrnFieldImports } from '../index';
@@ -60,6 +60,41 @@ describe('a field bound to a reactive control whose errors are shown', () => {
 
 		control.reset();
 		await settle(view);
+		expect(input).not.toHaveAttribute('aria-invalid');
+	});
+});
+
+@Component({
+	imports: [BrnFieldImports, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form brnForm>
+			<div brnField>
+				<input brnFieldControl [formControl]="control()" />
+			</div>
+			<button type="submit">Submit</button>
+		</form>
+	`,
+})
+class SwappedControlHost {
+	public readonly control = signal(new FormControl('', { validators: Validators.required }));
+}
+
+describe('a field bound to a [formControl] that is swapped for a new control', () => {
+	it('hides its errors when the new control is reset', async () => {
+		const view = await render(SwappedControlHost);
+		const input = screen.getByRole('textbox');
+		fireEvent.click(screen.getByText('Submit'));
+		await view.fixture.whenStable();
+		expect(input).toHaveAttribute('aria-invalid', 'true');
+
+		const next = new FormControl('', { validators: Validators.required });
+		view.fixture.componentInstance.control.set(next);
+		await view.fixture.whenStable();
+		expect(input).toHaveAttribute('aria-invalid', 'true');
+
+		next.reset();
+		await view.fixture.whenStable();
 		expect(input).not.toHaveAttribute('aria-invalid');
 	});
 });
