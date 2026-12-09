@@ -8,6 +8,7 @@ interface Frame {
 	readonly top: number;
 	readonly listBottom: number;
 	readonly switched: boolean;
+	readonly at: number;
 }
 
 const SETTLE_MS = 700;
@@ -35,6 +36,7 @@ function record(page: Page, ms: number): Promise<void> {
 					top: box.top,
 					listBottom: list.getBoundingClientRect().bottom,
 					switched,
+					at: performance.now(),
 				});
 			}
 			if (switched) switchedAt ??= performance.now();
@@ -52,6 +54,12 @@ async function frames(page: Page): Promise<Frame[]> {
 }
 
 const steps = (values: readonly number[]) => values.slice(1).map((value, index) => value - (values[index] ?? value));
+
+function perFrame(frames: readonly Frame[], values: readonly number[]): number[] {
+	const gaps = steps(frames.map((frame) => frame.at));
+	const frame = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)] ?? 1;
+	return steps(values).map((step, index) => step / Math.max(1, Math.round((gaps[index] ?? frame) / frame)));
+}
 
 test.describe('navigation-menu-next popup size, frame by frame', () => {
 	test.beforeEach(async ({ page }) => {
@@ -85,8 +93,8 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 			from: { width: from.width, height: from.height },
 			to: { width: to.width, height: to.height },
 			firstFrame: { width: widths[0], height: heights[0] },
-			largestWidthStep: Math.max(...steps(widths).map(Math.abs)),
-			largestHeightStep: Math.max(...steps(heights).map(Math.abs)),
+			largestWidthStep: Math.max(...perFrame(after, widths).map(Math.abs)),
+			largestHeightStep: Math.max(...perFrame(after, heights).map(Math.abs)),
 			backwardWidthSteps: steps(widths).filter((step) => Math.sign(step) === -Math.sign(to.width - from.width)).length,
 			backwardHeightSteps: steps(heights).filter((step) => Math.sign(step) === -Math.sign(to.height - from.height))
 				.length,
@@ -157,8 +165,8 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 			from: { width: from.width, height: from.height },
 			widest: Math.max(...widths),
 			end: { width: widths.at(-1), height: heights.at(-1) },
-			largestWidthStep: Math.max(...steps(widths).map(Math.abs)),
-			largestHeightStep: Math.max(...steps(heights).map(Math.abs)),
+			largestWidthStep: Math.max(...perFrame(after, widths).map(Math.abs)),
+			largestHeightStep: Math.max(...perFrame(after, heights).map(Math.abs)),
 			backwardStepsWhileGrowing: steps(widths.slice(0, turn + 1)).filter((step) => step < -TOLERANCE).length,
 			backwardStepsWhileShrinking: steps(widths.slice(turn)).filter((step) => step > TOLERANCE).length,
 			gaps: [...new Set(after.map((frame) => Math.round(frame.top - frame.listBottom)))],
