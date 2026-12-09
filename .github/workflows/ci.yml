@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - claude/next-stack-ci-*
   pull_request: {}
   merge_group: {}
 
