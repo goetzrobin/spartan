@@ -12,7 +12,7 @@ export default defineStories<Args>({
 	title: 'Tabs Next',
 	component: BrnTabs,
 	args: {
-		activationMode: 'automatic',
+		activationMode: 'manual',
 	},
 	imports: [BrnTabsImports, HlmTabsImports, HlmCardImports, HlmLabel, HlmInput, HlmButton],
 });
@@ -68,9 +68,37 @@ export const Default: Story<Args> = {
 	}),
 };
 
+export const Automatic: Story<Args> = {
+	render: () => ({
+		template: /* HTML */ `
+			<hlm-tabs defaultValue="account" activationMode="automatic" class="mx-auto block max-w-3xl">
+				<hlm-tabs-list class="grid w-full grid-cols-2" aria-label="tabs example">
+					<button hlmTabsTrigger="account">Account</button>
+					<button hlmTabsTrigger="password">Password</button>
+				</hlm-tabs-list>
+				<div hlmTabsContent="account">
+					<section hlmCard>
+						<div hlmCardHeader>
+							<h3 hlmCardTitle>Account</h3>
+							<p hlmCardDescription>The arrow keys select the tab they move to.</p>
+						</div>
+					</section>
+				</div>
+				<div hlmTabsContent="password">
+					<section hlmCard>
+						<div hlmCardHeader>
+							<h3 hlmCardTitle>Password</h3>
+							<p hlmCardDescription>Home and End select the first and the last tab.</p>
+						</div>
+					</section>
+				</div>
+			</hlm-tabs>
+		`,
+	}),
+};
+
 export const Vertical: Story<Args> = {
-	render: ({ activationMode }) => ({
-		props: { activationMode },
+	render: () => ({
 		template: /* HTML */ `
 			<hlm-tabs defaultValue="account" class="mx-auto flex max-w-3xl flex-row space-x-2" orientation="vertical">
 				<hlm-tabs-list aria-label="tabs example">
@@ -245,9 +273,8 @@ export const LazyLoading: Story<Args> = {
 
 export const BrnOnly: Story<Args> = {
 	render: () => ({
-		props: { activationMode: 'automatic' },
 		template: /* HTML */ `
-			<div brnTabs defaultValue="account" [activationMode]="activationMode" class="mx-auto block max-w-3xl">
+			<div brnTabs defaultValue="account" class="mx-auto block max-w-3xl">
 				<div brnTabsList class="grid w-full grid-cols-2" [attr.aria-label]="'tabs example'">
 					<button brnTabsTrigger="account">Account</button>
 					<button brnTabsTrigger="password">Password</button>

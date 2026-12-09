@@ -25,7 +25,7 @@ class Smoke {
 }
 
 describe('tabs-next smoke', () => {
-	it('selects the first tab, follows clicks and arrow keys', async () => {
+	it('selects the first tab, follows clicks, and selects the focused tab on Enter', async () => {
 		const fixture = await mount(Smoke);
 		expect(selected()).toEqual(['true', 'false', 'false']);
 		expect(fixture.componentInstance.changes).toEqual(['a']);
@@ -46,6 +46,8 @@ describe('tabs-next smoke', () => {
 		await focus(fixture, get('tab-b'));
 		await press(fixture, 'ArrowLeft');
 		expect(get('tab-a')).toHaveFocus();
+		expect(selected()).toEqual(['false', 'true', 'false']);
+		await press(fixture, 'Enter');
 		expect(selected()).toEqual(['true', 'false', 'false']);
 		await press(fixture, 'End');
 		expect(get('tab-c')).toHaveFocus();

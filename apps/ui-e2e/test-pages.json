@@ -2767,11 +2767,18 @@
 			"args": ["activationMode"]
 		},
 		{
+			"id": "tabs-next--automatic",
+			"route": "/test/tabs-next/automatic",
+			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
+			"story": "Automatic",
+			"args": ["activationMode"]
+		},
+		{
 			"id": "tabs-next--brn-only",
 			"route": "/test/tabs-next/brn-only",
 			"source": "apps/ui-stories/stories/tabs-next.stories.ts",
 			"story": "BrnOnly",
-			"args": []
+			"args": ["activationMode"]
 		},
 		{
 			"id": "tabs-next--default",

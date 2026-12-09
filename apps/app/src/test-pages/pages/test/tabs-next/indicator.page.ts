@@ -36,7 +36,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextIndicatorTestPage {
-	protected activationMode: any = 'automatic';
+	protected activationMode: any = 'manual';
 
 	constructor() {
 		applyTestArgs(this, ['activationMode']);

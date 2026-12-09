@@ -76,7 +76,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextLazyLoadingTestPage {
-	protected activationMode: any = 'automatic';
+	protected activationMode: any = 'manual';
 	protected accountLoadedAt: any = null as string | null;
 	protected passwordLoadedAt: any = null as string | null;
 

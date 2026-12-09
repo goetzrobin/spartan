@@ -238,7 +238,17 @@
 			"from": "in automatic mode a tab is selected when an arrow key, Home or End moves focus to it; focus that arrives another way selects nothing",
 			"to": "in automatic mode a tab that is not disabled is selected whenever it receives focus: by key, by the Tab key, by element.focus(), or when the window regains focus on it",
 			"by": "notice",
-			"note": "As activateOnFocus in Base UI. Use activationMode=\"manual\" (or [activateOnFocus]=\"false\" on the list) where focus must not select."
+			"note": "As activateOnFocus in Base UI. Automatic is no longer the default (activation-mode-default): leave activationMode=\"automatic\" out, or write activationMode=\"manual\", where focus must not select."
+		},
+		{
+			"id": "activation-mode-default",
+			"kind": "input",
+			"lib": "both",
+			"from": "activationMode defaults to automatic: an arrow key, Home or End selects the tab it moves focus to",
+			"to": "activationMode defaults to manual, as activateOnFocus (false) of Tabs.List in Base UI: the arrow keys, Home and End only move focus, and Enter or Space selects the focused tab. activationMode=\"automatic\" on the tabs, or activateOnFocus on the list, selects on focus",
+			"by": "script",
+			"note": "Tabs select on focus only when told to now, as in Base UI; 1.x selected on focus by default.",
+			"step": "Write activationMode=\"automatic\" on brnTabs / hlmTabs / hlm-tabs to keep the 1.x behaviour, or activationMode=\"manual\" to take the new default on purpose."
 		}
 	]
 }

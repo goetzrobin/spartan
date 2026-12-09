@@ -44,6 +44,24 @@ async function arrows(page: Page, next: string, previous: string, idle: readonly
 	await expectPanelOf(page, /account/i);
 }
 
+async function focusOnly(page: Page, next: string, previous: string, idle: readonly [string, string]): Promise<void> {
+	await page.keyboard.press('Tab');
+	await page.keyboard.press(next);
+	await expect(page.getByRole('tab', { name: /password/i })).toBeFocused();
+	await expectPanelOf(page, /account/i);
+	await page.keyboard.press('Enter');
+	await expectPanelOf(page, /password/i);
+	await page.keyboard.press(previous);
+	await expect(page.getByRole('tab', { name: /account/i })).toBeFocused();
+	await expectPanelOf(page, /password/i);
+	await page.keyboard.press('Space');
+	await expectPanelOf(page, /account/i);
+	await page.keyboard.press(idle[0]);
+	await page.keyboard.press(idle[1]);
+	await expect(page.getByRole('tab', { name: /account/i })).toBeFocused();
+	await expectPanelOf(page, /account/i);
+}
+
 test.describe('tabs-next--brn-only', () => {
 	test.beforeEach(async ({ page }) => {
 		await gotoStory(page, 'tabs-next--brn-only');
@@ -57,19 +75,19 @@ test.describe('tabs-next--brn-only', () => {
 		await clicks(page);
 	});
 
-	test('tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down [old-tab-35, ng-tab-7]', async ({
+	test('the arrow keys move focus without selecting, Enter and Space select, and Tab moves into the content [ng-tab-7]', async ({
 		page,
 	}) => {
 		await verifyTabsSetup(page, 'horizontal', 2);
-		await arrows(page, 'ArrowRight', 'ArrowLeft', ['ArrowUp', 'ArrowDown']);
+		await focusOnly(page, 'ArrowRight', 'ArrowLeft', ['ArrowUp', 'ArrowDown']);
 		await page.keyboard.press('Tab');
 		await expect(page.getByRole('tabpanel')).toBeFocused();
 	});
 });
 
-test.describe('tabs-next--default--manual', () => {
+test.describe('tabs-next--default', () => {
 	test.beforeEach(async ({ page }) => {
-		await gotoStory(page, 'tabs-next--default', { args: 'activationMode:manual' });
+		await gotoStory(page, 'tabs-next--default');
 	});
 
 	test('click interactions should render with first tab selected and change to second tab when second tab is clicked [old-tab-36]', async ({
@@ -110,12 +128,6 @@ test.describe('tabs-next--default--manual', () => {
 		await page.keyboard.press('Enter');
 		await expectPanelOf(page, /account/i);
 	});
-});
-
-test.describe('tabs-next--default', () => {
-	test.beforeEach(async ({ page }) => {
-		await gotoStory(page, 'tabs-next--default');
-	});
 
 	test('click interactions should render with first tab selected and change to second tab when second tab is clicked [old-tab-38]', async ({
 		page,
@@ -124,6 +136,12 @@ test.describe('tabs-next--default', () => {
 		await expectPanelOf(page, /account/i);
 		await expect(page.getByRole('heading', { name: /account/i })).not.toHaveCount(0);
 		await clicks(page);
+	});
+});
+
+test.describe('tabs-next--automatic', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'tabs-next--automatic');
 	});
 
 	test('tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down [old-tab-39]', async ({
@@ -199,15 +217,17 @@ test.describe('tabs-next--vertical', () => {
 		await clicks(page);
 	});
 
-	test('tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down [old-tab-44]', async ({
-		page,
-	}) => {
+	test('the arrow keys and End move focus without selecting when vertical, and Enter selects', async ({ page }) => {
 		await verifyTabsSetup(page, 'vertical', 3);
-		await arrows(page, 'ArrowDown', 'ArrowUp', ['ArrowLeft', 'ArrowRight']);
+		await focusOnly(page, 'ArrowDown', 'ArrowUp', ['ArrowLeft', 'ArrowRight']);
 		await page.keyboard.press('End');
+		await expect(page.getByRole('tab', { name: /danger/i })).toBeFocused();
+		await expect(page.getByRole('tab', { name: /danger/i })).toHaveAttribute('aria-selected', 'false');
+		await page.keyboard.press('Enter');
 		await expect(page.getByRole('tab', { name: /danger/i })).toHaveAttribute('aria-selected', 'true');
 		await page.keyboard.press('ArrowDown');
-		await expectPanelOf(page, /account/i);
+		await expect(page.getByRole('tab', { name: /account/i })).toBeFocused();
+		await expectPanelOf(page, /danger/i);
 	});
 });
 
@@ -255,6 +275,9 @@ test.describe('tabs-next, new parts', () => {
 		await page.getByRole('tab', { name: 'Tab 1', exact: true }).focus();
 		await page.keyboard.press('End');
 		await expect(page.getByRole('tab', { name: 'Tab 20' })).toBeInViewport();
+		await expect(page.getByRole('tab', { name: 'Tab 20' })).toBeFocused();
+		await expect(page.getByRole('tab', { name: 'Tab 20' })).toHaveAttribute('aria-selected', 'false');
+		await page.keyboard.press('Enter');
 		await expect(page.getByRole('tab', { name: 'Tab 20' })).toHaveAttribute('aria-selected', 'true');
 		await expect(previous).toBeEnabled();
 		await next.click();
