@@ -12,7 +12,7 @@ export type TestState = BrnFormControlState<boolean, string, string, string>;
 export type TestReady = BrnFormControlReady<boolean, string, string, string>;
 export type TestEvent = BrnFormControlEvent<boolean, string, string, string>;
 
-export const context: BrnFormControlContext<boolean> = { equal: (a, b) => a === b, governed: null };
+export const context: BrnFormControlContext<boolean> = { equal: (a, b) => a === b, governance: { kind: 'own' } };
 
 export const CHANGE_LISTENER = 'onChange';
 export const TOUCH_LISTENER = 'onTouched';
@@ -41,6 +41,7 @@ export const ready: TestReady = {
 	focus: { kind: 'blurred' },
 	pending: { kind: 'none' },
 	proposals: 0,
+	passed: 0,
 	label: { kind: 'none' },
 };
 
@@ -90,6 +91,16 @@ export const starts = {
 			],
 		},
 	},
+	'ready/governing': {
+		...ready,
+		proposals: PENDING_ID,
+		pending: { kind: 'governing', id: PENDING_ID, value: true, queued: [] },
+	},
+	'ready/governing/queued': {
+		...ready,
+		proposals: PENDING_ID,
+		pending: { kind: 'governing', id: PENDING_ID, value: true, queued: [{ value: false, cause: 'second' }] },
+	},
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
 
@@ -121,6 +132,9 @@ export const columns = {
 	'change-canceled/stale': { type: 'change-canceled', id: STALE_ID },
 	'change-announced': { type: 'change-announced', id: PENDING_ID },
 	'change-announced/stale': { type: 'change-announced', id: STALE_ID },
+	'change-governed': { type: 'change-governed', id: PENDING_ID, taken: true },
+	'change-governed/vetoed': { type: 'change-governed', id: PENDING_ID, taken: false },
+	'change-governed/stale': { type: 'change-governed', id: STALE_ID, taken: true },
 	'program-value-set': { type: 'program-value-set', value: true },
 	focused: { type: 'focused', visible: true },
 	'focused/pointer': { type: 'focused', visible: false },
@@ -141,6 +155,9 @@ function featureOf(state: TestReady): string | null {
 		}
 		case 'announcing': {
 			return state.pending.queued.length > 0 ? 'queued' : 'announcing';
+		}
+		case 'governing': {
+			return state.pending.queued.length > 0 ? 'governing/queued' : 'governing';
 		}
 	}
 }
@@ -172,9 +189,9 @@ function changes(before: TestState, after: TestState): Record<string, unknown> {
 	);
 }
 
-export function outcomeOf(row: Row, column: ColumnName): string {
+export function outcomeOf(row: Row, column: ColumnName, under: BrnFormControlContext<boolean> = context): string {
 	const before: TestState = starts[row];
-	const step = nextBrnFormControlState(before, columns[column] as TestEvent, context);
+	const step = nextBrnFormControlState(before, columns[column] as TestEvent, under);
 	return [
 		rowOf(step.state),
 		step.result.decision,

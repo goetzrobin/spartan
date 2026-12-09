@@ -111,9 +111,7 @@ export class BrnToggle<T = unknown> implements OnInit {
 			value: () => group.pressed(this.groupValue()),
 			disabled: () => group.disabled(),
 			locked: () => !group.releasable(this.groupValue()),
-			propose: (pressed, cause) => {
-				group.propose(this.groupValue(), pressed, cause);
-			},
+			propose: (pressed, cause) => group.propose(this.groupValue(), pressed, cause),
 		};
 	}
 }

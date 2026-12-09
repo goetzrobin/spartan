@@ -45,7 +45,11 @@ export function brnRunFormControlCommand<Value>(
 			return;
 		}
 		case 'govern-change': {
-			target.governor()?.propose(command.value, command.cause);
+			target.send({
+				type: 'change-governed',
+				id: command.id,
+				taken: target.governor()?.propose(command.value, command.cause) ?? false,
+			});
 			return;
 		}
 		case 'report-change': {

@@ -18,7 +18,6 @@ import { BRN_TOGGLE_GROUP, type BrnToggleGroupRef } from '@spartan-ng/brain/togg
 import {
 	BRN_TOGGLE_GROUP_CONFIG,
 	BRN_TOGGLE_GROUP_CONTROL,
-	BRN_TOGGLE_GROUP_NO_VALUE,
 	BRN_TOGGLE_GROUP_VALUELESS_ITEM,
 	type BrnToggleGroupCompare,
 	brnToggleGroupSame,
@@ -133,8 +132,10 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 		return brnToggleGroupReleasable(this.state(), this.value(), value as T, this.compareWith());
 	}
 
-	public propose(value: unknown, pressed: boolean, cause: Event | null): void {
+	public propose(value: unknown, pressed: boolean, cause: Event | null): boolean {
+		const passed = untracked(() => this._control.passed());
 		this._program.send({ type: 'item-toggled', value: value as T, pressed, cause });
+		return untracked(() => this._control.passed()) !== passed;
 	}
 
 	public valuelessItemAdded(): void {
@@ -148,8 +149,7 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 	private _context(): BrnToggleGroupContext<T> {
 		return {
 			value: this.value(),
-			valueInitialised:
-				this._control.valueInput() !== undefined || this._control.defaultValue() !== BRN_TOGGLE_GROUP_NO_VALUE,
+			valueInitialised: this._control.valueGiven(),
 			equal: this.compareWith(),
 		};
 	}

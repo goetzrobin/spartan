@@ -28,6 +28,12 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly value: Value;
 			readonly cause: Cause | null;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
+	  }
+	| {
+			readonly kind: 'governing';
+			readonly id: number;
+			readonly value: Value;
+			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  };
 
 export interface BrnFormControlLabelRef {
@@ -57,6 +63,7 @@ export interface BrnFormControlReady<Value, Cause, Change, Touch> extends BrnFor
 	readonly focus: BrnFormControlFocus;
 	readonly pending: BrnFormControlPending<Value, Cause>;
 	readonly proposals: number;
+	readonly passed: number;
 	readonly label: BrnFormControlLabel;
 }
 
@@ -69,14 +76,12 @@ export interface BrnFormControlEquality<Value> {
 	equal(a: Value, b: Value): boolean;
 }
 
-export interface BrnFormControlGoverned<Value> {
-	readonly value: Value;
-	readonly disabled: boolean;
-	readonly locked: boolean;
-}
+export type BrnFormControlGovernance<Value> =
+	| { readonly kind: 'own' }
+	| { readonly kind: 'governed'; readonly value: Value; readonly disabled: boolean; readonly locked: boolean };
 
 export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Value> {
-	readonly governed: BrnFormControlGoverned<Value> | null;
+	readonly governance: BrnFormControlGovernance<Value>;
 }
 
 export type BrnFormControlEvent<Value, Cause, Change, Touch> =
@@ -95,6 +100,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'change-proposed'; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'change-canceled'; readonly id: number }
 	| { readonly type: 'change-announced'; readonly id: number }
+	| { readonly type: 'change-governed'; readonly id: number; readonly taken: boolean }
 	| { readonly type: 'program-value-set'; readonly value: Value }
 	| { readonly type: 'focused'; readonly visible: boolean }
 	| { readonly type: 'blurred' }
@@ -108,7 +114,7 @@ export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
 export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'announce-change'; readonly id: number; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'emit-change'; readonly value: Value }
-	| { readonly type: 'govern-change'; readonly value: Value; readonly cause: Cause | null }
+	| { readonly type: 'govern-change'; readonly id: number; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }

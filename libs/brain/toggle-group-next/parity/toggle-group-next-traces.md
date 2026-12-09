@@ -22,7 +22,8 @@ API follows Base UI:
   group is not `multiple`. `[(value)]` binds both ways.
 - A click on an item first asks the item (`pressedChangeDetails`), then the group (`valueChangeDetails`,
   with the next array and `cancel()`), inside the same click. Either can cancel; then nothing changes.
-  When nobody cancels the group changes (uncontrolled) and `valueChange` emits.
+  When nobody cancels the group changes (uncontrolled) and `valueChange` emits. The item's `pressedChange`
+  emits after it, only when the group took the change.
 - `multiple` lets several items be pressed. `disabled` disables every item. `orientation` and `loopFocus`
   configure the roving focus, which is the shared `composite-next`: the group is one tab stop, the arrow
   keys of its orientation move between the items (mirrored in RTL), Home and End jump to the ends.

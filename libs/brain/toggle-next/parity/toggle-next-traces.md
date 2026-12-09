@@ -37,8 +37,8 @@ the form control. The API follows Base UI:
   `pressed` input is not read; it is disabled when it or the group is, and says so with `aria-disabled`
   beside the native `disabled`; it takes the roving `tabindex` of the group (`composite-next`). A click
   asks the toggle's own `pressedChangeDetails` first, then the group's `valueChangeDetails`; `pressedChange`
-  emits once the toggle's own listeners let the change through, before the group answers, as Base UI calls
-  `onPressedChange` before the group commits.
+  emits once both let the change through, after the group's `valueChange`. Base UI has one callback and calls
+  it before the group commits; our second output says the change happened, so it waits for the group.
 - A change proposed while another is being asked about waits for it, and is dropped when it asks for the
   value the first one already brought (`toggle()` from inside a `pressedChangeDetails` handler). A form
   write or a disable that arrives during the question does not cancel it; only `cancel()` does, as in

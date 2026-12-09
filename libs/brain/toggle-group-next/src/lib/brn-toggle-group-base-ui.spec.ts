@@ -123,6 +123,13 @@ describe('BrnToggleGroup: Base UI', () => {
 			reported.mockRestore();
 		});
 
+		it('does not warn when the group is given no value: undefined is not a value', async () => {
+			const reported = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+			await render(`<div brnToggleGroup [defaultValue]="undefined"><button brnToggle>A</button></div>`, { imports });
+			expect(reported).not.toHaveBeenCalled();
+			reported.mockRestore();
+		});
+
 		it('does not warn about a toggle without a value while the group has no value of its own', async () => {
 			const reported = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 			await render(`<div brnToggleGroup><button brnToggle>A</button></div>`, { imports });

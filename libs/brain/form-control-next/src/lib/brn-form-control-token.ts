@@ -58,6 +58,8 @@ export interface BrnFormControlRef<Value> {
 	readonly invalid: Signal<boolean>;
 	readonly labelId: Signal<string | null>;
 	readonly fieldDescribedBy: Signal<string | null>;
+	readonly passed: Signal<number>;
+	readonly valueGiven: Signal<boolean>;
 	propose(value: Value, cause: Event | null): void;
 	setValue(value: Value): void;
 }
@@ -66,7 +68,7 @@ export interface BrnFormControlGovernor<Value> {
 	value(): Value;
 	disabled(): boolean;
 	locked(): boolean;
-	propose(value: Value, cause: Event | null): void;
+	propose(value: Value, cause: Event | null): boolean;
 }
 
 export const BRN_FORM_CONTROL_GOVERNOR = new InjectionToken<BrnFormControlGovernor<unknown> | null>(

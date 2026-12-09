@@ -4,7 +4,7 @@ export interface BrnToggleGroupRef {
 	readonly disabled: Signal<boolean>;
 	pressed(value: unknown): boolean;
 	releasable(value: unknown): boolean;
-	propose(value: unknown, pressed: boolean, cause: Event | null): void;
+	propose(value: unknown, pressed: boolean, cause: Event | null): boolean;
 	valuelessItemAdded(): void;
 }
 

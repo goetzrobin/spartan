@@ -25,7 +25,10 @@ export type BrnToggleGroupEvent<Value, Cause> =
 	| { readonly type: 'valueless-item-added' }
 	| { readonly type: 'destroyed' };
 
-export type BrnToggleGroupOutsideEvent = never;
+export type BrnToggleGroupOutsideEvent<Value, Cause> = Extract<
+	BrnToggleGroupEvent<Value, Cause>,
+	{ readonly type: 'item-toggled' | 'valueless-item-added' }
+>;
 
 export type BrnToggleGroupCommand<Value, Cause> =
 	| { readonly type: 'propose-value'; readonly value: readonly Value[]; readonly cause: Cause | null }

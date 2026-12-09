@@ -21,14 +21,28 @@ function locked<Value, Cause, Change, Touch>(
 	context: BrnFormControlContext<Value>,
 ): boolean {
 	if (brnSettingsDisabled(state) || state.readonly) return true;
-	return context.governed !== null && (context.governed.disabled || context.governed.locked);
+	switch (context.governance.kind) {
+		case 'own': {
+			return false;
+		}
+		case 'governed': {
+			return context.governance.disabled || context.governance.locked;
+		}
+	}
 }
 
 function current<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): Value {
-	return context.governed === null ? state.value : context.governed.value;
+	switch (context.governance.kind) {
+		case 'own': {
+			return state.value;
+		}
+		case 'governed': {
+			return context.governance.value;
+		}
+	}
 }
 
 function announced<Value, Cause, Change, Touch>(
@@ -66,7 +80,8 @@ export function brnChangeProposed<Value, Cause, Change, Touch>(
 			if (context.equal(current(state, context), proposal.value)) return { state, commands: [], result: IGNORED };
 			return announced(state, [proposal], context, []);
 		}
-		case 'announcing': {
+		case 'announcing':
+		case 'governing': {
 			const pending = { ...state.pending, queued: [...state.pending.queued, proposal] };
 			return { state: { ...state, pending }, commands: [], result: ACCEPTED };
 		}
@@ -79,7 +94,8 @@ export function brnChangeCanceled<Value, Cause, Change, Touch>(
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
 	switch (state.pending.kind) {
-		case 'none': {
+		case 'none':
+		case 'governing': {
 			return { state, commands: [], result: IGNORED };
 		}
 		case 'announcing': {
@@ -95,24 +111,52 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
 	switch (state.pending.kind) {
-		case 'none': {
+		case 'none':
+		case 'governing': {
 			return { state, commands: [], result: IGNORED };
 		}
 		case 'announcing': {
 			if (state.pending.id !== id) return { state, commands: [], result: IGNORED };
-			const value = state.pending.value;
-			if (context.governed !== null) {
-				return announced(state, state.pending.queued, { ...context, governed: { ...context.governed, value } }, [
-					{ type: 'emit-change', value },
-					{ type: 'govern-change', value, cause: state.pending.cause },
-				]);
+			const { value, cause, queued } = state.pending;
+			switch (context.governance.kind) {
+				case 'governed': {
+					return {
+						state: { ...state, pending: { kind: 'governing', id, value, queued } },
+						commands: [{ type: 'govern-change', id, value, cause }],
+						result: ACCEPTED,
+					};
+				}
+				case 'own': {
+					const listener = brnOwnerListener(state.owner);
+					const passed = { ...state, passed: state.passed + 1 };
+					const settled = brnOwnerTakesChange(state.owner) ? { ...passed, value } : passed;
+					return announced(settled, queued, context, [
+						...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
+						{ type: 'emit-change', value },
+					]);
+				}
 			}
-			const listener = brnOwnerListener(state.owner);
-			const settled = brnOwnerTakesChange(state.owner) ? { ...state, value } : state;
-			return announced(settled, state.pending.queued, context, [
-				...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
-				{ type: 'emit-change', value },
-			]);
+		}
+	}
+}
+
+export function brnChangeGoverned<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+	id: number,
+	taken: boolean,
+	context: BrnFormControlContext<Value>,
+): Step<Value, Cause, Change, Touch> {
+	switch (state.pending.kind) {
+		case 'none':
+		case 'announcing': {
+			return { state, commands: [], result: IGNORED };
+		}
+		case 'governing': {
+			if (state.pending.id !== id) return { state, commands: [], result: IGNORED };
+			const { value, queued } = state.pending;
+			return taken
+				? announced({ ...state, passed: state.passed + 1 }, queued, context, [{ type: 'emit-change', value }])
+				: announced(state, queued, context, []);
 		}
 	}
 }

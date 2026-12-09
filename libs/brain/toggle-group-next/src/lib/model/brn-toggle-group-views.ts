@@ -46,8 +46,10 @@ export function brnToggleGroupReleasable<Value>(
 	}
 }
 
+export const BRN_TOGGLE_GROUP_NO_VALUE: readonly unknown[] = [];
+
 export function brnParseToggleGroupValue(raw: unknown): readonly unknown[] {
-	if (raw === undefined || raw === null) return [];
+	if (raw === undefined || raw === null) return BRN_TOGGLE_GROUP_NO_VALUE;
 	return Array.isArray(raw) ? (raw as readonly unknown[]) : [raw];
 }
 

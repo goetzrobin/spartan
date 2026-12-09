@@ -130,6 +130,7 @@ describe('BrnToggle in a toggle group', () => {
 		expect(instance.asks).toEqual(['one true']);
 		expect(instance.groupAsks).toEqual([['one']]);
 		expect(instance.groupChanges).toEqual([]);
+		expect(instance.changes).toEqual([]);
 		expect(one).toHaveAttribute('aria-pressed', 'false');
 	});
 
@@ -156,6 +157,31 @@ describe('BrnToggle in a toggle group', () => {
 		expect(instance.groupChanges).toEqual([['one']]);
 		expect(one).toHaveAttribute('aria-pressed', 'true');
 		expect(one).not.toBeDisabled();
+	});
+
+	it('pressedChange comes after the group took the change, also when the group value is bound', async () => {
+		const order: string[] = [];
+		const { fixture } = await render(
+			`<div brnToggleGroup [value]="[]" (valueChange)="order.push('group ' + $event)">
+				<button brnToggle value="one" (pressedChange)="order.push('toggle ' + $event)">One</button>
+			</div>`,
+			{ imports, componentProperties: { order } },
+		);
+		screen.getByRole('button').click();
+		await fixture.whenStable();
+		expect(order).toEqual(['group one', 'toggle true']);
+		expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	it('a toggle() from inside the question of a grouped toggle asks nothing more', async () => {
+		const { fixture, instance, one } = await host();
+		const first = instance.toggles()[0];
+		first?.pressedChangeDetails.subscribe(() => first.toggle());
+		one.click();
+		await fixture.whenStable();
+		expect(instance.asks).toEqual(['one true']);
+		expect(instance.groupChanges).toEqual([['one']]);
+		expect(one).toHaveAttribute('aria-pressed', 'true');
 	});
 
 	it('toggle() goes through the group as a click does, without an event', async () => {

@@ -54,6 +54,7 @@ const imports = [TestChoice];
 const governorValue = signal('start');
 const governorDisabled = signal(false);
 const governorLocked = signal(false);
+const governorTakes = signal(true);
 const governorAsked: (readonly [string, string | null])[] = [];
 
 @Component({
@@ -73,6 +74,7 @@ const governorAsked: (readonly [string, string | null])[] = [];
 				locked: () => governorLocked(),
 				propose: (value: string, cause: Event | null) => {
 					governorAsked.push([value, cause === null ? null : cause.type]);
+					return governorTakes();
 				},
 			},
 		},
@@ -102,7 +104,20 @@ describe('BrnFormControl', () => {
 			governorValue.set('start');
 			governorDisabled.set(false);
 			governorLocked.set(false);
+			governorTakes.set(true);
 			governorAsked.length = 0;
+		});
+
+		it('does not announce a change its governor vetoed', async () => {
+			governorTakes.set(false);
+			const order: string[] = [];
+			await render(
+				`<brn-test-governed (valueChangeDetails)="order.push('details ' + $event.value)" (valueChange)="order.push('change ' + $event)" />`,
+				{ imports: [TestGoverned], componentProperties: { order } },
+			);
+			fireEvent.click(screen.getByRole('button'));
+			expect(order).toEqual(['details yes']);
+			expect(governorAsked).toEqual([['yes', 'click']]);
 		});
 
 		it('shows the value of its governor, whatever its own input says', async () => {

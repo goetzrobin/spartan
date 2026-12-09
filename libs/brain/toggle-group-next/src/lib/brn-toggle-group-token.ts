@@ -7,7 +7,11 @@ import {
 	BRN_TOGGLE_GROUP_NULLABLE,
 	type BrnToggleGroupSettings,
 } from './model/brn-toggle-group-model';
-import { brnParseToggleGroupValue, brnToggleGroupValuesEqual } from './model/brn-toggle-group-views';
+import {
+	BRN_TOGGLE_GROUP_NO_VALUE,
+	brnParseToggleGroupValue,
+	brnToggleGroupValuesEqual,
+} from './model/brn-toggle-group-views';
 
 export type BrnToggleGroupChangeDetails<T = unknown> = BrnFormControlChangeDetails<readonly T[]>;
 
@@ -33,8 +37,6 @@ export const BRN_TOGGLE_GROUP_CONFIG = new InjectionToken<BrnToggleGroupConfig>(
 export function provideBrnToggleGroupConfig(config: Partial<BrnToggleGroupConfig>): Provider {
 	return { provide: BRN_TOGGLE_GROUP_CONFIG, useValue: { ...BRN_TOGGLE_GROUP_DEFAULT_CONFIG, ...config } };
 }
-
-export const BRN_TOGGLE_GROUP_NO_VALUE: readonly unknown[] = [];
 
 export const BRN_TOGGLE_GROUP_CONTROL: Omit<BrnFormControlOptions<readonly unknown[]>, 'idPrefix'> = {
 	empty: BRN_TOGGLE_GROUP_NO_VALUE,

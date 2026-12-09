@@ -1,11 +1,15 @@
-import { brnChangeAnnounced, brnChangeCanceled, brnChangeProposed } from './brn-form-control-changes';
+import {
+	brnChangeAnnounced,
+	brnChangeCanceled,
+	brnChangeGoverned,
+	brnChangeProposed,
+} from './brn-form-control-changes';
+import { brnLabelResolved } from './brn-form-control-label';
 import type {
 	BrnFormControlCommand,
 	BrnFormControlConfiguring,
 	BrnFormControlContext,
 	BrnFormControlEvent,
-	BrnFormControlLabel,
-	BrnFormControlLabelRef,
 	BrnFormControlReady,
 	BrnFormControlResult,
 	BrnFormControlSettings,
@@ -85,6 +89,7 @@ function settingsAfter<Value, Cause, Change, Touch>(
 		case 'change-proposed':
 		case 'change-canceled':
 		case 'change-announced':
+		case 'change-governed':
 		case 'focused':
 		case 'blurred':
 		case 'destroyed': {
@@ -112,6 +117,7 @@ function configuring<Value, Cause, Change, Touch>(
 				focus: { kind: 'blurred' },
 				pending: { kind: 'none' },
 				proposals: 0,
+				passed: 0,
 				label: { kind: 'none' },
 			});
 		}
@@ -132,6 +138,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'change-proposed':
 		case 'change-canceled':
 		case 'change-announced':
+		case 'change-governed':
 		case 'focused':
 		case 'blurred': {
 			const change = settingsAfter(state, event, context);
@@ -159,32 +166,6 @@ function settingsChanged<Value, Cause, Change, Touch>(
 		}
 		case 'marked': {
 			return moved(settled, [{ type: 'mark-label', id: settled.label.id, disabled: now }]);
-		}
-	}
-}
-
-function labelResolved<Value, Cause, Change, Touch>(
-	state: Ready<Value, Cause, Change, Touch>,
-	found: BrnFormControlLabelRef | null,
-): Step<Value, Cause, Change, Touch> {
-	const mark: BrnFormControlCommand<Value, Cause, Change, Touch>[] =
-		found === null
-			? []
-			: [
-					...(found.exists ? [] : [{ type: 'assign-label-id' as const, id: found.id }]),
-					{ type: 'mark-label', id: found.id, disabled: brnSettingsDisabled(state) },
-				];
-	const label: BrnFormControlLabel =
-		found === null ? { kind: 'none' } : { kind: 'marked', id: found.id, generated: !found.exists };
-	switch (state.label.kind) {
-		case 'none': {
-			if (found === null) return stay(state);
-			return moved({ ...state, label }, mark);
-		}
-		case 'marked': {
-			if (found !== null && found.id === state.label.id) return stay(state);
-			const unmark = { type: 'unmark-label' as const, id: state.label.id, generated: state.label.generated };
-			return moved({ ...state, label }, [unmark, ...mark]);
 		}
 	}
 }
@@ -248,7 +229,7 @@ function ready<Value, Cause, Change, Touch>(
 			return moved(state, [{ type: 'resolve-label' }]);
 		}
 		case 'label-resolved': {
-			return labelResolved(state, event.label);
+			return brnLabelResolved(state, event.label);
 		}
 		case 'change-proposed': {
 			return brnChangeProposed(state, { value: event.value, cause: event.cause }, context);
@@ -258,6 +239,9 @@ function ready<Value, Cause, Change, Touch>(
 		}
 		case 'change-announced': {
 			return brnChangeAnnounced(state, event.id, context);
+		}
+		case 'change-governed': {
+			return brnChangeGoverned(state, event.id, event.taken, context);
 		}
 		case 'focused': {
 			return brnSettingsDisabled(state)

@@ -1,6 +1,6 @@
 import type {
 	BrnFormControlEquality,
-	BrnFormControlGoverned,
+	BrnFormControlGovernance,
 	BrnFormControlSettings,
 	BrnFormControlState,
 } from './brn-form-control-model';
@@ -24,12 +24,81 @@ export function brnFormControlValue<Value>(state: State<Value>, empty: Value): V
 	}
 }
 
-export function brnGovernedValue<Value>(own: Value, governed: BrnFormControlGoverned<Value> | null): Value {
-	return governed === null ? own : governed.value;
+export function brnGovernedValue<Value>(own: Value, governance: BrnFormControlGovernance<Value>): Value {
+	switch (governance.kind) {
+		case 'own': {
+			return own;
+		}
+		case 'governed': {
+			return governance.value;
+		}
+	}
 }
 
-export function brnGovernedDisabled<Value>(own: boolean, governed: BrnFormControlGoverned<Value> | null): boolean {
-	return own || governed?.disabled === true;
+export function brnGovernedDisabled<Value>(own: boolean, governance: BrnFormControlGovernance<Value>): boolean {
+	switch (governance.kind) {
+		case 'own': {
+			return own;
+		}
+		case 'governed': {
+			return own || governance.disabled;
+		}
+	}
+}
+
+export function brnGovernedDirty<Value>(own: boolean, governance: BrnFormControlGovernance<Value>): boolean {
+	switch (governance.kind) {
+		case 'own': {
+			return own;
+		}
+		case 'governed': {
+			return false;
+		}
+	}
+}
+
+export function brnGovernedFocus<Value>(own: boolean, governance: BrnFormControlGovernance<Value>): boolean {
+	switch (governance.kind) {
+		case 'own': {
+			return own;
+		}
+		case 'governed': {
+			return own && !governance.disabled;
+		}
+	}
+}
+
+export function brnFormControlPassed<Value>(state: State<Value>): number {
+	switch (state.kind) {
+		case 'configuring':
+		case 'destroyed': {
+			return 0;
+		}
+		case 'ready': {
+			return state.passed;
+		}
+	}
+}
+
+export function brnFormControlValueGiven<Value>(state: State<Value>, empty: Value): boolean {
+	switch (state.kind) {
+		case 'destroyed': {
+			return false;
+		}
+		case 'configuring':
+		case 'ready': {
+			switch (state.owner.kind) {
+				case 'input':
+				case 'input-and-form': {
+					return true;
+				}
+				case 'self':
+				case 'form': {
+					return state.initialValue !== empty;
+				}
+			}
+		}
+	}
 }
 
 export function brnFormControlDisabled<Value>(state: State<Value>): boolean {

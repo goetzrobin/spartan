@@ -100,7 +100,7 @@
 			"from": "an item has state = model<'on' | 'off'>('off') and stateChange, read when the item is used outside a group",
 			"to": "an item is a toggle: pressed, defaultPressed and pressedChange (see toggle-1x.json). Inside a group its pressed state is the group value and its own pressed input is not read",
 			"by": "agent",
-			"note": "As a Toggle inside a ToggleGroup in Base UI. pressedChange emits when the item itself is pressed or released by the user, not when the group releases it for another item.",
+			"note": "As a Toggle inside a ToggleGroup in Base UI. pressedChange emits when the item itself is pressed or released by the user and the group took the change, not when the group releases it for another item.",
 			"step": "Remove state and (stateChange) from items inside a group and read the group value. For an item outside a group follow toggle-1x.json."
 		},
 		{

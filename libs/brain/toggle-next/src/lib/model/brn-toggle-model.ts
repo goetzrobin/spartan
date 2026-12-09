@@ -7,7 +7,7 @@ export type BrnToggleEvent<Cause> =
 	| { readonly type: 'program-toggle'; readonly pressed: boolean }
 	| { readonly type: 'destroyed' };
 
-export type BrnToggleOutsideEvent = never;
+export type BrnToggleOutsideEvent<Cause> = Extract<BrnToggleEvent<Cause>, { readonly type: 'program-toggle' }>;
 
 export interface BrnToggleCommand<Cause> {
 	readonly type: 'propose-change';
