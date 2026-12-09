@@ -7,12 +7,7 @@ import type {
 	BrnFieldRevealCause,
 	BrnFieldStep,
 } from './brn-field-model';
-import {
-	BRN_FIELD_HIDDEN,
-	brnFieldFormsReveal,
-	brnFieldFormsWentPristine,
-	brnFieldRevealedBy,
-} from './brn-field-reveal';
+import { BRN_FIELD_HIDDEN, brnFieldFormsReveal, brnFieldRevealedBy } from './brn-field-reveal';
 import { brnFieldFactsEqual } from './brn-field-validity';
 
 const DISABLED = 'disabled';
@@ -23,7 +18,13 @@ type FormsEvent<Handle> = Extract<
 	BrnFieldEvent<Handle>,
 	{
 		readonly type:
-			'forms-observed' | 'forms-released' | 'form-submitted' | 'form-submit-observed' | 'validation-requested';
+			| 'forms-observed'
+			| 'forms-released'
+			| 'forms-reset'
+			| 'form-submitted'
+			| 'form-submit-observed'
+			| 'validation-requested'
+			| 'validate-called';
 	}
 >;
 
@@ -38,11 +39,10 @@ function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsF
 	switch (state.source.kind) {
 		case 'forms': {
 			if (state.source.by === by && brnFieldFactsEqual(state.source, facts)) return stay(state);
-			const wentPristine = brnFieldFormsWentPristine(state.source, facts);
 			return {
 				state: {
 					...state,
-					reveal: brnFieldFormsReveal(state.reveal, facts, wentPristine),
+					reveal: brnFieldFormsReveal(state.reveal, state.source.submitted, facts),
 					touched: facts.touched,
 					dirty: facts.dirty,
 					filled: facts.filled,
@@ -57,7 +57,7 @@ function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsF
 			return {
 				state: {
 					...brnFieldInterrupted(state),
-					reveal: brnFieldFormsReveal(state.reveal, facts, false),
+					reveal: brnFieldFormsReveal(state.reveal, false, facts),
 					touched: facts.touched,
 					dirty: facts.dirty,
 					filled: facts.filled,
@@ -95,6 +95,12 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 				result: ACCEPTED,
 			};
 		}
+		case 'forms-reset': {
+			if (state.source.kind === 'native' || state.source.by !== event.source) return stay(state);
+			return state.reveal.kind === 'hidden'
+				? stay(state)
+				: { state: { ...state, reveal: BRN_FIELD_HIDDEN }, commands: [], result: ACCEPTED };
+		}
 		case 'form-submitted': {
 			return state.source.kind === 'native' ? stay(state) : revealed(state, 'submit');
 		}
@@ -102,7 +108,8 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 			if (state.source.kind === 'native' || state.source.tracksSubmit) return stay(state);
 			return brnFieldOwnSource(state, event.source) ? revealed(state, 'submit') : stay(state);
 		}
-		case 'validation-requested': {
+		case 'validation-requested':
+		case 'validate-called': {
 			return state.source.kind === 'native' ? stay(state) : revealed(state, 'request');
 		}
 	}

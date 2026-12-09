@@ -14,6 +14,11 @@ const INTERNAL_REPORTS = [
 	'formSubmitted',
 	'validationRequested',
 	'formReset',
+	'formsReset',
+	'formErrorsChanged',
+	'formTriggerChanged',
+	'requestValidation',
+	'resetObserved',
 ] as const;
 
 @Component({
@@ -50,5 +55,6 @@ describe('the public surface of a field', () => {
 			for (const report of INTERNAL_REPORTS) expect(report in surface).toBe(false);
 		}
 		expect(Object.keys(entry).filter((name) => /REPORTS|PORT/.test(name))).toEqual([]);
+		expect(typeof reachable[0].validateNow).toBe('function');
 	});
 });

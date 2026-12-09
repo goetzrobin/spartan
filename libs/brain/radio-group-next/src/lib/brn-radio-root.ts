@@ -3,6 +3,7 @@ import {
 	computed,
 	DestroyRef,
 	Directive,
+	ElementRef,
 	forwardRef,
 	inject,
 	input,
@@ -19,7 +20,8 @@ import {
 	type BrnFieldWatcher,
 	brnLabelableDescribedBy,
 } from '@spartan-ng/brain/field-next';
-import { brnLabelledBy } from '@spartan-ng/brain/form-control-next';
+import { type BrnFormControlMemberInput, brnLabelledBy } from '@spartan-ng/brain/form-control-next';
+import { brnRadioInput } from './brn-radio-group-dom';
 import { BRN_RADIO, BRN_RADIO_GROUP, type BrnRadioRef, brnRadioValuesEqual } from './brn-radio-group-token';
 import { BrnRadioProgram } from './brn-radio-program';
 import { brnRadioDisabled } from './model/brn-radio-model';
@@ -69,6 +71,7 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit
 	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
 	private readonly _program = inject(BrnRadioProgram, { self: true });
+	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _itemWatcher: BrnFieldWatcher = {
 		disabledChanged: (disabled) => {
 			this._program.send({ type: 'item-disabled-changed', disabled });
@@ -127,6 +130,13 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit
 		this._group?.send({ type: 'radio-added', radio: this });
 		this._item?.watch(this._itemWatcher);
 		this._program.send({ type: 'initialised', checked: this.checked(), disabled: this._ownDisabled() });
+	}
+
+	public memberInput(): BrnFormControlMemberInput | null {
+		const input = brnRadioInput(this._element);
+		if (input === null) return null;
+		const key = untracked(this.buttonId);
+		return { key, input, target: this._element.ownerDocument.getElementById(key) };
 	}
 
 	public displayChanged(): void {

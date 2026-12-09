@@ -8,7 +8,6 @@ import {
 	brnFormControlFormOf,
 	brnFormControlHostEntries,
 	brnFormControlMemberEntries,
-	brnFormControlMemberTarget,
 } from './brn-form-control-field';
 import type { BrnFormControlMembers } from './brn-form-control-token';
 
@@ -36,7 +35,7 @@ export function brnFormControlHandle(source: BrnFormControlHandleSource): BrnFie
 		focusTarget: () => {
 			const members = source.members();
 			if (members === null) return brnFormControlFocusTarget(source.host);
-			return brnFormControlMemberTarget(members.memberInputs(), eligibilityForm(source));
+			return members.focusTarget(eligibilityForm(source));
 		},
 		validatable: () => brnFieldRepresentativeEntry(entriesOf(source), eligibilityForm(source)),
 		validatables: () => entriesOf(source),

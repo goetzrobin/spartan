@@ -3,6 +3,7 @@ import type { BrnFieldNative, BrnFieldValidityFlags } from './model/brn-field-mo
 import { BRN_FIELD_NO_NATIVE, BRN_FIELD_VALIDITY_KEYS } from './model/brn-field-validity';
 
 const DISABLED = ':disabled';
+const EMPTY = '';
 const FORM_ATTRIBUTE = 'form';
 const INPUT_TAG = 'INPUT';
 const LABEL_INTERACTIVE = 'button,input,select,textarea';
@@ -54,15 +55,19 @@ export function brnFieldSetCustomValidity(handle: BrnFieldControlHandle | null, 
 	targetOf(handle, target)?.setCustomValidity(message);
 }
 
-export function brnFieldRestoreCustomValidity(
+export interface BrnFieldCustomValidityRead {
+	readonly present: boolean;
+	readonly message: string;
+}
+
+export function brnFieldInspectCustomValidity(
 	handle: BrnFieldControlHandle | null,
 	target: string,
-	message: string,
-	displaced: string,
-): void {
+): BrnFieldCustomValidityRead {
 	const input = targetOf(handle, target);
-	if (input === null) return;
-	if (!input.willValidate || input.validationMessage === message) input.setCustomValidity(displaced);
+	return input === null
+		? { present: false, message: EMPTY }
+		: { present: input.willValidate, message: input.validationMessage };
 }
 
 export function brnFieldFocusInvalid(target: HTMLElement): void {

@@ -187,16 +187,16 @@ describe('when a field reveals its errors', () => {
 		expect(brnFieldRevealedBy(submit, 'request')).toEqual({ kind: 'revealed', by: 'request' });
 	});
 
-	it('hides again when the forms library resets the control, or drops a submit only it reported', () => {
+	it('keeps through facts alone, reveals on a new submit only, and drops a submit only the forms library reported', () => {
 		const submit = { kind: 'revealed', by: 'submit' } as const;
-		expect(brnFieldFormsReveal(submit, facts, true)).toEqual(BRN_FIELD_HIDDEN);
-		expect(brnFieldFormsReveal(submit, facts, false)).toBe(submit);
-		expect(brnFieldFormsReveal(submit, { ...facts, submitted: true }, true)).toEqual({
+		expect(brnFieldFormsReveal(submit, false, facts)).toBe(submit);
+		expect(brnFieldFormsReveal(BRN_FIELD_HIDDEN, false, { ...facts, submitted: true })).toEqual({
 			kind: 'revealed',
 			by: 'forms-submit',
 		});
+		expect(brnFieldFormsReveal(BRN_FIELD_HIDDEN, true, { ...facts, submitted: true })).toBe(BRN_FIELD_HIDDEN);
 		const forms = { kind: 'revealed', by: 'forms-submit' } as const;
-		expect(brnFieldFormsReveal(forms, facts, false)).toEqual(BRN_FIELD_HIDDEN);
+		expect(brnFieldFormsReveal(forms, true, facts)).toEqual(BRN_FIELD_HIDDEN);
 	});
 });
 

@@ -96,6 +96,7 @@ export interface BrnFormControlMemberInput {
 export interface BrnFormControlMembers {
 	memberInputs(): readonly BrnFormControlMemberInput[];
 	formValue(form: HTMLFormElement): unknown;
+	focusTarget(form: HTMLFormElement | null): HTMLElement | null;
 }
 
 export const BRN_FORM_CONTROL_MEMBERS = new InjectionToken<BrnFormControlMembers>('BrnFormControlMembers');

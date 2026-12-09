@@ -61,6 +61,12 @@ export type BrnFieldCustomValidity =
 	| { readonly kind: 'none' }
 	| { readonly kind: 'installed'; readonly message: string; readonly displaced: string; readonly target: string };
 
+export type BrnFieldInstalledCustom = Extract<BrnFieldCustomValidity, { readonly kind: 'installed' }>;
+
+export type BrnFieldReadAfter =
+	| { readonly kind: 'none' }
+	| { readonly kind: 'read'; readonly id: number; readonly value: unknown; readonly phase: BrnFieldReadPhase };
+
 export type BrnFieldRevealCause = 'submit' | 'request' | 'forms-submit';
 
 export type BrnFieldReveal =
@@ -180,6 +186,8 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'form-submit-observed'; readonly source: string }
 	| { readonly type: 'form-reset'; readonly value: unknown; readonly filled: boolean }
 	| { readonly type: 'validation-requested'; readonly value: unknown }
+	| { readonly type: 'validate-called'; readonly value: unknown }
+	| { readonly type: 'forms-reset'; readonly source: string }
 	| { readonly type: 'wait-elapsed' }
 	| { readonly type: 'submit-wait-ended'; readonly value: unknown }
 	| {
@@ -197,6 +205,13 @@ export type BrnFieldEvent<Handle> =
 			readonly native: BrnFieldNative;
 	  }
 	| { readonly type: 'validator-failed'; readonly id: number }
+	| {
+			readonly type: 'custom-validity-inspected';
+			readonly custom: BrnFieldInstalledCustom;
+			readonly present: boolean;
+			readonly message: string;
+			readonly then: BrnFieldReadAfter;
+	  }
 	| { readonly type: 'destroyed' };
 
 export type BrnFieldReportEvent<Handle> = Extract<
@@ -211,7 +226,8 @@ export type BrnFieldReportEvent<Handle> = Extract<
 			| 'control-value-changed'
 			| 'control-focused'
 			| 'control-disabled-while-focused'
-			| 'control-blurred';
+			| 'control-blurred'
+			| 'validate-called';
 	}
 >;
 
@@ -245,10 +261,9 @@ export type BrnFieldCommand<Handle> =
 			readonly control: BrnFieldRegistration<Handle>;
 	  }
 	| {
-			readonly type: 'restore-custom-validity';
-			readonly message: string;
-			readonly displaced: string;
-			readonly target: string;
+			readonly type: 'inspect-custom-validity';
+			readonly custom: BrnFieldInstalledCustom;
+			readonly then: BrnFieldReadAfter;
 			readonly control: BrnFieldRegistration<Handle>;
 	  }
 	| { readonly type: 'clear-form-error'; readonly name: string }

@@ -1,3 +1,4 @@
+import { brnFieldReadAfterRestore } from './brn-field-custom';
 import type {
 	BrnFieldActive,
 	BrnFieldCommand,
@@ -100,18 +101,6 @@ export function brnFieldInterrupted<Handle>(state: Live<Handle>): BrnFieldIdle<H
 	return { ...brnFieldIdleOf(state), commits: state.commits + 1 };
 }
 
-export function brnFieldCustomRestored<Handle>(state: Live<Handle>): readonly Command<Handle>[] {
-	switch (state.custom.kind) {
-		case 'none': {
-			return [];
-		}
-		case 'installed': {
-			const { message, displaced, target } = state.custom;
-			return [{ type: 'restore-custom-validity', message, displaced, target, control: state.control }];
-		}
-	}
-}
-
 function reading<Handle>(
 	state: BrnFieldIdle<Handle>,
 	value: unknown,
@@ -156,10 +145,7 @@ function nativeCommitted<Handle>(
 		if (!brnFieldShowsInvalid(state, context)) return { state: interrupted, commands: canceled, result: ACCEPTED };
 		return reading(interrupted, value, 'revalidate', canceled);
 	}
-	return reading({ ...interrupted, custom: { kind: 'none' } }, value, 'commit', [
-		...canceled,
-		...brnFieldCustomRestored(state),
-	]);
+	return brnFieldReadAfterRestore({ ...interrupted, custom: { kind: 'none' } }, state, value, 'commit', canceled);
 }
 
 export function brnFieldChanged<Handle>(state: Live<Handle>, value: unknown, context: BrnFieldContext): Step<Handle> {
@@ -209,10 +195,10 @@ export function brnFieldValidityRead<Handle>(
 		case 'revalidate': {
 			if (!native.present) return { state, commands: [], result: IGNORED };
 			if (!native.flags.valueMissing) {
-				return reading({ ...state, custom: { kind: 'none' } }, event.value, 'resolved', brnFieldCustomRestored(state));
+				return brnFieldReadAfterRestore({ ...state, custom: { kind: 'none' } }, state, event.value, 'resolved', []);
 			}
 			if (brnFieldOtherErrorFails(native.flags, CUSTOM_ERROR)) return { state, commands: [], result: IGNORED };
-			return reading({ ...state, custom: { kind: 'none' } }, event.value, 'commit', brnFieldCustomRestored(state));
+			return brnFieldReadAfterRestore({ ...state, custom: { kind: 'none' } }, state, event.value, 'commit', []);
 		}
 		case 'resolved': {
 			const foreign = native.present && native.flags.customError ? brnFieldNativeMessages(native) : [];

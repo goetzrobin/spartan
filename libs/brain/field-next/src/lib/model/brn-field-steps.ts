@@ -1,7 +1,6 @@
 import {
 	brnFieldChanged,
 	brnFieldCommitted,
-	brnFieldCustomRestored,
 	brnFieldIdleOf,
 	brnFieldInterrupted,
 	brnFieldTimerCanceled,
@@ -10,6 +9,7 @@ import {
 	brnFieldValidityRead,
 } from './brn-field-commit';
 import { brnFieldControlStep } from './brn-field-control-steps';
+import { brnFieldCustomInspected, brnFieldCustomRestored } from './brn-field-custom';
 import { brnFieldDisplayOf, brnFieldSameDisplay } from './brn-field-display';
 import { brnFieldFormsStep } from './brn-field-forms';
 import type {
@@ -179,12 +179,14 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 				[...brnFieldTimerCanceled(state), ...brnFieldCustomRestored(state)],
 			);
 		}
-		case 'validation-requested': {
+		case 'validation-requested':
+		case 'validate-called': {
 			if (state.source.kind === 'forms') return brnFieldFormsStep(state, event);
 			return brnFieldCommitted({ ...state, required: 'enforced' }, event.value, false, context);
 		}
 		case 'forms-observed':
 		case 'forms-released':
+		case 'forms-reset':
 		case 'form-submit-observed': {
 			return brnFieldFormsStep(state, event);
 		}
@@ -196,6 +198,9 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		}
 		case 'validity-read': {
 			return brnFieldValidityRead(state, event, context);
+		}
+		case 'custom-validity-inspected': {
+			return brnFieldCustomInspected(state, event);
 		}
 		case 'validator-deferred': {
 			return brnFieldValidatorDeferred(state, event);

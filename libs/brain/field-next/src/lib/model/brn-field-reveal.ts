@@ -27,14 +27,6 @@ export function brnFieldRevealedBy(reveal: BrnFieldReveal, cause: BrnFieldReveal
 	}
 }
 
-function pristine(facts: BrnFieldFormsFacts): boolean {
-	return !facts.touched && !facts.dirty;
-}
-
-export function brnFieldFormsWentPristine(before: BrnFieldFormsFacts, facts: BrnFieldFormsFacts): boolean {
-	return pristine(facts) && !pristine(before);
-}
-
 function keptThrough(reveal: BrnFieldReveal, facts: BrnFieldFormsFacts): BrnFieldReveal {
 	switch (reveal.kind) {
 		case 'hidden': {
@@ -48,11 +40,11 @@ function keptThrough(reveal: BrnFieldReveal, facts: BrnFieldFormsFacts): BrnFiel
 
 export function brnFieldFormsReveal(
 	reveal: BrnFieldReveal,
+	wasSubmitted: boolean,
 	facts: BrnFieldFormsFacts,
-	wentPristine: boolean,
 ): BrnFieldReveal {
-	const kept = wentPristine ? BRN_FIELD_HIDDEN : keptThrough(reveal, facts);
-	return facts.submitted ? brnFieldRevealedBy(kept, 'forms-submit') : kept;
+	const kept = keptThrough(reveal, facts);
+	return facts.submitted && !wasSubmitted ? brnFieldRevealedBy(kept, 'forms-submit') : kept;
 }
 
 export function brnFieldRevealed(reveal: BrnFieldReveal): boolean {

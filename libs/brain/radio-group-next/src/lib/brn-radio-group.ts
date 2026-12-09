@@ -13,6 +13,7 @@ import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/c
 import { BRN_FIELDSET } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
+	BRN_FORM_CONTROL_MEMBERS,
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
 	brnLabelledBy,
@@ -50,6 +51,7 @@ const MODIFIER_KEYS = ['Shift'] as const;
 		}),
 		BrnRadioGroupProgram,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnRadioGroupProgram },
+		{ provide: BRN_FORM_CONTROL_MEMBERS, useExisting: BrnRadioGroupProgram },
 	],
 	hostDirectives: [
 		{

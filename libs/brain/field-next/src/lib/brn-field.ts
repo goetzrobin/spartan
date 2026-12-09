@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { BrnIds, brnMs } from '@spartan-ng/brain/core';
 import { brnFieldCell, type BrnFieldCell } from './brn-field-cell';
+import { brnFormFieldPort } from './brn-field-form-port';
 import { BRN_FIELD_REPORTS } from './brn-field-reports';
 import {
 	BRN_FIELD,
@@ -26,17 +27,11 @@ import {
 	type BrnFieldRef,
 	type BrnFieldValidateFn,
 	type BrnFieldWatcher,
-	type BrnFormFieldRef,
 	type BrnLabelableRef,
 } from './brn-field-token';
 import { brnLabelableCell } from './brn-labelable-cell';
 import { brnFieldExcluded } from './model/brn-field-control-views';
-import type {
-	BrnFieldReportEvent,
-	BrnFieldShowErrors,
-	BrnFieldTrigger,
-	BrnFieldValidationMode,
-} from './model/brn-field-model';
+import type { BrnFieldReportEvent, BrnFieldShowErrors, BrnFieldValidationMode } from './model/brn-field-model';
 import { brnFieldControlOf, brnFieldSubmitBlocked, brnFieldValidityData } from './model/brn-field-reads';
 
 const ID_PREFIX = 'brn-field';
@@ -87,7 +82,7 @@ function optionalBoolean(value: unknown): boolean | null {
 		'[attr.data-focused]': 'marks().focused',
 	},
 })
-export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit {
+export class BrnField implements BrnFieldRef, OnChanges, OnInit {
 	private readonly _form = inject(BRN_FORM, { optional: true });
 	private readonly _root = inject(BRN_FIELD_ROOT, { self: true });
 	private readonly _source = this._root.source;
@@ -128,6 +123,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	public readonly validityData = computed(() => brnFieldValidityData(this.state(), this.context()));
 	public readonly blocked = computed(() => brnFieldSubmitBlocked(this.state(), this.context()));
 	public readonly excluded = computed(() => brnFieldExcluded(this.state(), this.context()));
+	private readonly _formField = brnFormFieldPort(this, this._reports);
 
 	ngOnChanges(changes: SimpleChanges<BrnField>): void {
 		const program = this._cell.program;
@@ -157,7 +153,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	}
 
 	ngOnInit(): void {
-		this._form?.fieldRegistered(this._source, untracked(this.name), this);
+		this._form?.fieldRegistered(this._source, untracked(this.name), this._formField);
 	}
 
 	public send(event: BrnFieldReportEvent<BrnFieldControlHandle>): void {
@@ -178,14 +174,6 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 
 	public unwatchDisplay(watcher: BrnFieldDisplayWatcher): void {
 		this._field.unwatchDisplay(watcher);
-	}
-
-	public formErrorsChanged(errors: readonly string[]): void {
-		this._cell.formErrorsChanged(errors);
-	}
-
-	public formTriggerChanged(trigger: BrnFieldTrigger | null): void {
-		this._cell.formTriggerChanged(trigger);
 	}
 
 	public value(): unknown {
@@ -224,19 +212,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		}
 	}
 
-	public requestValidation(submit: boolean): void {
-		const value = this.value();
-		if (submit) this._reports.formSubmitted(value);
-		else this._reports.validationRequested(value);
-	}
-
-	public resetObserved(): void {
-		const control = brnFieldControlOf(untracked(this.state));
-		const filled = control.kind === 'registered' && control.handle.filled();
-		this._reports.formReset(this.value(), filled);
-	}
-
 	public validateNow(): void {
-		this.requestValidation(false);
+		this._field.send({ type: 'validate-called', value: this.value() });
 	}
 }

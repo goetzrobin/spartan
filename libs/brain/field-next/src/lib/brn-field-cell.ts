@@ -2,7 +2,7 @@ import { afterNextRender, computed, DestroyRef, inject, Injector, NgZone, type S
 import { brnMs, type BrnProgram, brnProgram } from '@spartan-ng/brain/core';
 import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { brnFieldDisplayListeners } from './brn-field-display-listeners';
-import { brnFieldReadNative, brnFieldRestoreCustomValidity, brnFieldSetCustomValidity } from './brn-field-dom';
+import { brnFieldInspectCustomValidity, brnFieldReadNative, brnFieldSetCustomValidity } from './brn-field-dom';
 import { type BrnFieldReports, brnFieldReports } from './brn-field-reports';
 import {
 	BRN_FIELD_CONFIG,
@@ -49,8 +49,6 @@ export interface BrnFieldCell {
 	readonly program: BrnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldResult>;
 	readonly ref: BrnFieldRef;
 	readonly reports: BrnFieldReports;
-	formErrorsChanged(errors: readonly string[]): void;
-	formTriggerChanged(trigger: BrnFieldTrigger | null): void;
 }
 
 function handleOf(control: BrnFieldRegistration<BrnFieldControlHandle>): BrnFieldControlHandle | null {
@@ -197,8 +195,14 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				brnFieldSetCustomValidity(handleOf(command.control), command.target, command.message);
 				return;
 			}
-			case 'restore-custom-validity': {
-				brnFieldRestoreCustomValidity(handleOf(command.control), command.target, command.message, command.displaced);
+			case 'inspect-custom-validity': {
+				const custom = command.custom;
+				program.send({
+					type: 'custom-validity-inspected',
+					custom,
+					then: command.then,
+					...brnFieldInspectCustomValidity(handleOf(command.control), custom.target),
+				});
 				return;
 			}
 			case 'clear-form-error': {
@@ -255,11 +259,5 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 		program,
 		ref,
 		reports: brnFieldReports(program),
-		formErrorsChanged: (errors) => {
-			program.send({ type: 'form-errors-changed', errors });
-		},
-		formTriggerChanged: (trigger) => {
-			program.send({ type: 'form-trigger-changed', trigger });
-		},
 	};
 }

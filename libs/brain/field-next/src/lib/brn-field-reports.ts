@@ -1,7 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import type { BrnProgram } from '@spartan-ng/brain/core';
 import type { BrnFieldProgramEvent, BrnFieldProgramState, BrnFieldRef } from './brn-field-token';
-import type { BrnFieldFormsFacts, BrnFieldResult } from './model/brn-field-model';
+import type { BrnFieldFormsFacts, BrnFieldResult, BrnFieldTrigger } from './model/brn-field-model';
 
 export interface BrnFieldReports {
 	controlValueObserved(source: string, value: unknown, filled: boolean): void;
@@ -13,6 +13,9 @@ export interface BrnFieldReports {
 	formSubmitted(value: unknown): void;
 	validationRequested(value: unknown): void;
 	formReset(value: unknown, filled: boolean): void;
+	formsReset(source: string): void;
+	formErrorsChanged(errors: readonly string[]): void;
+	formTriggerChanged(trigger: BrnFieldTrigger | null): void;
 }
 
 export interface BrnFieldPort {
@@ -55,6 +58,15 @@ export function brnFieldReports(
 		},
 		formReset: (value, filled) => {
 			program.send({ type: 'form-reset', value, filled });
+		},
+		formsReset: (source) => {
+			program.send({ type: 'forms-reset', source });
+		},
+		formErrorsChanged: (errors) => {
+			program.send({ type: 'form-errors-changed', errors });
+		},
+		formTriggerChanged: (trigger) => {
+			program.send({ type: 'form-trigger-changed', trigger });
 		},
 	};
 }

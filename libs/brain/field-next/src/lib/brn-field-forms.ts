@@ -3,6 +3,7 @@ import {
 	type ControlContainer,
 	FormControlDirective,
 	FormGroupDirective,
+	FormResetEvent,
 	type NgControl,
 	NgForm,
 	NgModel,
@@ -18,6 +19,8 @@ export interface BrnFieldFormsAdapter {
 	readonly style: BrnFieldFormsStyle;
 	observe(): BrnFieldFormsFacts | null;
 	events(): Observable<unknown> | null;
+	resets(event: unknown): boolean;
+	readonly evented: boolean;
 	readonly rebinds: boolean;
 }
 
@@ -88,6 +91,10 @@ function formEvents(ngControl: NgControl, container: ControlContainer | null): O
 	return form === null || form === control ? own : merge(own, form.events);
 }
 
+function ownReset(ngControl: NgControl, event: unknown): boolean {
+	return event instanceof FormResetEvent && event.source === controlOf(ngControl);
+}
+
 function matchedBy(
 	matcher: ErrorStateMatcher,
 	control: AbstractControl,
@@ -123,8 +130,10 @@ export function brnReactiveFormsAdapter(
 ): BrnFieldFormsAdapter {
 	return {
 		style: 'reactive',
+		evented: true,
 		rebinds: ngControl instanceof FormControlDirective,
 		events: () => formEvents(ngControl, container),
+		resets: (event) => ownReset(ngControl, event),
 		observe: () => {
 			const control = controlOf(ngControl);
 			return control === null ? null : controlFacts(control, container, matcher, validatorMessage);
@@ -139,8 +148,10 @@ export function brnTemplateFormsAdapter(
 ): BrnFieldFormsAdapter {
 	return {
 		style: 'template',
+		evented: true,
 		rebinds: false,
 		events: () => formEvents(ngControl, container),
+		resets: (event) => ownReset(ngControl, event),
 		observe: () => {
 			const control = controlOf(ngControl);
 			return control === null ? null : controlFacts(control, container, matcher, validatorMessage);
@@ -151,8 +162,10 @@ export function brnTemplateFormsAdapter(
 export function brnSignalFormsAdapter(ngControl: NgControl): BrnFieldFormsAdapter {
 	return {
 		style: 'signal',
+		evented: false,
 		rebinds: false,
 		events: () => null,
+		resets: () => false,
 		observe: () => {
 			const control = controlOf(ngControl);
 			if (control === null) return null;

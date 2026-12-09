@@ -48,6 +48,8 @@ export const mismatched: BrnFieldNative = {
 	target: '',
 };
 
+const INSTALLED = { kind: 'installed', message: 'Taken', displaced: 'external', target: '' } as const;
+
 const initial = brnInitialFieldState<string>();
 if (initial.kind !== 'idle') throw new Error('the initial field state is idle');
 
@@ -290,7 +292,31 @@ export const columns = {
 	'form-submit-observed': { type: 'form-submit-observed', source: SOURCE },
 	'form-submit-observed/other': { type: 'form-submit-observed', source: OTHER_SOURCE },
 	'form-reset': { type: 'form-reset', value: '', filled: false },
+	'forms-reset': { type: 'forms-reset', source: SOURCE },
+	'forms-reset/other': { type: 'forms-reset', source: OTHER_SOURCE },
 	'validation-requested': { type: 'validation-requested', value: 'b' },
+	'validate-called': { type: 'validate-called', value: 'b' },
+	'custom-validity-inspected': {
+		type: 'custom-validity-inspected',
+		custom: INSTALLED,
+		present: true,
+		message: 'Taken',
+		then: { kind: 'read', id: 1, value: 'b', phase: 'commit' },
+	},
+	'custom-validity-inspected/replaced': {
+		type: 'custom-validity-inspected',
+		custom: INSTALLED,
+		present: true,
+		message: 'external',
+		then: { kind: 'none' },
+	},
+	'custom-validity-inspected/stale': {
+		type: 'custom-validity-inspected',
+		custom: INSTALLED,
+		present: true,
+		message: 'Taken',
+		then: { kind: 'read', id: 99, value: 'b', phase: 'commit' },
+	},
 	'wait-elapsed': { type: 'wait-elapsed' },
 	'submit-wait-ended': { type: 'submit-wait-ended', value: 'c' },
 	'validity-read': { type: 'validity-read', id: 1, value: 'b', phase: 'commit', native: present },

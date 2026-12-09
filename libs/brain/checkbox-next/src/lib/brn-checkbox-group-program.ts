@@ -4,6 +4,7 @@ import { brnFieldEligible } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
+	brnFormControlMemberTarget,
 	type BrnFormControlGovernor,
 	type BrnFormControlMemberInput,
 	type BrnFormControlMembers,
@@ -12,10 +13,10 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_CHECKBOX_GROUP, type BrnCheckboxGroupMessage, type BrnCheckboxMemberRef } from './brn-checkbox-token';
 import {
+	brnInitialCheckboxGroupState,
 	type BrnCheckboxGroupCommand,
 	type BrnCheckboxGroupMemberFacts,
 	type BrnCheckboxGroupState,
-	brnInitialCheckboxGroupState,
 } from './model/brn-checkbox-group-model';
 import { nextBrnCheckboxGroupState } from './model/brn-checkbox-group-steps';
 import { brnCheckboxGroupMembers } from './model/brn-checkbox-group-views';
@@ -78,6 +79,10 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 			return value !== null && entry !== null && brnFieldEligible(entry.input, form) ? [value] : [];
 		});
 		return untracked(() => this._control().value()).filter((value) => submitted.includes(value));
+	}
+
+	public focusTarget(form: HTMLFormElement | null): HTMLElement | null {
+		return brnFormControlMemberTarget(this.memberInputs(), form);
 	}
 
 	public propose(_value: readonly string[], _cause: Event | null, settle: BrnFormControlSettle): void {
