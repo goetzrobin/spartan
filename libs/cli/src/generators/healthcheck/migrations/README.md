@@ -146,6 +146,12 @@ test is closed by a row alone: each 1.x test has a port in the rewrite, and wher
 changed behaviour the trace names the row
 (`libs/brain/radio-group-next/parity/radio-group-next-traces.md`). No health check reads it yet.
 alone. Like the resizable one it runs once per workspace, see "Rewrites that run once" below. No
+alone. A component or directive that applies `BrnTabs` or `HlmTabs` through `hostDirectives`
+(`healthchecks/tabs-wrappers.ts`) is a tabs root too: when the entry exposes `activationMode`, under
+its own name or an alias, the wrapper's selector is rewritten wherever it is used, with the exposed
+name; when it does not, the wrapper is reported with row `activation-mode-host-directive`, which
+needs a manual step, and the record below is held back while such a wrapper is left. Wrappers are
+found by reading the decorator's text and followed by class name, a wrapper of a wrapper included. Like the resizable one it runs once per workspace, see "Rewrites that run once" below. No
 health check covers the other rows yet.
 
 `sheet-1x.json` lists every intended change from the 1.x sheet to sheet-next. No 1.x test is closed by a

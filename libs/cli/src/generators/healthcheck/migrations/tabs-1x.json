@@ -249,6 +249,16 @@
 			"by": "script",
 			"note": "Tabs select on focus only when told to now, as in Base UI; 1.x selected on focus by default. The health check rewrites a workspace that comes from 1.x once and records it in components.json (appliedMigrations: tabs-activation); a workspace that started on 2.0 is not touched.",
 			"step": "Write activationMode=\"automatic\" on brnTabs / hlmTabs / hlm-tabs to keep the 1.x behaviour, or activationMode=\"manual\" to take the new default on purpose."
+		},
+		{
+			"id": "activation-mode-host-directive",
+			"kind": "input",
+			"lib": "both",
+			"from": "a component or directive that applies BrnTabs or HlmTabs through hostDirectives selects on focus, whether it exposes activationMode or not",
+			"to": "such a wrapper is manual by default like the tabs it hosts. When hostDirectives exposes activationMode (under its own name or an alias), the usages of the wrapper set it; when it does not, nothing can set it",
+			"by": "agent",
+			"note": "This wrapper hides activationMode, so its tabs no longer select on focus and no template can change that.",
+			"step": "Add 'activationMode' to the inputs of the hostDirectives entry; the health check then writes activationMode=\"automatic\" where the wrapper is used. To take the new default on purpose, add \"tabs-activation\" to appliedMigrations in components.json."
 		}
 	]
 }
