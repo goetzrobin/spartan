@@ -6,10 +6,15 @@ import {
 	readJson,
 	type Tree,
 	updateJson,
+	visitNotIgnoredFiles,
 	writeJson,
 } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import * as prettier from 'prettier';
 import { helmDigest } from '../../utils/helm-files';
+import { HealthcheckStatus } from '../healthcheck/healthchecks';
+import { helmCopiesHealthcheck } from '../healthcheck/healthchecks/helm-copies';
+import { runHealthcheck } from '../healthcheck/utils/runner';
 import { dedupeEntrypointGlobs, hlmBaseGenerator } from './generator';
 import { renderHelmLibrary } from './lib/render-helm';
 import { singleLibName } from './lib/single-lib-name';
@@ -121,6 +126,47 @@ describe('hlmBaseGenerator', () => {
 		for (const [file, content] of Object.entries(rendered)) {
 			expect(tree.read(`libs/test-ui/accordion/src/${file}`, 'utf-8')).toBe(content);
 		}
+	});
+
+	it('leaves the Helm copies check clean after the Angular CLI formats what it generated', async () => {
+		// `ng generate` in an Angular CLI 21 workspace formats the files a schematic wrote with the
+		// workspace's Prettier and the .prettierrc that `ng new` writes. That re-indents the inline
+		// templates of hlm-field-error and hlm-questionnaire-error after their digest was recorded.
+		const prettierrc = { printWidth: 100, singleQuote: true };
+		updateJson(tree, 'package.json', (json) => ({ ...json, dependencies: { '@spartan-ng/brain': '^2.0.0' } }));
+		writeJson(tree, 'components.json', {
+			componentsPath: 'src/app/spartan',
+			importAlias: '@spartan-ng/helm',
+			style: 'vega',
+		});
+		const generated: Record<string, string> = {};
+		for (const name of ['field', 'questionnaire']) {
+			await hlmBaseGenerator(tree, {
+				name,
+				directory: 'src/app/spartan',
+				buildable: false,
+				generateAs: 'library',
+				importAlias: '@spartan-ng/helm',
+				style: 'vega',
+				angularCli: true,
+			});
+		}
+		visitNotIgnoredFiles(tree, 'src/app/spartan', (file) => {
+			if (file.endsWith('.ts')) generated[file] = tree.read(file, 'utf-8') ?? '';
+		});
+		for (const [file, content] of Object.entries(generated)) {
+			tree.write(file, await prettier.format(content, { ...prettierrc, filepath: file }));
+		}
+		const errors = [
+			'src/app/spartan/field/src/lib/hlm-field-error.ts',
+			'src/app/spartan/questionnaire/src/lib/hlm-questionnaire-error.ts',
+		];
+		for (const file of errors) expect(tree.read(file, 'utf-8')).not.toBe(generated[file]);
+
+		const report = await runHealthcheck(tree, helmCopiesHealthcheck, '@spartan-ng/helm');
+
+		expect(report.issues ?? []).toEqual([]);
+		expect(report.status).toBe(HealthcheckStatus.Success);
 	});
 
 	it('should generate files correctly for a secondary entrypoint and buildable false', async () => {

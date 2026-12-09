@@ -75,22 +75,29 @@ function canonicalAlias(value: string, importAlias: string): string {
 }
 
 /** The version of `normalizeHelmSource`; a digest of another version is never compared with one of this. */
-export const HELM_DIGEST_FORMAT = 2;
+export const HELM_DIGEST_FORMAT = 3;
 const DIGEST_PREFIX = `v${HELM_DIGEST_FORMAT}-`;
+
+/** The keys of a component's inline template. */
+const TEMPLATE_KEYS = new Set(['template', "'template'", '"template"']);
 
 /**
  * The tokens of a TypeScript source, one per line, without what a formatter changes between tokens:
- * whitespace and line breaks, semicolons, trailing commas, and the quotes around a string. The content
- * of strings and templates is kept exactly (an empty string is not a blank one). Comments count, with
- * their whitespace squashed: a comment the user added is a change. Where a line break or a semicolon
- * decides how the code parses (before `(`, `[`, a template, `++` or `--`, or after `return`), it is
- * kept. The import alias is replaced by `@spartan-ng/helm`.
+ * whitespace and line breaks, semicolons, trailing commas, the parentheses around an arrow function's
+ * body, and the quotes around a string. The content of strings and templates is kept exactly (an empty
+ * string is not a blank one), but for a component's inline template (`template: \`...\``): Angular
+ * collapses the whitespace in it and a formatter re-indents it, so its whitespace is squashed as in a
+ * comment. Comments count, with their whitespace squashed: a comment the user added is a change. Where
+ * a line break or a semicolon decides how the code parses (before `(`, `[`, a template, `++` or `--`,
+ * or after `return`), it is kept. The import alias is replaced by `@spartan-ng/helm`.
  */
 export function normalizeHelmSource(text: string, importAlias: string): string {
 	const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, text);
 	const tokens: { kind: ts.SyntaxKind; text: string; lineBefore: boolean }[] = [];
 	const braces: ('template' | 'block')[] = [];
 	let previous = ts.SyntaxKind.Unknown;
+	let previousText = '';
+	let key = '';
 	let lineBefore = false;
 	for (let kind = scanner.scan(); kind !== ts.SyntaxKind.EndOfFileToken; kind = scanner.scan()) {
 		if (kind === ts.SyntaxKind.NewLineTrivia) lineBefore = true;
@@ -108,7 +115,13 @@ export function normalizeHelmSource(text: string, importAlias: string): string {
 			kind = scanner.reScanSlashToken();
 
 		let value: string;
-		if (LITERALS.has(kind))
+		if (
+			kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral &&
+			previous === ts.SyntaxKind.ColonToken &&
+			TEMPLATE_KEYS.has(key)
+		)
+			value = `${ts.SyntaxKind[kind]}:${JSON.stringify(squash(canonicalAlias(scanner.getTokenValue(), importAlias)))}`;
+		else if (LITERALS.has(kind))
 			value = `${ts.SyntaxKind[kind]}:${JSON.stringify(canonicalAlias(scanner.getTokenValue(), importAlias))}`;
 		else if (isComment(kind))
 			value = squash(
@@ -125,15 +138,26 @@ export function normalizeHelmSource(text: string, importAlias: string): string {
 		}
 		tokens.push({ kind, text: value, lineBefore });
 		lineBefore = false;
+		key = previousText;
 		previous = kind;
+		previousText = scanner.getTokenText();
 	}
 	const significant = tokens.filter((token) => !isComment(token.kind));
 	const next = new Map(significant.map((token, index) => [token, significant[index + 1]]));
 	const before = new Map(significant.map((token, index) => [token, significant[index - 1]]));
 	const lines: string[] = [];
+	/** Per open parenthesis, whether it wraps an arrow function's body (not an object literal), which a formatter adds or drops. */
+	const parens: boolean[] = [];
 	for (const token of tokens) {
 		const following = next.get(token);
 		const preceding = before.get(token);
+		if (token.kind === ts.SyntaxKind.OpenParenToken) {
+			parens.push(
+				preceding?.kind === ts.SyntaxKind.EqualsGreaterThanToken && following?.kind !== ts.SyntaxKind.OpenBraceToken,
+			);
+			if (parens.at(-1)) continue;
+		}
+		if (token.kind === ts.SyntaxKind.CloseParenToken && parens.pop()) continue;
 		if (token.kind === ts.SyntaxKind.SemicolonToken && !(following && CONTINUES_LINE.has(following.kind))) continue;
 		if (token.kind === ts.SyntaxKind.CommaToken && following && CLOSERS.has(following.kind)) continue;
 		if (
