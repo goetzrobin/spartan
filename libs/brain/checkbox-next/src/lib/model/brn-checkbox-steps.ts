@@ -1,10 +1,4 @@
-import type {
-	BrnCheckboxContext,
-	BrnCheckboxEvent,
-	BrnCheckboxResult,
-	BrnCheckboxState,
-	BrnCheckboxStep,
-} from './brn-checkbox-model';
+import type { BrnCheckboxEvent, BrnCheckboxResult, BrnCheckboxState, BrnCheckboxStep } from './brn-checkbox-model';
 
 type Live<Indicator> = Extract<BrnCheckboxState<Indicator>, { readonly kind: 'live' }>;
 
@@ -23,7 +17,7 @@ function proposed<Cause, Indicator>(
 
 function pressed<Cause, Indicator>(
 	state: Live<Indicator>,
-	context: BrnCheckboxContext,
+	checked: boolean,
 	cause: Cause,
 ): BrnCheckboxStep<Cause, Indicator> {
 	switch (state.enterKey) {
@@ -31,7 +25,7 @@ function pressed<Cause, Indicator>(
 			return { state: { ...state, enterKey: 'idle' }, commands: [{ type: 'submit-form' }], result: SUBMITTED };
 		}
 		case 'idle': {
-			return proposed(state, !context.checked, cause);
+			return proposed(state, !checked, cause);
 		}
 	}
 }
@@ -48,14 +42,13 @@ function enterKey<Cause, Indicator>(
 function live<Cause, Indicator>(
 	state: Live<Indicator>,
 	event: BrnCheckboxEvent<Cause, Indicator>,
-	context: BrnCheckboxContext,
 ): BrnCheckboxStep<Cause, Indicator> {
 	switch (event.type) {
 		case 'pressed': {
-			return pressed(state, context, event.cause);
+			return pressed(state, event.checked, event.cause);
 		}
 		case 'native-input-clicked': {
-			return proposed(state, !context.checked, event.cause);
+			return proposed(state, !event.checked, event.cause);
 		}
 		case 'toggle-requested': {
 			return proposed<Cause, Indicator>(state, !event.checked, null);
@@ -98,14 +91,13 @@ function live<Cause, Indicator>(
 export function nextBrnCheckboxState<Cause, Indicator>(
 	state: BrnCheckboxState<Indicator>,
 	event: BrnCheckboxEvent<Cause, Indicator>,
-	context: BrnCheckboxContext,
 ): BrnCheckboxStep<Cause, Indicator> {
 	switch (state.kind) {
 		case 'destroyed': {
 			return { state, commands: [], result: IGNORED };
 		}
 		case 'live': {
-			return live(state, event, context);
+			return live(state, event);
 		}
 	}
 }

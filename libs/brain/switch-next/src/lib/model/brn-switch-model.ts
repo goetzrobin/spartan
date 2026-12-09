@@ -4,14 +4,10 @@ export type BrnSwitchDataState = 'checked' | 'unchecked';
 export type BrnSwitchState =
 	{ readonly kind: 'live'; readonly toggleOnEnter: boolean } | { readonly kind: 'destroyed' };
 
-export interface BrnSwitchContext {
-	readonly checked: boolean;
-}
-
 export type BrnSwitchEvent<Cause> =
 	| { readonly type: 'toggle-on-enter-input-changed'; readonly toggleOnEnter: boolean }
-	| { readonly type: 'pressed'; readonly cause: Cause }
-	| { readonly type: 'native-input-clicked'; readonly cause: Cause }
+	| { readonly type: 'pressed'; readonly checked: boolean; readonly cause: Cause }
+	| { readonly type: 'native-input-clicked'; readonly checked: boolean; readonly cause: Cause }
 	| { readonly type: 'native-input-focused' }
 	| { readonly type: 'enter-key-pressed' }
 	| { readonly type: 'toggle-requested'; readonly checked: boolean }

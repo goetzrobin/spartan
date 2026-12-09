@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, type ElementRef, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type ElementRef, inject, untracked, viewChild } from '@angular/core';
 import { BRN_FORM_CONTROL, BrnFormControlInput, type BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import { BrnCheckboxProgram } from './brn-checkbox-program';
 import { injectBrnCheckbox } from './brn-checkbox-token';
@@ -46,7 +46,11 @@ export class BrnCheckboxInputs {
 	protected _clicked(event: MouseEvent): void {
 		event.preventDefault();
 		event.stopPropagation();
-		this._program.send({ type: 'native-input-clicked', cause: event });
+		this._program.send({
+			type: 'native-input-clicked',
+			checked: untracked(() => this._control.value()),
+			cause: event,
+		});
 	}
 
 	protected _focused(): void {

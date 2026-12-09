@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, type ElementRef, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type ElementRef, inject, untracked, viewChild } from '@angular/core';
 import { BRN_FORM_CONTROL, BrnFormControlInput, type BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import { BrnSwitchProgram } from './brn-switch-program';
 import { injectBrnSwitch } from './brn-switch-token';
@@ -43,7 +43,11 @@ export class BrnSwitchInputs {
 
 	protected _clicked(event: MouseEvent): void {
 		event.preventDefault();
-		this._program.send({ type: 'native-input-clicked', cause: event });
+		this._program.send({
+			type: 'native-input-clicked',
+			checked: untracked(() => this._control.value()),
+			cause: event,
+		});
 	}
 
 	protected _focused(): void {

@@ -1,16 +1,12 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
-import type { BrnCheckboxContext, BrnCheckboxEvent, BrnCheckboxState } from './brn-checkbox-model';
+import type { BrnCheckboxEvent, BrnCheckboxState } from './brn-checkbox-model';
 import { nextBrnCheckboxState } from './brn-checkbox-steps';
-
-const OFF: BrnCheckboxContext = { checked: false };
-const ON: BrnCheckboxContext = { checked: true };
 
 type State = BrnCheckboxState<string>;
 
 interface Column {
 	readonly event: BrnCheckboxEvent<string, string>;
-	readonly context: BrnCheckboxContext;
 }
 
 const starts = {
@@ -21,22 +17,21 @@ const starts = {
 } satisfies Record<string, State>;
 
 const columns = {
-	pressed: { event: { type: 'pressed', cause: 'click' }, context: OFF },
-	'pressed/checked': { event: { type: 'pressed', cause: 'click' }, context: ON },
-	'native-input-clicked': { event: { type: 'native-input-clicked', cause: 'input' }, context: OFF },
-	'native-input-clicked/checked': { event: { type: 'native-input-clicked', cause: 'input' }, context: ON },
-	'toggle-requested': { event: { type: 'toggle-requested', checked: false }, context: OFF },
-	'toggle-requested/checked': { event: { type: 'toggle-requested', checked: true }, context: ON },
-	'toggle-requested/seen-before-the-change': { event: { type: 'toggle-requested', checked: false }, context: ON },
-	'enter-key-pressed': { event: { type: 'enter-key-pressed' }, context: OFF },
-	'enter-key-released': { event: { type: 'enter-key-released' }, context: OFF },
-	'native-input-focused': { event: { type: 'native-input-focused' }, context: OFF },
-	'button-blurred': { event: { type: 'button-blurred' }, context: OFF },
-	'indicator-added': { event: { type: 'indicator-added', indicator: 'I' }, context: OFF },
-	'indicator-added/other': { event: { type: 'indicator-added', indicator: 'J' }, context: OFF },
-	'indicator-removed': { event: { type: 'indicator-removed', indicator: 'I' }, context: OFF },
-	'display-changed': { event: { type: 'display-changed' }, context: OFF },
-	destroyed: { event: { type: 'destroyed' }, context: OFF },
+	pressed: { event: { type: 'pressed', checked: false, cause: 'click' } },
+	'pressed/checked': { event: { type: 'pressed', checked: true, cause: 'click' } },
+	'native-input-clicked': { event: { type: 'native-input-clicked', checked: false, cause: 'input' } },
+	'native-input-clicked/checked': { event: { type: 'native-input-clicked', checked: true, cause: 'input' } },
+	'toggle-requested': { event: { type: 'toggle-requested', checked: false } },
+	'toggle-requested/checked': { event: { type: 'toggle-requested', checked: true } },
+	'enter-key-pressed': { event: { type: 'enter-key-pressed' } },
+	'enter-key-released': { event: { type: 'enter-key-released' } },
+	'native-input-focused': { event: { type: 'native-input-focused' } },
+	'button-blurred': { event: { type: 'button-blurred' } },
+	'indicator-added': { event: { type: 'indicator-added', indicator: 'I' } },
+	'indicator-added/other': { event: { type: 'indicator-added', indicator: 'J' } },
+	'indicator-removed': { event: { type: 'indicator-removed', indicator: 'I' } },
+	'display-changed': { event: { type: 'display-changed' } },
+	destroyed: { event: { type: 'destroyed' } },
 } satisfies Record<string, Column>;
 
 type Row = keyof typeof starts;
@@ -50,8 +45,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'native-input-clicked/checked': 'live [I] | proposed | [{"type":"propose-change","checked":false,"cause":"input"}]',
 		'toggle-requested': 'live [I] | proposed | [{"type":"propose-change","checked":true,"cause":null}]',
 		'toggle-requested/checked': 'live [I] | proposed | [{"type":"propose-change","checked":false,"cause":null}]',
-		'toggle-requested/seen-before-the-change':
-			'live [I] | proposed | [{"type":"propose-change","checked":true,"cause":null}]',
 		'enter-key-pressed': 'live/enter-armed [I] | accepted | []',
 		'enter-key-released': 'live [I] | ignored | []',
 		'native-input-focused': 'live [I] | accepted | [{"type":"focus-button"}]',
@@ -72,8 +65,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'toggle-requested': 'live/enter-armed [I] | proposed | [{"type":"propose-change","checked":true,"cause":null}]',
 		'toggle-requested/checked':
 			'live/enter-armed [I] | proposed | [{"type":"propose-change","checked":false,"cause":null}]',
-		'toggle-requested/seen-before-the-change':
-			'live/enter-armed [I] | proposed | [{"type":"propose-change","checked":true,"cause":null}]',
 		'enter-key-pressed': 'live/enter-armed [I] | ignored | []',
 		'enter-key-released': 'live [I] | accepted | []',
 		'native-input-focused': 'live/enter-armed [I] | accepted | [{"type":"focus-button"}]',
@@ -92,8 +83,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/bare [] | proposed | [{"type":"propose-change","checked":false,"cause":"input"}]',
 		'toggle-requested': 'live/bare [] | proposed | [{"type":"propose-change","checked":true,"cause":null}]',
 		'toggle-requested/checked': 'live/bare [] | proposed | [{"type":"propose-change","checked":false,"cause":null}]',
-		'toggle-requested/seen-before-the-change':
-			'live/bare [] | proposed | [{"type":"propose-change","checked":true,"cause":null}]',
 		'enter-key-pressed': 'live/enter-armed [] | accepted | []',
 		'enter-key-released': 'live/bare [] | ignored | []',
 		'native-input-focused': 'live/bare [] | accepted | [{"type":"focus-button"}]',
@@ -111,7 +100,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'native-input-clicked/checked': 'destroyed | ignored | []',
 		'toggle-requested': 'destroyed | ignored | []',
 		'toggle-requested/checked': 'destroyed | ignored | []',
-		'toggle-requested/seen-before-the-change': 'destroyed | ignored | []',
 		'enter-key-pressed': 'destroyed | ignored | []',
 		'enter-key-released': 'destroyed | ignored | []',
 		'native-input-focused': 'destroyed | ignored | []',
@@ -149,7 +137,7 @@ function labelOf(state: State): string {
 
 function outcomeOf(row: Row, column: ColumnName): string {
 	const sent: Column = columns[column];
-	const step = nextBrnCheckboxState(starts[row], sent.event, sent.context);
+	const step = nextBrnCheckboxState(starts[row], sent.event);
 	return [labelOf(step.state), step.result.decision, JSON.stringify(step.commands)].join(' | ');
 }
 
