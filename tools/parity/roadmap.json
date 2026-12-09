@@ -236,8 +236,8 @@
 	},
 	{
 		"primitive": "Button",
-		"state": "not started",
-		"notes": "Inventoried: Base UI Button and ng-primitives button. 1.x has no focusable disabled state, no aria-disabled and no non-native host; those are the main open traces.",
+		"state": "rewritten (button-next), unmerged",
+		"notes": "Rewritten as button-next on the explicit-state model; the 1.x button is untouched. Base UI's focusableWhenDisabled, nativeButton and type, ng-primitives' pending state, disabled sources, announcer and hover, press and focus-visible attributes. A blocked button stops only the events that activate it (click, Enter, Space); pointerdown still reaches listeners, a recorded difference from Base UI.",
 		"inventory": "button"
 	},
 	{
