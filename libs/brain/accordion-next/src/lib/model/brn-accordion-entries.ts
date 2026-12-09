@@ -62,7 +62,9 @@ export function brnAccordionEntryStepped<R extends BrnAccordionRefs>(
 	const stepped = brnAccordionEntryThen(change(entry, around), (next) => brnAccordionEntryAligned(next, around));
 	const held = replaced(state, entry, stepped.entry);
 	const [ask] = stepped.asks;
-	if (ask === undefined) return { state: held, commands: stepped.commands };
+	if (ask === undefined || brnAccordionHolds(state.value, entry.value) === ask.expanded) {
+		return { state: held, commands: stepped.commands };
+	}
 	const proposed = brnAccordionProposed(
 		held,
 		brnAccordionToggled(state.value, entry.value, ask.expanded, context),
@@ -200,7 +202,7 @@ export function brnAccordionItemOpenRequested<R extends BrnAccordionRefs>(
 	return brnAccordionEntryStepped(state, item, context, panels, (entry, around) =>
 		brnAccordionHolds(state.value, entry.value) === open
 			? { entry, commands: [], asks: [] }
-			: brnAccordionPanelStepped(entry, { type: 'program-toggle', triggerDisabled: false }, around),
+			: brnAccordionPanelStepped(entry, { type: 'program-toggle' }, around),
 	);
 }
 

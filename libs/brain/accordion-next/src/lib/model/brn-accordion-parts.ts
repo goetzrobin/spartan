@@ -63,8 +63,7 @@ export function brnAccordionPanelDetached<R extends BrnAccordionRefs>(
 	panel: R['panel'],
 	around: BrnAccordionSurroundings<R>,
 ): BrnAccordionEntryStep<R> {
-	const owned = holdsPanel(entry, panel) ? { ...entry, hiddenUntilFound: null } : entry;
-	return brnAccordionPanelStepped(owned, { type: 'panel-detached', panel }, around);
+	return brnAccordionPanelStepped(entry, { type: 'panel-detached', panel }, around);
 }
 
 export function brnAccordionPresenceAttached<R extends BrnAccordionRefs>(
@@ -122,6 +121,7 @@ export function brnAccordionPanelEventOf<R extends BrnAccordionRefs>(
 		}
 		case 'trigger-pressed':
 		case 'program-toggle':
+		case 'trigger-toggle':
 		case 'match-found':
 		case 'change-cancelled':
 		case 'change-announced':
@@ -131,7 +131,8 @@ export function brnAccordionPanelEventOf<R extends BrnAccordionRefs>(
 		case 'wait-ended':
 		case 'wait-interrupted':
 		case 'content-changed':
-		case 'natural-measured': {
+		case 'natural-measured':
+		case 'natural-unavailable': {
 			return event;
 		}
 	}

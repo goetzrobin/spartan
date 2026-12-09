@@ -33,6 +33,6 @@ export class BrnCollapsibleTrigger {
 	}
 
 	public toggle(): void {
-		this._collapsible.send({ type: 'program-toggle', triggerDisabled: this.disabled() });
+		this._collapsible.send({ type: 'trigger-toggle', triggerDisabled: this.disabled() });
 	}
 }

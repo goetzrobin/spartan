@@ -48,6 +48,9 @@ function stepped<P, R, S>(
 			return brnCollapsibleToggled(state, 'trigger-press', event.source, event.triggerDisabled, context);
 		}
 		case 'program-toggle': {
+			return brnCollapsibleToggled(state, 'none', null, false, context);
+		}
+		case 'trigger-toggle': {
 			return brnCollapsibleToggled(state, 'none', null, event.triggerDisabled, context);
 		}
 		case 'match-found': {
@@ -97,6 +100,9 @@ function stepped<P, R, S>(
 		}
 		case 'natural-measured': {
 			return brnCollapsibleNaturalMeasured(state, event.panel, event.size);
+		}
+		case 'natural-unavailable': {
+			return { state, commands: [] };
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [] };

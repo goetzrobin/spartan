@@ -1,4 +1,4 @@
-import { brnAccordionHolds } from './brn-accordion-derived';
+import { brnAccordionHolds, brnAccordionLocks } from './brn-accordion-derived';
 import type {
 	BrnAccordionChangeReason,
 	BrnAccordionCommand,
@@ -49,8 +49,8 @@ export function brnAccordionToggled(
 	expanded: boolean,
 	context: BrnAccordionContext,
 ): BrnAccordionValue {
-	if (!context.multiple) return value[0] === itemValue ? [] : [itemValue];
-	return expanded ? [...value, itemValue] : value.filter((held) => held !== itemValue);
+	if (expanded) return brnAccordionWith(value, itemValue, context);
+	return context.multiple ? brnAccordionWithout(value, itemValue) : [];
 }
 
 export function brnAccordionSettled<R extends BrnAccordionRefs>(
@@ -175,9 +175,10 @@ export function brnAccordionAllRequested<R extends BrnAccordionRefs>(
 ): Step<R> {
 	if (context.disabled) return brnAccordionKept(state);
 	if (open && !context.multiple) return { state, commands: [{ type: 'warn-open-all-single' }] };
-	const moving = state.entries.filter(
-		(entry) => !entry.disabled && brnAccordionHolds(state.value, entry.value) !== open,
-	);
+	const moving = state.entries.filter((entry) => {
+		const held = brnAccordionHolds(state.value, entry.value);
+		return !entry.disabled && held !== open && !brnAccordionLocks(held, context);
+	});
 	if (moving.length === 0) return brnAccordionKept(state);
 	const values = moving.map((entry) => entry.value);
 	const value = open ? [...state.value, ...values] : state.value.filter((held) => !values.includes(held));

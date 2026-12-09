@@ -108,7 +108,11 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 		case 'measure-natural': {
 			rendered(target, () => {
 				const size = brnMeasureCollapsibleNatural(command.panel.element);
-				if (size !== null) target.send({ type: 'natural-measured', panel: command.panel, size });
+				target.send(
+					size === null
+						? { type: 'natural-unavailable', panel: command.panel }
+						: { type: 'natural-measured', panel: command.panel, size },
+				);
 			});
 			return;
 		}

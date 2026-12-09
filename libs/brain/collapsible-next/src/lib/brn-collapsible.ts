@@ -142,7 +142,7 @@ export class BrnCollapsible implements OnChanges, OnInit {
 	}
 
 	public toggle(): void {
-		this._program.send({ type: 'program-toggle', triggerDisabled: false });
+		this._program.send({ type: 'program-toggle' });
 	}
 
 	private _context(): BrnCollapsibleContext {

@@ -340,6 +340,24 @@ describe('BrnAccordionItem, the 1.x API', () => {
 		expect(openedChange.mock.calls).toEqual([[true], [false]]);
 	});
 
+	it('leaves the open item of an accordion that may not collapse open through closeAll() and close()', async () => {
+		const view = await render(
+			`<div brnAccordion #accordion="brnAccordion" [collapsible]="false" [defaultValue]="['one']">
+				<div brnAccordionItem #first="brnAccordionItem" value="one" data-testid="first">
+					<h3><button brnAccordionTrigger>One</button></h3>
+				</div>
+			</div>
+			<button (click)="accordion.closeAll()">close all</button>
+			<button (click)="first.close()">close</button>`,
+			{ imports },
+		);
+		await settle(view.fixture);
+		fireEvent.click(screen.getByRole('button', { name: 'close all' }));
+		fireEvent.click(screen.getByRole('button', { name: 'close' }));
+		await settle(view.fixture);
+		expect(screen.getByTestId('first')).toHaveAttribute('data-state', 'open');
+	});
+
 	it('warns and opens nothing through openAll() when single', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		try {

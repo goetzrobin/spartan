@@ -99,7 +99,18 @@ not do what an upstream library or 1.x does, each with the reason.
 16. **The trigger does not check for a heading** (`ng-acc-8`). 1.x threw unless the trigger's parent was a
     heading. Base UI's trigger can sit anywhere in its item, and its conformance tests render it without a
     header. The helm trigger renders the `h3` itself.
-17. **Lazy content stays** (`old-acc-1` to `old-acc-7`). `brnAccordionContentLazy` is 1.x's, with no Base UI
+17. **The value is kept as given.** As in Base UI, the value can hold values that no item has (an item
+    that was removed, or whose `value` changed), and they stay in it and in the next `valueChange`. A single
+    accordion that is handed several values shows them all open until a press: opening an item then leaves
+    only that one, closing one leaves none. Changing `type`, `collapsible` or `disabled` moves nothing by
+    itself; the model reads them at the next event.
+18. **Each panel is a collapsible state inside the accordion's state.** The open values are the truth
+    (`data-state`, `aria-expanded`); each entry's panel state holds the phase of that panel (`hidden`, the
+    style hooks, the sizes). The accordion's `update` keeps them in step by sending the panel the
+    collapsible's own `expanded-input-changed`, `panel-input-changed` and `presence-input-changed`: to the
+    panel, the accordion is the owner whose inputs changed. `closeAll()` leaves a locked item (difference 7)
+    open, as `close()` on it does.
+19. **Lazy content stays** (`old-acc-1` to `old-acc-7`). `brnAccordionContentLazy` is 1.x's, with no Base UI
     counterpart: its template renders the first time the item is open and then stays, where a presence renders
     and removes the whole panel.
 

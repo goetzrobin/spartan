@@ -131,9 +131,11 @@ export const columns = {
 		context: { disabled: true },
 	},
 	'trigger-pressed/trigger-disabled': { event: { type: 'trigger-pressed', source: 'click', triggerDisabled: true } },
-	'program-toggle': { event: { type: 'program-toggle', triggerDisabled: false } },
-	'program-toggle/disabled': { event: { type: 'program-toggle', triggerDisabled: false }, context: { disabled: true } },
-	'program-toggle/trigger-disabled': { event: { type: 'program-toggle', triggerDisabled: true } },
+	'program-toggle': { event: { type: 'program-toggle' } },
+	'program-toggle/disabled': { event: { type: 'program-toggle' }, context: { disabled: true } },
+	'trigger-toggle': { event: { type: 'trigger-toggle', triggerDisabled: false } },
+	'trigger-toggle/disabled': { event: { type: 'trigger-toggle', triggerDisabled: false }, context: { disabled: true } },
+	'trigger-toggle/trigger-disabled': { event: { type: 'trigger-toggle', triggerDisabled: true } },
 	'match-found': { event: { type: 'match-found', panel: PANEL, source: 'beforematch' } },
 	'match-found/disabled': {
 		event: { type: 'match-found', panel: PANEL, source: 'beforematch' },
@@ -225,6 +227,7 @@ export const columns = {
 	'wait-interrupted/stale': { event: { type: 'wait-interrupted', wait: { kind: 'exited', change: STALE } } },
 	'natural-measured': { event: { type: 'natural-measured', panel: PANEL, size: SIZE } },
 	'natural-measured/other': { event: { type: 'natural-measured', panel: 'q', size: SIZE } },
+	'natural-unavailable': { event: { type: 'natural-unavailable', panel: PANEL } },
 	destroyed: { event: { type: 'destroyed' } },
 } satisfies Record<string, Column>;
 

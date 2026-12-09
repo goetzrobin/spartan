@@ -118,6 +118,7 @@ export const columns = {
 	},
 	'item-opened-input-changed/unknown': { event: { type: 'item-opened-input-changed', item: 'z', opened: true } },
 	'item-detached': { event: { type: 'item-detached', item: 'b' } },
+	'item-detached/closed': { event: { type: 'item-detached', item: 'a' } },
 	'item-detached/unknown': { event: { type: 'item-detached', item: 'z' } },
 	'items-ordered': { event: { type: 'items-ordered', items: ['b', 'a'] } },
 	'items-ordered/same': { event: { type: 'items-ordered', items: ['a', 'b'] } },
@@ -143,6 +144,13 @@ export const columns = {
 			{ type: 'presence-input-changed', item: 'a', presence: 'ra', keepMounted: false },
 		],
 	},
+	'panel-attached/visible-under-root-hidden-until-found': {
+		event: { type: 'panel-attached', item: 'a', panel: 'q', id: null, hiddenUntilFound: false },
+		before: [
+			{ type: 'panel-detached', item: 'a', panel: 'pa' },
+			{ type: 'defaults-input-changed', hiddenUntilFound: true, keepMounted: null },
+		],
+	},
 	'panel-attached/second': {
 		event: { type: 'panel-attached', item: 'a', panel: 'q', id: null, hiddenUntilFound: true },
 	},
@@ -159,6 +167,13 @@ export const columns = {
 		event: { type: 'panel-input-changed', item: 'a', panel: 'q', id: null, hiddenUntilFound: true },
 	},
 	'panel-detached': { event: { type: 'panel-detached', item: 'a', panel: 'pa' } },
+	'panel-detached/visible-under-root-hidden-until-found': {
+		event: { type: 'panel-detached', item: 'a', panel: 'pa' },
+		before: [
+			{ type: 'defaults-input-changed', hiddenUntilFound: true, keepMounted: null },
+			{ type: 'panel-input-changed', item: 'a', panel: 'pa', id: null, hiddenUntilFound: false },
+		],
+	},
 	'panel-detached/other': { event: { type: 'panel-detached', item: 'a', panel: 'q' } },
 	'presence-attached': { event: { type: 'presence-attached', item: 'a', presence: 's', keepMounted: null } },
 	'presence-attached/root-hidden-until-found': {
@@ -204,7 +219,24 @@ export const columns = {
 	},
 	'panel-event/trigger-pressed-unknown': { event: { type: 'panel-event', item: 'z', event: press } },
 	'panel-event/program-toggle': {
-		event: { type: 'panel-event', item: 'b', event: { type: 'program-toggle', triggerDisabled: false } },
+		event: { type: 'panel-event', item: 'b', event: { type: 'program-toggle' } },
+	},
+	'panel-event/trigger-toggle': {
+		event: { type: 'panel-event', item: 'b', event: { type: 'trigger-toggle', triggerDisabled: false } },
+	},
+	'panel-event/trigger-toggle-trigger-disabled': {
+		event: { type: 'panel-event', item: 'b', event: { type: 'trigger-toggle', triggerDisabled: true } },
+	},
+	'panel-event/change-announced-already-open': {
+		event: { type: 'panel-event', item: 'a', event: { type: 'change-announced', proposal: PROPOSAL } },
+		before: [{ type: 'value-input-changed', value: ['a'] }],
+	},
+	'panel-event/change-announced-single-holding-two': {
+		event: { type: 'panel-event', item: 'b', event: { type: 'change-announced', proposal: PROPOSAL } },
+		before: [
+			{ type: 'value-input-changed', value: ['a', 'b'] },
+			{ type: 'panel-event', item: 'b', event: press },
+		],
 	},
 	'panel-event/change-announced': {
 		event: { type: 'panel-event', item: 'a', event: { type: 'change-announced', proposal: PROPOSAL } },
@@ -243,6 +275,10 @@ export const columns = {
 	'all-open-requested': { event: { type: 'all-open-requested', open: true } },
 	'all-open-requested/multiple': { event: { type: 'all-open-requested', open: true }, context: { multiple: true } },
 	'all-open-requested/close': { event: { type: 'all-open-requested', open: false } },
+	'all-open-requested/close-locked': {
+		event: { type: 'all-open-requested', open: false },
+		context: { collapsible: false },
+	},
 	'all-open-requested/disabled': { event: { type: 'all-open-requested', open: false }, context: { disabled: true } },
 	'value-change-cancelled': { event: { type: 'value-change-cancelled', proposal: PROPOSAL } },
 	'value-change-cancelled/stale': { event: { type: 'value-change-cancelled', proposal: STALE } },

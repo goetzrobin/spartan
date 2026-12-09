@@ -134,6 +134,25 @@ describe('BrnAccordionContent', () => {
 			expect(screen.queryByText('Overridden panel')).toBe(null);
 		});
 
+		it('settles on unmounted when a panel turns the accordion hiddenUntilFound off for itself', async () => {
+			const mounts = vi.fn();
+			const { user, view } = await setup(
+				accordionOf(
+					'hiddenUntilFound',
+					itemOf(1, { panel: '[hiddenUntilFound]="false" [attr.data-mounted]="mounts()"' }),
+				),
+				{ mounts },
+			);
+			expect(screen.queryByText(PANEL_CONTENT_1)).toBe(null);
+			expect(mounts.mock.calls.length).toBeLessThan(4);
+			await user.click(screen.getByRole('button'));
+			await settle(view.fixture);
+			expect(screen.getByText(PANEL_CONTENT_1)).not.toHaveAttribute('hidden');
+			await user.click(screen.getByRole('button'));
+			await settle(view.fixture);
+			expect(screen.queryByText(PANEL_CONTENT_1)).toBe(null);
+		});
+
 		it('follows the accordion when its hiddenUntilFound and keepMounted change', async () => {
 			const { view } = await setup(
 				accordionOf('[hiddenUntilFound]="found" [keepMounted]="kept"', itemOf(1), itemOf(2, { presence: false })),

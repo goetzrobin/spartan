@@ -138,7 +138,7 @@ export function brnAccordionPresenceKeepsMounted<R extends BrnAccordionRefs>(
 ): boolean {
 	if (entry.keepMounted !== null) return entry.keepMounted;
 	if (around.keepMounted === true) return true;
-	return around.hiddenUntilFound && !brnAccordionPanelIsAttached(entry);
+	return around.hiddenUntilFound && entry.hiddenUntilFound !== false;
 }
 
 function panelAligned<R extends BrnAccordionRefs>(

@@ -68,7 +68,7 @@ export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, O
 		this._accordion.send({
 			type: 'panel-event',
 			item: this._item,
-			event: { type: 'program-toggle', triggerDisabled: this.disabled() },
+			event: { type: 'trigger-toggle', triggerDisabled: this.disabled() },
 		});
 	}
 
