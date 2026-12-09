@@ -1444,6 +1444,59 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'decorative', value: 'false' },
 		],
 	},
+	'sheet-next/default': {
+		description: 'A sheet that slides in from the right, with a title, a description, a field and a footer.',
+		notes: {
+			try: 'Press Edit profile, Tab around, then close it with Escape, the backdrop, the X or Close.',
+			expect:
+				'It slides in against the right edge, as tall as the page, over a backdrop, with focus on the Name field. Tab stays inside and the page does not scroll. Every way out slides it away and focus returns to Edit profile.',
+		},
+		args: [],
+	},
+	'sheet-next/nested': {
+		description: 'Sheets and dialogs opened from inside each other. Escape and the backdrop close the top one first.',
+		notes: {
+			try: 'Press Open sheet, then Open bottom sheet or Open dialog inside it; press Escape twice. Then press Open dialog and Open sheet inside it.',
+			expect:
+				'The inner sheet uses its own side. Escape and the backdrop close one layer at a time, the top one first, and focus goes back to the button that opened it.',
+		},
+		args: [],
+	},
+	'sheet-next/no-close-button': {
+		description: 'A sheet without the X in its corner.',
+		notes: {
+			try: 'Press Open, then press Escape.',
+			expect: 'The sheet has no X in its corner. Escape and the backdrop still close it.',
+		},
+		args: [],
+	},
+	'sheet-next/right-to-left': {
+		description: 'In a right-to-left sheet the side stays a physical edge; only the X moves to the other corner.',
+		notes: {
+			try: 'Press each button.',
+			expect:
+				'The left sheet is against the left edge and the right sheet against the right edge, as in a left-to-right page. The X is in the top left corner.',
+		},
+		args: [],
+	},
+	'sheet-next/side': {
+		description: 'One sheet per side of the page.',
+		notes: {
+			try: 'Press top, right, bottom and left in turn; close each with Escape.',
+			expect:
+				'Each sheet slides in from the edge its button names. Top and bottom are as wide as the page, left and right as tall as the page.',
+		},
+		args: [],
+	},
+	'sheet-next/trigger-side': {
+		description:
+			'Two triggers of one sheet; each names the side in its payload. This replaces the 1.x `side` of a trigger.',
+		notes: {
+			try: 'Press From the left, close the sheet, then press From the bottom.',
+			expect: 'The same sheet opens against the left edge, then against the bottom edge.',
+		},
+		args: [],
+	},
 	'sheet/default': { description: null, notes: null, args: [{ key: 'side', value: "'left'" }] },
 	'slider/default': {
 		description: null,

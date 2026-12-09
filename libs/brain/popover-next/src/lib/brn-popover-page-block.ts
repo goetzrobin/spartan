@@ -85,7 +85,7 @@ export class BrnPageBlock {
 		const backdrop = this._backdrop;
 		this._backdrop = null;
 		if (backdrop === null) return;
-		if (!backdrop.hasAttribute('data-open')) {
+		if (!backdrop.hasAttribute('data-open') || !backdrop.isConnected) {
 			backdrop.remove();
 			return;
 		}

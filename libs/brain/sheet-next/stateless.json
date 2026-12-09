@@ -1,0 +1,3 @@
+{
+	"reason": "Only renames the dialog: every part is the dialog part as a host directive. The one addition is the content's side input, which is written to data-side as it is. Its state is in the popover model and the dialog nesting model."
+}

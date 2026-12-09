@@ -32,10 +32,10 @@
 	{
 		"step": 3,
 		"primitive": "Sheet",
-		"state": "not started",
+		"state": "on the engine",
 		"inventory": "sheet",
 		"notApplicable": ["Base UI", "ng-primitives"],
-		"notes": "Neither library has a sheet; the inventory lists our own traces for the sheet-next rewrite."
+		"notes": "Neither library has a sheet: sheet-next is dialog-next with a side on its content, and has no state of its own. shadcn's Base UI sheet is the spec of its parts and classes."
 	},
 	{
 		"step": 3,
