@@ -20,7 +20,6 @@ import { brnFormFieldPort } from './brn-field-form-port';
 import { BRN_FIELD_REPORTS } from './brn-field-reports';
 import {
 	BRN_FIELD,
-	BRN_FORM,
 	BRN_LABELABLE,
 	type BrnFieldControlHandle,
 	type BrnFieldDisplayWatcher,
@@ -29,6 +28,7 @@ import {
 	type BrnFieldWatcher,
 	type BrnLabelableRef,
 } from './brn-field-token';
+import { BRN_FORM_REGISTRY } from './brn-form-cell';
 import { brnLabelableCell } from './brn-labelable-cell';
 import { brnFieldExcluded } from './model/brn-field-control-views';
 import type { BrnFieldReportEvent, BrnFieldShowErrors, BrnFieldValidationMode } from './model/brn-field-model';
@@ -45,7 +45,7 @@ const BRN_FIELD_ROOT = new InjectionToken<BrnFieldRoot>('BrnFieldRoot');
 
 function brnFieldRoot(): BrnFieldRoot {
 	const injector = inject(Injector);
-	const form = inject(BRN_FORM, { optional: true });
+	const form = inject(BRN_FORM_REGISTRY, { optional: true });
 	const source = inject(BrnIds).next(ID_PREFIX);
 	const cell = brnFieldCell({
 		native: 'validated',
@@ -83,7 +83,7 @@ function optionalBoolean(value: unknown): boolean | null {
 	},
 })
 export class BrnField implements BrnFieldRef, OnChanges, OnInit {
-	private readonly _form = inject(BRN_FORM, { optional: true });
+	private readonly _form = inject(BRN_FORM_REGISTRY, { optional: true });
 	private readonly _root = inject(BRN_FIELD_ROOT, { self: true });
 	private readonly _source = this._root.source;
 

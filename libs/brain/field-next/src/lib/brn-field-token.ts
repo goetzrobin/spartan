@@ -68,20 +68,6 @@ export interface BrnFieldRef {
 	unwatchDisplay(watcher: BrnFieldDisplayWatcher): void;
 }
 
-export interface BrnFormFieldRef {
-	readonly name: Signal<string | null>;
-	readonly snapshot: Signal<BrnFieldSnapshot>;
-	readonly blocked: Signal<boolean>;
-	readonly excluded: Signal<boolean>;
-	focusTarget(): HTMLElement | null;
-	value(): unknown;
-	formValue(): unknown;
-	formErrorsChanged(errors: readonly string[]): void;
-	formTriggerChanged(trigger: BrnFieldTrigger | null): void;
-	requestValidation(submit: boolean): void;
-	resetObserved(): void;
-}
-
 export interface BrnLabelableRef {
 	readonly controlId: Signal<string | null>;
 	readonly labelId: Signal<string | null>;
@@ -114,9 +100,6 @@ export interface BrnFormRef {
 	errorsFor(name: string | null): readonly string[];
 	values(): BrnFieldFormValues;
 	clearError(name: string): void;
-	fieldRegistered(source: string, name: string | null, field: BrnFormFieldRef): void;
-	fieldRenamed(source: string, name: string | null): void;
-	fieldUnregistered(source: string): void;
 }
 
 export interface BrnFieldConfig {
