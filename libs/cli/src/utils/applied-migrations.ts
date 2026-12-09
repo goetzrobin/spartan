@@ -1,5 +1,6 @@
 import { readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
 import * as semver from 'semver';
+import { HELM_FILES_KEY } from './helm-files';
 import { getCliPackageVersion } from './version-utils';
 
 const CONFIG_PATH = 'components.json';
@@ -81,7 +82,7 @@ export function startedOnOfNewWorkspace(tree: Tree): string | null {
 }
 
 /** The keys of components.json that the CLI writes for itself; every other key is a setting. */
-export const RECORD_KEYS: readonly string[] = [APPLIED_MIGRATIONS_KEY, STARTED_ON_KEY, 'helmFiles'];
+export const RECORD_KEYS: readonly string[] = [APPLIED_MIGRATIONS_KEY, STARTED_ON_KEY, HELM_FILES_KEY];
 
 /** Whether components.json holds settings, and not only what the CLI records for itself. */
 export function hasConfigSettings(tree: Tree): boolean {

@@ -115,6 +115,14 @@ export const routeMeta: RouteMeta = {
 				that the health check has run, so it does not rewrite code written afterwards for 2.0.
 			</p>
 
+			<h3 id="helmFiles" spartanH4>helmFiles</h3>
+
+			<p class="${hlmP}">
+				Written by the CLI. For every helm file it generated, a digest of what it wrote, so the health check can replace
+				a copy you did not change with a newer helm and keep, and report, one you did. Set a file to "custom" to keep
+				the CLI away from it.
+			</p>
+
 			<spartan-page-bottom-nav>
 				<spartan-page-bottom-nav-link href="theming" label="Theming" />
 				<spartan-page-bottom-nav-link direction="previous" href="installation" label="Installation" />

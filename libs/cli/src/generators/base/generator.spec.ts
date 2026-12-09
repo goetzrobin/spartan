@@ -9,7 +9,9 @@ import {
 	writeJson,
 } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { helmDigest } from '../../utils/helm-files';
 import { dedupeEntrypointGlobs, hlmBaseGenerator } from './generator';
+import { renderHelmLibrary } from './lib/render-helm';
 import { singleLibName } from './lib/single-lib-name';
 
 // Mock buildDependencyArray and buildDevDependencyArray
@@ -81,6 +83,44 @@ describe('hlmBaseGenerator', () => {
 		const deletedPath = joinPathFragments(options.directory, options.name, 'src', 'lib', options.name);
 
 		expect(tree.exists(deletedPath)).toBe(false);
+	});
+
+	it('records in components.json the digest of every helm file it generates, and keeps the settings', async () => {
+		writeJson(tree, 'components.json', { componentsPath: 'libs/test-ui', importAlias: '@acme/ui' });
+
+		await hlmBaseGenerator(tree, {
+			name: 'input',
+			directory: 'libs/test-ui',
+			buildable: false,
+			generateAs: 'entrypoint',
+			importAlias: '@acme/ui',
+		} as Parameters<typeof hlmBaseGenerator>[1]);
+
+		const { helmFiles, componentsPath } = readJson(tree, 'components.json');
+		expect(componentsPath).toBe('libs/test-ui');
+		expect(Object.keys(helmFiles)).toEqual([
+			'libs/test-ui/input/src/index.ts',
+			'libs/test-ui/input/src/lib/hlm-input.ts',
+		]);
+		for (const [file, digest] of Object.entries(helmFiles)) {
+			expect(digest).toBe(helmDigest(tree.read(file, 'utf-8') ?? '', '@acme/ui'));
+		}
+	});
+
+	it('writes what renderHelmLibrary renders, which the Helm copies health check compares with', async () => {
+		await hlmBaseGenerator(tree, {
+			name: 'accordion',
+			directory: 'libs/test-ui',
+			buildable: false,
+			generateAs: 'entrypoint',
+			importAlias: '@acme/ui',
+		} as Parameters<typeof hlmBaseGenerator>[1]);
+
+		const rendered = await renderHelmLibrary('accordion', '@acme/ui', {});
+		expect(Object.keys(rendered).length).toBeGreaterThan(1);
+		for (const [file, content] of Object.entries(rendered)) {
+			expect(tree.read(`libs/test-ui/accordion/src/${file}`, 'utf-8')).toBe(content);
+		}
 	});
 
 	it('should generate files correctly for a secondary entrypoint and buildable false', async () => {
