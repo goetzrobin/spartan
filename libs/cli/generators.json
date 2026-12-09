@@ -15,6 +15,11 @@
 			"schema": "./src/generators/info/schema.json",
 			"description": "Print the project context (config, versions, installed components) as JSON or text."
 		},
+		"migrate-accordion-arrow-keys": {
+			"factory": "./src/generators/migrate-accordion-arrow-keys/generator",
+			"schema": "./src/generators/migrate-accordion-arrow-keys/schema.json",
+			"description": "Write arrowKeyNavigation on accordions that say nothing, so the arrow keys move focus between triggers as in 1.x"
+		},
 		"migrate-brain-accordion-trigger": {
 			"factory": "./src/generators/migrate-brain-accordion-trigger/generator",
 			"schema": "./src/generators/migrate-brain-accordion-trigger/schema.json",
@@ -166,6 +171,11 @@
 			"factory": "./src/generators/info/compat",
 			"schema": "./src/generators/info/schema.json",
 			"description": "Print the project context (config, versions, installed components) as JSON or text."
+		},
+		"migrate-accordion-arrow-keys": {
+			"factory": "./src/generators/migrate-accordion-arrow-keys/compat",
+			"schema": "./src/generators/migrate-accordion-arrow-keys/schema.json",
+			"description": "Write arrowKeyNavigation on accordions that say nothing, so the arrow keys move focus between triggers as in 1.x"
 		},
 		"migrate-brain-accordion-trigger": {
 			"factory": "./src/generators/migrate-brain-accordion-trigger/compat",

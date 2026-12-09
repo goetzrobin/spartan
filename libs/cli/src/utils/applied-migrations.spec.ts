@@ -47,10 +47,11 @@ describe('the record of applied migrations in components.json', () => {
 		recordAppliedMigration(tree, 'tabs-activation');
 		recordAppliedMigration(tree, 'resizable-sizes');
 		recordAppliedMigration(tree, 'tabs-activation');
+		recordAppliedMigration(tree, 'accordion-arrow-keys');
 
 		expect(readJson(tree, 'components.json')).toEqual({
 			componentsPath: 'libs/x',
-			appliedMigrations: ['resizable-sizes', 'tabs-activation'],
+			appliedMigrations: ['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
 		});
 		expect(hasAppliedMigration(tree, 'resizable-sizes')).toBe(true);
 	});
@@ -67,10 +68,20 @@ describe('the record of applied migrations in components.json', () => {
 
 	describe('what a new workspace records', () => {
 		it.each([
-			['2.0 installed', '^2.0.0', '1.11.2', ['resizable-sizes', 'tabs-activation']],
-			['a 2.0 prerelease installed', '2.0.0-next.3', '1.11.2', ['resizable-sizes', 'tabs-activation']],
+			['2.0 installed', '^2.0.0', '1.11.2', ['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation']],
+			[
+				'a 2.0 prerelease installed',
+				'2.0.0-next.3',
+				'1.11.2',
+				['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
+			],
 			['1.x installed, whatever the CLI is', '^1.11.0', '2.0.0', []],
-			['nothing installed yet and a 2.0 CLI', null, '2.1.0', ['resizable-sizes', 'tabs-activation']],
+			[
+				'nothing installed yet and a 2.0 CLI',
+				null,
+				'2.1.0',
+				['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
+			],
 			['nothing installed yet and a 1.x CLI', null, '1.11.2', []],
 		])('%s', (_, brain, cli, expected) => {
 			if (brain !== null) setBrainVersion(brain);
@@ -88,7 +99,7 @@ describe('the record of applied migrations in components.json', () => {
 			expect(config).toEqual(ANSWERS);
 			expect(readJson(tree, 'components.json')).toEqual({
 				...ANSWERS,
-				appliedMigrations: ['resizable-sizes', 'tabs-activation'],
+				appliedMigrations: ['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
 			});
 		});
 
