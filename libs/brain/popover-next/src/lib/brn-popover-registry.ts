@@ -9,10 +9,13 @@ import type {
 	BrnTriggerTarget,
 } from './model/brn-popover-model';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
+import type { BrnPopoverSizeContext } from './model/brn-popover-size';
 
 export interface BrnPopoverViewportRef {
+	readonly sizing: BrnPopoverSizeContext;
 	ownerChanged(change: BrnPopoverOwnerChange): void;
 	payloadChanged(trigger: BrnTriggerId): void;
+	measuring(): () => void;
 }
 
 export interface BrnPopoverPopupRegistration {
@@ -147,6 +150,7 @@ export class BrnPopoverRegistry {
 	constructor(
 		private readonly _handle: () => BrnPopoverHandle,
 		private readonly _defer: (event: () => BrnPopoverPartEvent) => void,
+		private readonly _viewportChanged: (registered: boolean) => void,
 	) {}
 
 	public triggerSettings(): Pick<BrnPopoverContext, 'disabledTriggers' | 'triggerPress'> {
@@ -218,7 +222,9 @@ export class BrnPopoverRegistry {
 	public registerViewport(viewport: BrnPopoverViewportRef): () => void {
 		if (this._viewport() !== null) throw new Error('BrnPopover: a popover takes one viewport.');
 		this._viewport.set(viewport);
+		this._viewportChanged(true);
 		return () => {
+			this._viewportChanged(false);
 			this._viewport.set(null);
 		};
 	}

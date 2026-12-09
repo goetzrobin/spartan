@@ -1,5 +1,6 @@
 import { brnPx } from '@spartan-ng/brain/core';
 import { commands } from 'vitest/browser';
+import { toBrnTriggerId } from './brn-popover-model';
 import {
 	type BrnPopoverSizeBox,
 	type BrnPopoverSizeCommand,
@@ -8,10 +9,12 @@ import {
 	type BrnPopoverSizeState,
 	type BrnPopoverSizeStep,
 	type BrnPopoverSizing,
+	brnPopoverSizeEventOf,
 	brnPopoverSizeIsEmpty,
 	brnPopoverSizeWaitEnded,
 	initialBrnPopoverSizeState,
 } from './brn-popover-size';
+import { brnPopoverPopupAnchoring } from './brn-popover-size-derived';
 import { nextBrnPopoverSizeState } from './brn-popover-size-steps';
 
 const box = (width: number, height: number): BrnPopoverSizeBox => ({ width: brnPx(width), height: brnPx(height) });
@@ -66,6 +69,10 @@ const columns = {
 	'content measured empty': { event: measured(RUN, SHOWN, EMPTY), context: AUTO_RESIZE },
 	'content measured empty, kept': { event: measured(RUN, SHOWN, EMPTY), context: FIXED_SIZE },
 	'content measured for a stale run': { event: measured(STALE, SHOWN, NEW), context: AUTO_RESIZE },
+	'measure skipped': { event: { type: 'measure-skipped', run: RUN }, context: AUTO_RESIZE },
+	'measure skipped for a stale run': { event: { type: 'measure-skipped', run: STALE }, context: AUTO_RESIZE },
+	'frame refused': { event: { type: 'frame-refused', run: RUN }, context: AUTO_RESIZE },
+	'frame refused for a stale run': { event: { type: 'frame-refused', run: STALE }, context: AUTO_RESIZE },
 	'frame painted': { event: { type: 'frame-painted', run: RUN }, context: AUTO_RESIZE },
 	'frame painted for a stale run': { event: { type: 'frame-painted', run: STALE }, context: AUTO_RESIZE },
 	'animations finished': { event: { type: 'animations-finished', run: RUN }, context: AUTO_RESIZE },
@@ -168,6 +175,10 @@ const table: Record<Kind, Record<ColumnName, string>> = {
 		'content measured empty': SAME.unsized,
 		'content measured empty, kept': SAME.unsized,
 		'content measured for a stale run': SAME.unsized,
+		'measure skipped': SAME.unsized,
+		'measure skipped for a stale run': SAME.unsized,
+		'frame refused': SAME.unsized,
+		'frame refused for a stale run': SAME.unsized,
 		'frame painted': SAME.unsized,
 		'frame painted for a stale run': SAME.unsized,
 		'animations finished': SAME.unsized,
@@ -190,6 +201,10 @@ const table: Record<Kind, Record<ColumnName, string>> = {
 		'content measured empty': SAME.resting,
 		'content measured empty, kept': SAME.resting,
 		'content measured for a stale run': SAME.resting,
+		'measure skipped': SAME.resting,
+		'measure skipped for a stale run': SAME.resting,
+		'frame refused': SAME.resting,
+		'frame refused for a stale run': SAME.resting,
 		'frame painted': SAME.resting,
 		'frame painted for a stale run': SAME.resting,
 		'animations finished': SAME.resting,
@@ -212,6 +227,10 @@ const table: Record<Kind, Record<ColumnName, string>> = {
 		'content measured empty': 'auto(0x0) | runs 3 | write(popup auto, positioner 0x0)',
 		'content measured empty, kept': SAME.unmeasured,
 		'content measured for a stale run': SAME.unmeasured,
+		'measure skipped': RESTING,
+		'measure skipped for a stale run': SAME.unmeasured,
+		'frame refused': SAME.unmeasured,
+		'frame refused for a stale run': SAME.unmeasured,
 		'frame painted': SAME.unmeasured,
 		'frame painted for a stale run': SAME.unmeasured,
 		'animations finished': SAME.unmeasured,
@@ -234,6 +253,10 @@ const table: Record<Kind, Record<ColumnName, string>> = {
 		'content measured empty': SAME.auto,
 		'content measured empty, kept': SAME.auto,
 		'content measured for a stale run': SAME.auto,
+		'measure skipped': SAME.auto,
+		'measure skipped for a stale run': SAME.auto,
+		'frame refused': SAME.auto,
+		'frame refused for a stale run': SAME.auto,
 		'frame painted': SAME.auto,
 		'frame painted for a stale run': SAME.auto,
 		'animations finished': SAME.auto,
@@ -261,6 +284,10 @@ const table: Record<Kind, Record<ColumnName, string>> = {
 		'content measured empty, kept':
 			'morphing#3(150x60 -> 120x40) | runs 3 | write(popup 150x60, positioner 120x40) | await-frame#3',
 		'content measured for a stale run': SAME.remeasuring,
+		'measure skipped': 'auto(120x40) | runs 3 | write(popup auto, positioner 120x40)',
+		'measure skipped for a stale run': SAME.remeasuring,
+		'frame refused': SAME.remeasuring,
+		'frame refused for a stale run': SAME.remeasuring,
 		'frame painted': SAME.remeasuring,
 		'frame painted for a stale run': SAME.remeasuring,
 		'animations finished': SAME.remeasuring,
@@ -283,6 +310,10 @@ const table: Record<Kind, Record<ColumnName, string>> = {
 		'content measured empty': SAME.morphing,
 		'content measured empty, kept': SAME.morphing,
 		'content measured for a stale run': SAME.morphing,
+		'measure skipped': SAME.morphing,
+		'measure skipped for a stale run': SAME.morphing,
+		'frame refused': 'auto(200x90) | runs 3 | write(popup auto, positioner 200x90)',
+		'frame refused for a stale run': SAME.morphing,
 		'frame painted': 'pinned#3(200x90) | runs 3 | write(popup 200x90, positioner 200x90) | await-frame#3',
 		'frame painted for a stale run': SAME.morphing,
 		'animations finished': SAME.morphing,
@@ -305,6 +336,10 @@ const table: Record<Kind, Record<ColumnName, string>> = {
 		'content measured empty': SAME.pinned,
 		'content measured empty, kept': SAME.pinned,
 		'content measured for a stale run': SAME.pinned,
+		'measure skipped': SAME.pinned,
+		'measure skipped for a stale run': SAME.pinned,
+		'frame refused': 'auto(200x90) | runs 3 | write(popup auto, positioner 200x90)',
+		'frame refused for a stale run': SAME.pinned,
 		'frame painted': 'pinned#3(200x90) | runs 3 | await-animations#3',
 		'frame painted for a stale run': SAME.pinned,
 		'animations finished': 'auto(200x90) | runs 3 | write(popup auto, positioner 200x90)',
@@ -327,6 +362,10 @@ const table: Record<Kind, Record<ColumnName, string>> = {
 		'content measured empty': SAME.held,
 		'content measured empty, kept': SAME.held,
 		'content measured for a stale run': SAME.held,
+		'measure skipped': SAME.held,
+		'measure skipped for a stale run': SAME.held,
+		'frame refused': SAME.held,
+		'frame refused for a stale run': SAME.held,
 		'frame painted': SAME.held,
 		'frame painted for a stale run': SAME.held,
 		'animations finished': SAME.held,
@@ -356,7 +395,7 @@ describe('brnPopoverSize model', () => {
 		expect(describeStep({ state: initialBrnPopoverSizeState(), commands: [] })).toBe('unsized | runs 0');
 	});
 
-	it('goes from the old size to the new one and releases it: old, then new a frame later, then auto', () => {
+	it('goes from the old size to the new one and releases it: old, then new a frame later, then auto [ng-27]', () => {
 		const events: readonly BrnPopoverSizeEvent[] = [
 			{ type: 'viewport-registered', open: true },
 			measured(1, EMPTY, OLD),
@@ -382,6 +421,36 @@ describe('brnPopoverSize model', () => {
 			'pinned#2(200x90) | runs 2 | await-animations#2',
 			'auto(200x90) | runs 2 | write(popup auto, positioner 200x90)',
 		]);
+	});
+
+	it('reads the size event from a change of the popup owner: opened, swapped, closing, closed, and none for a rename', () => {
+		const one = toBrnTriggerId('one');
+		const two = toBrnTriggerId('two');
+		expect([
+			brnPopoverSizeEventOf({ kind: 'moved', from: null, to: one }),
+			brnPopoverSizeEventOf({ kind: 'moved', from: one, to: two }),
+			brnPopoverSizeEventOf({ kind: 'unowned-open' }),
+			brnPopoverSizeEventOf({ kind: 'renamed', from: one, to: two }),
+			brnPopoverSizeEventOf({ kind: 'closing' }),
+			brnPopoverSizeEventOf({ kind: 'closed' }),
+		]).toEqual([
+			{ type: 'popup-opened' },
+			{ type: 'content-swapped' },
+			{ type: 'popup-opened' },
+			null,
+			{ type: 'popup-closing' },
+			{ type: 'popup-closed' },
+		]);
+	});
+
+	it('anchors a sized popup from its bottom edge on the top side and from its right edge on the left side', () => {
+		const none = { position: null, top: null, right: null, bottom: null, left: null };
+		expect(brnPopoverPopupAnchoring(true, 'top')).toEqual({ ...none, position: 'absolute', bottom: '0', left: '0' });
+		expect(brnPopoverPopupAnchoring(true, 'left')).toEqual({ ...none, position: 'absolute', top: '0', right: '0' });
+		expect(brnPopoverPopupAnchoring(true, 'bottom')).toEqual(none);
+		expect(brnPopoverPopupAnchoring(true, 'right')).toEqual(none);
+		expect(brnPopoverPopupAnchoring(true, null)).toEqual(none);
+		expect(brnPopoverPopupAnchoring(false, 'top')).toEqual(none);
 	});
 
 	it('calls a box with no width or no height empty', () => {

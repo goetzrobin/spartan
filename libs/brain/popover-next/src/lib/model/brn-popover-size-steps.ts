@@ -4,6 +4,7 @@ import type {
 	BrnPopoverSizeState,
 	BrnPopoverSizeStep,
 } from './brn-popover-size';
+import { fromResting, fromUnsized } from './brn-popover-size-idle';
 import {
 	type BrnPopoverSizingOf,
 	become,
@@ -17,48 +18,6 @@ import {
 	removed,
 	stay,
 } from './brn-popover-size-moves';
-
-function fromUnsized(state: BrnPopoverSizeState, event: BrnPopoverSizeEvent): BrnPopoverSizeStep {
-	switch (event.type) {
-		case 'viewport-registered': {
-			return event.open ? measureFirst(state) : become(state, { kind: 'resting' });
-		}
-		case 'viewport-removed':
-		case 'popup-opened':
-		case 'content-swapped':
-		case 'popup-closing':
-		case 'popup-closed':
-		case 'content-measured':
-		case 'frame-painted':
-		case 'animations-finished':
-		case 'animations-interrupted': {
-			return stay(state);
-		}
-	}
-}
-
-function fromResting(state: BrnPopoverSizeState, event: BrnPopoverSizeEvent): BrnPopoverSizeStep {
-	switch (event.type) {
-		case 'viewport-registered': {
-			return event.open ? measureFirst(state) : stay(state);
-		}
-		case 'viewport-removed': {
-			return removed(state);
-		}
-		case 'popup-opened': {
-			return measureFirst(state);
-		}
-		case 'content-swapped':
-		case 'popup-closing':
-		case 'popup-closed':
-		case 'content-measured':
-		case 'frame-painted':
-		case 'animations-finished':
-		case 'animations-interrupted': {
-			return stay(state);
-		}
-	}
-}
 
 function fromUnmeasured(
 	state: BrnPopoverSizeState,
@@ -79,11 +38,15 @@ function fromUnmeasured(
 		case 'content-measured': {
 			return firstMeasured(state, sizing, event, context);
 		}
+		case 'measure-skipped': {
+			return event.run === sizing.run ? become(state, { kind: 'resting' }) : stay(state);
+		}
 		case 'viewport-registered':
 		case 'popup-opened':
 		case 'popup-closing':
 		case 'frame-painted':
 		case 'animations-finished':
+		case 'frame-refused':
 		case 'animations-interrupted': {
 			return stay(state);
 		}
@@ -114,6 +77,8 @@ function fromAuto(
 		case 'content-measured':
 		case 'frame-painted':
 		case 'animations-finished':
+		case 'measure-skipped':
+		case 'frame-refused':
 		case 'animations-interrupted': {
 			return stay(state);
 		}
@@ -127,6 +92,10 @@ function fromRemeasuring(
 	context: BrnPopoverSizeContext,
 ): BrnPopoverSizeStep {
 	switch (event.type) {
+		case 'measure-skipped': {
+			if (event.run !== sizing.run) return stay(state);
+			return become(state, { kind: 'auto', size: sizing.from }, [released(sizing.from)]);
+		}
 		case 'viewport-removed': {
 			return removed(state);
 		}
@@ -146,6 +115,7 @@ function fromRemeasuring(
 		case 'viewport-registered':
 		case 'frame-painted':
 		case 'animations-finished':
+		case 'frame-refused':
 		case 'animations-interrupted': {
 			return stay(state);
 		}
@@ -159,6 +129,10 @@ function fromMorphing(
 	context: BrnPopoverSizeContext,
 ): BrnPopoverSizeStep {
 	switch (event.type) {
+		case 'frame-refused': {
+			if (event.run !== sizing.run) return stay(state);
+			return become(state, { kind: 'auto', size: sizing.to }, [released(sizing.to)]);
+		}
 		case 'viewport-removed': {
 			return removed(state);
 		}
@@ -182,6 +156,7 @@ function fromMorphing(
 		case 'viewport-registered':
 		case 'content-measured':
 		case 'animations-finished':
+		case 'measure-skipped':
 		case 'animations-interrupted': {
 			return stay(state);
 		}
@@ -212,11 +187,13 @@ function fromPinned(
 		case 'animations-interrupted': {
 			return event.run === sizing.run ? stay(state, [{ type: 'await-animations', run: sizing.run }]) : stay(state);
 		}
+		case 'frame-refused':
 		case 'animations-finished': {
 			if (event.run !== sizing.run) return stay(state);
 			return become(state, { kind: 'auto', size: sizing.size }, [released(sizing.size)]);
 		}
 		case 'viewport-registered':
+		case 'measure-skipped':
 		case 'content-measured': {
 			return stay(state);
 		}
@@ -244,6 +221,8 @@ function fromHeld(
 		case 'content-measured':
 		case 'frame-painted':
 		case 'animations-finished':
+		case 'measure-skipped':
+		case 'frame-refused':
 		case 'animations-interrupted': {
 			return stay(state);
 		}

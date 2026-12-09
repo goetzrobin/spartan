@@ -1,4 +1,6 @@
 import type { BrnPx } from '@spartan-ng/brain/core';
+import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
+import type { BrnTimeOutcome } from './brn-popover-time';
 
 export interface BrnPopoverSizeBox {
 	readonly width: BrnPx;
@@ -37,6 +39,12 @@ export interface BrnPopoverSizeContext {
 	readonly whileClosing: BrnPopoverSizeWhileClosing;
 }
 
+export const BRN_POPOVER_AUTO_RESIZE: BrnPopoverSizeContext = {
+	morphFrom: 'committed',
+	emptyMeasure: 'commit',
+	whileClosing: 'follow',
+};
+
 export type BrnPopoverSizeEvent =
 	| { readonly type: 'viewport-registered'; readonly open: boolean }
 	| { readonly type: 'viewport-removed' }
@@ -50,7 +58,9 @@ export type BrnPopoverSizeEvent =
 			readonly rendered: BrnPopoverSizeBox;
 			readonly natural: BrnPopoverSizeBox;
 	  }
+	| { readonly type: 'measure-skipped'; readonly run: number }
 	| { readonly type: 'frame-painted'; readonly run: number }
+	| { readonly type: 'frame-refused'; readonly run: number }
 	| { readonly type: 'animations-finished'; readonly run: number }
 	| { readonly type: 'animations-interrupted'; readonly run: number };
 
@@ -76,13 +86,11 @@ export interface BrnPopoverSizeStep {
 	readonly commands: readonly BrnPopoverSizeCommand[];
 }
 
-export type BrnPopoverSizeWaitOutcome = 'completed' | 'interrupted';
-
 export function initialBrnPopoverSizeState(): BrnPopoverSizeState {
 	return { sizing: { kind: 'unsized' }, runs: 0 };
 }
 
-export function brnPopoverSizeWaitEnded(run: number, outcome: BrnPopoverSizeWaitOutcome): BrnPopoverSizeEvent {
+export function brnPopoverSizeWaitEnded(run: number, outcome: BrnTimeOutcome): BrnPopoverSizeEvent {
 	switch (outcome) {
 		case 'completed': {
 			return { type: 'animations-finished', run };
@@ -95,4 +103,24 @@ export function brnPopoverSizeWaitEnded(run: number, outcome: BrnPopoverSizeWait
 
 export function brnPopoverSizeIsEmpty(size: BrnPopoverSizeBox): boolean {
 	return size.width === 0 || size.height === 0;
+}
+
+export function brnPopoverSizeEventOf(change: BrnPopoverOwnerChange): BrnPopoverSizeEvent | null {
+	switch (change.kind) {
+		case 'moved': {
+			return change.from === null ? { type: 'popup-opened' } : { type: 'content-swapped' };
+		}
+		case 'unowned-open': {
+			return { type: 'popup-opened' };
+		}
+		case 'renamed': {
+			return null;
+		}
+		case 'closing': {
+			return { type: 'popup-closing' };
+		}
+		case 'closed': {
+			return { type: 'popup-closed' };
+		}
+	}
 }

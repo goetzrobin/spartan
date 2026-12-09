@@ -1,13 +1,13 @@
 import type { DestroyRef, NgZone } from '@angular/core';
 import type { BrnMs } from '@spartan-ng/brain/core';
-import { type BrnTimeSurface, brnTimeStart } from './model/brn-popover-time';
+import { type BrnTimeOutcome, type BrnTimeStart, type BrnTimeSurface, brnTimeStart } from './model/brn-popover-time';
+
+export type { BrnTimeOutcome, BrnTimeStart } from './model/brn-popover-time';
 
 export type BrnTimeCommand<Token> =
 	| { readonly type: 'after-frame'; readonly token: Token }
 	| { readonly type: 'after-delay'; readonly delay: BrnMs; readonly token: Token }
 	| { readonly type: 'after-animations'; readonly element: HTMLElement | null; readonly token: Token };
-
-export type BrnTimeOutcome = 'completed' | 'interrupted';
 
 export type BrnTimeEnded<Command extends BrnTimeCommand<unknown>> = Command extends {
 	readonly type: 'after-animations';
@@ -36,10 +36,9 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 		});
 	}
 
-	public run(command: Command): void {
-		if (this._host.destroyRef.destroyed) return;
+	public run(command: Command): BrnTimeStart {
 		const start = brnTimeStart(command.type, brnTimeSurface(command));
-		if (start === 'refuse') return;
+		if (this._host.destroyRef.destroyed || start === 'refuse') return start;
 		const key = {};
 		const finish = (outcome: BrnTimeOutcome) => {
 			this._finish(key, outcome);
@@ -48,6 +47,7 @@ export class BrnTimeExecutor<Command extends BrnTimeCommand<unknown>> {
 			start === 'end-unanimated' ? brnAfterAnimations([], finish) : this._start(command, finish),
 		);
 		this._waits.set(key, { command, stop });
+		return start;
 	}
 
 	public cancel(token: Command['token']): void {

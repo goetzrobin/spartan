@@ -4,6 +4,7 @@ import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
+import { BrnPopoverSizer } from './brn-popover-sizer';
 import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import { brnDecisionCloses } from './model/brn-popover-decision';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
@@ -31,6 +32,7 @@ export class BrnPopoverRunner {
 
 	private readonly _page: BrnPageBlock;
 	private readonly _focus: BrnFocusMover;
+	public readonly size: BrnPopoverSizer;
 
 	private readonly _registration: BrnOverlayRegistration = {
 		elements: () => {
@@ -69,6 +71,7 @@ export class BrnPopoverRunner {
 			});
 		this._timers = { 'hover-open': timer(), 'hover-close': timer(), 'patient-click': timer() };
 		this._scroll = new BrnPopoverScrollWatch(_host);
+		this.size = new BrnPopoverSizer(_host);
 		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.placed());
 		this._focus = new BrnFocusMover({
 			injector: _host.injector,
@@ -204,10 +207,12 @@ export class BrnPopoverRunner {
 			case 'owner-changed': {
 				this._host.behavior.ownerChanged(command.change);
 				this._host.viewport()?.ownerChanged(command.change);
+				this.size.ownerChanged(command.change);
 				return;
 			}
 			case 'payload-changed': {
 				this._host.viewport()?.payloadChanged(command.trigger);
+				this.size.contentSwapped();
 				return;
 			}
 		}

@@ -1,5 +1,7 @@
 export type BrnTimeWaitKind = 'after-frame' | 'after-delay' | 'after-animations';
 
+export type BrnTimeOutcome = 'completed' | 'interrupted';
+
 export interface BrnTimeSurface {
 	readonly frames: boolean;
 	readonly animations: boolean;

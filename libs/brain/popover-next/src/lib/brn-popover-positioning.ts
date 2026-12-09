@@ -16,9 +16,11 @@ import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import type { BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
 import {
 	type BrnFloatMethod,
-	type BrnFloatOptions,
+	type BrnFloatSettings,
 	brnApplyFloat,
+	brnFloatIsRtl,
 	brnFloatMiddleware,
+	brnFloatOptions,
 	brnFloatPlacement,
 	brnFloatPlatform,
 } from './positioning/brn-float';
@@ -118,7 +120,7 @@ export class BrnPopoverPositioning {
 		this._placement.set(null);
 	}
 
-	private _options(): BrnFloatOptions {
+	private _options(): BrnFloatSettings {
 		const settings = this._settings;
 		return {
 			side: settings.side(),
@@ -136,18 +138,20 @@ export class BrnPopoverPositioning {
 	private _follow(
 		anchor: BrnAnchor,
 		elements: BrnFloatElements,
-		options: BrnFloatOptions,
+		settings: BrnFloatSettings,
 		trigger: BrnTriggerId | null,
 		follows: AutoUpdateOptions,
 	): () => void {
 		const { positioner, popup, arrow, method } = elements;
 		let active = true;
 		const update = () => {
+			const reference = brnAnchorElement(anchor, positioner);
+			const options = brnFloatOptions(settings, brnFloatIsRtl(positioner, reference));
 			void computePosition(anchor, positioner, {
 				strategy: 'fixed',
 				placement: brnFloatPlacement(options),
 				middleware: brnFloatMiddleware(options, arrow, method),
-				platform: brnFloatPlatform(brnAnchorElement(anchor, positioner)),
+				platform: brnFloatPlatform(reference),
 			}).then((result) => {
 				if (!active) return;
 				if (brnAnchorGone(anchor)) {

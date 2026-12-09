@@ -51,15 +51,18 @@ export type {
 	BrnReleaseTiming,
 	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
+export { brnPhysicalSide } from './lib/positioning/brn-placement';
 export type {
 	BrnAlign,
 	BrnAlignCollision,
 	BrnFallbackAxisSide,
+	BrnLogicalSide,
 	BrnOffset,
 	BrnOffsetData,
 	BrnPlacement,
 	BrnSide,
 	BrnSideCollision,
+	BrnSideSetting,
 } from './lib/positioning/brn-placement';
 export {
 	BRN_POPOVER_DEFAULTS,

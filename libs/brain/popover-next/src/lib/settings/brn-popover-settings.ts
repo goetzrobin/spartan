@@ -6,14 +6,14 @@ import type {
 	BrnAlignCollision,
 	BrnFallbackAxisSide,
 	BrnOffset,
-	BrnSide,
 	BrnSideCollision,
+	BrnSideSetting,
 } from '../positioning/brn-placement';
 
 export type { BrnScrollBehavior } from '../model/brn-popover-model';
 
 export interface BrnPopoverSettings {
-	readonly side: BrnSide;
+	readonly side: BrnSideSetting;
 	readonly align: BrnAlign;
 	readonly sideOffset: BrnOffset;
 	readonly alignOffset: BrnOffset;

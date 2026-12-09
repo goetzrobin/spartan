@@ -23,7 +23,7 @@ describe('BrnTimeExecutor on the server', () => {
 		expect(typeof globalThis.requestAnimationFrame).toBe('undefined');
 	});
 
-	it('refuses a frame wait: it does not throw and never reports a frame that was not painted', async () => {
+	it('refuses a frame wait: it does not throw and never reports a frame that was not painted [ng-30]', async () => {
 		const finished: string[] = [];
 		const time = executor(finished);
 		expect(() => {
