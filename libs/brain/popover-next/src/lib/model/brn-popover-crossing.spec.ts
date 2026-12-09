@@ -63,8 +63,14 @@ const cross = (from: BrnHoverSource = { kind: 'trigger', trigger: T1 }): BrnPopo
 	type: 'hover-cross',
 	closeDelay: brnMs(0),
 	from,
+	exit: { x: 0, y: 0 },
 });
-const track = { type: 'track-hover-exit', from: { kind: 'trigger', trigger: T1 }, closeDelay: brnMs(0) };
+const track = {
+	type: 'track-hover-exit',
+	from: { kind: 'trigger', trigger: T1 },
+	closeDelay: brnMs(0),
+	exit: { x: 0, y: 0 },
+};
 const stopTracking = { type: 'stop-hover-exit-tracking' };
 
 describe('BrnPopover model, the pointer crossing from the trigger to the popup', () => {

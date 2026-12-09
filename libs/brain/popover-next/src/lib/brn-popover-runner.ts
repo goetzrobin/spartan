@@ -68,7 +68,12 @@ export class BrnPopoverRunner {
 					this._host.emit(elapsed.token);
 				},
 			});
-		this._timers = { 'hover-open': timer(), 'hover-close': timer(), 'patient-click': timer() };
+		this._timers = {
+			'hover-open': timer(),
+			'hover-close': timer(),
+			'patient-click': timer(),
+			'hover-intent': timer(),
+		};
 		this._scroll = new BrnPopoverScrollWatch(_host);
 		this._size = _host.size;
 		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.placed());

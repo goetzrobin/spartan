@@ -198,7 +198,8 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'hold': {
 			return unchanged(brnHeldClosing(state, event.close));
 		}
-		case 'hover-cross': {
+		case 'hover-cross':
+		case 'hover-aim': {
 			return unchanged(state);
 		}
 		case 'trigger-press': {

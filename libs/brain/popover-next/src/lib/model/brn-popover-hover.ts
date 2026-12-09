@@ -14,7 +14,7 @@ import type {
 	BrnTriggerGesture,
 } from './brn-popover-model';
 import { brnHandsOverOnHover } from './brn-popover-owner';
-import { BRN_PATIENT_CLICK_MS, brnPatienceElapsed } from './brn-popover-patience';
+import { brnPatienceElapsed, BRN_PATIENT_TIMER as patientTimer } from './brn-popover-patience';
 import {
 	type PinnedMode,
 	brnAsked,
@@ -35,12 +35,6 @@ type LeaveEvent = Extract<BrnPopoverEvent, { type: 'hover-leave' }>;
 type TimerEvent = Extract<BrnPopoverEvent, { type: 'timer-elapsed' }>;
 type HoveringMode = Extract<BrnPopoverMode, { kind: 'hovering' }>;
 
-const patientTimer: BrnPopoverCommand = {
-	type: 'start-timer',
-	timer: 'patient-click',
-	ms: BRN_PATIENT_CLICK_MS,
-	trigger: null,
-};
 const cancelSwitch: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-open' };
 const cancelClose: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-close' };
 
@@ -262,6 +256,11 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 		}
 		case 'hover-open': {
 			return switchWhenPending(state, event, context);
+		}
+		case 'hover-intent': {
+			return mode.kind === 'hovering' && mode.phase === 'crossing' && mode.aim === 'triangle'
+				? leaveHovering(state, mode, mode.closeDelay, 'trigger-hover')
+				: unchanged(state);
 		}
 	}
 }
