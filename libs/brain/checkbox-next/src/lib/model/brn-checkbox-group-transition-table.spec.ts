@@ -59,6 +59,7 @@ const columns = {
 	'change-settled': { event: { type: 'change-settled', value: ['a', 'b'] }, value: ['a', 'b'] },
 	'change-settled/other': { event: { type: 'change-settled', value: ['c'] }, value: ['c'] },
 	'display-changed': { event: { type: 'display-changed' }, value: ['a'] },
+	'disabled-changed': { event: { type: 'disabled-changed', disabled: true }, value: ['a'] },
 	destroyed: { event: { type: 'destroyed' }, value: ['a'] },
 } satisfies Record<string, Column>;
 
@@ -80,6 +81,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled': 'same | []',
 		'change-settled/other': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'live/snapshot': {
@@ -96,6 +98,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled': 'same | []',
 		'change-settled/other': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'live/on': {
@@ -112,6 +115,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled': 'same | []',
 		'change-settled/other': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'live/off': {
@@ -128,6 +132,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled': 'same | []',
 		'change-settled/other': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'live/pending': {
@@ -143,6 +148,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled': 'live/on | {"cycle":"on","snapshot":{"kind":"set","value":["a"]},"pending":{"kind":"none"}} | []',
 		'change-settled/other': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'live/bare': {
@@ -159,6 +165,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled': 'same | []',
 		'change-settled/other': 'same | []',
 		'display-changed': 'same | []',
+		'disabled-changed': 'same | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
@@ -171,6 +178,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled': 'same | []',
 		'change-settled/other': 'same | []',
 		'display-changed': 'same | []',
+		'disabled-changed': 'same | []',
 		destroyed: 'same | []',
 	},
 };

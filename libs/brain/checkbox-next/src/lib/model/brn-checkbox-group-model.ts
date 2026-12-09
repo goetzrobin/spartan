@@ -42,13 +42,15 @@ export type BrnCheckboxGroupEvent<Member, Cause> =
 	| { readonly type: 'parent-toggled'; readonly cause: Cause | null }
 	| { readonly type: 'change-settled'; readonly value: readonly string[] }
 	| { readonly type: 'display-changed' }
+	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'destroyed' };
 
 export type BrnCheckboxGroupOutsideEvent = never;
 
 export type BrnCheckboxGroupCommand<Member, Cause> =
 	| { readonly type: 'propose-change'; readonly value: readonly string[]; readonly cause: Cause | null }
-	| { readonly type: 'notify-members'; readonly members: readonly Member[] };
+	| { readonly type: 'notify-members'; readonly members: readonly Member[] }
+	| { readonly type: 'notify-members-disabled'; readonly members: readonly Member[]; readonly disabled: boolean };
 
 export interface BrnCheckboxGroupStep<Member, Cause> {
 	readonly state: BrnCheckboxGroupState<Member>;

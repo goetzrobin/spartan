@@ -133,6 +133,14 @@ function live<Member, Cause>(
 				? stay(state)
 				: { state, commands: [{ type: 'notify-members', members: state.members }] };
 		}
+		case 'disabled-changed': {
+			return state.members.length === 0
+				? stay(state)
+				: {
+						state,
+						commands: [{ type: 'notify-members-disabled', members: state.members, disabled: event.disabled }],
+					};
+		}
 		case 'destroyed': {
 			return stay({ kind: 'destroyed' });
 		}

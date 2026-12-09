@@ -159,7 +159,7 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 	}
 
 	ngOnInit(): void {
-		this._membership.displayChanged();
+		this._membership.joined();
 	}
 
 	public toggle(): void {

@@ -56,9 +56,16 @@ export class BrnCheckboxMembership implements BrnFormControlLink<boolean>, BrnCh
 	}
 
 	public displayChanged(): void {
-		const group = this._group;
-		if (group !== null) untracked(this._control).upstreamDisabledChanged(untracked(group.disabled));
 		this._program.send({ type: 'display-changed' });
+	}
+
+	public groupDisabledChanged(disabled: boolean): void {
+		untracked(this._control).upstreamDisabledChanged(disabled);
+	}
+
+	public joined(): void {
+		const group = this._group;
+		if (group !== null) this.groupDisabledChanged(untracked(group.disabled));
 	}
 
 	public valueChanged(): void {

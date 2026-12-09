@@ -46,6 +46,7 @@ export interface BrnCheckboxMemberRef {
 	readonly memberDisabled: Signal<boolean>;
 	readonly memberId: Signal<string>;
 	displayChanged(): void;
+	groupDisabledChanged(disabled: boolean): void;
 }
 
 export type BrnCheckboxGroupMessage = BrnCheckboxGroupEvent<BrnCheckboxMemberRef, Event>;

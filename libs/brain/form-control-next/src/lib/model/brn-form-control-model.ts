@@ -101,7 +101,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 
 export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
 	BrnFormControlEvent<Value, Cause, Change, Touch>,
-	{ readonly type: 'change-proposed' | 'program-value-set' }
+	{ readonly type: 'change-proposed' | 'program-value-set' | 'upstream-disabled-changed' }
 >;
 
 export type BrnFormControlCommand<Value, Cause, Change, Touch> =

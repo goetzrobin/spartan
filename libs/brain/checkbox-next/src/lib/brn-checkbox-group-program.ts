@@ -72,14 +72,18 @@ export class BrnCheckboxGroupProgram implements BrnFormControlLink<readonly stri
 		this._program.send({ type: 'display-changed' });
 	}
 
-	public disabledChanged(): void {
-		this._program.send({ type: 'display-changed' });
+	public disabledChanged(disabled: boolean): void {
+		this._program.send({ type: 'disabled-changed', disabled });
 	}
 
 	private _run(command: BrnCheckboxGroupCommand<BrnCheckboxMemberRef, Event>): void {
 		switch (command.type) {
 			case 'propose-change': {
 				untracked(() => this._control()).propose(command.value, command.cause);
+				return;
+			}
+			case 'notify-members-disabled': {
+				for (const member of command.members) member.groupDisabledChanged(command.disabled);
 				return;
 			}
 			case 'notify-members': {
