@@ -209,7 +209,7 @@
 		"primitive": "Accordion",
 		"state": "rewritten (accordion-next), unmerged",
 		"inventory": "accordion-next",
-		"notes": "Rewritten as accordion-next on the explicit-state model, each item's panel on the collapsible's model; the 1.x accordion is untouched. No arrow keys, as Base UI since its APG alignment (the 1.x migration row arrow-keys). Two ng-primitives tests are recorded differences (Base UI wins)."
+		"notes": "Rewritten as accordion-next on the explicit-state model, each item's panel on the collapsible's model; the 1.x accordion is untouched. No arrow keys by default, as Base UI since its APG alignment (the 1.x migration row arrow-keys); arrowKeyNavigation on the accordion, an input of ours, brings the 1.x keys back, and the migrate-accordion-arrow-keys generator writes it on 1.x accordions. Two ng-primitives tests are recorded differences (Base UI wins)."
 	},
 	{
 		"primitive": "Collapsible",

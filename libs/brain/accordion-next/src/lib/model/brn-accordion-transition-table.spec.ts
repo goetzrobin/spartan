@@ -59,9 +59,36 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-ordered/same': 'settled | {} | []',
 		'trigger-attached': 'settled | {} | []',
 		'trigger-input-changed': 'settled | {} | []',
+		'trigger-input-changed/disabled': 'settled | {} | []',
 		'trigger-input-changed/other': 'settled | {} | []',
 		'trigger-detached': 'settled | {} | []',
 		'trigger-detached/other': 'settled | {} | []',
+		'trigger-key-pressed': 'settled | {} | []',
+		'trigger-key-pressed/next': 'settled | {} | []',
+		'trigger-key-pressed/next-wraps':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/previous': 'settled | {} | []',
+		'trigger-key-pressed/previous-wraps': 'settled | {} | []',
+		'trigger-key-pressed/home':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/end': 'settled | {} | []',
+		'trigger-key-pressed/page-up':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/page-down': 'settled | {} | []',
+		'trigger-key-pressed/cross-axis': 'settled | {} | []',
+		'trigger-key-pressed/horizontal': 'settled | {} | []',
+		'trigger-key-pressed/horizontal-back': 'settled | {} | []',
+		'trigger-key-pressed/horizontal-rtl': 'settled | {} | []',
+		'trigger-key-pressed/horizontal-rtl-back': 'settled | {} | []',
+		'trigger-key-pressed/horizontal-cross-axis': 'settled | {} | []',
+		'trigger-key-pressed/modified': 'settled | {} | []',
+		'trigger-key-pressed/cancelled': 'settled | {} | []',
+		'trigger-key-pressed/skips-disabled-item': 'settled | {} | []',
+		'trigger-key-pressed/skips-disabled-trigger': 'settled | {} | []',
+		'trigger-key-pressed/skips-detached-trigger': 'settled | {} | []',
+		'trigger-key-pressed/accordion-disabled': 'settled | {} | []',
+		'trigger-key-pressed/other-trigger': 'settled | {} | []',
+		'trigger-key-pressed/unknown': 'settled | {} | []',
 		'panel-attached': 'settled | {} | []',
 		'panel-attached/hidden-until-found': 'settled | {} | []',
 		'panel-attached/hidden-until-found-unmounting': 'settled | {} | []',
@@ -164,12 +191,52 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-ordered': 'settled | {"entries":{"order":"b,a"}} | []',
 		'items-ordered/same': 'settled | {} | []',
 		'trigger-attached':
-			'settled | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"second","id":"custom"}}}} | []',
+			'settled | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"second","id":"custom","disabled":false}}}} | []',
 		'trigger-input-changed':
-			'settled | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"ta","id":"renamed"}}}} | []',
+			'settled | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"ta","id":"renamed","disabled":false}}}} | []',
+		'trigger-input-changed/disabled':
+			'settled | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"ta","id":null,"disabled":true}}}} | []',
 		'trigger-input-changed/other': 'settled | {} | []',
 		'trigger-detached': 'settled | {"entries":{"a":{"trigger":{"kind":"detached"}}}} | []',
 		'trigger-detached/other': 'settled | {} | []',
+		'trigger-key-pressed': 'settled | {} | []',
+		'trigger-key-pressed/next':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tb"}]',
+		'trigger-key-pressed/next-wraps':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/previous':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/previous-wraps':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/home':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/end':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/page-up':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/page-down':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/cross-axis': 'settled | {} | []',
+		'trigger-key-pressed/horizontal':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tb"}]',
+		'trigger-key-pressed/horizontal-back':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/horizontal-rtl':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/horizontal-rtl-back':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tb"}]',
+		'trigger-key-pressed/horizontal-cross-axis': 'settled | {} | []',
+		'trigger-key-pressed/modified': 'settled | {} | []',
+		'trigger-key-pressed/cancelled': 'settled | {} | []',
+		'trigger-key-pressed/skips-disabled-item':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/skips-disabled-trigger':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/skips-detached-trigger':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/accordion-disabled': 'settled | {} | [{"type":"prevent-key-default","source":"keydown"}]',
+		'trigger-key-pressed/other-trigger': 'settled | {} | []',
+		'trigger-key-pressed/unknown': 'settled | {} | []',
 		'panel-attached':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-attached/hidden-until-found':
@@ -299,12 +366,52 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-ordered': 'settled | {"entries":{"order":"b,a"}} | []',
 		'items-ordered/same': 'settled | {} | []',
 		'trigger-attached':
-			'settled | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"second","id":"custom"}}}} | []',
+			'settled | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"second","id":"custom","disabled":false}}}} | []',
 		'trigger-input-changed':
-			'settled | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"ta","id":"renamed"}}}} | []',
+			'settled | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"ta","id":"renamed","disabled":false}}}} | []',
+		'trigger-input-changed/disabled':
+			'settled | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"ta","id":null,"disabled":true}}}} | []',
 		'trigger-input-changed/other': 'settled | {} | []',
 		'trigger-detached': 'settled | {"entries":{"a":{"trigger":{"kind":"detached"}}}} | []',
 		'trigger-detached/other': 'settled | {} | []',
+		'trigger-key-pressed': 'settled | {} | []',
+		'trigger-key-pressed/next':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tb"}]',
+		'trigger-key-pressed/next-wraps':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/previous':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/previous-wraps':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/home':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/end':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/page-up':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/page-down':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/cross-axis': 'settled | {} | []',
+		'trigger-key-pressed/horizontal':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tb"}]',
+		'trigger-key-pressed/horizontal-back':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/horizontal-rtl':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/horizontal-rtl-back':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tb"}]',
+		'trigger-key-pressed/horizontal-cross-axis': 'settled | {} | []',
+		'trigger-key-pressed/modified': 'settled | {} | []',
+		'trigger-key-pressed/cancelled': 'settled | {} | []',
+		'trigger-key-pressed/skips-disabled-item':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/skips-disabled-trigger':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/skips-detached-trigger':
+			'settled | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/accordion-disabled': 'settled | {} | [{"type":"prevent-key-default","source":"keydown"}]',
+		'trigger-key-pressed/other-trigger': 'settled | {} | []',
+		'trigger-key-pressed/unknown': 'settled | {} | []',
 		'panel-attached':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-attached/hidden-until-found':
@@ -434,12 +541,52 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-ordered': 'proposing | {"entries":{"order":"b,a"}} | []',
 		'items-ordered/same': 'proposing | {} | []',
 		'trigger-attached':
-			'proposing | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"second","id":"custom"}}}} | []',
+			'proposing | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"second","id":"custom","disabled":false}}}} | []',
 		'trigger-input-changed':
-			'proposing | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"ta","id":"renamed"}}}} | []',
+			'proposing | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"ta","id":"renamed","disabled":false}}}} | []',
+		'trigger-input-changed/disabled':
+			'proposing | {"entries":{"a":{"trigger":{"kind":"attached","trigger":"ta","id":null,"disabled":true}}}} | []',
 		'trigger-input-changed/other': 'proposing | {} | []',
 		'trigger-detached': 'proposing | {"entries":{"a":{"trigger":{"kind":"detached"}}}} | []',
 		'trigger-detached/other': 'proposing | {} | []',
+		'trigger-key-pressed': 'proposing | {} | []',
+		'trigger-key-pressed/next':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tb"}]',
+		'trigger-key-pressed/next-wraps':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/previous':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/previous-wraps':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/home':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/end':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/page-up':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"ta"}]',
+		'trigger-key-pressed/page-down':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/cross-axis': 'proposing | {} | []',
+		'trigger-key-pressed/horizontal':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tb"}]',
+		'trigger-key-pressed/horizontal-back':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/horizontal-rtl':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/horizontal-rtl-back':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tb"}]',
+		'trigger-key-pressed/horizontal-cross-axis': 'proposing | {} | []',
+		'trigger-key-pressed/modified': 'proposing | {} | []',
+		'trigger-key-pressed/cancelled': 'proposing | {} | []',
+		'trigger-key-pressed/skips-disabled-item':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/skips-disabled-trigger':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/skips-detached-trigger':
+			'proposing | {} | [{"type":"prevent-key-default","source":"keydown"},{"type":"focus-trigger","trigger":"tc"}]',
+		'trigger-key-pressed/accordion-disabled': 'proposing | {} | [{"type":"prevent-key-default","source":"keydown"}]',
+		'trigger-key-pressed/other-trigger': 'proposing | {} | []',
+		'trigger-key-pressed/unknown': 'proposing | {} | []',
 		'panel-attached':
 			'proposing | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-attached/hidden-until-found':
@@ -557,9 +704,33 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'items-ordered/same': 'destroyed | {} | []',
 		'trigger-attached': 'destroyed | {} | []',
 		'trigger-input-changed': 'destroyed | {} | []',
+		'trigger-input-changed/disabled': 'destroyed | {} | []',
 		'trigger-input-changed/other': 'destroyed | {} | []',
 		'trigger-detached': 'destroyed | {} | []',
 		'trigger-detached/other': 'destroyed | {} | []',
+		'trigger-key-pressed': 'destroyed | {} | []',
+		'trigger-key-pressed/next': 'destroyed | {} | []',
+		'trigger-key-pressed/next-wraps': 'destroyed | {} | []',
+		'trigger-key-pressed/previous': 'destroyed | {} | []',
+		'trigger-key-pressed/previous-wraps': 'destroyed | {} | []',
+		'trigger-key-pressed/home': 'destroyed | {} | []',
+		'trigger-key-pressed/end': 'destroyed | {} | []',
+		'trigger-key-pressed/page-up': 'destroyed | {} | []',
+		'trigger-key-pressed/page-down': 'destroyed | {} | []',
+		'trigger-key-pressed/cross-axis': 'destroyed | {} | []',
+		'trigger-key-pressed/horizontal': 'destroyed | {} | []',
+		'trigger-key-pressed/horizontal-back': 'destroyed | {} | []',
+		'trigger-key-pressed/horizontal-rtl': 'destroyed | {} | []',
+		'trigger-key-pressed/horizontal-rtl-back': 'destroyed | {} | []',
+		'trigger-key-pressed/horizontal-cross-axis': 'destroyed | {} | []',
+		'trigger-key-pressed/modified': 'destroyed | {} | []',
+		'trigger-key-pressed/cancelled': 'destroyed | {} | []',
+		'trigger-key-pressed/skips-disabled-item': 'destroyed | {} | []',
+		'trigger-key-pressed/skips-disabled-trigger': 'destroyed | {} | []',
+		'trigger-key-pressed/skips-detached-trigger': 'destroyed | {} | []',
+		'trigger-key-pressed/accordion-disabled': 'destroyed | {} | []',
+		'trigger-key-pressed/other-trigger': 'destroyed | {} | []',
+		'trigger-key-pressed/unknown': 'destroyed | {} | []',
 		'panel-attached': 'destroyed | {} | []',
 		'panel-attached/hidden-until-found': 'destroyed | {} | []',
 		'panel-attached/hidden-until-found-unmounting': 'destroyed | {} | []',
@@ -870,13 +1041,17 @@ describe('accordion model', () => {
 		const state = starts['settled/items'];
 		expect(brnAccordionTriggerId(state, 'a', 'generated')).toBe('generated');
 		expect(brnAccordionTriggerId(state, 'z', 'generated')).toBe('generated');
-		const named = run(state, [{ type: 'trigger-input-changed', item: 'a', trigger: 'ta', id: 'custom' }]);
+		const named = run(state, [
+			{ type: 'trigger-input-changed', item: 'a', trigger: 'ta', id: 'custom', disabled: false },
+		]);
 		expect(brnAccordionTriggerId(named, 'a', 'generated')).toBe('custom');
-		const cleared = run(named, [{ type: 'trigger-input-changed', item: 'a', trigger: 'ta', id: null }]);
+		const cleared = run(named, [
+			{ type: 'trigger-input-changed', item: 'a', trigger: 'ta', id: null, disabled: false },
+		]);
 		expect(brnAccordionTriggerId(cleared, 'a', 'generated')).toBe('generated');
 		const gone = run(named, [{ type: 'trigger-detached', item: 'a', trigger: 'ta' }]);
 		expect(brnAccordionTriggerId(gone, 'a', 'generated')).toBe(null);
-		const back = run(gone, [{ type: 'trigger-attached', item: 'a', trigger: 'next', id: null }]);
+		const back = run(gone, [{ type: 'trigger-attached', item: 'a', trigger: 'next', id: null, disabled: false }]);
 		expect(brnAccordionTriggerId(back, 'a', 'generated')).toBe('generated');
 	});
 

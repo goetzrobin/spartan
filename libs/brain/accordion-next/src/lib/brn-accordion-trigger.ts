@@ -11,7 +11,10 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { brnCollapsibleControls } from '@spartan-ng/brain/collapsible-next';
+import { BRN_TEXT_DIRECTION } from '@spartan-ng/brain/core';
+import { brnAccordionModified, brnAccordionTextDirectionOf } from './brn-accordion-dom';
 import { type BrnAccordionTriggerRef, injectBrnAccordion, injectBrnAccordionItem } from './brn-accordion-token';
+import { brnAccordionKeyOf } from './model/brn-accordion-keys';
 
 function optionalId(value: string | null | undefined): string | null {
 	return value === undefined || value === '' ? null : value;
@@ -33,11 +36,13 @@ function optionalId(value: string | null | undefined): string | null {
 		'[attr.aria-expanded]': '_item.isOpen()',
 		'[attr.aria-controls]': '_controls()',
 		'(click)': '_pressed($event)',
+		'(keydown)': '_keyPressed($event)',
 	},
 })
 export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, OnInit {
 	protected readonly _item = injectBrnAccordionItem();
 	private readonly _accordion = injectBrnAccordion();
+	private readonly _direction = inject(BRN_TEXT_DIRECTION, { optional: true });
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly id = input<string | null, string | null | undefined>(null, { transform: optionalId });
@@ -56,12 +61,25 @@ export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, O
 	}
 
 	ngOnInit(): void {
-		this._accordion.send({ type: 'trigger-attached', item: this._item, trigger: this, id: this.id() });
+		this._accordion.send({
+			type: 'trigger-attached',
+			item: this._item,
+			trigger: this,
+			id: this.id(),
+			disabled: this.disabled(),
+		});
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnAccordionTrigger>): void {
-		if (changes.id === undefined || changes.id.firstChange) return;
-		this._accordion.send({ type: 'trigger-input-changed', item: this._item, trigger: this, id: this.id() });
+		const inputs = [changes.id, changes.disabled];
+		if (!inputs.some((change) => change !== undefined && !change.firstChange)) return;
+		this._accordion.send({
+			type: 'trigger-input-changed',
+			item: this._item,
+			trigger: this,
+			id: this.id(),
+			disabled: this.disabled(),
+		});
 	}
 
 	public toggle(): void {
@@ -77,6 +95,21 @@ export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, O
 			type: 'panel-event',
 			item: this._item,
 			event: { type: 'trigger-pressed', source: event, triggerDisabled: this.disabled() },
+		});
+	}
+
+	protected _keyPressed(event: KeyboardEvent): void {
+		const key = brnAccordionKeyOf(event.key);
+		if (key === null) return;
+		this._accordion.send({
+			type: 'trigger-key-pressed',
+			item: this._item,
+			trigger: this,
+			key,
+			modified: brnAccordionModified(event),
+			cancelled: event.defaultPrevented,
+			direction: this._direction?.() ?? brnAccordionTextDirectionOf(this.element),
+			source: event,
 		});
 	}
 }

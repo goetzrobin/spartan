@@ -129,7 +129,14 @@ creeping 5px per frame.
 overlay pane, never by the content, so the `*-1x.json` maps need no row for this.
 `accordion-1x.json` lists every intended change from the 1.x accordion to accordion-next. One row is
 pointed at by 1.x tests (`arrow-keys`, by `old-acc-20` and `old-acc-21`); the others record changes that no
-1.x test covers, and what stays the same. No health check reads it yet.
+1.x test covers, and what stays the same.
+The health check in `../healthchecks/accordion-2.ts` (and the `migrate-accordion-arrow-keys` generator)
+reads its `arrow-keys` row: the new accordion has no arrow keys, as Base UI, where 1.x moved focus
+between the triggers with the arrow keys, Home, End, PageUp and PageDown. It writes
+`arrowKeyNavigation` (an input of ours, Base UI has none) on every `brnAccordion`, `hlmAccordion`,
+`hlm-accordion` and `brn-accordion` that does not set or bind it, in inline and external templates, so
+migrated accordions behave as before. Like the tabs one it runs once per workspace, see "Rewrites that
+run once" below. No health check covers the other rows yet.
 `tabs-1x.json` lists every intended change from the 1.x tabs to tabs-next. Two rows are pointed at by
 1.x tests (`disabled-tab-focusable`, `activation-mode-default`); the others record changes that no 1.x
 test is closed by, and where a ported 1.x test asserts a changed attribute or needs a changed template
@@ -176,6 +183,13 @@ pixels, a bare `<hlm-tabs>` is manual, a sheet that names no side opens on the r
 is recorded in the workspace: `components.json` lists it under `appliedMigrations`
 (`"resizable-sizes"`, `"sheet-side"`, `"tabs-activation"`). `libs/cli/src/utils/applied-migrations.ts` reads and
 writes the record; `../utils/rewrite-files.ts` applies it for the three health checks.
+The resizable sizes, the tabs activation mode and the accordion arrow keys are different from every
+other row: what 1.x code looks like is also valid 2.0 code, with another meaning (`[defaultSize]="30"`
+is 30 pixels, a bare `<hlm-tabs>` is manual, a bare `<hlm-accordion>` has no arrow keys). A template
+cannot say which it is, so whether the rewrite still has to run is recorded in the workspace:
+`components.json` lists it under `appliedMigrations` (`"accordion-arrow-keys"`, `"resizable-sizes"`,
+`"tabs-activation"`). `libs/cli/src/utils/applied-migrations.ts` reads and writes the record;
+`../utils/rewrite-files.ts` applies it for the three health checks.
 
 - A workspace that starts on 2.0 gets every entry when the CLI creates its `components.json`
   (`@spartan-ng/brain` 2.0 or later is installed, or none is installed yet and the CLI is 2.0 or
@@ -193,6 +207,8 @@ writes the record; `../utils/rewrite-files.ts` applies it for the three health c
   not in the template). Those count as left to do: the entry is written by the health check only
   once none is left, or by `migrate-sheet-side` run by hand, which is how a person says the rest is
   dealt with.
+- `migrate-resizable-sizes`, `migrate-tabs-activation` and `migrate-accordion-arrow-keys` run when
+  called by hand, whatever the record says, and write it too.
 
 A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is
 nothing that says otherwise.

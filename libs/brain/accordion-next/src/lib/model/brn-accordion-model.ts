@@ -6,7 +6,8 @@ import type {
 	BrnCollapsibleState,
 	BrnCollapsibleStep,
 } from '@spartan-ng/brain/collapsible-next';
-import type { BrnMs } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
 
 export interface BrnAccordionRefs {
 	readonly item: unknown;
@@ -20,6 +21,8 @@ export interface BrnAccordionRefs {
 export type BrnAccordionType = 'single' | 'multiple';
 export type BrnAccordionValue = readonly unknown[];
 export type BrnAccordionChangeReason = BrnCollapsibleChangeReason;
+export type BrnAccordionKey =
+	'ArrowDown' | 'ArrowUp' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End' | 'PageUp' | 'PageDown';
 
 export type BrnAccordionPanelState<R extends BrnAccordionRefs> = BrnCollapsibleState<
 	R['panel'],
@@ -69,7 +72,12 @@ export interface BrnAccordionPanels<R extends BrnAccordionRefs> {
 
 export type BrnAccordionTriggerSlot<R extends BrnAccordionRefs> =
 	| { readonly kind: 'unregistered' }
-	| { readonly kind: 'attached'; readonly trigger: R['trigger']; readonly id: string | null }
+	| {
+			readonly kind: 'attached';
+			readonly trigger: R['trigger'];
+			readonly id: string | null;
+			readonly disabled: boolean;
+	  }
 	| { readonly kind: 'detached' };
 
 export interface BrnAccordionLazy<R extends BrnAccordionRefs> {
@@ -121,6 +129,8 @@ export interface BrnAccordionContext {
 	readonly disabled: boolean;
 	readonly controlled: boolean;
 	readonly revealDecisionDelay: BrnMs;
+	readonly arrowKeyNavigation: boolean;
+	readonly orientation: BrnOrientation;
 }
 
 export type BrnAccordionEvent<R extends BrnAccordionRefs> =
@@ -157,14 +167,26 @@ export type BrnAccordionEvent<R extends BrnAccordionRefs> =
 			readonly item: R['item'];
 			readonly trigger: R['trigger'];
 			readonly id: string | null;
+			readonly disabled: boolean;
 	  }
 	| {
 			readonly type: 'trigger-input-changed';
 			readonly item: R['item'];
 			readonly trigger: R['trigger'];
 			readonly id: string | null;
+			readonly disabled: boolean;
 	  }
 	| { readonly type: 'trigger-detached'; readonly item: R['item']; readonly trigger: R['trigger'] }
+	| {
+			readonly type: 'trigger-key-pressed';
+			readonly item: R['item'];
+			readonly trigger: R['trigger'];
+			readonly key: BrnAccordionKey;
+			readonly modified: boolean;
+			readonly cancelled: boolean;
+			readonly direction: BrnTextDirection;
+			readonly source: R['source'];
+	  }
 	| {
 			readonly type: 'panel-attached';
 			readonly item: R['item'];
@@ -215,6 +237,8 @@ export type BrnAccordionCommand<R extends BrnAccordionRefs> =
 			readonly source: R['source'] | null;
 	  }
 	| { readonly type: 'emit-value-change'; readonly value: BrnAccordionValue }
+	| { readonly type: 'prevent-key-default'; readonly source: R['source'] }
+	| { readonly type: 'focus-trigger'; readonly trigger: R['trigger'] }
 	| { readonly type: 'warn-root-kept-mounted' }
 	| { readonly type: 'warn-open-all-single' };
 

@@ -21,6 +21,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'unmounted', name: 'Unmounted', args: [] },
 				{ id: 'hidden-until-found', name: 'Hidden Until Found', args: [] },
 				{ id: 'disabled', name: 'Disabled', args: [] },
+				{ id: 'arrow-key-navigation', name: 'Arrow Key Navigation', args: [] },
 			],
 		},
 		{

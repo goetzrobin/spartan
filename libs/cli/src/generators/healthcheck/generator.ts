@@ -2,6 +2,7 @@ import { formatFiles, installPackagesTask, logger, type Tree } from '@nx/devkit'
 import { prompt } from 'enquirer';
 import { getImportAlias } from '../../utils/config';
 import { type Healthcheck, type HealthcheckReport, HealthcheckStatus, isHealthcheckFixable } from './healthchecks';
+import { accordion2Healthcheck } from './healthchecks/accordion-2';
 import { brainImportsHealthcheck } from './healthchecks/brain-imports';
 import { brainAccordionTriggerHealthcheck } from './healthchecks/brn-accordion-trigger';
 import { brnCheckboxChangedEventRename } from './healthchecks/brn-checkbox-changed-event-rename';
@@ -83,6 +84,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		resizable2Healthcheck,
 		tabs2Healthcheck,
 		sheet2Healthcheck,
+		accordion2Healthcheck,
 		scaffoldIntegrityHealthcheck,
 	];
 

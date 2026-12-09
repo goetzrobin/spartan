@@ -167,8 +167,9 @@ export function brnAccordionTriggerAttached<R extends BrnAccordionRefs>(
 	item: R['item'],
 	trigger: R['trigger'],
 	id: string | null,
+	disabled: boolean,
 ): Step<R> {
-	return triggered(state, item, () => ({ kind: 'attached', trigger, id }));
+	return triggered(state, item, () => ({ kind: 'attached', trigger, id, disabled }));
 }
 
 export function brnAccordionTriggerInputChanged<R extends BrnAccordionRefs>(
@@ -176,9 +177,12 @@ export function brnAccordionTriggerInputChanged<R extends BrnAccordionRefs>(
 	item: R['item'],
 	trigger: R['trigger'],
 	id: string | null,
+	disabled: boolean,
 ): Step<R> {
 	return triggered(state, item, (slot) =>
-		slot.kind === 'attached' && slot.trigger === trigger && slot.id !== id ? { ...slot, id } : slot,
+		slot.kind === 'attached' && slot.trigger === trigger && (slot.id !== id || slot.disabled !== disabled)
+			? { ...slot, id, disabled }
+			: slot,
 	);
 }
 

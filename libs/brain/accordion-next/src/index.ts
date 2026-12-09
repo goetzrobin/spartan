@@ -15,6 +15,7 @@ export * from './lib/brn-accordion-presence';
 export * from './lib/brn-accordion-token';
 export * from './lib/brn-accordion-trigger';
 export * from './lib/model/brn-accordion-derived';
+export * from './lib/model/brn-accordion-keys';
 export * from './lib/model/brn-accordion-model';
 export * from './lib/model/brn-accordion-steps';
 

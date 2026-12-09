@@ -64,6 +64,7 @@ The CLI ships with a suite of generators that automate breaking changes between 
 
 | Generator                            | Description                                                                                  |
 | ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `migrate-accordion-arrow-keys`       | Write `arrowKeyNavigation` on accordions that say nothing (the 1.x arrow keys).              |
 | `migrate-brain-accordion-trigger`    | Wrap brain accordion triggers in a heading element.                                          |
 | `migrate-brain-imports`              | Move brain imports to their secondary entry points.                                          |
 | `migrate-brn-checkbox-changed-event` | Rename `changed` to `checkedChange` on `brn-checkbox`.                                       |

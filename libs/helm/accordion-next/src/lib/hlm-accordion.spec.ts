@@ -11,6 +11,7 @@ import { HlmAccordionImports } from '../index';
 			[type]="type()"
 			[disabled]="disabled()"
 			[collapsible]="collapsible()"
+			[arrowKeyNavigation]="arrowKeyNavigation()"
 			orientation="horizontal"
 			[(value)]="value"
 			(valueChangeDetails)="details.push($event)"
@@ -36,6 +37,7 @@ class Host {
 	public readonly type = signal<'single' | 'multiple'>('single');
 	public readonly disabled = signal(false);
 	public readonly collapsible = signal(true);
+	public readonly arrowKeyNavigation = signal(false);
 	public readonly itemDisabled = signal(false);
 	public readonly triggerDisabled = signal(false);
 	public readonly value = signal<readonly unknown[]>([]);
@@ -183,5 +185,27 @@ describe('HlmAccordion (next)', () => {
 		triggers[1].click();
 		await settle(fixture);
 		expect(host.value()).toEqual(['one', 'two']);
+	});
+
+	it('forwards arrowKeyNavigation: off by default, and the arrow keys move focus once it is set [ng-acc-29]', async () => {
+		const { fixture, host, triggers } = await setup();
+		const press = (key: string) =>
+			document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+		triggers[0].focus();
+		expect(press('ArrowRight')).toBe(true);
+		expect(document.activeElement).toBe(triggers[0]);
+
+		host.arrowKeyNavigation.set(true);
+		await settle(fixture);
+		expect(press('ArrowRight')).toBe(false);
+		expect(document.activeElement).toBe(triggers[1]);
+		expect(press('End')).toBe(false);
+		expect(document.activeElement).toBe(triggers[2]);
+		expect(press('ArrowRight')).toBe(false);
+		expect(document.activeElement).toBe(triggers[0]);
+		expect(press('ArrowDown')).toBe(true);
+		expect(document.activeElement).toBe(triggers[0]);
+		for (const trigger of triggers) expect(trigger).not.toHaveAttribute('tabindex');
+		expect(host.value()).toEqual([]);
 	});
 });

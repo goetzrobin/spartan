@@ -4,6 +4,15 @@
 import type { ExplorerDetails } from '../app/shared/test/explorer/explorer-manifest';
 
 export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
+	'accordion-next/arrow-key-navigation': {
+		description: 'The 1.x keyboard: the arrow keys, Home and End move focus between the headers. Not in Base UI.',
+		notes: {
+			try: 'Focus a header and press ArrowDown, ArrowUp, Home and End. Then Tab through the headers.',
+			expect:
+				'The arrow keys move focus between the enabled headers and wrap; the disabled one is skipped. Tab still stops on every enabled header. In the second accordion ArrowRight and ArrowLeft move.',
+		},
+		args: [],
+	},
 	'accordion-next/button-state-sync': {
 		description: 'The 1.x way to open an item from outside: its isOpened input, kept in step through openedChange.',
 		notes: {

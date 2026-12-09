@@ -29,16 +29,27 @@ another is one transition of one model. The collapsible's runner executes the pa
 Where Base UI, ng-primitives and 1.x disagree, Base UI wins. These are the places where the rewrite does
 not do what an upstream library or 1.x does, each with the reason.
 
-1. **No arrow keys** (`old-acc-20`, `old-acc-21`, `ng-acc-5`, `ng-acc-6`). 1.x moved focus between the
-   triggers with the arrow keys, Home, End, PageUp and PageDown. Base UI did too, and removed it at
-   mui/base-ui#4965 ("Align keyboard navigation with APG"), after the APG dropped roving focus from the
-   accordion pattern: at commit c89b313 its `loopFocus` prop is deprecated and "no longer affects keyboard focus
-   behavior", its trigger has no key handler, and its tests for it are gone. ng-primitives has none either.
-   Base UI wins, so these keys do nothing here, every trigger stays a tab stop, and `composite-next` is not
-   used: there is no arrow-key movement to route through it, and its roving tab index would take the other
-   triggers out of the tab order, which no library does. There is no `loopFocus` input, because an input that
-   does nothing is not an API. Who it affects: a keyboard user of a 1.x accordion who used the arrow keys now
-   uses Tab. It is the migration row `arrow-keys`.
+1. **No arrow keys unless asked for** (`old-acc-20`, `old-acc-21`, `ng-acc-5`, `ng-acc-6`, `ng-acc-18` to
+   `ng-acc-30`). 1.x moved focus between the triggers with the arrow keys, Home, End, PageUp and PageDown.
+   Base UI did too, and removed it at mui/base-ui#4965 ("Align keyboard navigation with APG"), after the APG
+   dropped roving focus from the accordion pattern: at commit c89b313 its `loopFocus` prop is deprecated and "no
+   longer affects keyboard focus behavior", its trigger has no key handler, and its tests for it are gone.
+   ng-primitives has none either. Base UI wins, so by default these keys do nothing here and every trigger is a
+   tab stop. Who it affects: a keyboard user of a 1.x accordion who used the arrow keys now uses Tab. It is the
+   migration row `arrow-keys`.
+   `arrowKeyNavigation` on the accordion is ours, not Base UI's: it is the 1.x behaviour for one accordion,
+   and the migration writes it once on the accordions of a workspace that comes from 1.x
+   (`migrate-accordion-arrow-keys`, the `Accordion arrow keys` health check). With it ArrowDown and ArrowUp
+   (ArrowRight and ArrowLeft when horizontal, turned around when the text runs right to left) move focus to the
+   next and the previous enabled trigger and wrap, Home and End move to the first and the last, PageUp and
+   PageDown move ten triggers and stop at the ends. A disabled item or trigger is skipped. The default of a key
+   it handles is prevented. A key with Alt, Ctrl, Meta or Shift, and a key another handler has prevented, is
+   left alone. It is focus movement only: every trigger stays a tab stop, there is no roving tab index. That is
+   why `composite-next` is not used: its item writes `tabindex`, which would take the other triggers out of
+   the tab order. The keys are a `trigger-key-pressed` event of the accordion's own model
+   (`src/lib/model/brn-accordion-keys.ts`), which answers with a `focus-trigger` command. One difference from
+   1.x: the trigger listens, not the accordion, so a key pressed on a button or a link inside a panel does
+   nothing, where 1.x moved focus away from it to a trigger (1.x left only fields and ARIA widgets alone).
 2. **Unmounting is a second directive** (`acc-9`, `acc-22`). Base UI removes a panel while it is closed
    unless `keepMounted` is set. An Angular directive cannot remove its own host element, so
    `brnAccordionContent` on an element is always in the DOM (hidden with `hidden`): that form is `keepMounted`,
@@ -428,6 +439,32 @@ Spec files: `root` is `libs/brain/accordion-next/src/lib/brn-accordion.spec.ts`,
     e2e.
 17. `ng-acc-17` **the open item of an accordion that may not collapse stays open until another one opens** (browser)
     e2e.
+18. `ng-acc-18` **arrowKeyNavigation is off by default: no key moves focus or is prevented** (browser)
+    primitive. See difference 1.
+19. `ng-acc-19` **with arrowKeyNavigation, ArrowDown and ArrowUp move focus between the triggers and wrap** (browser)
+    primitive. The 1.x behaviour of `old-acc-20`.
+20. `ng-acc-20` **with arrowKeyNavigation, Home moves to the first trigger and End to the last** (browser)
+    primitive. The 1.x behaviour of `old-acc-21`.
+21. `ng-acc-21` **with arrowKeyNavigation, PageDown and PageUp move ten triggers, stopping at the ends** (browser)
+    primitive.
+22. `ng-acc-22` **a horizontal accordion moves with ArrowRight and ArrowLeft, and a vertical one ignores them** (browser)
+    primitive.
+23. `ng-acc-23` **a horizontal accordion follows the text direction** (browser)
+    primitive: the computed direction of the trigger, or `provideBrnTextDirection`.
+24. `ng-acc-24` **arrow keys skip a disabled item and a disabled trigger** (browser)
+    primitive.
+25. `ng-acc-25` **arrow keys move focus only: every trigger stays a tab stop and nothing opens** (browser)
+    primitive.
+26. `ng-acc-26` **arrow keys are left alone inside a panel, with a modifier, and when already prevented** (browser)
+    primitive.
+27. `ng-acc-27` **arrowKeyNavigation can be turned on and off while the accordion is shown** (browser)
+    primitive.
+28. `ng-acc-28` **the default of a handled key is prevented, and the keys follow the order on the page** (browser)
+    primitive.
+29. `ng-acc-29` **the helm accordion forwards arrowKeyNavigation** (browser)
+    helm.
+30. `ng-acc-30` **the arrow keys story moves focus with the keys of 1.x, and Tab still stops on every header** (browser)
+    e2e: the `ArrowKeyNavigation` story.
 
 ## Not applicable
 
@@ -489,9 +526,10 @@ a test of the rewrite carries its id, or when its note says `breaking <migration
 6. `old-acc-18` **Space/Enter toggles like a button** (browser)
 7. `old-acc-19` **allows multiple items to remain open** (browser)
 8. `old-acc-20` **ArrowDown/ArrowUp move focus between headers (vertical)** (browser; breaking accordion-1x:arrow-keys)
-   See difference 1. `ng-acc-5` tests that the keys now leave focus where it is.
+   See difference 1. `ng-acc-5` tests that the keys now leave focus where it is; `ng-acc-19` and `ng-acc-30` test
+   the 1.x behaviour with `arrowKeyNavigation`, which the migration writes.
 9. `old-acc-21` **Home to first; End to last** (browser; breaking accordion-1x:arrow-keys)
-   See difference 1 and `ng-acc-6`.
+   See difference 1 and `ng-acc-6`; `ng-acc-20` and `ng-acc-30` test it with `arrowKeyNavigation`.
 10. `old-acc-22` **Tab/Shift+Tab include inner focusables in page order** (browser)
 11. `old-acc-23` **typing in an input does not toggle accordion** (browser)
 12. `old-acc-24` **textarea accepts newlines and accordion stays open** (browser)

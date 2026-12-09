@@ -65,6 +65,13 @@
 			"args": []
 		},
 		{
+			"id": "accordion-next--arrow-key-navigation",
+			"route": "/test/accordion-next/arrow-key-navigation",
+			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
+			"story": "ArrowKeyNavigation",
+			"args": []
+		},
+		{
 			"id": "accordion-next--button-state-sync",
 			"route": "/test/accordion-next/button-state-sync",
 			"source": "apps/ui-stories/stories/accordion-next.stories.ts",
