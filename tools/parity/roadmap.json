@@ -44,7 +44,7 @@
 		"inventory": "drawer",
 		"thirdParty": "vaul",
 		"notApplicable": ["ng-primitives"],
-		"notes": "vaul is not inventoried."
+		"notes": "Base UI's own Drawer is the reference, and shadcn's Base UI flavour builds on it; vaul is not used there and is not inventoried."
 	},
 	{
 		"step": 4,
@@ -131,8 +131,9 @@
 		"primitive": "Toast",
 		"state": "not started",
 		"inventory": "sonner",
+		"unbuilt": true,
 		"notApplicable": ["1.x", "own"],
-		"notes": "A future brain toast-next follows Base UI; helm matches shadcn's Base UI toast. Until it exists the Base UI and ng-primitives toast traces stay in the sonner inventory, whose tests carry their tags, so these numbers are what the sonner port's tests prove; toast-next takes the traces into its own inventory and starts from its own tests."
+		"notes": "A future brain toast-next follows Base UI; helm matches shadcn's Base UI toast. Until it exists the Base UI and ng-primitives toast traces stay in the sonner inventory and all count as open here: the sonner port's tests carry some of their tags, but they do not prove a toast that is not built. toast-next takes the traces into its own inventory and starts from its own tests."
 	},
 	{
 		"primitive": "Input OTP",

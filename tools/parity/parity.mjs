@@ -318,7 +318,10 @@ function libraryCell(library) {
 function libraryColumn(row, summary, name) {
 	if ((row.notApplicable ?? []).includes(name)) return 'not applicable';
 	if (name === '1.x' && summary?.libraries[name] === undefined) return 'unknown';
-	return summary === undefined ? 'unknown' : libraryCell(summary.libraries[name]);
+	if (summary === undefined) return 'unknown';
+	const library = summary.libraries[name];
+	if (row.unbuilt !== true || library === undefined) return libraryCell(library);
+	return libraryCell({ ...library, done: 0, open: library.total });
 }
 
 function thirdPartyColumn(row, summary) {
@@ -355,7 +358,9 @@ function pad(rows) {
  * Renders PARITY.md. `roadmap` is the rows of roadmap.json; `summaries` is `{ inventory: summarize() }`
  * for the inventories that exist. A row without one shows `unknown`; a library named in the row's
  * `notApplicable` list shows `not applicable`, for a primitive that library does not have. `own` in that
- * list leaves out the own-traces note, for a row that shares an inventory with another row.
+ * list leaves out the own-traces note, for a row that shares an inventory with another row. `unbuilt`
+ * counts every trace of the row as open, for a primitive that does not exist yet and borrows the inventory
+ * of another one, whose tests would otherwise be scored as its own.
  */
 export function renderMap(roadmap, summaries) {
 	const rows = roadmap.map((row) => {
