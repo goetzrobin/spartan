@@ -1,6 +1,13 @@
-import { joinPathFragments, readJson, type Tree } from '@nx/devkit';
+import { joinPathFragments, readJson, type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import { posix } from 'node:path';
-import { HELM_FILE_CUSTOM, helmDigest, recordedHelmFiles, recordHelmFiles } from '../../../utils/helm-files';
+import {
+	HELM_DIGEST_FORMAT,
+	HELM_FILE_CUSTOM,
+	helmDigest,
+	isCurrentDigest,
+	recordedHelmFiles,
+	recordHelmFiles,
+} from '../../../utils/helm-files';
 import { type Style, STYLES } from '../../../utils/supported-styles';
 import { readTsConfigPathsFromTree } from '../../../utils/tsconfig';
 import { helmLibraryNames, loadStyleMap, renderHelmLibrary } from '../../base/lib/render-helm';
@@ -13,7 +20,8 @@ import { isRewriteReleased } from '../utils/rewrite-files';
  * - `current`: what this CLI generates (formatting aside). Nothing to do.
  * - `unchanged`: what an earlier CLI generated, untouched. The fix replaces it.
  * - `customised`: components.json records what was generated, and the file differs from it. Kept.
- * - `unknown`: nothing records what was generated and it is no released helm file. Kept.
+ * - `unknown`: nothing records what was generated (or the record is of an earlier digest format) and
+ *   it is no released helm file. Kept.
  * - `missing`: this CLI generates it and the project has none. Added when the library's index is replaced.
  * - `obsolete`: an unchanged helm file this CLI no longer generates. Removed when the index is replaced.
  * - `owned`: components.json marks it `custom`: the user owns it. Left alone.
@@ -28,6 +36,10 @@ export interface HelmFile {
 	state: HelmFileState;
 	/** Whether this CLI generates the file. */
 	generated: boolean;
+	/** The library files that the version of this CLI imports (relative imports, resolved). */
+	imports: string[];
+	/** The library files whose content in the project imports this one. */
+	importedBy: string[];
 	/** The style to generate the file in: the one components.json names, or the one the copy was made in. */
 	style: Style;
 }
@@ -43,6 +55,7 @@ export interface HelmLibrary {
 export const HELM_UNCHANGED_ROW = 'helm-unchanged';
 export const HELM_CUSTOMISED_ROW = 'helm-customised';
 export const HELM_UNKNOWN_ROW = 'helm-unknown-original';
+export const HELM_MISSING_ROW = 'helm-missing-file';
 
 /**
  * What the 2.0 helm of a library adds that a rewrite of 1.x code relies on. Every 1.x hlm-tabs already
@@ -58,7 +71,23 @@ const SKIP_REASON =
 const INDEX = 'index.ts';
 const FALLBACK_STYLE: Style = 'vega';
 
-const releasedFiles = released.files as Record<string, Record<string, string[]>>;
+/** A list of another digest format cannot be compared with this CLI's digests: nothing is known then. */
+const releasedFiles: Record<string, Record<string, string[]>> = released.format === HELM_DIGEST_FORMAT
+	? (released.files as Record<string, Record<string, string[]>>)
+	: {};
+
+const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
+
+/** The files of a library that a file imports with a relative path, resolved against what exists. */
+function relativeImports(file: string, content: string, exists: (file: string) => boolean): string[] {
+	const found = new Set<string>();
+	for (const [, specifier] of content.matchAll(IMPORT)) {
+		const target = posix.normalize(posix.join(posix.dirname(file), specifier));
+		const candidates = [`${target}.ts`, `${target}/index.ts`, target];
+		found.add(candidates.find(exists) ?? candidates[0]);
+	}
+	return [...found];
+}
 
 function configuredStyle(tree: Tree): Style {
 	const style = tree.exists('components.json') ? readJson(tree, 'components.json').style : undefined;
@@ -107,13 +136,27 @@ async function scanLibrary(
 		.map((key) => key.slice(prefix.length));
 	const names = [...new Set([...Object.keys(current), ...releasedOfLibrary])].sort();
 	const files: HelmFile[] = [];
+	const importsOf = (file: string) =>
+		file in current
+			? relativeImports(file, current[file], (candidate) => candidate in current || names.includes(candidate))
+			: [];
+	const importers = new Map<string, string[]>();
+	visitNotIgnoredFiles(tree, srcDir, (path) => {
+		if (!path.endsWith('.ts')) return;
+		const file = posix.relative(srcDir, path);
+		const exists = (candidate: string) => tree.exists(joinPathFragments(srcDir, candidate));
+		for (const target of relativeImports(file, tree.read(path, 'utf-8') ?? '', exists)) {
+			importers.set(target, [...(importers.get(target) ?? []), file]);
+		}
+	});
 
 	for (const file of names) {
 		const path = joinPathFragments(srcDir, file);
 		const content = tree.read(path, 'utf-8');
 		const generated = file in current;
 		if (content === null) {
-			if (generated) files.push({ file, path, state: 'missing', generated, style });
+			if (generated)
+				files.push({ file, path, state: 'missing', generated, style, imports: importsOf(file), importedBy: [] });
 			continue;
 		}
 		const digest = helmDigest(content, importAlias);
@@ -132,10 +175,19 @@ async function scanLibrary(
 			digest === helmDigest((await renderer(name, copyStyle))[file], importAlias)
 		)
 			state = 'current';
+		else if (record !== undefined && !isCurrentDigest(record)) state = 'unknown';
 		else if (record !== undefined) state = digest === record ? 'unchanged' : 'customised';
 		else state = releasedStyles.length > 0 ? 'unchanged' : 'unknown';
 		if (state === 'unchanged' && !generated) state = 'obsolete';
-		files.push({ file, path, state, generated, style: copyStyle });
+		files.push({
+			file,
+			path,
+			state,
+			generated,
+			style: copyStyle,
+			imports: importsOf(file),
+			importedBy: importers.get(file) ?? [],
+		});
 	}
 
 	const index = files.find((entry) => entry.file === INDEX);
@@ -155,11 +207,63 @@ export async function scanHelmCopies(tree: Tree, importAlias: string): Promise<H
 	return Promise.all(libraries.map((library) => scanLibrary(tree, library, importAlias, renderer)));
 }
 
-/** The files the fix changes in a library: unchanged ones, and missing or obsolete ones when it is complete. */
+/**
+ * Whether the project holds a helm file of a 1.x release: one that is a released helm file and none
+ * that this CLI generates, in any style. Such a project came from 1.x, whatever its brain is now.
+ */
+export async function hasHelmOfEarlierRelease(tree: Tree, importAlias: string): Promise<boolean> {
+	const renderer = createRenderer(importAlias);
+	for (const { name, srcDir } of installedLibraries(tree, importAlias, await helmLibraryNames())) {
+		const prefix = `${name}/`;
+		for (const [key, digests] of Object.entries(releasedFiles)) {
+			if (!key.startsWith(prefix)) continue;
+			const file = key.slice(prefix.length);
+			const content = tree.read(joinPathFragments(srcDir, file), 'utf-8');
+			if (content === null) continue;
+			const digest = helmDigest(content, importAlias);
+			if (!(digest in digests)) continue;
+			let current = false;
+			for (const style of STYLES) {
+				const rendered = (await renderer(name, style))[file];
+				if (rendered !== undefined && helmDigest(rendered, importAlias) === digest) {
+					current = true;
+					break;
+				}
+			}
+			if (!current) return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * The files the fix changes in a library: the unchanged ones, and with them every missing file the
+ * new version of a written file imports (transitively), so no import dangles. When the index is
+ * replaced too, every missing file is added and the obsolete ones are removed, unless a file that
+ * stays imports one.
+ */
 export function replaceableFiles(library: HelmLibrary): HelmFile[] {
-	return library.files.filter(
-		({ state }) => state === 'unchanged' || (library.complete && (state === 'missing' || state === 'obsolete')),
+	const byFile = new Map(library.files.map((entry) => [entry.file, entry]));
+	const chosen = new Set(
+		library.files.filter(
+			({ state }) => state === 'unchanged' || (library.complete && (state === 'missing' || state === 'obsolete')),
+		),
 	);
+	const queue = [...chosen].filter(({ state }) => state !== 'obsolete');
+	while (queue.length > 0) {
+		for (const target of queue.shift()?.imports ?? []) {
+			const entry = byFile.get(target);
+			if (entry?.state === 'missing' && !chosen.has(entry)) {
+				chosen.add(entry);
+				queue.push(entry);
+			}
+		}
+	}
+	const written = new Set([...chosen].filter(({ state }) => state !== 'obsolete').map(({ file }) => file));
+	for (const entry of chosen) {
+		if (entry.state === 'obsolete' && entry.importedBy.some((importer) => !written.has(importer))) chosen.delete(entry);
+	}
+	return library.files.filter((entry) => chosen.has(entry));
 }
 
 function templateOf(name: string, file: string): string {
@@ -216,13 +320,13 @@ function describeReplaceable(library: HelmLibrary, files: HelmFile[]): string {
 export function describeHelmLibrary(library: HelmLibrary, importAlias: string): { text: string; fixable: boolean }[] {
 	const replaceable = replaceableFiles(library);
 	const kept = library.files.filter(({ state }) => state === 'customised' || state === 'unknown');
-	const missing = library.complete ? [] : library.files.filter(({ state }) => state === 'missing');
+	const missing = library.files.filter((entry) => entry.state === 'missing' && !replaceable.includes(entry));
 	const manual = [
 		...kept.map((entry) => describeKept(library, entry, importAlias)),
 		...missing.map(
 			(entry) =>
 				`${entry.path}: the helm of this CLI has this file and the project does not; it is not added while the ` +
-				`library's index.ts is kept. [${HELM_CUSTOMISED_ROW}] Step: add ${templateOf(library.name, entry.file)} ` +
+				`library's index.ts is kept. [${HELM_MISSING_ROW}] Step: add ${templateOf(library.name, entry.file)} ` +
 				`if your index.ts should export it.`,
 		),
 	];

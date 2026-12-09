@@ -13,6 +13,7 @@ import {
 	startedOnOfNewWorkspace,
 } from './applied-migrations';
 import { backfillStyleInComponentsJson, getImportAlias, loadOrInitConfig } from './config';
+import { recordHelmFiles } from './helm-files';
 import { getCliPackageVersion } from './version-utils';
 
 vi.mock('enquirer', () => ({ prompt: vi.fn() }));
@@ -85,6 +86,38 @@ describe('the record of applied migrations in components.json', () => {
 		});
 	});
 
+	describe('the version of brain a new workspace is on', () => {
+		const install = (version: string) =>
+			writeJson(tree, 'node_modules/@spartan-ng/brain/package.json', { name: '@spartan-ng/brain', version });
+
+		it.each(['catalog:', 'workspace:*', 'latest', 'github:spartan-ng/spartan', 'npm:@acme/brain@^2.0.0'])(
+			'reads the installed version for %s, and writes no marker without one',
+			(spec) => {
+				vi.mocked(getCliPackageVersion).mockReturnValue('2.0.0');
+				setBrainVersion(spec);
+				expect(startedOnOfNewWorkspace(tree)).toBeNull();
+				install('2.1.0');
+				expect(startedOnOfNewWorkspace(tree)).toBe('2');
+				install('1.11.3');
+				expect(startedOnOfNewWorkspace(tree)).toBeNull();
+			},
+		);
+
+		it('writes no marker for brain declared only in a nested package.json, unless it is installed', () => {
+			vi.mocked(getCliPackageVersion).mockReturnValue('2.0.0');
+			writeJson(tree, 'apps/web/package.json', { dependencies: { '@spartan-ng/brain': '^1.11.0' } });
+			expect(startedOnOfNewWorkspace(tree)).toBeNull();
+			install('2.0.0');
+			expect(startedOnOfNewWorkspace(tree)).toBe('2');
+		});
+
+		it('prefers the installed version to the range', () => {
+			setBrainVersion('^2.0.0');
+			install('1.11.3');
+			expect(startedOnOfNewWorkspace(tree)).toBeNull();
+		});
+	});
+
 	describe('the startedOn marker', () => {
 		it('settles every rewrite, and a rewrite added after components.json was created', async () => {
 			setBrainVersion('^2.0.0');
@@ -140,6 +173,17 @@ describe('the record of applied migrations in components.json', () => {
 			expect(visited).toEqual(['libs/app/src/b.component.html']);
 			settleRewrite(tree, rewrite, 0);
 			expect(visitRewriteFiles(tree, rewrite, () => undefined)).toBe('applied');
+		});
+
+		it('is not written when components.json only records helm files: the helm copies fix ran first', async () => {
+			setBrainVersion('^2.0.0');
+			// An upgraded project declined the rewrites but let the Helm copies fix replace its helm.
+			recordHelmFiles(tree, { 'libs/ui/accordion/src/index.ts': 'v2-0123456789abcdef' });
+
+			await loadOrInitConfig(tree, { angularCli: false });
+
+			expect(readJson(tree, 'components.json').startedOn).toBeUndefined();
+			expect(isRewriteSettled(tree, 'tabs-activation')).toBe(false);
 		});
 
 		it('is not a setting: a file that holds only records still counts as not configured', () => {

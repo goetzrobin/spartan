@@ -1,4 +1,4 @@
-import { readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
+import { readJson, type Tree, updateJson, visitNotIgnoredFiles, writeJson } from '@nx/devkit';
 import * as semver from 'semver';
 import { HELM_FILES_KEY } from './helm-files';
 import { getCliPackageVersion } from './version-utils';
@@ -71,16 +71,57 @@ export function isRewriteSettled(tree: Tree, migration: RewriteMigration): boole
 	return (startedOnMajor(tree) ?? 0) >= REWRITE_MAJOR || hasAppliedMigration(tree, migration);
 }
 
+const BRAIN = '@spartan-ng/brain';
+const declares = (packageJson: Record<string, Record<string, unknown> | undefined>) =>
+	[packageJson.dependencies, packageJson.devDependencies, packageJson.peerDependencies].some(
+		(deps) => deps !== undefined && BRAIN in deps,
+	);
+
+/**
+ * The major version of `@spartan-ng/brain` for deciding where a new workspace starts: the installed
+ * one (`node_modules/@spartan-ng/brain/package.json` at the workspace root), else the root
+ * package.json's range when it is semver. `unknown` when brain is declared (in any package.json) but
+ * its version cannot be read (`catalog:`, `workspace:*`, `latest`, a git url, an npm alias, ...);
+ * null when brain is declared nowhere.
+ */
+export function brainMajorOfNewWorkspace(tree: Tree): number | 'unknown' | null {
+	const installed = `node_modules/${BRAIN}/package.json`;
+	if (tree.exists(installed)) {
+		const version = semver.valid(readJson(tree, installed).version);
+		if (version) return semver.major(version);
+	}
+	const fromRange = majorOfBrain(tree);
+	if (fromRange !== null) return fromRange;
+	let declared = false;
+	visitNotIgnoredFiles(tree, '/', (file) => {
+		if (declared || !(file === 'package.json' || file.endsWith('/package.json'))) return;
+		try {
+			declared = declares(readJson(tree, file));
+		} catch {
+			// not JSON: says nothing
+		}
+	});
+	return declared ? 'unknown' : null;
+}
+
 /**
  * What a components.json created now says about where the workspace started: the major version, when
- * it is 2 or later (its `@spartan-ng/brain` is 2.0 or later, or not installed yet and this CLI is 2.0 or
- * later); nothing when it is on 1.x, where the rewrites still have to run once after the upgrade.
- * Nothing either when the file already lists applied migrations: a health check ran on the workspace
- * before it had settings, so it came from 1.x and a rewrite added later must still run once.
+ * it is 2 or later (the installed `@spartan-ng/brain` is 2.0 or later, or brain is declared nowhere and
+ * this CLI is 2.0 or later). When in doubt, nothing: a missing marker shows as a finding the user can
+ * decline, a wrong one leaves 1.x code unmigrated without a word. So nothing when the workspace is on
+ * 1.x, when brain's version cannot be read, and when components.json already holds anything the CLI
+ * records (applied migrations, helm files): then a health check ran on the workspace before it had
+ * settings, so it came from 1.x. The `ui` generator also looks for 1.x helm copies, see
+ * `hasHelmOfEarlierRelease`.
  */
 export function startedOnOfNewWorkspace(tree: Tree): string | null {
-	if (tree.exists(CONFIG_PATH) && APPLIED_MIGRATIONS_KEY in readJson(tree, CONFIG_PATH)) return null;
-	const major = majorOfBrain(tree) ?? semver.major(getCliPackageVersion());
+	if (tree.exists(CONFIG_PATH)) {
+		const existing = readJson(tree, CONFIG_PATH);
+		if (typeof existing !== 'object' || existing === null || RECORD_KEYS.some((key) => key in existing)) return null;
+	}
+	const brain = brainMajorOfNewWorkspace(tree);
+	if (brain === 'unknown') return null;
+	const major = brain ?? semver.major(getCliPackageVersion());
 	return major >= REWRITE_MAJOR ? String(major) : null;
 }
 

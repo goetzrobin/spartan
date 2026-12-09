@@ -40,12 +40,33 @@ const ENDS_EXPRESSION = new Set([
 	ts.SyntaxKind.ThisKeyword,
 ]);
 
-/** Whitespace in a string or comment: runs collapse to one space, none is kept next to `<` and `>`. */
+/** Whitespace in a comment: runs collapse to one space, none is kept next to `<` and `>`. */
 const squash = (text: string) =>
 	text
 		.replace(/\s+/g, ' ')
 		.replace(/\s*([<>])\s*/g, '$1')
 		.trim();
+
+/** Tokens that start an expression which a preceding line would take as a call, index or tag. */
+const CONTINUES_LINE = new Set([
+	ts.SyntaxKind.OpenParenToken,
+	ts.SyntaxKind.OpenBracketToken,
+	ts.SyntaxKind.NoSubstitutionTemplateLiteral,
+	ts.SyntaxKind.TemplateHead,
+	ts.SyntaxKind.PlusPlusToken,
+	ts.SyntaxKind.MinusMinusToken,
+]);
+/** Keywords after which a line break ends the statement. */
+const RESTRICTED = new Set([
+	ts.SyntaxKind.ReturnKeyword,
+	ts.SyntaxKind.BreakKeyword,
+	ts.SyntaxKind.ContinueKeyword,
+	ts.SyntaxKind.ThrowKeyword,
+	ts.SyntaxKind.YieldKeyword,
+]);
+const LINE_BREAK = '\u23ce';
+const isComment = (kind: ts.SyntaxKind) =>
+	kind === ts.SyntaxKind.SingleLineCommentTrivia || kind === ts.SyntaxKind.MultiLineCommentTrivia;
 
 function canonicalAlias(value: string, importAlias: string): string {
 	if (importAlias === CANONICAL_ALIAS) return value;
@@ -53,18 +74,26 @@ function canonicalAlias(value: string, importAlias: string): string {
 	return value.startsWith(`${importAlias}/`) ? CANONICAL_ALIAS + value.slice(importAlias.length) : value;
 }
 
+/** The version of `normalizeHelmSource`; a digest of another version is never compared with one of this. */
+export const HELM_DIGEST_FORMAT = 2;
+const DIGEST_PREFIX = `v${HELM_DIGEST_FORMAT}-`;
+
 /**
- * The tokens of a TypeScript source, one per line, without what a formatter changes: whitespace and
- * line breaks between tokens, semicolons, trailing commas, the quotes around a string, and whitespace
- * inside strings, templates and comments (squashed, see above). Comments count: a comment the user
- * added is a change. The import alias is replaced by `@spartan-ng/helm`.
+ * The tokens of a TypeScript source, one per line, without what a formatter changes between tokens:
+ * whitespace and line breaks, semicolons, trailing commas, and the quotes around a string. The content
+ * of strings and templates is kept exactly (an empty string is not a blank one). Comments count, with
+ * their whitespace squashed: a comment the user added is a change. Where a line break or a semicolon
+ * decides how the code parses (before `(`, `[`, a template, `++` or `--`, or after `return`), it is
+ * kept. The import alias is replaced by `@spartan-ng/helm`.
  */
 export function normalizeHelmSource(text: string, importAlias: string): string {
 	const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, text);
-	const tokens: { kind: ts.SyntaxKind; text: string }[] = [];
+	const tokens: { kind: ts.SyntaxKind; text: string; lineBefore: boolean }[] = [];
 	const braces: ('template' | 'block')[] = [];
 	let previous = ts.SyntaxKind.Unknown;
+	let lineBefore = false;
 	for (let kind = scanner.scan(); kind !== ts.SyntaxKind.EndOfFileToken; kind = scanner.scan()) {
+		if (kind === ts.SyntaxKind.NewLineTrivia) lineBefore = true;
 		if (kind === ts.SyntaxKind.WhitespaceTrivia || kind === ts.SyntaxKind.NewLineTrivia) continue;
 		if (kind === ts.SyntaxKind.CloseBraceToken && braces.at(-1) === 'template') {
 			kind = scanner.reScanTemplateToken(false);
@@ -79,8 +108,9 @@ export function normalizeHelmSource(text: string, importAlias: string): string {
 			kind = scanner.reScanSlashToken();
 
 		let value: string;
-		if (LITERALS.has(kind)) value = `"${squash(canonicalAlias(scanner.getTokenValue(), importAlias))}"`;
-		else if (kind === ts.SyntaxKind.SingleLineCommentTrivia || kind === ts.SyntaxKind.MultiLineCommentTrivia)
+		if (LITERALS.has(kind))
+			value = `${ts.SyntaxKind[kind]}:${JSON.stringify(canonicalAlias(scanner.getTokenValue(), importAlias))}`;
+		else if (isComment(kind))
 			value = squash(
 				scanner
 					.getTokenText()
@@ -89,31 +119,42 @@ export function normalizeHelmSource(text: string, importAlias: string): string {
 					.join('\n'),
 			);
 		else value = scanner.getTokenText();
-		tokens.push({ kind, text: value });
-		if (kind !== ts.SyntaxKind.SingleLineCommentTrivia && kind !== ts.SyntaxKind.MultiLineCommentTrivia)
-			previous = kind;
+		if (isComment(kind)) {
+			tokens.push({ kind, text: value, lineBefore: false });
+			continue;
+		}
+		tokens.push({ kind, text: value, lineBefore });
+		lineBefore = false;
+		previous = kind;
 	}
-	const significant = (index: number) =>
-		tokens
-			.slice(index + 1)
-			.find(
-				(token) =>
-					token.kind !== ts.SyntaxKind.SingleLineCommentTrivia && token.kind !== ts.SyntaxKind.MultiLineCommentTrivia,
-			);
-	return tokens
-		.filter((token, index) => {
-			if (token.kind === ts.SyntaxKind.SemicolonToken) return false;
-			if (token.kind !== ts.SyntaxKind.CommaToken) return true;
-			const next = significant(index);
-			return next === undefined || !CLOSERS.has(next.kind);
-		})
-		.map((token) => token.text)
-		.join('\n');
+	const significant = tokens.filter((token) => !isComment(token.kind));
+	const next = new Map(significant.map((token, index) => [token, significant[index + 1]]));
+	const before = new Map(significant.map((token, index) => [token, significant[index - 1]]));
+	const lines: string[] = [];
+	for (const token of tokens) {
+		const following = next.get(token);
+		const preceding = before.get(token);
+		if (token.kind === ts.SyntaxKind.SemicolonToken && !(following && CONTINUES_LINE.has(following.kind))) continue;
+		if (token.kind === ts.SyntaxKind.CommaToken && following && CLOSERS.has(following.kind)) continue;
+		if (
+			token.lineBefore &&
+			preceding &&
+			((CONTINUES_LINE.has(token.kind) && ENDS_EXPRESSION.has(preceding.kind)) || RESTRICTED.has(preceding.kind))
+		)
+			lines.push(LINE_BREAK);
+		lines.push(token.text);
+	}
+	return lines.join('\n');
 }
 
 /** A short digest of a helm source, the same for every formatting and import alias of it. */
 export function helmDigest(text: string, importAlias: string): string {
-	return createHash('sha256').update(normalizeHelmSource(text, importAlias)).digest('hex').slice(0, 16);
+	return DIGEST_PREFIX + createHash('sha256').update(normalizeHelmSource(text, importAlias)).digest('hex').slice(0, 16);
+}
+
+/** Whether a digest was taken with this version of `normalizeHelmSource`. */
+export function isCurrentDigest(digest: string): boolean {
+	return digest.startsWith(DIGEST_PREFIX);
 }
 
 /** What components.json records for the helm files the CLI generated. */

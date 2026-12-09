@@ -1,9 +1,13 @@
 import { readJson, type Tree, updateJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { prompt } from 'enquirer';
+import { loadOrInitConfig } from '../../../utils/config';
 import { helmDigest } from '../../../utils/helm-files';
 import { HealthcheckStatus } from '../healthchecks';
 import { runHealthcheck } from '../utils/runner';
 import { helmCopiesHealthcheck } from './helm-copies';
+
+vi.mock('enquirer', () => ({ prompt: vi.fn() }));
 
 /** The accordion helm of an earlier release, and the one this CLI generates, from their `src` folder. */
 const OLD = vi.hoisted(() => ({
@@ -30,24 +34,44 @@ const NEW = vi.hoisted(() => ({
 	'lib/hlm-accordion-item.ts': 'export class HlmAccordionItem {}\n',
 }));
 
+/** Pagination: the new hlm-pagination-next imports a token file that the earlier release did not have. */
+const OLD_PAGINATION = vi.hoisted(() => ({
+	'index.ts': "export * from './lib/hlm-pagination-next';\n",
+	'lib/hlm-pagination-next.ts': "export class HlmPaginationNext { readonly label = 'Next'; }\n",
+}));
+const NEW_PAGINATION = vi.hoisted(() => ({
+	'index.ts': "export * from './lib/hlm-pagination-next';\nexport * from './lib/hlm-pagination.token';\n",
+	'lib/hlm-pagination-next.ts':
+		"import { injectHlmPaginationConfig } from './hlm-pagination.token';\n" +
+		'export class HlmPaginationNext { readonly label = injectHlmPaginationConfig().next; }\n',
+	'lib/hlm-pagination.token.ts':
+		"import { HLM_PAGINATION_DEFAULTS } from './hlm-pagination.defaults';\n" +
+		'export const injectHlmPaginationConfig = () => HLM_PAGINATION_DEFAULTS;\n',
+	'lib/hlm-pagination.defaults.ts': "export const HLM_PAGINATION_DEFAULTS = { next: 'Next' };\n",
+	'lib/hlm-pagination-unrelated.ts': 'export const UNRELATED = 1;\n',
+}));
+
 vi.mock('../../base/lib/render-helm', () => ({
-	helmLibraryNames: vi.fn(async () => ['accordion', 'tabs']),
+	helmLibraryNames: vi.fn(async () => ['accordion', 'pagination', 'tabs']),
 	loadStyleMap: vi.fn(async () => ({})),
 	renderHelmLibrary: vi.fn(async (name: string, alias: string) =>
-		name === 'accordion'
+		name === 'accordion' || name === 'pagination'
 			? Object.fromEntries(
-					Object.entries(NEW).map(([file, text]) => [file, text.replaceAll('@spartan-ng/helm', alias)]),
+					Object.entries(name === 'accordion' ? NEW : NEW_PAGINATION).map(([file, text]) => [
+						file,
+						text.replaceAll('@spartan-ng/helm', alias),
+					]),
 				)
 			: { 'index.ts': '' },
 	),
 }));
 vi.mock('../helm/released-helm-files.json', async () => {
-	const { helmDigest: digest } =
+	const { helmDigest: digest, HELM_DIGEST_FORMAT } =
 		await vi.importActual<typeof import('../../../utils/helm-files')>('../../../utils/helm-files');
-	const files = Object.fromEntries(
-		Object.entries(OLD).map(([file, text]) => [`accordion/${file}`, { [digest(text, '@spartan-ng/helm')]: ['vega'] }]),
-	);
-	return { default: { files } };
+	const entries = (name: string, files: Record<string, string>) =>
+		Object.entries(files).map(([file, text]) => [`${name}/${file}`, { [digest(text, '@spartan-ng/helm')]: ['vega'] }]);
+	const files = Object.fromEntries([...entries('accordion', OLD), ...entries('pagination', OLD_PAGINATION)]);
+	return { default: { format: HELM_DIGEST_FORMAT, files } };
 });
 
 const SRC = 'libs/ui/accordion/src';
@@ -233,6 +257,89 @@ describe('Helm copies', () => {
 		expect((await details()).join('\n')).not.toContain('lib/hlm-accordion.ts:');
 		await fix();
 		expect(tree.read(at('lib/hlm-accordion.ts'), 'utf-8')).toBe('export class HlmAccordion {}\n');
+	});
+
+	describe('pagination, whose new files import a file the earlier release did not have', () => {
+		const PAGES = 'libs/ui/pagination/src';
+		const page = (file: string) => `${PAGES}/${file}`;
+		beforeEach(() => {
+			updateJson(tree, 'tsconfig.base.json', (json) => ({
+				...json,
+				compilerOptions: { ...json.compilerOptions, paths: { '@spartan-ng/helm/pagination': [`./${PAGES}/index.ts`] } },
+			}));
+			for (const [file, text] of Object.entries(OLD_PAGINATION)) tree.write(page(file), text);
+		});
+
+		it('adds what a replaced file imports, transitively, also while the index is kept', async () => {
+			const index = `${OLD_PAGINATION['index.ts']}export const MINE = 1;\n`;
+			tree.write(page('index.ts'), index);
+
+			const report = await run();
+			expect(report.issues?.[0].details).toContain(
+				'replaces lib/hlm-pagination-next.ts, adds lib/hlm-pagination.defaults.ts, lib/hlm-pagination.token.ts',
+			);
+			await fix();
+
+			expect(tree.read(page('index.ts'), 'utf-8')).toBe(index);
+			for (const file of [
+				'lib/hlm-pagination-next.ts',
+				'lib/hlm-pagination.token.ts',
+				'lib/hlm-pagination.defaults.ts',
+			]) {
+				expect(tree.read(page(file), 'utf-8')).toBe(NEW_PAGINATION[file as keyof typeof NEW_PAGINATION]);
+			}
+			expect(tree.exists(page('lib/hlm-pagination-unrelated.ts'))).toBe(false);
+			const missing = ((await run()).issues ?? []).map((issue) => issue.details);
+			expect(missing.some((issue) => issue.includes(`${page('index.ts')}: no helm file`))).toBe(true);
+			expect(missing).toContainEqual(
+				`${page('lib/hlm-pagination-unrelated.ts')}: the helm of this CLI has this file and the project does not; ` +
+					"it is not added while the library's index.ts is kept. [helm-missing-file] Step: add " +
+					'node_modules/@spartan-ng/cli/src/generators/ui/libs/pagination/files/lib/hlm-pagination-unrelated.ts.template ' +
+					'if your index.ts should export it.',
+			);
+		});
+	});
+
+	it('keeps an obsolete file that a file which stays still imports', async () => {
+		write(OLD);
+		tree.write(at('lib/my-accordion-extra.ts'), "export * from './hlm-accordion-icon';\n");
+
+		await fix();
+
+		expect(tree.exists(at('lib/hlm-accordion-icon.ts'))).toBe(true);
+		expect(tree.read(at('index.ts'), 'utf-8')).toBe(NEW['index.ts']);
+	});
+
+	it('takes a record of an earlier digest format as unknown, and never overwrites the file', async () => {
+		write(OLD);
+		updateJson(tree, 'components.json', (json) => ({
+			...json,
+			helmFiles: { [at('lib/hlm-accordion.ts')]: '0123456789abcdef' },
+		}));
+
+		expect((await details()).some((issue) => issue.includes(`${at('lib/hlm-accordion.ts')}: no helm file`))).toBe(true);
+		await fix();
+		expect(tree.read(at('lib/hlm-accordion.ts'), 'utf-8')).toBe(OLD['lib/hlm-accordion.ts']);
+	});
+
+	describe('creating components.json in a project on brain 2.0', () => {
+		const ANSWERS = { componentsPath: 'libs/ui', importAlias: '@spartan-ng/helm', style: 'vega' };
+		beforeEach(() => {
+			tree.delete('components.json');
+			vi.mocked(prompt).mockResolvedValue(ANSWERS);
+		});
+
+		it('writes no startedOn when the project holds a helm copy of a 1.x release', async () => {
+			write(OLD);
+			await loadOrInitConfig(tree, { angularCli: true });
+			expect(readJson(tree, 'components.json').startedOn).toBeUndefined();
+		});
+
+		it('writes startedOn when the helm copies are the current ones', async () => {
+			write(NEW);
+			await loadOrInitConfig(tree, { angularCli: true });
+			expect(readJson(tree, 'components.json').startedOn).toBe('2');
+		});
 	});
 
 	it('does not run before @spartan-ng/brain 2.0', async () => {

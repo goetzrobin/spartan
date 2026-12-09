@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { helmDigest } from '../../../utils/helm-files';
+import { HELM_DIGEST_FORMAT, helmDigest } from '../../../utils/helm-files';
 import { STYLES } from '../../../utils/supported-styles';
 import { helmLibraryNames, loadStyleMap, renderHelmLibrary } from '../../base/lib/render-helm';
 import released from './released-helm-files.json';
@@ -8,6 +8,10 @@ const STYLES_DIR = path.join(__dirname, '../../../../../registry/src/styles');
 const ALIAS = '@spartan-ng/helm';
 
 describe('the list of released helm files', () => {
+	it('is of the digest format of this CLI (rebuild it with pnpm helm-baseline --reset when not)', () => {
+		expect(released.format).toBe(HELM_DIGEST_FORMAT);
+	});
+
 	it('knows every helm file this CLI generates, in every style (run pnpm helm-baseline when not)', async () => {
 		const files = released.files as Record<string, Record<string, string[]>>;
 		const missing: string[] = [];

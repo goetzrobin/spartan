@@ -82,6 +82,11 @@ jobs:
           pnpm parity --all --check
           pnpm parity --map --check
           pnpm migration-docs --check
+      - name: helm baseline
+        run: |
+          # The list of released helm files only ever grows: compare it with the base branch's.
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref || github.event.repository.default_branch }}"
+          pnpm helm-baseline --check --base FETCH_HEAD
 
   build:
     needs: [commitlint, format-and-lint]
