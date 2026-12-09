@@ -200,6 +200,6 @@ export function brnLabelledBy(
 	labelId: string | null,
 ): string | null {
 	if (ariaLabelledby !== null && ariaLabelledby.length > 0) return ariaLabelledby;
-	if (ariaLabel !== null && ariaLabel.length > 0) return null;
+	if (ariaLabel !== null && ariaLabel.trim().length > 0) return null;
 	return labelId;
 }

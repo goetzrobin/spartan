@@ -94,3 +94,19 @@ export const BRN_CHECKED_CONTROL: Omit<BrnFormControlOptions<boolean>, 'idPrefix
 	parse: brnParseChecked,
 	equal: (a, b) => a === b,
 };
+
+const NO_VALUES: readonly string[] = [];
+
+export function brnParseValues(raw: unknown): readonly string[] {
+	return Array.isArray(raw) ? raw.map(String) : NO_VALUES;
+}
+
+export function brnValuesEqual(a: readonly string[], b: readonly string[]): boolean {
+	return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+export const BRN_VALUES_CONTROL: Omit<BrnFormControlOptions<readonly string[]>, 'idPrefix'> = {
+	empty: NO_VALUES,
+	parse: brnParseValues,
+	equal: brnValuesEqual,
+};

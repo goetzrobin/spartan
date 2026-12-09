@@ -157,9 +157,9 @@
 	},
 	{
 		"primitive": "Checkbox",
-		"state": "existing tests only",
-		"inventory": "checkbox",
-		"notes": "Base UI checkbox group is scored here; spartan has none."
+		"state": "rewritten (checkbox-next), unmerged",
+		"inventory": "checkbox-next",
+		"notes": "Rewritten as checkbox-next on the shared form control (form-control-next), with the checkbox group and the indicator as parts of the same library; the 1.x checkbox is untouched. The Field.Root, Field.Item and Form traces wait for the field rewrite. One ng-primitives test is a recorded difference (Base UI wins)."
 	},
 	{
 		"primitive": "Switch",
