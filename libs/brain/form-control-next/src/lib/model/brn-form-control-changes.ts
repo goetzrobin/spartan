@@ -90,10 +90,12 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 			if (state.pending.id !== id) return { state, commands: [], result: IGNORED };
 			const value = state.pending.value;
 			const listener = brnOwnerListener(state.owner);
-			const settled = brnOwnerTakesChange(state.owner) ? { ...state, value } : state;
-			return announced(settled, state.pending.queued, context, [
+			const valued = brnOwnerTakesChange(state.owner) ? { ...state, value } : state;
+			const touches = context.touchesOnChange && !state.touched;
+			return announced(touches ? { ...valued, touched: true } : valued, state.pending.queued, context, [
 				...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
 				{ type: 'emit-change', value },
+				...(touches ? [{ type: 'emit-touched' as const }] : []),
 			]);
 		}
 	}

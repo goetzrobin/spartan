@@ -601,6 +601,21 @@
 			],
 			"skipped": []
 		},
+		"radio-group-next": {
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"title": "radio-group-next",
+			"pages": [
+				"radio-group-next--default",
+				"radio-group-next--label-for",
+				"radio-group-next--horizontal",
+				"radio-group-next--disabled",
+				"radio-group-next--read-only",
+				"radio-group-next--with-hint-and-error",
+				"radio-group-next--native-form",
+				"radio-group-next--controlled"
+			],
+			"skipped": []
+		},
 		"resizable": {
 			"source": "apps/ui-stories/stories/resizable.stories.ts",
 			"title": "resizable",
@@ -851,5 +866,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 86, "pages": 377, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 87, "pages": 385, "skippedStories": 0, "skippedFiles": 0 }
 }

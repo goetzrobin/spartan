@@ -65,6 +65,7 @@ export type BrnFormControlState<Value, Cause, Change, Touch> =
 	| { readonly kind: 'destroyed' };
 
 export interface BrnFormControlContext<Value> {
+	readonly touchesOnChange: boolean;
 	equal(a: Value, b: Value): boolean;
 }
 
@@ -87,11 +88,12 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'program-value-set'; readonly value: Value }
 	| { readonly type: 'focused'; readonly visible: boolean }
 	| { readonly type: 'blurred' }
+	| { readonly type: 'focus-lost' }
 	| { readonly type: 'destroyed' };
 
 export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
 	BrnFormControlEvent<Value, Cause, Change, Touch>,
-	{ readonly type: 'change-proposed' | 'program-value-set' }
+	{ readonly type: 'change-proposed' | 'program-value-set' | 'focus-lost' }
 >;
 
 export type BrnFormControlCommand<Value, Cause, Change, Touch> =

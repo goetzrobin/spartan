@@ -129,3 +129,7 @@ pointed at by 1.x tests (`arrow-keys`, by `old-acc-20` and `old-acc-21`); the ot
 1.x test (`disabled-tab-focusable`); the others record changes that no 1.x test is closed by, and where a
 ported 1.x test asserts a changed attribute or needs a changed template the trace names the row
 (`libs/brain/tabs-next/parity/tabs-next-traces.md`). No health check reads it yet.
+`radio-group-1x.json` lists every intended change from the 1.x radio group to radio-group-next. No 1.x
+test is closed by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a
+changed behaviour the trace names the row
+(`libs/brain/radio-group-next/parity/radio-group-next-traces.md`). No health check reads it yet.

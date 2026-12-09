@@ -1829,6 +1829,62 @@
 			"args": []
 		},
 		{
+			"id": "radio-group-next--controlled",
+			"route": "/test/radio-group-next/controlled",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Controlled",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--default",
+			"route": "/test/radio-group-next/default",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--disabled",
+			"route": "/test/radio-group-next/disabled",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--horizontal",
+			"route": "/test/radio-group-next/horizontal",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "Horizontal",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--label-for",
+			"route": "/test/radio-group-next/label-for",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "LabelFor",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--native-form",
+			"route": "/test/radio-group-next/native-form",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "NativeForm",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--read-only",
+			"route": "/test/radio-group-next/read-only",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "ReadOnly",
+			"args": []
+		},
+		{
+			"id": "radio-group-next--with-hint-and-error",
+			"route": "/test/radio-group-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/radio-group-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "resizable--default",
 			"route": "/test/resizable/default",
 			"source": "apps/ui-stories/stories/resizable.stories.ts",
