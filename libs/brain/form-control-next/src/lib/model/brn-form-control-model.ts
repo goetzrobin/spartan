@@ -15,9 +15,12 @@ export type BrnFormControlOwner<Change, Touch> =
 export type BrnFormControlFocus =
 	{ readonly kind: 'blurred' } | { readonly kind: 'focused'; readonly visible: boolean };
 
+export type BrnFormControlSettle = (taken: boolean) => void;
+
 export interface BrnFormControlProposal<Value, Cause> {
 	readonly value: Value;
 	readonly cause: Cause | null;
+	readonly settle: BrnFormControlSettle | null;
 }
 
 export type BrnFormControlPending<Value, Cause> =
@@ -27,12 +30,14 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly id: number;
 			readonly value: Value;
 			readonly cause: Cause | null;
+			readonly settle: BrnFormControlSettle | null;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  }
 	| {
 			readonly kind: 'governing';
 			readonly id: number;
 			readonly value: Value;
+			readonly settle: BrnFormControlSettle | null;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  };
 
@@ -63,7 +68,6 @@ export interface BrnFormControlReady<Value, Cause, Change, Touch> extends BrnFor
 	readonly focus: BrnFormControlFocus;
 	readonly pending: BrnFormControlPending<Value, Cause>;
 	readonly proposals: number;
-	readonly passed: number;
 	readonly label: BrnFormControlLabel;
 }
 
@@ -97,7 +101,12 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'form-disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'form-change-registered'; readonly listener: Change }
 	| { readonly type: 'form-touch-registered'; readonly listener: Touch }
-	| { readonly type: 'change-proposed'; readonly value: Value; readonly cause: Cause | null }
+	| {
+			readonly type: 'change-proposed';
+			readonly value: Value;
+			readonly cause: Cause | null;
+			readonly settle: BrnFormControlSettle | null;
+	  }
 	| { readonly type: 'change-canceled'; readonly id: number }
 	| { readonly type: 'change-announced'; readonly id: number }
 	| { readonly type: 'change-governed'; readonly id: number; readonly taken: boolean }
@@ -115,6 +124,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'announce-change'; readonly id: number; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'emit-change'; readonly value: Value }
 	| { readonly type: 'govern-change'; readonly id: number; readonly value: Value; readonly cause: Cause | null }
+	| { readonly type: 'settle-proposal'; readonly settle: BrnFormControlSettle; readonly taken: boolean }
 	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }

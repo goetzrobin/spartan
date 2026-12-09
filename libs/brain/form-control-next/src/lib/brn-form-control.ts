@@ -42,6 +42,7 @@ import {
 	type BrnFormControlContext,
 	type BrnFormControlGovernance,
 	type BrnFormControlResult,
+	type BrnFormControlSettle,
 	brnInitialFormControlState,
 } from './model/brn-form-control-model';
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
@@ -51,7 +52,6 @@ import {
 	brnFormControlFocused,
 	brnFormControlFocusVisible,
 	brnFormControlLabelId,
-	brnFormControlPassed,
 	brnFormControlReadonly,
 	brnFormControlTouched,
 	brnFormControlValue,
@@ -174,7 +174,6 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly focusVisible = computed(() =>
 		brnGovernedFocus(brnFormControlFocusVisible(this.state()), this._governance()),
 	);
-	public readonly passed = computed(() => brnFormControlPassed(this.state()));
 	public readonly valueGiven = computed(() => brnFormControlValueGiven(this.state(), this._options.empty));
 	public readonly invalid = computed(() => this._field.spartanInvalid() ?? false);
 	public readonly fieldState = this._field.controlState;
@@ -207,8 +206,8 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		this._program.send({ type: 'initialised' });
 	}
 
-	public propose(value: Value, cause: Event | null): void {
-		this._program.send({ type: 'change-proposed', value, cause });
+	public propose(value: Value, cause: Event | null, settle: BrnFormControlSettle | null = null): void {
+		this._program.send({ type: 'change-proposed', value, cause, settle });
 	}
 
 	public setValue(value: Value): void {

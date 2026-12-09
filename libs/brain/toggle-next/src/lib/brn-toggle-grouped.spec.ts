@@ -15,7 +15,7 @@ const imports = [BrnToggleGroup, BrnToggle];
 			[multiple]="multiple()"
 			[nullable]="nullable()"
 			[disabled]="groupDisabled()"
-			(valueChange)="groupChanges.push($event)"
+			(valueChange)="groupChanged($event)"
 			(valueChangeDetails)="groupAsked($event)"
 		>
 			<button
@@ -62,10 +62,19 @@ class Host {
 		if (this.toggleCancels()) details.cancel();
 	}
 
+	public onGroupChange: (value: readonly string[]) => void = () => undefined;
+	public onGroupAsk: (details: BrnToggleGroupChangeDetails<string>) => void = () => undefined;
+
+	public groupChanged(value: readonly string[]): void {
+		this.groupChanges.push(value);
+		this.onGroupChange(value);
+	}
+
 	public groupAsked(details: BrnToggleGroupChangeDetails<string>): void {
 		this.groupAsks.push(details.value);
 		this.causes.push(details.event === null ? null : details.event.type);
 		if (this.groupCancels()) details.cancel();
+		this.onGroupAsk(details);
 	}
 }
 
@@ -182,6 +191,36 @@ describe('BrnToggle in a toggle group', () => {
 		expect(instance.asks).toEqual(['one true']);
 		expect(instance.groupChanges).toEqual([['one']]);
 		expect(one).toHaveAttribute('aria-pressed', 'true');
+	});
+
+	it('a toggle pressed from inside the group handler of another one still hears its own change', async () => {
+		const { fixture, instance, two } = await host((created) => created.multiple.set(true));
+		const [first, second] = instance.toggles();
+		instance.onGroupChange = (value) => {
+			if (value.length === 1) second?.toggle();
+		};
+		first?.toggle();
+		await fixture.whenStable();
+		expect(instance.groupChanges).toEqual([['one'], ['one', 'two']]);
+		expect([...instance.changes].sort()).toEqual(['one true', 'two true']);
+		expect(two).toHaveAttribute('aria-pressed', 'true');
+	});
+
+	it('a toggle whose change the group cancels hears nothing, also when the handler presses another one', async () => {
+		const { fixture, instance, one, two } = await host((created) => created.multiple.set(true));
+		const [, second] = instance.toggles();
+		instance.onGroupAsk = (details) => {
+			if (details.value.includes('one')) {
+				details.cancel();
+				second?.toggle();
+			}
+		};
+		one.click();
+		await fixture.whenStable();
+		expect(instance.groupChanges).toEqual([['two']]);
+		expect(instance.changes).toEqual(['two true']);
+		expect(one).toHaveAttribute('aria-pressed', 'false');
+		expect(two).toHaveAttribute('aria-pressed', 'true');
 	});
 
 	it('toggle() goes through the group as a click does, without an event', async () => {

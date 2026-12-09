@@ -26,8 +26,20 @@ const starts = {
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, BrnToggleGroupState>;
 
-const press = (value: string): Column['event'] => ({ type: 'item-toggled', value, pressed: true, cause: 'click' });
-const release = (value: string): Column['event'] => ({ type: 'item-toggled', value, pressed: false, cause: null });
+const press = (value: string): Column['event'] => ({
+	type: 'item-toggled',
+	value,
+	pressed: true,
+	cause: 'click',
+	settle: null,
+});
+const release = (value: string): Column['event'] => ({
+	type: 'item-toggled',
+	value,
+	pressed: false,
+	cause: null,
+	settle: null,
+});
 
 const columns = {
 	'multiple-input-changed': { event: { type: 'multiple-input-changed', multiple: true }, context: NONE },
@@ -48,11 +60,11 @@ const columns = {
 type Row = keyof typeof starts;
 type ColumnName = keyof typeof columns;
 
-const PRESS_ONE = '[{"type":"propose-value","value":["one"],"cause":"click"}]';
-const PRESS_TWO_ALONE = '[{"type":"propose-value","value":["two"],"cause":"click"}]';
-const PRESS_TWO_TOO = '[{"type":"propose-value","value":["one","two"],"cause":"click"}]';
-const RELEASE_ALL = '[{"type":"propose-value","value":[],"cause":null}]';
-const RELEASE_TO_TWO = '[{"type":"propose-value","value":["two"],"cause":null}]';
+const PRESS_ONE = '[{"type":"propose-value","value":["one"],"cause":"click","settle":null}]';
+const PRESS_TWO_ALONE = '[{"type":"propose-value","value":["two"],"cause":"click","settle":null}]';
+const PRESS_TWO_TOO = '[{"type":"propose-value","value":["one","two"],"cause":"click","settle":null}]';
+const RELEASE_ALL = '[{"type":"propose-value","value":[],"cause":null,"settle":null}]';
+const RELEASE_TO_TWO = '[{"type":"propose-value","value":["two"],"cause":null,"settle":null}]';
 const WARN = '[{"type":"warn-valueless-item"}]';
 
 const table: Record<Row, Record<ColumnName, string>> = {
@@ -221,6 +233,34 @@ describe('toggle group transition table', () => {
 		});
 	});
 
+	describe('an item that asked to be told', () => {
+		const settle = (): void => undefined;
+
+		test('hears no at once when the group refuses or ignores its change', () => {
+			const ignored = nextBrnToggleGroupState(
+				starts.live,
+				{ type: 'item-toggled', value: 'one', pressed: true, cause: null, settle },
+				ONE,
+			);
+			expect(ignored.commands).toEqual([{ type: 'settle-item', settle }]);
+			const blocked = nextBrnToggleGroupState(
+				starts['live/fixed'],
+				{ type: 'item-toggled', value: 'one', pressed: false, cause: null, settle },
+				ONE,
+			);
+			expect(blocked.commands).toEqual([{ type: 'settle-item', settle }]);
+		});
+
+		test('is carried along with the value the group proposes', () => {
+			const step = nextBrnToggleGroupState(
+				starts.live,
+				{ type: 'item-toggled', value: 'one', pressed: true, cause: null, settle },
+				NONE,
+			);
+			expect(step.commands).toEqual([{ type: 'propose-value', value: ['one'], cause: null, settle }]);
+		});
+	});
+
 	describe('a value compared by its own rule', () => {
 		const byId: BrnToggleGroupContext<{ id: number }> = {
 			value: [{ id: 1 }],
@@ -231,7 +271,7 @@ describe('toggle group transition table', () => {
 		test('pressing another instance of a held value changes nothing', () => {
 			const step = nextBrnToggleGroupState(
 				starts['live/multiple'],
-				{ type: 'item-toggled', value: { id: 1 }, pressed: true, cause: null },
+				{ type: 'item-toggled', value: { id: 1 }, pressed: true, cause: null, settle: null },
 				byId,
 			);
 			expect(step.result.decision).toBe('ignored');
@@ -240,10 +280,10 @@ describe('toggle group transition table', () => {
 		test('releasing another instance of a held value removes it', () => {
 			const step = nextBrnToggleGroupState(
 				starts['live/multiple'],
-				{ type: 'item-toggled', value: { id: 1 }, pressed: false, cause: null },
+				{ type: 'item-toggled', value: { id: 1 }, pressed: false, cause: null, settle: null },
 				byId,
 			);
-			expect(step.commands).toEqual([{ type: 'propose-value', value: [], cause: null }]);
+			expect(step.commands).toEqual([{ type: 'propose-value', value: [], cause: null, settle: null }]);
 		});
 	});
 });

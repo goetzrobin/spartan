@@ -72,9 +72,9 @@ const governorAsked: (readonly [string, string | null])[] = [];
 				value: () => governorValue(),
 				disabled: () => governorDisabled(),
 				locked: () => governorLocked(),
-				propose: (value: string, cause: Event | null) => {
+				propose: (value: string, cause: Event | null, settle: (taken: boolean) => void) => {
 					governorAsked.push([value, cause === null ? null : cause.type]);
-					return governorTakes();
+					settle(governorTakes());
 				},
 			},
 		},

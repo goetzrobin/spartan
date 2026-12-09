@@ -28,6 +28,7 @@ import {
 	type BrnToggleGroupContext,
 	type BrnToggleGroupEvent,
 	type BrnToggleGroupResult,
+	type BrnToggleGroupSettle,
 	type BrnToggleGroupState,
 } from './model/brn-toggle-group-model';
 import { nextBrnToggleGroupState } from './model/brn-toggle-group-update';
@@ -132,10 +133,13 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 		return brnToggleGroupReleasable(this.state(), this.value(), value as T, this.compareWith());
 	}
 
-	public propose(value: unknown, pressed: boolean, cause: Event | null): boolean {
-		const passed = untracked(() => this._control.passed());
-		this._program.send({ type: 'item-toggled', value: value as T, pressed, cause });
-		return untracked(() => this._control.passed()) !== passed;
+	public propose(
+		value: unknown,
+		pressed: boolean,
+		cause: Event | null,
+		settle: BrnToggleGroupSettle | null = null,
+	): void {
+		this._program.send({ type: 'item-toggled', value: value as T, pressed, cause, settle });
 	}
 
 	public valuelessItemAdded(): void {
@@ -157,7 +161,11 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 	private _run(command: BrnToggleGroupCommand<T, Event>): void {
 		switch (command.type) {
 			case 'propose-value': {
-				this._control.propose(command.value, command.cause);
+				this._control.propose(command.value, command.cause, command.settle);
+				return;
+			}
+			case 'settle-item': {
+				command.settle(false);
 				return;
 			}
 			case 'warn-valueless-item': {

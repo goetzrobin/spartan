@@ -117,7 +117,6 @@ function configuring<Value, Cause, Change, Touch>(
 				focus: { kind: 'blurred' },
 				pending: { kind: 'none' },
 				proposals: 0,
-				passed: 0,
 				label: { kind: 'none' },
 			});
 		}
@@ -232,7 +231,7 @@ function ready<Value, Cause, Change, Touch>(
 			return brnLabelResolved(state, event.label);
 		}
 		case 'change-proposed': {
-			return brnChangeProposed(state, { value: event.value, cause: event.cause }, context);
+			return brnChangeProposed(state, { value: event.value, cause: event.cause, settle: event.settle }, context);
 		}
 		case 'change-canceled': {
 			return brnChangeCanceled(state, event.id, context);

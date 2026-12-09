@@ -19,12 +19,18 @@ function itemToggled<Value, Cause>(
 	event: Extract<BrnToggleGroupEvent<Value, Cause>, { readonly type: 'item-toggled' }>,
 	context: BrnToggleGroupContext<Value>,
 ): BrnToggleGroupStep<Value, Cause> {
+	const refused: BrnToggleGroupStep<Value, Cause>['commands'] =
+		event.settle === null ? [] : [{ type: 'settle-item', settle: event.settle }];
 	if (brnToggleGroupIncludes(context.value, event.value, context.equal) === event.pressed) {
-		return { state, commands: [], result: IGNORED };
+		return { state, commands: refused, result: IGNORED };
 	}
 	const value = brnToggleGroupValueAfter(context.value, event.value, event.pressed, state.multiple, context.equal);
-	if (!state.nullable && value.length === 0) return { state, commands: [], result: BLOCKED };
-	return { state, commands: [{ type: 'propose-value', value, cause: event.cause }], result: PROPOSED };
+	if (!state.nullable && value.length === 0) return { state, commands: refused, result: BLOCKED };
+	return {
+		state,
+		commands: [{ type: 'propose-value', value, cause: event.cause, settle: event.settle }],
+		result: PROPOSED,
+	};
 }
 
 function live<Value, Cause>(

@@ -68,18 +68,6 @@ export function brnGovernedFocus<Value>(own: boolean, governance: BrnFormControl
 	}
 }
 
-export function brnFormControlPassed<Value>(state: State<Value>): number {
-	switch (state.kind) {
-		case 'configuring':
-		case 'destroyed': {
-			return 0;
-		}
-		case 'ready': {
-			return state.passed;
-		}
-	}
-}
-
 export function brnFormControlValueGiven<Value>(state: State<Value>, empty: Value): boolean {
 	switch (state.kind) {
 		case 'destroyed': {

@@ -1,3 +1,5 @@
+export type BrnToggleGroupSettle = (taken: boolean) => void;
+
 export type BrnToggleGroupState =
 	| {
 			readonly kind: 'live';
@@ -21,7 +23,13 @@ export interface BrnToggleGroupContext<Value> {
 export type BrnToggleGroupEvent<Value, Cause> =
 	| { readonly type: 'multiple-input-changed'; readonly multiple: boolean }
 	| { readonly type: 'nullable-input-changed'; readonly nullable: boolean }
-	| { readonly type: 'item-toggled'; readonly value: Value; readonly pressed: boolean; readonly cause: Cause | null }
+	| {
+			readonly type: 'item-toggled';
+			readonly value: Value;
+			readonly pressed: boolean;
+			readonly cause: Cause | null;
+			readonly settle: BrnToggleGroupSettle | null;
+	  }
 	| { readonly type: 'valueless-item-added' }
 	| { readonly type: 'destroyed' };
 
@@ -31,7 +39,13 @@ export type BrnToggleGroupOutsideEvent<Value, Cause> = Extract<
 >;
 
 export type BrnToggleGroupCommand<Value, Cause> =
-	| { readonly type: 'propose-value'; readonly value: readonly Value[]; readonly cause: Cause | null }
+	| {
+			readonly type: 'propose-value';
+			readonly value: readonly Value[];
+			readonly cause: Cause | null;
+			readonly settle: BrnToggleGroupSettle | null;
+	  }
+	| { readonly type: 'settle-item'; readonly settle: BrnToggleGroupSettle }
 	| { readonly type: 'warn-valueless-item' };
 
 export type BrnToggleGroupDecision = 'proposed' | 'accepted' | 'blocked' | 'ignored';

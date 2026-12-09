@@ -41,13 +41,12 @@ export const ready: TestReady = {
 	focus: { kind: 'blurred' },
 	pending: { kind: 'none' },
 	proposals: 0,
-	passed: 0,
 	label: { kind: 'none' },
 };
 
 const announcing: Pick<TestReady, 'pending' | 'proposals'> = {
 	proposals: PENDING_ID,
-	pending: { kind: 'announcing', id: PENDING_ID, value: true, cause: 'first', queued: [] },
+	pending: { kind: 'announcing', id: PENDING_ID, value: true, cause: 'first', settle: null, queued: [] },
 };
 
 export const starts = {
@@ -85,21 +84,34 @@ export const starts = {
 			id: PENDING_ID,
 			value: true,
 			cause: 'first',
+			settle: null,
 			queued: [
-				{ value: true, cause: 'second' },
-				{ value: false, cause: 'third' },
+				{ value: true, cause: 'second', settle: null },
+				{ value: false, cause: 'third', settle: null },
 			],
 		},
 	},
 	'ready/governing': {
 		...ready,
 		proposals: PENDING_ID,
-		pending: { kind: 'governing', id: PENDING_ID, value: true, queued: [] },
+		pending: { kind: 'governing', id: PENDING_ID, value: true, settle: null, queued: [] },
 	},
 	'ready/governing/queued': {
 		...ready,
 		proposals: PENDING_ID,
-		pending: { kind: 'governing', id: PENDING_ID, value: true, queued: [{ value: false, cause: 'second' }] },
+		pending: {
+			kind: 'governing',
+			id: PENDING_ID,
+			value: true,
+			settle: null,
+			queued: [{ value: false, cause: 'second', settle: null }],
+		},
+	},
+	'ready/form/governing': {
+		...ready,
+		owner: form,
+		proposals: PENDING_ID,
+		pending: { kind: 'governing', id: PENDING_ID, value: true, settle: null, queued: [] },
 	},
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestState>;
@@ -126,8 +138,8 @@ export const columns = {
 	'form-disabled-changed/off': { type: 'form-disabled-changed', disabled: false },
 	'form-change-registered': { type: 'form-change-registered', listener: CHANGE_LISTENER },
 	'form-touch-registered': { type: 'form-touch-registered', listener: TOUCH_LISTENER },
-	'change-proposed': { type: 'change-proposed', value: true, cause: 'click' },
-	'change-proposed/same': { type: 'change-proposed', value: false, cause: null },
+	'change-proposed': { type: 'change-proposed', value: true, cause: 'click', settle: null },
+	'change-proposed/same': { type: 'change-proposed', value: false, cause: null, settle: null },
 	'change-canceled': { type: 'change-canceled', id: PENDING_ID },
 	'change-canceled/stale': { type: 'change-canceled', id: STALE_ID },
 	'change-announced': { type: 'change-announced', id: PENDING_ID },
