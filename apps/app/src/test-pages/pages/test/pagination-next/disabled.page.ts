@@ -2,7 +2,6 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { RouterTestingModule } from '@angular/router/testing';
 import { HlmPaginationImports } from '@spartan-ng/helm/pagination-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -13,7 +12,7 @@ export const routeMeta: RouteMeta = {
 
 @Component({
 	selector: 'spartan-test-pagination-next-disabled',
-	imports: [SpartanTestShell, HlmPaginationImports, RouterTestingModule],
+	imports: [SpartanTestShell, HlmPaginationImports],
 	template: `
 		<spartan-test-shell>
 			<div class="flex items-center justify-center p-4">

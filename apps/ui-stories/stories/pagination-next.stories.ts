@@ -2,7 +2,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { HlmPagination, HlmPaginationImports } from '@spartan-ng/helm/pagination-next';
 import { hlmP } from '@spartan-ng/helm/typography';
 import { defineStories, type Story } from '../src/story';
@@ -10,7 +9,7 @@ import { defineStories, type Story } from '../src/story';
 export default defineStories<HlmPagination>({
 	title: 'Pagination Next',
 	component: HlmPagination,
-	imports: [HlmPaginationImports, RouterTestingModule],
+	imports: [HlmPaginationImports],
 });
 
 /** shadcn's pagination: Previous, three pages, an ellipsis and Next, on page 2 of 10. */

@@ -2,7 +2,6 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { RouterTestingModule } from '@angular/router/testing';
 import { HlmPaginationImports } from '@spartan-ng/helm/pagination-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { HlmPaginationNextNumberedStory } from './pagination-next.cases';
@@ -14,7 +13,7 @@ export const routeMeta: RouteMeta = {
 
 @Component({
 	selector: 'spartan-test-pagination-next-numbered',
-	imports: [SpartanTestShell, HlmPaginationImports, RouterTestingModule, HlmPaginationNextNumberedStory],
+	imports: [SpartanTestShell, HlmPaginationImports, HlmPaginationNextNumberedStory],
 	template: `
 		<spartan-test-shell><hlm-pagination-next-numbered-story /></spartan-test-shell>
 	`,
