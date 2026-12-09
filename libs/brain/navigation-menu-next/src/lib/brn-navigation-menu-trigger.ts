@@ -9,12 +9,11 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { type BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuItem, injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { brnNavigationMenuOpenKey } from './model/brn-navigation-menu-keys';
-
-type PointerInput = 'mouse' | 'touch' | 'pen';
 
 @Directive({
 	selector: '[brnNavigationMenuTrigger]',
@@ -50,7 +49,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	protected readonly _menu = inject(BrnNavigationMenu);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('navigation-menu-trigger');
-	private _lastPointer: PointerInput = 'mouse';
+	private _lastPointer: BrnPointerType = 'mouse';
 	private _unregister: (() => void) | null = null;
 	private readonly _leaveStops = this._menu.root().registry.registerStop({
 		element: this._element,
@@ -152,7 +151,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		return this.disabled() ? null : this._item.trigger();
 	}
 
-	private _press(input: PointerInput | 'keyboard'): void {
+	private _press(input: BrnPointerType | 'keyboard'): void {
 		const trigger = this._usable();
 		if (trigger !== null) this._menu.popover.send({ type: 'trigger-press', trigger, input });
 	}
