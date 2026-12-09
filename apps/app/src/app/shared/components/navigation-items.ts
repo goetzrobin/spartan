@@ -127,6 +127,7 @@ export const sidenavItems: NavItem[] = [
 			{ label: 'Version Support', url: '/version-support' },
 			{ label: 'Health Checks', url: '/health-checks' },
 			{ label: 'Update Guide', url: '/update-guide' },
+			{ label: 'Migrating to 2.0', url: '/migrating-to-2', new: true },
 			{ label: 'MCP Server', url: '/mcp' },
 			{ label: 'Skills', url: '/skills' },
 		],
