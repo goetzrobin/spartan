@@ -63,8 +63,6 @@ function panelContext<R extends BrnAccordionRefs>(
 	};
 }
 
-const NOTHING = { commands: [], asks: [] } as const;
-
 function lifted<R extends BrnAccordionRefs>(
 	entry: Entry<R>,
 	command: BrnAccordionInnerCommand<R>,
@@ -86,11 +84,9 @@ function lifted<R extends BrnAccordionRefs>(
 		case 'await-frame':
 		case 'await-delay':
 		case 'await-animations':
+		case 'warn-kept-mounted':
 		case 'report-second-panel': {
 			return { commands: [{ type: 'panel-command', item, command }], asks: [] };
-		}
-		case 'warn-kept-mounted': {
-			return entry.keepMounted === false ? { commands: [{ type: 'panel-command', item, command }], asks: [] } : NOTHING;
 		}
 	}
 }
@@ -121,15 +117,15 @@ export function brnAccordionEntryThen<R extends BrnAccordionRefs>(
 	};
 }
 
+export function brnAccordionPanelIsAttached<R extends BrnAccordionRefs>(entry: Entry<R>): boolean {
+	return entry.panel.kind !== 'destroyed' && entry.panel.panel.kind === 'attached';
+}
+
 function panelHidesUntilFound<R extends BrnAccordionRefs>(
 	entry: Entry<R>,
 	around: BrnAccordionSurroundings<R>,
 ): boolean {
 	return entry.hiddenUntilFound ?? around.hiddenUntilFound;
-}
-
-export function brnAccordionPanelIsAttached<R extends BrnAccordionRefs>(entry: Entry<R>): boolean {
-	return entry.panel.kind !== 'destroyed' && entry.panel.panel.kind === 'attached';
 }
 
 export function brnAccordionPresenceKeepsMounted<R extends BrnAccordionRefs>(
@@ -138,7 +134,8 @@ export function brnAccordionPresenceKeepsMounted<R extends BrnAccordionRefs>(
 ): boolean {
 	if (entry.keepMounted !== null) return entry.keepMounted;
 	if (around.keepMounted === true) return true;
-	return around.hiddenUntilFound && entry.hiddenUntilFound !== false;
+	if (!panelHidesUntilFound(entry, around)) return false;
+	return !(around.keepMounted === false && entry.hiddenUntilFound === true);
 }
 
 function panelAligned<R extends BrnAccordionRefs>(
@@ -156,7 +153,7 @@ function panelAligned<R extends BrnAccordionRefs>(
 	);
 }
 
-function presenceAligned<R extends BrnAccordionRefs>(
+export function brnAccordionPresenceAligned<R extends BrnAccordionRefs>(
 	entry: Entry<R>,
 	around: BrnAccordionSurroundings<R>,
 ): BrnAccordionEntryStep<R> {
@@ -175,5 +172,5 @@ export function brnAccordionEntryAligned<R extends BrnAccordionRefs>(
 	entry: Entry<R>,
 	around: BrnAccordionSurroundings<R>,
 ): BrnAccordionEntryStep<R> {
-	return brnAccordionEntryThen(panelAligned(entry, around), (aligned) => presenceAligned(aligned, around));
+	return brnAccordionEntryThen(brnAccordionPresenceAligned(entry, around), (aligned) => panelAligned(aligned, around));
 }

@@ -183,6 +183,13 @@ export const columns = {
 			{ type: 'defaults-input-changed', hiddenUntilFound: true, keepMounted: null },
 		],
 	},
+	'presence-attached/root-unmounting-panel-hidden-until-found': {
+		event: { type: 'presence-attached', item: 'a', presence: 's', keepMounted: null },
+		before: [
+			{ type: 'defaults-input-changed', hiddenUntilFound: false, keepMounted: false },
+			{ type: 'panel-input-changed', item: 'a', panel: 'pa', id: null, hiddenUntilFound: true },
+		],
+	},
 	'presence-attached/keep-mounted': {
 		event: { type: 'presence-attached', item: 'a', presence: 's', keepMounted: true },
 	},
@@ -286,6 +293,10 @@ export const columns = {
 	'value-change-announced/controlled': {
 		event: { type: 'value-change-announced', proposal: PROPOSAL },
 		context: { controlled: true },
+	},
+	'value-change-announced/item-gone': {
+		event: { type: 'value-change-announced', proposal: PROPOSAL },
+		before: [{ type: 'item-detached', item: 'a' }],
 	},
 	'value-change-announced/stale': { event: { type: 'value-change-announced', proposal: STALE } },
 	destroyed: { event: { type: 'destroyed' } },

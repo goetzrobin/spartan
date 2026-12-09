@@ -108,8 +108,11 @@ not do what an upstream library or 1.x does, each with the reason.
     (`data-state`, `aria-expanded`); each entry's panel state holds the phase of that panel (`hidden`, the
     style hooks, the sizes). The accordion's `update` keeps them in step by sending the panel the
     collapsible's own `expanded-input-changed`, `panel-input-changed` and `presence-input-changed`: to the
-    panel, the accordion is the owner whose inputs changed. `closeAll()` leaves a locked item (difference 7)
-    open, as `close()` on it does.
+    panel, the accordion is the owner whose inputs changed. A presence that did not say `keepMounted` is told
+    the truth: kept while its panel is hidden until found. `closeAll()` leaves a locked item (difference 7)
+    open, as `close()` on it does. `openAll()` and `closeAll()` are one change of the accordion, so they
+    announce `valueChangeDetails` once and no `openedChangeDetails`; each item that changed emits
+    `openedChange`.
 19. **Lazy content stays** (`old-acc-1` to `old-acc-7`). `brnAccordionContentLazy` is 1.x's, with no Base UI
     counterpart: its template renders the first time the item is open and then stays, where a presence renders
     and removes the whole panel.

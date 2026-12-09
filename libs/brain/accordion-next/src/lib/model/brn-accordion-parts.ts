@@ -7,8 +7,10 @@ import type {
 import {
 	brnAccordionEntryKept,
 	type BrnAccordionEntryStep,
+	brnAccordionEntryThen,
 	brnAccordionPanelIsAttached,
 	brnAccordionPanelStepped,
+	brnAccordionPresenceAligned,
 	brnAccordionPresenceKeepsMounted,
 	type BrnAccordionSurroundings,
 } from './brn-accordion-panels';
@@ -36,10 +38,12 @@ export function brnAccordionPanelAttached<R extends BrnAccordionRefs>(
 ): BrnAccordionEntryStep<R> {
 	const owned =
 		brnAccordionPanelIsAttached(entry) && !holdsPanel(entry, panel) ? entry : { ...entry, hiddenUntilFound };
-	return brnAccordionPanelStepped(
-		owned,
-		{ type: 'panel-attached', panel, id, hiddenUntilFound: hiddenUntilFound ?? around.hiddenUntilFound },
-		around,
+	return brnAccordionEntryThen(brnAccordionPresenceAligned(owned, around), (aligned) =>
+		brnAccordionPanelStepped(
+			aligned,
+			{ type: 'panel-attached', panel, id, hiddenUntilFound: hiddenUntilFound ?? around.hiddenUntilFound },
+			around,
+		),
 	);
 }
 
@@ -51,10 +55,12 @@ export function brnAccordionPanelInputChanged<R extends BrnAccordionRefs>(
 	around: BrnAccordionSurroundings<R>,
 ): BrnAccordionEntryStep<R> {
 	const owned = holdsPanel(entry, panel) ? { ...entry, hiddenUntilFound } : entry;
-	return brnAccordionPanelStepped(
-		owned,
-		{ type: 'panel-input-changed', panel, id, hiddenUntilFound: hiddenUntilFound ?? around.hiddenUntilFound },
-		around,
+	return brnAccordionEntryThen(brnAccordionPresenceAligned(owned, around), (aligned) =>
+		brnAccordionPanelStepped(
+			aligned,
+			{ type: 'panel-input-changed', panel, id, hiddenUntilFound: hiddenUntilFound ?? around.hiddenUntilFound },
+			around,
+		),
 	);
 }
 

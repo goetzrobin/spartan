@@ -151,14 +151,16 @@ export function brnAccordionValueAnnounced<R extends BrnAccordionRefs>(
 			if (accepted.id !== proposal) return brnAccordionKept(state);
 			const emitted: readonly Command<R>[] = [
 				{ type: 'emit-value-change', value: accepted.value },
-				...accepted.changes.map(
-					(change) =>
-						({
-							type: 'panel-command',
-							item: change.item,
-							command: { type: 'emit-change', expanded: change.expanded },
-						}) as const,
-				),
+				...accepted.changes
+					.filter((change) => state.entries.some((entry) => entry.item === change.item))
+					.map(
+						(change) =>
+							({
+								type: 'panel-command',
+								item: change.item,
+								command: { type: 'emit-change', expanded: change.expanded },
+							}) as const,
+					),
 			];
 			const settled = settledOf(state);
 			if (context.controlled) return { state: settled, commands: emitted };
@@ -180,8 +182,10 @@ export function brnAccordionAllRequested<R extends BrnAccordionRefs>(
 		return !entry.disabled && held !== open && !brnAccordionLocks(held, context);
 	});
 	if (moving.length === 0) return brnAccordionKept(state);
-	const values = moving.map((entry) => entry.value);
-	const value = open ? [...state.value, ...values] : state.value.filter((held) => !values.includes(held));
+	const value = moving.reduce(
+		(next, entry) => (open ? brnAccordionWith(next, entry.value, context) : brnAccordionWithout(next, entry.value)),
+		state.value,
+	);
 	return brnAccordionProposed(
 		state,
 		value,
