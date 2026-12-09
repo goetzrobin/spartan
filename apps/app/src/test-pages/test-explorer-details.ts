@@ -776,6 +776,54 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'pagination-next/default': {
+		description: "shadcn's pagination: Previous, three pages, an ellipsis and Next, on page 2 of 10.",
+		notes: {
+			try: 'Click 3, then Previous twice. Tab through the controls and press Enter on Next.',
+			expect:
+				'The clicked page is outlined and marked as the current page. On page 1 Previous is disabled and skipped by Tab; Next moves one page on.',
+		},
+		args: [],
+	},
+	'pagination-next/disabled': {
+		description: 'A disabled pagination.',
+		notes: { try: 'Click a page and press Tab.', expect: 'Nothing can be clicked or focused, and the page stays 2.' },
+		args: [],
+	},
+	'pagination-next/first-and-last': {
+		description: 'First, Previous, Next and Last as icons; each is disabled at its end.',
+		notes: {
+			try: 'Click Last, then First. Press Tab from the start of the page.',
+			expect:
+				'Last jumps to page 5 and disables Next and Last; First goes back to page 1 and disables First and Previous. The line below names the page.',
+		},
+		args: [],
+	},
+	'pagination-next/form': {
+		description: "The pagination as a form control: the page is the control's value.",
+		notes: {
+			try: 'Click 3, then Disable, then click 1.',
+			expect: 'The form value follows the page. While disabled, no control reacts.',
+		},
+		args: [],
+	},
+	'pagination-next/numbered': {
+		description: 'The numbered pagination: a window of pages with ellipses, and a page size select.',
+		notes: {
+			try: 'Click 4, then 5, then Next until the end. Choose 50 per page.',
+			expect:
+				'The window of pages follows the current page with ellipses on the hidden side. On page 10 Next is disabled and focus stays on the page. With 50 per page there are 2 pages and the page is corrected.',
+		},
+		args: [],
+	},
+	'pagination-next/query-params': {
+		description: 'The numbered pagination with links: the page lives in the page query parameter.',
+		notes: {
+			try: 'Click 3, then Next. Look at the address bar.',
+			expect: 'Each click navigates to ?page=N and the current page follows the URL. On page 5 Next has no link.',
+		},
+		args: [],
+	},
 	'popover-next/cancel-close': {
 		description:
 			'spartan-ng/spartan#1103 and #703: with unsaved changes, outside presses and Escape are cancelled; the Save button still closes. 1.x has no way to stop a close.',
