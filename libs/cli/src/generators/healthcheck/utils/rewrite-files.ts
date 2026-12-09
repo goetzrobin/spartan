@@ -29,6 +29,11 @@ function componentOf(tree: Tree, file: string): string | null {
 	return tree.exists(component) ? tree.read(component, 'utf-8') : null;
 }
 
+/** Whether the component a `.ts` or `.html` file belongs to imports the `<primitive>-next` entry point. */
+export function importsRewrite(tree: Tree, file: string, primitive: string): boolean {
+	return new RegExp(`from\\s+['"][^'"]*/${primitive}-next['"]`).test(componentOf(tree, file) ?? '');
+}
+
 export function isRewriteReleased(tree: Tree): boolean {
 	return (majorOfBrain(tree) ?? 0) >= RELEASED_MAJOR;
 }
@@ -51,13 +56,12 @@ export function visitRewriteFiles(
 ): RewriteVisit {
 	const released = isRewriteReleased(tree);
 	if (released && !always && hasAppliedMigration(tree, migration)) return 'applied';
-	const nextImport = new RegExp(`from\\s+['"][^'"]*/${primitive}-next['"]`);
 	let found = released;
 	visitNotIgnoredFiles(tree, '/', (file) => {
 		if (!file.endsWith('.ts') && !file.endsWith('.html')) return;
 		const contents = tree.read(file, 'utf-8');
 		if (!contents || !contents.toLowerCase().includes(primitive)) return;
-		const next = nextImport.test(componentOf(tree, file) ?? '');
+		const next = importsRewrite(tree, file, primitive);
 		found ||= next;
 		if (released || next) visit(file, contents);
 	});
