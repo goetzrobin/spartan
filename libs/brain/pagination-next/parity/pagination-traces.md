@@ -20,13 +20,19 @@ their ids.
   change. The page is the value of the shared `BrnFormControl` of `form-control-next` (a host
   directive), so `ngModel`, `formControl` and a signal forms `[formField]` bind it, a disabled form
   control disables the pagination, and leaving it marks it touched. The pagination writes no
-  `ControlValueAccessor` code. `goToPage(n)` moves to a page in range.
-- The model (`src/lib/model/`) is a tagged union `live | destroyed`; `live` holds the page count and
-  where focus is (`outside`, or `inside` with the focused element). Its events are the requests of the
-  controls (`page-requested`, `edge-requested` with `first | previous | next | last`), the program's
-  `program-page-requested`, `page-count-changed`, the relays of the form control (`page-changed`,
-  `disabled-changed`), `control-disabled-changed`, `control-removed`, `focus-entered`, `focus-left` and
-  `destroyed`. Its commands are `propose-page` (to the form control) and `keep-focus`.
+  `ControlValueAccessor` code. `goToPage(n)` moves to a page in range; as in ng-primitives it does so
+  also while the pagination is disabled, which disables the controls, not the program.
+- The model (`src/lib/model/`) is a tagged union `live | destroyed`; `live` holds the page count, the
+  controls of the pagination and where focus is (`outside`, or `inside` with the focused control). Its
+  events are the requests of the controls (`page-requested`, `edge-requested` with
+  `first | previous | next | last`), the program's `program-page-requested`, `page-count-changed`, the
+  relays of the form control (`page-changed`, `disabled-changed`), `control-disabled-changed`,
+  `control-added`, `control-removed`, `focus-entered`, `focus-blurred` (the focused control lost focus to
+  nothing, as on a click on a non-focusable area, and is still there and enabled), `focus-left` (focus
+  moved outside) and `destroyed`. Its commands are `propose-page` (to the form control) and
+  `keep-focus`. Whether a control is disabled is one view, `brnPaginationControlDisabled`, which the
+  model, the controls and the helm edge links use; where focus goes is the view
+  `brnPaginationFocusPlan`, and the DOM helper only reads `activeElement` and focuses its answer.
 - The host shows `role="navigation"`, `data-page`, `data-page-count`, `data-first-page`,
   `data-last-page` and `data-disabled`, with ng-primitives' names. The page is shown raw: a page 10 of
   5 is `data-page="10"` and is the last page.
@@ -34,10 +40,13 @@ their ids.
   `[brnPaginationNext]` and `[brnPaginationLast]`, each with its own `disabled`. A control is disabled
   by its input, by the pagination and, for the four edge controls, at its end; then it has the native
   `disabled` on a `button`, `aria-disabled="true"` on any other host, `data-disabled` and
-  `tabindex="-1"`. The page button has `aria-current="page"`, `data-selected` and `data-page`; First and
+  `tabindex="-1"`. A control on a host without a native role gets one: `role="link"` on an `a`,
+  `role="button"` on anything but a `button`. A click on a disabled control is cancelled, so a disabled
+  `a[href]` does not navigate. The page button has `aria-current="page"`, `data-selected` and `data-page`; First and
   Previous have `data-first-page`, Next and Last `data-last-page`.
 - Keyboard, as ng-primitives: Enter and Space activate a control once per press (a repeated keydown is
-  swallowed); other keys do nothing. A link with an `href` keeps the browser's keys. There is no roving
+  swallowed, and the key does not reach the parents, as in ng-primitives); other keys do nothing. A
+  link with an `href` keeps the browser's keys, except that Enter on a disabled one is cancelled. There is no roving
   focus: every enabled control is a tab stop, so `composite-next` does not apply.
 - Our own addition: when the focused control is disabled or removed by a change of the pagination
   (page, page count, disabled, a control's own disabled, a control destroyed), focus moves to the
@@ -45,18 +54,19 @@ their ids.
   pagination, now in brain for every pagination.
 - Helm: `hlmPagination`, `hlmPaginationContent`, `hlmPaginationItem`, `hlmPaginationEllipsis` and
   `hlmPaginationLink` are shadcn's parts (`hlmPaginationLink` stays a link the app manages, with
-  `isActive`). New: `[hlmPaginationButton]` (a page control, outlined while current, with an optional
-  router link) and `hlm-pagination-first` / `hlm-pagination-last`. `hlm-pagination-previous` and
+  `isActive`). New: `[hlmPaginationButton]` (a page control, outlined while current; on an `a` it takes
+  an optional router link, on any other host it has none, so the router never sets its `tabindex`) and `hlm-pagination-first` / `hlm-pagination-last`. `hlm-pagination-previous` and
   `hlm-pagination-next` are now the Previous and Next controls of the enclosing pagination: without
   `link` a button, with `link` a router link that loses its `href` at the end. The numbered
   paginations (`hlm-numbered-pagination`, `hlm-numbered-pagination-query-params`) are carried over on
-  these parts with their 1.x API, plus `disabled`.
+  these parts with their 1.x API, plus `disabled`; a disabled query params variant takes the `href` off
+  every link.
 
 Recorded differences from 1.x (rows of `libs/cli/src/generators/healthcheck/migrations/pagination-1x.json`):
 Previous and Next are disabled at the ends instead of removed (`edges-disabled`); they follow the
 enclosing pagination and must be inside one (`previous-next-follow-the-page`); the current page link of
 the query params variant is a tab stop (`current-page-link-focusable`); a held key no longer repeats
-(`keyboard`).
+(`keyboard`), and Space acts on keydown (`keyboard`).
 
 Each note holds the layer and one status:
 
@@ -65,7 +75,10 @@ Each note holds the layer and one status:
 - **missing feature**: upstream has an API or behaviour we do not have.
 
 Spec files: `primitive` is `libs/brain/pagination-next/src/lib/brn-pagination-ng-primitives.spec.ts`,
-`forms` is `libs/brain/pagination-next/src/lib/brn-pagination-forms.spec.ts`, `focus` is
+`brn-pagination-ng-primitives-edges.spec.ts` and `brn-pagination-ng-primitives-disabled.spec.ts` (split by
+ng-primitives' describe blocks), `forms` is `libs/brain/pagination-next/src/lib/brn-pagination-forms.spec.ts`
+and, for the signal forms tests, `brn-pagination-signal-forms.spec.ts`, `control` is
+`libs/brain/pagination-next/src/lib/brn-pagination-control.spec.ts`, `focus` is
 `libs/brain/pagination-next/src/lib/brn-pagination-focus.spec.ts`, `server` is
 `libs/brain/pagination-next/src/lib/brn-pagination.server.spec.ts`, `numbered` is
 `libs/helm/pagination-next/src/lib/hlm-numbered-pagination.spec.ts`, `parts` is
@@ -90,7 +103,7 @@ so on) and their assertions unchanged, except where a note says otherwise.
 5. `ngpag-5` **jumps to the last and first page** (browser; covered)
    forms: "jumps to the last and first page".
 6. `ngpag-6` **disables every control when the pagination is disabled** (browser; covered)
-   forms: "disables every control when the pagination is disabled".
+   forms: "disables every control when the pagination is disabled". The port asserts every control is disabled; upstream asserts only Page 3.
 
 ## pagination-forms.test.ts
 
@@ -204,7 +217,7 @@ so on) and their assertions unchanged, except where a note says otherwise.
 ### directive API
 
 1. `ngpag-46` **should navigate through the NgpPagination.goToPage() method** (browser; covered)
-   primitive: "should navigate through the NgpPagination.goToPage() method".
+   primitive: "should navigate through the NgpPagination.goToPage() method". As upstream, `goToPage` is not blocked by `disabled`.
 2. `ngpag-47` **should ignore an out-of-bounds page through goToPage()** (browser; covered)
    primitive: "should ignore an out-of-bounds page through goToPage()".
 
@@ -229,18 +242,18 @@ so on) and their assertions unchanged, except where a note says otherwise.
    numbered: "renders page numbers as focusable buttons and marks the current page"; parts: "outlines the current page button and marks it active".
 2. `ng-pag-2` **shows an ellipsis when there are more pages than maxSize** (browser; covered)
    parts: "shows an ellipsis when there are more pages than maxSize"; e2e.
-3. `ng-pag-3` **disables Previous on the first page (1.x removed it)** (browser; covered)
-   numbered: "moves focus to the current page when Previous is disabled on the first page"; e2e. Migration row `pagination-1x:edges-disabled`.
-4. `ng-pag-4` **disables Next on the last page (1.x removed it)** (browser; covered)
-   numbered: "moves focus to the current page when Next is disabled on the last page". Migration row `pagination-1x:edges-disabled`.
+3. `ng-pag-3` **removes Previous on the first page** (browser; open)
+   A recorded difference for the user to decide. pagination-next disables Previous on the first page instead of removing it, as ng-primitives does (migration row `pagination-1x:edges-disabled`), so no pagination-next test claims this trace. The untouched 1.x test "moves focus to the current page when Previous disappears on the first page" in `libs/helm/pagination` (listed in `specs.json`) still carries this id, so the score counts the trace as done.
+4. `ng-pag-4` **removes Next on the last page** (browser; open)
+   A recorded difference for the user to decide. pagination-next disables Next on the last page instead of removing it, as ng-primitives does (migration row `pagination-1x:edges-disabled`), so no pagination-next test claims this trace. The untouched 1.x test "restores focus when the pagination is rendered inside a shadow root" in `libs/helm/pagination` (listed in `specs.json`) still carries this id, so the score counts the trace as done.
 5. `ng-pag-5` **removes the edge controls when showEdges is false** (browser; covered)
    numbered: "moves focus to the current page when the edges are hidden".
 6. `ng-pag-6` **corrects a current page above the last page to the last page** (browser; covered)
    parts: "corrects a current page above the last page to the last page".
 7. `ng-pag-7` **corrects a current page below 1 to 1** (browser; covered)
    parts: "corrects a current page below 1 to 1".
-8. `ng-pag-8` **shows one page and disables Previous and Next when there are no items** (browser; covered)
-   parts: "shows one page and disables Previous and Next when there are no items". 1.x removed Previous and Next.
+8. `ng-pag-8` **shows one page and no Previous or Next when there are no items** (browser; open)
+   A recorded difference for the user to decide, counted open: pagination-next disables Previous and Next when there are no items instead of removing them, as ng-primitives does (migration row `pagination-1x:edges-disabled`). No test claims this trace; parts: "shows one page and disables Previous and Next when there are no items" proves the disabled behaviour.
 9. `ng-pag-9` **names the navigation landmark pagination** (browser; covered)
    parts: "names the navigation landmark pagination, which the aria-label input changes".
 10. `ng-pag-10` **renders Previous and Next as a button without link and as a link with it** (browser; covered)
@@ -252,10 +265,10 @@ so on) and their assertions unchanged, except where a note says otherwise.
    numbered: "changes page with the keyboard"; e2e with real keys.
 2. `ng-pag-12` **reaches every control with Tab** (browser; covered)
    numbered: "reaches every control with Tab".
-3. `ng-pag-13` **moves focus to the current page when the focused Previous is disabled** (browser; covered)
-   numbered: "moves focus to the current page when Previous is disabled on the first page". In 1.x Previous disappeared.
-4. `ng-pag-14` **moves focus to the current page when the focused Next is disabled** (browser; covered)
-   numbered: "moves focus to the current page when Next is disabled on the last page"; e2e.
+3. `ng-pag-13` **moves focus to the current page when the focused Previous disappears** (browser; open)
+   A recorded difference for the user to decide. pagination-next disables Previous on the first page instead of removing it, as ng-primitives does (migration row `pagination-1x:edges-disabled`), so no pagination-next test claims this trace. The untouched 1.x test "moves focus to the current page when Previous disappears on the first page" in `libs/helm/pagination` (listed in `specs.json`) still carries this id, so the score counts the trace as done.
+4. `ng-pag-14` **moves focus to the current page when the focused Next disappears** (browser; open)
+   A recorded difference for the user to decide. pagination-next disables Next on the last page instead of removing it, as ng-primitives does (migration row `pagination-1x:edges-disabled`), so no pagination-next test claims this trace. The untouched 1.x test "moves focus to the current page when Next disappears on the last page" in `libs/helm/pagination` (listed in `specs.json`) still carries this id, so the score counts the trace as done.
 5. `ng-pag-15` **moves focus to the current page when the focused edge control is hidden** (browser; covered)
    numbered: "moves focus to the current page when the edges are hidden".
 6. `ng-pag-16` **restores focus in the pagination that last had it when two share the page** (browser; covered)
@@ -305,19 +318,23 @@ so on) and their assertions unchanged, except where a note says otherwise.
 2. `ng-pag-32` **moves focus to the current page when the focused control is removed** (browser; covered)
    focus: "moves focus to the current page when the focused control is removed", "moves focus to the current page when the focused page button is removed".
 3. `ng-pag-33` **leaves focus alone once it moved out of the pagination** (browser; covered)
-   focus: "leaves focus alone once it moved out of the pagination".
+   focus: "leaves focus alone once it moved out of the pagination", "forgets the focused control once a click on a non-focusable area blurs it".
 4. `ng-pag-34` **leaves Enter on a link with an href to the browser** (browser; covered)
-   focus: "leaves Enter on a link to the browser, which follows the link and clicks it".
+   focus: "leaves Enter on a link with an href to the browser and requests the page on its click".
 5. `ng-pag-35` **renders the page state, the current page and the disabled controls on the server** (server; covered)
    server: "renders the page state, the current page and the disabled ends into the HTML", "renders a disabled pagination with aria-disabled on a link control".
 6. `ng-pag-36` **First and Last jump to the ends and take their labels from provideHlmPaginationConfig** (browser; covered)
    parts: "steps with First and Last and labels them from the config"; e2e.
 7. `ng-pag-37` **disables every control of the numbered pagination with disabled** (browser; covered)
-   parts: "disables every control when it is disabled".
+   parts: "disables every control when it is disabled", "takes the href off every link and cancels a click when it is disabled".
 8. `ng-pag-38` **binds a form control and a signal forms field on hlmPagination** (browser; covered)
    parts: "binds a form control and a signal forms field to the page".
 9. `ng-pag-39` **Enter and Space move exactly one page in a real browser, also when the key is held** (browser; covered)
    e2e: "Enter and Space on a focused control move exactly one page, also when the key is held".
+10. `ng-pag-40` **gives a control a button role, or a link role on an anchor, where its host has none** (browser; covered)
+    control: "gives a control on a host without a native role the role of a button, or of a link on an anchor".
+11. `ng-pag-41` **a disabled link with an href does not navigate on click or Enter** (browser; covered)
+    control: "cancels the click and Enter of a disabled link with an href, so it does not navigate".
 
 ## 1.x
 

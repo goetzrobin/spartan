@@ -8,7 +8,7 @@ const pageButton = (page: Page, name: string): Locator => nav(page).getByRole('b
 const control = (page: Page, name: string): Locator => nav(page).getByRole('button', { name });
 
 test.describe('pagination-next', () => {
-	test('a click makes a page current and outlines it; Previous is disabled and skipped by Tab on the first page [ngpag-3, ngpag-21, ngpag-29, ng-pag-1, ng-pag-3]', async ({
+	test('a click makes a page current and outlines it; Previous is disabled and skipped by Tab on the first page [ngpag-3, ngpag-21, ngpag-29, ng-pag-1]', async ({
 		page,
 	}) => {
 		await gotoStory(page, 'pagination-next--default');
@@ -92,7 +92,7 @@ test.describe('pagination-next', () => {
 		await expect(pageButton(page, '2')).toHaveAttribute('aria-current', 'page');
 	});
 
-	test('the numbered pagination moves its window, keeps focus at the end and corrects the page for a new page size [ng-pag-2, ng-pag-14, ng-pag-22]', async ({
+	test('the numbered pagination moves its window, keeps focus at the end and corrects the page for a new page size [ng-pag-2, ng-pag-22]', async ({
 		page,
 	}) => {
 		await gotoStory(page, 'pagination-next--numbered');
