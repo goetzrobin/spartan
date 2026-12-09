@@ -36,7 +36,7 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 	);
 	private readonly _group = computed(() => this._injector.get(BRN_CHECKBOX_GROUP));
 	private readonly _program = brnProgram<
-		BrnCheckboxGroupState<BrnCheckboxMemberRef>,
+		BrnCheckboxGroupState<BrnCheckboxMemberRef, Event>,
 		BrnCheckboxGroupMessage,
 		BrnCheckboxGroupCommand<BrnCheckboxMemberRef, Event>,
 		null

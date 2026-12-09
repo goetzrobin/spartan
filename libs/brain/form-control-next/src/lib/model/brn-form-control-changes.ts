@@ -169,10 +169,10 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 					const valued = brnOwnerTakesChange(state.owner) ? { ...state, value } : state;
 					const touches = context.touchesOnChange && !state.touched;
 					return announced(touches ? { ...valued, touched: true } : valued, queued, context, [
-						...settled<Value, Cause, Change, Touch>(settle, true),
 						...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
 						{ type: 'emit-change', value },
 						...(touches ? [{ type: 'emit-touched' as const }] : []),
+						...settled<Value, Cause, Change, Touch>(settle, true),
 					]);
 				}
 			}
@@ -197,10 +197,10 @@ export function brnChangeGoverned<Value, Cause, Change, Touch>(
 			const listener = brnOwnerListener(state.owner);
 			const touches = taken && context.touchesOnChange && !state.touched;
 			return announced(touches ? { ...state, touched: true } : state, queued, context, [
-				...settled<Value, Cause, Change, Touch>(settle, taken),
 				...(taken && listener !== null ? [{ type: 'report-change' as const, listener, value }] : []),
 				...(taken ? [{ type: 'emit-change' as const, value }] : []),
 				...(touches ? [{ type: 'emit-touched' as const }] : []),
+				...settled<Value, Cause, Change, Touch>(settle, taken),
 			]);
 		}
 	}
