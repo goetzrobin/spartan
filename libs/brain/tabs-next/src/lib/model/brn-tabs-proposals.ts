@@ -21,7 +21,7 @@ import type {
 	BrnTabsStep,
 	BrnTabsTabEntry,
 } from './brn-tabs-model';
-import { brnTabsResolved, brnTabsSelected } from './brn-tabs-selection';
+import { brnTabsChosen, brnTabsResolved, brnTabsSelected } from './brn-tabs-selection';
 
 const NO_PRESS = { kind: 'none' } as const;
 const SETTLED = { kind: 'settled' } as const;
@@ -228,7 +228,8 @@ export function brnTabsChangeAnswered<P extends BrnTabsParts>(state: BrnTabsStat
 			];
 			const resting: Resting<P> = { ...shared, kind: 'resting' };
 			if (shared.control === 'controlled') return { state: resting, commands: emits };
-			const selected = brnTabsSelected(shared, proposal.value, proposal.direction, SETTLED);
+			const chosen: BrnTabsShared<P> = { ...shared, initial: brnTabsChosen(shared.initial) };
+			const selected = brnTabsSelected(chosen, proposal.value, proposal.direction, SETTLED);
 			const resolved = brnTabsResolved({ shared: selected.shared, commands: [...selected.commands, ...emits] });
 			return brnTabsDrafted(resting, resolved);
 		}

@@ -84,6 +84,18 @@ const ACTIVATED_BY_FOCUS: readonly Event[] = [
 	{ type: 'change-answered', ask: 1 },
 	{ type: 'pointer-ended', press: 1 },
 ];
+const FROM_START = run(
+	UNBOUND,
+	{ type: 'value-input-changed', value: 'b', placements: [] },
+	{ type: 'inputs-bound' },
+	{ type: 'list-added', list: 'list' },
+	{ type: 'tab-added', tab: 'tab-a', value: 'a', disabled: false, id: 'id-a' },
+	{ type: 'tab-added', tab: 'tab-b', value: 'b', disabled: false, id: 'id-b' },
+	{ type: 'tab-added', tab: 'tab-c', value: 'c', disabled: false, id: 'id-c' },
+	{ type: 'panel-added', panel: 'panel-a', value: { kind: 'own', value: 'a' }, id: 'pid-a', presence: null },
+	{ type: 'panel-added', panel: 'panel-b', value: { kind: 'own', value: 'b' }, id: 'pid-b', presence: null },
+	{ type: 'parts-settled', placements: PLACEMENTS, panels: ['panel-a', 'panel-b'] },
+);
 const CONTROLLED: State = { ...RESTING, control: 'controlled' };
 const SWITCHED = run(CONTROLLED, TO_C, {
 	type: 'wait-ended',
@@ -106,6 +118,7 @@ export const rows = {
 	'unbound/explicit': { ...UNBOUND, value: 'b', initial: { kind: 'explicit-held', value: 'b' } },
 	resting: RESTING,
 	'resting/controlled': { ...RESTING, control: 'controlled' },
+	'resting/controlled-from-start': FROM_START,
 	'resting/unsettled': { ...RESTING, settled: false },
 	'resting/list-manual': { ...RESTING, activateOnFocus: false },
 	'resting/manual': { ...RESTING, activationMode: 'manual' },

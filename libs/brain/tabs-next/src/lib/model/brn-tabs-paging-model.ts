@@ -4,6 +4,12 @@ import { brnTabsPixels } from './brn-tabs-pixels';
 export type BrnTabsScrollDirection = 'after' | 'before';
 export type BrnTabsPagingMode = 'disabled' | 'fitting' | 'paginated';
 
+export type BrnTabsScrollTarget =
+	| { readonly kind: 'position'; readonly position: BrnPx }
+	| { readonly kind: 'start' }
+	| { readonly kind: 'end' }
+	| { readonly kind: 'nowhere' };
+
 export interface BrnTabsPagingMetrics {
 	readonly view: BrnPx;
 	readonly content: BrnPx;
@@ -59,7 +65,11 @@ export type BrnTabsPagingEvent<Label> =
 			readonly metrics: BrnTabsPagingMetrics | null;
 	  }
 	| { readonly type: 'program-hold-stop' }
-	| { readonly type: 'program-scroll'; readonly position: BrnPx; readonly metrics: BrnTabsPagingMetrics | null }
+	| {
+			readonly type: 'program-scroll';
+			readonly target: BrnTabsScrollTarget;
+			readonly metrics: BrnTabsPagingMetrics | null;
+	  }
 	| { readonly type: 'program-reveal'; readonly label: Label }
 	| { readonly type: 'destroyed' };
 

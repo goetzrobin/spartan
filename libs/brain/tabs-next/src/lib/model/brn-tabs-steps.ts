@@ -33,6 +33,7 @@ import {
 	brnTabsTabRemoved,
 } from './brn-tabs-registry';
 import {
+	brnTabsChosen,
 	brnTabsFirstValue,
 	brnTabsIndicatorMeasured,
 	brnTabsMeasured,
@@ -74,7 +75,11 @@ function valueInputChanged<P extends BrnTabsParts>(
 	state: Live<P>,
 	event: Extract<BrnTabsEvent<P>, { type: 'value-input-changed' }>,
 ): BrnTabsStep<P> {
-	const shared: BrnTabsShared<P> = { ...brnTabsSharedOf(state), control: 'controlled' };
+	const shared: BrnTabsShared<P> = {
+		...brnTabsSharedOf(state),
+		control: 'controlled',
+		initial: brnTabsChosen(state.initial),
+	};
 	switch (state.kind) {
 		case 'unbound': {
 			return brnTabsDrafted(state, brnTabsFirstValue(shared, event.value));

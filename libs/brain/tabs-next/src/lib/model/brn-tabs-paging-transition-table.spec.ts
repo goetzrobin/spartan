@@ -4,6 +4,7 @@ import {
 	brnTabsPagingAtEnd,
 	brnTabsPagingAtStart,
 	brnTabsPagingOffset,
+	brnTabsScrollTargetOf,
 	nextBrnTabsPagingState,
 } from './brn-tabs-paging-steps';
 import {
@@ -56,6 +57,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'program-hold-stop': 'resting | {} | []',
 		'program-scroll': 'resting | {"distance":700} | []',
 		'program-scroll/fitting': 'resting | {"distance":0,"max":40,"mode":"fitting"} | []',
+		'program-scroll/start': 'resting | {"distance":0} | []',
+		'program-scroll/end': 'resting | {"distance":700} | []',
+		'program-scroll/nowhere': 'resting | {} | []',
 		'program-scroll/unmeasured': 'resting | {} | []',
 		'program-reveal': 'resting | {} | [{"type":"reset-native-scroll"},{"type":"measure-label","label":"label"}]',
 		destroyed: 'destroyed | {} | []',
@@ -97,6 +101,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'program-hold-stop': 'resting | {} | []',
 		'program-scroll': 'resting | {"distance":700} | []',
 		'program-scroll/fitting': 'resting | {"max":40,"mode":"fitting"} | []',
+		'program-scroll/start': 'resting | {} | []',
+		'program-scroll/end': 'resting | {"distance":700} | []',
+		'program-scroll/nowhere': 'resting | {} | []',
 		'program-scroll/unmeasured': 'resting | {} | []',
 		'program-reveal': 'resting | {} | [{"type":"reset-native-scroll"},{"type":"measure-label","label":"label"}]',
 		destroyed: 'destroyed | {} | []',
@@ -137,6 +144,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'program-hold-stop': 'resting | {} | []',
 		'program-scroll': 'resting | {} | []',
 		'program-scroll/fitting': 'resting | {} | []',
+		'program-scroll/start': 'resting | {} | []',
+		'program-scroll/end': 'resting | {} | []',
+		'program-scroll/nowhere': 'resting | {} | []',
 		'program-scroll/unmeasured': 'resting | {} | []',
 		'program-reveal': 'resting | {} | [{"type":"reset-native-scroll"},{"type":"measure-label","label":"label"}]',
 		destroyed: 'destroyed | {} | []',
@@ -177,6 +187,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'program-hold-stop': 'resting | {} | []',
 		'program-scroll': 'resting | {"distance":700,"mode":"paginated"} | []',
 		'program-scroll/fitting': 'resting | {"max":40} | []',
+		'program-scroll/start': 'resting | {"mode":"paginated"} | []',
+		'program-scroll/end': 'resting | {"distance":700,"mode":"paginated"} | []',
+		'program-scroll/nowhere': 'resting | {} | []',
 		'program-scroll/unmeasured': 'resting | {} | []',
 		'program-reveal': 'resting | {} | [{"type":"reset-native-scroll"},{"type":"measure-label","label":"label"}]',
 		destroyed: 'destroyed | {} | []',
@@ -220,6 +233,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'program-hold-stop': 'resting | {} | [{"type":"cancel-hold","hold":1}]',
 		'program-scroll': 'holding | {"distance":700} | []',
 		'program-scroll/fitting': 'resting | {"distance":0,"max":40,"mode":"fitting"} | [{"type":"cancel-hold","hold":1}]',
+		'program-scroll/start': 'holding | {"distance":0} | []',
+		'program-scroll/end': 'holding | {"distance":700} | []',
+		'program-scroll/nowhere': 'holding | {} | []',
 		'program-scroll/unmeasured': 'holding | {} | []',
 		'program-reveal': 'holding | {} | [{"type":"reset-native-scroll"},{"type":"measure-label","label":"label"}]',
 		destroyed: 'destroyed | {} | [{"type":"cancel-hold","hold":1}]',
@@ -263,6 +279,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'program-hold-stop': 'resting | {} | [{"type":"cancel-hold","hold":1}]',
 		'program-scroll': 'holding | {"distance":700} | []',
 		'program-scroll/fitting': 'resting | {"distance":0,"max":40,"mode":"fitting"} | [{"type":"cancel-hold","hold":1}]',
+		'program-scroll/start': 'holding | {"distance":0} | []',
+		'program-scroll/end': 'holding | {"distance":700} | []',
+		'program-scroll/nowhere': 'holding | {} | []',
 		'program-scroll/unmeasured': 'holding | {} | []',
 		'program-reveal': 'holding | {} | [{"type":"reset-native-scroll"},{"type":"measure-label","label":"label"}]',
 		destroyed: 'destroyed | {} | [{"type":"cancel-hold","hold":1}]',
@@ -302,6 +321,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'program-hold-stop': 'destroyed | {} | []',
 		'program-scroll': 'destroyed | {} | []',
 		'program-scroll/fitting': 'destroyed | {} | []',
+		'program-scroll/start': 'destroyed | {} | []',
+		'program-scroll/end': 'destroyed | {} | []',
+		'program-scroll/nowhere': 'destroyed | {} | []',
 		'program-scroll/unmeasured': 'destroyed | {} | []',
 		'program-reveal': 'destroyed | {} | []',
 		destroyed: 'destroyed | {} | []',
@@ -413,6 +435,13 @@ describe('scrolling while a paginator is held', () => {
 		const fitted = nextBrnTabsPagingState<string>(rows.holding, columns['track-measured/fitting'], TIMING);
 		expect(fitted.state.kind).toBe('resting');
 		expect(fitted.commands).toEqual([{ type: 'cancel-hold', hold: 1 }]);
+	});
+
+	it('reads a position that is not a number of pixels as the start, the end or nowhere', () => {
+		expect(brnTabsScrollTargetOf(120)).toEqual({ kind: 'position', position: 120 });
+		expect(brnTabsScrollTargetOf(Number.POSITIVE_INFINITY)).toEqual({ kind: 'end' });
+		expect(brnTabsScrollTargetOf(Number.NEGATIVE_INFINITY)).toEqual({ kind: 'start' });
+		expect(brnTabsScrollTargetOf(Number.NaN)).toEqual({ kind: 'nowhere' });
 	});
 
 	it('moves the track left in ltr and right in rtl', () => {

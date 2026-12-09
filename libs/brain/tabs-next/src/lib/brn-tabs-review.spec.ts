@@ -377,6 +377,26 @@ class SwappedLists {
 	public readonly narrow = signal(true);
 }
 
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div [brnTabs]="value()" (brnTabsChange)="changes.push($event)" (valueChangeDetails)="details.push($event.reason)">
+			<div brnTabsList>
+				<button brnTabsTrigger="a" data-testid="freed-a">A</button>
+				<button brnTabsTrigger="b" data-testid="freed-b">B</button>
+			</div>
+			<div brnTabsContent="a">A</div>
+			<div brnTabsContent="b" data-testid="freed-panel-b">B</div>
+		</div>
+	`,
+})
+class Freed {
+	public readonly value = signal<string | undefined>('b');
+	public readonly changes: unknown[] = [];
+	public readonly details: unknown[] = [];
+}
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function mouse(type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', element: HTMLElement): Promise<void> {
@@ -812,5 +832,49 @@ describe('a list that says activateOnFocus, swapped for a list that says nothing
 		await settle(fixture);
 		expect(document.activeElement).toBe(get('swapped-c'));
 		expect(selectedTab()).toBe('b');
+	});
+});
+
+describe('tabs that start controlled and are set free later', () => {
+	it('keep their tab without announcing an initial change, and then follow a click', async () => {
+		const fixture = await mount(Freed);
+		const host = fixture.componentInstance;
+		expect(get('freed-b')).toHaveAttribute('aria-selected', 'true');
+		expect(host.changes).toEqual([]);
+		expect(host.details).toEqual([]);
+
+		host.value.set(undefined);
+		await settle(fixture);
+		expect(get('freed-b')).toHaveAttribute('aria-selected', 'true');
+		expect(get('freed-panel-b')).not.toHaveAttribute('hidden');
+		expect(host.changes).toEqual([]);
+		expect(host.details).toEqual([]);
+
+		await click(fixture, get('freed-a'));
+		expect(get('freed-a')).toHaveAttribute('aria-selected', 'true');
+		expect(host.changes).toEqual(['a']);
+		expect(host.details).toEqual(['none']);
+	});
+});
+
+describe('scrollTo of the paginated list with a position that is not a number of pixels', () => {
+	it('goes to the end, to the start, or nowhere, and does not throw', async () => {
+		const fixture = await mount(Paged);
+		const list = fixture.componentInstance.list();
+		const max = list.state().max;
+		expect(max).toBeGreaterThan(0);
+
+		list.scrollTo(Number.POSITIVE_INFINITY);
+		await settle(fixture);
+		expect(list.scrollDistance()).toBe(max);
+		list.scrollTo(Number.NaN);
+		await settle(fixture);
+		expect(list.scrollDistance()).toBe(max);
+		list.scrollTo(Number.NEGATIVE_INFINITY);
+		await settle(fixture);
+		expect(list.scrollDistance()).toBe(0);
+		list.scrollTo(120);
+		await settle(fixture);
+		expect(list.scrollDistance()).toBe(120);
 	});
 });

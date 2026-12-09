@@ -77,9 +77,20 @@ export const columns = {
 	'program-page': { type: 'program-page', toward: 'after', metrics: METRICS },
 	'program-page/unmeasured': { type: 'program-page', toward: 'after', metrics: null },
 	'program-hold-stop': { type: 'program-hold-stop' },
-	'program-scroll': { type: 'program-scroll', position: px(5000), metrics: METRICS },
-	'program-scroll/fitting': { type: 'program-scroll', position: px(5000), metrics: FITTING_WIDE },
-	'program-scroll/unmeasured': { type: 'program-scroll', position: px(5000), metrics: null },
+	'program-scroll': { type: 'program-scroll', target: { kind: 'position', position: px(5000) }, metrics: METRICS },
+	'program-scroll/fitting': {
+		type: 'program-scroll',
+		target: { kind: 'position', position: px(5000) },
+		metrics: FITTING_WIDE,
+	},
+	'program-scroll/start': { type: 'program-scroll', target: { kind: 'start' }, metrics: METRICS },
+	'program-scroll/end': { type: 'program-scroll', target: { kind: 'end' }, metrics: METRICS },
+	'program-scroll/nowhere': { type: 'program-scroll', target: { kind: 'nowhere' }, metrics: METRICS },
+	'program-scroll/unmeasured': {
+		type: 'program-scroll',
+		target: { kind: 'position', position: px(5000) },
+		metrics: null,
+	},
 	'program-reveal': { type: 'program-reveal', label: 'label' },
 	destroyed: { type: 'destroyed' },
 } as const satisfies Record<string, Event>;

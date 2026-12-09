@@ -59,6 +59,11 @@ Each is deliberate, and named again at the traces it touches.
    for them is prevented, so a scripted `element.click()` is not taken for a key (migration row
    `keyboard-no-click`). Base UI relies on the native button click.
 
+9. **A bound value counts as a choice.** Tabs that start with a bound value and later become unbound
+   announce nothing (or reason `missing` when the value has no tab). In Base UI the first-selection
+   notice stays armed while controlled and would fire with reason `initial` at that later moment; React
+   warns about such a switch, here it is supported, so the late `initial` would be a surprise.
+
 Where ng-primitives differs from Base UI, Base UI wins; the notes at `ngtab-12`, `ngtab-17`, `ngtab-19`,
 `ngtab-22`, `ngtab-30`, `ngtab-50` and `ngtab-67` say how.
 

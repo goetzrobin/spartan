@@ -75,7 +75,7 @@ function automaticallySelected<P extends BrnTabsParts>(
 
 const ESTABLISHED = { kind: 'established' } as const;
 
-function notified<P extends BrnTabsParts>(initial: BrnTabsInitial<P>): BrnTabsInitial<P> {
+export function brnTabsChosen<P extends BrnTabsParts>(initial: BrnTabsInitial<P>): BrnTabsInitial<P> {
 	switch (initial.kind) {
 		case 'implicit-pending': {
 			return ESTABLISHED;
@@ -122,7 +122,7 @@ function automatic<P extends BrnTabsParts>(
 ): BrnTabsDraft<P> {
 	const next = automaticallySelected(draft.shared, value, reason);
 	return {
-		shared: { ...next.shared, initial: notified(next.shared.initial) },
+		shared: { ...next.shared, initial: brnTabsChosen(next.shared.initial) },
 		commands: [...draft.commands, ...next.commands, { type: 'announce-change', value, reason }],
 	};
 }
@@ -147,12 +147,13 @@ export function brnTabsResolved<P extends BrnTabsParts>(draft: BrnTabsDraft<P>):
 	if (disabled && holds(initial, shared.value)) return flagged;
 	if (disabled || missing) {
 		const fallback = shared.tabs.find((entry) => !entry.disabled)?.value ?? null;
-		if (shared.value === fallback) return { ...flagged, shared: { ...flagged.shared, initial: notified(initial) } };
+		if (shared.value === fallback)
+			return { ...flagged, shared: { ...flagged.shared, initial: brnTabsChosen(initial) } };
 		return brnTabsResolved(automatic(flagged, fallback, fallbackReason(pending, disabled)));
 	}
 	if (!pending || selected === null) return flagged;
 	return {
-		shared: { ...flagged.shared, initial: notified(initial) },
+		shared: { ...flagged.shared, initial: brnTabsChosen(initial) },
 		commands: [...flagged.commands, { type: 'announce-change', value: shared.value, reason: 'initial' }],
 	};
 }

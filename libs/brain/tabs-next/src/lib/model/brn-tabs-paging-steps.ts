@@ -8,10 +8,12 @@ import {
 import type {
 	BrnTabsPagingCommand,
 	BrnTabsPagingEvent,
+	BrnTabsPagingMetrics,
 	BrnTabsPagingShared,
 	BrnTabsPagingState,
 	BrnTabsPagingStep,
 	BrnTabsScrollDirection,
+	BrnTabsScrollTarget,
 } from './brn-tabs-paging-model';
 import { brnTabsPixels } from './brn-tabs-pixels';
 
@@ -136,6 +138,34 @@ function disabledChanged<Label>(state: Live, disabled: boolean): BrnTabsPagingSt
 	}
 }
 
+function scrolledTo(
+	shared: BrnTabsPagingShared,
+	target: BrnTabsScrollTarget,
+	metrics: BrnTabsPagingMetrics | null,
+): BrnTabsPagingShared {
+	switch (target.kind) {
+		case 'position': {
+			return brnTabsPagingScrolled(shared, target.position, metrics);
+		}
+		case 'start': {
+			return brnTabsPagingScrolled(shared, brnTabsPixels(0), metrics);
+		}
+		case 'end': {
+			return brnTabsPagingScrolled(shared, brnTabsPagingMeasured(shared, metrics).max, metrics);
+		}
+		case 'nowhere': {
+			return shared;
+		}
+	}
+}
+
+export function brnTabsScrollTargetOf(position: number): BrnTabsScrollTarget {
+	if (Number.isNaN(position)) return { kind: 'nowhere' };
+	if (position === Number.POSITIVE_INFINITY) return { kind: 'end' };
+	if (position === Number.NEGATIVE_INFINITY) return { kind: 'start' };
+	return { kind: 'position', position: brnTabsPixels(position) };
+}
+
 function live<Label>(
 	state: Live,
 	event: BrnTabsPagingEvent<Label>,
@@ -197,7 +227,7 @@ function live<Label>(
 			return resting(state, brnTabsPagingPaged(shared, event.toward, event.metrics));
 		}
 		case 'program-scroll': {
-			return kept(state, brnTabsPagingScrolled(shared, event.position, event.metrics), []);
+			return kept(state, scrolledTo(shared, event.target, event.metrics), []);
 		}
 		case 'destroyed': {
 			return { state: { ...shared, kind: 'destroyed' }, commands: stops(state) };

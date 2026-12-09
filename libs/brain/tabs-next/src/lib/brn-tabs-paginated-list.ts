@@ -14,14 +14,19 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { brnPx, type BrnPx } from '@spartan-ng/brain/core';
+import { type BrnPx } from '@spartan-ng/brain/core';
 import { BrnTabsList, brnTabsOptionalBoolean } from './brn-tabs-list';
 import { brnObserveTabsPaging, brnTabsLabelAt, brnTabsPagingElementsOf } from './brn-tabs-paging-dom';
 import { brnCreateTabsPaging } from './brn-tabs-paging-program';
 import { BRN_TABS_PAGING, BRN_TABS_PAGING_OUTPUTS, type BrnTabsPagingOutputs, brnTabsParent } from './brn-tabs-token';
 import { brnTabsRegistered, brnTabsTabIndex } from './model/brn-tabs-derived';
 import type { BrnTabsPagingMetrics, BrnTabsPagingState, BrnTabsScrollDirection } from './model/brn-tabs-paging-model';
-import { brnTabsPagingAtEnd, brnTabsPagingAtStart, brnTabsPagingOffset } from './model/brn-tabs-paging-steps';
+import {
+	brnTabsPagingAtEnd,
+	brnTabsPagingAtStart,
+	brnTabsPagingOffset,
+	brnTabsScrollTargetOf,
+} from './model/brn-tabs-paging-steps';
 
 const UNREGISTERED = -1;
 
@@ -83,7 +88,7 @@ export class BrnTabsPaginatedList implements BrnTabsPagingOutputs, OnChanges {
 	}
 
 	public scrollTo(position: number): void {
-		this._paging.send({ type: 'program-scroll', position: brnPx(position), metrics: this.metrics() });
+		this._paging.send({ type: 'program-scroll', target: brnTabsScrollTargetOf(position), metrics: this.metrics() });
 	}
 
 	public reveal(label: HTMLElement): void {
