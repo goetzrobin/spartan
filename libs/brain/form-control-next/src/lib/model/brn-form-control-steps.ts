@@ -13,7 +13,7 @@ import type {
 } from './brn-form-control-model';
 import { brnOwnerTouchListener } from './brn-form-control-owner';
 import { brnSettingsAfter } from './brn-form-control-settings';
-import { brnFormControlLocked, brnSettingsDisabled } from './brn-form-control-views';
+import { brnSettingsDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
@@ -65,6 +65,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'program-value-set':
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
+		case 'upstream-disabled-changed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered':
@@ -174,6 +175,7 @@ function ready<Value, Cause, Change, Touch>(
 		case 'program-value-set':
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
+		case 'upstream-disabled-changed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered': {
@@ -202,7 +204,7 @@ function ready<Value, Cause, Change, Touch>(
 			return brnChangeAnnounced(state, event.id, context);
 		}
 		case 'focused': {
-			return brnFormControlLocked(state, context)
+			return brnSettingsDisabled(state)
 				? stay(state)
 				: moved({ ...state, focus: { kind: 'focused', visible: event.visible } });
 		}
@@ -233,16 +235,21 @@ function stepped<Value, Cause, Change, Touch>(
 	}
 }
 
-function valueOf<Value, Cause, Change, Touch>(
+interface Relayed<Value> {
+	readonly value: Value;
+	readonly disabled: boolean;
+}
+
+function relayedOf<Value, Cause, Change, Touch>(
 	state: BrnFormControlState<Value, Cause, Change, Touch>,
-): { readonly value: Value } | null {
+): Relayed<Value> | null {
 	switch (state.kind) {
 		case 'destroyed': {
 			return null;
 		}
 		case 'configuring':
 		case 'ready': {
-			return { value: state.value };
+			return { value: state.value, disabled: brnSettingsDisabled(state) };
 		}
 	}
 }
@@ -253,8 +260,12 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
 	const step = stepped(state, event, context);
-	const before = valueOf(state);
-	const after = valueOf(step.state);
-	if (before === null || after === null || context.equal(before.value, after.value)) return step;
-	return { ...step, commands: [...step.commands, { type: 'relay-value', value: after.value }] };
+	const before = relayedOf(state);
+	const after = relayedOf(step.state);
+	if (before === null || after === null) return step;
+	const relays: BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
+		...(context.equal(before.value, after.value) ? [] : [{ type: 'relay-value' as const, value: after.value }]),
+		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
+	];
+	return relays.length === 0 ? step : { ...step, commands: [...step.commands, ...relays] };
 }

@@ -1,4 +1,4 @@
-import { computed, DestroyRef, inject, Injectable, Injector } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, Injector, untracked } from '@angular/core';
 import { BRN_FORM_CONTROL, type BrnFormControlLink, type BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import { BrnCheckboxGroupProgram } from './brn-checkbox-group-program';
 import { BrnCheckboxProgram } from './brn-checkbox-program';
@@ -37,7 +37,6 @@ export class BrnCheckboxMembership implements BrnFormControlLink<boolean>, BrnCh
 		}),
 	);
 	public readonly held = computed(() => brnCheckboxHeld(this.role(), this._view()));
-	public readonly disabled = computed(() => this._group?.disabled() ?? false);
 	public readonly mixed = computed(() => brnCheckboxMixed(this.role(), this._view()));
 	public readonly controls = computed(() => (this.role().kind === 'parent' ? (this._group?.controls() ?? null) : null));
 	public readonly memberDisabled = computed(() => this._control().disabled());
@@ -57,11 +56,17 @@ export class BrnCheckboxMembership implements BrnFormControlLink<boolean>, BrnCh
 	}
 
 	public displayChanged(): void {
+		const group = this._group;
+		if (group !== null) untracked(this._control).upstreamDisabledChanged(untracked(group.disabled));
 		this._program.send({ type: 'display-changed' });
 	}
 
 	public valueChanged(): void {
-		this.displayChanged();
+		this._program.send({ type: 'display-changed' });
+	}
+
+	public disabledChanged(): void {
+		this._program.send({ type: 'display-changed' });
 	}
 
 	public settled(checked: boolean, cause: Event | null): void {

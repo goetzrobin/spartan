@@ -9,12 +9,11 @@ import {
 	starts,
 	type TestEvent,
 } from './brn-form-control-table-fixture.test';
-import { brnHeldOr } from './brn-form-control-views';
+import { brnFormControlDirty, brnHeldOr } from './brn-form-control-views';
 
 const upstreams = {
-	'held/off': { held: { kind: 'upstream', value: false }, disabled: false },
-	'held/on': { held: { kind: 'upstream', value: true }, disabled: false },
-	disabled: { held: { kind: 'own' }, disabled: true },
+	'held/off': { held: { kind: 'upstream', value: false } },
+	'held/on': { held: { kind: 'upstream', value: true } },
 } satisfies Record<string, BrnFormControlUpstream<boolean>>;
 
 type Upstream = keyof typeof upstreams;
@@ -125,44 +124,6 @@ const table: Record<Upstream, Record<TableRow, Record<TableColumn, string>>> = {
 			'form-value-written': 'ready/focused | accepted | value true | [{"type":"relay-value","value":true}]',
 		},
 	},
-	disabled: {
-		ready: {
-			'change-proposed': 'ready | ignored | value false | []',
-			'change-proposed/same': 'ready | ignored | value false | []',
-			'change-announced': 'ready | ignored | value false | []',
-			'change-canceled': 'ready | ignored | value false | []',
-			focused: 'ready | ignored | value false | []',
-			blurred: 'ready | ignored | value false | []',
-			'form-value-written': 'ready | accepted | value true | [{"type":"relay-value","value":true}]',
-		},
-		'ready/form': {
-			'change-proposed': 'ready/form | ignored | value false | []',
-			'change-proposed/same': 'ready/form | ignored | value false | []',
-			'change-announced': 'ready/form | ignored | value false | []',
-			'change-canceled': 'ready/form | ignored | value false | []',
-			focused: 'ready/form | ignored | value false | []',
-			blurred: 'ready/form | ignored | value false | []',
-			'form-value-written': 'ready/form | accepted | value true | [{"type":"relay-value","value":true}]',
-		},
-		'ready/announcing': {
-			'change-proposed': 'ready/announcing | ignored | value false | []',
-			'change-proposed/same': 'ready/announcing | ignored | value false | []',
-			'change-announced': `ready | accepted | value true | ${APPLY.slice(0, -1)},{"type":"relay-value","value":true}]`,
-			'change-canceled': 'ready | accepted | value false | []',
-			focused: 'ready/announcing | ignored | value false | []',
-			blurred: 'ready/announcing | ignored | value false | []',
-			'form-value-written': 'ready/announcing | accepted | value true | [{"type":"relay-value","value":true}]',
-		},
-		'ready/focused': {
-			'change-proposed': 'ready/focused | ignored | value false | []',
-			'change-proposed/same': 'ready/focused | ignored | value false | []',
-			'change-announced': 'ready/focused | ignored | value false | []',
-			'change-canceled': 'ready/focused | ignored | value false | []',
-			focused: 'ready/focused | ignored | value false | []',
-			blurred: 'ready | accepted | value false | [{"type":"emit-touched"}]',
-			'form-value-written': 'ready/focused | accepted | value true | [{"type":"relay-value","value":true}]',
-		},
-	},
 };
 
 describe('form control with an upstream', () => {
@@ -186,6 +147,20 @@ describe('form control with an upstream', () => {
 		const settled = nextBrnFormControlState(proposed.state, columns['change-announced'], context);
 		expect(settled.state).toMatchObject({ value: false, pending: { kind: 'none' } });
 		expect(JSON.stringify(settled.commands)).toBe(APPLY_FORM);
+	});
+
+	test('a held control is never dirty by itself, and one disabled from upstream is disabled', () => {
+		const held: BrnFormControlContext<boolean> = { equal: (a, b) => a === b, upstream: upstreams['held/on'] };
+		expect(brnFormControlDirty({ ...starts.ready, value: true }, held)).toBe(false);
+		const disabled = nextBrnFormControlState(
+			starts['ready/focused'],
+			{ type: 'upstream-disabled-changed', disabled: true },
+			held,
+		);
+		expect(disabled.state).toMatchObject({ disabledByUpstream: true, focus: { kind: 'blurred' } });
+		expect(disabled.commands).toEqual([{ type: 'relay-disabled', disabled: true }]);
+		const proposed = nextBrnFormControlState(disabled.state, columns['change-proposed/same'], held);
+		expect(proposed.result.decision).toBe('ignored');
 	});
 
 	test('the shown value is the held one', () => {

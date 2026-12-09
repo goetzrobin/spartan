@@ -249,6 +249,25 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 			expect(change).not.toHaveBeenCalled();
 		});
 
+		it('takes focus away from a focused checkbox when the group becomes disabled [ng-cb-28]', async () => {
+			const view = await render(
+				`<label for="red">Red</label><div brnCheckboxGroup [disabled]="disabled"><brn-checkbox id="red" value="red" /></div>`,
+				{ imports, componentProperties: { disabled: false } },
+			);
+			const checkbox = screen.getByRole('checkbox');
+			checkbox.focus();
+			await expect.element(checkbox).toHaveAttribute('data-focused', '');
+			await expect.element(screen.getByText('Red')).toHaveAttribute('data-disabled', 'false');
+			await view.rerender({ componentProperties: { disabled: true } });
+			expect(checkbox).toBeDisabled();
+			expect(checkbox).not.toHaveAttribute('data-focused');
+			expect(checkbox).not.toHaveAttribute('data-dirty');
+			expect(screen.getByText('Red')).toHaveAttribute('data-disabled', 'true');
+			await view.rerender({ componentProperties: { disabled: false } });
+			expect(checkbox).not.toBeDisabled();
+			expect(screen.getByText('Red')).toHaveAttribute('data-disabled', 'false');
+		});
+
 		it('does not disable all checkboxes when `false` [cbg-13]', async () => {
 			await render(
 				`<div brnCheckboxGroup [disabled]="false">

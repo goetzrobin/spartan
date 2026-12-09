@@ -7,7 +7,7 @@ import type {
 	BrnFormControlStep,
 } from './brn-form-control-model';
 import { brnOwnerListener, brnOwnerTakesChange } from './brn-form-control-owner';
-import { brnFormControlLocked, brnHeldValue } from './brn-form-control-views';
+import { brnHeldValue, brnSettingsDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Command<Value, Cause, Change, Touch> = BrnFormControlCommand<Value, Cause, Change, Touch>;
@@ -16,11 +16,8 @@ type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
 
-function locked<Value, Cause, Change, Touch>(
-	state: Ready<Value, Cause, Change, Touch>,
-	context: BrnFormControlContext<Value>,
-): boolean {
-	return brnFormControlLocked(state, context) || state.readonly;
+function locked<Value, Cause, Change, Touch>(state: Ready<Value, Cause, Change, Touch>): boolean {
+	return brnSettingsDisabled(state) || state.readonly;
 }
 
 function takes<Value, Cause, Change, Touch>(
@@ -44,7 +41,7 @@ function announced<Value, Cause, Change, Touch>(
 	before: readonly Command<Value, Cause, Change, Touch>[],
 ): Step<Value, Cause, Change, Touch> {
 	const current = brnHeldValue(state, context);
-	const index = locked(state, context) ? -1 : queue.findIndex((proposal) => !context.equal(current, proposal.value));
+	const index = locked(state) ? -1 : queue.findIndex((proposal) => !context.equal(current, proposal.value));
 	const next = queue[index];
 	if (next === undefined) {
 		return { state: { ...state, pending: { kind: 'none' } }, commands: before, result: ACCEPTED };
@@ -66,7 +63,7 @@ export function brnChangeProposed<Value, Cause, Change, Touch>(
 	proposal: BrnFormControlProposal<Value, Cause>,
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
-	if (locked(state, context)) return { state, commands: [], result: IGNORED };
+	if (locked(state)) return { state, commands: [], result: IGNORED };
 	switch (state.pending.kind) {
 		case 'none': {
 			if (context.equal(brnHeldValue(state, context), proposal.value)) return { state, commands: [], result: IGNORED };

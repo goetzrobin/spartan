@@ -16,6 +16,7 @@ export interface BrnFormControlRunTarget<Value> {
 	controlId(): string;
 	relay(value: Value, cause: Event | null): void;
 	relayValue(value: Value): void;
+	relayDisabled(disabled: boolean): void;
 	afterRender(callback: () => void): void;
 	send(event: BrnFormControlProgramEvent<Value>): void;
 }
@@ -46,6 +47,10 @@ export function brnRunFormControlCommand<Value>(
 		}
 		case 'relay-change': {
 			target.relay(command.value, command.cause);
+			return;
+		}
+		case 'relay-disabled': {
+			target.relayDisabled(command.disabled);
 			return;
 		}
 		case 'relay-value': {

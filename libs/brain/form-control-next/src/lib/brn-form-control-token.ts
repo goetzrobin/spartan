@@ -60,14 +60,15 @@ export interface BrnFormControlRef<Value> {
 	readonly labelId: Signal<string | null>;
 	readonly fieldDescribedBy: Signal<string | null>;
 	propose(value: Value, cause: Event | null): void;
+	upstreamDisabledChanged(disabled: boolean): void;
 	setValue(value: Value): void;
 }
 
 export interface BrnFormControlLink<Value> {
 	readonly held: Signal<BrnFormControlHeld<Value>>;
-	readonly disabled: Signal<boolean>;
 	settled(value: Value, cause: Event | null): void;
 	valueChanged(value: Value): void;
+	disabledChanged(disabled: boolean): void;
 }
 
 export const BRN_FORM_CONTROL_LINK = new InjectionToken<BrnFormControlLink<unknown>>('BrnFormControlLink');

@@ -57,7 +57,6 @@ export class BrnCheckboxGroupProgram implements BrnFormControlLink<readonly stri
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
 
 	public readonly held = computed(() => OWN);
-	public readonly disabled = computed(() => false);
 	public readonly state = this._program.state;
 	public readonly members = computed(() => brnCheckboxGroupMembers(this.state()).map(factsOf));
 
@@ -70,6 +69,10 @@ export class BrnCheckboxGroupProgram implements BrnFormControlLink<readonly stri
 	}
 
 	public valueChanged(): void {
+		this._program.send({ type: 'display-changed' });
+	}
+
+	public disabledChanged(): void {
 		this._program.send({ type: 'display-changed' });
 	}
 

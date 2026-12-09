@@ -19,7 +19,6 @@ export type BrnFormControlHeld<Value> = { readonly kind: 'own' } | { readonly ki
 
 export interface BrnFormControlUpstream<Value> {
 	readonly held: BrnFormControlHeld<Value>;
-	readonly disabled: boolean;
 }
 
 export interface BrnFormControlProposal<Value, Cause> {
@@ -51,6 +50,7 @@ export interface BrnFormControlSettings<Value, Change, Touch> {
 	readonly owner: BrnFormControlOwner<Change, Touch>;
 	readonly disabledByInput: boolean;
 	readonly disabledByForm: boolean;
+	readonly disabledByUpstream: boolean;
 	readonly readonly: boolean;
 }
 
@@ -81,6 +81,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'value-input-changed'; readonly value: Value | undefined }
 	| { readonly type: 'default-value-input-changed'; readonly value: Value }
 	| { readonly type: 'disabled-input-changed'; readonly disabled: boolean }
+	| { readonly type: 'upstream-disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'readonly-input-changed'; readonly readonly: boolean }
 	| { readonly type: 'id-input-changed' }
 	| { readonly type: 'initialised' }
@@ -108,6 +109,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'emit-change'; readonly value: Value }
 	| { readonly type: 'relay-change'; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'relay-value'; readonly value: Value }
+	| { readonly type: 'relay-disabled'; readonly disabled: boolean }
 	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }
@@ -127,7 +129,7 @@ export interface BrnFormControlStep<Value, Cause, Change, Touch> {
 	readonly result: BrnFormControlResult;
 }
 
-export const BRN_FORM_CONTROL_NO_UPSTREAM: BrnFormControlUpstream<never> = { held: { kind: 'own' }, disabled: false };
+export const BRN_FORM_CONTROL_NO_UPSTREAM: BrnFormControlUpstream<never> = { held: { kind: 'own' } };
 
 export function brnInitialFormControlState<Value, Cause, Change, Touch>(
 	value: Value,
@@ -139,6 +141,7 @@ export function brnInitialFormControlState<Value, Cause, Change, Touch>(
 		owner: { kind: 'self' },
 		disabledByInput: false,
 		disabledByForm: false,
+		disabledByUpstream: false,
 		readonly: false,
 	};
 }

@@ -32,6 +32,7 @@ export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
 	owner: { kind: 'self' },
 	disabledByInput: false,
 	disabledByForm: false,
+	disabledByUpstream: false,
 	readonly: false,
 };
 
@@ -106,6 +107,8 @@ export const columns = {
 	'default-value-input-changed': { type: 'default-value-input-changed', value: true },
 	'disabled-input-changed': { type: 'disabled-input-changed', disabled: true },
 	'disabled-input-changed/off': { type: 'disabled-input-changed', disabled: false },
+	'upstream-disabled-changed': { type: 'upstream-disabled-changed', disabled: true },
+	'upstream-disabled-changed/off': { type: 'upstream-disabled-changed', disabled: false },
 	'readonly-input-changed': { type: 'readonly-input-changed', readonly: true },
 	'readonly-input-changed/off': { type: 'readonly-input-changed', readonly: false },
 	'id-input-changed': { type: 'id-input-changed' },

@@ -9,7 +9,7 @@ import { brnOwnerListener } from './brn-form-control-owner';
 type State<Value> = BrnFormControlState<Value, unknown, unknown, unknown>;
 
 export function brnSettingsDisabled<Value>(settings: BrnFormControlSettings<Value, unknown, unknown>): boolean {
-	return settings.disabledByInput || settings.disabledByForm;
+	return settings.disabledByInput || settings.disabledByForm || settings.disabledByUpstream;
 }
 
 export function brnHeldValue<Value>(
@@ -30,26 +30,12 @@ export function brnHeldOr<Value>(held: BrnFormControlHeld<Value>, own: Value): V
 	}
 }
 
-export function brnFormControlLocked<Value>(
-	settings: BrnFormControlSettings<Value, unknown, unknown>,
-	context: Pick<BrnFormControlContext<Value>, 'upstream'>,
-): boolean {
-	return brnSettingsDisabled(settings) || context.upstream.disabled;
-}
-
 export function brnFormControlShownValue<Value>(
 	state: State<Value>,
 	empty: Value,
 	context: Pick<BrnFormControlContext<Value>, 'upstream'>,
 ): Value {
 	return brnHeldOr(context.upstream.held, brnFormControlValue(state, empty));
-}
-
-export function brnFormControlShownDisabled<Value>(
-	state: State<Value>,
-	context: Pick<BrnFormControlContext<Value>, 'upstream'>,
-): boolean {
-	return brnFormControlDisabled(state) || context.upstream.disabled;
 }
 
 export function brnFormControlValue<Value>(state: State<Value>, empty: Value): Value {
@@ -88,14 +74,25 @@ export function brnFormControlReadonly<Value>(state: State<Value>): boolean {
 	}
 }
 
-export function brnFormControlDirty<Value>(
-	state: State<Value>,
-	context: Pick<BrnFormControlContext<Value>, 'equal'>,
+function differs<Value>(
+	settings: BrnFormControlSettings<Value, unknown, unknown>,
+	context: BrnFormControlContext<Value>,
 ): boolean {
+	switch (context.upstream.held.kind) {
+		case 'upstream': {
+			return false;
+		}
+		case 'own': {
+			return !context.equal(settings.value, settings.initialValue);
+		}
+	}
+}
+
+export function brnFormControlDirty<Value>(state: State<Value>, context: BrnFormControlContext<Value>): boolean {
 	switch (state.kind) {
 		case 'configuring':
 		case 'ready': {
-			return !context.equal(state.value, state.initialValue);
+			return differs(state, context);
 		}
 		case 'destroyed': {
 			return false;
@@ -105,7 +102,7 @@ export function brnFormControlDirty<Value>(
 
 export function brnFormControlDirtyWith<Value>(
 	state: State<Value>,
-	context: Pick<BrnFormControlContext<Value>, 'equal'>,
+	context: BrnFormControlContext<Value>,
 	formDirty: boolean | null,
 ): boolean {
 	return formDirty ?? brnFormControlDirty(state, context);

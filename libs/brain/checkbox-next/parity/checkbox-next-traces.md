@@ -31,8 +31,10 @@ them all. The group model holds the members, the parent's cycle and its snapshot
 
 What a checkbox shows comes from three places (its form control, the `indeterminate` input, its group). An
 indicator learns of a change through commands, not through an effect: the form control relays every value change
-(`relay-value`), the root sends `display-changed` for its inputs, a group sends `notify-members`, and the
-checkbox model sends `notify-indicators`.
+(`relay-value`, `relay-disabled`), the root sends `display-changed` for its inputs, a group sends
+`notify-members`, and the checkbox model sends `notify-indicators`. One path is not covered: a grouped checkbox
+identified by `name` alone (no `value`) whose `name` changes at run time keeps its indicator until the next
+change; give such a checkbox a `value`.
 
 Each note holds the layer and one status:
 
@@ -723,6 +725,8 @@ The parent checkbox is a `brn-checkbox parent` inside a group with `allValues`. 
     e2e.
 27. `ng-cb-27` **the indicators of grouped checkboxes follow the group value, whoever set it** (browser; covered)
     indicator. A value change is relayed by the form control to the group, the group tells its members, each member tells its indicators.
+28. `ng-cb-28` **a group that becomes disabled takes focus and the enabled label mark from its checkboxes** (browser; covered)
+    group. The group relays its disabled state; each member's form control takes it as `upstream-disabled-changed`.
 
 # Differences
 

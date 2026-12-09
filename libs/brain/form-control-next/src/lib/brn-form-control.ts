@@ -47,11 +47,11 @@ import {
 import { nextBrnFormControlState } from './model/brn-form-control-steps';
 import {
 	brnFormControlDirtyWith,
+	brnFormControlDisabled,
 	brnFormControlFocused,
 	brnFormControlFocusVisible,
 	brnFormControlLabelId,
 	brnFormControlReadonly,
-	brnFormControlShownDisabled,
 	brnFormControlShownValue,
 	brnFormControlTouched,
 } from './model/brn-form-control-views';
@@ -130,6 +130,9 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				relayValue: (value) => {
 					this._link?.valueChanged(value);
 				},
+				relayDisabled: (disabled) => {
+					this._link?.disabledChanged(disabled);
+				},
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
@@ -141,7 +144,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	});
 
 	private readonly _upstream = computed<BrnFormControlUpstream<Value>>(() =>
-		this._link === null ? BRN_FORM_CONTROL_NO_UPSTREAM : { held: this._link.held(), disabled: this._link.disabled() },
+		this._link === null ? BRN_FORM_CONTROL_NO_UPSTREAM : { held: this._link.held() },
 	);
 
 	public readonly state = this._program.state;
@@ -150,11 +153,17 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	);
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
 	public readonly labelableId = this.controlId;
-	public readonly disabled = computed(() => brnFormControlShownDisabled(this.state(), { upstream: this._upstream() }));
+	public readonly disabled = computed(() => brnFormControlDisabled(this.state()));
 	public readonly readonly = computed(() => brnFormControlReadonly(this.state()));
 	public readonly required = computed(() => this._staticRequired || this.requiredInput());
 	public readonly touched = computed(() => brnFormControlTouched(this.state(), this._field.touched()));
-	public readonly dirty = computed(() => brnFormControlDirtyWith(this.state(), this._options, this._field.dirty()));
+	public readonly dirty = computed(() =>
+		brnFormControlDirtyWith(
+			this.state(),
+			{ equal: this._options.equal, upstream: this._upstream() },
+			this._field.dirty(),
+		),
+	);
 	public readonly focused = computed(() => brnFormControlFocused(this.state()));
 	public readonly focusVisible = computed(() => brnFormControlFocusVisible(this.state()));
 	public readonly invalid = computed(() => this._field.spartanInvalid() ?? false);
@@ -190,6 +199,10 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public propose(value: Value, cause: Event | null): void {
 		this._program.send({ type: 'change-proposed', value, cause });
+	}
+
+	public upstreamDisabledChanged(disabled: boolean): void {
+		this._program.send({ type: 'upstream-disabled-changed', disabled });
 	}
 
 	public setValue(value: Value): void {

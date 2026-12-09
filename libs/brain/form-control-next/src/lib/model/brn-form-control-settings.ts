@@ -29,6 +29,9 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 		case 'form-disabled-changed': {
 			return settings.disabledByForm === event.disabled ? null : { disabledByForm: event.disabled };
 		}
+		case 'upstream-disabled-changed': {
+			return settings.disabledByUpstream === event.disabled ? null : { disabledByUpstream: event.disabled };
+		}
 		case 'readonly-input-changed': {
 			return settings.readonly === event.readonly ? null : { readonly: event.readonly };
 		}

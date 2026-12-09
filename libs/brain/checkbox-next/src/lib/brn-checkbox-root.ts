@@ -8,6 +8,7 @@ import {
 	input,
 	numberAttribute,
 	type OnChanges,
+	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
 import {
@@ -82,7 +83,7 @@ const HOST_SUFFIX = '-checkbox';
 		'[attr.data-matches-spartan-invalid]': 'marks().spartanInvalid',
 	},
 })
-export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges {
+export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 	private readonly _control = inject<BrnFormControl<boolean>>(BrnFormControl, { self: true });
 	private readonly _membership = inject(BrnCheckboxMembership, { self: true });
 	private readonly _program = inject(BrnCheckboxProgram);
@@ -155,6 +156,10 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges {
 		if (changes.indeterminateInput !== undefined || changes.parent !== undefined || changes.value !== undefined) {
 			this._program.send({ type: 'display-changed' });
 		}
+	}
+
+	ngOnInit(): void {
+		this._membership.displayChanged();
 	}
 
 	public toggle(): void {
