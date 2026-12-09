@@ -231,7 +231,7 @@ describe('resizable sizes healthcheck', () => {
 		it('does not flag or rewrite a workspace that started on 2.0', async () => {
 			writeJson(tree, 'components.json', {
 				componentsPath: 'libs/ui',
-				appliedMigrations: ['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
+				startedOn: '2',
 			});
 			tree.write(TEMPLATE, '<hlm-resizable-panel [defaultSize]="240" [minSize]="size()" />');
 

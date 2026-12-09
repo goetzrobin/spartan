@@ -61,9 +61,7 @@ describe('migrate-resizable-sizes generator', () => {
 		await migrateResizableSizesGenerator(tree, { skipFormat: true });
 		expect(readJson(tree, 'components.json').appliedMigrations).toEqual(['resizable-sizes']);
 
-		writeJson(tree, 'components.json', {
-			appliedMigrations: ['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
-		});
+		writeJson(tree, 'components.json', { startedOn: '2' });
 		tree.write(template, `<hlm-resizable-panel [minSize]="20" />`);
 		await migrateResizableSizesGenerator(tree, { skipFormat: true });
 		expect(tree.read(template, 'utf-8')).toBe(`<hlm-resizable-panel minSize="20%" />`);

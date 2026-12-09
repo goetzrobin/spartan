@@ -237,10 +237,21 @@ describe('accordion arrow keys healthcheck', () => {
 			expect(applied()).toEqual(['accordion-arrow-keys', 'tabs-activation']);
 		});
 
-		it('does not flag or rewrite a workspace that started on 2.0', async () => {
+		it('skips a workspace whose components.json holds the list an earlier CLI wrote with this rewrite', async () => {
 			writeJson(tree, 'components.json', {
 				componentsPath: 'libs/ui',
 				appliedMigrations: ['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
+			});
+			tree.write(TEMPLATE, BARE);
+
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
+			expect(await fix()).toBe(BARE);
+		});
+
+		it('does not flag or rewrite a workspace that started on 2.0', async () => {
+			writeJson(tree, 'components.json', {
+				componentsPath: 'libs/ui',
+				startedOn: '2',
 			});
 			tree.write(TEMPLATE, BARE);
 			tree.write(COMPONENT, `${NEXT}@Component({ template: '<div brnAccordion></div>' })\nexport class Example {}\n`);

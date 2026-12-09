@@ -2,7 +2,8 @@ import { readJson, type Tree, updateJson } from '@nx/devkit';
 
 import { prompt } from 'enquirer';
 import { type GenerateAs, generateOptions } from '../generators/base/lib/generate-as';
-import { APPLIED_MIGRATIONS_KEY, hasConfigSettings, migrationsOfNewWorkspace } from './applied-migrations';
+import { hasHelmOfEarlierRelease } from '../generators/healthcheck/healthchecks/helm-copies';
+import { hasConfigSettings, STARTED_ON_KEY, startedOnOfNewWorkspace } from './applied-migrations';
 import { type Style, STYLES } from './supported-styles';
 
 const configPath = 'components.json';
@@ -221,9 +222,11 @@ export async function loadOrInitConfig(
 	const config = { componentsPath, buildable, generateAs, importAlias, style };
 
 	// A workspace that starts on 2.0 has no 1.x code to rewrite; say so, so no health check rewrites it later.
+	// What the CLI recorded before (applied migrations, helm files) is kept.
 	const existing = tree.exists(configPath) ? readJson(tree, configPath) : {};
-	const applied = [...new Set([...(existing[APPLIED_MIGRATIONS_KEY] ?? []), ...migrationsOfNewWorkspace(tree)])].sort();
-	const stored = applied.length > 0 ? { ...config, [APPLIED_MIGRATIONS_KEY]: applied } : config;
+	let startedOn = startedOnOfNewWorkspace(tree);
+	if (startedOn !== null && (await hasHelmOfEarlierRelease(tree, importAlias))) startedOn = null;
+	const stored = { ...config, ...existing, ...(startedOn === null ? {} : { [STARTED_ON_KEY]: startedOn }) };
 	tree.write(configPath, JSON.stringify(stored, null, 2));
 
 	return config;

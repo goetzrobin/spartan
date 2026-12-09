@@ -125,7 +125,7 @@ describe('migrate-sheet-side generator', () => {
 		await migrateSheetSideGenerator(tree, { skipFormat: true });
 		expect(readJson(tree, 'components.json').appliedMigrations).toEqual(['sheet-side']);
 
-		writeJson(tree, 'components.json', { appliedMigrations: ['resizable-sizes', 'sheet-side', 'tabs-activation'] });
+		writeJson(tree, 'components.json', { startedOn: '2' });
 		const fresh = 'apps/app/src/app/fresh.component.html';
 		tree.write(fresh, `<div brnSheet><div brnSheetContent></div></div>`);
 		await migrateSheetSideGenerator(tree, { skipFormat: true });

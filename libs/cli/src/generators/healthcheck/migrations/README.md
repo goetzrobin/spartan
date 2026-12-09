@@ -177,41 +177,113 @@ other rows yet.
 
 ## Rewrites that run once
 
-The resizable sizes, the tabs activation mode and the sheet side are different from every other row:
-what 1.x code looks like is also valid 2.0 code, with another meaning (`[defaultSize]="30"` is 30
-pixels, a bare `<hlm-tabs>` is manual, a sheet that names no side opens on the right). A template cannot say which it is, so whether the rewrite still has to run
-is recorded in the workspace: `components.json` lists it under `appliedMigrations`
-(`"resizable-sizes"`, `"sheet-side"`, `"tabs-activation"`). `libs/cli/src/utils/applied-migrations.ts` reads and
-writes the record; `../utils/rewrite-files.ts` applies it for the three health checks.
-The resizable sizes, the tabs activation mode and the accordion arrow keys are different from every
-other row: what 1.x code looks like is also valid 2.0 code, with another meaning (`[defaultSize]="30"`
-is 30 pixels, a bare `<hlm-tabs>` is manual, a bare `<hlm-accordion>` has no arrow keys). A template
-cannot say which it is, so whether the rewrite still has to run is recorded in the workspace:
-`components.json` lists it under `appliedMigrations` (`"accordion-arrow-keys"`, `"resizable-sizes"`,
-`"tabs-activation"`). `libs/cli/src/utils/applied-migrations.ts` reads and writes the record;
-`../utils/rewrite-files.ts` applies it for the three health checks.
+The resizable sizes, the tabs activation mode, the sheet side and the accordion arrow keys are
+different from every other row: what 1.x code looks like is also valid 2.0 code, with another meaning
+(`[defaultSize]="30"` is 30 pixels, a bare `<hlm-tabs>` is manual, a sheet that names no side opens on
+the right, a bare `<hlm-accordion>` has no arrow keys). A template cannot say which it is, so the
+workspace records it in `components.json`. `libs/cli/src/utils/applied-migrations.ts` reads and writes
+the record; `../utils/rewrite-files.ts` (`isRewriteSettled`) applies it for every rewrite health check,
+and a new one gets the same behaviour by going through it.
 
-- A workspace that starts on 2.0 gets every entry when the CLI creates its `components.json`
-  (`@spartan-ng/brain` 2.0 or later is installed, or none is installed yet and the CLI is 2.0 or
-  later). The health checks skip it: nothing is flagged and nothing is rewritten.
-- A workspace that comes from 1.x has a `components.json` without the entry, or none. Once its
-  `@spartan-ng/brain` is 2.0 or later the health check flags the 1.x code and its fix rewrites it;
-  the entry is written when nothing is left to do (also when there was nothing to do), creating a
-  `components.json` that holds only the record if there is none. After that the health check skips
-  the workspace, so code written later is taken as written for 2.0.
+- A workspace that starts on 2.0 gets `"startedOn": "2"` (the major version) when the CLI creates its
+  `components.json`. It is one fact, not a list of rewrites, so a rewrite added in a later release
+  skips the workspace too. Every 1.x-to-2.0 rewrite check skips it: nothing is flagged and nothing is
+  rewritten. The other health checks run as before. When in doubt the marker is not written: a missing
+  marker shows as a finding the user can decline, a wrong one leaves 1.x code unmigrated without a
+  word. It is written only when all of these hold:
+  - the `@spartan-ng/brain` installed at the workspace root (`node_modules/@spartan-ng/brain`) is 2.0
+    or later; when none is installed, the root package.json's range is semver and 2.0 or later; when
+    brain is declared in no package.json at all, the CLI is 2.0 or later. Brain declared with a range
+    that is not semver (`catalog:`, `workspace:*`, `latest`, a git url, an npm alias), or only in a
+    nested package.json, and not installed: no marker.
+  - `components.json` holds nothing the CLI records (`appliedMigrations`, `helmFiles`): a health check
+    ran on the workspace before it had settings, so it came from 1.x.
+  - no helm file of the project is a 1.x helm file: one in `helm/released-helm-files.json` that this
+    CLI does not generate in any style (`hasHelmOfEarlierRelease`).
+- A workspace that comes from 1.x has no `startedOn` (or a `components.json` without it, or none). Once
+  its `@spartan-ng/brain` is 2.0 or later the health check flags the 1.x code and its fix rewrites it;
+  the rewrite is listed under `appliedMigrations` (`"accordion-arrow-keys"`, `"resizable-sizes"`,
+  `"sheet-side"`, `"tabs-activation"`) when nothing is left to do (also when there was nothing to do),
+  creating a `components.json` that holds only the record if there is none. After that the health check
+  skips the workspace for that rewrite, so code written later is taken as written for 2.0.
+- A `components.json` that an earlier 2.0 prerelease of the CLI created holds a list under
+  `appliedMigrations` instead of the marker. It is read as before: a rewrite it names is skipped, one it
+  does not name runs once.
 - Before 2.0 only the files whose component imports the `-next` entry point are handled, file by
   file, and nothing is recorded: the rest of the workspace is still 1.x.
-- `migrate-resizable-sizes`, `migrate-tabs-activation` and `migrate-sheet-side` run when called by
-  hand, whatever the record says, and write it too.
 - The sheet check also reports what it cannot write (a side on a trigger, a sheet whose content is
   not in the template). Those count as left to do: the entry is written by the health check only
   once none is left, or by `migrate-sheet-side` run by hand, which is how a person says the rest is
   dealt with.
-- `migrate-resizable-sizes`, `migrate-tabs-activation` and `migrate-accordion-arrow-keys` run when
-  called by hand, whatever the record says, and write it too.
+- `migrate-resizable-sizes`, `migrate-tabs-activation`, `migrate-sheet-side` and
+  `migrate-accordion-arrow-keys` run when called by hand, whatever the record says, and add their
+  entry to `appliedMigrations`.
 
 A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is
 nothing that says otherwise.
+
+## Helm copies
+
+Brain is a package; helm is source the `ui` generator copies into the project, which the user owns.
+After the upgrade to 2.0 a project can still hold 1.x copies that do not pass on what 2.0 and the
+rewrites rely on (a 1.x `hlm-accordion` has no `arrowKeyNavigation`). The `Helm copies` health check
+(`../healthchecks/helm-copies.ts`) compares every helm library the project has (found by its
+`<importAlias>/<name>` path in the root tsconfig) with what this CLI generates, once
+`@spartan-ng/brain` is 2.0 or later. It replaces a file only when it knows the file is spartan's,
+unchanged; everything else is kept and reported:
+
+| The project's file                                                                          | Finding                                                                                        | The fix                                                                                |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| what this CLI generates                                                                     | none                                                                                           | nothing                                                                                |
+| `components.json` records what was generated (`helmFiles`) and the file is that             | `helm-unchanged`                                                                               | replaces it                                                                            |
+| no record, and the file is a helm file of a released CLI (`helm/released-helm-files.json`)  | `helm-unchanged`                                                                               | replaces it                                                                            |
+| recorded, and the file differs from the record                                              | `helm-customised`, agent step                                                                  | keeps it                                                                               |
+| no record, and the file is no released helm file                                            | `helm-unknown-original`, agent                                                                 | keeps it                                                                               |
+| a record of an earlier digest format                                                        | `helm-unknown-original`, agent                                                                 | keeps it                                                                               |
+| generated by this CLI, not in the project, imported by a file the fix writes (transitively) | in `helm-unchanged`                                                                            | adds it                                                                                |
+| generated by this CLI, not in the project, imported by no file the fix writes               | in `helm-unchanged`, or `helm-missing-file` with a step while the library's `index.ts` is kept | adds it when the `index.ts` is replaced                                                |
+| an unchanged helm file this CLI no longer generates                                         | in `helm-unchanged`                                                                            | removes it when the library's `index.ts` is replaced and no file that stays imports it |
+| recorded as `"custom"`                                                                      | none                                                                                           | nothing: the user owns it                                                              |
+| a file of the user's own, whose name spartan never used                                     | none                                                                                           | nothing                                                                                |
+
+"Is" means equal after `normalizeHelmSource` (`libs/cli/src/utils/helm-files.ts`, digest format
+`HELM_DIGEST_FORMAT`, now 2): the TypeScript tokens are compared, so whitespace and line breaks between
+tokens, semicolons, trailing commas and the quotes around strings do not count, and the import alias is
+read as `@spartan-ng/helm`. The content of strings and templates counts exactly, and so do the line
+breaks and semicolons that decide how the code parses (before `(`, `[`, a template, `++` or `--`, after
+`return`). A comment the user added counts as a change; whitespace inside comments does not. So a copy
+whose inline template or class strings a formatter rewrote is kept and reported, never overwritten.
+
+The agent step names the file to merge in, the template in
+`node_modules/@spartan-ng/cli/src/generators/ui/libs/<name>/files/`, and what the rewrites need from it,
+and tells the user to set the file to `"custom"` under `helmFiles` once merged.
+
+Where the originals come from:
+
+- From now on the `ui` generator records the digest of every helm file it writes under `helmFiles` in
+  `components.json`, and the fix records what it writes.
+- For copies made before that, `helm/released-helm-files.json` holds the digests of every helm file of
+  every released 1.x CLI (1.0.0 to 1.11.3, from the npm packages, in every style) and of the templates
+  in this repository. `pnpm helm-baseline` adds the current templates (`prepare-manual-release` runs
+  it), `pnpm helm-baseline --from <unpacked @spartan-ng/cli package>` adds a published release, and
+  `released-helm-files.spec.ts` fails when a current template is missing. Entries are never removed:
+  CI runs `pnpm helm-baseline --check --base <base branch>`, which also fails when an entry of the base
+  branch's list is gone. A new digest format rebuilds the list from the npm packages, reproducibly:
+  `pnpm helm-baseline --reset --from-npm '>=1.0.0 <2.0.0' && pnpm helm-baseline`. Records in
+  `helmFiles` of an earlier format are then read as unknown: those files are never overwritten.
+
+What is still a guess:
+
+- `startedOn`: a workspace on brain 2.0 whose `components.json` the CLI creates, that has no record
+  and no helm file the CLI recognises as 1.x, is taken as started on 2.0. A 1.x workspace whose helm
+  copies were all changed (or copied by hand), that never ran the health check, and whose brain was
+  upgraded before the `ui` generator first created `components.json`, gets the marker by mistake. So
+  does one whose brain is declared nowhere while its code uses 1.x brain (a vendored brain).
+- The style a file is written in: a copy recognised from `helmFiles` is replaced in the style
+  `components.json` names now; one recognised from the released list in the style it matched (the
+  `components.json` style when it matched several).
+- A copy that is a released helm file is taken as unchanged even if the user changed it and changed it
+  back, or replaced a file with one from another release on purpose.
 
 ## The docs page
 

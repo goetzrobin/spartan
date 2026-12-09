@@ -147,9 +147,7 @@ describe('migrate-tabs-activation generator', () => {
 		await migrateTabsActivationGenerator(tree, { skipFormat: true });
 		expect(readJson(tree, 'components.json').appliedMigrations).toEqual(['tabs-activation']);
 
-		writeJson(tree, 'components.json', {
-			appliedMigrations: ['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
-		});
+		writeJson(tree, 'components.json', { startedOn: '2' });
 		const fresh = 'apps/app/src/app/fresh.component.html';
 		tree.write(fresh, `<div brnTabs="a"></div>`);
 		await migrateTabsActivationGenerator(tree, { skipFormat: true });

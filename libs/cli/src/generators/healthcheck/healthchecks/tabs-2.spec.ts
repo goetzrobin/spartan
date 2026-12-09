@@ -232,7 +232,7 @@ describe('tabs activation mode healthcheck', () => {
 		it('does not flag or rewrite a workspace that started on 2.0', async () => {
 			writeJson(tree, 'components.json', {
 				componentsPath: 'libs/ui',
-				appliedMigrations: ['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
+				startedOn: '2',
 			});
 			tree.write(TEMPLATE, BARE);
 			tree.write(COMPONENT, `${NEXT}@Component({ template: '<div brnTabs="a"></div>' })\nexport class Example {}\n`);

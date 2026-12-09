@@ -1,8 +1,9 @@
 import { type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import {
-	hasAppliedMigration,
+	isRewriteSettled,
 	majorOfBrain,
 	recordAppliedMigration,
+	REWRITE_MAJOR,
 	type RewriteMigration,
 } from '../../../utils/applied-migrations';
 
@@ -15,13 +16,11 @@ export interface Rewrite {
 
 /**
  * - `visited`: the files that need a look were visited.
- * - `applied`: components.json records the rewrite as applied, because the workspace started on 2.0
- *   or was migrated before. Nothing was visited.
+ * - `applied`: components.json says the workspace started on 2.0 (`startedOn`), or records the
+ *   rewrite as applied because it was migrated before. Nothing was visited.
  * - `unused`: the workspace is on 1.x and no file imports the `-next` entry point.
  */
 export type RewriteVisit = 'visited' | 'applied' | 'unused';
-
-const RELEASED_MAJOR = 2;
 
 function componentOf(tree: Tree, file: string): string | null {
 	if (file.endsWith('.ts')) return tree.read(file, 'utf-8');
@@ -35,15 +34,15 @@ export function importsRewrite(tree: Tree, file: string, primitive: string): boo
 }
 
 export function isRewriteReleased(tree: Tree): boolean {
-	return (majorOfBrain(tree) ?? 0) >= RELEASED_MAJOR;
+	return (majorOfBrain(tree) ?? 0) >= REWRITE_MAJOR;
 }
 
 /**
  * Visits the `.ts` and `.html` files that still hold 1.x code of a rewritten primitive.
  *
  * Once `@spartan-ng/brain` is 2.0 or later that is every file naming the primitive, unless
- * components.json records the rewrite as applied: then nothing is visited, because what is in the
- * files was written for 2.0. `always` visits them all the same, for a generator run by hand.
+ * components.json says the workspace started on 2.0 or records the rewrite as applied: then nothing
+ * is visited, because what is in the files was written for 2.0. `always` visits them all the same, for a generator run by hand.
  *
  * Before 2.0 it is only a file whose component imports the `<primitive>-next` entry point, whatever
  * components.json says.
@@ -55,7 +54,7 @@ export function visitRewriteFiles(
 	always = false,
 ): RewriteVisit {
 	const released = isRewriteReleased(tree);
-	if (released && !always && hasAppliedMigration(tree, migration)) return 'applied';
+	if (released && !always && isRewriteSettled(tree, migration)) return 'applied';
 	let found = released;
 	visitNotIgnoredFiles(tree, '/', (file) => {
 		if (!file.endsWith('.ts') && !file.endsWith('.html')) return;
@@ -78,4 +77,5 @@ export function settleRewrite(tree: Tree, { migration }: Rewrite, remaining: num
 }
 
 export const REWRITE_APPLIED_REASON =
-	'components.json records this rewrite as applied: the workspace started on 2.0 or was migrated before.';
+	'components.json says the workspace started on 2.0 (startedOn), or records this rewrite as applied ' +
+	'because it was migrated before.';
