@@ -1,7 +1,9 @@
 import { afterNextRender, computed, DestroyRef, inject, Injector, NgZone, type Signal, untracked } from '@angular/core';
 import { brnMs, type BrnProgram, brnProgram } from '@spartan-ng/brain/core';
 import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnFieldDisplayListeners } from './brn-field-display-listeners';
 import { brnFieldReadNative, brnFieldRestoreCustomValidity, brnFieldSetCustomValidity } from './brn-field-dom';
+import { brnFieldReports } from './brn-field-reports';
 import {
 	BRN_FIELD_CONFIG,
 	BRN_FIELDSET,
@@ -96,7 +98,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 	};
 	const context = computed<BrnFieldContext>(() => fixed);
 	const disabledWatchers = brnFieldWatchers();
-	const displayWatchers = brnFieldWatchers();
+	const displayWatchers = brnFieldDisplayListeners();
 	const fieldsetWatcher: BrnFieldWatcher = {
 		disabledChanged: (disabled) => {
 			program.send({ type: 'fieldset-disabled-changed', disabled });
@@ -211,7 +213,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				return;
 			}
 			case 'report-display': {
-				displayWatchers.ping();
+				displayWatchers.changed();
 				return;
 			}
 		}
@@ -247,6 +249,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 		unwatchDisabled: disabledWatchers.leave,
 		watchDisplay: displayWatchers.join,
 		unwatchDisplay: displayWatchers.leave,
+		...brnFieldReports(program),
 	};
 	return {
 		program,

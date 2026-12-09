@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BrnSwitchImports } from '@spartan-ng/brain/switch-next';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -27,7 +28,19 @@ class QuietError {}
 })
 class QuietSwitch {}
 
-const imports = [BrnFieldImports, BrnSwitchImports, QuietError, QuietSwitch];
+@Component({
+	selector: 'brn-test-quiet-input',
+	imports: [BrnFieldImports, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<input brnFieldControl [formControl]="control()" />
+	`,
+})
+class QuietInput {
+	public readonly control = input.required<FormControl<string | null>>();
+}
+
+const imports = [BrnFieldImports, BrnSwitchImports, QuietError, QuietSwitch, QuietInput];
 
 describe('field parts inside an OnPush child whose own inputs do not change', () => {
 	it('shows the new message of a field that stays invalid while it is typed into', async () => {
@@ -156,5 +169,26 @@ describe('an error shown by a showErrors rule', () => {
 		rule.set((field) => field.invalid);
 		await expect.element(error).not.toHaveAttribute('hidden');
 		expect(input.getAttribute('aria-describedby') ?? '').toContain(error.id);
+	});
+});
+
+describe('a reactive control inside an OnPush child', () => {
+	it('shows the error once the form marks the control touched, without the child being checked', async () => {
+		const control = new FormControl<string | null>('', Validators.required);
+		const { fixture } = await render(
+			`<div brnField validationMode="onBlur">
+				<brn-test-quiet-input [control]="control" />
+				<div brnFieldError data-testid="error">Required</div>
+			</div>`,
+			{ imports, componentProperties: { control } },
+		);
+		await fixture.whenStable();
+		expect(screen.getByTestId('error')).toHaveAttribute('hidden');
+
+		control.markAsTouched();
+		await fixture.whenStable();
+
+		expect(screen.getByTestId('error')).not.toHaveAttribute('hidden');
+		expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
 	});
 });

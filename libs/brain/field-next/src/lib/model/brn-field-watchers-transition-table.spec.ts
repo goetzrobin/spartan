@@ -24,7 +24,6 @@ const columns = {
 	'own-changed/off': { type: 'own-changed', disabled: false },
 	'inherited-changed': { type: 'inherited-changed', disabled: true },
 	'inherited-changed/off': { type: 'inherited-changed', disabled: false },
-	pinged: { type: 'pinged' },
 	destroyed: { type: 'destroyed' },
 } as const satisfies Record<string, BrnFieldWatchersEvent<string>>;
 type ColumnName = keyof typeof columns;
@@ -56,7 +55,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'own-changed/off': 'live | ignored | {} | []',
 		'inherited-changed': 'live | accepted | {"inherited":true} | []',
 		'inherited-changed/off': 'live | ignored | {} | []',
-		pinged: 'live | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'live/members': {
@@ -68,7 +66,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'own-changed/off': 'live | ignored | {} | []',
 		'inherited-changed': 'live | accepted | {"inherited":true} | [{"type":"notify","members":["a"],"disabled":true}]',
 		'inherited-changed/off': 'live | ignored | {} | []',
-		pinged: 'live | accepted | {} | [{"type":"notify","members":["a"],"disabled":false}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'live/own': {
@@ -80,7 +77,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'own-changed/off': 'live | accepted | {"own":false} | [{"type":"notify","members":["a"],"disabled":false}]',
 		'inherited-changed': 'live | accepted | {"inherited":true} | []',
 		'inherited-changed/off': 'live | ignored | {} | []',
-		pinged: 'live | accepted | {} | [{"type":"notify","members":["a"],"disabled":true}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'live/inherited': {
@@ -93,7 +89,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'inherited-changed': 'live | ignored | {} | []',
 		'inherited-changed/off':
 			'live | accepted | {"inherited":false} | [{"type":"notify","members":["a"],"disabled":false}]',
-		pinged: 'live | accepted | {} | [{"type":"notify","members":["a"],"disabled":true}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
@@ -105,7 +100,6 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'own-changed/off': 'destroyed | ignored | {} | []',
 		'inherited-changed': 'destroyed | ignored | {} | []',
 		'inherited-changed/off': 'destroyed | ignored | {} | []',
-		pinged: 'destroyed | ignored | {} | []',
 		destroyed: 'destroyed | ignored | {} | []',
 	},
 };

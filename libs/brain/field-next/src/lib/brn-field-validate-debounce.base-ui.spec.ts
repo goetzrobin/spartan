@@ -241,3 +241,21 @@ describe('BrnField, Base UI FieldRoot: prop validationDebounceTime', () => {
 		expect(screen.getByTestId('error')).toHaveTextContent('error');
 	});
 });
+
+describe('BrnField, a negative validationDebounceTime', () => {
+	it('validates at once instead of throwing', async () => {
+		const validate = vi.fn(() => 'error');
+		await render(
+			`<div brnField validationMode="onChange" validationDebounceTime="-50" [validate]="validate">
+				<input brnFieldControl />
+				<div brnFieldError data-testid="error"></div>
+			</div>`,
+			{ imports, componentProperties: { validate } },
+		);
+
+		change(screen.getByRole('textbox'), 'a');
+
+		expect(validate).toHaveBeenCalled();
+		expect(screen.getByTestId('error')).toHaveTextContent('error');
+	});
+});

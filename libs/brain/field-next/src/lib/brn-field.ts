@@ -18,7 +18,8 @@ import {
 	BRN_FIELD,
 	BRN_FORM,
 	BRN_LABELABLE,
-	type BrnFieldProgramOutsideEvent,
+	type BrnFieldControlHandle,
+	type BrnFieldDisplayWatcher,
 	type BrnFieldRef,
 	type BrnFieldValidateFn,
 	type BrnFieldWatcher,
@@ -27,7 +28,12 @@ import {
 } from './brn-field-token';
 import { brnLabelableCell } from './brn-labelable-cell';
 import { brnFieldExcluded } from './model/brn-field-control-views';
-import type { BrnFieldShowErrors, BrnFieldTrigger, BrnFieldValidationMode } from './model/brn-field-model';
+import type {
+	BrnFieldReportEvent,
+	BrnFieldShowErrors,
+	BrnFieldTrigger,
+	BrnFieldValidationMode,
+} from './model/brn-field-model';
 import { brnFieldControlOf, brnFieldSubmitBlocked, brnFieldValidityData } from './model/brn-field-reads';
 
 const ID_PREFIX = 'brn-field';
@@ -68,7 +74,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	public readonly validate = input<BrnFieldValidateFn | null>(null);
 	public readonly validationMode = input<BrnFieldValidationMode | null>(null);
 	public readonly validationDebounceTime = input<number | null, unknown>(null, {
-		transform: (value) => (value === null || value === undefined ? null : numberAttribute(value)),
+		transform: (value) => (value === null || value === undefined ? null : Math.max(0, numberAttribute(value, 0))),
 	});
 
 	public readonly showErrors = input<BrnFieldShowErrors | null>(null);
@@ -95,6 +101,16 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 	public readonly formErrors = this._cell.ref.formErrors;
 	public readonly snapshot = this._cell.ref.snapshot;
 	public readonly controlId = this.labelable.controlId;
+	public readonly controlInvalidChanged = this._field.controlInvalidChanged;
+	public readonly controlValueObserved = this._field.controlValueObserved;
+	public readonly controlValueDismissed = this._field.controlValueDismissed;
+	public readonly controlCommitted = this._field.controlCommitted;
+	public readonly formsObserved = this._field.formsObserved;
+	public readonly formsReleased = this._field.formsReleased;
+	public readonly formSubmitObserved = this._field.formSubmitObserved;
+	public readonly formSubmitted = this._field.formSubmitted;
+	public readonly validationRequested = this._field.validationRequested;
+	public readonly formReset = this._field.formReset;
 	public readonly labelId = this.labelable.labelId;
 	public readonly messageIds = this.labelable.messageIds;
 	public readonly validityData = computed(() => brnFieldValidityData(this.state(), this.context()));
@@ -132,7 +148,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		this._form?.fieldRegistered(this._source, untracked(this.name), this);
 	}
 
-	public send(event: BrnFieldProgramOutsideEvent): void {
+	public send(event: BrnFieldReportEvent<BrnFieldControlHandle>): void {
 		this._field.send(event);
 	}
 
@@ -144,11 +160,11 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		this._field.unwatchDisabled(watcher);
 	}
 
-	public watchDisplay(watcher: BrnFieldWatcher): void {
+	public watchDisplay(watcher: BrnFieldDisplayWatcher): void {
 		this._field.watchDisplay(watcher);
 	}
 
-	public unwatchDisplay(watcher: BrnFieldWatcher): void {
+	public unwatchDisplay(watcher: BrnFieldDisplayWatcher): void {
 		this._field.unwatchDisplay(watcher);
 	}
 
@@ -198,14 +214,14 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 
 	public requestValidation(submit: boolean): void {
 		const value = this.value();
-		if (submit) this._field.send({ type: 'form-submitted', value });
-		else this._field.send({ type: 'validation-requested', value });
+		if (submit) this._field.formSubmitted(value);
+		else this._field.validationRequested(value);
 	}
 
 	public resetObserved(): void {
 		const control = brnFieldControlOf(untracked(this.state));
 		const filled = control.kind === 'registered' && control.handle.filled();
-		this._field.send({ type: 'form-reset', value: this.value(), filled });
+		this._field.formReset(this.value(), filled);
 	}
 
 	public validateNow(): void {

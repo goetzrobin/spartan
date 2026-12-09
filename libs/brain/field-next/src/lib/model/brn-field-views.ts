@@ -159,19 +159,29 @@ export function brnFieldActiveValidity(state: Active, context: BrnFieldContext):
 	}
 }
 
+export function brnFieldVerdictValid(state: Active, context: BrnFieldContext): boolean | null {
+	if (brnFieldForcedInvalid(state)) return false;
+	return brnFieldDisabledOf(state, context) ? null : brnFieldValidityValid(brnFieldActiveValidity(state, context));
+}
+
+export function brnFieldInvalidShown(valid: boolean | null, disabled: boolean): boolean {
+	return valid === false && !disabled;
+}
+
 export function brnFieldShowsInvalid(state: Active, context: BrnFieldContext): boolean {
-	if (brnFieldForcedInvalid(state)) return true;
-	return !brnFieldDisabledOf(state, context) && brnFieldActiveValidity(state, context).kind === 'invalid';
+	return brnFieldVerdictValid(state, context) === false;
+}
+
+export function brnFieldBlocksSubmit(state: Active, context: BrnFieldContext): boolean {
+	return brnFieldInvalidShown(brnFieldVerdictValid(state, context), brnFieldDisabledOf(state, context));
 }
 
 function activeFacts(state: Active, context: BrnFieldContext): BrnFieldFacts {
-	const disabled = brnFieldDisabledOf(state, context);
-	const computed = disabled ? null : brnFieldValidityValid(brnFieldActiveValidity(state, context));
 	return {
-		disabled,
+		disabled: brnFieldDisabledOf(state, context),
 		touched: state.touchedInput ?? state.touched,
 		dirty: state.dirtyInput ?? state.dirty,
-		valid: brnFieldForcedInvalid(state) ? false : computed,
+		valid: brnFieldVerdictValid(state, context),
 		filled: state.filled,
 		focused: state.focused,
 	};

@@ -127,7 +127,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 					this._binding.send({ type: 'control-disabled-changed', source: this._binding.source, disabled });
 				},
 				fieldUnfocused: () => {
-					this._binding.send({ type: 'control-unfocused', role: untracked(this._governance).kind });
+					this._binding.send({ type: 'control-disabled-while-focused', role: untracked(this._governance).kind });
 				},
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
@@ -182,7 +182,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly focusVisible = this._views.focusVisible;
 	public readonly valueGiven = this._views.valueGiven;
 	public readonly invalid = computed(() => this._binding.control().invalid);
-	public readonly valid = computed(() => this._binding.control().facts.valid === true);
+	public readonly valid = computed(() => this._binding.control().facts.valid);
 	public readonly fieldState = computed(() => brnFormControlFieldState(this._binding.forms(), this.invalid()));
 	public readonly labelId = this._views.labelId;
 	public readonly fieldDescribedBy = computed(() => this._binding.describedBy(null));

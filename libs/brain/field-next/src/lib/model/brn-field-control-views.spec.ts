@@ -207,15 +207,19 @@ describe('the focus a field reports', () => {
 		for (const disabling of [
 			{ type: 'fieldset-disabled-changed', disabled: true },
 			{ type: 'disabled-input-changed', disabled: true },
-			{ type: 'control-unfocused', role: 'own' },
+			{ type: 'control-disabled-while-focused', role: 'own' },
 		] as const) {
 			const cleared = after(focused, disabling);
 			expect(brnFieldFacts(cleared, context).focused).toBe(false);
 			expect(brnFieldSnapshot(cleared, context).focused).toBe(false);
 		}
 		expect(
-			brnFieldControlView(after(focused, { type: 'control-unfocused', role: 'governed' }), context, SOURCE, true).facts
-				.focused,
+			brnFieldControlView(
+				after(focused, { type: 'control-disabled-while-focused', role: 'governed' }),
+				context,
+				SOURCE,
+				true,
+			).facts.focused,
 		).toBe(true);
 	});
 });

@@ -18,7 +18,13 @@ import {
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { BRN_FIELD_PART_HOST, brnFieldPart } from './brn-field-part';
-import { BRN_FIELD, BRN_FIELD_ITEM, BRN_LABELABLE, type BrnFieldWatcher } from './brn-field-token';
+import {
+	BRN_FIELD,
+	BRN_FIELD_ITEM,
+	BRN_LABELABLE,
+	type BrnFieldDisplayWatcher,
+	type BrnFieldWatcher,
+} from './brn-field-token';
 import {
 	brnFieldErrorMatchOf,
 	brnFieldErrorMessages,
@@ -81,7 +87,12 @@ function matchOf(value: unknown): BrnFieldMatch {
 export class BrnFieldError implements OnChanges, OnInit {
 	private readonly _field = inject(BRN_FIELD, { optional: true });
 	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
-	private readonly _watcher: BrnFieldWatcher = {
+	private readonly _displayWatcher: BrnFieldDisplayWatcher = {
+		displayChanged: () => {
+			this._displayChanged();
+		},
+	};
+	private readonly _itemWatcher: BrnFieldWatcher = {
 		disabledChanged: () => {
 			this._displayChanged();
 		},
@@ -117,8 +128,8 @@ export class BrnFieldError implements OnChanges, OnInit {
 		},
 	});
 	protected readonly _teardown = this._destroyRef.onDestroy(() => {
-		this._field?.unwatchDisplay(this._watcher);
-		this._item?.unwatch(this._watcher);
+		this._field?.unwatchDisplay(this._displayWatcher);
+		this._item?.unwatch(this._itemWatcher);
 		this._labelable?.send({ type: 'message-unregistered', id: this.errorId() });
 		this._presence.send({ type: 'destroyed' });
 	});
@@ -162,8 +173,8 @@ export class BrnFieldError implements OnChanges, OnInit {
 
 	ngOnInit(): void {
 		this._displayChanged();
-		this._field?.watchDisplay(this._watcher);
-		this._item?.watch(this._watcher);
+		this._field?.watchDisplay(this._displayWatcher);
+		this._item?.watch(this._itemWatcher);
 	}
 
 	private _displayChanged(): void {

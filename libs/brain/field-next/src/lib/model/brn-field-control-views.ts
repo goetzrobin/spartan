@@ -1,7 +1,7 @@
 import type { BrnFieldContext, BrnFieldState } from './brn-field-model';
 import { brnFieldControlOf } from './brn-field-reads';
 import { brnFieldDisabledFor, brnFieldFactsFor } from './brn-field-scope';
-import type { BrnFieldFacts } from './brn-field-views';
+import { type BrnFieldFacts, brnFieldInvalidShown } from './brn-field-views';
 
 type State = BrnFieldState<unknown>;
 
@@ -29,7 +29,7 @@ export function brnFieldControlView(
 	itemDisabled: boolean,
 ): BrnFieldControlView {
 	const facts = brnFieldFactsFor(state, context, { kind: 'control', itemDisabled, source });
-	return { facts, invalid: forcedInvalid(state, source) || (facts.valid === false && !facts.disabled) };
+	return { facts, invalid: forcedInvalid(state, source) || brnFieldInvalidShown(facts.valid, facts.disabled) };
 }
 
 export function brnFieldExcluded(state: State, context: BrnFieldContext): boolean {

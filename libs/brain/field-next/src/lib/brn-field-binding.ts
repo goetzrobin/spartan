@@ -21,12 +21,13 @@ import {
 	BRN_FIELD_ITEM,
 	BRN_FORM,
 	BRN_LABELABLE,
-	type BrnFieldProgramOutsideEvent,
+	type BrnFieldControlHandle,
 	type BrnFieldRef,
 	type BrnFieldWatcher,
 } from './brn-field-token';
 import { brnFieldClaimedControl, brnFieldOuterControl } from './model/brn-field-claim';
 import { brnFieldControlView } from './model/brn-field-control-views';
+import type { BrnFieldReportEvent } from './model/brn-field-model';
 import { brnFieldFormsFactsOf } from './model/brn-field-reads';
 import { brnFieldDisabledFor } from './model/brn-field-scope';
 import { brnLabelableDescribedBy } from './model/brn-labelable-model';
@@ -34,6 +35,7 @@ import { brnLabelableDescribedBy } from './model/brn-labelable-model';
 const NO_IDS: readonly string[] = [];
 const FORM = 'form';
 const SUBMIT = 'submit';
+const RESET = 'reset';
 const SOURCE_PREFIX = 'brn-field-binding';
 
 @Directive({
@@ -47,7 +49,7 @@ export class BrnFieldBinding implements DoCheck {
 	private readonly _destroyRef = inject(DestroyRef);
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._listening.abort();
-		this.field.send({ type: 'forms-released', source: this.source });
+		this.field.formsReleased(this.source);
 	});
 	private readonly _root = inject(BRN_FIELD, { optional: true });
 	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
@@ -60,6 +62,8 @@ export class BrnFieldBinding implements DoCheck {
 			this._injector.get(ErrorStateMatcher),
 		),
 	);
+
+	private readonly _events = computed(() => untracked(this._adapter)?.events() ?? null);
 
 	public readonly source = inject(BrnIds).next(SOURCE_PREFIX);
 	public readonly ngControl: Signal<NgControl | null> = computed((): NgControl | null => {
@@ -91,32 +95,46 @@ export class BrnFieldBinding implements DoCheck {
 			form?.addEventListener(
 				SUBMIT,
 				() => {
-					this.field.send({ type: 'form-submit-observed', source: this.source });
+					this.field.formSubmitObserved(this.source);
 				},
 				{ capture: true, signal: this._listening.signal },
 			);
-			const control = untracked(this.ngControl);
-			for (const changes of [control?.valueChanges, control?.statusChanges]) {
-				changes?.pipe(takeUntilDestroyed(this._destroyRef)).subscribe(() => {
+			for (const settled of [SUBMIT, RESET]) {
+				this._element.closest(FORM)?.addEventListener(
+					settled,
+					() => {
+						afterNextRender(
+							() => {
+								this._observe();
+							},
+							{ injector: this._injector },
+						);
+					},
+					{ signal: this._listening.signal },
+				);
+			}
+			this._observe();
+			untracked(this._events)
+				?.pipe(takeUntilDestroyed(this._destroyRef))
+				.subscribe(() => {
 					this._observe();
 				});
-			}
 		});
 	}
 
 	ngDoCheck(): void {
-		this._observe();
+		if (untracked(this._events) === null || untracked(this._adapter)?.rebinds === true) this._observe();
 	}
 
 	private _observe(): void {
 		const adapter = untracked(this._adapter);
 		if (adapter === null) return;
 		const facts = adapter.observe();
-		if (facts === null) this.field.send({ type: 'forms-released', source: this.source });
-		else this.field.send({ type: 'forms-observed', source: this.source, facts });
+		if (facts === null) this.field.formsReleased(this.source);
+		else this.field.formsObserved(this.source, facts);
 	}
 
-	public send(event: BrnFieldProgramOutsideEvent): void {
+	public send(event: BrnFieldReportEvent<BrnFieldControlHandle>): void {
 		this.field.send(event);
 	}
 

@@ -4,6 +4,7 @@ import type {
 	BrnFieldCommand,
 	BrnFieldContext,
 	BrnFieldEvent,
+	BrnFieldFormsFacts,
 	BrnFieldReportEvent,
 	BrnFieldShowErrors,
 	BrnFieldSnapshot,
@@ -18,6 +19,10 @@ import type { BrnLabelableEvent } from './model/brn-labelable-model';
 
 export interface BrnFieldWatcher {
 	disabledChanged(disabled: boolean): void;
+}
+
+export interface BrnFieldDisplayWatcher {
+	displayChanged(): void;
 }
 
 export type BrnFieldValidatable = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -38,7 +43,18 @@ export interface BrnFieldControlHandle {
 
 export type BrnFieldProgramState = BrnFieldState<BrnFieldControlHandle>;
 export type BrnFieldProgramEvent = BrnFieldEvent<BrnFieldControlHandle>;
-export type BrnFieldProgramOutsideEvent = BrnFieldReportEvent<BrnFieldControlHandle>;
+export interface BrnFieldReports {
+	controlInvalidChanged(source: string, invalid: boolean): void;
+	controlValueObserved(source: string, value: unknown, filled: boolean): void;
+	controlValueDismissed(value: unknown): void;
+	controlCommitted(value: unknown, deferred: boolean): void;
+	formsObserved(source: string, facts: BrnFieldFormsFacts): void;
+	formsReleased(source: string): void;
+	formSubmitObserved(source: string): void;
+	formSubmitted(value: unknown): void;
+	validationRequested(value: unknown): void;
+	formReset(value: unknown, filled: boolean): void;
+}
 export type BrnFieldProgramCommand = BrnFieldCommand<BrnFieldControlHandle>;
 
 export type BrnFieldValidateResult = string | readonly string[] | null | undefined | void;
@@ -48,7 +64,7 @@ export type BrnFieldValidateFn = (
 	formValues: BrnFieldFormValues,
 ) => BrnFieldValidateResult | Promise<BrnFieldValidateResult>;
 
-export interface BrnFieldRef {
+export interface BrnFieldRef extends BrnFieldReports {
 	readonly state: Signal<BrnFieldProgramState>;
 	readonly context: Signal<BrnFieldContext>;
 	readonly facts: Signal<BrnFieldFacts>;
@@ -58,11 +74,11 @@ export interface BrnFieldRef {
 	readonly disabled: Signal<boolean>;
 	readonly formErrors: Signal<readonly string[]>;
 	readonly snapshot: Signal<BrnFieldSnapshot>;
-	send(event: BrnFieldProgramOutsideEvent): void;
+	send(event: BrnFieldReportEvent<BrnFieldControlHandle>): void;
 	watchDisabled(watcher: BrnFieldWatcher): void;
 	unwatchDisabled(watcher: BrnFieldWatcher): void;
-	watchDisplay(watcher: BrnFieldWatcher): void;
-	unwatchDisplay(watcher: BrnFieldWatcher): void;
+	watchDisplay(watcher: BrnFieldDisplayWatcher): void;
+	unwatchDisplay(watcher: BrnFieldDisplayWatcher): void;
 }
 
 export interface BrnFormFieldRef {

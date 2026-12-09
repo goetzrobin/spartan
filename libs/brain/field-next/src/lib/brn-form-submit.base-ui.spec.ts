@@ -238,3 +238,27 @@ describe('BrnForm, a (submit) listener beside the directive', () => {
 		expect(order).toEqual(['formSubmit', 'submit:true']);
 	});
 });
+
+describe('BrnForm with a disabled field the application marks invalid', () => {
+	it('submits, and neither focuses nor marks the disabled control', async () => {
+		const user = userEvent.setup();
+		const handleSubmit = vi.fn();
+		await render(
+			`<form brnForm (formSubmit)="handleSubmit($event.values)">
+				<div brnField name="locked" invalid disabled data-testid="locked-field">
+					<input brnFieldControl value="kept" data-testid="locked" />
+				</div>
+				<div brnField name="name"><input brnFieldControl value="x" /></div>
+				<button type="submit">submit</button>
+			</form>`,
+			{ imports, componentProperties: { handleSubmit } },
+		);
+
+		await user.click(screen.getByText('submit'));
+
+		expect(handleSubmit).toHaveBeenCalledOnce();
+		expect(screen.getByTestId('locked')).not.toHaveFocus();
+		expect(screen.getByTestId('locked')).not.toHaveAttribute('aria-invalid');
+		expect(screen.getByTestId('locked-field')).toHaveAttribute('data-invalid', '');
+	});
+});

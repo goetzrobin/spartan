@@ -69,7 +69,7 @@ export interface BrnFormControlRef<Value> {
 	readonly focused: Signal<boolean>;
 	readonly focusVisible: Signal<boolean>;
 	readonly invalid: Signal<boolean>;
-	readonly valid: Signal<boolean>;
+	readonly valid: Signal<boolean | null>;
 	readonly labelId: Signal<string | null>;
 	readonly fieldDescribedBy: Signal<string | null>;
 	readonly valueGiven: Signal<boolean>;

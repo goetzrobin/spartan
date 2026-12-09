@@ -17,7 +17,6 @@ export interface BrnFieldWatchers {
 	leave(watcher: BrnFieldWatcher): void;
 	ownChanged(disabled: boolean): void;
 	inheritedChanged(disabled: boolean): void;
-	ping(): void;
 }
 
 export function brnFieldWatchers(): BrnFieldWatchers {
@@ -49,9 +48,6 @@ export function brnFieldWatchers(): BrnFieldWatchers {
 		},
 		inheritedChanged: (disabled) => {
 			program.send({ type: 'inherited-changed', disabled });
-		},
-		ping: () => {
-			program.send({ type: 'pinged' });
 		},
 	};
 }

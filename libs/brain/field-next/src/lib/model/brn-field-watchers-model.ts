@@ -14,7 +14,6 @@ export type BrnFieldWatchersEvent<Member> =
 	| { readonly type: 'member-left'; readonly member: Member }
 	| { readonly type: 'own-changed'; readonly disabled: boolean }
 	| { readonly type: 'inherited-changed'; readonly disabled: boolean }
-	| { readonly type: 'pinged' }
 	| { readonly type: 'destroyed' };
 
 export type BrnFieldWatchersOutsideEvent = never;
@@ -89,9 +88,6 @@ function live<Member>(state: Live<Member>, event: BrnFieldWatchersEvent<Member>)
 		case 'inherited-changed': {
 			if (state.inherited === event.disabled) return stay(state);
 			return settled(state, { ...state, inherited: event.disabled });
-		}
-		case 'pinged': {
-			return state.members.length === 0 ? stay(state) : notified(state, state.members);
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [], result: ACCEPTED };

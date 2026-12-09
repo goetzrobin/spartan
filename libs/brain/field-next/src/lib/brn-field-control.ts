@@ -127,7 +127,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 			this._binding.send({ type: 'control-disabled-changed', source: this._source, disabled: this.disabledInput() });
 		}
 		if (changes.forceInvalid !== undefined) {
-			this._binding.send({ type: 'control-invalid-changed', source: this._source, invalid: this.forceInvalid() });
+			this._binding.field.controlInvalidChanged(this._source, this.forceInvalid());
 		}
 		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) {
 			this._binding.send({ type: 'control-renamed', source: this._source, name: this.nameInput() });
@@ -135,12 +135,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	}
 
 	ngDoCheck(): void {
-		this._binding.send({
-			type: 'control-value-observed',
-			source: this._source,
-			value: this.value(),
-			filled: this.filled(),
-		});
+		this._binding.field.controlValueObserved(this._source, this.value(), this.filled());
 	}
 
 	ngAfterViewInit(): void {
@@ -218,7 +213,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 				return;
 			}
 			case 'report-dismissed': {
-				this._binding.send({ type: 'control-value-dismissed', value: command.value });
+				this._binding.field.controlValueDismissed(command.value);
 				return;
 			}
 		}
@@ -235,6 +230,6 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	protected _entered(event: Event): void {
 		if (this._element.tagName !== INPUT_TAG || event.defaultPrevented) return;
 		const deferred = this._form !== null && this._element.form === this._form.element;
-		this._binding.send({ type: 'control-committed', value: this.value(), deferred });
+		this._binding.field.controlCommitted(this.value(), deferred);
 	}
 }

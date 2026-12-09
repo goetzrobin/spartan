@@ -24,7 +24,7 @@ type ControlEvent<Handle> = Extract<
 			| 'control-disabled-changed'
 			| 'control-invalid-changed'
 			| 'control-focused'
-			| 'control-unfocused'
+			| 'control-disabled-while-focused'
 			| 'control-blurred'
 			| 'render-passed';
 	}
@@ -156,7 +156,7 @@ export function brnFieldControlStep<Handle>(
 			if (event.role === 'governed' || state.focused) return stay(state);
 			return moved({ ...state, focused: true });
 		}
-		case 'control-unfocused': {
+		case 'control-disabled-while-focused': {
 			if (event.role === 'governed' || !state.focused) return stay(state);
 			return moved({ ...state, focused: false });
 		}

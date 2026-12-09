@@ -26,7 +26,7 @@ const facts: BrnCheckboxFacts = {
 	filled: false,
 	focused: false,
 	focusVisible: false,
-	valid: false,
+	valid: null,
 	invalid: false,
 };
 
@@ -69,7 +69,7 @@ describe('checkbox views', () => {
 	it('marks valid only while the checkbox is not invalid', () => {
 		expect(brnCheckboxMarks(facts)).toMatchObject({ valid: null, invalid: null });
 		expect(brnCheckboxMarks({ ...facts, valid: true })).toMatchObject({ valid: '', invalid: null });
-		expect(brnCheckboxMarks({ ...facts, valid: true, invalid: true })).toMatchObject({ valid: null, invalid: '' });
+		expect(brnCheckboxMarks({ ...facts, valid: false, invalid: true })).toMatchObject({ valid: null, invalid: '' });
 	});
 
 	it('gives a checkbox its role in a group', () => {

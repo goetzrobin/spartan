@@ -140,7 +140,7 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 			filled: this._membership.filled(this.checked()),
 			focused: this._control.focused(),
 			focusVisible: this._control.focusVisible(),
-			valid: this._control.valid(),
+			valid: this.forceInvalid() ? false : this._control.valid(),
 			invalid: this.invalid(),
 		}),
 	);

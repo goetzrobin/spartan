@@ -9,6 +9,7 @@ import type {
 import { BRN_FIELD_NO_FLAGS } from './brn-field-validity';
 import {
 	brnFieldActiveValidity,
+	brnFieldBlocksSubmit,
 	brnFieldForcedInvalid,
 	type BrnFieldValidityData,
 	brnFieldValidityValid,
@@ -114,7 +115,7 @@ export function brnFieldSubmitBlocked(state: State, context: BrnFieldContext): b
 		case 'debouncing':
 		case 'committing':
 		case 'validating': {
-			return brnFieldForcedInvalid(state) || brnFieldActiveValidity(state, context).kind === 'invalid';
+			return brnFieldBlocksSubmit(state, context);
 		}
 		case 'destroyed': {
 			return false;

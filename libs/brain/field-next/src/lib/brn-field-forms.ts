@@ -1,6 +1,7 @@
 import {
 	type AbstractControl,
 	type ControlContainer,
+	FormControlDirective,
 	FormGroupDirective,
 	type NgControl,
 	NgForm,
@@ -8,6 +9,7 @@ import {
 	type ValidationErrors,
 } from '@angular/forms';
 import { ErrorStateMatcher } from '@spartan-ng/brain/forms';
+import { merge, Observable } from 'rxjs';
 import type { BrnFieldFormsFacts, BrnFieldFormsStatus, BrnFieldIssue } from './model/brn-field-model';
 
 export type BrnFieldFormsStyle = 'reactive' | 'template' | 'signal';
@@ -15,6 +17,8 @@ export type BrnFieldFormsStyle = 'reactive' | 'template' | 'signal';
 export interface BrnFieldFormsAdapter {
 	readonly style: BrnFieldFormsStyle;
 	observe(): BrnFieldFormsFacts | null;
+	events(): Observable<unknown> | null;
+	readonly rebinds: boolean;
 }
 
 interface Messaged {
@@ -28,6 +32,7 @@ interface Submittable {
 const NO_ERRORS: readonly BrnFieldIssue[] = [];
 const EMPTY = '';
 const SUBMITTED = 'submitted';
+const EVENTS = 'events';
 
 function statusOf(control: Pick<AbstractControl, 'disabled' | 'pending' | 'invalid'>): BrnFieldFormsStatus {
 	if (control.disabled) return 'disabled';
@@ -71,6 +76,18 @@ function controlOf(ngControl: NgControl): AbstractControl | null {
 	return control ?? null;
 }
 
+function formEvents(ngControl: NgControl, container: ControlContainer | null): Observable<unknown> | null {
+	const control = controlOf(ngControl);
+	if (control === null) return null;
+	const form: AbstractControl | null =
+		container?.formDirective instanceof NgForm || container?.formDirective instanceof FormGroupDirective
+			? container.formDirective.form
+			: null;
+	const own: unknown = Reflect.get(control, EVENTS);
+	if (!(own instanceof Observable)) return null;
+	return form === null || form === control ? own : merge(own, form.events);
+}
+
 function matchedBy(
 	matcher: ErrorStateMatcher,
 	control: AbstractControl,
@@ -106,6 +123,8 @@ export function brnReactiveFormsAdapter(
 ): BrnFieldFormsAdapter {
 	return {
 		style: 'reactive',
+		rebinds: ngControl instanceof FormControlDirective,
+		events: () => formEvents(ngControl, container),
 		observe: () => {
 			const control = controlOf(ngControl);
 			return control === null ? null : controlFacts(control, container, matcher, validatorMessage);
@@ -120,6 +139,8 @@ export function brnTemplateFormsAdapter(
 ): BrnFieldFormsAdapter {
 	return {
 		style: 'template',
+		rebinds: false,
+		events: () => formEvents(ngControl, container),
 		observe: () => {
 			const control = controlOf(ngControl);
 			return control === null ? null : controlFacts(control, container, matcher, validatorMessage);
@@ -130,6 +151,8 @@ export function brnTemplateFormsAdapter(
 export function brnSignalFormsAdapter(ngControl: NgControl): BrnFieldFormsAdapter {
 	return {
 		style: 'signal',
+		rebinds: false,
+		events: () => null,
 		observe: () => {
 			const control = controlOf(ngControl);
 			if (control === null) return null;
