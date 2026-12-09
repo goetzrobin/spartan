@@ -19,6 +19,7 @@ const defaults: BrnFloatOptions = {
 	alignCollision: 'flip',
 	fallbackAxisSide: 'none',
 	arrowPadding: brnPx(5),
+	naming: { requested: 'bottom', rtl: false },
 };
 
 interface Box {
@@ -52,7 +53,7 @@ async function place(anchorBox: Box, changes: Partial<BrnFloatOptions> = {}, dir
 		middleware: brnFloatMiddleware(options),
 		platform: brnFloatPlatform(anchor),
 	});
-	brnApplyFloat(floating, result);
+	brnApplyFloat(floating, result, options.naming);
 	return floating;
 }
 
@@ -72,7 +73,7 @@ async function placeByOrigin(anchorBox: Box, side: BrnFloatOptions['side'], tran
 		middleware: brnFloatMiddleware(options, null, 'adaptive-origin'),
 		platform: brnFloatPlatform(anchor),
 	});
-	brnApplyFloat(floating, result, null, null, 'adaptive-origin');
+	brnApplyFloat(floating, result, options.naming, null, null, 'adaptive-origin');
 	return floating;
 }
 
@@ -92,7 +93,7 @@ async function placeWithArrow(anchorBox: Box): Promise<{ floating: HTMLElement; 
 		middleware: brnFloatMiddleware(defaults, arrowElement),
 		platform: brnFloatPlatform(anchor),
 	});
-	brnApplyFloat(floating, result, arrowElement);
+	brnApplyFloat(floating, result, defaults.naming, arrowElement);
 	return { floating, arrowElement };
 }
 
@@ -142,7 +143,7 @@ describe('brn float', () => {
 			middleware: brnFloatMiddleware(defaults),
 			platform: brnFloatPlatform(anchor),
 		});
-		brnApplyFloat(floating, result, null, popup);
+		brnApplyFloat(floating, result, defaults.naming, null, popup);
 		expect([popup.dataset['side'], popup.dataset['align']]).toEqual(['bottom', 'center']);
 	});
 

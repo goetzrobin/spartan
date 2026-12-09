@@ -46,7 +46,10 @@ describe('BrnPopover input checks', () => {
 	it('measures arrow padding and resolved offsets in branded pixels', () => {
 		const fromInput: BrnPx | undefined = brnPositivePixels('arrowPadding')('3');
 		const fromDefaults: BrnPx = BRN_POPOVER_DEFAULTS.arrowPadding;
-		const resolved: BrnPx = brnResolveOffset('sideOffset', brnPx(4), {} as MiddlewareState);
+		const resolved: BrnPx = brnResolveOffset('sideOffset', brnPx(4), {} as MiddlewareState, {
+			requested: 'bottom',
+			rtl: false,
+		});
 		expect([fromInput, fromDefaults, resolved]).toEqual([brnPx(3), brnPx(5), brnPx(4)]);
 	});
 

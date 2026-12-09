@@ -20,11 +20,15 @@ import {
 	type BrnAlignCollision,
 	type BrnFallbackAxisSide,
 	type BrnOffset,
+	type BrnPhysicalPlacement,
 	type BrnPlacement,
 	type BrnSide,
 	type BrnSideCollision,
+	type BrnSideNaming,
 	type BrnSideSetting,
 	brnPhysicalSide,
+	brnRenderedPlacement,
+	brnRenderedSide,
 } from './brn-placement';
 
 export type { BrnFloatMethod, BrnFloatSides } from './brn-float-place';
@@ -39,15 +43,16 @@ export interface BrnFloatOptions {
 	readonly alignCollision: BrnAlignCollision;
 	readonly fallbackAxisSide: BrnFallbackAxisSide;
 	readonly arrowPadding: BrnPx;
+	readonly naming: BrnSideNaming;
 }
 
-export type BrnFloatSettings = Omit<BrnFloatOptions, 'side'> & { readonly side: BrnSideSetting };
+export type BrnFloatSettings = Omit<BrnFloatOptions, 'side' | 'naming'> & { readonly side: BrnSideSetting };
 
 export function brnFloatOptions(settings: BrnFloatSettings, rtl: boolean): BrnFloatOptions {
-	return { ...settings, side: brnPhysicalSide(settings.side, rtl) };
+	return { ...settings, side: brnPhysicalSide(settings.side, rtl), naming: { requested: settings.side, rtl } };
 }
 
-const placements: Readonly<Record<Placement, BrnPlacement>> = {
+const placements: Readonly<Record<Placement, BrnPhysicalPlacement>> = {
 	top: { side: 'top', align: 'center' },
 	'top-start': { side: 'top', align: 'start' },
 	'top-end': { side: 'top', align: 'end' },
@@ -62,11 +67,11 @@ const placements: Readonly<Record<Placement, BrnPlacement>> = {
 	'left-end': { side: 'left', align: 'end' },
 };
 
-export function brnFloatPlacement({ side, align }: BrnPlacement): Placement {
+export function brnFloatPlacement({ side, align }: BrnPhysicalPlacement): Placement {
 	return align === 'center' ? side : `${side}-${align}`;
 }
 
-export function brnPlacementOf(placement: Placement): BrnPlacement {
+export function brnPlacementOf(placement: Placement): BrnPhysicalPlacement {
 	return placements[placement];
 }
 
@@ -131,12 +136,17 @@ function sideOrigin(state: MiddlewareState, sideOffset: number, crossAxisShift: 
 	}
 }
 
-export function brnResolveOffset(name: string, offset: BrnOffset, state: MiddlewareState): BrnPx {
+export function brnResolveOffset(
+	name: string,
+	offset: BrnOffset,
+	state: MiddlewareState,
+	naming: BrnSideNaming,
+): BrnPx {
 	if (typeof offset === 'number') return brnPx(offset);
 	const placement = brnPlacementOf(state.placement);
 	const { reference, floating } = state.rects;
 	const value = offset({
-		side: placement.side,
+		side: brnRenderedSide(placement.side, naming),
 		align: placement.align,
 		anchor: { width: reference.width, height: reference.height },
 		positioner: { width: floating.width, height: floating.height },
@@ -156,7 +166,7 @@ export function brnTransformOrigin(
 	const cross = crossOrigin(state, arrowElement, rtl);
 	const along = sideOrigin(
 		state,
-		brnResolveOffset('sideOffset', options.sideOffset, state),
+		brnResolveOffset('sideOffset', options.sideOffset, state, options.naming),
 		options.sideCollision === 'shift',
 	);
 	return isVertical(brnPlacementOf(state.placement).side) ? `${cross} ${along}` : `${along} ${cross}`;
@@ -217,15 +227,15 @@ export function brnFloatMiddleware(
 						mainAxis: options.alignCollision !== 'none',
 						crossAxis: shiftSide,
 						limiter: limitShift({
-							offset: (state) => -Math.abs(brnResolveOffset('alignOffset', options.alignOffset, state)),
+							offset: (state) => -Math.abs(brnResolveOffset('alignOffset', options.alignOffset, state, options.naming)),
 						}),
 					}),
 				];
 	return [
 		offset((state) => {
-			const alignOffset = brnResolveOffset('alignOffset', options.alignOffset, state);
+			const alignOffset = brnResolveOffset('alignOffset', options.alignOffset, state, options.naming);
 			return {
-				mainAxis: brnResolveOffset('sideOffset', options.sideOffset, state),
+				mainAxis: brnResolveOffset('sideOffset', options.sideOffset, state, options.naming),
 				crossAxis: alignOffset,
 				alignmentAxis: alignOffset,
 			};
@@ -271,11 +281,12 @@ function commitPositionWhileHidden(floating: HTMLElement): void {
 export function brnApplyFloat(
 	floating: HTMLElement,
 	result: ComputePositionReturn,
+	naming: BrnSideNaming,
 	arrowElement: HTMLElement | null = null,
 	popup: HTMLElement | null = null,
 	method: BrnFloatMethod = 'transform',
 ): BrnPlacement {
-	const placement = brnPlacementOf(result.placement);
+	const placement = brnRenderedPlacement(brnPlacementOf(result.placement), naming);
 	brnPlaceFloating(floating, result, method);
 	for (const element of popup === null ? [floating] : [floating, popup]) {
 		element.dataset['side'] = placement.side;

@@ -20,7 +20,10 @@ import { brnPopoverPopupAnchoring } from './model/brn-popover-size-derived';
 export class BrnPopoverPopup {
 	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
 	protected readonly _anchoring = computed(() =>
-		brnPopoverPopupAnchoring(this._popover.parts.viewport() !== null, this._popover.api.placement()?.side ?? null),
+		brnPopoverPopupAnchoring(
+			this._popover.parts.viewport() !== null,
+			this._popover.api.placement()?.physicalSide ?? null,
+		),
 	);
 
 	constructor() {

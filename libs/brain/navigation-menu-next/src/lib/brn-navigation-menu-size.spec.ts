@@ -196,7 +196,7 @@ describe('BrnNavigationMenu popup size', () => {
 			await settle(fixture);
 			await click('product');
 			const popup = get('popup-root');
-			expect(popup.getAttribute('data-side')).toBe('left');
+			expect(popup.getAttribute('data-side')).toBe(side);
 			expect([popup.style.position, popup.style.top, popup.style.right]).toEqual(['absolute', '0px', '0px']);
 		},
 	);

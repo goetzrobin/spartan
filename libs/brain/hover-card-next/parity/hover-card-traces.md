@@ -323,10 +323,10 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
    brain: "places the card on the side it was given". e2e: "keeps the gap it was given".
 2. `pc-115` **alignOffset: offsets the positioner when a number is specified** (browser; covered)
    parts: "moves along the trigger by alignOffset".
-3. `pc-116` **sideOffset and alignOffset: offsets the positioner when a function is specified** (browser; missing feature)
-   Engine change needed in popover-next: `sideOffset` and `alignOffset` are numbers in the popover inputs, the settings and `BrnFloatOptions`; a function needs floating-ui's offset callback fed with the measured anchor and popup.
-4. `pc-117` **reads the latest side, align and logical side inside the offset function** (browser; missing feature)
-   Engine change needed in popover-next: offset functions as in pc-116, and the logical sides `inline-start` and `inline-end`, which `BrnSide` does not have.
+3. `pc-116` **sideOffset and alignOffset: offsets the positioner when a function is specified** (browser; covered)
+   offsets (`brn-hover-card-offsets.spec.ts`): "$prop offsets the positioner when a function is specified", for both props, with Base UI's anchor, popup and expected positions.
+4. `pc-117` **reads the latest side, align and logical side inside the offset function** (browser; covered)
+   offsets (`brn-hover-card-offsets.spec.ts`): "$prop reads $description inside the offset function", the four variants for both props. A logical side reaches the function and `data-side` by its logical name, after a flip too (popover `ng-32`).
 5. `pc-118` **rests exactly at collisionPadding from the colliding edge** (browser; covered)
    parts: "rests at collisionPadding from the edge it would cross".
 6. `pc-119` **places the popup on the default side when it fits** (browser; covered)
