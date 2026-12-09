@@ -50,7 +50,6 @@ export class BrnCheckboxMembership implements BrnFormControlGovernor<boolean>, B
 	constructor() {
 		const group = this._groupProgram;
 		if (group === null) return;
-		group.send({ type: 'member-added', member: this });
 		inject(DestroyRef).onDestroy(() => {
 			group.send({ type: 'member-removed', member: this });
 		});
@@ -69,8 +68,7 @@ export class BrnCheckboxMembership implements BrnFormControlGovernor<boolean>, B
 	}
 
 	public joined(): void {
-		const group = this._group;
-		if (group !== null) this.groupDisabledChanged(untracked(group.disabled));
+		this._groupProgram?.send({ type: 'member-added', member: this });
 	}
 
 	public valueChanged(): void {

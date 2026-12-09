@@ -2,7 +2,14 @@ import { afterNextRender, DestroyRef, inject, Injectable, Injector, NgZone } fro
 import { BRN_COMPOSITE_ROOT } from '@spartan-ng/brain/composite-next';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
-import type { BrnRadioIndicatorRef, BrnRadioPresenceRef, BrnRadioProgramState } from './brn-radio-group-token';
+import {
+	BRN_RADIO,
+	BRN_RADIO_GROUP,
+	type BrnRadioButtonRef,
+	type BrnRadioIndicatorRef,
+	type BrnRadioPresenceRef,
+	type BrnRadioProgramState,
+} from './brn-radio-group-token';
 import {
 	brnInitialRadioState,
 	type BrnRadioCommand,
@@ -12,8 +19,8 @@ import {
 } from './model/brn-radio-model';
 import { nextBrnRadioState } from './model/brn-radio-steps';
 
-type Event = BrnRadioEvent<BrnRadioIndicatorRef, BrnRadioPresenceRef>;
-type Command = BrnRadioCommand<BrnRadioIndicatorRef, BrnRadioPresenceRef>;
+type Event = BrnRadioEvent<BrnRadioIndicatorRef, BrnRadioPresenceRef, BrnRadioButtonRef>;
+type Command = BrnRadioCommand<BrnRadioIndicatorRef, BrnRadioPresenceRef, BrnRadioButtonRef>;
 
 type BrnRadioTimeCommand =
 	| { readonly type: 'after-frame'; readonly token: BrnRadioWait }
@@ -24,8 +31,9 @@ export class BrnRadioProgram {
 	private readonly _injector = inject(Injector);
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _composite = inject(BRN_COMPOSITE_ROOT, { optional: true });
+	private readonly _group = inject(BRN_RADIO_GROUP, { optional: true });
 	private readonly _program = brnProgram<BrnRadioProgramState, Event, Command, BrnRadioResult>({
-		initial: brnInitialRadioState<BrnRadioIndicatorRef, BrnRadioPresenceRef>(),
+		initial: brnInitialRadioState<BrnRadioIndicatorRef, BrnRadioPresenceRef, BrnRadioButtonRef>(),
 		update: nextBrnRadioState,
 		run: (command) => {
 			this._run(command);
@@ -51,6 +59,14 @@ export class BrnRadioProgram {
 			}
 			case 'unmount-indicator': {
 				command.presence.unmount();
+				return;
+			}
+			case 'sync-button': {
+				command.button.sync(command.checked, command.disabled);
+				return;
+			}
+			case 'report-disabled': {
+				this._group?.send({ type: 'radio-disabled', radio: this._injector.get(BRN_RADIO) });
 				return;
 			}
 			case 'sync-tab-stop': {

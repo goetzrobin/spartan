@@ -36,7 +36,7 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 	);
 	private readonly _group = computed(() => this._injector.get(BRN_CHECKBOX_GROUP));
 	private readonly _program = brnProgram<
-		BrnCheckboxGroupState<BrnCheckboxMemberRef>,
+		BrnCheckboxGroupState<BrnCheckboxMemberRef, Event>,
 		BrnCheckboxGroupMessage,
 		BrnCheckboxGroupCommand<BrnCheckboxMemberRef, Event>,
 		null
@@ -46,6 +46,7 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 			...nextBrnCheckboxGroupState(state, event, {
 				value: untracked(() => this._control().value()),
 				allValues: untracked(() => this._group().allValues()) ?? NO_VALUES,
+				disabled: untracked(() => this._control().disabled()),
 				facts: (member) => untracked(() => factsOf(member)),
 			}),
 			result: null,

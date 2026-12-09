@@ -202,8 +202,66 @@ describe('BrnToggle in a toggle group', () => {
 		first?.toggle();
 		await fixture.whenStable();
 		expect(instance.groupChanges).toEqual([['one'], ['one', 'two']]);
-		expect([...instance.changes].sort()).toEqual(['one true', 'two true']);
+		expect(instance.changes).toEqual(['two true', 'one true']);
 		expect(two).toHaveAttribute('aria-pressed', 'true');
+	});
+
+	describe('the order of what a grouped toggle and its group emit', () => {
+		const template = `<div
+				brnToggleGroup
+				multiple
+				(valueChangeDetails)="order.push('group details ' + $event.value)"
+				(valueChange)="order.push('group ' + $event); again($event, second)"
+			>
+				<button
+					brnToggle
+					value="one"
+					(pressedChangeDetails)="order.push('one details')"
+					(pressedChange)="order.push('one ' + $event)"
+				>
+					One
+				</button>
+				<button
+					brnToggle
+					#second="brnToggle"
+					value="two"
+					(pressedChangeDetails)="order.push('two details')"
+					(pressedChange)="order.push('two ' + $event)"
+				>
+					Two
+				</button>
+			</div>`;
+
+		it('a press asks the toggle, asks the group, then the group emits, then the toggle', async () => {
+			const order: string[] = [];
+			const { fixture } = await render(template, {
+				imports,
+				componentProperties: { order, again: () => undefined },
+			});
+			screen.getByRole('button', { name: 'One' }).click();
+			await fixture.whenStable();
+			expect(order).toEqual(['one details', 'group details one', 'group one', 'one true']);
+		});
+
+		it('a toggle() from inside the group handler keeps that order for its own change', async () => {
+			const order: string[] = [];
+			const again = (value: readonly string[], second: BrnToggle<string>): void => {
+				if (value.length === 1) second.toggle();
+			};
+			const { fixture } = await render(template, { imports, componentProperties: { order, again } });
+			screen.getByRole('button', { name: 'One' }).click();
+			await fixture.whenStable();
+			expect(order).toEqual([
+				'one details',
+				'group details one',
+				'group one',
+				'two details',
+				'group details one,two',
+				'group one,two',
+				'two true',
+				'one true',
+			]);
+		});
 	});
 
 	it('a toggle whose change the group cancels hears nothing, also when the handler presses another one', async () => {

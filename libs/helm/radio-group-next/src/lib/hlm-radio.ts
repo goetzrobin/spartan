@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import {
 	BrnRadioButton,
 	BrnRadioIndicator,
@@ -34,13 +34,7 @@ import type { ClassValue } from 'cn';
 		class: 'contents',
 	},
 	template: `
-		<button
-			brnRadioButton
-			data-slot="radio-group-item"
-			[class]="_computedClass()"
-			[checked]="_root.checked()"
-			[disabled]="_root.disabled()"
-		>
+		<button brnRadioButton data-slot="radio-group-item" [class]="_computedClass()">
 			<span
 				*brnRadioIndicatorPresence
 				brnRadioIndicator
@@ -53,9 +47,7 @@ import type { ClassValue } from 'cn';
 		<brn-radio-input />
 	`,
 })
-export class HlmRadio<T = unknown> {
-	protected readonly _root = inject<BrnRadioRoot<T>>(BrnRadioRoot, { self: true });
-
+export class HlmRadio {
 	public readonly userClass = input<ClassValue>('', { alias: 'class' });
 	protected readonly _computedClass = computed(() =>
 		hlm(

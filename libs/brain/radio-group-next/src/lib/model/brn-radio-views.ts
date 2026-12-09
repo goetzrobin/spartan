@@ -92,10 +92,10 @@ export function brnRadioTabIndex(override: number | null, composite: 0 | -1 | nu
 	return disabled ? UNFOCUSABLE : null;
 }
 
-export function brnRadioStartingStyle(state: BrnRadioState<unknown, unknown>): BrnRadioMark {
+export function brnRadioStartingStyle(state: BrnRadioState<unknown, unknown, unknown>): BrnRadioMark {
 	return mark(state.kind === 'entering');
 }
 
-export function brnRadioEndingStyle(state: BrnRadioState<unknown, unknown>): BrnRadioMark {
+export function brnRadioEndingStyle(state: BrnRadioState<unknown, unknown, unknown>): BrnRadioMark {
 	return mark(state.kind === 'leaving');
 }

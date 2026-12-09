@@ -1,4 +1,4 @@
-import { Directive, inject } from '@angular/core';
+import { Directive, inject, untracked } from '@angular/core';
 import { BRN_FORM_CONTROL, type BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import { BrnSwitchPart } from './brn-switch-part';
 import { BrnSwitchProgram } from './brn-switch-program';
@@ -34,7 +34,7 @@ export class BrnSwitchButton {
 	private readonly _program = inject(BrnSwitchProgram);
 
 	protected _clicked(event: MouseEvent): void {
-		this._program.send({ type: 'pressed', cause: event });
+		this._program.send({ type: 'pressed', checked: untracked(() => this._control.value()), cause: event });
 	}
 
 	protected _enterPressed(event: Event): void {

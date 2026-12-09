@@ -3,7 +3,7 @@ import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { type BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { BrnCheckboxImports } from '../index';
+import { type BrnCheckbox, BrnCheckboxImports } from '../index';
 
 const imports = [BrnCheckboxImports];
 
@@ -201,6 +201,45 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 			fireEvent.click(screen.getByRole('checkbox'));
 			expect(order).toEqual(['checkbox details', 'group details', 'group', 'checkbox']);
 		});
+
+		it('keeps that order for a toggle() from inside the group handler [ng-cb-10]', async () => {
+			const order: string[] = [];
+			const again = (value: readonly string[], second: BrnCheckbox): void => {
+				if (value.length === 1) second.toggle();
+			};
+			await render(
+				`<div
+					brnCheckboxGroup
+					(valueChangeDetails)="order.push('group details ' + $event.value)"
+					(valueChange)="order.push('group ' + $event); again($event, second)"
+				>
+					<brn-checkbox
+						value="red"
+						data-testid="red"
+						(checkedChangeDetails)="order.push('red details')"
+						(checkedChange)="order.push('red ' + $event)"
+					/>
+					<brn-checkbox
+						#second="brnCheckbox"
+						value="green"
+						(checkedChangeDetails)="order.push('green details')"
+						(checkedChange)="order.push('green ' + $event)"
+					/>
+				</div>`,
+				{ imports, componentProperties: { order, again } },
+			);
+			fireEvent.click(box('red'));
+			expect(order).toEqual([
+				'red details',
+				'group details red',
+				'group red',
+				'green details',
+				'group details red,green',
+				'group red,green',
+				'green true',
+				'red true',
+			]);
+		});
 	});
 
 	describe('prop: defaultValue', () => {
@@ -269,6 +308,19 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 				input.click();
 			}
 			expect(change).not.toHaveBeenCalled();
+		});
+
+		it('disables a checkbox that joins a group that is already disabled', async () => {
+			const view = await render(
+				`<div brnCheckboxGroup disabled>
+					<brn-checkbox value="red" />
+					@if (late) { <brn-checkbox value="green" data-testid="late" /> }
+				</div>`,
+				{ imports, componentProperties: { late: false } },
+			);
+			await view.rerender({ componentProperties: { late: true } });
+			expect(box('late')).toHaveAttribute('aria-disabled', 'true');
+			expect(box('late')).toBeDisabled();
 		});
 
 		it('takes focus away from a focused checkbox when the group becomes disabled [ng-cb-28]', async () => {

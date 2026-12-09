@@ -54,7 +54,6 @@ export type BrnCheckboxGroupMessage = BrnCheckboxGroupEvent<BrnCheckboxMemberRef
 export interface BrnCheckboxGroupRef {
 	readonly value: Signal<readonly string[]>;
 	readonly allValues: Signal<readonly string[] | null>;
-	readonly disabled: Signal<boolean>;
 	readonly filled: Signal<boolean>;
 	readonly parent: Signal<BrnCheckboxGroupParent>;
 	readonly controls: Signal<string | null>;

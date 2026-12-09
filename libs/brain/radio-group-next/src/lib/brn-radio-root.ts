@@ -1,4 +1,17 @@
-import { booleanAttribute, computed, Directive, forwardRef, inject, input, numberAttribute } from '@angular/core';
+import {
+	booleanAttribute,
+	computed,
+	DestroyRef,
+	Directive,
+	forwardRef,
+	inject,
+	input,
+	numberAttribute,
+	type OnChanges,
+	type OnInit,
+	type SimpleChanges,
+	untracked,
+} from '@angular/core';
 import { BrnIds } from '@spartan-ng/brain/core';
 import { BRN_FIELD_ITEM } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
@@ -44,8 +57,12 @@ const STANDALONE: BrnRadioControlFacts = {
 		'[attr.data-required]': 'marks().required',
 	},
 })
-export class BrnRadioRoot<T = unknown> implements BrnRadioRef {
+export class BrnRadioRoot<T = unknown> implements BrnRadioRef, OnChanges, OnInit {
 	private readonly _group = inject(BRN_RADIO_GROUP, { optional: true });
+	private readonly _program = inject(BrnRadioProgram, { self: true });
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._group?.send({ type: 'radio-removed', radio: this });
+	});
 	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
 
 	public readonly value = input.required<T>();
@@ -87,4 +104,21 @@ export class BrnRadioRoot<T = unknown> implements BrnRadioRef {
 		}),
 	);
 	protected readonly _hostId = computed(() => `${this.buttonId()}${HOST_SUFFIX}`);
+
+	ngOnChanges(changes: SimpleChanges<BrnRadioRoot<T>>): void {
+		if (changes.value !== undefined || changes.disabledInput !== undefined) this.displayChanged();
+	}
+
+	ngOnInit(): void {
+		this._group?.send({ type: 'radio-added', radio: this });
+		this._program.send({ type: 'initialised', checked: this.checked(), disabled: this.disabled() });
+	}
+
+	public displayChanged(): void {
+		this._program.send({
+			type: 'display-changed',
+			checked: untracked(() => this.checked()),
+			disabled: untracked(() => this.disabled()),
+		});
+	}
 }

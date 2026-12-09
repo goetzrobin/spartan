@@ -22,7 +22,7 @@ export class BrnSwitchProgram {
 		BrnSwitchResult
 	>({
 		initial: brnInitialSwitchState(inject(BRN_SWITCH_CONFIG).toggleOnEnter),
-		update: (state, event) => nextBrnSwitchState(state, event, { checked: untracked(() => this._control.value()) }),
+		update: (state, event) => nextBrnSwitchState(state, event),
 		run: (command) => {
 			this._run(command);
 		},

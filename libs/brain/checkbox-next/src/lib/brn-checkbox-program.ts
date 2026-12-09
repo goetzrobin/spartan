@@ -24,7 +24,7 @@ export class BrnCheckboxProgram {
 		BrnCheckboxResult
 	>({
 		initial: brnInitialCheckboxState(),
-		update: (state, event) => nextBrnCheckboxState(state, event, { checked: untracked(() => this._control().value()) }),
+		update: (state, event) => nextBrnCheckboxState(state, event),
 		run: (command) => {
 			this._run(command);
 		},

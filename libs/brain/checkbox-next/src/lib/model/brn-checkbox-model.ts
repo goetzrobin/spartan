@@ -6,13 +6,9 @@ export type BrnCheckboxState<Indicator> =
 	| { readonly kind: 'live'; readonly enterKey: BrnCheckboxEnterKey; readonly indicators: readonly Indicator[] }
 	| { readonly kind: 'destroyed' };
 
-export interface BrnCheckboxContext {
-	readonly checked: boolean;
-}
-
 export type BrnCheckboxEvent<Cause, Indicator> =
-	| { readonly type: 'pressed'; readonly cause: Cause }
-	| { readonly type: 'native-input-clicked'; readonly cause: Cause }
+	| { readonly type: 'pressed'; readonly checked: boolean; readonly cause: Cause }
+	| { readonly type: 'native-input-clicked'; readonly checked: boolean; readonly cause: Cause }
 	| { readonly type: 'native-input-focused' }
 	| { readonly type: 'enter-key-pressed' }
 	| { readonly type: 'enter-key-released' }

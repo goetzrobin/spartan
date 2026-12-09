@@ -553,7 +553,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-announced': 'ready/governing/asked | ignored | {} | []',
 			'change-announced/stale': 'ready/governing/asked | ignored | {} | []',
 			'change-governed':
-				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":2,"value":true,"cause":"second","queued":[]},"proposals":2} | [{"type":"settle-proposal","taken":true},{"type":"emit-change","value":true},{"type":"announce-change","id":2,"value":true,"cause":"second"}]',
+				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":2,"value":true,"cause":"second","queued":[]},"proposals":2} | [{"type":"emit-change","value":true},{"type":"settle-proposal","taken":true},{"type":"announce-change","id":2,"value":true,"cause":"second"}]',
 			'change-governed/vetoed':
 				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":2,"value":true,"cause":"second","queued":[]},"proposals":2} | [{"type":"settle-proposal","taken":false},{"type":"announce-change","id":2,"value":true,"cause":"second"}]',
 			'change-governed/stale': 'ready/governing/asked | ignored | {} | []',
@@ -686,7 +686,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-canceled': 'ready/governing/asked | ignored | {} | []',
 			'change-announced': 'ready/governing/asked | ignored | {} | []',
 			'change-governed':
-				'ready | accepted | {"pending":{"kind":"none"}} | [{"type":"settle-proposal","taken":true},{"type":"emit-change","value":true},{"type":"settle-proposal","taken":false}]',
+				'ready | accepted | {"pending":{"kind":"none"}} | [{"type":"emit-change","value":true},{"type":"settle-proposal","taken":true},{"type":"settle-proposal","taken":false}]',
 			'change-governed/vetoed':
 				'ready | accepted | {"pending":{"kind":"none"}} | [{"type":"settle-proposal","taken":false},{"type":"settle-proposal","taken":false}]',
 		},
@@ -789,7 +789,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-canceled': 'ready/disabled/governor | ignored | {} | []',
 			'change-announced': 'ready/disabled/governor | ignored | {} | []',
 			'change-governed':
-				'ready/disabled/governor | accepted | {"pending":{"kind":"none"}} | [{"type":"settle-proposal","taken":true},{"type":"emit-change","value":true},{"type":"settle-proposal","taken":false}]',
+				'ready/disabled/governor | accepted | {"pending":{"kind":"none"}} | [{"type":"emit-change","value":true},{"type":"settle-proposal","taken":true},{"type":"settle-proposal","taken":false}]',
 			'change-governed/vetoed':
 				'ready/disabled/governor | accepted | {"pending":{"kind":"none"}} | [{"type":"settle-proposal","taken":false},{"type":"settle-proposal","taken":false}]',
 		},
@@ -888,7 +888,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-canceled': 'ready/governing/asked | ignored | {} | []',
 			'change-announced': 'ready/governing/asked | ignored | {} | []',
 			'change-governed':
-				'ready | accepted | {"pending":{"kind":"none"}} | [{"type":"settle-proposal","taken":true},{"type":"emit-change","value":true},{"type":"settle-proposal","taken":false}]',
+				'ready | accepted | {"pending":{"kind":"none"}} | [{"type":"emit-change","value":true},{"type":"settle-proposal","taken":true},{"type":"settle-proposal","taken":false}]',
 			'change-governed/vetoed':
 				'ready | accepted | {"pending":{"kind":"none"}} | [{"type":"settle-proposal","taken":false},{"type":"settle-proposal","taken":false}]',
 		},
@@ -1003,12 +1003,12 @@ describe('a governed control', () => {
 		const settle = (): void => undefined;
 		const asked = { type: 'change-proposed', value: true, cause: 'click', settle } as const;
 
-		test('hears yes when its change passes, after the change was announced', () => {
+		test('hears yes when its change passes, after the change was emitted', () => {
 			const proposed = nextBrnFormControlState(ready, asked, context);
 			const passed = nextBrnFormControlState(proposed.state, { type: 'change-announced', id: 1 }, context);
 			expect(passed.commands).toEqual([
-				{ type: 'settle-proposal', settle, taken: true },
 				{ type: 'emit-change', value: true },
+				{ type: 'settle-proposal', settle, taken: true },
 				{ type: 'relay-value', value: true },
 			]);
 		});

@@ -35,8 +35,10 @@ const ALL: BrnRadioControlFacts = {
 	invalid: true,
 };
 
-function phase(kind: 'configuring' | 'unchecked' | 'entering' | 'checked' | 'leaving'): BrnRadioState<string, string> {
-	return { kind, change: 0, indicators: [], presences: [] };
+function phase(
+	kind: 'configuring' | 'unchecked' | 'entering' | 'checked' | 'leaving',
+): BrnRadioState<string, string, string> {
+	return { kind, change: 0, disabled: false, indicators: [], presences: [], buttons: [] };
 }
 
 describe('radio views', () => {

@@ -29,7 +29,7 @@ function mark(present: boolean): '' | null {
 	return present ? '' : null;
 }
 
-export function brnCheckboxGroupMembers<Member>(state: BrnCheckboxGroupState<Member>): readonly Member[] {
+export function brnCheckboxGroupMembers<Member, Cause>(state: BrnCheckboxGroupState<Member, Cause>): readonly Member[] {
 	switch (state.kind) {
 		case 'live': {
 			return state.members;

@@ -31,7 +31,7 @@ function focused<Radio, Value, Cause>(
 	facts: BrnRadioFacts<Radio, Value>,
 	cause: Cause,
 ): Step<Radio, Value, Cause> {
-	const rested: Live<Radio> = { kind: 'resting', focused: facts.radio };
+	const rested: Live<Radio> = { ...state, kind: 'resting', focused: facts.radio };
 	switch (state.kind) {
 		case 'resting': {
 			return state.focused === facts.radio ? stay(state) : { state: rested, commands: [], result: ACCEPTED };
@@ -47,7 +47,7 @@ function focused<Radio, Value, Cause>(
 function disabled<Radio, Value, Cause>(state: Live<Radio>, radio: Radio): Step<Radio, Value, Cause> {
 	if (state.focused !== radio) return stay(state);
 	return {
-		state: { kind: 'resting', focused: null },
+		state: { ...state, kind: 'resting', focused: null },
 		commands: [{ type: 'report-focus-lost' }],
 		result: ACCEPTED,
 	};
@@ -59,19 +59,42 @@ function settled<Radio, Value, Cause>(state: Live<Radio>, next: Live<Radio>): St
 		: { state: next, commands: [], result: ACCEPTED };
 }
 
+function joined<Radio, Value, Cause>(state: Live<Radio>, radio: Radio): Step<Radio, Value, Cause> {
+	return state.radios.includes(radio)
+		? stay(state)
+		: { state: { ...state, radios: [...state.radios, radio] }, commands: [], result: ACCEPTED };
+}
+
+function left<Radio, Value, Cause>(state: Live<Radio>, radio: Radio): Step<Radio, Value, Cause> {
+	return state.radios.includes(radio)
+		? { state: { ...state, radios: state.radios.filter((member) => member !== radio) }, commands: [], result: ACCEPTED }
+		: stay(state);
+}
+
 function live<Radio, Value, Cause>(
 	state: Live<Radio>,
 	event: BrnRadioGroupEvent<Radio, Value, Cause>,
 ): Step<Radio, Value, Cause> {
 	switch (event.type) {
+		case 'radio-added': {
+			return joined(state, event.radio);
+		}
+		case 'radio-removed': {
+			return left(state, event.radio);
+		}
+		case 'display-changed': {
+			return state.radios.length === 0
+				? stay(state)
+				: { state, commands: [{ type: 'notify-radios', radios: state.radios }], result: ACCEPTED };
+		}
 		case 'arrow-key-pressed': {
-			return settled(state, { kind: 'navigating', focused: state.focused });
+			return settled(state, { ...state, kind: 'navigating' });
 		}
 		case 'arrow-key-released': {
-			return settled(state, { kind: 'resting', focused: state.focused });
+			return settled(state, { ...state, kind: 'resting' });
 		}
 		case 'focus-left': {
-			return settled(state, { kind: 'resting', focused: null });
+			return settled(state, { ...state, kind: 'resting', focused: null });
 		}
 		case 'radio-focused': {
 			return focused(state, event.facts, event.cause);

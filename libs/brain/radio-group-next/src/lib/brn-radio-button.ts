@@ -1,7 +1,7 @@
-import { computed, Directive, inject, input, type OnChanges, type SimpleChanges } from '@angular/core';
+import { computed, DestroyRef, Directive, inject, type OnInit } from '@angular/core';
 import { BRN_COMPOSITE_ROOT, BrnCompositeItem, brnCompositeTabIndex } from '@spartan-ng/brain/composite-next';
 import { brnRadioIsArrowKey } from './brn-radio-group-dom';
-import { BRN_RADIO_GROUP, type BrnRadioRef, injectBrnRadio } from './brn-radio-group-token';
+import { BRN_RADIO_GROUP, type BrnRadioButtonRef, type BrnRadioRef, injectBrnRadio } from './brn-radio-group-token';
 import { BrnRadioPart } from './brn-radio-part';
 import { BrnRadioProgram } from './brn-radio-program';
 import type { BrnRadioFacts } from './model/brn-radio-group-model';
@@ -30,15 +30,16 @@ import { brnRadioTabIndex } from './model/brn-radio-views';
 		'(keydown.enter)': '$event.preventDefault()',
 	},
 })
-export class BrnRadioButton implements OnChanges {
+export class BrnRadioButton implements BrnRadioButtonRef, OnInit {
 	protected readonly _radio = injectBrnRadio('BrnRadioButton');
 	private readonly _group = inject(BRN_RADIO_GROUP, { optional: true });
 	private readonly _composite = inject(BRN_COMPOSITE_ROOT, { optional: true });
 	private readonly _item = inject(BrnCompositeItem, { self: true });
 	private readonly _program = inject(BrnRadioProgram);
 
-	public readonly checked = input.required<boolean>();
-	public readonly disabled = input.required<boolean>();
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._program.send({ type: 'button-detached', button: this });
+	});
 
 	protected readonly _tabIndex = computed(() => {
 		const composite = this._group === null ? null : this._composite;
@@ -49,9 +50,12 @@ export class BrnRadioButton implements OnChanges {
 		);
 	});
 
-	ngOnChanges(changes: SimpleChanges<BrnRadioButton>): void {
-		if (changes.checked !== undefined) this._checkedChanged(changes.checked.firstChange);
-		if (changes.disabled !== undefined) this._disabledChanged(changes.disabled.firstChange);
+	ngOnInit(): void {
+		this._program.send({ type: 'button-attached', button: this });
+	}
+
+	public sync(checked: boolean, disabled: boolean): void {
+		this._item.changeInputs({ active: checked, disabled });
 	}
 
 	protected _clicked(event: MouseEvent): void {
@@ -72,17 +76,5 @@ export class BrnRadioButton implements OnChanges {
 
 	private _facts(): BrnRadioFacts<BrnRadioRef, unknown> {
 		return { radio: this._radio, value: this._radio.value(), blocked: this._radio.blocked() };
-	}
-
-	private _checkedChanged(first: boolean): void {
-		this._item.changeInputs({ active: this.checked() });
-		this._program.send({ type: first ? 'checked-initialised' : 'checked-input-changed', checked: this.checked() });
-	}
-
-	private _disabledChanged(first: boolean): void {
-		this._item.changeInputs({ disabled: this.disabled() });
-		if (first) return;
-		this._program.send({ type: 'disabled-input-changed' });
-		if (this.disabled()) this._group?.send({ type: 'radio-disabled', radio: this._radio });
 	}
 }
