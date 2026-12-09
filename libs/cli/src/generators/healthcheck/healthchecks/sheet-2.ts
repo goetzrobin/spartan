@@ -39,7 +39,9 @@ const SKIP_REASON =
 	'the 1.x sheet takes its side on the root and opens at the top by default.';
 
 const find = (tag: TemplateTag, names: string[]) => tag.attributes.find((attribute) => names.includes(attribute.name));
-const isRoot = (tag: TemplateTag) => ROOT_TAGS.includes(tag.name) || find(tag, ROOT_ATTRIBUTES) !== undefined;
+const isRoot = (tag: TemplateTag) =>
+	ROOT_TAGS.includes(tag.name) ||
+	tag.attributes.some((attribute) => ROOT_ATTRIBUTES.includes(attribute.name) && attribute.kind !== 'ref');
 const isContent = (tag: TemplateTag) =>
 	tag.name === CONTENT_TAG ||
 	tag.attributes.some((attribute) => attribute.name === CONTENT_ATTRIBUTE && attribute.kind === 'plain');
@@ -97,11 +99,23 @@ function partsOf(text: string, tags: TemplateTag[], index: number, close: number
 	return parts;
 }
 
-/** The default side as it can be written at this place: with single quotes inside a "..." template string. */
+/** The quote of the string literal that is open at an offset of the text, or null outside one. */
+function openQuoteAt(text: string, at: number): string | null {
+	let open: string | null = null;
+	for (let index = 0; index < at; index++) {
+		const char = text[index];
+		if (char === '\\') index++;
+		else if (open === null && (char === '"' || char === "'" || char === '`')) open = char;
+		else if (char === open) open = null;
+	}
+	return open;
+}
+
+/** The default side as it can be written at this place: with single quotes inside a "..." string. */
 function defaultSideAt(text: string, at: number): string {
-	const delimiters = [...text.slice(0, at).matchAll(/\btemplate\s*:\s*(["'`])/g)];
-	const delimiter = delimiters[delimiters.length - 1]?.[1];
-	return delimiter === '"' ? SHEET_DEFAULT_SIDE_ATTRIBUTE.replaceAll('"', "'") : SHEET_DEFAULT_SIDE_ATTRIBUTE;
+	return openQuoteAt(text, at) === '"'
+		? SHEET_DEFAULT_SIDE_ATTRIBUTE.replaceAll('"', "'")
+		: SHEET_DEFAULT_SIDE_ATTRIBUTE;
 }
 
 /**

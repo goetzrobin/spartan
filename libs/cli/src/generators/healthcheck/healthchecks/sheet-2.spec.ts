@@ -256,6 +256,7 @@ describe('sheet side healthcheck', () => {
 				'another element with a side',
 				'<hlm-tooltip-content side="left"></hlm-tooltip-content><my-sheet side="left"></my-sheet>',
 			],
+			['a template reference named like the directive', '<button #brnSheet></button><hlm-sheet-content side="left" />'],
 			['a side output on a root', '<hlm-sheet (side)="x()"><hlm-sheet-content side="left" /></hlm-sheet>'],
 		])('%s', async (_, template) => {
 			expect(await rewrite(template)).toBe(template);
@@ -279,6 +280,22 @@ describe('sheet side healthcheck', () => {
 				`${NEXT}@Component({ template: "<hlm-sheet><hlm-sheet-content /></hlm-sheet>" })\nexport class A {}\n`,
 			);
 			expect(await fix(COMPONENT)).toContain(`template: "<hlm-sheet><hlm-sheet-content side='top' /></hlm-sheet>"`);
+		});
+
+		it('with single quotes in any double-quoted string, also after a backtick template in the same file', async () => {
+			tree.write(
+				COMPONENT,
+				[
+					NEXT,
+					'@Component({ template: `<p class="x">It\'s fine</p>` })',
+					`export class A {}`,
+					`const view = await render("<hlm-sheet><hlm-sheet-content /></hlm-sheet>");`,
+					`const other = '<hlm-sheet><hlm-sheet-content /></hlm-sheet>';`,
+				].join('\n'),
+			);
+			const fixed = await fix(COMPONENT);
+			expect(fixed).toContain(`render("<hlm-sheet><hlm-sheet-content side='top' /></hlm-sheet>")`);
+			expect(fixed).toContain(`other = '<hlm-sheet><hlm-sheet-content side="top" /></hlm-sheet>'`);
 		});
 
 		it('on the content of the outer sheet when a nested sheet comes before it', async () => {
