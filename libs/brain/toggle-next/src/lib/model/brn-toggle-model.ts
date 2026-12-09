@@ -1,5 +1,10 @@
 export type BrnToggleDataState = 'on' | 'off';
 
+export interface BrnToggleGroupFacts {
+	readonly pressed: boolean;
+	readonly releasable: boolean;
+}
+
 export type BrnToggleState = { readonly kind: 'live' } | { readonly kind: 'destroyed' };
 
 export type BrnToggleEvent<Cause> =

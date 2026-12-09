@@ -9,7 +9,7 @@ import { brnOwnerListener } from './brn-form-control-owner';
 type State<Value> = BrnFormControlState<Value, unknown, unknown, unknown>;
 
 export function brnSettingsDisabled<Value>(settings: BrnFormControlSettings<Value, unknown, unknown>): boolean {
-	return settings.disabledByInput || settings.disabledByForm;
+	return settings.disabledByInput || settings.disabledByForm || settings.disabledByGovernor;
 }
 
 export function brnFormControlValue<Value>(state: State<Value>, empty: Value): Value {
@@ -35,17 +35,6 @@ export function brnGovernedValue<Value>(own: Value, governance: BrnFormControlGo
 	}
 }
 
-export function brnGovernedDisabled<Value>(own: boolean, governance: BrnFormControlGovernance<Value>): boolean {
-	switch (governance.kind) {
-		case 'own': {
-			return own;
-		}
-		case 'governed': {
-			return own || governance.disabled;
-		}
-	}
-}
-
 export function brnGovernedDirty<Value>(own: boolean, governance: BrnFormControlGovernance<Value>): boolean {
 	switch (governance.kind) {
 		case 'own': {
@@ -53,17 +42,6 @@ export function brnGovernedDirty<Value>(own: boolean, governance: BrnFormControl
 		}
 		case 'governed': {
 			return false;
-		}
-	}
-}
-
-export function brnGovernedFocus<Value>(own: boolean, governance: BrnFormControlGovernance<Value>): boolean {
-	switch (governance.kind) {
-		case 'own': {
-			return own;
-		}
-		case 'governed': {
-			return own && !governance.disabled;
 		}
 	}
 }

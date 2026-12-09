@@ -39,6 +39,7 @@ import {
 	type BrnFormControlTouchFn,
 } from './brn-form-control-token';
 import {
+	BRN_FORM_CONTROL_OWN,
 	type BrnFormControlContext,
 	type BrnFormControlGovernance,
 	type BrnFormControlResult,
@@ -57,8 +58,6 @@ import {
 	brnFormControlValue,
 	brnFormControlValueGiven,
 	brnGovernedDirty,
-	brnGovernedDisabled,
-	brnGovernedFocus,
 	brnGovernedValue,
 } from './model/brn-form-control-views';
 
@@ -148,12 +147,9 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				optional: true,
 			}) as BrnFormControlGovernor<Value> | null,
 	);
-	private readonly _governance = computed<BrnFormControlGovernance<Value>>(() => {
-		const governor = this._governor();
-		return governor === null
-			? { kind: 'own' }
-			: { kind: 'governed', value: governor.value(), disabled: governor.disabled(), locked: governor.locked() };
-	});
+	private readonly _governance = computed<BrnFormControlGovernance<Value>>(
+		() => this._governor()?.governance() ?? BRN_FORM_CONTROL_OWN,
+	);
 
 	public readonly state = this._program.state;
 	public readonly value = computed(() =>
@@ -161,19 +157,15 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	);
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
 	public readonly labelableId = this.controlId;
-	public readonly disabled = computed(() =>
-		brnGovernedDisabled(brnFormControlDisabled(this.state()), this._governance()),
-	);
+	public readonly disabled = computed(() => brnFormControlDisabled(this.state()));
 	public readonly readonly = computed(() => brnFormControlReadonly(this.state()));
 	public readonly required = computed(() => this._staticRequired || this.requiredInput());
 	public readonly touched = computed(() => brnFormControlTouched(this.state(), this._field.touched()));
 	public readonly dirty = computed(() =>
 		brnGovernedDirty(brnFormControlDirtyWith(this.state(), this._options, this._field.dirty()), this._governance()),
 	);
-	public readonly focused = computed(() => brnGovernedFocus(brnFormControlFocused(this.state()), this._governance()));
-	public readonly focusVisible = computed(() =>
-		brnGovernedFocus(brnFormControlFocusVisible(this.state()), this._governance()),
-	);
+	public readonly focused = computed(() => brnFormControlFocused(this.state()));
+	public readonly focusVisible = computed(() => brnFormControlFocusVisible(this.state()));
 	public readonly valueGiven = computed(() => brnFormControlValueGiven(this.state(), this._options.empty));
 	public readonly invalid = computed(() => this._field.spartanInvalid() ?? false);
 	public readonly fieldState = this._field.controlState;
@@ -208,6 +200,10 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public propose(value: Value, cause: Event | null, settle: BrnFormControlSettle | null = null): void {
 		this._program.send({ type: 'change-proposed', value, cause, settle });
+	}
+
+	public governorDisabledChanged(disabled: boolean): void {
+		this._program.send({ type: 'governor-disabled-changed', disabled });
 	}
 
 	public focusLost(): void {

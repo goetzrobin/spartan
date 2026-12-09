@@ -33,6 +33,7 @@ export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
 	owner: { kind: 'self' },
 	disabledByInput: false,
 	disabledByForm: false,
+	disabledByGovernor: false,
 	readonly: false,
 };
 
@@ -76,6 +77,7 @@ export const starts = {
 		focus: { kind: 'focused', visible: true },
 	},
 	'ready/form/disabled': { ...ready, owner: form, disabledByForm: true },
+	'ready/disabled/governor': { ...ready, disabledByGovernor: true },
 	'ready/labelled': { ...ready, label: { kind: 'marked', id: LABEL, generated: true } },
 	'ready/announcing': { ...ready, ...announcing },
 	'ready/input/announcing': { ...ready, ...announcing, owner: { kind: 'input' } },
@@ -160,6 +162,8 @@ export const columns = {
 	'default-value-input-changed': { type: 'default-value-input-changed', value: true },
 	'disabled-input-changed': { type: 'disabled-input-changed', disabled: true },
 	'disabled-input-changed/off': { type: 'disabled-input-changed', disabled: false },
+	'governor-disabled-changed': { type: 'governor-disabled-changed', disabled: true },
+	'governor-disabled-changed/off': { type: 'governor-disabled-changed', disabled: false },
 	'readonly-input-changed': { type: 'readonly-input-changed', readonly: true },
 	'readonly-input-changed/off': { type: 'readonly-input-changed', readonly: false },
 	'id-input-changed': { type: 'id-input-changed' },
@@ -195,6 +199,7 @@ export const columns = {
 export type ColumnName = keyof typeof columns;
 
 function featureOf(state: TestReady): string | null {
+	if (state.disabledByGovernor) return 'disabled/governor';
 	if (brnSettingsDisabled(state)) return 'disabled';
 	if (state.readonly) return 'readonly';
 	if (state.focus.kind === 'focused') return 'focused';
@@ -241,8 +246,12 @@ function changes(before: TestState, after: TestState): Record<string, unknown> {
 	);
 }
 
-export function outcomeOf(row: Row, column: ColumnName, under: BrnFormControlContext<boolean> = context): string {
-	const before: TestState = starts[row];
+export function outcomeOf(
+	row: Row,
+	column: ColumnName,
+	under: BrnFormControlContext<boolean> = context,
+	before: TestState = starts[row],
+): string {
 	const step = nextBrnFormControlState(before, columns[column] as TestEvent, under);
 	return [
 		rowOf(step.state),

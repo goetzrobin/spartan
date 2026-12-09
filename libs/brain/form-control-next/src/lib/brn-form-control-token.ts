@@ -3,6 +3,7 @@ import type {
 	BrnFormControlChangeReason,
 	BrnFormControlCommand,
 	BrnFormControlEvent,
+	BrnFormControlGovernance,
 	BrnFormControlSettle,
 	BrnFormControlState,
 } from './model/brn-form-control-model';
@@ -64,18 +65,17 @@ export interface BrnFormControlRef<Value> {
 	propose(value: Value, cause: Event | null, settle?: BrnFormControlSettle | null): void;
 	setValue(value: Value): void;
 	focusLost(): void;
+	governorDisabledChanged(disabled: boolean): void;
 }
 
 export interface BrnFormControlGovernor<Value> {
-	value(): Value;
-	disabled(): boolean;
-	locked(): boolean;
+	readonly governance: Signal<BrnFormControlGovernance<Value>>;
 	propose(value: Value, cause: Event | null, settle: BrnFormControlSettle): void;
+	valueChanged(value: Value): void;
+	disabledChanged(disabled: boolean): void;
 }
 
-export const BRN_FORM_CONTROL_GOVERNOR = new InjectionToken<BrnFormControlGovernor<unknown> | null>(
-	'BrnFormControlGovernor',
-);
+export const BRN_FORM_CONTROL_GOVERNOR = new InjectionToken<BrnFormControlGovernor<unknown>>('BrnFormControlGovernor');
 
 export const BRN_FORM_CONTROL_OPTIONS = new InjectionToken<BrnFormControlOptions<unknown>>('BrnFormControlOptions');
 

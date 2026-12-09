@@ -14,7 +14,7 @@ const single = brnInitialToggleGroupState({ multiple: false, nullable: true });
 const multiple = brnInitialToggleGroupState({ multiple: true, nullable: true });
 const fixed = brnInitialToggleGroupState({ multiple: false, nullable: false });
 const fixedMultiple = brnInitialToggleGroupState({ multiple: true, nullable: false });
-const destroyed: BrnToggleGroupState = { kind: 'destroyed' };
+const destroyed: BrnToggleGroupState<never> = { kind: 'destroyed' };
 
 describe('the toggle group views', () => {
 	it('holds a value when one of its values is equal to it', () => {

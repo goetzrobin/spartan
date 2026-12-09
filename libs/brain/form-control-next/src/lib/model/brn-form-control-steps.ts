@@ -14,23 +14,16 @@ import type {
 	BrnFormControlEvent,
 	BrnFormControlReady,
 	BrnFormControlResult,
-	BrnFormControlSettings,
 	BrnFormControlState,
 	BrnFormControlStep,
 } from './brn-form-control-model';
-import {
-	brnOwnerTouchListener,
-	brnOwnerWithForm,
-	brnOwnerWithInput,
-	brnOwnerWithoutInput,
-	brnOwnerWithTouch,
-} from './brn-form-control-owner';
+import { brnOwnerTouchListener } from './brn-form-control-owner';
+import { brnSettingsAfter } from './brn-form-control-settings';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
 type Event<Value, Cause, Change, Touch> = BrnFormControlEvent<Value, Cause, Change, Touch>;
-type Settings<Value, Change, Touch> = BrnFormControlSettings<Value, Change, Touch>;
 
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
@@ -46,59 +39,6 @@ function moved<Value, Cause, Change, Touch>(
 	commands: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [],
 ): Step<Value, Cause, Change, Touch> {
 	return { state, commands, result: ACCEPTED };
-}
-
-function settingsAfter<Value, Cause, Change, Touch>(
-	settings: Settings<Value, Change, Touch>,
-	event: Event<Value, Cause, Change, Touch>,
-	context: BrnFormControlContext<Value>,
-): Partial<Settings<Value, Change, Touch>> | null {
-	switch (event.type) {
-		case 'value-input-changed': {
-			if (event.value === undefined) {
-				const owner = brnOwnerWithoutInput(settings.owner);
-				return owner === settings.owner ? null : { owner };
-			}
-			const owner = brnOwnerWithInput(settings.owner);
-			if (owner === settings.owner && context.equal(settings.value, event.value)) return null;
-			return { owner, value: event.value };
-		}
-		case 'form-value-written':
-		case 'program-value-set': {
-			return { value: event.value };
-		}
-		case 'disabled-input-changed': {
-			return settings.disabledByInput === event.disabled ? null : { disabledByInput: event.disabled };
-		}
-		case 'form-disabled-changed': {
-			return settings.disabledByForm === event.disabled ? null : { disabledByForm: event.disabled };
-		}
-		case 'readonly-input-changed': {
-			return settings.readonly === event.readonly ? null : { readonly: event.readonly };
-		}
-		case 'form-change-registered': {
-			return { owner: brnOwnerWithForm(settings.owner, event.listener) };
-		}
-		case 'form-touch-registered': {
-			const owner = brnOwnerWithTouch(settings.owner, event.listener);
-			return owner === settings.owner ? null : { owner };
-		}
-		case 'default-value-input-changed':
-		case 'id-input-changed':
-		case 'initialised':
-		case 'rendered':
-		case 'label-resolved':
-		case 'change-proposed':
-		case 'change-canceled':
-		case 'change-announced':
-		case 'change-governed':
-		case 'focused':
-		case 'blurred':
-		case 'focus-lost':
-		case 'destroyed': {
-			return null;
-		}
-	}
 }
 
 function configuring<Value, Cause, Change, Touch>(
@@ -131,6 +71,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'program-value-set':
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
+		case 'governor-disabled-changed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered':
@@ -144,7 +85,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'focused':
 		case 'blurred':
 		case 'focus-lost': {
-			const change = settingsAfter(state, event, context);
+			const change = brnSettingsAfter(state, event, context);
 			if (change === null) return stay(state);
 			const next = { ...state, ...change };
 			return moved({ ...next, initialValue: next.value });
@@ -157,7 +98,7 @@ function settingsChanged<Value, Cause, Change, Touch>(
 	event: Event<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
-	const change = settingsAfter(state, event, context);
+	const change = brnSettingsAfter(state, event, context);
 	if (change === null) return stay(state);
 	const next: Ready<Value, Cause, Change, Touch> = { ...state, ...change };
 	const now = brnSettingsDisabled(next);
@@ -227,6 +168,7 @@ function ready<Value, Cause, Change, Touch>(
 		case 'program-value-set':
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
+		case 'governor-disabled-changed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered': {
@@ -274,7 +216,7 @@ function ready<Value, Cause, Change, Touch>(
 	}
 }
 
-export function nextBrnFormControlState<Value, Cause, Change, Touch>(
+function stepped<Value, Cause, Change, Touch>(
 	state: BrnFormControlState<Value, Cause, Change, Touch>,
 	event: Event<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
@@ -290,4 +232,39 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 			return ready(state, event, context);
 		}
 	}
+}
+
+interface Relayed<Value> {
+	readonly value: Value;
+	readonly disabled: boolean;
+}
+
+function relayedOf<Value, Cause, Change, Touch>(
+	state: BrnFormControlState<Value, Cause, Change, Touch>,
+): Relayed<Value> | null {
+	switch (state.kind) {
+		case 'destroyed': {
+			return null;
+		}
+		case 'configuring':
+		case 'ready': {
+			return { value: state.value, disabled: brnSettingsDisabled(state) };
+		}
+	}
+}
+
+export function nextBrnFormControlState<Value, Cause, Change, Touch>(
+	state: BrnFormControlState<Value, Cause, Change, Touch>,
+	event: Event<Value, Cause, Change, Touch>,
+	context: BrnFormControlContext<Value>,
+): Step<Value, Cause, Change, Touch> {
+	const step = stepped(state, event, context);
+	const before = relayedOf(state);
+	const after = relayedOf(step.state);
+	if (before === null || after === null) return step;
+	const relays: BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
+		...(context.equal(before.value, after.value) ? [] : [{ type: 'relay-value' as const, value: after.value }]),
+		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
+	];
+	return relays.length === 0 ? step : { ...step, commands: [...step.commands, ...relays] };
 }

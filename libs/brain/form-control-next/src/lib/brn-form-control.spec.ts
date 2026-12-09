@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
 	BrnFormControl,
 	type BrnFormControlChangeDetails,
+	type BrnFormControlGovernor,
 	BrnFormControlInput,
 	type BrnFormControlRef,
 	provideBrnFormControl,
@@ -52,10 +54,10 @@ class TestChoice {
 const imports = [TestChoice];
 
 const governorValue = signal('start');
-const governorDisabled = signal(false);
 const governorLocked = signal(false);
 const governorTakes = signal(true);
 const governorAsked: (readonly [string, string | null])[] = [];
+const governorTold: string[] = [];
 
 @Component({
 	selector: 'brn-test-governed',
@@ -69,14 +71,18 @@ const governorAsked: (readonly [string, string | null])[] = [];
 		{
 			provide: BRN_FORM_CONTROL_GOVERNOR,
 			useValue: {
-				value: () => governorValue(),
-				disabled: () => governorDisabled(),
-				locked: () => governorLocked(),
+				governance: computed(() => ({ kind: 'governed', value: governorValue(), locked: governorLocked() })),
 				propose: (value: string, cause: Event | null, settle: (taken: boolean) => void) => {
 					governorAsked.push([value, cause === null ? null : cause.type]);
 					settle(governorTakes());
 				},
-			},
+				valueChanged: (value: string) => {
+					governorTold.push(`value ${value}`);
+				},
+				disabledChanged: (disabled: boolean) => {
+					governorTold.push(`disabled ${String(disabled)}`);
+				},
+			} satisfies BrnFormControlGovernor<string>,
 		},
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -102,10 +108,10 @@ describe('BrnFormControl', () => {
 	describe('governed by another control', () => {
 		beforeEach(() => {
 			governorValue.set('start');
-			governorDisabled.set(false);
 			governorLocked.set(false);
 			governorTakes.set(true);
 			governorAsked.length = 0;
+			governorTold.length = 0;
 		});
 
 		it('does not announce a change its governor vetoed', async () => {
@@ -153,18 +159,33 @@ describe('BrnFormControl', () => {
 
 		it('is disabled while its governor is, and proposes nothing then', async () => {
 			const view = await render(`<brn-test-governed />`, { imports: [TestGoverned] });
-			governorDisabled.set(true);
+			const control = view.fixture.debugElement.query(By.directive(TestGoverned)).componentInstance.control;
+			control.governorDisabledChanged(true);
 			await view.fixture.whenStable();
 			expect(document.querySelector('brn-test-governed')).toHaveAttribute('data-disabled');
 			fireEvent.click(screen.getByRole('button'));
 			expect(governorAsked).toEqual([]);
+			control.governorDisabledChanged(false);
+			await view.fixture.whenStable();
+			expect(document.querySelector('brn-test-governed')).not.toHaveAttribute('data-disabled');
+		});
+
+		it('tells its governor when its own value or its disabled state changed, once per change', async () => {
+			const view = await render(`<brn-test-governed [value]="value" [disabled]="disabled" />`, {
+				imports: [TestGoverned],
+				componentProperties: { value: 'one', disabled: false },
+			});
+			expect(governorTold).toEqual(['value one']);
+			await view.rerender({ componentProperties: { value: 'one', disabled: true } });
+			expect(governorTold).toEqual(['value one', 'disabled true']);
+			await view.rerender({ componentProperties: { value: 'two', disabled: true } });
+			expect(governorTold).toEqual(['value one', 'disabled true', 'value two']);
 		});
 	});
 
 	describe('governed and locked', () => {
 		it('proposes nothing while its governor locks the value, without being disabled', async () => {
 			governorValue.set('start');
-			governorDisabled.set(false);
 			governorLocked.set(true);
 			governorAsked.length = 0;
 			const valueChangeDetails = vi.fn();

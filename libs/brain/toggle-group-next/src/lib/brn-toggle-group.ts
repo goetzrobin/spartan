@@ -12,9 +12,15 @@ import {
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
 import { brnProgram } from '@spartan-ng/brain/core';
-import { BrnFormControl, provideBrnFormControl } from '@spartan-ng/brain/form-control-next';
+import {
+	BRN_FORM_CONTROL_GOVERNOR,
+	BRN_FORM_CONTROL_OWN,
+	BrnFormControl,
+	type BrnFormControlGovernor,
+	provideBrnFormControl,
+} from '@spartan-ng/brain/form-control-next';
 import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
-import { BRN_TOGGLE_GROUP, type BrnToggleGroupRef } from '@spartan-ng/brain/toggle-next';
+import { BRN_TOGGLE_GROUP, type BrnToggleGroupMember, type BrnToggleGroupRef } from '@spartan-ng/brain/toggle-next';
 import {
 	BRN_TOGGLE_GROUP_CONFIG,
 	BRN_TOGGLE_GROUP_CONTROL,
@@ -60,6 +66,7 @@ function optionalBoolean(raw: unknown): boolean | undefined {
 			};
 		}),
 		{ provide: BRN_TOGGLE_GROUP, useExisting: forwardRef(() => BrnToggleGroup) },
+		{ provide: BRN_FORM_CONTROL_GOVERNOR, useFactory: () => inject(BrnToggleGroup).governor },
 	],
 	hostDirectives: [
 		BrnCompositeRoot,
@@ -80,12 +87,12 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 	private readonly _control = inject<BrnFormControl<readonly T[]>>(BrnFormControl, { self: true });
 	private readonly _config = inject(BRN_TOGGLE_GROUP_CONFIG);
 	private readonly _program = brnProgram<
-		BrnToggleGroupState,
-		BrnToggleGroupEvent<T, Event>,
-		BrnToggleGroupCommand<T, Event>,
+		BrnToggleGroupState<BrnToggleGroupMember>,
+		BrnToggleGroupEvent<T, Event, BrnToggleGroupMember>,
+		BrnToggleGroupCommand<T, Event, BrnToggleGroupMember>,
 		BrnToggleGroupResult
 	>({
-		initial: brnInitialToggleGroupState(this._config),
+		initial: brnInitialToggleGroupState<BrnToggleGroupMember>(this._config),
 		update: (state, event) =>
 			nextBrnToggleGroupState(
 				state,
@@ -107,6 +114,16 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 	public readonly valueChange = this._control.valueChange;
 	public readonly valueChangeDetails = this._control.valueChangeDetails;
 
+	public readonly governor: BrnFormControlGovernor<readonly T[]> = {
+		governance: computed(() => BRN_FORM_CONTROL_OWN),
+		propose: (_value, _cause, settle) => {
+			settle(false);
+		},
+		valueChanged: () => undefined,
+		disabledChanged: (disabled) => {
+			this._program.send({ type: 'disabled-changed', disabled });
+		},
+	};
 	public readonly state = this._program.state;
 	public readonly value = this._control.value;
 	public readonly disabled = this._control.disabled;
@@ -142,6 +159,14 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 		this._program.send({ type: 'item-toggled', value: value as T, pressed, cause, settle });
 	}
 
+	public memberAdded(member: BrnToggleGroupMember): void {
+		this._program.send({ type: 'member-added', member });
+	}
+
+	public memberRemoved(member: BrnToggleGroupMember): void {
+		this._program.send({ type: 'member-removed', member });
+	}
+
 	public valuelessItemAdded(): void {
 		this._program.send({ type: 'valueless-item-added' });
 	}
@@ -154,12 +179,17 @@ export class BrnToggleGroup<T = unknown> implements BrnToggleGroupRef, OnChanges
 		return {
 			value: this.value(),
 			valueInitialised: this._control.valueGiven(),
+			disabled: this.disabled(),
 			equal: this.compareWith(),
 		};
 	}
 
-	private _run(command: BrnToggleGroupCommand<T, Event>): void {
+	private _run(command: BrnToggleGroupCommand<T, Event, BrnToggleGroupMember>): void {
 		switch (command.type) {
+			case 'notify-members-disabled': {
+				for (const member of command.members) member.groupDisabledChanged(command.disabled);
+				return;
+			}
 			case 'propose-value': {
 				this._control.propose(command.value, command.cause, command.settle);
 				return;

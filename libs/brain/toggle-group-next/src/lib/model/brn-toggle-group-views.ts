@@ -18,7 +18,7 @@ export function brnToggleGroupValueAfter<Value>(
 	return pressed ? [...others, value] : others;
 }
 
-export function brnToggleGroupMultiple(state: BrnToggleGroupState): boolean {
+export function brnToggleGroupMultiple(state: BrnToggleGroupState<unknown>): boolean {
 	switch (state.kind) {
 		case 'live': {
 			return state.multiple;
@@ -30,7 +30,7 @@ export function brnToggleGroupMultiple(state: BrnToggleGroupState): boolean {
 }
 
 export function brnToggleGroupReleasable<Value>(
-	state: BrnToggleGroupState,
+	state: BrnToggleGroupState<unknown>,
 	values: readonly Value[],
 	value: Value,
 	equal: Equal<Value>,

@@ -27,7 +27,7 @@ function locked<Value, Cause, Change, Touch>(
 			return false;
 		}
 		case 'governed': {
-			return context.governance.disabled || context.governance.locked;
+			return context.governance.locked;
 		}
 	}
 }

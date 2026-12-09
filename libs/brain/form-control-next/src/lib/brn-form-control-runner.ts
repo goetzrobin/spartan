@@ -65,6 +65,14 @@ export function brnRunFormControlCommand<Value>(
 			command.settle(command.taken);
 			return;
 		}
+		case 'relay-value': {
+			target.governor()?.valueChanged(command.value);
+			return;
+		}
+		case 'relay-disabled': {
+			target.governor()?.disabledChanged(command.disabled);
+			return;
+		}
 		case 'report-change': {
 			command.listener(command.value);
 			return;

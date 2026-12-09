@@ -55,6 +55,7 @@ export interface BrnFormControlSettings<Value, Change, Touch> {
 	readonly owner: BrnFormControlOwner<Change, Touch>;
 	readonly disabledByInput: boolean;
 	readonly disabledByForm: boolean;
+	readonly disabledByGovernor: boolean;
 	readonly readonly: boolean;
 }
 
@@ -81,8 +82,7 @@ export interface BrnFormControlEquality<Value> {
 }
 
 export type BrnFormControlGovernance<Value> =
-	| { readonly kind: 'own' }
-	| { readonly kind: 'governed'; readonly value: Value; readonly disabled: boolean; readonly locked: boolean };
+	{ readonly kind: 'own' } | { readonly kind: 'governed'; readonly value: Value; readonly locked: boolean };
 
 export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Value> {
 	readonly touchesOnChange: boolean;
@@ -93,6 +93,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'value-input-changed'; readonly value: Value | undefined }
 	| { readonly type: 'default-value-input-changed'; readonly value: Value }
 	| { readonly type: 'disabled-input-changed'; readonly disabled: boolean }
+	| { readonly type: 'governor-disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'readonly-input-changed'; readonly readonly: boolean }
 	| { readonly type: 'id-input-changed' }
 	| { readonly type: 'initialised' }
@@ -119,7 +120,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 
 export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
 	BrnFormControlEvent<Value, Cause, Change, Touch>,
-	{ readonly type: 'change-proposed' | 'program-value-set' | 'focus-lost' }
+	{ readonly type: 'change-proposed' | 'program-value-set' | 'focus-lost' | 'governor-disabled-changed' }
 >;
 
 export type BrnFormControlCommand<Value, Cause, Change, Touch> =
@@ -127,6 +128,8 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'emit-change'; readonly value: Value }
 	| { readonly type: 'govern-change'; readonly id: number; readonly value: Value; readonly cause: Cause | null }
 	| { readonly type: 'settle-proposal'; readonly settle: BrnFormControlSettle; readonly taken: boolean }
+	| { readonly type: 'relay-value'; readonly value: Value }
+	| { readonly type: 'relay-disabled'; readonly disabled: boolean }
 	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }
@@ -146,6 +149,8 @@ export interface BrnFormControlStep<Value, Cause, Change, Touch> {
 	readonly result: BrnFormControlResult;
 }
 
+export const BRN_FORM_CONTROL_OWN: BrnFormControlGovernance<never> = { kind: 'own' };
+
 export function brnInitialFormControlState<Value, Cause, Change, Touch>(
 	value: Value,
 ): BrnFormControlState<Value, Cause, Change, Touch> {
@@ -156,6 +161,7 @@ export function brnInitialFormControlState<Value, Cause, Change, Touch>(
 		owner: { kind: 'self' },
 		disabledByInput: false,
 		disabledByForm: false,
+		disabledByGovernor: false,
 		readonly: false,
 	};
 }

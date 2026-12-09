@@ -7,19 +7,22 @@ import {
 	BrnFormControl,
 	type BrnFormControlChangeDetails,
 	type BrnFormControlGovernor,
+	type BrnFormControlSettle,
 	provideBrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
-import { BRN_TOGGLE_GROUP } from './brn-toggle-group-token';
+import { BRN_TOGGLE_GROUP, type BrnToggleGroupMember } from './brn-toggle-group-token';
 import {
 	BRN_TOGGLE_INITIAL_STATE,
 	type BrnToggleCommand,
 	type BrnToggleEvent,
+	type BrnToggleGroupFacts,
 	type BrnToggleResult,
 	type BrnToggleState,
 } from './model/brn-toggle-model';
 import { nextBrnToggleState } from './model/brn-toggle-update';
 import {
 	brnToggleDataState,
+	brnToggleGovernance,
 	brnToggleGroupedDisabled,
 	brnToggleGroupValue,
 	brnToggleHasValue,
@@ -59,7 +62,7 @@ const ID_PREFIX = 'brn-toggle-';
 		'(click)': '_clicked($event)',
 	},
 })
-export class BrnToggle<T = unknown> implements OnInit {
+export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 	private readonly _control = inject<BrnFormControl<boolean>>(BrnFormControl, { self: true });
 	private readonly _group = inject(BRN_TOGGLE_GROUP, { optional: true });
 	private readonly _program = brnProgram<
@@ -74,7 +77,10 @@ export class BrnToggle<T = unknown> implements OnInit {
 			this._control.propose(command.pressed, command.cause);
 		},
 	});
-	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._program.send({ type: 'destroyed' }));
+	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._group?.memberRemoved(this);
+		this._program.send({ type: 'destroyed' });
+	});
 
 	public readonly value = input<T | undefined>(undefined);
 	public readonly type = input<BrnToggleType>('button');
@@ -88,12 +94,24 @@ export class BrnToggle<T = unknown> implements OnInit {
 	public readonly isPressed = this._control.value;
 	public readonly isDisabled = this._control.disabled;
 	public readonly groupValue = computed(() => brnToggleGroupValue(this.value(), this.toggleId()));
-	public readonly governor: BrnFormControlGovernor<boolean> | null = this._governorOf();
+	public readonly governor: BrnFormControlGovernor<boolean> = {
+		governance: computed(() => brnToggleGovernance(this._groupFacts())),
+		propose: (pressed, cause, settle) => {
+			this._proposeToGroup(pressed, cause, settle);
+		},
+		valueChanged: () => undefined,
+		disabledChanged: () => undefined,
+	};
 	protected readonly _dataState = computed(() => brnToggleDataState(this.isPressed()));
 	protected readonly _ariaDisabled = computed(() => brnToggleGroupedDisabled(this._group !== null, this.isDisabled()));
 
 	ngOnInit(): void {
+		this._group?.memberAdded(this);
 		if (!brnToggleHasValue(this.value())) this._group?.valuelessItemAdded();
+	}
+
+	public groupDisabledChanged(disabled: boolean): void {
+		this._control.governorDisabledChanged(disabled);
 	}
 
 	public toggle(): void {
@@ -104,16 +122,22 @@ export class BrnToggle<T = unknown> implements OnInit {
 		this._program.send({ type: 'activated', pressed: untracked(() => this.isPressed()), cause: event });
 	}
 
-	private _governorOf(): BrnFormControlGovernor<boolean> | null {
+	private _groupFacts(): BrnToggleGroupFacts | null {
 		const group = this._group;
 		if (group === null) return null;
-		return {
-			value: () => group.pressed(this.groupValue()),
-			disabled: () => group.disabled(),
-			locked: () => !group.releasable(this.groupValue()),
-			propose: (pressed, cause, settle) => {
-				group.propose(this.groupValue(), pressed, cause, settle);
-			},
-		};
+		const value = this.groupValue();
+		return { pressed: group.pressed(value), releasable: group.releasable(value) };
+	}
+
+	private _proposeToGroup(pressed: boolean, cause: Event | null, settle: BrnFormControlSettle): void {
+		const group = this._group;
+		if (group === null) settle(false);
+		else
+			group.propose(
+				untracked(() => this.groupValue()),
+				pressed,
+				cause,
+				settle,
+			);
 	}
 }
