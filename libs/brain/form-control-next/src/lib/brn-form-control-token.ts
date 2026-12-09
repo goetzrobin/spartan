@@ -3,6 +3,8 @@ import type {
 	BrnFormControlChangeReason,
 	BrnFormControlCommand,
 	BrnFormControlEvent,
+	BrnFormControlGovernance,
+	BrnFormControlSettle,
 	BrnFormControlState,
 } from './model/brn-form-control-model';
 
@@ -38,6 +40,7 @@ export interface BrnFormControlChangeDetails<Value> {
 export interface BrnFormControlOptions<Value> {
 	readonly idPrefix: string;
 	readonly empty: Value;
+	readonly touchesOnChange?: boolean;
 	parse(raw: unknown): Value;
 	equal(a: Value, b: Value): boolean;
 }
@@ -58,9 +61,21 @@ export interface BrnFormControlRef<Value> {
 	readonly invalid: Signal<boolean>;
 	readonly labelId: Signal<string | null>;
 	readonly fieldDescribedBy: Signal<string | null>;
-	propose(value: Value, cause: Event | null): void;
+	readonly valueGiven: Signal<boolean>;
+	propose(value: Value, cause: Event | null, settle?: BrnFormControlSettle | null): void;
 	setValue(value: Value): void;
+	focusLost(): void;
+	governorDisabledChanged(disabled: boolean): void;
 }
+
+export interface BrnFormControlGovernor<Value> {
+	readonly governance: Signal<BrnFormControlGovernance<Value>>;
+	propose(value: Value, cause: Event | null, settle: BrnFormControlSettle): void;
+	valueChanged(value: Value): void;
+	disabledChanged(disabled: boolean): void;
+}
+
+export const BRN_FORM_CONTROL_GOVERNOR = new InjectionToken<BrnFormControlGovernor<unknown>>('BrnFormControlGovernor');
 
 export const BRN_FORM_CONTROL_OPTIONS = new InjectionToken<BrnFormControlOptions<unknown>>('BrnFormControlOptions');
 
@@ -78,4 +93,20 @@ export const BRN_CHECKED_CONTROL: Omit<BrnFormControlOptions<boolean>, 'idPrefix
 	empty: false,
 	parse: brnParseChecked,
 	equal: (a, b) => a === b,
+};
+
+const NO_VALUES: readonly string[] = [];
+
+export function brnParseValues(raw: unknown): readonly string[] {
+	return Array.isArray(raw) ? raw.map(String) : NO_VALUES;
+}
+
+export function brnValuesEqual(a: readonly string[], b: readonly string[]): boolean {
+	return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+export const BRN_VALUES_CONTROL: Omit<BrnFormControlOptions<readonly string[]>, 'idPrefix'> = {
+	empty: NO_VALUES,
+	parse: brnParseValues,
+	equal: brnValuesEqual,
 };

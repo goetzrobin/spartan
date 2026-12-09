@@ -59,6 +59,10 @@ row; no health check reads it yet.
 `toggle-1x.json` lists every intended change from 1.x to toggle-next. One row is pointed at from the
 rewrite's inventory (`generated-ids`, by the note of `old-tgl-4`, whose ported test still covers it);
 no health check reads it yet.
+`toggle-group-1x.json` lists every intended change from the 1.x toggle group to toggle-group-next. One row
+is pointed at by 1.x tests (`roving-focus`, by the five keyboard walks of the 1.x e2e specs, which reached
+every item with Tab); the others record changes whose 1.x tests have a port in the rewrite. No health
+check reads it yet.
 `collapsible-1x.json` lists every intended change from 1.x to collapsible-next. One row is pointed at
 by 1.x tests (`aria-controls-while-open`); the others record changes that no 1.x test covers. No
 health check reads it yet.
@@ -140,3 +144,7 @@ the tab that received focus. It writes `activationMode="automatic"` on every `br
 behave as before. Tabs that set `activationMode`, or whose list sets `activateOnFocus`, are left
 alone. Like the resizable one it runs once `@spartan-ng/brain` is 2.0 or later, and before that only
 on files that import `tabs-next`. No health check covers the other rows yet.
+`radio-group-1x.json` lists every intended change from the 1.x radio group to radio-group-next. No 1.x
+test is closed by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a
+changed behaviour the trace names the row
+(`libs/brain/radio-group-next/parity/radio-group-next-traces.md`). No health check reads it yet.

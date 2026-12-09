@@ -14,7 +14,7 @@ export type BrnSwitchEvent<Cause> =
 	| { readonly type: 'native-input-clicked'; readonly cause: Cause }
 	| { readonly type: 'native-input-focused' }
 	| { readonly type: 'enter-key-pressed' }
-	| { readonly type: 'toggle-requested' }
+	| { readonly type: 'toggle-requested'; readonly checked: boolean }
 	| { readonly type: 'destroyed' };
 
 export type BrnSwitchOutsideEvent = never;

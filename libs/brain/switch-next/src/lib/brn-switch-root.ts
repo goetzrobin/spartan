@@ -8,6 +8,7 @@ import {
 	numberAttribute,
 	type OnChanges,
 	type SimpleChanges,
+	untracked,
 } from '@angular/core';
 import {
 	BRN_CHECKED_CONTROL,
@@ -130,7 +131,7 @@ export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 	}
 
 	public toggle(): void {
-		this._program.send({ type: 'toggle-requested' });
+		this._program.send({ type: 'toggle-requested', checked: untracked(() => this.checked()) });
 	}
 
 	public setChecked(checked: boolean): void {

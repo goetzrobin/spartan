@@ -13,8 +13,8 @@ const ACCEPTED: BrnSwitchResult = { decision: 'accepted' };
 const BLOCKED: BrnSwitchResult = { decision: 'blocked' };
 const PROPOSED: BrnSwitchResult = { decision: 'proposed' };
 
-function proposed<Cause>(state: Live, context: BrnSwitchContext, cause: Cause | null): BrnSwitchStep<Cause> {
-	return { state, commands: [{ type: 'propose-change', checked: !context.checked, cause }], result: PROPOSED };
+function proposed<Cause>(state: Live, checked: boolean, cause: Cause | null): BrnSwitchStep<Cause> {
+	return { state, commands: [{ type: 'propose-change', checked, cause }], result: PROPOSED };
 }
 
 function live<Cause>(state: Live, event: BrnSwitchEvent<Cause>, context: BrnSwitchContext): BrnSwitchStep<Cause> {
@@ -26,10 +26,10 @@ function live<Cause>(state: Live, event: BrnSwitchEvent<Cause>, context: BrnSwit
 		}
 		case 'pressed':
 		case 'native-input-clicked': {
-			return proposed(state, context, event.cause);
+			return proposed(state, !context.checked, event.cause);
 		}
 		case 'toggle-requested': {
-			return proposed<Cause>(state, context, null);
+			return proposed<Cause>(state, !event.checked, null);
 		}
 		case 'native-input-focused': {
 			return { state, commands: [{ type: 'focus-button' }], result: ACCEPTED };

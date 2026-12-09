@@ -169,6 +169,42 @@ describe('BrnSwitch, Base UI SwitchRoot', () => {
 		});
 	});
 
+	describe('toggle() from a handler', () => {
+		const ASK_LIMIT = 20;
+
+		it('a toggle() from inside the question asks nothing more: the change is still being decided', async () => {
+			const asked: boolean[] = [];
+			const changed = vi.fn();
+			const ask = (details: BrnFormControlChangeDetails<boolean>, instance: BrnSwitch): void => {
+				asked.push(details.value);
+				if (asked.length < ASK_LIMIT) instance.toggle();
+			};
+			await render(
+				`<brn-switch #instance="brnSwitch" (checkedChangeDetails)="ask($event, instance)" (checkedChange)="changed($event)" />`,
+				{ imports, componentProperties: { ask, changed } },
+			);
+			fireEvent.click(screen.getByRole('switch'));
+			expect(asked).toEqual([true]);
+			expect(changed.mock.calls).toEqual([[true]]);
+			expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+		});
+
+		it('a toggle() from inside a checkedChange handler runs after the change it reacts to', async () => {
+			const seen: boolean[] = [];
+			const changed = (checked: boolean, instance: BrnSwitch): void => {
+				seen.push(checked);
+				if (checked && seen.length < ASK_LIMIT) instance.toggle();
+			};
+			await render(`<brn-switch #instance="brnSwitch" (checkedChange)="changed($event, instance)" />`, {
+				imports,
+				componentProperties: { changed },
+			});
+			fireEvent.click(screen.getByRole('switch'));
+			expect(seen).toEqual([true, false]);
+			expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+		});
+	});
+
 	describe('prop: onClick', () => {
 		it('should call onClick when clicked [sw-17]', async () => {
 			const handleClick = vi.fn();
