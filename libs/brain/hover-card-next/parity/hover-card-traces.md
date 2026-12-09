@@ -370,9 +370,9 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 ### the hover corridor
 
 8. `ngpc-8` **should hold the card open while the pointer crosses the gap** (browser; covered)
-   pointer: "holds the card open while the pointer crosses the gap between trigger and card, with no close delay". The corridor is the convex outline around trigger and card (`brnHoverCorridorHolds`); the empty corners of their bounding box no longer hold it open ("closes when the pointer goes to an empty corner of the box around trigger and card").
-9. `ngpc-9` **should close once the pointer stops progressing toward the card** (browser; missing feature)
-   No idle timeout: after leaving the trigger, ours closes on a later pointer move outside the convex outline around trigger and card, or when the pointer leaves the window. A pointer that rests inside the gap keeps the card open.
+   pointer: "holds the card open while the pointer crosses the gap between trigger and card, with no close delay". The corridor is Base UI's safe polygon (`brnAimZone`): the trough between trigger and card, and the triangle from the exit point to the near edge of the card; the empty corners of their bounding box do not hold it open ("closes when the pointer goes to an empty corner of the box around trigger and card").
+9. `ngpc-9` **should close once the pointer stops progressing toward the card** (browser; covered)
+   Deliberate difference. ng-primitives closes the card once the pointer stops for 150 ms on its way. Base UI uses `safePolygon`: a pointer resting in the trough between trigger and card keeps it open, a pointer that stops in the triangle beside the trough closes it 40 ms after its last move, and a slow or outward pointer closes it. Ours follows Base UI, in the shared hover model of popover-next (`brn-popover-aim.ts`). Affected: a card whose pointer rests in the trough stays open, where ng-primitives closes it. Tested as ngpc-9, brain (`brn-hover-card-safe-polygon.spec.ts`): "stays open while the pointer rests where it left the trigger, in the trough toward the card", "closes 40 ms after the pointer stops in the triangle beside the trough".
 10. `ngpc-10` **should close immediately when a corridor cannot be built** (browser; covered)
     pointer: "drops a pending open when the pointer leaves the trigger while a kept-mounted card is hidden". Was a bug: a hidden card has an empty rect, so the corridor reached the page origin.
 
@@ -461,8 +461,8 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
    features: "opens and closes after the provided delays".
 4. `ngpc-41` **should let an input override the global config** (browser; covered)
    features: "lets an input on the trigger win over the provided delay".
-5. `ngpc-42` **should skip the show delay when moving straight to another card** (browser; missing feature)
-   No cooldown shared between separate hover cards.
+5. `ngpc-42` **should skip the show delay when moving straight to another card** (browser; covered)
+   Deliberate difference. ng-primitives shares a cooldown between separate preview cards, so moving straight from one card's trigger to another card's trigger skips the show delay. Base UI has no cooldown between preview cards; the move is instant only between triggers of one card (a handle with several triggers, pc-32). Ours follows Base UI. Affected: two separate hover cards each wait for their own delay; give them one card with several triggers to switch at once. Tested as ngpc-42, triggers: "moves to another trigger at once on hover, whatever its delay".
 
 ## Not applicable
 
