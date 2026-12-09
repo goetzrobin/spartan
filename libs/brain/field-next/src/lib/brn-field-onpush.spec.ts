@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { BrnSwitchImports } from '@spartan-ng/brain/switch-next';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { BrnFieldImports } from '../index';
+import { BrnFieldImports, type BrnFieldShowErrors, type BrnFieldSnapshot } from '../index';
 
 @Component({
 	selector: 'brn-test-quiet-error',
@@ -109,5 +109,52 @@ describe('the focus a field reports', () => {
 		off.set(false);
 		await fixture.whenStable();
 		expect(field).not.toHaveAttribute('data-focused');
+	});
+});
+
+describe('an error shown by a showErrors rule', () => {
+	it('switches its presence and the aria-describedby of the control together', async () => {
+		const user = userEvent.setup();
+		const rule = (field: BrnFieldSnapshot) => field.invalid && field.focused;
+		await render(
+			`<div brnField [showErrors]="rule" [validate]="validate">
+				<input brnFieldControl />
+				<div brnFieldError data-testid="error"></div>
+			</div>
+			<button type="button">elsewhere</button>`,
+			{ imports, componentProperties: { rule, validate: () => 'bad' } },
+		);
+		const input = screen.getByRole('textbox');
+		const error = screen.getByTestId('error');
+
+		await user.type(input, 'a');
+		await expect.element(error).not.toHaveAttribute('hidden');
+		expect(input.getAttribute('aria-describedby') ?? '').toContain(error.id);
+
+		await user.click(screen.getByText('elsewhere'));
+		await expect.element(error).toHaveAttribute('hidden');
+		expect(input.getAttribute('aria-describedby') ?? '').not.toContain(error.id);
+	});
+
+	it('shows again when the showErrors input itself changes', async () => {
+		const user = userEvent.setup();
+		const rule = signal<BrnFieldShowErrors>(() => false);
+		await render(
+			`<div brnField [showErrors]="rule()" [validate]="validate">
+				<input brnFieldControl />
+				<div brnFieldError data-testid="error"></div>
+			</div>`,
+			{ imports, componentProperties: { rule, validate: () => 'bad' } },
+		);
+		const input = screen.getByRole('textbox');
+		const error = screen.getByTestId('error');
+
+		await user.type(input, 'a');
+		expect(error).toHaveAttribute('hidden');
+		expect(input.getAttribute('aria-describedby') ?? '').not.toContain(error.id);
+
+		rule.set((field) => field.invalid);
+		await expect.element(error).not.toHaveAttribute('hidden');
+		expect(input.getAttribute('aria-describedby') ?? '').toContain(error.id);
 	});
 });

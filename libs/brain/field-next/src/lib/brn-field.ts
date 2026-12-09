@@ -29,7 +29,6 @@ import { brnLabelableCell } from './brn-labelable-cell';
 import { brnFieldExcluded } from './model/brn-field-control-views';
 import type { BrnFieldShowErrors, BrnFieldTrigger, BrnFieldValidationMode } from './model/brn-field-model';
 import { brnFieldControlOf, brnFieldSubmitBlocked, brnFieldValidityData } from './model/brn-field-reads';
-import { BRN_FIELD_SCOPE } from './model/brn-field-scope';
 
 const ID_PREFIX = 'brn-field';
 
@@ -83,11 +82,7 @@ export class BrnField implements BrnFieldRef, BrnFormFieldRef, OnChanges, OnInit
 		},
 	});
 	private readonly _field = this._cell.ref;
-	public readonly labelable: BrnLabelableRef = brnLabelableCell(
-		'field',
-		() => this,
-		() => BRN_FIELD_SCOPE,
-	);
+	public readonly labelable: BrnLabelableRef = brnLabelableCell('field');
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => this._form?.fieldUnregistered(this._source));
 
 	public readonly state = this._cell.ref.state;

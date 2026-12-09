@@ -21,7 +21,7 @@ const filled: BrnLabelableState = {
 	label: { kind: 'registered', id: 'label-1' },
 	messages: [
 		{ kind: 'description', id: 'description-1' },
-		{ kind: 'error', id: 'error-1', match: 'valueMissing' },
+		{ kind: 'error', id: 'error-1', shown: true },
 	],
 };
 
@@ -68,7 +68,7 @@ const columns = {
 	'message-registered/other': { type: 'message-registered', message: { kind: 'description', id: 'description-2' } },
 	'message-registered/rematched': {
 		type: 'message-registered',
-		message: { kind: 'error', id: 'error-1', match: true },
+		message: { kind: 'error', id: 'error-1', shown: false },
 	},
 	'message-unregistered': { type: 'message-unregistered', id: 'description-1' },
 	'message-unregistered/unknown': { type: 'message-unregistered', id: 'description-9' },
@@ -81,11 +81,7 @@ function outcomeOf(row: Row, column: ColumnName): string {
 		step.result.decision,
 		brnLabelableControlId(step.state) ?? '-',
 		brnLabelableLabelId(step.state) ?? '-',
-		brnLabelableDescribedBy(
-			null,
-			[],
-			brnLabelableMessageIds(step.state, (match) => match !== true),
-		) ?? '-',
+		brnLabelableDescribedBy(null, [], brnLabelableMessageIds(step.state)) ?? '-',
 		step.state.controls.length,
 	].join(' | ');
 }
@@ -204,8 +200,12 @@ describe('labelable transition table', () => {
 	});
 
 	it('puts the ids of the consumer first, then the inherited ones, each once', () => {
-		const shown = brnLabelableMessageIds(filled, () => true);
+		const shown = brnLabelableMessageIds(filled);
 		expect(brnLabelableDescribedBy('own error-1', ['outer'], shown)).toBe('own error-1 outer description-1');
-		expect(brnLabelableMessageIds(filled, () => false)).toEqual(['description-1']);
+		const hidden: BrnLabelableState = {
+			...filled,
+			messages: filled.messages.map((message) => (message.kind === 'error' ? { ...message, shown: false } : message)),
+		};
+		expect(brnLabelableMessageIds(hidden)).toEqual(['description-1']);
 	});
 });

@@ -42,14 +42,7 @@ export class BrnFieldItem implements BrnFieldItemRef, OnChanges {
 		if (this._parent === null) this._field?.unwatchDisabled(this._outerWatcher);
 		else this._parent.unwatch(this._outerWatcher);
 	});
-	public readonly labelable: BrnLabelableRef = brnLabelableCell(
-		'item',
-		() => this._field,
-		() => ({
-			kind: 'item',
-			itemDisabled: this.disabled(),
-		}),
-	);
+	public readonly labelable: BrnLabelableRef = brnLabelableCell('item');
 
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 

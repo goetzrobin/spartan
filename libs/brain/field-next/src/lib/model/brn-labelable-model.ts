@@ -14,7 +14,7 @@ export type BrnLabelableLabel = { readonly kind: 'none' } | { readonly kind: 're
 
 export type BrnLabelableMessage =
 	| { readonly kind: 'description'; readonly id: string }
-	| { readonly kind: 'error'; readonly id: string; readonly match: boolean | string };
+	| { readonly kind: 'error'; readonly id: string; readonly shown: boolean };
 
 export interface BrnLabelableState {
 	readonly scope: BrnLabelableScope;
@@ -101,7 +101,7 @@ function sameMessage(a: BrnLabelableMessage, b: BrnLabelableMessage): boolean {
 			return b.kind === 'description' && a.id === b.id;
 		}
 		case 'error': {
-			return b.kind === 'error' && a.id === b.id && a.match === b.match;
+			return b.kind === 'error' && a.id === b.id && a.shown === b.shown;
 		}
 	}
 }
@@ -162,17 +162,14 @@ function idsOf(list: string | null): readonly string[] {
 	return list === null ? [] : list.split(/\s+/).filter((id) => id.length > 0);
 }
 
-export function brnLabelableMessageIds(
-	state: BrnLabelableState,
-	shows: (match: boolean | string) => boolean,
-): readonly string[] {
+export function brnLabelableMessageIds(state: BrnLabelableState): readonly string[] {
 	return state.messages.flatMap((message) => {
 		switch (message.kind) {
 			case 'description': {
 				return [message.id];
 			}
 			case 'error': {
-				return shows(message.match) ? [message.id] : [];
+				return message.shown ? [message.id] : [];
 			}
 		}
 	});

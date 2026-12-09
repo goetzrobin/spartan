@@ -8,6 +8,7 @@ export interface BrnRadioWait {
 export interface BrnRadioParts<Indicator, Presence, Button> {
 	readonly change: number;
 	readonly disabled: boolean;
+	readonly itemDisabled: boolean;
 	readonly indicators: readonly Indicator[];
 	readonly presences: readonly Presence[];
 	readonly buttons: readonly Button[];
@@ -32,6 +33,7 @@ export type BrnRadioEvent<Indicator, Presence, Button> =
 	| { readonly type: 'presence-detached'; readonly presence: Presence }
 	| { readonly type: 'wait-ended'; readonly wait: BrnRadioWait }
 	| { readonly type: 'id-changed' }
+	| { readonly type: 'item-disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'destroyed' };
 
 export type BrnRadioOutsideEvent = never;
@@ -58,6 +60,31 @@ export interface BrnRadioStep<Indicator, Presence, Button> {
 	readonly result: BrnRadioResult;
 }
 
+export function brnRadioDisabled<Indicator, Presence, Button>(
+	state: BrnRadioState<Indicator, Presence, Button>,
+): boolean {
+	switch (state.kind) {
+		case 'configuring':
+		case 'unchecked':
+		case 'entering':
+		case 'checked':
+		case 'leaving': {
+			return state.disabled || state.itemDisabled;
+		}
+		case 'destroyed': {
+			return false;
+		}
+	}
+}
+
 export function brnInitialRadioState<Indicator, Presence, Button>(): BrnRadioState<Indicator, Presence, Button> {
-	return { kind: 'configuring', change: 0, disabled: false, indicators: [], presences: [], buttons: [] };
+	return {
+		kind: 'configuring',
+		change: 0,
+		disabled: false,
+		itemDisabled: false,
+		indicators: [],
+		presences: [],
+		buttons: [],
+	};
 }

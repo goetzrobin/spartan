@@ -1,7 +1,7 @@
 import { computed, DestroyRef, Directive, inject, type OnInit, untracked } from '@angular/core';
 import { BRN_COMPOSITE_ROOT, BrnCompositeItem, brnCompositeTabIndex } from '@spartan-ng/brain/composite-next';
 import { BrnIds } from '@spartan-ng/brain/core';
-import { BRN_FIELD_ITEM, BRN_LABELABLE, type BrnFieldWatcher } from '@spartan-ng/brain/field-next';
+import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnRadioIsArrowKey } from './brn-radio-group-dom';
 import { BRN_RADIO_GROUP, type BrnRadioButtonRef, type BrnRadioRef, injectBrnRadio } from './brn-radio-group-token';
 import { BrnRadioPart } from './brn-radio-part';
@@ -42,15 +42,8 @@ export class BrnRadioButton implements BrnRadioButtonRef, OnInit {
 	private readonly _program = inject(BrnRadioProgram);
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
 	private readonly _source = inject(BrnIds).next(SOURCE_PREFIX);
-	private readonly _fieldItem = inject(BRN_FIELD_ITEM, { optional: true });
-	private readonly _itemWatcher: BrnFieldWatcher = {
-		disabledChanged: () => {
-			this._radio.displayChanged();
-		},
-	};
 
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
-		this._fieldItem?.unwatch(this._itemWatcher);
 		this._program.send({ type: 'button-detached', button: this });
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._source });
 	});
@@ -67,7 +60,6 @@ export class BrnRadioButton implements BrnRadioButtonRef, OnInit {
 	ngOnInit(): void {
 		this._program.send({ type: 'button-attached', button: this });
 		this.idChanged();
-		this._fieldItem?.watch(this._itemWatcher);
 	}
 
 	public sync(checked: boolean, disabled: boolean): void {

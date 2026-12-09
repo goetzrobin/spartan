@@ -157,23 +157,19 @@ export class BrnFieldError implements OnChanges, OnInit {
 			this._labelable?.send({ type: 'message-unregistered', id: id.previousValue ?? this._generatedId });
 		}
 		if (!Object.values(changes).some((change) => !change.firstChange)) return;
-		this._register();
 		this._displayChanged();
 	}
 
 	ngOnInit(): void {
-		this._register();
 		this._displayChanged();
 		this._field?.watchDisplay(this._watcher);
 		this._item?.watch(this._watcher);
 	}
 
 	private _displayChanged(): void {
-		this._presence.send({
-			type: 'display-changed',
-			shown: untracked(this.shown),
-			messages: untracked(this._liveMessages),
-		});
+		const shown = untracked(this.shown);
+		this._presence.send({ type: 'display-changed', shown, messages: untracked(this._liveMessages) });
+		this._labelable?.send({ type: 'message-registered', message: { kind: 'error', id: this.errorId(), shown } });
 	}
 
 	private _run(command: BrnFieldPresenceCommand): void {
@@ -207,12 +203,5 @@ export class BrnFieldError implements OnChanges, OnInit {
 				return;
 			}
 		}
-	}
-
-	private _register(): void {
-		this._labelable?.send({
-			type: 'message-registered',
-			message: { kind: 'error', id: this.errorId(), match: this.effectiveMatch() },
-		});
 	}
 }

@@ -62,16 +62,40 @@ export const PRESENCE = 'slot';
 export const CHANGE = 3;
 const STALE_CHANGE = 2;
 export const BUTTON = 'knob';
-const parts = { change: CHANGE, disabled: false, indicators: [INDICATOR], presences: [PRESENCE], buttons: [BUTTON] };
+const parts = {
+	change: CHANGE,
+	disabled: false,
+	itemDisabled: false,
+	indicators: [INDICATOR],
+	presences: [PRESENCE],
+	buttons: [BUTTON],
+};
 
 export const radioStarts = {
-	configuring: { kind: 'configuring', change: 0, disabled: false, indicators: [], presences: [], buttons: [] },
+	configuring: {
+		kind: 'configuring',
+		change: 0,
+		disabled: false,
+		itemDisabled: false,
+		indicators: [],
+		presences: [],
+		buttons: [],
+	},
 	'configuring/parts': { ...parts, kind: 'configuring' },
 	unchecked: { ...parts, kind: 'unchecked' },
 	entering: { ...parts, kind: 'entering' },
 	checked: { ...parts, kind: 'checked' },
-	'checked/bare': { kind: 'checked', change: CHANGE, disabled: false, indicators: [], presences: [], buttons: [] },
+	'checked/bare': {
+		kind: 'checked',
+		change: CHANGE,
+		disabled: false,
+		itemDisabled: false,
+		indicators: [],
+		presences: [],
+		buttons: [],
+	},
 	'checked/disabled': { ...parts, kind: 'checked', disabled: true },
+	'checked/item-disabled': { ...parts, kind: 'checked', itemDisabled: true },
 	leaving: { ...parts, kind: 'leaving' },
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestRadioState>;
@@ -98,6 +122,8 @@ export const radioColumns = {
 	'wait-ended/animations': { type: 'wait-ended', wait: { kind: 'animations', change: CHANGE } },
 	'wait-ended/stale': { type: 'wait-ended', wait: { kind: 'animations', change: STALE_CHANGE } },
 	'id-changed': { type: 'id-changed' },
+	'item-disabled-changed': { type: 'item-disabled-changed', disabled: true },
+	'item-disabled-changed/off': { type: 'item-disabled-changed', disabled: false },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestRadioEvent>;
 

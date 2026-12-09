@@ -595,6 +595,36 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 			expect(radioC).toHaveAttribute('aria-checked', 'true');
 		});
 
+		it('disables a radio root without a button once its field item is disabled after it rendered', async () => {
+			const disabled = signal(false);
+			const { fixture } = await render(
+				`<div brnField>
+					<div brnRadioGroup defaultValue="a">
+						<brn-radio value="a" />
+						<div brnFieldItem [disabled]="disabled()"><span brnRadioRoot value="b" data-testid="bare"></span></div>
+						<brn-radio value="c" />
+					</div>
+				</div>`,
+				{ imports, componentProperties: { disabled } },
+			);
+			const bare = screen.getByTestId('bare');
+			const [radioA, radioC] = radios();
+			expect(bare).not.toHaveAttribute('data-disabled');
+
+			disabled.set(true);
+			await fixture.whenStable();
+
+			expect(bare).toHaveAttribute('data-disabled', '');
+			radioA.focus();
+			fireEvent.keyDown(radioA, { key: 'ArrowRight' });
+			await fixture.whenStable();
+			expect(radioC).toHaveFocus();
+
+			disabled.set(false);
+			await fixture.whenStable();
+			expect(bare).not.toHaveAttribute('data-disabled');
+		});
+
 		it('leaves a radio in an OnPush child out of the roving focus once its field item is disabled', async () => {
 			const disabled = signal(false);
 			const { fixture } = await render(
