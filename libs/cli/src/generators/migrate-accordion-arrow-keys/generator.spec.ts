@@ -149,9 +149,7 @@ describe('migrate-accordion-arrow-keys generator', () => {
 		await migrateAccordionArrowKeysGenerator(tree, { skipFormat: true });
 		expect(readJson(tree, 'components.json').appliedMigrations).toEqual(['accordion-arrow-keys']);
 
-		writeJson(tree, 'components.json', {
-			appliedMigrations: ['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
-		});
+		writeJson(tree, 'components.json', { startedOn: '2' });
 		const fresh = 'apps/app/src/app/fresh.component.html';
 		tree.write(fresh, `<div brnAccordion></div>`);
 		await migrateAccordionArrowKeysGenerator(tree, { skipFormat: true });

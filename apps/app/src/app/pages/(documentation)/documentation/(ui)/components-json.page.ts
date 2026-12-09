@@ -100,12 +100,19 @@ export const routeMeta: RouteMeta = {
 
 			<p class="${hlmP}">Generate the components as a library or entrypoint.</p>
 
+			<h3 id="startedOn" spartanH4>startedOn</h3>
+
+			<p class="${hlmP}">
+				Written by the CLI, not by you, when it creates components.json in a workspace that starts on 2.0 or later. It
+				holds the major version, for example "2". The health check never runs its one-time rewrites of 1.x code in such
+				a workspace, including rewrites added in later releases, because its code was written for 2.0.
+			</p>
+
 			<h3 id="appliedMigrations" spartanH4>appliedMigrations</h3>
 
 			<p class="${hlmP}">
-				Written by the CLI, not by you. It lists the one-time rewrites of 1.x code that this workspace no longer needs,
-				because the health check has run them or because the workspace started on 2.0, so the health check does not
-				rewrite code that was written for 2.0.
+				Written by the CLI, not by you. In a workspace that comes from 1.x it lists the one-time rewrites of 1.x code
+				that the health check has run, so it does not rewrite code written afterwards for 2.0.
 			</p>
 
 			<spartan-page-bottom-nav>

@@ -1,5 +1,5 @@
 import { type Tree, visitNotIgnoredFiles } from '@nx/devkit';
-import { hasAppliedMigration } from '../../../utils/applied-migrations';
+import { isRewriteSettled } from '../../../utils/applied-migrations';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/tabs-1x.json';
 import {
@@ -129,7 +129,7 @@ function names(roots: TabsRoots): string[] {
  */
 export function scanTabs(tree: Tree, always = false): TabsScan {
 	const released = isRewriteReleased(tree);
-	if (released && !always && hasAppliedMigration(tree, REWRITE.migration)) {
+	if (released && !always && isRewriteSettled(tree, REWRITE.migration)) {
 		return { visit: 'applied', files: [], hidden: [] };
 	}
 	const sources: { file: string; text: string }[] = [];

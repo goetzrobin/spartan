@@ -395,10 +395,20 @@ describe('sheet side healthcheck', () => {
 			expect(await fix()).toBe(BARE);
 		});
 
+		it('runs in a workspace whose components.json holds the list an earlier CLI wrote without this rewrite', async () => {
+			writeJson(tree, 'components.json', {
+				componentsPath: 'libs/ui',
+				appliedMigrations: ['accordion-arrow-keys', 'resizable-sizes', 'tabs-activation'],
+			});
+			tree.write(TEMPLATE, BARE);
+
+			expect((await run()).status).toBe(HealthcheckStatus.Failure);
+		});
+
 		it('does not flag or rewrite a workspace that started on 2.0', async () => {
 			writeJson(tree, 'components.json', {
 				componentsPath: 'libs/ui',
-				appliedMigrations: ['resizable-sizes', 'sheet-side', 'tabs-activation'],
+				startedOn: '2',
 			});
 			tree.write(TEMPLATE, BARE);
 			tree.write(

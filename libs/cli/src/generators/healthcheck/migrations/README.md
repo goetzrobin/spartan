@@ -177,38 +177,37 @@ other rows yet.
 
 ## Rewrites that run once
 
-The resizable sizes, the tabs activation mode and the sheet side are different from every other row:
-what 1.x code looks like is also valid 2.0 code, with another meaning (`[defaultSize]="30"` is 30
-pixels, a bare `<hlm-tabs>` is manual, a sheet that names no side opens on the right). A template cannot say which it is, so whether the rewrite still has to run
-is recorded in the workspace: `components.json` lists it under `appliedMigrations`
-(`"resizable-sizes"`, `"sheet-side"`, `"tabs-activation"`). `libs/cli/src/utils/applied-migrations.ts` reads and
-writes the record; `../utils/rewrite-files.ts` applies it for the three health checks.
-The resizable sizes, the tabs activation mode and the accordion arrow keys are different from every
-other row: what 1.x code looks like is also valid 2.0 code, with another meaning (`[defaultSize]="30"`
-is 30 pixels, a bare `<hlm-tabs>` is manual, a bare `<hlm-accordion>` has no arrow keys). A template
-cannot say which it is, so whether the rewrite still has to run is recorded in the workspace:
-`components.json` lists it under `appliedMigrations` (`"accordion-arrow-keys"`, `"resizable-sizes"`,
-`"tabs-activation"`). `libs/cli/src/utils/applied-migrations.ts` reads and writes the record;
-`../utils/rewrite-files.ts` applies it for the three health checks.
+The resizable sizes, the tabs activation mode, the sheet side and the accordion arrow keys are
+different from every other row: what 1.x code looks like is also valid 2.0 code, with another meaning
+(`[defaultSize]="30"` is 30 pixels, a bare `<hlm-tabs>` is manual, a sheet that names no side opens on
+the right, a bare `<hlm-accordion>` has no arrow keys). A template cannot say which it is, so the
+workspace records it in `components.json`. `libs/cli/src/utils/applied-migrations.ts` reads and writes
+the record; `../utils/rewrite-files.ts` (`isRewriteSettled`) applies it for every rewrite health check,
+and a new one gets the same behaviour by going through it.
 
-- A workspace that starts on 2.0 gets every entry when the CLI creates its `components.json`
-  (`@spartan-ng/brain` 2.0 or later is installed, or none is installed yet and the CLI is 2.0 or
-  later). The health checks skip it: nothing is flagged and nothing is rewritten.
-- A workspace that comes from 1.x has a `components.json` without the entry, or none. Once its
-  `@spartan-ng/brain` is 2.0 or later the health check flags the 1.x code and its fix rewrites it;
-  the entry is written when nothing is left to do (also when there was nothing to do), creating a
-  `components.json` that holds only the record if there is none. After that the health check skips
-  the workspace, so code written later is taken as written for 2.0.
+- A workspace that starts on 2.0 gets `"startedOn": "2"` (the major version) when the CLI creates its
+  `components.json`: `@spartan-ng/brain` 2.0 or later is installed, or none is installed yet and the
+  CLI is 2.0 or later. It is one fact, not a list of rewrites, so a rewrite added in a later release
+  skips the workspace too. Every 1.x-to-2.0 rewrite check skips it: nothing is flagged and nothing is
+  rewritten. The other health checks run as before.
+- A workspace that comes from 1.x has no `startedOn` (or a `components.json` without it, or none). Once
+  its `@spartan-ng/brain` is 2.0 or later the health check flags the 1.x code and its fix rewrites it;
+  the rewrite is listed under `appliedMigrations` (`"accordion-arrow-keys"`, `"resizable-sizes"`,
+  `"sheet-side"`, `"tabs-activation"`) when nothing is left to do (also when there was nothing to do),
+  creating a `components.json` that holds only the record if there is none. After that the health check
+  skips the workspace for that rewrite, so code written later is taken as written for 2.0.
+- A `components.json` that an earlier 2.0 prerelease of the CLI created holds a list under
+  `appliedMigrations` instead of the marker. It is read as before: a rewrite it names is skipped, one it
+  does not name runs once.
 - Before 2.0 only the files whose component imports the `-next` entry point are handled, file by
   file, and nothing is recorded: the rest of the workspace is still 1.x.
-- `migrate-resizable-sizes`, `migrate-tabs-activation` and `migrate-sheet-side` run when called by
-  hand, whatever the record says, and write it too.
 - The sheet check also reports what it cannot write (a side on a trigger, a sheet whose content is
   not in the template). Those count as left to do: the entry is written by the health check only
   once none is left, or by `migrate-sheet-side` run by hand, which is how a person says the rest is
   dealt with.
-- `migrate-resizable-sizes`, `migrate-tabs-activation` and `migrate-accordion-arrow-keys` run when
-  called by hand, whatever the record says, and write it too.
+- `migrate-resizable-sizes`, `migrate-tabs-activation`, `migrate-sheet-side` and
+  `migrate-accordion-arrow-keys` run when called by hand, whatever the record says, and add their
+  entry to `appliedMigrations`.
 
 A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is
 nothing that says otherwise.
