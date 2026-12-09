@@ -127,7 +127,7 @@ function disabledChanged<Label>(state: Live, disabled: boolean): BrnTabsPagingSt
 	if (disabled) return kept(state, { ...shared, mode: 'disabled' }, measure);
 	switch (state.mode) {
 		case 'disabled': {
-			return kept(state, { ...shared, mode: 'fitting' }, measure);
+			return kept(state, { ...shared, mode: 'fitting', distance: brnTabsPixels(0) }, measure);
 		}
 		case 'fitting':
 		case 'paginated': {

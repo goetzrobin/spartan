@@ -1,4 +1,4 @@
-import { afterNextRender, type DestroyRef, type Injector } from '@angular/core';
+import { afterNextRender, type DestroyRef, type ErrorHandler, type Injector } from '@angular/core';
 import type { BrnMs, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { brnWatchTabsPointerEnd } from './brn-tabs-dom';
@@ -21,6 +21,7 @@ export interface BrnTabsPagingRunTarget {
 	readonly injector: Injector;
 	readonly destroyRef: DestroyRef;
 	readonly document: Document;
+	readonly errors: ErrorHandler;
 	readonly host: HTMLElement;
 	readonly time: BrnTimeExecutor<BrnTabsPagingTimeCommand>;
 	outputs(): BrnTabsPagingOutputs;
@@ -31,6 +32,14 @@ export interface BrnTabsPagingRunTarget {
 function rendered(target: BrnTabsPagingRunTarget, then: () => void): void {
 	if (target.destroyRef.destroyed) return;
 	afterNextRender({ mixedReadWrite: then }, { injector: target.injector });
+}
+
+function reported(target: BrnTabsPagingRunTarget, emit: () => void): void {
+	try {
+		emit();
+	} catch (error) {
+		target.errors.handleError(error);
+	}
 }
 
 export function brnRunTabsPagingCommand(
@@ -85,11 +94,15 @@ export function brnRunTabsPagingCommand(
 			return;
 		}
 		case 'emit-index-focused': {
-			target.outputs().indexFocused.emit(command.index);
+			reported(target, () => {
+				target.outputs().indexFocused.emit(command.index);
+			});
 			return;
 		}
 		case 'emit-select-focused': {
-			target.outputs().selectFocusedIndex.emit(command.index);
+			reported(target, () => {
+				target.outputs().selectFocusedIndex.emit(command.index);
+			});
 			return;
 		}
 	}

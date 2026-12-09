@@ -15,6 +15,7 @@ import { BrnIds } from '@spartan-ng/brain/core';
 import { brnTabsDropNativeDisabled, brnTabsNativeButton, brnTabsNativeClickKeys } from './brn-tabs-dom';
 import { brnTabsListParent, brnTabsParent, type BrnTabsTabRef } from './brn-tabs-token';
 import { brnTabsPanelIdOfTab, brnTabsTabSelected } from './model/brn-tabs-derived';
+import type { BrnTabsPressVia } from './model/brn-tabs-events';
 
 const ENTER = 'Enter';
 const SPACE = ' ';
@@ -95,7 +96,7 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 
 	protected _clicked(event: MouseEvent): void {
 		if (event.button !== 0) return;
-		this._pressed(event, event.detail > 0);
+		this._pressed(event, event.detail > 0 ? 'pointer' : 'script');
 	}
 
 	protected _focused(event: FocusEvent): void {
@@ -109,16 +110,15 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 	protected _keyDown(event: KeyboardEvent): void {
 		if (event.target !== this.element) return;
 		switch (brnTabsNativeClickKeys(this.element)) {
-			case 'enter-and-space': {
-				return;
-			}
 			case 'enter': {
 				if (event.key === SPACE) event.preventDefault();
 				return;
 			}
+			case 'enter-and-space':
 			case 'none': {
-				if (event.key === SPACE) event.preventDefault();
-				if (event.key === ENTER) this._pressed(event, false);
+				if (event.key !== SPACE && event.key !== ENTER) return;
+				event.preventDefault();
+				if (event.key === ENTER && !event.repeat) this._pressed(event, 'key');
 				return;
 			}
 		}
@@ -126,24 +126,16 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 
 	protected _keyUp(event: KeyboardEvent): void {
 		if (event.target !== this.element || event.key !== SPACE) return;
-		switch (brnTabsNativeClickKeys(this.element)) {
-			case 'enter-and-space': {
-				return;
-			}
-			case 'enter':
-			case 'none': {
-				this._pressed(event, false);
-				return;
-			}
-		}
+		event.preventDefault();
+		this._pressed(event, 'key');
 	}
 
-	private _pressed(source: KeyboardEvent | MouseEvent, pointer: boolean): void {
+	private _pressed(source: KeyboardEvent | MouseEvent, via: BrnTabsPressVia): void {
 		this._root.send({
 			type: 'tab-pressed',
 			tab: this,
 			source,
-			pointer,
+			via,
 			modified: source.altKey || source.ctrlKey || source.metaKey || source.shiftKey,
 			placements: this._root.placements(),
 		});

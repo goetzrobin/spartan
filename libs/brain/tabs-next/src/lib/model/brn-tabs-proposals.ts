@@ -45,8 +45,16 @@ function keyAnnounced<P extends BrnTabsParts>(
 	state: BrnTabsState<P>,
 	event: Extract<BrnTabsEvent<P>, { type: 'tab-pressed' }>,
 ): readonly BrnTabsCommand<P>[] {
-	if (event.pointer || event.modified || state.list === null) return [];
-	return [{ type: 'announce-key-activation', list: state.list, index: brnTabsIndexOfTab(state.tabs, event.tab) }];
+	if (event.modified || state.list === null) return [];
+	switch (event.via) {
+		case 'pointer':
+		case 'script': {
+			return [];
+		}
+		case 'key': {
+			return [{ type: 'announce-key-activation', list: state.list, index: brnTabsIndexOfTab(state.tabs, event.tab) }];
+		}
+	}
 }
 
 export function brnTabsTabPressed<P extends BrnTabsParts>(
@@ -62,7 +70,7 @@ export function brnTabsTabPressed<P extends BrnTabsParts>(
 		case 'resting': {
 			const entry = brnTabsEntryOfTab(state.tabs, event.tab);
 			const press = state.press;
-			const repeated = event.pointer && press.kind === 'activated' && press.tab === event.tab;
+			const repeated = event.via === 'pointer' && press.kind === 'activated' && press.tab === event.tab;
 			if (entry === null || entry.disabled || repeated) return brnTabsPatched(state, { press: NO_PRESS });
 			if (entry.value !== state.value) {
 				const shared: BrnTabsShared<P> = { ...brnTabsSharedOf(state), press: NO_PRESS };

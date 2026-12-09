@@ -9,6 +9,8 @@ import type {
 	BrnTabsWait,
 } from './brn-tabs-model';
 
+export type BrnTabsPressVia = 'pointer' | 'key' | 'script';
+
 export type BrnTabsEvent<P extends BrnTabsParts> =
 	| { readonly type: 'inputs-bound' }
 	| {
@@ -56,7 +58,7 @@ export type BrnTabsEvent<P extends BrnTabsParts> =
 			readonly type: 'tab-pressed';
 			readonly tab: P['tab'];
 			readonly source: P['source'];
-			readonly pointer: boolean;
+			readonly via: BrnTabsPressVia;
 			readonly modified: boolean;
 			readonly placements: readonly BrnTabsPlacement<P>[];
 	  }

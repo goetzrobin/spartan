@@ -103,7 +103,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'resting/disabled': {
 		'disabled-input-changed/true': 'resting | {} | [{"type":"measure-track"}]',
-		'disabled-input-changed/false': 'resting | {"mode":"fitting"} | [{"type":"measure-track"}]',
+		'disabled-input-changed/false': 'resting | {"distance":0,"mode":"fitting"} | [{"type":"measure-track"}]',
 		'layout-changed': 'resting | {} | [{"type":"measure-track"}]',
 		'track-rendered': 'resting | {} | [{"type":"measure-track"}]',
 		'program-measure': 'resting | {} | [{"type":"measure-track"}]',

@@ -1,4 +1,4 @@
-import { DestroyRef, DOCUMENT, ElementRef, inject, Injector, NgZone, untracked } from '@angular/core';
+import { DestroyRef, DOCUMENT, ElementRef, ErrorHandler, inject, Injector, NgZone, untracked } from '@angular/core';
 import { BRN_TEXT_DIRECTION, brnMs, brnProgram, type BrnTextDirection } from '@spartan-ng/brain/core';
 import { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
 import { brnTabsPagingDirectionOf, brnTabsPagingElementsOf, brnTabsPagingMetricsOf } from './brn-tabs-paging-dom';
@@ -43,6 +43,7 @@ export function brnCreateTabsPaging(): BrnTabsPagingRef {
 		injector,
 		destroyRef,
 		document: inject(DOCUMENT),
+		errors: inject(ErrorHandler),
 		host,
 		time,
 		outputs: () => injector.get(BRN_TABS_PAGING_OUTPUTS),

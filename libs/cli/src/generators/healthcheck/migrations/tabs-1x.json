@@ -221,6 +221,15 @@
 			"to": "BrnTabsActivationMode; BrnTextDirection from @spartan-ng/brain/core; BrnTabsTabEntry",
 			"by": "script",
 			"note": "Renamed."
+		},
+		{
+			"id": "keyboard-no-click",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Enter or Space on a trigger is the browser's click on the button, so a (click) listener on the trigger also runs for the keyboard",
+			"to": "the trigger handles Enter (keydown) and Space (keyup) itself and prevents the browser's click for them; a (click) listener on the trigger runs for the pointer and for element.click() only",
+			"by": "notice",
+			"note": "The tabs tell a key from a scripted click this way (selectFocusedIndex of the paginated list is for keys only). Listen to brnTabsChange, tabActivated or valueChangeDetails instead of (click) on a trigger. A held Enter does not repeat."
 		}
 	]
 }

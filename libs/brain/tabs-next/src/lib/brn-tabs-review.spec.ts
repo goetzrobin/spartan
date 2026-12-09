@@ -187,7 +187,13 @@ class Throwing {
 	imports: [BrnTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTabs defaultValue="A" activationMode="manual">
+		<div
+			brnTabs
+			defaultValue="A"
+			activationMode="manual"
+			(brnTabsChange)="changes.push($event)"
+			(tabActivated)="activations.push($event)"
+		>
 			<div brnTabsPaginatedList (selectFocusedIndex)="indexes.push($event)">
 				<div brnTabsPaginatedViewport>
 					<div brnTabsPaginatedTrack>
@@ -210,6 +216,8 @@ class KeyActivated {
 	public readonly keys = ['A', 'B', 'C'];
 	public readonly buttons = signal(true);
 	public readonly indexes: number[] = [];
+	public readonly changes: unknown[] = [];
+	public readonly activations: unknown[] = [];
 }
 
 @Component({
@@ -477,13 +485,48 @@ describe('selectFocusedIndex of the paginated list', () => {
 				await userEvent.keyboard(keys);
 				await settle(fixture);
 				expect(host.indexes).toEqual([1]);
+				expect(host.changes).toEqual(['B']);
+				expect(host.activations).toEqual(['B']);
 				expect(get('key-B')).toHaveAttribute('aria-selected', 'true');
 
 				await userEvent.keyboard(keys);
 				await settle(fixture);
 				expect(host.indexes).toEqual([1]);
+				expect(host.changes).toEqual(['B']);
+				expect(host.activations).toEqual(['B', 'B']);
 			},
 		);
+	});
+
+	it.each([
+		['a button', true],
+		['a div', false],
+	])('is not emitted when a script clicks %s, which still activates the tab', async (_name, buttons) => {
+		const fixture = await mount(KeyActivated, (host) => host.buttons.set(buttons));
+		const host = fixture.componentInstance;
+		get('key-B').click();
+		await settle(fixture);
+		expect(get('key-B')).toHaveAttribute('aria-selected', 'true');
+		expect(host.changes).toEqual(['B']);
+		expect(host.activations).toEqual(['B']);
+		expect(host.indexes).toEqual([]);
+	});
+
+	it.each([
+		['a button', true],
+		['a div', false],
+	])('ignores the repeats of a held Enter on %s', async (_name, buttons) => {
+		const fixture = await mount(KeyActivated, (host) => host.buttons.set(buttons));
+		const host = fixture.componentInstance;
+		get('key-B').focus();
+		await settle(fixture);
+		const repeat = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true });
+		get('key-B').dispatchEvent(repeat);
+		await settle(fixture);
+		expect(repeat.defaultPrevented).toBe(true);
+		expect(host.activations).toEqual([]);
+		expect(host.indexes).toEqual([]);
+		expect(get('key-B')).toHaveAttribute('aria-selected', 'false');
 	});
 
 	it('is not emitted when the key has a modifier, although a native button still activates', async () => {
