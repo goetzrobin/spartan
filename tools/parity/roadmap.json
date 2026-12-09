@@ -235,6 +235,34 @@
 		"inventory": "input"
 	},
 	{
+		"primitive": "Button",
+		"state": "not started",
+		"notes": "Not inventoried yet. Base UI has a Button (9 tests at c89b313): a focusable disabled state and a native or non-native element."
+	},
+	{
+		"primitive": "Label",
+		"state": "not started",
+		"notApplicable": ["Base UI"],
+		"notes": "Not inventoried yet. Base UI has no label primitive: the label is the Field's label part, which the Field row scores. Helm gets a label styled as shadcn's."
+	},
+	{
+		"primitive": "Textarea",
+		"state": "not started",
+		"notApplicable": ["Base UI"],
+		"notes": "Not inventoried yet. Base UI has no textarea primitive: a textarea is rendered through the Field's control part. Auto-resize is our own behaviour."
+	},
+	{
+		"primitive": "Scroll area",
+		"state": "not started",
+		"notes": "Not inventoried yet. Base UI has a Scroll Area (104 tests at c89b313). 1.x wraps ngx-scrollbar in helm and has no brain library."
+	},
+	{
+		"primitive": "Pagination",
+		"state": "not started",
+		"notApplicable": ["Base UI"],
+		"notes": "Not inventoried yet. Helm only: shadcn's pagination is styled links and buttons, and Base UI has no pagination primitive."
+	},
+	{
 		"primitive": "Avatar",
 		"state": "rewritten (avatar-next), unmerged",
 		"inventory": "avatar",
