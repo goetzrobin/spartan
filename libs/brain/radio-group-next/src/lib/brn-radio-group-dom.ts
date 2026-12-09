@@ -7,7 +7,3 @@ export function brnRadioFocusStaysInside(host: HTMLElement, event: FocusEvent): 
 export function brnRadioIsArrowKey(event: KeyboardEvent): boolean {
 	return event.key.startsWith(ARROW_KEY_PREFIX);
 }
-
-export function brnRadioHoldsFocus(element: HTMLElement): boolean {
-	return element.ownerDocument.activeElement === element;
-}

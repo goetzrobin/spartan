@@ -61,7 +61,7 @@ export interface BrnFormControlRef<Value> {
 	readonly fieldDescribedBy: Signal<string | null>;
 	propose(value: Value, cause: Event | null): void;
 	setValue(value: Value): void;
-	releaseFocus(): void;
+	focusLost(): void;
 }
 
 export const BRN_FORM_CONTROL_OPTIONS = new InjectionToken<BrnFormControlOptions<unknown>>('BrnFormControlOptions');

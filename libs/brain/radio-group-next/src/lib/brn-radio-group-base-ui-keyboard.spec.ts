@@ -73,6 +73,27 @@ describe('BrnRadioGroup, Base UI RadioGroup: keyboard', () => {
 		},
 	);
 
+	it('does not select the radio a script focuses after an arrow key that moved nothing [ng-rg-22]', async () => {
+		const user = userEvent.setup();
+		const changes: unknown[] = [];
+		await render(
+			`<div brnRadioGroup (valueChange)="changes.push($event)">
+				<brn-radio value="a" /><brn-radio value="b" /><brn-radio value="c" />
+			</div>`,
+			{ imports, componentProperties: { changes } },
+		);
+		const [a, , c] = radios() as [HTMLElement, HTMLElement, HTMLElement];
+		a.focus();
+		await user.keyboard('{Control>}{ArrowDown}{/Control}');
+		expect(a).toHaveFocus();
+		c.focus();
+		expect(c).toHaveFocus();
+		expect(changes).toEqual([]);
+		expect(checked()).toEqual(['false', 'false', 'false']);
+		await user.keyboard('{ArrowUp}');
+		expect(changes).toEqual(['b']);
+	});
+
 	describe.each(DIRECTIONS)('direction: $direction', ({ direction, next, previous }) => {
 		it('moves focus with arrow keys and Tab [rg-40]', async () => {
 			const user = userEvent.setup();

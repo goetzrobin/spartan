@@ -6,21 +6,19 @@ import type {
 	BrnRadioGroupStep,
 } from './brn-radio-group-model';
 
-type Live = Exclude<BrnRadioGroupState, { readonly kind: 'destroyed' }>;
+type Live<Radio> = Exclude<BrnRadioGroupState<Radio>, { readonly kind: 'destroyed' }>;
 type Step<Radio, Value, Cause> = BrnRadioGroupStep<Radio, Value, Cause>;
 
 const IGNORED: BrnRadioGroupResult = { decision: 'ignored' };
 const ACCEPTED: BrnRadioGroupResult = { decision: 'accepted' };
 const PROPOSED: BrnRadioGroupResult = { decision: 'proposed' };
-const RESTING: Live = { kind: 'resting' };
-const NAVIGATING: Live = { kind: 'navigating' };
 
-function stay<Radio, Value, Cause>(state: BrnRadioGroupState): Step<Radio, Value, Cause> {
+function stay<Radio, Value, Cause>(state: BrnRadioGroupState<Radio>): Step<Radio, Value, Cause> {
 	return { state, commands: [], result: IGNORED };
 }
 
 function chosen<Radio, Value, Cause>(
-	state: Live,
+	state: Live<Radio>,
 	facts: BrnRadioFacts<Radio, Value>,
 	cause: Cause,
 ): Step<Radio, Value, Cause> {
@@ -29,37 +27,57 @@ function chosen<Radio, Value, Cause>(
 }
 
 function focused<Radio, Value, Cause>(
-	state: Live,
+	state: Live<Radio>,
 	facts: BrnRadioFacts<Radio, Value>,
 	cause: Cause,
 ): Step<Radio, Value, Cause> {
+	const rested: Live<Radio> = { kind: 'resting', focused: facts.radio };
 	switch (state.kind) {
 		case 'resting': {
-			return stay(state);
+			return state.focused === facts.radio ? stay(state) : { state: rested, commands: [], result: ACCEPTED };
 		}
 		case 'navigating': {
-			return facts.blocked ? stay(state) : chosen(RESTING, facts, cause);
+			return facts.blocked
+				? { state: rested, commands: [], result: ACCEPTED }
+				: { state: rested, commands: [{ type: 'propose-change', value: facts.value, cause }], result: PROPOSED };
 		}
 	}
 }
 
-function settled<Radio, Value, Cause>(state: Live, next: Live): Step<Radio, Value, Cause> {
-	return state.kind === next.kind ? stay(state) : { state: next, commands: [], result: ACCEPTED };
+function disabled<Radio, Value, Cause>(state: Live<Radio>, radio: Radio): Step<Radio, Value, Cause> {
+	if (state.focused !== radio) return stay(state);
+	return {
+		state: { kind: 'resting', focused: null },
+		commands: [{ type: 'report-focus-lost' }],
+		result: ACCEPTED,
+	};
+}
+
+function settled<Radio, Value, Cause>(state: Live<Radio>, next: Live<Radio>): Step<Radio, Value, Cause> {
+	return state.kind === next.kind && state.focused === next.focused
+		? stay(state)
+		: { state: next, commands: [], result: ACCEPTED };
 }
 
 function live<Radio, Value, Cause>(
-	state: Live,
+	state: Live<Radio>,
 	event: BrnRadioGroupEvent<Radio, Value, Cause>,
 ): Step<Radio, Value, Cause> {
 	switch (event.type) {
 		case 'arrow-key-pressed': {
-			return settled(state, NAVIGATING);
+			return settled(state, { kind: 'navigating', focused: state.focused });
+		}
+		case 'arrow-key-released': {
+			return settled(state, { kind: 'resting', focused: state.focused });
 		}
 		case 'focus-left': {
-			return settled(state, RESTING);
+			return settled(state, { kind: 'resting', focused: null });
 		}
 		case 'radio-focused': {
 			return focused(state, event.facts, event.cause);
+		}
+		case 'radio-disabled': {
+			return disabled(state, event.radio);
 		}
 		case 'radio-pressed':
 		case 'native-input-clicked': {
@@ -67,9 +85,6 @@ function live<Radio, Value, Cause>(
 		}
 		case 'native-input-focused': {
 			return { state, commands: [{ type: 'focus-radio', radio: event.facts.radio }], result: ACCEPTED };
-		}
-		case 'focused-radio-disabled': {
-			return { state, commands: [{ type: 'release-focus' }], result: ACCEPTED };
 		}
 		case 'select-requested': {
 			return { state, commands: [{ type: 'propose-change', value: event.value, cause: null }], result: PROPOSED };
@@ -81,7 +96,7 @@ function live<Radio, Value, Cause>(
 }
 
 export function nextBrnRadioGroupState<Radio, Value, Cause>(
-	state: BrnRadioGroupState,
+	state: BrnRadioGroupState<Radio>,
 	event: BrnRadioGroupEvent<Radio, Value, Cause>,
 ): Step<Radio, Value, Cause> {
 	switch (state.kind) {

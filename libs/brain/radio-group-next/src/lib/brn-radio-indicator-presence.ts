@@ -31,7 +31,6 @@ export class BrnRadioIndicatorPresence implements BrnRadioPresenceRef, OnInit {
 	}
 
 	public mount(): void {
-		if (this._viewContainer.length > 0) return;
 		this._viewContainer.createEmbeddedView(this._template);
 		this._changes.markForCheck();
 	}

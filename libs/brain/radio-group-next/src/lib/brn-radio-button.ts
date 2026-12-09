@@ -1,6 +1,6 @@
-import { computed, Directive, ElementRef, inject, input, type OnChanges, type SimpleChanges } from '@angular/core';
+import { computed, Directive, inject, input, type OnChanges, type SimpleChanges } from '@angular/core';
 import { BRN_COMPOSITE_ROOT, BrnCompositeItem, brnCompositeTabIndex } from '@spartan-ng/brain/composite-next';
-import { brnRadioHoldsFocus, brnRadioIsArrowKey } from './brn-radio-group-dom';
+import { brnRadioIsArrowKey } from './brn-radio-group-dom';
 import { BRN_RADIO_GROUP, type BrnRadioRef, injectBrnRadio } from './brn-radio-group-token';
 import { BrnRadioPart } from './brn-radio-part';
 import { BrnRadioProgram } from './brn-radio-program';
@@ -26,6 +26,7 @@ import { brnRadioTabIndex } from './model/brn-radio-views';
 		'(click)': '_clicked($event)',
 		'(focus)': '_focused($event)',
 		'(keydown)': '_keyPressed($event)',
+		'(keyup)': '_keyReleased($event)',
 		'(keydown.enter)': '$event.preventDefault()',
 	},
 })
@@ -35,7 +36,6 @@ export class BrnRadioButton implements OnChanges {
 	private readonly _composite = inject(BRN_COMPOSITE_ROOT, { optional: true });
 	private readonly _item = inject(BrnCompositeItem, { self: true });
 	private readonly _program = inject(BrnRadioProgram);
-	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly checked = input.required<boolean>();
 	public readonly disabled = input.required<boolean>();
@@ -66,6 +66,10 @@ export class BrnRadioButton implements OnChanges {
 		if (brnRadioIsArrowKey(event)) this._group?.send({ type: 'arrow-key-pressed' });
 	}
 
+	protected _keyReleased(event: KeyboardEvent): void {
+		if (brnRadioIsArrowKey(event)) this._group?.send({ type: 'arrow-key-released' });
+	}
+
 	private _facts(): BrnRadioFacts<BrnRadioRef, unknown> {
 		return { radio: this._radio, value: this._radio.value(), blocked: this._radio.blocked() };
 	}
@@ -79,6 +83,6 @@ export class BrnRadioButton implements OnChanges {
 		this._item.changeInputs({ disabled: this.disabled() });
 		if (first) return;
 		this._program.send({ type: 'disabled-input-changed' });
-		if (this.disabled() && brnRadioHoldsFocus(this._element)) this._group?.send({ type: 'focused-radio-disabled' });
+		if (this.disabled()) this._group?.send({ type: 'radio-disabled', radio: this._radio });
 	}
 }

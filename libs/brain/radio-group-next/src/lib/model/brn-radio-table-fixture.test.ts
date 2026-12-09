@@ -11,21 +11,26 @@ const FREE: BrnRadioFacts<string, string> = { radio: 'radio-b', value: 'b', bloc
 const BLOCKED: BrnRadioFacts<string, string> = { ...FREE, blocked: true };
 
 export const groupStarts = {
-	resting: { kind: 'resting' },
-	navigating: { kind: 'navigating' },
+	resting: { kind: 'resting', focused: null },
+	'resting/focused': { kind: 'resting', focused: 'radio-a' },
+	navigating: { kind: 'navigating', focused: null },
+	'navigating/focused': { kind: 'navigating', focused: 'radio-a' },
 	destroyed: { kind: 'destroyed' },
-} satisfies Record<string, BrnRadioGroupState>;
+} satisfies Record<string, BrnRadioGroupState<string>>;
 
 export const groupColumns = {
 	'arrow-key-pressed': { type: 'arrow-key-pressed' },
+	'arrow-key-released': { type: 'arrow-key-released' },
 	'radio-focused': { type: 'radio-focused', facts: FREE, cause: 'focus' },
 	'radio-focused/blocked': { type: 'radio-focused', facts: BLOCKED, cause: 'focus' },
+	'radio-focused/same': { type: 'radio-focused', facts: { ...FREE, radio: 'radio-a', value: 'a' }, cause: 'focus' },
 	'radio-pressed': { type: 'radio-pressed', facts: FREE, cause: 'click' },
 	'radio-pressed/blocked': { type: 'radio-pressed', facts: BLOCKED, cause: 'click' },
 	'native-input-clicked': { type: 'native-input-clicked', facts: FREE, cause: 'input' },
 	'native-input-clicked/blocked': { type: 'native-input-clicked', facts: BLOCKED, cause: 'input' },
 	'native-input-focused': { type: 'native-input-focused', facts: FREE },
-	'focused-radio-disabled': { type: 'focused-radio-disabled' },
+	'radio-disabled': { type: 'radio-disabled', radio: 'radio-a' },
+	'radio-disabled/other': { type: 'radio-disabled', radio: 'radio-b' },
 	'focus-left': { type: 'focus-left' },
 	'select-requested': { type: 'select-requested', value: 'c' },
 	destroyed: { type: 'destroyed' },
@@ -35,8 +40,10 @@ export type GroupRow = keyof typeof groupStarts;
 export type GroupColumn = keyof typeof groupColumns;
 
 export function groupOutcomeOf(row: GroupRow, column: GroupColumn): string {
-	const step = nextBrnRadioGroupState<string, string, string>(groupStarts[row], groupColumns[column]);
-	return [step.state.kind, step.result.decision, JSON.stringify(step.commands)].join(' | ');
+	const before: BrnRadioGroupState<string> = groupStarts[row];
+	const step = nextBrnRadioGroupState<string, string, string>(before, groupColumns[column]);
+	const focused = step.state.kind === 'destroyed' ? [] : [`focused ${step.state.focused ?? 'none'}`];
+	return [step.state.kind, ...focused, step.result.decision, JSON.stringify(step.commands)].join(' | ');
 }
 
 export const INDICATOR = 'dot';

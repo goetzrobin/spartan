@@ -18,8 +18,9 @@ The group is the `brnRadioGroup` directive (`role="radiogroup"`). It is the form
 read-only, touched, focus and label state live in the form control model (`BrnFormControl`), and the arrow keys and
 the tab stop are the composite's (`BrnCompositeRoot`). `value` is controlled, `defaultValue` is the start value,
 `valueChange` emits the value and `valueChangeDetails` the cancelable details; `compareWith` decides which radio a
-value checks. The group model (`model/brn-radio-group-model.ts`) holds one thing: whether an arrow key was just
-pressed, so that the radio that takes the focus next is selected (`resting`, `navigating`).
+value checks. The group model (`model/brn-radio-group-model.ts`) holds two things: whether an arrow key is down, so
+that the radio that takes the focus next is selected (`resting`, `navigating`), and which radio holds the focus,
+so that the focused state is dropped when that radio is disabled.
 
 A radio is `brn-radio` (a component that renders a native `<button role="radio">` and a hidden
 `<input type="radio">` that carries the group's `name`, submits and validates natively) or, for a styled radio, the
@@ -252,7 +253,7 @@ field.
 6. `rg-56` **is not acquired when focus lands on a disabled radio** (browser; not applicable)
    Follows from rdo-13: a disabled radio is a disabled native button and cannot take focus. ng-rg-6.
 7. `rg-57` **is not reacquired when a radio disabled while focused is refocused** (browser; covered)
-   base-ui form. Read on the group. The browser fires no blur when the focused button becomes disabled, so the radio reports it (`focused-radio-disabled`) and the form control drops the focus (`focus-lost`). The disabled radio cannot be focused again.
+   base-ui form. Read on the group. The browser fires no blur when the focused button becomes disabled, so the radio reports that it was disabled (`radio-disabled`), the group model knows which radio holds the focus and the form control is told the focus is lost (`focus-lost`). The disabled radio cannot be focused again.
 8. `rg-58` **is reacquired when a radio that kept focus while disabled is re-enabled** (browser; not applicable)
    Follows from rdo-13: a radio that becomes disabled is a disabled native button and loses the focus, so none is kept to reacquire. The losing half is rg-57.
 9. `rg-59` **is not acquired when a radio inherits disabled from Field.Item** (browser; waits for the field rewrite)
@@ -570,7 +571,9 @@ field.
     server.
 20. `ng-rg-20` **the field label names the group** (browser; covered)
     helm. With the 1.x `hlmFieldLabel`.
-21. `ng-rg-21` **helm styles the group, the item and the indicator as shadcn does, and its hosts stay out of the layout** (browser; covered)
+21. `ng-rg-22` **an arrow key that moves nothing does not make the next focus select** (browser; covered)
+    base-ui keyboard. The arrow key arms the selection only until it is released (`arrow-key-released`), until the focus moves or until the focus leaves the group. Base UI stays armed until the next focus or blur, so there a script focus after an ignored arrow key selects.
+22. `ng-rg-21` **helm styles the group, the item and the indicator as shadcn does, and its hosts stay out of the layout** (browser; covered)
     helm.
 
 ## 1.x

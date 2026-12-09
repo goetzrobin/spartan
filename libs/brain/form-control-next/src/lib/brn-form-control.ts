@@ -175,7 +175,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		this._program.send({ type: 'change-proposed', value, cause });
 	}
 
-	public releaseFocus(): void {
+	public focusLost(): void {
 		this._program.send({ type: 'focus-lost' });
 	}
 
