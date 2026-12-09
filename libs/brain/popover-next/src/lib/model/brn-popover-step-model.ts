@@ -4,6 +4,7 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverReason,
 	BrnPopoverState,
+	BrnPopupPress,
 	BrnProgramPinRelease,
 	BrnScrollBehavior,
 	BrnTriggerId,
@@ -35,6 +36,7 @@ export interface BrnPopoverContext {
 	closeOnOutsidePress: boolean;
 	closeOnFocusOut: boolean;
 	programPinReleasedBy: BrnProgramPinRelease;
+	popupPress: BrnPopupPress;
 }
 
 export type BrnPopoverStep =

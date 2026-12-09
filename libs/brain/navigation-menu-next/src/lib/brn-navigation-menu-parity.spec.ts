@@ -189,6 +189,18 @@ describe('BrnNavigationMenu parity', () => {
 			expect(find('products-content')).not.toBeNull();
 		});
 
+		it('closes when the pointer leaves after a press on a link in a hover-opened popup [nav-35]', async () => {
+			await hover('products');
+			expect(find('products-content')).not.toBeNull();
+			await hover('one', 20);
+			pointer('one', 'pointerdown', 'mouse');
+			await settle(fixture);
+			expect(find('popup')).not.toBeNull();
+			await leave();
+			expect(find('popup')).toBeNull();
+			expect(get('products').getAttribute('aria-expanded')).toBe('false');
+		});
+
 		it('opens at once when the delay is 0 [ngnav-15]', async () => {
 			host.delay.set(0);
 			await settle(fixture);
@@ -386,6 +398,46 @@ describe('BrnNavigationMenu tabbing', () => {
 		expect(focused()).toBe('after');
 		expect(find('popup')).toBeNull();
 		expect(get('trigger').getAttribute('aria-expanded')).toBe('false');
+	});
+});
+
+@Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<nav brnNavigationMenu>
+			<ul brnNavigationMenuList>
+				<li brnNavigationMenuItem>
+					<button brnNavigationMenuTrigger data-testid="trigger">Trigger</button>
+					<ng-template brnNavigationMenuContent>
+						<p>Content</p>
+					</ng-template>
+				</li>
+			</ul>
+			<div *brnNavigationMenuPortal brnNavigationMenuPopup data-testid="popup">Popup</div>
+		</nav>
+		<button data-testid="after">After menu</button>
+	`,
+})
+class NoViewportHost {}
+
+describe('BrnNavigationMenu without a viewport', () => {
+	it('moves focus to the popup itself and keeps the menu open when Tab finds nothing to focus in it [nav-72]', async () => {
+		const fixture = TestBed.createComponent(NoViewportHost);
+		await settle(fixture);
+		get('trigger').focus();
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		get('trigger').focus();
+		await userEvent.keyboard('{Tab}');
+		await settle(fixture);
+		expect(focused()).toBe('popup');
+		expect(get('trigger').getAttribute('aria-expanded')).toBe('true');
+		await userEvent.keyboard('{Tab}');
+		await settle(fixture);
+		expect(focused()).toBe('after');
+		expect(get('trigger').getAttribute('aria-expanded')).toBe('false');
+		fixture.destroy();
 	});
 });
 

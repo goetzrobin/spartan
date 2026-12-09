@@ -38,6 +38,8 @@ export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'ho
 
 export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
 
+export type BrnPopupPress = 'pins' | 'keeps-hover';
+
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
 export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'leaving';

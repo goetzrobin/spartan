@@ -164,6 +164,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		);
 		this.popover.behavior.use({
 			initialFocus: () => (input) => input !== null,
+			popupPress: () => 'keeps-hover',
 			positionerInstant: () => ({ kind: 'override', instant: this.instant() ? '' : null }),
 			ownerChanged: (change) => {
 				this.send({ type: 'shown-changed', to: this._itemOf(brnNavigationMenuShownTrigger(change)) });

@@ -10,6 +10,7 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverStep,
+	BrnPopupPress,
 	BrnProgramPinRelease,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
@@ -25,6 +26,7 @@ export interface BrnPopoverBehavior {
 	closeOnOutsidePress(): boolean;
 	closeOnFocusOut(): boolean;
 	programPinReleasedBy(): BrnProgramPinRelease;
+	popupPress(): BrnPopupPress;
 	opensByDefault(): boolean;
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
@@ -60,6 +62,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public programPinReleasedBy(): BrnProgramPinRelease {
 		return this._source.programPinReleasedBy?.() ?? 'owner-leave';
+	}
+
+	public popupPress(): BrnPopupPress {
+		return this._source.popupPress?.() ?? 'pins';
 	}
 
 	public opensByDefault(): boolean {
@@ -108,6 +114,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		| 'closeOnOutsidePress'
 		| 'closeOnFocusOut'
 		| 'programPinReleasedBy'
+		| 'popupPress'
 		| 'ownerRemoved'
 		| 'unlistedTriggerPress'
 		| 'focusLeaveElsewhere'
@@ -122,6 +129,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			closeOnOutsidePress: this.closeOnOutsidePress(),
 			closeOnFocusOut: this.closeOnFocusOut(),
 			programPinReleasedBy: this.programPinReleasedBy(),
+			popupPress: this.popupPress(),
 		};
 	}
 }

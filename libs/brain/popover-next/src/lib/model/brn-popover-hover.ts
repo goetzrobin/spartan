@@ -285,7 +285,7 @@ export function hoverWhileOpen(
 		case 'popup-press': {
 			switch (state.mode.kind) {
 				case 'hovering': {
-					return brnStick(state, null, 'popup-press');
+					return context.popupPress === 'pins' ? brnStick(state, null, 'popup-press') : unchanged(state);
 				}
 				case 'pinned': {
 					return unchanged(state);
