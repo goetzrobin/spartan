@@ -39,6 +39,11 @@ function mockRuntimeLocale(locale: string): void {
 	} as never);
 }
 
+function withStableTemplateIds(body: string): string {
+	const ids = new Map<string, string>();
+	return body.replace(/"t\d+"/g, (id) => ids.get(id) ?? ids.set(id, `"t${ids.size}"`).get(id) ?? id);
+}
+
 describe('BrnProgress and BrnMeter on the server', () => {
 	afterEach(() => vi.restoreAllMocks());
 
@@ -75,6 +80,6 @@ describe('BrnProgress and BrnMeter on the server', () => {
 
 	it('keeps the page the hydration spec hydrates up to date', async () => {
 		const body = (/<body>([\s\S]*)<\/body>/.exec(await render())?.[1] ?? '').replace(/ ng-version="[^"]*"/, '');
-		await expect(body).toMatchFileSnapshot('./__tests__/brn-progress-hydration.html');
+		await expect(withStableTemplateIds(body)).toMatchFileSnapshot('./__tests__/brn-progress-hydration.html');
 	});
 });

@@ -54,6 +54,9 @@ Differences from an upstream library, each with a test of what we do:
   array), so a 1.x form value such as `'sparta'` still presses its item. What the group emits is always
   an array (`toggle-group-1x:value-is-an-array`).
 
+A note that says **waits for the toolbar rewrite** is a toggle group used inside Base UI's Toolbar, which has no
+`-next` library yet; it is counted as waiting, not as open or done.
+
 Every test here is a **browser** test; the model has its own transition table
 (`brn-toggle-group-transition-table.spec.ts`), which is not scored here.
 
@@ -119,7 +122,9 @@ and `signal forms` is `hlm-toggle-group-signal-forms.spec.ts` beside it. `e2e` i
 ### prop: multiple transitions
 
 1. `tgg-17` **preserves selection and roving focus when %s** (browser)
-   base-ui: "preserves selection and roving focus when standalone". The standalone case. Base UI runs the same test once more nested in `Toolbar.Group`; spartan has no toolbar, in 1.x or rewritten, so that case has nothing to run in. It belongs to the toolbar when there is one.
+   base-ui: "preserves selection and roving focus when standalone". The standalone case.
+2. `tgg-17-2` **preserves selection and roving focus when nested in Toolbar.Group** (browser; waits for the toolbar rewrite)
+   The second case of the same Base UI test. Spartan has no toolbar, in 1.x or rewritten, so it has nothing to run in until a `toolbar-next` exists.
 
 ### keyboard interactions
 

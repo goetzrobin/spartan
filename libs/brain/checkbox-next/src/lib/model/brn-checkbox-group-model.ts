@@ -5,18 +5,22 @@ export type BrnCheckboxGroupCycle = 'on' | 'off' | 'mixed';
 export type BrnCheckboxGroupSnapshot =
 	{ readonly kind: 'unset' } | { readonly kind: 'set'; readonly value: readonly string[] };
 
-export interface BrnCheckboxGroupProposal {
-	readonly id: number;
-	readonly cycle: BrnCheckboxGroupCycle;
-	readonly snapshot: readonly string[];
-}
+export type BrnCheckboxGroupPending<Cause> =
+	| { readonly kind: 'none' }
+	| {
+			readonly kind: 'asked';
+			readonly id: number;
+			readonly cycle: BrnCheckboxGroupCycle;
+			readonly snapshot: readonly string[];
+			readonly waiting: readonly BrnCheckboxGroupToggle<Cause>[];
+	  };
 
-export type BrnCheckboxGroupState<Member> =
+export type BrnCheckboxGroupState<Member, Cause> =
 	| {
 			readonly kind: 'live';
 			readonly cycle: BrnCheckboxGroupCycle;
 			readonly snapshot: BrnCheckboxGroupSnapshot;
-			readonly pending: readonly BrnCheckboxGroupProposal[];
+			readonly pending: BrnCheckboxGroupPending<Cause>;
 			readonly proposals: number;
 			readonly members: readonly Member[];
 	  }
@@ -32,6 +36,7 @@ export interface BrnCheckboxGroupMemberFacts {
 export interface BrnCheckboxGroupContext<Member> {
 	readonly value: readonly string[];
 	readonly allValues: readonly string[];
+	readonly disabled: boolean;
 	facts(member: Member): BrnCheckboxGroupMemberFacts;
 }
 
@@ -51,6 +56,11 @@ export type BrnCheckboxGroupEvent<Member, Cause> =
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'destroyed' };
 
+export type BrnCheckboxGroupToggle<Cause> = Extract<
+	BrnCheckboxGroupEvent<never, Cause>,
+	{ readonly type: 'child-toggled' | 'parent-toggled' }
+>;
+
 export type BrnCheckboxGroupOutsideEvent = never;
 
 export type BrnCheckboxGroupCommand<Member, Cause> =
@@ -66,10 +76,17 @@ export type BrnCheckboxGroupCommand<Member, Cause> =
 	| { readonly type: 'notify-members-disabled'; readonly members: readonly Member[]; readonly disabled: boolean };
 
 export interface BrnCheckboxGroupStep<Member, Cause> {
-	readonly state: BrnCheckboxGroupState<Member>;
+	readonly state: BrnCheckboxGroupState<Member, Cause>;
 	readonly commands: readonly BrnCheckboxGroupCommand<Member, Cause>[];
 }
 
-export function brnInitialCheckboxGroupState<Member>(): BrnCheckboxGroupState<Member> {
-	return { kind: 'live', cycle: 'mixed', snapshot: { kind: 'unset' }, pending: [], proposals: 0, members: [] };
+export function brnInitialCheckboxGroupState<Member, Cause>(): BrnCheckboxGroupState<Member, Cause> {
+	return {
+		kind: 'live',
+		cycle: 'mixed',
+		snapshot: { kind: 'unset' },
+		pending: { kind: 'none' },
+		proposals: 0,
+		members: [],
+	};
 }

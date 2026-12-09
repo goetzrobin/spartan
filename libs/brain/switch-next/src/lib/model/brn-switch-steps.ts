@@ -1,10 +1,4 @@
-import type {
-	BrnSwitchContext,
-	BrnSwitchEvent,
-	BrnSwitchResult,
-	BrnSwitchState,
-	BrnSwitchStep,
-} from './brn-switch-model';
+import type { BrnSwitchEvent, BrnSwitchResult, BrnSwitchState, BrnSwitchStep } from './brn-switch-model';
 
 type Live = Extract<BrnSwitchState, { readonly kind: 'live' }>;
 
@@ -17,7 +11,7 @@ function proposed<Cause>(state: Live, checked: boolean, cause: Cause | null): Br
 	return { state, commands: [{ type: 'propose-change', checked, cause }], result: PROPOSED };
 }
 
-function live<Cause>(state: Live, event: BrnSwitchEvent<Cause>, context: BrnSwitchContext): BrnSwitchStep<Cause> {
+function live<Cause>(state: Live, event: BrnSwitchEvent<Cause>): BrnSwitchStep<Cause> {
 	switch (event.type) {
 		case 'toggle-on-enter-input-changed': {
 			return state.toggleOnEnter === event.toggleOnEnter
@@ -26,7 +20,7 @@ function live<Cause>(state: Live, event: BrnSwitchEvent<Cause>, context: BrnSwit
 		}
 		case 'pressed':
 		case 'native-input-clicked': {
-			return proposed(state, !context.checked, event.cause);
+			return proposed(state, !event.checked, event.cause);
 		}
 		case 'toggle-requested': {
 			return proposed<Cause>(state, !event.checked, null);
@@ -43,17 +37,13 @@ function live<Cause>(state: Live, event: BrnSwitchEvent<Cause>, context: BrnSwit
 	}
 }
 
-export function nextBrnSwitchState<Cause>(
-	state: BrnSwitchState,
-	event: BrnSwitchEvent<Cause>,
-	context: BrnSwitchContext,
-): BrnSwitchStep<Cause> {
+export function nextBrnSwitchState<Cause>(state: BrnSwitchState, event: BrnSwitchEvent<Cause>): BrnSwitchStep<Cause> {
 	switch (state.kind) {
 		case 'destroyed': {
 			return { state, commands: [], result: IGNORED };
 		}
 		case 'live': {
-			return live(state, event, context);
+			return live(state, event);
 		}
 	}
 }

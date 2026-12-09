@@ -139,4 +139,39 @@ describe('BrnRadioIndicator, Base UI RadioIndicator', () => {
 		expect(screen.getByTestId('indicator-a')).toBe(indicator);
 		restore();
 	});
+
+	it('a radio built from its parts reads checked and disabled from its root, with no inputs on the button', async () => {
+		const view = await render(
+			`<div brnRadioGroup [value]="value" [disabled]="disabled">
+				<span brnRadioRoot value="a">
+					<button brnRadioButton data-testid="a">
+						<span *brnRadioIndicatorPresence brnRadioIndicator data-testid="dot-a"></span>
+					</button>
+				</span>
+				<span brnRadioRoot value="b">
+					<button brnRadioButton data-testid="b">
+						<span *brnRadioIndicatorPresence brnRadioIndicator data-testid="dot-b"></span>
+					</button>
+				</span>
+			</div>`,
+			{ imports, componentProperties: { value: 'a', disabled: false } },
+		);
+		expect(screen.getByTestId('dot-a')).toBeInTheDocument();
+		expect(screen.queryByTestId('dot-b')).toBeNull();
+		expect(screen.getByTestId('a')).toHaveAttribute('tabindex', '0');
+		expect(screen.getByTestId('b')).toHaveAttribute('tabindex', '-1');
+
+		await view.rerender({ componentProperties: { value: 'b', disabled: false } });
+		expect(screen.getByTestId('dot-b')).toBeInTheDocument();
+		await waitFor(() => {
+			expect(screen.queryByTestId('dot-a')).toBeNull();
+		});
+		await waitFor(() => {
+			expect(screen.getByTestId('b')).toHaveAttribute('tabindex', '0');
+		});
+
+		await view.rerender({ componentProperties: { value: 'b', disabled: true } });
+		expect(screen.getByTestId('b')).toBeDisabled();
+		expect(screen.getByTestId('dot-b')).toHaveAttribute('data-disabled', '');
+	});
 });

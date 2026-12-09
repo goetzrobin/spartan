@@ -27,7 +27,9 @@ The group is the `brnCheckboxGroup` directive. It is a form control of its own (
 string[]>`, so `value`, `defaultValue`, `disabled`, `valueChange`, `valueChangeDetails`, ngModel, formControl and
 formField work on it). A checkbox inside it with a `value` (or a `name`) shows whether the group holds that
 value and proposes its change to the group; a `parent` checkbox in a group with `allValues` shows and toggles
-them all. The group model holds the members, the parent's cycle and its snapshot.
+them all. The group model holds the members, the parent's cycle and its snapshot. The parent's
+`checkedChange` carries the checked state its press asked for, as Base UI passes the flipped state of the hidden
+input (`CheckboxRoot.tsx`, `event.currentTarget.checked`), also when the group then leaves the parent mixed.
 
 What a checkbox shows comes from three places (its form control, the `indeterminate` input, its group). An
 indicator learns of a change through commands, not through an effect: the form control relays every value change
@@ -690,7 +692,7 @@ The parent checkbox is a `brn-checkbox parent` inside a group with `allValues`. 
 9. `ng-cb-9` **every indicator is removed when many checkboxes are unchecked at once** (browser; covered)
    indicator. The Angular form of cb-108.
 10. `ng-cb-10` **a grouped checkbox is asked first, then the group; the checkbox emits once the group took the change** (browser; covered)
-    group. `checkedChangeDetails`, then the group's `valueChangeDetails` and `valueChange`, then `checkedChange`, as a grouped toggle does. A change the group cancels emits no `checkedChange`.
+    group. `checkedChangeDetails`, then the group's `valueChangeDetails`, then the group's `valueChange`, then `checkedChange`, as a grouped toggle does. The group answers the checkbox only after it emitted, so the order is the same for a press and for a `toggle()` called from inside a group handler, and for the parent checkbox. Base UI calls the checkbox before the group, but both of its callbacks are the cancelable question, which is the order of the two `Details` outputs here. A change the group cancels emits no `checkedChange`.
 11. `ng-cb-11` **two groups on a page do not share state** (browser; covered)
     group. The Angular form of cbg-11.
 12. `ng-cb-12` **the group is focused while focus is in one of its checkboxes and touched when focus leaves it** (browser; covered)

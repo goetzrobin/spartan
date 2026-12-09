@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { type BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
-import { BrnCheckboxImports } from '../index';
+import { type BrnCheckbox, BrnCheckboxImports } from '../index';
 
 const imports = [BrnCheckboxImports];
 const allValues = ['a', 'b', 'c'];
+const PRESSES = 3;
 
 @Component({
 	selector: 'brn-test-parent-group',
@@ -324,6 +325,91 @@ describe('BrnCheckboxGroup parent checkbox, Base UI useCheckboxGroupParent', () 
 		fireEvent.click(box('parent'));
 		expect(box('a')).toHaveAttribute('aria-checked', 'true');
 		expect(box('b')).toHaveAttribute('aria-checked', 'false');
+	});
+
+	it('the parent emits the checked state its input took, as Base UI, also when it ends up mixed', async () => {
+		const view = await renderGroup();
+		const { parentChanged } = view.fixture.componentInstance;
+		const parent = box('parent');
+		fireEvent.click(box('a'));
+		fireEvent.click(parent);
+		expect(parent).toHaveAttribute('aria-checked', 'true');
+		fireEvent.click(parent);
+		expect(parent).toHaveAttribute('aria-checked', 'false');
+		fireEvent.click(parent);
+		expect(parent).toHaveAttribute('aria-checked', 'mixed');
+		expect(parentChanged.mock.calls).toEqual([[true], [false], [true]]);
+	});
+
+	it('the parent emits checked when a disabled unchecked child keeps it mixed, as Base UI', async () => {
+		const view = await renderGroup([], true);
+		const { parentChanged } = view.fixture.componentInstance;
+		fireEvent.click(box('parent'));
+		expect(box('parent')).toHaveAttribute('aria-checked', 'mixed');
+		expect(parentChanged.mock.calls).toEqual([[true]]);
+	});
+
+	it('the parent is asked, then the group, then the group emits, then the parent, also from inside the group handler', async () => {
+		const order: string[] = [];
+		const again = (value: readonly string[], parent: BrnCheckbox): void => {
+			if (value.length === 1) parent.toggle();
+		};
+		await render(
+			`<div
+				brnCheckboxGroup
+				[allValues]="['a', 'b']"
+				(valueChangeDetails)="order.push('group details ' + $event.value)"
+				(valueChange)="order.push('group ' + $event); again($event, parent)"
+			>
+				<brn-checkbox
+					parent
+					#parent="brnCheckbox"
+					(checkedChangeDetails)="order.push('parent details')"
+					(checkedChange)="order.push('parent ' + $event)"
+				/>
+				<brn-checkbox
+					value="a"
+					data-testid="a"
+					(checkedChangeDetails)="order.push('a details')"
+					(checkedChange)="order.push('a ' + $event)"
+				/>
+				<brn-checkbox value="b" />
+			</div>`,
+			{ imports, componentProperties: { order, again } },
+		);
+		fireEvent.click(box('a'));
+		expect(order).toEqual([
+			'a details',
+			'group details a',
+			'group a',
+			'parent details',
+			'group details a,b',
+			'group a,b',
+			'parent true',
+			'a true',
+		]);
+	});
+
+	it('a parent pressed from inside the group handler goes on from the change the handler heard', async () => {
+		const seen: (readonly string[])[] = [];
+		const again = (value: readonly string[], parent: BrnCheckbox): void => {
+			seen.push(value);
+			if (seen.length === PRESSES) parent.toggle();
+		};
+		await render(
+			`<div brnCheckboxGroup [allValues]="['a', 'b', 'c']" (valueChange)="again($event, parent)">
+				<brn-checkbox parent #parent="brnCheckbox" data-testid="parent" />
+				<brn-checkbox value="a" data-testid="a" />
+				<brn-checkbox value="b" data-testid="b" />
+				<brn-checkbox value="c" />
+			</div>`,
+			{ imports, componentProperties: { again } },
+		);
+		fireEvent.click(box('a'));
+		fireEvent.click(box('parent'));
+		fireEvent.click(box('b'));
+		expect(seen).toEqual([['a'], ['a', 'b', 'c'], ['a', 'c'], ['a', 'b', 'c']]);
+		expect(box('parent')).toHaveAttribute('aria-checked', 'true');
 	});
 
 	it('a parent outside a group with allValues is an ordinary checkbox [ng-cb-14]', async () => {

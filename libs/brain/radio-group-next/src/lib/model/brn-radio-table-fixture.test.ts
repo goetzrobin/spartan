@@ -4,21 +4,29 @@ import type { BrnRadioEvent, BrnRadioState } from './brn-radio-model';
 import { nextBrnRadioState } from './brn-radio-steps';
 
 export type TestGroupEvent = BrnRadioGroupEvent<string, string, string>;
-export type TestRadioState = BrnRadioState<string, string>;
-export type TestRadioEvent = BrnRadioEvent<string, string>;
+export type TestRadioState = BrnRadioState<string, string, string>;
+export type TestRadioEvent = BrnRadioEvent<string, string, string>;
 
 const FREE: BrnRadioFacts<string, string> = { radio: 'radio-b', value: 'b', blocked: false };
 const BLOCKED: BrnRadioFacts<string, string> = { ...FREE, blocked: true };
 
+const RADIOS: readonly string[] = ['radio-a', 'radio-b'];
+
 export const groupStarts = {
-	resting: { kind: 'resting', focused: null },
-	'resting/focused': { kind: 'resting', focused: 'radio-a' },
-	navigating: { kind: 'navigating', focused: null },
-	'navigating/focused': { kind: 'navigating', focused: 'radio-a' },
+	resting: { kind: 'resting', focused: null, radios: RADIOS },
+	'resting/focused': { kind: 'resting', focused: 'radio-a', radios: RADIOS },
+	'resting/bare': { kind: 'resting', focused: null, radios: [] },
+	navigating: { kind: 'navigating', focused: null, radios: RADIOS },
+	'navigating/focused': { kind: 'navigating', focused: 'radio-a', radios: RADIOS },
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, BrnRadioGroupState<string>>;
 
 export const groupColumns = {
+	'radio-added': { type: 'radio-added', radio: 'radio-c' },
+	'radio-added/known': { type: 'radio-added', radio: 'radio-a' },
+	'radio-removed': { type: 'radio-removed', radio: 'radio-a' },
+	'radio-removed/unknown': { type: 'radio-removed', radio: 'radio-c' },
+	'display-changed': { type: 'display-changed' },
 	'arrow-key-pressed': { type: 'arrow-key-pressed' },
 	'arrow-key-released': { type: 'arrow-key-released' },
 	'radio-focused': { type: 'radio-focused', facts: FREE, cause: 'focus' },
@@ -42,33 +50,42 @@ export type GroupColumn = keyof typeof groupColumns;
 export function groupOutcomeOf(row: GroupRow, column: GroupColumn): string {
 	const before: BrnRadioGroupState<string> = groupStarts[row];
 	const step = nextBrnRadioGroupState<string, string, string>(before, groupColumns[column]);
-	const focused = step.state.kind === 'destroyed' ? [] : [`focused ${step.state.focused ?? 'none'}`];
-	return [step.state.kind, ...focused, step.result.decision, JSON.stringify(step.commands)].join(' | ');
+	const held =
+		step.state.kind === 'destroyed'
+			? []
+			: [`focused ${step.state.focused ?? 'none'}`, `radios ${step.state.radios.join(',')}`];
+	return [step.state.kind, ...held, step.result.decision, JSON.stringify(step.commands)].join(' | ');
 }
 
 export const INDICATOR = 'dot';
 export const PRESENCE = 'slot';
 export const CHANGE = 3;
 const STALE_CHANGE = 2;
-const parts = { change: CHANGE, indicators: [INDICATOR], presences: [PRESENCE] };
+export const BUTTON = 'knob';
+const parts = { change: CHANGE, disabled: false, indicators: [INDICATOR], presences: [PRESENCE], buttons: [BUTTON] };
 
 export const radioStarts = {
-	configuring: { kind: 'configuring', change: 0, indicators: [], presences: [] },
+	configuring: { kind: 'configuring', change: 0, disabled: false, indicators: [], presences: [], buttons: [] },
 	'configuring/parts': { ...parts, kind: 'configuring' },
 	unchecked: { ...parts, kind: 'unchecked' },
 	entering: { ...parts, kind: 'entering' },
 	checked: { ...parts, kind: 'checked' },
-	'checked/bare': { kind: 'checked', change: CHANGE, indicators: [], presences: [] },
+	'checked/bare': { kind: 'checked', change: CHANGE, disabled: false, indicators: [], presences: [], buttons: [] },
+	'checked/disabled': { ...parts, kind: 'checked', disabled: true },
 	leaving: { ...parts, kind: 'leaving' },
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, TestRadioState>;
 
 export const radioColumns = {
-	'checked-initialised': { type: 'checked-initialised', checked: true },
-	'checked-initialised/unchecked': { type: 'checked-initialised', checked: false },
-	'checked-input-changed': { type: 'checked-input-changed', checked: true },
-	'checked-input-changed/unchecked': { type: 'checked-input-changed', checked: false },
-	'disabled-input-changed': { type: 'disabled-input-changed' },
+	initialised: { type: 'initialised', checked: true, disabled: false },
+	'initialised/unchecked': { type: 'initialised', checked: false, disabled: true },
+	'display-changed': { type: 'display-changed', checked: true, disabled: false },
+	'display-changed/unchecked': { type: 'display-changed', checked: false, disabled: false },
+	'display-changed/disabled': { type: 'display-changed', checked: true, disabled: true },
+	'button-attached': { type: 'button-attached', button: 'other-knob' },
+	'button-attached/known': { type: 'button-attached', button: BUTTON },
+	'button-detached': { type: 'button-detached', button: BUTTON },
+	'button-detached/unknown': { type: 'button-detached', button: 'other-knob' },
 	'indicator-attached': { type: 'indicator-attached', indicator: 'ring' },
 	'indicator-attached/known': { type: 'indicator-attached', indicator: INDICATOR },
 	'indicator-detached': { type: 'indicator-detached', indicator: INDICATOR },
@@ -95,7 +112,7 @@ function changes(before: TestRadioState, after: TestRadioState): Record<string, 
 
 export function radioOutcomeOf(row: RadioRow, column: RadioColumn): string {
 	const before: TestRadioState = radioStarts[row];
-	const step = nextBrnRadioState<string, string>(before, radioColumns[column]);
+	const step = nextBrnRadioState<string, string, string>(before, radioColumns[column]);
 	return [
 		step.state.kind,
 		step.result.decision,

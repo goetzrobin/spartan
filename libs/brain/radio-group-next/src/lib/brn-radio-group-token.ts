@@ -9,6 +9,7 @@ export type BrnRadioCompareWith<Value> = (a: Value, b: Value) => boolean;
 
 export interface BrnRadioTarget {
 	readonly buttonId: Signal<string>;
+	displayChanged(): void;
 }
 
 export type BrnRadioGroupProgramEvent = BrnRadioGroupEvent<BrnRadioTarget, unknown, Event>;
@@ -36,7 +37,11 @@ export interface BrnRadioPresenceRef {
 	unmount(): void;
 }
 
-export type BrnRadioProgramState = BrnRadioState<BrnRadioIndicatorRef, BrnRadioPresenceRef>;
+export interface BrnRadioButtonRef {
+	sync(checked: boolean, disabled: boolean): void;
+}
+
+export type BrnRadioProgramState = BrnRadioState<BrnRadioIndicatorRef, BrnRadioPresenceRef, BrnRadioButtonRef>;
 
 export interface BrnRadioRef extends BrnRadioTarget {
 	readonly checked: Signal<boolean>;

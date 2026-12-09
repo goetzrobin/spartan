@@ -189,6 +189,30 @@ describe('BrnSwitch, Base UI SwitchRoot', () => {
 			expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
 		});
 
+		it.each([
+			['the button', () => screen.getByRole('switch')],
+			['the hidden input', hiddenInput],
+		])('a click on %s from inside the question asks nothing more', async (_name, target) => {
+			const asked: boolean[] = [];
+			const changed = vi.fn();
+			const ask = (details: BrnFormControlChangeDetails<boolean>): void => {
+				asked.push(details.value);
+				if (asked.length < ASK_LIMIT) target().click();
+			};
+			const { fixture } = await render(
+				`<brn-switch (checkedChangeDetails)="ask($event)" (checkedChange)="changed($event)" />`,
+				{
+					imports,
+					componentProperties: { ask, changed },
+				},
+			);
+			target().click();
+			fixture.detectChanges();
+			expect(asked).toEqual([true]);
+			expect(changed.mock.calls).toEqual([[true]]);
+			expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+		});
+
 		it('a toggle() from inside a checkedChange handler runs after the change it reacts to', async () => {
 			const seen: boolean[] = [];
 			const changed = (checked: boolean, instance: BrnSwitch): void => {

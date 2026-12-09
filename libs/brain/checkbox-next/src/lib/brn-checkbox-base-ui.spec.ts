@@ -225,6 +225,30 @@ describe('BrnCheckbox, Base UI CheckboxRoot', () => {
 			expect(changed.mock.calls).toEqual([[true]]);
 			expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'true');
 		});
+
+		it.each([
+			['the button', () => screen.getByRole('checkbox')],
+			['the hidden input', hiddenInput],
+		])('a click on %s from inside the question asks nothing more', async (_name, target) => {
+			const asked: boolean[] = [];
+			const changed = vi.fn();
+			const ask = (details: BrnFormControlChangeDetails<boolean>): void => {
+				asked.push(details.value);
+				if (asked.length < ASK_LIMIT) target().click();
+			};
+			const { fixture } = await render(
+				`<brn-checkbox (checkedChangeDetails)="ask($event)" (checkedChange)="changed($event)" />`,
+				{
+					imports,
+					componentProperties: { ask, changed },
+				},
+			);
+			target().click();
+			fixture.detectChanges();
+			expect(asked).toEqual([true]);
+			expect(changed.mock.calls).toEqual([[true]]);
+			expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'true');
+		});
 	});
 
 	describe('prop: disabled', () => {
