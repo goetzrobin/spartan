@@ -1,7 +1,7 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import type { BrnAvatarEvent, BrnAvatarState } from './brn-avatar-model';
-import { nextBrnAvatarState } from './brn-avatar-steps';
+import { brnAvatarEntranceFrameEnded, nextBrnAvatarState } from './brn-avatar-steps';
 
 type Image = string;
 type Row = 'idle' | 'loading' | 'loaded/starting' | 'loaded/settled' | 'error';
@@ -336,5 +336,14 @@ describe('avatar status reports', () => {
 		expect(rendered.commands.map((command) => command.type)).toEqual(['cancel-entrance-frame', 'await-entrance-frame']);
 		const painted = nextBrnAvatarState<Image>(rendered.state, columns['entrance-frame-elapsed']);
 		expect(painted.state).toEqual({ kind: 'loaded', image: IMAGE, entrance: 'settled' });
+	});
+
+	test('settles at once when no frame can be awaited: a refused entrance frame settles the entrance', () => {
+		expect(brnAvatarEntranceFrameEnded<Image>('refused')).toEqual(columns['entrance-frame-elapsed']);
+		expect(brnAvatarEntranceFrameEnded<Image>('completed')).toEqual(columns['entrance-frame-elapsed']);
+		const loaded = nextBrnAvatarState<Image>(starts.loading, columns['image-loaded']);
+		const rendered = nextBrnAvatarState<Image>(loaded.state, columns['entrance-rendered']);
+		const refused = nextBrnAvatarState<Image>(rendered.state, brnAvatarEntranceFrameEnded<Image>('refused'));
+		expect(refused.state).toEqual({ kind: 'loaded', image: IMAGE, entrance: 'settled' });
 	});
 });

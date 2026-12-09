@@ -97,3 +97,12 @@ export function nextBrnAvatarState<Image>(
 		}
 	}
 }
+
+export function brnAvatarEntranceFrameEnded<Image>(outcome: 'completed' | 'refused'): BrnAvatarEvent<Image> {
+	switch (outcome) {
+		case 'completed':
+		case 'refused': {
+			return { type: 'entrance-frame-elapsed' };
+		}
+	}
+}

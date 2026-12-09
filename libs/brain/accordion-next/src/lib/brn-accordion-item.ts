@@ -21,8 +21,7 @@ import {
 	type BrnCollapsibleTimeCommand,
 	brnCollapsibleTimeEnded,
 } from '@spartan-ng/brain/collapsible-next';
-import { BrnIds } from '@spartan-ng/brain/core';
-import { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { BrnIds, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	BRN_ACCORDION_CLOSED_PANEL,
 	type BrnAccordionDataState,

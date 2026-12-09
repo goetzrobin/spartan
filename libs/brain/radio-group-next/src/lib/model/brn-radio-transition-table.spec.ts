@@ -1,6 +1,8 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
+import { brnRadioWaitEnded, nextBrnRadioState } from './brn-radio-steps';
 import {
+	CHANGE,
 	radioColumns,
 	radioOutcomeOf,
 	radioStarts,
@@ -272,6 +274,21 @@ describe('radio transition table', () => {
 			}
 		});
 	}
+
+	test('settles at once when no frame can be awaited: a refused frame wait checks the radio', () => {
+		const refused = brnRadioWaitEnded<string, string, string>({ kind: 'frame', change: CHANGE }, 'refused');
+		expect(refused).toEqual(radioColumns['wait-ended/frame']);
+		expect(nextBrnRadioState<string, string, string>(radioStarts.entering, refused).state.kind).toBe('checked');
+		expect(
+			(['completed', 'interrupted', 'refused'] as const).map((outcome) =>
+				brnRadioWaitEnded<string, string, string>({ kind: 'animations', change: CHANGE }, outcome),
+			),
+		).toEqual([
+			radioColumns['wait-ended/animations'],
+			radioColumns['wait-ended/animations'],
+			radioColumns['wait-ended/animations'],
+		]);
+	});
 
 	describe('coverage', () => {
 		let stateKinds: string[] = [];

@@ -1,10 +1,9 @@
 import { DestroyRef, NgZone } from '@angular/core';
-import { brnMs } from '@spartan-ng/brain/core';
+import { brnMs, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
-import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import { brnEscapeDecision } from './model/brn-popover-decision';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
@@ -65,7 +64,13 @@ export class BrnPopoverRunner {
 				destroyRef,
 				zone,
 				finished: (elapsed) => {
-					this._host.emit(elapsed.token);
+					switch (elapsed.outcome) {
+						case 'completed':
+						case 'refused': {
+							this._host.emit(elapsed.token);
+							return;
+						}
+					}
 				},
 			});
 		this._timers = { 'hover-open': timer(), 'hover-close': timer(), 'patient-click': timer() };

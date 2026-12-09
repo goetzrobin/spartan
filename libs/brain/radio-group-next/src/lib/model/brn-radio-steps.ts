@@ -1,3 +1,4 @@
+import type { BrnTimeOutcome } from '@spartan-ng/brain/core';
 import type {
 	BrnRadioCommand,
 	BrnRadioEvent,
@@ -277,6 +278,19 @@ export function nextBrnRadioState<Indicator, Presence, Button>(
 		case 'checked':
 		case 'leaving': {
 			return live(state, event);
+		}
+	}
+}
+
+export function brnRadioWaitEnded<Indicator, Presence, Button>(
+	wait: BrnRadioWait,
+	outcome: BrnTimeOutcome,
+): BrnRadioEvent<Indicator, Presence, Button> {
+	switch (outcome) {
+		case 'completed':
+		case 'interrupted':
+		case 'refused': {
+			return { type: 'wait-ended', wait };
 		}
 	}
 }

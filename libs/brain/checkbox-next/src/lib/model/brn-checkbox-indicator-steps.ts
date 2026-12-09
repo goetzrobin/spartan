@@ -1,3 +1,4 @@
+import type { BrnTimeOutcome } from '@spartan-ng/brain/core';
 import type {
 	BrnCheckboxIndicatorEvent,
 	BrnCheckboxIndicatorLive,
@@ -126,4 +127,38 @@ export function brnCheckboxIndicatorStarting(state: BrnCheckboxIndicatorState): 
 
 export function brnCheckboxIndicatorEnding(state: BrnCheckboxIndicatorState): boolean {
 	return state.kind === 'ending';
+}
+
+export type BrnCheckboxIndicatorWaitEnd =
+	| { readonly command: 'after-frame'; readonly token: number; readonly outcome: 'completed' | 'refused' }
+	| { readonly command: 'after-animations'; readonly token: number; readonly outcome: BrnTimeOutcome };
+
+function framePassed(change: number, outcome: 'completed' | 'refused'): BrnCheckboxIndicatorEvent {
+	switch (outcome) {
+		case 'completed':
+		case 'refused': {
+			return { type: 'frame-passed', change };
+		}
+	}
+}
+
+function animationsFinished(change: number, outcome: BrnTimeOutcome): BrnCheckboxIndicatorEvent {
+	switch (outcome) {
+		case 'completed':
+		case 'interrupted':
+		case 'refused': {
+			return { type: 'animations-finished', change };
+		}
+	}
+}
+
+export function brnCheckboxIndicatorWaitEnded(ended: BrnCheckboxIndicatorWaitEnd): BrnCheckboxIndicatorEvent {
+	switch (ended.command) {
+		case 'after-frame': {
+			return framePassed(ended.token, ended.outcome);
+		}
+		case 'after-animations': {
+			return animationsFinished(ended.token, ended.outcome);
+		}
+	}
 }

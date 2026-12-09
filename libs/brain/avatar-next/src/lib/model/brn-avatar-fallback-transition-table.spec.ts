@@ -4,6 +4,7 @@ import { commands } from 'vitest/browser';
 import { brnAvatarFallbackDue, brnAvatarFallbackShown } from './brn-avatar-derived';
 import {
 	BRN_AVATAR_FALLBACK_INITIAL_STATE,
+	brnAvatarFallbackDelayEnded,
 	type BrnAvatarFallbackEvent,
 	type BrnAvatarFallbackState,
 	nextBrnAvatarFallbackState,
@@ -135,6 +136,14 @@ describe('avatar fallback delay', () => {
 		expect(brnAvatarFallbackShown(ERRORED, after(SOME))).toBe(false);
 		expect(brnAvatarFallbackShown(ERRORED, after(SOME, NONE))).toBe(true);
 		expect(brnAvatarFallbackShown(ERRORED, after(SOME, NONE, SOME))).toBe(true);
+	});
+
+	test('settles at once when the delay cannot be awaited: a refused delay shows the fallback', () => {
+		expect(brnAvatarFallbackDelayEnded('refused')).toEqual(columns['delay-elapsed']);
+		expect(brnAvatarFallbackDelayEnded('completed')).toEqual(columns['delay-elapsed']);
+		expect(nextBrnAvatarFallbackState(starts.waiting, brnAvatarFallbackDelayEnded('refused')).state).toEqual({
+			kind: 'elapsed',
+		});
 	});
 
 	test('a fallback whose delay was never set is due at once', () => {

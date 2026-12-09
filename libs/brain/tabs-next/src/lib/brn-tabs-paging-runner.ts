@@ -1,6 +1,5 @@
 import { afterNextRender, type DestroyRef, type ErrorHandler, type Injector } from '@angular/core';
-import type { BrnMs, BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import type { BrnMs, BrnTextDirection, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnWatchTabsPointerEnd } from './brn-tabs-dom';
 import {
 	brnResetTabsPagingScroll,

@@ -19,7 +19,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnProgram, brnPx, type BrnPx } from '@spartan-ng/brain/core';
+import { BrnIds, type BrnOrientation, brnProgram, brnPx, type BrnPx } from '@spartan-ng/brain/core';
 import {
 	brnAssertUniqueIds,
 	type BrnLayoutStorage,
@@ -51,7 +51,6 @@ import {
 	type BrnElementOffset,
 	type BrnGroupOptions,
 	brnInitialResizableState,
-	type BrnOrientation,
 	type BrnResizableCommand,
 	type BrnResizableContext,
 	type BrnResizableEvent,

@@ -1,4 +1,4 @@
-import { brnPx } from '@spartan-ng/brain/core';
+import { type BrnOrientation, brnPx } from '@spartan-ng/brain/core';
 import { describe, expect, test } from 'vitest';
 import { harness } from './brn-resizable-harness.test';
 import {
@@ -12,7 +12,6 @@ import {
 	type BrnRect,
 	brnSortByOffset,
 } from './brn-resizable-hit-regions';
-import type { BrnOrientation } from './brn-resizable-model';
 
 type Child = BrnGroupChild<string, string>;
 

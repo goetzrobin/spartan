@@ -1,4 +1,4 @@
-import type { BrnOrientation } from './brn-resizable-model';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { BRN_LAYOUT_TOTAL_TOLERANCE, brnLayoutNumbersEqual } from './brn-resizable-numbers';
 
 export type BrnComputedStyle = Readonly<Record<string, string>>;

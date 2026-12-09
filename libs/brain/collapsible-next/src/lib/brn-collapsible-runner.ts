@@ -1,6 +1,5 @@
 import { afterNextRender, type DestroyRef, type Injector, isDevMode } from '@angular/core';
-import type { BrnMs } from '@spartan-ng/brain/core';
-import type { BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import type { BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	BRN_COLLAPSIBLE_KEPT_MOUNTED,
 	BRN_COLLAPSIBLE_SECOND_PANEL,
@@ -23,6 +22,7 @@ import type {
 	BrnCollapsibleFrameWait,
 	BrnCollapsibleWait,
 } from './model/brn-collapsible-model';
+import { brnCollapsibleWaitEndEvent } from './model/brn-collapsible-motion';
 
 export type BrnCollapsibleTimeCommand =
 	| { readonly type: 'after-frame'; readonly token: BrnCollapsibleWait<BrnCollapsibleFrameWait> }
@@ -56,11 +56,7 @@ export function brnCollapsibleTimeEnded(
 	ended: BrnTimeEnded<BrnCollapsibleTimeCommand>,
 	target: BrnCollapsibleRunTarget,
 ): void {
-	if (ended.command === 'after-animations' && ended.outcome === 'interrupted') {
-		target.send({ type: 'wait-interrupted', wait: ended.token });
-		return;
-	}
-	target.send({ type: 'wait-ended', wait: ended.token });
+	target.send(brnCollapsibleWaitEndEvent(ended));
 }
 
 export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: BrnCollapsibleRunTarget): void {

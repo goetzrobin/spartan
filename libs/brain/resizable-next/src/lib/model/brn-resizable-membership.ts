@@ -1,3 +1,4 @@
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { brnLayoutStatesEqual } from './brn-resizable-derived';
 import { brnSortByOffset } from './brn-resizable-hit-regions';
 import type { BrnLayout } from './brn-resizable-layout';
@@ -5,7 +6,6 @@ import type {
 	BrnElementOffset,
 	BrnLayoutState,
 	BrnMembership,
-	BrnOrientation,
 	BrnPanelEntry,
 	BrnPanelMeasure,
 	BrnPanelMetrics,

@@ -2,7 +2,7 @@ import type { BrnPx } from '@spartan-ng/brain/core';
 import { describe, expect, it, test } from 'vitest';
 import type { BrnTabsEvent } from './brn-tabs-events';
 import { brnInitialTabsState, type BrnTabsCommand, type BrnTabsState } from './brn-tabs-model';
-import { nextBrnTabsState } from './brn-tabs-steps';
+import { brnTabsWaitEndEvent, nextBrnTabsState } from './brn-tabs-steps';
 import {
 	type ColumnName,
 	columns,
@@ -3430,6 +3430,15 @@ describe('the tabs transition table', () => {
 
 	it('has an outcome for every pair', () => {
 		for (const row of rowNames) expect(Object.keys(table[row]).sort()).toEqual([...columnNames].sort());
+	});
+
+	it('settles at once when no frame can be awaited: a refused frame wait is the wait-ended column', () => {
+		const ended = columns['wait-ended/frame'];
+		expect(brnTabsWaitEndEvent<Parts>(ended.wait, 'refused')).toEqual(ended);
+		for (const row of rowNames) {
+			const refused = nextBrnTabsState<Parts>(rows[row], brnTabsWaitEndEvent<Parts>(ended.wait, 'refused'));
+			expect(outcomeOf(rows[row], refused)).toBe(table[row]['wait-ended/frame']);
+		}
 	});
 
 	it('never changes the state it is given', () => {

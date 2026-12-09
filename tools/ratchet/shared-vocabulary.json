@@ -19,5 +19,17 @@
 		"name": "BrnActivationDirection",
 		"importFrom": "@spartan-ng/brain/core",
 		"members": ["left", "right", "up", "down"]
+	},
+	{
+		"name": "BrnOrientation",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/orientation\\.ts$",
+		"members": ["horizontal", "vertical"]
+	},
+	{
+		"name": "BrnTextDirection",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/text-direction\\.ts$",
+		"members": ["ltr", "rtl"]
 	}
 ]

@@ -1,6 +1,7 @@
 import { InjectionToken, type Provider, inject } from '@angular/core';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 
-export type BrnNavigationMenuOrientation = 'horizontal' | 'vertical';
+export type BrnNavigationMenuOrientation = BrnOrientation;
 
 export interface BrnNavigationMenuConfig {
 	readonly orientation: BrnNavigationMenuOrientation;

@@ -1,4 +1,4 @@
-import type { BrnTimeOutcome } from '@spartan-ng/brain/popover-next';
+import type { BrnTimeOutcome } from '@spartan-ng/brain/core';
 import type { BrnNavigationMenuPanelsCommand } from './brn-navigation-menu-panels';
 import type { BrnNavigationMenuEvent } from './brn-navigation-menu-state';
 
@@ -19,9 +19,13 @@ export type BrnNavigationMenuWaitEnd<P> =
 	| {
 			readonly command: 'after-frame';
 			readonly token: BrnNavigationMenuFrameToken<P>;
-			readonly outcome: 'completed';
+			readonly outcome: 'completed' | 'refused';
 	  }
-	| { readonly command: 'after-delay'; readonly token: BrnNavigationMenuDelayToken; readonly outcome: 'completed' }
+	| {
+			readonly command: 'after-delay';
+			readonly token: BrnNavigationMenuDelayToken;
+			readonly outcome: 'completed' | 'refused';
+	  }
 	| {
 			readonly command: 'after-animations';
 			readonly token: BrnNavigationMenuLeaveAnimationsToken;
@@ -42,17 +46,55 @@ function brnNavigationMenuFramePainted<P>(token: BrnNavigationMenuFrameToken<P>)
 	}
 }
 
+function brnNavigationMenuFrameEnded<P>(
+	token: BrnNavigationMenuFrameToken<P>,
+	outcome: 'completed' | 'refused',
+): BrnNavigationMenuWaitNext<P> {
+	switch (outcome) {
+		case 'completed':
+		case 'refused': {
+			return brnNavigationMenuFramePainted(token);
+		}
+	}
+}
+
+function brnNavigationMenuDelayEnded<P>(
+	token: BrnNavigationMenuDelayToken,
+	outcome: 'completed' | 'refused',
+): BrnNavigationMenuWaitNext<P> {
+	switch (outcome) {
+		case 'completed':
+		case 'refused': {
+			return token;
+		}
+	}
+}
+
+function brnNavigationMenuLeaveEnded<P>(
+	token: BrnNavigationMenuLeaveAnimationsToken,
+	outcome: BrnTimeOutcome,
+): BrnNavigationMenuWaitNext<P> {
+	switch (outcome) {
+		case 'completed':
+		case 'refused': {
+			return { type: 'leave-finished', change: token.change };
+		}
+		case 'interrupted': {
+			return { type: 'leave-interrupted', change: token.change };
+		}
+	}
+}
+
 export function brnNavigationMenuWaitEnded<P>(ended: BrnNavigationMenuWaitEnd<P>): BrnNavigationMenuWaitNext<P> {
 	switch (ended.command) {
 		case 'after-frame': {
-			return brnNavigationMenuFramePainted(ended.token);
+			return brnNavigationMenuFrameEnded(ended.token, ended.outcome);
 		}
 		case 'after-delay': {
-			return ended.token;
+			return brnNavigationMenuDelayEnded(ended.token, ended.outcome);
 		}
 		case 'after-animations': {
-			const type = ended.outcome === 'completed' ? 'leave-finished' : 'leave-interrupted';
-			return { type, change: ended.token.change };
+			return brnNavigationMenuLeaveEnded(ended.token, ended.outcome);
 		}
 	}
 }

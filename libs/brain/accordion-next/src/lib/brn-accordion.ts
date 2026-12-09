@@ -13,8 +13,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
-import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
+import { type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
 import { brnAccordionInDocumentOrder } from './brn-accordion-dom';
 import { type BrnAccordionRunTarget, brnRunAccordionCommand } from './brn-accordion-runner';
 import {

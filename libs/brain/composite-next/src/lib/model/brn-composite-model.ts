@@ -1,6 +1,6 @@
-import type { BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnOrientation, BrnTextDirection } from '@spartan-ng/brain/core';
 
-export type BrnCompositeOrientation = 'horizontal' | 'vertical' | 'both';
+export type BrnCompositeOrientation = BrnOrientation | 'both';
 
 export type BrnCompositeKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End';
 

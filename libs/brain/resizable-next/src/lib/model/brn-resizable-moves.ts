@@ -1,3 +1,4 @@
+import type { BrnOrientation, BrnTextDirection } from '@spartan-ng/brain/core';
 import { brnInteractionOf, type BrnKnownPanel, brnKnownPanels, brnResolvedLayout } from './brn-resizable-derived';
 import {
 	brnAdjustLayoutByDelta,
@@ -9,9 +10,7 @@ import {
 } from './brn-resizable-layout';
 import type {
 	BrnGroupOptions,
-	BrnOrientation,
 	BrnPivots,
-	BrnReadingDirection,
 	BrnResizableCommand,
 	BrnResizableContext,
 	BrnResizableDecision,
@@ -163,7 +162,7 @@ export function adjust<Panel>(
 	return brnValidLayoutOr(adjusted, scene.constraints, current);
 }
 
-export function axisSign(orientation: BrnOrientation, direction: BrnReadingDirection): number {
+export function axisSign(orientation: BrnOrientation, direction: BrnTextDirection): number {
 	return orientation === 'horizontal' && direction === 'rtl' ? -1 : 1;
 }
 

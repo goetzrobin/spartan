@@ -18,10 +18,9 @@ import {
 	signal,
 	viewChild,
 } from '@angular/core';
-import { type BrnTransitionPhase, brnPx } from '@spartan-ng/brain/core';
+import { type BrnTimeCommand, BrnTimeExecutor, type BrnTransitionPhase, brnPx } from '@spartan-ng/brain/core';
 import { injectBrnPopoverInstantRule } from './brn-popover-instant-rule';
 import { brnPopoverFamilyMessage, injectBrnPopoverParent } from './brn-popover-parent';
-import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import {
 	brnPopoverViewportForSnapshot,
 	brnPopoverViewportPointsBetween,
@@ -39,6 +38,7 @@ import {
 	type BrnPopoverViewportEvent,
 	type BrnPopoverViewportPrevious,
 	type BrnPopoverViewportPreviousPayload,
+	brnPopoverViewportFrameEnded,
 	brnPopoverViewportWaitEnded,
 	initialBrnPopoverViewportState,
 } from './model/brn-popover-viewport';
@@ -133,7 +133,7 @@ export class BrnPopoverViewport implements AfterContentInit {
 		finished: (ended) => {
 			switch (ended.command) {
 				case 'after-frame': {
-					this._dispatch({ type: 'frame-painted', run: ended.token });
+					this._dispatch(brnPopoverViewportFrameEnded(ended.token, ended.outcome));
 					return;
 				}
 				case 'after-animations': {

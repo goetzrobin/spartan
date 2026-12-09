@@ -1,5 +1,4 @@
-import type { BrnActivationDirection, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
-import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
+import type { BrnActivationDirection, BrnOrientation, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
 
 export type BrnTabsOrientation = BrnOrientation;
 export type BrnTabsActivationDirection = BrnActivationDirection | 'none';

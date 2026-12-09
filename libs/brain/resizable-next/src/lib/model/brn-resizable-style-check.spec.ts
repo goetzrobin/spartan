@@ -1,5 +1,5 @@
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { describe, expect, test } from 'vitest';
-import type { BrnOrientation } from './brn-resizable-model';
 import {
 	type BrnComputedStyle,
 	brnGroupStyleViolations,

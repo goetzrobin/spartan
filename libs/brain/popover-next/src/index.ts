@@ -107,13 +107,6 @@ export {
 } from './lib/brn-popover-positioning';
 export { BrnPopoverRoot } from './lib/brn-popover-root';
 export type { BrnPopoverSizedViewport, BrnPopoverSizer } from './lib/brn-popover-sizer';
-export {
-	BrnTimeExecutor,
-	type BrnTimeCommand,
-	type BrnTimeEnded,
-	type BrnTimeExecutorHost,
-	type BrnTimeOutcome,
-} from './lib/brn-popover-time-executor';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
 export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
 export {

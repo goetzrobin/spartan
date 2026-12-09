@@ -21,8 +21,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
-import { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	brnObserveTabsParts,
 	brnTabsInDocumentOrder,

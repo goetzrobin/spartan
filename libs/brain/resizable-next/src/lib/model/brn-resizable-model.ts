@@ -1,11 +1,9 @@
-import type { BrnPx } from '@spartan-ng/brain/core';
+import type { BrnOrientation, BrnPx, BrnTextDirection } from '@spartan-ng/brain/core';
 import type { BrnCursorEdge } from './brn-resizable-cursor';
 import type { BrnOffsetBox } from './brn-resizable-hit-regions';
 import type { BrnLayout } from './brn-resizable-layout';
 import type { BrnPanelInputs, BrnPanelSize } from './brn-resizable-units';
 
-export type BrnOrientation = 'horizontal' | 'vertical';
-export type BrnReadingDirection = 'ltr' | 'rtl';
 export type BrnSeparatorState = 'inactive' | 'hover' | 'active';
 export type BrnResizeKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'Home' | 'End' | 'Enter';
 export type BrnPivots = readonly [number, number];
@@ -176,7 +174,7 @@ export type BrnResizableEvent<Panel, Handle> =
 			readonly handle: Handle;
 			readonly key: BrnResizeKey;
 			readonly around: BrnSeparation<Panel, Handle> | null;
-			readonly direction: BrnReadingDirection;
+			readonly direction: BrnTextDirection;
 	  }
 	| { readonly type: 'cycle-key-pressed'; readonly handle: Handle; readonly direction: BrnFocusDirection }
 	| {
