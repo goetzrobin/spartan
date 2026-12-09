@@ -13,6 +13,7 @@
 		"format": "nx format --write --all",
 		"generate-snippets": "npx nx generate @spartan-ng/tools:generate-primitive-snippets",
 		"lint": "nx run-many --target=lint --parallel",
+		"migration-docs": "node tools/migration/migration-docs.mjs",
 		"parity": "node tools/parity/parity.mjs",
 		"pre-manual-release": "pnpm run prepare-manual-release && pnpm run format && nx run tools:lint --fix",
 		"prepare-manual-release": "nx g @spartan-ng/tools:set-release-version && nx run-many --target=lint --parallel --fix && nx g @spartan-ng/tools:hlm-to-cli-generator",

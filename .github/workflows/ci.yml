@@ -81,6 +81,7 @@ jobs:
           node --test 'tools/migration/__tests__/*.test.mjs'
           pnpm parity --all --check
           pnpm parity --map --check
+          pnpm migration-docs --check
 
   build:
     needs: [commitlint, format-and-lint]
