@@ -159,7 +159,14 @@ describe('BrnButton, ng-primitives button tests', () => {
 	});
 
 	it('should not add the data-focus-visible attribute when disabled [ngbtn-25]', async () => {
-		const element = await button(`<a data-testid="button" brnButton href="#" [disabled]="true">Test</a>`);
+		const element = await button(
+			`<a data-testid="button" brnButton href="#" [disabled]="true">Test</a>
+			<a data-testid="control" brnButton href="#">Control</a>`,
+		);
+		const control = screen.getByTestId('control');
+		await focusByKeyboard(control);
+		await vi.waitFor(() => expect(control).toHaveAttribute('data-focus-visible', ''));
+
 		await focusByKeyboard(element);
 		expect(element).toHaveFocus();
 		await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -167,7 +174,14 @@ describe('BrnButton, ng-primitives button tests', () => {
 	});
 
 	it('should not add the data-hover attribute when disabled [ngbtn-26]', async () => {
-		const element = await button(`<a data-testid="button" brnButton href="#" [disabled]="true">Test</a>`);
+		const element = await button(
+			`<a data-testid="button" brnButton href="#" [disabled]="true">Test</a>
+			<a data-testid="control" brnButton href="#">Control</a>`,
+		);
+		const control = screen.getByTestId('control');
+		await userEvent.hover(control);
+		await vi.waitFor(() => expect(control).toHaveAttribute('data-hover', ''));
+
 		await userEvent.hover(element);
 		await new Promise((resolve) => requestAnimationFrame(resolve));
 		expect(element).not.toHaveAttribute('data-hover');
