@@ -169,12 +169,18 @@ describe.each([
 			const view = await render<NativeSecondHost | BareBindingHost>(hostType);
 			const host = view.fixture.componentInstance;
 			host.control.markAsTouched();
+			host.control.markAsDirty();
 			await view.fixture.whenStable();
-			expect(screen.getByTestId('field')).toHaveAttribute('data-invalid');
+			const field = screen.getByTestId('field');
+			expect(field).toHaveAttribute('data-invalid');
+			expect(field).toHaveAttribute('data-touched');
+			expect(field).toHaveAttribute('data-dirty');
 
 			host.second.set(true);
 			await view.fixture.whenStable();
-			expect(screen.getByTestId('field')).not.toHaveAttribute('data-invalid');
+			expect(field).not.toHaveAttribute('data-invalid');
+			expect(field).not.toHaveAttribute('data-touched');
+			expect(field).not.toHaveAttribute('data-dirty');
 		});
 	},
 );

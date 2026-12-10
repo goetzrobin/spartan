@@ -9,7 +9,7 @@ import type {
 	BrnFieldRevealCause,
 	BrnFieldStep,
 } from './brn-field-model';
-import { BRN_FIELD_HIDDEN, brnFieldFormsReveal, brnFieldRevealedBy } from './brn-field-reveal';
+import { BRN_FIELD_HIDDEN, BRN_FIELD_NATIVE_AGAIN, brnFieldFormsReveal, brnFieldRevealedBy } from './brn-field-reveal';
 import { brnFieldFactsEqual } from './brn-field-validity';
 
 const DISABLED = 'disabled';
@@ -50,14 +50,13 @@ function rebound<Handle>(
 	by: string,
 	facts: BrnFieldFormsFacts,
 ): readonly BrnFieldCommand<Handle>[] {
-	if (was.by !== by) return [bound(was.by, null), bound(by, facts)];
 	return was.control === facts.control && was.form === facts.form ? [] : [bound(by, facts)];
 }
 
 function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsFacts): Step<Handle> {
 	switch (state.source.kind) {
 		case 'forms': {
-			if (state.source.by === by && brnFieldFactsEqual(state.source, facts)) return stay(state);
+			if (brnFieldFactsEqual(state.source, facts)) return stay(state);
 			const commands = rebound<Handle>(state.source, by, facts);
 			return {
 				state: {
@@ -100,7 +99,7 @@ function revealed<Handle>(state: Live<Handle>, cause: BrnFieldRevealCause): Step
 export function brnFieldClaimsForms<Handle>(state: Live<Handle>, binding: string): boolean {
 	switch (state.control.kind) {
 		case 'registered': {
-			return state.control.source === binding;
+			return state.control.formsBy === binding;
 		}
 		case 'none': {
 			return state.source.kind === 'native' || state.source.by === binding;
@@ -117,7 +116,7 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 		case 'forms-released': {
 			if (state.source.kind === 'native' || state.source.by !== event.source) return stay(state);
 			return {
-				state: { ...state, source: { kind: 'native' }, reveal: BRN_FIELD_HIDDEN },
+				state: { ...state, ...BRN_FIELD_NATIVE_AGAIN },
 				commands: [bound(event.source, null)],
 				result: ACCEPTED,
 			};

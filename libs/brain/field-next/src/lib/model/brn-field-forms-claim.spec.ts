@@ -28,6 +28,7 @@ function accepted(state: TestState, binding: string): boolean {
 
 const unregistered = { ...idle, control: { kind: 'none' } } as const;
 const held = { ...starts['idle/forms'], control: { kind: 'none' } } as const;
+const nested = { ...starts['idle/forms/other'], control: { ...idle.control, formsBy: OTHER_SOURCE } } as const;
 
 describe('who may claim the forms source of a field', () => {
 	it('is the binding of the registered control, and no other', () => {
@@ -48,6 +49,12 @@ describe('who may claim the forms source of a field', () => {
 		expect(brnFieldFormsClaimable(starts['idle/forms/other'], SOURCE)).toBe(false);
 	});
 
+	it('is the outer binding that owns the forms identity of a registered inner control', () => {
+		expect(brnFieldFormsClaimable(nested, OTHER_SOURCE)).toBe(true);
+		expect(brnFieldFormsClaimable(nested, SOURCE)).toBe(false);
+		expect(brnFieldFormsClaimable({ ...nested, source: { kind: 'native' } }, OTHER_SOURCE)).toBe(true);
+	});
+
 	it('is nobody once the field is destroyed', () => {
 		for (const binding of BINDINGS) expect(brnFieldFormsClaimable(starts.destroyed, binding)).toBe(false);
 	});
@@ -57,6 +64,8 @@ describe('who may claim the forms source of a field', () => {
 			...(Object.keys(starts) as Row[]).map((row) => starts[row]),
 			unregistered,
 			held,
+			nested,
+			{ ...nested, source: { kind: 'native' } },
 		];
 		for (const state of rows) {
 			for (const binding of BINDINGS) expect(accepted(state, binding)).toBe(brnFieldFormsClaimable(state, binding));

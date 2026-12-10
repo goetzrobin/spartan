@@ -7,7 +7,7 @@ import type {
 	BrnFieldResult,
 	BrnFieldStep,
 } from './brn-field-model';
-import { BRN_FIELD_HIDDEN } from './brn-field-reveal';
+import { BRN_FIELD_NATIVE_AGAIN } from './brn-field-reveal';
 import { brnFieldValuesEqual } from './brn-field-validity';
 import { brnFieldValidatesOnBlur } from './brn-field-views';
 
@@ -54,6 +54,7 @@ function registered<Handle>(
 			const control = {
 				kind: 'registered' as const,
 				source: event.source,
+				formsBy: event.formsBy,
 				name: event.name,
 				handle: event.handle,
 				disabled: event.disabled,
@@ -61,8 +62,8 @@ function registered<Handle>(
 			};
 			const replaces = state.control.kind === 'registered' && state.control.source !== event.source;
 			const base = replaces ? brnFieldInterrupted(state) : state;
-			const held = state.source.kind === 'forms' && state.source.by !== event.source ? state.source.by : null;
-			const released = held === null ? {} : { source: { kind: 'native' as const }, reveal: BRN_FIELD_HIDDEN };
+			const held = state.source.kind === 'forms' && state.source.by !== event.formsBy ? state.source.by : null;
+			const released = held === null ? {} : BRN_FIELD_NATIVE_AGAIN;
 			const unbound: readonly BrnFieldCommand<Handle>[] =
 				held === null ? [] : [{ type: 'bind-forms-events', source: held, bound: null }];
 			const initialValue =
@@ -91,8 +92,7 @@ function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle>
 		return moved({ ...state, forced: state.forced.filter((forced) => forced !== source) });
 	}
 	if (state.control.kind !== 'registered' || state.control.source !== source) return stay(state);
-	const released =
-		state.source.kind === 'forms' ? { source: { kind: 'native' as const }, reveal: BRN_FIELD_HIDDEN } : {};
+	const released = state.source.kind === 'forms' ? BRN_FIELD_NATIVE_AGAIN : {};
 	const unbound: readonly BrnFieldCommand<Handle>[] =
 		state.source.kind === 'forms' ? [{ type: 'bind-forms-events', source: state.source.by, bound: null }] : [];
 	return moved({ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } }, [

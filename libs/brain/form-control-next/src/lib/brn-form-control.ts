@@ -232,11 +232,11 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		return this._options.filled?.(value) ?? !this._options.equal(value, this._options.empty);
 	}
 
-	private _register(): void {
-		const value = untracked(this.value);
+	private _register(value: Value = untracked(this.value)): void {
 		this._binding.send({
 			type: 'control-registered',
 			source: this._binding.source,
+			formsBy: untracked(this._binding.formsOwner),
 			role: untracked(this._governance).kind,
 			name: this.nameInput(),
 			value,

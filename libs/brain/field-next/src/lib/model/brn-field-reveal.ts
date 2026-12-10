@@ -2,6 +2,13 @@ import type { BrnFieldFormsFacts, BrnFieldReveal, BrnFieldRevealCause } from './
 
 export const BRN_FIELD_HIDDEN: BrnFieldReveal = { kind: 'hidden' };
 
+export const BRN_FIELD_NATIVE_AGAIN = {
+	source: { kind: 'native' },
+	reveal: BRN_FIELD_HIDDEN,
+	touched: false,
+	dirty: false,
+} as const;
+
 function rank(cause: BrnFieldRevealCause): number {
 	switch (cause) {
 		case 'forms-submit': {

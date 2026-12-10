@@ -26,3 +26,21 @@ export function brnFieldClaimedControl<Control>(
 		}
 	}
 }
+
+export function brnFieldFormsOwner<Control>(
+	own: Control | null,
+	outer: BrnFieldOuterControl<Control>,
+	self: string,
+	outerOwner: string | null,
+): string {
+	if (own !== null || outerOwner === null) return self;
+	switch (outer.kind) {
+		case 'none':
+		case 'unclaimed': {
+			return self;
+		}
+		case 'claimed-by-outer-binding': {
+			return outerOwner;
+		}
+	}
+}

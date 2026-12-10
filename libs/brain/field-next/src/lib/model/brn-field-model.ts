@@ -55,6 +55,7 @@ export type BrnFieldRegistration<Handle> =
 	| {
 			readonly kind: 'registered';
 			readonly source: string;
+			readonly formsBy: string;
 			readonly name: string | null;
 			readonly handle: Handle;
 			readonly disabled: boolean;
@@ -160,6 +161,7 @@ export type BrnFieldEvent<Handle> =
 	| {
 			readonly type: 'control-registered';
 			readonly source: string;
+			readonly formsBy: string;
 			readonly role: BrnFieldControlRole;
 			readonly name: string | null;
 			readonly value: unknown;

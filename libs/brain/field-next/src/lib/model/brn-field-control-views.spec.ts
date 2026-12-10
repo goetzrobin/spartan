@@ -109,6 +109,7 @@ describe('the facts of the control a field registered', () => {
 			{
 				type: 'control-registered',
 				source: OTHER,
+				formsBy: OTHER,
 				role: 'governed',
 				name: null,
 				value: 'x',
@@ -129,6 +130,7 @@ describe('the facts of the control a field registered', () => {
 			{
 				type: 'control-registered',
 				source: SOURCE,
+				formsBy: SOURCE,
 				role: 'own',
 				name: null,
 				value: '',

@@ -59,7 +59,15 @@ if (initial.kind !== 'idle') throw new Error('the initial field state is idle');
 
 export const idle: BrnFieldIdle<string> = {
 	...initial,
-	control: { kind: 'registered', source: SOURCE, name: 'email', handle: HANDLE, disabled: false, invalid: false },
+	control: {
+		kind: 'registered',
+		source: SOURCE,
+		formsBy: SOURCE,
+		name: 'email',
+		handle: HANDLE,
+		disabled: false,
+		invalid: false,
+	},
 	initialValue: { kind: 'captured', value: '' },
 	seen: '',
 	commits: 1,
@@ -111,7 +119,13 @@ export const starts = {
 	},
 	'idle/forced': { ...idle, forced: [OTHER_SOURCE] },
 	'idle/forms': forms,
-	'idle/forms/other': { ...forms, control: { kind: 'none' }, source: { ...formsSource, by: OTHER_SOURCE } },
+	'idle/forms/other': {
+		...forms,
+		touched: true,
+		dirty: true,
+		control: { kind: 'none' },
+		source: { ...formsSource, by: OTHER_SOURCE, touched: true, dirty: true },
+	},
 	'idle/forms/touched': {
 		...forms,
 		touched: true,
@@ -177,6 +191,7 @@ export const columns = {
 	'control-registered': {
 		type: 'control-registered',
 		source: SOURCE,
+		formsBy: SOURCE,
 		role: 'own',
 		name: 'email',
 		value: 'b',
@@ -188,6 +203,7 @@ export const columns = {
 	'control-registered/other': {
 		type: 'control-registered',
 		source: OTHER_SOURCE,
+		formsBy: OTHER_SOURCE,
 		role: 'own',
 		name: null,
 		value: 'b',
@@ -199,8 +215,21 @@ export const columns = {
 	'control-registered/governed': {
 		type: 'control-registered',
 		source: OTHER_SOURCE,
+		formsBy: OTHER_SOURCE,
 		role: 'governed',
 		name: null,
+		value: 'b',
+		filled: true,
+		disabled: false,
+		invalid: false,
+		handle: HANDLE,
+	},
+	'control-registered/nested': {
+		type: 'control-registered',
+		source: SOURCE,
+		formsBy: OTHER_SOURCE,
+		role: 'own',
+		name: 'email',
 		value: 'b',
 		filled: true,
 		disabled: false,

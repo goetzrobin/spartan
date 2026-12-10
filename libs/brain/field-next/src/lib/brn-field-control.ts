@@ -11,6 +11,7 @@ import {
 	type OnChanges,
 	output,
 	type SimpleChanges,
+	untracked,
 } from '@angular/core';
 import { BrnIds, brnProgram } from '@spartan-ng/brain/core';
 import { BrnFieldBinding } from './brn-field-binding';
@@ -177,6 +178,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 		this._binding.send({
 			type: 'control-registered',
 			source: this._source,
+			formsBy: untracked(this._binding.formsOwner),
 			role: ROLE,
 			name: this.nameInput(),
 			value: this.value(),

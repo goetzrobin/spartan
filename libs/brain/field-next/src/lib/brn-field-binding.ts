@@ -29,7 +29,7 @@ import {
 	type BrnFieldRef,
 	type BrnFieldWatcher,
 } from './brn-field-token';
-import { brnFieldClaimedControl, brnFieldOuterControl } from './model/brn-field-claim';
+import { brnFieldClaimedControl, brnFieldFormsOwner, brnFieldOuterControl } from './model/brn-field-claim';
 import { brnFieldControlView } from './model/brn-field-control-views';
 import type { BrnFieldFormsBound, BrnFieldReportEvent } from './model/brn-field-model';
 import { brnFieldFormsClaimable, brnFieldFormsFactsOf } from './model/brn-field-reads';
@@ -79,11 +79,19 @@ export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 	};
 
 	public readonly source = this._binder.source;
-	public readonly ngControl: Signal<NgControl | null> = computed((): NgControl | null => {
-		const own = this._injector.get(NgControl, null, { self: true, optional: true });
-		const inherited = this._injector.get(NgControl, null, { skipSelf: true, optional: true });
-		return brnFieldClaimedControl(own, brnFieldOuterControl(inherited, this._parent?.ngControl() ?? null));
-	});
+	private readonly _own = computed(() => this._injector.get(NgControl, null, { self: true, optional: true }));
+	private readonly _outer = computed(() =>
+		brnFieldOuterControl(
+			this._injector.get(NgControl, null, { skipSelf: true, optional: true }),
+			this._parent?.ngControl() ?? null,
+		),
+	);
+	public readonly ngControl: Signal<NgControl | null> = computed(() =>
+		brnFieldClaimedControl(this._own(), this._outer()),
+	);
+	public readonly formsOwner: Signal<string> = computed(() =>
+		brnFieldFormsOwner(this._own(), this._outer(), this.source, this._parent?.formsOwner() ?? null),
+	);
 
 	public readonly labelable = inject(BRN_LABELABLE, { optional: true });
 	public readonly field: BrnFieldRef = this._port.field;
