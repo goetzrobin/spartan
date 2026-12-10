@@ -68,9 +68,7 @@ export class HlmPaginationNext {
 	/** Whether the control shows only its icon. */
 	public readonly iconOnly = input<boolean, unknown>(false, { transform: booleanAttribute });
 
-	protected readonly _labelClass = computed(() =>
-		this.iconOnly() ? 'sr-only' : 'spartan-pagination-next-text hidden sm:block',
-	);
+	protected readonly _labelClass = computed(() => (this.iconOnly() ? 'sr-only' : 'hidden sm:block'));
 	protected readonly _size = computed<ButtonVariants['size']>(() => (this.iconOnly() ? 'icon' : 'default'));
 	protected readonly _computedClass = computed(() =>
 		hlm(!this.iconOnly() && 'spartan-pagination-next', this.userClass()),
