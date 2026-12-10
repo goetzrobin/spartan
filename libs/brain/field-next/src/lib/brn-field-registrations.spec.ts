@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { BrnFieldImports, type BrnFormSubmitDetails } from '../index';
 
@@ -92,7 +93,7 @@ describe('a field whose replacing control leaves while the form gives it an erro
 
 		view.fixture.componentInstance.second.set(false);
 		await view.fixture.whenStable();
-		fireEvent.focus(screen.getAllByRole('textbox')[0]);
+		fireEvent.focus(itemAt(screen.getAllByRole('textbox'), 0, 'screen.getAllByRole("textbox")'));
 		await view.fixture.whenStable();
 		expect(screen.getByTestId('error')).not.toHaveAttribute('hidden');
 		expect(screen.getByTestId('error')).toHaveTextContent('Taken');

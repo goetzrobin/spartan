@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnFieldImports, type BrnFormErrors } from '../index';
 
-const imports = [BrnFieldImports, BrnSwitchImports];
+const imports = [...BrnFieldImports, ...BrnSwitchImports];
 
 function formValue(event: Event, name: string): FormDataEntryValue | null {
 	return new FormData(event.currentTarget as HTMLFormElement).get(name);

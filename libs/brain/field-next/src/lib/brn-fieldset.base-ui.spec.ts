@@ -4,7 +4,7 @@ import { BrnRadioGroupImports } from '@spartan-ng/brain/radio-group-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { BrnFieldImports } from '../index';
 
-const imports = [BrnFieldImports];
+const imports = [...BrnFieldImports];
 
 @Component({
 	imports: [BrnFieldImports],
@@ -128,7 +128,7 @@ describe('BrnFieldset, Base UI FieldsetRoot', () => {
 					<brn-checkbox name="apple" data-testid="checkbox" />
 				</div>
 			</div>`,
-			{ imports: [BrnFieldImports, BrnRadioGroupImports, BrnCheckboxImports] },
+			{ imports: [...BrnFieldImports, ...BrnRadioGroupImports, ...BrnCheckboxImports] },
 		);
 		expect(screen.getByTestId('radio-group')).toHaveAttribute('aria-disabled', 'true');
 		expect(screen.getByTestId('checkbox')).toHaveAttribute('data-disabled');

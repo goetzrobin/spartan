@@ -6,6 +6,7 @@ import type {
 	BrnFieldIdle,
 	BrnFieldLive,
 	BrnFieldNative,
+	BrnFieldRegistered,
 	BrnFieldSnapshot,
 	BrnFieldState,
 } from './brn-field-model';
@@ -72,17 +73,19 @@ const INSTALLED = { kind: 'installed', message: 'Taken', displaced: 'external', 
 const initial = brnInitialFieldState<string>();
 if (initial.kind !== 'idle') throw new Error('the initial field state is idle');
 
+const REGISTERED: BrnFieldRegistered<string> = {
+	kind: 'registered',
+	source: SOURCE,
+	formsBy: SOURCE,
+	name: 'email',
+	handle: HANDLE,
+	disabled: false,
+	invalid: false,
+};
+
 export const idle: BrnFieldIdle<string> = {
 	...initial,
-	control: {
-		kind: 'registered',
-		source: SOURCE,
-		formsBy: SOURCE,
-		name: 'email',
-		handle: HANDLE,
-		disabled: false,
-		invalid: false,
-	},
+	control: REGISTERED,
 	initialValue: { kind: 'captured', value: '' },
 	seen: '',
 	commits: 1,
@@ -137,7 +140,7 @@ export const starts = {
 	'idle/forms/stacked': { ...forms, earlier: [EARLIER] },
 	'idle/forms/stacked/nested': {
 		...forms,
-		control: { ...idle.control, formsBy: OTHER_SOURCE },
+		control: { ...REGISTERED, formsBy: OTHER_SOURCE },
 		earlier: [EARLIER],
 		source: { ...formsSource, by: OTHER_SOURCE },
 	},
@@ -165,7 +168,7 @@ export const starts = {
 	'idle/forms/nested': {
 		...forms,
 		reveal: { kind: 'revealed', by: 'submit' },
-		control: { ...idle.control, formsBy: OTHER_SOURCE },
+		control: { ...REGISTERED, formsBy: OTHER_SOURCE },
 		source: { ...formsSource, by: OTHER_SOURCE },
 	},
 	'idle/forms/touched': {
