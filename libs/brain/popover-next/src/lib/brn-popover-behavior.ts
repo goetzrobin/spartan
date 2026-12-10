@@ -9,11 +9,13 @@ import type {
 	BrnPopoverChange,
 	BrnPopoverCommand,
 	BrnPopoverContext,
+	BrnPopoverReason,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
+import type { BrnFinalFocusWhen } from './model/brn-popover-step-model';
 
 export type BrnPopoverAnnouncement = Extract<
 	BrnPopoverCommand,
@@ -32,6 +34,8 @@ export interface BrnPopoverBehavior {
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
+	finalFocusBlockedBy(): readonly BrnPopoverReason[];
+	finalFocusWhen(): BrnFinalFocusWhen;
 	role(): 'dialog' | 'alertdialog';
 	ownerChanged(change: BrnPopoverOwnerChange): void;
 	positionerInstant(): BrnPopoverPositionerInstant;
@@ -90,6 +94,14 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		return this._source.initialFocus?.() ?? true;
 	}
 
+	public finalFocusBlockedBy(): readonly BrnPopoverReason[] {
+		return this._source.finalFocusBlockedBy?.() ?? [];
+	}
+
+	public finalFocusWhen(): BrnFinalFocusWhen {
+		return this._source.finalFocusWhen?.() ?? 'always';
+	}
+
 	public role(): 'dialog' | 'alertdialog' {
 		return this._source.role?.() ?? 'dialog';
 	}
@@ -112,8 +124,12 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 		| 'unlistedTriggerPress'
 		| 'focusLeaveElsewhere'
 		| 'announces'
+		| 'finalFocusBlockedBy'
+		| 'finalFocusWhen'
 	> {
 		return {
+			finalFocusBlockedBy: this.finalFocusBlockedBy(),
+			finalFocusWhen: this.finalFocusWhen(),
 			ownerRemoved: this.ownerRemoved(),
 			unlistedTriggerPress: this.unlistedTriggerPress(),
 			focusLeaveElsewhere: this.focusLeaveElsewhere(),

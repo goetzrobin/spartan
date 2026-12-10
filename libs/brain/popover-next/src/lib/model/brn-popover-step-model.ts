@@ -16,6 +16,8 @@ export interface BrnPopoverChange {
 	trigger: BrnTriggerId | null;
 }
 
+export type BrnFinalFocusWhen = 'always' | 'lost';
+
 export interface BrnPopoverContext {
 	controlled: boolean;
 	triggerId: BrnTriggerId | null;
@@ -31,6 +33,8 @@ export interface BrnPopoverContext {
 	ownerRemoved: BrnOwnerRemoved;
 	announces: boolean;
 	finalFocus: 'trigger' | 'custom' | 'none';
+	finalFocusBlockedBy: readonly BrnPopoverReason[];
+	finalFocusWhen: BrnFinalFocusWhen;
 	closeOnEscape: boolean;
 	closeOnOutsidePress: boolean;
 	closeOnFocusOut: boolean;

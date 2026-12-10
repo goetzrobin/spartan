@@ -78,6 +78,43 @@ describe('BrnPopover model, focus after close', () => {
 			},
 		]);
 	});
+	it('moves no focus for a close reason in finalFocusBlockedBy, and still does for other reasons', () => {
+		const blocked = { ...brnDefaultContext(false), finalFocusBlockedBy: ['outside-press' as const] };
+		expect(focusOf(run([press, { type: 'outside-press', pressed: { kind: 'none' } }], blocked)[1])).toEqual([]);
+		expect(focusOf(run([press, escape], blocked)[1])).toEqual([
+			{
+				type: 'focus',
+				target: 'trigger',
+				trigger: T1,
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			},
+		]);
+	});
+
+	it('with finalFocusWhen lost, returns focus only if it is lost: to the trigger, or to what had it before opening', () => {
+		const lost = { ...brnDefaultContext(false), finalFocusWhen: 'lost' as const };
+		expect(focusOf(run([press, escape], lost)[1])).toEqual([
+			{
+				type: 'focus',
+				target: 'trigger-if-lost',
+				trigger: T1,
+				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
+			},
+		]);
+		expect(focusOf(run([press, { type: 'trigger-removed', trigger: T1 }, escape], lost)[2])).toEqual([
+			{ type: 'focus', target: 'before-open-if-lost', trigger: null, source: null },
+		]);
+	});
+
+	it('lets a custom or false finalFocus win over finalFocusBlockedBy and finalFocusWhen', () => {
+		const rule = { finalFocusBlockedBy: ['escape-key' as const], finalFocusWhen: 'lost' as const };
+		expect(focusOf(run([press, escape], { ...custom, ...rule })[1])).toEqual([
+			{ type: 'focus-final', reason: 'escape-key', trigger: T1 },
+		]);
+		const none = { ...brnDefaultContext(false), finalFocus: 'none' as const, ...rule };
+		expect(focusOf(run([press, { type: 'close-press' }], none)[1])).toEqual([]);
+	});
+
 	it('keeps a trap-focus popup open on a press inside, and an outside press still closes it [root-46]', () => {
 		const trap = { ...brnDefaultContext(false), modal: 'trap-focus' as const };
 		const steps = run([press, { type: 'popup-press' }, { type: 'outside-press', pressed: { kind: 'none' } }], trap);

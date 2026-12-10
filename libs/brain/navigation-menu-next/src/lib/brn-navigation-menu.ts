@@ -22,9 +22,14 @@ import {
 	injectBrnPopover,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
-import { type BrnNavigationMenuOrientation, injectBrnNavigationMenuConfig } from './brn-navigation-menu-config';
+import {
+	type BrnNavigationMenuOrientation,
+	brnNavigationMenuOrientationInput,
+	injectBrnNavigationMenuConfig,
+} from './brn-navigation-menu-config';
 import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
 import { BrnNavigationMenuRegistry } from './brn-navigation-menu-registry';
+import { BRN_NAVIGATION_MENU_FINAL_FOCUS_BLOCKED_BY } from './model/brn-navigation-menu-final-focus';
 import { brnNavigationMenuIsInstant } from './model/brn-navigation-menu-instant';
 import { brnNavigationMenuTabTarget } from './model/brn-navigation-menu-keys';
 import { brnNavigationMenuShownTrigger } from './model/brn-navigation-menu-owner';
@@ -67,11 +72,6 @@ export interface BrnNavigationMenuItemRef {
 
 export type BrnNavigationMenuViewportRef = object;
 
-function orientationInput(value: unknown): BrnNavigationMenuOrientation {
-	if (value === 'vertical' || value === 'horizontal') return value;
-	throw new Error(`BrnNavigationMenu: orientation must be one of vertical, horizontal, got "${String(value)}".`);
-}
-
 function follows(a: Element, b: Element): boolean {
 	return (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
@@ -109,7 +109,7 @@ export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs
 export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	private readonly _config = injectBrnNavigationMenuConfig();
 	public readonly orientation = input<BrnNavigationMenuOrientation, unknown>(this._config.orientation, {
-		transform: orientationInput,
+		transform: brnNavigationMenuOrientationInput,
 	});
 	public readonly delay = input<number, unknown>(this._config.delay, {
 		transform: brnMilliseconds('delay', this._config.delay),
@@ -164,6 +164,8 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		);
 		this.popover.behavior.use({
 			initialFocus: () => (input) => input !== null,
+			finalFocusBlockedBy: () => BRN_NAVIGATION_MENU_FINAL_FOCUS_BLOCKED_BY,
+			finalFocusWhen: () => 'lost',
 			positionerInstant: () => ({ kind: 'override', instant: this.instant() ? '' : null }),
 			ownerChanged: (change) => {
 				this.send({ type: 'shown-changed', to: this._itemOf(brnNavigationMenuShownTrigger(change)) });

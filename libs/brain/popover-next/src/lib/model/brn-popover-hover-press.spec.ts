@@ -20,6 +20,8 @@ const context: BrnPopoverContext = {
 	ownerRemoved: 'keep',
 	announces: false,
 	finalFocus: 'trigger',
+	finalFocusBlockedBy: [],
+	finalFocusWhen: 'always',
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
 	closeOnFocusOut: true,

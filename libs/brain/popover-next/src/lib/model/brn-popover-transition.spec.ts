@@ -33,6 +33,8 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		ownerRemoved: 'keep',
 		announces: false,
 		finalFocus: 'trigger',
+		finalFocusBlockedBy: [],
+		finalFocusWhen: 'always',
 		closeOnEscape: true,
 		closeOnOutsidePress: true,
 		closeOnFocusOut: true,

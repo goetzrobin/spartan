@@ -192,15 +192,19 @@ export function openingCommands(
 function finalFocus(owner: BrnPopoverOwner, reason: BrnPopoverReason, context: BrnPopoverContext): BrnPopoverCommand[] {
 	if (context.finalFocus === 'none') return [];
 	if (context.finalFocus === 'custom') return [{ type: 'focus-final', reason, trigger: ownerTrigger(owner) }];
+	if (context.finalFocusBlockedBy.includes(reason)) return [];
+	const lost = context.finalFocusWhen === 'lost';
+	const trigger = lost ? 'trigger-if-lost' : 'trigger';
+	const beforeOpen = lost ? 'before-open-if-lost' : 'before-open';
 	switch (owner.kind) {
 		case 'trigger': {
-			return [{ type: 'focus', target: 'trigger', trigger: owner.trigger, source: ownerSource(owner) }];
+			return [{ type: 'focus', target: trigger, trigger: owner.trigger, source: ownerSource(owner) }];
 		}
 		case 'program': {
-			return [{ type: 'focus', target: 'before-open', trigger: owner.trigger ?? owner.fallback, source: null }];
+			return [{ type: 'focus', target: beforeOpen, trigger: owner.trigger ?? owner.fallback, source: null }];
 		}
 		case 'area': {
-			return [{ type: 'focus', target: 'before-open', trigger: null, source: ownerSource(owner) }];
+			return [{ type: 'focus', target: beforeOpen, trigger: null, source: ownerSource(owner) }];
 		}
 	}
 }

@@ -2,6 +2,11 @@ import { InjectionToken, type Provider, inject } from '@angular/core';
 
 export type BrnNavigationMenuOrientation = 'horizontal' | 'vertical';
 
+export function brnNavigationMenuOrientationInput(value: unknown): BrnNavigationMenuOrientation {
+	if (value === 'vertical' || value === 'horizontal') return value;
+	throw new Error(`BrnNavigationMenu: orientation must be one of vertical, horizontal, got "${String(value)}".`);
+}
+
 export interface BrnNavigationMenuConfig {
 	readonly orientation: BrnNavigationMenuOrientation;
 	readonly delay: number;

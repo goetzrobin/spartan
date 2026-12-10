@@ -249,7 +249,8 @@ type BrnPopupFocus = 'popup-initial' | 'popup-first' | 'popup-last';
 
 type BrnTriggerFocus = 'trigger' | 'after-trigger' | 'before-trigger';
 
-export type BrnFocusTarget = BrnPopupFocus | BrnTriggerFocus | 'before-open';
+export type BrnFocusTarget =
+	BrnPopupFocus | BrnTriggerFocus | 'before-open' | 'trigger-if-lost' | 'before-open-if-lost';
 
 export interface BrnPressedControlFocus {
 	target: 'pressed-control';

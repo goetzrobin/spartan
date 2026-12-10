@@ -51,6 +51,7 @@ export type {
 	BrnReleaseTiming,
 	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
+export type { BrnFinalFocusWhen } from './lib/model/brn-popover-step-model';
 export { brnPhysicalSide } from './lib/positioning/brn-placement';
 export type {
 	BrnAlign,

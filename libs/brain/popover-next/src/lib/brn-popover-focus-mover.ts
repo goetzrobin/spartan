@@ -158,12 +158,24 @@ export class BrnFocusMover {
 				(this._returnTarget() ?? triggerElement)?.focus();
 				return;
 			}
+			case 'trigger-if-lost': {
+				this._focusIfLost(triggerElement?.isConnected ? triggerElement : this._returnTarget());
+				return;
+			}
+			case 'before-open-if-lost': {
+				this._focusIfLost(this._returnTarget() ?? triggerElement);
+				return;
+			}
 			case 'after-trigger':
 			case 'before-trigger': {
 				this._focusBeside(triggerElement, target === 'after-trigger' ? 1 : -1);
 				return;
 			}
 		}
+	}
+
+	private _focusIfLost(target: HTMLElement | null): void {
+		if (target !== null && this._focusLost(target)) target.focus();
 	}
 
 	private _returnTarget(): HTMLElement | null {

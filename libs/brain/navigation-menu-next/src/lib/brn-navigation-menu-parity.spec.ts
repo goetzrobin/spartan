@@ -62,6 +62,7 @@ import { find, focused, get, settle } from './brn-navigation-menu-testing';
 			</nav>
 		</div>
 		<button data-testid="after" style="position: fixed; right: 0; bottom: 0">After</button>
+		<p data-testid="blank" style="position: fixed; left: 0; bottom: 0; margin: 0; padding: 8px">Blank</p>
 	`,
 })
 class Host {
@@ -214,6 +215,22 @@ describe('BrnNavigationMenu parity', () => {
 			await click('after');
 			expect(find('popup')).toBeNull();
 			expect(focused()).toBe('after');
+		});
+
+		it('a press outside on an element that takes no focus closes it and does not return focus to the trigger', async () => {
+			await click('products');
+			expect(focused()).toBe('one');
+			await click('blank');
+			expect(find('popup')).toBeNull();
+			expect(document.activeElement).toBe(document.body);
+		});
+
+		it('a press on the open trigger closes it and returns focus from the popup to the trigger', async () => {
+			await click('products');
+			expect(focused()).toBe('one');
+			await click('products');
+			expect(find('popup')).toBeNull();
+			expect(focused()).toBe('products');
 		});
 
 		it('stays open when a link loses focus without a related target [nav-13]', async () => {
