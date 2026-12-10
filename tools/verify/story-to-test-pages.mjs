@@ -408,7 +408,8 @@ function buildExplorerFiles(pages) {
 
 async function format(file, content) {
 	const absolute = path.join(ROOT, file);
-	const config = (await prettier.resolveConfig(absolute)) ?? {};
+	const config = await prettier.resolveConfig(absolute);
+	if (config === null) throw new Error(MESSAGES.noPrettierConfig(file));
 	return prettier.format(content, { ...config, filepath: absolute });
 }
 
@@ -478,13 +479,56 @@ function cached(make) {
 	};
 }
 
+/** What the tool prints when it refuses or warns. Lists of findings follow as indented lines. */
+export const MESSAGES = {
+	usage: () =>
+		'story-to-test-pages: no story is named and --all is not given. ' +
+		'The tool generates pages only for the stories it is given. ' +
+		`Fix: run \`node ${SELF} <story name> [...]\` or \`node ${SELF} --all [--check]\`.`,
+	missing: (names) =>
+		`story-to-test-pages: no story file for ${names.join(', ')}. ` +
+		`Pages are generated from the \`${STORIES_DIR}/**/<name>.stories.ts\` files. ` +
+		'Fix: pass the file name without `.stories.ts`, such as `popover`.',
+	untyped: (escapes) =>
+		[
+			`story-to-test-pages: ${escapes.length} type escape(s) in the generated pages, so nothing was written. ` +
+				'Generated pages must type-check, and an escape hides the errors the type check exists for. ' +
+				'Fix: type the story as `Story<T>` instead of using `any` or a cast.',
+			...escapes.map((escape) => `  untyped: ${escape}`),
+		].join('\n'),
+	outOfDate: (changed, removals) =>
+		[
+			`story-to-test-pages: ${changed.length + removals.length} generated file(s) are out of date. ` +
+				'Test pages are generated from the story files and never edited by hand. ' +
+				`Fix: run \`node ${SELF} --all\` and commit the result.`,
+			...changed.map((file) => `  out of date: ${file}`),
+			...removals.map((file) => `  stale: ${file}`),
+		].join('\n'),
+	skipped: (sourcePath, story, reasons) =>
+		`story-to-test-pages: warning: ${sourcePath}: ${story} gets no test page (${reasons.join('; ')}). ` +
+		'The generator skips a story it cannot read instead of guessing. ' +
+		`Fix: rewrite it in the story format, or list it with a reason in \`${SKIP_LIST}\`.`,
+	noPrettierConfig: (file) =>
+		`story-to-test-pages: no prettier config applies to ${file}. ` +
+		'Without it the pages would be written in a format `--check` never matches. ' +
+		'Fix: restore the repo `.prettierrc`.',
+};
+
+/** The stories of one built file that were skipped without a skip-list entry, as warnings. */
+export function skipWarnings(sourcePath, built, skipList = {}) {
+	if (built.fileReasons.length > 0) return [MESSAGES.skipped(sourcePath, 'the whole file', built.fileReasons)];
+	return built.skipped
+		.filter(({ story }) => !skipList[story])
+		.map(({ story, reasons }) => MESSAGES.skipped(sourcePath, story, reasons));
+}
+
 async function main() {
 	const argv = process.argv.slice(2);
 	const check = argv.includes('--check');
 	const all = argv.includes('--all');
 	const names = argv.filter((argument) => !argument.startsWith('--'));
 	if (!all && names.length === 0) {
-		console.error(`Usage: node ${SELF} <story name> [...] | --all [--check]`);
+		console.error(MESSAGES.usage());
 		process.exit(2);
 	}
 
@@ -494,7 +538,7 @@ async function main() {
 		: names.map((name) => available.find((f) => path.basename(f, '.stories.ts') === name));
 	const missing = names.filter((_, index) => !selected[index]);
 	if (missing.length > 0) {
-		console.error(`No story file for: ${missing.join(', ')}`);
+		console.error(MESSAGES.missing(missing));
 		process.exit(2);
 	}
 
@@ -535,6 +579,7 @@ async function main() {
 		};
 		manifest.pages = [...manifest.pages.filter((page) => page.source !== sourcePath), ...built.pages.map(testPage)];
 
+		for (const warning of skipWarnings(sourcePath, built, skipLists[name])) console.warn(warning);
 		const skippedCount = built.fileReasons.length > 0 ? 'whole file' : built.skipped.length;
 		console.log(`${name}: ${built.pages.length} pages, ${skippedCount} skipped`);
 	}
@@ -573,22 +618,24 @@ async function main() {
 	const escapes = [...writes]
 		.filter(([file]) => file.startsWith(`${PAGES_DIR}/`) && file.endsWith('.ts'))
 		.flatMap(([file, content]) => typeEscapes(file, content));
-	if (escapes.length > 0) {
-		for (const escape of escapes) console.error(`untyped: ${escape}`);
-		console.error('Generated pages must type-check. Type the story (Story<T>) instead of using `any`.');
-		process.exit(1);
-	}
-
 	const changed = [...writes].filter(([file, content]) => {
 		const absolute = path.join(ROOT, file);
 		return !existsSync(absolute) || readFileSync(absolute, 'utf8') !== content;
 	});
 
-	if (check) {
-		for (const [file] of changed) console.error(`out of date: ${file}`);
-		for (const file of removals) console.error(`stale: ${file}`);
-		process.exit(changed.length + removals.length > 0 ? 1 : 0);
+	// Both refusals are reported together; with an untyped page nothing is written.
+	const stale = check && changed.length + removals.length > 0;
+	if (escapes.length > 0) console.error(MESSAGES.untyped(escapes));
+	if (stale) {
+		console.error(
+			MESSAGES.outOfDate(
+				changed.map(([file]) => file),
+				removals,
+			),
+		);
 	}
+	if (escapes.length > 0 || stale) process.exit(1);
+	if (check) process.exit(0);
 
 	for (const [file, content] of changed) {
 		mkdirSync(path.dirname(path.join(ROOT, file)), { recursive: true });

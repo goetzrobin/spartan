@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { fenceProblems } from '../../../fence/fence-message.mjs';
 import { pageClassName, splitFullId, storyId, titleId } from '../../lib/story-ids.mjs';
-import { buildTestPages, explorerManifest, typeEscapes } from '../../story-to-test-pages.mjs';
+import { buildTestPages, explorerManifest, skipWarnings, typeEscapes } from '../../story-to-test-pages.mjs';
 
 const story = (body, extraMeta = '') => `
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -462,8 +463,24 @@ describe('buildTestPages', () => {
 			assert.equal(built.pages.length, 0);
 			assert.equal(built.skipped.length, 1);
 			assert.match(built.skipped[0].reasons.join('; '), reason);
+			const warnings = skipWarnings('stories/alert-dialog.stories.ts', built);
+			assert.equal(warnings.length, 1);
+			assert.deepEqual(fenceProblems(warnings[0]), [], warnings[0]);
 		});
 	}
+
+	it('warns about a skipped story only when the skip list does not name it', () => {
+		const source = story(`export const Stale: Story = { render: () => ({ template: '<b></b>' }) };`);
+		const listed = { Stale: 'binds to an input that no longer exists' };
+		assert.deepEqual(
+			skipWarnings('stories/alert-dialog.stories.ts', buildTestPages('stories/a.stories.ts', source, listed), listed),
+			[],
+		);
+		const file = buildTestPages('x.stories.ts', `export const A = { render: () => ({ template: '' }) };`);
+		const [warning] = skipWarnings('x.stories.ts', file);
+		assert.match(warning, /x\.stories\.ts: the whole file gets no test page/);
+		assert.deepEqual(fenceProblems(warning), [], warning);
+	});
 
 	it('skips the whole file when it has no defineStories default export or uses relative imports', () => {
 		assert.match(
