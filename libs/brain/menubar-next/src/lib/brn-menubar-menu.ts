@@ -48,7 +48,11 @@ export class BrnMenubarMenu {
 	constructor() {
 		const menubar = this._menubar;
 		if (menubar === null)
-			throw new Error('BrnMenubar: brnMenubarMenu must be placed inside an element with brnMenubar.');
+			throw new Error(
+				'BrnMenubar: brnMenubarMenu must be placed inside an element with brnMenubar. ' +
+					'It reads its state from that element. ' +
+					'Fix: wrap it in an element with `brnMenubar`.',
+			);
 		this._state.configure({
 			loopFocus: this.loopFocus,
 			highlightItemOnHover: this.highlightItemOnHover,

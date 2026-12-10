@@ -13,7 +13,8 @@ export interface BrnMeterRef {
 
 export const BRN_METER = new InjectionToken<BrnMeterRef>('BrnMeter');
 
-export const BRN_METER_MISSING = 'BrnMeter is missing. Meter parts must be placed within brn-meter.';
+export const BRN_METER_MISSING =
+	'BrnMeter is missing. Meter parts must be placed within brn-meter. Fix: wrap the part in `<brn-meter>`.';
 
 export function injectBrnMeter(): BrnMeterRef {
 	const meter = inject(BRN_METER, { optional: true });

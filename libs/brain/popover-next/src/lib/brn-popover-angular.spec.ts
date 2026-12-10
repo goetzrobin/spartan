@@ -269,7 +269,9 @@ describe.each(brnChangeDetectionModes)('BrnPopover portal and lifecycle (%s)', (
 		await settle(fixture);
 		await press(fixture, 'static-container');
 		expect(String(errors[0])).toContain(
-			'BrnPopover: container="#host" landed on the content, not on *brnPopoverPortal. Write *brnPopoverPortal="let ctx; container: \'#host\'".',
+			'BrnPopover: container="#host" landed on the content, not on *brnPopoverPortal. ' +
+				'The portal reads its inputs only from its own microsyntax. ' +
+				'Fix: write `*brnPopoverPortal="let ctx; container: \'#host\'"`.',
 		);
 	});
 

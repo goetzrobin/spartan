@@ -78,7 +78,11 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 
 	ngOnChanges(changes: SimpleChanges<BrnHoverCardTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
-			throw new Error("BrnHoverCard: a trigger's handle cannot change once it is set.");
+			throw new Error(
+				"BrnHoverCard: a trigger's handle cannot change once it is set. " +
+					'The trigger stays registered with the hover card of its first handle. ' +
+					'Fix: set `handle` once, and render a new trigger for another handle.',
+			);
 		}
 		const registration = this._registration();
 		switch (registration.kind) {
@@ -107,7 +111,9 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const owner = this.handle() ?? this._parent?.owner();
 		if (owner === undefined) {
 			throw new Error(
-				'BrnHoverCard: brnHoverCardTrigger must be placed inside an element with brnHoverCard, or given a handle.',
+				'BrnHoverCard: brnHoverCardTrigger must be placed inside an element with brnHoverCard, or given a handle. ' +
+					'A trigger opens the hover card of its parent or of its handle. ' +
+					'Fix: wrap it in an element with `brnHoverCard`, or set its `handle`.',
 			);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);

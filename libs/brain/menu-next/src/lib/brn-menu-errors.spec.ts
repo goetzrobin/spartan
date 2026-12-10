@@ -114,7 +114,9 @@ describe('BrnMenu parts out of place', () => {
 
 	it('throws for a submenu trigger outside a submenu [menu-530]', async () => {
 		expect(await renderOpen(SubmenuTriggerHost)).toEqual([
-			'BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu.',
+			'BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu. ' +
+				'It opens the submenu it is placed in. ' +
+				'Fix: wrap it in an element with `brnSubmenu`.',
 		]);
 	});
 

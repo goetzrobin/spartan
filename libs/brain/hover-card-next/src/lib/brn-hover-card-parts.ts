@@ -13,7 +13,13 @@ import {
 
 function injectHoverCard(part: string): BrnPopover {
 	const popover = inject(BrnPopover, { optional: true });
-	if (popover === null) throw new Error(`BrnHoverCard: ${part} must be placed inside an element with brnHoverCard.`);
+	if (popover === null) {
+		throw new Error(
+			`BrnHoverCard: ${part} must be placed inside an element with brnHoverCard. ` +
+				'It reads its state from that element. ' +
+				`Fix: wrap ${part} in an element with \`brnHoverCard\`.`,
+		);
+	}
 	return popover;
 }
 

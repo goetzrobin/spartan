@@ -142,7 +142,11 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 export function brnCheckPopoverInputs(handle: SimpleChange | undefined): void {
 	if (handle !== undefined && !handle.firstChange) {
-		throw new Error("BrnPopover: a popover's handle cannot change once it is set.");
+		throw new Error(
+			"BrnPopover: a popover's handle cannot change once it is set. " +
+				'The handle stays bound to the popover it was first given to. ' +
+				'Fix: set `handle` once, and render a new popover for another handle.',
+		);
 	}
 }
 

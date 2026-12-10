@@ -24,7 +24,13 @@ function cssPixels(value: string | undefined): BrnPx {
 
 function unique(kind: string, ids: readonly string[]): void {
 	const duplicate = brnDuplicateId(ids);
-	if (duplicate !== null) throw new Error(`${kind} ids must be unique; id "${duplicate}" was used more than once`);
+	if (duplicate !== null) {
+		throw new Error(
+			`${kind} ids must be unique; id "${duplicate}" was used more than once. ` +
+				'The group stores sizes and layouts by id. ' +
+				`Fix: give each ${kind.toLowerCase()} its own \`id\`.`,
+		);
+	}
 }
 
 export function brnAssertUniqueIds(

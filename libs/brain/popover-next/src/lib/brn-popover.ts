@@ -36,6 +36,7 @@ import {
 	brnSideInput,
 	brnSideOffsetInput,
 } from './brn-popover-inputs';
+import { brnPopoverForeignLayerMessage } from './brn-popover-messages';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, brnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
@@ -273,9 +274,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 
 	addLayer(layer: BrnPopoverLayer, from: HTMLElement | Comment): void {
 		if (from !== this.element || this._settled) {
-			throw new Error(
-				`BrnPopover: ${layer.name} passes settings to injectBrnPopover() but is not a directive on the popover's own element, created with it. Call injectBrnPopover() without settings there.`,
-			);
+			throw new Error(brnPopoverForeignLayerMessage(layer.name));
 		}
 		brnCheckLayer(this._layers(), layer);
 		this._layers.update((layers) => [...layers, layer]);

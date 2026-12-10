@@ -36,5 +36,9 @@ export function injectBrnNavigationMenuConfig(): BrnNavigationMenuConfig {
 
 export function brnNavigationMenuOrientation(value: unknown): BrnNavigationMenuOrientation {
 	if (value === 'vertical' || value === 'horizontal') return value;
-	throw new Error(`BrnNavigationMenu: orientation must be one of vertical, horizontal, got "${String(value)}".`);
+	throw new Error(
+		`BrnNavigationMenu: orientation must be one of vertical, horizontal, got "${String(value)}". ` +
+			'The navigation menu moves focus along one of these axes. ' +
+			'Fix: set `orientation` to `vertical` or `horizontal`.',
+	);
 }

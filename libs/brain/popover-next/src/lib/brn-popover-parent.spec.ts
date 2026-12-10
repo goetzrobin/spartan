@@ -113,7 +113,9 @@ describe.each(brnChangeDetectionModes)('BrnPopover parts outside a popover (%s)'
 		fixture.detectChanges();
 		await fixture.whenStable();
 		expect(errors.map((error) => (error instanceof Error ? error.message : String(error)))).toContain(
-			'BrnPopover: brnPopoverContent must be placed inside an element with *brnPopoverPortal.',
+			'BrnPopover: brnPopoverContent must be placed inside an element with *brnPopoverPortal. ' +
+				'The portal renders the content in the overlay. ' +
+				'Fix: put `brnPopoverContent` on the top-level element of the `*brnPopoverPortal` template.',
 		);
 		fixture.destroy();
 	});

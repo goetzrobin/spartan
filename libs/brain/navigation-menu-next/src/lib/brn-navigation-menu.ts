@@ -27,6 +27,7 @@ import {
 	injectBrnNavigationMenuConfig,
 	brnNavigationMenuOrientation as orientationInput,
 } from './brn-navigation-menu-config';
+import { brnNavigationMenuParentMessage } from './brn-navigation-menu-messages';
 import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
 import {
 	type BrnNavigationMenuLandmark,
@@ -77,7 +78,7 @@ export type BrnNavigationMenuViewportRef = object;
 
 export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs: string): T {
 	if (parent !== null) return parent;
-	throw new Error(`BrnNavigationMenu: ${part} must be placed inside an element with ${needs}.`);
+	throw new Error(brnNavigationMenuParentMessage(part, needs));
 }
 
 @Directive({

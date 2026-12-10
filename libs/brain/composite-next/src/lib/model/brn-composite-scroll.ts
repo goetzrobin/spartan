@@ -24,7 +24,12 @@ export interface BrnCompositeScrollPosition {
 }
 
 function pixels(value: number): BrnPx {
-	if (!Number.isFinite(value)) throw new RangeError(`a scroll position must be a finite number, got ${value}`);
+	if (!Number.isFinite(value))
+		throw new RangeError(
+			`BrnComposite: a scroll position must be a finite number, got ${value}. ` +
+				'A position that is not finite cannot be scrolled to. ' +
+				'Fix: measure the scroll position from a rendered element, such as `element.scrollTop`.',
+		);
 	return value as BrnPx;
 }
 

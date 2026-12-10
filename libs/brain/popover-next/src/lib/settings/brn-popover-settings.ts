@@ -111,7 +111,8 @@ export function brnCheckLayer(layers: readonly BrnPopoverLayer[], next: BrnPopov
 		if (next.options[key] !== undefined && !lock.allowed.has(key)) {
 			const allowed = [...lock.allowed].join(', ') || 'nothing';
 			throw new Error(
-				`BrnPopover: ${next.name} sets "${key}", but ${lock.by} does not allow it. ${lock.by} allows: ${allowed}.`,
+				`BrnPopover: ${next.name} sets "${key}", but ${lock.by} does not allow it. ${lock.by} allows only ${allowed}. ` +
+					`Fix: remove \`${key}\` from the settings of ${next.name}.`,
 			);
 		}
 	}

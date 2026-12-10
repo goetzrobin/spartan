@@ -14,6 +14,7 @@ import {
 	size,
 } from '@floating-ui/dom';
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
+import { brnPopoverOffsetMessage } from '../brn-popover-messages';
 import { type BrnFloatMethod, brnAdaptiveOrigin, brnPlaceFloating } from './brn-float-place';
 import {
 	type BrnAlign,
@@ -151,9 +152,7 @@ export function brnResolveOffset(
 		anchor: { width: reference.width, height: reference.height },
 		positioner: { width: floating.width, height: floating.height },
 	});
-	if (!Number.isFinite(value)) {
-		throw new Error(`BrnPopover: the ${name} function must return a number of pixels, got ${String(value)}.`);
-	}
+	if (!Number.isFinite(value)) throw new Error(brnPopoverOffsetMessage(name, value));
 	return brnPx(value);
 }
 

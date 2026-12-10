@@ -69,7 +69,9 @@ export const BRN_RADIO = new InjectionToken<BrnRadioRef>('BrnRadio');
 export function injectBrnRadio(part: string): BrnRadioRef {
 	const radio = inject(BRN_RADIO, { optional: true });
 	if (radio === null) {
-		throw new Error(`${part}: BrnRadio is missing. Radio parts must be placed within <brn-radio> or [brnRadioRoot].`);
+		throw new Error(
+			`${part}: BrnRadio is missing. Radio parts must be placed within <brn-radio> or [brnRadioRoot]. Fix: wrap ${part} in \`<brn-radio>\` or an element with \`brnRadioRoot\`.`,
+		);
 	}
 	return radio;
 }

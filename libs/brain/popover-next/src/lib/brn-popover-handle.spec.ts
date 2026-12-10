@@ -139,8 +139,16 @@ describe.each(brnChangeDetectionModes)('BrnPopover handle and detached triggers 
 		handle.open('t1');
 		handle.close();
 		await settle(fixture);
-		expect(warn).toHaveBeenCalledWith('BrnPopover: handle.open() was called while no popover uses this handle.');
-		expect(warn).toHaveBeenCalledWith('BrnPopover: handle.close() was called while no popover uses this handle.');
+		expect(warn).toHaveBeenCalledWith(
+			'BrnPopover: handle.open() was called while no popover uses this handle. ' +
+				'The call does nothing until a popover takes the handle. ' +
+				'Fix: give the handle to a popover with `[handle]` before calling `open()`.',
+		);
+		expect(warn).toHaveBeenCalledWith(
+			'BrnPopover: handle.close() was called while no popover uses this handle. ' +
+				'The call does nothing until a popover takes the handle. ' +
+				'Fix: give the handle to a popover with `[handle]` before calling `close()`.',
+		);
 		expect(handle.isOpen()).toBe(false);
 		warn.mockRestore();
 		fixture.componentInstance.popover.set(true);
@@ -154,7 +162,11 @@ describe.each(brnChangeDetectionModes)('BrnPopover handle and detached triggers 
 		expect(expanded('t1')).toBe(false);
 		const again = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		handle.close();
-		expect(again).toHaveBeenCalledWith('BrnPopover: handle.close() was called while no popover uses this handle.');
+		expect(again).toHaveBeenCalledWith(
+			'BrnPopover: handle.close() was called while no popover uses this handle. ' +
+				'The call does nothing until a popover takes the handle. ' +
+				'Fix: give the handle to a popover with `[handle]` before calling `close()`.',
+		);
 		again.mockRestore();
 		fixture.componentInstance.popover.set(true);
 		await settle(fixture);

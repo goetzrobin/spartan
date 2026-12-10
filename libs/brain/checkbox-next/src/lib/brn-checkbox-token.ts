@@ -32,7 +32,9 @@ export const BRN_CHECKBOX = new InjectionToken<BrnCheckboxRef>('BrnCheckbox');
 export function injectBrnCheckbox(part: string): BrnCheckboxRef {
 	const root = inject(BRN_CHECKBOX, { optional: true });
 	if (root === null) {
-		throw new Error(`${part}: BrnCheckbox is missing. Checkbox parts must be placed within <brn-checkbox>.`);
+		throw new Error(
+			`${part}: BrnCheckbox is missing. Checkbox parts must be placed within <brn-checkbox>. Fix: wrap ${part} in \`<brn-checkbox>\`.`,
+		);
 	}
 	return root;
 }

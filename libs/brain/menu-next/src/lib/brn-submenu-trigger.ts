@@ -18,7 +18,13 @@ import { BrnMenuState } from './brn-menu-state';
 
 function parentMenu(): BrnMenuState {
 	const parent = inject(BrnMenuState).parent;
-	if (parent === null) throw new Error('BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu.');
+	if (parent === null) {
+		throw new Error(
+			'BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu. ' +
+				'It opens the submenu it is placed in. ' +
+				'Fix: wrap it in an element with `brnSubmenu`.',
+		);
+	}
 	return parent;
 }
 

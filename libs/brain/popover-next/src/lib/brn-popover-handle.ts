@@ -72,7 +72,13 @@ export class BrnPopoverHandle<Payload = unknown> {
 			return;
 		}
 		const trigger = toBrnTriggerId(triggerId);
-		if (!this._triggers().has(trigger)) throw new Error(`BrnPopover: no trigger uses the id "${triggerId}".`);
+		if (!this._triggers().has(trigger)) {
+			throw new Error(
+				`BrnPopover: no trigger uses the id "${triggerId}". ` +
+					'open(id) opens the popover from one of its own triggers. ' +
+					'Fix: pass the `id` of a trigger of this popover, or call `open()` without one.',
+			);
+		}
 		target.send({ type: 'program-open', trigger });
 	}
 
@@ -171,7 +177,11 @@ export class BrnPopoverHandle<Payload = unknown> {
 	private _targetFor(action: string): BrnHandleTarget | null {
 		const target = this.target();
 		if (target === null && isDevMode()) {
-			console.warn(`BrnPopover: handle.${action}() was called while no popover uses this handle.`);
+			console.warn(
+				`BrnPopover: handle.${action}() was called while no popover uses this handle. ` +
+					'The call does nothing until a popover takes the handle. ' +
+					`Fix: give the handle to a popover with \`[handle]\` before calling \`${action}()\`.`,
+			);
 		}
 		return target;
 	}

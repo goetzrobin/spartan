@@ -18,7 +18,8 @@ export interface BrnProgressRef {
 
 export const BRN_PROGRESS = new InjectionToken<BrnProgressRef>('BrnProgress');
 
-export const BRN_PROGRESS_MISSING = 'BrnProgress is missing. Progress parts must be placed within brn-progress.';
+export const BRN_PROGRESS_MISSING =
+	'BrnProgress is missing. Progress parts must be placed within brn-progress. Fix: wrap the part in `<brn-progress>`.';
 
 export function injectBrnProgress(): BrnProgressRef {
 	const progress = inject(BRN_PROGRESS, { optional: true });

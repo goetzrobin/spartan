@@ -145,7 +145,9 @@ describe('BrnCollapsibleContent CSS transitions', () => {
 		expect(panel.style.getPropertyValue('justify-content')).toBe('initial');
 		expect(panel.style.getPropertyPriority('justify-content')).toBe('important');
 		expect(warn).toHaveBeenCalledWith(
-			'BrnCollapsibleContent: CSS transitions and CSS animations both detected on a collapsible panel. Only one of either animation type should be used.',
+			'BrnCollapsibleContent: CSS transitions and CSS animations both detected on a collapsible panel. ' +
+				'The panel follows only its transitions, so the animation is cut off. ' +
+				'Fix: keep either the `transition` or the `animation` of the panel, not both.',
 		);
 
 		await frame();

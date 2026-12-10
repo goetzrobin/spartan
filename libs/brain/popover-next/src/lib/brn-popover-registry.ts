@@ -2,6 +2,7 @@ import { type Injector, type Signal, computed, signal } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverInline } from './brn-popover-inline';
+import { BRN_POPOVER_SECOND_PORTAL, BRN_POPOVER_SECOND_VIEWPORT } from './brn-popover-messages';
 import { type BrnPopoverSizedViewport, BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
 import { type BrnHoverAreasState, brnLatestHoverArea, nextBrnHoverAreas } from './model/brn-popover-hover-areas';
@@ -246,7 +247,7 @@ export class BrnPopoverRegistry {
 	}
 
 	public registerViewport(viewport: BrnPopoverViewportRef): () => void {
-		if (this._viewport() !== null) throw new Error('BrnPopover: a popover takes one viewport.');
+		if (this._viewport() !== null) throw new Error(BRN_POPOVER_SECOND_VIEWPORT);
 		this._viewport.set(viewport);
 		this.size.send({ type: 'viewport-registered', open: this._isOpen() });
 		return () => {
@@ -256,7 +257,7 @@ export class BrnPopoverRegistry {
 	}
 
 	public registerPortal(portal: BrnPopoverPortalRef): () => void {
-		if (this._portal !== null) throw new Error('BrnPopover: a popover takes one *brnPopoverPortal.');
+		if (this._portal !== null) throw new Error(BRN_POPOVER_SECOND_PORTAL);
 		this._portal = portal;
 		this._defer(() => ({ type: 'portal-registered' }));
 		return () => {

@@ -31,7 +31,9 @@ export class BrnPopoverPopup {
 		if (portal === null || portal !== this._popover.parts.portal()) {
 			throw new Error(
 				brnPopoverFamilyMessage(
-					'BrnPopover: brnPopoverContent must be placed inside an element with *brnPopoverPortal.',
+					'BrnPopover: brnPopoverContent must be placed inside an element with *brnPopoverPortal. ' +
+						'The portal renders the content in the overlay. ' +
+						'Fix: put `brnPopoverContent` on the top-level element of the `*brnPopoverPortal` template.',
 				),
 			);
 		}
