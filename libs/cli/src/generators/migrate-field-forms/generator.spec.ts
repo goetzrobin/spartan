@@ -157,4 +157,13 @@ describe('migrate-field-forms generator', () => {
 
 		expect(tree.read(COMPONENT, 'utf-8')).toBe(MIGRATED);
 	});
+
+	it('still runs when asked by hand in a workspace marked as started on 2.0 (startedOn)', async () => {
+		writeJson(tree, 'components.json', { startedOn: '2' });
+		tree.write(COMPONENT, ONE_X);
+
+		await migrateFieldFormsGenerator(tree, { skipFormat: true });
+
+		expect(tree.read(COMPONENT, 'utf-8')).toBe(MIGRATED);
+	});
 });

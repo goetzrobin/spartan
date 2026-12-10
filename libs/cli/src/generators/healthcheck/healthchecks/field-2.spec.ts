@@ -628,6 +628,22 @@ describe('field, forms, label and input healthcheck', () => {
 			expect(tree.read(APP_CONFIG, 'utf-8')).toBe(appConfig(['provideRouter([])']));
 		});
 
+		it('does not flag or rewrite a workspace marked as started on 2.0 (startedOn)', async () => {
+			writeJson(tree, 'components.json', {
+				componentsPath: 'libs/ui',
+				startedOn: '2',
+			});
+			tree.write(COMPONENT, ONE_X);
+			tree.write(APP_CONFIG, appConfig(['provideRouter([])']));
+
+			const report = await run();
+
+			expect(report.status).toBe(HealthcheckStatus.Skipped);
+			expect(report.issues).toBeUndefined();
+			expect(await fix()).toBe(ONE_X);
+			expect(tree.read(APP_CONFIG, 'utf-8')).toBe(appConfig(['provideRouter([])']));
+		});
+
 		it('is skipped on 1.x for a project that does not use a -next entry point, and changes nothing', async () => {
 			setBrainVersion('^1.11.0');
 			tree.write(COMPONENT, ONE_X);
