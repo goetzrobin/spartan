@@ -38,10 +38,12 @@ Each has a test of what we do.
   forms adapter observed (status, touched, dirty, submitted, errors) on each change detection pass, the same
   moment Angular's own `ng-touched` classes update. `validationMode` then only decides when the verdict
   shows: `onBlur` once touched, `onChange` once dirty, `onSubmit` once the form was submitted; a submitted
-  form always shows it. Without a mode a forms-owned field uses `onBlur`, the 1.x default and what signal
-  forms need (they have no submitted state; `submit()` marks every field touched). Without a forms library
-  the default is Base UI's `onSubmit`. `brn-field-forms-matrix.spec.ts` proves the same ten behaviours on all
-  four rows.
+  form always shows it. Without a mode a field uses Base UI's `onSubmit` for every form style; a signal
+  forms submit counts as a submit, though signal forms keep no submitted state
+  (`brn-field-show-errors.spec.ts`). A forms binding outside any field uses `onBlur`, the 1.x default.
+  `provideBrnFieldConfig` takes `validationMode`, `showErrors` and `showErrorsFactory`; a 1.x
+  `ErrorStateMatcher` still applies and is deprecated. `brn-field-forms-matrix.spec.ts` proves the same ten
+  behaviours on all four rows.
 - **Validator keys map onto the native validity flags.** Under Angular forms `match` takes the validator key
   (`required`, `minlength`, a custom key; the `kind` of a signal forms error) and the native key the standard
   validators map onto (`required` to `valueMissing`, `minlength` to `tooShort`, `maxlength` to `tooLong`,
