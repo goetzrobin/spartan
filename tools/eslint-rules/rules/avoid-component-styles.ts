@@ -32,7 +32,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			avoidComponentStyles:
-				'The "{{property}}" property should not be used in @Component decorators. Component styles should be avoided.',
+				'This @Component sets `{{property}}`. Component styles cannot be overridden by the classes a user passes to a helm component. Fix: delete `{{property}}` (`nx lint --fix` does it) and move the styles to Tailwind classes on the host.',
 		},
 	},
 	defaultOptions: [],

@@ -41,9 +41,10 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		fixable: 'code',
 		schema: [],
 		messages: {
-			templateLast: '`template` or `templateUrl` should be the last property in @Component/@Directive metadata.',
+			templateLast:
+				'`template` or `templateUrl` is not the last metadata property. The repo keeps one metadata order so every component and directive reads the same. Fix: move `template` / `templateUrl` to the end, or run `nx lint --fix`.',
 			incorrectOrder:
-				'Property "{{name}}" is not in the correct order. Expected order: selector, exportAs, imports, providers, viewProviders, changeDetection, hostDirectives, host, styleUrl|styles, template|templateUrl.',
+				'Metadata property "{{name}}" is out of order. The repo keeps one metadata order so every component and directive reads the same. Fix: order the properties `selector, exportAs, imports, providers, viewProviders, changeDetection, hostDirectives, host, styleUrl|styles, template|templateUrl`, or run `nx lint --fix`.',
 		},
 	},
 	defaultOptions: [],

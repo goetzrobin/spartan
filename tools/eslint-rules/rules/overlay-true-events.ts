@@ -208,15 +208,15 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		],
 		messages: {
 			foreignModel:
-				'This sends an event to a model reached through another object ({{receiver}}). A directive only reports what happened to its own model; ask the owner to do it, or model the relation in the engine.',
+				'This sends an event to a model reached through another object ({{receiver}}). A directive only reports what happened to its own model. Fix: let the owner of `{{receiver}}` send the event, or model the relation in the engine.',
 			engineEvent:
-				'"{{type}}" is not in the contract of the model that takes {{model}}: code outside its library may not send it, because the model observes it itself. Sending it from here states something that did not happen. Express the behaviour as model configuration; if the model cannot express it, report that as a model change.',
+				'"{{type}}" is not in the contract of the model that takes {{model}}. The model observes it itself, so sending it from outside states something that did not happen. Fix: express the behaviour as model configuration, or report a model change if `{{model}}` cannot express it.',
 			opaqueEvent:
-				'The event type is not a string literal here, so it cannot be checked. Send a literal event from the place that observed it.',
+				"The event type is not a string literal. A computed type cannot be checked against the contract. Fix: send a literal event such as `send({ type: '...' })` from the place that observed it.",
 			undeclaredContract:
-				'{{model}} declares no contract. Export `{{outside}}` next to it: the events code outside its library may send (`never` when none), built with `Extract<{{model}}, ...>`.',
+				'{{model}} declares no contract. Without one, nobody can tell which events code outside its library may send. Fix: export `{{outside}} = Extract<{{model}}, ...>` next to it, or `never` when nothing outside may send.',
 			notAnAdapter:
-				'This file sends "{{type}}" but listens to no DOM event (no host listener, addEventListener or listen call). Events are sent by the directive that observed them.',
+				'This file sends "{{type}}" but listens to no DOM event. Events are sent by the directive that observed them. Fix: send it from the directive whose `host` listener, `addEventListener` or `listen` call observes it.',
 		},
 	},
 	defaultOptions: [{}] as Options,

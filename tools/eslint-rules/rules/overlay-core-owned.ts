@@ -80,11 +80,14 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<Options, MessageId
 			},
 		],
 		messages: {
-			importedElsewhere: '{{name}} belongs to "{{importFrom}}". Import it from there, not from "{{source}}".',
+			importedElsewhere:
+				'{{name}} is imported from "{{source}}". It belongs to "{{importFrom}}", and a second path to it splits one concept in two. Fix: import it from `{{importFrom}}`.',
 			declaredElsewhere:
-				'{{name}} belongs to "{{importFrom}}". Use that one instead of declaring another {{name}} here.',
-			reachesIntoCore: '"{{source}}" reaches into core by a relative path. Import from "{{importFrom}}" instead.',
-			formerHome: '"{{source}}" is where core-owned building blocks used to live. Use "{{importFrom}}" instead.',
+				'{{name}} is declared here. It belongs to "{{importFrom}}", and a second declaration drifts from the first. Fix: delete this declaration and import `{{name}}` from `{{importFrom}}`.',
+			reachesIntoCore:
+				'"{{source}}" reaches into core by a relative path. A relative path skips the public entry point that core keeps stable. Fix: import from `{{importFrom}}`.',
+			formerHome:
+				'"{{source}}" is where core-owned building blocks used to live. Those copies are no longer the ones core maintains. Fix: import from `{{importFrom}}`.',
 		},
 	},
 	defaultOptions: [{ names: [], importFrom: '@spartan-ng/brain/core', home: [], formerHomes: [] }],

@@ -71,6 +71,7 @@ jobs:
       - uses: ./.github/actions/setup
       - name: ratchet
         run: |
+          node --test 'tools/fence/__tests__/*.test.mjs'
           node --test 'tools/ratchet/__tests__/*.test.mjs'
           pnpm exec vitest run --config tools/eslint-rules/vitest.config.mts
           pnpm ratchet
