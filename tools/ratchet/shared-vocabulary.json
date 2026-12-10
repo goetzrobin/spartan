@@ -37,5 +37,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/src/helpers/decision\\.ts$",
 		"members": ["accepted", "ignored"]
+	},
+	{
+		"name": "BrnNativeButtonType",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/native-button-type\\.ts$",
+		"members": ["button", "submit", "reset"]
 	}
 ]

@@ -16,6 +16,7 @@ export * from './helpers/exposes-state';
 export * from './helpers/inject-content-dimensions';
 export * from './helpers/inject-element-size';
 export * from './helpers/menu-align';
+export * from './helpers/native-button-type';
 export * from './helpers/orientation';
 export * from './helpers/pointer-type';
 export * from './helpers/resolve-value-label';

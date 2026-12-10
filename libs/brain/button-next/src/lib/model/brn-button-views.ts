@@ -1,9 +1,10 @@
+import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
 import { brnButtonBlocked, brnButtonPending } from './brn-button-context';
 import type { BrnButtonContext, BrnButtonFocus, BrnButtonPointer, BrnButtonState } from './brn-button-model';
 
 export type BrnButtonHost = 'button' | 'link' | 'custom-link' | 'custom';
 
-export type BrnButtonType = 'button' | 'submit' | 'reset';
+export type BrnButtonType = BrnNativeButtonType;
 
 export interface BrnButtonMarks {
 	readonly type: BrnButtonType | null;

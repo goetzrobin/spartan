@@ -11,7 +11,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { brnCollapsibleControls } from '@spartan-ng/brain/collapsible-next';
-import { BRN_TEXT_DIRECTION } from '@spartan-ng/brain/core';
+import { BRN_TEXT_DIRECTION, type BrnNativeButtonType } from '@spartan-ng/brain/core';
 import { brnAccordionModified, brnAccordionTextDirectionOf } from './brn-accordion-dom';
 import { type BrnAccordionTriggerRef, injectBrnAccordion, injectBrnAccordionItem } from './brn-accordion-token';
 import { brnAccordionKeyOf } from './model/brn-accordion-keys';
@@ -46,7 +46,7 @@ export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, O
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly id = input<string | null, string | null | undefined>(null, { transform: optionalId });
-	public readonly type = input<'button' | 'submit' | 'reset'>('button');
+	public readonly type = input<BrnNativeButtonType>('button');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _disabled = computed(() => this.disabled() || this._item.isDisabled());

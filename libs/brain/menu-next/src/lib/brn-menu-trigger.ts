@@ -10,7 +10,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
-import type { BrnPointerType } from '@spartan-ng/brain/core';
+import type { BrnNativeButtonType, BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId, brnPhysicalSide } from '@spartan-ng/brain/popover-next';
 import { type BrnMenuTriggerEntry, brnPointerInput, brnRegisterMenuTrigger } from './brn-menu-registration';
 import { BrnMenuState } from './brn-menu-state';
@@ -39,7 +39,7 @@ import { type BrnMenuEdge, brnMenuTriggerOpenEdge } from './model/brn-menu-navig
 export class BrnMenuTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly type = input<'button' | 'submit' | 'reset'>('button');
+	public readonly type = input<BrnNativeButtonType>('button');
 
 	protected readonly _menu = inject(BrnMenuState);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
