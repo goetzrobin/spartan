@@ -1,4 +1,5 @@
 import { finding } from './findings.mjs';
+import { inventoryMove } from './parity.mjs';
 
 /** Count baselines: a number may only go down, and a new entry starts at 0. */
 const COUNT_BASELINES = /^tools\/ratchet\/[^/]*baseline[^/]*\.json$|^tools\/ratchet\/published-requirements\.json$/;
@@ -97,9 +98,10 @@ export function baselineFindings(changes, before, after) {
 		else if (change.path === VOCABULARY) out.push(...vocabularyFindings(change, was, now, text));
 		else if (PARITY_BASELINE.test(change.oldPath ?? change.path)) {
 			const old = was?.done ?? 0;
-			const done = now?.done ?? 0;
+			const moved = now === undefined ? inventoryMove(change.oldPath, changes, before, after) : null;
+			const done = moved ? (parse(after(`${moved}/baseline.json`))?.done ?? 0) : (now?.done ?? 0);
 			if (done < old) {
-				const fingerprint = `done ${old} -> ${done}`;
+				const fingerprint = moved ? `done ${old} -> ${done} (moved to ${moved})` : `done ${old} -> ${done}`;
 				out.push(finding('parity-baseline-lowered', change.path, 2, fingerprint, 'done', fingerprint));
 			}
 		}

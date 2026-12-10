@@ -80,3 +80,30 @@ export function parityFindings(changes, before, after) {
 	}
 	return out;
 }
+
+const idsOf = (file, text) => new Set(traces(file, text).map((trace) => trace.id));
+
+/**
+ * Where the inventory of a deleted parity baseline went: the parity folder of another library whose
+ * changed inventories now hold every trace id the deleted folder's inventories had, or `null`.
+ */
+export function inventoryMove(baseline, changes, before, after) {
+	const dir = baseline.slice(0, baseline.lastIndexOf('/'));
+	const inside = (file) => file?.startsWith(`${dir}/`);
+	const old = new Set();
+	for (const change of changes) {
+		if (inside(change.oldPath) && TRACES.test(change.oldPath))
+			idsOf(change.oldPath, before(change.oldPath)).forEach((id) => old.add(id));
+	}
+	if (old.size === 0) return null;
+	const targets = new Map();
+	for (const change of changes) {
+		if (change.status === 'D' || inside(change.path) || !TRACES.test(change.path)) continue;
+		const target = change.path.slice(0, change.path.lastIndexOf('/'));
+		const ids = targets.get(target) ?? new Set();
+		idsOf(change.path, after(change.path)).forEach((id) => ids.add(id));
+		targets.set(target, ids);
+	}
+	for (const [target, ids] of targets) if ([...old].every((id) => ids.has(id))) return target;
+	return null;
+}

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import ts from 'typescript';
 import { finding, ownFile, TEST_CONFIG, TEST_FILE } from './findings.mjs';
 
@@ -6,6 +7,10 @@ const SUITE = new Set(['describe', 'suite', 'context']);
 const DISABLED = new Set(['skip', 'todo', 'fixme', 'skipIf']);
 const ASSERTION = /^(?:expect|assert|verify)/i;
 const TAG = /\[(?:[a-z-]+-\d+(?:-\d+)?)(?:, [a-z-]+-\d+(?:-\d+)?)*\]\s*$/;
+const TAGS = /(?:\s*\[(?:[a-z-]+-\d+(?:-\d+)?)(?:,\s*[a-z-]+-\d+(?:-\d+)?)*\])+\s*$/;
+
+/** A title without the parity tags at its end: adding or changing tags does not rename a test. */
+export const untagged = (title) => title.replace(TAGS, '').trim();
 const PARSED = /\.[cm]?[jt]sx?$/;
 
 /** `it`, `test.only`, `test.describe`, ... : the callee's root name and the member after it. */
@@ -118,7 +123,11 @@ export function testsOf(file, text) {
 					const { line } = source.getLineAndCharacterOfPosition(node.getStart());
 					const body = node.arguments.slice(1);
 					const assertions = body.reduce((sum, arg) => sum + assertionsIn(arg, helpers), 0);
-					tests.push({ file, title: [...suites, title].join(' > '), line: line + 1, assertions });
+					const full = [...suites, title].join(' > ');
+					const code = body.map((arg) => arg.getText(source).replace(/\s+/g, ' ')).join(',');
+					const hash = createHash('sha1').update(code).digest('hex');
+					const key = [...suites, title].map(untagged).join(' > ');
+					tests.push({ file, title: full, key, hash, line: line + 1, assertions });
 					return;
 				}
 			}
@@ -129,15 +138,16 @@ export function testsOf(file, text) {
 	return tests;
 }
 
-function byTitle(entries) {
+function byTitle(entries, field = 'key') {
 	const map = new Map();
-	for (const entry of entries) map.set(entry.title, [...(map.get(entry.title) ?? []), entry]);
+	for (const entry of entries) map.set(entry[field], [...(map.get(entry[field]) ?? []), entry]);
 	return map;
 }
 
 /**
- * Tests removed and assertions dropped, judged by test title over all changed spec files together,
- * so a test moved to another file is not reported. Also tagged parity tests with no assertion.
+ * Tests removed and assertions dropped, judged by test title (without its parity tags) over all
+ * changed spec files together, so a test moved to another file is not reported. A test whose title
+ * changed but whose body did not, or that only moved to another suite, in the same file, is renamed. Also tagged parity tests with no assertion.
  */
 export function testFindings(changes, before, after) {
 	const specs = changes.filter((change) => TEST_FILE.test(change.path) && PARSED.test(change.path));
@@ -149,22 +159,34 @@ export function testFindings(changes, before, after) {
 	}
 	const baseTests = byTitle(base);
 	const headTests = byTitle(head);
+	const renamedTo = new Map(specs.map((change) => [change.oldPath, change.path]));
+	const newTitles = head.filter((test) => !baseTests.has(test.key));
 	const out = [];
-	for (const [title, was] of baseTests) {
-		const now = headTests.get(title) ?? [];
+	for (const [key, was] of baseTests) {
+		const now = headTests.get(key) ?? [];
 		for (const gone of was.slice(now.length)) {
-			out.push(finding('test-removed', gone.file, gone.line, title, 'test removed'));
+			const leaf = gone.key.split(' > ').at(-1);
+			const renamed = newTitles.findIndex(
+				(test) =>
+					test.file === renamedTo.get(gone.file) && (test.hash === gone.hash || test.key.split(' > ').at(-1) === leaf),
+			);
+			if (renamed !== -1) {
+				newTitles.splice(renamed, 1);
+				continue;
+			}
+			out.push(finding('test-removed', gone.file, gone.line, gone.title, 'test removed', key));
 		}
 		const before = was.reduce((sum, test) => sum + test.assertions, 0);
 		const after = now.reduce((sum, test) => sum + test.assertions, 0);
 		if (now.length > 0 && after < before) {
-			const text = `${title} (${before} -> ${after} assertions)`;
-			out.push(finding('assertions-removed', now[0].file, now[0].line, text, 'assertions removed', title));
+			const text = `${now[0].title} (${before} -> ${after} assertions)`;
+			out.push(finding('assertions-removed', now[0].file, now[0].line, text, 'assertions removed', key));
 		}
 	}
+	const baseByTitle = byTitle(base, 'title');
 	for (const test of head) {
 		if (!TAG.test(test.title) || test.assertions > 0) continue;
-		const was = baseTests.get(test.title) ?? [];
+		const was = baseByTitle.get(test.title) ?? [];
 		if (was.some((old) => old.assertions === 0)) continue;
 		out.push(finding('parity-test-no-assert', test.file, test.line, test.title, 'tagged test without assertions'));
 	}
