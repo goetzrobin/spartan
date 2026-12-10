@@ -107,8 +107,12 @@ export function brnFieldClaimsForms<Handle>(state: Live<Handle>, binding: string
 	}
 }
 
+export function brnFieldHolds<Handle>(state: Live<Handle>, binding: string): boolean {
+	return state.source.kind === 'forms' && state.source.by === binding;
+}
+
 export function brnFieldFormsDisplaced<Handle>(state: Live<Handle>, owner: string): string | null {
-	return state.source.kind === 'forms' && state.source.by !== owner ? state.source.by : null;
+	return state.source.kind === 'forms' && !brnFieldHolds(state, owner) ? state.source.by : null;
 }
 
 export function brnFieldOfferClaim<Handle>(except: string): BrnFieldCommand<Handle> {
@@ -122,7 +126,7 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 			return observed(state, event.source, event.facts);
 		}
 		case 'forms-released': {
-			if (state.source.kind === 'native' || state.source.by !== event.source) return stay(state);
+			if (!brnFieldHolds(state, event.source)) return stay(state);
 			return {
 				state: { ...state, ...BRN_FIELD_NATIVE_AGAIN },
 				commands: [
@@ -133,7 +137,7 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 			};
 		}
 		case 'forms-reset': {
-			if (state.source.kind === 'native' || state.source.by !== event.source) return stay(state);
+			if (!brnFieldHolds(state, event.source)) return stay(state);
 			return state.reveal.kind === 'hidden'
 				? stay(state)
 				: { state: { ...state, reveal: BRN_FIELD_HIDDEN }, commands: [], result: ACCEPTED };
@@ -142,8 +146,10 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 			return state.source.kind === 'native' ? stay(state) : revealed(state, 'submit');
 		}
 		case 'form-submit-observed': {
-			if (state.source.kind === 'native' || state.source.tracksSubmit) return stay(state);
-			return brnFieldClaimsForms(state, event.source) ? revealed(state, 'submit') : stay(state);
+			if (!brnFieldHolds(state, event.source) || state.source.kind === 'native' || state.source.tracksSubmit) {
+				return stay(state);
+			}
+			return revealed(state, 'submit');
 		}
 		case 'validation-requested':
 		case 'validate-called': {

@@ -2,7 +2,18 @@ import { describe, expect, it } from 'vitest';
 import type { BrnFieldFormsFacts } from './brn-field-model';
 import { brnFieldFormsClaimable } from './brn-field-reads';
 import { nextBrnFieldState } from './brn-field-steps';
-import { context, idle, OTHER_SOURCE, type Row, SOURCE, starts, type TestState } from './brn-field-table-fixture.test';
+import {
+	type ColumnName,
+	columns,
+	context,
+	idle,
+	OTHER_SOURCE,
+	type Row,
+	SOURCE,
+	starts,
+	type TestEvent,
+	type TestState,
+} from './brn-field-table-fixture.test';
 
 const PROBE: BrnFieldFormsFacts = {
 	status: 'valid',
@@ -69,6 +80,24 @@ describe('who may claim the forms source of a field', () => {
 		];
 		for (const state of rows) {
 			for (const binding of BINDINGS) expect(accepted(state, binding)).toBe(brnFieldFormsClaimable(state, binding));
+		}
+	});
+});
+
+function heldByItsControl(state: TestState): boolean {
+	if (state.kind === 'destroyed' || state.control.kind === 'none' || state.source.kind === 'native') return true;
+	return state.source.by === state.control.formsBy;
+}
+
+describe('a field with a registered control and a forms source', () => {
+	it('always has the source held by the binding that owns the control, in every row and after every event', () => {
+		for (const row of Object.keys(starts) as Row[]) {
+			const start: TestState = starts[row];
+			expect(heldByItsControl(start)).toBe(true);
+			for (const column of Object.keys(columns) as ColumnName[]) {
+				const next = nextBrnFieldState(start, columns[column] as TestEvent, context).state;
+				expect(heldByItsControl(next), `${row} × ${column}`).toBe(true);
+			}
 		}
 	});
 });

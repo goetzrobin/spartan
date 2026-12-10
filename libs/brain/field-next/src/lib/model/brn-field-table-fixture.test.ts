@@ -127,6 +127,12 @@ export const starts = {
 		control: { kind: 'none' },
 		source: { ...formsSource, by: OTHER_SOURCE, touched: true, dirty: true, filled: true },
 	},
+	'idle/forms/nested': {
+		...forms,
+		reveal: { kind: 'revealed', by: 'submit' },
+		control: { ...idle.control, formsBy: OTHER_SOURCE },
+		source: { ...formsSource, by: OTHER_SOURCE },
+	},
 	'idle/forms/touched': {
 		...forms,
 		touched: true,
@@ -434,7 +440,7 @@ function featureOf(state: TestLive): string | null {
 		}
 		case 'idle': {
 			if (state.source.kind === 'forms') {
-				if (state.source.by !== SOURCE) return 'forms/other';
+				if (state.source.by !== SOURCE) return state.control.kind === 'registered' ? 'forms/nested' : 'forms/other';
 				if (!state.source.tracksSubmit) return 'forms/untracked';
 				if (state.reveal.kind === 'revealed') return 'forms/revealed';
 				return state.source.touched ? 'forms/touched' : 'forms';
