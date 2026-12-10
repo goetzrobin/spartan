@@ -16,7 +16,11 @@ export interface BrnFormControlRunTarget<Value> {
 	readonly valueChangeDetails: OutputEmitterRef<BrnFormControlChangeDetails<Value>>;
 	readonly touched: OutputEmitterRef<void>;
 	controlId(): string;
+	fieldLabelId(): string | null;
 	governor(): BrnFormControlGovernor<Value> | null;
+	fieldValueReported(value: Value): void;
+	fieldDisabledReported(disabled: boolean): void;
+	fieldUnfocused(): void;
 	afterRender(callback: () => void): void;
 	send(event: BrnFormControlProgramEvent<Value>): void;
 }
@@ -73,6 +77,24 @@ export function brnRunFormControlCommand<Value>(
 			target.governor()?.disabledChanged(command.disabled);
 			return;
 		}
+		case 'await-field-render': {
+			target.afterRender(() => {
+				target.send({ type: 'field-render-passed' });
+			});
+			return;
+		}
+		case 'report-field-value': {
+			target.fieldValueReported(command.value);
+			return;
+		}
+		case 'report-field-disabled': {
+			target.fieldDisabledReported(command.disabled);
+			return;
+		}
+		case 'report-field-unfocused': {
+			target.fieldUnfocused();
+			return;
+		}
 		case 'report-change': {
 			command.listener(command.value);
 			return;
@@ -97,6 +119,7 @@ export function brnRunFormControlCommand<Value>(
 			target.send({
 				type: 'label-resolved',
 				label: label === null ? null : brnLabelRef(label, target.controlId()),
+				fieldLabelId: target.fieldLabelId(),
 			});
 			return;
 		}

@@ -575,6 +575,47 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'dropdown-menu/default': { description: null, notes: null, args: [{ key: 'sideOffset', value: "'1'" }] },
 	'dropdown-menu/stateful': { description: null, notes: null, args: [{ key: 'sideOffset', value: "'1'" }] },
 	'dropdown-menu/submenu': { description: null, notes: null, args: [{ key: 'sideOffset', value: "'1'" }] },
+	'field-next/disabled-fieldset': {
+		description: null,
+		notes: {
+			try: 'Try the controls, then press the button below the fieldset.',
+			expect: 'Every control is disabled and every field is marked disabled until the fieldset is enabled.',
+		},
+		args: [],
+	},
+	'field-next/native-validation': {
+		description: null,
+		notes: {
+			try: 'Press Submit with both fields empty, then type a short username and Tab away.',
+			expect:
+				'Submit is blocked, the first invalid field takes focus and both errors show. With validationMode onBlur the error follows each blur.',
+		},
+		args: [{ key: 'validationMode', value: "'onSubmit'" }],
+	},
+	'field-next/reactive-form': {
+		description: null,
+		notes: {
+			try: 'Focus the email field, Tab away, then press Submit.',
+			expect: 'Leaving the field shows nothing; after Submit both errors show and the fields are marked invalid.',
+		},
+		args: [],
+	},
+	'field-next/signal-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, then fill both fields and press Submit again.',
+			expect: 'The first Submit shows the messages from the signal form schema; the second submits the model.',
+		},
+		args: [],
+	},
+	'field-next/template-driven-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, then type three letters.',
+			expect: 'Submit shows the required error; typing three letters clears it.',
+		},
+		args: [],
+	},
 	'hover-card-next/alignment': {
 		description: 'The card lines up with the start, the center or the end of its link.',
 		notes: {
@@ -640,6 +681,23 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: {
 			try: 'Rest the pointer on each link.',
 			expect: 'Each card opens on its own side of its link: top, right, bottom or left.',
+		},
+		args: [],
+	},
+	'input-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Focus the email field, Tab away, then press Validate.',
+			expect: 'The error shows once the field was left, and Reset hides it again.',
+		},
+		args: [],
+	},
+	'label-next/custom-id': { description: null, notes: null, args: [{ key: 'id', value: "'my-id'" }] },
+	'label-next/for-attribute': {
+		description: null,
+		notes: {
+			try: 'Click the label text.',
+			expect: 'The input beside it takes focus, and the input is named by the label.',
 		},
 		args: [],
 	},

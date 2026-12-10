@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group-next';
 import { HlmCode, HlmSmall } from '@spartan-ng/helm/typography';
@@ -54,7 +54,7 @@ export class RadioGroupNextExample {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form [formGroup]="form" class="max-w-lg space-y-3">
-			<div hlmField>
+			<div hlmField validationMode="onBlur">
 				<label hlmFieldLabel>Billing Frequency *</label>
 				<hlm-radio-group formControlName="plan" class="text-sm font-medium">
 					@for (plan of plans; track plan.value) {

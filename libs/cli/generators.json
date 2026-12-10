@@ -65,6 +65,11 @@
 			"schema": "./src/generators/migrate-date-picker-min-max/schema.json",
 			"description": "Migrate hlm-date-picker min/max inputs to minDate/maxDate"
 		},
+		"migrate-field-forms": {
+			"factory": "./src/generators/migrate-field-forms/generator",
+			"schema": "./src/generators/migrate-field-forms/schema.json",
+			"description": "Move the 1.x field, forms, label and input to field-next, input-next and label-next, keeping the 1.x error timing"
+		},
 		"migrate-helm-imports": {
 			"factory": "./src/generators/migrate-helm-imports/generator",
 			"schema": "./src/generators/migrate-helm-imports/schema.json",
@@ -226,6 +231,11 @@
 			"factory": "./src/generators/migrate-date-picker-min-max/compat",
 			"schema": "./src/generators/migrate-date-picker-min-max/schema.json",
 			"description": "Migrate hlm-date-picker min/max inputs to minDate/maxDate"
+		},
+		"migrate-field-forms": {
+			"factory": "./src/generators/migrate-field-forms/compat",
+			"schema": "./src/generators/migrate-field-forms/schema.json",
+			"description": "Move the 1.x field, forms, label and input to field-next, input-next and label-next, keeping the 1.x error timing"
 		},
 		"migrate-helm-imports": {
 			"factory": "./src/generators/migrate-helm-imports/compat",

@@ -15,6 +15,7 @@ import {
 import {
 	BRN_CHECKED_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
+	brnFocusStaysInside,
 	BrnFormControl,
 	brnLabelledBy,
 	brnMergeDescribedBy,
@@ -80,8 +81,11 @@ const HOST_SUFFIX = '-checkbox';
 		'[attr.data-filled]': 'marks().filled',
 		'[attr.data-focused]': 'marks().focused',
 		'[attr.data-focus-visible]': 'marks().focusVisible',
+		'[attr.data-valid]': 'marks().valid',
 		'[attr.data-invalid]': 'marks().invalid',
 		'[attr.data-matches-spartan-invalid]': 'marks().spartanInvalid',
+		'(focusin)': '_focusedIn()',
+		'(focusout)': '_focusedOut($event)',
 	},
 })
 export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
@@ -115,7 +119,7 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 	public readonly indeterminate = computed(() => this.indeterminateInput() || this._membership.mixed());
 	public readonly shown = computed(() => brnCheckboxShown(this.checked(), this.indeterminate()));
 	public readonly ariaChecked = computed(() => brnCheckboxAriaChecked(this.checked(), this.indeterminate()));
-	public readonly invalid = computed(() => this.forceInvalid() || this._control.invalid());
+	public readonly invalid = this._control.invalid;
 	public readonly spartanInvalid = this.invalid;
 	public readonly labelledBy = computed(() =>
 		brnLabelledBy(this.ariaLabel(), this.ariaLabelledby(), this._control.labelId()),
@@ -139,6 +143,7 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 			filled: this._membership.filled(this.checked()),
 			focused: this._control.focused(),
 			focusVisible: this._control.focusVisible(),
+			valid: this._control.valid(),
 			invalid: this.invalid(),
 		}),
 	);
@@ -154,6 +159,7 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 	protected readonly _hostId = computed(() => `${this._control.controlId()}${HOST_SUFFIX}`);
 
 	ngOnChanges(changes: SimpleChanges<BrnCheckboxRoot>): void {
+		if (changes.forceInvalid !== undefined) this._control.forceInvalidChanged(this.forceInvalid());
 		if (changes.indeterminateInput !== undefined || changes.parent !== undefined || changes.value !== undefined) {
 			this._program.send({ type: 'display-changed' });
 		}
@@ -169,5 +175,13 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 
 	public setChecked(checked: boolean): void {
 		this._control.setValue(checked);
+	}
+
+	protected _focusedIn(): void {
+		this._membership.focused();
+	}
+
+	protected _focusedOut(event: FocusEvent): void {
+		if (!brnFocusStaysInside(this.element, event)) this._membership.blurred();
 	}
 }

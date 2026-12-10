@@ -12,6 +12,8 @@ export type TestState = BrnFormControlState<boolean, string, string, string>;
 export type TestReady = BrnFormControlReady<boolean, string, string, string>;
 export type TestEvent = BrnFormControlEvent<boolean, string, string, string>;
 
+export const FIELD_LABEL = 'field-label';
+
 export const context: BrnFormControlContext<boolean> = {
 	touchesOnChange: false,
 	equal: (a, b) => a === b,
@@ -34,7 +36,9 @@ export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
 	disabledByInput: false,
 	disabledByForm: false,
 	disabledByGovernor: false,
+	disabledByField: false,
 	readonly: false,
+	fieldReport: { kind: 'none' },
 };
 
 const form = { kind: 'form', listener: CHANGE_LISTENER, touchListener: null } as const;
@@ -64,7 +68,9 @@ export const starts = {
 	'configuring/input': { ...configuring, owner: { kind: 'input' } },
 	'configuring/form': { ...configuring, owner: form },
 	'configuring/input-and-form': { ...configuring, owner: inputAndForm },
+	'configuring/awaiting-render': { ...configuring, fieldReport: { kind: 'awaiting-render' } },
 	ready,
+	'ready/awaiting-render': { ...ready, fieldReport: { kind: 'awaiting-render' } },
 	'ready/input': { ...ready, owner: { kind: 'input' } },
 	'ready/form': { ...ready, owner: form },
 	'ready/input-and-form': { ...ready, owner: inputAndForm },
@@ -78,6 +84,7 @@ export const starts = {
 	},
 	'ready/form/disabled': { ...ready, owner: form, disabledByForm: true },
 	'ready/disabled/governor': { ...ready, disabledByGovernor: true },
+	'ready/disabled/field': { ...ready, disabledByField: true },
 	'ready/labelled': { ...ready, label: { kind: 'marked', id: LABEL, generated: true } },
 	'ready/announcing': { ...ready, ...announcing },
 	'ready/input/announcing': { ...ready, ...announcing, owner: { kind: 'input' } },
@@ -164,14 +171,29 @@ export const columns = {
 	'disabled-input-changed/off': { type: 'disabled-input-changed', disabled: false },
 	'governor-disabled-changed': { type: 'governor-disabled-changed', disabled: true },
 	'governor-disabled-changed/off': { type: 'governor-disabled-changed', disabled: false },
+	'field-disabled-changed': { type: 'field-disabled-changed', disabled: true },
+	'field-disabled-changed/off': { type: 'field-disabled-changed', disabled: false },
 	'readonly-input-changed': { type: 'readonly-input-changed', readonly: true },
 	'readonly-input-changed/off': { type: 'readonly-input-changed', readonly: false },
 	'id-input-changed': { type: 'id-input-changed' },
 	initialised: { type: 'initialised' },
 	rendered: { type: 'rendered' },
-	'label-resolved': { type: 'label-resolved', label: { id: LABEL, exists: false } },
-	'label-resolved/other': { type: 'label-resolved', label: { id: OTHER_LABEL, exists: true } },
-	'label-resolved/none': { type: 'label-resolved', label: null },
+	'label-resolved': {
+		type: 'label-resolved',
+		label: { elementId: '', fallbackId: LABEL },
+		fieldLabelId: FIELD_LABEL,
+	},
+	'label-resolved/other': {
+		type: 'label-resolved',
+		label: { elementId: OTHER_LABEL, fallbackId: LABEL },
+		fieldLabelId: FIELD_LABEL,
+	},
+	'label-resolved/field': {
+		type: 'label-resolved',
+		label: { elementId: FIELD_LABEL, fallbackId: LABEL },
+		fieldLabelId: FIELD_LABEL,
+	},
+	'label-resolved/none': { type: 'label-resolved', label: null, fieldLabelId: FIELD_LABEL },
 	'form-value-written': { type: 'form-value-written', value: true },
 	'form-disabled-changed': { type: 'form-disabled-changed', disabled: true },
 	'form-disabled-changed/off': { type: 'form-disabled-changed', disabled: false },
@@ -193,6 +215,7 @@ export const columns = {
 	'focused/pointer': { type: 'focused', visible: false },
 	blurred: { type: 'blurred' },
 	'focus-lost': { type: 'focus-lost' },
+	'field-render-passed': { type: 'field-render-passed' },
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, TestEvent>;
 
@@ -200,13 +223,14 @@ export type ColumnName = keyof typeof columns;
 
 function featureOf(state: TestReady): string | null {
 	if (state.disabledByGovernor) return 'disabled/governor';
+	if (state.disabledByField) return 'disabled/field';
 	if (brnSettingsDisabled(state)) return 'disabled';
 	if (state.readonly) return 'readonly';
 	if (state.focus.kind === 'focused') return 'focused';
 	if (state.label.kind === 'marked') return 'labelled';
 	switch (state.pending.kind) {
 		case 'none': {
-			return null;
+			return state.fieldReport.kind === 'awaiting-render' ? 'awaiting-render' : null;
 		}
 		case 'announcing': {
 			if (state.pending.settle !== null) return 'announcing/asked';
@@ -225,7 +249,11 @@ export function rowOf(state: TestState): string {
 			return state.kind;
 		}
 		case 'configuring': {
-			return [state.kind, ...(state.owner.kind === 'self' ? [] : [state.owner.kind])].join('/');
+			return [
+				state.kind,
+				...(state.owner.kind === 'self' ? [] : [state.owner.kind]),
+				...(state.fieldReport.kind === 'none' ? [] : [state.fieldReport.kind]),
+			].join('/');
 		}
 		case 'ready': {
 			const feature = featureOf(state);

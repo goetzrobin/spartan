@@ -16,6 +16,7 @@ import { injectBrnCheckbox } from './brn-checkbox-token';
 		'[attr.data-filled]': '_checkbox.marks().filled',
 		'[attr.data-focused]': '_checkbox.marks().focused',
 		'[attr.data-focus-visible]': '_checkbox.marks().focusVisible',
+		'[attr.data-valid]': '_checkbox.marks().valid',
 		'[attr.data-invalid]': '_checkbox.marks().invalid',
 		'[attr.data-matches-spartan-invalid]': '_checkbox.marks().spartanInvalid',
 	},

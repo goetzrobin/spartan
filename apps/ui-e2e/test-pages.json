@@ -1248,6 +1248,125 @@
 			"args": []
 		},
 		{
+			"id": "field-next--complex-form",
+			"route": "/test/field-next/complex-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "ComplexForm",
+			"args": []
+		},
+		{
+			"id": "field-next--default",
+			"route": "/test/field-next/default",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "field-next--disabled-fieldset",
+			"route": "/test/field-next/disabled-fieldset",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "DisabledFieldset",
+			"args": []
+		},
+		{
+			"id": "field-next--field-group",
+			"route": "/test/field-next/field-group",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "FieldGroup",
+			"args": []
+		},
+		{
+			"id": "field-next--horizontal-orientation",
+			"route": "/test/field-next/horizontal-orientation",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "HorizontalOrientation",
+			"args": []
+		},
+		{
+			"id": "field-next--native-validation",
+			"route": "/test/field-next/native-validation",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "NativeValidation",
+			"args": ["validationMode"]
+		},
+		{
+			"id": "field-next--reactive-form",
+			"route": "/test/field-next/reactive-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "ReactiveForm",
+			"args": []
+		},
+		{
+			"id": "field-next--signal-form",
+			"route": "/test/field-next/signal-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "SignalForm",
+			"args": []
+		},
+		{
+			"id": "field-next--template-driven-form",
+			"route": "/test/field-next/template-driven-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "TemplateDrivenForm",
+			"args": []
+		},
+		{
+			"id": "field-next--with-checkbox",
+			"route": "/test/field-next/with-checkbox",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithCheckbox",
+			"args": []
+		},
+		{
+			"id": "field-next--with-error",
+			"route": "/test/field-next/with-error",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithError",
+			"args": []
+		},
+		{
+			"id": "field-next--with-field-content",
+			"route": "/test/field-next/with-field-content",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithFieldContent",
+			"args": []
+		},
+		{
+			"id": "field-next--with-field-title",
+			"route": "/test/field-next/with-field-title",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithFieldTitle",
+			"args": []
+		},
+		{
+			"id": "field-next--with-input",
+			"route": "/test/field-next/with-input",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithInput",
+			"args": []
+		},
+		{
+			"id": "field-next--with-radio",
+			"route": "/test/field-next/with-radio",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithRadio",
+			"args": []
+		},
+		{
+			"id": "field-next--with-switch",
+			"route": "/test/field-next/with-switch",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithSwitch",
+			"args": []
+		},
+		{
+			"id": "field-next--with-textarea",
+			"route": "/test/field-next/with-textarea",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithTextarea",
+			"args": []
+		},
+		{
 			"id": "hover-card--default",
 			"route": "/test/hover-card/default",
 			"source": "apps/ui-stories/stories/hover-card.stories.ts",
@@ -1367,6 +1486,55 @@
 			"args": []
 		},
 		{
+			"id": "input-next--default",
+			"route": "/test/input-next/default",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "input-next--disabled",
+			"route": "/test/input-next/disabled",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "input-next--error",
+			"route": "/test/input-next/error",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Error",
+			"args": []
+		},
+		{
+			"id": "input-next--file",
+			"route": "/test/input-next/file",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "File",
+			"args": []
+		},
+		{
+			"id": "input-next--required",
+			"route": "/test/input-next/required",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Required",
+			"args": []
+		},
+		{
+			"id": "input-next--with-button",
+			"route": "/test/input-next/with-button",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "WithButton",
+			"args": []
+		},
+		{
+			"id": "input-next--with-hint-and-error",
+			"route": "/test/input-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "input-otp--default",
 			"route": "/test/input-otp/default",
 			"source": "apps/ui-stories/stories/input-otp.stories.ts",
@@ -1475,6 +1643,34 @@
 			"id": "label--input-required",
 			"route": "/test/label/input-required",
 			"source": "apps/ui-stories/stories/label.stories.ts",
+			"story": "InputRequired",
+			"args": []
+		},
+		{
+			"id": "label-next--custom-id",
+			"route": "/test/label-next/custom-id",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "CustomId",
+			"args": ["id"]
+		},
+		{
+			"id": "label-next--default",
+			"route": "/test/label-next/default",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "label-next--for-attribute",
+			"route": "/test/label-next/for-attribute",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "ForAttribute",
+			"args": []
+		},
+		{
+			"id": "label-next--input-required",
+			"route": "/test/label-next/input-required",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
 			"story": "InputRequired",
 			"args": []
 		},

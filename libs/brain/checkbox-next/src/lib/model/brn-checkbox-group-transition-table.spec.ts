@@ -39,6 +39,7 @@ const live = {
 	pending: { kind: 'none' },
 	proposals: 0,
 	members,
+	focused: null,
 } as const satisfies State;
 
 function asked(): void {
@@ -69,6 +70,7 @@ const starts = {
 		},
 	},
 	'live/bare': { ...live, members: [] },
+	'live/focused': { ...live, focused: 'A' },
 	destroyed: { kind: 'destroyed' },
 } satisfies Record<string, State>;
 
@@ -116,6 +118,24 @@ const columns = {
 	},
 	'display-changed': { event: { type: 'display-changed' }, value: ['a'], disabled: false },
 	'disabled-changed': { event: { type: 'disabled-changed', disabled: true }, value: ['a'], disabled: false },
+	'member-focused': { event: { type: 'member-focused', member: 'A' }, value: ['a'], disabled: false },
+	'member-blurred': { event: { type: 'member-blurred', member: 'A' }, value: ['a'], disabled: false },
+	'member-blurred/other': { event: { type: 'member-blurred', member: 'B' }, value: ['a'], disabled: false },
+	'member-disabled-changed': {
+		event: { type: 'member-disabled-changed', member: 'A', disabled: true },
+		value: ['a'],
+		disabled: false,
+	},
+	'member-disabled-changed/enabled': {
+		event: { type: 'member-disabled-changed', member: 'A', disabled: false },
+		value: ['a'],
+		disabled: false,
+	},
+	'member-disabled-changed/other': {
+		event: { type: 'member-disabled-changed', member: 'B', disabled: true },
+		value: ['a'],
+		disabled: false,
+	},
 	destroyed: { event: { type: 'destroyed' }, value: ['a'], disabled: false },
 } satisfies Record<string, Column>;
 
@@ -141,6 +161,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/focused | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'live/snapshot': {
@@ -161,6 +187,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/focused | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'live/on': {
@@ -181,6 +213,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/focused | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'live/off': {
@@ -201,6 +239,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/focused | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'live/pending': {
@@ -222,6 +266,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/pending | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'live/pending/waiting': {
@@ -245,6 +295,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/stale': 'same | []',
 		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
 		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'live/pending/waiting | {"focused":"A"} | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
 		destroyed:
 			'destroyed | {"kind":"destroyed"} | [{"type":"refuse-member"},{"type":"refuse-member"},{"type":"refuse-member"}]',
 	},
@@ -267,6 +323,38 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/stale': 'same | []',
 		'display-changed': 'same | []',
 		'disabled-changed': 'same | []',
+		'member-focused': 'same | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'live/focused': {
+		'member-added': 'same | []',
+		'member-added/group-disabled': 'same | []',
+		'member-removed': 'live | {"members":["P","B","C"],"focused":null} | []',
+		'child-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":["a","b"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'child-toggled/off':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":[],"cause":"click"}]',
+		'child-toggled/already': 'same | [{"type":"refuse-member"}]',
+		'parent-toggled':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"on","snapshot":["a"],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":"click"}]',
+		'parent-toggled/none':
+			'live/pending | {"pending":{"kind":"asked","id":1,"cycle":"mixed","snapshot":[],"waiting":[]},"proposals":1} | [{"type":"propose-change","id":1,"value":["a","b"],"cause":null}]',
+		'change-settled': 'same | []',
+		'change-settled/refused': 'same | []',
+		'change-settled/stale': 'same | []',
+		'display-changed': 'same | [{"type":"notify-members","members":["P","A","B","C"]}]',
+		'disabled-changed': 'same | [{"type":"notify-members-disabled","members":["P","A","B","C"],"disabled":true}]',
+		'member-focused': 'same | []',
+		'member-blurred': 'live | {"focused":null} | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'live | {"focused":null} | [{"type":"report-focus-lost"}]',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
@@ -283,6 +371,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/stale': 'same | []',
 		'display-changed': 'same | []',
 		'disabled-changed': 'same | []',
+		'member-focused': 'same | []',
+		'member-blurred': 'same | []',
+		'member-blurred/other': 'same | []',
+		'member-disabled-changed': 'same | []',
+		'member-disabled-changed/enabled': 'same | []',
+		'member-disabled-changed/other': 'same | []',
 		destroyed: 'same | []',
 	},
 };
@@ -297,6 +391,7 @@ function rowOf(state: State): string {
 				return state.pending.waiting.length > 0 ? 'live/pending/waiting' : 'live/pending';
 			}
 			if (state.members.length === 0) return 'live/bare';
+			if (state.focused !== null) return 'live/focused';
 			if (state.cycle !== 'mixed') return `live/${state.cycle}`;
 			return state.snapshot.kind === 'set' ? 'live/snapshot' : 'live';
 		}

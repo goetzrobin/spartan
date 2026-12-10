@@ -41,9 +41,12 @@ change; give such a checkbox a `value`.
 Each note holds the layer and one status:
 
 - **covered**: a test of the rewrite proves it and carries the id as a tag. The spec follows.
-- **waits for the field rewrite**: the behaviour is that of Base UI's Field or Form parts (Field.Root,
-  Field.Item, Field.Label, Field.Error, Form), which have no `-next` library yet. The checkbox and the group
-  work with the 1.x `BrnField` today (label, descriptions, invalid state).
+- **waits for a fix**: the upstream test is ported with its tag and fails until another library changes; the note
+  names that library and what is missing. Not in the total until that fix lands with the test. No trace waits today:
+  the Field and Form parts are `libs/brain/field-next` (`brnField`, `brnFieldItem`, `brnFieldLabel`,
+  `brnFieldDescription`, `brnFieldError`, `form[brnForm]`), the checkbox and the group register with the field above
+  them through `BrnFieldBinding`, and the group reports its member checkboxes to the field for validation, focus and
+  the submitted value.
 - **react-only**: the test is about React (render props, refs, keys, Strict Mode, React SSR, React 17, prop
   forwarding). Out of the total.
 - **not applicable**: the behaviour belongs to another part of the stack in Angular, or is a recorded deliberate
@@ -53,7 +56,9 @@ Spec files, all in `libs/brain/checkbox-next/src/lib`: `base-ui` is `brn-checkbo
 is `brn-checkbox-base-ui-form.spec.ts`, `indicator` is `brn-checkbox-indicator.spec.ts`, `group` is
 `brn-checkbox-group.spec.ts`, `parent` is `brn-checkbox-group-parent.spec.ts`, `ngp` is
 `brn-checkbox-ng-primitives.spec.ts`, `ngp forms` is `brn-checkbox-ng-primitives-forms.spec.ts`, `1.x` is
-`brn-checkbox-1x.spec.ts`, `server` is `brn-checkbox.server.spec.ts`. `helm` is
+`brn-checkbox-1x.spec.ts`, `field` is `brn-checkbox-field.spec.ts`, `group field` is
+`brn-checkbox-group-field.spec.ts`, `group form` is `brn-checkbox-group-field-form.spec.ts`, `server` is
+`brn-checkbox.server.spec.ts`. `helm` is
 `libs/helm/checkbox-next/src/lib/hlm-checkbox.spec.ts` and `e2e` is
 `apps/ui-e2e/src/checkbox-next/checkbox-next.spec.ts`. The three models have their own tables in `model/`
 (`brn-checkbox-transition-table.spec.ts`, `brn-checkbox-indicator-transition-table.spec.ts`,
@@ -179,9 +184,9 @@ A family (`it.each`) is one line.
 ### Form
 
 1. `cb-43` **triggers native HTML validation on submit** (browser; covered)
-   base-ui form. Native validation of the hidden required checkbox blocks the submit. Showing a Field.Error for it is part of the field rewrite.
-2. `cb-44` **clears external errors on change** (browser; waits for the field rewrite)
-   Needs Form `errors` and Field.Error.
+   base-ui form. Native validation of the hidden required checkbox blocks the submit. Showing a `brnFieldError` for it is cb-76.
+2. `cb-44` **clears external errors on change** (browser; covered)
+   field. `form[brnForm]` `[errors]`: the error shows and the checkbox is `aria-invalid` until the first change. The error part stays in the DOM with `hidden`.
 3. `cb-45` **should include the checkbox value in form submission, matching native checkbox behavior** (browser; covered)
    base-ui form. The `name` is on the checkbox; a name from Field.Root is cb-62.
 4. `cb-46` **submits the form when Enter is pressed while focused** (browser; covered)
@@ -217,12 +222,12 @@ A family (`it.each`) is one line.
 
 ### Field
 
-`BrnField` (1.x) is the Field today. It has no `disabled` or `name` input; those come from the form control. Validation is Angular forms' job (validators and `updateOn`); the checkbox only reports changes and touches. The `data-*` marks are read on the checkbox button.
+The Field is `brnField` of `libs/brain/field-next`. Its `disabled` and `name` reach the checkbox, and without a forms library it validates natively with `validationMode` and `[validate]`, as Base UI. With Angular forms, validation is the forms' job (validators and `updateOn`); the checkbox reports changes and touches. The `data-*` marks are read on the checkbox button unless a note says the root.
 
-1. `cb-61` **should receive disabled prop from Field.Root** (browser; waits for the field rewrite)
-   `BrnField` has no `disabled` or `name` input. A disabled form control disables the checkbox (ngcb-10).
-2. `cb-62` **should receive name prop from Field.Root** (browser; waits for the field rewrite)
-   `BrnField` has no `disabled` or `name` input. A disabled form control disables the checkbox (ngcb-10).
+1. `cb-61` **should receive disabled prop from Field.Root** (browser; covered)
+   field. `brnField disabled` disables the checkbox.
+2. `cb-62` **should receive name prop from Field.Root** (browser; covered)
+   field. The `name` of `brnField` is the `name` of the hidden checkbox.
 3. `cb-63` **[data-touched]** (browser; covered)
    base-ui form. Read on the checkbox button, also without a field.
 4. `cb-64` **[data-dirty]** (browser; covered)
@@ -231,33 +236,33 @@ A family (`it.each`) is one line.
    base-ui form. Read on the checkbox button, also without a field.
 6. `cb-66` **removes [data-filled] attribute when unchecked after being initially checked** (browser; covered)
    base-ui form. Read on the checkbox button, also without a field.
-7. `cb-67` **clears [data-filled] when a controlled checkbox remounts unchecked** (browser; waits for the field rewrite)
-   The attribute on Field.Root after a remount.
+7. `cb-67` **clears [data-filled] when a controlled checkbox remounts unchecked** (browser; covered)
+   field. `data-filled` is read on the `brnField` root.
 8. `cb-68` **adds [data-filled] attribute when any checkbox is filled when inside a group** (browser; covered)
    base-ui form. In a group every checkbox is filled while the group value is not empty.
 9. `cb-69` **[data-focused]** (browser; covered)
-   base-ui form. Read on the checkbox button. The same attribute on Field.Root is part of the field rewrite (cb-72).
+   base-ui form. Read on the checkbox button. The same attribute on the `brnField` root is cb-72.
 10. `cb-70` **does not set [data-focused] when disabled** (browser; covered)
-    base-ui form. Read on the checkbox button. The same attribute on Field.Root is part of the field rewrite (cb-72).
+    base-ui form. Read on the checkbox button. The same attribute on the `brnField` root is cb-72.
 11. `cb-71` **is removed when the focused checkbox becomes disabled** (browser; covered)
-    base-ui form. Read on the checkbox button. The same attribute on Field.Root is part of the field rewrite (cb-72).
-12. `cb-72` **is removed when the focused checkbox unmounts** (browser; waits for the field rewrite)
-    The attribute on Field.Root after the checkbox unmounts.
+    base-ui form. Read on the checkbox button. The same attribute on the `brnField` root is cb-72.
+12. `cb-72` **is removed when the focused checkbox unmounts** (browser; covered)
+    field. `data-focused` is read on the `brnField` root.
 13. `cb-73` **is kept when the checkbox is focused during mount in StrictMode** (react-only: React Strict Mode)
 14. `cb-74` **[data-invalid]** (browser; covered)
     base-ui form. `forceInvalid` or an invalid form control; Field.Root `invalid` is part of the field rewrite.
-15. `cb-75` **[data-valid]** (browser; waits for the field rewrite)
-    `data-valid` is Field validity after a validation ran. We mark invalid only.
-16. `cb-76` **prop: validationMode=onSubmit** (browser; not applicable)
-    Validation and its timing are Angular forms' job (validators and `updateOn`), not a checkbox input.
-17. `cb-77` **props: validationMode=onChange** (browser; not applicable)
-    Validation and its timing are Angular forms' job (validators and `updateOn`), not a checkbox input.
-18. `cb-78` **validates once when changed by the user** (browser; not applicable)
-    Validation and its timing are Angular forms' job (validators and `updateOn`), not a checkbox input.
-19. `cb-79` **revalidates when a controlled value changes externally** (browser; not applicable)
-    Validation and its timing are Angular forms' job (validators and `updateOn`), not a checkbox input.
-20. `cb-80` **prop: validationMode=onBlur** (browser; not applicable)
-    Validation and its timing are Angular forms' job (validators and `updateOn`), not a checkbox input.
+15. `cb-75` **[data-valid]** (browser; covered)
+    field. `data-valid` on the checkbox once the field it belongs to validated it as valid; the mark follows `BrnFormControl.valid`.
+16. `cb-76` **prop: validationMode=onSubmit** (browser; covered)
+    field. In a `brnField` without a forms library the field validates natively, as Base UI: the default mode is `onSubmit`, then every change revalidates. With Angular forms the timing is the forms' `updateOn`.
+17. `cb-77` **props: validationMode=onChange** (browser; covered)
+    field. `brnField validationMode="onChange"` with `[validate]`.
+18. `cb-78` **validates once when changed by the user** (browser; covered)
+    field. `[validate]` runs once for one press.
+19. `cb-79` **revalidates when a controlled value changes externally** (browser; covered)
+    field. A change of the bound `checked` is validated as a change.
+20. `cb-80` **prop: validationMode=onBlur** (browser; covered)
+    field. `brnField validationMode="onBlur"` with `[validate]`: the change does not validate, leaving the checkbox does.
 21. `cb-81` **when label and checkbox are siblings** (browser; covered)
     helm: "associates the field label with the checkbox button when no id is provided". With the 1.x `hlmFieldLabel`.
 22. `cb-82` **sets `for` on the label** (browser; covered)
@@ -373,30 +378,30 @@ The group is `brnCheckboxGroup`, in the same library as the checkbox. It is the 
    group. Read on the group element, also without a field.
 2. `cbg-16` **[data-filled] follows the group value even without a matching rendered checkbox** (browser; covered)
    group. Read on the group element, also without a field.
-3. `cbg-17` **keeps a required error while another required checkbox in the group is unchecked** (browser; waits for the field rewrite)
-   Needs Field.Root validity, Field.Error and Form. Each required hidden checkbox validates natively today (cb-43).
-4. `cbg-18` **ignores a disabled required checkbox when validating the group** (browser; waits for the field rewrite)
-   Needs Field.Root validity, Field.Error and Form. Each required hidden checkbox validates natively today (cb-43).
-5. `cbg-19` **keeps validating the remaining required checkbox after a checked sibling unmounts** (browser; waits for the field rewrite)
-   Needs Field.Root validity, Field.Error and Form. Each required hidden checkbox validates natively today (cb-43).
-6. `cbg-20` **validationMode=onChange keeps the error until every required checkbox is ticked** (browser; not applicable)
-   Validation and its timing are Angular forms' job (validators and `updateOn`). The group is a form control: a validator on its `FormControl<string[]>` sees the group value (ng-cb-15).
-7. `cbg-21` **validationMode=onBlur keeps the error until every required checkbox is ticked** (browser; not applicable)
-   Validation and its timing are Angular forms' job (validators and `updateOn`). The group is a form control: a validator on its `FormControl<string[]>` sees the group value (ng-cb-15).
-8. `cbg-22` **does not leave a stale custom error when toggling checkboxes in a group** (browser; waits for the field rewrite)
-   Needs Field.Root validity, Field.Error and Form. Each required hidden checkbox validates natively today (cb-43).
-9. `cbg-23` **clears custom validity from disabled registered inputs when the group becomes valid** (browser; waits for the field rewrite)
-   Needs Field.Root validity, Field.Error and Form. Each required hidden checkbox validates natively today (cb-43).
-10. `cbg-24` **prop: validationMode=onSubmit** (browser; not applicable)
-    Validation and its timing are Angular forms' job (validators and `updateOn`). The group is a form control: a validator on its `FormControl<string[]>` sees the group value (ng-cb-15).
-11. `cbg-25` **prop: validationMode=onChange** (browser; not applicable)
-    Validation and its timing are Angular forms' job (validators and `updateOn`). The group is a form control: a validator on its `FormControl<string[]>` sees the group value (ng-cb-15).
-12. `cbg-26` **validates with the group value when toggling the parent checkbox** (browser; not applicable)
-    Validation and its timing are Angular forms' job (validators and `updateOn`). The group is a form control: a validator on its `FormControl<string[]>` sees the group value (ng-cb-15).
-13. `cbg-27` **revalidates when the controlled value changes externally** (browser; not applicable)
-    Validation and its timing are Angular forms' job (validators and `updateOn`). The group is a form control: a validator on its `FormControl<string[]>` sees the group value (ng-cb-15).
-14. `cbg-28` **prop: validationMode=onBlur** (browser; not applicable)
-    Validation and its timing are Angular forms' job (validators and `updateOn`). The group is a form control: a validator on its `FormControl<string[]>` sees the group value (ng-cb-15).
+3. `cbg-17` **keeps a required error while another required checkbox in the group is unchecked** (browser; covered)
+   group field. The group is the field control; its representative input is the first invalid enabled hidden checkbox, so `valueMissing` stays until every required checkbox is ticked.
+4. `cbg-18` **ignores a disabled required checkbox when validating the group** (browser; covered)
+   group field. A disabled hidden checkbox is not a candidate for validation.
+5. `cbg-19` **keeps validating the remaining required checkbox after a checked sibling unmounts** (browser; covered)
+   group field.
+6. `cbg-20` **validationMode=onChange keeps the error until every required checkbox is ticked** (browser; covered)
+   group field. `brnField validationMode="onChange"`.
+7. `cbg-21` **validationMode=onBlur keeps the error until every required checkbox is ticked** (browser; covered)
+   group field. `brnField validationMode="onBlur"`: leaving the group validates.
+8. `cbg-22` **does not leave a stale custom error when toggling checkboxes in a group** (browser; covered)
+   group field.
+9. `cbg-23` **clears custom validity from disabled registered inputs when the group becomes valid** (browser; covered)
+   group field. The field records which input took its custom message (`target`, the key of the group member) and restores that input when the group becomes valid, also when it is disabled by then.
+10. `cbg-24` **prop: validationMode=onSubmit** (browser; covered)
+    group field. `[validate]` on the field sees the group value; the default mode is `onSubmit`, then every change revalidates.
+11. `cbg-25` **prop: validationMode=onChange** (browser; covered)
+    group field.
+12. `cbg-26` **validates with the group value when toggling the parent checkbox** (browser; covered)
+    group field. One validation per press of the parent, with the whole group value.
+13. `cbg-27` **revalidates when the controlled value changes externally** (browser; covered)
+    group field. A change of the bound `value` is validated as a change.
+14. `cbg-28` **prop: validationMode=onBlur** (browser; covered)
+    group field.
 
 ### Field.Label
 
@@ -405,8 +410,8 @@ The group is `brnCheckboxGroup`, in the same library as the checkbox. It is the 
 2. `cbg-30` **keeps checkbox ids unique in a shared Field.Root during SSR (nativeButton=%s)** (react-only: React SSR)
 3. `cbg-31` **keeps ids unique without allValues in a shared Field.Root (nativeButton=%s)** (browser; covered)
    group, inside a `brnField`.
-4. `cbg-32` **labels the group rather than pointing Field.Label at one checkbox inside it** (browser; waits for the field rewrite)
-   Field.Label pointing at the group. A native `label[for]` or `aria-labelledby` names the group today (ng-cb-13).
+4. `cbg-32` **labels the group rather than pointing Field.Label at one checkbox inside it** (browser; covered)
+   group field. `label[brnFieldLabel]` has no `for` and the group is `aria-labelledby` it. Without the hydration half, which is React.
 5. `cbg-33` **gives each checkbox in a shared Field.Root its own accessible name** (browser; covered)
    group.
 6. `cbg-34` **associates Field.Label with a grouped Checkbox during SSR (nativeButton, parent)** (react-only: React SSR)
@@ -414,8 +419,8 @@ The group is `brnCheckboxGroup`, in the same library as the checkbox. It is the 
    group: "keeps checkbox ids unique when the group shares one field". Children register when they are created, so the parent names them on the first render, also on the server (ng-cb-7).
 8. `cbg-36` **implicit association** (browser; covered)
    group, with native labels.
-9. `cbg-37` **explicit association** (browser; waits for the field rewrite)
-   Needs Field.Item with its own Field.Label and Field.Description.
+9. `cbg-37` **explicit association** (browser; covered)
+   group field. Each `brnFieldItem` has its own `brnFieldLabel` and `brnFieldDescription`; `for` is the id of the checkbox button, which is the labelable element.
 
 ### Field.Description
 
@@ -424,72 +429,72 @@ The group is `brnCheckboxGroup`, in the same library as the checkbox. It is the 
 
 ### Form values
 
-1. `cbg-39` **projects selected enabled checkboxes while preserving the logical validation value** (browser; waits for the field rewrite)
-   Form's submitted values (`onFormSubmit`) are part of the Form rewrite. Native submission of the ticked checkboxes is cbg-48.
-2. `cbg-40` **omits selected unmounted checkboxes while retaining group state across remounts** (browser; waits for the field rewrite)
-   Form's submitted values (`onFormSubmit`) are part of the Form rewrite. Native submission of the ticked checkboxes is cbg-48.
-3. `cbg-41` **preserves the logical field-name value when Checkbox.Root has no value prop** (browser; waits for the field rewrite)
-   Form's submitted values (`onFormSubmit`) are part of the Form rewrite. Native submission of the ticked checkboxes is cbg-48.
+1. `cbg-39` **projects selected enabled checkboxes while preserving the logical validation value** (browser; covered)
+   group field. The group reports its members to the field (`BRN_FORM_CONTROL_MEMBERS`); the submitted value keeps the selected values whose checkbox is mounted, enabled and owned by the form, while `[validate]` gets the logical value.
+2. `cbg-40` **omits selected unmounted checkboxes while retaining group state across remounts** (browser; covered)
+   group field. The projection of cbg-39; the group value stays across the remount.
+3. `cbg-41` **preserves the logical field-name value when Checkbox.Root has no value prop** (browser; covered)
+   group field.
 4. `cbg-42` **updates duplicate-value registrations before a parent layout effect submits** (react-only: React layout effect ordering)
-5. `cbg-43` **omits selected checkboxes associated with another form** (browser; waits for the field rewrite)
-   Form's submitted values (`onFormSubmit`) are part of the Form rewrite. Native submission of the ticked checkboxes is cbg-48.
-6. `cbg-44` **includes a context-portaled checkbox without native form association** (browser; waits for the field rewrite)
-   Form's submitted values (`onFormSubmit`) are part of the Form rewrite. Native submission of the ticked checkboxes is cbg-48.
-7. `cbg-45` **includes a group fully portaled outside the form element** (browser; waits for the field rewrite)
-   Form's submitted values (`onFormSubmit`) are part of the Form rewrite. Native submission of the ticked checkboxes is cbg-48.
-8. `cbg-46` **includes a portaled checkbox explicitly associated with the Form** (browser; waits for the field rewrite)
-   Form's submitted values (`onFormSubmit`) are part of the Form rewrite. Native submission of the ticked checkboxes is cbg-48.
-9. `cbg-47` **omits checkboxes disabled by a fieldset** (browser; waits for the field rewrite)
-   Form's submitted values (`onFormSubmit`) are part of the Form rewrite. Native submission of the ticked checkboxes is cbg-48.
+5. `cbg-43` **omits selected checkboxes associated with another form** (browser; covered)
+   group field. The projection of cbg-39 leaves out a checkbox whose `form` names another form.
+6. `cbg-44` **includes a context-portaled checkbox without native form association** (browser; covered)
+   group field. The checkbox is rendered from a template of the group and moved out of the form; the value comes from the group, not from the DOM.
+7. `cbg-45` **includes a group fully portaled outside the form element** (browser; covered)
+   group field. The projection of cbg-39 for a group rendered outside the form element.
+8. `cbg-46` **includes a portaled checkbox explicitly associated with the Form** (browser; covered)
+   group field.
+9. `cbg-47` **omits checkboxes disabled by a fieldset** (browser; covered)
+   group field. The projection of cbg-39 leaves out a checkbox disabled by a fieldset.
 
 ### Form
 
 1. `cbg-48` **includes the checkbox group value in form submission** (browser; covered)
    group. Each checkbox carries the `name`; a name from Field.Root is cb-62.
-2. `cbg-49` **is validated as a group upon form submission** (browser; waits for the field rewrite)
-   Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-3. `cbg-50` **focuses the first checkbox when the field receives an error from Form** (browser; waits for the field rewrite)
-   Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-4. `cbg-51` **focuses the invalid checkbox when a later checkbox in the group fails validation** (browser; waits for the field rewrite)
-   Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-5. `cbg-52` **ignores required checkboxes associated with a different form** (browser; waits for the field rewrite)
-   Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-6. `cbg-53` **stops validating a checkbox after it changes form owner** (browser; waits for the field rewrite)
-   Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-7. `cbg-54` **validates and focuses required portaled checkboxes within the form** (browser; waits for the field rewrite)
-   Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-8. `cbg-55` **ignores a checkbox portaled into another form without a form attribute** (browser; waits for the field rewrite)
-   Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-9. `cbg-56` **skips a checkbox disabled by a fieldset when focusing Form errors** (browser; waits for the field rewrite)
-   Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-10. `cbg-57` **focuses a remaining checkbox when Form errors unmount the first checkbox** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-11. `cbg-58` **unblocks submission after every checkbox in the group unmounts** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-12. `cbg-59` **still runs custom validation after every checkbox in the group unmounts** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-13. `cbg-60` **clears a custom error when an inputless group becomes valid after submission** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-14. `cbg-61` **does not validate on change with validationMode=%s after the final checkbox unmounts** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-15. `cbg-62` **respects validationMode=%s when a controlled group starts without inputs** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-16. `cbg-63` **validates an inputless controlled group on change with validationMode=onChange** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-17. `cbg-64` **validates an initially empty group through the imperative action** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-18. `cbg-65` **skips a disabled representative checkbox on a later focus attempt** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-19. `cbg-66` **focuses the first child checkbox instead of a parent checkbox for Form errors** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-20. `cbg-67` **focuses a later invalid field when an inputless group is invalid without a control** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
-21. `cbg-68` **focuses a later invalid field when every checkbox in an invalid group is disabled** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
+2. `cbg-49` **is validated as a group upon form submission** (browser; covered)
+   group form.
+3. `cbg-50` **focuses the first checkbox when the field receives an error from Form** (browser; covered)
+   group form.
+4. `cbg-51` **focuses the invalid checkbox when a later checkbox in the group fails validation** (browser; covered)
+   group form.
+5. `cbg-52` **ignores required checkboxes associated with a different form** (browser; covered)
+   group form.
+6. `cbg-53` **stops validating a checkbox after it changes form owner** (browser; covered)
+   group form.
+7. `cbg-54` **validates and focuses required portaled checkboxes within the form** (browser; covered)
+   group form. The field validates and focuses the inputs the group reports as members, wherever they render.
+8. `cbg-55` **ignores a checkbox portaled into another form without a form attribute** (browser; covered)
+   group form.
+9. `cbg-56` **skips a checkbox disabled by a fieldset when focusing Form errors** (browser; covered)
+   group form. The focus target is the representative member: a checkbox disabled by a fieldset is not eligible.
+10. `cbg-57` **focuses a remaining checkbox when Form errors unmount the first checkbox** (browser; covered)
+    group form. An unmounted checkbox leaves the group members, so the focus target is the remaining checkbox.
+11. `cbg-58` **unblocks submission after every checkbox in the group unmounts** (browser; covered)
+    group form.
+12. `cbg-59` **still runs custom validation after every checkbox in the group unmounts** (browser; covered)
+    group form.
+13. `cbg-60` **clears a custom error when an inputless group becomes valid after submission** (browser; covered)
+    group form.
+14. `cbg-61` **does not validate on change with validationMode=%s after the final checkbox unmounts** (browser; covered)
+    group form. The validator gets the projected form values (see cbg-39).
+15. `cbg-62` **respects validationMode=%s when a controlled group starts without inputs** (browser; covered)
+    group form. The validator gets the projected form values (see cbg-39).
+16. `cbg-63` **validates an inputless controlled group on change with validationMode=onChange** (browser; covered)
+    group form.
+17. `cbg-64` **validates an initially empty group through the imperative action** (browser; covered)
+    group form. The imperative action is `validateNow()` of `brnField`.
+18. `cbg-65` **skips a disabled representative checkbox on a later focus attempt** (browser; covered)
+    group form.
+19. `cbg-66` **focuses the first child checkbox instead of a parent checkbox for Form errors** (browser; covered)
+    group form. A parent checkbox reports no input to the group, so the focus target is the first child.
+20. `cbg-67` **focuses a later invalid field when an inputless group is invalid without a control** (browser; covered)
+    group form.
+21. `cbg-68` **focuses a later invalid field when every checkbox in an invalid group is disabled** (browser; covered)
+    group form.
 22. `cbg-69` **excludes parent checkboxes from form submission** (browser; covered)
     group. The parent has no `name` on its hidden checkbox.
-23. `cbg-70` **appends the id attribute of the error to aria-describedby of individual checkboxes** (browser; waits for the field rewrite)
-    Form errors, Form validation and focusing the invalid control are part of the field and form rewrite.
+23. `cbg-70` **appends the id attribute of the error to aria-describedby of individual checkboxes** (browser; covered)
+    group form.
 
 ## useCheckboxGroupParent.test.tsx
 

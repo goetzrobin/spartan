@@ -9,8 +9,11 @@ import {
 import { ownedHelmCopies } from '../../../utils/helm-files';
 
 export interface Rewrite {
-	/** The primitive whose `<primitive>-next` entry point is the rewrite, for example `tabs`. */
-	primitive: string;
+	/**
+	 * The primitives whose `<primitive>-next` entry points are the rewrite, for example `['tabs']`. A file
+	 * that names none of them is not visited.
+	 */
+	primitives: readonly string[];
 	/** The name the rewrite is recorded under in components.json once it has run. */
 	migration: RewriteMigration;
 }
@@ -41,11 +44,11 @@ export function isRewriteReleased(tree: Tree): boolean {
 /**
  * Visits the `.ts` and `.html` files that still hold 1.x code of a rewritten primitive.
  *
- * Once `@spartan-ng/brain` is 2.0 or later that is every file naming the primitive, unless
+ * Once `@spartan-ng/brain` is 2.0 or later that is every file naming one of the primitives, unless
  * components.json says the workspace started on 2.0 or records the rewrite as applied: then nothing
  * is visited, because what is in the files was written for 2.0. `always` visits them all the same, for a generator run by hand.
  *
- * Before 2.0 it is only a file whose component imports the `<primitive>-next` entry point, whatever
+ * Before 2.0 it is only a file whose component imports a `<primitive>-next` entry point, whatever
  * components.json says.
  *
  * A helm copy the `Helm copies` check owns is never visited: components.json records it and it is still
@@ -54,7 +57,7 @@ export function isRewriteReleased(tree: Tree): boolean {
  */
 export function visitRewriteFiles(
 	tree: Tree,
-	{ primitive, migration }: Rewrite,
+	{ primitives, migration }: Rewrite,
 	visit: (file: string, contents: string) => void,
 	always = false,
 ): RewriteVisit {
@@ -66,8 +69,10 @@ export function visitRewriteFiles(
 		if (!file.endsWith('.ts') && !file.endsWith('.html')) return;
 		if (owned(file)) return;
 		const contents = tree.read(file, 'utf-8');
-		if (!contents || !contents.toLowerCase().includes(primitive)) return;
-		const next = importsRewrite(tree, file, primitive);
+		if (!contents) return;
+		const lower = contents.toLowerCase();
+		if (!primitives.some((primitive) => lower.includes(primitive))) return;
+		const next = primitives.some((primitive) => importsRewrite(tree, file, primitive));
 		found ||= next;
 		if (released || next) visit(file, contents);
 	});

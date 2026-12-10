@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { HlmSwitchImports } from '../index';
 
@@ -10,7 +10,7 @@ import { HlmSwitchImports } from '../index';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form [formGroup]="form">
-			<div hlmField>
+			<div hlmField validationMode="onBlur">
 				<label hlmFieldLabel for="notifications">Notifications *</label>
 				<hlm-switch id="notifications" formControlName="notify" aria-describedby="notify-hint" />
 				<p hlmFieldDescription>Enables desktop notifications.</p>
@@ -32,7 +32,7 @@ class HlmSwitchHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form [formGroup]="form">
-			<div hlmField>
+			<div hlmField validationMode="onBlur">
 				<!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
 				<label hlmFieldLabel>Notifications *</label>
 				<hlm-switch formControlName="notify" />

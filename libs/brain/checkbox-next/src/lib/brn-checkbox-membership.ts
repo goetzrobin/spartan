@@ -2,9 +2,11 @@ import { computed, DestroyRef, inject, Injectable, Injector, untracked } from '@
 import {
 	BRN_FORM_CONTROL,
 	type BrnFormControlGovernor,
+	type BrnFormControlMemberInput,
 	type BrnFormControlRef,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
+import { brnCheckboxInput } from './brn-checkbox-dom';
 import { BrnCheckboxGroupProgram } from './brn-checkbox-group-program';
 import { BrnCheckboxProgram } from './brn-checkbox-program';
 import { BRN_CHECKBOX, BRN_CHECKBOX_GROUP, type BrnCheckboxMemberRef } from './brn-checkbox-token';
@@ -55,6 +57,15 @@ export class BrnCheckboxMembership implements BrnFormControlGovernor<boolean>, B
 		});
 	}
 
+	public memberInput(): BrnFormControlMemberInput | null {
+		if (untracked(this.role).kind === 'parent') return null;
+		const host = untracked(this._root).element;
+		const input = brnCheckboxInput(host);
+		if (input === null) return null;
+		const key = untracked(this.memberId);
+		return { key, input, target: host.ownerDocument.getElementById(key) };
+	}
+
 	public filled(checked: boolean): boolean {
 		return brnCheckboxFilled(checked, this._view());
 	}
@@ -75,8 +86,17 @@ export class BrnCheckboxMembership implements BrnFormControlGovernor<boolean>, B
 		this._program.send({ type: 'display-changed' });
 	}
 
-	public disabledChanged(): void {
+	public disabledChanged(disabled: boolean): void {
 		this._program.send({ type: 'display-changed' });
+		this._groupProgram?.send({ type: 'member-disabled-changed', member: this, disabled });
+	}
+
+	public focused(): void {
+		this._groupProgram?.send({ type: 'member-focused', member: this });
+	}
+
+	public blurred(): void {
+		this._groupProgram?.send({ type: 'member-blurred', member: this });
 	}
 
 	public propose(checked: boolean, cause: Event | null, settle: BrnFormControlSettle): void {

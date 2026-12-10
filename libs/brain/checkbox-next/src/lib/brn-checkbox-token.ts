@@ -1,5 +1,6 @@
 import { inject, InjectionToken, type Signal } from '@angular/core';
 import type { BrnProgramOutcome } from '@spartan-ng/brain/core';
+import type { BrnFormControlMemberInput } from '@spartan-ng/brain/form-control-next';
 import type { BrnCheckboxGroupEvent } from './model/brn-checkbox-group-model';
 import type { BrnCheckboxGroupParent } from './model/brn-checkbox-group-views';
 import type { BrnCheckboxIndicatorState } from './model/brn-checkbox-indicator-model';
@@ -45,6 +46,7 @@ export interface BrnCheckboxMemberRef {
 	readonly groupValue: Signal<string | null>;
 	readonly memberDisabled: Signal<boolean>;
 	readonly memberId: Signal<string>;
+	memberInput(): BrnFormControlMemberInput | null;
 	displayChanged(): void;
 	groupDisabledChanged(disabled: boolean): void;
 }

@@ -104,7 +104,7 @@ export function applyTabsEdits(text: string, findings: TabsFinding[]): string {
 		);
 }
 
-const REWRITE: Rewrite = { primitive: 'tabs', migration: 'tabs-activation' };
+const REWRITE: Rewrite = { primitives: ['tabs'], migration: 'tabs-activation' };
 
 export interface TabsScan {
 	visit: RewriteVisit;
@@ -167,7 +167,7 @@ export function scanTabs(tree: Tree, always = false): TabsScan {
 	let next = false;
 	for (const { file, text } of sources) {
 		if (owned(file)) continue;
-		const rewritten = released || importsRewrite(tree, file, REWRITE.primitive);
+		const rewritten = released || REWRITE.primitives.some((primitive) => importsRewrite(tree, file, primitive));
 		next ||= rewritten;
 		const roots = rewritten ? all : own;
 		const lower = text.toLowerCase();
