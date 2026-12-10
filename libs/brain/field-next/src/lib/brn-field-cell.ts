@@ -10,7 +10,6 @@ import {
 	BRN_FIELDSET,
 	BRN_FORM,
 	type BrnFieldConfig,
-	type BrnFieldControlHandle,
 	type BrnFieldProgramCommand,
 	type BrnFieldProgramEvent,
 	type BrnFieldProgramState,
@@ -24,12 +23,11 @@ import { brnInitialFieldState } from './model/brn-field-initial';
 import {
 	type BrnFieldContext,
 	type BrnFieldNativeValidation,
-	type BrnFieldRegistration,
 	type BrnFieldResult,
 	type BrnFieldTrigger,
 	type BrnFieldValidationMode,
 } from './model/brn-field-model';
-import { brnFieldControlOf, brnFieldFormErrorsOf, brnFieldNameOf } from './model/brn-field-reads';
+import { brnFieldControlOf, brnFieldFormErrorsOf, brnFieldHandleOf, brnFieldNameOf } from './model/brn-field-reads';
 import { nextBrnFieldState } from './model/brn-field-steps';
 import { brnFieldFacts, brnFieldMarks, brnFieldSnapshot, brnFieldValidityOf } from './model/brn-field-views';
 
@@ -50,17 +48,6 @@ export interface BrnFieldCell {
 	readonly program: BrnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldResult>;
 	readonly ref: BrnFieldRef;
 	readonly reports: BrnFieldReports;
-}
-
-function handleOf(control: BrnFieldRegistration<BrnFieldControlHandle>): BrnFieldControlHandle | null {
-	switch (control.kind) {
-		case 'none': {
-			return null;
-		}
-		case 'registered': {
-			return control.handle;
-		}
-	}
 }
 
 function brnFieldConfiguredTrigger(
@@ -105,7 +92,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 			program.send({ type: 'fieldset-disabled-changed', disabled });
 		},
 	};
-	const controlValue = (): unknown => handleOf(brnFieldControlOf(untracked(program.state)))?.value() ?? null;
+	const controlValue = (): unknown => brnFieldHandleOf(brnFieldControlOf(untracked(program.state)))?.value() ?? null;
 
 	const time = new BrnTimeExecutor<FieldWait>({
 		destroyRef,
@@ -157,12 +144,12 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 					id: command.id,
 					value: command.value,
 					phase: command.phase,
-					native: brnFieldReadNative(handleOf(command.control)),
+					native: brnFieldReadNative(brnFieldHandleOf(command.control)),
 				});
 				return;
 			}
 			case 'run-validator': {
-				const handle = handleOf(command.control);
+				const handle = brnFieldHandleOf(command.control);
 				const own = untracked(name);
 				const values = form?.values() ?? (own === null ? {} : { [own]: command.value });
 				const result = options.validate()?.(command.value, values) ?? null;
@@ -194,7 +181,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				return;
 			}
 			case 'set-custom-validity': {
-				brnFieldSetCustomValidity(handleOf(command.control), command.target, command.message);
+				brnFieldSetCustomValidity(brnFieldHandleOf(command.control), command.target, command.message);
 				return;
 			}
 			case 'inspect-custom-validity': {
@@ -203,7 +190,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 					type: 'custom-validity-inspected',
 					custom,
 					then: command.then,
-					...brnFieldInspectCustomValidity(handleOf(command.control), custom.target),
+					...brnFieldInspectCustomValidity(brnFieldHandleOf(command.control), custom.target),
 				});
 				return;
 			}

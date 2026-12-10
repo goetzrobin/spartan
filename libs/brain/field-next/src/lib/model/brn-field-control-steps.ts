@@ -5,9 +5,11 @@ import type {
 	BrnFieldContext,
 	BrnFieldEvent,
 	BrnFieldLive,
+	BrnFieldRegistered,
 	BrnFieldResult,
 	BrnFieldStep,
 } from './brn-field-model';
+import { brnFieldEarlierChanged, brnFieldEarlierOf, brnFieldEarlierWithout } from './brn-field-registrations';
 import { brnFieldValuesEqual } from './brn-field-validity';
 import { brnFieldValidatesOnBlur } from './brn-field-views';
 
@@ -60,7 +62,10 @@ function registered<Handle>(
 				disabled: event.disabled,
 				invalid: event.invalid || state.forced.includes(event.source),
 			};
-			const replaces = state.control.kind === 'registered' && state.control.source !== event.source;
+			const replaced =
+				state.control.kind === 'registered' && state.control.source !== event.source ? state.control : null;
+			const replaces = replaced !== null;
+			const earlier = [...brnFieldEarlierWithout(state, event.source), ...(replaced === null ? [] : [replaced])];
 			const base = replaces ? brnFieldInterrupted(state) : state;
 			const held = brnFieldFormsDisplaced(state, event.formsBy);
 			const release = held === null ? null : brnFieldReleasedToNative<Handle>(held);
@@ -73,6 +78,7 @@ function registered<Handle>(
 					...base,
 					...release?.state,
 					control,
+					earlier,
 					forced: state.forced.filter((forced) => forced !== event.source),
 					initialValue,
 					seen: event.value,
@@ -89,7 +95,12 @@ function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle>
 	if (state.forced.includes(source)) {
 		return moved({ ...state, forced: state.forced.filter((forced) => forced !== source) });
 	}
+	if (brnFieldEarlierOf(state, source) !== null) {
+		return moved({ ...state, earlier: brnFieldEarlierWithout(state, source) });
+	}
 	if (state.control.kind !== 'registered' || state.control.source !== source) return stay(state);
+	const fallback = state.earlier.at(-1);
+	if (fallback !== undefined) return fellBack(state, fallback);
 	if (state.source.kind === 'forms' && !brnFieldHolds(state, source)) {
 		return moved({ ...state, control: { kind: 'none' } });
 	}
@@ -103,14 +114,36 @@ function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle>
 	]);
 }
 
+function fellBack<Handle>(state: Live<Handle>, previous: BrnFieldRegistered<Handle>): Step<Handle> {
+	const held = brnFieldFormsDisplaced(state, previous.formsBy);
+	const release = held === null ? null : brnFieldReleasedToNative<Handle>(held);
+	return moved(
+		{
+			...brnFieldInterrupted(state),
+			...release?.state,
+			control: previous,
+			earlier: state.earlier.slice(0, -1),
+			focused: state.focused && !previous.disabled,
+		},
+		[...brnFieldTimerCanceled(state), ...(release?.commands ?? [])],
+	);
+}
+
 function renamed<Handle>(state: Live<Handle>, source: string, name: string | null): Step<Handle> {
 	const control = state.control;
+	const earlier = brnFieldEarlierOf(state, source);
+	if (earlier !== null)
+		return earlier.name === name ? stay(state) : moved(brnFieldEarlierChanged(state, source, { name }));
 	if (control.kind !== 'registered' || control.source !== source || control.name === name) return stay(state);
 	return moved({ ...state, control: { ...control, name } });
 }
 
 function disabledChanged<Handle>(state: Live<Handle>, source: string, disabled: boolean): Step<Handle> {
 	const control = state.control;
+	const earlier = brnFieldEarlierOf(state, source);
+	if (earlier !== null) {
+		return earlier.disabled === disabled ? stay(state) : moved(brnFieldEarlierChanged(state, source, { disabled }));
+	}
 	if (control.kind !== 'registered' || control.source !== source || control.disabled === disabled) return stay(state);
 	return moved({ ...state, control: { ...control, disabled }, focused: state.focused && !disabled });
 }
@@ -119,6 +152,10 @@ function invalidChanged<Handle>(state: Live<Handle>, source: string, invalid: bo
 	const control = state.control;
 	if (control.kind === 'registered' && control.source === source) {
 		return control.invalid === invalid ? stay(state) : moved({ ...state, control: { ...control, invalid } });
+	}
+	const earlier = brnFieldEarlierOf(state, source);
+	if (earlier !== null) {
+		return earlier.invalid === invalid ? stay(state) : moved(brnFieldEarlierChanged(state, source, { invalid }));
 	}
 	if (state.forced.includes(source) === invalid) return stay(state);
 	const others = state.forced.filter((forced) => forced !== source);

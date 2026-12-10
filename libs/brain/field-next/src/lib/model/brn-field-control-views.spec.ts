@@ -153,6 +153,7 @@ describe('the NgControl and forms owner a field binding claims', () => {
 	const same = { control: 'outer', owner: PARENT, sameField: true } as const;
 	const other = { control: 'outer', owner: PARENT, sameField: false } as const;
 	const elsewhere = { control: 'another', owner: PARENT, sameField: true } as const;
+	const NO_FIELD = 'no-field';
 	type Case = readonly [
 		string,
 		string | null,
@@ -165,6 +166,17 @@ describe('the NgControl and forms owner a field binding claims', () => {
 	];
 	const cases: readonly Case[] = [
 		['its own control with nothing outside', 'own', null, null, null, 'none', 'own', SELF],
+		[
+			'its own control under an outer one and no field',
+			'own',
+			'outer',
+			null,
+			NO_FIELD,
+			'outside-the-field',
+			'own',
+			SELF,
+		],
+		['an outer control and no field', null, 'outer', null, NO_FIELD, 'outside-the-field', 'outer', SELF],
 		['no control at all', null, null, same, null, 'none', null, SELF],
 		['an outer control inside the field and no parent binding', null, 'outer', null, null, 'unclaimed', 'outer', SELF],
 		['its own control under an outer one inside the field', 'own', 'outer', null, null, 'unclaimed', 'outer', SELF],
@@ -232,7 +244,11 @@ describe('the NgControl and forms owner a field binding claims', () => {
 	];
 
 	it.each(cases)('is decided for %s', (_name, own, inherited, parent, above, kind, control, owner) => {
-		const outer = brnFieldOuterControl(inherited, parent, above);
+		const outer = brnFieldOuterControl(
+			inherited,
+			parent,
+			above === NO_FIELD ? { kind: 'no-field' } : { kind: 'field', control: above },
+		);
 		expect(outer.kind).toBe(kind);
 		expect(brnFieldBindingClaim(own, outer, SELF)).toEqual({ control, owner });
 	});

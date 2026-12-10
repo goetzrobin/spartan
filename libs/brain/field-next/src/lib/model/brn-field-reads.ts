@@ -151,3 +151,14 @@ export function brnFieldFormsClaimable(state: State, binding: string): boolean {
 		}
 	}
 }
+
+export function brnFieldHandleOf<Handle>(control: BrnFieldRegistration<Handle>): Handle | null {
+	switch (control.kind) {
+		case 'none': {
+			return null;
+		}
+		case 'registered': {
+			return control.handle;
+		}
+	}
+}

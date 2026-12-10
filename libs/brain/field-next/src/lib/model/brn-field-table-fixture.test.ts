@@ -52,6 +52,16 @@ const FORM_CONTROL = { name: 'form-control' } as const;
 const SWAPPED_CONTROL = { name: 'swapped-control' } as const;
 const SWAPPED_FORM = { name: 'swapped-form' } as const;
 
+const EARLIER = {
+	kind: 'registered',
+	source: OTHER_SOURCE,
+	formsBy: OTHER_SOURCE,
+	name: 'backup',
+	handle: 'other-input',
+	disabled: false,
+	invalid: true,
+} as const;
+
 const INSTALLED = { kind: 'installed', message: 'Taken', displaced: 'external', target: '' } as const;
 
 const initial = brnInitialFieldState<string>();
@@ -118,6 +128,8 @@ export const starts = {
 		custom: { kind: 'installed', message: 'Taken', displaced: '', target: '' },
 	},
 	'idle/forced': { ...idle, forced: [OTHER_SOURCE] },
+	'idle/stacked': { ...idle, earlier: [EARLIER] },
+	'idle/forms/stacked': { ...forms, earlier: [EARLIER] },
 	'idle/forms': forms,
 	'idle/forms/other': {
 		...forms,
@@ -440,11 +452,13 @@ function featureOf(state: TestLive): string | null {
 		}
 		case 'idle': {
 			if (state.source.kind === 'forms') {
+				if (state.earlier.length > 0) return 'forms/stacked';
 				if (state.source.by !== SOURCE) return state.control.kind === 'registered' ? 'forms/nested' : 'forms/other';
 				if (!state.source.tracksSubmit) return 'forms/untracked';
 				if (state.reveal.kind === 'revealed') return 'forms/revealed';
 				return state.source.touched ? 'forms/touched' : 'forms';
 			}
+			if (state.earlier.length > 0) return 'stacked';
 			if (state.custom.kind === 'installed') return 'custom';
 			if (state.validity.kind === 'invalid') return 'invalid';
 			if (state.blur.kind === 'settling') return 'settling';

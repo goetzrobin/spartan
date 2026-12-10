@@ -84,6 +84,17 @@ describe('who may claim the forms source of a field', () => {
 	});
 });
 
+function listedOnce(state: TestState): boolean {
+	if (state.kind === 'destroyed') return true;
+	const sources = [
+		...state.earlier.map((entry) => entry.source),
+		...(state.control.kind === 'registered' ? [state.control.source] : []),
+	];
+	return (
+		new Set(sources).size === sources.length && (state.control.kind === 'registered' || state.earlier.length === 0)
+	);
+}
+
 function heldByItsControl(state: TestState): boolean {
 	if (state.kind === 'destroyed' || state.control.kind === 'none' || state.source.kind === 'native') return true;
 	return state.source.by === state.control.formsBy;
@@ -97,6 +108,7 @@ describe('a field with a registered control and a forms source', () => {
 			for (const column of Object.keys(columns) as ColumnName[]) {
 				const next = nextBrnFieldState(start, columns[column] as TestEvent, context).state;
 				expect(heldByItsControl(next), `${row} × ${column}`).toBe(true);
+				expect(listedOnce(next), `${row} × ${column}`).toBe(true);
 			}
 		}
 	});

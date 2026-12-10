@@ -29,7 +29,7 @@ import {
 	type BrnFieldRef,
 	type BrnFieldWatcher,
 } from './brn-field-token';
-import { brnFieldBindingClaim, brnFieldOuterControl } from './model/brn-field-claim';
+import { type BrnFieldAbove, brnFieldBindingClaim, brnFieldOuterControl } from './model/brn-field-claim';
 import { brnFieldControlView } from './model/brn-field-control-views';
 import type { BrnFieldFormsBound, BrnFieldReportEvent } from './model/brn-field-model';
 import { brnFieldFormsClaimable, brnFieldFormsFactsOf } from './model/brn-field-reads';
@@ -87,7 +87,9 @@ export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 		const parent = this._parent;
 		const inherited = this._injector.get(NgControl, null, { skipSelf: true, optional: true });
 		const reached = this._port.formsAbove();
-		const above = reached instanceof NgControl ? reached : null;
+		const above: BrnFieldAbove<NgControl> = this.inField
+			? { kind: 'field', control: reached instanceof NgControl ? reached : null }
+			: { kind: 'no-field' };
 		if (parent === null) return brnFieldOuterControl(inherited, null, above);
 		const claim = { control: parent.ngControl(), owner: parent.formsOwner(), sameField: parent.field === this.field };
 		return brnFieldOuterControl(inherited, claim, above);

@@ -33,7 +33,12 @@ import { BRN_FORM_REGISTRY } from './brn-form-cell';
 import { brnLabelableCell } from './brn-labelable-cell';
 import { brnFieldExcluded } from './model/brn-field-control-views';
 import type { BrnFieldReportEvent, BrnFieldShowErrors, BrnFieldValidationMode } from './model/brn-field-model';
-import { brnFieldControlOf, brnFieldSubmitBlocked, brnFieldValidityData } from './model/brn-field-reads';
+import {
+	brnFieldControlOf,
+	brnFieldHandleOf,
+	brnFieldSubmitBlocked,
+	brnFieldValidityData,
+} from './model/brn-field-reads';
 
 const ID_PREFIX = 'brn-field';
 
@@ -184,39 +189,21 @@ export class BrnField implements BrnFieldRef, OnChanges, OnInit {
 	}
 
 	public value(): unknown {
-		const control = brnFieldControlOf(untracked(this.state));
-		switch (control.kind) {
-			case 'none': {
-				return untracked(this.validityData).value;
-			}
-			case 'registered': {
-				return control.handle.value();
-			}
-		}
+		const handle = this._handle();
+		return handle === null ? untracked(this.validityData).value : handle.value();
 	}
 
 	public formValue(): unknown {
-		const control = brnFieldControlOf(untracked(this.state));
-		switch (control.kind) {
-			case 'none': {
-				return untracked(this.validityData).value;
-			}
-			case 'registered': {
-				return control.handle.formValue();
-			}
-		}
+		const handle = this._handle();
+		return handle === null ? untracked(this.validityData).value : handle.formValue();
 	}
 
 	public focusTarget(): HTMLElement | null {
-		const control = brnFieldControlOf(untracked(this.state));
-		switch (control.kind) {
-			case 'none': {
-				return null;
-			}
-			case 'registered': {
-				return control.handle.focusTarget();
-			}
-		}
+		return this._handle()?.focusTarget() ?? null;
+	}
+
+	private _handle(): BrnFieldControlHandle | null {
+		return brnFieldHandleOf(brnFieldControlOf(untracked(this.state)));
 	}
 
 	public validateNow(): void {
