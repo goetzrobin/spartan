@@ -160,7 +160,7 @@ describe('BrnRadioGroup, Base UI RadioGroup: validation on blur', () => {
 				<brn-radio value="a" /><brn-radio value="b" />
 			</div>
 			<button type="button">Outside</button>`,
-			{ imports: [BrnRadioGroupImports, ReactiveFormsModule], componentProperties: { control, touched } },
+			{ imports: [...BrnRadioGroupImports, ReactiveFormsModule], componentProperties: { control, touched } },
 		);
 		const [a, b] = radios() as [HTMLElement, HTMLElement];
 		await user.click(a);

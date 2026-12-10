@@ -10,6 +10,7 @@ import {
 	ViewContainerRef,
 } from '@angular/core';
 import { type BrnFieldFormValues, BrnFieldImports, type BrnFormSubmitDetails } from '@spartan-ng/brain/field-next';
+import { itemAt, itemsOf } from '@spartan-ng/brain/testing';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnRadioGroupImports } from '../index';
@@ -39,7 +40,7 @@ class TestPortal implements OnInit {
 })
 class QuietRadio {}
 
-const imports = [BrnFieldImports, BrnRadioGroupImports, TestPortal, QuietRadio];
+const imports = [...BrnFieldImports, ...BrnRadioGroupImports, TestPortal, QuietRadio];
 
 const DISABLERS = {
 	field: (inner: string) => `<div brnField [disabled]="off()" data-testid="field">${inner}</div>`,
@@ -74,7 +75,7 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 			);
 			await fixture.whenStable();
 
-			expect(inputOf(radios()[0])).toHaveAttribute('name', 'test');
+			expect(inputOf(itemAt(radios(), 0, 'radios()'))).toHaveAttribute('name', 'test');
 		});
 
 		it('is removed when the focused group unmounts [rg-53]', async () => {
@@ -88,7 +89,7 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 				{ imports, componentProperties: { firstMounted } },
 			);
 
-			radios()[0].focus();
+			itemAt(radios(), 0, 'radios()').focus();
 			await fixture.whenStable();
 
 			expect(screen.getByTestId('field')).toHaveAttribute('data-focused', '');
@@ -131,7 +132,7 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 				);
 				await fixture.whenStable();
 
-				expect(inputOf(radios()[0])).toHaveAttribute('name', 'field-radio');
+				expect(inputOf(itemAt(radios(), 0, 'radios()'))).toHaveAttribute('name', 'field-radio');
 			});
 
 			it('revalidates when the controlled value changes externally [rg-63]', async () => {
@@ -174,7 +175,7 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 				{ imports },
 			);
 			await fixture.whenStable();
-			const [disabledRadio, enabledRadio] = radios();
+			const [disabledRadio, enabledRadio] = itemsOf(radios(), 2, 'radios()');
 			expect(disabledRadio).toHaveAttribute('aria-disabled', 'true');
 			expect(enabledRadio).not.toHaveAttribute('aria-disabled');
 
@@ -246,8 +247,8 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 				expect(all).toHaveLength(2);
 
 				all.forEach((radio, index) => {
-					const label = labels[index];
-					const description = descriptions[index];
+					const label = itemAt(labels, index, 'labels');
+					const description = itemAt(descriptions, index, 'descriptions');
 
 					expect(label.getAttribute('for')).not.toBe(null);
 					expect(label.getAttribute('for')).toBe(radio.getAttribute('id'));
@@ -284,7 +285,7 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 				);
 
 				const radioGroup = group();
-				const [radioA, radioB, radioC] = radios();
+				const [radioA, radioB, radioC] = itemsOf(radios(), 3, 'radios()');
 				expect(radioGroup).not.toHaveAttribute('aria-invalid');
 
 				await user.click(radioA);
@@ -544,7 +545,7 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 			);
 			await fixture.whenStable();
 
-			const [itemA] = radios();
+			const [itemA] = itemsOf(radios(), 1, 'radios()');
 			const radioGroup = group();
 
 			expect(screen.getByTestId('error')).not.toHaveAttribute('hidden');
@@ -569,7 +570,7 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 				{ imports, componentProperties: { off } },
 			);
 			const radioGroup = group();
-			const [, radioB, radioC] = radios();
+			const [, radioB, radioC] = itemsOf(radios(), 3, 'radios()');
 
 			radioB.focus();
 			await fixture.whenStable();
@@ -608,7 +609,7 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 				{ imports, componentProperties: { disabled } },
 			);
 			const bare = screen.getByTestId('bare');
-			const [radioA, radioC] = radios();
+			const [radioA, radioC] = itemsOf(radios(), 2, 'radios()');
 			expect(bare).not.toHaveAttribute('data-disabled');
 
 			disabled.set(true);
@@ -637,7 +638,7 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 				</div>`,
 				{ imports, componentProperties: { disabled } },
 			);
-			const [radioA, , radioC] = radios();
+			const [radioA, , radioC] = itemsOf(radios(), 3, 'radios()');
 			expect(tabIndexes()).toEqual([-1, 0, -1]);
 
 			disabled.set(true);
@@ -662,7 +663,7 @@ describe('BrnRadioGroup in the field parts, Base UI RadioGroup', () => {
 				</div>`,
 				{ imports, componentProperties: { disabled } },
 			);
-			const [radioA, radioB, radioC] = radios();
+			const [radioA, radioB, radioC] = itemsOf(radios(), 3, 'radios()');
 			expect(tabIndexes()).toEqual([-1, 0, -1]);
 
 			disabled.set(true);

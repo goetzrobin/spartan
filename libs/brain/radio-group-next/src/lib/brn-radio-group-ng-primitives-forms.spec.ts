@@ -9,7 +9,7 @@ const TWO = `<brn-radio value="1">One</brn-radio><brn-radio value="2">Two</brn-r
 const REACTIVE = `<div brnRadioGroup [formControl]="formControl">${TWO}</div>`;
 
 describe('BrnRadioGroup, ng-primitives radio-forms: template-driven forms', () => {
-	const imports = [BrnRadioGroupImports, FormsModule];
+	const imports = [...BrnRadioGroupImports, FormsModule];
 
 	it('reflects the initial [(ngModel)] value [ngrg-5]', async () => {
 		const view = await render(`<div brnRadioGroup [(ngModel)]="value">${TWO}</div>`, {
@@ -50,7 +50,7 @@ describe('BrnRadioGroup, ng-primitives radio-forms: template-driven forms', () =
 });
 
 describe('BrnRadioGroup, ng-primitives radio-forms: reactive forms', () => {
-	const imports = [BrnRadioGroupImports, ReactiveFormsModule];
+	const imports = [...BrnRadioGroupImports, ReactiveFormsModule];
 
 	it('reflects the initial form control value [ngrg-7]', async () => {
 		const formControl = new FormControl('1');

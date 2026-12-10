@@ -228,7 +228,7 @@ describe('BrnRadioGroup, Base UI RadioGroup: Field', () => {
 				<p brnFieldDescription id="group-description">Group description</p>
 				<p brnFieldError [match]="shown" id="group-error">Group error</p>
 			</div>`,
-			{ imports: [BrnFieldImports, BrnRadioGroupImports], componentProperties: { shown: false } },
+			{ imports: [...BrnFieldImports, ...BrnRadioGroupImports], componentProperties: { shown: false } },
 		);
 		const radio = screen.getByRole('radio');
 		expect(radio).toHaveAttribute('aria-describedby', 'radio-description group-description');
