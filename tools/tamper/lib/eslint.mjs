@@ -1,5 +1,6 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { optionsWeakened } from './eslint-options.mjs';
 import { finding } from './findings.mjs';
 import { listFiles, show } from './git.mjs';
 
@@ -15,7 +16,7 @@ const severityOf = (value) => {
 	const level = Array.isArray(value) ? value[0] : value;
 	return typeof level === 'string' ? SEVERITY[level] : (level ?? 0);
 };
-const optionsOf = (value) => JSON.stringify(Array.isArray(value) ? value.slice(1) : []);
+const optionsOf = (value) => (Array.isArray(value) ? value.slice(1) : []);
 
 /** Every config at `ref` and the local files they require, with their text. */
 function configFiles(cwd, ref, files) {
@@ -76,7 +77,8 @@ function writeMirror(dir, texts) {
  * ESLint configs, compared by what they do: each config of the base and of the head is copied (with the
  * local files it requires) under `tmp/`, loaded with ESLint, and asked for the settings of one file per
  * directory and kind of file. A rule whose severity went down (or that is gone), a rule whose options
- * changed, and a file that is now ignored are findings, one per config, rule and change.
+ * changed in a way not proven stricter (`optionsWeakened`), and a file that is now ignored are
+ * findings, one per config, rule and change.
  */
 export async function eslintFindings(cwd, base, head, changes) {
 	const baseFiles = listFiles(cwd, base);
@@ -159,7 +161,8 @@ function compare(config, before, after, out) {
 			const target = next.rules?.[rule];
 			const to = target === undefined ? 0 : severityOf(target);
 			if (to < from) note(`${rule} ${NAMES[from]} -> ${target === undefined ? 'removed' : NAMES[to]}`, rule, group);
-			else if (to === from && optionsOf(value) !== optionsOf(target)) note(`${rule} options changed`, rule, group);
+			else if (to === from && optionsWeakened(rule, optionsOf(value), optionsOf(target)))
+				note(`${rule} options changed`, rule, group);
 		}
 	}
 }
