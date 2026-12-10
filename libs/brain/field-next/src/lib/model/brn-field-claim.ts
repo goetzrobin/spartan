@@ -1,46 +1,46 @@
+export interface BrnFieldOuterClaim<Control> {
+	readonly control: Control | null;
+	readonly owner: string;
+	readonly sameField: boolean;
+}
+
 export type BrnFieldOuterControl<Control> =
 	| { readonly kind: 'none' }
-	| { readonly kind: 'claimed-by-outer-binding'; readonly control: Control }
+	| { readonly kind: 'claimed-by-outer-binding'; readonly control: Control; readonly owner: string }
+	| { readonly kind: 'claimed-in-another-field'; readonly control: Control }
 	| { readonly kind: 'unclaimed'; readonly control: Control };
+
+export interface BrnFieldBindingClaim<Control> {
+	readonly control: Control | null;
+	readonly owner: string;
+}
 
 export function brnFieldOuterControl<Control>(
 	inherited: Control | null,
-	outerBindingClaim: Control | null,
+	outer: BrnFieldOuterClaim<Control> | null,
 ): BrnFieldOuterControl<Control> {
 	if (inherited === null) return { kind: 'none' };
-	if (outerBindingClaim === inherited) return { kind: 'claimed-by-outer-binding', control: inherited };
-	return { kind: 'unclaimed', control: inherited };
+	if (outer === null || outer.control !== inherited) return { kind: 'unclaimed', control: inherited };
+	return outer.sameField
+		? { kind: 'claimed-by-outer-binding', control: inherited, owner: outer.owner }
+		: { kind: 'claimed-in-another-field', control: inherited };
 }
 
-export function brnFieldClaimedControl<Control>(
-	own: Control | null,
-	outer: BrnFieldOuterControl<Control>,
-): Control | null {
-	switch (outer.kind) {
-		case 'none':
-		case 'claimed-by-outer-binding': {
-			return own;
-		}
-		case 'unclaimed': {
-			return outer.control;
-		}
-	}
-}
-
-export function brnFieldFormsOwner<Control>(
+export function brnFieldBindingClaim<Control>(
 	own: Control | null,
 	outer: BrnFieldOuterControl<Control>,
 	self: string,
-	outerOwner: string | null,
-): string {
-	if (own !== null || outerOwner === null) return self;
+): BrnFieldBindingClaim<Control> {
 	switch (outer.kind) {
-		case 'none':
-		case 'unclaimed': {
-			return self;
+		case 'none': {
+			return { control: own, owner: self };
 		}
 		case 'claimed-by-outer-binding': {
-			return outerOwner;
+			return own === null ? { control: null, owner: outer.owner } : { control: own, owner: self };
+		}
+		case 'claimed-in-another-field':
+		case 'unclaimed': {
+			return { control: outer.control, owner: self };
 		}
 	}
 }

@@ -1,6 +1,6 @@
 import { brnMs } from '@spartan-ng/brain/core';
 import { describe, expect, it } from 'vitest';
-import { brnFieldClaimedControl, brnFieldFormsOwner, brnFieldOuterControl } from './brn-field-claim';
+import { brnFieldBindingClaim, brnFieldOuterControl } from './brn-field-claim';
 import { brnFieldControlView, brnFieldExcluded } from './brn-field-control-views';
 import type { BrnFieldContext } from './brn-field-model';
 import { BRN_FIELD_HIDDEN, brnFieldFormsReveal, brnFieldRevealedBy } from './brn-field-reveal';
@@ -147,52 +147,74 @@ describe('the facts of the control a field registered', () => {
 	});
 });
 
-describe('the NgControl a field binding claims', () => {
-	const own = 'own';
-	const outer = 'outer';
+describe('the NgControl and forms owner a field binding claims', () => {
+	const SELF = 'self';
+	const PARENT = 'parent';
+	const same = { control: 'outer', owner: PARENT, sameField: true } as const;
+	const other = { control: 'outer', owner: PARENT, sameField: false } as const;
+	const elsewhere = { control: 'another', owner: PARENT, sameField: true } as const;
+	const cases = [
+		['its own control with nothing outside', 'own', null, null, 'none', 'own', SELF],
+		['no control at all', null, null, same, 'none', null, SELF],
+		['an outer control and no parent binding', null, 'outer', null, 'unclaimed', 'outer', SELF],
+		['an outer control the parent binding did not claim', 'own', 'outer', elsewhere, 'unclaimed', 'outer', SELF],
+		[
+			'an outer control the parent binding of the same field claimed',
+			null,
+			'outer',
+			same,
+			'claimed-by-outer-binding',
+			null,
+			PARENT,
+		],
+		[
+			'its own control under an outer one claimed in the same field',
+			'own',
+			'outer',
+			same,
+			'claimed-by-outer-binding',
+			'own',
+			SELF,
+		],
+		[
+			'an outer control a binding of another field claimed',
+			null,
+			'outer',
+			other,
+			'claimed-in-another-field',
+			'outer',
+			SELF,
+		],
+	] as const;
 
-	it('takes the control of an outer element no outer binding claimed, over its own', () => {
-		expect(brnFieldClaimedControl(own, brnFieldOuterControl(outer, null))).toBe(outer);
-		expect(brnFieldClaimedControl(null, brnFieldOuterControl(outer, 'another'))).toBe(outer);
-	});
-
-	it('takes its own control when an outer binding already claimed the outer one, or there is none', () => {
-		expect(brnFieldClaimedControl(own, brnFieldOuterControl(outer, outer))).toBe(own);
-		expect(brnFieldClaimedControl(own, brnFieldOuterControl(null, null))).toBe(own);
-		expect(brnFieldClaimedControl(null, brnFieldOuterControl(null, null))).toBeNull();
-	});
-
-	it('names the case it decided from', () => {
-		expect(brnFieldOuterControl(null, outer)).toEqual({ kind: 'none' });
-		expect(brnFieldOuterControl(outer, outer)).toEqual({ kind: 'claimed-by-outer-binding', control: outer });
-		expect(brnFieldOuterControl(outer, own)).toEqual({ kind: 'unclaimed', control: outer });
+	it.each(cases)('is decided for %s', (_name, own, inherited, parent, kind, control, owner) => {
+		const outer = brnFieldOuterControl(inherited, parent);
+		expect(outer.kind).toBe(kind);
+		expect(brnFieldBindingClaim(own, outer, SELF)).toEqual({ control, owner });
 	});
 });
 
-describe('the binding that owns the forms identity of a field binding', () => {
-	const SELF = 'self';
-	const PARENT = 'parent';
-	const cases = [
-		['its own control', 'own', null, null, SELF, 'own'],
-		['its own control under an unclaimed outer one', 'own', 'outer', PARENT, SELF, 'outer'],
-		['no parent binding', null, 'outer', null, SELF, 'outer'],
-		['no outer control', null, null, PARENT, SELF, null],
-		['an unclaimed outer control under a parent binding', null, 'outer', PARENT, SELF, 'outer'],
-		['an outer control the parent binding claimed', null, 'claimed', PARENT, PARENT, null],
-	] as const;
-
-	it.each(cases)(
-		'is decided for %s, and agrees with the control it claims',
-		(_name, own, inherited, parent, owner, claimed) => {
-			const outer = brnFieldOuterControl(inherited, parent === null ? null : 'claimed');
-			expect(brnFieldFormsOwner(own, outer, SELF, parent)).toBe(owner);
-			expect(brnFieldClaimedControl(own, outer)).toBe(claimed);
-			expect(owner !== SELF).toBe(claimed === null && outer.kind === 'claimed-by-outer-binding');
-		},
-	);
-
-	it('stays with itself when an outer control is claimed but no outer owner is known', () => {
-		expect(brnFieldFormsOwner(null, { kind: 'claimed-by-outer-binding', control: 'claimed' }, SELF, null)).toBe(SELF);
+describe('a field whose forms holder is displaced by a registration', () => {
+	it('drops the reveal the holder had, because a new source starts unrevealed', () => {
+		const revealed = starts['idle/forms/revealed'];
+		expect(revealed).toMatchObject({ reveal: { kind: 'revealed' } });
+		const step = nextBrnFieldState(
+			revealed,
+			{
+				type: 'control-registered',
+				source: OTHER,
+				formsBy: OTHER,
+				role: 'own',
+				name: null,
+				value: '',
+				filled: false,
+				disabled: false,
+				invalid: false,
+				handle: 'other',
+			},
+			context,
+		);
+		expect(step.state).toMatchObject({ source: { kind: 'native' }, reveal: { kind: 'hidden' } });
 	});
 });
 

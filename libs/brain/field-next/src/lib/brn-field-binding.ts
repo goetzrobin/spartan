@@ -29,7 +29,7 @@ import {
 	type BrnFieldRef,
 	type BrnFieldWatcher,
 } from './brn-field-token';
-import { brnFieldClaimedControl, brnFieldFormsOwner, brnFieldOuterControl } from './model/brn-field-claim';
+import { brnFieldBindingClaim, brnFieldOuterControl } from './model/brn-field-claim';
 import { brnFieldControlView } from './model/brn-field-control-views';
 import type { BrnFieldFormsBound, BrnFieldReportEvent } from './model/brn-field-model';
 import { brnFieldFormsClaimable, brnFieldFormsFactsOf } from './model/brn-field-reads';
@@ -83,18 +83,16 @@ export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 
 	public readonly source = this._binder.source;
 	private readonly _own = computed(() => this._injector.get(NgControl, null, { self: true, optional: true }));
-	private readonly _outer = computed(() =>
-		brnFieldOuterControl(
-			this._injector.get(NgControl, null, { skipSelf: true, optional: true }),
-			this._parent?.ngControl() ?? null,
-		),
-	);
-	public readonly ngControl: Signal<NgControl | null> = computed(() =>
-		brnFieldClaimedControl(this._own(), this._outer()),
-	);
-	public readonly formsOwner: Signal<string> = computed(() =>
-		brnFieldFormsOwner(this._own(), this._outer(), this.source, this._parent?.formsOwner() ?? null),
-	);
+	private readonly _outer = computed(() => {
+		const parent = this._parent;
+		const inherited = this._injector.get(NgControl, null, { skipSelf: true, optional: true });
+		if (parent === null) return brnFieldOuterControl(inherited, null);
+		const claim = { control: parent.ngControl(), owner: parent.formsOwner(), sameField: parent.field === this.field };
+		return brnFieldOuterControl(inherited, claim);
+	});
+	private readonly _claimed = computed(() => brnFieldBindingClaim(this._own(), this._outer(), this.source));
+	public readonly ngControl: Signal<NgControl | null> = computed(() => this._claimed().control);
+	public readonly formsOwner: Signal<string> = computed(() => this._claimed().owner);
 
 	public readonly labelable = inject(BRN_LABELABLE, { optional: true });
 	public readonly field: BrnFieldRef = this._port.field;
