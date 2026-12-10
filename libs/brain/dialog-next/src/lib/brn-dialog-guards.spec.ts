@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ErrorHandler, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopover, type BrnPopoverChangeDetails, BrnPopoverImports } from '@spartan-ng/brain/popover-next';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialog, BrnDialogImports } from '../index';
 import { backdrops, brnDialogChangeDetectionModes, find, get, settle, wait } from './brn-dialog-testing';
@@ -88,7 +89,7 @@ describe.each(brnDialogChangeDetectionModes)(
 		}
 
 		async function pressBackdrop(): Promise<void> {
-			await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });
+			await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 5 } });
 			await settle(fixture);
 		}
 
@@ -233,7 +234,7 @@ describe.each(brnDialogChangeDetectionModes)(
 			async ({ keep }) => {
 				await openPopoverWith(keep);
 
-				await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });
+				await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 5 } });
 				await settle(fixture);
 
 				expect(find('dialog')).toBeNull();
@@ -251,7 +252,7 @@ describe.each(brnDialogChangeDetectionModes)(
 				void Promise.resolve(true).then((close) => close && fixture.componentInstance.popover()?.api.close());
 			});
 
-			await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });
+			await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 5 } });
 			await settle(fixture);
 
 			expect(find('popover')).toBeNull();
