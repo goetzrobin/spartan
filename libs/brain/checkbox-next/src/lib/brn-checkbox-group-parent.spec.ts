@@ -3,7 +3,7 @@ import { type BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { type BrnCheckbox, BrnCheckboxImports } from '../index';
 
-const imports = [BrnCheckboxImports];
+const imports = [...BrnCheckboxImports];
 const allValues = ['a', 'b', 'c'];
 const PRESSES = 3;
 

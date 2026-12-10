@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnCheckbox, BrnCheckboxImports } from '../index';
 
-const imports = [BrnCheckboxImports];
+const imports = [...BrnCheckboxImports];
 
 function checkboxOf(view: Awaited<ReturnType<typeof render>>): BrnCheckbox {
 	return view.fixture.debugElement.query(By.directive(BrnCheckbox)).componentInstance as BrnCheckbox;

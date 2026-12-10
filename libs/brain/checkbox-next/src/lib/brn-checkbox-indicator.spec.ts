@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import { BrnCheckboxImports, BrnCheckboxIndicator } from '../index';
 import { addStyles, allowMotion, settle } from './brn-checkbox-testing.test';
 
-const imports = [BrnCheckboxImports];
+const imports = [...BrnCheckboxImports];
 
 const EXIT_ANIMATION = `
 	@keyframes test-anim { to { opacity: 0; } }

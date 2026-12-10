@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnCheckboxImports } from '../index';
 
-const imports = [BrnCheckboxImports];
+const imports = [...BrnCheckboxImports];
 
 type Submitted = FormDataEntryValue | null;
 
@@ -471,7 +471,7 @@ describe('BrnCheckbox, Base UI CheckboxRoot: labels and forms', () => {
 					<p brnFieldDescription id="field-hint">Field hint</p>
 					<p brnFieldError [match]="shown" id="field-error">Field error</p>
 				</div>`,
-				{ imports: [BrnFieldImports, BrnCheckboxImports], componentProperties: { shown: true } },
+				{ imports: [...BrnFieldImports, ...BrnCheckboxImports], componentProperties: { shown: true } },
 			);
 			const button = screen.getByRole('checkbox');
 			expect(button).toHaveAttribute('aria-describedby', 'consumer-hint field-hint field-error');

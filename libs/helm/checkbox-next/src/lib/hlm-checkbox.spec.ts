@@ -109,7 +109,7 @@ describe('HlmCheckbox form integration', () => {
 
 	it('prefers `aria-label` over an associated field label [cb-87]', async () => {
 		await render(`<div hlmField><label hlmFieldLabel><hlm-checkbox aria-label="notes.txt" />notes.txt</label></div>`, {
-			imports: [HlmFieldImports, HlmCheckboxImports],
+			imports: [...HlmFieldImports, ...HlmCheckboxImports],
 			...zoneless,
 		});
 		const checkbox = screen.getByRole('checkbox');
