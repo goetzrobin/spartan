@@ -1,3 +1,4 @@
+import { brnMs } from '@spartan-ng/brain/core';
 import {
 	BRN_CONTEXT_MENU_IDLE,
 	type BrnContextMenuGesture,
@@ -8,7 +9,7 @@ import {
 	nextBrnContextMenuGesture,
 } from './brn-context-menu-gesture';
 
-const MAC: BrnContextMenuGestureContext = { disabled: false, mac: true, open: true };
+const MAC: BrnContextMenuGestureContext = { disabled: false, mac: true, open: true, longPress: brnMs(500) };
 const CLOSED: BrnContextMenuGestureContext = { ...MAC, open: false };
 const POINT = { x: 100, y: 100 };
 
@@ -34,7 +35,7 @@ type Outcome = readonly [kind: BrnContextMenuGesture['kind'], commands: readonly
 
 const RIGHT_PRESS: Outcome = ['right-pressed', [{ type: 'open-at-point', point: { x: 200, y: 150 }, size: 0 }]];
 const KEY_OPEN: Outcome = ['key-opened', [{ type: 'open-at-target' }]];
-const TOUCH: Outcome = ['touch-pending', [{ type: 'start-long-press', at: 1200, ms: 500 }]];
+const TOUCH: Outcome = ['touch-pending', [{ type: 'start-long-press', at: 1200, ms: brnMs(500) }]];
 
 const TABLE: Record<BrnContextMenuGesture['kind'], Record<BrnContextMenuGestureEvent['type'], Outcome>> = {
 	idle: {
@@ -132,7 +133,7 @@ describe('context menu gesture', () => {
 	}
 
 	it('ignores everything while disabled except the end of a gesture', () => {
-		const disabled = { disabled: true, mac: true, open: false };
+		const disabled = { ...MAC, disabled: true, open: false };
 		expect(step(BRN_CONTEXT_MENU_IDLE, EVENTS['context-menu'], disabled)).toEqual({
 			state: BRN_CONTEXT_MENU_IDLE,
 			commands: [],
@@ -160,7 +161,7 @@ describe('context menu gesture', () => {
 
 	it('selects the item under the release only on macOS, with the right button, away from the origin', () => {
 		expect(step(pressed, release('item', 1010)).commands).toEqual([{ type: 'activate-item' }]);
-		expect(step(pressed, release('item', 1010), { disabled: false, mac: false, open: true }).commands).toEqual([]);
+		expect(step(pressed, release('item', 1010), { ...MAC, mac: false }).commands).toEqual([]);
 		expect(step(pressed, { ...release('item', 1010), button: 0 }).commands).toEqual([]);
 		expect(step(pressed, release('item', 1010, { x: 101, y: 99 })).commands).toEqual([]);
 		expect(step(pressed, release('item', 1010, { x: 102, y: 100 })).commands).toEqual([{ type: 'activate-item' }]);

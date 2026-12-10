@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
+	DestroyRef,
 	Directive,
 	ElementRef,
 	Injector,
@@ -9,50 +10,43 @@ import {
 	computed,
 	inject,
 	input,
-	signal,
 } from '@angular/core';
+import { type BrnDecision, type BrnTimeCommand, BrnTimeExecutor, brnMs, brnProgram } from '@spartan-ng/brain/core';
 import { BrnMenuState } from '@spartan-ng/brain/menu-next';
 import { brnPointAnchor } from '@spartan-ng/brain/popover-next';
 import {
+	BRN_RELEASE_OUTSIDE,
+	type BrnReleaseCause,
+	brnPlatformOf,
+	brnReleaseIn,
+} from './brn-context-menu-release-target';
+import {
 	BRN_CONTEXT_MENU_IDLE,
+	type BrnContextMenuGesture,
 	type BrnContextMenuGestureCommand,
 	type BrnContextMenuGestureEvent,
-	type BrnReleaseTarget,
 	brnIsMacPlatform,
 	nextBrnContextMenuGesture,
 } from './model/brn-context-menu-gesture';
-import { type BrnTouchPoint, brnInsideBox, brnIsContextMenuKey } from './model/brn-long-press';
+import { BRN_LONG_PRESS_MS, type BrnTouchPoint, brnInsideBox, brnIsContextMenuKey } from './model/brn-long-press';
 
-interface BrnRelease {
-	readonly over: BrnReleaseTarget;
-	readonly item: HTMLElement | null;
+export interface BrnContextMenuTriggerEvent {
+	readonly gesture: BrnContextMenuGestureEvent;
+	readonly target: EventTarget | null;
+	readonly release: BrnReleaseCause | null;
 }
 
-interface BrnReleaseCause {
-	readonly item: HTMLElement | null;
-	readonly cause: MouseEvent;
+export type BrnContextMenuTriggerOutsideEvent = never;
+
+interface BrnGestureRun {
+	readonly command: BrnContextMenuGestureCommand;
+	readonly target: EventTarget | null;
+	readonly release: BrnReleaseCause | null;
 }
 
-const OUTSIDE: BrnRelease = { over: 'outside', item: null };
+type BrnLongPressTimer = BrnTimeCommand<number>;
 
-function releaseIn(menu: BrnMenuState, node: Node): BrnRelease | null {
-	const item = menu.itemAt(node);
-	if (item !== null) {
-		return item.submenu() === null ? { over: 'item', item: item.element } : { over: 'submenu-trigger', item: null };
-	}
-	if (menu.content()?.contains(node) === true) return { over: 'menu', item: null };
-	for (const entry of menu.items()) {
-		const submenu = entry.submenu()?.state;
-		const found = submenu?.popover.mounted() ? releaseIn(submenu, node) : null;
-		if (found !== null) return found;
-	}
-	return null;
-}
-
-function platformOf(navigator: Navigator | undefined): string {
-	const hints = (navigator as { readonly userAgentData?: { readonly platform: string } } | undefined)?.userAgentData;
-	return hints?.platform ?? navigator?.platform ?? '';
-}
+const LONG_PRESS = brnMs(BRN_LONG_PRESS_MS);
 
 @Directive({
 	selector: '[brnContextMenuTrigger]',
@@ -77,9 +71,33 @@ export class BrnContextMenuTrigger implements OnDestroy {
 	private readonly _document = inject(DOCUMENT);
 	private readonly _injector = inject(Injector);
 	private readonly _zone = inject(NgZone);
-	private readonly _gesture = signal(BRN_CONTEXT_MENU_IDLE);
-	private readonly _awaitingRelease = computed(() => this._gesture().kind === 'right-pressed');
-	private readonly _mac = brnIsMacPlatform(platformOf(this._document.defaultView?.navigator));
+	private readonly _time = new BrnTimeExecutor<BrnLongPressTimer>({
+		destroyRef: inject(DestroyRef),
+		zone: this._zone,
+		finished: (ended) => {
+			if (ended.outcome === 'completed') this._send({ type: 'long-press-elapsed', at: ended.token }, null);
+		},
+	});
+	private readonly _gesture = brnProgram<BrnContextMenuGesture, BrnContextMenuTriggerEvent, BrnGestureRun, BrnDecision>(
+		{
+			initial: BRN_CONTEXT_MENU_IDLE,
+			update: (state, input) => {
+				const step = nextBrnContextMenuGesture(state, input.gesture, {
+					disabled: this.disabled(),
+					mac: this._mac,
+					open: this._menu.popover.isOpen(),
+					longPress: LONG_PRESS,
+				});
+				const runs = step.commands.map((command) => ({ command, target: input.target, release: input.release }));
+				return { state: step.state, commands: runs, result: 'accepted' };
+			},
+			run: (run) => {
+				this._run(run.command, run.target, run.release);
+			},
+		},
+	);
+	private readonly _awaitingRelease = computed(() => this._gesture.state().kind === 'right-pressed');
+	private readonly _mac = brnIsMacPlatform(brnPlatformOf(this._document.defaultView?.navigator));
 	private readonly _stopListening: () => void;
 
 	constructor() {
@@ -171,7 +189,8 @@ export class BrnContextMenuTrigger implements OnDestroy {
 	private _onDocumentMouseUp(event: MouseEvent): void {
 		if (!this._awaitingRelease()) return;
 		const target = event.target;
-		const release = target instanceof Node ? (releaseIn(this._menu, target) ?? OUTSIDE) : OUTSIDE;
+		const release =
+			target instanceof Node ? (brnReleaseIn(this._menu, target) ?? BRN_RELEASE_OUTSIDE) : BRN_RELEASE_OUTSIDE;
 		this._zone.run(() => {
 			this._send(
 				{
@@ -192,13 +211,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 		target: EventTarget | null,
 		release: BrnReleaseCause | null = null,
 	): void {
-		const step = nextBrnContextMenuGesture(this._gesture(), event, {
-			disabled: this.disabled(),
-			mac: this._mac,
-			open: this._menu.popover.isOpen(),
-		});
-		this._gesture.set(step.state);
-		for (const command of step.commands) this._run(command, target, release);
+		this._gesture.send({ gesture: event, target, release });
 	}
 
 	private _run(
@@ -216,11 +229,7 @@ export class BrnContextMenuTrigger implements OnDestroy {
 				return;
 			}
 			case 'start-long-press': {
-				setTimeout(() => {
-					this._zone.run(() => {
-						this._send({ type: 'long-press-elapsed', at: command.at }, null);
-					});
-				}, command.ms);
+				this._time.run({ type: 'after-delay', delay: command.ms, token: command.at });
 				return;
 			}
 			case 'activate-item': {

@@ -1,4 +1,5 @@
-import { BRN_LONG_PRESS_MS, type BrnTouchPoint, brnLongPressMoved } from './brn-long-press';
+import type { BrnMs } from '@spartan-ng/brain/core';
+import { type BrnTouchPoint, brnLongPressMoved } from './brn-long-press';
 
 export const BRN_KEY_ECHO_MS = 500;
 export const BRN_RELEASE_CANCEL_MS = 500;
@@ -39,7 +40,7 @@ export type BrnContextMenuGestureEvent =
 export type BrnContextMenuGestureCommand =
 	| { readonly type: 'open-at-point'; readonly point: BrnTouchPoint; readonly size: number }
 	| { readonly type: 'open-at-target' }
-	| { readonly type: 'start-long-press'; readonly at: number; readonly ms: number }
+	| { readonly type: 'start-long-press'; readonly at: number; readonly ms: BrnMs }
 	| { readonly type: 'activate-item' }
 	| { readonly type: 'cancel-open' };
 
@@ -47,6 +48,7 @@ export interface BrnContextMenuGestureContext {
 	readonly disabled: boolean;
 	readonly mac: boolean;
 	readonly open: boolean;
+	readonly longPress: BrnMs;
 }
 
 export interface BrnContextMenuGestureStep {
@@ -94,7 +96,7 @@ function touchStart(
 	if (context.disabled || event.touches !== 1) return idle();
 	return {
 		state: { kind: 'touch-pending', point: event.point, at: event.at },
-		commands: [{ type: 'start-long-press', at: event.at, ms: BRN_LONG_PRESS_MS }],
+		commands: [{ type: 'start-long-press', at: event.at, ms: context.longPress }],
 	};
 }
 
