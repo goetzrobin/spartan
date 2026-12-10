@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
+import { itemsOf } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnTabsImports } from '../index';
 import { find, focus, get, mount, press, settle, tabs } from './brn-tabs-testing.test';
@@ -139,8 +140,8 @@ describe('Base UI <Tabs.Root /> nested tabs', () => {
 	it('keeps a nested root independent from the one hosting its panel [tab-130]', async () => {
 		const fixture = await mount(Nested);
 
-		const [outerTab1, outerTab2] = tabsIn('outer-list');
-		const [innerTab1, innerTab2] = tabsIn('inner-list');
+		const [outerTab1, outerTab2] = itemsOf(tabsIn('outer-list'), 2, 'tabsIn("outer-list")');
+		const [innerTab1, innerTab2] = itemsOf(tabsIn('inner-list'), 2, 'tabsIn("inner-list")');
 		expect(tabsIn('outer-list')).toHaveLength(2);
 		expect(tabsIn('inner-list')).toHaveLength(2);
 
@@ -204,7 +205,7 @@ describe('Base UI <Tabs.Root /> highlight synchronization on external value chan
 		async (activateOnFocus) => {
 			const fixture = await mount(AsyncControlled, (host) => host.activateOnFocus.set(activateOnFocus));
 			const host = fixture.componentInstance;
-			const [firstTab, disabledTab, thirdTab] = tabs();
+			const [firstTab, disabledTab, thirdTab] = itemsOf(tabs(), 3, 'tabs()');
 
 			await focus(fixture, firstTab);
 			await keyboard(fixture, '{ArrowRight}');
@@ -228,7 +229,7 @@ describe('Base UI <Tabs.Root /> highlight synchronization on external value chan
 
 	it('when focus is outside the tablist, highlight follows the new active tab (tabIndex=0 moves) [tab-134]', async () => {
 		const fixture = await mount(External);
-		const [firstTab, secondTab, thirdTab] = tabs();
+		const [firstTab, secondTab, thirdTab] = itemsOf(tabs(), 3, 'tabs()');
 
 		expect(firstTab.tabIndex).toBe(0);
 
@@ -249,7 +250,7 @@ describe('Base UI <Tabs.Root /> highlight synchronization on external value chan
 
 	it('when focus is inside the tablist, highlight stays put on external change and arrow keys continue from the focused tab [tab-135]', async () => {
 		const fixture = await mount(External);
-		const [firstTab, secondTab, thirdTab] = tabs();
+		const [firstTab, secondTab, thirdTab] = itemsOf(tabs(), 3, 'tabs()');
 
 		await focus(fixture, firstTab);
 		expect(firstTab.tabIndex).toBe(0);

@@ -166,7 +166,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 				['Overview', 'Overview content'],
 				['Features', 'Features content'],
 				['Docs', 'Docs content'],
-			]) {
+			] as const) {
 				expect(panelWith(text).id).not.toBe('');
 				expect(tab(name).getAttribute('aria-controls')).toBe(panelWith(text).id);
 			}
@@ -179,7 +179,7 @@ describe('tabs-next: ng-primitives tabs-primitive.test.ts', () => {
 				['Overview', 'Overview content'],
 				['Features', 'Features content'],
 				['Docs', 'Docs content'],
-			]) {
+			] as const) {
 				expect(tab(name).id).not.toBe('');
 				expect(panelWith(text).getAttribute('aria-labelledby')).toBe(tab(name).id);
 			}

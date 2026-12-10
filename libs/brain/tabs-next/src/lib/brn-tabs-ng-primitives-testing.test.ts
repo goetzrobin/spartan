@@ -37,12 +37,22 @@ export function threeTabs(rootAttrs = '', listAttrs = ''): string {
 		</div>`;
 }
 
+function only(found: ArrayLike<HTMLElement>, what: string): HTMLElement {
+	const element = found[0];
+	if (found.length !== 1 || element === undefined) {
+		throw new Error(
+			`Expected one ${what}, found ${found.length}. The helpers address a part by its role and name, ` +
+				`so it must be unique in the fixture. Fix: render exactly one ${what} in the fixture template.`,
+		);
+	}
+	return element;
+}
+
 function named(role: string, name: string): HTMLElement {
 	const found = Array.from(document.querySelectorAll<HTMLElement>(`[role="${role}"]`)).filter(
 		(element) => element.textContent?.trim() === name,
 	);
-	if (found.length !== 1) throw new Error(`expected one ${role} named ${name}, found ${found.length}`);
-	return found[0];
+	return only(found, `${role} named ${name}`);
 }
 
 export function tab(name: string): HTMLElement {
@@ -55,8 +65,7 @@ export function radio(name: string): HTMLElement {
 
 export function list(): HTMLElement {
 	const found = document.querySelectorAll<HTMLElement>('[role="tablist"]');
-	if (found.length !== 1) throw new Error(`expected one tablist, found ${found.length}`);
-	return found[0];
+	return only(found, 'tablist');
 }
 
 export function panelOf(name: string): HTMLElement {
@@ -64,16 +73,14 @@ export function panelOf(name: string): HTMLElement {
 	const found = Array.from(document.querySelectorAll<HTMLElement>('[role="tabpanel"]')).filter(
 		(element) => element.getAttribute('aria-labelledby') === id,
 	);
-	if (found.length !== 1) throw new Error(`expected one tabpanel labelled by ${name}, found ${found.length}`);
-	return found[0];
+	return only(found, `tabpanel labelled by ${name}`);
 }
 
 export function panelWith(text: string): HTMLElement {
 	const found = Array.from(document.querySelectorAll<HTMLElement>('[role="tabpanel"]')).filter(
 		(element) => element.textContent?.trim() === text,
 	);
-	if (found.length !== 1) throw new Error(`expected one tabpanel with text ${text}, found ${found.length}`);
-	return found[0];
+	return only(found, `tabpanel with text ${text}`);
 }
 
 export function keyDown(element: HTMLElement, key: string): boolean {
