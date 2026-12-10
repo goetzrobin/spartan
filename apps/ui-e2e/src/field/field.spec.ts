@@ -6,7 +6,7 @@ test.describe('field', () => {
 			await gotoStory(page, 'field--default');
 		});
 
-		test('should render field with label, input, and description', async ({ page }) => {
+		test('should render field with label, input, and description [ngfld-54, ngfld-55, ngfld-66]', async ({ page }) => {
 			await expect(page.locator('[hlmfield]')).not.toHaveCount(0);
 			await expect(page.locator('[hlmfieldlabel]')).not.toHaveCount(0);
 			await expect(page.locator('[hlminput]')).not.toHaveCount(0);
@@ -177,7 +177,9 @@ test.describe('field', () => {
 			await gotoStory(page, 'field--with-error');
 		});
 
-		test('should render fields with error states', async ({ page }) => {
+		test('should render fields with error states [fld-42, ngfld-16, ngfld-57, ngfld-73, ngfld-84]', async ({
+			page,
+		}) => {
 			await checkA11y(page, STORY_ROOT, {
 				rules: {
 					'page-has-heading-one': { enabled: false },
@@ -197,7 +199,7 @@ test.describe('field', () => {
 			await expect(page.locator('hlm-field-error').and(page.locator(':not(:empty)'))).toHaveCount(2);
 		});
 
-		test('should have data-invalid attribute on field wrapper', async ({ page }) => {
+		test('should have data-invalid attribute on field wrapper [ngfld-57, ngfld-68, ngfld-70]', async ({ page }) => {
 			await expect(page.locator('[hlmfield][data-invalid="true"]')).toHaveCount(2);
 		});
 	});

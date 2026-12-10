@@ -7,7 +7,7 @@ import { HlmContextMenuImports } from '../index';
 	imports: [HlmContextMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-context-menu (openChange)="opens.push($event)">
+		<ng-container hlmContextMenu (openChange)="opens.push($event)">
 			<div
 				hlmContextMenuTrigger
 				data-testid="area"
@@ -24,7 +24,7 @@ import { HlmContextMenuImports } from '../index';
 					</hlm-context-menu-sub-content>
 				</ng-container>
 			</hlm-context-menu-content>
-		</hlm-context-menu>
+		</ng-container>
 	`,
 })
 class Host {
@@ -70,6 +70,7 @@ describe('HlmContextMenu', () => {
 		expect(content.getAttribute('role')).toBe('menu');
 		expect(content.getAttribute('data-slot')).toBe('context-menu-content');
 		expect(content.className).toContain('spartan-context-menu-content');
+		expect(content.className).toContain('spartan-context-menu-content-logical');
 		expect(get('area').getAttribute('data-slot')).toBe('context-menu-trigger');
 		expect(get('area').className).toContain('select-none');
 		expect(get('copy').className).toContain('spartan-context-menu-item');

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { BrnPopover, BrnPopoverImports } from '../index';
 import type { BrnFinalFocus } from './brn-popover-api';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
@@ -46,6 +47,14 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 async function press(fixture: ComponentFixture<unknown>, target: Element): Promise<void> {
 	target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
 	target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+	await settle(fixture);
+}
+
+async function shadowClick(fixture: ComponentFixture<unknown>, target: Element): Promise<void> {
+	const init = { bubbles: true, composed: true };
+	target.dispatchEvent(new PointerEvent('pointerdown', { ...init, pointerType: 'mouse' }));
+	target.dispatchEvent(new MouseEvent('mouseup', init));
+	target.dispatchEvent(new MouseEvent('click', { ...init, detail: 1 }));
 	await settle(fixture);
 }
 
@@ -102,7 +111,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus after close (%s)', (_mo
 		const before = document.createElement('button');
 		document.body.append(before);
 		before.focus();
-		fixture.debugElement.children[1].injector.get(BrnPopover).api.open();
+		itemAt(fixture.debugElement.children, 1, 'fixture.debugElement.children').injector.get(BrnPopover).api.open();
 		await settle(fixture);
 		expect(isOpen()).toBe(true);
 		before.remove();
@@ -141,6 +150,39 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus after close (%s)', (_mo
 		expect(focused()).toBe('trigger');
 	});
 
+	it('focuses a control whose shadow content an outside click landed on [ngp-20]', async () => {
+		const fixture = await open();
+		get('first').focus();
+		const host = document.body.appendChild(document.createElement('div'));
+		host.tabIndex = 0;
+		const label = host.attachShadow({ mode: 'open' }).appendChild(document.createElement('span'));
+		try {
+			await shadowClick(fixture, label);
+			expect(isOpen()).toBe(false);
+			expect(document.activeElement).toBe(host);
+		} finally {
+			host.remove();
+		}
+	});
+
+	it('focuses the shadow button a slotted label belongs to, not an outer host [ngp-21]', async () => {
+		const fixture = await open();
+		get('first').focus();
+		const outer = document.body.appendChild(document.createElement('div'));
+		outer.tabIndex = 0;
+		const host = outer.appendChild(document.createElement('div'));
+		const shadow = host.attachShadow({ mode: 'open' });
+		shadow.innerHTML = '<button><slot></slot></button>';
+		const label = host.appendChild(document.createElement('span'));
+		try {
+			await shadowClick(fixture, label);
+			expect(isOpen()).toBe(false);
+			expect(shadow.activeElement).toBe(shadow.querySelector('button'));
+		} finally {
+			outer.remove();
+		}
+	});
+
 	it('points aria-controls at the popup, also when the popup has its own id [conformance-19, conformance-22]', async () => {
 		const fixture = await open();
 		expect(get('trigger').getAttribute('aria-controls')).toBe(get('content').id);
@@ -150,5 +192,46 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus after close (%s)', (_mo
 		await press(fixture, get('trigger'));
 		expect(get('content').id).toBe('my-popup');
 		expect(get('trigger').getAttribute('aria-controls')).toBe('my-popup');
+	});
+});
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button data-testid="outside-control">Outside</button>
+		<div brnPopover [open]="open()" (openChange)="asked.push($event)">
+			<button brnPopoverTrigger data-testid="trigger">Open</button>
+			<div brnPopoverContent *brnPopoverPortal data-testid="content">
+				<button data-testid="inner-control">Inner</button>
+			</div>
+		</div>
+	`,
+})
+class ControlledFocusHost {
+	public readonly open = signal(true);
+	public readonly asked: boolean[] = [];
+}
+
+describe.each(brnChangeDetectionModes)('BrnPopover focus after a later controlled close (%s)', (_mode, providers) => {
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
+
+	it('focuses the control of the outside press that asked to close, not the control of a later press [ngp-13]', async () => {
+		const fixture = TestBed.createComponent(ControlledFocusHost);
+		await settle(fixture);
+		expect(isOpen()).toBe(true);
+		get('inner-control').focus();
+		await press(fixture, get('outside-control'));
+		expect(fixture.componentInstance.asked).toEqual([false]);
+		expect(isOpen()).toBe(true);
+		await press(fixture, get('inner-control'));
+		expect(focused()).toBe('inner-control');
+		get('content').focus();
+		fixture.componentInstance.open.set(false);
+		await settle(fixture);
+		expect(isOpen()).toBe(false);
+		expect(focused()).toBe('outside-control');
 	});
 });

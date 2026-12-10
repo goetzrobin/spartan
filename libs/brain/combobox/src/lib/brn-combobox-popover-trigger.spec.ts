@@ -37,7 +37,7 @@ const renderTrigger = async <T>(host: new () => T, overlay: BrnOverlay, disabled
 	});
 
 describe('BrnComboboxPopoverTrigger', () => {
-	it('toggles the overlay on click when closeOnTriggerClick is true (button trigger)', async () => {
+	it('toggles the overlay on click when closeOnTriggerClick is true (button trigger) [cbx-684]', async () => {
 		const overlay = overlayStub();
 		const view = await renderTrigger(ButtonTriggerHost, overlay);
 
@@ -47,7 +47,7 @@ describe('BrnComboboxPopoverTrigger', () => {
 		expect(overlay.open).not.toHaveBeenCalled();
 	});
 
-	it('only opens the overlay on click when closeOnTriggerClick is false (input trigger)', async () => {
+	it('only opens the overlay on click when closeOnTriggerClick is false (input trigger) [cbng-15]', async () => {
 		const overlay = overlayStub();
 		const view = await renderTrigger(InputTriggerHost, overlay);
 
@@ -57,7 +57,7 @@ describe('BrnComboboxPopoverTrigger', () => {
 		expect(overlay.toggle).not.toHaveBeenCalled();
 	});
 
-	it('does nothing on click when the combobox is disabled', async () => {
+	it('does nothing on click when the combobox is disabled [cbx-673]', async () => {
 		const overlay = overlayStub();
 		const view = await renderTrigger(ButtonTriggerHost, overlay, true);
 
@@ -67,7 +67,7 @@ describe('BrnComboboxPopoverTrigger', () => {
 		expect(overlay.open).not.toHaveBeenCalled();
 	});
 
-	it('keeps the behavior in sync with the closeOnTriggerClick input', async () => {
+	it('keeps the behavior in sync with the closeOnTriggerClick input [cbng-15]', async () => {
 		const overlay = overlayStub();
 		const view = await renderTrigger(ButtonTriggerHost, overlay);
 		const trigger = view.fixture.debugElement

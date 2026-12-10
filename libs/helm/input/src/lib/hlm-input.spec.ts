@@ -38,7 +38,7 @@ describe('HlmInputDirective', () => {
 	});
 
 	describe('Error state and styling', () => {
-		it('should not show error state initially for untouched invalid field', async () => {
+		it('should not show error state initially for untouched invalid field [ng-inp-10]', async () => {
 			await r.fixture.whenStable();
 			r.fixture.detectChanges();
 
@@ -51,7 +51,7 @@ describe('HlmInputDirective', () => {
 			expect(input.getAttribute('data-touched')).toBeNull();
 		});
 
-		it('should show error state when field is invalid and touched', async () => {
+		it('should show error state when field is invalid and touched [ng-inp-10]', async () => {
 			const form = r.fixture.componentInstance.form;
 			const control = form.get('testField')!;
 
@@ -65,7 +65,7 @@ describe('HlmInputDirective', () => {
 			expect(input.getAttribute('data-touched')).toBe('true');
 		});
 
-		it('should show error state when field is invalid and dirty', async () => {
+		it('should show error state when field is invalid and dirty [ng-inp-10]', async () => {
 			const form = r.fixture.componentInstance.form;
 			const control = form.get('testField')!;
 
@@ -87,7 +87,7 @@ describe('HlmInputDirective', () => {
 			r.fixture.detectChanges();
 		});
 
-		it('should clear error state when field becomes valid', async () => {
+		it('should clear error state when field becomes valid [inp-5, ng-inp-11]', async () => {
 			const form = r.fixture.componentInstance.form;
 			const control = form.get('testField')!;
 
@@ -103,7 +103,7 @@ describe('HlmInputDirective', () => {
 			expect(input.getAttribute('data-invalid')).toBeNull();
 		});
 
-		it('should show error state when field is invalid and dirty', async () => {
+		it('should show error state when field is invalid and dirty [ng-inp-10, ng-inp-12]', async () => {
 			const form = r.fixture.componentInstance.form;
 			const control = form.get('testField')!;
 
@@ -156,7 +156,7 @@ describe('HlmInputDirective', () => {
 	});
 
 	describe('Form integration', () => {
-		it('should work with valid fields', async () => {
+		it('should work with valid fields [ng-inp-11]', async () => {
 			await r.rerender({ componentInputs: { required: false } });
 			r.fixture.detectChanges();
 

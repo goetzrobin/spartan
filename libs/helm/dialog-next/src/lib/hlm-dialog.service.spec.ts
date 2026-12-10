@@ -31,7 +31,7 @@ describe('HlmDialogService', () => {
 		document.querySelectorAll('[data-brn-dialog-host]').forEach((host) => host.remove());
 	});
 
-	it('opens the component in styled dialog content with a close button, and returns the result', async () => {
+	it('opens the component in styled dialog content with a close button, and returns the result [old-dlg-19]', async () => {
 		const results: unknown[] = [];
 		const ref = TestBed.inject(HlmDialogService).open<string, { user: string }>(SelectUser, {
 			context: { user: 'ada' },
@@ -57,7 +57,7 @@ describe('HlmDialogService', () => {
 		expect(dialog()).toBeNull();
 	});
 
-	it('leaves the close button out, or labels it, when asked', async () => {
+	it('leaves the close button out, or labels it, when asked [old-dlg-17]', async () => {
 		const service = TestBed.inject(HlmDialogService);
 		const first = service.open(SelectUser, { context: { user: 'ada' }, showCloseButton: false });
 		await settled();
@@ -68,5 +68,25 @@ describe('HlmDialogService', () => {
 		service.open(SelectUser, { context: { user: 'ada' }, closeLabel: 'Dismiss' });
 		await settled();
 		expect(closeButton()?.textContent).toContain('Dismiss');
+	});
+
+	it('runs change detection without NG0100 after the opened content registers its description [old-dlg-20]', async () => {
+		const application = TestBed.inject(ApplicationRef);
+		const errors: unknown[] = [];
+		const original = console.error;
+		console.error = (...args: unknown[]) => errors.push(...args);
+		try {
+			TestBed.inject(HlmDialogService).open(SelectUser, { context: { user: 'ada' } });
+			await settled();
+			expect(() => application.tick()).not.toThrow();
+			await settled();
+			expect(() => application.tick()).not.toThrow();
+		} finally {
+			console.error = original;
+		}
+		expect(errors.filter((error) => String(error).includes('NG0100'))).toEqual([]);
+		expect(dialog()?.getAttribute('aria-describedby')).toBe(
+			dialog()?.querySelector('[data-slot="dialog-description"]')?.id,
+		);
 	});
 });

@@ -4,12 +4,23 @@
 	"sourceRoot": "libs/registry/src",
 	"projectType": "library",
 	"tags": [],
+	"implicitDependencies": ["helm"],
 	"targets": {
 		"test": {
 			"executor": "@nx/vitest:test",
 			"outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
 			"options": {
 				"configFile": "libs/registry/vite.config.mts"
+			}
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": [
+					"tsc -p libs/registry/tsconfig.lib.json --noEmit",
+					"tsc -p libs/registry/tsconfig.spec.json --noEmit"
+				],
+				"parallel": false
 			}
 		}
 	}

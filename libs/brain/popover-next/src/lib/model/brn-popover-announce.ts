@@ -12,6 +12,9 @@ export function brnPopoverOpenedBy(state: OpenState): BrnPopoverOpenedBy {
 		case 'trigger': {
 			return owner.gesture.kind === 'hover' ? 'hover' : 'press';
 		}
+		case 'area': {
+			return 'press';
+		}
 	}
 }
 

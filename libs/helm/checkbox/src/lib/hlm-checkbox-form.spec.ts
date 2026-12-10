@@ -47,13 +47,13 @@ describe('HlmCheckboxComponentReactiveForms', () => {
 		};
 	};
 
-	it('should not emit change when the value is set programmatically', async () => {
+	it('should not emit change when the value is set programmatically [ng-cb-1]', async () => {
 		const { container } = await setup();
 		container.fixture.componentInstance.form.setValue({ checkbox: true });
 		expect(container.fixture.componentInstance.checkedChangedCalled).toBe(false);
 	});
 
-	it('should emit true when an unchecked checkbox is clicked', async () => {
+	it('should emit true when an unchecked checkbox is clicked [ngcb-26]', async () => {
 		const { container, checkboxElement } = await setup();
 		// Initial state is unchecked
 		checkboxElement.click();
@@ -61,7 +61,7 @@ describe('HlmCheckboxComponentReactiveForms', () => {
 		expect(container.fixture.componentInstance.checkedEmittedValue).toBe(true);
 	});
 
-	it('should emit false when a checked checkbox is clicked', async () => {
+	it('should emit false when a checked checkbox is clicked [ng-cb-2]', async () => {
 		const { container, checkboxElement } = await setup();
 		// Programmatically check the box first
 		container.fixture.componentInstance.form.setValue({ checkbox: true });

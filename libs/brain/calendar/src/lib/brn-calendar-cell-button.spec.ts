@@ -40,7 +40,7 @@ function dayButton(container: HTMLElement, day: number): HTMLButtonElement {
 }
 
 describe('BrnCalendar keyboard navigation', () => {
-	it('skips disabled weekends on ArrowRight', async () => {
+	it('skips disabled weekends on ArrowRight [ngdp-61, ng-dp-21]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		dayButton(container, 18).focus();
 		fireEvent.keyDown(dayButton(container, 18), { key: 'ArrowRight' });
@@ -50,7 +50,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		expect(dayButton(container, 19).disabled).toBe(true);
 	});
 
-	it('moves actual keyboard focus across a month boundary', async () => {
+	it('moves actual keyboard focus across a month boundary [ngdp-56]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		fixture.componentInstance.start.set(new Date(2026, 8, 30));
 		fixture.detectChanges();
@@ -60,7 +60,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		await waitFor(() => expect(document.activeElement).toBe(dayButton(container, 1)));
 	});
 
-	it('preserves keyboard focus in the navigated month when availability changes', async () => {
+	it('preserves keyboard focus in the navigated month when availability changes [ng-dp-24]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		fixture.componentInstance.start.set(new Date(2026, 8, 30));
 		fixture.detectChanges();
@@ -75,7 +75,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		expect(document.activeElement).toBe(dayButton(container, 1));
 	});
 
-	it('keeps the tab stop on an enabled day when the initial day is disabled', async () => {
+	it('keeps the tab stop on an enabled day when the initial day is disabled [ng-dp-24]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		fixture.componentInstance.start.set(new Date(2026, 8, 19));
 		fixture.detectChanges();
@@ -83,7 +83,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		expect(dayButton(container, 19).tabIndex).toBe(-1);
 	});
 
-	it('falls back when the max date blocks forward focus', async () => {
+	it('falls back when the max date blocks forward focus [ng-dp-21]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		fixture.componentInstance.max.set(new Date(2026, 8, 19));
 		fixture.componentInstance.start.set(new Date(2026, 8, 19));
@@ -91,7 +91,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		expect(dayButton(container, 18).tabIndex).toBe(0);
 	});
 
-	it('skips a disabled ArrowDown target', async () => {
+	it('skips a disabled ArrowDown target [ng-dp-21]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		fixture.componentInstance.dateDisabled.set((date: Date) => date.getDate() === 25);
 		fixture.detectChanges();
@@ -101,7 +101,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		await waitFor(() => expect(document.activeElement).toBe(dayButton(container, 26)));
 	});
 
-	it('finds the first enabled day on Home', async () => {
+	it('finds the first enabled day on Home [ng-dp-22]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		fixture.componentInstance.start.set(new Date(2026, 10, 18));
 		fixture.detectChanges();
@@ -111,7 +111,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		await waitFor(() => expect(document.activeElement).toBe(dayButton(container, 2)));
 	});
 
-	it.each(['Home', 'End'])('keeps %s inside the focused month when availability changes', async (key) => {
+	it.each(['Home', 'End'])('keeps %s inside the focused month when availability changes [ng-dp-22]', async (key) => {
 		const { container, fixture } = await render(CalendarHost);
 		const calendar = fixture.debugElement.query(By.directive(BrnCalendar)).injector.get(BrnCalendar<Date>);
 		const current = dayButton(container, 18);
@@ -125,7 +125,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		availability.mockRestore();
 	});
 
-	it('moves Home to the first enabled day when min falls inside the month', async () => {
+	it('moves Home to the first enabled day when min falls inside the month [ng-dp-22]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		fixture.componentInstance.start.set(new Date(2026, 8, 15));
 		fixture.componentInstance.min.set(new Date(2026, 8, 10));
@@ -136,7 +136,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		await waitFor(() => expect(document.activeElement).toBe(dayButton(container, 10)));
 	});
 
-	it('moves End to the last enabled day when max falls inside the month', async () => {
+	it('moves End to the last enabled day when max falls inside the month [ng-dp-22]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		fixture.componentInstance.start.set(new Date(2026, 8, 15));
 		fixture.componentInstance.max.set(new Date(2026, 8, 18));
@@ -146,7 +146,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		fixture.detectChanges();
 		await waitFor(() => expect(document.activeElement).toBe(dayButton(container, 18)));
 	});
-	it('skips a disabled same-numbered day on PageUp', async () => {
+	it('skips a disabled same-numbered day on PageUp [ngdp-54, ng-dp-23]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		fixture.componentInstance.start.set(new Date(2026, 9, 19));
 		fixture.detectChanges();
@@ -156,7 +156,7 @@ describe('BrnCalendar keyboard navigation', () => {
 		await waitFor(() => expect(document.activeElement).toBe(dayButton(container, 18)));
 	});
 
-	it('uses the previous enabled date for ArrowRight in RTL', async () => {
+	it('uses the previous enabled date for ArrowRight in RTL [ngdp-57]', async () => {
 		const { container, fixture } = await render(CalendarHost);
 		const button = dayButton(container, 18);
 		button.style.direction = 'rtl';

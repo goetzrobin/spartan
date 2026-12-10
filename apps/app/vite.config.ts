@@ -9,6 +9,7 @@ import { visualizer } from 'rollup-plugin-visualizer';
 import { type Plugin, defineConfig } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { docsMarkdown } from './src/utils/docs-markdown/docs-markdown-plugin';
+import { parityTraces } from './src/utils/parity-traces/parity-traces-plugin';
 import { getPrerenderedRoutes } from './src/utils/prerender-routes';
 
 // https://vitejs.dev/config/
@@ -60,6 +61,7 @@ export default defineConfig(({ mode }) => {
 				'@stackblitz/sdk',
 				'@tanstack/angular-charts',
 				'@tanstack/angular-table',
+				'@tanstack/angular-virtual',
 				'@tanstack/charts',
 				'@tanstack/charts/scales/band',
 				'@tanstack/charts/scales/linear',
@@ -77,6 +79,11 @@ export default defineConfig(({ mode }) => {
 			reportCompressedSize: false,
 			commonjsOptions: { transformMixedEsModules: true },
 			target: ['es2020'],
+			// The CSS target defaults to `target`. For es2020 browsers Lightning CSS rewrites logical
+			// properties (`inset-inline-end`, `margin-inline-start`, ...) as left/right rules chosen by
+			// `:lang()`, so an element under `dir="rtl"` in an English page keeps its left-to-right sides.
+			// These are the browsers Tailwind CSS 4 supports, which all have logical properties.
+			cssTarget: ['chrome111', 'edge111', 'firefox128', 'safari16.4'],
 		},
 		resolve: {
 			alias: [
@@ -86,6 +93,7 @@ export default defineConfig(({ mode }) => {
 		},
 		plugins: [
 			tsconfigPaths(),
+			parityTraces(path.resolve(__dirname, '../..')),
 			docsMarkdown({
 				pagesDir: path.resolve(__dirname, 'src/app/pages'),
 				dataDir: path.resolve(__dirname, 'src/public/data'),
@@ -175,6 +183,7 @@ export default defineConfig(({ mode }) => {
 							'/documentation/version-support',
 							'/documentation/health-checks',
 							'/documentation/update-guide',
+							'/documentation/migrating-to-2',
 							'/documentation/mcp',
 							'/documentation/skills',
 							'/documentation/rtl',

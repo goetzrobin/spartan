@@ -16,12 +16,12 @@ describe('HlmCarousel RTL direction', () => {
 		return { ...view, carousel };
 	};
 
-	it('defaults embla direction to ltr', async () => {
+	it('defaults embla direction to ltr [car-3]', async () => {
 		const { carousel } = await setup();
 		expect(carousel._emblaOptions().direction).toBe('ltr');
 	});
 
-	it('follows the ambient layout direction (rtl) so the carousel scrolls right-to-left', async () => {
+	it('follows the ambient layout direction (rtl) so the carousel scrolls right-to-left [car-3]', async () => {
 		const { carousel, detectChanges } = await setup();
 
 		TestBed.inject(Directionality).valueSignal.set('rtl');

@@ -15,8 +15,9 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		schema: [],
 		messages: {
 			optionalProperty:
-				'"{{property}}" is optional in {{type}}. Give it a value in every state (use null for "none"), or add a state kind.',
-			partial: '{{type}} uses {{helper}}, which makes every field optional. Spell the fields out.',
+				'"{{property}}" is optional in {{type}}. An optional field is a state nobody wrote down. Fix: give it a value in every state (`null` for none), or add a state `kind`.',
+			partial:
+				'{{type}} uses {{helper}}, which makes every field optional. An optional field is a state nobody wrote down. Fix: spell the fields out instead of `{{helper}}<...>`.',
 		},
 	},
 	defaultOptions: [],

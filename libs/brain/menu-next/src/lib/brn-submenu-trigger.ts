@@ -10,6 +10,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
+import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId, brnMilliseconds } from '@spartan-ng/brain/popover-next';
 import { BRN_MENU_ITEM_LIST, BrnMenuItem } from './brn-menu-item';
 import { type BrnMenuTriggerEntry, brnPointerInput, brnRegisterMenuTrigger } from './brn-menu-registration';
@@ -17,7 +18,13 @@ import { BrnMenuState } from './brn-menu-state';
 
 function parentMenu(): BrnMenuState {
 	const parent = inject(BrnMenuState).parent;
-	if (parent === null) throw new Error('BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu.');
+	if (parent === null) {
+		throw new Error(
+			'BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu. ' +
+				'It opens the submenu it is placed in. ' +
+				'Fix: wrap it in an element with `brnSubmenu`.',
+		);
+	}
 	return parent;
 }
 
@@ -25,7 +32,7 @@ function parentMenu(): BrnMenuState {
 	selector: '[brnSubmenuTrigger]',
 	exportAs: 'brnSubmenuTrigger',
 	providers: [{ provide: BRN_MENU_ITEM_LIST, useFactory: parentMenu }],
-	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'label'] }],
+	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'label', 'aria-describedby', 'aria-keyshortcuts'] }],
 	host: {
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'menu',
@@ -51,7 +58,7 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 	private readonly _generatedId = inject(BrnPopoverIds).next('submenu-trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _entry: BrnMenuTriggerEntry | null = null;
-	private _lastPointer: 'mouse' | 'touch' | 'pen' = 'mouse';
+	private _lastPointer: BrnPointerType = 'mouse';
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
 	protected readonly _open = computed(() => this._submenu.popover.isOpen());

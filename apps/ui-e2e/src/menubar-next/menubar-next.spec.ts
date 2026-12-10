@@ -1,4 +1,12 @@
+import type { Locator } from '@playwright/test';
 import { checkA11y, expect, gotoStory, test } from '../support';
+
+// data-starting-style goes away when the enter animation starts, not when it ends. Colours and
+// boxes are only final once the menu's own fade, zoom and slide have finished.
+async function settled(menu: Locator): Promise<void> {
+	await expect(menu).toBeVisible();
+	await expect.poll(() => menu.evaluate((element) => element.getAnimations().length)).toBe(0);
+}
 
 const a11yRules = {
 	rules: {
@@ -13,7 +21,7 @@ test.describe('menubar-next', () => {
 		await gotoStory(page, 'menubar-next--default');
 	});
 
-	test('is a menubar of menu items with one tab stop, and passes the accessibility check closed and open', async ({
+	test('is a menubar of menu items with one tab stop, and passes the accessibility check closed and open [old-mbar-1]', async ({
 		page,
 	}) => {
 		const bar = page.locator('#bar');
@@ -36,8 +44,7 @@ test.describe('menubar-next', () => {
 		await expect(page.locator('#after')).toBeFocused();
 
 		await page.locator('#view').click();
-		await expect(page.locator('#view-menu')).toBeVisible();
-		await expect(page.locator('#view-menu')).not.toHaveAttribute('data-starting-style');
+		await settled(page.locator('#view-menu'));
 		await checkA11y(page, undefined, a11yRules);
 	});
 
@@ -47,8 +54,7 @@ test.describe('menubar-next', () => {
 		const trigger = page.locator('#file');
 		const menu = page.locator('#file-menu');
 		await trigger.click();
-		await expect(menu).toBeVisible();
-		await expect(menu).not.toHaveAttribute('data-starting-style');
+		await settled(menu);
 		await expect(menu).toHaveAttribute('role', 'menu');
 		await expect(menu).toHaveAttribute('data-side', 'bottom');
 		await expect(menu).toBeFocused();
@@ -67,7 +73,7 @@ test.describe('menubar-next', () => {
 		await expect(page.locator('#bar')).not.toHaveAttribute('data-has-submenu-open');
 	});
 
-	test('the arrow keys move between the triggers without opening, wrap, and Home and End jump to the ends [mb-14, mb-15, mb-29, mb-30]', async ({
+	test('the arrow keys move between the triggers without opening, wrap, and Home and End jump to the ends [mb-14, mb-15, mb-29, mb-30, old-mbar-1]', async ({
 		page,
 	}) => {
 		await page.locator('#file').focus();
@@ -88,7 +94,7 @@ test.describe('menubar-next', () => {
 		await expect(page.locator('[role="menu"]')).toHaveCount(0);
 	});
 
-	test('Enter and ArrowDown open on the first item, ArrowUp on the last, and Escape returns focus to the trigger [mb-16, mb-19]', async ({
+	test('Enter and ArrowDown open on the first item, ArrowUp on the last, and Escape returns focus to the trigger [mb-16, mb-19, old-mbar-1]', async ({
 		page,
 	}) => {
 		const trigger = page.locator('#edit');
@@ -147,7 +153,20 @@ test.describe('menubar-next', () => {
 		await expect(page.locator('[role="menu"]')).toHaveCount(0);
 	});
 
-	test('ArrowRight and ArrowLeft in an open menu move to the neighbouring menu and wrap [mb-22, mb-24]', async ({
+	test('a click on another trigger while a menu is open closes every menu [old-mbar-2]', async ({ page }) => {
+		await page.locator('#file').click();
+		await page.locator('#edit').hover();
+		await page.locator('#view').hover();
+		await expect(page.locator('#view-menu')).toBeVisible();
+
+		await page.locator('#file').click();
+		await expect(page.locator('[role="menu"]')).toHaveCount(0);
+		for (const id of ['#file', '#edit', '#view']) {
+			await expect(page.locator(id)).toHaveAttribute('aria-expanded', 'false');
+		}
+	});
+
+	test('ArrowRight and ArrowLeft in an open menu move to the neighbouring menu and wrap [mb-22, mb-24, old-mbar-1]', async ({
 		page,
 	}) => {
 		await page.locator('#file').click();
@@ -170,7 +189,7 @@ test.describe('menubar-next', () => {
 		await expect(page.locator('#view')).toBeFocused();
 	});
 
-	test('a submenu opens with ArrowRight and closes with ArrowLeft, and ArrowRight on its item opens the next menu [mb-18, mb-20, mb-21]', async ({
+	test('a submenu opens with ArrowRight and closes with ArrowLeft, and ArrowRight on its item opens the next menu [mb-18, mb-20, mb-21, old-mbar-1]', async ({
 		page,
 	}) => {
 		await page.locator('#file').focus();
@@ -288,8 +307,9 @@ test.describe('menubar-next variants', () => {
 		await page.keyboard.press('ArrowRight');
 		const menu = page.locator('#file-menu');
 		await expect(menu).toBeVisible();
-		await expect(menu).toHaveAttribute('data-side', 'right');
+		await expect(menu).toHaveAttribute('data-side', 'inline-end');
 		await expect(page.locator('#new-tab')).toBeFocused();
+		await settled(menu);
 		const triggerBox = await page.locator('#file').boundingBox();
 		const box = await menu.boundingBox();
 		if (!triggerBox || !box) throw new Error('No box');
@@ -334,7 +354,12 @@ test.describe('menubar-next variants', () => {
 		await page.keyboard.press('ArrowLeft');
 		const sub = page.locator('#rtl-share-menu');
 		await expect(sub).toBeVisible();
-		await expect(sub).toHaveAttribute('data-side', 'left');
+		await expect(sub).toHaveAttribute('data-side', 'inline-end');
+		await expect(sub).not.toHaveAttribute('data-starting-style');
+		const item = await page.locator('#rtl-share').boundingBox();
+		const box = await sub.boundingBox();
+		if (!item || !box) throw new Error('No box');
+		expect(box.x + box.width, 'the submenu opens to the left of its item').toBeLessThanOrEqual(item.x + 1);
 		await expect(page.locator('#rtl-email')).toBeFocused();
 		await page.keyboard.press('ArrowRight');
 		await expect(sub).toHaveCount(0);

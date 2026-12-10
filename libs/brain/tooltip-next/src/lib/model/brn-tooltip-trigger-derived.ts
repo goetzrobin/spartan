@@ -46,3 +46,15 @@ export function brnTooltipTriggerText<Target>(state: BrnTooltipTriggerState<Targ
 		}
 	}
 }
+
+export function brnTooltipTriggerKeepsFocus<Target>(state: BrnTooltipTriggerState<Target>): boolean {
+	switch (state.focus.kind) {
+		case 'focused': {
+			return state.focus.shows;
+		}
+		case 'blurred':
+		case 'window-blurred': {
+			return false;
+		}
+	}
+}

@@ -1,15 +1,21 @@
+import { type SimpleChange, booleanAttribute } from '@angular/core';
+import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
-import type { BrnPressInput } from './model/brn-popover-model';
-import type { BrnAlign, BrnSide } from './positioning/brn-placement';
+import { type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
+import type { BrnAlign, BrnOffset, BrnSideSetting } from './positioning/brn-placement';
 
-const sides: readonly BrnSide[] = ['top', 'right', 'bottom', 'left'];
+const sides: readonly BrnSideSetting[] = ['top', 'right', 'bottom', 'left', 'inline-start', 'inline-end'];
 const aligns: readonly BrnAlign[] = ['start', 'center', 'end'];
 
 function toNumber(name: string, value: unknown): number | undefined {
 	if (value === undefined || value === null || value === '') return undefined;
 	const number = typeof value === 'number' ? value : Number(value);
 	if (!Number.isFinite(number)) {
-		throw new Error(`BrnPopover: ${name} must be a number of pixels, got "${String(value)}".`);
+		throw new Error(
+			`BrnPopover: ${name} must be a number of pixels, got "${String(value)}". ` +
+				'The popover is positioned in pixels. ' +
+				`Fix: set \`${name}\` to a number, such as \`8\`.`,
+		);
 	}
 	return number;
 }
@@ -18,13 +24,33 @@ export function brnPixels(name: string): (value: unknown) => number | undefined 
 	return (value) => toNumber(name, value);
 }
 
-export function brnPositivePixels(name: string): (value: unknown) => number | undefined {
+export function brnChangedLater(change: SimpleChange | undefined): boolean {
+	return change !== undefined && !change.firstChange;
+}
+
+export function brnOptionalBoolean(value: unknown): boolean | undefined {
+	return value === undefined ? undefined : booleanAttribute(value);
+}
+
+export function brnOffsetInput(name: string): (value: unknown) => BrnOffset | undefined {
+	return (value) => (typeof value === 'function' ? (value as BrnOffset) : toNumber(name, value));
+}
+
+export const brnSideOffsetInput = brnOffsetInput('sideOffset');
+
+export const brnAlignOffsetInput = brnOffsetInput('alignOffset');
+
+export function brnPositivePixels(name: string): (value: unknown) => BrnPx | undefined {
 	return (value) => {
 		const number = toNumber(name, value);
 		if (number !== undefined && number < 0) {
-			throw new Error(`BrnPopover: ${name} must be 0 or more pixels, got ${number}.`);
+			throw new Error(
+				`BrnPopover: ${name} must be 0 or more pixels, got ${number}. ` +
+					'A negative distance cannot be laid out. ' +
+					`Fix: set \`${name}\` to \`0\` or more.`,
+			);
 		}
-		return number;
+		return number === undefined ? number : brnPx(number);
 	};
 }
 
@@ -36,7 +62,11 @@ function oneOf<Value extends string>(name: string, options: readonly Value[]): (
 	return (value) => {
 		if (value === undefined || value === null || value === '') return undefined;
 		if (isOneOf(options, value)) return value;
-		throw new Error(`BrnPopover: ${name} must be one of ${options.join(', ')}, got "${String(value)}".`);
+		throw new Error(
+			`BrnPopover: ${name} must be one of ${options.join(', ')}, got "${String(value)}". ` +
+				'The popover knows only these values. ' +
+				`Fix: set \`${name}\` to one of \`${options.join('`, `')}\`.`,
+		);
 	};
 }
 
@@ -45,7 +75,11 @@ export function brnMilliseconds(name: string, fallback: number): (value: unknown
 		if (value === undefined || value === null || value === '') return fallback;
 		const number = typeof value === 'number' ? value : Number(value);
 		if (!Number.isFinite(number) || number < 0) {
-			throw new Error(`BrnPopover: ${name} must be 0 or more milliseconds, got "${String(value)}".`);
+			throw new Error(
+				`BrnPopover: ${name} must be 0 or more milliseconds, got "${String(value)}". ` +
+					'A delay is a duration in milliseconds. ' +
+					`Fix: set \`${name}\` to \`0\` or more.`,
+			);
 		}
 		return number;
 	};
@@ -53,7 +87,11 @@ export function brnMilliseconds(name: string, fallback: number): (value: unknown
 
 export function brnModalInput(value: unknown): boolean | 'trap-focus' {
 	if (value === true || value === false || value === 'trap-focus') return value;
-	throw new Error(`BrnPopover: modal must be one of true, false, trap-focus, got "${String(value)}".`);
+	throw new Error(
+		`BrnPopover: modal must be one of true, false, trap-focus, got "${String(value)}". ` +
+			'The popover knows only these modes. ' +
+			'Fix: set `modal` to `true`, `false` or `trap-focus`.',
+	);
 }
 
 export const brnSideInput = oneOf('side', sides);
@@ -71,4 +109,20 @@ export function brnPressInput(event: MouseEvent): BrnPressInput {
 	if (event.pointerType === 'touch') return 'touch';
 	if (event.pointerType === 'pen') return 'pen';
 	return 'mouse';
+}
+
+interface BrnTriggerChoice {
+	triggerId(): string | null | undefined;
+	defaultTriggerId(): string | undefined;
+	readonly parts: { soleTrigger(): BrnTriggerId | undefined };
+}
+
+export function brnControlledTrigger(popover: BrnTriggerChoice): BrnTriggerId | null {
+	const id = popover.triggerId() ?? popover.parts.soleTrigger();
+	return id === undefined ? null : toBrnTriggerId(id);
+}
+
+export function brnInitialTrigger(popover: BrnTriggerChoice): BrnTriggerId | null {
+	const id = popover.triggerId() ?? popover.defaultTriggerId() ?? popover.parts.soleTrigger();
+	return id === undefined ? null : toBrnTriggerId(id);
 }

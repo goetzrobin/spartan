@@ -1,0 +1,131 @@
+{
+	"component": "pagination",
+	"from": {
+		"version": "1.x",
+		"brain": null,
+		"helm": "@spartan-ng/helm/pagination"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/pagination-next",
+		"helm": "@spartan-ng/helm/pagination-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match ng-primitives (Base UI has no pagination). Read the note."
+	},
+	"rows": [
+		{
+			"id": "edges-disabled",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "hlm-numbered-pagination removes Previous on the first page and Next on the last page; hlm-numbered-pagination-query-params removes their links",
+			"to": "Previous and Next stay and are disabled at their end: a disabled button in hlm-numbered-pagination, a link without href and with aria-disabled=\"true\" in hlm-numbered-pagination-query-params",
+			"by": "notice",
+			"note": "As ngpPaginationPrevious and ngpPaginationNext in ng-primitives. The row of controls keeps its width while the page changes. When the focused control is disabled or removed, focus moves to the current page, as it did in 1.x when the control disappeared. A selector or test that expected the control to be gone needs updating."
+		},
+		{
+			"id": "previous-next-follow-the-page",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "hlm-pagination-previous and hlm-pagination-next render a plain button (without link) or a router link (with link) and know nothing about the page; the app handles (click) on the button",
+			"to": "they are the Previous and Next controls of the enclosing nav[hlmPagination]: without link the button steps its page; with link the link stays, and loses its href and gets aria-disabled=\"true\" at the end. They must be inside an hlmPagination",
+			"by": "agent",
+			"note": "The page lives in hlmPagination (page, defaultPage, pageCount, disabled, pageChange), so Previous and Next can disable themselves at the ends. A Previous or Next outside an hlmPagination now fails with a missing provider error, and one inside an hlmPagination without pageCount is disabled, because there are no pages.",
+			"step": "Put Previous and Next inside nav[hlmPagination] and bind [(page)] (or defaultPage) and [pageCount] on it. Remove (click) handlers that changed the page on Previous and Next; listen to (pageChange) on hlmPagination instead. Static link paginations need [page] and [pageCount] too, or they show Previous and Next disabled."
+		},
+		{
+			"id": "pagination-holds-the-page",
+			"kind": "input",
+			"lib": "helm",
+			"from": null,
+			"to": "nav[hlmPagination] has page (controlled), defaultPage, pageCount and disabled, and emits pageChange and pageChangeDetails ({ value, event, reason, cancel() }); it sets data-page, data-page-count, data-first-page, data-last-page and data-disabled",
+			"by": "nothing",
+			"note": "New, from ng-primitives' NgpPagination. [(page)] binds both ways; a one-way [page] is controlled: a click emits pageChange and the page changes when the parent changes it. goToPage(n) on BrnPagination moves to a page in range."
+		},
+		{
+			"id": "form-control",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "the page binds only with [(currentPage)] on the numbered paginations",
+			"to": "nav[hlmPagination] is a form control: ngModel, formControl and a signal forms [formField] bind the page, a disabled form control disables every control, and leaving the pagination marks it touched",
+			"by": "nothing",
+			"note": "New, as ng-primitives' pagination in forms. The numbered paginations keep [(currentPage)]."
+		},
+		{
+			"id": "page-button",
+			"kind": "selector",
+			"lib": "helm",
+			"from": null,
+			"to": "[hlmPaginationButton] with page: a page control that is outlined and has aria-current=\"page\" while its page is the current one. On an a it also takes link, queryParams and queryParamsHandling",
+			"by": "nothing",
+			"note": "New, as NgpPaginationButton. hlmPaginationLink with isActive stays for links the app manages itself."
+		},
+		{
+			"id": "first-last-controls",
+			"kind": "selector",
+			"lib": "helm",
+			"from": null,
+			"to": "hlm-pagination-first and hlm-pagination-last, with firstLabel, firstAriaLabel, lastLabel and lastAriaLabel in provideHlmPaginationConfig",
+			"by": "nothing",
+			"note": "New, as NgpPaginationFirst and NgpPaginationLast. Each is disabled at its end."
+		},
+		{
+			"id": "numbered-disabled",
+			"kind": "input",
+			"lib": "helm",
+			"from": null,
+			"to": "disabled = input<boolean>(false) on hlm-numbered-pagination and hlm-numbered-pagination-query-params",
+			"by": "nothing",
+			"note": "New. Disables every page control, Previous and Next; in the query params variant the links also lose their href."
+		},
+		{
+			"id": "current-page-link-focusable",
+			"kind": "attribute",
+			"lib": "helm",
+			"from": "the current page link of hlm-numbered-pagination-query-params has tabindex=\"-1\"",
+			"to": "the current page link has tabindex=\"0\" and aria-current=\"page\"; it still has no href",
+			"by": "notice",
+			"note": "Every enabled control of the pagination is in the tab order, as in ng-primitives. Tab now stops on the current page."
+		},
+		{
+			"id": "keyboard",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "page buttons, Previous and Next are native buttons that the browser clicks on Enter and Space, also on every repeat of a held key",
+			"to": "Enter and Space activate a control once per press, on keydown: Space no longer waits for keyup, and a held key does not repeat. A link with an href keeps the browser's keys, except that Enter on a disabled one is cancelled",
+			"by": "notice",
+			"note": "As ng-primitives' pagination controls, which also handle Enter and Space on hosts that are not buttons."
+		},
+		{
+			"id": "page-correction",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "an out-of-range currentPage is corrected inside a computed signal, while the pages are rendered",
+			"to": "an out-of-range currentPage is corrected when currentPage, itemsPerPage or totalItems change, and when a page size is chosen",
+			"by": "nothing",
+			"note": "The same pages and the same corrected currentPage; the correction no longer writes a signal while another one is being computed."
+		},
+		{
+			"id": "config-token",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "provideHlmPaginationConfig and injectHlmPaginationConfig from @spartan-ng/helm/pagination",
+			"to": "provideHlmPaginationConfig and injectHlmPaginationConfig from @spartan-ng/helm/pagination-next, a separate token",
+			"by": "script",
+			"note": "The 1.x config does not reach the pagination-next parts. Every 1.x key is still there.",
+			"step": "Import provideHlmPaginationConfig from @spartan-ng/helm/pagination-next."
+		},
+		{
+			"id": "boolean-and-number-inputs",
+			"kind": "symbol",
+			"lib": "helm",
+			"from": "boolean and number inputs are typed with BooleanInput and NumberInput from @angular/cdk/coercion",
+			"to": "they accept unknown and are read with booleanAttribute and numberAttribute",
+			"by": "nothing",
+			"note": "The same values are accepted; the helm pagination no longer imports @angular/cdk."
+		}
+	]
+}

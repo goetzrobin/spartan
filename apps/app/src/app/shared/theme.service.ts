@@ -1,6 +1,7 @@
 import { MediaMatcher } from '@angular/cdk/layout';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
+	computed,
 	DestroyRef,
 	effect,
 	inject,
@@ -44,6 +45,12 @@ export class ThemeService {
 	public readonly theme = this._theme.asReadonly();
 	public readonly layout = this._layout.asReadonly();
 	public readonly logoVariant = this._logoVariant.asReadonly();
+	public readonly darkMode = computed<DarkMode>(() =>
+		isPlatformBrowser(this._platformId) ? this._darkMode() : 'system',
+	);
+	public readonly isDark = computed(
+		() => this.darkMode() === 'dark' || (this.darkMode() === 'system' && this._systemPrefersDark()),
+	);
 
 	constructor() {
 		if (!isPlatformBrowser(this._platformId)) return;

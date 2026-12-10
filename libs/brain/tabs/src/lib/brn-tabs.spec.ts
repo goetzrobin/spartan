@@ -97,7 +97,7 @@ describe('BrnTabsDirective', () => {
 		renderResult = await render(BrnTabsDirectiveSpec, {});
 	});
 
-	it('should register trigger and content on init', () => {
+	it('should register trigger and content on init [ng-tab-2]', () => {
 		const tabs = renderResult.fixture.componentInstance.tabsDir().$tabs();
 		expect(Object.keys(tabs)).toContain('tab1');
 		const tab = tabs['tab1'];
@@ -106,7 +106,7 @@ describe('BrnTabsDirective', () => {
 		expect(tab.content).toBeInstanceOf(BrnTabsContent);
 	});
 
-	it('should unregister only the trigger when it is removed', async () => {
+	it('should unregister only the trigger when it is removed [ng-tab-2]', async () => {
 		renderResult.fixture.componentRef.setInput('showTrigger', false);
 		renderResult.fixture.detectChanges();
 		const tabsAfter = renderResult.fixture.componentInstance.tabsDir().$tabs();
@@ -116,7 +116,7 @@ describe('BrnTabsDirective', () => {
 		expect(tab.content).toBeInstanceOf(BrnTabsContent);
 	});
 
-	it('should unregister only the content when it is removed', async () => {
+	it('should unregister only the content when it is removed [ng-tab-2]', async () => {
 		renderResult.fixture.componentRef.setInput('showContent', false);
 		renderResult.fixture.detectChanges();
 		const tabsAfter = renderResult.fixture.componentInstance.tabsDir().$tabs();
@@ -126,7 +126,7 @@ describe('BrnTabsDirective', () => {
 		expect(tab.trigger).toBeInstanceOf(BrnTabsTrigger);
 	});
 
-	it('should remove the entire tab entry when both trigger and content are gone', async () => {
+	it('should remove the entire tab entry when both trigger and content are gone [ng-tab-2]', async () => {
 		renderResult.fixture.componentRef.setInput('showContent', false);
 		renderResult.fixture.componentRef.setInput('showTrigger', false);
 		renderResult.fixture.detectChanges();
@@ -134,14 +134,14 @@ describe('BrnTabsDirective', () => {
 		expect(tabsAfter['tab1']).toBeUndefined();
 	});
 
-	it('should preserve active tab when trigger is destroyed', async () => {
+	it('should preserve active tab when trigger is destroyed [ng-tab-2]', async () => {
 		expect(renderResult.fixture.componentInstance.tabsDir().$activeTab()).toBe('tab1');
 		renderResult.fixture.componentRef.setInput('showTrigger', false);
 		renderResult.fixture.detectChanges();
 		expect(renderResult.fixture.componentInstance.tabsDir().$activeTab()).toBe('tab1');
 	});
 
-	it('should not emit brnTabsChange with undefined when trigger is destroyed', async () => {
+	it('should not emit brnTabsChange with undefined when trigger is destroyed [ng-tab-2]', async () => {
 		const tabsDir = renderResult.fixture.componentInstance.tabsDir();
 		const emittedValues: (string | undefined)[] = [];
 		const sub = tabsDir.activeTab.subscribe((v) => emittedValues.push(v));
@@ -153,7 +153,7 @@ describe('BrnTabsDirective', () => {
 		sub.unsubscribe();
 	});
 
-	it('should have tabindex -1 when it is disabled', async () => {
+	it('should have tabindex -1 when it is disabled [tab-68]', async () => {
 		renderResult.fixture.componentRef.setInput('disabled', true);
 		renderResult.fixture.detectChanges();
 		expect(screen.getByTestId('trigger').tabIndex).toBe(-1);
@@ -167,21 +167,21 @@ describe('BrnTabsContentLazy', () => {
 		renderResult = await render(BrnTabsLazySpec, {});
 	});
 
-	it('should render lazy content for the initially active tab', () => {
+	it('should render lazy content for the initially active tab [ng-tab-1]', () => {
 		expect(screen.getByTestId('lazy-inner1')).toBeTruthy();
 	});
 
-	it('should NOT render lazy content for an inactive tab', () => {
+	it('should NOT render lazy content for an inactive tab [ng-tab-1]', () => {
 		expect(screen.queryByTestId('lazy-inner2')).toBeNull();
 	});
 
-	it('should render lazy content when switching to an inactive tab', async () => {
+	it('should render lazy content when switching to an inactive tab [ng-tab-1]', async () => {
 		screen.getByTestId('lazy-trigger2').click();
 		renderResult.fixture.detectChanges();
 		expect(screen.getByTestId('lazy-inner2')).toBeTruthy();
 	});
 
-	it('should preserve previously-rendered lazy content when switching away', async () => {
+	it('should preserve previously-rendered lazy content when switching away [ng-tab-1]', async () => {
 		// Switch to tab2 to render its lazy content
 		screen.getByTestId('lazy-trigger2').click();
 		renderResult.fixture.detectChanges();
@@ -196,7 +196,7 @@ describe('BrnTabsContentLazy', () => {
 		expect(screen.getByTestId('lazy-inner2')).toBeTruthy();
 	});
 
-	it('should only instantiate lazy content once across multiple tab switches', async () => {
+	it('should only instantiate lazy content once across multiple tab switches [ng-tab-1]', async () => {
 		// Switch to tab2
 		screen.getByTestId('lazy-trigger2').click();
 		renderResult.fixture.detectChanges();
@@ -220,12 +220,12 @@ describe('BrnTabsContentLazy with no default tab', () => {
 		renderResult = await render(BrnTabsLazyNoDefaultSpec, {});
 	});
 
-	it('should not render any lazy content when no tab is active', () => {
+	it('should not render any lazy content when no tab is active [ng-tab-1]', () => {
 		expect(screen.queryByTestId('no-default-inner1')).toBeNull();
 		expect(screen.queryByTestId('no-default-inner2')).toBeNull();
 	});
 
-	it('should render lazy content when a tab is activated', async () => {
+	it('should render lazy content when a tab is activated [ng-tab-1]', async () => {
 		screen.getByTestId('no-default-trigger1').click();
 		renderResult.fixture.detectChanges();
 		expect(screen.getByTestId('no-default-inner1')).toBeTruthy();
@@ -355,7 +355,7 @@ class BrnTabsPaginatedListDynamicSpec {
 }
 
 describe('BrnTabsList automatic activation', () => {
-	it('should emit tabActivated once per arrow key', async () => {
+	it('should emit tabActivated once per arrow key [tab-74, ng-tab-5]', async () => {
 		const { fixture } = await render(BrnTabsListActivationSpec);
 		screen.getByTestId('list-A').focus();
 
@@ -367,7 +367,7 @@ describe('BrnTabsList automatic activation', () => {
 		expect(document.activeElement).toBe(screen.getByTestId('list-C'));
 	});
 
-	it('should not emit tabActivated when focus lands on the already active tab', async () => {
+	it('should not emit tabActivated when focus lands on the already active tab [ng-tab-5]', async () => {
 		const { fixture } = await render(BrnTabsListActivationSpec);
 		screen.getByTestId('list-A').focus();
 
@@ -377,7 +377,7 @@ describe('BrnTabsList automatic activation', () => {
 		expect(fixture.componentInstance.active()).toBe('A');
 	});
 
-	it('should still emit tabActivated when the active tab is clicked', async () => {
+	it('should still emit tabActivated when the active tab is clicked [ng-tab-5]', async () => {
 		const { fixture } = await render(BrnTabsListActivationSpec);
 
 		screen.getByTestId('list-A').click();
@@ -387,7 +387,7 @@ describe('BrnTabsList automatic activation', () => {
 });
 
 describe('BrnTabsPaginatedList automatic activation', () => {
-	it('should emit tabActivated once per arrow key', async () => {
+	it('should emit tabActivated once per arrow key [tab-74, ng-tab-5]', async () => {
 		const { fixture } = await render(BrnTabsPaginatedListActivationSpec);
 		screen.getByTestId('paginated-A').focus();
 
@@ -399,7 +399,7 @@ describe('BrnTabsPaginatedList automatic activation', () => {
 		expect(document.activeElement).toBe(screen.getByTestId('paginated-C'));
 	});
 
-	it('should emit tabActivated once for End and Home', async () => {
+	it('should emit tabActivated once for End and Home [tab-114, tab-117, ngtab-39, ng-tab-5]', async () => {
 		const { fixture } = await render(BrnTabsPaginatedListActivationSpec);
 		screen.getByTestId('paginated-A').focus();
 
@@ -416,7 +416,7 @@ describe('BrnTabsPaginatedList automatic activation', () => {
 // that existed at that moment: triggers added later were unknown, removed ones were still visited
 // and reordered ones kept their initial order.
 describe('BrnTabsList keyboard navigation with triggers that change at runtime', () => {
-	it('should move focus to a trigger added after initialization', async () => {
+	it('should move focus to a trigger added after initialization [ng-tab-3]', async () => {
 		const { fixture } = await render(BrnTabsListDynamicSpec);
 		screen.getByTestId('list-A').click();
 
@@ -429,7 +429,7 @@ describe('BrnTabsList keyboard navigation with triggers that change at runtime',
 		expect(fixture.componentInstance.active()).toBe('D');
 	});
 
-	it('should skip a trigger removed after initialization', async () => {
+	it('should skip a trigger removed after initialization [ng-tab-3]', async () => {
 		const { fixture } = await render(BrnTabsListDynamicSpec);
 
 		fixture.componentInstance.keys.set(['A', 'C', 'D']);
@@ -444,7 +444,7 @@ describe('BrnTabsList keyboard navigation with triggers that change at runtime',
 		expect(fixture.componentInstance.active()).toBe('C');
 	});
 
-	it('should follow the DOM order when triggers are reordered after initialization', async () => {
+	it('should follow the DOM order when triggers are reordered after initialization [ng-tab-3]', async () => {
 		const { fixture } = await render(BrnTabsListDynamicSpec);
 
 		fixture.componentInstance.keys.set(['C', 'A', 'B']);
@@ -460,7 +460,7 @@ describe('BrnTabsList keyboard navigation with triggers that change at runtime',
 });
 
 describe('BrnTabsPaginatedList keyboard navigation with triggers that change at runtime', () => {
-	it('should move focus to a trigger added after initialization', async () => {
+	it('should move focus to a trigger added after initialization [ng-tab-3]', async () => {
 		const { fixture } = await render(BrnTabsPaginatedListDynamicSpec);
 		screen.getByTestId('paginated-A').click();
 
@@ -474,7 +474,7 @@ describe('BrnTabsPaginatedList keyboard navigation with triggers that change at 
 		expect(fixture.componentInstance.activations).toEqual(['A', 'D']);
 	});
 
-	it('should skip a trigger removed after initialization', async () => {
+	it('should skip a trigger removed after initialization [ng-tab-3]', async () => {
 		const { fixture } = await render(BrnTabsPaginatedListDynamicSpec);
 
 		fixture.componentInstance.keys.set(['A', 'C', 'D']);
@@ -489,7 +489,7 @@ describe('BrnTabsPaginatedList keyboard navigation with triggers that change at 
 		expect(fixture.componentInstance.activations).toEqual(['A', 'C']);
 	});
 
-	it('should follow the DOM order when triggers are reordered after initialization', async () => {
+	it('should follow the DOM order when triggers are reordered after initialization [ng-tab-3]', async () => {
 		const { fixture } = await render(BrnTabsPaginatedListDynamicSpec);
 
 		fixture.componentInstance.keys.set(['C', 'A', 'B']);
@@ -516,7 +516,7 @@ describe('BrnTabsList active index synchronization', () => {
 		return result;
 	};
 
-	it('should continue from a tab clicked after keyboard navigation', async () => {
+	it('should continue from a tab clicked after keyboard navigation [tab-109, ng-tab-4]', async () => {
 		const { fixture } = await renderFourTabs();
 
 		screen.getByTestId('list-A').focus();
@@ -534,7 +534,7 @@ describe('BrnTabsList active index synchronization', () => {
 		expect(fixture.componentInstance.active()).toBe('A');
 	});
 
-	it('should continue from the selected tab after a programmatic change', async () => {
+	it('should continue from the selected tab after a programmatic change [tab-134, ngtab-4, ngtab-24, ngtab-36]', async () => {
 		const { fixture } = await renderFourTabs();
 
 		screen.getByTestId('list-A').focus();
@@ -552,7 +552,7 @@ describe('BrnTabsList active index synchronization', () => {
 		expect(fixture.componentInstance.active()).toBe('A');
 	});
 
-	it('should follow focus, not the selected tab, in manual activation mode', async () => {
+	it('should follow focus, not the selected tab, in manual activation mode [tab-75, tab-107, tab-135, ngtab-49]', async () => {
 		const { fixture } = await renderFourTabs();
 		fixture.componentRef.setInput('activationMode', 'manual');
 		fixture.detectChanges();
@@ -577,7 +577,7 @@ describe('BrnTabsList active index synchronization', () => {
 // skipped index 0 because `_selectedIndex` returns 0 both for the first tab and for "no match",
 // leaving the key manager on the previously selected tab.
 describe('BrnTabsPaginatedList first tab selection', () => {
-	it('should move the key manager when the first tab is selected after another tab', async () => {
+	it('should move the key manager when the first tab is selected after another tab [ng-tab-6]', async () => {
 		const { fixture } = await render(BrnTabsPaginatedListDynamicSpec);
 		fixture.componentInstance.keys.set(['A', 'B', 'C', 'D']);
 		fixture.detectChanges();
@@ -599,7 +599,7 @@ describe('BrnTabsPaginatedList first tab selection', () => {
 // Regression test for the manual-mode case raised in the review of PR #1817: a programmatic
 // selection must not reset the key manager away from the trigger that currently has focus.
 describe('BrnTabsPaginatedList focus and selection divergence', () => {
-	it('should continue from the focused tab after a programmatic first-tab selection', async () => {
+	it('should continue from the focused tab after a programmatic first-tab selection [ng-tab-6]', async () => {
 		const { fixture } = await render(BrnTabsPaginatedListDynamicSpec);
 		fixture.componentRef.setInput('activationMode', 'manual');
 		fixture.componentInstance.active.set('C');

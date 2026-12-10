@@ -40,14 +40,14 @@ export const routeMeta: RouteMeta = {
 					Bo
 				</a>
 			</div>
-			<hlm-hover-card [handle]="people">
+			<ng-container hlmHoverCard [handle]="people">
 				<hlm-hover-card-content id="shared-card" class="w-56" *hlmHoverCardPortal="let person; handle: people">
 					<h4 class="text-sm font-semibold">{{ person.payload }}</h4>
 				</hlm-hover-card-content>
-			</hlm-hover-card>
+			</ng-container>
 		</spartan-test-shell>
 	`,
 })
 export default class HoverCardNextSharedCardTestPage {
-	protected people: any = createBrnHoverCardHandle<string>();
+	protected readonly people = createBrnHoverCardHandle<string>();
 }

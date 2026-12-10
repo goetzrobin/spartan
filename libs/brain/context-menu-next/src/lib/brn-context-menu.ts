@@ -1,11 +1,20 @@
 import { Directive, booleanAttribute, inject, input } from '@angular/core';
 import { BrnMenuState } from '@spartan-ng/brain/menu-next';
-import { BRN_POPOVER_MODAL, BrnPopover, injectBrnPopover } from '@spartan-ng/brain/popover-next';
+import {
+	BRN_POPOVER_MODAL,
+	BrnPopover,
+	injectBrnPopover,
+	provideBrnPopoverInstantRule,
+} from '@spartan-ng/brain/popover-next';
 
 @Directive({
 	selector: '[brnContextMenu],brn-context-menu',
 	exportAs: 'brnContextMenu',
-	providers: [BrnMenuState, { provide: BRN_POPOVER_MODAL, useValue: true }],
+	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
+		BrnMenuState,
+		{ provide: BRN_POPOVER_MODAL, useValue: true },
+	],
 	hostDirectives: [
 		{
 			directive: BrnPopover,
@@ -38,6 +47,7 @@ export class BrnContextMenu {
 			loopFocus: this.loopFocus,
 			highlightItemOnHover: this.highlightItemOnHover,
 			orientation: () => 'vertical',
+			disabled: () => false,
 		});
 		injectBrnPopover(
 			{ side: () => 'bottom', align: () => 'start', sideOffset: () => -5, alignOffset: () => 2 },

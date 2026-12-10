@@ -6,7 +6,7 @@ test.describe('radio-group', () => {
 			await gotoStory(page, 'radio-group--default');
 		});
 
-		test('\n    1. should display default version.\n    2. should update based on click of outside button setting to 16.0.0.\n    3. should uncheck all checked radios when reset to none.\n    4. should check correct version when clicked on 15.8.0 radio\n    5. should not change when clicked on disabled radio\n    ', async ({
+		test('\n    1. should display default version.\n    2. should update based on click of outside button setting to 16.0.0.\n    3. should uncheck all checked radios when reset to none.\n    4. should check correct version when clicked on 15.8.0 radio\n    5. should not change when clicked on disabled radio\n     [rg-4, rg-19, ngrg-1, ngrg-2, ngrg-3, ngrg-4, ngrg-24, ngrg-25, ngrg-61]', async ({
 			page,
 		}) => {
 			await checkA11y(page, STORY_ROOT, {
@@ -35,7 +35,7 @@ test.describe('radio-group', () => {
 			await expect(page.getByTestId('currentVersion')).toHaveText('15.8.0');
 		});
 
-		test('\n    1. should display default version.\n    2. should focus first radio when tabbed in.\n    3. should jump to next button when tabbed out and set version correctly when enter is hit on it\n    4. should jump to newly selected radio when focus moved back to group\n    5. should move checked radio with up and down arrows.\n    6. should move checked radio with left and right arrows.\n    5. should not move to disabled radio\n    ', async ({
+		test('\n    1. should display default version.\n    2. should focus first radio when tabbed in.\n    3. should jump to next button when tabbed out and set version correctly when enter is hit on it\n    4. should jump to newly selected radio when focus moved back to group\n    5. should move checked radio with up and down arrows.\n    6. should move checked radio with left and right arrows.\n    5. should not move to disabled radio\n     [rg-38, rg-40, rg-43, ngrg-33, ngrg-34, ngrg-35, ngrg-36, ngrg-38, ngrg-51, ngrg-52]', async ({
 			page,
 		}) => {
 			await checkA11y(page, STORY_ROOT, {
@@ -80,7 +80,7 @@ test.describe('radio-group', () => {
 				await gotoStory(page, 'radio-group--label-for');
 			});
 
-			test('should check the option when clicking the label', async ({ page }) => {
+			test('should check the option when clicking the label [rdo-6, rg-50]', async ({ page }) => {
 				await page.locator('#brn-label-1').click({ force: true });
 				await page.locator('#default-radio').click({ force: true });
 				await expect(page.getByLabel('Default', { exact: true })).toBeChecked();

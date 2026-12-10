@@ -164,12 +164,12 @@ describe('BrnSwitchComponent', () => {
 	};
 
 	describe('with aria-label', () => {
-		it('unchecked by default', async () => {
+		it('unchecked by default [ngsw-14]', async () => {
 			await setup();
 			await validateSwitchOff();
 		});
 
-		it('merges consumer and Field descriptions on the switch button', async () => {
+		it('merges consumer and Field descriptions on the switch button [sw-68]', async () => {
 			const view = await render(
 				`
 					<div brnField>
@@ -195,7 +195,7 @@ describe('BrnSwitchComponent', () => {
 			expect(button).toHaveAttribute('aria-describedby', 'consumer-hint field-hint');
 		});
 
-		it('auto-generates an id when the id is null so a label can target the button', async () => {
+		it('auto-generates an id when the id is null so a label can target the button [ngsw-13]', async () => {
 			await render(`<brn-switch aria-label="switch" [id]="null" />`, { imports: [BrnSwitch] });
 
 			const button = screen.getByRole('switch');
@@ -203,7 +203,7 @@ describe('BrnSwitchComponent', () => {
 			expect(button.closest('brn-switch')).toHaveAttribute('id');
 		});
 
-		it('exposes required and invalid state on the switch button', async () => {
+		it('exposes required and invalid state on the switch button [sw-27, ngsw-47]', async () => {
 			const view = await render(BrnSwitchSignalFormSpec);
 			view.fixture.componentInstance.form.switch().markAsTouched();
 			view.detectChanges();
@@ -217,13 +217,13 @@ describe('BrnSwitchComponent', () => {
 			expect(hostElement).not.toHaveAttribute('aria-invalid');
 		});
 
-		it('preserves static required when the form field has no required validator', async () => {
+		it('preserves static required when the form field has no required validator [ngsw-19, ng-sw-1]', async () => {
 			await render(BrnSwitchStaticRequiredSignalFormSpec);
 
 			expect(screen.getByRole('switch')).toHaveAttribute('aria-required', 'true');
 		});
 
-		it('mouse click on element toggles', async () => {
+		it('mouse click on element toggles [sw-3, sw-55]', async () => {
 			const { user, containerElement } = await setup();
 			await validateSwitchOff();
 			await user.click(containerElement);
@@ -231,7 +231,7 @@ describe('BrnSwitchComponent', () => {
 			await user.click(containerElement);
 			await validateSwitchOff({ focus: true });
 		});
-		it('focus with tab and enter toggles', async () => {
+		it('focus with tab and enter toggles [sw-7]', async () => {
 			const { user } = await setup();
 			const options = { focus: true, focusVisible: true };
 			await validateSwitchOff();
@@ -242,7 +242,7 @@ describe('BrnSwitchComponent', () => {
 			await user.keyboard('[Enter]');
 			await validateSwitchOn(options);
 		});
-		it('focus with tab and space toggles', async () => {
+		it('focus with tab and space toggles [sw-7]', async () => {
 			const { user } = await setup();
 			const options = { focus: true, focusVisible: true };
 			await validateSwitchOff();
@@ -260,7 +260,7 @@ describe('BrnSwitchComponent', () => {
 			await setupInsideLabel();
 			await validateSwitchOff();
 		});
-		it('mouse click on element toggles', async () => {
+		it('mouse click on element toggles [sw-34]', async () => {
 			const { user, labelElement } = await setupInsideLabel();
 			await validateSwitchOff();
 			await user.click(labelElement);
@@ -268,7 +268,7 @@ describe('BrnSwitchComponent', () => {
 			await user.click(labelElement);
 			await validateSwitchOff({ focus: true });
 		});
-		it('focus with tab and enter toggles', async () => {
+		it('focus with tab and enter toggles [ngsw-25]', async () => {
 			const { user } = await setupInsideLabel();
 			const options = { focus: true, focusVisible: true };
 			await validateSwitchOff();
@@ -279,7 +279,7 @@ describe('BrnSwitchComponent', () => {
 			await user.keyboard('[Enter]');
 			await validateSwitchOn(options);
 		});
-		it('focus with tab and space toggles', async () => {
+		it('focus with tab and space toggles [ngsw-24]', async () => {
 			const { user } = await setupInsideLabel();
 			const options = { focus: true, focusVisible: true };
 			await validateSwitchOff();
@@ -293,7 +293,7 @@ describe('BrnSwitchComponent', () => {
 	});
 
 	describe('outside <label> with aria-labelledby', () => {
-		it('unchecked by default', async () => {
+		it('unchecked by default [ng-sw-5]', async () => {
 			await setupOutsideLabelWithAriaLabelledBy();
 			await validateSwitchOff();
 		});
@@ -330,11 +330,11 @@ describe('BrnSwitchComponent', () => {
 	});
 
 	describe('outside <label> with for and id', () => {
-		it('unchecked by default', async () => {
+		it('unchecked by default [sw-36]', async () => {
 			await setupOutsideLabelWithForAndId();
 			await validateSwitchOff();
 		});
-		it('mouse click on element toggles', async () => {
+		it('mouse click on element toggles [sw-35]', async () => {
 			const { user, labelElement } = await setupOutsideLabelWithForAndId();
 			await validateSwitchOff();
 			await user.click(labelElement);
@@ -376,12 +376,12 @@ describe('BrnSwitchComponent', () => {
 			return view;
 		};
 
-		it('defaults data-size to "default" on the button', async () => {
+		it('defaults data-size to "default" on the button [ng-sw-2]', async () => {
 			await renderWithSize();
 			expect(screen.getByRole('switch')).toHaveAttribute('data-size', 'default');
 		});
 
-		it('reflects the size input on the button', async () => {
+		it('reflects the size input on the button [ng-sw-2]', async () => {
 			await renderWithSize('sm');
 			expect(screen.getByRole('switch')).toHaveAttribute('data-size', 'sm');
 		});
@@ -402,7 +402,7 @@ describe('BrnSwitchComponent', () => {
 			expect(screen.getByTestId('thumb')).toHaveAttribute('data-state', 'unchecked');
 		});
 
-		it('reflects the checked state', async () => {
+		it('reflects the checked state [sw-30, ngsw-3, ngsw-14, ngsw-38]', async () => {
 			await renderThumb(true);
 			expect(screen.getByTestId('thumb')).toHaveAttribute('data-state', 'checked');
 		});

@@ -9,6 +9,7 @@ import {
 import { BrnMenuArrow, BrnMenuContent, BrnMenuPortal } from './lib/brn-menu-content';
 import { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 import { BrnMenuItem } from './lib/brn-menu-item';
+import { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
 import { BrnMenuTrigger } from './lib/brn-menu-trigger';
 import { BrnSubmenuTrigger } from './lib/brn-submenu-trigger';
 
@@ -23,6 +24,7 @@ export {
 export { BrnMenuArrow, BrnMenuContent, BrnMenuPortal } from './lib/brn-menu-content';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 export { BrnMenuItem, type BrnMenuItemRole } from './lib/brn-menu-item';
+export { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
 export { brnPointerInput, brnRegisterMenuTrigger, type BrnMenuTriggerEntry } from './lib/brn-menu-registration';
 export { BrnMenuState, type BrnMenuItemRef } from './lib/brn-menu-state';
 export { BrnMenuTrigger } from './lib/brn-menu-trigger';
@@ -38,6 +40,7 @@ export const BrnMenuImports = [
 	BrnMenuContent,
 	BrnMenuArrow,
 	BrnMenuItem,
+	BrnMenuItemShortcut,
 	BrnMenuCheckboxItem,
 	BrnMenuCheckboxItemIndicator,
 	BrnMenuRadioGroup,

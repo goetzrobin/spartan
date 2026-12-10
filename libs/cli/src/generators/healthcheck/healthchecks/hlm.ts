@@ -19,7 +19,7 @@ export const hlmImportHealthcheck: Healthcheck = {
 			// If any import from @spartan-ng/brain/core contains hlm
 			if (/import\s*{[^}]*\bhlm\b[^}]*}\s*from\s*['"]@spartan-ng\/brain\/core['"]/.test(contents)) {
 				failure(
-					`The { hlm } import from '@spartan-ng/brain/core' is deprecated; import it from '@spartan-ng/helm/utils' instead.`,
+					`${file}: the { hlm } import from '@spartan-ng/brain/core' is deprecated. hlm moved to '@spartan-ng/helm/utils'. Fix: import it from \`@spartan-ng/helm/utils\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

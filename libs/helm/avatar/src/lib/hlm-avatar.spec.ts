@@ -49,7 +49,7 @@ describe('HlmAvatarDirective', () => {
 		);
 	});
 
-	it('should not set a display style on the host so caller classes can control visibility', () => {
+	it('should not set a display style on the host so caller classes can control visibility [ng-av-3]', () => {
 		fixture.componentRef.setInput('class', 'hidden sm:flex');
 		fixture.detectChanges();
 		const avatar = fixture.nativeElement.querySelector('#fallbackOnly');
@@ -76,7 +76,7 @@ describe('HlmAvatarDirective', () => {
 		expect(fixture.nativeElement.querySelector('span').textContent).toBe('fallback');
 	});
 
-	it('should hide the fallback when the image loads', async () => {
+	it('should hide the fallback when the image loads [av-2, ngav-4]', async () => {
 		fixture.detectChanges();
 		const avatar = fixture.nativeElement.querySelector('#withImage');
 

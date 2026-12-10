@@ -12,7 +12,9 @@ test.describe('separator', () => {
 		});
 	});
 
-	test('should find one horizontal decorator and two vertical decorators, which are display only', async ({ page }) => {
+	test('should find one horizontal decorator and two vertical decorators, which are display only [sep-1, ngsep-1, ngsep-4, ngsep-7, ng-sep-1]', async ({
+		page,
+	}) => {
 		await expect(page.locator('hlm-separator')).toHaveCount(3);
 		await expect(page.getByRole('separator')).toHaveCount(1);
 		await expect(page.getByRole('separator').first()).toHaveAttribute('data-orientation', 'horizontal');

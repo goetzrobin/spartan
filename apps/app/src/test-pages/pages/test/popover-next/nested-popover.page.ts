@@ -2,12 +2,14 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
+import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -20,28 +22,31 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmPopoverImports, HlmButton, HlmLabel, HlmInput, HlmTooltip],
 	template: `
 		<spartan-test-shell>
-			<hlm-popover [side]="side" [align]="align">
+			<ng-container hlmPopover [side]="side" [align]="align">
 				<div class="flex justify-center py-40">
 					<button id="outer-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Outer</button>
 				</div>
 				<hlm-popover-content class="w-64" *hlmPopoverPortal="let ctx">
 					<p class="text-sm">Outer popover</p>
-					<hlm-popover side="right">
+					<ng-container hlmPopover side="right">
 						<button id="inner-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Inner</button>
 						<hlm-popover-content class="w-48" *hlmPopoverPortal="let inner">
 							<button id="inner-action" variant="outline" hlmBtn>Inside the inner popover</button>
 						</hlm-popover-content>
-					</hlm-popover>
+					</ng-container>
 				</hlm-popover-content>
-			</hlm-popover>
+			</ng-container>
 		</spartan-test-shell>
 	`,
 })
 export default class PopoverNextNestedPopoverTestPage {
-	protected side: any = 'bottom';
-	protected align: any = 'center';
+	public side: StoryArgs<BrnPopover>['side'] = 'bottom';
+	public align: StoryArgs<BrnPopover>['align'] = 'center';
 
 	constructor() {
-		applyTestArgs(this, ['side', 'align']);
+		applyTestArgs<PopoverNextNestedPopoverTestPage>(this, {
+			side: textArg,
+			align: textArg,
+		});
 	}
 }

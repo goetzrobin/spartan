@@ -36,7 +36,7 @@ describe('HlmTextarea form integration', () => {
 		fixture.detectChanges();
 	});
 
-	it('attaches description and error ids to the textarea', () => {
+	it('attaches description and error ids to the textarea [ng-ta-8]', () => {
 		const host = fixture.componentInstance as HlmTextareaHost;
 		host.form.markAllAsTouched();
 		host.form.get('message')?.updateValueAndValidity();

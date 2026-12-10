@@ -38,7 +38,7 @@ test.describe('toggle-group--toggle-group-single', () => {
 			await expectOn(page, /sparta/i);
 		};
 
-		test('\n    1. should sparta selected by default.\n    2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.\n    3. click on sparta should not unselect sparta.\n    4. click on syracuse should unselect sparta and select syracuse\n    5. click on athens should unselect syracuse and select athens\n    6. click on set-to-syracuse button should unselect athens and select syracuse\n    7. click on syracuse should not unselect syracuse\n    ', async ({
+		test('\n    1. should sparta selected by default.\n    2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.\n    3. click on sparta should not unselect sparta.\n    4. click on syracuse should unselect sparta and select syracuse\n    5. click on athens should unselect syracuse and select athens\n    6. click on set-to-syracuse button should unselect athens and select syracuse\n    7. click on syracuse should not unselect syracuse\n     [tgg-2, tgg-7, ngtgg-47, ng-tgg-1]', async ({
 			page,
 		}) => {
 			await verifyToggleGroupSetup(page);
@@ -64,7 +64,7 @@ test.describe('toggle-group--toggle-group-single', () => {
 			await expect(selected(page)).toContainText(/syracuse/i);
 		});
 
-		test('\n    1. should sparta selected by default.\n    2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.\n    3. tab to and space on sparta should not unselect sparta.\n    4. tab to and enter on syracuse should unselect sparta and select syracuse\n    5. tab to and space on athens should unselect syracuse and select athens\n    6. tab to and enter on set-to-syracuse button should unselect athens and select syracuse\n    7. tab to and space on syracuse should not unselect syracuse\n    ', async ({
+		test('\n    1. should sparta selected by default.\n    2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.\n    3. tab to and space on sparta should not unselect sparta.\n    4. tab to and enter on syracuse should unselect sparta and select syracuse\n    5. tab to and space on athens should unselect syracuse and select athens\n    6. tab to and enter on set-to-syracuse button should unselect athens and select syracuse\n    7. tab to and space on syracuse should not unselect syracuse\n     [tgg-24]', async ({
 			page,
 		}) => {
 			await verifyToggleGroupSetup(page);

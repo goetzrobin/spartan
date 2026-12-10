@@ -8,7 +8,7 @@ import {
 	BrnTooltipImports,
 	provideBrnTooltipConfig,
 } from '../index';
-import { injectBrnTooltipConfig } from './brn-tooltip.token';
+import { BrnTooltipGroup, injectBrnTooltipConfig } from './brn-tooltip.token';
 
 @Directive({ selector: '[brnTestGroup]', providers: [provideBrnTooltipConfig({ timeout: 300 })] })
 class Group {}
@@ -164,7 +164,7 @@ describe('BrnTooltip groups', () => {
 		expect(isOpen('two-content')).toBe(true);
 	});
 
-	it('opens a neighbour at once and marks it data-instant delay while the first is still open [tt-17, ngtt-48]', async () => {
+	it('opens a neighbour at once and marks it data-instant delay while the first is still open [tt-17, ngtt-48, old-tip-14]', async () => {
 		host.delay.set(150);
 		await settle(fixture);
 		pointer('pointerenter', get('one'));
@@ -256,6 +256,19 @@ describe('BrnTooltip configuration', () => {
 		await settle(fixture);
 		return fixture;
 	}
+
+	it('treats a negative or non-finite timeout as no warm window', () => {
+		for (const timeout of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+			TestBed.resetTestingModule();
+			TestBed.configureTestingModule({ providers: [provideBrnTooltipConfig({ timeout }), BrnTooltipGroup] });
+			const group = TestBed.inject(BrnTooltipGroup);
+			const member = { closeForSibling: () => undefined };
+			expect(group.warm()).toBe(false);
+			group.send({ type: 'member-opened', member, by: 'hover' });
+			group.send({ type: 'member-closed', member });
+			expect(group.warm()).toBe(false);
+		}
+	});
 
 	it('lets the tooltip be hovered by default, and gives a configuration without a timeout 400ms [ngtt-81, ngtt-82]', () => {
 		expect(TestBed.runInInjectionContext(injectBrnTooltipConfig)).toEqual(BRN_TOOLTIP_DEFAULTS);

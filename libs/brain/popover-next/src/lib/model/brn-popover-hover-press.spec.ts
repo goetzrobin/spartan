@@ -17,13 +17,14 @@ const context: BrnPopoverContext = {
 	triggerPress: new Map(),
 	unlistedTriggerPress: 'toggles',
 	focusLeaveElsewhere: 'ends-hover',
-	ownerRemoved: 'detach',
+	ownerRemoved: 'keep',
 	announces: false,
 	finalFocus: 'trigger',
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
 	closeOnFocusOut: true,
 	programPinReleasedBy: 'owner-leave',
+	popupPress: 'pins',
 	triggerRenamed: 'follow',
 };
 
@@ -60,6 +61,19 @@ describe('BrnPopover model, presses on a hover trigger', () => {
 		const { state } = run([enter(), openTimer(), { type: 'popup-press' }]);
 		expect(state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'popup-press' } });
 		expect(brnPopoverTriggerStatus(state, T1)).toBe('open');
+	});
+
+	it('a press inside a hover-opened popup keeps hovering when the popup press keeps hover, so leaving closes it', () => {
+		const hovering: BrnPopoverContext = { ...context, popupPress: 'keeps-hover' };
+		let state = initialBrnPopoverState(false, hovering);
+		const steps: BrnPopoverStep[] = [];
+		for (const event of [enter(), openTimer(), { type: 'popup-press' } as const, leave, closeTimer]) {
+			const step = nextBrnPopoverState(state, event, hovering);
+			steps.push(step);
+			state = step.state;
+		}
+		expect(steps[2]).toEqual({ state: steps[1]?.state, commands: [], request: null });
+		expect(state.kind).toBe('closing');
 	});
 
 	it('a patient click closes, and leaving afterwards changes nothing [trigger-12]', () => {

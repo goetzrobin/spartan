@@ -15,7 +15,8 @@ import * as path from 'node:path';
 export const RULE_NAME = 'story-format';
 
 const META_KEYS = ['title', 'component', 'args', 'imports', 'providers', 'routeProviders', 'render'];
-const STORY_KEYS = ['args', 'imports', 'providers', 'routeProviders', 'render'];
+const STORY_KEYS = ['args', 'imports', 'providers', 'routeProviders', 'render', 'notes'];
+const NOTES_KEYS = ['try', 'expect'];
 const RENDER_KEYS = ['props', 'template'];
 const KEY_HINTS: Record<string, string> = {
 	name: 'the id comes from the export name',
@@ -58,7 +59,8 @@ type Messages =
 	| 'renderShape'
 	| 'renderKey'
 	| 'templateString'
-	| 'storybookImport';
+	| 'storybookImport'
+	| 'notesShape';
 
 function keyName(property: TSESTree.ObjectLiteralElement): string | undefined {
 	if (property.type !== 'Property' || property.computed) return undefined;
@@ -82,20 +84,34 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<[], Messages>({
 		},
 		schema: [],
 		messages: {
-			defaultExport: 'A story file has exactly one `export default defineStories({ ... })` with an object literal.',
-			noStories: 'A story file exports at least one story.',
+			defaultExport:
+				'The story file has no single default export of an object literal. The test page generator reads only that shape. Fix: write one `export default defineStories({ ... })` with an object literal.',
+			noStories:
+				'The story file exports no story. A story file without stories generates no test page. Fix: add a story such as `export const Default: Story<T> = { ... }`.',
 			onlyStoryExports:
-				'A story file exports only its stories. Keep helpers in the file without `export`, or move them to a library.',
-			storyShape: 'Write a story as `export const Name: Story<T> = { ... }`, one per statement.',
-			storyName: 'Story `{{name}}` must be PascalCase: its id `{{id}}` comes from the name.',
-			duplicateId: 'Story `{{name}}` has the same id `{{id}}` as `{{other}}`.',
-			unknownKey: '`{{key}}` is not part of the story format ({{hint}}). Allowed: {{allowed}}.',
-			titleLiteral: 'The title is a string literal.',
-			titleMatchesFile: 'The title `{{title}}` has the id `{{id}}`, so the file is `{{id}}.stories.ts`.',
-			renderShape: '`render` is an inline function that returns `{ props?, template }` as an object literal.',
-			renderKey: '`render` returns only `props` and `template`, not `{{key}}`.',
-			templateString: 'The template is a string or a template literal.',
-			storybookImport: 'Import the story types from `../src/story`, not from Storybook.',
+				'The story file exports something that is not a story. The test page generator reads every export as a story. Fix: drop `export` from the helper, or move it to a library.',
+			storyShape:
+				'This story is not one `export const` statement with a type. The test page generator reads only that shape. Fix: write `export const Name: Story<T> = { ... }`, one per statement.',
+			storyName:
+				'Story `{{name}}` is not PascalCase. Its id `{{id}}` comes from the name. Fix: rename it in PascalCase, such as `MyStory`.',
+			duplicateId:
+				'Story `{{name}}` has the same id `{{id}}` as `{{other}}`. Two stories with one id generate one test page. Fix: rename `{{name}}`.',
+			unknownKey:
+				'`{{key}}` is not part of the story format ({{hint}}). The test page generator would drop it. Fix: use only the allowed keys `{{allowed}}`.',
+			titleLiteral:
+				"The title is not a string literal. The test page generator reads the title without running the file. Fix: write the title as a string literal, such as `title: 'Popover'`.",
+			titleMatchesFile:
+				'The title `{{title}}` does not match the file name. Its id `{{id}}` names the file. Fix: rename the file to `{{id}}.stories.ts`.',
+			renderShape:
+				'`render` is not an inline function that returns an object literal. The test page generator reads `props` and `template` without running it. Fix: write `render: (args) => ({ props, template })`.',
+			renderKey:
+				'`render` returns `{{key}}`. The test page generator copies only `props` and `template`. Fix: remove `{{key}}` from the returned object.',
+			templateString:
+				'The template is not a string or a template literal. The test page generator copies the template as text. Fix: write `template` as a string literal or a template literal.',
+			storybookImport:
+				"The story types are imported from Storybook. The test page generator reads the repo's own story types. Fix: import them from `../src/story`.",
+			notesShape:
+				"`notes` is not an object of string literals. The test page generator copies the notes as text. Fix: write `notes: { try: '...', expect: '...' }` with string literals.",
 		},
 	},
 	defaultOptions: [],
@@ -154,6 +170,24 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<[], Messages>({
 				if (!isString) context.report({ node: value, messageId: 'templateString' });
 			}
 			if (!hasTemplate) context.report({ node: result, messageId: 'renderShape' });
+		};
+
+		const checkNotes = (object: TSESTree.ObjectExpression) => {
+			const notes = object.properties.find((property) => keyName(property) === 'notes');
+			if (!notes || notes.type !== 'Property') return;
+			const value = notes.value;
+			const literal = (node: TSESTree.Node) =>
+				(node.type === 'Literal' && typeof node.value === 'string') ||
+				(node.type === 'TemplateLiteral' && node.expressions.length === 0);
+			const valid =
+				value.type === 'ObjectExpression' &&
+				value.properties.length === NOTES_KEYS.length &&
+				NOTES_KEYS.every((key) =>
+					value.properties.some(
+						(property) => property.type === 'Property' && keyName(property) === key && literal(property.value),
+					),
+				);
+			if (!valid) context.report({ node: value, messageId: 'notesShape' });
 		};
 
 		const checkMeta = (node: TSESTree.ExportDefaultDeclaration) => {
@@ -220,6 +254,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)<[], Messages>({
 			else stories.set(id, name);
 			checkKeys(init, STORY_KEYS);
 			checkRender(init);
+			checkNotes(init);
 		};
 
 		return {

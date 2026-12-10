@@ -70,7 +70,7 @@ describe('HlmInputOtp', () => {
 					<hlm-input-otp-slot index="5" />
 				</hlm-input-otp-group>
 			</hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 
 		const input = result.container.querySelector('input[data-slot="input-otp"]') as HTMLInputElement;
@@ -78,14 +78,14 @@ describe('HlmInputOtp', () => {
 		return { ...result, input, user: userEvent.setup() };
 	};
 
-	it('renders a hidden input and six slots', async () => {
+	it('renders a hidden input and six slots [ngotp-18]', async () => {
 		const { container, input } = await setup();
 
 		expect(input).toBeInTheDocument();
 		expect(container.querySelectorAll('brn-input-otp-slot')).toHaveLength(6);
 	});
 
-	it('renders typed characters in the slots', async () => {
+	it('renders typed characters in the slots [otp-59]', async () => {
 		const { container, input, user } = await setup();
 
 		await user.click(input);
@@ -99,12 +99,12 @@ describe('HlmInputOtp', () => {
 		expect(lastSlot).toHaveTextContent('6');
 	});
 
-	it('applies the default input classes and merges custom classes', async () => {
+	it('applies the default input classes and merges custom classes [ng-otp-8]', async () => {
 		const { container } = await render(
 			`<hlm-input-otp length="6" inputClass="custom-class">
 				<hlm-input-otp-slot index="0" />
 			</hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 
 		const input = container.querySelector('input[data-slot="input-otp"]') as HTMLInputElement;
@@ -113,7 +113,7 @@ describe('HlmInputOtp', () => {
 		expect(input).toHaveClass('custom-class');
 	});
 
-	it('masks filled slots and supports a custom mask character', async () => {
+	it('masks filled slots and supports a custom mask character [otp-101, ng-otp-9]', async () => {
 		const { container } = await render(
 			`<hlm-input-otp mask maskChar="*" value="123456" length="6">
 				<hlm-input-otp-group>
@@ -128,7 +128,7 @@ describe('HlmInputOtp', () => {
 					<hlm-input-otp-slot index="5" />
 				</hlm-input-otp-group>
 			</hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 
 		const input = container.querySelector('input[data-slot="input-otp"]') as HTMLInputElement;
@@ -142,7 +142,7 @@ describe('HlmInputOtp', () => {
 		expect(lastSlot).toHaveTextContent('*');
 	});
 
-	it('filters characters using the slotPattern input', async () => {
+	it('filters characters using the slotPattern input [ngotp-33]', async () => {
 		const { container } = await render(
 			`<hlm-input-otp slotPattern="[0-9]" length="6">
 				<hlm-input-otp-group>
@@ -151,7 +151,7 @@ describe('HlmInputOtp', () => {
 					<hlm-input-otp-slot index="2" />
 				</hlm-input-otp-group>
 			</hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 
 		const input = container.querySelector('input[data-slot="input-otp"]') as HTMLInputElement;
@@ -163,7 +163,7 @@ describe('HlmInputOtp', () => {
 		expect(input.value).toBe('123');
 	});
 
-	it('supports reactive forms on the hlm root', async () => {
+	it('supports reactive forms on the hlm root [ng-otp-10]', async () => {
 		const { container, fixture } = await render(HlmInputOtpFormHost);
 		const host = fixture.componentInstance;
 		const input = container.querySelector('input[data-slot="input-otp"]') as HTMLInputElement;
@@ -176,7 +176,7 @@ describe('HlmInputOtp', () => {
 		expect(host.form.value.otp).toBe('123456');
 	});
 
-	it('announces invalidity on the input only when the error state matcher reports it', async () => {
+	it('announces invalidity on the input only when the error state matcher reports it [ng-otp-5]', async () => {
 		const { container, fixture } = await render(HlmInputOtpFieldHost);
 		const input = container.querySelector('input')!;
 		const { control } = fixture.componentInstance;
@@ -195,20 +195,20 @@ describe('HlmInputOtp', () => {
 		expect(input).not.toHaveAttribute('aria-invalid');
 	});
 
-	it('applies forceInvalid to the input and slots', async () => {
+	it('applies forceInvalid to the input and slots [ng-otp-4]', async () => {
 		const { container } = await render(
 			`<hlm-input-otp length="6" forceInvalid><hlm-input-otp-slot index="0" /></hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 		expect(container.querySelector('input')).toHaveAttribute('aria-invalid', 'true');
 		expect(container.querySelector('brn-input-otp-slot')).toHaveAttribute('data-matches-spartan-invalid', 'true');
 	});
 
-	it('lets consumers override aria-invalid on the input', async () => {
+	it('lets consumers override aria-invalid on the input [ng-otp-5]', async () => {
 		const { container } = await render(
 			`<hlm-input-otp length="6" aria-invalid="true" />
 			<hlm-input-otp length="6" forceInvalid aria-invalid="false" />`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 		const [invalid, valid] = container.querySelectorAll('input');
 		expect(invalid).toHaveAttribute('aria-invalid', 'true');
@@ -218,24 +218,24 @@ describe('HlmInputOtp', () => {
 		}
 	});
 
-	it('forwards aria-describedby to the input without a Field', async () => {
+	it('forwards aria-describedby to the input without a Field [otp-94]', async () => {
 		const { container } = await render(`<hlm-input-otp length="6" aria-describedby="otp-hint" />`, {
-			imports: [HlmInputOtpImports],
+			imports: [...HlmInputOtpImports],
 		});
 
 		expect(container.querySelector('input')).toHaveAttribute('aria-describedby', 'otp-hint');
 	});
 
-	it('keeps slot level forceInvalid working', async () => {
+	it('keeps slot level forceInvalid working [ng-otp-4]', async () => {
 		const { container } = await render(
 			`<hlm-input-otp length="6"><hlm-input-otp-slot index="0" forceInvalid /></hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 
 		expect(container.querySelector('brn-input-otp-slot')).toHaveAttribute('data-matches-spartan-invalid', 'true');
 	});
 
-	it('merges consumer and Field descriptions on the input', async () => {
+	it('merges consumer and Field descriptions on the input [otp-92]', async () => {
 		const { container, fixture } = await render(HlmInputOtpFieldHost);
 		const input = container.querySelector('input')!;
 		const description = container.querySelector('[data-slot="field-description"]')!;

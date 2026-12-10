@@ -1,5 +1,24 @@
-import { Directive, type OnDestroy, computed, inject, input, signal } from '@angular/core';
+import { Directive, computed, contentChildren, inject, input } from '@angular/core';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
+
+@Directive({
+	selector: '[brnMenuGroupLabel]',
+	exportAs: 'brnMenuGroupLabel',
+	host: {
+		role: 'presentation',
+		'[id]': 'labelId()',
+		'[attr.aria-hidden]': 'ariaHidden()',
+	},
+})
+export class BrnMenuGroupLabel {
+	public readonly id = input<string | undefined>(undefined);
+	public readonly ariaHidden = input<string | null>('true', { alias: 'aria-hidden' });
+
+	private readonly _generatedId = inject(BrnPopoverIds).next('menu-group-label');
+	public readonly group = inject(BrnMenuGroup, { optional: true });
+	public readonly labelId = computed(() => this.id() ?? this._generatedId);
+}
 
 @Directive({
 	selector: '[brnMenuGroup]',
@@ -10,31 +29,14 @@ import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 	},
 })
 export class BrnMenuGroup {
-	public readonly labelId = signal<string | null>(null);
-}
-
-@Directive({
-	selector: '[brnMenuGroupLabel]',
-	exportAs: 'brnMenuGroupLabel',
-	host: {
-		role: 'presentation',
-		'[id]': 'labelId()',
-	},
-})
-export class BrnMenuGroupLabel implements OnDestroy {
-	public readonly id = input<string | undefined>(undefined);
-
-	private readonly _group = inject(BrnMenuGroup, { optional: true });
-	private readonly _generatedId = inject(BrnPopoverIds).next('menu-group-label');
-	public readonly labelId = computed(() => this.id() ?? this._generatedId);
-
-	constructor() {
-		this._group?.labelId.set(this.labelId());
-	}
-
-	ngOnDestroy(): void {
-		if (this._group?.labelId() === this.labelId()) this._group.labelId.set(null);
-	}
+	private readonly _labels = contentChildren(BrnMenuGroupLabel, { descendants: true });
+	public readonly labelId = computed(
+		() =>
+			this._labels()
+				.filter((label) => label.group === this)
+				.at(-1)
+				?.labelId() ?? null,
+	);
 }
 
 @Directive({
@@ -47,5 +49,5 @@ export class BrnMenuGroupLabel implements OnDestroy {
 	},
 })
 export class BrnMenuSeparator {
-	public readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+	public readonly orientation = input<BrnOrientation>('horizontal');
 }

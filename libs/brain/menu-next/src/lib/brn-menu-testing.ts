@@ -42,6 +42,8 @@ export function pointer(
 			clientX: at.x,
 			clientY: at.y,
 			relatedTarget,
+			movementX: type === 'pointermove' ? 1 : 0,
+			movementY: type === 'pointermove' ? 1 : 0,
 			bubbles: type === 'pointermove' || type === 'pointerdown',
 		}),
 	);

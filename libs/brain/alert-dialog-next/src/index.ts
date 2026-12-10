@@ -6,6 +6,7 @@ import {
 	BrnAlertDialogPortal,
 	BrnAlertDialogTitle,
 	BrnAlertDialogTrigger,
+	BrnAlertDialogViewport,
 } from './lib/brn-alert-dialog';
 
 export {
@@ -20,6 +21,7 @@ export {
 	BrnAlertDialogPortal,
 	BrnAlertDialogTitle,
 	BrnAlertDialogTrigger,
+	BrnAlertDialogViewport,
 	provideBrnAlertDialogBackdrop,
 } from './lib/brn-alert-dialog';
 
@@ -31,4 +33,5 @@ export const BrnAlertDialogImports = [
 	BrnAlertDialogClose,
 	BrnAlertDialogTitle,
 	BrnAlertDialogDescription,
+	BrnAlertDialogViewport,
 ] as const;

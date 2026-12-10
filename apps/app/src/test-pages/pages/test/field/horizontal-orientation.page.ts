@@ -5,12 +5,12 @@ import { JsonPipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCheckbox } from '@spartan-ng/helm/checkbox';
+import { HlmCheckbox } from '@spartan-ng/helm/checkbox-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
+import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group-next';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { HlmSwitch } from '@spartan-ng/helm/switch';
+import { HlmSwitch } from '@spartan-ng/helm/switch-next';
 import { HlmTextarea } from '@spartan-ng/helm/textarea';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -39,15 +39,15 @@ export const routeMeta: RouteMeta = {
 			<div class="w-full max-w-md">
 				<div hlmFieldGroup>
 					<div hlmField orientation="horizontal">
-						<hlm-switch inputId="field-horizontal-notifications" />
+						<hlm-switch id="field-horizontal-notifications" />
 						<label hlmFieldLabel for="field-horizontal-notifications">Enable notifications</label>
 					</div>
 					<div hlmField orientation="horizontal">
-						<hlm-checkbox inputId="field-horizontal-marketing" />
+						<hlm-checkbox id="field-horizontal-marketing" />
 						<label hlmFieldLabel for="field-horizontal-marketing" class="font-normal">Receive marketing emails</label>
 					</div>
 					<div hlmField orientation="horizontal">
-						<hlm-checkbox inputId="field-horizontal-updates" />
+						<hlm-checkbox id="field-horizontal-updates" />
 						<label hlmFieldLabel for="field-horizontal-updates" class="font-normal">Product updates</label>
 					</div>
 				</div>

@@ -58,6 +58,13 @@
 			"options": {
 				"libName": "cli"
 			}
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": ["tsc -p libs/cli/tsconfig.lib.json --noEmit", "tsc -p libs/cli/tsconfig.spec.json --noEmit"],
+				"parallel": false
+			}
 		}
 	}
 }

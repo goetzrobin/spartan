@@ -23,6 +23,7 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the block `when u
 Where we differ from Base UI on purpose:
 
 - Base UI opens a menu when its trigger receives focus while another menu is open. Here focus alone opens nothing: the arrow keys and the pointer open the neighbouring menu themselves. After such a move focus sits on the menu with no item highlighted, where Base UI leaves it on the trigger.
+- 1.x tests of the menubar, commit 2e76e127. Ids `old-mbar-<n>`.
 - `modal` is an input of each menu (`brnMenubarMenu`), not of the bar.
 
 # Base UI menubar tests
@@ -37,8 +38,8 @@ Where we differ from Base UI on purpose:
    A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
 4. `mb-4` **closes on a touch item click immediately after focus opens another menu** (browser; missing feature)
    A menu does not open because its trigger received focus, so there is no cooldown for the click that follows.
-5. `mb-5` **keeps focus on an outside target when a triggerless menubar menu closes** (browser; gap)
-   Missing: no test opens a menu of the bar that has no trigger.
+5. `mb-5` **keeps focus on an outside target when a triggerless menubar menu closes** (browser; covered)
+   brn-menubar-touch.spec.ts: "closes on a press outside and leaves focus on what was pressed". The menu is not modal there: Base UI's user-event press reaches the outside button under the backdrop, a real browser press does not. The modal case, where the backdrop takes the press, is not tested.
 
 ### when using $name › click interactions
 
@@ -104,11 +105,11 @@ Where we differ from Base UI on purpose:
 ### when using $name › scroll locking
 
 26. `mb-26` **applies scroll lock when a touch-opened submenu $name covers the viewport width** (browser; gap)
-    Missing: no menubar test opens a menu with touch. The lock itself is the popover's.
-27. `mb-27` **does not apply scroll lock when a touch-opened submenu is narrower than the viewport** (browser; gap)
-    Missing: no menubar test opens a menu with touch. The lock itself is the popover's.
-28. `mb-28` **updates scroll lock when handing off between top-level touch-opened menus** (browser; gap)
-    Missing: no menubar test opens a menu with touch. brain "locks page scroll while a modal menu is open, across a switch, and releases it on close" proves the hand-over for a mouse.
+    Waits for scroll lock as a popover-model decision. Base UI's test opens a top-level menu 10px narrower than the page and counts it as covering it, as it does any menu up to 20px narrower; spartan locks only from the full width. brn-menubar-touch.spec.ts: "locks page scroll when a touch-opened menu $name covers the viewport width" uses a full-width menu, so it is not tagged. Neither test opens a submenu.
+27. `mb-27` **does not apply scroll lock when a touch-opened submenu is narrower than the viewport** (browser; covered)
+    brn-menubar-touch.spec.ts: "does not lock page scroll when a touch-opened menu is narrower than the viewport". It opens a top-level menu, as Base UI's test does; no submenu is tested.
+28. `mb-28` **updates scroll lock when handing off between top-level touch-opened menus** (browser; covered)
+    brn-menubar-touch.spec.ts: "updates the scroll lock when a touch hands over from a wide menu to a narrow one". It hands over between top-level menus only.
 
 ### when using $name › prop: loopFocus
 
@@ -157,8 +158,8 @@ Where we differ from Base UI on purpose:
 
 43. `mb-43` **keeps the menubar reachable when the first trigger is disabled** (browser; covered)
     brain: "skips a disabled first trigger and keeps the bar reachable with Tab".
-44. `mb-44` **disables menu items while the menubar is disabled** (browser; missing feature)
-    A disabled bar disables its triggers. The items of a menu that is held open with `open` stay enabled.
+44. `mb-44` **disables menu items while the menubar is disabled** (browser; covered)
+    brn-menubar-disabled.spec.ts: "disables the items of a menu held open while the bar is disabled". The menu state gets a `disabled` option; the bar passes its own, and a submenu asks its parent menu.
 
 ### filterable menubar menus
 
@@ -168,3 +169,15 @@ Where we differ from Base UI on purpose:
 ## Not applicable
 
 1. `mb-46` **describeConformance in Menubar.test.tsx** (react-only: Menubar.test.tsx, ref type and render prop)
+
+## 1.x
+
+### apps/ui-e2e/src/menu/menubar.manual.spec.ts
+
+1. `old-mbar-1` **arrowdown on file should open menu and arrow left/right around should open/close appropriate menus** (browser; covered)
+   e2e: "is a menubar of menu items with one tab stop, and passes the accessibility check closed and open", "Enter and ArrowDown open on the first item, ArrowUp on the last, and Escape returns focus to the trigger", "ArrowRight and ArrowLeft in an open menu move to the neighbouring menu and wrap", "a submenu opens with ArrowRight and closes with ArrowLeft, and ArrowRight on its item opens the next menu" and "the arrow keys move between the triggers without opening, wrap, and Home and End jump to the ends".
+
+### apps/ui-e2e/src/menu/menubar.spec.ts
+
+1. `old-mbar-2` **click on file should open menu and hovering around should open/close appropriate menus** (browser; covered)
+   The click, the hover switches and the submenu on hover are proven by e2e: "once a menu is open, hovering another trigger opens its menu and closes the first" and "a submenu opens on hover, and hovering another trigger closes the menu with its submenu". The last step, e2e: "a click on another trigger while a menu is open closes every menu". Base UI agrees with 1.x: the pointer on the way opens that trigger's menu by hover, and in a menubar a click on the trigger of the open menu toggles it closed (`stickIfOpen` is off in a menubar).

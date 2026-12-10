@@ -16,7 +16,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex justify-center py-40">
-				<hlm-hover-card [sideOffset]="16">
+				<ng-container hlmHoverCard [sideOffset]="16">
 					<a id="gap-link" href="#spartan" class="text-sm font-medium underline underline-offset-4" hlmHoverCardTrigger>
 						16px gap
 					</a>
@@ -25,7 +25,7 @@ export const routeMeta: RouteMeta = {
 						<h4 class="text-sm font-semibold">&#64;spartan</h4>
 						<p class="text-muted-foreground text-xs">sideOffset is 16.</p>
 					</hlm-hover-card-content>
-				</hlm-hover-card>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,

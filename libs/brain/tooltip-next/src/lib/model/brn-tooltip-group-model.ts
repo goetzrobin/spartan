@@ -1,3 +1,4 @@
+import type { BrnMs } from '@spartan-ng/brain/core';
 import type { BrnPopoverOpenedBy } from '@spartan-ng/brain/popover-next';
 
 export interface BrnTooltipGroupOpen<Member> {
@@ -16,13 +17,15 @@ export type BrnTooltipGroupEvent<Member> =
 	| { type: 'member-hidden'; member: Member }
 	| { type: 'warm-window-elapsed' };
 
+export type BrnTooltipGroupOutsideEvent = never;
+
 export type BrnTooltipGroupCommand<Member> =
-	| { type: 'start-timer'; timer: 'warm-window'; ms: number }
+	| { type: 'start-timer'; timer: 'warm-window'; ms: BrnMs }
 	| { type: 'cancel-timer'; timer: 'warm-window' }
 	| { type: 'close-member'; member: Member; reason: 'sibling-opened' };
 
 export interface BrnTooltipGroupContext {
-	readonly timeout: number;
+	readonly timeout: BrnMs;
 }
 
 export interface BrnTooltipGroupStep<Member> {
@@ -101,7 +104,7 @@ function memberOpened<Member>(
 	}
 }
 
-function lastClosed<Member>(fading: readonly Member[], timeout: number): BrnTooltipGroupStep<Member> {
+function lastClosed<Member>(fading: readonly Member[], timeout: BrnMs): BrnTooltipGroupStep<Member> {
 	if (timeout <= 0) return { state: { kind: 'cold', fading }, commands: [] };
 	return { state: { kind: 'warm', fading }, commands: [{ type: 'start-timer', timer: 'warm-window', ms: timeout }] };
 }

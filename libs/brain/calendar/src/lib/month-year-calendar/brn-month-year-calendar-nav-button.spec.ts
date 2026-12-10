@@ -30,21 +30,21 @@ async function setup(view: BrnMonthYearCalendarView, providers: Provider[] = [])
 
 describe('BrnMonthYearCalendar navigation buttons', () => {
 	describe('default labels', () => {
-		it('should use the default English labels in the year view', async () => {
+		it('should use the default English labels in the year view [ng-dp-30]', async () => {
 			const { previous, next } = await setup('year');
 
 			expect(previous).toHaveAttribute('aria-label', 'Go to the previous years');
 			expect(next).toHaveAttribute('aria-label', 'Go to the next years');
 		});
 
-		it('should use the default English labels in the month view', async () => {
+		it('should use the default English labels in the month view [ng-dp-30]', async () => {
 			const { previous, next } = await setup('month');
 
 			expect(previous).toHaveAttribute('aria-label', 'Go to the previous year');
 			expect(next).toHaveAttribute('aria-label', 'Go to the next year');
 		});
 
-		it('should keep the default labels when only other i18n keys are provided', async () => {
+		it('should keep the default labels when only other i18n keys are provided [ng-dp-30]', async () => {
 			const { previous, next } = await setup('month', [
 				provideBrnCalendarI18n({ labelPrevious: () => 'Mois précédent', labelNext: () => 'Mois suivant' }),
 			]);
@@ -62,21 +62,21 @@ describe('BrnMonthYearCalendar navigation buttons', () => {
 			labelNextYears: () => 'Années suivantes',
 		});
 
-		it('should use the translated labels in the year view', async () => {
+		it('should use the translated labels in the year view [ng-dp-30]', async () => {
 			const { previous, next } = await setup('year', [frenchI18n]);
 
 			expect(previous).toHaveAttribute('aria-label', 'Années précédentes');
 			expect(next).toHaveAttribute('aria-label', 'Années suivantes');
 		});
 
-		it('should use the translated labels in the month view', async () => {
+		it('should use the translated labels in the month view [ng-dp-30]', async () => {
 			const { previous, next } = await setup('month', [frenchI18n]);
 
 			expect(previous).toHaveAttribute('aria-label', 'Année précédente');
 			expect(next).toHaveAttribute('aria-label', 'Année suivante');
 		});
 
-		it('should translate a single label key and keep the defaults for the others', async () => {
+		it('should translate a single label key and keep the defaults for the others [ng-dp-30]', async () => {
 			const { previous, next } = await setup('month', [
 				provideBrnCalendarI18n({ labelNextYear: () => 'Année suivante' }),
 			]);
@@ -85,7 +85,7 @@ describe('BrnMonthYearCalendar navigation buttons', () => {
 			expect(next).toHaveAttribute('aria-label', 'Année suivante');
 		});
 
-		it('should update the labels when the view changes', async () => {
+		it('should update the labels when the view changes [ng-dp-30]', async () => {
 			const { previous, next, fixture } = await setup('year', [frenchI18n]);
 
 			fixture.componentRef.setInput('view', 'month');
@@ -101,7 +101,7 @@ describe('BrnMonthYearCalendar navigation buttons', () => {
 			expect(next).toHaveAttribute('aria-label', 'Années suivantes');
 		});
 
-		it('should update the labels when the language changes at runtime', async () => {
+		it('should update the labels when the language changes at runtime [ng-dp-30]', async () => {
 			const { previous, next, fixture } = await setup('year', [provideBrnCalendarI18n()]);
 
 			expect(previous).toHaveAttribute('aria-label', 'Go to the previous years');

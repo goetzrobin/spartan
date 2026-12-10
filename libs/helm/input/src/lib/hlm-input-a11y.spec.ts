@@ -111,7 +111,7 @@ class StandaloneModelInFormHost {}
 
 describe('HlmInput accessibility', () => {
 	describe('aria-invalid', () => {
-		it('is not announced for an invalid but untouched field (default matcher)', async () => {
+		it('is not announced for an invalid but untouched field (default matcher) [ng-inp-1]', async () => {
 			const { container, fixture } = await render(DefaultMatcherHost);
 			const input = container.querySelector('input')!;
 
@@ -121,7 +121,7 @@ describe('HlmInput accessibility', () => {
 			expect(input).toHaveAttribute('data-invalid', 'true');
 		});
 
-		it('is announced once the field is touched (default matcher)', async () => {
+		it('is announced once the field is touched (default matcher) [ng-inp-2]', async () => {
 			const { container, fixture } = await render(DefaultMatcherHost);
 			fixture.componentInstance.control.markAsTouched();
 			fixture.detectChanges();
@@ -129,7 +129,7 @@ describe('HlmInput accessibility', () => {
 			expect(container.querySelector('input')).toHaveAttribute('aria-invalid', 'true');
 		});
 
-		it('follows a custom ErrorStateMatcher instead of the raw validity', async () => {
+		it('follows a custom ErrorStateMatcher instead of the raw validity [ng-inp-3]', async () => {
 			const { container, fixture } = await render(DirtyMatcherHost);
 			const input = container.querySelector('input')!;
 			const control = fixture.componentInstance.control;
@@ -143,7 +143,7 @@ describe('HlmInput accessibility', () => {
 			expect(input).toHaveAttribute('aria-invalid', 'true');
 		});
 
-		it('is announced once the template-driven form is submitted', async () => {
+		it('is announced once the template-driven form is submitted [ng-inp-4, ng-inp-12]', async () => {
 			const { container, fixture } = await render(TemplateFormHost);
 			const input = container.querySelector('input')!;
 			await fixture.whenStable();
@@ -157,7 +157,7 @@ describe('HlmInput accessibility', () => {
 			expect(input).toHaveAttribute('data-matches-spartan-invalid', 'true');
 		});
 
-		it('follows the submitted state of a reactive form through submit and reset', async () => {
+		it('follows the submitted state of a reactive form through submit and reset [ng-inp-5]', async () => {
 			const { container, fixture } = await render(ReactiveSubmitFormHost);
 			const form = container.querySelector('form')!;
 			const input = container.querySelector('input')!;
@@ -174,7 +174,7 @@ describe('HlmInput accessibility', () => {
 			expect(input).not.toHaveAttribute('data-matches-spartan-invalid');
 		});
 
-		it('is cleared on reset for a standalone ngModel inside a submitted form', async () => {
+		it('is cleared on reset for a standalone ngModel inside a submitted form [ng-inp-6]', async () => {
 			const { container, fixture } = await render(StandaloneModelInFormHost);
 			const form = container.querySelector('form')!;
 			const input = container.querySelector('input')!;
@@ -191,12 +191,12 @@ describe('HlmInput accessibility', () => {
 			expect(input).not.toHaveAttribute('aria-invalid');
 		});
 
-		it('is set when the field is forced invalid', async () => {
+		it('is set when the field is forced invalid [ng-inp-7]', async () => {
 			const { container } = await render(ForceInvalidHost);
 			expect(container.querySelector('input')).toHaveAttribute('aria-invalid', 'true');
 		});
 
-		it('can be set by the consumer, e.g. for server-side errors', async () => {
+		it('can be set by the consumer, e.g. for server-side errors [ng-inp-8]', async () => {
 			const { container, fixture } = await render(OverrideHost);
 			const input = container.querySelector('input')!;
 
@@ -206,7 +206,7 @@ describe('HlmInput accessibility', () => {
 	});
 
 	describe('aria-describedby', () => {
-		it('keeps the consumer provided ids', async () => {
+		it('keeps the consumer provided ids [ng-inp-9]', async () => {
 			const { container } = await render(OverrideHost);
 			expect(container.querySelector('input')).toHaveAttribute('aria-describedby', 'server-error');
 		});

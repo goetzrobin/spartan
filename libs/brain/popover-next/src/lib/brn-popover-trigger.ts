@@ -12,12 +12,57 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnPopover } from './brn-popover';
-import type { BrnPopoverHandle } from './brn-popover-handle';
+import type { BrnHandleRegistration, BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverIds } from './brn-popover-ids';
 import { brnMilliseconds, brnPressInput } from './brn-popover-inputs';
 import { brnPopoverFamilyMessage } from './brn-popover-parent';
 import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
 import { type BrnPressInput, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from './model/brn-popover-model';
+
+export type BrnTriggerRegistration<Payload> =
+	| { readonly kind: 'unregistered' }
+	| {
+			readonly kind: 'registered';
+			readonly owner: BrnPopoverHandle<Payload> | BrnPopoverHandle;
+			readonly id: BrnTriggerId;
+			readonly handleRegistration: BrnHandleRegistration;
+	  };
+
+export function brnRegisteredOwner<Payload>(
+	registration: BrnTriggerRegistration<Payload>,
+): BrnPopoverHandle<Payload> | BrnPopoverHandle | null {
+	switch (registration.kind) {
+		case 'unregistered': {
+			return null;
+		}
+		case 'registered': {
+			return registration.owner;
+		}
+	}
+}
+
+export function brnUnregister(registration: BrnTriggerRegistration<unknown>): void {
+	switch (registration.kind) {
+		case 'unregistered': {
+			return;
+		}
+		case 'registered': {
+			registration.handleRegistration.unregister();
+			return;
+		}
+	}
+}
+
+export function brnRegisteredId(registration: BrnTriggerRegistration<unknown>): BrnTriggerId | null {
+	switch (registration.kind) {
+		case 'unregistered': {
+			return null;
+		}
+		case 'registered': {
+			return registration.id;
+		}
+	}
+}
 
 @Directive({
 	selector: '[brnPopoverTrigger]',
@@ -25,6 +70,7 @@ import { type BrnPressInput, type BrnTriggerId, type BrnTriggerPress, toBrnTrigg
 	host: {
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'dialog',
+		'data-brn-click-trigger': '',
 		'[attr.aria-expanded]': '_active()',
 		'[attr.data-pressed]': '_status() === "pressed" ? "" : null',
 		'[attr.aria-controls]': '_active() ? _controls() : null',
@@ -53,16 +99,18 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 
 	private readonly _parent = inject(BrnPopover, { optional: true });
 	private readonly _orphanMessage = brnPopoverFamilyMessage(
-		'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover, or given a handle.',
+		'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover, or given a handle. ' +
+			'A trigger opens the popover of its parent or of its handle. ' +
+			'Fix: wrap it in an element with `brnPopover`, or set its `handle`.',
 	);
-	private readonly _owner = signal<BrnPopoverHandle<Payload> | BrnPopoverHandle | null>(null);
+	private readonly _registration = signal<BrnTriggerRegistration<Payload>>({ kind: 'unregistered' });
+	private readonly _owner = computed(() => brnRegisteredOwner(this._registration()));
+	private readonly _registered = computed(() => brnRegisteredId(this._registration()));
 	private readonly _popover = computed(() => this._owner()?.target() ?? null);
 	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('trigger');
-	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _lastPointer: BrnPressInput = 'mouse';
-	private _unregister: (() => void) | null = null;
 	private readonly _entry = {
 		element: this._element,
 		disabled: () => this.disabled(),
@@ -87,14 +135,30 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 
 	ngOnChanges(changes: SimpleChanges<BrnPopoverTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
-			throw new Error("BrnPopover: a trigger's handle cannot change once it is set.");
+			throw new Error(
+				"BrnPopover: a trigger's handle cannot change once it is set. " +
+					'The trigger stays registered with the popover of its first handle. ' +
+					'Fix: set `handle` once, and render a new trigger for another handle.',
+			);
 		}
-		const from = this._registered();
-		const owner = this._owner();
-		if (changes.id === undefined || changes.id.firstChange || from === null || owner === null) return;
-		const to = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._unregister = owner.renameTrigger(from, to, this._entry);
-		this._registered.set(to);
+		const registration = this._registration();
+		switch (registration.kind) {
+			case 'unregistered': {
+				return;
+			}
+			case 'registered': {
+				if (changes.payload !== undefined && !changes.payload.firstChange)
+					registration.handleRegistration.payloadChanged();
+				if (changes.id === undefined || changes.id.firstChange) return;
+				const to = toBrnTriggerId(this.id() ?? this._generatedId);
+				this._registration.set({
+					...registration,
+					id: to,
+					handleRegistration: registration.handleRegistration.rename(to),
+				});
+				return;
+			}
+		}
 	}
 
 	ngOnInit(): void {
@@ -103,13 +167,16 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 			throw new Error(this._orphanMessage);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
-		this._owner.set(owner);
-		this._registered.set(id);
-		this._unregister = owner.registerTrigger(id, this._entry);
+		this._registration.set({
+			kind: 'registered',
+			owner,
+			id,
+			handleRegistration: owner.registerTrigger(id, this._entry),
+		});
 	}
 
 	ngOnDestroy(): void {
-		this._unregister?.();
+		brnUnregister(this._registration());
 	}
 
 	protected onPointerDown(event: PointerEvent): void {

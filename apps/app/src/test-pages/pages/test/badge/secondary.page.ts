@@ -3,7 +3,8 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { HlmBadge } from '@spartan-ng/helm/badge';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, nullable, oneOf, optional } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -21,9 +22,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class BadgeSecondaryTestPage {
-	protected variant: any = 'secondary';
+	public variant: StoryArgs<HlmBadge>['variant'] = 'secondary';
 
 	constructor() {
-		applyTestArgs(this, ['variant']);
+		applyTestArgs<BadgeSecondaryTestPage>(this, {
+			variant: optional(nullable(oneOf('default', 'destructive', 'secondary', 'outline', 'ghost', 'link'))),
+		});
 	}
 }

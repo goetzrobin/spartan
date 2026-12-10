@@ -9,6 +9,7 @@ import {
 	inject,
 	signal,
 } from '@angular/core';
+import { brnMs } from '@spartan-ng/brain/core';
 import {
 	type BrnTooltipGroupCommand,
 	type BrnTooltipGroupContext,
@@ -38,7 +39,7 @@ export const BRN_TOOLTIP_DEFAULTS: BrnTooltipConfig = {
 const BRN_TOOLTIP_GROUP_TIMEOUT = 400;
 const BRN_HAND_BACK_MS = 500;
 const BRN_TAB_MS = 100;
-const BRN_DISMISS_KEYS = new Set(['Escape', 'Enter', ' ']);
+const BRN_DISMISS_KEYS: ReadonlySet<string> = new Set(['Escape', 'Enter', ' ']);
 
 const BRN_TOOLTIP_CONFIG = new InjectionToken<BrnTooltipConfig>('BrnTooltipConfig', {
 	providedIn: 'root',
@@ -70,7 +71,8 @@ export class BrnTooltipGroup implements OnDestroy {
 	}
 
 	private _context(): BrnTooltipGroupContext {
-		return { timeout: this._config.timeout };
+		const timeout = this._config.timeout;
+		return { timeout: brnMs(Number.isFinite(timeout) && timeout > 0 ? timeout : 0) };
 	}
 
 	private _runOne(command: BrnTooltipGroupCommand<BrnTooltipGroupMember>): void {

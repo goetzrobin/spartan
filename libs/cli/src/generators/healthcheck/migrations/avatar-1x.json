@@ -1,0 +1,76 @@
+{
+	"component": "avatar",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/avatar",
+		"helm": "@spartan-ng/helm/avatar"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/avatar-next",
+		"helm": "@spartan-ng/helm/avatar-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "no-source-status",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "An image without a src or srcset leaves the avatar status at loading",
+			"to": "An image without a src or srcset sets the status to error",
+			"by": "notice",
+			"note": "As Base UI and ng-primitives: an image element without a source is complete and has no picture, so nothing will ever load. The fallback is visible in both versions; only data-status and status() differ. Styles or code that waited on data-status=loading for an image that gets its src later should also accept error."
+		},
+		{
+			"id": "source-change-resets-status",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "When the src of a loaded image changes, the status stays loaded (and the old picture stays visible) until the new source fires load or error",
+			"to": "When src, srcset, sizes, crossorigin or referrerpolicy of the image changes, the status follows the image at once: loading while the new source is fetched, error when the source was removed, loaded when it is already decoded",
+			"by": "notice",
+			"note": "As Base UI. The fallback shows while the new picture loads. The change is seen on the element itself, so it also covers NgOptimizedImage and a src set from outside Angular."
+		},
+		{
+			"id": "status-before-first-read",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "The image sets the status to loading (or loaded) in its constructor, so server HTML carries data-status=loading",
+			"to": "The status is idle until the image element is read after the first render in the browser; server HTML carries data-status=idle",
+			"by": "notice",
+			"note": "As Base UI, whose image is idle on the server. Reading after the render sees the src that a binding or NgOptimizedImage sets, and an image that finished loading before hydration becomes loaded in the same change detection pass, before the browser paints."
+		},
+		{
+			"id": "image-state-attributes",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "The image is hidden with visibility: hidden until it has loaded and carries no state attributes",
+			"to": "The image is still hidden with visibility: hidden, and also has aria-hidden=true until it has loaded (an aria-hidden written in the template is kept instead), data-loading while loading, data-error after an error, and data-starting-style for one frame when it becomes loaded",
+			"by": "notice",
+			"note": "As Base UI's keepMounted image. Snapshots of the image element change. For a fade-in, style [data-loading], [data-error] and [data-starting-style] with opacity: 0 and give the image a transition."
+		},
+		{
+			"id": "set-status",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnAvatar.setStatus (marked internal)",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. The status is the state of a model that changes only through events of the image (mounted, source changed, loaded, failed, removed).",
+			"step": "Delete the call. Read the status with BrnAvatar.status() or data-status, or listen to (loadingStatusChange) on the image."
+		},
+		{
+			"id": "avatar-token",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnAvatarImage and BrnAvatarFallback inject the BrnAvatar class",
+			"to": "They inject the BRN_AVATAR token, which BrnAvatar provides",
+			"by": "notice",
+			"note": "Only matters for code that provided its own class in place of BrnAvatar: provide BRN_AVATAR instead."
+		}
+	]
+}

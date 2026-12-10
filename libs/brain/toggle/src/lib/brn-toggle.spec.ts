@@ -19,7 +19,7 @@ describe('BrnToggleDirective', () => {
 		};
 	};
 
-	it('should be toggled off by default and then toggle between on and off on for click', async () => {
+	it('should be toggled off by default and then toggle between on and off on for click [tgl-3, ngtgl-12, ngtgl-14, ngtgl-16, ngtgl-24]', async () => {
 		const { toggle, container, user } = await setup();
 		expect(toggle).not.toHaveAttribute('data-disabled');
 		expect(toggle).not.toHaveAttribute('disabled');
@@ -36,7 +36,7 @@ describe('BrnToggleDirective', () => {
 		expect(toggle).toHaveAttribute('data-state', 'off');
 	});
 
-	it('should be toggled off by default and then toggle between on and off on for enter', async () => {
+	it('should be toggled off by default and then toggle between on and off on for enter [ngtgl-10, ng-tgl-1]', async () => {
 		const { toggle, container, user } = await setup();
 		expect(toggle).not.toHaveAttribute('data-disabled');
 		expect(toggle).not.toHaveAttribute('disabled');
@@ -53,7 +53,7 @@ describe('BrnToggleDirective', () => {
 		expect(toggle).toHaveAttribute('data-state', 'off');
 	});
 
-	it('should be toggled off by default and then toggle between on and off on for space', async () => {
+	it('should be toggled off by default and then toggle between on and off on for space [ngtgl-1, ng-tgl-1]', async () => {
 		const { toggle, container, user } = await setup();
 		expect(toggle).not.toHaveAttribute('data-disabled');
 		expect(toggle).not.toHaveAttribute('disabled');
@@ -70,7 +70,7 @@ describe('BrnToggleDirective', () => {
 		expect(toggle).toHaveAttribute('data-state', 'off');
 	});
 
-	it('should add correct id, aria and disabled toggling when disabled', async () => {
+	it('should add correct id, aria and disabled toggling when disabled [tgl-7, ngtgl-3, ngtgl-13, ngtgl-15, ngtgl-22, ng-tgl-2]', async () => {
 		const { toggle, container, user } = await setup(true);
 		expect(toggle).toHaveAttribute('data-state', 'off');
 		expect(toggle).toHaveAttribute('id', expect.stringMatching(/brn-toggle-\d+/));

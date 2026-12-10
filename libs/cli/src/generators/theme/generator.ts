@@ -17,7 +17,9 @@ export default async function addThemeToApplicationGenerator(tree: Tree, options
 	let app = options.project;
 	if (app && !projectNames.includes(app)) {
 		throw new Error(
-			`The provided project "${app}" is not an application in this workspace. Choose one of: ${projectNames.join(', ')}.`,
+			`The provided project "${app}" is not an application in this workspace. ` +
+				'A theme is added to the styles of an application. ' +
+				`Fix: pass \`--project\` with one of ${projectNames.join(', ')}.`,
 		);
 	}
 	if (!app) {
@@ -26,9 +28,9 @@ export default async function addThemeToApplicationGenerator(tree: Tree, options
 				app = projectNames[0];
 			} else {
 				throw new Error(
-					`Could not determine which application to add the theme to. Pass "--project" to choose one of: ${projectNames.join(
-						', ',
-					)}.`,
+					'Could not determine which application to add the theme to. ' +
+						'The workspace has more than one application and no prompt can be shown. ' +
+						`Fix: pass \`--project\` with one of ${projectNames.join(', ')}.`,
 				);
 			}
 		} else {
@@ -48,7 +50,11 @@ export default async function addThemeToApplicationGenerator(tree: Tree, options
 
 	let theme = options.theme;
 	if (theme && !themeNames.includes(theme)) {
-		throw new Error(`The provided theme "${theme}" is not valid. Valid themes are: ${themeNames.join(', ')}.`);
+		throw new Error(
+			`The provided theme "${theme}" is not valid. ` +
+				'Only the themes the CLI ships can be added. ' +
+				`Fix: pass \`--theme\` with one of ${themeNames.join(', ')}.`,
+		);
 	}
 
 	let stylesEntryPoint = options.stylesEntryPoint;

@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, type NgZone } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, type NgZone } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { brnMs } from '@spartan-ng/brain/core';
 import { BrnPopoverImports } from '../index';
 import { createBrnPopoverHandle } from './brn-popover-handle';
-import { BrnHoverGlue, brnHoverCorridorHolds } from './brn-popover-hover';
+import { BrnHoverGlue } from './brn-popover-hover';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 import { type BrnPopoverEvent, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
@@ -83,7 +84,8 @@ describe.each(brnChangeDetectionModes)('BrnPopover hover (%s)', (_mode, provider
 		const fixture = await hoverOpen();
 		const trigger = get('trigger').getBoundingClientRect();
 		const popup = get('content').getBoundingClientRect();
-		pointer('pointerleave', get('trigger'), { relatedTarget: document.body });
+		const exit = { clientX: trigger.left + 5, clientY: trigger.bottom };
+		pointer('pointerleave', get('trigger'), { relatedTarget: document.body, ...exit });
 		pointer('pointermove', document.body, { clientX: trigger.left + 5, clientY: (trigger.bottom + popup.top) / 2 });
 		await wait(20);
 		await settle(fixture);
@@ -116,30 +118,26 @@ describe.each(brnChangeDetectionModes)('BrnPopover hover (%s)', (_mode, provider
 		await settle(fixture);
 		expect(isOpen()).toBe(true);
 	});
-});
 
-describe('brnHoverCorridorHolds', () => {
-	const trigger = new DOMRect(100, 100, 40, 20);
-	const popup = new DOMRect(20, 140, 200, 80);
-
-	it('holds on the trigger, on the popup and on the way between them', () => {
-		expect(brnHoverCorridorHolds(120, 110, trigger, popup)).toBe(true);
-		expect(brnHoverCorridorHolds(30, 200, trigger, popup)).toBe(true);
-		expect(brnHoverCorridorHolds(120, 130, trigger, popup)).toBe(true);
-		expect(brnHoverCorridorHolds(80, 135, trigger, popup)).toBe(true);
-	});
-
-	it('does not hold in the empty corners of the box around both, nor outside it', () => {
-		expect(brnHoverCorridorHolds(25, 105, trigger, popup)).toBe(false);
-		expect(brnHoverCorridorHolds(215, 105, trigger, popup)).toBe(false);
-		expect(brnHoverCorridorHolds(120, 90, trigger, popup)).toBe(false);
-		expect(brnHoverCorridorHolds(120, 230, trigger, popup)).toBe(false);
-	});
-
-	it('holds along a popup placed beside the trigger', () => {
-		const beside = new DOMRect(160, 60, 100, 100);
-		expect(brnHoverCorridorHolds(150, 110, trigger, beside)).toBe(true);
-		expect(brnHoverCorridorHolds(150, 65, trigger, beside)).toBe(false);
+	it('removes the pointer listener when a press makes a crossing popup click-sticky [root-13]', async () => {
+		const fixture = await hoverOpen();
+		const added = vi.spyOn(document, 'addEventListener');
+		const removed = vi.spyOn(document, 'removeEventListener');
+		try {
+			pointer('pointerleave', get('trigger'), { relatedTarget: document.body });
+			const listener = added.mock.calls.find(([type]) => type === 'pointermove')?.[1];
+			expect(listener).toEqual(expect.any(Function));
+			get('trigger').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			await settle(fixture);
+			expect(removed).toHaveBeenCalledWith('pointermove', listener);
+			pointer('pointerleave', get('content'), { relatedTarget: get('away') });
+			await wait(20);
+			await settle(fixture);
+			expect(isOpen()).toBe(true);
+		} finally {
+			added.mockRestore();
+			removed.mockRestore();
+		}
 	});
 });
 
@@ -178,12 +176,15 @@ describe('BrnHoverGlue focus leaves', () => {
 		registry = new BrnPopoverRegistry(
 			() => handle,
 			() => undefined,
+			TestBed.inject(Injector),
+			() => false,
 		);
 		sent = [];
 		glue = new BrnHoverGlue({
 			document,
 			zone,
 			content: () => content,
+			triggerElement: () => first,
 			activeTrigger: (): BrnTriggerId | null => T1,
 			closeDelayOf: () => 0,
 			triggerAt: (node) => registry.triggerAt(node),
@@ -229,6 +230,26 @@ describe('BrnHoverGlue focus leaves', () => {
 				to: { kind: 'elsewhere' },
 			},
 		]);
+	});
+
+	it('keeps tracking the pointer until the model says stop, whatever the pointer reaches [root-13]', () => {
+		const removed = vi.spyOn(document, 'removeEventListener');
+		try {
+			glue.exit({
+				type: 'track-hover-exit',
+				closeDelay: brnMs(0),
+				from: { kind: 'trigger', trigger: T1 },
+				exit: { x: 0, y: 0 },
+			});
+			glue.triggerEntered(T1, 0, 'hover', false);
+			glue.popupEntered();
+			content.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
+			expect(removed).not.toHaveBeenCalledWith('pointermove', expect.any(Function));
+			glue.exit({ type: 'stop-hover-exit-tracking' });
+			expect(removed).toHaveBeenCalledWith('pointermove', expect.any(Function));
+		} finally {
+			removed.mockRestore();
+		}
 	});
 
 	it('reports a sibling trigger as where focus went from the popup', () => {

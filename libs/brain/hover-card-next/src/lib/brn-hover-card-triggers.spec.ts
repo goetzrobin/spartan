@@ -109,7 +109,7 @@ describe('BrnHoverCard with several triggers', () => {
 		return bystanderChanges === 0;
 	}
 
-	it('moves to another trigger at once on hover, whatever its delay [pc-32]', async () => {
+	it('moves to another trigger at once on hover, whatever its delay [pc-32, ngpc-42]', async () => {
 		await hover('ada');
 		expect(shown()).toBe('Ada');
 		pointer('pointerleave', get('ada'), get('bo'));

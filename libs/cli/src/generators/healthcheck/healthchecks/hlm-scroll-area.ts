@@ -19,7 +19,7 @@ export const scrollAreaHealthcheck: Healthcheck = {
 
 			if (contents.includes('<hlm-scroll-area')) {
 				failure(
-					`The <hlm-scroll-area> component is deprecated. Please use the <ng-scrollbar hlm> instead.`,
+					`${file}: the <hlm-scroll-area> component is deprecated. It was replaced by <ng-scrollbar hlm>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

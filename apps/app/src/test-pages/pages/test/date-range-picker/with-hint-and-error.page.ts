@@ -4,9 +4,10 @@ import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
+import { HlmDatePickerImports, HlmDateRangePicker } from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -45,14 +46,16 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class DateRangePickerWithHintAndErrorTestPage {
-	protected captionLayout: any = 'label';
-	protected minDate: any = new Date(2020, 4, 1);
-	protected maxDate: any = new Date(2030, 6, 1);
-	protected form: any = new FormGroup({
+	public captionLayout: StoryArgs<HlmDateRangePicker<Date>>['captionLayout'] = 'label';
+	public minDate: StoryArgs<HlmDateRangePicker<Date>>['minDate'] = new Date(2020, 4, 1);
+	public maxDate: StoryArgs<HlmDateRangePicker<Date>>['maxDate'] = new Date(2030, 6, 1);
+	protected readonly form = new FormGroup({
 		dateRange: new FormControl(null, { validators: [Validators.required] }),
 	});
 
 	constructor() {
-		applyTestArgs(this, ['captionLayout', 'minDate', 'maxDate']);
+		applyTestArgs<DateRangePickerWithHintAndErrorTestPage>(this, {
+			captionLayout: oneOf('dropdown', 'label', 'dropdown-months', 'dropdown-years'),
+		});
 	}
 }

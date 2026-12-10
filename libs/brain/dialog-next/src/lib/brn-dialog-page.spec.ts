@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialog, BrnDialogImports } from '../index';
 import { backdrops, find, get, settle, wait } from './brn-dialog-testing';
@@ -132,7 +133,7 @@ describe('BrnDialog and the page behind it', () => {
 		fixture.componentInstance.keep.set(true);
 		get('first-field').focus();
 
-		await userEvent.click(backdrops()[0]);
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'));
 		await wait(50);
 		await settle(fixture);
 		expect(get('first').hasAttribute('data-open')).toBe(true);
@@ -145,10 +146,10 @@ describe('BrnDialog and the page behind it', () => {
 		const field = get('first-field');
 		field.focus();
 
-		backdrops()[0].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+		itemAt(backdrops(), 0, 'backdrops()').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
 		field.blur();
 		expect(document.activeElement).toBe(document.body);
-		backdrops()[0].dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
+		itemAt(backdrops(), 0, 'backdrops()').dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
 		await wait(50);
 		expect(document.activeElement).toBe(field);
 		expect(get('first').hasAttribute('data-open')).toBe(true);

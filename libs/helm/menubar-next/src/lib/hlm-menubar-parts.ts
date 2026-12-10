@@ -1,7 +1,13 @@
 import { Directive, booleanAttribute, input } from '@angular/core';
-import { BrnMenuContent, BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from '@spartan-ng/brain/menu-next';
+import {
+	BrnMenuContent,
+	BrnMenuGroup,
+	BrnMenuGroupLabel,
+	BrnMenuItemShortcut,
+	BrnMenuSeparator,
+} from '@spartan-ng/brain/menu-next';
 import { BrnMenubarTrigger } from '@spartan-ng/brain/menubar-next';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -29,30 +35,40 @@ export class HlmMenubarPortal {}
 @Directive({
 	selector: '[hlmMenubarContent],hlm-menubar-content',
 	exportAs: 'hlmMenubarContent',
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'menubar-content' },
 })
 export class HlmMenubarContent {
 	constructor() {
-		classes(
-			() =>
-				'spartan-menubar-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none data-closed:overflow-hidden',
-		);
+		classes(() => [
+			'spartan-menubar-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden',
+			'spartan-menubar-content-logical',
+		]);
 	}
 }
 
 @Directive({
 	selector: '[hlmMenubarSubContent],hlm-menubar-sub-content',
 	exportAs: 'hlmMenubarSubContent',
-	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnMenuContent, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'menubar-sub-content' },
 })
 export class HlmMenubarSubContent {
 	constructor() {
-		classes(
-			() =>
-				'spartan-menubar-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-anchor-hidden:invisible data-anchor-hidden:transition-none',
-		);
+		classes(() => [
+			'spartan-menubar-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
+			'spartan-menubar-content-logical',
+		]);
 	}
 }
 
@@ -100,6 +116,7 @@ export class HlmMenubarSeparator {
 @Directive({
 	selector: '[hlmMenubarShortcut],hlm-menubar-shortcut',
 	exportAs: 'hlmMenubarShortcut',
+	hostDirectives: [{ directive: BrnMenuItemShortcut, inputs: ['id', 'brnMenuItemShortcutKeys: keys'] }],
 	host: { 'data-slot': 'menubar-shortcut' },
 })
 export class HlmMenubarShortcut {

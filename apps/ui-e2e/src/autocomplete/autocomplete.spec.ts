@@ -11,14 +11,14 @@ test.describe('autocomplete', () => {
 			await expect(page.locator('input[hlmInputGroupInput]')).not.toHaveCount(0);
 		});
 
-		test('should show options when typing', async ({ page }) => {
+		test('should show options when typing [acng-14]', async ({ page }) => {
 			await page.locator('input[hlmInputGroupInput]').pressSequentially('Mar');
 			await expect(page.locator('[hlmAutocompleteList]')).not.toHaveCount(0);
 			await expect(page.locator('hlm-autocomplete-item')).not.toHaveCount(0);
 			await expect(page.locator('hlm-autocomplete-item').first()).toContainText('Marty McFly');
 		});
 
-		test('should select an option', async ({ page }) => {
+		test('should select an option [acng-16]', async ({ page }) => {
 			await page.locator('input[hlmInputGroupInput]').pressSequentially('Mar');
 			await page.locator('hlm-autocomplete-item').first().click();
 			await expect(page.locator('input[hlmInputGroupInput]').first()).toHaveValue('Marty McFly');
@@ -55,7 +55,7 @@ test.describe('autocomplete', () => {
 			await gotoStory(page, 'autocomplete--form');
 		});
 
-		test('should work within a form', async ({ page }) => {
+		test('should work within a form [acng-16]', async ({ page }) => {
 			await expect(page.locator('form')).not.toHaveCount(0);
 			await page.locator('input[hlmInputGroupInput]').clear();
 			await page.locator('input[hlmInputGroupInput]').pressSequentially('Doc');

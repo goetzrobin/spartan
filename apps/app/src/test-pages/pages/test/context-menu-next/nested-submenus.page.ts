@@ -18,7 +18,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="flex justify-center py-40">
-				<hlm-context-menu>
+				<ng-container hlmContextMenu>
 					<div
 						id="file"
 						class="flex h-36 w-72 items-center justify-center rounded-md border border-dashed text-sm"
@@ -50,7 +50,7 @@ export const routeMeta: RouteMeta = {
 						</ng-container>
 						<button id="print" hlmContextMenuItem>Print</button>
 					</hlm-context-menu-content>
-				</hlm-context-menu>
+				</ng-container>
 			</div>
 		</spartan-test-shell>
 	`,

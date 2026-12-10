@@ -17,7 +17,7 @@ test.describe('combobox--default', () => {
 				.toBeGreaterThan(0);
 		});
 
-		test('clicking outside should close the content', async ({ page }) => {
+		test('clicking outside should close the content [cbx-826, ngcbx-102]', async ({ page }) => {
 			await expect(page.locator('input[placeholder="Select framework..."]')).toBeVisible();
 			await page.locator('input[placeholder="Select framework..."]').click({ force: true });
 			await expect(byText(page, 'Angular')).toBeVisible();
@@ -32,7 +32,7 @@ test.describe('combobox--popup', () => {
 		await gotoStory(page, 'combobox--popup');
 	});
 
-	test('clicking outside should close the content', async ({ page }) => {
+	test('clicking outside should close the content [cbx-826, ngcbx-102]', async ({ page }) => {
 		await page.locator('hlm-combobox-trigger button').click({ force: true });
 		await expect(byText(page, 'Angular')).toBeVisible();
 		await page.locator('body').click({ position: { x: 0, y: 0 }, force: true });

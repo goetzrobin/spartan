@@ -1,0 +1,87 @@
+{
+	"component": "tooltip",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/tooltip",
+		"helm": "@spartan-ng/helm/tooltip"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/tooltip-next",
+		"helm": "@spartan-ng/helm/tooltip-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "text-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "brnTooltip / hlmTooltip (the text or template bound on the trigger)",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. The tooltip is a root, a trigger and portaled content, as in Base UI.",
+			"step": "Wrap the trigger in a tooltip root and move the text into the tooltip content part. A signal in the content updates while the tooltip is open."
+		},
+		{
+			"id": "default-options",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "provideBrnTooltipDefaultOptions",
+			"to": null,
+			"by": "agent",
+			"note": "Removed. Delays go to provideBrnTooltipConfig; side and sideOffset go to the inputs or to provideBrnPopoverConfig.",
+			"step": "Move showDelay and hideDelay to provideBrnTooltipConfig, and position and sideOffset to the root's inputs or to provideBrnPopoverConfig. Classes set through the options go on the content part."
+		},
+		{
+			"id": "default-gap",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "sideOffset defaults to 8px",
+			"to": "sideOffset defaults to 4px",
+			"by": "notice",
+			"note": "As in shadcn's Base UI tooltip (sideOffset = 4). Base UI itself defaults to 0. Set sideOffset to 8 to keep the 1.x gap."
+		},
+		{
+			"id": "escape-pending-open",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Escape during the open delay cancels the pending open",
+			"to": "Escape does nothing while the tooltip is closed; the open still happens after the delay",
+			"by": "notice",
+			"note": "As in Base UI, where Escape only dismisses an open popup. Leaving the trigger or pressing it still cancels a pending open."
+		},
+		{
+			"id": "rtl-sides",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "In a right-to-left page, left and right are mirrored: right places the tooltip on the physical left",
+			"to": "left and right are physical sides in every direction",
+			"by": "notice",
+			"note": "As in Base UI, where left and right are physical and inline-start and inline-end follow the text direction. Swap left and right on tooltips in right-to-left pages to keep the 1.x placement."
+		},
+		{
+			"id": "form-isolation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "content written inside a <form> joined that form: a named ngModel registered on it and formControlName resolved against it",
+			"to": "content never sees a form outside it; a <form> or [formGroup] inside the content still works",
+			"by": "agent",
+			"note": "Every overlay portal provides a null ControlContainer, as ng-primitives does, so the content is isolated from the forms around the place it is written. Rejoin explicitly with [formGroup] or *brnJoinForm.",
+			"step": "Only for a portal written inside a <form> in the same template. Reactive fields in the content (formControlName, formGroupName, formArrayName): wrap them in <ng-container [formGroup]=\"...\"> with the form's own [formGroup] expression. A named ngModel or ngModelGroup in the content: add #f=\"ngForm\" to the <form> if it has no reference, import BrnJoinForm from @spartan-ng/brain/popover-next and wrap the fields in <ng-container *brnJoinForm=\"f\">. Leave an unnamed ngModel and an ngModel inside a reactive form (both threw in 1.x), [formControl] and [formField] bindings, and a portal whose form is in a parent component (it never joined that form)."
+		},
+		{
+			"id": "escape-propagation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an Escape that closes the overlay goes on to listeners on window",
+			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
+			"by": "notice",
+			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
+		}
+	]
+}

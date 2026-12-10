@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
+import { itemAt, itemsOf } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialog, BrnDialogImports, BrnDialogService, createBrnDialogHandle } from '../index';
 import { backdrops, find, get, settle } from './brn-dialog-testing';
@@ -173,10 +174,10 @@ describe('BrnDialog stacked with other dialogs and popovers', () => {
 		expect(inert('first')).toBe(false);
 	});
 
-	it('a press on the backdrop closes the dialog and a popover open inside it together', async () => {
+	it('a press on the backdrop closes the dialog and a popover open inside it together [ngdlg-106]', async () => {
 		await press('open-first');
 		await press('inner-popover-trigger');
-		await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 5 } });
 		await settle(fixture);
 		expect(find('inner-popover')).toBeNull();
 		expect(find('first')).toBeNull();
@@ -262,7 +263,11 @@ describe('BrnDialogService and the page', () => {
 		await settle();
 		const upper = service.open(Plain);
 		await settle();
-		const [first, second] = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]'));
+		const [first, second] = itemsOf(
+			Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')),
+			2,
+			`querySelectorAll('[role="dialog"]')`,
+		);
 		expect(first.parentElement).toBe(document.body);
 		expect(second.parentElement).toBe(document.body);
 		expect(first.hasAttribute('inert')).toBe(true);

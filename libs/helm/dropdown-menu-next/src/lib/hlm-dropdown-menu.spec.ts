@@ -7,38 +7,40 @@ import { HlmDropdownMenuImports } from '../index';
 	imports: [HlmDropdownMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dropdown-menu style="display: block; margin: 100px 300px" (openChange)="opens.push($event)">
-			<button hlmDropdownMenuTrigger data-testid="trigger">Open</button>
-			<hlm-dropdown-menu-content *hlmDropdownMenuPortal data-testid="content" style="display: block; width: 160px">
-				<hlm-dropdown-menu-group data-testid="group">
-					<hlm-dropdown-menu-label data-testid="label">Account</hlm-dropdown-menu-label>
-					<button hlmDropdownMenuItem data-testid="profile" (click)="clicks.push('profile')">Profile</button>
-					<button hlmDropdownMenuItem variant="destructive" inset data-testid="delete">Delete</button>
-				</hlm-dropdown-menu-group>
-				<hlm-dropdown-menu-separator data-testid="separator" />
-				<button hlmDropdownMenuCheckboxItem data-testid="check" (checkedChange)="checks.push($event)">
-					Bar
-					<hlm-dropdown-menu-checkbox-item-indicator data-testid="check-indicator" />
-				</button>
-				<hlm-dropdown-menu-radio-group defaultValue="a" (valueChange)="values.push($event)">
-					<button hlmDropdownMenuRadioItem value="a" data-testid="radio-a">A</button>
-					<button hlmDropdownMenuRadioItem value="b" data-testid="radio-b">B</button>
-				</hlm-dropdown-menu-radio-group>
-				<ng-container hlmDropdownMenuSub>
-					<button hlmDropdownMenuSubTrigger data-testid="sub-trigger">
-						More
-						<hlm-dropdown-menu-sub-trigger-indicator />
+		<div style="margin: 100px 300px">
+			<ng-container hlmDropdownMenu (openChange)="opens.push($event)">
+				<button hlmDropdownMenuTrigger data-testid="trigger">Open</button>
+				<hlm-dropdown-menu-content *hlmDropdownMenuPortal data-testid="content" style="display: block; width: 160px">
+					<hlm-dropdown-menu-group data-testid="group">
+						<hlm-dropdown-menu-label data-testid="label">Account</hlm-dropdown-menu-label>
+						<button hlmDropdownMenuItem data-testid="profile" (click)="clicks.push('profile')">Profile</button>
+						<button hlmDropdownMenuItem variant="destructive" inset data-testid="delete">Delete</button>
+					</hlm-dropdown-menu-group>
+					<hlm-dropdown-menu-separator data-testid="separator" />
+					<button hlmDropdownMenuCheckboxItem data-testid="check" (checkedChange)="checks.push($event)">
+						Bar
+						<hlm-dropdown-menu-checkbox-item-indicator data-testid="check-indicator" />
 					</button>
-					<hlm-dropdown-menu-sub-content
-						*hlmDropdownMenuPortal
-						data-testid="sub-content"
-						style="display: block; width: 120px"
-					>
-						<button hlmDropdownMenuItem data-testid="sub-item">Sub item</button>
-					</hlm-dropdown-menu-sub-content>
-				</ng-container>
-			</hlm-dropdown-menu-content>
-		</hlm-dropdown-menu>
+					<hlm-dropdown-menu-radio-group defaultValue="a" (valueChange)="values.push($event)">
+						<button hlmDropdownMenuRadioItem value="a" data-testid="radio-a">A</button>
+						<button hlmDropdownMenuRadioItem value="b" data-testid="radio-b">B</button>
+					</hlm-dropdown-menu-radio-group>
+					<ng-container hlmDropdownMenuSub>
+						<button hlmDropdownMenuSubTrigger data-testid="sub-trigger">
+							More
+							<hlm-dropdown-menu-sub-trigger-indicator />
+						</button>
+						<hlm-dropdown-menu-sub-content
+							*hlmDropdownMenuPortal
+							data-testid="sub-content"
+							style="display: block; width: 120px"
+						>
+							<button hlmDropdownMenuItem data-testid="sub-item">Sub item</button>
+						</hlm-dropdown-menu-sub-content>
+					</ng-container>
+				</hlm-dropdown-menu-content>
+			</ng-container>
+		</div>
 	`,
 })
 class Host {
@@ -47,6 +49,21 @@ class Host {
 	public readonly checks: boolean[] = [];
 	public readonly values: unknown[] = [];
 }
+
+@Component({
+	imports: [HlmDropdownMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<ng-container hlmDropdownMenu>
+			<button hlmDropdownMenuTrigger data-testid="trigger">Open</button>
+			<hlm-dropdown-menu-content *hlmDropdownMenuPortal data-testid="content">
+				<button hlmDropdownMenuItem [disabled]="false" data-testid="github">GitHub</button>
+				<button hlmDropdownMenuItem [disabled]="true" data-testid="support">Support</button>
+			</hlm-dropdown-menu-content>
+		</ng-container>
+	`,
+})
+class BoundDisabledHost {}
 
 function get(id: string): HTMLElement {
 	const element = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -72,7 +89,7 @@ describe('HlmDropdownMenu', () => {
 		await page.viewport(1000, 700);
 	});
 
-	it('opens below the trigger, aligned to its start with a 4px gap, with the slots and classes on every part', async () => {
+	it('opens below the trigger, aligned to its start with a 4px gap, with the slots and classes on every part [old-menu-1]', async () => {
 		const fixture = TestBed.createComponent(Host);
 		await settle(fixture);
 		get('trigger').click();
@@ -85,6 +102,7 @@ describe('HlmDropdownMenu', () => {
 		expect(content.getAttribute('data-slot')).toBe('dropdown-menu-content');
 		expect(content.getAttribute('data-side')).toBe('bottom');
 		expect(content.className).toContain('spartan-dropdown-menu-content');
+		expect(content.className).toContain('spartan-dropdown-menu-content-logical');
 		expect(Math.round(box.top - trigger.bottom)).toBe(4);
 		expect(Math.round(box.left - trigger.left)).toBe(0);
 		expect(get('trigger').getAttribute('data-slot')).toBe('dropdown-menu-trigger');
@@ -140,8 +158,9 @@ describe('HlmDropdownMenu', () => {
 
 		const sub = get('sub-content');
 		expect(sub.getAttribute('data-slot')).toBe('dropdown-menu-sub-content');
-		expect(sub.getAttribute('data-side')).toBe('right');
+		expect(sub.getAttribute('data-side')).toBe('inline-end');
 		expect(sub.className).toContain('spartan-dropdown-menu-sub-content');
+		expect(sub.className).toContain('spartan-dropdown-menu-content-logical');
 		expect(get('sub-trigger').hasAttribute('data-popup-open')).toBe(true);
 		expect(document.activeElement).toBe(get('sub-item'));
 		expect(sub.getBoundingClientRect().left).toBeGreaterThanOrEqual(
@@ -152,6 +171,21 @@ describe('HlmDropdownMenu', () => {
 		await settle(fixture);
 		expect(document.querySelector('[data-testid="sub-content"]')).toBeNull();
 		expect(document.activeElement).toBe(get('sub-trigger'));
+		fixture.destroy();
+	});
+
+	it('leaves an item bound to [disabled]="false" enabled, and marks one bound to true with aria-disabled [old-menu-6]', async () => {
+		const fixture = TestBed.createComponent(BoundDisabledHost);
+		await settle(fixture);
+		get('trigger').click();
+		await settle(fixture);
+
+		expect(get('github').hasAttribute('disabled')).toBe(false);
+		expect(get('github').hasAttribute('aria-disabled')).toBe(false);
+		expect(get('github').hasAttribute('data-disabled')).toBe(false);
+		expect(get('support').hasAttribute('disabled')).toBe(false);
+		expect(get('support').getAttribute('aria-disabled')).toBe('true');
+		expect(get('support').hasAttribute('data-disabled')).toBe(true);
 		fixture.destroy();
 	});
 });

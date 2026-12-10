@@ -2,12 +2,14 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
+import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -23,12 +25,12 @@ export const routeMeta: RouteMeta = {
 			<div id="scroll-container" class="h-64 w-full overflow-y-auto rounded-md border">
 				<div class="h-[180px]"></div>
 				<div class="flex justify-center">
-					<hlm-popover [side]="side" [align]="align">
+					<ng-container hlmPopover [side]="side" [align]="align">
 						<button id="scroll-trigger" variant="outline" hlmPopoverTrigger hlmBtn>Open Popover</button>
 						<hlm-popover-content class="w-80" *hlmPopoverPortal="let ctx">
 							<p id="scroll-content" class="text-sm">This panel follows its trigger while the container scrolls.</p>
 						</hlm-popover-content>
-					</hlm-popover>
+					</ng-container>
 				</div>
 				<div class="h-[180px]"></div>
 			</div>
@@ -36,10 +38,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class PopoverNextScrollContainerTestPage {
-	protected side: any = 'bottom';
-	protected align: any = 'center';
+	public side: StoryArgs<BrnPopover>['side'] = 'bottom';
+	public align: StoryArgs<BrnPopover>['align'] = 'center';
 
 	constructor() {
-		applyTestArgs(this, ['side', 'align']);
+		applyTestArgs<PopoverNextScrollContainerTestPage>(this, {
+			side: textArg,
+			align: textArg,
+		});
 	}
 }

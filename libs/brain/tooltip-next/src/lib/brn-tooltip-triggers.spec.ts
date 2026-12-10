@@ -168,6 +168,16 @@ describe('BrnTooltip with several triggers inside it', () => {
 		expect(host.details).toEqual(['open imperative-action null', 'close imperative-action null']);
 	});
 
+	it('names the trigger that opened it when code closes it', async () => {
+		const host = fixture.componentInstance;
+		get('before').focus();
+		await userEvent.keyboard('{Tab}');
+		await settle(fixture, 20);
+		host.tooltip().api.close();
+		await settle(fixture, 20);
+		expect(host.details).toEqual(['open trigger-focus a', 'close imperative-action a']);
+	});
+
 	it('opens for the hovered trigger, marks only that one and shows its payload [tt-143, ngtt-3]', async () => {
 		expect(get('a').hasAttribute('data-popup-open')).toBe(false);
 		await enter(fixture, 'a');
@@ -289,6 +299,22 @@ describe('BrnTooltip with triggers outside it', () => {
 			expect(find('content')).toBeNull();
 			expect(get('a').hasAttribute('data-popup-open')).toBe(false);
 		}
+		expect(changes()).toBe(0);
+	});
+
+	it('moves to another trigger when the handle opens it there, leaving a third trigger untouched [tt-81]', async () => {
+		const changes = watch('c');
+		host.handle.open('a');
+		await settle(fixture, 20);
+		expect(marked()).toEqual(['a']);
+		host.handle.open('b');
+		await settle(fixture, 20);
+		expect(marked()).toEqual(['b']);
+		expect(get('content').textContent.trim()).toBe('Beta');
+		host.handle.close();
+		await settle(fixture, 20);
+		expect(find('content')).toBeNull();
+		expect(get('b').hasAttribute('data-popup-open')).toBe(false);
 		expect(changes()).toBe(0);
 	});
 

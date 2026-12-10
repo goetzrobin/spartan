@@ -3,15 +3,14 @@ import { injectBrnPopover } from '@spartan-ng/brain/popover-next';
 import { BrnTooltip } from '@spartan-ng/brain/tooltip-next';
 
 @Directive({
-	selector: '[hlmTooltip],hlm-tooltip',
+	selector: '[hlmTooltip]',
 	exportAs: 'hlmTooltip',
 	hostDirectives: [
 		{
 			directive: BrnTooltip,
-			inputs: ['disabled', 'disableHoverablePopup'],
+			inputs: ['disabled', 'disableHoverablePopup', 'trackCursorAxis'],
 		},
 	],
-	host: { 'data-slot': 'tooltip' },
 })
 export class HlmTooltip {
 	public readonly tooltip = injectBrnPopover({ sideOffset: () => 4 }, { name: 'HlmTooltip' });

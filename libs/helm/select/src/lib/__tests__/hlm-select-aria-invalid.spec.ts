@@ -24,7 +24,7 @@ class AriaInvalidHost {
 }
 
 describe('HlmSelect aria-invalid', () => {
-	it('is not announced while the error state matcher does not report the error', async () => {
+	it('is not announced while the error state matcher does not report the error [selng-6]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		const control = container.querySelector('hlm-select-trigger > button')!;
 
@@ -32,7 +32,7 @@ describe('HlmSelect aria-invalid', () => {
 		expect(control).not.toHaveAttribute('aria-invalid');
 	});
 
-	it('is announced once the error state matcher reports the error', async () => {
+	it('is announced once the error state matcher reports the error [selng-6]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		fixture.componentInstance.control.markAsTouched();
 		fixture.detectChanges();
@@ -40,7 +40,7 @@ describe('HlmSelect aria-invalid', () => {
 		expect(container.querySelector('hlm-select-trigger > button')).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('can be set by the consumer', async () => {
+	it('can be set by the consumer [selng-7]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		fixture.componentInstance.override.set(true);
 		fixture.detectChanges();
@@ -48,7 +48,7 @@ describe('HlmSelect aria-invalid', () => {
 		expect(container.querySelector('hlm-select-trigger > button')).toHaveAttribute('aria-invalid', 'true');
 	});
 
-	it('keeps an explicit false from the consumer over the error state matcher', async () => {
+	it('keeps an explicit false from the consumer over the error state matcher [selng-7]', async () => {
 		const { container, fixture } = await render(AriaInvalidHost);
 		const control = container.querySelector('hlm-select-trigger > button')!;
 		fixture.componentInstance.control.markAsTouched();

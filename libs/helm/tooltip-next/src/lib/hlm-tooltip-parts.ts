@@ -1,5 +1,5 @@
 import { Directive } from '@angular/core';
-import { BrnPopoverPortal } from '@spartan-ng/brain/popover-next';
+import { BrnPopoverPortal, provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { BrnTooltipArrow, BrnTooltipContent, BrnTooltipTrigger } from '@spartan-ng/brain/tooltip-next';
 import { classes } from '@spartan-ng/helm/utils';
 
@@ -9,7 +9,17 @@ import { classes } from '@spartan-ng/helm/utils';
 	hostDirectives: [
 		{
 			directive: BrnTooltipTrigger,
-			inputs: ['id', 'disabled', 'delay', 'closeDelay', 'closeOnClick', 'handle', 'payload'],
+			inputs: [
+				'id',
+				'disabled',
+				'delay',
+				'closeDelay',
+				'closeOnClick',
+				'showOnOverflow',
+				'useTextContent',
+				'handle',
+				'payload',
+			],
 		},
 	],
 	host: { 'data-slot': 'tooltip-trigger' },
@@ -22,7 +32,11 @@ export class HlmTooltipTrigger {}
 	hostDirectives: [
 		{
 			directive: BrnPopoverPortal,
-			inputs: ['brnPopoverPortalContext: hlmTooltipPortalContext', 'brnPopoverPortalHandle: hlmTooltipPortalHandle'],
+			inputs: [
+				'brnPopoverPortalContext: hlmTooltipPortalContext',
+				'brnPopoverPortalHandle: hlmTooltipPortalHandle',
+				'brnPopoverPortalContainer: hlmTooltipPortalContainer',
+			],
 		},
 	],
 })
@@ -31,15 +45,20 @@ export class HlmTooltipPortal {}
 @Directive({
 	selector: '[hlmTooltipContent],hlm-tooltip-content',
 	exportAs: 'hlmTooltipContent',
-	hostDirectives: [{ directive: BrnTooltipContent, inputs: ['id'] }],
+	providers: [
+		provideBrnPopoverPositionerClass(
+			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
+		),
+	],
+	hostDirectives: [{ directive: BrnTooltipContent, inputs: ['id', 'positionerClass'] }],
 	host: { 'data-slot': 'tooltip-content' },
 })
 export class HlmTooltipContent {
 	constructor() {
-		classes(
-			() =>
-				'spartan-tooltip-content bg-foreground text-background z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 has-data-[slot=kbd]:pr-1.5 data-anchor-hidden:invisible data-anchor-hidden:transition-none **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
-		);
+		classes(() => [
+			'spartan-tooltip-content spartan-tooltip-content-logical bg-foreground text-background z-50 w-fit max-w-xs origin-(--transform-origin)',
+			'spartan-tooltip-content inline-flex items-center gap-1.5 has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
+		]);
 	}
 }
 
@@ -51,9 +70,9 @@ export class HlmTooltipContent {
 })
 export class HlmTooltipArrow {
 	constructor() {
-		classes(
-			() =>
-				'spartan-tooltip-arrow bg-foreground fill-foreground z-50 block data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5',
-		);
+		classes(() => [
+			'spartan-tooltip-arrow spartan-tooltip-arrow-logical bg-foreground fill-foreground z-50 data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5',
+			'spartan-tooltip-arrow block',
+		]);
 	}
 }

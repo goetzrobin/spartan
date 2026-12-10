@@ -37,6 +37,7 @@ import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
 			</div>
 		</div>
 		<button data-testid="after" style="position: fixed; right: 0; bottom: 0">After</button>
+		<p data-testid="page" style="position: fixed; left: 0; bottom: 0">Page</p>
 	`,
 })
 class Host {
@@ -125,7 +126,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('accessibility', () => {
-		it('marks the trigger as a menu button and points it at the open menu [menu-583, menu-584, menu-585, ngmenu-56, ngmenu-200, ngmenu-201]', async () => {
+		it('marks the trigger as a menu button and points it at the open menu [menu-583, menu-584, menu-585, ngmenu-56, ngmenu-199, ngmenu-200, ngmenu-201]', async () => {
 			const trigger = get('trigger');
 			expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
 			expect(trigger.getAttribute('aria-expanded')).toBe('false');
@@ -257,7 +258,7 @@ describe('BrnMenu', () => {
 	});
 
 	describe('items', () => {
-		it('runs the click handler, closes and returns focus to the trigger on a click [menu-45, menu-398, menu-404, ngmenu-58, ngmenu-63, ngmenu-102]', async () => {
+		it('runs the click handler, closes and returns focus to the trigger on a click [menu-45, menu-398, menu-404, ngmenu-58, ngmenu-63, ngmenu-102, ngmenu-215]', async () => {
 			await openWithMouse();
 			await userEvent.click(get('apple'));
 			await settle(fixture);
@@ -267,7 +268,7 @@ describe('BrnMenu', () => {
 			expect(host.opens).toEqual([true, false]);
 		});
 
-		it.each(['{Enter}', ' '])('activates the highlighted item with the %s key', async (key) => {
+		it.each(['{Enter}', ' '])('activates the highlighted item with the %s key [ngmenu-158]', async (key) => {
 			await openWithKey();
 			await press(key);
 			expect(host.clicks).toEqual(['apple']);
@@ -303,7 +304,7 @@ describe('BrnMenu', () => {
 			expect(get('menu').hasAttribute('data-open')).toBe(true);
 		});
 
-		it('highlights the item under the pointer and clears it when the pointer leaves the menu [menu-91, menu-596]', async () => {
+		it('highlights the item under the pointer and clears it when the pointer leaves the menu [menu-91, menu-595, menu-596]', async () => {
 			await openWithMouse();
 			hover(get('apple'));
 			await settle(fixture);
@@ -353,7 +354,7 @@ describe('BrnMenu', () => {
 		it('closes on a press outside [menu-638]', async () => {
 			host.modal.set(false);
 			await openWithMouse();
-			await userEvent.click(get('after'));
+			await userEvent.click(get('page'));
 			await settle(fixture);
 			expect(find('menu')).toBeNull();
 			expect(host.reasons).toEqual(['trigger-press', 'outside-press']);
@@ -435,7 +436,7 @@ describe('BrnMenu', () => {
 			expect(focused()).toBe('cherry');
 		});
 
-		it('lets the pointer take the highlight after the keyboard, and the arrow keys go on from there [menu-599, ngmenu-115, ngmenu-116]', async () => {
+		it('lets the pointer take the highlight after the keyboard, and the arrow keys go on from there [menu-597, menu-599, ngmenu-115, ngmenu-116]', async () => {
 			await openWithKey();
 			await press('{ArrowDown}');
 			expect(focused()).toBe('banana');
@@ -670,7 +671,7 @@ describe('BrnMenu inside a dialog', () => {
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu keepMounted [open]="open()" (openChange)="open.set($event)" style="padding: 150px">
+		<div brnMenu keepMounted [open]="open()" [side]="side()" (openChange)="open.set($event)" style="padding: 150px">
 			<button brnMenuTrigger data-testid="trigger">Actions</button>
 			<div brnMenuContent *brnMenuPortal data-testid="menu" style="width: 120px">
 				<div brnMenuItem data-testid="rename">Rename</div>
@@ -681,6 +682,7 @@ describe('BrnMenu inside a dialog', () => {
 })
 class KeptMountedHost {
 	public readonly open = signal(false);
+	public readonly side = signal<'top' | 'bottom'>('bottom');
 }
 
 describe('BrnMenu kept mounted and controlled', () => {
@@ -720,6 +722,27 @@ describe('BrnMenu kept mounted and controlled', () => {
 		await settle(fixture);
 		expect(focused()).toBe('menu');
 		expect(find('archive')?.hasAttribute('data-highlighted')).toBe(false);
+	});
+
+	it('places the kept menu on the new side when the side changes between openings [old-menu-3]', async () => {
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		expect(get('menu').getAttribute('data-side')).toBe('bottom');
+		expect(Math.round(get('menu').getBoundingClientRect().top)).toBe(
+			Math.round(get('trigger').getBoundingClientRect().bottom),
+		);
+
+		await userEvent.keyboard('{Escape}');
+		await settle(fixture);
+		fixture.componentInstance.side.set('top');
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		expect(get('menu').hasAttribute('data-open')).toBe(true);
+		expect(get('menu').getAttribute('data-side')).toBe('top');
+		expect(Math.round(get('menu').getBoundingClientRect().bottom)).toBe(
+			Math.round(get('trigger').getBoundingClientRect().top),
+		);
 	});
 });
 

@@ -28,7 +28,7 @@ export const helmMenuHealthcheck: Healthcheck = {
 				contents.includes(`"${importAlias}/menu"`)
 			) {
 				failure(
-					`The menu package (${importAlias}/menu and @spartan-ng/brain/menu) is deprecated. Please use the new helm packages dropdown-menu, context-menu or menubar instead.`,
+					`${file}: the menu package (${importAlias}/menu and @spartan-ng/brain/menu) is deprecated. The helm packages dropdown-menu, context-menu and menubar replace it. Fix: use \`${importAlias}/dropdown-menu\`, \`context-menu\` or \`menubar\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

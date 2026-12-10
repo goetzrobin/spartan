@@ -3,6 +3,9 @@ import type { Signal } from '@angular/core';
 export interface BrnTooltipTriggerRef {
 	readonly text: Signal<string | undefined>;
 	readonly isDisabled: Signal<boolean>;
+	readonly keepsFocus: Signal<boolean>;
+	tooltipEnabled(): void;
+	tooltipClosed(): void;
 }
 
 const TRIGGERS = new WeakMap<Element, BrnTooltipTriggerRef>();

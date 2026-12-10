@@ -17,7 +17,7 @@ class CalendarRangeMonthsHost {
 }
 
 describe('HlmCalendarRange with multiple months and dropdown caption', () => {
-	it('does not move the focused date when the selects are synced on render', async () => {
+	it('does not move the focused date when the selects are synced on render [ng-dp-28]', async () => {
 		const fixture = TestBed.createComponent(CalendarRangeMonthsHost);
 		fixture.autoDetectChanges();
 		await fixture.whenStable();

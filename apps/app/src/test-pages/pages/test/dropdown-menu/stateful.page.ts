@@ -5,8 +5,9 @@ import { Component } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import * as lucide from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import { HlmDropdownMenu, HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, nullable, optional, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { StatefulStory } from './dropdown-menu.cases';
 
@@ -24,9 +25,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class DropdownMenuStatefulTestPage {
-	protected sideOffset: any = '1';
+	public sideOffset: StoryArgs<HlmDropdownMenu>['sideOffset'] = '1';
 
 	constructor() {
-		applyTestArgs(this, ['sideOffset']);
+		applyTestArgs<DropdownMenuStatefulTestPage>(this, {
+			sideOffset: optional(nullable(textArg)),
+		});
 	}
 }

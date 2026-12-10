@@ -45,7 +45,7 @@ describe('HlmRadioGroup form integration', () => {
 		fixture.detectChanges();
 	});
 
-	it('propagates description/error ids to the radio group', () => {
+	it('propagates description/error ids to the radio group [rg-66]', () => {
 		const host = fixture.componentInstance as HlmRadioGroupHost;
 		host.form.markAllAsTouched();
 		host.form.get('plan')?.updateValueAndValidity();

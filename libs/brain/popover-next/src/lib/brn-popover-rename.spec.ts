@@ -69,10 +69,10 @@ describe.each(brnChangeDetectionModes)('BrnPopover trigger reused for another ro
 		await settle(fixture);
 		expect(slot(0)?.id).toBe('edit-b');
 		expect(slot(0)?.getAttribute('aria-expanded')).toBe('false');
-		expect(popup()?.hasAttribute('data-anchor-hidden')).toBe(true);
+		expect(popup()?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(true);
 		fixture.componentInstance.offset.set(0);
 		await settle(fixture);
-		expect(popup()?.hasAttribute('data-anchor-hidden')).toBe(false);
+		expect(popup()?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
 		expect(popup()?.textContent?.trim()).toBe('Row a');
 	});
 
@@ -137,7 +137,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover trigger reused for another ro
 			style.textContent = `
 				@keyframes brn-test-enter { from { opacity: 0.5; } to { opacity: 1; } }
 				[data-testid='popup'] { animation: brn-test-enter 10s !important; transition: all 10s !important; }
-				[data-testid='popup'][data-anchor-hidden] { visibility: hidden; transition: none !important; }
+				[data-anchor-hidden]:has(> [data-testid='popup']) { visibility: hidden; transition: none !important; }
 			`;
 			document.head.append(style);
 		});
@@ -162,9 +162,9 @@ describe.each(brnChangeDetectionModes)('BrnPopover trigger reused for another ro
 			await new Promise((resolve) => setTimeout(resolve, 300));
 			fixture.componentInstance.offset.set(1);
 			await settle(fixture);
-			expect(popup()?.hasAttribute('data-anchor-hidden')).toBe(true);
+			expect(popup()?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(true);
 			await press(fixture, slot(2));
-			expect(popup()?.hasAttribute('data-anchor-hidden')).toBe(false);
+			expect(popup()?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
 			expect(popup()?.textContent?.trim()).toBe('Row d');
 			expect(sliding()).toBe(false);
 			expect(enterTime()).toBeLessThan(250);
@@ -177,7 +177,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover trigger reused for another ro
 			await settle(fixture);
 			fixture.componentInstance.offset.set(0);
 			await settle(fixture);
-			expect(popup()?.hasAttribute('data-anchor-hidden')).toBe(false);
+			expect(popup()?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
 			expect(sliding()).toBe(false);
 			expect(enterTime()).toBeGreaterThan(250);
 		});

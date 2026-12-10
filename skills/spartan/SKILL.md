@@ -90,6 +90,9 @@ Read the rule file before doing the related work:
 - **`rules/composition.md`** - items belong inside their group; dialogs/sheets need a title;
   full Card composition; tabs triggers inside `hlm-tabs-list`; avatar always has a fallback;
   use `Alert`/`Empty`/`Skeleton`/`Badge`/`Separator`/`Spinner` instead of custom markup.
+- **`rules/root-ng-container.md`** - the `-next` overlay roots (`hlmPopover`, `hlmHoverCard`,
+  `hlmTooltip`, `hlmDialog`, `hlmAlertDialog`, `hlmDropdownMenu`, `hlmContextMenu`) are attributes,
+  written on `<ng-container>`; use an element you own when the root needs a box.
 - **`rules/icons.md`** - icons are `<ng-icon name="lucide...">`; register with `provideIcons`;
   no manual sizing classes inside components - use the `size` input.
 - **`rules/brain-vs-helm.md`** - the two-layer model (one headless library, Brain, plus the styled

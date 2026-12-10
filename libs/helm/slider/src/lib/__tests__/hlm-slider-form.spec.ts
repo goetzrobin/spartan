@@ -37,7 +37,7 @@ describe('HlmSlider form integration', () => {
 		fixture.detectChanges();
 	});
 
-	it('marks slider aria-invalid when control invalid', () => {
+	it('marks slider aria-invalid when control invalid [ng-sld-7]', () => {
 		const host = fixture.componentInstance as HlmSliderHost;
 		host.form.markAllAsTouched();
 		host.form.get('value')?.updateValueAndValidity();

@@ -72,33 +72,33 @@ const renderChipInput = async (combobox: ReturnType<typeof comboboxStub>) =>
 
 describe('BrnComboboxChipInput', () => {
 	describe('form-state attributes', () => {
-		it('sets only data-invalid while the error state matcher does not report the error', async () => {
+		it('sets only data-invalid while the error state matcher does not report the error [cbng-5]', async () => {
 			await renderChipInput(comboboxStub({ state: { invalid: true, spartanInvalid: false } }));
 			const input = screen.getByLabelText('Test');
 			expect(input).not.toHaveAttribute('aria-invalid');
 			expect(input).toHaveAttribute('data-invalid', 'true');
 		});
 
-		it('sets aria-invalid once the error state matcher reports the error', async () => {
+		it('sets aria-invalid once the error state matcher reports the error [cbng-5]', async () => {
 			await renderChipInput(comboboxStub({ state: { invalid: true, spartanInvalid: true } }));
 			const input = screen.getByLabelText('Test');
 			expect(input).toHaveAttribute('aria-invalid', 'true');
 			expect(input).toHaveAttribute('data-invalid', 'true');
 		});
 
-		it('omits aria-invalid and data-invalid when the control is valid', async () => {
+		it('omits aria-invalid and data-invalid when the control is valid [cbng-5]', async () => {
 			await renderChipInput(comboboxStub({ state: { invalid: false } }));
 			const input = screen.getByLabelText('Test');
 			expect(input).not.toHaveAttribute('aria-invalid');
 			expect(input).not.toHaveAttribute('data-invalid');
 		});
 
-		it('sets data-matches-spartan-invalid when spartanInvalid is true', async () => {
+		it('sets data-matches-spartan-invalid when spartanInvalid is true [cbng-5]', async () => {
 			await renderChipInput(comboboxStub({ state: { spartanInvalid: true } }));
 			expect(screen.getByLabelText('Test')).toHaveAttribute('data-matches-spartan-invalid', 'true');
 		});
 
-		it('sets data-touched and data-dirty when the control is touched/dirty', async () => {
+		it('sets data-touched and data-dirty when the control is touched/dirty [cbng-5]', async () => {
 			await renderChipInput(comboboxStub({ state: { touched: true, dirty: true } }));
 			const input = screen.getByLabelText('Test');
 			expect(input).toHaveAttribute('data-touched', 'true');
@@ -107,19 +107,19 @@ describe('BrnComboboxChipInput', () => {
 	});
 
 	describe('accessibility', () => {
-		it('links the input to the listbox via aria-controls while expanded', async () => {
+		it('links the input to the listbox via aria-controls while expanded [cbx-770]', async () => {
 			const combobox = comboboxStub({ expanded: true, listId: 'brn-combobox-list-1' });
 			await renderChipInput(combobox);
 			expect(screen.getByLabelText('Test')).toHaveAttribute('aria-controls', 'brn-combobox-list-1');
 		});
 
-		it('omits aria-controls while collapsed', async () => {
+		it('omits aria-controls while collapsed [cbng-20]', async () => {
 			const combobox = comboboxStub({ expanded: false, listId: 'brn-combobox-list-1' });
 			await renderChipInput(combobox);
 			expect(screen.getByLabelText('Test')).not.toHaveAttribute('aria-controls');
 		});
 
-		it('exposes the active option via aria-activedescendant while expanded', async () => {
+		it('exposes the active option via aria-activedescendant while expanded [cbng-21]', async () => {
 			const combobox = comboboxStub({ expanded: true });
 			const { fixture } = await renderChipInput(combobox);
 			const input = screen.getByLabelText('Test');
@@ -131,7 +131,7 @@ describe('BrnComboboxChipInput', () => {
 			expect(input).toHaveAttribute('aria-activedescendant', 'brn-combobox-item-1');
 		});
 
-		it('updates aria-activedescendant as the highlight moves', async () => {
+		it('updates aria-activedescendant as the highlight moves [cbng-21]', async () => {
 			const combobox = comboboxStub({ expanded: true });
 			const { fixture } = await renderChipInput(combobox);
 			const input = screen.getByLabelText('Test');
@@ -147,7 +147,7 @@ describe('BrnComboboxChipInput', () => {
 			expect(input).toHaveAttribute('aria-activedescendant', 'brn-combobox-item-2');
 		});
 
-		it('omits aria-activedescendant while collapsed', async () => {
+		it('omits aria-activedescendant while collapsed [cbng-20]', async () => {
 			const combobox = comboboxStub({ expanded: false });
 			const { fixture } = await renderChipInput(combobox);
 			const input = screen.getByLabelText('Test');
@@ -161,7 +161,7 @@ describe('BrnComboboxChipInput', () => {
 	});
 
 	describe('keyboard interactions', () => {
-		it('selects the active item on Enter', async () => {
+		it('selects the active item on Enter [cbx-150]', async () => {
 			const combobox = comboboxStub({ expanded: true });
 			await renderChipInput(combobox);
 			const input = screen.getByLabelText('Test');
@@ -171,7 +171,7 @@ describe('BrnComboboxChipInput', () => {
 			expect(combobox.selectActiveItem).toHaveBeenCalledTimes(1);
 		});
 
-		it('removes the last selected chip on Backspace when the search is empty', async () => {
+		it('removes the last selected chip on Backspace when the search is empty [cbx-133]', async () => {
 			const combobox = comboboxStub({ expanded: true });
 			await renderChipInput(combobox);
 			const input = screen.getByLabelText('Test');
@@ -181,7 +181,7 @@ describe('BrnComboboxChipInput', () => {
 			expect(combobox.removeLastSelectedItem).toHaveBeenCalledTimes(1);
 		});
 
-		it('clears the selection and prevents default on Escape when collapsed', async () => {
+		it('clears the selection and prevents default on Escape when collapsed [cbx-128]', async () => {
 			const combobox = comboboxStub();
 			combobox.value.set(['angular']);
 			await renderChipInput(combobox);
@@ -194,7 +194,7 @@ describe('BrnComboboxChipInput', () => {
 			expect(event.defaultPrevented).toBe(true);
 		});
 
-		it('leaves Escape to outer handlers when there is nothing to clear', async () => {
+		it('leaves Escape to outer handlers when there is nothing to clear [cbx-129]', async () => {
 			const combobox = comboboxStub();
 			await renderChipInput(combobox);
 			const input = screen.getByLabelText('Test');

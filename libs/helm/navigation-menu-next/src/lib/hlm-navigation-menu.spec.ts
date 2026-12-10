@@ -151,3 +151,70 @@ describe('HlmNavigationMenu', () => {
 		expect(document.activeElement).toBe(get('about'));
 	});
 });
+
+@Component({
+	imports: [HlmNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<nav hlmNavigationMenu aria-label="Kept" style="margin: 100px 300px">
+			<ul hlmNavigationMenuList>
+				<li hlmNavigationMenuItem value="kept">
+					<button hlmNavigationMenuTrigger data-testid="kept">Kept</button>
+					<hlm-navigation-menu-content keepMounted>
+						<a hlmNavigationMenuLink href="#kept" id="kept-link" data-testid="kept-link">Kept link</a>
+					</hlm-navigation-menu-content>
+				</li>
+				<li hlmNavigationMenuItem value="plain">
+					<button hlmNavigationMenuTrigger data-testid="plain">Plain</button>
+					<hlm-navigation-menu-content>
+						<a hlmNavigationMenuLink href="#plain" data-testid="plain-link">Plain link</a>
+					</hlm-navigation-menu-content>
+				</li>
+			</ul>
+			<hlm-navigation-menu-popup *hlmNavigationMenuPortal data-testid="popup" />
+		</nav>
+	`,
+})
+class KeptHost {}
+
+describe('HlmNavigationMenu content keepMounted', () => {
+	let fixture: ComponentFixture<KeptHost>;
+
+	beforeEach(async () => {
+		await page.viewport(1000, 700);
+		fixture = TestBed.createComponent(KeptHost);
+		await settle(fixture);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	function copies(): number {
+		return document.querySelectorAll('[data-testid="kept-link"]').length;
+	}
+
+	it('keeps one copy of the content, inside the viewport while the menu is open', async () => {
+		expect(copies()).toBe(1);
+		expect(get('kept-link').checkVisibility()).toBe(false);
+
+		get('kept').click();
+		await settle(fixture);
+		const viewport = get('popup').querySelector('[data-slot="navigation-menu-viewport"]');
+		expect(copies()).toBe(1);
+		expect(viewport?.contains(get('kept-link'))).toBe(true);
+		expect(get('kept-link').checkVisibility()).toBe(true);
+
+		get('plain').click();
+		await settle(fixture);
+		expect(copies()).toBe(1);
+		expect(viewport?.contains(get('kept-link'))).toBe(true);
+		expect(get('kept-link').checkVisibility()).toBe(false);
+
+		key(get('plain-link'), 'Escape');
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		expect(copies()).toBe(1);
+		expect(get('kept-link').checkVisibility()).toBe(false);
+	});
+});

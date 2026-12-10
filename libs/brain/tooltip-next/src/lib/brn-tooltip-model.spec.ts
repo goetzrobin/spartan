@@ -6,9 +6,13 @@ type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 const closing = (cause: ClosingState['cause'], reason: BrnPopoverReason): ClosingState => ({
 	kind: 'closing',
 	owner: { kind: 'program', trigger: null, fallback: null, removed: null },
+	openRequested: null,
 	reason,
 	cause,
-	held: false,
+	by: { kind: 'request', press: null },
+	exit: 'unmount',
+	closes: 1,
+	allowed: [1],
 	pendingOpen: null,
 });
 

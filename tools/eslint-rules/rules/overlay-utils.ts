@@ -109,3 +109,43 @@ export function memberChain(node: TSESTree.Node): { base: TSESTree.Node; members
 	}
 	return { base: current, members };
 }
+
+/**
+ * The local names under which a file calls the given `@angular/core` functions: each name itself, plus any
+ * alias it is imported under (`import { effect as watch } from '@angular/core'`).
+ */
+export function angularCallNames(program: TSESTree.Program, names: readonly string[]): Set<string> {
+	const local = new Set(names);
+	for (const statement of program.body) {
+		if (statement.type !== 'ImportDeclaration' || statement.source.value !== '@angular/core') continue;
+		for (const specifier of statement.specifiers) {
+			if (specifier.type !== 'ImportSpecifier' || specifier.imported.type !== 'Identifier') continue;
+			if (names.includes(specifier.imported.name)) local.add(specifier.local.name);
+		}
+	}
+	return local;
+}
+
+/** The name of the function a call invokes when it is called as a bare identifier, or null. */
+export function calledName(node: TSESTree.CallExpression): string | null {
+	const callee = unwrap(node.callee);
+	return callee.type === 'Identifier' ? callee.name : null;
+}
+
+/** Whether the call is the value of a `const`/`let` at the top level of the module. */
+export function isModuleLevelValue(node: TSESTree.Node): boolean {
+	let current: TSESTree.Node = node;
+	while (
+		current.parent &&
+		(current.parent.type === 'TSAsExpression' ||
+			current.parent.type === 'TSSatisfiesExpression' ||
+			current.parent.type === 'TSNonNullExpression')
+	) {
+		current = current.parent;
+	}
+	const declarator = current.parent;
+	if (declarator?.type !== 'VariableDeclarator' || declarator.init !== current) return false;
+	const declaration = declarator.parent;
+	const owner = declaration?.parent;
+	return owner?.type === 'Program' || (owner?.type === 'ExportNamedDeclaration' && owner.parent?.type === 'Program');
+}

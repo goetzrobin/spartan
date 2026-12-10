@@ -31,6 +31,13 @@
 			"options": {
 				"libName": "mcp"
 			}
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": ["tsc -p libs/mcp/tsconfig.lib.json --noEmit", "tsc -p libs/mcp/tsconfig.spec.json --noEmit"],
+				"parallel": false
+			}
 		}
 	}
 }

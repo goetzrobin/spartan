@@ -4,6 +4,7 @@ Sources, each test listed once:
 
 - Base UI `packages/react/src/tooltip`, commit c89b313, with the shared suites its tests call (`packages/react/test`). Ids `tt-<n>`.
 - ng-primitives `packages/ng-primitives/tooltip`, commit 9c4c57d. Ids `ngtt-<n>`.
+- 1.x tests of the tooltip, commit 2e76e127. Ids `old-tip-<n>`.
 
 The tooltip is a thin layer over the popover engine (`libs/brain/popover-next`), so many traces are already proven there. Each note holds the layer and one status:
 
@@ -73,13 +74,13 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 
 ### preventUnmountOnClose()
 
-14. `tt-14` **does not prevent unmounting on later closes** (browser; missing feature)
-    No `preventUnmountOnClose()` on the change details. Needs an engine change: `BrnPopoverChangeDetails` gets `preventUnmountOnClose()`, which the engine turns into its `hold` event, and the api an `unmount()` that sends `unmount`. A wrapper may not send either event itself.
+14. `tt-14` **does not prevent unmounting on later closes** (browser; covered)
+    brain (`brn-tooltip-unmount.spec.ts`): "keeps the first close mounted and unmounts on the next one". The engine change: `BrnPopoverChangeDetails.preventUnmountOnClose()` defers the engine's `hold` event, which marks the close request `held`.
 
 ### prop: actionsRef
 
-15. `tt-15` **unmounts the tooltip when the `unmount` method is called** (browser; missing feature)
-    No `unmount()` action. Needs `preventUnmountOnClose()`.
+15. `tt-15` **unmounts the tooltip when the `unmount` method is called** (browser; covered)
+    brain (`brn-tooltip-unmount.spec.ts`): "unmounts a tooltip held mounted when code calls unmount()".
 16. `tt-16` **closes the tooltip when the `close` method is called** (model; shared root-56)
     `brnTooltip`'s `api.close()` is the popover's. Browser half: popover trace conformance-13.
 
@@ -120,10 +121,10 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 
 ### prop: trackCursorAxis
 
-30. `tt-30` **makes the positioner inert when tracking both axes** (browser; missing feature)
-    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
-31. `tt-31` **keeps the positioner hoverable when tracking a single axis** (browser; missing feature)
-    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
+30. `tt-30` **makes the positioner inert when tracking both axes** (browser; covered)
+    brain (`brn-tooltip-cursor.spec.ts`): "lets pointer events through the tooltip when it tracks both axes". `trackCursorAxis` is an input of `brnTooltip`; `both` makes the content inert, as `disableHoverablePopup` does. The portal's positioner gets `pointer-events: none` only while the tooltip is not open; this inert style stays on the content.
+31. `tt-31` **keeps the positioner hoverable when tracking a single axis** (browser; covered)
+    brain (`brn-tooltip-cursor.spec.ts`): "keeps the tooltip hoverable when it tracks one axis".
 
 ### instant animations
 
@@ -132,8 +133,8 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 
 ### BaseUIChangeEventDetails
 
-33. `tt-33` **allowPropagation() prevents stopPropagation on Escape while still closing** (browser; missing feature)
-    No `allowPropagation()` on the change details.
+33. `tt-33` **allowPropagation() prevents stopPropagation on Escape while still closing** (browser; covered)
+    brain (`brn-tooltip-close.spec.ts`): "allowPropagation() prevents stopPropagation on Escape while still closing". As Base UI (`useDismiss.ts`): the overlay tree stops the Escape at the document once the overlay on top has asked to close, also when the close is cancelled ("stops the Escape whose close was cancelled"), unless `allowPropagation()` was called on the close details. The details and the tree are the popover engine's, so every `-next` overlay behaves the same; the `escape-propagation` rows of `popover-1x.json`, `tooltip-1x.json` and `dialog-1x.json` record the change.
 
 ### dismissal
 
@@ -154,21 +155,21 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 
 ### preventUnmountOnClose() with a handle
 
-41. `tt-41` **unmounts on a normal close after a prevented close and initially open remount** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+41. `tt-41` **unmounts on a normal close after a prevented close and initially open remount** (browser; covered)
+    brain (`brn-tooltip-unmount.spec.ts`): "unmounts on a normal close after a held close and a remount that opens it".
 
 ### cursor tracking
 
-42. `tt-42` **tracks the cursor on the first delayed hover when trackCursorAxis is x** (browser; missing feature)
-    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
-43. `tt-43` **stops tracking the cursor after trackCursorAxis is disabled while closed** (browser; missing feature)
-    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
-44. `tt-44` **updates the tracked cursor position after closing and reopening** (browser; missing feature)
-    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
-45. `tt-45` **anchors a reopen without a pointer to the last cursor position** (browser; missing feature)
-    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
-46. `tt-46` **keeps following the cursor while a kept-mounted tooltip is closed** (browser; missing feature)
-    No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor).
+42. `tt-42` **tracks the cursor on the first delayed hover when trackCursorAxis is x** (browser; covered)
+    brain (`brn-tooltip-cursor.spec.ts`): "follows the cursor on the first delayed hover along x". The tooltip provides `BRN_POPOVER_ANCHOR_SOURCE` (popover-next `brn-popover-anchor-source.ts`), and the popover positions against its `positioningAnchor()`: a virtual anchor at the cursor, taken from the trigger's `pointerenter` and `pointermove`, while the cursor model tracks, otherwise the `anchor` input. One source per popover; while tracking, the cursor anchor overrides the `anchor` input.
+43. `tt-43` **stops tracking the cursor after trackCursorAxis is disabled while closed** (browser; covered)
+    brain (`brn-tooltip-cursor.spec.ts`): "stops following the cursor once trackCursorAxis is turned off while closed".
+44. `tt-44` **updates the tracked cursor position after closing and reopening** (browser; covered)
+    brain (`brn-tooltip-cursor.spec.ts`): "takes the new cursor position when it closes and opens again".
+45. `tt-45` **anchors a reopen without a pointer to the last cursor position** (browser; covered)
+    brain (`brn-tooltip-cursor.spec.ts`): "opens from code at the last cursor position". Base UI reopens through its controlled `open`; ours through `api.open()`.
+46. `tt-46` **keeps following the cursor while a kept-mounted tooltip is closed** (browser; covered)
+    brain (`brn-tooltip-cursor.spec.ts`): "keeps following the cursor while a kept-mounted tooltip is closed". While the content is mounted, the tooltip follows mouse moves on the document, outside the Angular zone, as Base UI's `useClientPoint` follows them on the window.
 
 ### hoverable popup
 
@@ -261,8 +262,8 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 1. `tt-80` **when opened and closed imperatively** (browser; covered)
    brain (`brn-tooltip-triggers.spec.ts`): "leaves a third trigger untouched while the handle opens and closes it twice".
-2. `tt-81` **when the popup moves to another trigger** (browser; gap)
-   Missing: `handle.open('trigger-1')` then `handle.open('trigger-2')` moves `data-popup-open`; bystander unchanged. Ran: the second `handle.open()` does nothing, the engine ignores `program-open` while the popup is open (`fromOpen` in `model/brn-popover-transition.ts`). Needs that engine change.
+2. `tt-81` **when the popup moves to another trigger** (browser; covered)
+   brain (`brn-tooltip-triggers.spec.ts`): "moves to another trigger when the handle opens it there, leaving a third trigger untouched".
 3. `tt-82` **when focus opens and closes the popup** (browser; covered)
    brain (`brn-tooltip-triggers.spec.ts`): "leaves a third trigger untouched while focus opens and closes it twice".
 4. `tt-83` **when hover opens and closes the popup** (browser; covered)
@@ -270,8 +271,8 @@ Base UI counts React renders of a third trigger. The Angular counterpart is that
 
 ### cursor tracking
 
-5. `tt-84` **closes a cursor-tracking tooltip when an inactive trigger is pressed** (browser; missing feature)
-   No `trackCursorAxis`. Needs an engine change: an anchor that a layer such as the tooltip can set (today `anchor` is only the popover input), and positioning that updates on `pointermove` over the trigger (`brn-popover-positioning.ts` follows the anchor with `autoUpdate`, which ignores the cursor). Reading: a press on a trigger only sends `hover-leave`, which does not close a tooltip opened by `handle.open()`.
+5. `tt-84` **closes a cursor-tracking tooltip when an inactive trigger is pressed** (browser; covered)
+   brain (`brn-tooltip-cursor.spec.ts`): "closes when another trigger is pressed".
 
 ### multiple triggers within Root
 
@@ -310,8 +311,8 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
 
 4. `tt-95` **waits for the closeDelay before hiding the tooltip** (browser; covered)
    brain (`brn-tooltip-group.spec.ts`): "waits for the configured close delay before it closes".
-5. `tt-96` **uses the latest closeDelay after the prop updates** (browser; missing feature)
-   The configuration is a plain object read at injection; it cannot change afterwards.
+5. `tt-96` **uses the latest closeDelay after the prop updates** (browser; covered)
+   brain (`brn-tooltip-delays.spec.ts`): "waits for the latest closeDelay after it changes while the tooltip is open". Providers are static in Angular, so the reactive counterpart of the Provider prop is the trigger's `closeDelay` input.
 
 ### prop: timeout
 
@@ -347,35 +348,39 @@ Base UI's Provider is a component around a group of tooltips. Ours is `provideBr
 
 ## TooltipPositioner.test.tsx
 
-We have no Positioner part: `brnTooltipContent` positions itself, and `side` is an input of `brnTooltip`.
+The portal creates the positioner (`[data-brn-popover-positioner]`) around `brnTooltipContent` and places it; `side` is an input of `brnTooltip`, as there is no Positioner part to put it on.
 
 1. `tt-107` **uses the side prop over the default** (browser; covered)
    helm: "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". e2e: "opens on the ${side} with its arrow pointing at the trigger".
 2. `tt-108` **throws a descriptive error when rendered outside <Tooltip.Root>** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "throws for content with no tooltip".
+3. `tt-191` **throws a descriptive error when rendered outside <Tooltip.Positioner>** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "throws for content outside its own portal". The portal creates the positioner, so content outside the portal is content outside the positioner.
+4. `tt-192` **throws a descriptive error when rendered outside <Tooltip.Portal>** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "throws for content outside its own portal".
 
 ## TooltipArrow.test.tsx
 
 1. `tt-109` **is hidden from assistive technology and mirrors the resolved side** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "renders its text and an arrow that is hidden from screen readers, on the side of the tooltip and centred".
-2. `tt-110` **is marked uncentered when it cannot point at the anchor** (browser; gap)
-   Missing: a tooltip shifted so far that the arrow cannot reach the trigger centre has `data-uncentered`. Base UI forces it with `arrowPadding`, which we do not have. The engine test "marks the arrow uncentered when the popup shifts too far for it to reach the anchor centre" claims no trace.
+2. `tt-110` **is marked uncentered when it cannot point at the anchor** (browser; covered)
+   brain (`brn-tooltip-collision.spec.ts`): "keeps the arrow off the corners by arrowPadding and marks it uncentered". The engine change: an `arrowPadding` setting and input on the popover (default 5, the old constant), which the tooltip forwards. Base UI puts it on the Positioner part; our positioner is created by the portal and takes no inputs, so it is on the root.
 3. `tt-111` **is not marked uncentered when it can point at the anchor** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "renders its text and an arrow that is hidden from screen readers, on the side of the tooltip and centred".
 
 ## TooltipPortal.test.tsx
 
-1. `tt-112` **renders the closed popup as hidden instead of unmounting it** (browser; gap)
-   Missing: a `keepMounted` tooltip that was never opened is in the document and hidden. Reading: the engine mounts the content on the first open only, so before that there is nothing in the document. Needs an engine change.
+1. `tt-112` **renders the closed popup as hidden instead of unmounting it** (browser; covered)
+   brain (`brn-tooltip-kept.spec.ts`): "renders the closed tooltip hidden instead of leaving it out". The engine change, opt-in: a `mountsKeptAtStart` behaviour (default off, the tooltip turns it on) makes a `keepMounted` popover send `parts-settled` at start while closed, and the model mounts the view hidden (`closed` —parts-settled→ `closed{kept}` [mount-view, hide-view]). Other overlays keep mounting on the first open until they opt in.
 2. `tt-113` **unmounts the closed popup by default** (browser; covered)
    brain: "opens above the trigger after the delay and describes it".
 
 ## TooltipViewport.test.tsx
 
-1. `tt-114` **anchors the positioner from the far edge while it transitions** (browser; missing feature)
-   No Viewport part.
-2. `tt-115` **should mirror the instant animation type of the tooltip** (browser; missing feature)
-   No Viewport part. No `data-instant` either.
+1. `tt-114` **anchors the positioner from the far edge while it transitions** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "anchors the positioner from its far edge while it transitions". `brnTooltipViewport` wraps the popover engine viewport, so a tooltip with one is placed by the adaptive origin: on the left side, by `right`.
+2. `tt-115` **should mirror the instant animation type of the tooltip** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "mirrors the instant animation type of the tooltip": the viewport binds the tooltip's own `data-instant` (`focus` after a focus open).
 
 ## Shared suite: popupConformanceTests
 
@@ -387,9 +392,9 @@ Called from TooltipRoot.test.tsx with hover triggers and no popup role, so the s
 4. `tt-119` **reports every close request while `open={true}` keeps the popup open** (model; shared conformance-5)
 5. `tt-120` **opens initially and remains uncontrolled** (model; shared conformance-6)
 6. `tt-121` **is ignored when `open={false}` is passed** (browser; covered)
-   brain (`brn-tooltip-controlled.spec.ts`): "throws, because a tooltip is controlled or not".
+   brain (`brn-tooltip-controlled.spec.ts`): "ignores defaultOpen when [open]=%s is set". As in Base UI, the controlled `open` wins (it used to throw).
 7. `tt-122` **is ignored when `open={true}` is passed, so Escape cannot close** (browser; covered)
-   brain (`brn-tooltip-controlled.spec.ts`): "throws, because a tooltip is controlled or not".
+   brain (`brn-tooltip-controlled.spec.ts`): the same test with `[open]="true"`; Escape only asks the parent to close.
 8. `tt-123` **is called with the new open state and the change details** (browser; covered)
    brain: "closes on Escape". It checks the reasons `trigger-hover` then `escape-key`. The trigger in the details is not checked there; popover trace conformance-9 checks it in the engine.
 9. `tt-124` **keeps the popup closed when the open change is canceled** (browser; covered)
@@ -399,25 +404,25 @@ Called from TooltipRoot.test.tsx with hover triggers and no popup role, so the s
 12. `tt-127` **is called when the `close` action is called while open** (browser; covered)
     brain (`brn-tooltip-features.spec.ts`): "reports the close when its api closes it while it is open".
 13. `tt-128` **cancels a pending hover open when the `close` action is called** (model; shared root-82)
-14. `tt-129` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
-15. `tt-130` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+14. `tt-129` **cancels a pending hover open when the `close` action is called while the popup is still mounted** (browser; covered)
+    brain (`brn-tooltip-unmount.spec.ts`): "cancels a pending hover open when code closes it while it is still mounted".
+15. `tt-130` **reopens a popup that is still mounted once the hover delay ends without a `close` action** (browser; covered)
+    brain (`brn-tooltip-unmount.spec.ts`): "opens again in place once the hover delay ends while it is still mounted".
 16. `tt-131` **is not called when the pointer leaves the trigger before the hover delay ends** (browser; covered)
     brain (`brn-tooltip-controlled.spec.ts`): "reports nothing when the pointer leaves before the delay ends".
 17. `tt-132` **opens once the hover delay ends without a `close` action** (browser; covered)
     brain: "opens above the trigger after the delay and describes it".
-18. `tt-133` **closes normally after a canceled close that asked to keep the popup mounted** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
-19. `tt-134` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; missing feature)
-    Three variants. Needs `preventUnmountOnClose()`.
+18. `tt-133` **closes normally after a canceled close that asked to keep the popup mounted** (browser; covered)
+    brain (`brn-tooltip-unmount.spec.ts`): "closes and completes normally after a cancelled close that asked to stay mounted".
+19. `tt-134` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; covered)
+    brain (`brn-tooltip-unmount.spec.ts`): "keeps a controlled tooltip from finishing its close with $name", all three variants.
 20. `tt-135` **onOpenChangeComplete is not called on mount when closed** (model; shared conformance-24)
 21. `tt-136` **onOpenChangeComplete is called on open when there is no enter animation** (browser; covered)
     brain (`brn-tooltip-features.spec.ts`): "reports each change as complete when there is no animation".
 22. `tt-137` **onOpenChangeComplete is called on close when there is no exit animation** (browser; covered)
     brain (`brn-tooltip-features.spec.ts`): "reports each change as complete when there is no animation".
-23. `tt-138` **onOpenChangeComplete is not called on close when onOpenChange prevents unmounting after an await** (browser; missing feature)
-    Needs `preventUnmountOnClose()`.
+23. `tt-138` **onOpenChangeComplete is not called on close when onOpenChange prevents unmounting after an await** (browser; covered)
+    brain (`brn-tooltip-unmount.spec.ts`): "reports no close completion when the hold came after an await".
 24. `tt-139` **onOpenChangeComplete is called on open once the enter animation finishes** (browser; shared conformance-28)
 25. `tt-140` **onOpenChangeComplete is called on close once the exit animation finishes** (browser; shared conformance-29)
 26. `tt-141` **removes the popup when there is no exit animation defined** (browser; covered)
@@ -442,8 +447,8 @@ Called from TooltipRoot.detached-triggers.test.tsx with hover and focus as the w
 7. `tt-149` **opens initially with the payload of a non-first `defaultTriggerId`** (model + browser; shared detached-conformance-7)
 8. `tt-150` **allows controlling the open state and active trigger programmatically** (model + browser; shared detached-conformance-8)
 9. `tt-151` **keeps the trigger a controlled `triggerId` moved the popup to while it closes** (model; shared detached-conformance-9)
-10. `tt-152` **does not leave an inline scale style on the popup after switching triggers** (browser; missing feature)
-    No Viewport part.
+10. `tt-152` **does not leave an inline scale style on the popup after switching triggers** (browser; covered)
+    viewport (`brn-tooltip-viewport.spec.ts`): "leaves no inline scale on the popup after a trigger switch". The size model's measurement sets `scale: 1` only inside one synchronous measure and restores it.
 
 ### detached triggers only
 
@@ -462,19 +467,28 @@ Called from TooltipRoot.detached-triggers.test.tsx with hover and focus as the w
 
 ## Shared suite: viewportConformanceTests
 
-Called from TooltipViewport.test.tsx. The Viewport part animates the content between triggers. We have no such part.
+Called from TooltipViewport.test.tsx. `brnTooltipViewport` with a `brnTooltipViewportContent` template is the Viewport part: it wraps the popover engine's viewport and its size model.
 
-1. `tt-159` **renders children in the `current` container by default** (browser; missing feature)
-2. `tt-160` **remounts the `current` container when the active trigger changes** (browser; missing feature)
-3. `tt-161` **does not restart a transition when the active trigger remounts while closed and retained (strict: $strict)** (browser; missing feature)
-4. `tt-162` **anchors the popup for side=$side in $direction mode** (browser; missing feature)
-5. `tt-163` **creates morphing containers during transitions** (browser; missing feature)
-6. `tt-164` **sets `data-activation-direction` from the previous to the new trigger** (browser; missing feature)
-7. `tt-165` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; missing feature)
-8. `tt-166` **shows the latest content after rapid trigger changes** (browser; missing feature)
-9. `tt-167` **keeps the latest transition active during rapid trigger changes** (browser; missing feature)
-10. `tt-168` **cleans up the transition when a lagging payload remounts the current container** (browser; missing feature)
-    All ten: the Viewport part.
+1. `tt-159` **renders children in the `current` container by default** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "renders the content in the current container, with no previous one and no transition attributes".
+2. `tt-160` **remounts the `current` container when the active trigger changes** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "remounts the current container when the active trigger changes".
+3. `tt-161` **does not restart a transition when the active trigger remounts while closed and retained (strict: $strict)** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "does not start a transition when the open trigger is created again while the tooltip is closed and kept". React StrictMode has no Angular counterpart; the case runs once.
+4. `tt-162` **anchors the popup for side=$side in $direction mode** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "anchors the popup for side=$side in $dir mode". All twelve cases, including `inline-start` and `inline-end`; the popup is anchored by the popover engine's size model (popover `viewport-conformance-5`).
+5. `tt-163` **creates morphing containers during transitions** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "creates morphing containers during a switch and removes the previous one when the animations end".
+6. `tt-164` **sets `data-activation-direction` from the previous to the new trigger** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "sets data-activation-direction from the previous to the new trigger".
+7. `tt-165` **creates morphing containers after a kept-mounted popup closes and reopens** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "creates morphing containers again after a kept-mounted tooltip closes and reopens".
+8. `tt-166` **shows the latest content after rapid trigger changes** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "shows the latest content after rapid trigger changes".
+9. `tt-167` **keeps the latest transition active during rapid trigger changes** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "keeps the latest transition active during rapid trigger changes".
+10. `tt-168` **cleans up the transition when a lagging payload remounts the current container** (browser; covered)
+    viewport (`brn-tooltip-viewport.spec.ts`): "cleans up the transition when a late payload remounts the current container".
 
 ## Shared suite: positionerConformanceTests
 
@@ -484,22 +498,22 @@ Called from TooltipPositioner.test.tsx with a Viewport, `top` as the default sid
    helm: "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". The 4px come from `hlm-tooltip`; no test binds `[sideOffset]`.
 2. `tt-170` **alignOffset: offsets the positioner when a number is specified** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from".
-3. `tt-171` **sideOffset and alignOffset: offsets the positioner when a function is specified** (browser; missing feature)
-   Offsets are numbers only.
-4. `tt-172` **reads $description inside the function** (browser; missing feature)
-   Offset functions, and the logical sides `inline-start` and `inline-end`.
+3. `tt-171` **sideOffset and alignOffset: offsets the positioner when a function is specified** (browser; covered)
+   brain (`brn-tooltip-offsets.spec.ts`): "offsets the tooltip by what the sideOffset and alignOffset functions return". The engine change: `sideOffset` and `alignOffset` take a number or a function of `{ side, align, anchor, positioner }` (`BrnOffset`), resolved inside Floating UI's `offset`. `alignOffset` now also moves a centred popup, as in Base UI, which passes it as both `crossAxis` and `alignmentAxis`.
+4. `tt-172` **reads $description inside the function** (browser; covered)
+   brain (`brn-tooltip-offset-data.spec.ts`): "$prop reads $description inside the function", all four variants for `sideOffset` and `alignOffset`. The function and the positioner's `data-side` get the side as Base UI names it: the logical name (`inline-start`, `inline-end`) when a logical side was asked for, also after a flip, and the physical one otherwise (popover `ng-32`).
 5. `tt-173` **rests exactly at collisionPadding from the colliding edge** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "rests at its collisionPadding from the edge it would cross".
 6. `tt-174` **places the popup on the default side when it fits** (browser; covered)
    brain: "opens above the trigger after the delay and describes it". e2e: "opens on the ${side} with its arrow pointing at the trigger".
-7. `tt-175` **uses the popup default when the prop is not set** (browser; gap)
-   Missing: a tooltip that fits neither above nor below; Base UI moves it to the side (`fallbackAxisSide: end`). The engine has no fallback to the perpendicular axis: `BrnSideCollision` is `flip | none`. Needs an engine change: a fallback-axis option in the placement code (`positioning/`).
-8. `tt-176` **uses the prop over the default** (browser; missing feature)
-   The tooltip passes `sideCollision` and `alignCollision` to the popover now, but neither can move the popup to the perpendicular axis. Needs the same engine change as `tt-175`.
-9. `tt-177` **uses top/left positioning with Viewport** (browser; missing feature)
-   No Viewport part.
-10. `tt-178` **updates positioning when Viewport mounts and unmounts** (browser; missing feature)
-    No Viewport part.
+7. `tt-175` **uses the popup default when the prop is not set** (browser; covered)
+   brain (`brn-tooltip-collision.spec.ts`): "moves beside the trigger when it fits neither above nor below it". The engine change: a `fallbackAxisSide` setting and input on the popover (`start`, `end` or `none`, default `none`), passed to Floating UI's `flip` as `fallbackAxisSideDirection`. The tooltip's own layer sets `end`, Base UI's popup default.
+8. `tt-176` **uses the prop over the default** (browser; covered)
+   brain (`brn-tooltip-collision.spec.ts`): "stays above or below the trigger with fallbackAxisSide none". Base UI's prop is `collisionAvoidance.fallbackAxisSide`; ours is the `fallbackAxisSide` input next to `sideCollision` and `alignCollision`.
+9. `tt-177` **uses top/left positioning with Viewport** (browser; covered)
+   viewport (`brn-tooltip-viewport.spec.ts`): "places by top and left with a viewport".
+10. `tt-178` **updates positioning when Viewport mounts and unmounts** (browser; covered)
+    viewport (`brn-tooltip-viewport.spec.ts`): "places by a transform without a viewport and by top and left with one, again on each change".
 
 # ng-primitives tooltip tests
 
@@ -585,8 +599,8 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
     brain (`brn-tooltip-features.spec.ts`): "lets pointer events through the tooltip and closes on the way to it with disableHoverablePopup".
 29. `ngtt-29` **should keep open while pointer stays in polygon bridge and close when leaving it** (browser; covered)
     brain (`brn-tooltip-features.spec.ts`): "stays open while the pointer crosses the gap to the tooltip and closes when it moves out of it".
-30. `ngtt-30` **should close if pointer leaves trigger and does not move** (browser; missing feature)
-    No idle timeout: after leaving the trigger, ours closes only on a later pointer move outside the box around trigger and tooltip. That is the engine's hover bridge (`brn-popover-hover.ts`).
+30. `ngtt-30` **should close if pointer leaves trigger and does not move** (browser; covered)
+    Deliberate difference. ng-primitives closes the tooltip when the pointer stays still for 150 ms in its hover corridor. Base UI uses `safePolygon`: a pointer resting in the trough between trigger and popup keeps it open, a pointer that stops in the triangle beside the trough closes it 40 ms after its last move, and a slow or outward pointer closes it. Ours follows Base UI, in the shared hover model of popover-next (`brn-popover-aim.ts`). Affected: a tooltip whose pointer rests right after leaving the trigger toward the tooltip stays open, where ng-primitives closes it. Tested as ngtt-30, brain (`brn-tooltip-safe-polygon.spec.ts`): "stays open while the pointer rests where it left the trigger, in the trough toward the tooltip", "stays open while the pointer rests in the trough between trigger and tooltip", "closes 40 ms after the pointer stops in the triangle beside the trough".
 31. `ngtt-31` **should close on blur even while hovering tooltip content** (browser; covered)
     brain (`brn-tooltip-focus.spec.ts`): "closes on blur while the pointer is on the tooltip".
 32. `ngtt-32` **should use provider defaults and allow input override for hoverableContent** (browser; covered)
@@ -635,10 +649,10 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
 
 ### container
 
-49. `ngtt-49` **should attach the tooltip to a custom container when provided** (browser; missing feature)
-    No container option; the tooltip is always appended to `<body>`. Needs an engine change: a container input on `BrnPopoverPortal` (`brn-popover-portal.ts` appends the view to `document.body` in `mount`).
-50. `ngtt-50` **should render tooltip into updated container when [ngpTooltipTriggerContainer] changes between opens** (browser; missing feature)
-    As `ngtt-49`, read at each mount.
+49. `ngtt-49` **should attach the tooltip to a custom container when provided** (browser; covered)
+    brain (`brn-tooltip-container.spec.ts`): "renders the tooltip into the container it is given". The container is the `container` input of `*brnTooltipPortal`, not of the trigger.
+50. `ngtt-50` **should render tooltip into updated container when [ngpTooltipTriggerContainer] changes between opens** (browser; covered)
+    brain (`brn-tooltip-container.spec.ts`): "renders into the new container when it changes between opens".
 
 ### offset / flip / shift config
 
@@ -683,17 +697,17 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
     brain (`brn-tooltip-positioning.spec.ts`): "opens from code at the coordinates of a point anchor". Our `position` is the `anchor` input with `brnPointAnchor(x, y)`.
 65. `ngtt-65` **should allow null position to use trigger element positioning** (browser; covered)
     brain (`brn-tooltip-positioning.spec.ts`): "places itself against the trigger when the anchor is null".
-66. `ngtt-66` **should work with trackPosition for smooth updates** (browser; missing feature)
-    No `trackPosition`: the engine follows the anchor with `autoUpdate` on scroll, resize and layout shift, not on every animation frame. Needs an engine change: an `animationFrame` option in `brn-popover-positioning.ts`.
+66. `ngtt-66` **should work with trackPosition for smooth updates** (browser; covered)
+    brain (`brn-tooltip-track.spec.ts`): "follows an anchor that moves without any layout change on every frame". The engine change: a `trackPosition` setting and input on the popover (default off), passed to Floating UI's `autoUpdate` as `animationFrame`; the tooltip forwards it.
 67. `ngtt-67` **should position tooltip at specified coordinates** (browser; covered)
     brain (`brn-tooltip-positioning.spec.ts`): "opens from code at the coordinates of a point anchor".
 
 ### trackPosition
 
-68. `ngtt-68` **should accept trackPosition attribute** (browser; missing feature)
-    As `ngtt-66`: no `trackPosition`.
-69. `ngtt-69` **should use global config for trackPosition when not specified on element** (browser; missing feature)
-    As `ngtt-66`: no `trackPosition`, here from the tooltip configuration.
+68. `ngtt-68` **should accept trackPosition attribute** (browser; covered)
+    brain (`brn-tooltip-track.spec.ts`): "follows an anchor that moves without any layout change on every frame". The input is on the root, not the trigger.
+69. `ngtt-69` **should use global config for trackPosition when not specified on element** (browser; covered)
+    brain (`brn-tooltip-track.spec.ts`): "follows the moving anchor when the config turns trackPosition on". The global config is `provideBrnPopoverConfig({ trackPosition: true })`.
 
 ### scrollBehavior
 
@@ -725,8 +739,8 @@ A tooltip built as a reusable component with host directives. `hlm-tooltip` is o
 
 1. `ngtt-79` **should render the arrow inside the tooltip with a data-placement attribute** (browser; covered)
    helm: "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". It reads `data-side` on the arrow.
-2. `ngtt-80` **should accept the padding input** (browser; missing feature)
-   No padding input on `brnTooltipArrow`. The arrow padding is the constant `ARROW_PADDING` in the engine's `positioning/brn-float.ts`; an input needs an engine change.
+2. `ngtt-80` **should accept the padding input** (browser; covered)
+   brain (`brn-tooltip-collision.spec.ts`): "keeps the arrow off the corners by arrowPadding and marks it uncentered". The padding is the root's `arrowPadding` input, as Base UI has it on the Positioner, not an input of the arrow part.
 
 ## tooltip-config.test.ts
 
@@ -777,8 +791,8 @@ A wrapper directive that has the trigger as a host directive and configures it i
    brain (`brn-tooltip-features.spec.ts`): "closes on a scroll when a wrapper directive configures the popover so".
 3. `ngtt-97` **should expose the transform origin as a CSS variable on the tooltip** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from".
-4. `ngtt-98` **should remove the tooltip without its exit animation when the overlay is hidden immediately** (browser; missing feature)
-   No way to close without the exit animation.
+4. `ngtt-98` **should remove the tooltip without its exit animation when the overlay is hidden immediately** (browser; covered)
+   brain (`brn-tooltip-unmount.spec.ts`): "removes a closing tooltip at once, without its exit animation, when code calls unmount()". ng-primitives' `hideImmediate()` is `api.close()` followed by `api.unmount()` here, Base UI's `actionsRef.unmount()`.
 
 ## Not applicable
 
@@ -796,14 +810,12 @@ Base UI, React itself:
 10. `tt-188` **keeps a default-open root open until its detached trigger hydrates** (react-only: TooltipRoot.detached-triggers.test.tsx, hydration of separate React roots)
 11. `tt-189` **keeps an open root open when ownership moves to a trigger that has not hydrated** (react-only: TooltipRoot.detached-triggers.test.tsx, hydration of separate React roots)
 12. `tt-190` **keeps a default-open root open while a detached trigger migrates after the initial commit** (react-only: TooltipRoot.detached-triggers.test.tsx, the order of a microtask and a passive effect subscription)
-13. `tt-191` **throws a descriptive error when rendered outside <Tooltip.Positioner>** (TooltipPopup.test.tsx: we have no Positioner part, the content positions itself)
-14. `tt-192` **throws a descriptive error when rendered outside <Tooltip.Portal>** (TooltipPositioner.test.tsx: we have no Positioner part)
-15. `tt-193` **keeps the same trigger node from the first commit through open and close** (react-only: popupConformanceTests, React replacing a DOM node between renders)
-16. `tt-194` **keeps the same trigger node when the `id` prop changes** (react-only: popupConformanceTests, React replacing a DOM node between renders)
-17. `tt-195` **onOpenChangeComplete is called on open in the commit that mounts the popup** (react-only: popupConformanceTests, React commits)
-18. `tt-196` **resolves a trigger still registered to the previous root during a transient overlap** (react-only: detachedTriggersConformanceTests, React mount order)
-19. `tt-197` **passes the same state object while nothing it holds changes** (react-only: positionerConformanceTests, the state argument of a render prop)
-20. `tt-198` **uses transform positioning without Viewport** (positionerConformanceTests: we always write `top` and `left`)
+13. `tt-193` **keeps the same trigger node from the first commit through open and close** (react-only: popupConformanceTests, React replacing a DOM node between renders)
+14. `tt-194` **keeps the same trigger node when the `id` prop changes** (react-only: popupConformanceTests, React replacing a DOM node between renders)
+15. `tt-195` **onOpenChangeComplete is called on open in the commit that mounts the popup** (react-only: popupConformanceTests, React commits)
+16. `tt-196` **resolves a trigger still registered to the previous root during a transient overlap** (react-only: detachedTriggersConformanceTests, React mount order)
+17. `tt-197` **passes the same state object while nothing it holds changes** (react-only: positionerConformanceTests, the state argument of a render prop)
+18. `tt-198` **uses transform positioning without Viewport** (positionerConformanceTests: we always write `top` and `left`)
 
 ng-primitives, its own API:
 
@@ -841,3 +853,65 @@ ng-primitives, its own API:
 52. `ngtt-130` **should keep the tooltip open on content hover once setHoverableContent is enabled** (tooltip-primitive.test.ts, injected state setters: ng-primitives' writable state API)
 53. `ngtt-131` **should render and update the context set through the state while open** (tooltip-wrapper.test.ts: ng-primitives' writable state API)
 54. `ngtt-132` **accepts any element, including an svg one** (tooltip-trigger.test-d.ts: a type check of the `anchor` input, not a test run)
+
+## 1.x
+
+### libs/brain/tooltip/src/lib/brn-tooltip.spec.ts
+
+1. `old-tip-1` **still hides on trigger leave after the content was hovered while closing** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "still closes on a trigger leave after the pointer entered the tooltip during its exit".
+2. `old-tip-2` **stays open when revived during its exit animation and then hovered** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "stays open past the old exit when it opens again during the exit and the pointer moves onto it".
+3. `old-tip-3` **opens on keyboard focus but not on focus moved by script after a mouse click** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "opens on keyboard focus, and not on focus moved by script after a mouse click".
+
+### libs/brain/tooltip/src/lib/brn-tooltip-position.spec.ts
+
+1. `old-tip-4` **offsets each placement along its own axis** (browser; covered)
+   brain (`brn-tooltip-offsets.spec.ts`): "keeps the gap away from the trigger on each of the four sides".
+2. `old-tip-5` **keeps explicit and negative offsets** (browser; covered)
+   brain (`brn-tooltip-offsets.spec.ts`): "puts the tooltip against the trigger at 0 and over it with a negative offset".
+
+### libs/helm/tooltip/src/lib/hlm-tooltip-animation.spec.ts
+
+1. `old-tip-6` **keeps the tooltip mounted while the exit animation runs, then disposes it** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "opens again in the same element on a hover during its exit animation, then closes and opens as usual".
+2. `old-tip-7` **revives the tooltip when re-hovered mid-animation** (browser; shared popover:old-pop-8)
+   The tooltip reopens through the popover engine. "opens again in the same element on a hover during its exit animation, then closes and opens as usual" covers the revive, but not the wait past the old exit end.
+3. `old-tip-8` **reflects a programmatic text change when revived mid-animation** (browser; breaking tooltip-1x:text-input)
+   A test should change a binding inside the content during the exit, hover again and check the new text.
+4. `old-tip-9` **detaches promptly when there is no exit animation** (browser; covered)
+   brain: "closes when the pointer leaves".
+5. `old-tip-10` **updates the tooltip text when the bound string signal changes while the tooltip is open** (browser; breaking tooltip-1x:text-input)
+   A test should change a binding inside the open content and check the new text.
+6. `old-tip-11` **cancels a pending open, so the tooltip never appears once the delay elapses** (browser; breaking tooltip-1x:escape-pending-open)
+   Follows Base UI on purpose: Escape is ignored while the tooltip is still closed, so the pending open goes ahead. The `escape-pending-open` row in `tooltip-1x.json` records the change.
+
+### libs/helm/tooltip/src/lib/hlm-tooltip-default-options.spec.ts
+
+1. `old-tip-12` **keeps options provided by a parent component, with its own classes** (browser; breaking tooltip-1x:default-options)
+   The side now comes from the `side` input or `provideBrnPopoverConfig`. The helm classes are covered by "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap". Missing: a test that sets the side in `provideBrnPopoverConfig` on a parent component.
+2. `old-tip-13` **keeps options provided in the application config, with its own classes** (browser; breaking tooltip-1x:default-options)
+   Missing: a test that sets the side in an application-wide `provideBrnPopoverConfig`.
+
+### libs/helm/tooltip/src/lib/hlm-tooltip-group.spec.ts
+
+1. `old-tip-14` **opens the first tooltip delayed, then the next instantly within the skip window** (browser; covered)
+   brain (`brn-tooltip-group.spec.ts`): "opens a neighbour at once and marks it data-instant delay while the first is still open". `data-state="instant-open"` became `data-instant="delay"`.
+2. `old-tip-15` **restores the delay once the skip window elapses after the group closes** (browser; covered)
+   brain: "opens the next tooltip at once after one has just closed, and waits again later".
+
+### libs/helm/tooltip/src/lib/hlm-tooltip-side-offset.spec.ts
+
+1. `old-tip-16` **defaults to 8px** (browser; breaking tooltip-1x:default-gap)
+   "opens on hover with the slots, the inputs of the brain tooltip, an arrow and a 4px gap" checks the new default.
+2. `old-tip-17` **uses the sideOffset input** (browser; covered)
+   brain (`brn-tooltip-features.spec.ts`): "keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from".
+3. `old-tip-18` **uses the sideOffset default option** (browser; breaking tooltip-1x:default-options)
+   Missing: a test that sets `sideOffset` in `provideBrnPopoverConfig` and measures the gap.
+4. `old-tip-19` **repositions an open tooltip when sideOffset changes** (browser; covered)
+   brain (`brn-tooltip-offsets.spec.ts`): "moves an open tooltip when sideOffset changes".
+5. `old-tip-20` **supports an explicit 0 offset** (browser; covered)
+   helm: "puts the tooltip against the trigger with an explicit sideOffset of 0 over its default of 4".
+6. `old-tip-21` **keeps the gap on the correct side in RTL** (browser; covered)
+   brain (`brn-tooltip-offsets.spec.ts`): "keeps the gap pointing away from the trigger, with right meaning the physical right". The side itself changed: 1.x mirrored `right` to the physical left in right-to-left pages; the `rtl-sides` row in `tooltip-1x.json` records it.
