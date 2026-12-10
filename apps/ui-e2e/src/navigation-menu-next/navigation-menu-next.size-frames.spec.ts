@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, gotoStory, moveMouseTo, test } from '../support';
+import { expect, FRAME_MS, gotoStory, moveMouseTo, stepAnimationFrames, test } from '../support';
 
 interface Frame {
 	readonly width: number;
@@ -11,40 +11,63 @@ interface Frame {
 	readonly at: number;
 }
 
-const SETTLE_MS = 700;
+declare global {
+	interface Window {
+		__sizeFrames: { frames: Frame[]; done: boolean };
+	}
+}
+
+// The animations run on a stepped clock (`stepAnimationFrames`): every sample is exactly one 60 Hz
+// frame later than the one before, so the numbers do not depend on how fast the machine paints.
+const SETTLE_FRAMES = 42;
 const TOLERANCE = 1;
-const INTERRUPT_AFTER_MS = 120;
+const INTERRUPT_AFTER_FRAMES = 7;
 const MAX_STEP = 32;
 
-function record(page: Page, ms: number): Promise<void> {
-	return page.evaluate((ms) => {
-		const frames: Frame[] = [];
-		const state = { frames, done: false };
-		(window as unknown as { __sizeFrames: typeof state }).__sizeFrames = state;
-		let switchedAt: number | null = null;
-		const afterPaint = (read: () => void) => requestAnimationFrame(() => setTimeout(read));
-		const sample = () => {
-			const popup = document.getElementById('popup');
-			const list = document.getElementById('list');
-			const switched = document.getElementById('docs')?.hasAttribute('data-popup-open') ?? false;
-			if (popup !== null && list !== null) {
-				const box = popup.getBoundingClientRect();
-				frames.push({
-					width: box.width,
-					height: box.height,
-					left: box.left,
-					top: box.top,
-					listBottom: list.getBoundingClientRect().bottom,
-					switched,
-					at: performance.now(),
-				});
-			}
-			if (switched) switchedAt ??= performance.now();
-			if (switchedAt === null || performance.now() - switchedAt < ms) afterPaint(sample);
-			else state.done = true;
-		};
-		afterPaint(sample);
-	}, ms);
+// Samples every frame after it is painted, until `settle` frames after the switch to Docs. With
+// `interruptAfter`, the clock is held that many frames after the switch, so the test can switch
+// back at exactly that point.
+async function record(page: Page, settle: number, interruptAfter?: number): Promise<void> {
+	await stepAnimationFrames(page);
+	await page.evaluate(
+		({ settle, interruptAfter }) => {
+			const frames: Frame[] = [];
+			const state = { frames, done: false };
+			window.__sizeFrames = state;
+			const stepper = window.__stepper;
+			let switchedAt: number | null = null;
+			let interrupted = false;
+			stepper.afterPaint.push((frame, time) => {
+				if (state.done) return;
+				const popup = document.getElementById('popup');
+				const list = document.getElementById('list');
+				const switched = document.getElementById('docs')?.hasAttribute('data-popup-open') ?? false;
+				if (popup !== null && list !== null) {
+					const box = popup.getBoundingClientRect();
+					frames.push({
+						width: box.width,
+						height: box.height,
+						left: box.left,
+						top: box.top,
+						listBottom: list.getBoundingClientRect().bottom,
+						switched,
+						at: time,
+					});
+				}
+				if (switched) switchedAt ??= frame;
+				if (switchedAt === null) return;
+				if (!interrupted && interruptAfter !== undefined && frame - switchedAt === interruptAfter) {
+					interrupted = true;
+					stepper.held = true;
+				}
+				if (frame - switchedAt >= settle) {
+					state.done = true;
+					stepper.running = false;
+				}
+			});
+		},
+		{ settle, interruptAfter },
+	);
 }
 
 async function frames(page: Page): Promise<Frame[]> {
@@ -54,11 +77,12 @@ async function frames(page: Page): Promise<Frame[]> {
 }
 
 const steps = (values: readonly number[]) => values.slice(1).map((value, index) => value - (values[index] ?? value));
+const backward = (values: readonly number[], towards: number) =>
+	steps(values).filter((step) => Math.sign(step) === -Math.sign(towards)).length;
 
 function perFrame(frames: readonly Frame[], values: readonly number[]): number[] {
 	const gaps = steps(frames.map((frame) => frame.at));
-	const frame = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)] ?? 1;
-	return steps(values).map((step, index) => step / Math.max(1, Math.round((gaps[index] ?? frame) / frame)));
+	return steps(values).map((step, index) => step / Math.max(1, Math.round((gaps[index] ?? FRAME_MS) / FRAME_MS)));
 }
 
 test.describe('navigation-menu-next popup size, frame by frame', () => {
@@ -77,7 +101,7 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 		const from = await popup.boundingBox();
 		if (from === null) throw new Error('no popup before the switch');
 
-		await record(page, SETTLE_MS);
+		await record(page, SETTLE_FRAMES);
 		await moveMouseTo(page, '#docs');
 		const all = await frames(page);
 		const first = all.findIndex((frame) => frame.switched);
@@ -95,9 +119,8 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 			firstFrame: { width: widths[0], height: heights[0] },
 			largestWidthStep: Math.max(...perFrame(after, widths).map(Math.abs)),
 			largestHeightStep: Math.max(...perFrame(after, heights).map(Math.abs)),
-			backwardWidthSteps: steps(widths).filter((step) => Math.sign(step) === -Math.sign(to.width - from.width)).length,
-			backwardHeightSteps: steps(heights).filter((step) => Math.sign(step) === -Math.sign(to.height - from.height))
-				.length,
+			backwardWidthSteps: backward(widths, to.width - from.width),
+			backwardHeightSteps: backward(heights, to.height - from.height),
 			framesBetween: widths.filter((width) => width > from.width + TOLERANCE && width < to.width - TOLERANCE).length,
 			gaps: [...new Set(after.map((frame) => Math.round(frame.top - frame.listBottom)))],
 		};
@@ -136,7 +159,7 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 		expect(numbers.gaps, 'the popup keeps the same distance to the list in every frame').toHaveLength(1);
 		const lefts = after.map((frame) => frame.left);
 		expect(
-			steps(lefts).filter((step) => Math.sign(step) === -Math.sign((lefts.at(-1) ?? 0) - (lefts[0] ?? 0))).length,
+			backward(lefts, (lefts.at(-1) ?? 0) - (lefts[0] ?? 0)),
 			'the popup moves towards its new trigger and never back',
 		).toBe(0);
 	});
@@ -150,11 +173,14 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 		const from = await popup.boundingBox();
 		if (from === null) throw new Error('no popup before the switch');
 
-		await record(page, SETTLE_MS + INTERRUPT_AFTER_MS);
+		await record(page, SETTLE_FRAMES + INTERRUPT_AFTER_FRAMES, INTERRUPT_AFTER_FRAMES);
 		await moveMouseTo(page, '#docs');
-		await page.waitForTimeout(INTERRUPT_AFTER_MS);
+		await page.waitForFunction(() => window.__stepper.held);
 		await moveMouseTo(page, '#products');
 		await expect(page.locator('#products')).toHaveAttribute('data-popup-open', '');
+		await page.evaluate(() => {
+			window.__stepper.held = false;
+		});
 		const all = await frames(page);
 		const after = all.slice(all.findIndex((frame) => frame.switched));
 		const widths = after.map((frame) => frame.width);

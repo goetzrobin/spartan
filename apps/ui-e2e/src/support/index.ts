@@ -290,3 +290,64 @@ export async function submenuFrames(page: Page): Promise<SubmenuFrame[]> {
 	await page.waitForFunction(() => (window as unknown as { __submenuFrames: Record }).__submenuFrames.done);
 	return page.evaluate(() => (window as unknown as { __submenuFrames: Record }).__submenuFrames.frames);
 }
+
+export const FRAME_MS = 1000 / 60;
+
+export interface AnimationStepper {
+	frame: number;
+	time: number;
+	held: boolean;
+	running: boolean;
+	readonly afterPaint: ((frame: number, time: number) => void)[];
+}
+
+declare global {
+	interface Window {
+		__stepper: AnimationStepper;
+	}
+}
+
+// Takes the clock of every Web Animation and CSS transition in the page: each animation is paused
+// when it first appears and moved on by exactly one 60 Hz frame per animation frame, and finished
+// when it reaches its end. A frame-by-frame test then sees the same frames however fast the machine
+// is. `held` stops the clock while a test acts between two frames; `running = false` hands every
+// animation back to the real clock. The listeners run after each frame is painted.
+export async function stepAnimationFrames(page: Page): Promise<void> {
+	await page.evaluate((frameMs) => {
+		const stepper: AnimationStepper = { frame: 0, time: 0, held: false, running: true, afterPaint: [] };
+		window.__stepper = stepper;
+		const clock = new Map<Animation, number>();
+		const tick = () => {
+			if (!stepper.running) {
+				for (const animation of clock.keys()) animation.play();
+				clock.clear();
+				return;
+			}
+			for (const animation of document.getAnimations()) {
+				if (clock.has(animation) || animation.playState === 'finished' || animation.playState === 'idle') continue;
+				animation.pause();
+				clock.set(animation, 0);
+			}
+			if (!stepper.held) {
+				stepper.frame += 1;
+				stepper.time += frameMs;
+				for (const [animation, time] of clock) {
+					const end = Number(animation.effect?.getComputedTiming().endTime ?? 0);
+					if (animation.playState === 'idle' || time + frameMs >= end) {
+						if (animation.playState !== 'idle') animation.finish();
+						clock.delete(animation);
+					} else {
+						clock.set(animation, time + frameMs);
+						animation.currentTime = time + frameMs;
+					}
+				}
+			}
+			const { frame, time } = stepper;
+			setTimeout(() => {
+				for (const listener of stepper.afterPaint) listener(frame, time);
+			});
+			requestAnimationFrame(tick);
+		};
+		requestAnimationFrame(tick);
+	}, FRAME_MS);
+}
