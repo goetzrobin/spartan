@@ -2903,3 +2903,10 @@ Base UI, React itself:
    e2e: "a sibling item closes the submenu when the pointer moves onto it".
 4. `old-menu-9` **opening a submenu with the keyboard then moving the mouse keeps the dropdown open** (browser; covered)
    e2e: "a submenu opened with ArrowRight closes, and the menu stays open, when the pointer moves onto a sibling item" (issue #1333).
+
+# Angular cases
+
+## Submenu outputs
+
+1. `ng-1` **a hover-opened submenu emits openChange(false) when an item closes the whole tree** (browser; gap)
+   Missing: open a submenu by hovering its trigger, then click an item inside it. Both menus close, but the submenu emits only openChange(true), never openChange(false). A submenu opened with the keyboard emits both (see the context menu release spec).
