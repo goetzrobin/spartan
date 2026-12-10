@@ -142,7 +142,7 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 		case 'control-disabled-changed':
 		case 'control-invalid-changed':
 		case 'control-focused':
-		case 'control-scope-disabled':
+		case 'control-focus-released':
 		case 'control-blurred':
 		case 'render-passed': {
 			return brnFieldControlStep(state, event, context);
