@@ -1,5 +1,7 @@
 import { Dir } from '@angular/cdk/bidi';
-import { afterNextRender, ChangeDetectionStrategy, Component, inject, signal, ViewEncapsulation } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { afterNextRender, ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { applyExplorerReducedMotion } from './explorer-frame';
 import { ExplorerInspector } from './explorer-inspector';
 import { ExplorerMain } from './explorer-main';
 import { ExplorerNavigation } from './explorer-navigation';
@@ -28,7 +30,6 @@ import { ExplorerStore } from './explorer-store';
 		ExplorerSheets,
 		ExplorerStatusBar,
 	],
-	encapsulation: ViewEncapsulation.None,
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		id: 'test-root',
@@ -37,14 +38,6 @@ import { ExplorerStore } from './explorer-store';
 		'[attr.data-reduced-motion]': '_store.state().reducedMotion ? "" : null',
 		'(document:keydown)': '_shortcut($event)',
 	},
-	styles: `
-		:root:has(spartan-test-explorer[data-reduced-motion]) *,
-		:root:has(spartan-test-explorer[data-reduced-motion]) *::before,
-		:root:has(spartan-test-explorer[data-reduced-motion]) *::after {
-			animation-duration: 0s !important;
-			transition-duration: 0s !important;
-		}
-	`,
 	template: `
 		<div class="flex h-full flex-col" [dir]="_store.state().chromeDirection">
 			<div class="flex min-h-0 flex-1">
@@ -77,6 +70,8 @@ export class SpartanTestExplorer {
 
 	constructor() {
 		afterNextRender(() => this._ready.set(true));
+		const document = inject(DOCUMENT);
+		effect(() => applyExplorerReducedMotion(document, this._store.state().reducedMotion));
 	}
 
 	protected _shortcut(event: KeyboardEvent): void {
