@@ -86,6 +86,42 @@ class CustomListHost {
 	imports: [BrnNavigationMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
+		@if (shownFirst()) {
+			<nav brnNavigationMenu style="display: block; margin: 40px 200px">
+				<div brnNavigationMenuList [style]="_listStyle">
+					<div brnNavigationMenuItem value="first">
+						<button brnNavigationMenuTrigger data-testid="first-trigger">First</button>
+						<ng-template brnNavigationMenuContent><p data-testid="first-popup">First content</p></ng-template>
+					</div>
+				</div>
+				<div *brnNavigationMenuPortal brnNavigationMenuPopup [style]="_popupStyle">
+					<brn-navigation-menu-viewport />
+				</div>
+			</nav>
+		}
+		<nav brnNavigationMenu style="display: block; margin: 40px 200px">
+			<div brnNavigationMenuList [style]="_listStyle">
+				<div brnNavigationMenuItem value="second">
+					<button brnNavigationMenuTrigger data-testid="second-trigger">Second</button>
+					<ng-template brnNavigationMenuContent><p data-testid="second-popup">Second content</p></ng-template>
+				</div>
+			</div>
+			<div *brnNavigationMenuPortal brnNavigationMenuPopup [style]="_popupStyle">
+				<brn-navigation-menu-viewport />
+			</div>
+		</nav>
+	`,
+})
+class SharedScopeHost {
+	protected readonly _listStyle = listStyle;
+	protected readonly _popupStyle = popupStyle;
+	public readonly shownFirst = signal(true);
+}
+
+@Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
 		<nav brnNavigationMenu style="display: block; margin: 40px 200px">
 			<ul brnNavigationMenuList data-testid="list" [style]="_listStyle">
 				<li brnNavigationMenuItem value="item-1">
@@ -290,6 +326,33 @@ describe('BrnNavigationMenu pointer lock on the way to the popup', () => {
 		expect(get('trigger-2').getAttribute('aria-expanded')).toBe('true');
 		expect(document.body.style.pointerEvents).toBe('none');
 		fire(get('trigger-2'), 'pointerdown');
+		expect(document.body.style.pointerEvents).toBe('');
+		fixture.destroy();
+	});
+
+	it('restores the document when a body-scoped menu is destroyed while it blocks it [nav-26]', async () => {
+		const fixture = TestBed.createComponent(CustomListHost);
+		await settle(fixture);
+		await open(fixture, 'trigger-1');
+		expect(document.body.style.pointerEvents).toBe('none');
+		fixture.destroy();
+		expect(document.body.style.pointerEvents).toBe('');
+	});
+
+	it('lets a menu take over a shared scope and keeps the one that lost it from releasing it [nav-26]', async () => {
+		const fixture = TestBed.createComponent(SharedScopeHost);
+		await settle(fixture);
+		await open(fixture, 'first-trigger');
+		expect(document.body.style.pointerEvents).toBe('none');
+		await open(fixture, 'second-trigger');
+		expect(document.body.style.pointerEvents).toBe('none');
+		expect(get('first-trigger').style.pointerEvents).toBe('');
+		expect(get('second-trigger').style.pointerEvents).toBe('auto');
+		fixture.componentInstance.shownFirst.set(false);
+		await settle(fixture);
+		expect(find('first-trigger')).toBeNull();
+		expect(document.body.style.pointerEvents).toBe('none');
+		fire(get('second-trigger'), 'pointerdown');
 		expect(document.body.style.pointerEvents).toBe('');
 		fixture.destroy();
 	});

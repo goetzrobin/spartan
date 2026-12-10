@@ -47,11 +47,16 @@ const table: readonly [string, State, Event, Step][] = [
 		on(a, 'open', false),
 		{ state: lockedA, commands: [block('list-a')], result: null },
 	],
-	['free, pointer on the owner of a press-open menu stays free', free, on(a, 'pressed', true), same(free)],
 	[
-		'free, pointer on another trigger of a press-open menu blocks the list',
+		'free, pointer on the owner of a menu pinned by a press, a key or focus stays free',
 		free,
-		on(a, 'pressed', false),
+		on(a, 'pinned', true),
+		same(free),
+	],
+	[
+		'free, pointer on another trigger of a menu pinned by a press, a key or focus blocks the list',
+		free,
+		on(a, 'pinned', false),
 		{ state: lockedA, commands: [block('list-a')], result: null },
 	],
 	[
@@ -64,6 +69,7 @@ const table: readonly [string, State, Event, Step][] = [
 	['free, trigger-pressed changes nothing', free, { type: 'trigger-pressed' }, same(free)],
 	['free, traversal-ended changes nothing', free, { type: 'traversal-ended' }, same(free)],
 	['free, closed changes nothing', free, { type: 'closed' }, same(free)],
+	['free, scope-taken changes nothing', free, { type: 'scope-taken' }, same(free)],
 	['free, trigger-removed changes nothing', free, { type: 'trigger-removed', trigger: a }, same(free)],
 	[
 		'locked, pointer on a trigger of a closed menu restores the list',
@@ -79,15 +85,15 @@ const table: readonly [string, State, Event, Step][] = [
 		{ state: lockedB, commands: [restore('list-a'), block('list-b')], result: null },
 	],
 	[
-		'locked, pointer on the owner of a press-open menu restores the list',
+		'locked, pointer on the owner of a menu pinned by a press, a key or focus restores the list',
 		lockedA,
-		on(a, 'pressed', true),
+		on(a, 'pinned', true),
 		{ state: free, commands: [restore('list-a')], result: null },
 	],
 	[
-		'locked, pointer on another trigger of a press-open menu moves the lock',
+		'locked, pointer on another trigger of a menu pinned by a press, a key or focus moves the lock',
 		lockedA,
-		on(b, 'pressed', false),
+		on(b, 'pinned', false),
 		{ state: lockedB, commands: [restore('list-a'), block('list-b')], result: null },
 	],
 	[
@@ -125,6 +131,12 @@ const table: readonly [string, State, Event, Step][] = [
 		lockedA,
 		{ type: 'closed' },
 		{ state: free, commands: [restore('list-a')], result: null },
+	],
+	[
+		'locked, scope-taken frees the lock without touching the list, its new owner restored it',
+		lockedA,
+		{ type: 'scope-taken' },
+		{ state: free, commands: [], result: null },
 	],
 	[
 		'locked, trigger-removed of its trigger restores the list',
@@ -172,27 +184,28 @@ describe('nextBrnNavigationMenuLock', () => {
 			'pointer-on-trigger-closed-false',
 			'pointer-on-trigger-open-true',
 			'pointer-on-trigger-open-false',
-			'pointer-on-trigger-pressed-true',
-			'pointer-on-trigger-pressed-false',
+			'pointer-on-trigger-pinned-true',
+			'pointer-on-trigger-pinned-false',
 			'hover-opened',
 			'popup-entered',
 			'trigger-pressed',
 			'traversal-ended',
 			'closed',
+			'scope-taken',
 			'trigger-removed',
 		];
 		expect([...pairs].sort()).toEqual(['free', 'locked'].flatMap((kind) => events.map((e) => `${kind}×${e}`)).sort());
 	});
 
-	it('locks on a trigger unless the menu is closed or the pointer is on the trigger that pinned it by a press', () => {
+	it('locks on a trigger unless the menu is closed or the pointer is on the trigger that pinned it', () => {
 		expect(
-			(['closed', 'open', 'pressed'] as const).flatMap((menu) =>
+			(['closed', 'open', 'pinned'] as const).flatMap((menu) =>
 				[true, false].map((owner) => brnNavigationMenuLocksOnTrigger(menu, owner)),
 			),
 		).toEqual([false, false, true, true, false, true]);
 	});
 
-	it('reads the menu from the popover: closed, open by hover or program, or pinned by a press', () => {
+	it('reads the menu from the popover: closed, open by hover or program, or pinned by a press, a key or focus', () => {
 		const closed: BrnPopoverState = {
 			kind: 'closed',
 			openRequested: null,
@@ -208,7 +221,7 @@ describe('nextBrnNavigationMenuLock', () => {
 			'closed',
 			'open',
 			'open',
-			'pressed',
+			'pinned',
 		]);
 		expect([closed, popover({}), pinned('trigger-press')].map(brnNavigationMenuHoverOpened)).toEqual([
 			false,

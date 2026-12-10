@@ -1,4 +1,4 @@
-import { computed } from '@angular/core';
+import { computed, DestroyRef, inject } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import type {
 	BrnHoverExitCommand,
@@ -7,6 +7,11 @@ import type {
 	BrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import {
+	type BrnNavigationMenuLockTarget,
+	type BrnNavigationMenuScopeOwner,
+	BrnNavigationMenuPointerScopes,
+} from './brn-navigation-menu-pointer-scopes';
+import {
 	type BrnNavigationMenuLockCommand,
 	brnNavigationMenuHoverOpened,
 	brnNavigationMenuLockMenu,
@@ -14,41 +19,29 @@ import {
 	nextBrnNavigationMenuLock,
 } from './model/brn-navigation-menu-lock';
 
-export interface BrnNavigationMenuLockTarget {
-	readonly scope: HTMLElement;
-	readonly trigger: HTMLElement;
-}
-
 function lockTarget(trigger: HTMLElement): BrnNavigationMenuLockTarget {
 	return { scope: trigger.closest('ul') ?? trigger.ownerDocument.body, trigger };
 }
 
-function runLock(command: BrnNavigationMenuLockCommand<BrnNavigationMenuLockTarget>): void {
-	const { scope, trigger } = command.target;
-	switch (command.type) {
-		case 'block-pointer': {
-			scope.style.pointerEvents = 'none';
-			trigger.style.pointerEvents = 'auto';
-			return;
-		}
-		case 'restore-pointer': {
-			scope.style.removeProperty('pointer-events');
-			trigger.style.removeProperty('pointer-events');
-			return;
-		}
-	}
-}
-
-export class BrnNavigationMenuPointerLock {
+export class BrnNavigationMenuPointerLock implements BrnNavigationMenuScopeOwner {
+	private readonly _scopes = inject(BrnNavigationMenuPointerScopes);
 	private readonly _program = brnProgram({
 		initial: initialBrnNavigationMenuLock<BrnNavigationMenuLockTarget>(),
 		update: nextBrnNavigationMenuLock<BrnNavigationMenuLockTarget>,
-		run: runLock,
+		run: (command: BrnNavigationMenuLockCommand<BrnNavigationMenuLockTarget>) => {
+			this._run(command);
+		},
 	});
 
 	public readonly locked = computed(() => this._program.state().kind === 'locked');
 
-	constructor(private readonly _popover: BrnPopover) {}
+	constructor(private readonly _popover: BrnPopover) {
+		inject(DestroyRef).onDestroy(() => this._program.send({ type: 'closed' }));
+	}
+
+	public scopeTaken(): void {
+		this._program.send({ type: 'scope-taken' });
+	}
 
 	public pointerOnTrigger(trigger: BrnTriggerId, element: HTMLElement): void {
 		const state = this._popover.api.state();
@@ -93,6 +86,19 @@ export class BrnNavigationMenuPointerLock {
 			case 'closing':
 			case 'closed': {
 				this._program.send({ type: 'closed' });
+				return;
+			}
+		}
+	}
+
+	private _run(command: BrnNavigationMenuLockCommand<BrnNavigationMenuLockTarget>): void {
+		switch (command.type) {
+			case 'block-pointer': {
+				this._scopes.claim(this, command.target);
+				return;
+			}
+			case 'restore-pointer': {
+				this._scopes.release(this, command.target);
 				return;
 			}
 		}

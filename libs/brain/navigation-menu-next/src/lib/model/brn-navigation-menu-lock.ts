@@ -1,6 +1,6 @@
 import type { BrnPopoverState, BrnTriggerId } from '@spartan-ng/brain/popover-next';
 
-export type BrnNavigationMenuLockMenu = 'closed' | 'pressed' | 'open';
+export type BrnNavigationMenuLockMenu = 'closed' | 'pinned' | 'open';
 
 export type BrnNavigationMenuLockState<L> =
 	{ readonly kind: 'free' } | { readonly kind: 'locked'; readonly trigger: BrnTriggerId; readonly target: L };
@@ -18,6 +18,7 @@ export type BrnNavigationMenuLockEvent<L> =
 	| { readonly type: 'trigger-pressed' }
 	| { readonly type: 'traversal-ended' }
 	| { readonly type: 'closed' }
+	| { readonly type: 'scope-taken' }
 	| { readonly type: 'trigger-removed'; readonly trigger: BrnTriggerId };
 
 export type BrnNavigationMenuLockOutsideEvent = never;
@@ -65,7 +66,7 @@ export function brnNavigationMenuLocksOnTrigger(menu: BrnNavigationMenuLockMenu,
 		case 'closed': {
 			return false;
 		}
-		case 'pressed': {
+		case 'pinned': {
 			return !owner;
 		}
 		case 'open': {
@@ -77,7 +78,7 @@ export function brnNavigationMenuLocksOnTrigger(menu: BrnNavigationMenuLockMenu,
 export function brnNavigationMenuLockMenu(state: BrnPopoverState): BrnNavigationMenuLockMenu {
 	switch (state.kind) {
 		case 'open': {
-			return state.mode.kind === 'pinned' && state.mode.since !== 'program' ? 'pressed' : 'open';
+			return state.mode.kind === 'pinned' && state.mode.since !== 'program' ? 'pinned' : 'open';
 		}
 		case 'closed':
 		case 'closing':
@@ -110,6 +111,9 @@ function fromLocked<L>(state: Locked<L>, event: BrnNavigationMenuLockEvent<L>): 
 		case 'closed': {
 			return release(state);
 		}
+		case 'scope-taken': {
+			return { state: { kind: 'free' }, commands: [], result: null };
+		}
 		case 'trigger-removed': {
 			return event.trigger === state.trigger ? release(state) : unchanged(state);
 		}
@@ -131,6 +135,7 @@ function fromFree<L>(
 		case 'trigger-pressed':
 		case 'traversal-ended':
 		case 'closed':
+		case 'scope-taken':
 		case 'trigger-removed': {
 			return unchanged(state);
 		}
