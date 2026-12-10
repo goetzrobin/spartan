@@ -27,6 +27,7 @@
 		"start": "nx serve app",
 		"tamper": "node tools/tamper/tamper.mjs",
 		"test": "nx run-many --target test --all",
+		"typecheck": "nx run-many --target typecheck --all --parallel",
 		"update-contributors": "nx generate @spartan-ng/tools:update-contributors",
 		"update-hlm-component-preview": "nx generate @spartan-ng/tools:generate-hlm-component-preview",
 		"update-ui-docs-snapshot": "nx run tools:generate-ui-docs && nx test tools --skip-nx-cache -- --update",

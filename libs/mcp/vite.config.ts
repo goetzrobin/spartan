@@ -1,14 +1,14 @@
-/// <reference types="vitest" />
+/// <reference types="vitest/config" />
 
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 // Source files use ESM-style `.js` import specifiers (NodeNext). Vite does not resolve a `.js`
 // specifier to its `.ts` source on its own, so strip the extension for relative imports (the
 // previous jest config did the same via `moduleNameMapper`).
-const resolveTsFromJsSpecifier = {
+const resolveTsFromJsSpecifier: Plugin = {
 	name: 'resolve-ts-from-js-specifier',
-	enforce: 'pre' as const,
-	resolveId(source: string, importer: string | undefined) {
+	enforce: 'pre',
+	resolveId(source, importer) {
 		if (importer && /^\.{1,2}\//.test(source) && source.endsWith('.js')) {
 			return this.resolve(source.slice(0, -3), importer, { skipSelf: true });
 		}

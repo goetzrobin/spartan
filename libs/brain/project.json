@@ -36,6 +36,13 @@
 			"options": {
 				"libName": "brain"
 			}
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": ["tsc -p libs/brain/tsconfig.lib.json --noEmit", "tsc -p libs/brain/tsconfig.spec.json --noEmit"],
+				"parallel": false
+			}
 		}
 	}
 }

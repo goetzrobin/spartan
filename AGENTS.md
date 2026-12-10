@@ -15,6 +15,8 @@ bounce on something that was avoidable:
 - `pnpm nx format:write` then `pnpm nx format:check --base=origin/main` - the `format-and-lint`
   job fails on any unformatted file; `format:write` fixes them. Run this AFTER any code change,
   including ones a linter/formatter made, and re-check before committing.
+- `pnpm typecheck` - vitest strips types without checking them, so this is the only check of the
+  spec files' types (the pre-push hook and CI run it on the affected projects).
 - `pnpm run test`
 - `pnpm run build`
 
