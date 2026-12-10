@@ -33,7 +33,7 @@ type ControlEvent<Handle> = Extract<
 			| 'control-disabled-changed'
 			| 'control-invalid-changed'
 			| 'control-focused'
-			| 'control-disabled-while-focused'
+			| 'control-scope-disabled'
 			| 'control-blurred'
 			| 'render-passed';
 	}
@@ -253,7 +253,7 @@ export function brnFieldControlStep<Handle>(
 			if (event.role === 'governed' || (focus.kind === 'focused' && focus.source === event.source)) return stay(state);
 			return moved({ ...state, focus: { kind: 'focused', source: event.source } });
 		}
-		case 'control-disabled-while-focused': {
+		case 'control-scope-disabled': {
 			const focus = brnFieldUnfocusedBy(state.focus, event.source);
 			return event.role === 'governed' || focus === state.focus ? stay(state) : moved({ ...state, focus });
 		}

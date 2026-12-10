@@ -131,7 +131,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				},
 				fieldUnfocused: () => {
 					const role = untracked(this._governance).kind;
-					this._binding.send({ type: 'control-disabled-while-focused', source: this._source, role });
+					this._binding.send({ type: 'control-scope-disabled', source: this._source, role });
 				},
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });

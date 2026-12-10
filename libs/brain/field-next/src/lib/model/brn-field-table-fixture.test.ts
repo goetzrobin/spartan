@@ -293,10 +293,10 @@ export const columns = {
 	'control-focused/other': { type: 'control-focused', source: OTHER_SOURCE, role: 'own' },
 	'control-focused/unknown': { type: 'control-focused', source: UNKNOWN_SOURCE, role: 'own' },
 	'control-focused/governed': { type: 'control-focused', source: SOURCE, role: 'governed' },
-	'control-disabled-while-focused': { type: 'control-disabled-while-focused', source: SOURCE, role: 'own' },
-	'control-disabled-while-focused/other': { type: 'control-disabled-while-focused', source: OTHER_SOURCE, role: 'own' },
-	'control-disabled-while-focused/governed': {
-		type: 'control-disabled-while-focused',
+	'control-scope-disabled': { type: 'control-scope-disabled', source: SOURCE, role: 'own' },
+	'control-scope-disabled/other': { type: 'control-scope-disabled', source: OTHER_SOURCE, role: 'own' },
+	'control-scope-disabled/governed': {
+		type: 'control-scope-disabled',
 		source: SOURCE,
 		role: 'governed',
 	},

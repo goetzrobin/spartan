@@ -86,8 +86,17 @@ export class BrnCheckboxMembership implements BrnFormControlGovernor<boolean>, B
 		this._program.send({ type: 'display-changed' });
 	}
 
-	public disabledChanged(): void {
+	public disabledChanged(disabled: boolean): void {
 		this._program.send({ type: 'display-changed' });
+		this._groupProgram?.send({ type: 'member-disabled-changed', member: this, disabled });
+	}
+
+	public focused(): void {
+		this._groupProgram?.send({ type: 'member-focused', member: this });
+	}
+
+	public blurred(): void {
+		this._groupProgram?.send({ type: 'member-blurred', member: this });
 	}
 
 	public propose(checked: boolean, cause: Event | null, settle: BrnFormControlSettle): void {

@@ -94,7 +94,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	});
 	private readonly _scopeWatcher: BrnFieldWatcher = {
 		disabledChanged: (disabled) => {
-			if (disabled) this._binding.send({ type: 'control-disabled-while-focused', source: this._source, role: ROLE });
+			if (disabled) this._binding.send({ type: 'control-scope-disabled', source: this._source, role: ROLE });
 		},
 	};
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {

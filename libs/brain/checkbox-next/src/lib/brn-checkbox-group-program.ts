@@ -118,6 +118,10 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 				for (const member of command.members) member.displayChanged();
 				return;
 			}
+			case 'report-focus-lost': {
+				untracked(this._control).focusLost();
+				return;
+			}
 		}
 	}
 }

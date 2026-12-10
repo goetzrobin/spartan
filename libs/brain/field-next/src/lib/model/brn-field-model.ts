@@ -170,7 +170,7 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'fieldset-disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'form-errors-changed'; readonly errors: readonly string[] }
 	| { readonly type: 'form-trigger-changed'; readonly trigger: BrnFieldTrigger | null }
-	| { readonly type: 'control-disabled-while-focused'; readonly source: string; readonly role: BrnFieldControlRole }
+	| { readonly type: 'control-scope-disabled'; readonly source: string; readonly role: BrnFieldControlRole }
 	| {
 			readonly type: 'control-registered';
 			readonly source: string;
@@ -239,7 +239,7 @@ export type BrnFieldReportEvent<Handle> = Extract<
 			| 'control-invalid-changed'
 			| 'control-value-changed'
 			| 'control-focused'
-			| 'control-disabled-while-focused'
+			| 'control-scope-disabled'
 			| 'control-blurred'
 			| 'validate-called';
 	}

@@ -15,6 +15,7 @@ import {
 import {
 	BRN_CHECKED_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
+	brnFocusStaysInside,
 	BrnFormControl,
 	brnLabelledBy,
 	brnMergeDescribedBy,
@@ -83,6 +84,8 @@ const HOST_SUFFIX = '-checkbox';
 		'[attr.data-valid]': 'marks().valid',
 		'[attr.data-invalid]': 'marks().invalid',
 		'[attr.data-matches-spartan-invalid]': 'marks().spartanInvalid',
+		'(focusin)': '_focusedIn()',
+		'(focusout)': '_focusedOut($event)',
 	},
 })
 export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
@@ -172,5 +175,13 @@ export class BrnCheckboxRoot implements BrnCheckboxRef, OnChanges, OnInit {
 
 	public setChecked(checked: boolean): void {
 		this._control.setValue(checked);
+	}
+
+	protected _focusedIn(): void {
+		this._membership.focused();
+	}
+
+	protected _focusedOut(event: FocusEvent): void {
+		if (!brnFocusStaysInside(this.element, event)) this._membership.blurred();
 	}
 }
