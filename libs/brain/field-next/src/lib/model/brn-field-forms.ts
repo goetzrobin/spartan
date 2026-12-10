@@ -150,9 +150,8 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 			return state.source.kind === 'native' ? stay(state) : revealed(state, 'submit');
 		}
 		case 'form-submit-observed': {
-			if (!brnFieldHolds(state, event.source) || state.source.kind === 'native' || state.source.tracksSubmit) {
-				return stay(state);
-			}
+			const { source } = state;
+			if (source.kind === 'native' || source.by !== event.source || source.tracksSubmit) return stay(state);
 			return revealed(state, 'submit');
 		}
 		case 'validation-requested':

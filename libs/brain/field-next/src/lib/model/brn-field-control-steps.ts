@@ -106,24 +106,25 @@ function registered<Handle>(
 }
 
 function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle> {
+	const focus = brnFieldUnfocusedBy(state.focus, source);
 	if (state.forced.includes(source)) {
-		return moved({ ...state, forced: state.forced.filter((forced) => forced !== source) });
+		return moved({ ...state, forced: state.forced.filter((forced) => forced !== source), focus });
 	}
 	if (brnFieldEarlierOf(state, source) !== null) {
-		const focus = brnFieldUnfocusedBy(state.focus, source);
 		return moved({ ...state, earlier: brnFieldEarlierWithout(state, source), focus });
 	}
-	if (state.control.kind !== 'registered' || state.control.source !== source) return stay(state);
+	if (state.control.kind !== 'registered' || state.control.source !== source) {
+		return focus === state.focus ? stay(state) : moved({ ...state, focus });
+	}
 	const fallback = state.earlier.at(-1);
 	if (fallback !== undefined) return fellBack(state, fallback, source);
 	if (state.source.kind === 'forms' && !brnFieldHolds(state, source)) {
-		return moved({ ...state, control: { kind: 'none' }, focus: brnFieldUnfocusedBy(state.focus, source) });
+		return moved({ ...state, control: { kind: 'none' }, focus });
 	}
 	const release =
 		state.source.kind === 'forms'
 			? brnFieldReleasedToNative<Handle>(source)
 			: { state: {}, commands: [brnFieldOfferClaim<Handle>(source)] };
-	const focus = brnFieldUnfocusedBy(state.focus, source);
 	return moved({ ...brnFieldInterrupted(state), ...release.state, control: { kind: 'none' }, focus }, [
 		...brnFieldTimerCanceled(state),
 		...release.commands,

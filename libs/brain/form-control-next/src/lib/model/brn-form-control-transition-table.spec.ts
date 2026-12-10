@@ -727,7 +727,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		focused: 'ready/focused | accepted | {} | []',
 		'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred: 'ready | accepted | {"touched":true,"focus":{"kind":"blurred"}} | [{"type":"emit-touched"}]',
-		'focus-lost': 'ready | accepted | {"focus":{"kind":"blurred"}} | []',
+		'focus-lost': 'ready | accepted | {"focus":{"kind":"blurred"}} | [{"type":"report-field-unfocused"}]',
 		'field-render-passed': 'ready/focused | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
@@ -784,7 +784,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'focused/pointer': 'ready/form/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
 		blurred:
 			'ready/form | accepted | {"touched":true,"focus":{"kind":"blurred"}} | [{"type":"report-touched","listener":"onTouched"},{"type":"emit-touched"}]',
-		'focus-lost': 'ready/form | accepted | {"focus":{"kind":"blurred"}} | []',
+		'focus-lost': 'ready/form | accepted | {"focus":{"kind":"blurred"}} | [{"type":"report-field-unfocused"}]',
 		'field-render-passed': 'ready/form/focused | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},

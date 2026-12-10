@@ -21,6 +21,7 @@ import {
 	type BrnFieldControlHandle,
 	type BrnFieldValidatable,
 	type BrnFieldValidatableEntry,
+	type BrnFieldWatcher,
 } from './brn-field-token';
 import {
 	BRN_FIELD_CHANGE_INITIAL,
@@ -91,7 +92,13 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 			this._run(command);
 		},
 	});
+	private readonly _scopeWatcher: BrnFieldWatcher = {
+		disabledChanged: (disabled) => {
+			if (disabled) this._binding.send({ type: 'control-disabled-while-focused', source: this._source, role: ROLE });
+		},
+	};
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
+		this._binding.unwatch(this._scopeWatcher);
 		this._changes.send({ type: 'destroyed' });
 		this._binding.send({ type: 'control-unregistered', source: this._source });
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._source });
@@ -142,6 +149,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	ngAfterViewInit(): void {
 		this._registerId();
 		this._register();
+		this._binding.watch(this._scopeWatcher);
 	}
 
 	public focusTarget(): HTMLElement {

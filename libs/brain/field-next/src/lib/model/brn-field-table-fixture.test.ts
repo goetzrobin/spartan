@@ -280,6 +280,7 @@ export const columns = {
 	},
 	'control-unregistered': { type: 'control-unregistered', source: SOURCE },
 	'control-unregistered/other': { type: 'control-unregistered', source: OTHER_SOURCE },
+	'control-unregistered/unknown': { type: 'control-unregistered', source: UNKNOWN_SOURCE },
 	'control-renamed': { type: 'control-renamed', source: SOURCE, name: 'mail' },
 	'control-renamed/other': { type: 'control-renamed', source: OTHER_SOURCE, name: 'mail' },
 	'control-renamed/other/same': { type: 'control-renamed', source: OTHER_SOURCE, name: 'backup' },

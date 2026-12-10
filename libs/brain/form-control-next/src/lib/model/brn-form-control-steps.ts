@@ -216,7 +216,8 @@ function ready<Value, Cause, Change, Touch>(
 			return blurred(state);
 		}
 		case 'focus-lost': {
-			return state.focus.kind === 'focused' ? moved({ ...state, focus: { kind: 'blurred' } }) : stay(state);
+			if (state.focus.kind !== 'focused') return stay(state);
+			return moved({ ...state, focus: { kind: 'blurred' } }, [{ type: 'report-field-unfocused' }]);
 		}
 		case 'field-render-passed': {
 			return brnFieldRendered(state, context);

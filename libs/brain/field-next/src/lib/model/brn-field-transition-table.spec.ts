@@ -51,6 +51,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle | accepted | {"control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle | ignored | {} | []',
+		'control-unregistered/unknown': 'idle | ignored | {} | []',
 		'control-renamed':
 			'idle | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle | ignored | {} | []',
@@ -178,6 +179,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/onBlur | accepted | {"control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/onBlur | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/onBlur | ignored | {} | []',
 		'control-renamed':
 			'idle/onBlur | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/onBlur | ignored | {} | []',
@@ -307,6 +309,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/onChange | accepted | {"control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/onChange | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/onChange | ignored | {} | []',
 		'control-renamed':
 			'idle/onChange | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/onChange | ignored | {} | []',
@@ -437,6 +440,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/onChange/debounced | accepted | {"control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/onChange/debounced | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/onChange/debounced | ignored | {} | []',
 		'control-renamed':
 			'idle/onChange/debounced | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/onChange/debounced | ignored | {} | []',
@@ -566,6 +570,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/rule | accepted | {"control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/rule | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/rule | ignored | {} | []',
 		'control-renamed':
 			'idle/rule | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/rule | ignored | {} | []',
@@ -693,6 +698,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/settling | accepted | {"control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/settling | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/settling | ignored | {} | []',
 		'control-renamed':
 			'idle/settling | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/settling | ignored | {} | []',
@@ -824,6 +830,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/invalid | accepted | {"control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/invalid | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/invalid | ignored | {} | []',
 		'control-renamed':
 			'idle/invalid | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/invalid | ignored | {} | []',
@@ -954,6 +961,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/custom | accepted | {"control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/custom | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/custom | ignored | {} | []',
 		'control-renamed':
 			'idle/custom | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/custom | ignored | {} | []',
@@ -1083,6 +1091,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/forced | accepted | {"control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle | accepted | {"forced":[]} | []',
+		'control-unregistered/unknown': 'idle/forced | ignored | {} | []',
 		'control-renamed':
 			'idle/forced | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/forced | ignored | {} | []',
@@ -1211,6 +1220,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle | accepted | {"filled":true,"seen":"kept","control":{"kind":"registered","source":"control-2","formsBy":"control-2","name":"backup","handle":"other-input","disabled":false,"invalid":true},"earlier":[],"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":"backup"}]',
 		'control-unregistered/other': 'idle | accepted | {"earlier":[]} | []',
+		'control-unregistered/unknown': 'idle/stacked | ignored | {} | []',
 		'control-renamed':
 			'idle/stacked | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other':
@@ -1348,6 +1358,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/onBlur | accepted | {"filled":true,"source":{"kind":"native"},"seen":"kept","control":{"kind":"registered","source":"control-2","formsBy":"control-2","name":"backup","handle":"other-input","disabled":false,"invalid":true},"earlier":[],"commits":2} | [{"type":"bind-forms-events","source":"control-1","bound":null},{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":"backup"}]',
 		'control-unregistered/other': 'idle/forms | accepted | {"earlier":[]} | []',
+		'control-unregistered/unknown': 'idle/forms/stacked | ignored | {} | []',
 		'control-renamed':
 			'idle/forms/stacked | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other':
@@ -1483,6 +1494,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/forms/nested | accepted | {"filled":true,"seen":"kept","control":{"kind":"registered","source":"control-2","formsBy":"control-2","name":"backup","handle":"other-input","disabled":false,"invalid":true},"earlier":[],"commits":2} | [{"type":"report-name","name":"backup"}]',
 		'control-unregistered/other': 'idle/forms/nested | accepted | {"earlier":[]} | []',
+		'control-unregistered/unknown': 'idle/forms/stacked/nested | ignored | {} | []',
 		'control-renamed':
 			'idle/forms/stacked/nested | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-2","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other':
@@ -1611,6 +1623,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/focused-early | accepted | {"control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/focused-early | ignored | {} | []',
+		'control-unregistered/unknown': 'idle | accepted | {"focus":{"kind":"none"}} | []',
 		'control-renamed':
 			'idle/focused-early | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/focused-early | ignored | {} | []',
@@ -1742,6 +1755,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle | accepted | {"filled":true,"seen":"kept","control":{"kind":"registered","source":"control-2","formsBy":"control-2","name":"backup","handle":"other-input","disabled":false,"invalid":true},"earlier":[],"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":"backup"}]',
 		'control-unregistered/other': 'idle | accepted | {"focus":{"kind":"none"},"earlier":[]} | []',
+		'control-unregistered/unknown': 'idle/stacked/earlier-focused | ignored | {} | []',
 		'control-renamed':
 			'idle/stacked/earlier-focused | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other':
@@ -1884,6 +1898,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/onBlur | accepted | {"filled":true,"source":{"kind":"native"},"seen":"kept","control":{"kind":"registered","source":"control-2","formsBy":"control-2","name":"backup","handle":"other-input","disabled":false,"invalid":true},"earlier":[],"commits":2} | [{"type":"bind-forms-events","source":"control-1","bound":null},{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":"backup"}]',
 		'control-unregistered/other': 'idle/forms | accepted | {"focus":{"kind":"none"},"earlier":[]} | []',
+		'control-unregistered/unknown': 'idle/forms/stacked/earlier-focused | ignored | {} | []',
 		'control-renamed':
 			'idle/forms/stacked/earlier-focused | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other':
@@ -2016,6 +2031,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle | accepted | {"filled":true,"focus":{"kind":"none"},"seen":"kept","control":{"kind":"registered","source":"control-2","formsBy":"control-2","name":"backup","handle":"other-input","disabled":true,"invalid":true},"earlier":[],"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":"backup"}]',
 		'control-unregistered/other': 'idle | accepted | {"earlier":[]} | []',
+		'control-unregistered/unknown': 'idle/stacked/disabled | ignored | {} | []',
 		'control-renamed':
 			'idle/stacked/disabled | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other':
@@ -2152,6 +2168,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/onBlur | accepted | {"source":{"kind":"native"},"control":{"kind":"none"},"commits":2} | [{"type":"bind-forms-events","source":"control-1","bound":null},{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/forms | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/forms | ignored | {} | []',
 		'control-renamed':
 			'idle/forms | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/forms | ignored | {} | []',
@@ -2276,6 +2293,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'idle/forms/nested | accepted | {"seen":"b","control":{"kind":"registered","source":"control-1","formsBy":"control-2","name":"email","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"email"}]',
 		'control-unregistered': 'idle/forms/other | ignored | {} | []',
 		'control-unregistered/other': 'idle/forms/other | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/forms/other | ignored | {} | []',
 		'control-renamed': 'idle/forms/other | ignored | {} | []',
 		'control-renamed/other': 'idle/forms/other | ignored | {} | []',
 		'control-renamed/other/same': 'idle/forms/other | ignored | {} | []',
@@ -2391,6 +2409,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/forms/other | accepted | {"control":{"kind":"none"}} | [{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/forms/nested | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/forms/nested | ignored | {} | []',
 		'control-renamed':
 			'idle/forms/nested | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-2","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/forms/nested | ignored | {} | []',
@@ -2511,6 +2530,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/onBlur | accepted | {"touched":false,"source":{"kind":"native"},"control":{"kind":"none"},"commits":2} | [{"type":"bind-forms-events","source":"control-1","bound":null},{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null},{"type":"report-display"}]',
 		'control-unregistered/other': 'idle/forms/touched | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/forms/touched | ignored | {} | []',
 		'control-renamed':
 			'idle/forms/touched | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/forms/touched | ignored | {} | []',
@@ -2632,6 +2652,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/onBlur | accepted | {"source":{"kind":"native"},"control":{"kind":"none"},"commits":2} | [{"type":"bind-forms-events","source":"control-1","bound":null},{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'idle/forms/untracked | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/forms/untracked | ignored | {} | []',
 		'control-renamed':
 			'idle/forms/untracked | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/forms/untracked | ignored | {} | []',
@@ -2758,6 +2779,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/onBlur | accepted | {"touched":false,"reveal":{"kind":"hidden"},"source":{"kind":"native"},"control":{"kind":"none"},"commits":2} | [{"type":"bind-forms-events","source":"control-1","bound":null},{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null},{"type":"report-display"}]',
 		'control-unregistered/other': 'idle/forms/revealed | ignored | {} | []',
+		'control-unregistered/unknown': 'idle/forms/revealed | ignored | {} | []',
 		'control-renamed':
 			'idle/forms/revealed | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'idle/forms/revealed | ignored | {} | []',
@@ -2880,6 +2902,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/onChange/debounced | accepted | {"kind":"idle","control":{"kind":"none"},"commits":2} | [{"type":"cancel-timer"},{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'debouncing | ignored | {} | []',
+		'control-unregistered/unknown': 'debouncing | ignored | {} | []',
 		'control-renamed':
 			'debouncing | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'debouncing | ignored | {} | []',
@@ -3004,6 +3027,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle | accepted | {"kind":"idle","control":{"kind":"none"},"commits":2} | [{"type":"cancel-submit-wait"},{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'committing | ignored | {} | []',
+		'control-unregistered/unknown': 'committing | ignored | {} | []',
 		'control-renamed':
 			'committing | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'committing | ignored | {} | []',
@@ -3128,6 +3152,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle | accepted | {"kind":"idle","control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'validating | ignored | {} | []',
+		'control-unregistered/unknown': 'validating | ignored | {} | []',
 		'control-renamed':
 			'validating | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'validating | ignored | {} | []',
@@ -3254,6 +3279,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle/invalid | accepted | {"kind":"idle","control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'validating/previous | ignored | {} | []',
+		'control-unregistered/unknown': 'validating/previous | ignored | {} | []',
 		'control-renamed':
 			'validating/previous | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'validating/previous | ignored | {} | []',
@@ -3381,6 +3407,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-unregistered':
 			'idle | accepted | {"kind":"idle","control":{"kind":"none"},"commits":2} | [{"type":"offer-forms-claim","except":"control-1"},{"type":"report-name","name":null}]',
 		'control-unregistered/other': 'validating/deferred | ignored | {} | []',
+		'control-unregistered/unknown': 'validating/deferred | ignored | {} | []',
 		'control-renamed':
 			'validating/deferred | accepted | {"control":{"kind":"registered","source":"control-1","formsBy":"control-1","name":"mail","handle":"input","disabled":false,"invalid":false}} | [{"type":"report-name","name":"mail"}]',
 		'control-renamed/other': 'validating/deferred | ignored | {} | []',
@@ -3501,6 +3528,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'control-registered/nested': 'destroyed | ignored | {} | []',
 		'control-unregistered': 'destroyed | ignored | {} | []',
 		'control-unregistered/other': 'destroyed | ignored | {} | []',
+		'control-unregistered/unknown': 'destroyed | ignored | {} | []',
 		'control-renamed': 'destroyed | ignored | {} | []',
 		'control-renamed/other': 'destroyed | ignored | {} | []',
 		'control-renamed/other/same': 'destroyed | ignored | {} | []',

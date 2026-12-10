@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { BrnRadioGroupImports } from '../index';
@@ -30,5 +31,27 @@ describe('a radio group whose field blocks the submit', () => {
 	it('moves the focus to its first enabled radio when the checked one is disabled', async () => {
 		await submitInvalid(`<brn-radio value="a" disabled /><brn-radio value="b" disabled /><brn-radio value="c" />`);
 		await expect.element(screen.getAllByRole('radio')[2]).toHaveFocus();
+	});
+});
+
+describe('a field whose focused radio sits in an item', () => {
+	it('loses the focus when the item becomes disabled', async () => {
+		const disabled = signal(false);
+		const { fixture } = await render(
+			`<div brnField data-testid="field">
+				<div brnRadioGroup>
+					<div brnFieldItem [disabled]="disabled()"><brn-radio value="a" /></div>
+					<brn-radio value="b" />
+				</div>
+			</div>`,
+			{ imports, componentProperties: { disabled } },
+		);
+		screen.getAllByRole('radio')[0].focus();
+		await fixture.whenStable();
+		expect(screen.getByTestId('field')).toHaveAttribute('data-focused', '');
+		disabled.set(true);
+		await fixture.whenStable();
+		expect(screen.getAllByRole('radio')[0]).toHaveAttribute('data-disabled');
+		expect(screen.getByTestId('field')).not.toHaveAttribute('data-focused');
 	});
 });
