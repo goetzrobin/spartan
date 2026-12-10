@@ -87,6 +87,39 @@ describe('HlmButton (next)', () => {
 		expect(pending).toHaveAttribute('type', 'submit');
 	});
 
+	it('forwards tabindex and id through the host directive', async () => {
+		await render(
+			`<button hlmBtn tabindex="-1" id="save-button">Save</button>
+			<span hlmBtn [nativeButton]="false" [tabindex]="3">Span</span>`,
+			{ imports: [HlmButton] },
+		);
+		const save = screen.getByRole('button', { name: 'Save' });
+		expect(save).toHaveAttribute('tabindex', '-1');
+		expect(save).toHaveAttribute('id', 'save-button');
+		expect(screen.getByRole('button', { name: 'Span' })).toHaveAttribute('tabindex', '3');
+	});
+
+	it('dims a disabled link and a focusable disabled button without taking their pointer events (helm-disabled-styles)', async () => {
+		await render(
+			`<button hlmBtn disabled>Native</button>
+			<button hlmBtn disabled focusableWhenDisabled>Focusable</button>
+			<a hlmBtn href="#" disabled>Link</a>`,
+			{ imports: [HlmButton] },
+		);
+		const native = screen.getByRole('button', { name: 'Native' });
+		expect(native).toBeDisabled();
+		expect(native).toHaveClass('disabled:pointer-events-none', 'disabled:opacity-50');
+		const focusable = screen.getByRole('button', { name: 'Focusable' });
+		focusable.focus();
+		expect(focusable).toHaveFocus();
+		for (const element of [focusable, screen.getByRole('link')]) {
+			expect(element).not.toHaveAttribute('disabled');
+			expect(element).toHaveAttribute('data-disabled', '');
+			expect(element).toHaveClass('data-disabled:opacity-50');
+			expect(element).not.toHaveClass('data-disabled:pointer-events-none');
+		}
+	});
+
 	it('defaults the type of a native button to button', async () => {
 		await render(`<button hlmBtn>Plain</button><a hlmBtn href="#">Link</a>`, { imports: [HlmButton] });
 		expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
