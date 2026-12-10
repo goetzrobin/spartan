@@ -5,6 +5,19 @@
 	"alert-dialog-overlay-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
+	"button-group": {
+		"onlyInHelm": [
+			"[&>:has(select[aria-hidden=true]:last-child)~[data-slot=select-trigger]:last-of-type]:rounded-r-md",
+			"[&>[data-slot=select-trigger]:last-of-type:has(select[aria-hidden=true]:last-child)]:rounded-r-md",
+			"[&>[data-slot=select-trigger]:last-of-type:has(~*_select[aria-hidden=true]:last-child)]:rounded-r-md",
+			"[&>[data-slot=select-trigger]:last-of-type:has(~select[aria-hidden=true]:last-child)]:rounded-r-md",
+			"[&>[data-slot=select-trigger]:last-of-type:is(select[aria-hidden=true]:last-child)]:rounded-r-md"
+		],
+		"onlyInShadcn": [
+			"has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md"
+		],
+		"reason": "shadcn's has-[...] variant compiles to a :has() on the group with a child combinator after it, which makes the browser restyle the whole page on every DOM insert. Helm rounds the same last select trigger with :has() inside the child, which only checks the children. styles-has-performance.spec.ts locks this."
+	},
 	"checkbox-aria": {
 		"outOfScope": "React Aria variant of shadcn; helm follows the Base UI variant"
 	},
@@ -285,6 +298,11 @@
 			"xs:w-(--popup-width)"
 		],
 		"reason": "On the overlay engine the popup is the positioned element, so it carries the layer and the width limit shadcn puts on its positioner. It can be a custom element, which is inline by default. Hides the popup at once while its trigger is clipped or removed; shadcn has no such state. Being the positioned element, it also takes the positioner's isolate and its top/left transition, next to the size transition. It clips the content, as shadcn's viewport does, because helm's viewport keeps the content's own size so the size variables can follow it. While data-instant is set (the first frame after mounting open, and a window resize), shadcn's positioner drops its transition but its popup keeps the size transition; helm's popup is both, so it drops only the top/left transition and keeps shadcn's popup transition. shadcn's data-[ending-style]:easing-[ease] is not a Tailwind utility; helm writes it as data-ending-style:ease-[ease], as Base UI's demo does. The xs breakpoint is not defined in helm's theme."
+	},
+	"navigation-menu-trigger": {
+		"onlyInHelm": ["data-open:focus-visible:bg-muted", "focus-visible:bg-muted"],
+		"onlyInShadcn": ["data-open:focus:bg-muted", "focus:bg-muted"],
+		"reason": "The trigger gets the muted background only for keyboard focus, so a mouse press does not leave it highlighted after the menu closes. navigation-menu-next-trigger-focus.spec.ts locks this."
 	},
 	"popover-content": {
 		"onlyInHelm": [

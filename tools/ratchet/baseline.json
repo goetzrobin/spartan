@@ -191,7 +191,7 @@
 		},
 		"@nx/workspace-overlay-no-raw-timers": {
 			"alert-dialog-next": 0,
-			"context-menu-next": 1,
+			"context-menu-next": 0,
 			"dialog-next": 0,
 			"hover-card-next": 2,
 			"menu-next": 5,
