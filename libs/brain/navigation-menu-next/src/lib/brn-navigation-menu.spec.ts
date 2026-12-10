@@ -377,12 +377,29 @@ describe('BrnNavigationMenu', () => {
 			expect(focused()).toBe('about');
 		});
 
-		it('Enter, Space and ArrowDown open the content and move focus into it [ngnav-16, ngnav-17, ngnav-18, ngnav-19, old-nav-10, old-nav-12, nav-123]', async () => {
+		it('Enter, Space and ArrowDown open the content and keep focus on the trigger [ngnav-16, ngnav-17, ngnav-18, ngnav-19, old-nav-10, old-nav-12, nav-123]', async () => {
 			for (const key of ['{Enter}', ' ', '{ArrowDown}']) {
 				await focus('products');
 				await press(key);
+				await new Promise<void>((resolve) => {
+					requestAnimationFrame(() => {
+						resolve();
+					});
+				});
 				expect(find('products-content'), key).not.toBeNull();
-				expect(get('popup').contains(document.activeElement), key).toBe(true);
+				expect(focused(), key).toBe('products');
+				await press('{Escape}');
+				expect(find('popup'), key).toBeNull();
+			}
+		});
+
+		it('ArrowDown or Tab on the open trigger then moves focus to the first link [old-nav-10, old-nav-12]', async () => {
+			for (const key of ['{ArrowDown}', '{Tab}']) {
+				await focus('products');
+				await press('{Enter}');
+				expect(focused(), key).toBe('products');
+				await press(key);
+				expect(focused(), key).toBe('one');
 				await press('{Escape}');
 				expect(find('popup'), key).toBeNull();
 			}
@@ -435,6 +452,11 @@ describe('BrnNavigationMenu', () => {
 			await press('{ArrowRight}');
 			expect(focused()).toBe('one');
 			await press('{Escape}');
+			expect(focused()).toBe('products');
+			await press('{ArrowRight}');
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			expect(find('products-content')).not.toBeNull();
+			expect(focused()).toBe('products');
 			await press('{ArrowRight}');
 			expect(focused()).toBe('one');
 		});

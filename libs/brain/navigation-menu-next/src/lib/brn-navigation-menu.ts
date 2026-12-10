@@ -23,15 +23,17 @@ import {
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
 import {
-	type BrnNavigationMenuLandmark,
-	type BrnNavigationMenuLevel,
 	type BrnNavigationMenuOrientation,
-	brnNavigationMenuLandmark,
-	brnNavigationMenuFollows as follows,
 	injectBrnNavigationMenuConfig,
 	brnNavigationMenuOrientation as orientationInput,
 } from './brn-navigation-menu-config';
 import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
+import {
+	type BrnNavigationMenuLandmark,
+	type BrnNavigationMenuLevel,
+	brnNavigationMenuLandmark,
+	brnNavigationMenuFollows as follows,
+} from './brn-navigation-menu-placement';
 import { BrnNavigationMenuPointerLock } from './brn-navigation-menu-pointer-lock';
 import { BrnNavigationMenuRegistry } from './brn-navigation-menu-registry';
 import { brnNavigationMenuIsInstant } from './model/brn-navigation-menu-instant';
@@ -47,11 +49,8 @@ import {
 	startBrnNavigationMenu,
 } from './model/brn-navigation-menu-state';
 
-export type {
-	BrnNavigationMenuLandmark,
-	BrnNavigationMenuLevel,
-	BrnNavigationMenuOrientation,
-} from './brn-navigation-menu-config';
+export type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
+export type { BrnNavigationMenuLandmark, BrnNavigationMenuLevel } from './brn-navigation-menu-placement';
 
 export type BrnNavigationMenuDirection = BrnActivationDirection;
 
@@ -159,7 +158,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			{ name: 'brnNavigationMenu' },
 		);
 		this.popover.behavior.use({
-			initialFocus: () => (input) => input !== null,
+			initialFocus: () => (input) => input !== null && input !== 'keyboard',
 			popupPress: () => 'keeps-hover',
 			positionerInstant: () => ({ kind: 'override', instant: this.instant() ? '' : null }),
 			hoverExit: (command) => {

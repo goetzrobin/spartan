@@ -10,7 +10,13 @@ import {
 	input,
 } from '@angular/core';
 import { type BrnPointerType } from '@spartan-ng/brain/core';
-import { BrnPopoverIds, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
+import {
+	BrnPopoverIds,
+	type BrnTriggerId,
+	type BrnTriggerPress,
+	brnTabbables,
+	toBrnTriggerId,
+} from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuItem, injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { brnNavigationMenuOpenKey } from './model/brn-navigation-menu-keys';
@@ -128,7 +134,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		) {
 			event.preventDefault();
 			event.stopPropagation();
-			if (this._active()) this._menu.popover.send({ type: 'focus-guard', guard: 'after-trigger' });
+			if (this._active()) this._enterPanel();
 			else this._press('keyboard');
 			return;
 		}
@@ -146,7 +152,14 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		if (state.kind !== 'open') return;
 		if (state.mode.kind === 'hovering') return;
 		event.preventDefault();
-		this._menu.popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' });
+		if (event.shiftKey) this._menu.popover.send({ type: 'focus-guard', guard: 'before-trigger' });
+		else this._enterPanel();
+	}
+
+	private _enterPanel(): void {
+		const content = this._menu.popover.parts.content();
+		const first = content === null ? null : (brnTabbables(content)[0] ?? content);
+		(this._menu.tabTarget(this._element, false) ?? first)?.focus();
 	}
 
 	private _nestedTab(event: KeyboardEvent): void {

@@ -817,6 +817,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As in Base UI, where the arrow keys only change which item is open and do not move focus into the content. Tab moves into the panel.',
 			},
 			{
+				id: 'tab-out-keeps-open',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'Tab past the last panel item moves to the next trigger and closes the menu',
+				to: 'Tab past the last panel item moves to the next trigger and the menu stays open until focus leaves it',
+				by: 'notice',
+				note: 'As in Base UI, where the menu closes on focus out of the whole menu, not on leaving the panel.',
+			},
+			{
 				id: 'form-isolation',
 				kind: 'behaviour',
 				lib: 'both',

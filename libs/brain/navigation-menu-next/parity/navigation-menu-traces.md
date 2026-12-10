@@ -27,7 +27,7 @@ Where the two libraries differ, and what was chosen:
 - Semantics. ng-primitives builds a menu: the list is `role="menubar"`, the trigger has `aria-haspopup="menu"`, the content is `role="menu"` and its items are `role="menuitem"`. Base UI builds a navigation landmark with plain buttons and links and no menu roles. The Base UI model is used: site navigation is not an application menu, and menu roles change how a screen reader reads the links.
 - Arrow keys in the list. ng-primitives wraps from the last trigger to the first by default; Base UI does not. Not wrapping is the default here, and `loopFocus` on the list turns it on.
 - `data-instant`. ng-primitives sets it when another trigger takes over within its cooldown. Base UI sets it on the positioner only until a 0ms timeout after a positioner mounted open, and while the window resizes (until it has not resized for 100ms), listening for resizes only while open. The Base UI behaviour is the one here, from the menu's own model (an instant state with a 0ms mount timeout and a 100ms resize timeout as commands). Base UI's popup has no `data-instant`; the portal's positioner here carries the content's own instant (the popover's rule), so the menu's attribute stays on the popup. Before, the popup's `data-instant` came from the popover's own instant reasons (a click, a dismissal, focus or a trigger change); the menu no longer reads those. Base UI's comment speaks of a menu that is open initially, but its portal unmounts while closed, so a positioner mounts open, and is instant until the 0ms timeout, on every open unless the portal is kept mounted; that is what is done here.
-- Focus on open. Base UI leaves focus on the trigger when the keyboard opens the content. ng-primitives moves focus to the first item. The engine moves focus into the popup on a keyboard or pointer press, so the ng-primitives behaviour is the one here. Opening on hover never moves focus in either library, nor here.
+- Focus on open. Base UI leaves focus on the trigger when the keyboard opens the content. ng-primitives moves focus to the first item. The Base UI behaviour is the one here: a keyboard open keeps focus on the trigger, and ArrowDown or Tab on the open trigger then enters the panel. Opening on hover never moves focus in either library, nor here.
 - Value. Both libraries let the consumer set the open item. Here `value` and `defaultValue` are inputs of the root and `valueChange` reports the changes the user makes; a change of the `value` input is not reported back. Binding `value`, even to null, makes the root controlled and `defaultValue` is then ignored; user interaction still opens and closes the popup, because the engine's controlled mode is set only by the popover's own `open` input, which the root cannot pass (engine change needed in popover-next). `close()` on the root is the Base UI `actionsRef` close action, and `api.unmount()` its unmount action (nav-60 to nav-67).
 
 Where we differ from both on purpose:
@@ -148,7 +148,7 @@ Where we differ from both on purpose:
 20. `nav-37` **does not close menu when clicking a different trigger on touch** (browser; covered)
     parity: "a touch press on another trigger switches the content without closing".
 21. `nav-38` **returns focus to trigger when closing menu** (browser; covered)
-    brain: "Escape closes it and returns focus to the trigger". e2e: "the arrow keys move along the list without wrapping, Enter opens and moves focus inside, Escape returns it to the trigger".
+    brain: "Escape closes it and returns focus to the trigger". e2e: "the arrow keys move along the list without wrapping, Enter opens with focus on the trigger, ArrowDown moves it inside, Escape returns it to the trigger".
 22. `nav-39` **respects focus outside when clicking menu** (browser; covered)
     parity: "a press outside on a focusable element closes it and leaves focus there".
 23. `nav-40` **does not restore focus to the trigger when closed via hover** (browser; covered)
@@ -180,8 +180,8 @@ Where we differ from both on purpose:
     parity: "moving to another trigger with the keyboard does not emit, opening it emits once".
 32. `nav-49` **treats a falsy item value (%s) as a valid open value** (browser; covered)
     parity: "treats a falsy item value (%s) as a valid open value".
-33. `nav-50` **should be controlled by value prop** (browser; covered)
-    features: "should be controlled by value prop". Base UI's test only checks that the `value` input opens and switches the menu. Where we still differ: a user press on a controlled root opens and closes the popup here, while Base UI only calls `onValueChange` (the engine takes controlled mode only from the popover's own `open` input).
+33. `nav-50` **should be controlled by value prop** (browser; missing feature)
+    Engine change. Base UI only calls `onValueChange` when the user presses, hovers or dismisses a controlled root; here those gestures still open and close the popup and then emit `valueChange`. The popover engine takes controlled mode only from its own `open` input, so a root with a `value` input needs the engine to treat it as controlled and to drive opens and trigger switches through that input. The `value` input itself opens and switches the menu (brain: "opens and switches with the value input while the pointer moves between triggers").
 34. `nav-51` **preserves popup size when controlled value closes externally** (browser; covered)
     size: "keeps the open size while the value input closes it".
 35. `nav-52` **preserves popup size when controlled value closes externally with keepMounted portal** (browser; covered)
@@ -357,7 +357,7 @@ Where we differ from both on purpose:
 2. `nav-122` **opens a vertical menu with the mirrored arrow key in RTL mode** (browser; covered)
    brain: "in a vertical right-to-left menu ArrowLeft opens".
 3. `nav-123` **keeps focus on the trigger when opened with %s** (browser; covered)
-   Deliberate difference. Base UI leaves focus on the trigger when Enter, Space or the open arrow key opens the menu. ng-primitives and 1.x move focus into the content (ngnav-16 to ngnav-19, old-nav-10, old-nav-12). Ours follows ng-primitives and 1.x, so a keyboard user lands on the first link. Affected: nobody migrating from 1.x. brain: "Enter, Space and ArrowDown open the content and move focus into it".
+   brain: "Enter, Space and ArrowDown open the content and keep focus on the trigger". As in Base UI, Enter, Space and the open arrow key open the content with focus left on the trigger. ng-primitives moves focus into the content (ngnav-16 to ngnav-19). 1.x did not open on these keys from a closed trigger; its arrow-key entry into an open panel is kept (old-nav-10 to old-nav-13).
 4. `nav-124` **handles focus and positioner height** (browser; covered)
    features: "follows the height of the open content and keeps the focus flow between trigger and content".
 5. `nav-125` **handles positioner width correctly** (browser; covered)
@@ -449,13 +449,13 @@ Behaviour of the content and the positioner that Base UI has in its source and n
 ### Keyboard Navigation - Horizontal Menu
 
 16. `ngnav-16` **should open content with ArrowDown and focus first item** (browser; covered)
-    brain: "Enter, Space and ArrowDown open the content and move focus into it".
+    brain: "Enter, Space and ArrowDown open the content and keep focus on the trigger". The libraries disagree and Base UI was chosen: the key opens the content and focus stays on the trigger; ArrowDown or Tab on the open trigger then moves to the first link (brain: "ArrowDown or Tab on the open trigger then moves focus to the first link").
 17. `ngnav-17` **should move focus into the content when opened with ArrowDown** (browser; covered)
-    brain: "Enter, Space and ArrowDown open the content and move focus into it".
+    brain: "Enter, Space and ArrowDown open the content and keep focus on the trigger". The libraries disagree and Base UI was chosen: the key opens the content and focus stays on the trigger; ArrowDown or Tab on the open trigger then moves to the first link (brain: "ArrowDown or Tab on the open trigger then moves focus to the first link").
 18. `ngnav-18` **should open content with Enter and focus first item** (browser; covered)
-    brain: "Enter, Space and ArrowDown open the content and move focus into it".
+    brain: "Enter, Space and ArrowDown open the content and keep focus on the trigger". The libraries disagree and Base UI was chosen: the key opens the content and focus stays on the trigger; ArrowDown or Tab on the open trigger then moves to the first link (brain: "ArrowDown or Tab on the open trigger then moves focus to the first link").
 19. `ngnav-19` **should open content with Space and focus first item** (browser; covered)
-    brain: "Enter, Space and ArrowDown open the content and move focus into it".
+    brain: "Enter, Space and ArrowDown open the content and keep focus on the trigger". The libraries disagree and Base UI was chosen: the key opens the content and focus stays on the trigger; ArrowDown or Tab on the open trigger then moves to the first link (brain: "ArrowDown or Tab on the open trigger then moves focus to the first link").
 20. `ngnav-20` **should close content with Escape** (browser; covered)
     brain: "Escape closes it and returns focus to the trigger".
 21. `ngnav-21` **should not open content with ArrowDown when disabled** (browser; covered)
@@ -605,21 +605,21 @@ Behaviour of the content and the positioner that Base UI has in its source and n
 9. `old-nav-9` **moves focus into the panel when tabbing from the trigger** (browser; covered)
    brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu".
 10. `old-nav-10` **enters the panel with ArrowDown in a horizontal menu** (browser; covered)
-    brain: "Enter, Space and ArrowDown open the content and move focus into it".
+    brain: "ArrowDown or Tab on the open trigger then moves focus to the first link". As in 1.x, the arrow key on the open trigger enters the panel. 1.x had no keyboard open from a closed trigger, so opening with the key and keeping focus on the trigger (nav-123) is not a 1.x change.
 11. `old-nav-11` **enters the panel with ArrowRight in a vertical menu** (browser; covered)
     brain: "in a vertical menu ArrowRight on the open trigger moves focus to the first link".
 12. `old-nav-12` **does not fall through to the key manager when ArrowDown carries a keyCode** (browser; covered)
-    brain: "Enter, Space and ArrowDown open the content and move focus into it", with real key presses that carry a keyCode.
+    brain: "ArrowDown or Tab on the open trigger then moves focus to the first link". As in 1.x, the arrow key on the open trigger enters the panel. 1.x had no keyboard open from a closed trigger, so opening with the key and keeping focus on the trigger (nav-123) is not a 1.x change.
 13. `old-nav-13` **does not fall through to the key manager when ArrowRight carries a keyCode (vertical)** (browser; covered)
     brain: "in a vertical menu ArrowRight on the open trigger moves focus to the first link".
 14. `old-nav-14` **walks forward to the next item** (browser; covered)
-    brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu".
+    brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu" walks from the first link to the second with Tab, as 1.x did. Only the step past the last item changed (old-nav-17).
 15. `old-nav-15` **walks backward to the previous item** (browser; covered)
     nested: "tabs between nested triggers and links without opening inactive panels" moves back with Shift+Tab inside the content.
 16. `old-nav-16` **returns focus to the trigger on Shift+Tab from the first item** (browser; covered)
     brain: "Shift+Tab from the first link returns to the trigger and closes the menu".
-17. `old-nav-17` **moves focus to the next top-level trigger after the last item** (browser; covered)
-    brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu".
+17. `old-nav-17` **moves focus to the next top-level trigger after the last item** (browser; breaking navigation-menu-1x:tab-out-keeps-open)
+    Follows Base UI on purpose: Tab past the last item still lands on the next top-level trigger, but the menu stays open until focus leaves it (nav-73). 1.x closed the panel at once. brain: "Tab from the open trigger goes into the content, past its end moves to the next trigger with the menu open, and closes it once focus leaves the menu". The `tab-out-keeps-open` row in `navigation-menu-1x.json` records the change.
 18. `old-nav-18` **skips a disabled sibling when tabbing out** (browser; covered)
     brain: "Tab past the end of the content skips a disabled next trigger".
 19. `old-nav-19` **reveals the nested menu when the root panel opens** (browser; covered)
@@ -639,8 +639,8 @@ Behaviour of the content and the positioner that Base UI has in its source and n
    e2e: "Tab goes from the open trigger through the links, past the last one to the next trigger with the menu open, and closes it once focus leaves the menu".
 4. `old-nav-25` **walks through the panel items with Tab / Shift+Tab** (browser; covered)
    e2e: "Tab goes from the open trigger through the links, past the last one to the next trigger with the menu open, and closes it once focus leaves the menu" walks forward. nested: "tabs between nested triggers and links without opening inactive panels" walks back.
-5. `old-nav-26` **keeps focus in the menu when tabbing past the last item (issue #1484)** (browser; covered)
-   e2e: "Tab goes from the open trigger through the links, past the last one to the next trigger with the menu open, and closes it once focus leaves the menu".
+5. `old-nav-26` **keeps focus in the menu when tabbing past the last item (issue #1484)** (browser; breaking navigation-menu-1x:tab-out-keeps-open)
+   Follows Base UI on purpose: Tab past the last item still lands on the next top-level trigger, but the menu stays open until focus leaves it (nav-73). 1.x closed the panel at once. e2e: "Tab goes from the open trigger through the links, past the last one to the next trigger with the menu open, and closes it once focus leaves the menu". The `tab-out-keeps-open` row in `navigation-menu-1x.json` records the change.
 6. `old-nav-27` **returns focus to the trigger on Shift+Tab from the first item** (browser; covered)
    brain: "Shift+Tab from the first link returns to the trigger and closes the menu".
 7. `old-nav-28` **closes on Escape and restores focus to the trigger** (browser; covered)

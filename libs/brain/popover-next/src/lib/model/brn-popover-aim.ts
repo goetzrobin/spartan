@@ -17,17 +17,18 @@ export type BrnAimSide = 'top' | 'bottom' | 'left' | 'right';
 
 export type BrnAimZone = 'trough' | 'triangle' | 'outside';
 
-export type BrnAimSample = { kind: 'unseen' } | { kind: 'seen'; x: number; y: number; at: number };
+export type BrnAimSample =
+	{ readonly kind: 'unseen' } | { readonly kind: 'seen'; readonly x: number; readonly y: number; readonly at: number };
 
 export type BrnCrossingAim = 'trough' | 'triangle';
 
 export interface BrnCrossingMode {
-	kind: 'hovering';
-	phase: 'crossing';
-	patience: BrnHoverPatience;
-	aim: BrnCrossingAim;
-	last: BrnAimSample;
-	closeDelay: BrnMs;
+	readonly kind: 'hovering';
+	readonly phase: 'crossing';
+	readonly patience: BrnHoverPatience;
+	readonly aim: BrnCrossingAim;
+	readonly last: BrnAimSample;
+	readonly closeDelay: BrnMs;
 }
 
 export const BRN_AIM_INTENT_MS = 40;

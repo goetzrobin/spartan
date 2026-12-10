@@ -127,7 +127,7 @@ describe('BrnNavigationMenu features', () => {
 			expect(host.values).toEqual(['products']);
 		});
 
-		it('should be controlled by value prop [nav-50]', async () => {
+		it('opens and switches with the value input while the pointer moves between triggers', async () => {
 			host.value.set('products');
 			await settle(fixture);
 			const pointer = (type: string, id: string): void => {
@@ -397,6 +397,8 @@ describe('BrnNavigationMenu popup size', () => {
 		await press('{ArrowDown}');
 		expect(Math.abs(pixels('--positioner-height') - 18)).toBeLessThanOrEqual(1);
 		expect(Math.abs(get('positioner').offsetHeight - 18)).toBeLessThanOrEqual(1);
+		expect(focused()).toBe('overview');
+		await press('{Tab}');
 		expect(focused()).toBe('overview-link');
 		await press('{Shift>}{Tab}{/Shift}');
 		expect(focused()).toBe('overview');
@@ -404,12 +406,13 @@ describe('BrnNavigationMenu popup size', () => {
 		expect(focused()).toBe('handbook');
 		await press('{ArrowDown}');
 		expect(Math.abs(pixels('--positioner-height') - 36)).toBeLessThanOrEqual(1);
-		get('handbook').focus();
+		expect(focused()).toBe('handbook');
 		await press('{Tab}');
 		expect(focused()).toBe('handbook-link');
 		await press('{Shift>}{Tab}{/Shift}');
 		expect(focused()).toBe('handbook');
 		await press('{ArrowLeft}');
+		expect(focused()).toBe('overview');
 		await press('{ArrowDown}');
 		expect(Math.abs(pixels('--positioner-height') - 18)).toBeLessThanOrEqual(1);
 	});

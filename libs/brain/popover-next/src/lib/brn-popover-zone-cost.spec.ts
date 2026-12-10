@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, NgZone, signal } from '@angular/cor
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '../index';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
+import { brnAimZone } from './model/brn-popover-aim';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -111,6 +112,40 @@ describe('BrnPopover page-wide cost in a zone.js app', () => {
 			const y = top + ((to?.top ?? top) - top) * (move / 12);
 			document.body.dispatchEvent(
 				new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: x, clientY: y }),
+			);
+		}
+		subscription.unsubscribe();
+		expect(document.querySelector('[data-testid="three"]')).not.toBeNull();
+		expect(turns).toBe(0);
+	});
+
+	it('pointer moves through the safe triangle do not run change detection either [ng-2]', async () => {
+		const fixture = TestBed.createComponent(CostHost);
+		fixture.componentInstance.hover.set(true);
+		await settle(fixture);
+		const trigger = document.getElementById('hover');
+		trigger?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+		await settle(fixture);
+		const popup = document.querySelector<HTMLElement>('[data-testid="three"]');
+		const from = trigger?.getBoundingClientRect();
+		const to = popup?.getBoundingClientRect();
+		if (from === undefined || to === undefined) throw new Error('the hover popup did not open');
+		const exit = { x: from.left + 4, y: from.bottom };
+		trigger?.dispatchEvent(
+			new PointerEvent('pointerleave', { pointerType: 'mouse', clientX: exit.x, clientY: exit.y }),
+		);
+		const end = { x: to.right - 2, y: to.top };
+		const samples = 120;
+		const points = Array.from({ length: samples }, (_, index) => ({
+			x: exit.x + ((end.x - exit.x) * index) / samples,
+			y: exit.y + ((end.y - exit.y) * index) / samples,
+		})).filter((point) => brnAimZone(from, to, exit, point) === 'triangle');
+		expect(points.length).toBeGreaterThan(1);
+		let turns = 0;
+		const subscription = TestBed.inject(NgZone).onUnstable.subscribe(() => turns++);
+		for (const point of points) {
+			document.body.dispatchEvent(
+				new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: point.x, clientY: point.y }),
 			);
 		}
 		subscription.unsubscribe();

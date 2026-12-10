@@ -206,14 +206,9 @@ export class BrnHoverGlue {
 					gone();
 					return;
 				}
-				case 'trough': {
-					this._host.send({ type: 'hover-aim', zone, sample });
-					return;
-				}
+				case 'trough':
 				case 'triangle': {
-					this._host.zone.run(() => {
-						this._host.send({ type: 'hover-aim', zone, sample });
-					});
+					this._host.send({ type: 'hover-aim', zone, sample });
 					return;
 				}
 			}
