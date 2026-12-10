@@ -5,3 +5,8 @@ export function brnNavigationMenuParentMessage(part: string, needs: string): str
 		`Fix: wrap ${part} in an element with \`${needs}\`.`
 	);
 }
+
+export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs: string): T {
+	if (parent !== null) return parent;
+	throw new Error(brnNavigationMenuParentMessage(part, needs));
+}

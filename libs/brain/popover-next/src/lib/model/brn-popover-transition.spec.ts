@@ -33,7 +33,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		focusLeaveElsewhere: 'ends-hover',
 		ownerRemoved: 'keep',
 		announces: false,
-		finalFocus: 'trigger',
+		finalFocus: { kind: 'trigger', when: 'always', blockedBy: [] },
 		closeOnEscape: true,
 		closeOnOutsidePress: true,
 		closeOnFocusOut: true,
@@ -154,6 +154,7 @@ describe('BrnPopover model', () => {
 			expect(itemAt(steps, 1, 'steps').commands).toContainEqual({
 				type: 'focus',
 				target: 'trigger',
+				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 			});
@@ -178,6 +179,7 @@ describe('BrnPopover model', () => {
 			expect(step.commands).toContainEqual({
 				type: 'focus',
 				target: 'after-trigger',
+				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 			});
@@ -193,12 +195,14 @@ describe('BrnPopover model', () => {
 			expect(itemAt(steps, 1, 'steps').commands).toContainEqual({
 				type: 'focus',
 				target: 'trigger',
+				when: 'always',
 				trigger: T1,
 				source: { kind: 'tab' },
 			});
 			expect(itemAt(steps, 2, 'steps').commands).toContainEqual({
 				type: 'focus',
 				target: 'popup-initial',
+				when: 'always',
 				trigger: null,
 				source: { kind: 'tab' },
 			});
@@ -210,6 +214,7 @@ describe('BrnPopover model', () => {
 			expect(step.commands).toContainEqual({
 				type: 'focus',
 				target: 'before-trigger',
+				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 			});
@@ -332,6 +337,7 @@ describe('BrnPopover model', () => {
 			expect(lastStep(steps).commands).toContainEqual({
 				type: 'focus',
 				target: 'before-open',
+				when: 'always',
 				trigger: null,
 				source: null,
 			});
@@ -387,6 +393,7 @@ describe('BrnPopover model', () => {
 			expect(lastStep(steps).commands).toContainEqual({
 				type: 'focus',
 				target: 'before-open',
+				when: 'always',
 				trigger: T1,
 				source: null,
 			});
@@ -411,6 +418,7 @@ describe('BrnPopover model', () => {
 			expect(lastStep(steps).commands).toContainEqual({
 				type: 'focus',
 				target: 'before-open',
+				when: 'always',
 				trigger: T2,
 				source: null,
 			});

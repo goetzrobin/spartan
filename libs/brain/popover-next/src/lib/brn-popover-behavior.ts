@@ -1,6 +1,7 @@
 import type { OutputEmitterRef, SimpleChange } from '@angular/core';
 import type { BrnInitialFocus, BrnPopoverChangeDetails } from './brn-popover-api';
 import { brnCloseNumber } from './model/brn-popover-close-exit';
+import { BRN_FINAL_FOCUS_TRIGGER } from './model/brn-popover-context';
 import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
 import type { BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type {
@@ -16,6 +17,7 @@ import type {
 	BrnTriggerPress,
 } from './model/brn-popover-model';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
+import type { BrnPopoverFinalFocus } from './model/brn-popover-step-model';
 
 export type BrnPopoverAnnouncement = Extract<
 	BrnPopoverCommand,
@@ -35,6 +37,7 @@ export interface BrnPopoverBehavior {
 	announces(): boolean;
 	announced(announcement: BrnPopoverAnnouncement): void;
 	initialFocus(): BrnInitialFocus;
+	finalFocus(): BrnPopoverFinalFocus;
 	role(): 'dialog' | 'alertdialog';
 	ownerChanged(change: BrnPopoverOwnerChange): void;
 	hoverExit(command: BrnHoverExitCommand): void;
@@ -96,6 +99,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public initialFocus(): BrnInitialFocus {
 		return this._source.initialFocus?.() ?? true;
+	}
+
+	public finalFocus(): BrnPopoverFinalFocus {
+		return this._source.finalFocus?.() ?? BRN_FINAL_FOCUS_TRIGGER;
 	}
 
 	public role(): 'dialog' | 'alertdialog' {

@@ -32,6 +32,7 @@ describe('item-press', () => {
 		expect(steps[1]?.commands).toContainEqual({
 			type: 'focus',
 			target: 'trigger',
+			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 		});
@@ -75,6 +76,7 @@ describe('press-released-outside', () => {
 		expect(steps[1]?.commands).toContainEqual({
 			type: 'focus',
 			target: 'trigger',
+			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 		});
@@ -105,6 +107,7 @@ describe('area-press', () => {
 		expect(steps[0]?.commands).toContainEqual({
 			type: 'focus',
 			target: 'popup-initial',
+			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'mouse' },
 		});
@@ -116,6 +119,7 @@ describe('area-press', () => {
 		expect(steps[0]?.commands).toContainEqual({
 			type: 'focus',
 			target: 'popup-initial',
+			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'touch' },
 		});
@@ -127,6 +131,7 @@ describe('area-press', () => {
 		expect(steps[1]?.commands).toContainEqual({
 			type: 'focus',
 			target: 'before-open',
+			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'keyboard' },
 		});
@@ -169,7 +174,13 @@ describe('trigger removal, by the triggerRemoved option', () => {
 		});
 		expect(steps[1]?.state).toMatchObject({ owner: { kind: 'program', trigger: null, removed: T1 } });
 		expect(state).toMatchObject({ kind: 'closing', reason: 'close-press' });
-		expect(steps[2]?.commands).toContainEqual({ type: 'focus', target: 'before-open', trigger: null, source: null });
+		expect(steps[2]?.commands).toContainEqual({
+			type: 'focus',
+			target: 'before-open',
+			when: 'always',
+			trigger: null,
+			source: null,
+		});
 	});
 
 	it('closes with the reason none when the owning trigger goes and the option is close', () => {
@@ -204,6 +215,7 @@ describe('a controlled reopen asked for while closing', () => {
 		expect(opened.commands).toContainEqual({
 			type: 'focus',
 			target: 'popup-initial',
+			when: 'always',
 			trigger: null,
 			source: { kind: 'area', input: 'touch' },
 		});
@@ -218,6 +230,7 @@ describe('a controlled reopen asked for while closing', () => {
 		expect(opened.commands).toContainEqual({
 			type: 'focus',
 			target: 'popup-initial',
+			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'keyboard' } },
 		});

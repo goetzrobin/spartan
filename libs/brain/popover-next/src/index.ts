@@ -42,6 +42,7 @@ export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-
 export type {
 	BrnDismissReason,
 	BrnFocusDestination,
+	BrnFocusWhen,
 	BrnHoverExitCommand,
 	BrnHoverVia,
 	BrnOwnerRemoved,
@@ -52,6 +53,7 @@ export type {
 	BrnReleaseTiming,
 	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
+export type { BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
 export { brnPhysicalSide } from './lib/positioning/brn-placement';
 export type {
 	BrnAlign,

@@ -2,6 +2,7 @@ import type {
 	BrnCloseFocus,
 	BrnCloseRequest,
 	BrnFocusScope,
+	BrnFocusWhen,
 	BrnInputSource,
 	BrnPatienceAtOpen,
 	BrnPinnedSince,
@@ -181,6 +182,7 @@ export function openingCommands(
 			commands.push({
 				type: 'focus',
 				target: 'popup-initial',
+				when: 'always',
 				trigger: ownerTrigger(owner),
 				source: ownerSource(owner),
 			});
@@ -190,17 +192,30 @@ export function openingCommands(
 }
 
 function finalFocus(owner: BrnPopoverOwner, reason: BrnPopoverReason, context: BrnPopoverContext): BrnPopoverCommand[] {
-	if (context.finalFocus === 'none') return [];
-	if (context.finalFocus === 'custom') return [{ type: 'focus-final', reason, trigger: ownerTrigger(owner) }];
+	const rule = context.finalFocus;
+	switch (rule.kind) {
+		case 'none': {
+			return [];
+		}
+		case 'custom': {
+			return [{ type: 'focus-final', reason, trigger: ownerTrigger(owner) }];
+		}
+		case 'trigger': {
+			return rule.blockedBy.includes(reason) ? [] : [returnFocus(owner, rule.when)];
+		}
+	}
+}
+
+function returnFocus(owner: BrnPopoverOwner, when: BrnFocusWhen): BrnPopoverCommand {
 	switch (owner.kind) {
 		case 'trigger': {
-			return [{ type: 'focus', target: 'trigger', trigger: owner.trigger, source: ownerSource(owner) }];
+			return { type: 'focus', target: 'trigger', when, trigger: owner.trigger, source: ownerSource(owner) };
 		}
 		case 'program': {
-			return [{ type: 'focus', target: 'before-open', trigger: owner.trigger ?? owner.fallback, source: null }];
+			return { type: 'focus', target: 'before-open', when, trigger: owner.trigger ?? owner.fallback, source: null };
 		}
 		case 'area': {
-			return [{ type: 'focus', target: 'before-open', trigger: null, source: ownerSource(owner) }];
+			return { type: 'focus', target: 'before-open', when, trigger: null, source: ownerSource(owner) };
 		}
 	}
 }
@@ -220,7 +235,7 @@ function focusCommand(
 	if (typeof focus === 'object') {
 		return [{ type: 'focus', ...focus }];
 	}
-	return [{ type: 'focus', target: focus, trigger: ownerTrigger(owner), source: ownerSource(owner) }];
+	return [{ type: 'focus', target: focus, when: 'always', trigger: ownerTrigger(owner), source: ownerSource(owner) }];
 }
 
 export function closeFrom(

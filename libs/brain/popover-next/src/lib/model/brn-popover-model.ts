@@ -1,5 +1,6 @@
 import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core';
 import type { BrnAimPoint, BrnAimSample, BrnCrossingAim, BrnCrossingMode } from './brn-popover-aim';
+import type { BrnCloseFocus, BrnPressedControlFocus, BrnTargetFocus } from './brn-popover-focus-model';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
 
 declare const brand: unique symbol;
@@ -249,19 +250,6 @@ export type BrnPopoverOutsideEvent = Extract<
 	}
 >;
 
-type BrnPopupFocus = 'popup-initial' | 'popup-first' | 'popup-last';
-
-type BrnTriggerFocus = 'trigger' | 'after-trigger' | 'before-trigger';
-
-export type BrnFocusTarget = BrnPopupFocus | BrnTriggerFocus | 'before-open';
-
-export interface BrnPressedControlFocus {
-	target: 'pressed-control';
-	control: BrnFocusable;
-}
-
-export type BrnCloseFocus = BrnFocusTarget | BrnPressedControlFocus | 'final' | null;
-
 export type BrnPopoverCommand =
 	| { type: 'remember-focus' }
 	| { type: 'mount-view' }
@@ -269,7 +257,7 @@ export type BrnPopoverCommand =
 	| { type: 'hide-view' }
 	| { type: 'unmount-view' }
 	| { type: 'remount-view' }
-	| { type: 'focus'; target: BrnFocusTarget; trigger: BrnTriggerId | null; source: BrnInputSource | null }
+	| ({ type: 'focus' } & BrnTargetFocus)
 	| ({ type: 'focus' } & BrnPressedControlFocus)
 	| { type: 'focus-final'; reason: BrnPopoverReason; trigger: BrnTriggerId | null }
 	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
@@ -297,3 +285,11 @@ export type BrnPopoverCommand =
 export type { BrnPopoverChange, BrnPopoverContext, BrnPopoverRefusal, BrnPopoverStep } from './brn-popover-step-model';
 
 export { isBrnTriggerId, toBrnTriggerId } from './brn-popover-step-model';
+
+export type {
+	BrnCloseFocus,
+	BrnFocusTarget,
+	BrnFocusWhen,
+	BrnPressedControlFocus,
+	BrnTargetFocus,
+} from './brn-popover-focus-model';

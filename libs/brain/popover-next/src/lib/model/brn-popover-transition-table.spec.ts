@@ -12702,6 +12702,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				{
 					type: 'focus',
 					target: 'trigger',
+					when: 'always',
 					trigger: T1,
 					source: { kind: 'trigger', gesture: { kind: 'hover', via: 'hover', warm: false } },
 				},
@@ -12963,6 +12964,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				{
 					type: 'focus',
 					target: 'trigger',
+					when: 'always',
 					trigger: T1,
 					source: { kind: 'trigger', gesture: { kind: 'hover', via: 'hover', warm: false } },
 				},
@@ -13069,6 +13071,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				{
 					type: 'focus',
 					target: 'trigger',
+					when: 'always',
 					trigger: T1,
 					source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 				},
@@ -13173,6 +13176,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				{
 					type: 'focus',
 					target: 'trigger',
+					when: 'always',
 					trigger: T1,
 					source: { kind: 'trigger', gesture: { kind: 'hover', via: 'hover', warm: false } },
 				},
@@ -13277,6 +13281,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				{
 					type: 'focus',
 					target: 'trigger',
+					when: 'always',
 					trigger: T1,
 					source: { kind: 'trigger', gesture: { kind: 'hover', via: 'hover', warm: false } },
 				},
@@ -13378,7 +13383,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'focus', target: 'before-open', trigger: T1, source: null },
+				{ type: 'focus', target: 'before-open', when: 'always', trigger: T1, source: null },
 				{ type: 'stop-hover-exit-tracking' },
 				{ type: 'owner-changed', change: { kind: 'closing' } },
 			],
@@ -13704,6 +13709,7 @@ const pendingTriggerTable: {
 				{
 					type: 'focus',
 					target: 'trigger',
+					when: 'always',
 					trigger: T1,
 					source: { kind: 'trigger', gesture: { kind: 'hover', via: 'hover', warm: false } },
 				},
@@ -13867,7 +13873,7 @@ const pendingTriggerTable: {
 			},
 			commands: [
 				{ type: 'leave-tree' },
-				{ type: 'focus', target: 'before-open', trigger: T1, source: null },
+				{ type: 'focus', target: 'before-open', when: 'always', trigger: T1, source: null },
 				{ type: 'owner-changed', change: { kind: 'closing' } },
 			],
 		},
@@ -14643,11 +14649,11 @@ const UNMOUNT: readonly BrnPopoverCommand[] = [
 const REOPEN: readonly BrnPopoverCommand[] = [
 	{ type: 'start-positioning', anchor: null },
 	{ type: 'enter-tree' },
-	{ type: 'focus', target: 'popup-initial', trigger: null, source: null },
+	{ type: 'focus', target: 'popup-initial', when: 'always', trigger: null, source: null },
 ];
 const LEAVE_TO_BEFORE_OPEN: readonly BrnPopoverCommand[] = [
 	{ type: 'leave-tree' },
-	{ type: 'focus', target: 'before-open', trigger: null, source: null },
+	{ type: 'focus', target: 'before-open', when: 'always', trigger: null, source: null },
 ];
 
 const OWNER_CLOSED: BrnPopoverCommand = { type: 'owner-changed', change: { kind: 'closed' } };

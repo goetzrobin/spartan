@@ -19,7 +19,7 @@ const context: BrnPopoverContext = {
 	focusLeaveElsewhere: 'ends-hover',
 	ownerRemoved: 'keep',
 	announces: false,
-	finalFocus: 'trigger',
+	finalFocus: { kind: 'trigger', when: 'always', blockedBy: [] },
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
 	closeOnFocusOut: true,

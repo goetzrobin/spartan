@@ -90,7 +90,13 @@ export function brnContentReplaced(state: OpenState): BrnPopoverStep {
 			return { state, commands, request: null };
 		}
 		case 'pinned': {
-			commands.push({ type: 'focus', target: 'popup-initial', trigger: anchor, source: ownerSource(state.owner) });
+			commands.push({
+				type: 'focus',
+				target: 'popup-initial',
+				when: 'always',
+				trigger: anchor,
+				source: ownerSource(state.owner),
+			});
 			return { state, commands, request: null };
 		}
 	}

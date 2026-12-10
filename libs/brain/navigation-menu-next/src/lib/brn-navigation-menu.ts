@@ -27,7 +27,6 @@ import {
 	injectBrnNavigationMenuConfig,
 	brnNavigationMenuOrientation as orientationInput,
 } from './brn-navigation-menu-config';
-import { brnNavigationMenuParentMessage } from './brn-navigation-menu-messages';
 import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
 import {
 	type BrnNavigationMenuLandmark,
@@ -37,6 +36,7 @@ import {
 } from './brn-navigation-menu-placement';
 import { BrnNavigationMenuPointerLock } from './brn-navigation-menu-pointer-lock';
 import { BrnNavigationMenuRegistry } from './brn-navigation-menu-registry';
+import { BRN_NAVIGATION_MENU_FINAL_FOCUS } from './model/brn-navigation-menu-final-focus';
 import { brnNavigationMenuIsInstant } from './model/brn-navigation-menu-instant';
 import { brnNavigationMenuTabTarget } from './model/brn-navigation-menu-keys';
 import { brnNavigationMenuShownTrigger } from './model/brn-navigation-menu-owner';
@@ -51,6 +51,7 @@ import {
 } from './model/brn-navigation-menu-state';
 
 export type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
+export { brnNavigationMenuParent } from './brn-navigation-menu-messages';
 export type { BrnNavigationMenuLandmark, BrnNavigationMenuLevel } from './brn-navigation-menu-placement';
 
 export type BrnNavigationMenuDirection = BrnActivationDirection;
@@ -75,11 +76,6 @@ export interface BrnNavigationMenuItemRef {
 }
 
 export type BrnNavigationMenuViewportRef = object;
-
-export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs: string): T {
-	if (parent !== null) return parent;
-	throw new Error(brnNavigationMenuParentMessage(part, needs));
-}
 
 @Directive({
 	selector: '[brnNavigationMenu],brn-navigation-menu',
@@ -161,6 +157,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		this.popover.behavior.use({
 			initialFocus: () => (input) => input !== null && input !== 'keyboard',
 			popupPress: () => 'keeps-hover',
+			finalFocus: () => BRN_NAVIGATION_MENU_FINAL_FOCUS,
 			positionerInstant: () => ({ kind: 'override', instant: this.instant() ? '' : null }),
 			hoverExit: (command) => {
 				this.pointerLock.hoverExit(command);

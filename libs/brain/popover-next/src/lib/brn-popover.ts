@@ -290,7 +290,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			keepMounted: this.keepMounted(),
 			scrollBehavior: this._settings.scrollBehavior(),
 			...this.parts.triggerSettings(),
-			finalFocus: brnFinalFocusMode(this.finalFocus()),
+			finalFocus: brnFinalFocusMode(this.finalFocus(), this.behavior.finalFocus()),
 			...this.behavior.dismissal(),
 			ownerRemoved: this.triggerRemoved() ?? this.behavior.ownerRemoved(),
 		};

@@ -2,6 +2,7 @@ import { type SimpleChange, booleanAttribute } from '@angular/core';
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import type { BrnFinalFocus } from './brn-popover-api';
 import { type BrnPressInput, type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
+import type { BrnPopoverFinalFocus } from './model/brn-popover-step-model';
 import type { BrnAlign, BrnOffset, BrnSideSetting } from './positioning/brn-placement';
 
 const sides: readonly BrnSideSetting[] = ['top', 'right', 'bottom', 'left', 'inline-start', 'inline-end'];
@@ -97,10 +98,10 @@ export function brnModalInput(value: unknown): boolean | 'trap-focus' {
 export const brnSideInput = oneOf('side', sides);
 export const brnAlignInput = oneOf('align', aligns);
 
-export function brnFinalFocusMode(value: BrnFinalFocus): 'trigger' | 'custom' | 'none' {
-	if (value === true) return 'trigger';
-	if (value === false || value === null) return 'none';
-	return 'custom';
+export function brnFinalFocusMode(value: BrnFinalFocus, trigger: BrnPopoverFinalFocus): BrnPopoverFinalFocus {
+	if (value === true) return trigger;
+	if (value === false || value === null) return { kind: 'none' };
+	return { kind: 'custom' };
 }
 
 export function brnPressInput(event: MouseEvent): BrnPressInput {

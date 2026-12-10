@@ -5,6 +5,7 @@ import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import { BrnPopoverImports } from '../index';
 import {
 	brnAlignInput,
+	brnFinalFocusMode,
 	brnMilliseconds,
 	brnModalInput,
 	brnPixels,
@@ -19,6 +20,15 @@ import { BRN_POPOVER_DEFAULTS } from './settings/brn-popover-settings';
 const brnFloatPadding = (options: BrnFloatOptions): BrnFloatOptions['collisionPadding'] => options.collisionPadding;
 
 describe('BrnPopover input checks', () => {
+	it('lets a custom or false finalFocus input win over the behaviour trigger rule, and true use it', () => {
+		const rule = { kind: 'trigger' as const, when: 'lost' as const, blockedBy: ['escape-key' as const] };
+		expect(brnFinalFocusMode(document.createElement('button'), rule)).toEqual({ kind: 'custom' });
+		expect(brnFinalFocusMode(() => true, rule)).toEqual({ kind: 'custom' });
+		expect(brnFinalFocusMode(false, rule)).toEqual({ kind: 'none' });
+		expect(brnFinalFocusMode(null, rule)).toEqual({ kind: 'none' });
+		expect(brnFinalFocusMode(true, rule)).toBe(rule);
+	});
+
 	it('names the allowed values for an unknown side, align or modal [ng-16]', () => {
 		expect(() => brnSideInput('up')).toThrow(
 			'side must be one of top, right, bottom, left, inline-start, inline-end, got "up"',

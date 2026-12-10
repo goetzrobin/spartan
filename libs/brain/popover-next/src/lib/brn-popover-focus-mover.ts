@@ -4,6 +4,7 @@ import { brnTabbables } from './brn-popover-tabbables';
 import type {
 	BrnFocusable,
 	BrnFocusTarget,
+	BrnFocusWhen,
 	BrnInputSource,
 	BrnPopoverCommand,
 	BrnPopoverInput,
@@ -89,13 +90,14 @@ export class BrnFocusMover {
 			this.moveToControl(command.control);
 			return;
 		}
-		this.move(command.target, command.trigger, command.source);
+		this.move(command.target, command.when, command.trigger, command.source);
 	}
 
-	move(target: BrnFocusTarget, trigger: BrnTriggerId | null, source: BrnInputSource | null): void {
+	move(target: BrnFocusTarget, when: BrnFocusWhen, trigger: BrnTriggerId | null, source: BrnInputSource | null): void {
 		afterNextRender(
 			{
 				write: () => {
+					if (when === 'lost' && !this._focusLost()) return;
 					this._focusNow(target, trigger, source);
 				},
 			},
@@ -107,7 +109,7 @@ export class BrnFocusMover {
 		afterNextRender(
 			{
 				write: () => {
-					if (control instanceof HTMLElement && this._focusLost(control)) control.focus();
+					if (control instanceof HTMLElement && control !== this._activeElement() && this._focusLost()) control.focus();
 				},
 			},
 			{ injector: this._host.injector },
@@ -119,7 +121,7 @@ export class BrnFocusMover {
 		const picked = typeof value === 'function' ? value(reason) : value;
 		const target = typeof value === 'function' && picked === null ? true : picked;
 		if (target === true) {
-			this.move('trigger', trigger, null);
+			this.move('trigger', 'always', trigger, null);
 			return;
 		}
 		if (!(target instanceof HTMLElement)) return;
@@ -133,12 +135,15 @@ export class BrnFocusMover {
 		);
 	}
 
-	private _focusLost(control: HTMLElement): boolean {
-		const document = this._host.document;
-		let active = document.activeElement;
+	private _activeElement(): Element | null {
+		let active = this._host.document.activeElement;
 		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-		if (active === control) return false;
-		return active === null || active === document.body || this._host.content()?.contains(active) === true;
+		return active;
+	}
+
+	private _focusLost(): boolean {
+		const active = this._activeElement();
+		return active === null || active === this._host.document.body || this._host.content()?.contains(active) === true;
 	}
 
 	private _focusNow(target: BrnFocusTarget, trigger: BrnTriggerId | null, source: BrnInputSource | null): void {

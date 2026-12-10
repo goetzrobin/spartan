@@ -180,6 +180,7 @@ describe('reopening a kept-mounted popover', () => {
 		expect(steps[3]?.commands.at(-2)).toEqual({
 			type: 'focus',
 			target: 'popup-initial',
+			when: 'always',
 			trigger: T1,
 			source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 		});
@@ -210,6 +211,7 @@ describe('content-replaced', () => {
 			{
 				type: 'focus',
 				target: 'popup-initial',
+				when: 'always',
 				trigger: T1,
 				source: { kind: 'trigger', gesture: { kind: 'press', input: 'mouse' } },
 			},
