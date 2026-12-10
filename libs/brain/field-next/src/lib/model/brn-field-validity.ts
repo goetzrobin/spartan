@@ -1,4 +1,5 @@
 import type {
+	BrnFieldFormsBound,
 	BrnFieldFormsFacts,
 	BrnFieldIssue,
 	BrnFieldNative,
@@ -140,6 +141,10 @@ export function brnFieldErrorsEqual(a: readonly BrnFieldIssue[], b: readonly Brn
 	);
 }
 
+export function brnFieldSameBound(a: BrnFieldFormsBound, b: BrnFieldFormsBound): boolean {
+	return a.control === b.control && a.form === b.form;
+}
+
 export function brnFieldFactsEqual(a: BrnFieldFormsFacts, b: BrnFieldFormsFacts): boolean {
 	return (
 		a.status === b.status &&
@@ -149,8 +154,7 @@ export function brnFieldFactsEqual(a: BrnFieldFormsFacts, b: BrnFieldFormsFacts)
 		a.filled === b.filled &&
 		a.matched === b.matched &&
 		a.tracksSubmit === b.tracksSubmit &&
-		a.control === b.control &&
-		a.form === b.form &&
+		brnFieldSameBound(a, b) &&
 		brnFieldErrorsEqual(a.errors, b.errors)
 	);
 }

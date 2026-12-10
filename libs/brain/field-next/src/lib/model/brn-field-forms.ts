@@ -10,7 +10,7 @@ import type {
 	BrnFieldStep,
 } from './brn-field-model';
 import { BRN_FIELD_HIDDEN, BRN_FIELD_NATIVE_AGAIN, brnFieldFormsReveal, brnFieldRevealedBy } from './brn-field-reveal';
-import { brnFieldFactsEqual } from './brn-field-validity';
+import { brnFieldFactsEqual, brnFieldSameBound } from './brn-field-validity';
 
 const DISABLED = 'disabled';
 
@@ -50,7 +50,7 @@ function rebound<Handle>(
 	by: string,
 	facts: BrnFieldFormsFacts,
 ): readonly BrnFieldCommand<Handle>[] {
-	return was.control === facts.control && was.form === facts.form ? [] : [bound(by, facts)];
+	return brnFieldSameBound(was, facts) ? [] : [bound(by, facts)];
 }
 
 function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsFacts): Step<Handle> {
@@ -119,6 +119,15 @@ export function brnFieldOfferClaim<Handle>(except: string): BrnFieldCommand<Hand
 	return { type: 'offer-forms-claim', except };
 }
 
+export interface BrnFieldRelease<Handle> {
+	readonly state: typeof BRN_FIELD_NATIVE_AGAIN;
+	readonly commands: readonly BrnFieldCommand<Handle>[];
+}
+
+export function brnFieldReleasedToNative<Handle>(holder: string): BrnFieldRelease<Handle> {
+	return { state: BRN_FIELD_NATIVE_AGAIN, commands: [bound(holder, null), brnFieldOfferClaim<Handle>(holder)] };
+}
+
 export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent<Handle>): Step<Handle> {
 	switch (event.type) {
 		case 'forms-observed': {
@@ -127,14 +136,8 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 		}
 		case 'forms-released': {
 			if (!brnFieldHolds(state, event.source)) return stay(state);
-			return {
-				state: { ...state, ...BRN_FIELD_NATIVE_AGAIN },
-				commands: [
-					bound(event.source, null),
-					...(state.control.kind === 'none' ? [brnFieldOfferClaim<Handle>(event.source)] : []),
-				],
-				result: ACCEPTED,
-			};
+			const release = brnFieldReleasedToNative<Handle>(event.source);
+			return { state: { ...state, ...release.state }, commands: release.commands, result: ACCEPTED };
 		}
 		case 'forms-reset': {
 			if (!brnFieldHolds(state, event.source)) return stay(state);

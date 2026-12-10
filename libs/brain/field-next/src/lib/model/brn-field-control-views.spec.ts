@@ -190,6 +190,10 @@ describe('the binding that owns the forms identity of a field binding', () => {
 			expect(owner !== SELF).toBe(claimed === null && outer.kind === 'claimed-by-outer-binding');
 		},
 	);
+
+	it('stays with itself when an outer control is claimed but no outer owner is known', () => {
+		expect(brnFieldFormsOwner(null, { kind: 'claimed-by-outer-binding', control: 'claimed' }, SELF, null)).toBe(SELF);
+	});
 });
 
 describe('when a field reveals its errors', () => {

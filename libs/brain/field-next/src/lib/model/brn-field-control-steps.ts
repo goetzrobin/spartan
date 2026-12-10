@@ -1,5 +1,5 @@
 import { brnFieldCommitted, brnFieldInterrupted, brnFieldTimerCanceled } from './brn-field-commit';
-import { brnFieldFormsDisplaced, brnFieldHolds, brnFieldOfferClaim } from './brn-field-forms';
+import { brnFieldFormsDisplaced, brnFieldHolds, brnFieldOfferClaim, brnFieldReleasedToNative } from './brn-field-forms';
 import type {
 	BrnFieldCommand,
 	BrnFieldContext,
@@ -8,7 +8,6 @@ import type {
 	BrnFieldResult,
 	BrnFieldStep,
 } from './brn-field-model';
-import { BRN_FIELD_NATIVE_AGAIN } from './brn-field-reveal';
 import { brnFieldValuesEqual } from './brn-field-validity';
 import { brnFieldValidatesOnBlur } from './brn-field-views';
 
@@ -64,9 +63,7 @@ function registered<Handle>(
 			const replaces = state.control.kind === 'registered' && state.control.source !== event.source;
 			const base = replaces ? brnFieldInterrupted(state) : state;
 			const held = brnFieldFormsDisplaced(state, event.formsBy);
-			const released = held === null ? {} : BRN_FIELD_NATIVE_AGAIN;
-			const unbound: readonly BrnFieldCommand<Handle>[] =
-				held === null ? [] : [{ type: 'bind-forms-events', source: held, bound: null }];
+			const release = held === null ? null : brnFieldReleasedToNative<Handle>(held);
 			const initialValue =
 				state.initialValue.kind === 'captured'
 					? state.initialValue
@@ -74,7 +71,7 @@ function registered<Handle>(
 			return moved(
 				{
 					...base,
-					...released,
+					...release?.state,
 					control,
 					forced: state.forced.filter((forced) => forced !== event.source),
 					initialValue,
@@ -82,7 +79,7 @@ function registered<Handle>(
 					filled: event.filled,
 					focused: base.focused && !event.disabled,
 				},
-				[...(replaces ? brnFieldTimerCanceled(state) : []), ...unbound],
+				[...(replaces ? brnFieldTimerCanceled(state) : []), ...(release?.commands ?? [])],
 			);
 		}
 	}
@@ -96,13 +93,13 @@ function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle>
 	if (state.source.kind === 'forms' && !brnFieldHolds(state, source)) {
 		return moved({ ...state, control: { kind: 'none' } });
 	}
-	const released = state.source.kind === 'forms' ? BRN_FIELD_NATIVE_AGAIN : {};
-	const unbound: readonly BrnFieldCommand<Handle>[] =
-		state.source.kind === 'forms' ? [{ type: 'bind-forms-events', source, bound: null }] : [];
-	return moved({ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } }, [
+	const release =
+		state.source.kind === 'forms'
+			? brnFieldReleasedToNative<Handle>(source)
+			: { state: {}, commands: [brnFieldOfferClaim<Handle>(source)] };
+	return moved({ ...brnFieldInterrupted(state), ...release.state, control: { kind: 'none' } }, [
 		...brnFieldTimerCanceled(state),
-		...unbound,
-		brnFieldOfferClaim<Handle>(source),
+		...release.commands,
 	]);
 }
 
