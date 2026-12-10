@@ -447,7 +447,7 @@
 			"route": "/test/calendar/default",
 			"source": "apps/ui-stories/stories/calendar.stories.ts",
 			"story": "Default",
-			"args": ["date", "min", "max"]
+			"args": []
 		},
 		{
 			"id": "calendar--range-multiple-months",
@@ -489,7 +489,7 @@
 			"route": "/test/carousel/plugins",
 			"source": "apps/ui-stories/stories/carousel.stories.ts",
 			"story": "Plugins",
-			"args": ["plugins"]
+			"args": []
 		},
 		{
 			"id": "carousel--sizes",
@@ -895,35 +895,35 @@
 			"route": "/test/date-picker/default",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "Default",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--input",
 			"route": "/test/date-picker/input",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "Input",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--preselected-end-of-month",
 			"route": "/test/date-picker/preselected-end-of-month",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "PreselectedEndOfMonth",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--preselected-with-min-date",
 			"route": "/test/date-picker/preselected-with-min-date",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "PreselectedWithMinDate",
-			"args": ["captionLayout", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--with-hint-and-error",
 			"route": "/test/date-picker/with-hint-and-error",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "WithHintAndError",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker-jalali-persian--default",
@@ -937,42 +937,42 @@
 			"route": "/test/date-picker-multi/default",
 			"source": "apps/ui-stories/stories/date-picker-multi.stories.ts",
 			"story": "Default",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker-multi--input",
 			"route": "/test/date-picker-multi/input",
 			"source": "apps/ui-stories/stories/date-picker-multi.stories.ts",
 			"story": "Input",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker-multi--with-hint-and-error",
 			"route": "/test/date-picker-multi/with-hint-and-error",
 			"source": "apps/ui-stories/stories/date-picker-multi.stories.ts",
 			"story": "WithHintAndError",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-range-picker--default",
 			"route": "/test/date-range-picker/default",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"story": "Default",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-range-picker--input",
 			"route": "/test/date-range-picker/input",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"story": "Input",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-range-picker--with-hint-and-error",
 			"route": "/test/date-range-picker/with-hint-and-error",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"story": "WithHintAndError",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "dialog--context-menu",
@@ -1560,14 +1560,14 @@
 			"route": "/test/month-year-picker/default",
 			"source": "apps/ui-stories/stories/month-year-picker.stories.ts",
 			"story": "Default",
-			"args": ["minDate", "maxDate"]
+			"args": []
 		},
 		{
 			"id": "month-year-picker--input",
 			"route": "/test/month-year-picker/input",
 			"source": "apps/ui-stories/stories/month-year-picker.stories.ts",
 			"story": "Input",
-			"args": ["minDate", "maxDate"]
+			"args": []
 		},
 		{
 			"id": "native-select--default",
@@ -2176,7 +2176,7 @@
 			"route": "/test/select/reactive-form-control-with-for-and-initial-value-and-multiple",
 			"source": "apps/ui-stories/stories/select.stories.ts",
 			"story": "ReactiveFormControlWithForAndInitialValueAndMultiple",
-			"args": ["disabled", "value", "placeholder", "initialFormValue", "options"]
+			"args": ["disabled", "value", "placeholder"]
 		},
 		{
 			"id": "select--reactive-form-control-with-validation",
@@ -2324,7 +2324,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Default",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2345,7 +2344,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Disabled",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2366,7 +2364,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "DraggableRange",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2387,7 +2384,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "DraggableRangeOnly",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2408,7 +2404,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Inverted",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2429,7 +2424,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Max",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2450,7 +2444,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Min",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2471,7 +2464,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "MinMax",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2492,7 +2484,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "MinStepsBetweenThumbs",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2513,7 +2504,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Range",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2534,7 +2524,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "ReactiveFormControl",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2555,7 +2544,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "ReactiveFormControlWithInitialValue",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2576,7 +2564,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Step",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2597,7 +2584,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "TemplateDrivenForm",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2618,7 +2604,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "TickLabelInterval",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2639,7 +2624,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Ticks",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2660,7 +2644,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Validation",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2681,7 +2664,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Vertical",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -3058,7 +3040,7 @@
 			"route": "/test/toggle-group/toggle-group-multiple",
 			"source": "apps/ui-stories/stories/toggle-group.stories.ts",
 			"story": "ToggleGroupMultiple",
-			"args": ["defaultValue"]
+			"args": []
 		},
 		{
 			"id": "toggle-group--toggle-group-multiple-nullable",
@@ -3072,7 +3054,7 @@
 			"route": "/test/toggle-group/toggle-group-single",
 			"source": "apps/ui-stories/stories/toggle-group.stories.ts",
 			"story": "ToggleGroupSingle",
-			"args": ["defaultValue"]
+			"args": []
 		},
 		{
 			"id": "toggle-group--toggle-group-single-nullable",

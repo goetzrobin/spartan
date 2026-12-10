@@ -70,7 +70,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ItemImageTestPage {
-	protected songs: any = [
+	protected readonly songs = [
 		{
 			title: 'Midnight City Lights',
 			artist: 'Neon Dreams',

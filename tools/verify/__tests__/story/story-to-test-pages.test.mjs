@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { pageClassName, splitFullId, storyId, titleId } from '../../lib/story-ids.mjs';
-import { buildTestPages, explorerManifest } from '../../story-to-test-pages.mjs';
+import { buildTestPages, explorerManifest, typeEscapes } from '../../story-to-test-pages.mjs';
 
 const story = (body, extraMeta = '') => `
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -17,6 +17,9 @@ ${body}
 `;
 
 const page = (built, name) => built.files.find((file) => file.file.endsWith(`/${name}.page.ts`))?.content;
+
+/** Stands in for the TypeScript checker: the types of the args, by key. */
+const argTypes = (types) => () => (_owner, key) => types[key];
 
 describe('story ids', () => {
 	it('come from the export name in kebab case', () => {
@@ -64,11 +67,98 @@ describe('buildTestPages', () => {
 		);
 		const content = page(built, 'sized');
 		assert.match(content, /<button hlmBtn \[variant\]="variant" \[size\]="size" \(clicked\)="clicked\(\$event\)">/);
-		assert.match(content, /protected variant: any = 'outline';/);
-		assert.match(content, /protected size: any = 'lg';/, 'the story overrides the meta default');
-		assert.match(content, /protected count: any = 0;/);
-		assert.match(content, /applyTestArgs\(this, \['variant', 'size', 'clicked', 'hidden'\]\)/);
-		assert.deepEqual(built.pages[0].args, ['variant', 'size', 'clicked', 'hidden']);
+		assert.match(content, /public variant: StoryArgs<HlmButton>\['variant'\] = 'outline';/);
+		assert.match(
+			content,
+			/public size: StoryArgs<HlmButton>\['size'\] = 'lg';/,
+			'the story overrides the meta default',
+		);
+		assert.match(content, /public hidden: StoryArgs<HlmButton>\['hidden'\] \| undefined = undefined;/);
+		assert.match(content, /protected readonly count = 0;/);
+		assert.match(content, /import type \{ StoryArgs \} from '[./]+\/app\/shared\/test\/story-args';/);
+		assert.match(
+			content,
+			/applyTestArgs<AlertDialogSizedTestPage>\(this, \{\s+variant: textArg,\s+size: textArg,\s+\}\);/,
+			'only args with a text form can be set from the URL: not the handler, nor the arg with no type',
+		);
+		assert.deepEqual(built.pages[0].args, ['variant', 'size']);
+		assert.deepEqual(typeEscapes('sized.page.ts', content), []);
+	});
+
+	it('reads each arg from the URL with a parser for the type of its input', () => {
+		const built = buildTestPages(
+			'stories/alert-dialog.stories.ts',
+			story(
+				`export const Typed: Story<HlmButton> = {
+					args: { variant: 'outline', size: 'sm', count: 2, label: null, icon: undefined, when: new Date(0) },
+					render: (args) => ({ props: args, template: \`<button hlmBtn \${argsToTemplate(args)}></button>\` }),
+				};`,
+			),
+			{},
+			{
+				argTypes: argTypes({
+					variant: { kind: 'enum', values: ['default', 'outline'], optional: false, nullable: false },
+					size: { kind: 'enum', values: ['sm', 'lg'], optional: true, nullable: false },
+					count: { kind: 'number', optional: false, nullable: false },
+					label: { kind: 'text', optional: false, nullable: true },
+					icon: { kind: 'text', optional: false, nullable: false },
+					when: null,
+				}),
+			},
+		);
+		const content = page(built, 'typed');
+		assert.match(content, /public when: StoryArgs<HlmButton>\['when'\] = new Date\(0\);/);
+		assert.match(
+			content,
+			/\{\s+variant: oneOf\('default', 'outline'\),\s+size: optional\(oneOf\('sm', 'lg'\)\),\s+count: numberArg,\s+label: nullable\(textArg\),\s+icon: optional\(textArg\),\s+\}/,
+			'an arg whose default is undefined takes !undefined',
+		);
+		assert.match(
+			content,
+			/import \{ applyTestArgs, nullable, numberArg, oneOf, optional, textArg \} from '[./]+\/app\/shared\/test\/test-args';/,
+		);
+		assert.deepEqual(built.pages[0].args, ['variant', 'size', 'count', 'label', 'icon']);
+	});
+
+	it('types the args of an untyped story by their defaults, and keeps props readonly unless reassigned', () => {
+		const built = buildTestPages(
+			'stories/plain.stories.ts',
+			`import { defineStories, type Story } from '../src/story';
+			export default defineStories({ title: 'Plain', args: { open: false } });
+			export const Default: Story = {
+				render: (args) => ({
+					props: { ...args, side: 'left', count: 0, value: '' },
+					template: '<b (click)="count = count + 1" [(ngModel)]="value">{{ side }}</b>',
+				}),
+			};`,
+		);
+		const content = page(built, 'default');
+		assert.match(content, /public open = false;/);
+		assert.match(content, /protected readonly side = 'left';/);
+		assert.match(content, /protected count = 0;/);
+		assert.match(content, /protected value = '';/);
+		assert.doesNotMatch(content, /StoryArgs/);
+		assert.deepEqual(typeEscapes('default.page.ts', content), []);
+	});
+
+	it('finds the ways a page could skip type checking', () => {
+		const escapes = typeEscapes(
+			'x.page.ts',
+			[
+				'const a: any = 1;',
+				'const b = c as unknown as string;',
+				'const d = e as unknown;',
+				'// @ts-ignore',
+				'// @ts-expect-error',
+				"const f = 'any word in a string is fine';",
+			].join('\n'),
+		);
+		assert.deepEqual(escapes, [
+			'x.page.ts:1: `any`',
+			'x.page.ts:2: `as unknown as`',
+			'x.page.ts:4: `@ts-ignore`',
+			'x.page.ts:5: `@ts-expect-error`',
+		]);
 	});
 
 	it('honours include and exclude in argsToTemplate', () => {
@@ -141,17 +231,22 @@ describe('buildTestPages', () => {
 		);
 		assert.deepEqual(built.skipped, []);
 		const local = page(built, 'local');
-		assert.match(local, /protected form: any;/);
+		assert.match(local, /private readonly _props = this\._render\(\);\s+protected readonly form = this\._props\.form;/);
 		assert.match(
 			local,
-			/constructor\(\) \{\s+const form = new FormGroup\(\{ email: new FormControl\(''\) \}\);\s+this\.form = form;\s+\}/,
+			/private _render\(\) \{\s+const form = new FormGroup\(\{ email: new FormControl\(''\) \}\);\s+return \{ form \};\s+\}/,
 		);
 		const fromArgs = page(built, 'from-args');
-		assert.match(fromArgs, /protected value: any = 'apple';/);
 		assert.match(
 			fromArgs,
-			/applyTestArgs\(this, \['value'\]\);\s+const args = this as any;\s+this\.group = new FormGroup/,
+			/public value: StoryArgs<HlmButton>\['value'\] = 'apple';\s+private readonly _props = this\._render\(this\);/,
 		);
+		assert.match(
+			fromArgs,
+			/private _render\(args: AlertDialogFromArgsTestPage\) \{\s+applyTestArgs<AlertDialogFromArgsTestPage>\(args, \{\s+value: textArg,\s+\}\);\s+return \{ group: new FormGroup/,
+			'the render function gets the page as its args, after the URL has set them',
+		);
+		for (const content of [local, fromArgs]) assert.deepEqual(typeEscapes('page.ts', content), []);
 	});
 
 	it('handles args taken by name in the render parameters', () => {
@@ -174,8 +269,12 @@ describe('buildTestPages', () => {
 			/<button hlmBtn \[variant\]="variant" \[disabled\]="isDisabled">/,
 			'the named arg is left out of the spread',
 		);
-		assert.match(content, /protected disabled: any = true;/);
-		assert.match(content, /const \{ disabled \} = this as any;\s+this\.isDisabled = disabled;/);
+		assert.match(content, /public disabled: StoryArgs<HlmButton>\['disabled'\] = true;/);
+		assert.match(
+			content,
+			/private _render\(page: AlertDialogNamedTestPage\) \{\s+applyTestArgs<AlertDialogNamedTestPage>\(page, \{\s+variant: textArg,\s+disabled: booleanArg,\s+\}\);\s+const \{ disabled \} = page;\s+return \{ isDisabled: disabled \};/,
+		);
+		assert.deepEqual(typeEscapes('named.page.ts', content), []);
 	});
 
 	it('declares an arg the story reads but never sets, so a test can still set it', () => {
@@ -186,9 +285,17 @@ describe('buildTestPages', () => {
 					render: (args) => ({ props: { ...args, control: new FormControl(args.initialValue) }, template: '<b></b>' }),
 				};`,
 			),
+			{},
+			{ argTypes: argTypes({ initialValue: { kind: 'text', optional: false, nullable: false } }) },
 		);
-		assert.match(page(built, 'reads'), /protected initialValue: any = undefined;/);
-		assert.match(page(built, 'reads'), /applyTestArgs\(this, \['initialValue'\]\)/);
+		assert.match(
+			page(built, 'reads'),
+			/public initialValue: StoryArgs<HlmButton>\['initialValue'\] \| undefined = undefined;/,
+		);
+		assert.match(
+			page(built, 'reads'),
+			/applyTestArgs<AlertDialogReadsTestPage>\(args, \{\s+initialValue: optional\(textArg\),/,
+		);
 	});
 
 	it('uses the render on the meta for stories without their own', () => {
@@ -202,7 +309,7 @@ describe('buildTestPages', () => {
 		);
 		assert.deepEqual(built.skipped, []);
 		assert.match(page(built, 'default'), /<button hlmBtn \[size\]="size">x<\/button>/);
-		assert.match(page(built, 'default'), /protected size: any = 'lg';/);
+		assert.match(page(built, 'default'), /public size: StoryArgs<HlmButton>\['size'\] = 'lg';/);
 		assert.match(page(built, 'own'), /<i><\/i>/);
 	});
 

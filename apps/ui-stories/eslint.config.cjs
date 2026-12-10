@@ -9,10 +9,10 @@ module.exports = [
 			'@nx/workspace-story-format': 'error',
 			// The generated test pages copy the stories' helper code as it is, and the docs app turns these
 			// rules off for them (apps/app/eslint.config.cjs): member names have to match the inputs they
-			// bind to, and args are loosely typed.
+			// bind to.
 			'@typescript-eslint/explicit-member-accessibility': 'off',
 			'@typescript-eslint/naming-convention': 'off',
-			'@typescript-eslint/no-explicit-any': 'off',
+			'@typescript-eslint/no-explicit-any': 'error',
 			'@nx/workspace-component-directive-key-order': 'off',
 		},
 	},

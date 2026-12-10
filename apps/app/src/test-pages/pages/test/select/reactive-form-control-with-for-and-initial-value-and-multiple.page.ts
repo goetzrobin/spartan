@@ -10,9 +10,10 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
-import { appleAndBlueberry } from './select.cases';
+import { BrnSelectStoryArgs, appleAndBlueberry } from './select.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: select / reactive-form-control-with-for-and-initial-value-and-multiple',
@@ -36,7 +37,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div class="mb-3">
-				<pre>Form Control Value: {{ initialFormValue?.controls.fruit.value | json }}</pre>
+				<pre>Form Control Value: {{ initialFormValue.controls.fruit.value | json }}</pre>
 			</div>
 			<form [formGroup]="initialFormValue">
 				<label hlmLabel for="initial-value-fruits" class="sr-only">Fruits</label>
@@ -60,7 +61,7 @@ export const routeMeta: RouteMeta = {
 						</hlm-select-group>
 					</hlm-select-content>
 				</hlm-select-multiple>
-				@if (initialFormValue?.controls.fruit.invalid && initialFormValue.controls.fruit.touched) {
+				@if (initialFormValue.controls.fruit.invalid && initialFormValue.controls.fruit.touched) {
 					<span class="text-destructive">Required</span>
 				}
 			</form>
@@ -68,11 +69,15 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SelectReactiveFormControlWithForAndInitialValueAndMultipleTestPage {
-	protected disabled: any = false;
-	protected value: any = '';
-	protected placeholder: any = 'Select an option';
-	protected initialFormValue: any = appleAndBlueberry;
-	protected options: any = [
+	public disabled: StoryArgs<BrnSelectStoryArgs>['disabled'] = false;
+	public value: StoryArgs<BrnSelectStoryArgs>['value'] = '';
+	public placeholder: StoryArgs<BrnSelectStoryArgs>['placeholder'] = 'Select an option';
+	public initialFormValue: StoryArgs<
+		BrnSelectStoryArgs & { options: { value: string; label: string }[]; initialFormValue: typeof appleAndBlueberry }
+	>['initialFormValue'] = appleAndBlueberry;
+	public options: StoryArgs<
+		BrnSelectStoryArgs & { options: { value: string; label: string }[]; initialFormValue: typeof appleAndBlueberry }
+	>['options'] = [
 		{ value: 'apple', label: 'Apple' },
 		{ value: 'banana', label: 'Banana' },
 		{ value: 'blueberry', label: 'Blueberry' },
@@ -81,6 +86,10 @@ export default class SelectReactiveFormControlWithForAndInitialValueAndMultipleT
 	];
 
 	constructor() {
-		applyTestArgs(this, ['disabled', 'value', 'placeholder', 'initialFormValue', 'options']);
+		applyTestArgs<SelectReactiveFormControlWithForAndInitialValueAndMultipleTestPage>(this, {
+			disabled: booleanArg,
+			value: textArg,
+			placeholder: textArg,
+		});
 	}
 }
