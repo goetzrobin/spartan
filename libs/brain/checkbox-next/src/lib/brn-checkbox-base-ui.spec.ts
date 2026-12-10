@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { type BrnCheckbox, BrnCheckboxImports } from '../index';
 
-const imports = [BrnCheckboxImports];
+const imports = [...BrnCheckboxImports];
 
 function hiddenInput(): HTMLInputElement {
 	const input = document.querySelector<HTMLInputElement>('input[type="checkbox"]');

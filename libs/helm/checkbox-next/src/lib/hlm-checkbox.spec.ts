@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, provideZonelessChangeDetection, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { HlmCheckboxImports } from '../index';
 
@@ -10,7 +10,7 @@ import { HlmCheckboxImports } from '../index';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form [formGroup]="form">
-			<div hlmField>
+			<div hlmField validationMode="onBlur">
 				<!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
 				<label hlmFieldLabel>Accept terms *</label>
 				<hlm-checkbox formControlName="agreement" aria-describedby="agreement-hint" />
@@ -109,7 +109,7 @@ describe('HlmCheckbox form integration', () => {
 
 	it('prefers `aria-label` over an associated field label [cb-87]', async () => {
 		await render(`<div hlmField><label hlmFieldLabel><hlm-checkbox aria-label="notes.txt" />notes.txt</label></div>`, {
-			imports: [HlmFieldImports, HlmCheckboxImports],
+			imports: [...HlmFieldImports, ...HlmCheckboxImports],
 			...zoneless,
 		});
 		const checkbox = screen.getByRole('checkbox');

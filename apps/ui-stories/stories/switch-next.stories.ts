@@ -3,7 +3,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import type { BrnSwitchRoot } from '@spartan-ng/brain/switch-next';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSwitch, HlmSwitchImports } from '@spartan-ng/helm/switch-next';
 import { argsToTemplate, defineStories, type Story } from '../src/story';
@@ -40,7 +40,7 @@ class SwitchNextForm {
 	template: `
 		<form [formGroup]="form" class="w-full max-w-sm">
 			<hlm-field-group>
-				<hlm-field>
+				<hlm-field validationMode="onBlur">
 					<label id="test-switch-label" hlmFieldLabel>Test Switch</label>
 					<hlm-switch formControlName="test" class="ml-2" id="test-switch-label-with-aria" />
 					<p hlmFieldDescription>This is a test switch.</p>

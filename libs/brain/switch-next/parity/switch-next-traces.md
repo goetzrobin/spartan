@@ -22,8 +22,9 @@ is the start value, `checkedChange` emits the boolean and `checkedChangeDetails`
 Each note holds the layer and one status:
 
 - **covered**: a test of the rewrite proves it and carries the id as a tag. The spec follows.
-- **waits for the field rewrite**: the behaviour is that of Base UI's Field or Form parts, which have no
-  `-next` library yet. The switch works with the 1.x `BrnField` today (label, descriptions, invalid state).
+- **waits for the field rewrite**: none is left. The Field and Form parts are `libs/brain/field-next`
+  (`brnField`, `brnFieldLabel`, `brnFieldDescription`, `brnFieldError`, `brnFieldItem`, `form[brnForm]`); the switch
+  registers with the field above it through `BrnFieldBinding`, and the traces that waited are covered by `field`.
 - **react-only**: the test is about React (render props, refs, prop forwarding). Out of the total.
 - **not applicable**: the behaviour belongs to another part of the stack in Angular, or is a recorded deliberate
   difference. The reason follows. Out of the total.
@@ -31,7 +32,7 @@ Each note holds the layer and one status:
 Spec files: `base-ui` is `libs/brain/switch-next/src/lib/brn-switch-base-ui.spec.ts`, `base-ui form` is
 `brn-switch-base-ui-form.spec.ts`, `ngp` is `brn-switch-ng-primitives.spec.ts`, `ngp forms` is
 `brn-switch-ng-primitives-forms.spec.ts`, `1.x` is `brn-switch-1x.spec.ts`, `1.x ngModel` is
-`brn-switch-1x-ng-model.spec.ts`, `server` is `brn-switch.server.spec.ts` (all in the same folder), `helm` is
+`brn-switch-1x-ng-model.spec.ts`, `field` is `brn-switch-field.spec.ts`, `server` is `brn-switch.server.spec.ts` (all in the same folder), `helm` is
 `libs/helm/switch-next/src/lib/hlm-switch.spec.ts` and `e2e` is `apps/ui-e2e/src/switch-next/switch-next.spec.ts`.
 The model has its own table, `model/brn-switch-transition-table.spec.ts`, and the form control has
 `libs/brain/form-control-next/src/lib/model/brn-form-control-transition-table.spec.ts`.
@@ -142,8 +143,8 @@ A family (`it.each`) is one line.
 
 ### Form
 
-1. `sw-37` **preserves Field validation props through canceled changes, submit, and reset** (browser; waits for the field rewrite)
-   Needs Field.Error for a native validity state and `aria-invalid` from it. The cancel, submit and reset halves are sw-15, sw-46 and ng-sw-7.
+1. `sw-37` **preserves Field validation props through canceled changes, submit, and reset** (browser; covered)
+   field. In a `form[brnForm]` with `brnFieldError match="valueMissing"`: the canceled change keeps the switch off, the submit is blocked with `aria-invalid` and the error, and the reset keeps the checked switch valid and its description ids.
 2. `sw-38` **should include the switch value in form submission, matching native checkbox behavior** (browser; covered)
    base-ui form. The `name` is on the switch; a name from Field.Root is sw-49.
 3. `sw-39` **submits to an external form when `form` is provided** (browser; covered)
@@ -161,26 +162,26 @@ A family (`it.each`) is one line.
 9. `sw-45` **submits custom value and uncheckedValue across an off/on/off cycle** (browser; covered)
    base-ui form. The `name` is on the switch; a name from Field.Root is sw-49.
 10. `sw-46` **triggers native HTML validation on submit** (browser; covered)
-    base-ui form. The required hidden checkbox blocks the submit and fires `invalid`. Showing a Field.Error for it is part of the field rewrite (sw-37).
-11. `sw-47` **clears external errors on change** (browser; waits for the field rewrite)
-    External errors belong to the Form part, which is scored with the field.
+    base-ui form. The required hidden checkbox blocks the submit and fires `invalid`. Showing a `brnFieldError` for it is sw-37.
+11. `sw-47` **clears external errors on change** (browser; covered)
+    field. `form[brnForm]` `[errors]`: the error shows and the switch is `aria-invalid` until the first change. The error part stays in the DOM with `hidden`.
 
 ### Field
 
-The 1.x `BrnField` is the Field for now. It has no `disabled` or `name` input; those come from the form control. Validation is Angular forms' job (validators and `updateOn`); the switch only reports changes and touches. Traces that need Base UI's Field or Form parts wait for the field rewrite.
+The Field is `brnField` of `libs/brain/field-next`. Its `disabled` and `name` reach the switch, and without a forms library it validates natively with `validationMode` and `[validate]`, as Base UI. With Angular forms, validation is the forms' job (validators and `updateOn`); the switch reports changes and touches.
 
-1. `sw-48` **should receive disabled prop from Field.Root** (browser; waits for the field rewrite)
-   The 1.x `BrnField` has no `disabled` input.
-2. `sw-49` **should receive name prop from Field.Root** (browser; waits for the field rewrite)
-   The 1.x `BrnField` has no `name` input.
+1. `sw-48` **should receive disabled prop from Field.Root** (browser; covered)
+   field. `brnField disabled` disables the switch (`data-disabled` and the native `disabled`).
+2. `sw-49` **should receive name prop from Field.Root** (browser; covered)
+   field. The `name` of `brnField` is the `name` of the hidden checkbox.
 3. `sw-50` **[data-touched]** (browser; covered)
    base-ui form. The switch sets the attribute itself, in a field or not. With an Angular form, touched and dirty are those of the form control.
 4. `sw-51` **[data-dirty]** (browser; covered)
    base-ui form. The switch sets the attribute itself, in a field or not. With an Angular form, touched and dirty are those of the form control.
 5. `sw-52` **adds [data-filled] attribute when checked after being initially unchecked** (browser; covered)
    base-ui form. The switch sets the attribute itself, in a field or not. With an Angular form, touched and dirty are those of the form control.
-6. `sw-53` **clears [data-filled] when a controlled switch remounts unchecked** (browser; waits for the field rewrite)
-   The test reads `data-filled` on Field.Root.
+6. `sw-53` **clears [data-filled] when a controlled switch remounts unchecked** (browser; covered)
+   field. `data-filled` is read on the `brnField` root.
 7. `sw-54` **removes [data-filled] attribute when unchecked after being initially checked** (browser; covered)
    base-ui form. The switch sets the attribute itself, in a field or not. With an Angular form, touched and dirty are those of the form control.
 8. `sw-55` **[data-focused]** (browser; covered)
@@ -188,29 +189,29 @@ The 1.x `BrnField` is the Field for now. It has no `disabled` or `name` input; t
 9. `sw-56` **does not set [data-focused] when disabled** (browser; covered)
    base-ui form. The switch sets the attribute itself, in a field or not. With an Angular form, touched and dirty are those of the form control.
 10. `sw-57` **is removed when the focused switch becomes disabled** (browser; covered)
-    base-ui form. Read on the switch button. The same attribute on Field.Root is part of the field rewrite (sw-58).
-11. `sw-58` **is removed when the focused switch unmounts** (browser; waits for the field rewrite)
-    The test reads `data-focused` on Field.Root.
-12. `sw-59` **prop: validationMode=onSubmit** (browser; not applicable)
-    Validation timing is Angular forms' `updateOn`, not a switch input.
-13. `sw-60` **prop: validationMode=onChange** (browser; not applicable)
-    Validation timing is Angular forms' `updateOn`.
-14. `sw-61` **validates once when changed by the user** (browser; not applicable)
-    Angular forms runs the validators.
-15. `sw-62` **revalidates when a controlled value changes externally** (browser; not applicable)
-    Angular forms runs the validators.
-16. `sw-63` **prop: validationMode=onBlur** (browser; not applicable)
-    Validation timing is Angular forms' `updateOn`.
+    base-ui form. Read on the switch button. The same attribute on the `brnField` root is sw-58.
+11. `sw-58` **is removed when the focused switch unmounts** (browser; covered)
+    field. `data-focused` is read on the `brnField` root.
+12. `sw-59` **prop: validationMode=onSubmit** (browser; covered)
+    field. In a `brnField` without a forms library the field validates natively, as Base UI: the default mode is `onSubmit`, then every change revalidates. With Angular forms the timing is the forms' `updateOn`.
+13. `sw-60` **prop: validationMode=onChange** (browser; covered)
+    field. `brnField validationMode="onChange"` with `[validate]`.
+14. `sw-61` **validates once when changed by the user** (browser; covered)
+    field. `[validate]` runs once for one press.
+15. `sw-62` **revalidates when a controlled value changes externally** (browser; covered)
+    field. A change of the bound `checked` is validated as a change.
+16. `sw-63` **prop: validationMode=onBlur** (browser; covered)
+    field. `brnField validationMode="onBlur"` with `[validate]`: the change does not validate, leaving the switch does.
 17. `sw-64` **sets `for` on the label** (browser; covered)
     helm. With the 1.x `hlmFieldLabel`: "associates the field label with the switch button when no id is provided".
 18. `sw-65` **when the label is sibling to the switch** (browser; covered)
     helm. With the 1.x `hlmFieldLabel`: "associates the field label with the switch button when no id is provided".
 19. `sw-66` **when rendering a non-native button** (browser; not applicable)
     Ours is always a native button.
-20. `sw-67` **when rendering a non-native label** (browser; waits for the field rewrite)
-    Needs a Field.Label that is not a `label` element.
+20. `sw-67` **when rendering a non-native label** (browser; covered)
+    field. `<span brnFieldLabel [nativeLabel]="false">` around the switch: no `for`, the switch is `aria-labelledby` the label, and a click on the label does not toggle.
 21. `sw-68` **Field.Description** (browser; covered)
-    base-ui form. With the 1.x `brnField`, whose description and error ids are merged after the consumer ids.
+    base-ui form. With `brnField`, whose description and error ids are merged after the consumer ids.
 
 ### native button
 

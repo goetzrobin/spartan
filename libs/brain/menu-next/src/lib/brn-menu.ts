@@ -10,7 +10,11 @@ import type { BrnMenuOrientation } from './model/brn-menu-navigation';
 
 function orientationInput(value: unknown): BrnMenuOrientation {
 	if (value === 'vertical' || value === 'horizontal') return value;
-	throw new Error(`BrnMenu: orientation must be one of vertical, horizontal, got "${String(value)}".`);
+	throw new Error(
+		`BrnMenu: orientation must be one of vertical, horizontal, got "${String(value)}". ` +
+			'The menu moves focus along one of these axes. ' +
+			'Fix: set `orientation` to `vertical` or `horizontal`.',
+	);
 }
 
 @Directive({
@@ -91,7 +95,13 @@ export class BrnSubmenu {
 
 	constructor() {
 		const parent = inject(BrnMenuState, { skipSelf: true, optional: true });
-		if (parent === null) throw new Error('BrnMenu: brnSubmenu must be placed inside the content of a menu.');
+		if (parent === null) {
+			throw new Error(
+				'BrnMenu: brnSubmenu must be placed inside the content of a menu. ' +
+					'A submenu opens from an item of its parent menu. ' +
+					'Fix: move `brnSubmenu` into the content of a `brnMenu`.',
+			);
+		}
 		this._state.configure({
 			loopFocus: this.loopFocus,
 			orientation: this.orientation,
@@ -99,10 +109,7 @@ export class BrnSubmenu {
 			disabled: () => parent.disabled(),
 		});
 		inject(DestroyRef).onDestroy(this._state.attach(parent));
-		injectBrnPopover(
-			{ side: () => (parent.direction() === 'rtl' ? 'left' : 'right'), align: () => 'start' },
-			{ name: 'brnSubmenu' },
-		);
+		injectBrnPopover({ side: () => 'inline-end', align: () => 'start' }, { name: 'brnSubmenu' });
 		this._popover.openChangeDetails.subscribe((change) => {
 			if (change.open || change.reason !== 'escape-key' || !this.closeParentOnEsc()) return;
 			queueMicrotask(() => {

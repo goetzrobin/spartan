@@ -56,10 +56,11 @@ class BreakingPanels {
 }
 
 const GROUP_ADVICE =
-	'A style on the element overrides the layout style the group sets; remove it, ' +
-	'or put it on a wrapper element around the group.';
+	'A style on the element overrides the layout style the group sets. ' +
+	'Fix: remove it, or put it on a wrapper element around the `brnResizableGroup`.';
 const PANEL_ADVICE =
-	'A style on the element overrides the sizing style the panel sets; move it to an element inside the panel.';
+	'A style on the element overrides the sizing style the panel sets. ' +
+	'Fix: move it to an element inside the `brnResizablePanel`.';
 
 function warnings(spy: MockInstance<typeof console.warn>): string[] {
 	return spy.mock.calls.map((call) => String(call[0]));

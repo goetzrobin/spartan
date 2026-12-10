@@ -48,7 +48,7 @@ function ensureBrainPackageIsInstalled(tree: Tree) {
 	const { install } = getPackageManagerCommand();
 
 	logger.warn(
-		`The @spartan-ng/brain package has been added to your dependencies. Please run '${install}' to install the package.`,
+		`The @spartan-ng/brain package was added to your dependencies but is not installed yet. The migrated imports cannot resolve until it is. Fix: run \`${install}\`.`,
 	);
 }
 
@@ -86,7 +86,9 @@ function removePackageInDependencies(tree: Tree, oldPackageName: string) {
 				return packageJson;
 			});
 		} catch (e) {
-			console.warn(`Could not remove ${oldPackageName} in ${path}.`);
+			logger.warn(
+				`${path}: could not remove ${oldPackageName}. The file could not be read as JSON. Fix: remove \`${oldPackageName}\` from \`${path}\` by hand.`,
+			);
 		}
 	});
 }
@@ -122,7 +124,9 @@ function replaceUsages(tree: Tree, oldPackageName: string, newPackageName: strin
 
 			tree.write(path, contents.replace(new RegExp(oldPackageName, 'g'), newPackageName));
 		} catch {
-			logger.warn(`Could not replace ${oldPackageName} with ${newPackageName} in ${path}.`);
+			logger.warn(
+				`${path}: could not replace ${oldPackageName} with ${newPackageName}. The file could not be rewritten automatically. Fix: replace \`${oldPackageName}\` with \`${newPackageName}\` in it by hand.`,
+			);
 		}
 	});
 }

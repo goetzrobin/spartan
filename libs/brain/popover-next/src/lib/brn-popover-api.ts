@@ -29,6 +29,7 @@ export interface BrnPopoverChangeDetails {
 	readonly reason: BrnPopoverReason;
 	readonly trigger: BrnTriggerId | null;
 	cancel(): void;
+	allowPropagation(): void;
 	preventUnmountOnClose(): void;
 }
 

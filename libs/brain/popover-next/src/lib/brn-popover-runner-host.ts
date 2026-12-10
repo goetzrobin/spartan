@@ -31,7 +31,7 @@ export interface BrnPopoverRunnerHost {
 	emit(event: BrnPopoverEvent): BrnPopoverDecision;
 	completeChange(open: boolean): void;
 	announce(announcement: BrnPopoverAnnouncement): void;
-	readonly behavior: Pick<BrnPopoverBehaviors, 'ownerChanged'>;
+	readonly behavior: Pick<BrnPopoverBehaviors, 'ownerChanged' | 'hoverExit'>;
 	viewport(): BrnPopoverViewportRef | null;
 	hoverExit(command: BrnHoverExitCommand): void;
 }

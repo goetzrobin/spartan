@@ -99,7 +99,9 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 
 	private readonly _parent = inject(BrnPopover, { optional: true });
 	private readonly _orphanMessage = brnPopoverFamilyMessage(
-		'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover, or given a handle.',
+		'BrnPopover: brnPopoverTrigger must be placed inside an element with brnPopover, or given a handle. ' +
+			'A trigger opens the popover of its parent or of its handle. ' +
+			'Fix: wrap it in an element with `brnPopover`, or set its `handle`.',
 	);
 	private readonly _registration = signal<BrnTriggerRegistration<Payload>>({ kind: 'unregistered' });
 	private readonly _owner = computed(() => brnRegisteredOwner(this._registration()));
@@ -133,7 +135,11 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 
 	ngOnChanges(changes: SimpleChanges<BrnPopoverTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
-			throw new Error("BrnPopover: a trigger's handle cannot change once it is set.");
+			throw new Error(
+				"BrnPopover: a trigger's handle cannot change once it is set. " +
+					'The trigger stays registered with the popover of its first handle. ' +
+					'Fix: set `handle` once, and render a new trigger for another handle.',
+			);
 		}
 		const registration = this._registration();
 		switch (registration.kind) {

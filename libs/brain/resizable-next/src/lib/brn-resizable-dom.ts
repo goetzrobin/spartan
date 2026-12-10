@@ -1,5 +1,5 @@
 import type { DestroyRef } from '@angular/core';
-import { brnPx, type BrnPx } from '@spartan-ng/brain/core';
+import { type BrnOrientation, brnPx, type BrnPx, type BrnTextDirection } from '@spartan-ng/brain/core';
 import { brnRectOf, brnViableHitTarget } from './brn-resizable-stacking';
 import {
 	type BrnGroupChild,
@@ -9,14 +9,7 @@ import {
 	type BrnPointerPrecision,
 } from './model/brn-resizable-hit-regions';
 import { brnDuplicateId } from './model/brn-resizable-layout';
-import type {
-	BrnElementOffset,
-	BrnOrientation,
-	BrnPanelMeasure,
-	BrnPanelMetrics,
-	BrnReadingDirection,
-	BrnSeparation,
-} from './model/brn-resizable-model';
+import type { BrnElementOffset, BrnPanelMeasure, BrnPanelMetrics, BrnSeparation } from './model/brn-resizable-model';
 
 export type BrnLayoutStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -31,7 +24,13 @@ function cssPixels(value: string | undefined): BrnPx {
 
 function unique(kind: string, ids: readonly string[]): void {
 	const duplicate = brnDuplicateId(ids);
-	if (duplicate !== null) throw new Error(`${kind} ids must be unique; id "${duplicate}" was used more than once`);
+	if (duplicate !== null) {
+		throw new Error(
+			`${kind} ids must be unique; id "${duplicate}" was used more than once. ` +
+				'The group stores sizes and layouts by id. ' +
+				`Fix: give each ${kind.toLowerCase()} its own \`id\`.`,
+		);
+	}
 }
 
 export function brnAssertUniqueIds(
@@ -185,7 +184,7 @@ export function brnPanelMetricsOf(document: Document, element: HTMLElement): Brn
 	};
 }
 
-export function brnReadingDirectionOf(document: Document, element: HTMLElement): BrnReadingDirection {
+export function brnReadingDirectionOf(document: Document, element: HTMLElement): BrnTextDirection {
 	return document.defaultView?.getComputedStyle(element).direction === 'rtl' ? 'rtl' : 'ltr';
 }
 

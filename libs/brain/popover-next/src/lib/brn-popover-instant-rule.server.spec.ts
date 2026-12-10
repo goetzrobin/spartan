@@ -52,6 +52,21 @@ function popoverNames(source: ts.SourceFile): ReadonlySet<string> {
 	return names;
 }
 
+const ANGULAR_PACKAGE = /^@angular\//;
+
+function angularNames(source: ts.SourceFile): ReadonlySet<string> {
+	const names = new Set<string>();
+	for (const statement of source.statements) {
+		if (!ts.isImportDeclaration(statement) || statement.importClause?.isTypeOnly) continue;
+		if (!ts.isStringLiteral(statement.moduleSpecifier) || !ANGULAR_PACKAGE.test(statement.moduleSpecifier.text))
+			continue;
+		const bindings = statement.importClause?.namedBindings;
+		if (bindings === undefined || !ts.isNamedImports(bindings)) continue;
+		for (const specifier of bindings.elements) names.add(specifier.name.text);
+	}
+	return names;
+}
+
 function classNames(source: ts.SourceFile): ReadonlySet<string> {
 	const names = new Set<string>();
 	for (const statement of source.statements) {
@@ -79,12 +94,14 @@ function scan(path: string, text: string, classes: ReadonlySet<string>): Scanned
 	const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
 	const popover = popoverNames(source);
 	const local = classNames(source);
+	const angular = angularNames(source);
 	const unclassified: string[] = [];
 	const hostsPopover = (name: string, element: ts.Expression): boolean => {
 		const directive = ts.isObjectLiteralExpression(element) ? property(element, 'directive') : element;
 		if (directive !== null && ts.isIdentifier(directive)) {
 			if (popover.has(directive.text)) return true;
 			if (local.has(directive.text) && classes.has(directive.text)) return false;
+			if (angular.has(directive.text)) return false;
 		}
 		unclassified.push(`${path}: ${name} hosts ${element.getText(source)}`);
 		return false;
@@ -155,6 +172,25 @@ describe('the instant rule of every popover family', () => {
 			{ name: 'BrnPopover', hostsPopover: false, rule: null },
 			{ name: 'BrnPopoverRoot', hostsPopover: false, rule: 'press-popup' },
 		]);
+	});
+
+	it('classifies a host directive imported from an Angular package, which cannot host BrnPopover', () => {
+		const known = new Set<string>();
+		const hosted = scan(
+			'angular.ts',
+			`import { RouterLink as Link } from '@angular/router';
+			import { External } from 'some-library';
+			@Directive({ selector: '[a]', hostDirectives: [{ directive: Link }] }) export class Linked {}
+			@Directive({ selector: '[b]', hostDirectives: [External] }) export class Elsewhere {}`,
+			known,
+		);
+		expect(hosted).toEqual({
+			declared: [
+				{ name: 'Linked', hostsPopover: false, rule: null },
+				{ name: 'Elsewhere', hostsPopover: false, rule: null },
+			],
+			unclassified: ['angular.ts: Elsewhere hosts External'],
+		});
 	});
 
 	it('follows an aliased BrnPopover import, and reports host directives it cannot classify', () => {

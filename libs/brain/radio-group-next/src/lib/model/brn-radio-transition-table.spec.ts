@@ -1,6 +1,8 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
+import { brnRadioWaitEnded, nextBrnRadioState } from './brn-radio-steps';
 import {
+	CHANGE,
 	radioColumns,
 	radioOutcomeOf,
 	radioStarts,
@@ -30,6 +32,9 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'configuring | ignored | {} | []',
 		'wait-ended/animations': 'configuring | ignored | {} | []',
 		'wait-ended/stale': 'configuring | ignored | {} | []',
+		'id-changed': 'configuring | ignored | {} | []',
+		'item-disabled-changed': 'configuring | accepted | {"itemDisabled":true} | []',
+		'item-disabled-changed/off': 'configuring | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'configuring/parts': {
@@ -58,6 +63,9 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'configuring | ignored | {} | []',
 		'wait-ended/animations': 'configuring | ignored | {} | []',
 		'wait-ended/stale': 'configuring | ignored | {} | []',
+		'id-changed': 'configuring | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
+		'item-disabled-changed': 'configuring | accepted | {"itemDisabled":true} | []',
+		'item-disabled-changed/off': 'configuring | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	unchecked: {
@@ -84,6 +92,10 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'unchecked | ignored | {} | []',
 		'wait-ended/animations': 'unchecked | ignored | {} | []',
 		'wait-ended/stale': 'unchecked | ignored | {} | []',
+		'id-changed': 'unchecked | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
+		'item-disabled-changed':
+			'unchecked | accepted | {"itemDisabled":true} | [{"type":"sync-button","button":"knob","checked":false,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
+		'item-disabled-changed/off': 'unchecked | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	entering: {
@@ -111,6 +123,10 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'checked | accepted | {"kind":"checked"} | []',
 		'wait-ended/animations': 'entering | ignored | {} | []',
 		'wait-ended/stale': 'entering | ignored | {} | []',
+		'id-changed': 'entering | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
+		'item-disabled-changed':
+			'entering | accepted | {"itemDisabled":true} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
+		'item-disabled-changed/off': 'entering | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	checked: {
@@ -138,6 +154,10 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'checked | ignored | {} | []',
 		'wait-ended/animations': 'checked | ignored | {} | []',
 		'wait-ended/stale': 'checked | ignored | {} | []',
+		'id-changed': 'checked | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
+		'item-disabled-changed':
+			'checked | accepted | {"itemDisabled":true} | [{"type":"sync-button","button":"knob","checked":true,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
+		'item-disabled-changed/off': 'checked | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'checked/bare': {
@@ -167,6 +187,10 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'checked | ignored | {} | []',
 		'wait-ended/animations': 'checked | ignored | {} | []',
 		'wait-ended/stale': 'checked | ignored | {} | []',
+		'id-changed': 'checked | ignored | {} | []',
+		'item-disabled-changed':
+			'checked | accepted | {"itemDisabled":true} | [{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
+		'item-disabled-changed/off': 'checked | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'checked/disabled': {
@@ -194,6 +218,39 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'checked | ignored | {} | []',
 		'wait-ended/animations': 'checked | ignored | {} | []',
 		'wait-ended/stale': 'checked | ignored | {} | []',
+		'id-changed': 'checked | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
+		'item-disabled-changed': 'checked | accepted | {"itemDisabled":true} | []',
+		'item-disabled-changed/off': 'checked | ignored | {} | []',
+		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+	},
+	'checked/item-disabled': {
+		initialised: 'checked | ignored | {} | []',
+		'initialised/unchecked': 'checked | ignored | {} | []',
+		'display-changed': 'checked | ignored | {} | []',
+		'display-changed/unchecked':
+			'leaving | accepted | {"change":4,"kind":"leaving"} | [{"type":"await-animations","wait":{"kind":"animations","change":4},"indicator":"dot"},{"type":"sync-button","button":"knob","checked":false,"disabled":true}]',
+		'display-changed/disabled': 'checked | accepted | {"disabled":true} | []',
+		'button-attached':
+			'checked | accepted | {"buttons":["knob","other-knob"]} | [{"type":"sync-button","button":"other-knob","checked":true,"disabled":true}]',
+		'button-attached/known': 'checked | ignored | {} | []',
+		'button-detached': 'checked | accepted | {"buttons":[]} | []',
+		'button-detached/unknown': 'checked | ignored | {} | []',
+		'indicator-attached': 'checked | accepted | {"indicators":["dot","ring"]} | []',
+		'indicator-attached/known': 'checked | ignored | {} | []',
+		'indicator-detached': 'checked | accepted | {"indicators":[]} | []',
+		'indicator-detached/unknown': 'checked | ignored | {} | []',
+		'presence-attached':
+			'checked | accepted | {"presences":["slot","other-slot"]} | [{"type":"mount-indicator","presence":"other-slot"}]',
+		'presence-attached/known': 'checked | ignored | {} | []',
+		'presence-detached': 'checked | accepted | {"presences":[]} | []',
+		'presence-detached/unknown': 'checked | ignored | {} | []',
+		'wait-ended/frame': 'checked | ignored | {} | []',
+		'wait-ended/animations': 'checked | ignored | {} | []',
+		'wait-ended/stale': 'checked | ignored | {} | []',
+		'id-changed': 'checked | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
+		'item-disabled-changed': 'checked | ignored | {} | []',
+		'item-disabled-changed/off':
+			'checked | accepted | {"itemDisabled":false} | [{"type":"sync-button","button":"knob","checked":true,"disabled":false},{"type":"sync-tab-stop"}]',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	leaving: {
@@ -222,6 +279,10 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/animations':
 			'unchecked | accepted | {"kind":"unchecked"} | [{"type":"unmount-indicator","presence":"slot"}]',
 		'wait-ended/stale': 'leaving | ignored | {} | []',
+		'id-changed': 'leaving | accepted | {} | [{"type":"announce-button-id","button":"knob"}]',
+		'item-disabled-changed':
+			'leaving | accepted | {"itemDisabled":true} | [{"type":"sync-button","button":"knob","checked":false,"disabled":true},{"type":"sync-tab-stop"},{"type":"report-disabled"}]',
+		'item-disabled-changed/off': 'leaving | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
@@ -245,6 +306,9 @@ const table: Record<RadioRow, Record<RadioColumn, string>> = {
 		'wait-ended/frame': 'destroyed | ignored | {} | []',
 		'wait-ended/animations': 'destroyed | ignored | {} | []',
 		'wait-ended/stale': 'destroyed | ignored | {} | []',
+		'id-changed': 'destroyed | ignored | {} | []',
+		'item-disabled-changed': 'destroyed | ignored | {} | []',
+		'item-disabled-changed/off': 'destroyed | ignored | {} | []',
 		destroyed: 'destroyed | ignored | {} | []',
 	},
 };
@@ -272,6 +336,17 @@ describe('radio transition table', () => {
 			}
 		});
 	}
+
+	test('settles at once when no frame can be awaited: a refused frame wait checks the radio', () => {
+		const refused = brnRadioWaitEnded<string, string, string>({ kind: 'frame', change: CHANGE }, 'refused');
+		expect(refused).toEqual(radioColumns['wait-ended/frame']);
+		expect(nextBrnRadioState<string, string, string>(radioStarts.entering, refused).state.kind).toBe('checked');
+		expect(
+			(['completed', 'interrupted'] as const).map((outcome) =>
+				brnRadioWaitEnded<string, string, string>({ kind: 'animations', change: CHANGE }, outcome),
+			),
+		).toEqual([radioColumns['wait-ended/animations'], radioColumns['wait-ended/animations']]);
+	});
 
 	describe('coverage', () => {
 		let stateKinds: string[] = [];

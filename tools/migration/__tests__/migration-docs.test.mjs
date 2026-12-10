@@ -5,18 +5,21 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { fenceProblems } from '../../fence/fence-message.mjs';
 import {
 	BY,
 	DATA_FILE,
 	generate,
 	HEALTHCHECKS_DIR,
 	labelOf,
+	MigrationMapError,
 	MIGRATIONS_DIR,
 	orderRows,
 	readHealthChecks,
 	readPrimitives,
 	render,
 	run,
+	staleMessage,
 	toPrimitive,
 } from '../migration-docs.mjs';
 
@@ -116,6 +119,21 @@ describe('migration docs: rows', () => {
 		bad([], /"rows" is missing or empty/);
 		assert.throws(() => toPrimitive('x-1x.json', { ...map([row('a', 'input', 'agent')]), to: {} }), /"to" needs/);
 	});
+
+	it('lists every problem of a map at once, each as a fence message', () => {
+		const rows = [row('a', 'input', 'codemod'), row('a', 'input', 'agent', { lib: 'core', aliases: [] })];
+		const error = (() => {
+			try {
+				toPrimitive('x-1x.json', { ...map(rows), to: {} });
+			} catch (caught) {
+				return caught;
+			}
+			return undefined;
+		})();
+		assert.ok(error instanceof MigrationMapError);
+		assert.equal(error.problems.length, 5);
+		for (const problem of error.problems) assert.deepEqual(fenceProblems(problem), [], problem);
+	});
 });
 
 describe('migration docs: files', () => {
@@ -152,6 +170,25 @@ describe('migration docs: files', () => {
 		const root = workspace({}, { 'tabs-2.ts': "import map from '../migrations/tabs-1x.json';\n" });
 		try {
 			assert.throws(() => readHealthChecks(root), /has no name/);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('lists the problems of every map, not only the first', () => {
+		const root = workspace({
+			'tabs-1x.json': map([row('t', 'behaviour', 'codemod')], 'tabs'),
+			'avatar-1x.json': map([row('a', 'input', 'agent', { lib: 'core' })], 'avatar'),
+		});
+		try {
+			assert.throws(
+				() => readPrimitives(root),
+				(error) => {
+					assert.match(error.message, /tabs-1x\.json: row 1 \(t\): the row has by "codemod"/);
+					assert.match(error.message, /avatar-1x\.json: row 1 \(a\): the row has lib "core"/);
+					return true;
+				},
+			);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
@@ -219,6 +256,8 @@ describe('migration docs: this repo', () => {
 	it('rejects an argument it does not know', () => {
 		const result = spawnSync(process.execPath, [SCRIPT, '--chekc'], { encoding: 'utf8' });
 		assert.equal(result.status, 2);
-		assert.match(result.stderr, /Usage/);
+		assert.match(result.stderr, /unknown argument --chekc/);
+		assert.deepEqual(fenceProblems(result.stderr.trim()), []);
+		assert.deepEqual(fenceProblems(staleMessage()), []);
 	});
 });

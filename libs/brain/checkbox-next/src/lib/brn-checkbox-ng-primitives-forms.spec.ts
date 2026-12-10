@@ -7,7 +7,7 @@ import { BrnCheckboxImports } from '../index';
 describe('BrnCheckbox, ng-primitives checkbox-forms: template-driven forms', () => {
 	it('reflects the initial [(ngModel)] value [ngcb-6, old-cb-5]', async () => {
 		const view = await render(`<brn-checkbox [(ngModel)]="value" />`, {
-			imports: [BrnCheckboxImports, FormsModule],
+			imports: [...BrnCheckboxImports, FormsModule],
 			componentProperties: { value: true },
 		});
 		await view.fixture.whenStable();
@@ -20,7 +20,7 @@ describe('BrnCheckbox, ng-primitives checkbox-forms: template-driven forms', () 
 		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		try {
 			const view = await render(`<brn-checkbox [(ngModel)]="value" (ngModelChange)="ngModelChange($event)" />`, {
-				imports: [BrnCheckboxImports, FormsModule],
+				imports: [...BrnCheckboxImports, FormsModule],
 				componentProperties: { value: false, ngModelChange },
 			});
 			await view.fixture.whenStable();
@@ -46,7 +46,7 @@ describe('BrnCheckbox, ng-primitives checkbox-forms: template-driven forms', () 
 });
 
 describe('BrnCheckbox, ng-primitives checkbox-forms: reactive forms', () => {
-	const imports = [BrnCheckboxImports, ReactiveFormsModule];
+	const imports = [...BrnCheckboxImports, ReactiveFormsModule];
 
 	it('reflects the initial form control value [ngcb-8]', async () => {
 		const formControl = new FormControl(true);
@@ -277,7 +277,7 @@ describe('BrnCheckbox, ng-primitives checkbox-signal-forms', () => {
 		const formControl = new FormControl<string[]>(['b']);
 		const view = await render(
 			`<div brnCheckboxGroup [formControl]="formControl"><brn-checkbox value="a" /><brn-checkbox value="b" /></div>`,
-			{ imports: [BrnCheckboxImports, ReactiveFormsModule], componentProperties: { formControl } },
+			{ imports: [...BrnCheckboxImports, ReactiveFormsModule], componentProperties: { formControl } },
 		);
 		const [a, b] = screen.getAllByRole('checkbox');
 		expect(b).toHaveAttribute('aria-checked', 'true');

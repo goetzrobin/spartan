@@ -241,15 +241,15 @@
 
 	/* MARK: Button Group */
 	.spartan-button-group {
-		@apply has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md;
+		@apply has-[>[data-slot=button-group]]:gap-2 [&>:has(select[aria-hidden=true]:last-child)~[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:last-of-type:has(select[aria-hidden=true]:last-child)]:rounded-r-md [&>[data-slot=select-trigger]:last-of-type:has(~*_select[aria-hidden=true]:last-child)]:rounded-r-md [&>[data-slot=select-trigger]:last-of-type:has(~select[aria-hidden=true]:last-child)]:rounded-r-md [&>[data-slot=select-trigger]:last-of-type:is(select[aria-hidden=true]:last-child)]:rounded-r-md;
 	}
 
 	.spartan-button-group-orientation-horizontal {
-		@apply [&>[data-slot]:not(:has(~[data-slot]))]:rounded-e-md;
+		@apply [&>:nth-last-child(1_of_[data-slot])]:rounded-e-md;
 	}
 
 	.spartan-button-group-orientation-vertical {
-		@apply [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-md;
+		@apply [&>:nth-last-child(1_of_[data-slot])]:rounded-b-md;
 	}
 
 	.spartan-button-group-text {
@@ -1066,7 +1066,7 @@
 	}
 
 	.spartan-navigation-menu-trigger {
-		@apply bg-background hover:bg-muted focus:bg-muted data-open:hover:bg-muted data-open:focus:bg-muted data-open:bg-muted/50 focus-visible:ring-ring/50 rounded-md px-4 py-2 text-sm font-medium transition-all focus-visible:ring-3 focus-visible:outline-1 disabled:opacity-50;
+		@apply bg-background hover:bg-muted focus-visible:bg-muted data-open:hover:bg-muted data-open:focus-visible:bg-muted data-open:bg-muted/50 focus-visible:ring-ring/50 rounded-md px-4 py-2 text-sm font-medium transition-all focus-visible:ring-3 focus-visible:outline-1 disabled:opacity-50;
 	}
 
 	.spartan-navigation-menu-trigger-icon {
@@ -1608,7 +1608,7 @@
 	}
 
 	.spartan-tooltip-arrow-logical {
-		@apply data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2;
+		@apply data-[side=inline-end]:-start-1 data-[side=inline-end]:top-1/2! data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:-end-1 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-translate-y-1/2;
 	}
 
 	/* MARK: Trace */

@@ -1,7 +1,6 @@
 import { DestroyRef, type Injector, NgZone, afterNextRender } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
+import { type BrnTimeCommand, BrnTimeExecutor, brnProgram } from '@spartan-ng/brain/core';
 import { brnMeasurePopupSize, brnWritePopupSize, brnWritePositionerSize } from './brn-popover-size-dom';
-import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 import {
 	BRN_POPOVER_AUTO_RESIZE,
@@ -10,6 +9,7 @@ import {
 	type BrnPopoverSizeEvent,
 	type BrnPopoverSizeState,
 	brnPopoverSizeEventOf,
+	brnPopoverSizeFrameEnded,
 	brnPopoverSizeWaitEnded,
 	initialBrnPopoverSizeState,
 } from './model/brn-popover-size';
@@ -49,7 +49,7 @@ export class BrnPopoverSizer {
 			finished: (ended) => {
 				switch (ended.command) {
 					case 'after-frame': {
-						this._program.send({ type: 'frame-painted', run: ended.token });
+						this._program.send(brnPopoverSizeFrameEnded(ended.token, ended.outcome));
 						return;
 					}
 					case 'after-animations': {
@@ -89,8 +89,7 @@ export class BrnPopoverSizer {
 				return;
 			}
 			case 'await-frame': {
-				const start = this._time.run({ type: 'after-frame', token: command.run });
-				if (start === 'refuse') this._program.send({ type: 'frame-refused', run: command.run });
+				this._time.run({ type: 'after-frame', token: command.run });
 				return;
 			}
 			case 'await-animations': {

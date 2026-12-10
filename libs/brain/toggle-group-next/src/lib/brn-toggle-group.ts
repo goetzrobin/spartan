@@ -11,7 +11,7 @@ import {
 	untracked,
 } from '@angular/core';
 import { BrnCompositeRoot, provideBrnCompositeConfig } from '@spartan-ng/brain/composite-next';
-import { brnProgram } from '@spartan-ng/brain/core';
+import { type BrnOrientation, brnProgram } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OWN,
@@ -19,7 +19,6 @@ import {
 	type BrnFormControlGovernor,
 	provideBrnFormControl,
 } from '@spartan-ng/brain/form-control-next';
-import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
 import { BRN_TOGGLE_GROUP, type BrnToggleGroupMember, type BrnToggleGroupRef } from '@spartan-ng/brain/toggle-next';
 import {
 	BRN_TOGGLE_GROUP_CONFIG,

@@ -1,3 +1,5 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
 export type BrnSwitchSize = 'default' | 'sm';
 export type BrnSwitchDataState = 'checked' | 'unchecked';
 
@@ -19,7 +21,7 @@ export type BrnSwitchCommand<Cause> =
 	| { readonly type: 'propose-change'; readonly checked: boolean; readonly cause: Cause | null }
 	| { readonly type: 'focus-button' };
 
-export type BrnSwitchDecision = 'proposed' | 'blocked' | 'accepted' | 'ignored';
+export type BrnSwitchDecision = BrnDecision | 'proposed' | 'blocked';
 
 export interface BrnSwitchResult {
 	readonly decision: BrnSwitchDecision;

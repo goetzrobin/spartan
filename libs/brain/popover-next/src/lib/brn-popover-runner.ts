@@ -1,11 +1,10 @@
 import { DestroyRef, NgZone } from '@angular/core';
-import { brnMs } from '@spartan-ng/brain/core';
+import { brnMs, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { BrnFocusMover } from './brn-popover-focus-mover';
 import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
-import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
-import { brnDecisionCloses } from './model/brn-popover-decision';
+import { brnEscapeDecision } from './model/brn-popover-decision';
 import type { BrnHoverTimer, BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
 import type {
@@ -51,7 +50,7 @@ export class BrnPopoverRunner {
 		onOutsidePress: (press) => {
 			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press) });
 		},
-		onEscape: () => (brnDecisionCloses(this._host.emit({ type: 'escape-key' })) ? 'dismissed' : 'kept'),
+		onEscape: () => brnEscapeDecision(this._host.emit({ type: 'escape-key' })),
 		onFocusOut: () => {
 			this._host.emit({ type: 'focus-out' });
 		},
@@ -68,7 +67,12 @@ export class BrnPopoverRunner {
 					this._host.emit(elapsed.token);
 				},
 			});
-		this._timers = { 'hover-open': timer(), 'hover-close': timer(), 'patient-click': timer() };
+		this._timers = {
+			'hover-open': timer(),
+			'hover-close': timer(),
+			'patient-click': timer(),
+			'hover-intent': timer(),
+		};
 		this._scroll = new BrnPopoverScrollWatch(_host);
 		this._size = _host.size;
 		this._page = new BrnPageBlock(_host.document, _host.injector, () => _host.placed());
@@ -161,6 +165,7 @@ export class BrnPopoverRunner {
 			case 'track-hover-exit':
 			case 'stop-hover-exit-tracking': {
 				this._host.hoverExit(command);
+				this._host.behavior.hoverExit(command);
 				return;
 			}
 			case 'make-outside-inert': {

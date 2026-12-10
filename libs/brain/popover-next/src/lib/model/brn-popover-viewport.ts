@@ -1,6 +1,5 @@
-import type { BrnActivationDirection, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type { BrnActivationDirection, BrnPx, BrnTimeOutcomes, BrnTransitionPhase } from '@spartan-ng/brain/core';
 import type { BrnTriggerId } from './brn-popover-model';
-import type { BrnTimeOutcome } from './brn-popover-time';
 
 export interface BrnPopoverViewportPoint {
 	readonly x: BrnPx;
@@ -94,7 +93,19 @@ export type BrnPopoverViewportEvent<Snapshot> =
 export type BrnPopoverViewportCommand =
 	{ readonly type: 'await-frame'; readonly run: number } | { readonly type: 'await-animations'; readonly run: number };
 
-export type BrnPopoverViewportWaitOutcome = BrnTimeOutcome;
+export type BrnPopoverViewportWaitOutcome = BrnTimeOutcomes['after-animations'];
+
+export function brnPopoverViewportFrameEnded<Snapshot>(
+	run: number,
+	outcome: BrnTimeOutcomes['after-frame'],
+): BrnPopoverViewportEvent<Snapshot> {
+	switch (outcome) {
+		case 'completed':
+		case 'refused': {
+			return { type: 'frame-painted', run };
+		}
+	}
+}
 
 export function brnPopoverViewportWaitEnded<Snapshot>(
 	run: number,

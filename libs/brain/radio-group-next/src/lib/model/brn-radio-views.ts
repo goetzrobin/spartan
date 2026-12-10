@@ -99,3 +99,14 @@ export function brnRadioStartingStyle(state: BrnRadioState<unknown, unknown, unk
 export function brnRadioEndingStyle(state: BrnRadioState<unknown, unknown, unknown>): BrnRadioMark {
 	return mark(state.kind === 'leaving');
 }
+
+export interface BrnRadioFocusCandidate<Radio> {
+	readonly radio: Radio;
+	readonly checked: boolean;
+	readonly disabled: boolean;
+}
+
+export function brnRadioGroupFocusRadio<Radio>(candidates: readonly BrnRadioFocusCandidate<Radio>[]): Radio | null {
+	const enabled = candidates.filter((candidate) => !candidate.disabled);
+	return (enabled.find((candidate) => candidate.checked) ?? enabled[0])?.radio ?? null;
+}

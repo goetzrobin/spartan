@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { BrnTooltipImports } from '@spartan-ng/brain/tooltip-next';
 import { userEvent } from 'vitest/browser';
 import { BrnDialogImports, BrnDialogService } from '../index';
@@ -107,7 +108,11 @@ describe('BrnDialog while it animates', () => {
 		await settle();
 		const third = service.open(Plain, { contentClass: 'exit-short' });
 		await settle();
-		const secondElement = document.querySelectorAll<HTMLElement>('[role="dialog"]')[1];
+		const secondElement = itemAt(
+			document.querySelectorAll<HTMLElement>('[role="dialog"]'),
+			1,
+			`querySelectorAll('[role="dialog"]')`,
+		);
 
 		second.close();
 		third.close();
@@ -131,7 +136,11 @@ describe('BrnDialog while it animates', () => {
 		await settle();
 		const drawer = service.open(Plain, { modal: false, contentClass: 'exit-long' });
 		await settle();
-		const drawerElement = document.querySelectorAll<HTMLElement>('[role="dialog"]')[1];
+		const drawerElement = itemAt(
+			document.querySelectorAll<HTMLElement>('[role="dialog"]'),
+			1,
+			`querySelectorAll('[role="dialog"]')`,
+		);
 
 		drawer.close();
 		service.open(Plain, { modal: false });
@@ -150,7 +159,11 @@ describe('BrnDialog while it animates', () => {
 		await settle();
 		const drawer = service.open(Plain, { modal: false, contentClass: 'exit-long' });
 		await settle();
-		const drawerElement = document.querySelectorAll<HTMLElement>('[role="dialog"]')[1];
+		const drawerElement = itemAt(
+			document.querySelectorAll<HTMLElement>('[role="dialog"]'),
+			1,
+			`querySelectorAll('[role="dialog"]')`,
+		);
 		service.open(Plain);
 		await settle();
 		expect(drawerElement.closest('[inert]')).not.toBeNull();
@@ -176,7 +189,7 @@ describe('BrnDialog while it animates', () => {
 		await settle(fixture);
 		expect(get('tooltip')).not.toBeNull();
 
-		await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 5 } });
 		await settle(fixture);
 		expect(find('dialog')).toBeNull();
 		fixture.destroy();

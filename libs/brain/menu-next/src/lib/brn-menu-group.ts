@@ -1,4 +1,5 @@
 import { Directive, computed, contentChildren, inject, input } from '@angular/core';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 
 @Directive({
@@ -48,5 +49,5 @@ export class BrnMenuGroup {
 	},
 })
 export class BrnMenuSeparator {
-	public readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+	public readonly orientation = input<BrnOrientation>('horizontal');
 }

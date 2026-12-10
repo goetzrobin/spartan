@@ -1,6 +1,7 @@
 import { readJson, type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import { basename } from 'node:path';
 import * as semver from 'semver';
+import { ownedHelmCopies } from '../../../utils/helm-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/popover-1x.json';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
@@ -361,9 +362,14 @@ function applyEdits(text: string, findings: PopoverFinding[]): string {
 	return edits.reduce((result, edit) => result.slice(0, edit.start) + edit.text + result.slice(edit.end), text);
 }
 
-/** Files named `hlm-*` are the helm components the CLI generated. The CLI replaces them; nobody migrates them by hand. */
-function isMigratable(file: string): boolean {
-	return (file.endsWith('.ts') || file.endsWith('.html')) && !basename(file).startsWith('hlm-');
+/**
+ * Files named `hlm-*` are the helm components the CLI generated. The CLI replaces them; nobody migrates
+ * them by hand. A helm copy the `Helm copies` check owns is left alone whatever its name.
+ */
+function migratable(tree: Tree): (file: string) => boolean {
+	const owned = ownedHelmCopies(tree);
+	return (file) =>
+		(file.endsWith('.ts') || file.endsWith('.html')) && !basename(file).startsWith('hlm-') && !owned(file);
 }
 
 /** The new popover ships with 2.0, so there is nothing to migrate to before that. */
@@ -382,6 +388,7 @@ export const popover2Healthcheck: Healthcheck = {
 		const reason = skipReason(tree);
 		if (reason) return skip(reason);
 
+		const isMigratable = migratable(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
 			const contents = isMigratable(file) ? tree.read(file, 'utf-8') : null;
 			if (!contents || !contents.toLowerCase().includes('popover')) return;
@@ -393,6 +400,7 @@ export const popover2Healthcheck: Healthcheck = {
 	fix(tree) {
 		if (skipReason(tree)) return false;
 
+		const isMigratable = migratable(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
 			const contents = isMigratable(file) ? tree.read(file, 'utf-8') : null;
 			if (!contents || !contents.toLowerCase().includes('popover')) return;

@@ -10,7 +10,10 @@ import { explorerStoryPath } from './explorer-selection';
 import { explorerExpanded } from './explorer-state';
 import { ExplorerStore } from './explorer-store';
 
-/** The story list: a filter, the new overlays, then every other component, each a collapsible list. */
+/**
+ * The story list: a filter, every component (a `-next` primitive under its plain name), then the 1.x
+ * libraries the `-next` primitives replace, each a collapsible list.
+ */
 @Component({
 	selector: 'spartan-explorer-navigation',
 	imports: [NgIcon, NgTemplateOutlet, RouterLink, HlmBadge, HlmSidebarImports],
@@ -36,21 +39,21 @@ import { ExplorerStore } from './explorer-store';
 				/>
 			</hlm-sidebar-header>
 			<hlm-sidebar-content>
-				@if (_store.nextComponents().length > 0) {
-					<hlm-sidebar-group>
-						<div hlmSidebarGroupLabel>New overlays</div>
+				@if (_store.currentComponents().length > 0) {
+					<hlm-sidebar-group data-explorer="components">
+						<div hlmSidebarGroupLabel>Components</div>
 						<ul hlmSidebarMenu>
-							@for (component of _store.nextComponents(); track component.id) {
+							@for (component of _store.currentComponents(); track component.id) {
 								<ng-container *ngTemplateOutlet="item; context: { $implicit: component }" />
 							}
 						</ul>
 					</hlm-sidebar-group>
 				}
-				@if (_store.otherComponents().length > 0) {
-					<hlm-sidebar-group>
-						<div hlmSidebarGroupLabel>Components</div>
+				@if (_store.legacyComponents().length > 0) {
+					<hlm-sidebar-group data-explorer="legacy">
+						<div hlmSidebarGroupLabel>1.x</div>
 						<ul hlmSidebarMenu>
-							@for (component of _store.otherComponents(); track component.id) {
+							@for (component of _store.legacyComponents(); track component.id) {
 								<ng-container *ngTemplateOutlet="item; context: { $implicit: component }" />
 							}
 						</ul>
@@ -116,12 +119,7 @@ export class ExplorerNavigation {
 	protected readonly _path = explorerStoryPath;
 
 	protected _expanded(component: ExplorerComponent): boolean {
-		return explorerExpanded(
-			this._store.state(),
-			component.id,
-			component.group,
-			this._store.component()?.id === component.id,
-		);
+		return explorerExpanded(this._store.state(), component.id, this._store.component()?.id === component.id);
 	}
 
 	protected _toggle(component: ExplorerComponent): void {

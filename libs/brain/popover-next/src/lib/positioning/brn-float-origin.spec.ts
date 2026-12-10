@@ -23,6 +23,7 @@ const defaults: BrnFloatOptions = {
 	alignCollision: 'flip',
 	fallbackAxisSide: 'none',
 	arrowPadding: brnPx(5),
+	naming: { requested: 'bottom', rtl: false },
 };
 
 type Edge = { left: number } | { right: number };
@@ -78,7 +79,7 @@ async function place(test: OriginCase): Promise<{ placed: Placed; origin: string
 		middleware: brnFloatMiddleware(options, arrowElement),
 		platform: brnFloatPlatform(anchor),
 	});
-	brnApplyFloat(floating, result, arrowElement);
+	brnApplyFloat(floating, result, options.naming, arrowElement);
 	return {
 		placed: {
 			anchor: anchor.getBoundingClientRect(),

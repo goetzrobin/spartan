@@ -25,7 +25,13 @@ export function brnPopoverFamilyMessage(message: string): string {
 export function injectBrnPopoverParent(part: string): BrnPopover {
 	const popover = inject(BrnPopover, { optional: true });
 	if (popover === null) {
-		throw new Error(brnPopoverFamilyMessage(`BrnPopover: ${part} must be placed inside an element with brnPopover.`));
+		throw new Error(
+			brnPopoverFamilyMessage(
+				`BrnPopover: ${part} must be placed inside an element with brnPopover. ` +
+					'It reads its state from that element. ' +
+					`Fix: wrap ${part} in an element with \`brnPopover\`.`,
+			),
+		);
 	}
 	return popover;
 }

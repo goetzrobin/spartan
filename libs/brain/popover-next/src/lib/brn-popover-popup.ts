@@ -20,7 +20,10 @@ import { brnPopoverPopupAnchoring } from './model/brn-popover-size-derived';
 export class BrnPopoverPopup {
 	protected readonly _popover = injectBrnPopoverParent('brnPopoverContent');
 	protected readonly _anchoring = computed(() =>
-		brnPopoverPopupAnchoring(this._popover.parts.viewport() !== null, this._popover.api.placement()?.side ?? null),
+		brnPopoverPopupAnchoring(
+			this._popover.parts.viewport() !== null,
+			this._popover.api.placement()?.physicalSide ?? null,
+		),
 	);
 
 	constructor() {
@@ -28,7 +31,9 @@ export class BrnPopoverPopup {
 		if (portal === null || portal !== this._popover.parts.portal()) {
 			throw new Error(
 				brnPopoverFamilyMessage(
-					'BrnPopover: brnPopoverContent must be placed inside an element with *brnPopoverPortal.',
+					'BrnPopover: brnPopoverContent must be placed inside an element with *brnPopoverPortal. ' +
+						'The portal renders the content in the overlay. ' +
+						'Fix: put `brnPopoverContent` on the top-level element of the `*brnPopoverPortal` template.',
 				),
 			);
 		}

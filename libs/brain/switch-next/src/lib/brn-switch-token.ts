@@ -34,7 +34,9 @@ export const BRN_SWITCH = new InjectionToken<BrnSwitchRef>('BrnSwitch');
 export function injectBrnSwitch(part: string): BrnSwitchRef {
 	const root = inject(BRN_SWITCH, { optional: true });
 	if (root === null) {
-		throw new Error(`${part}: BrnSwitch is missing. Switch parts must be placed within <brn-switch>.`);
+		throw new Error(
+			`${part}: BrnSwitch is missing. Switch parts must be placed within <brn-switch>. Fix: wrap ${part} in \`<brn-switch>\`.`,
+		);
 	}
 	return root;
 }

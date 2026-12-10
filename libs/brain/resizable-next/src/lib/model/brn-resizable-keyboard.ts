@@ -1,11 +1,6 @@
+import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import { brnPivotsOf } from './brn-resizable-derived';
-import type {
-	BrnFocusDirection,
-	BrnGroupOptions,
-	BrnOrientedPivots,
-	BrnReadingDirection,
-	BrnResizeKey,
-} from './brn-resizable-model';
+import type { BrnFocusDirection, BrnGroupOptions, BrnOrientedPivots, BrnResizeKey } from './brn-resizable-model';
 import { BRN_LAYOUT_TOTAL, brnLayoutNumbersEqual } from './brn-resizable-numbers';
 
 import {
@@ -27,7 +22,7 @@ import {
 
 export function keyDelta(
 	options: BrnGroupOptions,
-	direction: BrnReadingDirection,
+	direction: BrnTextDirection,
 	key: Exclude<BrnResizeKey, 'Enter'>,
 ): number {
 	const step = options.keyboardStep * axisSign(options.orientation, direction);

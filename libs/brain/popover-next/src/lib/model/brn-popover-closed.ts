@@ -184,7 +184,8 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'dismiss': {
 			return withoutPendingHover(state, unchanged(state));
 		}
-		case 'hover-cross': {
+		case 'hover-cross':
+		case 'hover-aim': {
 			return unchanged(state);
 		}
 		case 'parent-released': {

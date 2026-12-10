@@ -1,9 +1,11 @@
 import type {
 	BrnFocusLeaveElsewhere,
+	BrnFocusWhen,
 	BrnOwnerRemoved,
 	BrnPopoverCommand,
 	BrnPopoverReason,
 	BrnPopoverState,
+	BrnPopupPress,
 	BrnProgramPinRelease,
 	BrnScrollBehavior,
 	BrnTriggerId,
@@ -16,7 +18,10 @@ export interface BrnPopoverChange {
 	trigger: BrnTriggerId | null;
 }
 
-export type BrnFinalFocusWhen = 'always' | 'lost';
+export type BrnPopoverFinalFocus =
+	| { kind: 'none' }
+	| { kind: 'custom' }
+	| { kind: 'trigger'; when: BrnFocusWhen; blockedBy: readonly BrnPopoverReason[] };
 
 export interface BrnPopoverContext {
 	controlled: boolean;
@@ -32,13 +37,12 @@ export interface BrnPopoverContext {
 	focusLeaveElsewhere: BrnFocusLeaveElsewhere;
 	ownerRemoved: BrnOwnerRemoved;
 	announces: boolean;
-	finalFocus: 'trigger' | 'custom' | 'none';
-	finalFocusBlockedBy: readonly BrnPopoverReason[];
-	finalFocusWhen: BrnFinalFocusWhen;
+	finalFocus: BrnPopoverFinalFocus;
 	closeOnEscape: boolean;
 	closeOnOutsidePress: boolean;
 	closeOnFocusOut: boolean;
 	programPinReleasedBy: BrnProgramPinRelease;
+	popupPress: BrnPopupPress;
 }
 
 export type BrnPopoverStep =
@@ -59,7 +63,11 @@ export function isBrnTriggerId(value: string): value is BrnTriggerId {
 
 export function toBrnTriggerId(value: string): BrnTriggerId {
 	if (!isBrnTriggerId(value)) {
-		throw new Error(`BrnPopover: trigger id "${value}" must be non-empty and contain no whitespace.`);
+		throw new Error(
+			`BrnPopover: trigger id "${value}" must be non-empty and contain no whitespace. ` +
+				'The id names the trigger in `open(id)` and in DOM attributes. ' +
+				'Fix: give the trigger an `id` without spaces, such as `user-menu`.',
+		);
 	}
 	return value;
 }

@@ -4,6 +4,7 @@ import type { BrnCheckboxIndicatorEvent, BrnCheckboxIndicatorState } from './brn
 import {
 	brnCheckboxIndicatorEnding,
 	brnCheckboxIndicatorStarting,
+	brnCheckboxIndicatorWaitEnded,
 	nextBrnCheckboxIndicatorState,
 } from './brn-checkbox-indicator-steps';
 
@@ -257,6 +258,17 @@ describe('checkbox indicator transition table', () => {
 				.filter(([, state]) => brnCheckboxIndicatorEnding(state))
 				.map(([row]) => row),
 		).toEqual(['ending', 'ending/kept']);
+	});
+
+	test('settles at once when no frame can be awaited: a refused frame shows the indicator', () => {
+		const refused = brnCheckboxIndicatorWaitEnded({ command: 'after-frame', token: CHANGE, outcome: 'refused' });
+		expect(refused).toEqual(columns['frame-passed']);
+		expect(nextBrnCheckboxIndicatorState(starts.starting, refused).state).toEqual(starts.shown);
+		expect(
+			(['completed', 'interrupted'] as const).map((outcome) =>
+				brnCheckboxIndicatorWaitEnded({ command: 'after-animations', token: CHANGE, outcome }),
+			),
+		).toEqual([columns['animations-finished'], columns['animations-finished']]);
 	});
 
 	describe('coverage', () => {

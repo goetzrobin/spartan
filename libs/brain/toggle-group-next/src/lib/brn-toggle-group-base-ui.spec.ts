@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { type BrnTextDirection, provideBrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnOrientation } from '@spartan-ng/brain/resizable-next';
+import { provideBrnTextDirection, type BrnOrientation, type BrnTextDirection } from '@spartan-ng/brain/core';
 import { BrnToggle } from '@spartan-ng/brain/toggle-next';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';

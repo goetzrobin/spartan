@@ -32,7 +32,11 @@ function brnMisplacedPortalInput(root: Element | undefined): string | null {
 	const key = BRN_PORTAL_INPUT_KEYS.find((name) => root.hasAttribute(name));
 	if (key === undefined) return null;
 	const value = root.getAttribute(key) ?? '';
-	return `BrnPopover: ${key}="${value}" landed on the content, not on *brnPopoverPortal. Write *brnPopoverPortal="let ctx; ${key}: '${value}'".`;
+	return (
+		`BrnPopover: ${key}="${value}" landed on the content, not on *brnPopoverPortal. ` +
+		'The portal reads its inputs only from its own microsyntax. ' +
+		`Fix: write \`*brnPopoverPortal="let ctx; ${key}: '${value}'"\`.`
+	);
 }
 
 type BrnPortalMount<TContext> =
@@ -164,7 +168,11 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		const roots = view.rootNodes.filter((node): node is Element => node instanceof Element);
 		if (isDevMode() && roots.length > 1) {
 			this.unmount();
-			throw new Error('BrnPopover: the *brnPopoverPortal template must have one top-level element, the content.');
+			throw new Error(
+				'BrnPopover: the *brnPopoverPortal template must have one top-level element, the content. ' +
+					'The portal moves that one element into the overlay. ' +
+					'Fix: wrap the template in one element with `brnPopoverContent`.',
+			);
 		}
 		const misplaced = isDevMode() ? brnMisplacedPortalInput(roots[0]) : null;
 		if (misplaced !== null) {
@@ -195,7 +203,11 @@ export class BrnPopoverPortal<TContext extends object = object, TPayload = unkno
 		if (typeof container !== 'string') return container ?? this._document.body;
 		const found = this._document.querySelector<HTMLElement>(container);
 		if (found === null && isDevMode()) {
-			console.warn(`BrnPopover: no element matches the portal container "${container}", so <body> is used.`);
+			console.warn(
+				`BrnPopover: no element matches the portal container "${container}", so <body> is used. ` +
+					'The selector is read when the popover opens. ' +
+					'Fix: point `container` at an element that exists when the popover opens.',
+			);
 		}
 		return found ?? this._document.body;
 	}

@@ -1,6 +1,6 @@
 import { computed, DestroyRef, Directive, inject, input, type OnInit, untracked } from '@angular/core';
 import { BrnCompositeItem } from '@spartan-ng/brain/composite-next';
-import { brnProgram } from '@spartan-ng/brain/core';
+import { type BrnNativeButtonType, brnProgram } from '@spartan-ng/brain/core';
 import {
 	BRN_CHECKED_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -30,7 +30,7 @@ import {
 
 export type BrnToggleChangeDetails = BrnFormControlChangeDetails<boolean>;
 
-export type BrnToggleType = 'button' | 'submit' | 'reset';
+export type BrnToggleType = BrnNativeButtonType;
 
 const ID_PREFIX = 'brn-toggle-';
 

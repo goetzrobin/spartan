@@ -71,6 +71,15 @@ health check reads it yet.
 by a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute
 the trace names the row (`libs/brain/switch-next/parity/switch-next-traces.md`). No health check reads
 it yet.
+`pagination-1x.json` lists every intended change from the 1.x pagination (helm only) to pagination-next.
+One row is pointed at by 1.x tests (`edges-disabled`, by the four numbered pagination tests that asserted
+Previous or Next was removed at an end; their ports assert it is disabled); the others record changes
+whose 1.x tests have a port in the rewrite, or that no 1.x test covers. No health check reads it yet.
+
+`button-1x.json` lists every intended change from the 1.x button to button-next. No 1.x test is closed by
+a row alone: each 1.x test has a port in the rewrite, and where a port asserts a changed attribute the trace
+names the row (`data-disabled-empty`, in `libs/brain/button-next/parity/button-traces.md`). No health check
+reads it yet.
 
 ## Anchored popups get a positioner (the `-next` overlays)
 
@@ -177,13 +186,14 @@ other rows yet.
 
 ## Rewrites that run once
 
-The resizable sizes, the tabs activation mode, the sheet side and the accordion arrow keys are
-different from every other row: what 1.x code looks like is also valid 2.0 code, with another meaning
-(`[defaultSize]="30"` is 30 pixels, a bare `<hlm-tabs>` is manual, a sheet that names no side opens on
-the right, a bare `<hlm-accordion>` has no arrow keys). A template cannot say which it is, so the
-workspace records it in `components.json`. `libs/cli/src/utils/applied-migrations.ts` reads and writes
-the record; `../utils/rewrite-files.ts` (`isRewriteSettled`) applies it for every rewrite health check,
-and a new one gets the same behaviour by going through it.
+The resizable sizes, the tabs activation mode, the sheet side, the accordion arrow keys and the
+field error timing are different from every other row: what 1.x code looks like is also valid 2.0
+code, with another meaning (`[defaultSize]="30"` is 30 pixels, a bare `<hlm-tabs>` is manual, a sheet
+that names no side opens on the right, a bare `<hlm-accordion>` has no arrow keys, a field without a
+validation mode in its application config shows errors at another time). A template cannot say which
+it is, so the workspace records it in `components.json`. `libs/cli/src/utils/applied-migrations.ts`
+reads and writes the record; `../utils/rewrite-files.ts` (`isRewriteSettled`) applies it for every
+rewrite health check, and a new one gets the same behaviour by going through it.
 
 - A workspace that starts on 2.0 gets `"startedOn": "2"` (the major version) when the CLI creates its
   `components.json`. It is one fact, not a list of rewrites, so a rewrite added in a later release
@@ -202,8 +212,8 @@ and a new one gets the same behaviour by going through it.
     CLI does not generate in any style (`hasHelmOfEarlierRelease`).
 - A workspace that comes from 1.x has no `startedOn` (or a `components.json` without it, or none). Once
   its `@spartan-ng/brain` is 2.0 or later the health check flags the 1.x code and its fix rewrites it;
-  the rewrite is listed under `appliedMigrations` (`"accordion-arrow-keys"`, `"resizable-sizes"`,
-  `"sheet-side"`, `"tabs-activation"`) when nothing is left to do (also when there was nothing to do),
+  the rewrite is listed under `appliedMigrations` (`"accordion-arrow-keys"`, `"field-forms"`,
+  `"resizable-sizes"`, `"sheet-side"`, `"tabs-activation"`) when nothing is left to do (also when there was nothing to do),
   creating a `components.json` that holds only the record if there is none. After that the health check
   skips the workspace for that rewrite, so code written later is taken as written for 2.0.
 - A `components.json` that an earlier 2.0 prerelease of the CLI created holds a list under
@@ -215,12 +225,51 @@ and a new one gets the same behaviour by going through it.
   not in the template). Those count as left to do: the entry is written by the health check only
   once none is left, or by `migrate-sheet-side` run by hand, which is how a person says the rest is
   dealt with.
-- `migrate-resizable-sizes`, `migrate-tabs-activation`, `migrate-sheet-side` and
-  `migrate-accordion-arrow-keys` run when called by hand, whatever the record says, and add their
+- `migrate-resizable-sizes`, `migrate-tabs-activation`, `migrate-sheet-side`,
+  `migrate-accordion-arrow-keys` and `migrate-field-forms` run when called by hand, whatever the record says, and add their
   entry to `appliedMigrations`.
 
 A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is
 nothing that says otherwise.
+
+`field-1x.json`, `forms-1x.json`, `label-1x.json` and `input-1x.json` list every intended change from the
+1.x field, forms, label and input libraries to `field-next`, `input-next` and the helm `label-next`.
+`@spartan-ng/brain/forms` and `@spartan-ng/brain/label` have no rewrite of their own: the error state
+matcher and the state trackers became the field model and its forms adapters, and the label is the field's
+label part.
+
+The health check in `../healthchecks/field-2.ts` (and the `migrate-field-forms` generator) reads their
+`script` rows and reports each finding with its row, as `[field-1x:entry-points]`:
+
+- `field-1x:entry-points`, `label-1x:entry-points`, `input-1x:entry-points`, `forms-1x:entry-point`: an
+  import of `@spartan-ng/brain/field`, `/label` or `/input`, or of the helm `field`, `label` or `input`
+  (under the workspace's import alias), moves to its `-next` entry point. `BrnLabel` and
+  `BrnLabelImports` become `BrnFieldLabel` from `field-next`, renamed where they are used. An import moves
+  whole or not at all: one that also imports a name with no counterpart (`BrnFieldControl`,
+  `BrnFieldA11yService`, `BrnLabelable`, a spread `...BrnLabelImports`) is left, and each such name is
+  reported with the `step` of its agent row. The forms import keeps the names it cannot move
+  (`ErrorStateMatcher` and a custom matcher's `provideErrorStateMatcher`, which keep working and are only a
+  warning; the state trackers and `ControlState`, reported with their step) and loses the rest.
+- `forms-1x:value-accessor-types`: `ChangeFn` and `TouchFn` become `BrnFormControlChangeFn` and
+  `BrnFormControlTouchFn` from `form-control-next`.
+- `field-1x:show-on-dirty` and `forms-1x:show-on-dirty`: `provideErrorStateMatcher(ShowOnDirtyErrorStateMatcher)`
+  becomes `provideBrnFieldConfig({ validationMode: 'onChange' })`; the imports that are no longer used go.
+  `ShowOnDirtyErrorStateMatcher` used any other way is reported.
+- `field-1x:brn-field-control-described-by`: `BrnFieldControlDescribedBy` is removed from `hostDirectives`
+  and `imports`, with its import. Used any other way, or in a file that keeps the 1.x field import, it is
+  reported.
+- `label-1x:selector`: the `brnLabel` attribute becomes `brnFieldLabel`, in inline and external templates,
+  unless the component keeps the 1.x label import.
+- `field-1x:error-timing`: when a file imports `@spartan-ng/brain/field`, `@spartan-ng/brain/forms` or the
+  helm `field`, `provideBrnFieldConfig({ validationMode: 'onBlur' })` is added once to the providers of
+  each application config (an `ApplicationConfig` object, or the providers given to `bootstrapApplication`;
+  `*.server.ts` files are left), unless they provide a field config or `ShowOnDirtyErrorStateMatcher`
+  already. Providers that are not an array are reported; no application config at all is a warning.
+
+The helm libraries in the components path of `components.json` are left alone: they are generated code
+of their own version. The rewrite runs once, as the resizable and tabs ones do (recorded as
+`field-forms`): a field with no validation mode in the application config is valid 2.0 code with
+another timing.
 
 ## Helm copies
 
@@ -247,12 +296,16 @@ unchanged; everything else is kept and reported:
 | a file of the user's own, whose name spartan never used                                     | none                                                                                           | nothing                                                                                |
 
 "Is" means equal after `normalizeHelmSource` (`libs/cli/src/utils/helm-files.ts`, digest format
-`HELM_DIGEST_FORMAT`, now 2): the TypeScript tokens are compared, so whitespace and line breaks between
-tokens, semicolons, trailing commas and the quotes around strings do not count, and the import alias is
-read as `@spartan-ng/helm`. The content of strings and templates counts exactly, and so do the line
-breaks and semicolons that decide how the code parses (before `(`, `[`, a template, `++` or `--`, after
-`return`). A comment the user added counts as a change; whitespace inside comments does not. So a copy
-whose inline template or class strings a formatter rewrote is kept and reported, never overwritten.
+`HELM_DIGEST_FORMAT`, now 3): the TypeScript tokens are compared, so whitespace and line breaks between
+tokens, semicolons, trailing commas, the parentheses around an arrow function's body and the quotes
+around strings do not count, and the import alias is read as `@spartan-ng/helm`. The content of strings
+and templates counts exactly, but for a component's inline template (`` template: `...` ``), whose
+whitespace counts as in a comment: Angular collapses it, and `ng generate` in an Angular CLI 21 workspace
+re-indents it with the workspace's Prettier right after the `ui` generator wrote it. The line breaks and
+semicolons that decide how the code parses (before `(`, `[`, a template, `++` or `--`, after `return`)
+count too. A comment the user added counts as a change; whitespace inside comments does not. So a copy
+whose class strings, or the text or quotes of its template, a formatter rewrote is kept and reported,
+never overwritten.
 
 The agent step names the file to merge in, the template in
 `node_modules/@spartan-ng/cli/src/generators/ui/libs/<name>/files/`, and what the rewrites need from it,

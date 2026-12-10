@@ -364,7 +364,11 @@ describe('BrnAccordionItem, the 1.x API', () => {
 			const { press, states } = await setup();
 			await press('open all');
 			expect(states()).toEqual(['closed', 'closed', 'closed']);
-			expect(warn).toHaveBeenCalledWith('BrnAccordion: openAll() is only available with type="multiple".');
+			expect(warn).toHaveBeenCalledWith(
+				'BrnAccordion: openAll() is only available with type="multiple". ' +
+					'An accordion of type "single" keeps at most one item open. ' +
+					'Fix: set `type="multiple"` on the accordion.',
+			);
 		} finally {
 			warn.mockRestore();
 		}

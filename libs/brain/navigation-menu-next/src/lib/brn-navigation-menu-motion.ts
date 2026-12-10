@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, type Injector, NgZone, afterNextRender } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { type BrnMs, brnMs } from '@spartan-ng/brain/core';
-import { type BrnPopoverSizer, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { type BrnMs, type BrnTimeEnded, BrnTimeExecutor, brnMs } from '@spartan-ng/brain/core';
+import type { BrnPopoverSizer } from '@spartan-ng/brain/popover-next';
 import { EMPTY, Subject, fromEvent } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import type { BrnNavigationMenuInstantCommand } from './model/brn-navigation-menu-instant';

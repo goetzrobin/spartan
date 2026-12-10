@@ -1,3 +1,5 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
 export type BrnRadioWaitKind = 'frame' | 'animations';
 
 export interface BrnRadioWait {
@@ -8,6 +10,7 @@ export interface BrnRadioWait {
 export interface BrnRadioParts<Indicator, Presence, Button> {
 	readonly change: number;
 	readonly disabled: boolean;
+	readonly itemDisabled: boolean;
 	readonly indicators: readonly Indicator[];
 	readonly presences: readonly Presence[];
 	readonly buttons: readonly Button[];
@@ -31,6 +34,8 @@ export type BrnRadioEvent<Indicator, Presence, Button> =
 	| { readonly type: 'presence-attached'; readonly presence: Presence }
 	| { readonly type: 'presence-detached'; readonly presence: Presence }
 	| { readonly type: 'wait-ended'; readonly wait: BrnRadioWait }
+	| { readonly type: 'id-changed' }
+	| { readonly type: 'item-disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'destroyed' };
 
 export type BrnRadioOutsideEvent = never;
@@ -40,11 +45,12 @@ export type BrnRadioCommand<Indicator, Presence, Button> =
 	| { readonly type: 'unmount-indicator'; readonly presence: Presence }
 	| { readonly type: 'sync-button'; readonly button: Button; readonly checked: boolean; readonly disabled: boolean }
 	| { readonly type: 'sync-tab-stop' }
+	| { readonly type: 'announce-button-id'; readonly button: Button }
 	| { readonly type: 'report-disabled' }
 	| { readonly type: 'await-frame'; readonly wait: BrnRadioWait }
 	| { readonly type: 'await-animations'; readonly wait: BrnRadioWait; readonly indicator: Indicator | null };
 
-export type BrnRadioDecision = 'accepted' | 'ignored';
+export type BrnRadioDecision = BrnDecision;
 
 export interface BrnRadioResult {
 	readonly decision: BrnRadioDecision;
@@ -56,6 +62,31 @@ export interface BrnRadioStep<Indicator, Presence, Button> {
 	readonly result: BrnRadioResult;
 }
 
+export function brnRadioDisabled<Indicator, Presence, Button>(
+	state: BrnRadioState<Indicator, Presence, Button>,
+): boolean {
+	switch (state.kind) {
+		case 'configuring':
+		case 'unchecked':
+		case 'entering':
+		case 'checked':
+		case 'leaving': {
+			return state.disabled || state.itemDisabled;
+		}
+		case 'destroyed': {
+			return false;
+		}
+	}
+}
+
 export function brnInitialRadioState<Indicator, Presence, Button>(): BrnRadioState<Indicator, Presence, Button> {
-	return { kind: 'configuring', change: 0, disabled: false, indicators: [], presences: [], buttons: [] };
+	return {
+		kind: 'configuring',
+		change: 0,
+		disabled: false,
+		itemDisabled: false,
+		indicators: [],
+		presences: [],
+		buttons: [],
+	};
 }

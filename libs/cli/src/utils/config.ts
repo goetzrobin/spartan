@@ -118,7 +118,12 @@ const getConfig = async (tree: Tree, isAngularCli: boolean): Promise<Config> => 
 	} catch (e) {
 		if (e instanceof ConfigValidationError) {
 			console.table(e.issues, ['path', 'expected', 'message']);
-			throw new Error('Config validation failed. Please fix the issues above.', { cause: e });
+			throw new Error(
+				'Config validation failed. ' +
+					'components.json has the issues listed in the table above. ' +
+					'Fix: correct each listed `path` in `components.json`.',
+				{ cause: e },
+			);
 		} else {
 			throw e;
 		}

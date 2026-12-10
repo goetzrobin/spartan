@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { BrnPopoverImports, provideBrnPopoverObserver, type BrnPopoverTransition } from '../index';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
@@ -101,7 +102,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover observer (%s)', (_mode, provi
 		expect(refused.map((transition) => [transition.event, transition.from, transition.to])).toEqual([
 			['trigger-press', 'closed', 'closed'],
 		]);
-		expect(refused[0].outcome).toEqual({
+		expect(itemAt(refused, 0, 'refused').outcome).toEqual({
 			kind: 'refused',
 			requested: expect.objectContaining({ open: true, reason: 'trigger-press' }),
 			fallback: 'unchanged',

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Directive, type OnInit, input, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialogImports } from '../index';
 import { backdrops, find, get, settle, wait } from './brn-dialog-testing';
@@ -159,7 +160,7 @@ describe('BrnDialog open and close requests', () => {
 	it('stays open when a close request from a press outside is cancelled [ngdlg-28]', async () => {
 		host.refuse.set(['outside-press']);
 		await open();
-		await userEvent.click(backdrops()[0]);
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'));
 		await settle(fixture);
 		expect(isOpen()).toBe(true);
 		expect(host.requests).toEqual(['true:trigger-press', 'false:outside-press']);
@@ -167,7 +168,7 @@ describe('BrnDialog open and close requests', () => {
 
 	it('does not close on a press of the right mouse button on the backdrop [dlg-10]', async () => {
 		await open();
-		await userEvent.click(backdrops()[0], { button: 'right' });
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { button: 'right' });
 		await settle(fixture);
 		expect(isOpen()).toBe(true);
 		expect(host.requests).toEqual(['true:trigger-press']);
@@ -203,7 +204,7 @@ describe('BrnDialog open and close requests', () => {
 		fixture.detectChanges();
 		await wait(50);
 		expect(host.completed).toEqual([]);
-		backdrops()[0].click();
+		itemAt(backdrops(), 0, 'backdrops()').click();
 		await wait(400);
 		await settle(fixture);
 		expect(find('content')).toBeNull();
@@ -226,7 +227,7 @@ describe('BrnDialog open and close requests', () => {
 
 	it('has a backdrop with the role presentation [dlg-102]', async () => {
 		await open();
-		expect(backdrops()[0].getAttribute('role')).toBe('presentation');
+		expect(itemAt(backdrops(), 0, 'backdrops()').getAttribute('role')).toBe('presentation');
 	});
 
 	it('gives the content tabindex -1 [ngdlg-5, old-dlg-21, old-dlg-26]', async () => {
@@ -275,7 +276,7 @@ describe('BrnDialog open and close requests', () => {
 		field.focus();
 		expect(root.activeElement).toBe(field);
 
-		await userEvent.click(backdrops()[0]);
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'));
 		await wait(50);
 		expect(isOpen()).toBe(true);
 		expect(root.activeElement).toBe(field);

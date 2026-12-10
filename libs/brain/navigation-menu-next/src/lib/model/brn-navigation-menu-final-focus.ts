@@ -1,22 +1,32 @@
-import type { BrnPopoverReason } from '@spartan-ng/brain/popover-next';
+import type { BrnPopoverFinalFocus, BrnPopoverReason } from '@spartan-ng/brain/popover-next';
 
-const BRN_NAVIGATION_MENU_KEEPS_FOCUS: Readonly<Record<BrnPopoverReason, boolean>> = {
-	'trigger-hover': true,
-	'trigger-focus': true,
-	'outside-press': true,
-	'focus-out': true,
-	'trigger-press': false,
-	'escape-key': false,
-	'close-press': false,
-	'item-press': false,
-	'imperative-action': false,
-	disabled: false,
-	'sibling-opened': false,
-	none: false,
-	scroll: false,
-	'cancel-open': false,
+type BrnNavigationMenuCloseFocus = 'keeps' | 'returns';
+
+const BRN_NAVIGATION_MENU_CLOSE_FOCUS: Readonly<Record<BrnPopoverReason, BrnNavigationMenuCloseFocus>> = {
+	'trigger-hover': 'keeps',
+	'trigger-focus': 'keeps',
+	'outside-press': 'keeps',
+	'focus-out': 'keeps',
+	'trigger-press': 'returns',
+	'escape-key': 'returns',
+	'close-press': 'returns',
+	'item-press': 'returns',
+	'imperative-action': 'returns',
+	disabled: 'returns',
+	'sibling-opened': 'returns',
+	none: 'returns',
+	scroll: 'returns',
+	'cancel-open': 'returns',
 };
 
-export const BRN_NAVIGATION_MENU_FINAL_FOCUS_BLOCKED_BY: readonly BrnPopoverReason[] = (
-	Object.keys(BRN_NAVIGATION_MENU_KEEPS_FOCUS) as BrnPopoverReason[]
-).filter((reason) => BRN_NAVIGATION_MENU_KEEPS_FOCUS[reason]);
+function isReason(key: string): key is BrnPopoverReason {
+	return Object.hasOwn(BRN_NAVIGATION_MENU_CLOSE_FOCUS, key);
+}
+
+export const BRN_NAVIGATION_MENU_FINAL_FOCUS: BrnPopoverFinalFocus = {
+	kind: 'trigger',
+	when: 'lost',
+	blockedBy: Object.keys(BRN_NAVIGATION_MENU_CLOSE_FOCUS)
+		.filter(isReason)
+		.filter((reason) => BRN_NAVIGATION_MENU_CLOSE_FOCUS[reason] === 'keeps'),
+};

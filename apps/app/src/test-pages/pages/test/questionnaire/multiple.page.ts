@@ -42,5 +42,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class QuestionnaireMultipleTestPage {
-	protected items: any = multipleItems;
+	protected readonly items = multipleItems;
 }

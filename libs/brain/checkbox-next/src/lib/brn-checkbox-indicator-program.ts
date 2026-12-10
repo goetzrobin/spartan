@@ -11,8 +11,7 @@ import {
 	untracked,
 	type ViewContainerRef,
 } from '@angular/core';
-import { brnProgram } from '@spartan-ng/brain/core';
-import { type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnProgram, type BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { BrnCheckboxProgram } from './brn-checkbox-program';
 import { type BrnCheckboxIndicatorListener, injectBrnCheckbox } from './brn-checkbox-token';
 import {
@@ -21,7 +20,7 @@ import {
 	type BrnCheckboxIndicatorEvent,
 	type BrnCheckboxIndicatorState,
 } from './model/brn-checkbox-indicator-model';
-import { nextBrnCheckboxIndicatorState } from './model/brn-checkbox-indicator-steps';
+import { brnCheckboxIndicatorWaitEnded, nextBrnCheckboxIndicatorState } from './model/brn-checkbox-indicator-steps';
 
 type BrnCheckboxIndicatorTimeCommand =
 	| { readonly type: 'after-frame'; readonly token: number }
@@ -58,10 +57,7 @@ export function brnCheckboxIndicatorProgram(
 		destroyRef,
 		zone,
 		finished: (ended: BrnTimeEnded<BrnCheckboxIndicatorTimeCommand>) => {
-			program.send({
-				type: ended.command === 'after-frame' ? 'frame-passed' : 'animations-finished',
-				change: ended.token,
-			});
+			program.send(brnCheckboxIndicatorWaitEnded(ended));
 			changes.markForCheck();
 		},
 	});

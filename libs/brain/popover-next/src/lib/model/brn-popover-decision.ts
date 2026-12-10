@@ -8,6 +8,8 @@ import type {
 	BrnPopoverStep,
 } from './brn-popover-model';
 
+export type BrnPropagation = 'stopped' | 'allowed';
+
 export type BrnPopoverDecision =
 	| { readonly kind: 'no-request'; readonly state: BrnPopoverState; readonly commands: readonly BrnPopoverCommand[] }
 	| {
@@ -15,10 +17,23 @@ export type BrnPopoverDecision =
 			readonly change: BrnPopoverChange;
 			readonly state: BrnPopoverState;
 			readonly commands: readonly BrnPopoverCommand[];
+			readonly propagation: BrnPropagation;
 	  }
-	| { readonly kind: 'refused'; readonly requested: BrnPopoverChange; readonly refusal: BrnPopoverRefusal };
+	| {
+			readonly kind: 'refused';
+			readonly requested: BrnPopoverChange;
+			readonly refusal: BrnPopoverRefusal;
+			readonly propagation: BrnPropagation;
+	  };
 
-export type BrnRequestAnswer = { readonly kind: 'refused' } | { readonly kind: 'allowed'; readonly exit: BrnCloseExit };
+export type BrnRequestAnswer =
+	| { readonly kind: 'refused'; readonly propagation: BrnPropagation }
+	| { readonly kind: 'allowed'; readonly exit: BrnCloseExit; readonly propagation: BrnPropagation };
+
+export interface BrnEscapeDecision {
+	readonly dismissed: boolean;
+	readonly propagation: BrnPropagation;
+}
 
 function brnAnsweredState(state: BrnPopoverState, exit: BrnCloseExit): BrnPopoverState {
 	const close = brnCloseNumber(state);
@@ -41,10 +56,21 @@ export function brnPopoverDecision(
 	switch (answered.kind) {
 		case 'allowed': {
 			const state = brnAnsweredState(step.state, answered.exit);
-			return { kind: 'granted', change: step.request, state, commands: step.commands };
+			return {
+				kind: 'granted',
+				change: step.request,
+				state,
+				commands: step.commands,
+				propagation: answered.propagation,
+			};
 		}
 		case 'refused': {
-			return { kind: 'refused', requested: step.request, refusal: step.refused };
+			return {
+				kind: 'refused',
+				requested: step.request,
+				refusal: step.refused,
+				propagation: answered.propagation,
+			};
 		}
 	}
 }
@@ -57,6 +83,18 @@ export function brnDecisionCloses(decision: BrnPopoverDecision): boolean {
 		case 'no-request':
 		case 'refused': {
 			return false;
+		}
+	}
+}
+
+export function brnEscapeDecision(decision: BrnPopoverDecision): BrnEscapeDecision {
+	switch (decision.kind) {
+		case 'no-request': {
+			return { dismissed: false, propagation: 'allowed' };
+		}
+		case 'granted':
+		case 'refused': {
+			return { dismissed: brnDecisionCloses(decision), propagation: decision.propagation };
 		}
 	}
 }

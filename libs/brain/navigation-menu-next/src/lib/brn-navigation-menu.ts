@@ -24,12 +24,19 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import {
 	type BrnNavigationMenuOrientation,
-	brnNavigationMenuOrientationInput,
 	injectBrnNavigationMenuConfig,
+	brnNavigationMenuOrientation as orientationInput,
 } from './brn-navigation-menu-config';
 import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
+import {
+	type BrnNavigationMenuLandmark,
+	type BrnNavigationMenuLevel,
+	brnNavigationMenuLandmark,
+	brnNavigationMenuFollows as follows,
+} from './brn-navigation-menu-placement';
+import { BrnNavigationMenuPointerLock } from './brn-navigation-menu-pointer-lock';
 import { BrnNavigationMenuRegistry } from './brn-navigation-menu-registry';
-import { BRN_NAVIGATION_MENU_FINAL_FOCUS_BLOCKED_BY } from './model/brn-navigation-menu-final-focus';
+import { BRN_NAVIGATION_MENU_FINAL_FOCUS } from './model/brn-navigation-menu-final-focus';
 import { brnNavigationMenuIsInstant } from './model/brn-navigation-menu-instant';
 import { brnNavigationMenuTabTarget } from './model/brn-navigation-menu-keys';
 import { brnNavigationMenuShownTrigger } from './model/brn-navigation-menu-owner';
@@ -44,6 +51,8 @@ import {
 } from './model/brn-navigation-menu-state';
 
 export type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
+export { brnNavigationMenuParent } from './brn-navigation-menu-messages';
+export type { BrnNavigationMenuLandmark, BrnNavigationMenuLevel } from './brn-navigation-menu-placement';
 
 export type BrnNavigationMenuDirection = BrnActivationDirection;
 
@@ -58,10 +67,6 @@ export interface BrnNavigationMenuStop {
 
 export type BrnNavigationMenuStopPlace = 'list' | 'panel';
 
-export type BrnNavigationMenuLevel = 'root' | 'nested';
-
-export type BrnNavigationMenuLandmark = 'own' | 'host-nav' | 'none';
-
 export interface BrnNavigationMenuItemRef {
 	readonly element: HTMLElement;
 	value(): unknown;
@@ -71,20 +76,6 @@ export interface BrnNavigationMenuItemRef {
 }
 
 export type BrnNavigationMenuViewportRef = object;
-
-function follows(a: Element, b: Element): boolean {
-	return (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-}
-
-function brnNavigationMenuLandmark(level: BrnNavigationMenuLevel, element: HTMLElement): BrnNavigationMenuLandmark {
-	if (level === 'nested') return 'none';
-	return element.localName === 'nav' ? 'host-nav' : 'own';
-}
-
-export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs: string): T {
-	if (parent !== null) return parent;
-	throw new Error(`BrnNavigationMenu: ${part} must be placed inside an element with ${needs}.`);
-}
 
 @Directive({
 	selector: '[brnNavigationMenu],brn-navigation-menu',
@@ -109,7 +100,7 @@ export function brnNavigationMenuParent<T>(parent: T | null, part: string, needs
 export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	private readonly _config = injectBrnNavigationMenuConfig();
 	public readonly orientation = input<BrnNavigationMenuOrientation, unknown>(this._config.orientation, {
-		transform: brnNavigationMenuOrientationInput,
+		transform: orientationInput,
 	});
 	public readonly delay = input<number, unknown>(this._config.delay, {
 		transform: brnMilliseconds('delay', this._config.delay),
@@ -129,6 +120,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	public readonly isOpen = this.popover.isOpen;
 	public readonly landmark: BrnNavigationMenuLandmark = brnNavigationMenuLandmark(this.level, this.element);
 	public readonly registry = new BrnNavigationMenuRegistry();
+	public readonly pointerLock = new BrnNavigationMenuPointerLock(this.popover);
 	private readonly _start = startBrnNavigationMenu<BrnNavigationMenuItemRef>();
 	private readonly _state = signal(this._start.state);
 	public readonly leaving = computed(() => brnNavigationMenuLeavingPanels(this._state().panels));
@@ -163,11 +155,15 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			{ name: 'brnNavigationMenu' },
 		);
 		this.popover.behavior.use({
-			initialFocus: () => (input) => input !== null,
-			finalFocusBlockedBy: () => BRN_NAVIGATION_MENU_FINAL_FOCUS_BLOCKED_BY,
-			finalFocusWhen: () => 'lost',
+			initialFocus: () => (input) => input !== null && input !== 'keyboard',
+			popupPress: () => 'keeps-hover',
+			finalFocus: () => BRN_NAVIGATION_MENU_FINAL_FOCUS,
 			positionerInstant: () => ({ kind: 'override', instant: this.instant() ? '' : null }),
+			hoverExit: (command) => {
+				this.pointerLock.hoverExit(command);
+			},
 			ownerChanged: (change) => {
+				this.pointerLock.ownerChanged(change);
 				this.send({ type: 'shown-changed', to: this._itemOf(brnNavigationMenuShownTrigger(change)) });
 			},
 		});

@@ -133,8 +133,8 @@ Base UI runs the blocks from here to `dismissal` three times: contained, detache
 
 ### BaseUIChangeEventDetails
 
-33. `tt-33` **allowPropagation() prevents stopPropagation on Escape while still closing** (browser; missing feature)
-    Base UI stops the Escape from propagating once it has asked to close (`useDismiss.ts:217-219`), even when the close is cancelled, unless `escapeKeyBubbles` is set or `allowPropagation()` was called in the change details. We have neither: the shared overlay tree only marks the Escape that dismisses an overlay with `preventDefault()` (#126) and lets every Escape propagate, so our default is Base UI's opt-out. brain (`brn-tooltip-close.spec.ts`) "lets the Escape that closes it reach listeners further up the page" proves our behaviour but does not carry the tag. Adding the default and the opt-out changes Escape for every overlay through the tree, so it waits for the owner of the overlay tree.
+33. `tt-33` **allowPropagation() prevents stopPropagation on Escape while still closing** (browser; covered)
+    brain (`brn-tooltip-close.spec.ts`): "allowPropagation() prevents stopPropagation on Escape while still closing". As Base UI (`useDismiss.ts`): the overlay tree stops the Escape at the document once the overlay on top has asked to close, also when the close is cancelled ("stops the Escape whose close was cancelled"), unless `allowPropagation()` was called on the close details. The details and the tree are the popover engine's, so every `-next` overlay behaves the same; the `escape-propagation` rows of `popover-1x.json`, `tooltip-1x.json` and `dialog-1x.json` record the change.
 
 ### dismissal
 
@@ -500,8 +500,8 @@ Called from TooltipPositioner.test.tsx with a Viewport, `top` as the default sid
    brain (`brn-tooltip-features.spec.ts`): "keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from".
 3. `tt-171` **sideOffset and alignOffset: offsets the positioner when a function is specified** (browser; covered)
    brain (`brn-tooltip-offsets.spec.ts`): "offsets the tooltip by what the sideOffset and alignOffset functions return". The engine change: `sideOffset` and `alignOffset` take a number or a function of `{ side, align, anchor, positioner }` (`BrnOffset`), resolved inside Floating UI's `offset`. `alignOffset` now also moves a centred popup, as in Base UI, which passes it as both `crossAxis` and `alignmentAxis`.
-4. `tt-172` **reads $description inside the function** (browser; missing feature)
-   Offset functions are covered by `tt-171`, and the side and align they read are the resolved ones. Two of the four variants need the logical sides `inline-start` and `inline-end`, which the engine does not have: `BrnSide` is physical, and every overlay's `data-side`, arrow and styles read it. Needs an engine change across all overlays.
+4. `tt-172` **reads $description inside the function** (browser; covered)
+   brain (`brn-tooltip-offset-data.spec.ts`): "$prop reads $description inside the function", all four variants for `sideOffset` and `alignOffset`. The function and the positioner's `data-side` get the side as Base UI names it: the logical name (`inline-start`, `inline-end`) when a logical side was asked for, also after a flip, and the physical one otherwise (popover `ng-32`).
 5. `tt-173` **rests exactly at collisionPadding from the colliding edge** (browser; covered)
    brain (`brn-tooltip-features.spec.ts`): "rests at its collisionPadding from the edge it would cross".
 6. `tt-174` **places the popup on the default side when it fits** (browser; covered)
@@ -599,8 +599,8 @@ ng-primitives has one `disabled` input, on the trigger. We have one on `brnToolt
     brain (`brn-tooltip-features.spec.ts`): "lets pointer events through the tooltip and closes on the way to it with disableHoverablePopup".
 29. `ngtt-29` **should keep open while pointer stays in polygon bridge and close when leaving it** (browser; covered)
     brain (`brn-tooltip-features.spec.ts`): "stays open while the pointer crosses the gap to the tooltip and closes when it moves out of it".
-30. `ngtt-30` **should close if pointer leaves trigger and does not move** (browser; missing feature)
-    Base UI agrees with ng-primitives here: its `safePolygon` closes 40 ms after the pointer leaves the trigger toward the popup without landing on it or moving again. Ours closes only on a later pointer move outside the box around trigger and tooltip. Needs an engine change in the hover bridge (`brn-popover-hover.ts`), which hover-card and popover share, and a timer in the model for the landing wait.
+30. `ngtt-30` **should close if pointer leaves trigger and does not move** (browser; covered)
+    Deliberate difference. ng-primitives closes the tooltip when the pointer stays still for 150 ms in its hover corridor. Base UI uses `safePolygon`: a pointer resting in the trough between trigger and popup keeps it open, a pointer that stops in the triangle beside the trough closes it 40 ms after its last move, and a slow or outward pointer closes it. Ours follows Base UI, in the shared hover model of popover-next (`brn-popover-aim.ts`). Affected: a tooltip whose pointer rests right after leaving the trigger toward the tooltip stays open, where ng-primitives closes it. Tested as ngtt-30, brain (`brn-tooltip-safe-polygon.spec.ts`): "stays open while the pointer rests where it left the trigger, in the trough toward the tooltip", "stays open while the pointer rests in the trough between trigger and tooltip", "closes 40 ms after the pointer stops in the triangle beside the trough".
 31. `ngtt-31` **should close on blur even while hovering tooltip content** (browser; covered)
     brain (`brn-tooltip-focus.spec.ts`): "closes on blur while the pointer is on the tooltip".
 32. `ngtt-32` **should use provider defaults and allow input override for hoverableContent** (browser; covered)

@@ -8,7 +8,9 @@ function pagingParent(part: string): BrnTabsPagingRef {
 	const paging = inject(BRN_TABS_PAGING, { optional: true });
 	if (paging === null) {
 		throw new Error(
-			`BrnTabsPaginatedList: the tabs ${part} must be placed inside an element with brnTabsPaginatedList.`,
+			`BrnTabsPaginatedList: the tabs ${part} must be placed inside an element with brnTabsPaginatedList. ` +
+				'It reads its state from that element. ' +
+				`Fix: wrap the ${part} in an element with \`brnTabsPaginatedList\`.`,
 		);
 	}
 	return paging;

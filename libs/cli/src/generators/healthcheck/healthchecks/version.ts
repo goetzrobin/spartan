@@ -22,7 +22,11 @@ export const versionHealthcheck: Healthcheck = {
 
 		for (const dep of dependenciesToCheck) {
 			if (!dependencies[dep]) {
-				failure(`The dependency ${dep} is not installed.`, HealthcheckSeverity.Error, true);
+				failure(
+					`The dependency ${dep} is not installed. Spartan needs it at the version of the CLI. Fix: run \`npm install ${dep}\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					HealthcheckSeverity.Error,
+					true,
+				);
 				continue;
 			}
 
@@ -32,13 +36,17 @@ export const versionHealthcheck: Healthcheck = {
 			const metadata = await fetchLatestMetadata(dep);
 
 			if (!metadata) {
-				failure(`Failed to fetch metadata for ${dep}.`, HealthcheckSeverity.Error, false);
+				failure(
+					`Failed to fetch metadata for ${dep}. Without it the latest version cannot be compared. Fix: check the network and the npm registry, then run \`nx g @spartan-ng/cli:healthcheck\` again.`,
+					HealthcheckSeverity.Error,
+					false,
+				);
 				continue;
 			}
 
 			if (!semver.satisfies(metadata.version, installedVersion)) {
 				failure(
-					`The installed version of ${dep} is not the latest version. The latest version is ${metadata.version}.`,
+					`The installed version of ${dep} is not the latest version ${metadata.version}. Fixes and migrations land in the latest version. Fix: run \`npm install ${dep}@${metadata.version}\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Warning,
 					true,
 				);

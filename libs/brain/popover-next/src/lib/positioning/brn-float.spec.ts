@@ -1,5 +1,6 @@
 import { computePosition } from '@floating-ui/dom';
 import { brnPx } from '@spartan-ng/brain/core';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
 	type BrnFloatOptions,
@@ -19,6 +20,7 @@ const defaults: BrnFloatOptions = {
 	alignCollision: 'flip',
 	fallbackAxisSide: 'none',
 	arrowPadding: brnPx(5),
+	naming: { requested: 'bottom', rtl: false },
 };
 
 interface Box {
@@ -52,13 +54,13 @@ async function place(anchorBox: Box, changes: Partial<BrnFloatOptions> = {}, dir
 		middleware: brnFloatMiddleware(options),
 		platform: brnFloatPlatform(anchor),
 	});
-	brnApplyFloat(floating, result);
+	brnApplyFloat(floating, result, options.naming);
 	return floating;
 }
 
 function placedAt(floating: HTMLElement): readonly [string, string] {
 	const match = /^translate\((.+), (.+)\)$/.exec(floating.style.transform);
-	return match === null ? ['', ''] : [match[1], match[2]];
+	return match === null ? ['', ''] : [itemAt(match, 1, 'match'), itemAt(match, 2, 'match')];
 }
 
 async function placeByOrigin(anchorBox: Box, side: BrnFloatOptions['side'], transition: string): Promise<HTMLElement> {
@@ -72,7 +74,7 @@ async function placeByOrigin(anchorBox: Box, side: BrnFloatOptions['side'], tran
 		middleware: brnFloatMiddleware(options, null, 'adaptive-origin'),
 		platform: brnFloatPlatform(anchor),
 	});
-	brnApplyFloat(floating, result, null, null, 'adaptive-origin');
+	brnApplyFloat(floating, result, options.naming, null, null, 'adaptive-origin');
 	return floating;
 }
 
@@ -92,7 +94,7 @@ async function placeWithArrow(anchorBox: Box): Promise<{ floating: HTMLElement; 
 		middleware: brnFloatMiddleware(defaults, arrowElement),
 		platform: brnFloatPlatform(anchor),
 	});
-	brnApplyFloat(floating, result, arrowElement);
+	brnApplyFloat(floating, result, defaults.naming, arrowElement);
 	return { floating, arrowElement };
 }
 
@@ -142,7 +144,7 @@ describe('brn float', () => {
 			middleware: brnFloatMiddleware(defaults),
 			platform: brnFloatPlatform(anchor),
 		});
-		brnApplyFloat(floating, result, null, popup);
+		brnApplyFloat(floating, result, defaults.naming, null, popup);
 		expect([popup.dataset['side'], popup.dataset['align']]).toEqual(['bottom', 'center']);
 	});
 

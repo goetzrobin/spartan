@@ -7,6 +7,7 @@ import {
 	viewChildren,
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
+import { itemsOf } from '@spartan-ng/brain/testing';
 import { BrnPopover, BrnPopoverImports } from '../index';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
@@ -36,7 +37,7 @@ class StaysOnFocusOut {
 	`,
 })
 class AppA {
-	public readonly popovers = viewChildren<BrnPopover>('popover', { descendants: true });
+	public readonly popovers = viewChildren<BrnPopover>('popover');
 }
 
 @Component({
@@ -83,7 +84,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover in two applications on one pa
 	});
 
 	it('gives each application its own overlay tree, and one Escape closes the top popover of each, as Base UI does [ng-25]', async () => {
-		const [a, b] = apps;
+		const [a, b] = itemsOf(apps, 2, 'apps');
 		expect(a.injector.get(BrnOverlayTree)).not.toBe(b.injector.get(BrnOverlayTree));
 		const popoversOf = (app: ApplicationRef) =>
 			(app.components[0]?.instance as AppA | AppB).popovers().map((popover) => popover.api);

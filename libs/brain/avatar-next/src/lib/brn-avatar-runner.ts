@@ -1,5 +1,5 @@
 import { afterNextRender, DestroyRef, type Injector, type NgZone } from '@angular/core';
-import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { type BrnTimeCommand, BrnTimeExecutor, type BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import type { BrnAvatarImageRef } from './brn-avatar-token';
 import type { BrnAvatarFallbackCommand } from './model/brn-avatar-fallback-model';
 import type { BrnAvatarCommand } from './model/brn-avatar-model';
@@ -20,7 +20,7 @@ export interface BrnAvatarRunHost {
 	readonly injector: Injector;
 	readonly zone: NgZone;
 	rendered(): void;
-	elapsed(): void;
+	elapsed(outcome: BrnTimeOutcomes['after-frame']): void;
 }
 
 export class BrnAvatarRunner {
@@ -30,8 +30,8 @@ export class BrnAvatarRunner {
 		this._time = new BrnTimeExecutor<BrnAvatarFrameWait>({
 			destroyRef: _host.injector.get(DestroyRef),
 			zone: _host.zone,
-			finished: () => {
-				_host.elapsed();
+			finished: (ended) => {
+				_host.elapsed(ended.outcome);
 			},
 		});
 	}

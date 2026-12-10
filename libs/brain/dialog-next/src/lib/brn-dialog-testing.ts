@@ -8,8 +8,7 @@ import {
 	provideZonelessChangeDetection,
 } from '@angular/core';
 import { type ComponentFixture, ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
-import { brnMs } from '@spartan-ng/brain/core';
-import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnMs, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 
 export const brnDialogChangeDetectionModes: [string, (Provider | EnvironmentProviders)[]][] = [
 	['zone', [provideZoneChangeDetection(), { provide: ComponentFixtureAutoDetect, useValue: true }]],
@@ -37,8 +36,14 @@ function after(command: TestWait): Promise<void> {
 		const executor = new BrnTimeExecutor<TestWait>({
 			destroyRef: whileTheTestRuns,
 			zone: new NgZone({}),
-			finished: () => {
-				resolve();
+			finished: (ended) => {
+				switch (ended.outcome) {
+					case 'completed':
+					case 'refused': {
+						resolve();
+						return;
+					}
+				}
 			},
 		});
 		executor.run(command);

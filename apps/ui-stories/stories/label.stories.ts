@@ -32,7 +32,7 @@ export const InputRequired: Story<HlmLabel> = {
 	}),
 };
 
-export const CustomId: Story<HlmLabel> = {
+export const CustomId: Story<BrnLabel> = {
 	args: { id: 'my-id' },
 	render: ({ ...args }) => ({
 		props: args,

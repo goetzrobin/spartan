@@ -24,7 +24,7 @@ export const brainSeparatorHealthcheck: Healthcheck = {
 
 			if (contents.includes('<brn-separator')) {
 				failure(
-					`The <brn-separator> component is deprecated. Please use the <hlm-separator> instead.`,
+					`${file}: the <brn-separator> component is deprecated. It was replaced by <hlm-separator>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

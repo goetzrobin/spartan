@@ -13,7 +13,11 @@ function currentInjector(): Injector {
 	try {
 		return inject(Injector);
 	} catch {
-		throw new Error('injectBrnPopover() must be called in a field or constructor, or given { injector }.');
+		throw new Error(
+			'injectBrnPopover() must be called in a field or constructor, or given { injector }. ' +
+				'It needs an injection context to find the popover. ' +
+				'Fix: call it in a field initializer or the constructor, or pass `{ injector }`.',
+		);
 	}
 }
 

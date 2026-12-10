@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnSwitch, BrnSwitchImports, BrnSwitchThumb } from '../index';
 
-const imports = [BrnSwitchImports];
+const imports = [...BrnSwitchImports];
 
 function hiddenInput(): HTMLInputElement {
 	return screen.getByRole('checkbox', { hidden: true });

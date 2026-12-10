@@ -79,7 +79,11 @@ export const BRN_TABS_LIST = new InjectionToken<BrnTabsListHost>('BrnTabsList');
 export function brnTabsParent(part: BrnTabsPart): BrnTabsRootRef {
 	const root = inject(BRN_TABS_ROOT, { optional: true });
 	if (root === null) {
-		throw new Error(`BrnTabs: the tabs ${part} must be placed inside an element with brnTabs.`);
+		throw new Error(
+			`BrnTabs: the tabs ${part} must be placed inside an element with brnTabs. ` +
+				'It reads its state from that element. ' +
+				`Fix: wrap the ${part} in an element with \`brnTabs\`.`,
+		);
 	}
 	return root;
 }
@@ -87,7 +91,11 @@ export function brnTabsParent(part: BrnTabsPart): BrnTabsRootRef {
 export function brnTabsListParent(part: BrnTabsPart): BrnTabsListHost {
 	const list = inject(BRN_TABS_LIST, { optional: true });
 	if (list === null) {
-		throw new Error(`BrnTabsList: the tabs ${part} must be placed inside an element with brnTabsList.`);
+		throw new Error(
+			`BrnTabsList: the tabs ${part} must be placed inside an element with brnTabsList. ` +
+				'It reads its state from that element. ' +
+				`Fix: wrap the ${part} in an element with \`brnTabsList\`.`,
+		);
 	}
 	return list;
 }

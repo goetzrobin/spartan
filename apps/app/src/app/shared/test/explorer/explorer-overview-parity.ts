@@ -20,7 +20,7 @@ import { ExplorerStore } from './explorer-store';
 	template: `
 		<section class="flex flex-col gap-3">
 			<div class="flex items-baseline justify-between">
-				<h3 class="text-sm font-medium">New overlays</h3>
+				<h3 class="text-sm font-medium">Rebuilt primitives</h3>
 				@if (_totals(); as totals) {
 					<span class="text-muted-foreground font-mono text-xs tabular-nums">
 						{{ totals.done }} / {{ totals.total }} traces done

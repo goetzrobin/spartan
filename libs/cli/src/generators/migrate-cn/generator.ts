@@ -102,7 +102,7 @@ function migrateFiles(tree: Tree): { stillUsed: Set<string>; replacedHlm: boolea
 	const componentsPath = getComponentsPath(tree);
 	if (!tree.exists(componentsPath)) {
 		logger.warn(
-			`[migrate-cn] '${componentsPath}' (componentsPath in components.json) doesn't exist, nothing to migrate.`,
+			`[migrate-cn] '${componentsPath}' (componentsPath in components.json) does not exist. The helm files there cannot be migrated. Fix: set \`componentsPath\` in \`components.json\` to the folder of your helm libraries.`,
 		);
 	}
 
@@ -118,14 +118,15 @@ function migrateFiles(tree: Tree): { stillUsed: Set<string>; replacedHlm: boolea
 
 		if (findLegacyPackages(migrated).length > 0) {
 			logger.warn(
-				`[migrate-cn] ${path} still uses 'clsx' or 'tailwind-merge' in a way that can't be migrated automatically. Please migrate it to 'cn' manually.`,
+				`[migrate-cn] ${path} still uses 'clsx' or 'tailwind-merge' in a way that cannot be migrated automatically. Spartan now merges classes with 'cn'. Fix: replace its 'clsx' and 'tailwind-merge' imports with imports from \`cn\`.`,
 			);
 		}
 
 		if (/export\s+function\s+classes\b/.test(content)) {
 			logger.warn(
-				`[migrate-cn] ${path} is a customized hlm.ts. Its imports were migrated to 'cn', but its classes() ` +
-					`implementation was kept. To use the shared implementation, replace it with ` +
+				`[migrate-cn] ${path} is a customized hlm.ts whose classes() implementation was kept. ` +
+					`Its imports were migrated to 'cn', but its own code was left as it is. ` +
+					`Fix: to use the shared implementation, replace it with ` +
 					`\`brnClasses(computed, { ...options, merge: hlm })\` from '@spartan-ng/brain/core'.`,
 			);
 		}
@@ -231,7 +232,13 @@ function migrateTailwindMergeImport(
 		.map(([target, names]) => `import ${typeOnly ?? ''}{ ${names.join(', ')} } from '${target}';`);
 
 	if (unsupported.length > 0) {
-		if (path) logger.warn(`[migrate-cn] ${path}: ${unsupported.join(', ')} has no equivalent in 'cn'.`);
+		if (path) {
+			logger.warn(
+				`[migrate-cn] ${path}: ${unsupported.join(', ')} has no equivalent in 'cn'. ` +
+					"It stays imported from 'tailwind-merge'. " +
+					'Fix: keep `tailwind-merge` in your dependencies, or rewrite the code without it.',
+			);
+		}
 		imports.push(`import ${typeOnly ?? ''}{ ${unsupported.join(', ')} } from 'tailwind-merge';`);
 	}
 

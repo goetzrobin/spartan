@@ -1,5 +1,4 @@
-import type { BrnPx } from '@spartan-ng/brain/core';
-import type { BrnOrientation } from './brn-resizable-model';
+import type { BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
 import { brnPixels } from './brn-resizable-pixels';
 
 export interface BrnRect {

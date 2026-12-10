@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { userEvent as browserUserEvent } from 'vitest/browser';
 import { BrnCheckboxImports } from '../index';
 
-const imports = [BrnCheckboxImports];
+const imports = [...BrnCheckboxImports];
 
 @Component({
 	imports: [BrnCheckboxImports, FormField],
@@ -245,7 +245,7 @@ describe('BrnCheckbox, 1.x brn-checkbox-ng-model.spec.ts', () => {
 	it('should set input as default correctly and click should toggle then [old-cb-5]', async () => {
 		const user = userEvent.setup();
 		const view = await render(`<brn-checkbox [(ngModel)]="value" />`, {
-			imports: [BrnCheckboxImports, FormsModule],
+			imports: [...BrnCheckboxImports, FormsModule],
 			componentProperties: { value: true },
 		});
 		await view.fixture.whenStable();
@@ -261,7 +261,7 @@ describe('BrnCheckbox, 1.x brn-checkbox-ng-model.spec.ts', () => {
 	it('should do nothing when disabled [old-cb-7]', async () => {
 		const user = userEvent.setup();
 		const view = await render(`<brn-checkbox disabled [(ngModel)]="value" />`, {
-			imports: [BrnCheckboxImports, FormsModule],
+			imports: [...BrnCheckboxImports, FormsModule],
 			componentProperties: { value: false },
 		});
 		await view.fixture.whenStable();

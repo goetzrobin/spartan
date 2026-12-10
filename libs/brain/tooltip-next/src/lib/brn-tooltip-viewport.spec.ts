@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnSideSetting } from '@spartan-ng/brain/popover-next';
-import { brnPhysicalSide } from '@spartan-ng/brain/popover-next';
 import { BrnTooltipImports, createBrnTooltipHandle } from '../index';
 
 interface TriggerSpec {
@@ -218,8 +217,11 @@ describe('BrnTooltipViewport', () => {
 		fixture.componentInstance.open.set(true);
 		fixture.componentInstance.side.set(side);
 		fixture.componentInstance.dir.set(dir);
-		await until(fixture, () => positioner()?.getAttribute('data-side') === brnPhysicalSide(side, dir === 'rtl'));
-		await until(fixture, () => (find('popup')?.style.position ?? '') === (expected.position ?? ''));
+		await until(fixture, () => positioner()?.getAttribute('data-side') === side);
+		await until(
+			fixture,
+			() => (find('popup')?.style.position ?? '') === ('position' in expected ? expected.position : ''),
+		);
 		const popup = find('popup') as HTMLElement;
 		expect({
 			position: popup.style.position,

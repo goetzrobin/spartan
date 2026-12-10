@@ -2,6 +2,7 @@ import {
 	ChangeDetectionStrategy,
 	Component,
 	CSP_NONCE,
+	type EnvironmentProviders,
 	type Provider,
 	provideZonelessChangeDetection,
 	type Type,
@@ -44,7 +45,11 @@ class PlainApp {}
 
 const DOCUMENT_HTML = '<html><head></head><body><brn-test-server-app></brn-test-server-app></body></html>';
 
-function render(app: Type<unknown>, providers: Provider[] = [], document = DOCUMENT_HTML): Promise<string> {
+function render(
+	app: Type<unknown>,
+	providers: (Provider | EnvironmentProviders)[] = [],
+	document = DOCUMENT_HTML,
+): Promise<string> {
 	return renderApplication(
 		(context) =>
 			bootstrapApplication(

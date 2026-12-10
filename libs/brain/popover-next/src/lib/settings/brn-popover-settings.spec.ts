@@ -130,7 +130,8 @@ describe.each(brnChangeDetectionModes)('BrnPopover settings (%s)', (_mode, provi
 
 	it('throws when a component changes a setting the design system locked', () => {
 		expect(() => TestBed.createComponent(LockedHost)).toThrow(
-			'BrnPopover: AppLockedMenu sets "align", but DsMenu does not allow it. DsMenu allows: side, sideOffset.',
+			'BrnPopover: AppLockedMenu sets "align", but DsMenu does not allow it. DsMenu allows only side, sideOffset. ' +
+				'Fix: remove `align` from the settings of AppLockedMenu.',
 		);
 	});
 

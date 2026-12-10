@@ -3,8 +3,10 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { HlmAspectRatio } from '@spartan-ng/helm/aspect-ratio';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { AspectRatio } from './aspect-ratio.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: aspect-ratio / default',
@@ -25,9 +27,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class AspectRatioDefaultTestPage {
-	protected ratio: any = '16/9';
+	public ratio: StoryArgs<AspectRatio>['ratio'] = '16/9';
 
 	constructor() {
-		applyTestArgs(this, ['ratio']);
+		applyTestArgs<AspectRatioDefaultTestPage>(this, {
+			ratio: textArg,
+		});
 	}
 }

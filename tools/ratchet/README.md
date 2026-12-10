@@ -11,7 +11,9 @@ All counts cover library source only. Specs, tests, stories, `test-setup.ts` and
 - `lint`: findings of the type-safety rules in `eslint.ratchet.config.cjs`.
 - `explicitState`, the overlay components in `libs/brain/*-next` only: findings of the rules in
   `eslint.explicit-state.config.cjs`, counted per rule and per component (`popover-next`,
-  `tooltip-next`, ...) and not per library. See [Explicit state](#explicit-state).
+  `tooltip-next`, ...) and not per library. The time executor the components share,
+  `libs/brain/core/src/time`, counts as one more component, `core`, which is never asked for a model.
+  See [Explicit state](#explicit-state).
 - `structure`, read with the TypeScript parser:
   - `commentLines`: lines inside comments. JSDoc on an exported declaration, a class member, or a member of an
     exported interface or type alias does not count, and neither do directives (`eslint-disable`,

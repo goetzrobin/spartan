@@ -22,7 +22,7 @@ function dialog(tree: BrnOverlayTree, log: string[], name: string): { popup: HTM
 		onOutsidePress: () => undefined,
 		onEscape: () => {
 			log.push(name);
-			return 'dismissed' as const;
+			return { dismissed: true, propagation: 'allowed' } as const;
 		},
 		onFocusOut: () => undefined,
 	});

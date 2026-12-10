@@ -6,7 +6,28 @@ const vocabularies = require('./shared-vocabulary.json');
 
 const root = path.resolve(__dirname, '../..');
 
-const TIMER_RUNNERS = ['/libs/brain/popover-next/src/lib/brn-popover-time-executor\\.ts$'];
+const TIMER_RUNNERS = ['/libs/brain/core/src/time/brn-time-executor\\.ts$'];
+const CORE = ['/libs/brain/core/src/'];
+const FORMER_CORE_HOMES = [
+	'/libs/brain/popover-next/src/lib/brn-popover-time-executor$',
+	'/libs/brain/popover-next/src/lib/model/brn-popover-time$',
+];
+const CORE_OWNED = [
+	'BrnTimeExecutor',
+	'BrnTimeExecutorHost',
+	'BrnTimeCommand',
+	'BrnTimeEnded',
+	'BrnTimeStart',
+	'BrnTimeOutcome',
+	'BrnTimeOutcomes',
+	'BrnTimeSurface',
+	'BrnTimeWaitKind',
+	'brnTimeStart',
+	'BrnOrientation',
+	'BrnTextDirection',
+	'BrnDecision',
+	'BrnNativeButtonType',
+];
 const ENGINE_FILES = ['/libs/brain/popover-next/src/'];
 
 const everywhere = {
@@ -18,6 +39,10 @@ const everywhere = {
 	'@nx/workspace-overlay-true-events': ['error', { untyped: { home: ENGINE_FILES } }],
 	'@nx/workspace-overlay-shared-vocabulary': ['error', { vocabularies }],
 	'@nx/workspace-overlay-no-effect': 'error',
+	'@nx/workspace-overlay-core-owned': [
+		'error',
+		{ names: CORE_OWNED, importFrom: '@spartan-ng/brain/core', home: CORE, formerHomes: FORMER_CORE_HOMES },
+	],
 };
 
 const outsideModels = {
@@ -54,7 +79,7 @@ module.exports = [
 		],
 	},
 	{
-		files: ['libs/brain/*-next/src/**/*.ts'],
+		files: ['libs/brain/*-next/src/**/*.ts', 'libs/brain/core/src/time/**/*.ts'],
 		languageOptions: {
 			parser: tseslint.parser,
 			parserOptions: {
@@ -73,12 +98,12 @@ module.exports = [
 		rules: everywhere,
 	},
 	{
-		files: ['libs/brain/*-next/src/**/*.ts'],
+		files: ['libs/brain/*-next/src/**/*.ts', 'libs/brain/core/src/time/brn-time-executor.ts'],
 		ignores: ['libs/brain/*-next/src/**/model/**'],
 		rules: outsideModels,
 	},
 	{
-		files: ['libs/brain/*-next/src/**/model/**/*.ts'],
+		files: ['libs/brain/*-next/src/**/model/**/*.ts', 'libs/brain/core/src/time/brn-time.ts'],
 		rules: models,
 	},
 ];

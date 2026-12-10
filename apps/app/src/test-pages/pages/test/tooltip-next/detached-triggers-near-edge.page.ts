@@ -87,6 +87,6 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TooltipNextDetachedTriggersNearEdgeTestPage {
-	protected centre: any = createBrnTooltipHandle<string>();
-	protected edge: any = createBrnTooltipHandle<string>();
+	protected readonly centre = createBrnTooltipHandle<string>();
+	protected readonly edge = createBrnTooltipHandle<string>();
 }

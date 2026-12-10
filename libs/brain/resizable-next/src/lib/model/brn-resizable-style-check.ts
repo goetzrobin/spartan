@@ -1,4 +1,4 @@
-import type { BrnOrientation } from './brn-resizable-model';
+import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { BRN_LAYOUT_TOTAL_TOLERANCE, brnLayoutNumbersEqual } from './brn-resizable-numbers';
 
 export type BrnComputedStyle = Readonly<Record<string, string>>;
@@ -98,8 +98,9 @@ export function brnStyleWarning(
 }
 
 export const BRN_GROUP_STYLE_ADVICE =
-	'A style on the element overrides the layout style the group sets; remove it, ' +
-	'or put it on a wrapper element around the group.';
+	'A style on the element overrides the layout style the group sets. ' +
+	'Fix: remove it, or put it on a wrapper element around the `brnResizableGroup`.';
 
 export const BRN_PANEL_STYLE_ADVICE =
-	'A style on the element overrides the sizing style the panel sets; move it to an element inside the panel.';
+	'A style on the element overrides the sizing style the panel sets. ' +
+	'Fix: move it to an element inside the `brnResizablePanel`.';

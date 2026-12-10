@@ -59,6 +59,26 @@ export class HlmTabs {
 		expect(digest('const t = `<b>x</b>`;')).not.toBe(digest('const t = `<b>\n  x\n</b>`;'));
 	});
 
+	it('is the same when a formatter re-indents a component template or drops the parentheses around an arrow body', () => {
+		const component = (template: string) => `@Component({ selector: 'hlm-x', template: \`${template}\` }) class X {}`;
+		expect(digest(component('\n\t\t@if (a()) {\n\t\t\t<ng-content />\n\t\t}\n\t'))).toBe(
+			digest(component('\n    @if (a()) {\n      <ng-content />\n    }\n  ')),
+		);
+		expect(digest(component('\n\t\t{{ message() }}\n\t'))).toBe(digest(component(' {{ message() }} ')));
+		expect(digest(component('<button\n\t\thlmBtn\n\t>x</button>'))).toBe(
+			digest(component('<button hlmBtn>x</button>')),
+		);
+		expect(digest('computed(() =>\n\t(this.a() ? b : c),\n)')).toBe(digest('computed(() => this.a() ? b : c)'));
+		expect(digest('const f = () => ({ a: 1 })')).not.toBe(digest('const f = () => { a: 1 }'));
+	});
+
+	it('keeps a change of the text, a class or a binding in a component template', () => {
+		const component = (template: string) => `@Component({ selector: 'hlm-x', template: \`${template}\` }) class X {}`;
+		expect(digest(component('<b>x</b>'))).not.toBe(digest(component('<b>y</b>')));
+		expect(digest(component('<b class="flex">x</b>'))).not.toBe(digest(component('<b class="flex gap-2">x</b>')));
+		expect(digest(component('<b [a]="b">x</b>'))).not.toBe(digest(component('<b [a]="c">x</b>')));
+	});
+
 	it('keeps the line breaks and semicolons that decide how the code parses', () => {
 		const call = 'const a = b\n(c)';
 		const separate = 'const a = b;\n(c)';

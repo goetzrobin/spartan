@@ -8,8 +8,10 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, oneOf, optional } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { Args } from './tabs-next.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: tabs-next / default',
@@ -69,10 +71,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextDefaultTestPage {
-	protected activationMode: any = 'manual';
-	protected disabled: any = undefined;
+	public activationMode: StoryArgs<Args>['activationMode'] = 'manual';
+	public disabled: StoryArgs<Args>['disabled'] | undefined = undefined;
 
 	constructor() {
-		applyTestArgs(this, ['activationMode', 'disabled']);
+		applyTestArgs<TabsNextDefaultTestPage>(this, {
+			activationMode: oneOf('automatic', 'manual'),
+			disabled: optional(booleanArg),
+		});
 	}
 }

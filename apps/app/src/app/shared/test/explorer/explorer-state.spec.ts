@@ -105,19 +105,19 @@ describe('nextExplorerState', () => {
 });
 
 describe('explorerExpanded', () => {
-	it('opens the new overlays and the selected component, flips on toggle, and opens all while filtering', () => {
+	it('opens the selected component, flips on toggle, and opens all while filtering', () => {
 		const state = initialExplorerState();
-		expect(explorerExpanded(state, 'popover-next', 'next', false)).toBe(true);
-		expect(explorerExpanded(state, 'accordion', 'other', false)).toBe(false);
-		expect(explorerExpanded(state, 'accordion', 'other', true)).toBe(true);
+		expect(explorerExpanded(state, 'popover-next', false)).toBe(false);
+		expect(explorerExpanded(state, 'popover-next', true)).toBe(true);
 
 		const toggled = nextExplorerState(state, { type: 'component-toggled', component: 'popover-next' });
-		expect(explorerExpanded(toggled, 'popover-next', 'next', false)).toBe(false);
+		expect(explorerExpanded(toggled, 'popover-next', false)).toBe(true);
+		expect(explorerExpanded(toggled, 'popover-next', true)).toBe(false);
 		const back = nextExplorerState(toggled, { type: 'component-toggled', component: 'popover-next' });
 		expect(back.toggled).toEqual([]);
 
-		const filtering = nextExplorerState(toggled, { type: 'filter-changed', filter: 'pop' });
-		expect(explorerExpanded(filtering, 'popover-next', 'next', false)).toBe(true);
+		const filtering = nextExplorerState(state, { type: 'filter-changed', filter: 'pop' });
+		expect(explorerExpanded(filtering, 'accordion', false)).toBe(true);
 	});
 });
 

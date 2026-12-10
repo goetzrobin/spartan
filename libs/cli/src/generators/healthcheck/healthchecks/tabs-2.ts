@@ -1,5 +1,6 @@
 import { type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import { isRewriteSettled } from '../../../utils/applied-migrations';
+import { ownedHelmCopies } from '../../../utils/helm-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/tabs-1x.json';
 import {
@@ -103,7 +104,7 @@ export function applyTabsEdits(text: string, findings: TabsFinding[]): string {
 		);
 }
 
-const REWRITE: Rewrite = { primitive: 'tabs', migration: 'tabs-activation' };
+const REWRITE: Rewrite = { primitives: ['tabs'], migration: 'tabs-activation' };
 
 export interface TabsScan {
 	visit: RewriteVisit;
@@ -126,6 +127,8 @@ function names(roots: TabsRoots): string[] {
  *
  * A component or directive that applies the tabs root through `hostDirectives` is a root too: its
  * selector is rewritten wherever it is used when it exposes the input, and reported when it does not.
+ * A helm copy the `Helm copies` check owns still declares wrappers, but is neither rewritten nor
+ * reported: the CLI replaces it.
  */
 export function scanTabs(tree: Tree, always = false): TabsScan {
 	const released = isRewriteReleased(tree);
@@ -160,9 +163,11 @@ export function scanTabs(tree: Tree, always = false): TabsScan {
 	}
 
 	const files: TabsScan['files'] = [];
+	const owned = ownedHelmCopies(tree);
 	let next = false;
 	for (const { file, text } of sources) {
-		const rewritten = released || importsRewrite(tree, file, REWRITE.primitive);
+		if (owned(file)) continue;
+		const rewritten = released || REWRITE.primitives.some((primitive) => importsRewrite(tree, file, primitive));
 		next ||= rewritten;
 		const roots = rewritten ? all : own;
 		const lower = text.toLowerCase();
@@ -170,7 +175,9 @@ export function scanTabs(tree: Tree, always = false): TabsScan {
 		const findings = findTabsActivationMigrations(text, roots);
 		if (findings.length > 0) files.push({ file, contents: text, findings });
 	}
-	const hidden = wrappers.filter(({ input }) => input === null).map(({ wrapper }) => wrapper);
+	const hidden = wrappers
+		.filter(({ wrapper, input }) => input === null && !owned(wrapper.file))
+		.map(({ wrapper }) => wrapper);
 	return { visit: released || next || wrappers.length > 0 ? 'visited' : 'unused', files, hidden };
 }
 

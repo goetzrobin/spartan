@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, type Type } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { BrnCheckboxImports } from '../index';
@@ -24,14 +25,22 @@ import { BrnCheckboxImports } from '../index';
 })
 class ServerApp {}
 
-function renderOnServer(): Promise<string> {
+@Component({
+	selector: 'brn-test-server-app',
+	imports: [BrnCheckboxImports, FormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<brn-checkbox id="late" [ngModel]="true">
+			<span *brnCheckboxIndicatorPresence brnCheckboxIndicator class="late-tick"></span>
+		</brn-checkbox>
+	`,
+})
+class LateApp {}
+
+function renderOnServer(app: Type<unknown> = ServerApp): Promise<string> {
 	return renderApplication(
 		(context) =>
-			bootstrapApplication(
-				ServerApp,
-				{ providers: [provideServerRendering(), provideZonelessChangeDetection()] },
-				context,
-			),
+			bootstrapApplication(app, { providers: [provideServerRendering(), provideZonelessChangeDetection()] }, context),
 		{ document: '<html><head></head><body><brn-test-server-app></brn-test-server-app></body></html>', url: '/' },
 	);
 }
@@ -49,5 +58,14 @@ describe('BrnCheckbox on the server', () => {
 		expect(html).toMatch(/<label for="terms">/);
 		expect(html).toMatch(/<button[^>]*id="all"[^>]*aria-checked="mixed"|<button[^>]*aria-checked="mixed"[^>]*id="all"/);
 		expect(html).toMatch(/aria-controls="a b"/);
+	});
+
+	it('settles the indicator of a value written after attach, as no frame can be awaited', async () => {
+		const html = await renderOnServer(LateApp);
+		const indicator = /<span[^>]*class="late-tick"[^>]*>/.exec(html)?.[0] ?? '';
+		expect(indicator).toContain('data-checked=""');
+		expect(indicator).not.toContain('data-starting-style');
+		expect(indicator).not.toContain('data-ending-style');
+		expect(html).toMatch(/<button[^>]*id="late"[^>]*aria-checked="true"/);
 	});
 });

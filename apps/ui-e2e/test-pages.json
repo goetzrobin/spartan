@@ -415,11 +415,39 @@
 			"args": []
 		},
 		{
+			"id": "button-next--default",
+			"route": "/test/button-next/default",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "button-next--disabled",
+			"route": "/test/button-next/disabled",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "button-next--non-native",
+			"route": "/test/button-next/non-native",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "NonNative",
+			"args": []
+		},
+		{
+			"id": "button-next--pending",
+			"route": "/test/button-next/pending",
+			"source": "apps/ui-stories/stories/button-next.stories.ts",
+			"story": "Pending",
+			"args": []
+		},
+		{
 			"id": "calendar--default",
 			"route": "/test/calendar/default",
 			"source": "apps/ui-stories/stories/calendar.stories.ts",
 			"story": "Default",
-			"args": ["date", "min", "max"]
+			"args": []
 		},
 		{
 			"id": "calendar--range-multiple-months",
@@ -461,7 +489,7 @@
 			"route": "/test/carousel/plugins",
 			"source": "apps/ui-stories/stories/carousel.stories.ts",
 			"story": "Plugins",
-			"args": ["plugins"]
+			"args": []
 		},
 		{
 			"id": "carousel--sizes",
@@ -867,35 +895,35 @@
 			"route": "/test/date-picker/default",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "Default",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--input",
 			"route": "/test/date-picker/input",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "Input",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--preselected-end-of-month",
 			"route": "/test/date-picker/preselected-end-of-month",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "PreselectedEndOfMonth",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--preselected-with-min-date",
 			"route": "/test/date-picker/preselected-with-min-date",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "PreselectedWithMinDate",
-			"args": ["captionLayout", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker--with-hint-and-error",
 			"route": "/test/date-picker/with-hint-and-error",
 			"source": "apps/ui-stories/stories/date-picker.stories.ts",
 			"story": "WithHintAndError",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker-jalali-persian--default",
@@ -909,42 +937,42 @@
 			"route": "/test/date-picker-multi/default",
 			"source": "apps/ui-stories/stories/date-picker-multi.stories.ts",
 			"story": "Default",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker-multi--input",
 			"route": "/test/date-picker-multi/input",
 			"source": "apps/ui-stories/stories/date-picker-multi.stories.ts",
 			"story": "Input",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-picker-multi--with-hint-and-error",
 			"route": "/test/date-picker-multi/with-hint-and-error",
 			"source": "apps/ui-stories/stories/date-picker-multi.stories.ts",
 			"story": "WithHintAndError",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-range-picker--default",
 			"route": "/test/date-range-picker/default",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"story": "Default",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-range-picker--input",
 			"route": "/test/date-range-picker/input",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"story": "Input",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "date-range-picker--with-hint-and-error",
 			"route": "/test/date-range-picker/with-hint-and-error",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"story": "WithHintAndError",
-			"args": ["captionLayout", "minDate", "maxDate"]
+			"args": ["captionLayout"]
 		},
 		{
 			"id": "dialog--context-menu",
@@ -1220,6 +1248,125 @@
 			"args": []
 		},
 		{
+			"id": "field-next--complex-form",
+			"route": "/test/field-next/complex-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "ComplexForm",
+			"args": []
+		},
+		{
+			"id": "field-next--default",
+			"route": "/test/field-next/default",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "field-next--disabled-fieldset",
+			"route": "/test/field-next/disabled-fieldset",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "DisabledFieldset",
+			"args": []
+		},
+		{
+			"id": "field-next--field-group",
+			"route": "/test/field-next/field-group",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "FieldGroup",
+			"args": []
+		},
+		{
+			"id": "field-next--horizontal-orientation",
+			"route": "/test/field-next/horizontal-orientation",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "HorizontalOrientation",
+			"args": []
+		},
+		{
+			"id": "field-next--native-validation",
+			"route": "/test/field-next/native-validation",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "NativeValidation",
+			"args": ["validationMode"]
+		},
+		{
+			"id": "field-next--reactive-form",
+			"route": "/test/field-next/reactive-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "ReactiveForm",
+			"args": []
+		},
+		{
+			"id": "field-next--signal-form",
+			"route": "/test/field-next/signal-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "SignalForm",
+			"args": []
+		},
+		{
+			"id": "field-next--template-driven-form",
+			"route": "/test/field-next/template-driven-form",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "TemplateDrivenForm",
+			"args": []
+		},
+		{
+			"id": "field-next--with-checkbox",
+			"route": "/test/field-next/with-checkbox",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithCheckbox",
+			"args": []
+		},
+		{
+			"id": "field-next--with-error",
+			"route": "/test/field-next/with-error",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithError",
+			"args": []
+		},
+		{
+			"id": "field-next--with-field-content",
+			"route": "/test/field-next/with-field-content",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithFieldContent",
+			"args": []
+		},
+		{
+			"id": "field-next--with-field-title",
+			"route": "/test/field-next/with-field-title",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithFieldTitle",
+			"args": []
+		},
+		{
+			"id": "field-next--with-input",
+			"route": "/test/field-next/with-input",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithInput",
+			"args": []
+		},
+		{
+			"id": "field-next--with-radio",
+			"route": "/test/field-next/with-radio",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithRadio",
+			"args": []
+		},
+		{
+			"id": "field-next--with-switch",
+			"route": "/test/field-next/with-switch",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithSwitch",
+			"args": []
+		},
+		{
+			"id": "field-next--with-textarea",
+			"route": "/test/field-next/with-textarea",
+			"source": "apps/ui-stories/stories/field-next.stories.ts",
+			"story": "WithTextarea",
+			"args": []
+		},
+		{
 			"id": "hover-card--default",
 			"route": "/test/hover-card/default",
 			"source": "apps/ui-stories/stories/hover-card.stories.ts",
@@ -1339,6 +1486,55 @@
 			"args": []
 		},
 		{
+			"id": "input-next--default",
+			"route": "/test/input-next/default",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "input-next--disabled",
+			"route": "/test/input-next/disabled",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "input-next--error",
+			"route": "/test/input-next/error",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Error",
+			"args": []
+		},
+		{
+			"id": "input-next--file",
+			"route": "/test/input-next/file",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "File",
+			"args": []
+		},
+		{
+			"id": "input-next--required",
+			"route": "/test/input-next/required",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "Required",
+			"args": []
+		},
+		{
+			"id": "input-next--with-button",
+			"route": "/test/input-next/with-button",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "WithButton",
+			"args": []
+		},
+		{
+			"id": "input-next--with-hint-and-error",
+			"route": "/test/input-next/with-hint-and-error",
+			"source": "apps/ui-stories/stories/input-next.stories.ts",
+			"story": "WithHintAndError",
+			"args": []
+		},
+		{
 			"id": "input-otp--default",
 			"route": "/test/input-otp/default",
 			"source": "apps/ui-stories/stories/input-otp.stories.ts",
@@ -1451,6 +1647,34 @@
 			"args": []
 		},
 		{
+			"id": "label-next--custom-id",
+			"route": "/test/label-next/custom-id",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "CustomId",
+			"args": ["id"]
+		},
+		{
+			"id": "label-next--default",
+			"route": "/test/label-next/default",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "label-next--for-attribute",
+			"route": "/test/label-next/for-attribute",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "ForAttribute",
+			"args": []
+		},
+		{
+			"id": "label-next--input-required",
+			"route": "/test/label-next/input-required",
+			"source": "apps/ui-stories/stories/label-next.stories.ts",
+			"story": "InputRequired",
+			"args": []
+		},
+		{
 			"id": "marker--default",
 			"route": "/test/marker/default",
 			"source": "apps/ui-stories/stories/marker.stories.ts",
@@ -1532,14 +1756,14 @@
 			"route": "/test/month-year-picker/default",
 			"source": "apps/ui-stories/stories/month-year-picker.stories.ts",
 			"story": "Default",
-			"args": ["minDate", "maxDate"]
+			"args": []
 		},
 		{
 			"id": "month-year-picker--input",
 			"route": "/test/month-year-picker/input",
 			"source": "apps/ui-stories/stories/month-year-picker.stories.ts",
 			"story": "Input",
-			"args": ["minDate", "maxDate"]
+			"args": []
 		},
 		{
 			"id": "native-select--default",
@@ -1602,6 +1826,48 @@
 			"route": "/test/pagination/default",
 			"source": "apps/ui-stories/stories/pagination.stories.ts",
 			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "pagination-next--default",
+			"route": "/test/pagination-next/default",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "pagination-next--disabled",
+			"route": "/test/pagination-next/disabled",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Disabled",
+			"args": []
+		},
+		{
+			"id": "pagination-next--first-and-last",
+			"route": "/test/pagination-next/first-and-last",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "FirstAndLast",
+			"args": []
+		},
+		{
+			"id": "pagination-next--form",
+			"route": "/test/pagination-next/form",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Form",
+			"args": []
+		},
+		{
+			"id": "pagination-next--numbered",
+			"route": "/test/pagination-next/numbered",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "Numbered",
+			"args": []
+		},
+		{
+			"id": "pagination-next--query-params",
+			"route": "/test/pagination-next/query-params",
+			"source": "apps/ui-stories/stories/pagination-next.stories.ts",
+			"story": "QueryParams",
 			"args": []
 		},
 		{
@@ -2106,7 +2372,7 @@
 			"route": "/test/select/reactive-form-control-with-for-and-initial-value-and-multiple",
 			"source": "apps/ui-stories/stories/select.stories.ts",
 			"story": "ReactiveFormControlWithForAndInitialValueAndMultiple",
-			"args": ["disabled", "value", "placeholder", "initialFormValue", "options"]
+			"args": ["disabled", "value", "placeholder"]
 		},
 		{
 			"id": "select--reactive-form-control-with-validation",
@@ -2254,7 +2520,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Default",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2275,7 +2540,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Disabled",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2296,7 +2560,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "DraggableRange",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2317,7 +2580,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "DraggableRangeOnly",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2338,7 +2600,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Inverted",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2359,7 +2620,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Max",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2380,7 +2640,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Min",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2401,7 +2660,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "MinMax",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2422,7 +2680,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "MinStepsBetweenThumbs",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2443,7 +2700,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Range",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2464,7 +2720,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "ReactiveFormControl",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2485,7 +2740,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "ReactiveFormControlWithInitialValue",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2506,7 +2760,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Step",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2527,7 +2780,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "TemplateDrivenForm",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2548,7 +2800,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "TickLabelInterval",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2569,7 +2820,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Ticks",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2590,7 +2840,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Validation",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2611,7 +2860,6 @@
 			"source": "apps/ui-stories/stories/slider.stories.ts",
 			"story": "Vertical",
 			"args": [
-				"value",
 				"disabled",
 				"min",
 				"max",
@@ -2988,7 +3236,7 @@
 			"route": "/test/toggle-group/toggle-group-multiple",
 			"source": "apps/ui-stories/stories/toggle-group.stories.ts",
 			"story": "ToggleGroupMultiple",
-			"args": ["defaultValue"]
+			"args": []
 		},
 		{
 			"id": "toggle-group--toggle-group-multiple-nullable",
@@ -3002,7 +3250,7 @@
 			"route": "/test/toggle-group/toggle-group-single",
 			"source": "apps/ui-stories/stories/toggle-group.stories.ts",
 			"story": "ToggleGroupSingle",
-			"args": ["defaultValue"]
+			"args": []
 		},
 		{
 			"id": "toggle-group--toggle-group-single-nullable",
@@ -3142,6 +3390,13 @@
 			"route": "/test/tooltip-next/detached-triggers-near-edge",
 			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
 			"story": "DetachedTriggersNearEdge",
+			"args": []
+		},
+		{
+			"id": "tooltip-next--logical-sides",
+			"route": "/test/tooltip-next/logical-sides",
+			"source": "apps/ui-stories/stories/tooltip-next.stories.ts",
+			"story": "LogicalSides",
 			"args": []
 		},
 		{

@@ -234,7 +234,7 @@ const appleAndBlueberry = new FormGroup({
 	fruit: new FormControl(['apple', 'blueberry'], { validators: Validators.required }),
 });
 export const ReactiveFormControlWithForAndInitialValueAndMultiple: Story<
-	BrnSelectStoryArgs & { options: { value: string; label: string }[]; initialFormValue: FormGroup }
+	BrnSelectStoryArgs & { options: { value: string; label: string }[]; initialFormValue: typeof appleAndBlueberry }
 > = {
 	args: {
 		initialFormValue: appleAndBlueberry,
@@ -252,7 +252,7 @@ export const ReactiveFormControlWithForAndInitialValueAndMultiple: Story<
 		},
 		template: /* HTML */ `
 			<div class="mb-3">
-				<pre>Form Control Value: {{ initialFormValue?.controls.fruit.value | json }}</pre>
+				<pre>Form Control Value: {{ initialFormValue.controls.fruit.value | json }}</pre>
 			</div>
 			<form [formGroup]="initialFormValue">
 				<label hlmLabel for="initial-value-fruits" class="sr-only">Fruits</label>
@@ -276,7 +276,7 @@ export const ReactiveFormControlWithForAndInitialValueAndMultiple: Story<
 						</hlm-select-group>
 					</hlm-select-content>
 				</hlm-select-multiple>
-				@if (initialFormValue?.controls.fruit.invalid && initialFormValue.controls.fruit.touched){
+				@if (initialFormValue.controls.fruit.invalid && initialFormValue.controls.fruit.touched){
 				<span class="text-destructive">Required</span>
 				}
 			</form>

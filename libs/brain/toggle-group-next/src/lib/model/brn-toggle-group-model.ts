@@ -1,3 +1,5 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
 export type BrnToggleGroupSettle = (taken: boolean) => void;
 
 export type BrnToggleGroupState<Member> =
@@ -54,7 +56,7 @@ export type BrnToggleGroupCommand<Value, Cause, Member> =
 	| { readonly type: 'settle-item'; readonly settle: BrnToggleGroupSettle }
 	| { readonly type: 'warn-valueless-item' };
 
-export type BrnToggleGroupDecision = 'proposed' | 'accepted' | 'blocked' | 'ignored';
+export type BrnToggleGroupDecision = BrnDecision | 'proposed' | 'blocked';
 
 export interface BrnToggleGroupResult {
 	readonly decision: BrnToggleGroupDecision;

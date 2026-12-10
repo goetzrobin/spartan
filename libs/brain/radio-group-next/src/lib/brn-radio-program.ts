@@ -1,7 +1,6 @@
 import { afterNextRender, DestroyRef, inject, Injectable, Injector, NgZone } from '@angular/core';
 import { BRN_COMPOSITE_ROOT } from '@spartan-ng/brain/composite-next';
-import { brnProgram } from '@spartan-ng/brain/core';
-import { BrnTimeExecutor } from '@spartan-ng/brain/popover-next';
+import { brnProgram, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	BRN_RADIO,
 	BRN_RADIO_GROUP,
@@ -17,7 +16,7 @@ import {
 	type BrnRadioResult,
 	type BrnRadioWait,
 } from './model/brn-radio-model';
-import { nextBrnRadioState } from './model/brn-radio-steps';
+import { brnRadioWaitEnded, nextBrnRadioState } from './model/brn-radio-steps';
 
 type Event = BrnRadioEvent<BrnRadioIndicatorRef, BrnRadioPresenceRef, BrnRadioButtonRef>;
 type Command = BrnRadioCommand<BrnRadioIndicatorRef, BrnRadioPresenceRef, BrnRadioButtonRef>;
@@ -43,7 +42,7 @@ export class BrnRadioProgram {
 		destroyRef: this._destroyRef,
 		zone: inject(NgZone),
 		finished: (ended) => {
-			this._program.send({ type: 'wait-ended', wait: ended.token });
+			this._program.send(brnRadioWaitEnded(ended.token, ended.outcome));
 		},
 	});
 	protected readonly _teardown = this._destroyRef.onDestroy(() => this._program.send({ type: 'destroyed' }));
@@ -63,6 +62,10 @@ export class BrnRadioProgram {
 			}
 			case 'sync-button': {
 				command.button.sync(command.checked, command.disabled);
+				return;
+			}
+			case 'announce-button-id': {
+				command.button.idChanged();
 				return;
 			}
 			case 'report-disabled': {

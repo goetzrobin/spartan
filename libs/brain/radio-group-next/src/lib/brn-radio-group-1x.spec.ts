@@ -17,7 +17,7 @@ describe('BrnRadioGroup, 1.x brn-radio.spec', () => {
 	it('should focus the first radio when tabbing into a group reset to no selected value [old-rad-1]', async () => {
 		const user = userEvent.setup();
 		const { getAllByRole, getByText, rerender } = await render(VERSIONS(''), {
-			imports: [BrnRadioGroupImports],
+			imports: [...BrnRadioGroupImports],
 			componentProperties: { value: '16.0.0' as string | null },
 		});
 		const radioButtons = getAllByRole('radio');
@@ -37,7 +37,7 @@ describe('BrnRadioGroup, 1.x brn-radio.spec', () => {
 	it('should focus the first enabled radio when tabbing into a reset group with a disabled first radio [old-rad-2]', async () => {
 		const user = userEvent.setup();
 		const { getAllByRole, getByText, rerender } = await render(VERSIONS('disabled'), {
-			imports: [BrnRadioGroupImports],
+			imports: [...BrnRadioGroupImports],
 			componentProperties: { value: '15.3.0' as string | null },
 		});
 		const radioButtons = getAllByRole('radio');
@@ -56,7 +56,7 @@ describe('BrnRadioGroup, 1.x brn-radio.spec', () => {
 	it('tabs into the first enabled radio of a group that never had a value [ng-rg-4]', async () => {
 		const user = userEvent.setup();
 		const { getAllByRole, getByText } = await render(VERSIONS('disabled'), {
-			imports: [BrnRadioGroupImports],
+			imports: [...BrnRadioGroupImports],
 			componentProperties: { value: null as string | null },
 		});
 		getByText('before').focus();
@@ -77,7 +77,7 @@ describe('BrnRadioGroup, 1.x brn-radio.spec', () => {
 					<brn-radio value="15.3.0">15.3.0</brn-radio>
 				</div>
 			</form>`,
-			{ imports: [ReactiveFormsModule, BrnRadioGroupImports], componentProperties: { form } },
+			{ imports: [ReactiveFormsModule, ...BrnRadioGroupImports], componentProperties: { form } },
 		);
 		getAllByRole('radio').forEach((button) => expect(button).toBeDisabled());
 	});
@@ -86,7 +86,7 @@ describe('BrnRadioGroup, 1.x brn-radio.spec', () => {
 		const { getByText, rerender, fixture } = await render(
 			`<label for="plan">Plan</label>
 			<div brnRadioGroup id="plan" [disabled]="disabled"><brn-radio value="a">A</brn-radio></div>`,
-			{ imports: [BrnRadioGroupImports], componentProperties: { disabled: false } },
+			{ imports: [...BrnRadioGroupImports], componentProperties: { disabled: false } },
 		);
 		await fixture.whenStable();
 		const label = getByText('Plan');

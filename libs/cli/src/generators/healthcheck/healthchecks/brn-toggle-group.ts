@@ -25,7 +25,7 @@ export const brainToggleGroupHealthcheck: Healthcheck = {
 				(contents.includes('HlmToggleGroupModule') && contents.includes('@spartan-ng/ui-toggle-helm'))
 			) {
 				failure(
-					'The <brn-toggle-group> component from the toggle brain package is deprecated. Please use the <brn-toggle-group> from the toggle-group package instead.',
+					`${file}: the <brn-toggle-group> of the toggle brain package is deprecated. It moved to the toggle-group package. Fix: import it from \`@spartan-ng/brain/toggle-group\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

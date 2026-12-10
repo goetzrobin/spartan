@@ -49,5 +49,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class HoverCardNextSharedCardTestPage {
-	protected people: any = createBrnHoverCardHandle<string>();
+	protected readonly people = createBrnHoverCardHandle<string>();
 }

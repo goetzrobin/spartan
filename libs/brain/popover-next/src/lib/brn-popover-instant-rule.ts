@@ -11,8 +11,10 @@ export function injectBrnPopoverInstantRule(): BrnInstantRule {
 	const rule = inject(BRN_POPOVER_INSTANT_RULE, { optional: true });
 	if (rule === null) {
 		throw new Error(
-			'BrnPopover: no instant rule is provided. Import BrnPopoverRoot or BrnPopoverImports where BrnPopover ' +
-				'is used, or provide one with provideBrnPopoverInstantRule.',
+			'BrnPopover: no instant rule is provided. ' +
+				'The popover cannot tell when to open without its animation. ' +
+				'Fix: import `BrnPopoverRoot` or `BrnPopoverImports` where BrnPopover is used, ' +
+				'or provide one with `provideBrnPopoverInstantRule()`.',
 		);
 	}
 	return rule;

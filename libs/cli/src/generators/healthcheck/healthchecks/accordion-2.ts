@@ -65,7 +65,7 @@ export function applyAccordionEdits(text: string, findings: AccordionFinding[]):
 		);
 }
 
-const REWRITE: Rewrite = { primitive: 'accordion', migration: 'accordion-arrow-keys' };
+const REWRITE: Rewrite = { primitives: ['accordion'], migration: 'accordion-arrow-keys' };
 
 /**
  * The new accordion has no arrow keys, as Base UI: every trigger is a tab stop and Tab moves between

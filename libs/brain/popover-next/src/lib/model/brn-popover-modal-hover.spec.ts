@@ -17,13 +17,12 @@ const modal: BrnPopoverContext = {
 	focusLeaveElsewhere: 'ends-hover',
 	ownerRemoved: 'keep',
 	announces: false,
-	finalFocus: 'trigger',
-	finalFocusBlockedBy: [],
-	finalFocusWhen: 'always',
+	finalFocus: { kind: 'trigger', when: 'always', blockedBy: [] },
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
 	closeOnFocusOut: true,
 	programPinReleasedBy: 'owner-leave',
+	popupPress: 'pins',
 	triggerRenamed: 'follow',
 };
 

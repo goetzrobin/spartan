@@ -12,6 +12,7 @@ import {
 	type BrnPopoverSizeStep,
 	type BrnPopoverSizing,
 	brnPopoverSizeEventOf,
+	brnPopoverSizeFrameEnded,
 	brnPopoverSizeIsEmpty,
 	brnPopoverSizeWaitEnded,
 	initialBrnPopoverSizeState,
@@ -577,6 +578,17 @@ describe('brnPopoverSize model', () => {
 	it('turns the end of an animation wait into the event for its run, by outcome', () => {
 		expect(brnPopoverSizeWaitEnded(3, 'completed')).toEqual({ type: 'animations-finished', run: 3 });
 		expect(brnPopoverSizeWaitEnded(4, 'interrupted')).toEqual({ type: 'animations-interrupted', run: 4 });
+	});
+
+	it('settles at once when no frame can be awaited: a refused frame wait is the frame-refused event', () => {
+		expect(brnPopoverSizeFrameEnded(RUN, 'completed')).toEqual({ type: 'frame-painted', run: RUN });
+		expect(brnPopoverSizeFrameEnded(RUN, 'refused')).toEqual({ type: 'frame-refused', run: RUN });
+		const step = nextBrnPopoverSizeState(
+			{ sizing: rows.morphing, runs: RUN },
+			brnPopoverSizeFrameEnded(RUN, 'refused'),
+			BRN_POPOVER_AUTO_RESIZE,
+		);
+		expect(describeStep(step)).toBe('auto(200x90) | runs 3 | write(popup auto, positioner 200x90)');
 	});
 });
 

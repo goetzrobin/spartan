@@ -37,10 +37,20 @@ export interface BrnFormControlChangeDetails<Value> {
 	cancel(): void;
 }
 
+export interface BrnFormControlFieldState {
+	readonly dirty: boolean;
+	readonly errors: Readonly<Record<string, string>> | null;
+	readonly invalid: boolean;
+	readonly spartanInvalid: boolean;
+	readonly touched: boolean;
+}
+
 export interface BrnFormControlOptions<Value> {
 	readonly idPrefix: string;
 	readonly empty: Value;
 	readonly touchesOnChange?: boolean;
+	readonly labelTarget?: boolean;
+	filled?(value: Value): boolean;
 	parse(raw: unknown): Value;
 	equal(a: Value, b: Value): boolean;
 }
@@ -59,6 +69,7 @@ export interface BrnFormControlRef<Value> {
 	readonly focused: Signal<boolean>;
 	readonly focusVisible: Signal<boolean>;
 	readonly invalid: Signal<boolean>;
+	readonly valid: Signal<boolean | null>;
 	readonly labelId: Signal<string | null>;
 	readonly fieldDescribedBy: Signal<string | null>;
 	readonly valueGiven: Signal<boolean>;
@@ -66,6 +77,7 @@ export interface BrnFormControlRef<Value> {
 	setValue(value: Value): void;
 	focusLost(): void;
 	governorDisabledChanged(disabled: boolean): void;
+	forceInvalidChanged(invalid: boolean): void;
 }
 
 export interface BrnFormControlGovernor<Value> {
@@ -74,6 +86,20 @@ export interface BrnFormControlGovernor<Value> {
 	valueChanged(value: Value): void;
 	disabledChanged(disabled: boolean): void;
 }
+
+export interface BrnFormControlMemberInput {
+	readonly key: string;
+	readonly input: HTMLInputElement;
+	readonly target: HTMLElement | null;
+}
+
+export interface BrnFormControlMembers {
+	memberInputs(): readonly BrnFormControlMemberInput[];
+	formValue(form: HTMLFormElement): unknown;
+	focusTarget(form: HTMLFormElement | null): HTMLElement | null;
+}
+
+export const BRN_FORM_CONTROL_MEMBERS = new InjectionToken<BrnFormControlMembers>('BrnFormControlMembers');
 
 export const BRN_FORM_CONTROL_GOVERNOR = new InjectionToken<BrnFormControlGovernor<unknown>>('BrnFormControlGovernor');
 

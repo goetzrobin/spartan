@@ -1,5 +1,5 @@
 import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
-import { brnMs } from '@spartan-ng/brain/core';
+import { type BrnTextDirection, brnMs } from '@spartan-ng/brain/core';
 import { BrnPopover, type BrnReleaseTiming } from '@spartan-ng/brain/popover-next';
 import { brnRevealInList } from './brn-menu-reveal';
 import {
@@ -61,7 +61,7 @@ function inDocumentOrder(a: BrnMenuItemRef, b: BrnMenuItemRef): number {
 @Injectable()
 export class BrnMenuState {
 	public readonly popover = inject(BrnPopover);
-	public readonly direction = signal<'ltr' | 'rtl'>('ltr');
+	public readonly direction = signal<BrnTextDirection>('ltr');
 	public readonly highlighted = signal<BrnMenuItemRef | null>(null);
 	public readonly content = signal<HTMLElement | null>(null);
 	public parent: BrnMenuState | null = null;

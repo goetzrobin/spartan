@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { type BrnSideSetting, brnPhysicalSide } from '@spartan-ng/brain/popover-next';
+import type { BrnSideSetting } from '@spartan-ng/brain/popover-next';
 import { BrnHoverCardImports } from '../index';
 
 @Component({
@@ -63,8 +63,8 @@ describe('BrnHoverCardViewport anchoring', () => {
 		fixture.componentInstance.side.set(side);
 		fixture.componentInstance.dir.set(dir);
 		const positioner = () => card()?.parentElement ?? null;
-		await until(fixture, () => positioner()?.getAttribute('data-side') === brnPhysicalSide(side, dir === 'rtl'));
-		await until(fixture, () => (card()?.style.position ?? '') === (expected.position ?? ''));
+		await until(fixture, () => positioner()?.getAttribute('data-side') === side);
+		await until(fixture, () => (card()?.style.position ?? '') === ('position' in expected ? expected.position : ''));
 		const element = card() as HTMLElement;
 		expect({
 			position: element.style.position,

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { HlmSheetImports } from '../index';
 
@@ -129,7 +130,7 @@ describe('HlmSheet', () => {
 		expect(content.getAttribute('aria-labelledby')).toBe(title?.id);
 		expect(content.getAttribute('aria-describedby')).toBe(description?.id);
 		expect(backdrops()).toHaveLength(1);
-		expect(backdrops()[0].className).toContain('spartan-sheet-overlay');
+		expect(itemAt(backdrops(), 0, 'backdrops()').className).toContain('spartan-sheet-overlay');
 		expect(content.querySelector('.spartan-sheet-close .sr-only')?.textContent?.trim()).toBe('Close');
 
 		await press(fixture, 'close');

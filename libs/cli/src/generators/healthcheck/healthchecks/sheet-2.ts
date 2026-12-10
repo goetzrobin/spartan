@@ -182,7 +182,7 @@ export function applySheetEdits(text: string, findings: SheetFinding[]): string 
 		.reduce((result, edit) => `${result.slice(0, edit.start)}${edit.text}${result.slice(edit.end)}`, text);
 }
 
-const REWRITE: Rewrite = { primitive: 'sheet', migration: 'sheet-side' };
+const REWRITE: Rewrite = { primitives: ['sheet'], migration: 'sheet-side' };
 
 /**
  * The new sheet takes its side on the content and opens on the right. It replaces the 1.x sheet with

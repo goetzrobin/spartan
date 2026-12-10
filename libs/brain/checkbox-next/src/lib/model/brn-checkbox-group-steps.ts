@@ -1,3 +1,4 @@
+import { brnCheckboxGroupFocusStep } from './brn-checkbox-group-focus';
 import type {
 	BrnCheckboxGroupContext,
 	BrnCheckboxGroupCycle,
@@ -218,9 +219,14 @@ function live<Member, Cause>(
 			return memberAdded(state, event.member, context);
 		}
 		case 'member-removed': {
-			return state.members.includes(event.member)
-				? stay({ ...state, members: state.members.filter((member) => member !== event.member) })
-				: stay(state);
+			if (!state.members.includes(event.member)) return stay(state);
+			const members = state.members.filter((member) => member !== event.member);
+			return stay({ ...state, members, focused: state.focused === event.member ? null : state.focused });
+		}
+		case 'member-focused':
+		case 'member-blurred':
+		case 'member-disabled-changed': {
+			return brnCheckboxGroupFocusStep(state, event);
 		}
 		case 'child-toggled':
 		case 'parent-toggled': {
@@ -262,6 +268,9 @@ function refused<Member, Cause>(
 		case 'change-settled':
 		case 'display-changed':
 		case 'disabled-changed':
+		case 'member-focused':
+		case 'member-blurred':
+		case 'member-disabled-changed':
 		case 'destroyed': {
 			return stay(state);
 		}

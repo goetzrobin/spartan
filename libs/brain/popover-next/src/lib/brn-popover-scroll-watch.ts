@@ -1,6 +1,6 @@
 import { DestroyRef, NgZone } from '@angular/core';
+import { type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
-import { type BrnTimeCommand, BrnTimeExecutor } from './brn-popover-time-executor';
 
 type BrnScrollFrame = Extract<BrnTimeCommand<(event: Event) => void>, { type: 'after-frame' }>;
 
@@ -16,9 +16,15 @@ export class BrnPopoverScrollWatch {
 			destroyRef: _host.injector.get(DestroyRef),
 			zone,
 			finished: (painted) => {
-				zone.runOutsideAngular(() => {
-					_host.document.addEventListener('scroll', painted.token, { capture: true, passive: true });
-				});
+				switch (painted.outcome) {
+					case 'completed':
+					case 'refused': {
+						zone.runOutsideAngular(() => {
+							_host.document.addEventListener('scroll', painted.token, { capture: true, passive: true });
+						});
+						return;
+					}
+				}
 			},
 		});
 	}

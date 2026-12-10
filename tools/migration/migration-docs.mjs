@@ -53,44 +53,107 @@ export function orderRows(rows) {
 		.map(({ row }) => row);
 }
 
-function entryPoints(value, file, key) {
+/** A problem with a map: `<where>: <what>. <why>. Fix: <step>`. */
+function problem(where, what, fix) {
+	return `${where}: ${what}. The migration docs page cannot show it faithfully. Fix: ${fix}.`;
+}
+
+/** Every problem of several maps, one per line. */
+export class MigrationMapError extends Error {
+	constructor(problems) {
+		super(problems.join('\n'));
+		this.name = 'MigrationMapError';
+		this.problems = problems;
+	}
+}
+
+function entryPoints(value, file, key, problems) {
 	const ok =
 		value !== null &&
 		typeof value === 'object' &&
 		isText(value.version) &&
 		isTextOrNull(value.brain) &&
 		isTextOrNull(value.helm);
-	if (!ok) throw new Error(`${file}: "${key}" needs a version and a brain and helm entry point (or null).`);
+	if (!ok) {
+		problems.push(
+			problem(
+				file,
+				`"${key}" needs a version and a brain and helm entry point`,
+				`write \`"${key}": { "version": "...", "brain": "..." | null, "helm": "..." | null }\``,
+			),
+		);
+		return undefined;
+	}
 	return { version: value.version, brain: value.brain, helm: value.helm };
 }
 
+/** The problems of one row; none means the page can show it. */
+function rowProblems(row, where, seen) {
+	if (row === null || typeof row !== 'object') {
+		return [problem(where, 'the row is not an object', `write the row as \`{ "id": "...", ... }\``)];
+	}
+	const problems = [];
+	const unknown = Object.keys(row).filter((key) => !ROW_KEYS.includes(key));
+	if (unknown.length > 0) {
+		problems.push(
+			problem(
+				where,
+				`the row has a field the docs page does not show: ${unknown.join(', ')}`,
+				`remove it, or teach \`${SELF}\` to show it`,
+			),
+		);
+	}
+	for (const key of ['id', 'kind', 'note']) {
+		if (!isText(row[key])) problems.push(problem(where, `the row needs a "${key}"`, `add a non-empty \`"${key}"\``));
+	}
+	if (isText(row.id)) {
+		if (seen.has(row.id)) {
+			problems.push(problem(where, 'the row repeats an id', `give it an id no other row has, not \`${row.id}\``));
+		}
+		seen.add(row.id);
+	}
+	if (!LIBS.includes(row.lib)) {
+		problems.push(problem(where, `the row has lib "${row.lib}"`, `use one of \`${LIBS.join('`, `')}\``));
+	}
+	if (!BY.includes(row.by)) {
+		problems.push(problem(where, `the row has by "${row.by}"`, `use one of \`${BY.join('`, `')}\``));
+	}
+	if (!isTextOrNull(row.from) || !isTextOrNull(row.to)) {
+		problems.push(problem(where, 'the row needs "from" and "to"', 'give each a string, or `null`'));
+	} else if (row.from === null && row.to === null) {
+		problems.push(
+			problem(where, 'the row has neither "from" nor "to"', 'give at least one of `from` and `to` a string'),
+		);
+	}
+	if (row.step !== undefined && !isText(row.step)) {
+		problems.push(problem(where, 'the row has an empty "step"', 'write the step, or remove `"step"`'));
+	}
+	for (const key of ['aliases', 'toAliases']) {
+		if (row[key] !== undefined && !isTextList(row[key])) {
+			problems.push(
+				problem(where, `the row has a bad "${key}"`, `make \`"${key}"\` a non-empty list of strings, or remove it`),
+			);
+		}
+	}
+	return problems;
+}
+
 /**
- * One map as the page shows it. Throws on anything the page could not show faithfully: a missing or
- * mistyped field, a `by` it does not know, a duplicate id, or a field this script has never seen
- * (so a new field is added here on purpose instead of being dropped without a word).
+ * One map as the page shows it. Throws a `MigrationMapError` listing every problem of the map: a
+ * missing or mistyped field, a `by` it does not know, a duplicate id, or a field this script has never
+ * seen (so a new field is added here on purpose instead of being dropped without a word).
  */
 export function toPrimitive(file, map, healthChecks = []) {
-	if (!isText(map.component)) throw new Error(`${file}: "component" is missing.`);
-	if (!Array.isArray(map.rows) || map.rows.length === 0) throw new Error(`${file}: "rows" is missing or empty.`);
+	const problems = [];
+	if (!isText(map.component)) problems.push(problem(file, '"component" is missing', 'add `"component": "<name>"`'));
+	if (!Array.isArray(map.rows) || map.rows.length === 0) {
+		problems.push(problem(file, '"rows" is missing or empty', 'add at least one row to `"rows"`'));
+	}
 	const seen = new Set();
-	const rows = map.rows.map((row, index) => {
+	const rows = (Array.isArray(map.rows) ? map.rows : []).map((row, index) => {
 		const where = `${file}: row ${index + 1}${isText(row?.id) ? ` (${row.id})` : ''}`;
-		if (row === null || typeof row !== 'object') throw new Error(`${where} is not an object.`);
-		const unknown = Object.keys(row).filter((key) => !ROW_KEYS.includes(key));
-		if (unknown.length > 0) throw new Error(`${where} has a field the docs page does not show: ${unknown.join(', ')}.`);
-		for (const key of ['id', 'kind', 'note']) {
-			if (!isText(row[key])) throw new Error(`${where} needs a "${key}".`);
-		}
-		if (seen.has(row.id)) throw new Error(`${where} repeats an id.`);
-		seen.add(row.id);
-		if (!LIBS.includes(row.lib)) throw new Error(`${where} has lib "${row.lib}"; expected ${LIBS.join(', ')}.`);
-		if (!BY.includes(row.by)) throw new Error(`${where} has by "${row.by}"; expected ${BY.join(', ')}.`);
-		if (!isTextOrNull(row.from) || !isTextOrNull(row.to)) throw new Error(`${where} needs "from" and "to" (or null).`);
-		if (row.from === null && row.to === null) throw new Error(`${where} has neither "from" nor "to".`);
-		if (row.step !== undefined && !isText(row.step)) throw new Error(`${where} has an empty "step".`);
-		for (const key of ['aliases', 'toAliases']) {
-			if (row[key] !== undefined && !isTextList(row[key])) throw new Error(`${where} has a bad "${key}".`);
-		}
+		problems.push(...rowProblems(row, where, seen));
+		if (row === null || typeof row !== 'object') return row;
 		return {
 			id: row.id,
 			kind: row.kind,
@@ -104,11 +167,14 @@ export function toPrimitive(file, map, healthChecks = []) {
 			...(row.step ? { step: row.step } : {}),
 		};
 	});
+	const from = entryPoints(map.from, file, 'from', problems);
+	const to = entryPoints(map.to, file, 'to', problems);
+	if (problems.length > 0) throw new MigrationMapError(problems);
 	return {
 		component: map.component,
 		label: labelOf(map.component),
-		from: entryPoints(map.from, file, 'from'),
-		to: entryPoints(map.to, file, 'to'),
+		from,
+		to,
 		healthChecks: [...healthChecks].sort((a, b) => a.localeCompare(b)),
 		rows: orderRows(rows),
 	};
@@ -128,23 +194,46 @@ export function readHealthChecks(root = ROOT) {
 		const maps = [...source.matchAll(/from '\.\.\/migrations\/([\w-]+-1x\.json)'/g)].map((match) => match[1]);
 		if (maps.length === 0) continue;
 		const name = source.match(/^\tname: '([^']+)',$/m)?.[1];
-		if (name === undefined) throw new Error(`${HEALTHCHECKS_DIR}/${file}: reads a migration map but has no name.`);
+		if (name === undefined) {
+			throw new MigrationMapError([
+				`${HEALTHCHECKS_DIR}/${file}: the health check reads a migration map but has no name. ` +
+					'The docs page lists the health checks of a map by name. ' +
+					"Fix: give the health check a `name: '...'` line.",
+			]);
+		}
 		for (const map of maps) (found[map] ??= []).push(name);
 	}
 	return found;
 }
 
-/** Every `*-1x.json` map under `root`, as the page shows it, by component name. */
+/**
+ * Every `*-1x.json` map under `root`, as the page shows it, by component name. Throws a
+ * `MigrationMapError` listing the problems of every map, not only the first.
+ */
 export function readPrimitives(root = ROOT) {
 	const dir = path.join(root, MIGRATIONS_DIR);
 	const healthChecks = readHealthChecks(root);
-	const primitives = readdirSync(dir)
-		.filter((file) => file.endsWith('-1x.json'))
-		.sort()
-		.map((file) => toPrimitive(file, JSON.parse(readFileSync(path.join(dir, file), 'utf8')), healthChecks[file]));
+	const problems = [];
+	const primitives = [];
+	for (const file of readdirSync(dir)
+		.filter((name) => name.endsWith('-1x.json'))
+		.sort()) {
+		try {
+			primitives.push(toPrimitive(file, JSON.parse(readFileSync(path.join(dir, file), 'utf8')), healthChecks[file]));
+		} catch (error) {
+			if (error instanceof MigrationMapError) problems.push(...error.problems);
+			else if (error instanceof SyntaxError) {
+				problems.push(problem(file, `the map is not valid JSON (${error.message})`, `correct the JSON in \`${file}\``));
+			} else throw error;
+		}
+	}
 	const names = primitives.map((primitive) => primitive.component);
-	const twice = names.find((name, index) => names.indexOf(name) !== index);
-	if (twice !== undefined) throw new Error(`Two migration maps are for "${twice}".`);
+	for (const twice of new Set(names.filter((name, index) => names.indexOf(name) !== index))) {
+		problems.push(
+			problem(MIGRATIONS_DIR, `two migration maps are for "${twice}"`, `merge them into one \`${twice}-1x.json\``),
+		);
+	}
+	if (problems.length > 0) throw new MigrationMapError(problems);
 	return primitives.sort((a, b) => a.component.localeCompare(b.component));
 }
 
@@ -195,7 +284,14 @@ export function render(primitives) {
 /** The data file as it is committed: `render` through the repo's prettier config. */
 export async function generate(root = ROOT) {
 	const absolute = path.join(root, DATA_FILE);
-	const config = (await prettier.resolveConfig(path.join(ROOT, DATA_FILE))) ?? {};
+	const config = await prettier.resolveConfig(path.join(ROOT, DATA_FILE));
+	if (config === null) {
+		throw new MigrationMapError([
+			`${DATA_FILE}: no prettier config applies to the data file. ` +
+				'Without it the file would be written in a format `--check` never matches. ' +
+				'Fix: restore the repo `.prettierrc`.',
+		]);
+	}
 	return prettier.format(render(readPrimitives(root)), { ...config, filepath: absolute });
 }
 
@@ -208,17 +304,24 @@ export async function run({ root = ROOT, check = false } = {}) {
 	return stale;
 }
 
+/** What `--check` prints when the data file is stale. */
+export function staleMessage() {
+	return `migration-docs: ${DATA_FILE} is stale. It is generated from the migration maps. Fix: run \`pnpm migration-docs\` and commit \`${DATA_FILE}\`.`;
+}
+
 async function main() {
 	const args = process.argv.slice(2);
 	const unknown = args.filter((argument) => argument !== '--check');
 	if (unknown.length > 0) {
-		console.error(`Usage: node ${SELF} [--check]`);
+		console.error(
+			`migration-docs: unknown argument ${unknown.join(', ')}. The script takes only --check. Fix: run \`node ${SELF} [--check]\`.`,
+		);
 		process.exit(2);
 	}
 	const check = args.includes('--check');
 	const stale = await run({ check });
 	if (check && stale) {
-		console.error(`migration-docs: ${DATA_FILE} is stale. Run \`pnpm migration-docs\` and commit it.`);
+		console.error(staleMessage());
 		process.exit(1);
 	}
 	console.log(check ? `${DATA_FILE} is up to date.` : stale ? `Wrote ${DATA_FILE}.` : `${DATA_FILE} is unchanged.`);
@@ -226,7 +329,8 @@ async function main() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	main().catch((error) => {
-		console.error(`migration-docs: ${error.message}`);
+		if (!(error instanceof MigrationMapError)) throw error;
+		for (const line of error.problems) console.error(`migration-docs: ${line}`);
 		process.exit(1);
 	});
 }

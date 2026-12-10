@@ -74,6 +74,8 @@ describe('HlmTooltip', () => {
 		expect(content.getAttribute('data-side')).toBe('bottom');
 		expect(get('arrow').getAttribute('data-side')).toBe('bottom');
 		expect(content.className).toContain('spartan-tooltip-content');
+		expect(content.className).toContain('spartan-tooltip-content-logical');
+		expect(get('arrow').className).toContain('spartan-tooltip-arrow-logical');
 		expect(fixture.componentInstance.opens).toEqual([true]);
 		const gap = content.getBoundingClientRect().top - get('trigger').getBoundingClientRect().bottom;
 		expect(Math.round(gap)).toBe(4);

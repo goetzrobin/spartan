@@ -153,6 +153,39 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'badge/destructive': { description: null, notes: null, args: [{ key: 'variant', value: "'destructive'" }] },
 	'badge/outline': { description: null, notes: null, args: [{ key: 'variant', value: "'outline'" }] },
 	'badge/secondary': { description: null, notes: null, args: [{ key: 'variant', value: "'secondary'" }] },
+	'button-next/default': {
+		description: 'Every variant and size.',
+		notes: {
+			try: 'Hover, press and Tab through the buttons.',
+			expect: 'Each button shows its variant and size, and a focus ring when reached with the keyboard.',
+		},
+		args: [],
+	},
+	'button-next/disabled': {
+		description: 'A disabled button, one that is focusable when disabled, and a disabled link.',
+		notes: {
+			try: 'Tab through the row and click each button.',
+			expect:
+				'"Disabled" is skipped by Tab. "Focusable" takes focus but a click does nothing. The disabled link cannot be followed.',
+		},
+		args: [],
+	},
+	'button-next/non-native': {
+		description: 'Elements that are not buttons, made into buttons.',
+		notes: {
+			try: 'Tab to "Span button" and press Enter, then Space. Tab to "Link button" and press Space.',
+			expect: 'Each key press counts one click. The link button follows its link on Space.',
+		},
+		args: [],
+	},
+	'button-next/pending': {
+		description: 'A button that is pending while its request runs.',
+		notes: {
+			try: 'Click "Save", then click it again while it is pending.',
+			expect: 'The first click makes it pending; it keeps focus and ignores clicks until "Done" ends it.',
+		},
+		args: [],
+	},
 	'button/default': {
 		description: null,
 		notes: null,
@@ -200,20 +233,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'variant', value: "'secondary'" },
 			{ key: 'size', value: "'default'" },
 		],
-	},
-	'calendar/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'date', value: 'new Date(2024, 5, 1)' },
-			{ key: 'min', value: 'new Date(2024, 4, 1)' },
-			{ key: 'max', value: 'new Date(2024, 6, 1)' },
-		],
-	},
-	'carousel/plugins': {
-		description: null,
-		notes: null,
-		args: [{ key: 'plugins', value: '[Autoplay({ delay: 3000 })]' }],
 	},
 	'checkbox-next/controlled': {
 		description: null,
@@ -434,105 +453,38 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: null,
 		args: [{ key: 'captionLayout', value: "'dropdown'" }],
 	},
-	'date-picker-multi/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'date-picker-multi/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
+	'date-picker-multi/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
+	'date-picker-multi/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker-multi/with-hint-and-error': {
 		description: null,
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'label'" }],
 	},
-	'date-picker/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'date-picker/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
+	'date-picker/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
+	'date-picker/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker/preselected-end-of-month': {
 		description:
 			'Preseeds the picker with a month-end date (the 31st of August) and dropdown captions. Navigating to a shorter month (e.g. November) from this date used to roll the focused month forward to December because the 31st does not exist in the target month. See https://github.com/spartan-ng/spartan/issues/1720',
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'dropdown'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'dropdown'" }],
 	},
 	'date-picker/preselected-with-min-date': {
 		description:
 			'Preseeds the picker with the 19th of October and a min date on the 22nd of August. Picking August in the month dropdown aimed at the 19th of August, which is before min: setFocusedDate rejected it, the dropdown showed August and the grid stayed on October.',
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'dropdown'" },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'dropdown'" }],
 	},
 	'date-picker/with-hint-and-error': {
 		description: null,
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'label'" }],
 	},
-	'date-range-picker/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'date-range-picker/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
+	'date-range-picker/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
+	'date-range-picker/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-range-picker/with-hint-and-error': {
 		description: null,
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'label'" }],
 	},
 	'dialog-next/context-menu': {
 		description: 'A menu item opens the dialog. The item is gone once the menu closes, and the dialog stays open.',
@@ -623,6 +575,47 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 	'dropdown-menu/default': { description: null, notes: null, args: [{ key: 'sideOffset', value: "'1'" }] },
 	'dropdown-menu/stateful': { description: null, notes: null, args: [{ key: 'sideOffset', value: "'1'" }] },
 	'dropdown-menu/submenu': { description: null, notes: null, args: [{ key: 'sideOffset', value: "'1'" }] },
+	'field-next/disabled-fieldset': {
+		description: null,
+		notes: {
+			try: 'Try the controls, then press the button below the fieldset.',
+			expect: 'Every control is disabled and every field is marked disabled until the fieldset is enabled.',
+		},
+		args: [],
+	},
+	'field-next/native-validation': {
+		description: null,
+		notes: {
+			try: 'Press Submit with both fields empty, then type a short username and Tab away.',
+			expect:
+				'Submit is blocked, the first invalid field takes focus and both errors show. With validationMode onBlur the error follows each blur.',
+		},
+		args: [{ key: 'validationMode', value: "'onSubmit'" }],
+	},
+	'field-next/reactive-form': {
+		description: null,
+		notes: {
+			try: 'Focus the email field, Tab away, then press Submit.',
+			expect: 'Leaving the field shows nothing; after Submit both errors show and the fields are marked invalid.',
+		},
+		args: [],
+	},
+	'field-next/signal-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, then fill both fields and press Submit again.',
+			expect: 'The first Submit shows the messages from the signal form schema; the second submits the model.',
+		},
+		args: [],
+	},
+	'field-next/template-driven-form': {
+		description: null,
+		notes: {
+			try: 'Press Submit, then type three letters.',
+			expect: 'Submit shows the required error; typing three letters clears it.',
+		},
+		args: [],
+	},
 	'hover-card-next/alignment': {
 		description: 'The card lines up with the start, the center or the end of its link.',
 		notes: {
@@ -691,6 +684,23 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'input-next/with-hint-and-error': {
+		description: null,
+		notes: {
+			try: 'Focus the email field, Tab away, then press Validate.',
+			expect: 'The error shows once the field was left, and Reset hides it again.',
+		},
+		args: [],
+	},
+	'label-next/custom-id': { description: null, notes: null, args: [{ key: 'id', value: "'my-id'" }] },
+	'label-next/for-attribute': {
+		description: null,
+		notes: {
+			try: 'Click the label text.',
+			expect: 'The input beside it takes focus, and the input is named by the label.',
+		},
+		args: [],
+	},
 	'label/custom-id': { description: null, notes: null, args: [{ key: 'id', value: "'my-id'" }] },
 	'menubar-next/default': {
 		description: 'A bar of three menus. Once one is open, the pointer and the arrow keys move between them.',
@@ -726,22 +736,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
-	'month-year-picker/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'month-year-picker/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
 	'navigation-menu-next/default': {
 		description:
 			'Two items with content and a plain link. The content opens on hover and on press, in one shared popup. The links cancel their navigation so the story stays on its page.',
@@ -773,6 +767,54 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: {
 			try: 'Focus a trigger, move with ArrowDown and ArrowUp, then press ArrowRight.',
 			expect: 'The list moves vertically and its content opens to the right.',
+		},
+		args: [],
+	},
+	'pagination-next/default': {
+		description: "shadcn's pagination: Previous, three pages, an ellipsis and Next, on page 2 of 10.",
+		notes: {
+			try: 'Click 3, then Previous twice. Tab through the controls and press Enter on Next.',
+			expect:
+				'The clicked page is outlined and marked as the current page. On page 1 Previous is disabled and skipped by Tab; Next moves one page on.',
+		},
+		args: [],
+	},
+	'pagination-next/disabled': {
+		description: 'A disabled pagination.',
+		notes: { try: 'Click a page and press Tab.', expect: 'Nothing can be clicked or focused, and the page stays 2.' },
+		args: [],
+	},
+	'pagination-next/first-and-last': {
+		description: 'First, Previous, Next and Last as icons; each is disabled at its end.',
+		notes: {
+			try: 'Click Last, then First. Press Tab from the start of the page.',
+			expect:
+				'Last jumps to page 5 and disables Next and Last; First goes back to page 1 and disables First and Previous. The line below names the page.',
+		},
+		args: [],
+	},
+	'pagination-next/form': {
+		description: "The pagination as a form control: the page is the control's value.",
+		notes: {
+			try: 'Click 3, then Disable, then click 1.',
+			expect: 'The form value follows the page. While disabled, no control reacts.',
+		},
+		args: [],
+	},
+	'pagination-next/numbered': {
+		description: 'The numbered pagination: a window of pages with ellipses, and a page size select.',
+		notes: {
+			try: 'Click 4, then 5, then Next until the end. Choose 50 per page.',
+			expect:
+				'The window of pages follows the current page with ellipses on the hidden side. On page 10 Next is disabled and focus stays on the page. With 50 per page there are 2 pages and the page is corrected.',
+		},
+		args: [],
+	},
+	'pagination-next/query-params': {
+		description: 'The numbered pagination with links: the page lives in the page query parameter.',
+		notes: {
+			try: 'Click 3, then Next. Look at the address bar.',
+			expect: 'Each click navigates to ?page=N and the current page follows the URL. On page 5 Next has no link.',
 		},
 		args: [],
 	},
@@ -1351,12 +1393,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'disabled', value: 'false' },
 			{ key: 'value', value: "''" },
 			{ key: 'placeholder', value: "'Select an option'" },
-			{ key: 'initialFormValue', value: 'appleAndBlueberry' },
-			{
-				key: 'options',
-				value:
-					"[\n\t\t\t{ value: 'apple', label: 'Apple' },\n\t\t\t{ value: 'banana', label: 'Banana' },\n\t\t\t{ value: 'blueberry', label: 'Blueberry' },\n\t\t\t{ value: 'grapes', label: 'Grapes' },\n\t\t\t{ value: 'pineapple', label: 'Pineapple' },\n\t\t]",
-			},
 		],
 	},
 	'select/reactive-form-control-with-validation': {
@@ -1511,7 +1547,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1530,7 +1565,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[50]' },
 			{ key: 'disabled', value: 'true' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1549,7 +1583,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[25, 50]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1568,7 +1601,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[25, 50, 75]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1587,7 +1619,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1606,7 +1637,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '75' },
@@ -1625,7 +1655,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '10' },
 			{ key: 'max', value: '100' },
@@ -1644,7 +1673,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '10' },
 			{ key: 'max', value: '90' },
@@ -1663,7 +1691,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[30, 70]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1682,7 +1709,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[20, 50]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1701,7 +1727,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1720,7 +1745,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1739,7 +1763,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1758,7 +1781,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1777,7 +1799,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1796,7 +1817,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1815,7 +1835,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1834,7 +1853,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -2060,16 +2078,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
-	'toggle-group/toggle-group-multiple': {
-		description: null,
-		notes: null,
-		args: [{ key: 'defaultValue', value: '[CITIES[0]]' }],
-	},
-	'toggle-group/toggle-group-single': {
-		description: null,
-		notes: null,
-		args: [{ key: 'defaultValue', value: 'CITIES[0]' }],
-	},
 	'toggle-next/default': {
 		description: 'Every size and variant, and a disabled toggle.',
 		notes: {
@@ -2112,6 +2120,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Hover Save in the row at the right edge, then move straight to Bravo.',
 			expect:
 				'The tooltip shows the long text at its final size in the first frame, centred under the shift of the edge, with the same gap to the trigger and the arrow on Bravo in every frame.',
+		},
+		args: [],
+	},
+	'tooltip-next/logical-sides': {
+		description: 'A tooltip on each logical side. The text direction decides which physical side that is.',
+		notes: {
+			try: 'Hover each button, then switch the page to right-to-left and hover them again.',
+			expect:
+				'Inline start opens before the trigger in the reading direction and inline end after it. Each reports its logical side in data-side, slides in from the trigger and points its arrow at it.',
 		},
 		args: [],
 	},

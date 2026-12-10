@@ -1,4 +1,5 @@
 import { formatFiles, type Tree } from '@nx/devkit';
+import { ownedHelmCopies } from '../../utils/helm-files';
 import { visitFiles } from '../../utils/visit-files';
 import type { MigrateBrnToggleGroupGeneratorSchema } from './schema';
 
@@ -15,9 +16,10 @@ export async function migrateBrnToggleGroupGenerator(tree: Tree, { skipFormat }:
  * Update imports remove BrnToggleGroup import
  */
 function updateImports(tree: Tree) {
+	const owned = ownedHelmCopies(tree);
 	visitFiles(tree, '/', (path) => {
-		// skip HlmToggleGroup itself
-		if (path.endsWith('hlm-toggle-group.ts') || path.endsWith('hlm-toggle-group-item.ts')) {
+		// skip HlmToggleGroup itself, and every helm copy the CLI replaces instead of migrating
+		if (owned(path) || path.endsWith('hlm-toggle-group.ts') || path.endsWith('hlm-toggle-group-item.ts')) {
 			return;
 		}
 
@@ -42,10 +44,11 @@ function updateImports(tree: Tree) {
 }
 
 function replaceSelector(tree: Tree) {
+	const owned = ownedHelmCopies(tree);
 	// if the element is `<brn-toggle-group hlm` then we need to replace it with `<hlm-toggle-group`
 	visitFiles(tree, '.', (path) => {
 		// if this is not an html file or typescript file (inline templates) then skip
-		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
+		if ((!path.endsWith('.html') && !path.endsWith('.ts')) || owned(path)) {
 			return;
 		}
 

@@ -3,6 +3,9 @@ import { brnChangeDetectionModes } from '../brn-popover-test-modes';
 import type { BrnEscapeOutcome, BrnOutsidePress, BrnOverlayKind, BrnOverlayOrigin } from './brn-overlay-registration';
 import { BrnOverlayTree } from './brn-overlay-tree';
 
+const KEPT: BrnEscapeOutcome = { dismissed: false, propagation: 'allowed' };
+const DISMISSED: BrnEscapeOutcome = { dismissed: true, propagation: 'allowed' };
+
 interface TestOverlay {
 	popup: HTMLElement;
 	trigger: HTMLElement;
@@ -34,7 +37,7 @@ function overlay(
 		trigger,
 		outside: [],
 		escapes: 0,
-		escapeOutcome: 'kept',
+		escapeOutcome: KEPT,
 		focusOuts: 0,
 		origin: null,
 		unregister: () => undefined,
@@ -230,7 +233,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				onOutsidePress: (pressed) => outside.push(pressed),
-				onEscape: () => 'kept',
+				onEscape: () => KEPT,
 				onFocusOut: () => undefined,
 			});
 			press(anchor);
@@ -255,7 +258,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				kind: () => 'dialog',
 				roots: () => [],
 				onOutsidePress: (outside) => pressed.push(outside.target),
-				onEscape: () => 'kept',
+				onEscape: () => KEPT,
 				onFocusOut: () => undefined,
 			});
 			press(element());
@@ -326,7 +329,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				onOutsidePress: () => log.push('child outside'),
-				onEscape: () => 'kept',
+				onEscape: () => KEPT,
 				onFocusOut: none,
 			});
 			overlay(tree, log, 'grandchild');
@@ -363,7 +366,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				onOutsidePress: (p) => outside.push(p),
-				onEscape: () => 'kept',
+				onEscape: () => KEPT,
 				onFocusOut: () => undefined,
 			});
 			press(popup);
@@ -438,13 +441,32 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const a = overlay(tree);
 			const input = element('input', a.popup);
 			tree.claimEscape({ element: input, handles: () => true });
-			a.escapeOutcome = 'dismissed';
+			a.escapeOutcome = DISMISSED;
 			expect(escape(input).defaultPrevented).toBe(false);
-			a.escapeOutcome = 'kept';
+			a.escapeOutcome = KEPT;
 			expect(escape().defaultPrevented).toBe(false);
-			a.escapeOutcome = 'dismissed';
+			a.escapeOutcome = DISMISSED;
 			expect(escape().defaultPrevented).toBe(true);
 			expect(a.escapes).toBe(2);
+			a.unregister();
+		});
+
+		it('stops the Escape at the document only when the overlay on top asks for it', () => {
+			const a = overlay(tree);
+			const seen: string[] = [];
+			const listener = () => seen.push('window');
+			window.addEventListener('keydown', listener);
+			try {
+				a.escapeOutcome = { dismissed: true, propagation: 'stopped' };
+				escape();
+				a.escapeOutcome = { dismissed: false, propagation: 'stopped' };
+				escape();
+				a.escapeOutcome = { dismissed: true, propagation: 'allowed' };
+				escape();
+			} finally {
+				window.removeEventListener('keydown', listener);
+			}
+			expect([a.escapes, seen]).toEqual([3, ['window']]);
 			a.unregister();
 		});
 
@@ -540,7 +562,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				onOutsidePress: () => outside.push('outside'),
-				onEscape: () => 'kept',
+				onEscape: () => KEPT,
 				onFocusOut: none,
 			});
 			popups.push(element());
@@ -640,7 +662,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => holds,
 				kind: () => 'popup',
 				onOutsidePress: none,
-				onEscape: () => 'kept',
+				onEscape: () => KEPT,
 				onFocusOut: none,
 			});
 			return { popup, leave };

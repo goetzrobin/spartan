@@ -32,6 +32,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import prettier from 'prettier';
 import semver from 'semver';
+import { MESSAGES } from './messages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const LIST = 'libs/cli/src/generators/healthcheck/helm/released-helm-files.json';
@@ -122,52 +123,52 @@ const listPath = path.join(ROOT, LIST);
 const empty = { format: HELM_DIGEST_FORMAT, sources: [], files: {} };
 const read = () => (existsSync(listPath) ? JSON.parse(readFileSync(listPath, 'utf-8')) : empty);
 
+/** The list at `base`: null when the file is not there yet; exits when the ref cannot be read. */
+function listAt(base) {
+	const git = (gitArgs) =>
+		execFileSync('git', gitArgs, { cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
+	try {
+		git(['rev-parse', '--verify', '--quiet', `${base}^{commit}`]);
+	} catch {
+		console.error(MESSAGES.baseUnreadable(base));
+		process.exit(1);
+	}
+	try {
+		return JSON.parse(git(['show', `${base}:${LIST}`]));
+	} catch {
+		console.log(`${LIST} is not at ${base}; nothing to compare with.`);
+		return null;
+	}
+}
+
 if (args.includes('--check')) {
 	const list = read();
-	const problems = [];
+	const failures = [];
 	if (list.format !== HELM_DIGEST_FORMAT) {
-		problems.push(`format ${list.format} is not HELM_DIGEST_FORMAT ${HELM_DIGEST_FORMAT}: rebuild with --reset`);
+		failures.push(MESSAGES.format(LIST, list.format, HELM_DIGEST_FORMAT));
 	} else {
 		const known = new Set(entries(list.files));
 		const current = await renderedFiles(path.join(ROOT, LIBS), path.join(ROOT, STYLES_DIR));
-		problems.push(
-			...entries(current)
-				.filter((entry) => !known.has(entry))
-				.map((entry) => `missing: ${entry}`),
-		);
+		const missing = entries(current).filter((entry) => !known.has(entry));
+		if (missing.length > 0) failures.push(MESSAGES.missing(LIST, missing));
 		const base = option('--base');
-		if (base) {
-			let previous = null;
-			try {
-				previous = JSON.parse(
-					execFileSync('git', ['show', `${base}:${LIST}`], {
-						cwd: ROOT,
-						encoding: 'utf-8',
-						stdio: ['ignore', 'pipe', 'ignore'],
-					}),
-				);
-			} catch {
-				console.log(`${LIST} is not at ${base}; nothing to compare with.`);
-			}
-			if (previous?.format === HELM_DIGEST_FORMAT) {
-				problems.push(
-					...entries(previous.files)
-						.filter((entry) => !known.has(entry))
-						.map((entry) => `removed: ${entry}`),
-				);
-			}
+		const previous = base ? listAt(base) : null;
+		if (previous !== null && previous.format !== HELM_DIGEST_FORMAT) {
+			console.warn(MESSAGES.formatChanged(LIST, base, previous.format, HELM_DIGEST_FORMAT));
+		} else if (previous !== null) {
+			const removed = entries(previous.files).filter((entry) => !known.has(entry));
+			if (removed.length > 0) failures.push(MESSAGES.removed(LIST, base, removed));
 		}
 	}
-	if (problems.length > 0) {
-		console.error(`${LIST} is not right (${problems.length}); run pnpm helm-baseline:`);
-		for (const problem of problems.slice(0, 20)) console.error(`  ${problem}`);
+	if (failures.length > 0) {
+		for (const failure of failures) console.error(failure);
 		process.exit(1);
 	}
 	console.log(`${LIST} knows every current helm file and keeps every earlier entry.`);
 } else {
 	const list = args.includes('--reset') ? empty : read();
 	if (list.format !== HELM_DIGEST_FORMAT) {
-		console.error(`${LIST} has digest format ${list.format}, not ${HELM_DIGEST_FORMAT}: rebuild it with --reset.`);
+		console.error(MESSAGES.format(LIST, list.format, HELM_DIGEST_FORMAT));
 		process.exit(1);
 	}
 	const files = { ...list.files };
@@ -189,7 +190,11 @@ if (args.includes('--check')) {
 		sources: added,
 		files: sortObject(files),
 	});
-	const options = (await prettier.resolveConfig(listPath)) ?? {};
+	const options = await prettier.resolveConfig(listPath);
+	if (options === null) {
+		console.error(MESSAGES.noPrettierConfig(LIST));
+		process.exit(1);
+	}
 	writeFileSync(listPath, await prettier.format(json, { ...options, filepath: listPath }));
 	console.log(`Wrote ${LIST}.`);
 }

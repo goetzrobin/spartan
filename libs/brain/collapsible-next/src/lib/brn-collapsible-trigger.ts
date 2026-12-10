@@ -1,4 +1,5 @@
 import { booleanAttribute, computed, Directive, input } from '@angular/core';
+import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
 import { brnCollapsibleParent } from './brn-collapsible-token';
 
 @Directive({
@@ -23,7 +24,7 @@ import { brnCollapsibleParent } from './brn-collapsible-token';
 export class BrnCollapsibleTrigger {
 	protected readonly _collapsible = brnCollapsibleParent('trigger');
 
-	public readonly type = input<'button' | 'submit' | 'reset'>('button');
+	public readonly type = input<BrnNativeButtonType>('button');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _disabled = computed(() => this.disabled() || this._collapsible.disabled());

@@ -91,7 +91,7 @@ export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 	public readonly disabled = this._control.disabled;
 	public readonly controlState = this._control.fieldState;
 	public readonly labelableId = this._control.controlId;
-	public readonly invalid = computed(() => this.forceInvalid() || this._control.invalid());
+	public readonly invalid = this._control.invalid;
 	public readonly labelledBy = computed(() =>
 		brnLabelledBy(this.ariaLabel(), this.ariaLabelledby(), this._control.labelId()),
 	);
@@ -122,6 +122,7 @@ export class BrnSwitchRoot implements BrnSwitchRef, OnChanges {
 	protected readonly _hostId = computed(() => `${this._control.controlId()}${HOST_SUFFIX}`);
 
 	ngOnChanges(changes: SimpleChanges<BrnSwitchRoot>): void {
+		if (changes.forceInvalid !== undefined) this._control.forceInvalidChanged(this.forceInvalid());
 		if (changes.toggleOnEnter !== undefined) {
 			this._program.send({
 				type: 'toggle-on-enter-input-changed',

@@ -46,7 +46,9 @@ export function provideBrnCollapsible(collapsible: Type<BrnCollapsible>): Existi
 export function brnCollapsibleParent(part: string): BrnCollapsible {
 	const collapsible = injectBrnCollapsible();
 	if (collapsible === null) {
-		throw new Error(`Collapsible ${part} directive can only be used inside a brn-collapsible element.`);
+		throw new Error(
+			`Collapsible ${part} directive can only be used inside a brn-collapsible element. It reads its open state from that element. Fix: wrap it in \`<brn-collapsible>\` or an element with \`brnCollapsible\`.`,
+		);
 	}
 	return collapsible;
 }

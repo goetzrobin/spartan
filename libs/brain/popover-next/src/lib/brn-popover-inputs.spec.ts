@@ -5,6 +5,7 @@ import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
 import { BrnPopoverImports } from '../index';
 import {
 	brnAlignInput,
+	brnFinalFocusMode,
 	brnMilliseconds,
 	brnModalInput,
 	brnPixels,
@@ -13,12 +14,21 @@ import {
 } from './brn-popover-inputs';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 import type { BrnFloatOptions } from './positioning/brn-float';
-import { brnResolveOffset } from './positioning/brn-float';
+import { brnFloatOptions, brnResolveOffset } from './positioning/brn-float';
 import { BRN_POPOVER_DEFAULTS } from './settings/brn-popover-settings';
 
 const brnFloatPadding = (options: BrnFloatOptions): BrnFloatOptions['collisionPadding'] => options.collisionPadding;
 
 describe('BrnPopover input checks', () => {
+	it('lets a custom or false finalFocus input win over the behaviour trigger rule, and true use it', () => {
+		const rule = { kind: 'trigger' as const, when: 'lost' as const, blockedBy: ['escape-key' as const] };
+		expect(brnFinalFocusMode(document.createElement('button'), rule)).toEqual({ kind: 'custom' });
+		expect(brnFinalFocusMode(() => true, rule)).toEqual({ kind: 'custom' });
+		expect(brnFinalFocusMode(false, rule)).toEqual({ kind: 'none' });
+		expect(brnFinalFocusMode(null, rule)).toEqual({ kind: 'none' });
+		expect(brnFinalFocusMode(true, rule)).toBe(rule);
+	});
+
 	it('names the allowed values for an unknown side, align or modal [ng-16]', () => {
 		expect(() => brnSideInput('up')).toThrow(
 			'side must be one of top, right, bottom, left, inline-start, inline-end, got "up"',
@@ -46,13 +56,18 @@ describe('BrnPopover input checks', () => {
 	it('measures arrow padding and resolved offsets in branded pixels', () => {
 		const fromInput: BrnPx | undefined = brnPositivePixels('arrowPadding')('3');
 		const fromDefaults: BrnPx = BRN_POPOVER_DEFAULTS.arrowPadding;
-		const resolved: BrnPx = brnResolveOffset('sideOffset', brnPx(4), {} as MiddlewareState);
+		const resolved: BrnPx = brnResolveOffset('sideOffset', brnPx(4), {} as MiddlewareState, {
+			requested: 'bottom',
+			rtl: false,
+		});
 		expect([fromInput, fromDefaults, resolved]).toEqual([brnPx(3), brnPx(5), brnPx(4)]);
 	});
 
 	it('measures collision padding in branded pixels', () => {
 		const padding: BrnPx = BRN_POPOVER_DEFAULTS.collisionPadding;
-		const options: BrnPx = brnFloatPadding({ ...BRN_POPOVER_DEFAULTS, collisionPadding: brnPx(7) });
+		const options: BrnPx = brnFloatPadding(
+			brnFloatOptions({ ...BRN_POPOVER_DEFAULTS, collisionPadding: brnPx(7) }, false),
+		);
 		expect([padding, options]).toEqual([brnPx(5), brnPx(7)]);
 	});
 });

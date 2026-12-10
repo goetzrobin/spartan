@@ -1,11 +1,15 @@
-import { computed, DestroyRef, Directive, inject, type OnInit } from '@angular/core';
+import { computed, DestroyRef, Directive, inject, type OnInit, untracked } from '@angular/core';
 import { BRN_COMPOSITE_ROOT, BrnCompositeItem, brnCompositeTabIndex } from '@spartan-ng/brain/composite-next';
+import { BrnIds } from '@spartan-ng/brain/core';
+import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnRadioIsArrowKey } from './brn-radio-group-dom';
 import { BRN_RADIO_GROUP, type BrnRadioButtonRef, type BrnRadioRef, injectBrnRadio } from './brn-radio-group-token';
 import { BrnRadioPart } from './brn-radio-part';
 import { BrnRadioProgram } from './brn-radio-program';
 import type { BrnRadioFacts } from './model/brn-radio-group-model';
 import { brnRadioTabIndex } from './model/brn-radio-views';
+
+const SOURCE_PREFIX = 'brn-radio-button';
 
 @Directive({
 	selector: 'button[brnRadioButton]',
@@ -36,9 +40,12 @@ export class BrnRadioButton implements BrnRadioButtonRef, OnInit {
 	private readonly _composite = inject(BRN_COMPOSITE_ROOT, { optional: true });
 	private readonly _item = inject(BrnCompositeItem, { self: true });
 	private readonly _program = inject(BrnRadioProgram);
+	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
+	private readonly _source = inject(BrnIds).next(SOURCE_PREFIX);
 
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._program.send({ type: 'button-detached', button: this });
+		this._labelable?.send({ type: 'control-id-unregistered', source: this._source });
 	});
 
 	protected readonly _tabIndex = computed(() => {
@@ -52,10 +59,17 @@ export class BrnRadioButton implements BrnRadioButtonRef, OnInit {
 
 	ngOnInit(): void {
 		this._program.send({ type: 'button-attached', button: this });
+		this.idChanged();
 	}
 
 	public sync(checked: boolean, disabled: boolean): void {
 		this._item.changeInputs({ active: checked, disabled });
+	}
+
+	public idChanged(): void {
+		const [source, id] = [this._source, untracked(this._radio.buttonId)];
+		if (this._group === null) this._labelable?.send({ type: 'control-id-registered', source, id });
+		else this._labelable?.send({ type: 'grouped-control-id-registered', source, id, role: 'governed' });
 	}
 
 	protected _clicked(event: MouseEvent): void {

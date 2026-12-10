@@ -7,15 +7,25 @@ export type StyleMap = Record<string, string>;
 
 export function parseStyleMap(record: Record<string, unknown>): StyleMap {
 	const styleMap: StyleMap = {};
+	const problems: string[] = [];
 	for (const [key, value] of Object.entries(record)) {
 		if (!key.startsWith(SPARTAN_PREFIX)) {
-			throw new Error(`Invalid style map key "${key}": expected it to start with "${SPARTAN_PREFIX}"`);
+			problems.push(
+				`Invalid style map key "${key}": it does not start with "${SPARTAN_PREFIX}". ` +
+					'Only marked spartan classes are read from a style map. ' +
+					`Fix: rename the key to \`${SPARTAN_PREFIX}${key}\`.`,
+			);
+		} else if (typeof value !== 'string') {
+			problems.push(
+				`Invalid style map value for "${key}": it is a ${typeof value}, not a string. ` +
+					'A style map maps each spartan class to the classes it stands for. ' +
+					`Fix: give \`${key}\` a string of classes.`,
+			);
+		} else {
+			styleMap[key] = value;
 		}
-		if (typeof value !== 'string') {
-			throw new Error(`Invalid style map value for "${key}": expected a string, received ${typeof value}`);
-		}
-		styleMap[key] = value;
 	}
+	if (problems.length > 0) throw new Error(problems.join('\n'));
 	return styleMap;
 }
 

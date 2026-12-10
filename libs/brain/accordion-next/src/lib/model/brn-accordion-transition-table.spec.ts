@@ -1,3 +1,5 @@
+import { brnCollapsibleWaitEndEvent } from '@spartan-ng/brain/collapsible-next';
+import { brnPx } from '@spartan-ng/brain/core';
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import {
@@ -10,6 +12,7 @@ import {
 	brnAccordionValueOf,
 } from './brn-accordion-derived';
 import { brnInitialAccordionState } from './brn-accordion-model';
+import { brnAccordionPanelEventOf } from './brn-accordion-parts';
 import { nextBrnAccordionState } from './brn-accordion-steps';
 import {
 	type ColumnName,
@@ -1025,6 +1028,29 @@ describe('accordion model', () => {
 		);
 		const panel = brnAccordionPanelOf(late.state, 'x');
 		expect(panel?.kind === 'open' && panel.mountAnimation).toBe('suppressed');
+	});
+
+	test('settles at once when no frame can be awaited: a refused frame wait moves the item panel on', () => {
+		const moved = run(starts['settled/items'], [...pressed('a', 0), { type: 'value-change-announced', proposal: 0 }]);
+		const opening = brnAccordionPanelOf(moved, 'a');
+		expect(opening?.kind).toBe('opening');
+		const change = opening?.kind === 'opening' ? opening.change : -1;
+		const size = { width: brnPx(100), height: brnPx(40) };
+		const measurement = { motion: 'transition', size, held: [], override: null } as const;
+		const entering = run(moved, [
+			{ type: 'panel-event', item: 'a', event: { type: 'panel-measured', panel: 'pa', change, measurement } },
+		]);
+		expect(brnAccordionPanelOf(entering, 'a')?.kind).toBe('entering');
+		const refused = brnAccordionPanelEventOf<TestRefs>(
+			brnCollapsibleWaitEndEvent({
+				command: 'after-frame',
+				token: { kind: 'opening-frame', change },
+				outcome: 'refused',
+			}),
+		);
+		expect(refused).toEqual({ type: 'wait-ended', wait: { kind: 'opening-frame', change } });
+		const settled = refused === null ? entering : run(entering, [{ type: 'panel-event', item: 'a', event: refused }]);
+		expect(brnAccordionPanelOf(settled, 'a')?.kind).toBe('settling');
 	});
 
 	test('items are indexed in the order the document reports', () => {

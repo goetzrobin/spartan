@@ -6,6 +6,7 @@ import {
 	brnPendingRefused,
 	brnProposalRefused,
 } from './brn-form-control-changes';
+import { brnFieldRendered, brnOwnDisabledReports, brnValueRelayed } from './brn-form-control-field';
 import { brnLabelResolved } from './brn-form-control-label';
 import type {
 	BrnFormControlCommand,
@@ -19,7 +20,7 @@ import type {
 } from './brn-form-control-model';
 import { brnOwnerTouchListener } from './brn-form-control-owner';
 import { brnSettingsAfter } from './brn-form-control-settings';
-import { brnSettingsDisabled } from './brn-form-control-views';
+import { brnSettingsDisabled, brnSettingsOwnDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
@@ -52,6 +53,9 @@ function configuring<Value, Cause, Change, Touch>(
 				? moved({ ...state, value: event.value, initialValue: event.value })
 				: stay(state);
 		}
+		case 'field-render-passed': {
+			return brnFieldRendered(state, context);
+		}
 		case 'initialised': {
 			return moved({
 				...state,
@@ -72,6 +76,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
 		case 'governor-disabled-changed':
+		case 'field-disabled-changed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered':
@@ -104,12 +109,14 @@ function settingsChanged<Value, Cause, Change, Touch>(
 	const now = brnSettingsDisabled(next);
 	if (brnSettingsDisabled(state) === now) return moved(next);
 	const settled: Ready<Value, Cause, Change, Touch> = now ? { ...next, focus: { kind: 'blurred' } } : next;
+	const unfocused: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] =
+		now && state.focus.kind === 'focused' ? [{ type: 'report-field-unfocused' }] : [];
 	switch (settled.label.kind) {
 		case 'none': {
-			return moved(settled);
+			return moved(settled, unfocused);
 		}
 		case 'marked': {
-			return moved(settled, [{ type: 'mark-label', id: settled.label.id, disabled: now }]);
+			return moved(settled, [...unfocused, { type: 'mark-label', id: settled.label.id, disabled: now }]);
 		}
 	}
 }
@@ -169,6 +176,7 @@ function ready<Value, Cause, Change, Touch>(
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
 		case 'governor-disabled-changed':
+		case 'field-disabled-changed':
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered': {
@@ -185,7 +193,7 @@ function ready<Value, Cause, Change, Touch>(
 			return moved(state, [{ type: 'resolve-label' }]);
 		}
 		case 'label-resolved': {
-			return brnLabelResolved(state, event.label);
+			return brnLabelResolved(state, event.label, event.fieldLabelId);
 		}
 		case 'change-proposed': {
 			return brnChangeProposed(state, { value: event.value, cause: event.cause, settle: event.settle }, context);
@@ -208,7 +216,11 @@ function ready<Value, Cause, Change, Touch>(
 			return blurred(state);
 		}
 		case 'focus-lost': {
-			return state.focus.kind === 'focused' ? moved({ ...state, focus: { kind: 'blurred' } }) : stay(state);
+			if (state.focus.kind !== 'focused') return stay(state);
+			return moved({ ...state, focus: { kind: 'blurred' } }, [{ type: 'report-field-unfocused' }]);
+		}
+		case 'field-render-passed': {
+			return brnFieldRendered(state, context);
 		}
 		case 'destroyed': {
 			return destroyed(state);
@@ -237,20 +249,13 @@ function stepped<Value, Cause, Change, Touch>(
 interface Relayed<Value> {
 	readonly value: Value;
 	readonly disabled: boolean;
+	readonly own: boolean;
 }
 
 function relayedOf<Value, Cause, Change, Touch>(
-	state: BrnFormControlState<Value, Cause, Change, Touch>,
-): Relayed<Value> | null {
-	switch (state.kind) {
-		case 'destroyed': {
-			return null;
-		}
-		case 'configuring':
-		case 'ready': {
-			return { value: state.value, disabled: brnSettingsDisabled(state) };
-		}
-	}
+	state: BrnFormControlConfiguring<Value, Change, Touch> | Ready<Value, Cause, Change, Touch>,
+): Relayed<Value> {
+	return { value: state.value, disabled: brnSettingsDisabled(state), own: brnSettingsOwnDisabled(state) };
 }
 
 export function nextBrnFormControlState<Value, Cause, Change, Touch>(
@@ -259,12 +264,13 @@ export function nextBrnFormControlState<Value, Cause, Change, Touch>(
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
 	const step = stepped(state, event, context);
+	if (state.kind === 'destroyed' || step.state.kind === 'destroyed') return step;
 	const before = relayedOf(state);
 	const after = relayedOf(step.state);
-	if (before === null || after === null) return step;
-	const relays: BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
-		...(context.equal(before.value, after.value) ? [] : [{ type: 'relay-value' as const, value: after.value }]),
+	const valued = context.equal(before.value, after.value) ? step : brnValueRelayed(step, step.state, context);
+	const relays: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
 		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
+		...(before.own === after.own ? [] : brnOwnDisabledReports<Value, Cause, Change, Touch>(after.own, context)),
 	];
-	return relays.length === 0 ? step : { ...step, commands: [...step.commands, ...relays] };
+	return relays.length === 0 ? valued : { ...valued, commands: [...valued.commands, ...relays] };
 }

@@ -272,7 +272,14 @@ describe('BrnTooltip parts and inputs', () => {
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 20);
 		const trigger = get('trigger').getBoundingClientRect();
-		pointer('pointerleave', get('trigger'), document.body);
+		get('trigger').dispatchEvent(
+			new PointerEvent('pointerleave', {
+				pointerType: 'mouse',
+				relatedTarget: document.body,
+				clientX: trigger.left + trigger.width / 2,
+				clientY: trigger.top,
+			}),
+		);
 		moveTo(trigger.left + trigger.width / 2, trigger.top - 15);
 		await settle(fixture, 30);
 		expect(isOpen()).toBe(true);

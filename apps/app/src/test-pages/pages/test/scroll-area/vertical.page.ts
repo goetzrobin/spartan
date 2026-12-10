@@ -3,8 +3,9 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { HlmScrollArea } from '@spartan-ng/helm/scroll-area';
-import { NgScrollbarModule } from 'ngx-scrollbar';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import { NgScrollbarModule, type ViewportAdapter } from 'ngx-scrollbar';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { ScrollAreaStories } from './scroll-area.cases';
 
@@ -36,10 +37,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ScrollAreaVerticalTestPage {
-	protected orientation: any = 'auto';
-	protected visibility: any = 'native';
+	public orientation: StoryArgs<ViewportAdapter>['orientation'] = 'auto';
+	public visibility: StoryArgs<ViewportAdapter>['visibility'] = 'native';
 
 	constructor() {
-		applyTestArgs(this, ['orientation', 'visibility']);
+		applyTestArgs<ScrollAreaVerticalTestPage>(this, {
+			orientation: oneOf('horizontal', 'vertical', 'auto'),
+			visibility: oneOf('hover', 'native', 'visible'),
+		});
 	}
 }

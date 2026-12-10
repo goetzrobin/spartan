@@ -14,7 +14,11 @@ export interface BrnMenubarEntry {
 
 function orientationInput(value: unknown): BrnMenuOrientation {
 	if (value === 'vertical' || value === 'horizontal') return value;
-	throw new Error(`BrnMenubar: orientation must be one of vertical, horizontal, got "${String(value)}".`);
+	throw new Error(
+		`BrnMenubar: orientation must be one of vertical, horizontal, got "${String(value)}". ` +
+			'The menubar moves focus along one of these axes. ' +
+			'Fix: set `orientation` to `vertical` or `horizontal`.',
+	);
 }
 
 function inDocumentOrder(a: BrnMenubarEntry, b: BrnMenubarEntry): number {

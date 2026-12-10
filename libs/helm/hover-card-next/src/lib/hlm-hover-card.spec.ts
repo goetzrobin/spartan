@@ -59,6 +59,7 @@ describe('HlmHoverCard', () => {
 		expect(get('trigger').getAttribute('data-slot')).toBe('hover-card-trigger');
 		expect(content.getAttribute('data-side')).toBe('top');
 		expect(content.className).toContain('spartan-hover-card-content');
+		expect(content.className).toContain('spartan-hover-card-content-logical');
 		expect(fixture.componentInstance.opens).toEqual([true]);
 		const gap = get('trigger').getBoundingClientRect().top - content.getBoundingClientRect().bottom;
 		expect(Math.round(gap)).toBe(4);

@@ -42,6 +42,8 @@ export { injectBrnPopover, type InjectBrnPopoverConfig } from './lib/inject-brn-
 export type {
 	BrnDismissReason,
 	BrnFocusDestination,
+	BrnFocusWhen,
+	BrnHoverExitCommand,
 	BrnHoverVia,
 	BrnOwnerRemoved,
 	BrnPopoverOpenedBy,
@@ -51,7 +53,7 @@ export type {
 	BrnReleaseTiming,
 	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
-export type { BrnFinalFocusWhen } from './lib/model/brn-popover-step-model';
+export type { BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
 export { brnPhysicalSide } from './lib/positioning/brn-placement';
 export type {
 	BrnAlign,
@@ -108,15 +110,10 @@ export {
 } from './lib/brn-popover-positioning';
 export { BrnPopoverRoot } from './lib/brn-popover-root';
 export type { BrnPopoverSizedViewport, BrnPopoverSizer } from './lib/brn-popover-sizer';
-export {
-	BrnTimeExecutor,
-	type BrnTimeCommand,
-	type BrnTimeEnded,
-	type BrnTimeExecutorHost,
-	type BrnTimeOutcome,
-} from './lib/brn-popover-time-executor';
+export { brnTabbables } from './lib/brn-popover-tabbables';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
 export { brnPopoverInstant, brnPopoverPresent, type BrnPopoverInstant } from './lib/model/brn-popover-derived';
+export { brnInlinePopup, type BrnInlinePopup } from './lib/model/brn-popover-inline';
 export {
 	toBrnTriggerId,
 	type BrnInstantRule,

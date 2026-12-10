@@ -75,8 +75,12 @@ export class ExplorerStore {
 	public readonly previewSrc = computed(() => explorerPreviewSrc(this.selection()));
 
 	public readonly filtered = computed(() => filterExplorerComponents(this.manifest.components, this._state().filter));
-	public readonly nextComponents = computed(() => this.filtered().filter((component) => component.group === 'next'));
-	public readonly otherComponents = computed(() => this.filtered().filter((component) => component.group === 'other'));
+	public readonly currentComponents = computed(() =>
+		this.filtered().filter((component) => component.group !== 'legacy'),
+	);
+	public readonly legacyComponents = computed(() =>
+		this.filtered().filter((component) => component.group === 'legacy'),
+	);
 
 	private readonly _details = resource({
 		params: () => {

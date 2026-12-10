@@ -2,7 +2,7 @@ import { brnHeldRequest, brnUnaskedClose } from './brn-popover-close-exit';
 import { requestClose } from './brn-popover-close-request';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
-import { brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
+import { brnAimWhileOpen, brnCrossWhileOpen, brnUntracked, brnUntrackedByPointer } from './brn-popover-crossing';
 import { brnClosesOnScroll } from './brn-popover-derived';
 import { hoverWhileOpen } from './brn-popover-hover';
 import { brnFocusLeaveDismisses } from './brn-popover-leave';
@@ -97,7 +97,7 @@ export function nextBrnPopoverState(
 }
 
 function focusStep(state: OpenState, target: 'popup-initial' | 'popup-first' | 'popup-last'): BrnPopoverStep {
-	return { state, commands: [{ type: 'focus', target, trigger: null, source: TAB }], request: null };
+	return { state, commands: [{ type: 'focus', target, when: 'always', trigger: null, source: TAB }], request: null };
 }
 
 type Guard = Extract<BrnPopoverEvent, { type: 'focus-guard' }>['guard'];
@@ -137,7 +137,11 @@ function popupGuard(
 			switch (guard) {
 				case 'before-popup': {
 					const trigger = ownerTrigger(state.owner);
-					return { state, commands: [{ type: 'focus', target: 'trigger', trigger, source: TAB }], request: null };
+					return {
+						state,
+						commands: [{ type: 'focus', target: 'trigger', when: 'always', trigger, source: TAB }],
+						request: null,
+					};
 				}
 				case 'after-popup': {
 					return requestClose(state, 'focus-out', 'after-trigger', context);
@@ -242,6 +246,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'hover-cross': {
 			return brnCrossWhileOpen(state, event);
+		}
+		case 'hover-aim': {
+			return brnAimWhileOpen(state, event);
 		}
 		case 'hover-enter': {
 			return hoverWhileOpen(brnUntracked(state), event, context);
