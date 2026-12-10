@@ -354,7 +354,12 @@ test.describe('menubar-next variants', () => {
 		await page.keyboard.press('ArrowLeft');
 		const sub = page.locator('#rtl-share-menu');
 		await expect(sub).toBeVisible();
-		await expect(sub).toHaveAttribute('data-side', 'left');
+		await expect(sub).toHaveAttribute('data-side', 'inline-end');
+		await expect(sub).not.toHaveAttribute('data-starting-style');
+		const item = await page.locator('#rtl-share').boundingBox();
+		const box = await sub.boundingBox();
+		if (!item || !box) throw new Error('No box');
+		expect(box.x + box.width, 'the submenu opens to the left of its item').toBeLessThanOrEqual(item.x + 1);
 		await expect(page.locator('#rtl-email')).toBeFocused();
 		await page.keyboard.press('ArrowRight');
 		await expect(sub).toHaveCount(0);
