@@ -24,5 +24,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ButtonNextNonNativeTestPage {
-	protected clicks: any = 0;
+	protected clicks = 0;
 }

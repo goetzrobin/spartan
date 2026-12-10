@@ -2,6 +2,7 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
+import type { BrnSide } from '@spartan-ng/brain/popover-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
 import { HlmInput } from '@spartan-ng/helm/input';
@@ -20,7 +21,7 @@ export const routeMeta: RouteMeta = {
 	template: `
 		<spartan-test-shell>
 			<div dir="rtl" class="flex justify-center gap-2 py-40">
-				@for (side of ['left', 'right']; track side) {
+				@for (side of sides; track side) {
 					<ng-container hlmSheet>
 						<button [id]="'rtl-open-' + side" variant="outline" hlmSheetTrigger hlmBtn>{{ side }}</button>
 						<hlm-sheet-content dir="rtl" [id]="'rtl-sheet-' + side" [side]="side" *hlmSheetPortal>
@@ -35,4 +36,6 @@ export const routeMeta: RouteMeta = {
 		</spartan-test-shell>
 	`,
 })
-export default class SheetNextRightToLeftTestPage {}
+export default class SheetNextRightToLeftTestPage {
+	protected readonly sides = ['left', 'right'] satisfies BrnSide[];
+}

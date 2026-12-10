@@ -7,9 +7,10 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrnSliderImports } from '@spartan-ng/brain/slider';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSliderImports } from '@spartan-ng/helm/slider';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, numberArg, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
-import { SliderValidationTester } from './slider.cases';
+import { BrnSliderStoryArgs, SliderValidationTester } from './slider.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: slider / template-driven-form',
@@ -59,36 +60,35 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SliderTemplateDrivenFormTestPage {
-	protected value: any = [0];
-	protected disabled: any = false;
-	protected min: any = 0;
-	protected max: any = 100;
-	protected step: any = 1;
-	protected minStepsBetweenThumbs: any = 0;
-	protected inverted: any = false;
-	protected orientation: any = 'horizontal';
-	protected showTicks: any = false;
-	protected maxTicks: any = 25;
-	protected tickLabelInterval: any = 2;
-	protected draggableRange: any = false;
-	protected draggableRangeOnly: any = false;
-	protected temperature: any = signal([10]);
+	public value: StoryArgs<BrnSliderStoryArgs>['value'] = [0];
+	public disabled: StoryArgs<BrnSliderStoryArgs>['disabled'] = false;
+	public min: StoryArgs<BrnSliderStoryArgs>['min'] = 0;
+	public max: StoryArgs<BrnSliderStoryArgs>['max'] = 100;
+	public step: StoryArgs<BrnSliderStoryArgs>['step'] = 1;
+	public minStepsBetweenThumbs: StoryArgs<BrnSliderStoryArgs>['minStepsBetweenThumbs'] = 0;
+	public inverted: StoryArgs<BrnSliderStoryArgs>['inverted'] = false;
+	public orientation: StoryArgs<BrnSliderStoryArgs>['orientation'] = 'horizontal';
+	public showTicks: StoryArgs<BrnSliderStoryArgs>['showTicks'] = false;
+	public maxTicks: StoryArgs<BrnSliderStoryArgs>['maxTicks'] = 25;
+	public tickLabelInterval: StoryArgs<BrnSliderStoryArgs>['tickLabelInterval'] = 2;
+	public draggableRange: StoryArgs<BrnSliderStoryArgs>['draggableRange'] = false;
+	public draggableRangeOnly: StoryArgs<BrnSliderStoryArgs>['draggableRangeOnly'] = false;
+	protected temperature = signal([10]);
 
 	constructor() {
-		applyTestArgs(this, [
-			'value',
-			'disabled',
-			'min',
-			'max',
-			'step',
-			'minStepsBetweenThumbs',
-			'inverted',
-			'orientation',
-			'showTicks',
-			'maxTicks',
-			'tickLabelInterval',
-			'draggableRange',
-			'draggableRangeOnly',
-		]);
+		applyTestArgs<SliderTemplateDrivenFormTestPage>(this, {
+			disabled: booleanArg,
+			min: numberArg,
+			max: numberArg,
+			step: numberArg,
+			minStepsBetweenThumbs: numberArg,
+			inverted: booleanArg,
+			orientation: oneOf('horizontal', 'vertical'),
+			showTicks: booleanArg,
+			maxTicks: numberArg,
+			tickLabelInterval: numberArg,
+			draggableRange: booleanArg,
+			draggableRangeOnly: booleanArg,
+		});
 	}
 }

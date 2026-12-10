@@ -24,6 +24,6 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ButtonNextPendingTestPage {
-	protected pending: any = false;
-	protected saves: any = 0;
+	protected pending = false;
+	protected saves = 0;
 }

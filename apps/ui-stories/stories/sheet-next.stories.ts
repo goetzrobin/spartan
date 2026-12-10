@@ -54,9 +54,10 @@ export const Side: Story<BrnSheet> = {
 			'Each sheet slides in from the edge its button names. Top and bottom are as wide as the page, left and right as tall as the page.',
 	},
 	render: () => ({
+		props: { sides: ['top', 'right', 'bottom', 'left'] satisfies BrnSide[] },
 		template: `
     <div class='flex flex-wrap justify-center gap-2 py-40'>
-      @for (side of ['top', 'right', 'bottom', 'left']; track side) {
+      @for (side of sides; track side) {
         <ng-container hlmSheet>
           <button [id]="'open-' + side" variant='outline' class='capitalize' hlmSheetTrigger hlmBtn>{{ side }}</button>
           <hlm-sheet-content [id]="'sheet-' + side" [side]='side' *hlmSheetPortal>
@@ -210,9 +211,10 @@ export const RightToLeft: Story<BrnSheet> = {
 			'The left sheet is against the left edge and the right sheet against the right edge, as in a left-to-right page. The X is in the top left corner.',
 	},
 	render: () => ({
+		props: { sides: ['left', 'right'] satisfies BrnSide[] },
 		template: `
     <div dir='rtl' class='flex justify-center gap-2 py-40'>
-      @for (side of ['left', 'right']; track side) {
+      @for (side of sides; track side) {
         <ng-container hlmSheet>
           <button [id]="'rtl-open-' + side" variant='outline' hlmSheetTrigger hlmBtn>{{ side }}</button>
           <hlm-sheet-content dir='rtl' [id]="'rtl-sheet-' + side" [side]='side' *hlmSheetPortal>

@@ -32,5 +32,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsBrnOnlyTestPage {
-	protected activationMode: any = 'automatic';
+	protected readonly activationMode = 'automatic';
 }

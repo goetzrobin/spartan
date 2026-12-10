@@ -69,7 +69,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ItemDropdownTestPage {
-	protected people: any = [
+	protected readonly people = [
 		{
 			username: 'spartan-ng',
 			avatar: 'https://github.com/spartan-ng.png',

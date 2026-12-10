@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { HlmScrollArea } from '@spartan-ng/helm/scroll-area';
 import { HlmSeparator } from '@spartan-ng/helm/separator-next';
-import { NgScrollbar, NgScrollbarModule } from 'ngx-scrollbar';
+import { NgScrollbar, NgScrollbarModule, type ViewportAdapter } from 'ngx-scrollbar';
 import { argsToTemplate, defineStories, type Story } from '../src/story';
 
 @Component({
@@ -25,13 +25,13 @@ class ScrollAreaStories {
 	tags = Array.from({ length: 50 }).map((_, i, a) => `v1.2.0-beta.${a.length - i}`);
 }
 
-export default defineStories<NgScrollbar>({
+export default defineStories<ViewportAdapter>({
 	title: 'Scroll Area',
 	component: NgScrollbar,
 	args: {
 		orientation: 'auto',
 		visibility: 'native',
-	} as any,
+	},
 	imports: [HlmScrollArea, NgScrollbarModule, ScrollAreaStories],
 });
 

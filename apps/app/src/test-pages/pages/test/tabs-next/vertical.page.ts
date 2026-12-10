@@ -8,8 +8,10 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { Args } from './tabs-next.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: tabs-next / vertical',
@@ -79,9 +81,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextVerticalTestPage {
-	protected activationMode: any = 'manual';
+	public activationMode: StoryArgs<Args>['activationMode'] = 'manual';
 
 	constructor() {
-		applyTestArgs(this, ['activationMode']);
+		applyTestArgs<TabsNextVerticalTestPage>(this, {
+			activationMode: oneOf('automatic', 'manual'),
+		});
 	}
 }

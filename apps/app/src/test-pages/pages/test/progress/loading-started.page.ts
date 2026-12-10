@@ -2,10 +2,11 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { BrnProgressImports } from '@spartan-ng/brain/progress';
+import { BrnProgress, BrnProgressImports } from '@spartan-ng/brain/progress';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, nullable, numberArg, optional } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -26,9 +27,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ProgressLoadingStartedTestPage {
-	protected value: any = 30;
+	public value: StoryArgs<BrnProgress>['value'] = 30;
 
 	constructor() {
-		applyTestArgs(this, ['value']);
+		applyTestArgs<ProgressLoadingStartedTestPage>(this, {
+			value: optional(nullable(numberArg)),
+		});
 	}
 }

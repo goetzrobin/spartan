@@ -2,12 +2,14 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
+import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { PopoverNextReactiveForm } from './popover-next.cases';
 
@@ -26,10 +28,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class PopoverNextCancelCloseReactiveFormTestPage {
-	protected side: any = 'bottom';
-	protected align: any = 'center';
+	public side: StoryArgs<BrnPopover>['side'] = 'bottom';
+	public align: StoryArgs<BrnPopover>['align'] = 'center';
 
 	constructor() {
-		applyTestArgs(this, ['side', 'align']);
+		applyTestArgs<PopoverNextCancelCloseReactiveFormTestPage>(this, {
+			side: textArg,
+			align: textArg,
+		});
 	}
 }

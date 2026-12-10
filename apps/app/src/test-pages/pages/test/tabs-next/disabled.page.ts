@@ -8,8 +8,10 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { Args } from './tabs-next.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: tabs-next / disabled',
@@ -43,13 +45,18 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextDisabledTestPage {
-	protected activationMode: any = 'manual';
-	protected disabled: any = true;
-	protected isDisabled: any;
+	public activationMode: StoryArgs<Args>['activationMode'] = 'manual';
+	public disabled: StoryArgs<Args>['disabled'] = true;
+	private readonly _props = this._render(this);
+	protected isDisabled = this._props.isDisabled;
 
-	constructor() {
-		applyTestArgs(this, ['activationMode', 'disabled']);
-		const { disabled } = this as any;
-		this.isDisabled = disabled;
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render(page: TabsNextDisabledTestPage) {
+		applyTestArgs<TabsNextDisabledTestPage>(page, {
+			activationMode: oneOf('automatic', 'manual'),
+			disabled: booleanArg,
+		});
+		const { disabled } = page;
+		return { isDisabled: disabled };
 	}
 }

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import prettier from 'prettier';
 import ts from 'typescript';
 import { discoverComponents } from '../parity/parity.mjs';
+import { createStoryArgTypes } from './lib/story-arg-types.mjs';
 import { pageClassName, startCase, storyId, titleId } from './lib/story-ids.mjs';
 import { exportedHelperText, identifiersIn, parseStoryFile } from './lib/story-parse.mjs';
 
@@ -80,36 +81,64 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 		const used = identifiersIn([...code, ...args.map((field) => field.value)].join(',\n'));
 		const fromCases = [...used].filter((name) => parsed.helperNames.has(name)).sort();
 
-		const argKeys = args.map((field) => `'${field.key}'`).join(', ');
+		const typed = buildArgFields(story, args, options.argTypes?.(sourcePath));
+		const typeHelpers = [...identifiersIn(typed.typeTexts.join(',\n'))].filter((name) => parsed.helperNames.has(name));
+		fromCases.push(...typeHelpers.filter((name) => !fromCases.includes(name)));
+		fromCases.sort();
+		const storyCode = [story.template, ...story.setup, ...story.props.map((field) => field.value)];
+		const isReassigned = (key) => reassigned(key, storyCode);
+		const applyArgs = (target) =>
+			typed.settable.length > 0
+				? [
+						`applyTestArgs<${className}>(${target}, {`,
+						...typed.settable.map(({ key, parser }) => `\t${key}: ${parser},`),
+						'});',
+					]
+				: [];
+
 		let fields;
-		let constructor;
+		let members;
 		if (story.inConstructor) {
 			const body = [...story.setup, ...story.props.map((field) => field.value)].join('\n');
 			const used = identifiersIn(`(() => { ${body} })`);
 			const needsArgs = story.argsName && used.has(story.argsName);
 			const named = story.namedArgs.filter((name) => used.has(name));
+			const param = needsArgs ? story.argsName : ['page', 'testPage', '_page'].find((name) => !used.has(name));
+			const takesPage = needsArgs || named.length > 0 || typed.settable.length > 0;
+			const props = story.props.map((field) =>
+				field.key === field.value ? field.key : `${field.key}: ${field.value}`,
+			);
 			fields = [
-				...args.map((field) => `\tprotected ${field.key}: any = ${field.value};`),
-				...story.props.map((field) => `\tprotected ${field.key}: any;`),
+				...typed.fields,
+				`\tprivate readonly _props = this._render(${takesPage ? 'this' : ''});`,
+				...story.props.map(
+					(field) =>
+						`\tprotected ${isReassigned(field.key) ? '' : 'readonly '}${field.key} = this._props.${field.key};`,
+				),
 			];
-			constructor = [
+			members = [
 				'',
-				'\tconstructor() {',
-				...(args.length > 0 ? [`\t\tapplyTestArgs(this, [${argKeys}]);`] : []),
-				...(needsArgs ? [`\t\tconst ${story.argsName} = this as any;`] : []),
-				...(named.length > 0 ? [`\t\tconst { ${named.join(', ')} } = this as any;`] : []),
+				"\t/** The story's render function. It runs after the URL has set the args. */",
+				`\tprivate _render(${takesPage ? `${param}: ${className}` : ''}) {`,
+				...applyArgs(param).map((line) => `\t\t${line}`),
+				...(named.length > 0 ? [`\t\tconst { ${named.join(', ')} } = ${param};`] : []),
 				...story.setup.map((statement) => `\t\t${statement}`),
-				...story.props.map((field) => `\t\tthis.${field.key} = ${field.value};`),
+				`\t\treturn { ${props.join(', ')} };`,
 				'\t}',
 			];
 		} else {
 			fields = [
-				...args.map((field) => `\tprotected ${field.key}: any = ${field.value};`),
-				// The stories do not type-check their props against the inputs they are bound to.
-				...story.props.map((field) => `\tprotected ${field.key}: any = ${field.value};`),
+				...typed.fields,
+				...story.props.map(
+					(field) => `\tprotected ${isReassigned(field.key) ? '' : 'readonly '}${field.key} = ${field.value};`,
+				),
 			];
-			constructor = args.length > 0 ? ['', '\tconstructor() {', `\t\tapplyTestArgs(this, [${argKeys}]);`, '\t}'] : [];
+			members =
+				typed.settable.length > 0
+					? ['', '\tconstructor() {', ...applyArgs('this').map((line) => `\t\t${line}`), '\t}']
+					: [];
 		}
+		const testArgsImports = [...(typed.settable.length > 0 ? ['applyTestArgs'] : []), ...[...typed.parserNames].sort()];
 
 		const routeMeta = [
 			`\ttitle: 'Test: ${title} / ${id}',`,
@@ -122,7 +151,10 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 			'// Do not edit. Change the story and re-run the tool.',
 			`import type { RouteMeta } from '@analogjs/router';`,
 			`import { Component } from '@angular/core';`,
-			...(args.length > 0 ? [`import { applyTestArgs } from '${SHARED_FROM_PAGE}/test-args';`] : []),
+			...(testArgsImports.length > 0
+				? [`import { ${testArgsImports.join(', ')} } from '${SHARED_FROM_PAGE}/test-args';`]
+				: []),
+			...(typed.typeTexts.length > 0 ? [`import type { StoryArgs } from '${SHARED_FROM_PAGE}/story-args';`] : []),
 			`import { SpartanTestShell } from '${SHARED_FROM_PAGE}/test-shell';`,
 			originalImports,
 			...(fromCases.length > 0 ? [`import { ${fromCases.join(', ')} } from '${casesModule}';`] : []),
@@ -139,7 +171,7 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 			'})',
 			`export default class ${className} {`,
 			...fields,
-			...constructor,
+			...members,
 			'}',
 			'',
 		].join('\n');
@@ -150,16 +182,110 @@ export function buildTestPages(sourcePath, sourceText, skipList = {}, options = 
 			route: `/test/${title}/${id}`,
 			source: sourcePath,
 			story: story.exportName,
-			args: args.map((field) => field.key),
+			args: typed.settable.map(({ key }) => key),
 			title: parsed.title,
 			order,
 			description: story.description,
 			notes: story.notes,
-			argDefaults: Object.fromEntries(args.map((field) => [field.key, field.value])),
+			argDefaults: Object.fromEntries(typed.settable.map(({ key, value }) => [key, value])),
 		});
 	}
 
 	return { title, files, pages, skipped, fileReasons: [] };
+}
+
+/**
+ * The page's arg fields, typed, and the parsers `applyTestArgs` reads them from the URL with.
+ *
+ * An arg of a story typed `Story<T>` (or `defineStories<T>`) is typed `StoryArgs<T>['key']`: the
+ * type of the input it binds to, so a default that does not fit the input fails to compile. An arg
+ * of an untyped story is typed by its default value. The URL can set an arg whose type has a text
+ * form (text, a number, a boolean or a union of literals); its parser is chosen from that type, read
+ * by `argTypes` with the TypeScript checker, or from the default when the checker has no type.
+ */
+function buildArgFields(story, args, argTypes) {
+	const fields = [];
+	const settable = [];
+	const typeTexts = [];
+	const parserNames = new Set();
+	for (const field of args) {
+		const owners = field.owner === 'default' ? ['default', story.exportName] : [field.owner, 'default'];
+		const owner = owners.find((candidate) => story.argsTypes[candidate]);
+		const typeText = owner && story.argsTypes[owner];
+		const isUndefined = field.value.trim() === 'undefined';
+		const described = typeText && argTypes ? argTypes(owner, field.key, field.kind) : undefined;
+		const descriptor = described === undefined ? kindDescriptor(field.kind) : described;
+
+		let annotation = '';
+		if (typeText) {
+			typeTexts.push(typeText);
+			annotation = `: StoryArgs<${typeText}>['${field.key}']${isUndefined ? ' | undefined' : ''}`;
+		}
+		fields.push(`\tpublic ${field.key}${annotation} = ${field.value};`);
+		if (descriptor) {
+			const parser = parserCode({ ...descriptor, optional: descriptor.optional || (isUndefined && !!typeText) });
+			for (const name of parser.match(/\b(textArg|booleanArg|numberArg|oneOf|optional|nullable)\b/g)) {
+				parserNames.add(name);
+			}
+			settable.push({ key: field.key, parser, value: field.value });
+		}
+	}
+	return { fields, settable, typeTexts, parserNames };
+}
+
+function kindDescriptor(kind) {
+	if (kind === 'string') return { kind: 'text' };
+	if (kind === 'boolean' || kind === 'number') return { kind };
+	return null;
+}
+
+function parserCode({ kind, values, optional, nullable }) {
+	const quote = (value) => (typeof value === 'number' ? String(value) : `'${value.replace(/[\\']/g, '\\$&')}'`);
+	let code = kind === 'enum' ? `oneOf(${values.map(quote).join(', ')})` : `${kind}Arg`;
+	if (nullable) code = `nullable(${code})`;
+	if (optional) code = `optional(${code})`;
+	return code;
+}
+
+/** Whether the template or the story's code may assign to `key`, so its field cannot be readonly. */
+function reassigned(key, code) {
+	const name = key.replace(/\$/g, '\\$');
+	const assignment = new RegExp(
+		`(?<![\\w$.])(?<!\\b(?:const|let|var)\\s+)${name}\\s*(?:[-+*/%&|^]|\\?\\?|\\|\\||&&)?=(?![=>])`,
+	);
+	const update = new RegExp(`(?<![\\w$.])${name}\\s*(?:\\+\\+|--)|(?:\\+\\+|--)\\s*${name}(?![\\w$])`);
+	const twoWay = new RegExp(`\\[\\([\\w.-]+\\)\\]\\s*=\\s*"\\s*${name}\\s*"`);
+	return code.some((text) => assignment.test(text) || update.test(text) || twoWay.test(text));
+}
+
+/**
+ * The ways a generated file could opt out of type checking: an `any` type, `as unknown as`, and
+ * `@ts-ignore` / `@ts-expect-error` / `@ts-nocheck` comments. The generator refuses to write a page
+ * that has any of them; type the story instead.
+ */
+export function typeEscapes(file, content) {
+	const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+	const found = [];
+	const at = (node) => `${file}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}`;
+	const visit = (node) => {
+		if (node.kind === ts.SyntaxKind.AnyKeyword) found.push(`${at(node)}: \`any\``);
+		if (
+			ts.isAsExpression(node) &&
+			node.type.kind === ts.SyntaxKind.UnknownKeyword &&
+			ts.isAsExpression(node.parent) &&
+			node.parent.expression === node
+		) {
+			found.push(`${at(node)}: \`as unknown as\``);
+		}
+		ts.forEachChild(node, visit);
+	};
+	visit(source);
+	const directive = /@ts-(ignore|expect-error|nocheck)\b|eslint-disable[^\n]*no-explicit-any/g;
+	for (const match of content.matchAll(directive)) {
+		const line = content.slice(0, match.index).split('\n').length;
+		found.push(`${file}:${line}: \`${match[0]}\``);
+	}
+	return found;
 }
 
 function escapeTemplate(template) {
@@ -344,6 +470,14 @@ function resolveConstant(name, module) {
 	return search(entry);
 }
 
+function cached(make) {
+	const results = new Map();
+	return (key) => {
+		if (!results.has(key)) results.set(key, make(key));
+		return results.get(key);
+	};
+}
+
 async function main() {
 	const argv = process.argv.slice(2);
 	const check = argv.includes('--check');
@@ -364,6 +498,7 @@ async function main() {
 		process.exit(2);
 	}
 
+	const argTypes = cached(createStoryArgTypes(ROOT));
 	const report = readJson(REPORT, { generatedBy: SELF, files: {} });
 	const manifest = readJson(MANIFEST, { generatedBy: SELF, pages: [] });
 	const skipLists = readJson(SKIP_LIST, {});
@@ -377,6 +512,7 @@ async function main() {
 		const name = path.basename(sourcePath, '.stories.ts');
 		const built = buildTestPages(sourcePath, readFileSync(path.join(ROOT, sourcePath), 'utf8'), skipLists[name] ?? {}, {
 			resolveConstant,
+			argTypes,
 		});
 		for (const { file, content } of built.files) writes.set(file, await format(file, content));
 
@@ -424,6 +560,7 @@ async function main() {
 				skipLists[path.basename(sourcePath, '.stories.ts')] ?? {},
 				{
 					resolveConstant,
+					argTypes,
 				},
 			).pages,
 	);
@@ -432,6 +569,15 @@ async function main() {
 	writes.set(EXPLORER_DETAILS, await format(EXPLORER_DETAILS, explorer.details));
 	writes.set(REPORT, await format(REPORT, JSON.stringify(report)));
 	writes.set(MANIFEST, await format(MANIFEST, JSON.stringify(manifest)));
+
+	const escapes = [...writes]
+		.filter(([file]) => file.startsWith(`${PAGES_DIR}/`) && file.endsWith('.ts'))
+		.flatMap(([file, content]) => typeEscapes(file, content));
+	if (escapes.length > 0) {
+		for (const escape of escapes) console.error(`untyped: ${escape}`);
+		console.error('Generated pages must type-check. Type the story (Story<T>) instead of using `any`.');
+		process.exit(1);
+	}
 
 	const changed = [...writes].filter(([file, content]) => {
 		const absolute = path.join(ROOT, file);

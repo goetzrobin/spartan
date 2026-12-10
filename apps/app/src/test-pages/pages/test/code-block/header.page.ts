@@ -38,5 +38,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CodeBlockHeaderTestPage {
-	protected output: any = terminalOutput;
+	protected readonly output = terminalOutput;
 }

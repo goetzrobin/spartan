@@ -8,8 +8,10 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { Args } from './tabs-next.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: tabs-next / lazy-loading',
@@ -76,11 +78,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class TabsNextLazyLoadingTestPage {
-	protected activationMode: any = 'manual';
-	protected accountLoadedAt: any = null as string | null;
-	protected passwordLoadedAt: any = null as string | null;
+	public activationMode: StoryArgs<Args>['activationMode'] = 'manual';
+	protected readonly accountLoadedAt = null as string | null;
+	protected readonly passwordLoadedAt = null as string | null;
 
 	constructor() {
-		applyTestArgs(this, ['activationMode']);
+		applyTestArgs<TabsNextLazyLoadingTestPage>(this, {
+			activationMode: oneOf('automatic', 'manual'),
+		});
 	}
 }

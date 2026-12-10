@@ -174,7 +174,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: '/components/calendar',
 			parity: 'date-picker',
 			stories: [
-				{ id: 'default', name: 'Default', args: ['date', 'min', 'max'] },
+				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'range-multiple-months', name: 'Range Multiple Months', args: [] },
 			],
 		},
@@ -202,7 +202,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'sizes', name: 'Sizes', args: [] },
 				{ id: 'spacing', name: 'Spacing', args: [] },
 				{ id: 'orientation', name: 'Orientation', args: [] },
-				{ id: 'plugins', name: 'Plugins', args: ['plugins'] },
+				{ id: 'plugins', name: 'Plugins', args: [] },
 			],
 		},
 		{
@@ -329,15 +329,11 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: '/components/date-picker',
 			parity: 'date-picker',
 			stories: [
-				{ id: 'default', name: 'Default', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{ id: 'input', name: 'Input', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{
-					id: 'preselected-end-of-month',
-					name: 'Preselected End Of Month',
-					args: ['captionLayout', 'minDate', 'maxDate'],
-				},
-				{ id: 'preselected-with-min-date', name: 'Preselected With Min Date', args: ['captionLayout', 'maxDate'] },
-				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout', 'minDate', 'maxDate'] },
+				{ id: 'default', name: 'Default', args: ['captionLayout'] },
+				{ id: 'input', name: 'Input', args: ['captionLayout'] },
+				{ id: 'preselected-end-of-month', name: 'Preselected End Of Month', args: ['captionLayout'] },
+				{ id: 'preselected-with-min-date', name: 'Preselected With Min Date', args: ['captionLayout'] },
+				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout'] },
 			],
 		},
 		{
@@ -357,9 +353,9 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: null,
 			parity: null,
 			stories: [
-				{ id: 'default', name: 'Default', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{ id: 'input', name: 'Input', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout', 'minDate', 'maxDate'] },
+				{ id: 'default', name: 'Default', args: ['captionLayout'] },
+				{ id: 'input', name: 'Input', args: ['captionLayout'] },
+				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout'] },
 			],
 		},
 		{
@@ -370,9 +366,9 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: null,
 			parity: null,
 			stories: [
-				{ id: 'default', name: 'Default', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{ id: 'input', name: 'Input', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout', 'minDate', 'maxDate'] },
+				{ id: 'default', name: 'Default', args: ['captionLayout'] },
+				{ id: 'input', name: 'Input', args: ['captionLayout'] },
+				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout'] },
 			],
 		},
 		{
@@ -597,8 +593,8 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: null,
 			parity: null,
 			stories: [
-				{ id: 'default', name: 'Default', args: ['minDate', 'maxDate'] },
-				{ id: 'input', name: 'Input', args: ['minDate', 'maxDate'] },
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'input', name: 'Input', args: [] },
 			],
 		},
 		{
@@ -769,7 +765,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{
 					id: 'reactive-form-control-with-for-and-initial-value-and-multiple',
 					name: 'Reactive Form Control With For And Initial Value And Multiple',
-					args: ['disabled', 'value', 'placeholder', 'initialFormValue', 'options'],
+					args: ['disabled', 'value', 'placeholder'],
 				},
 				{
 					id: 'reactive-form-control-with-validation',
@@ -861,7 +857,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'default',
 					name: 'Default',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -880,7 +875,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'range',
 					name: 'Range',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -899,7 +893,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'disabled',
 					name: 'Disabled',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -918,7 +911,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'min',
 					name: 'Min',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -937,7 +929,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'max',
 					name: 'Max',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -956,7 +947,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'min-max',
 					name: 'Min Max',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -975,7 +965,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'step',
 					name: 'Step',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -994,7 +983,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'min-steps-between-thumbs',
 					name: 'Min Steps Between Thumbs',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1013,7 +1001,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'inverted',
 					name: 'Inverted',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1032,7 +1019,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'vertical',
 					name: 'Vertical',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1051,7 +1037,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'ticks',
 					name: 'Ticks',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1070,7 +1055,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'tick-label-interval',
 					name: 'Tick Label Interval',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1089,7 +1073,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'draggable-range',
 					name: 'Draggable Range',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1108,7 +1091,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'draggable-range-only',
 					name: 'Draggable Range Only',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1127,7 +1109,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'template-driven-form',
 					name: 'Template Driven Form',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1146,7 +1127,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'reactive-form-control',
 					name: 'Reactive Form Control',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1165,7 +1145,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'reactive-form-control-with-initial-value',
 					name: 'Reactive Form Control With Initial Value',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1184,7 +1163,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'validation',
 					name: 'Validation',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1639,9 +1617,9 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'disabled', name: 'Disabled', args: [] },
 				{ id: 'toggle-group-single-nullable', name: 'Toggle Group Single Nullable', args: [] },
 				{ id: 'toggle-group-multiple-nullable', name: 'Toggle Group Multiple Nullable', args: [] },
-				{ id: 'toggle-group-single', name: 'Toggle Group Single', args: ['defaultValue'] },
+				{ id: 'toggle-group-single', name: 'Toggle Group Single', args: [] },
 				{ id: 'toggle-group-disabled', name: 'Toggle Group Disabled', args: [] },
-				{ id: 'toggle-group-multiple', name: 'Toggle Group Multiple', args: ['defaultValue'] },
+				{ id: 'toggle-group-multiple', name: 'Toggle Group Multiple', args: [] },
 				{ id: 'toggle-group-form', name: 'Toggle Group Form', args: [] },
 			],
 		},

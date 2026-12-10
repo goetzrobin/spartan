@@ -234,20 +234,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'size', value: "'default'" },
 		],
 	},
-	'calendar/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'date', value: 'new Date(2024, 5, 1)' },
-			{ key: 'min', value: 'new Date(2024, 4, 1)' },
-			{ key: 'max', value: 'new Date(2024, 6, 1)' },
-		],
-	},
-	'carousel/plugins': {
-		description: null,
-		notes: null,
-		args: [{ key: 'plugins', value: '[Autoplay({ delay: 3000 })]' }],
-	},
 	'checkbox-next/controlled': {
 		description: null,
 		notes: {
@@ -467,105 +453,38 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: null,
 		args: [{ key: 'captionLayout', value: "'dropdown'" }],
 	},
-	'date-picker-multi/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'date-picker-multi/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
+	'date-picker-multi/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
+	'date-picker-multi/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker-multi/with-hint-and-error': {
 		description: null,
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'label'" }],
 	},
-	'date-picker/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'date-picker/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
+	'date-picker/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
+	'date-picker/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker/preselected-end-of-month': {
 		description:
 			'Preseeds the picker with a month-end date (the 31st of August) and dropdown captions. Navigating to a shorter month (e.g. November) from this date used to roll the focused month forward to December because the 31st does not exist in the target month. See https://github.com/spartan-ng/spartan/issues/1720',
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'dropdown'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'dropdown'" }],
 	},
 	'date-picker/preselected-with-min-date': {
 		description:
 			'Preseeds the picker with the 19th of October and a min date on the 22nd of August. Picking August in the month dropdown aimed at the 19th of August, which is before min: setFocusedDate rejected it, the dropdown showed August and the grid stayed on October.',
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'dropdown'" },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'dropdown'" }],
 	},
 	'date-picker/with-hint-and-error': {
 		description: null,
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'label'" }],
 	},
-	'date-range-picker/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'date-range-picker/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
+	'date-range-picker/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
+	'date-range-picker/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-range-picker/with-hint-and-error': {
 		description: null,
 		notes: null,
-		args: [
-			{ key: 'captionLayout', value: "'label'" },
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
+		args: [{ key: 'captionLayout', value: "'label'" }],
 	},
 	'dialog-next/context-menu': {
 		description: 'A menu item opens the dialog. The item is gone once the menu closes, and the dialog stays open.',
@@ -758,22 +677,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			expect: 'The bar moves vertically and its menus open to the right.',
 		},
 		args: [],
-	},
-	'month-year-picker/default': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
-	},
-	'month-year-picker/input': {
-		description: null,
-		notes: null,
-		args: [
-			{ key: 'minDate', value: 'new Date(2020, 4, 1)' },
-			{ key: 'maxDate', value: 'new Date(2030, 6, 1)' },
-		],
 	},
 	'navigation-menu-next/default': {
 		description:
@@ -1432,12 +1335,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'disabled', value: 'false' },
 			{ key: 'value', value: "''" },
 			{ key: 'placeholder', value: "'Select an option'" },
-			{ key: 'initialFormValue', value: 'appleAndBlueberry' },
-			{
-				key: 'options',
-				value:
-					"[\n\t\t\t{ value: 'apple', label: 'Apple' },\n\t\t\t{ value: 'banana', label: 'Banana' },\n\t\t\t{ value: 'blueberry', label: 'Blueberry' },\n\t\t\t{ value: 'grapes', label: 'Grapes' },\n\t\t\t{ value: 'pineapple', label: 'Pineapple' },\n\t\t]",
-			},
 		],
 	},
 	'select/reactive-form-control-with-validation': {
@@ -1592,7 +1489,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1611,7 +1507,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[50]' },
 			{ key: 'disabled', value: 'true' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1630,7 +1525,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[25, 50]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1649,7 +1543,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[25, 50, 75]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1668,7 +1561,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1687,7 +1579,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '75' },
@@ -1706,7 +1597,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '10' },
 			{ key: 'max', value: '100' },
@@ -1725,7 +1615,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '10' },
 			{ key: 'max', value: '90' },
@@ -1744,7 +1633,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[30, 70]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1763,7 +1651,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[20, 50]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1782,7 +1669,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1801,7 +1687,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1820,7 +1705,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1839,7 +1723,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1858,7 +1741,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1877,7 +1759,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1896,7 +1777,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -1915,7 +1795,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: null,
 		notes: null,
 		args: [
-			{ key: 'value', value: '[0]' },
 			{ key: 'disabled', value: 'false' },
 			{ key: 'min', value: '0' },
 			{ key: 'max', value: '100' },
@@ -2140,16 +2019,6 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			expect: 'Down and Up move and wrap. Left and Right do nothing in a vertical group.',
 		},
 		args: [],
-	},
-	'toggle-group/toggle-group-multiple': {
-		description: null,
-		notes: null,
-		args: [{ key: 'defaultValue', value: '[CITIES[0]]' }],
-	},
-	'toggle-group/toggle-group-single': {
-		description: null,
-		notes: null,
-		args: [{ key: 'defaultValue', value: 'CITIES[0]' }],
 	},
 	'toggle-next/default': {
 		description: 'Every size and variant, and a disabled toggle.',

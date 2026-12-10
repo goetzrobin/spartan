@@ -96,7 +96,7 @@ export const CustomRange: Story<BrnProgress> = {
 			'The first bar is half full and reads "$30.00". The second has a value above its range: it is full, complete, and reads "$40.00".',
 	},
 	render: () => ({
-		props: { format: { style: 'currency', currency: 'USD' } },
+		props: { format: { style: 'currency', currency: 'USD' } satisfies Intl.NumberFormatOptions },
 		template: `
     <hlm-progress id='inside' class='mb-6 w-80' [min]='20' [max]='40' [value]='30' [format]='format' locale='en-US'>
       <hlm-progress-label>Raised</hlm-progress-label>
