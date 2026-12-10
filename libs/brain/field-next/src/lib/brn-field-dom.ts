@@ -1,6 +1,6 @@
 import type { BrnFieldControlHandle, BrnFieldValidatable, BrnFieldValidatableEntry } from './brn-field-token';
 import type { BrnFieldNative, BrnFieldValidityFlags } from './model/brn-field-model';
-import { BRN_FIELD_NO_NATIVE, BRN_FIELD_VALIDITY_KEYS } from './model/brn-field-validity';
+import { BRN_FIELD_NO_NATIVE } from './model/brn-field-validity';
 
 const DISABLED = ':disabled';
 const EMPTY = '';
@@ -38,9 +38,18 @@ function targetOf(handle: BrnFieldControlHandle | null, target: string): BrnFiel
 }
 
 function flagsOf(validity: ValidityState): BrnFieldValidityFlags {
-	return Object.fromEntries(
-		BRN_FIELD_VALIDITY_KEYS.map((key) => [key, validity[key]]),
-	) as unknown as BrnFieldValidityFlags;
+	return {
+		badInput: validity.badInput,
+		customError: validity.customError,
+		patternMismatch: validity.patternMismatch,
+		rangeOverflow: validity.rangeOverflow,
+		rangeUnderflow: validity.rangeUnderflow,
+		stepMismatch: validity.stepMismatch,
+		tooLong: validity.tooLong,
+		tooShort: validity.tooShort,
+		typeMismatch: validity.typeMismatch,
+		valueMissing: validity.valueMissing,
+	};
 }
 
 export function brnFieldReadNative(handle: BrnFieldControlHandle | null): BrnFieldNative {
