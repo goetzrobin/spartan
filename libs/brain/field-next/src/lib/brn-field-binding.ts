@@ -32,7 +32,7 @@ import {
 import { brnFieldClaimedControl, brnFieldOuterControl } from './model/brn-field-claim';
 import { brnFieldControlView } from './model/brn-field-control-views';
 import type { BrnFieldFormsBound, BrnFieldReportEvent } from './model/brn-field-model';
-import { brnFieldFormsFactsOf, brnFieldFormsSourceOf } from './model/brn-field-reads';
+import { brnFieldFormsClaimable, brnFieldFormsFactsOf } from './model/brn-field-reads';
 import { brnFieldDisabledFor } from './model/brn-field-scope';
 import { brnLabelableDescribedBy } from './model/brn-labelable-model';
 
@@ -107,7 +107,7 @@ export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 				takeUntilDestroyed(this._destroyRef),
 			)
 			.subscribe((event) => {
-				this._observe();
+				this._claim();
 				if (untracked(this._adapter)?.resets(event) === true) this._reports.formsReset(this.source);
 			});
 		this._reports.formsBinderJoined(this._binder);
@@ -126,7 +126,7 @@ export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 					() => {
 						afterNextRender(
 							() => {
-								this._observe();
+								this._claim();
 							},
 							{ injector: this._injector },
 						);
@@ -134,19 +134,20 @@ export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 					{ signal: this._listening.signal },
 				);
 			}
-			this._observe();
+			this._claim();
 		});
 	}
 
 	ngDoCheck(): void {
-		if (untracked(this._adapter)?.evented === false) this._observe();
+		if (untracked(this._adapter)?.evented === false) this._claim();
 	}
 
 	ngAfterContentChecked(): void {
-		const adapter = untracked(this._adapter);
-		if (adapter?.evented !== true) return;
-		const source = brnFieldFormsSourceOf(untracked(this.field.state));
-		if (source === null || (source.by === this.source && !adapter.follows(source))) this._observe();
+		if (untracked(this._adapter)?.evented === true) this._claim();
+	}
+
+	private _claim(): void {
+		if (brnFieldFormsClaimable(untracked(this.field.state), this.source)) this._observe();
 	}
 
 	private _observe(): void {

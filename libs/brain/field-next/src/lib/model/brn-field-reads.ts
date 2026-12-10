@@ -3,7 +3,6 @@ import type {
 	BrnFieldActive,
 	BrnFieldContext,
 	BrnFieldFormsFacts,
-	BrnFieldFormsSource,
 	BrnFieldRegistration,
 	BrnFieldState,
 } from './brn-field-model';
@@ -138,16 +137,17 @@ export function brnFieldControlOf<Handle>(state: BrnFieldState<Handle>): BrnFiel
 	}
 }
 
-export function brnFieldFormsSourceOf(state: State): BrnFieldFormsSource | null {
+export function brnFieldFormsClaimable(state: State, binding: string): boolean {
 	switch (state.kind) {
 		case 'idle':
 		case 'debouncing':
 		case 'committing':
 		case 'validating': {
-			return state.source.kind === 'forms' ? state.source : null;
+			if (state.source.kind === 'native' || state.source.by === binding) return true;
+			return state.control.kind === 'registered' && state.control.source === binding;
 		}
 		case 'destroyed': {
-			return null;
+			return false;
 		}
 	}
 }

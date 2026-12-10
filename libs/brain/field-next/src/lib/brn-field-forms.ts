@@ -24,7 +24,6 @@ export interface BrnFieldFormsAdapter {
 	observe(): BrnFieldFormsFacts | null;
 	events(bound: BrnFieldFormsBound): Observable<unknown>;
 	resets(event: unknown): boolean;
-	follows(bound: BrnFieldFormsBound): boolean;
 	readonly evented: boolean;
 }
 
@@ -96,10 +95,6 @@ function formEvents(bound: BrnFieldFormsBound): Observable<unknown> {
 	return !(form instanceof AbstractControl) || form === control ? own : merge(own, form.events);
 }
 
-function follows(ngControl: NgControl, container: ControlContainer | null, bound: BrnFieldFormsBound): boolean {
-	return bound.control === controlOf(ngControl) && bound.form === formOf(container);
-}
-
 function ownReset(ngControl: NgControl, event: unknown): boolean {
 	return event instanceof FormResetEvent && event.source === controlOf(ngControl);
 }
@@ -143,7 +138,6 @@ export function brnReactiveFormsAdapter(
 		style: 'reactive',
 		evented: true,
 		events: formEvents,
-		follows: (bound) => follows(ngControl, container, bound),
 		resets: (event) => ownReset(ngControl, event),
 		observe: () => {
 			const control = controlOf(ngControl);
@@ -161,7 +155,6 @@ export function brnTemplateFormsAdapter(
 		style: 'template',
 		evented: true,
 		events: formEvents,
-		follows: (bound) => follows(ngControl, container, bound),
 		resets: (event) => ownReset(ngControl, event),
 		observe: () => {
 			const control = controlOf(ngControl);
@@ -175,7 +168,6 @@ export function brnSignalFormsAdapter(ngControl: NgControl): BrnFieldFormsAdapte
 		style: 'signal',
 		evented: false,
 		events: () => NO_EVENTS,
-		follows: () => true,
 		resets: () => false,
 		observe: () => {
 			const control = controlOf(ngControl);

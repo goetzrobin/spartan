@@ -50,6 +50,7 @@ export const mismatched: BrnFieldNative = {
 
 const FORM_CONTROL = { name: 'form-control' } as const;
 const SWAPPED_CONTROL = { name: 'swapped-control' } as const;
+const SWAPPED_FORM = { name: 'swapped-form' } as const;
 
 const INSTALLED = { kind: 'installed', message: 'Taken', displaced: 'external', target: '' } as const;
 
@@ -314,6 +315,22 @@ export const columns = {
 			errors: [{ key: 'required', message: '' }],
 			control: SWAPPED_CONTROL,
 			form: null,
+		},
+	},
+	'forms-observed/form-swapped': {
+		type: 'forms-observed',
+		source: SOURCE,
+		facts: {
+			status: 'invalid',
+			touched: false,
+			dirty: false,
+			submitted: false,
+			filled: false,
+			matched: null,
+			tracksSubmit: true,
+			errors: [{ key: 'required', message: '' }],
+			control: FORM_CONTROL,
+			form: SWAPPED_FORM,
 		},
 	},
 	'forms-released': { type: 'forms-released', source: SOURCE },
