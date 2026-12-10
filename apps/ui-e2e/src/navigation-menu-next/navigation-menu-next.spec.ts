@@ -95,7 +95,7 @@ test.describe('navigation-menu-next', () => {
 		await expect(page.locator('#popup')).toHaveCount(0);
 	});
 
-	test('the arrow keys move along the list without wrapping, Enter opens and moves focus inside, Escape returns it to the trigger [nav-38]', async ({
+	test('the arrow keys move along the list without wrapping, Enter opens with focus on the trigger, ArrowDown moves it inside, Escape returns it to the trigger [nav-38]', async ({
 		page,
 	}) => {
 		await page.locator('#before').focus();
@@ -115,9 +115,9 @@ test.describe('navigation-menu-next', () => {
 
 		await page.keyboard.press('Enter');
 		await expect(page.locator('#popup')).toBeVisible();
-		await expect
-			.poll(() => page.evaluate(() => document.querySelector('#popup')?.contains(document.activeElement)))
-			.toBe(true);
+		await expect(page.locator('#products')).toBeFocused();
+		await page.keyboard.press('ArrowDown');
+		await expect(page.locator('#analytics')).toBeFocused();
 		await page.keyboard.press('Escape');
 		await expect(page.locator('#popup')).toHaveCount(0);
 		await expect(page.locator('#products')).toBeFocused();

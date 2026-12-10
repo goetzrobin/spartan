@@ -158,7 +158,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			{ name: 'brnNavigationMenu' },
 		);
 		this.popover.behavior.use({
-			initialFocus: () => (input) => input !== null,
+			initialFocus: () => (input) => input !== null && input !== 'keyboard',
 			popupPress: () => 'keeps-hover',
 			positionerInstant: () => ({ kind: 'override', instant: this.instant() ? '' : null }),
 			hoverExit: (command) => {
