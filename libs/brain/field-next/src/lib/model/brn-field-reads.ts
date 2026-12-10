@@ -1,4 +1,5 @@
 import { brnFieldErrorsOf, brnFieldFlagsOf } from './brn-field-errors';
+import { brnFieldClaimsForms } from './brn-field-forms';
 import type {
 	BrnFieldActive,
 	BrnFieldContext,
@@ -143,8 +144,7 @@ export function brnFieldFormsClaimable(state: State, binding: string): boolean {
 		case 'debouncing':
 		case 'committing':
 		case 'validating': {
-			if (state.source.kind === 'native' || state.source.by === binding) return true;
-			return state.control.kind === 'registered' && state.control.source === binding;
+			return brnFieldClaimsForms(state, binding);
 		}
 		case 'destroyed': {
 			return false;

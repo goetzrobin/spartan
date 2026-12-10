@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import type { BrnFieldFormsFacts } from './brn-field-model';
+import { brnFieldFormsClaimable } from './brn-field-reads';
+import { nextBrnFieldState } from './brn-field-steps';
+import { context, idle, OTHER_SOURCE, type Row, SOURCE, starts, type TestState } from './brn-field-table-fixture.test';
+
+const PROBE: BrnFieldFormsFacts = {
+	status: 'valid',
+	touched: true,
+	dirty: true,
+	submitted: false,
+	filled: true,
+	matched: null,
+	tracksSubmit: true,
+	errors: [],
+	control: { name: 'probe' },
+	form: null,
+};
+const THIRD = 'control-3';
+const BINDINGS = [SOURCE, OTHER_SOURCE, THIRD] as const;
+
+function accepted(state: TestState, binding: string): boolean {
+	return (
+		nextBrnFieldState(state, { type: 'forms-observed', source: binding, facts: PROBE }, context).result.decision ===
+		'accepted'
+	);
+}
+
+const unregistered = { ...idle, control: { kind: 'none' } } as const;
+const held = { ...starts['idle/forms'], control: { kind: 'none' } } as const;
+
+describe('who may claim the forms source of a field', () => {
+	it('is the binding of the registered control, and no other', () => {
+		expect(brnFieldFormsClaimable(idle, SOURCE)).toBe(true);
+		expect(brnFieldFormsClaimable(idle, OTHER_SOURCE)).toBe(false);
+		expect(brnFieldFormsClaimable(starts['idle/forms'], SOURCE)).toBe(true);
+		expect(brnFieldFormsClaimable(starts['idle/forms'], OTHER_SOURCE)).toBe(false);
+	});
+
+	it('is any binding while no control is registered and the source is native', () => {
+		for (const binding of BINDINGS) expect(brnFieldFormsClaimable(unregistered, binding)).toBe(true);
+	});
+
+	it('is only the holder while no control is registered and a binding holds the source', () => {
+		expect(brnFieldFormsClaimable(held, SOURCE)).toBe(true);
+		expect(brnFieldFormsClaimable(held, OTHER_SOURCE)).toBe(false);
+		expect(brnFieldFormsClaimable(starts['idle/forms/other'], OTHER_SOURCE)).toBe(true);
+		expect(brnFieldFormsClaimable(starts['idle/forms/other'], SOURCE)).toBe(false);
+	});
+
+	it('is nobody once the field is destroyed', () => {
+		for (const binding of BINDINGS) expect(brnFieldFormsClaimable(starts.destroyed, binding)).toBe(false);
+	});
+
+	it('is exactly who the field accepts a forms observation from, in every row of its table', () => {
+		const rows: readonly TestState[] = [
+			...(Object.keys(starts) as Row[]).map((row) => starts[row]),
+			unregistered,
+			held,
+		];
+		for (const state of rows) {
+			for (const binding of BINDINGS) expect(accepted(state, binding)).toBe(brnFieldFormsClaimable(state, binding));
+		}
+	});
+});

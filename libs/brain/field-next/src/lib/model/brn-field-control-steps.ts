@@ -61,6 +61,10 @@ function registered<Handle>(
 			};
 			const replaces = state.control.kind === 'registered' && state.control.source !== event.source;
 			const base = replaces ? brnFieldInterrupted(state) : state;
+			const held = state.source.kind === 'forms' && state.source.by !== event.source ? state.source.by : null;
+			const released = held === null ? {} : { source: { kind: 'native' as const }, reveal: BRN_FIELD_HIDDEN };
+			const unbound: readonly BrnFieldCommand<Handle>[] =
+				held === null ? [] : [{ type: 'bind-forms-events', source: held, bound: null }];
 			const initialValue =
 				state.initialValue.kind === 'captured'
 					? state.initialValue
@@ -68,6 +72,7 @@ function registered<Handle>(
 			return moved(
 				{
 					...base,
+					...released,
 					control,
 					forced: state.forced.filter((forced) => forced !== event.source),
 					initialValue,
@@ -75,7 +80,7 @@ function registered<Handle>(
 					filled: event.filled,
 					focused: base.focused && !event.disabled,
 				},
-				replaces ? brnFieldTimerCanceled(state) : [],
+				[...(replaces ? brnFieldTimerCanceled(state) : []), ...unbound],
 			);
 		}
 	}

@@ -97,14 +97,21 @@ function revealed<Handle>(state: Live<Handle>, cause: BrnFieldRevealCause): Step
 	return reveal === state.reveal ? stay(state) : { state: { ...state, reveal }, commands: [], result: ACCEPTED };
 }
 
-export function brnFieldOwnSource<Handle>(state: Live<Handle>, source: string): boolean {
-	return state.control.kind === 'none' || state.control.source === source;
+export function brnFieldClaimsForms<Handle>(state: Live<Handle>, binding: string): boolean {
+	switch (state.control.kind) {
+		case 'registered': {
+			return state.control.source === binding;
+		}
+		case 'none': {
+			return state.source.kind === 'native' || state.source.by === binding;
+		}
+	}
 }
 
 export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent<Handle>): Step<Handle> {
 	switch (event.type) {
 		case 'forms-observed': {
-			if (!brnFieldOwnSource(state, event.source)) return stay(state);
+			if (!brnFieldClaimsForms(state, event.source)) return stay(state);
 			return observed(state, event.source, event.facts);
 		}
 		case 'forms-released': {
@@ -126,7 +133,7 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 		}
 		case 'form-submit-observed': {
 			if (state.source.kind === 'native' || state.source.tracksSubmit) return stay(state);
-			return brnFieldOwnSource(state, event.source) ? revealed(state, 'submit') : stay(state);
+			return brnFieldClaimsForms(state, event.source) ? revealed(state, 'submit') : stay(state);
 		}
 		case 'validation-requested':
 		case 'validate-called': {
