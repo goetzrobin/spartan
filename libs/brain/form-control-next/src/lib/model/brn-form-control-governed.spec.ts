@@ -615,6 +615,116 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			destroyed:
 				'destroyed | accepted | {"kind":"destroyed"} | [{"type":"settle-proposal","taken":false},{"type":"settle-proposal","taken":false}]',
 		},
+		'configuring/awaiting-render': {
+			'value-input-changed':
+				'configuring/input/awaiting-render | accepted | {"value":true,"initialValue":true,"owner":{"kind":"input"}} | [{"type":"relay-value","value":true}]',
+			'value-input-changed/same': 'configuring/input/awaiting-render | accepted | {"owner":{"kind":"input"}} | []',
+			'value-input-changed/undefined': 'configuring/awaiting-render | ignored | {} | []',
+			'default-value-input-changed':
+				'configuring/awaiting-render | accepted | {"value":true,"initialValue":true} | [{"type":"relay-value","value":true}]',
+			'disabled-input-changed':
+				'configuring/awaiting-render | accepted | {"disabledByInput":true} | [{"type":"relay-disabled","disabled":true}]',
+			'disabled-input-changed/off': 'configuring/awaiting-render | ignored | {} | []',
+			'governor-disabled-changed':
+				'configuring/awaiting-render | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
+			'governor-disabled-changed/off': 'configuring/awaiting-render | ignored | {} | []',
+			'field-disabled-changed':
+				'configuring/awaiting-render | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'configuring/awaiting-render | ignored | {} | []',
+			'readonly-input-changed': 'configuring/awaiting-render | accepted | {"readonly":true} | []',
+			'readonly-input-changed/off': 'configuring/awaiting-render | ignored | {} | []',
+			'id-input-changed': 'configuring/awaiting-render | ignored | {} | []',
+			initialised:
+				'ready/awaiting-render | accepted | {"kind":"ready","value":false,"initialValue":false,"owner":{"kind":"self"},"disabledByInput":false,"disabledByForm":false,"disabledByGovernor":false,"disabledByField":false,"readonly":false,"fieldReport":{"kind":"awaiting-render"},"touched":false,"focus":{"kind":"blurred"},"pending":{"kind":"none"},"proposals":0,"label":{"kind":"none"}} | []',
+			rendered: 'configuring/awaiting-render | ignored | {} | []',
+			'label-resolved': 'configuring/awaiting-render | ignored | {} | []',
+			'label-resolved/other': 'configuring/awaiting-render | ignored | {} | []',
+			'label-resolved/field': 'configuring/awaiting-render | ignored | {} | []',
+			'label-resolved/none': 'configuring/awaiting-render | ignored | {} | []',
+			'form-value-written':
+				'configuring/awaiting-render | accepted | {"value":true,"initialValue":true} | [{"type":"relay-value","value":true}]',
+			'form-disabled-changed':
+				'configuring/awaiting-render | accepted | {"disabledByForm":true} | [{"type":"relay-disabled","disabled":true}]',
+			'form-disabled-changed/off': 'configuring/awaiting-render | ignored | {} | []',
+			'form-change-registered':
+				'configuring/form/awaiting-render | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+			'form-touch-registered': 'configuring/awaiting-render | ignored | {} | []',
+			'change-proposed': 'configuring/awaiting-render | ignored | {} | []',
+			'change-proposed/same': 'configuring/awaiting-render | ignored | {} | []',
+			'change-proposed/asked':
+				'configuring/awaiting-render | ignored | {} | [{"type":"settle-proposal","taken":false}]',
+			'change-proposed/same/asked':
+				'configuring/awaiting-render | ignored | {} | [{"type":"settle-proposal","taken":false}]',
+			'change-canceled': 'configuring/awaiting-render | ignored | {} | []',
+			'change-canceled/stale': 'configuring/awaiting-render | ignored | {} | []',
+			'change-announced': 'configuring/awaiting-render | ignored | {} | []',
+			'change-announced/stale': 'configuring/awaiting-render | ignored | {} | []',
+			'change-governed': 'configuring/awaiting-render | ignored | {} | []',
+			'change-governed/vetoed': 'configuring/awaiting-render | ignored | {} | []',
+			'change-governed/stale': 'configuring/awaiting-render | ignored | {} | []',
+			'program-value-set':
+				'configuring/awaiting-render | accepted | {"value":true,"initialValue":true} | [{"type":"relay-value","value":true}]',
+			focused: 'configuring/awaiting-render | ignored | {} | []',
+			'focused/pointer': 'configuring/awaiting-render | ignored | {} | []',
+			blurred: 'configuring/awaiting-render | ignored | {} | []',
+			'focus-lost': 'configuring/awaiting-render | ignored | {} | []',
+			'field-render-passed': 'configuring | accepted | {"fieldReport":{"kind":"none"}} | []',
+			destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+		},
+		'ready/awaiting-render': {
+			'value-input-changed':
+				'ready/input/awaiting-render | accepted | {"value":true,"owner":{"kind":"input"}} | [{"type":"relay-value","value":true}]',
+			'value-input-changed/same': 'ready/input/awaiting-render | accepted | {"owner":{"kind":"input"}} | []',
+			'value-input-changed/undefined': 'ready/awaiting-render | ignored | {} | []',
+			'default-value-input-changed': 'ready/awaiting-render | ignored | {} | []',
+			'disabled-input-changed':
+				'ready/disabled | accepted | {"disabledByInput":true} | [{"type":"relay-disabled","disabled":true}]',
+			'disabled-input-changed/off': 'ready/awaiting-render | ignored | {} | []',
+			'governor-disabled-changed':
+				'ready/disabled/governor | accepted | {"disabledByGovernor":true} | [{"type":"relay-disabled","disabled":true}]',
+			'governor-disabled-changed/off': 'ready/awaiting-render | ignored | {} | []',
+			'field-disabled-changed':
+				'ready/disabled/field | accepted | {"disabledByField":true} | [{"type":"relay-disabled","disabled":true}]',
+			'field-disabled-changed/off': 'ready/awaiting-render | ignored | {} | []',
+			'readonly-input-changed': 'ready/readonly | accepted | {"readonly":true} | []',
+			'readonly-input-changed/off': 'ready/awaiting-render | ignored | {} | []',
+			'id-input-changed': 'ready/awaiting-render | accepted | {} | [{"type":"await-render"}]',
+			initialised: 'ready/awaiting-render | ignored | {} | []',
+			rendered: 'ready/awaiting-render | accepted | {} | [{"type":"resolve-label"}]',
+			'label-resolved':
+				'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-1","generated":true}} | [{"type":"assign-label-id","id":"label-1"},{"type":"mark-label","id":"label-1","disabled":false}]',
+			'label-resolved/other':
+				'ready/labelled | accepted | {"label":{"kind":"marked","id":"label-2","generated":false}} | [{"type":"mark-label","id":"label-2","disabled":false}]',
+			'label-resolved/field': 'ready/awaiting-render | ignored | {} | []',
+			'label-resolved/none': 'ready/awaiting-render | ignored | {} | []',
+			'form-value-written': 'ready/awaiting-render | accepted | {"value":true} | [{"type":"relay-value","value":true}]',
+			'form-disabled-changed':
+				'ready/disabled | accepted | {"disabledByForm":true} | [{"type":"relay-disabled","disabled":true}]',
+			'form-disabled-changed/off': 'ready/awaiting-render | ignored | {} | []',
+			'form-change-registered':
+				'ready/form/awaiting-render | accepted | {"owner":{"kind":"form","listener":"onChange","touchListener":null}} | []',
+			'form-touch-registered': 'ready/awaiting-render | ignored | {} | []',
+			'change-proposed':
+				'ready/announcing | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","settle":null,"queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'change-proposed/same': 'ready/awaiting-render | ignored | {} | []',
+			'change-proposed/asked':
+				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":1,"value":true,"cause":"click","queued":[]},"proposals":1} | [{"type":"announce-change","id":1,"value":true,"cause":"click"}]',
+			'change-proposed/same/asked': 'ready/awaiting-render | ignored | {} | [{"type":"settle-proposal","taken":false}]',
+			'change-canceled': 'ready/awaiting-render | ignored | {} | []',
+			'change-canceled/stale': 'ready/awaiting-render | ignored | {} | []',
+			'change-announced': 'ready/awaiting-render | ignored | {} | []',
+			'change-announced/stale': 'ready/awaiting-render | ignored | {} | []',
+			'change-governed': 'ready/awaiting-render | ignored | {} | []',
+			'change-governed/vetoed': 'ready/awaiting-render | ignored | {} | []',
+			'change-governed/stale': 'ready/awaiting-render | ignored | {} | []',
+			'program-value-set': 'ready/awaiting-render | accepted | {"value":true} | [{"type":"relay-value","value":true}]',
+			focused: 'ready/focused | accepted | {"focus":{"kind":"focused","visible":true}} | []',
+			'focused/pointer': 'ready/focused | accepted | {"focus":{"kind":"focused","visible":false}} | []',
+			blurred: 'ready/awaiting-render | ignored | {} | []',
+			'focus-lost': 'ready/awaiting-render | ignored | {} | []',
+			'field-render-passed': 'ready | accepted | {"fieldReport":{"kind":"none"}} | []',
+			destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
+		},
 	},
 	'governed/pressed': {
 		configuring: {
@@ -976,6 +1086,8 @@ describe('a governed control', () => {
 			'ready/form/governing',
 			'ready/announcing/asked',
 			'ready/governing/asked',
+			'configuring/awaiting-render',
+			'ready/awaiting-render',
 		]);
 		for (const outcomes of Object.values(table.governed)) expect(Object.keys(outcomes)).toEqual(Object.keys(columns));
 	});

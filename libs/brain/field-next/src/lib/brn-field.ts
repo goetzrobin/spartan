@@ -14,10 +14,11 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
+import { NgControl } from '@angular/forms';
 import { BrnIds, brnMs } from '@spartan-ng/brain/core';
 import { brnFieldCell, type BrnFieldCell } from './brn-field-cell';
 import { brnFormFieldPort } from './brn-field-form-port';
-import { BRN_FIELD_REPORTS } from './brn-field-reports';
+import { BRN_FIELD_FORMS_ABOVE, BRN_FIELD_REPORTS } from './brn-field-reports';
 import {
 	BRN_FIELD,
 	BRN_LABELABLE,
@@ -58,6 +59,11 @@ function brnFieldRoot(): BrnFieldRoot {
 	return { source, cell };
 }
 
+function brnFieldFormsAbove(): () => unknown {
+	const injector = inject(Injector);
+	return () => injector.get(NgControl, null, { optional: true });
+}
+
 function optionalBoolean(value: unknown): boolean | null {
 	return value === null || value === undefined ? null : booleanAttribute(value);
 }
@@ -68,6 +74,7 @@ function optionalBoolean(value: unknown): boolean | null {
 	providers: [
 		{ provide: BRN_FIELD_ROOT, useFactory: brnFieldRoot },
 		{ provide: BRN_FIELD_REPORTS, useFactory: () => inject(BRN_FIELD_ROOT, { self: true }).cell.reports },
+		{ provide: BRN_FIELD_FORMS_ABOVE, useFactory: brnFieldFormsAbove },
 		{ provide: BRN_FIELD, useExisting: forwardRef(() => BrnField) },
 		{ provide: BRN_LABELABLE, useFactory: () => inject(BrnField).labelable },
 	],

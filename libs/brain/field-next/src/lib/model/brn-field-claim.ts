@@ -8,6 +8,7 @@ export type BrnFieldOuterControl<Control> =
 	| { readonly kind: 'none' }
 	| { readonly kind: 'claimed-by-outer-binding'; readonly control: Control; readonly owner: string }
 	| { readonly kind: 'claimed-in-another-field'; readonly control: Control }
+	| { readonly kind: 'outside-the-field'; readonly control: Control }
 	| { readonly kind: 'unclaimed'; readonly control: Control };
 
 export interface BrnFieldBindingClaim<Control> {
@@ -18,12 +19,17 @@ export interface BrnFieldBindingClaim<Control> {
 export function brnFieldOuterControl<Control>(
 	inherited: Control | null,
 	outer: BrnFieldOuterClaim<Control> | null,
+	aboveField: Control | null,
 ): BrnFieldOuterControl<Control> {
 	if (inherited === null) return { kind: 'none' };
-	if (outer === null || outer.control !== inherited) return { kind: 'unclaimed', control: inherited };
-	return outer.sameField
-		? { kind: 'claimed-by-outer-binding', control: inherited, owner: outer.owner }
-		: { kind: 'claimed-in-another-field', control: inherited };
+	if (outer !== null && outer.control === inherited) {
+		return outer.sameField
+			? { kind: 'claimed-by-outer-binding', control: inherited, owner: outer.owner }
+			: { kind: 'claimed-in-another-field', control: inherited };
+	}
+	return inherited === aboveField
+		? { kind: 'outside-the-field', control: inherited }
+		: { kind: 'unclaimed', control: inherited };
 }
 
 export function brnFieldBindingClaim<Control>(
@@ -39,6 +45,9 @@ export function brnFieldBindingClaim<Control>(
 			return own === null ? { control: null, owner: outer.owner } : { control: own, owner: self };
 		}
 		case 'claimed-in-another-field':
+		case 'outside-the-field': {
+			return { control: own ?? outer.control, owner: self };
+		}
 		case 'unclaimed': {
 			return { control: outer.control, owner: self };
 		}

@@ -25,11 +25,14 @@ export interface BrnFieldPort {
 	readonly field: BrnFieldRef;
 	readonly reports: BrnFieldReports;
 	readonly inField: boolean;
+	formsAbove(): unknown;
 }
 
 export const BRN_FIELD_REPORTS = new InjectionToken<BrnFieldReports>('BrnFieldReports');
 
 export const BRN_FIELD_PORT = new InjectionToken<BrnFieldPort>('BrnFieldPort');
+
+export const BRN_FIELD_FORMS_ABOVE = new InjectionToken<() => unknown>('BrnFieldFormsAbove');
 
 export function brnFieldReports(
 	program: BrnProgram<BrnFieldProgramState, BrnFieldProgramEvent, BrnFieldResult>,

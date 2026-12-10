@@ -58,6 +58,14 @@ Each has a test of what we do.
 - **A native form reset resets the field.** Base UI does not handle `reset`. `brnForm` does: every field
   goes back to untouched, pristine and unchecked and takes the reset value as its baseline.
 - **A legend works without a fieldset** (`fst-6`): see its note.
+- **A control outside the field yields to the nearer one.** When a field binding has its own `NgControl` and
+  an outer one also reaches it, the outer one wins only while it sits inside the same field (`ngfld-113`: a
+  value accessor bound in the field's own template). When the outer one sits outside the field, the binding's
+  own, nearer control wins, Angular's nearest-provider rule and the 1.x behaviour: a field inside
+  `<app-address formControlName="address">` that binds `formControlName="street"` shows street's errors.
+  Consequence: an outer `brnFieldBinding` whose value accessor renders its own field around an inner control
+  with its own `ngModel` does not show the outer control's errors in that inner field.
+  `brn-field-forms-nearest.spec.ts` covers it.
 
 # Base UI field tests
 

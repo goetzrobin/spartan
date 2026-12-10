@@ -86,9 +86,11 @@ export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 	private readonly _outer = computed(() => {
 		const parent = this._parent;
 		const inherited = this._injector.get(NgControl, null, { skipSelf: true, optional: true });
-		if (parent === null) return brnFieldOuterControl(inherited, null);
+		const reached = this._port.formsAbove();
+		const above = reached instanceof NgControl ? reached : null;
+		if (parent === null) return brnFieldOuterControl(inherited, null, above);
 		const claim = { control: parent.ngControl(), owner: parent.formsOwner(), sameField: parent.field === this.field };
-		return brnFieldOuterControl(inherited, claim);
+		return brnFieldOuterControl(inherited, claim, above);
 	});
 	private readonly _claimed = computed(() => brnFieldBindingClaim(this._own(), this._outer(), this.source));
 	public readonly ngControl: Signal<NgControl | null> = computed(() => this._claimed().control);

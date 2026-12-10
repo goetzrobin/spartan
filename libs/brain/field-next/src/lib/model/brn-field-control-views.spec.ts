@@ -153,16 +153,68 @@ describe('the NgControl and forms owner a field binding claims', () => {
 	const same = { control: 'outer', owner: PARENT, sameField: true } as const;
 	const other = { control: 'outer', owner: PARENT, sameField: false } as const;
 	const elsewhere = { control: 'another', owner: PARENT, sameField: true } as const;
-	const cases = [
-		['its own control with nothing outside', 'own', null, null, 'none', 'own', SELF],
-		['no control at all', null, null, same, 'none', null, SELF],
-		['an outer control and no parent binding', null, 'outer', null, 'unclaimed', 'outer', SELF],
-		['an outer control the parent binding did not claim', 'own', 'outer', elsewhere, 'unclaimed', 'outer', SELF],
+	type Case = readonly [
+		string,
+		string | null,
+		string | null,
+		typeof same | typeof other | typeof elsewhere | null,
+		string | null,
+		string,
+		string | null,
+		string,
+	];
+	const cases: readonly Case[] = [
+		['its own control with nothing outside', 'own', null, null, null, 'none', 'own', SELF],
+		['no control at all', null, null, same, null, 'none', null, SELF],
+		['an outer control inside the field and no parent binding', null, 'outer', null, null, 'unclaimed', 'outer', SELF],
+		['its own control under an outer one inside the field', 'own', 'outer', null, null, 'unclaimed', 'outer', SELF],
+		[
+			'its own control under an outer one the parent did not claim',
+			'own',
+			'outer',
+			elsewhere,
+			null,
+			'unclaimed',
+			'outer',
+			SELF,
+		],
+		[
+			'its own control under an outer one outside the field',
+			'own',
+			'outer',
+			null,
+			'outer',
+			'outside-the-field',
+			'own',
+			SELF,
+		],
+		['an outer control outside the field', null, 'outer', null, 'outer', 'outside-the-field', 'outer', SELF],
+		[
+			'its own control under an outer one claimed in another field',
+			'own',
+			'outer',
+			other,
+			'outer',
+			'claimed-in-another-field',
+			'own',
+			SELF,
+		],
+		[
+			'an outer control claimed in another field',
+			null,
+			'outer',
+			other,
+			'outer',
+			'claimed-in-another-field',
+			'outer',
+			SELF,
+		],
 		[
 			'an outer control the parent binding of the same field claimed',
 			null,
 			'outer',
 			same,
+			null,
 			'claimed-by-outer-binding',
 			null,
 			PARENT,
@@ -172,23 +224,15 @@ describe('the NgControl and forms owner a field binding claims', () => {
 			'own',
 			'outer',
 			same,
+			null,
 			'claimed-by-outer-binding',
 			'own',
 			SELF,
 		],
-		[
-			'an outer control a binding of another field claimed',
-			null,
-			'outer',
-			other,
-			'claimed-in-another-field',
-			'outer',
-			SELF,
-		],
-	] as const;
+	];
 
-	it.each(cases)('is decided for %s', (_name, own, inherited, parent, kind, control, owner) => {
-		const outer = brnFieldOuterControl(inherited, parent);
+	it.each(cases)('is decided for %s', (_name, own, inherited, parent, above, kind, control, owner) => {
+		const outer = brnFieldOuterControl(inherited, parent, above);
 		expect(outer.kind).toBe(kind);
 		expect(brnFieldBindingClaim(own, outer, SELF)).toEqual({ control, owner });
 	});
