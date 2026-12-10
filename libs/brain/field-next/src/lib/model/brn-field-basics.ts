@@ -1,4 +1,6 @@
-export type BrnFieldDecision = 'accepted' | 'ignored';
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
+export type BrnFieldDecision = BrnDecision;
 export type BrnFieldValidationMode = 'onSubmit' | 'onBlur' | 'onChange';
 export type BrnFieldNativeValidation = 'validated' | 'ignored';
 export type BrnFieldReadPhase = 'revalidate' | 'resolved' | 'commit';

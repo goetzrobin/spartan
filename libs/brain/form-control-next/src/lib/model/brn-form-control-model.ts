@@ -1,4 +1,6 @@
-export type BrnFormControlDecision = 'accepted' | 'ignored';
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
+export type BrnFormControlDecision = BrnDecision;
 export type BrnFormControlChangeReason = 'none';
 
 export interface BrnFormControlBinding<Change, Touch> {

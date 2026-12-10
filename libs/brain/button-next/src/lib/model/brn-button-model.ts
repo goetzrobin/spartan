@@ -1,4 +1,4 @@
-import type { BrnPointerType } from '@spartan-ng/brain/core';
+import type { BrnDecision, BrnPointerType } from '@spartan-ng/brain/core';
 
 export type BrnButtonPointer = 'away' | 'over' | 'pressed';
 
@@ -51,7 +51,7 @@ export type BrnButtonOutsideEvent = never;
 
 export type BrnButtonCommand = { readonly type: 'announce' };
 
-export type BrnButtonDecision = 'accepted' | 'ignored';
+export type BrnButtonDecision = BrnDecision;
 
 export interface BrnButtonActiveSources {
 	readonly disabled: boolean;

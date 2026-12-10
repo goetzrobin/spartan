@@ -1,5 +1,12 @@
 import { DestroyRef, DOCUMENT, inject, Injectable, NgZone } from '@angular/core';
-import { brnMs, brnProgram, BrnTimeExecutor, type BrnTimeCommand, type BrnTimeEnded } from '@spartan-ng/brain/core';
+import {
+	brnMs,
+	brnProgram,
+	BrnTimeExecutor,
+	type BrnDecision,
+	type BrnTimeCommand,
+	type BrnTimeEnded,
+} from '@spartan-ng/brain/core';
 import { brnAnnouncement, brnCreateRegion, brnRegionOf } from './brn-button-dom';
 import {
 	BRN_BUTTON_ANNOUNCER_INITIAL_STATE,
@@ -30,7 +37,7 @@ export class BrnButtonAnnouncer {
 		BrnButtonAnnouncerState,
 		BrnButtonAnnouncerEvent,
 		BrnButtonAnnouncerCommand,
-		'accepted' | 'ignored'
+		BrnDecision
 	>({
 		initial: BRN_BUTTON_ANNOUNCER_INITIAL_STATE,
 		update: (state, event) => nextBrnButtonAnnouncerState(state, event),

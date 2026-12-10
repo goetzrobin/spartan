@@ -1,6 +1,7 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
 import type { BrnFieldTrigger } from './brn-field-basics';
 
-export type BrnFormDecision = 'accepted' | 'ignored';
+export type BrnFormDecision = BrnDecision;
 
 export type BrnFormErrors = Readonly<Record<string, string | readonly string[]>>;
 

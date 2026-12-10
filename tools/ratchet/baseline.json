@@ -74,7 +74,7 @@
 			"helm": 281
 		},
 		"classesOnlyInShadcn": {
-			"helm": 324
+			"helm": 321
 		},
 		"partsMissingInHelm": {
 			"helm": 56
@@ -123,7 +123,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 1
+			"core": 1,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-no-closure-state": {
 			"alert-dialog-next": 0,
@@ -152,7 +154,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-no-module-state": {
 			"alert-dialog-next": 0,
@@ -181,7 +185,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-no-raw-timers": {
 			"alert-dialog-next": 0,
@@ -210,7 +216,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-no-output-veto": {
 			"alert-dialog-next": 0,
@@ -239,7 +247,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-true-events": {
 			"alert-dialog-next": 0,
@@ -248,7 +258,7 @@
 			"hover-card-next": 1,
 			"menu-next": 13,
 			"menubar-next": 2,
-			"navigation-menu-next": 4,
+			"navigation-menu-next": 3,
 			"popover-next": 0,
 			"tooltip-next": 1,
 			"resizable-next": 0,
@@ -268,7 +278,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-pure-model": {
 			"alert-dialog-next": 0,
@@ -297,7 +309,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-no-default-case": {
 			"alert-dialog-next": 0,
@@ -326,7 +340,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-explicit-state-types": {
 			"alert-dialog-next": 0,
@@ -355,7 +371,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@typescript-eslint/switch-exhaustiveness-check": {
 			"alert-dialog-next": 0,
@@ -384,7 +402,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"componentsWithoutModel": {
 			"alert-dialog-next": 0,
@@ -412,7 +432,9 @@
 			"toggle-group-next": 0,
 			"pagination-next": 0,
 			"checkbox-next": 0,
-			"sheet-next": 0
+			"sheet-next": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-shared-vocabulary": {
 			"alert-dialog-next": 0,
@@ -441,7 +463,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-no-effect": {
 			"alert-dialog-next": 0,
@@ -470,7 +494,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-no-linked-signal": {
 			"alert-dialog-next": 0,
@@ -499,7 +525,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-no-signal-fields": {
 			"alert-dialog-next": 0,
@@ -528,7 +556,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-branded-units": {
 			"alert-dialog-next": 0,
@@ -557,7 +587,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		},
 		"@nx/workspace-overlay-core-owned": {
 			"alert-dialog-next": 0,
@@ -586,7 +618,9 @@
 			"pagination-next": 0,
 			"checkbox-next": 0,
 			"sheet-next": 0,
-			"core": 0
+			"core": 0,
+			"field-next": 0,
+			"input-next": 0
 		}
 	}
 }

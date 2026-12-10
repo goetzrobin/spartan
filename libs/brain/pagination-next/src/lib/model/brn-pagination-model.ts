@@ -1,3 +1,5 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
 export type BrnPaginationFocus<Target> =
 	{ readonly kind: 'outside' } | { readonly kind: 'inside'; readonly target: Target };
 
@@ -59,7 +61,7 @@ export interface BrnPaginationFocusFacts<Target> {
 	readonly current: (control: Target) => boolean;
 }
 
-export type BrnPaginationDecision = 'proposed' | 'accepted' | 'ignored';
+export type BrnPaginationDecision = BrnDecision | 'proposed';
 
 export interface BrnPaginationResult {
 	readonly decision: BrnPaginationDecision;

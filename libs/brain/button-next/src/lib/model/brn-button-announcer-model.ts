@@ -1,3 +1,5 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
 export type BrnButtonAnnouncerState =
 	| { readonly kind: 'idle' }
 	| { readonly kind: 'registering'; readonly queue: readonly string[] }
@@ -19,7 +21,7 @@ export type BrnButtonAnnouncerCommand =
 export interface BrnButtonAnnouncerStep {
 	readonly state: BrnButtonAnnouncerState;
 	readonly commands: readonly BrnButtonAnnouncerCommand[];
-	readonly result: 'accepted' | 'ignored';
+	readonly result: BrnDecision;
 }
 
 export const BRN_BUTTON_ANNOUNCER_INITIAL_STATE: BrnButtonAnnouncerState = { kind: 'idle' };

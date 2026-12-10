@@ -1,3 +1,5 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
 export type BrnRadioWaitKind = 'frame' | 'animations';
 
 export interface BrnRadioWait {
@@ -48,7 +50,7 @@ export type BrnRadioCommand<Indicator, Presence, Button> =
 	| { readonly type: 'await-frame'; readonly wait: BrnRadioWait }
 	| { readonly type: 'await-animations'; readonly wait: BrnRadioWait; readonly indicator: Indicator | null };
 
-export type BrnRadioDecision = 'accepted' | 'ignored';
+export type BrnRadioDecision = BrnDecision;
 
 export interface BrnRadioResult {
 	readonly decision: BrnRadioDecision;

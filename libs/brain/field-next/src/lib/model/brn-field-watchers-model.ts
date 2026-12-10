@@ -1,4 +1,6 @@
-export type BrnFieldWatchersDecision = 'accepted' | 'ignored';
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
+export type BrnFieldWatchersDecision = BrnDecision;
 
 export type BrnFieldWatchersState<Member> =
 	| {

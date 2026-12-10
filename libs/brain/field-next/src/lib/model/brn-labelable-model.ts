@@ -1,4 +1,6 @@
-export type BrnLabelableDecision = 'accepted' | 'ignored';
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
+export type BrnLabelableDecision = BrnDecision;
 
 export type BrnLabelableScope = 'field' | 'item';
 

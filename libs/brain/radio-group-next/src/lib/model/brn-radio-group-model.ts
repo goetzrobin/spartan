@@ -1,3 +1,5 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
 export type BrnRadioGroupState<Radio> =
 	| { readonly kind: 'resting'; readonly focused: Radio | null; readonly radios: readonly Radio[] }
 	| { readonly kind: 'navigating'; readonly focused: Radio | null; readonly radios: readonly Radio[] }
@@ -32,7 +34,7 @@ export type BrnRadioGroupCommand<Radio, Value, Cause> =
 	| { readonly type: 'notify-radios'; readonly radios: readonly Radio[] }
 	| { readonly type: 'report-focus-lost' };
 
-export type BrnRadioGroupDecision = 'proposed' | 'accepted' | 'ignored';
+export type BrnRadioGroupDecision = BrnDecision | 'proposed';
 
 export interface BrnRadioGroupResult {
 	readonly decision: BrnRadioGroupDecision;

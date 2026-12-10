@@ -25,6 +25,7 @@ const CORE_OWNED = [
 	'brnTimeStart',
 	'BrnOrientation',
 	'BrnTextDirection',
+	'BrnDecision',
 ];
 const ENGINE_FILES = ['/libs/brain/popover-next/src/'];
 

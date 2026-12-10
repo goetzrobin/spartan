@@ -1,3 +1,5 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
 export type BrnCheckboxDataState = 'checked' | 'unchecked' | 'indeterminate';
 export type BrnCheckboxAriaChecked = 'true' | 'false' | 'mixed';
 export type BrnCheckboxEnterKey = 'idle' | 'armed';
@@ -27,7 +29,7 @@ export type BrnCheckboxCommand<Cause, Indicator> =
 	| { readonly type: 'submit-form' }
 	| { readonly type: 'notify-indicators'; readonly indicators: readonly Indicator[] };
 
-export type BrnCheckboxDecision = 'proposed' | 'submitted' | 'accepted' | 'ignored';
+export type BrnCheckboxDecision = BrnDecision | 'proposed' | 'submitted';
 
 export interface BrnCheckboxResult {
 	readonly decision: BrnCheckboxDecision;

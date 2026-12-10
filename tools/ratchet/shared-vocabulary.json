@@ -31,5 +31,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/src/helpers/text-direction\\.ts$",
 		"members": ["ltr", "rtl"]
+	},
+	{
+		"name": "BrnDecision",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/src/helpers/decision\\.ts$",
+		"members": ["accepted", "ignored"]
 	}
 ]

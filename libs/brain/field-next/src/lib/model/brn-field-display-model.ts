@@ -1,4 +1,6 @@
-export type BrnFieldDisplayDecision = 'accepted' | 'ignored';
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
+export type BrnFieldDisplayDecision = BrnDecision;
 
 export type BrnFieldDisplayState<Member> =
 	{ readonly kind: 'live'; readonly members: readonly Member[] } | { readonly kind: 'destroyed' };

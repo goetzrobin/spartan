@@ -9,6 +9,7 @@ export * from './helpers/create-injection-token';
 export * from './helpers/css-classes-to-array';
 export * from './helpers/custom-element-class-settable';
 export * from './helpers/debounced-signal';
+export * from './helpers/decision';
 export * from './helpers/dev-mode';
 export * from './helpers/exposes-side';
 export * from './helpers/exposes-state';

@@ -1,4 +1,6 @@
-export type BrnFieldChangeDecision = 'accepted' | 'ignored';
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
+export type BrnFieldChangeDecision = BrnDecision;
 
 export type BrnFieldChangeState<Value> =
 	| { readonly kind: 'idle'; readonly changes: number }

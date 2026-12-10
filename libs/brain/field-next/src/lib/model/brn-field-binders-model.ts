@@ -1,4 +1,6 @@
-export type BrnFieldBindersDecision = 'accepted' | 'ignored';
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
+export type BrnFieldBindersDecision = BrnDecision;
 
 export interface BrnFieldBinderSource {
 	readonly source: string;

@@ -1,6 +1,6 @@
-import type { BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type { BrnDecision, BrnTransitionPhase } from '@spartan-ng/brain/core';
 
-export type BrnFieldPresenceDecision = 'accepted' | 'ignored';
+export type BrnFieldPresenceDecision = BrnDecision;
 
 export type BrnFieldPresencePhase = 'hidden' | 'shown' | BrnTransitionPhase;
 

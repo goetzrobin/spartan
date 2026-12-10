@@ -1,3 +1,5 @@
+import type { BrnDecision } from '@spartan-ng/brain/core';
+
 export type BrnToggleDataState = 'on' | 'off';
 
 export interface BrnToggleGroupFacts {
@@ -20,7 +22,7 @@ export interface BrnToggleCommand<Cause> {
 	readonly cause: Cause | null;
 }
 
-export type BrnToggleDecision = 'proposed' | 'accepted' | 'ignored';
+export type BrnToggleDecision = BrnDecision | 'proposed';
 
 export interface BrnToggleResult {
 	readonly decision: BrnToggleDecision;
