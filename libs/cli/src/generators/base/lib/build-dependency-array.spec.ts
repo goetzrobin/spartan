@@ -14,6 +14,7 @@ describe('buildDependencyArray', () => {
 		buildable: false,
 		generateAs: 'library',
 		importAlias: '@spartan-ng/helm',
+		style: 'vega',
 		peerDependencies: {
 			'embla-carousel': '>=8.0.0 <9.0.0',
 			'embla-carousel-angular': '>=21.0.0 <23.0.0',
