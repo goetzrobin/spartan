@@ -9,8 +9,8 @@ test.describe('button-next', () => {
 		await expect(button).toHaveAttribute('data-slot', 'button');
 		await button.focus();
 		await page.keyboard.press('Tab');
-		await expect(page.locator('#outline')).toBeFocused();
-		await expect(page.locator('#outline')).toHaveAttribute('data-focus-visible', '');
+		await expect(page.locator('#destructive')).toBeFocused();
+		await expect(page.locator('#destructive')).toHaveAttribute('data-focus-visible', '');
 
 		await page.locator('#ghost').hover();
 		await expect(page.locator('#ghost')).toHaveAttribute('data-hover', '');

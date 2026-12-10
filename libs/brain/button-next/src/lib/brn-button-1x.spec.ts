@@ -15,12 +15,13 @@ class TestHost {
 }
 
 describe('BrnButton, the 1.x tests on the rewrite', () => {
-	it('should render and have default tabindex=0 and not have disabled class [old-btn-1, ng-btn-3]', async () => {
+	it('should render and have default tabindex=0 and not have disabled class [old-btn-1]', async () => {
 		const { container } = await render(TestHost);
 		const button = container.querySelector('a');
 
 		expect(button).toBeTruthy();
-		expect(button?.getAttribute('tabindex')).toBe(null);
+		expect(button?.getAttribute('role')).toBe('button');
+		expect(button?.getAttribute('tabindex')).toBe('0');
 		expect(button?.classList.contains('disabled')).toBe(false);
 	});
 
@@ -64,14 +65,14 @@ describe('BrnButton, the 1.x tests on the rewrite', () => {
 		expect(onClick).not.toHaveBeenCalled();
 	});
 
-	it('should toggle disabled dynamically and update attributes/classes accordingly [old-btn-5, ng-btn-4]', async () => {
+	it('should toggle disabled dynamically and update attributes/classes accordingly [old-btn-5]', async () => {
 		const { fixture, container, rerender } = await render(TestHost, {
 			componentProperties: { disabled: false },
 		});
 		fixture.detectChanges();
 
 		const button = container.querySelector('a')!;
-		expect(button.getAttribute('tabindex')).toBe(null);
+		expect(button.getAttribute('tabindex')).toBe('0');
 		expect(button.dataset['disabled']).toBe(undefined);
 
 		await rerender({ componentProperties: { disabled: true } });
@@ -81,7 +82,7 @@ describe('BrnButton, the 1.x tests on the rewrite', () => {
 
 		await rerender({ componentProperties: { disabled: false } });
 		fixture.detectChanges();
-		expect(button.getAttribute('tabindex')).toBe(null);
+		expect(button.getAttribute('tabindex')).toBe('0');
 		expect(button.dataset['disabled']).toBe(undefined);
 	});
 });

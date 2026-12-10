@@ -204,11 +204,31 @@ describe('BrnButton pending', () => {
 		expect(button).toHaveAttribute('data-focus-visible', '');
 	});
 
-	it('can be set through the directive [ngbtn-58]', async () => {
-		const { view, button } = await setup({ pending: false });
-		view.fixture.debugElement.query(By.directive(BrnButton)).injector.get(BrnButton).setPending(true);
-		await view.fixture.whenStable();
+	it('can be set programmatically through the pending input of a host directive [ngbtn-58]', async () => {
+		@Component({
+			selector: 'brn-test-programmatic-button',
+			changeDetection: ChangeDetectionStrategy.OnPush,
+			hostDirectives: [{ directive: BrnButton, inputs: ['pending'] }],
+			template: `
+				<ng-content />
+			`,
+		})
+		class ProgrammaticButton {}
+
+		const { fixture } = await render(ProgrammaticButton);
+		const button = fixture.nativeElement as HTMLElement;
+		const directive = fixture.debugElement.injector.get(BrnButton);
+		expect(button).not.toHaveAttribute('data-pending');
+
+		fixture.componentRef.setInput('pending', true);
+		await fixture.whenStable();
 		expect(button).toHaveAttribute('data-pending', '');
+		expect(directive.isPending()).toBe(true);
+
+		fixture.componentRef.setInput('pending', false);
+		await fixture.whenStable();
+		expect(button).not.toHaveAttribute('data-pending');
+		expect(directive.isPending()).toBe(false);
 	});
 
 	it('announces the button name when pending starts and ends while focused [ngbtn-59]', async () => {

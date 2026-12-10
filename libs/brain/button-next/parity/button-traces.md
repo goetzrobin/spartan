@@ -17,15 +17,22 @@ Sources, each test listed once:
 `BrnButton` (`[brnButton]`, on any element) keeps what happens to the button in a model
 (`src/lib/model/brn-button-model.ts`, `brn-button-update.ts`):
 
-- State: `live` (with `pending`, the pointer `away | over | pressed`, the focus `blurred | focused | focus-visible`,
-  and the registered disabled sources) and `destroyed`.
-- Events, each sent by the directive that observed it: `pending-changed` (the `pending` input or `setPending`),
-  `pointer-entered`, `pointer-left`, `pointer-pressed`, `pointer-released`, `focused`, `blurred`,
-  `source-registered`, `source-unregistered`, `destroyed`. `BrnButtonOutsideEvent` is `never`.
-- The update takes the `disabled` and `focusableWhenDisabled` inputs as its context: a press on a button that
-  cannot be used is ignored, as ng-primitives' press interaction does.
-- One command, `announce`: pending changed while the button had focus. The runner gives the element an id
-  from `BrnIds` when it has none and asks `BrnButtonAnnouncer` to announce its name.
+- State: `live` (with `pending`, the pointer `away | over | pressed`, the focus
+  `blurred | focused | focus-visible`, whether an `a` host has an `href`, and the registered disabled sources)
+  and `destroyed`. A registration holds the source's kind and the function it was registered with, only to tell
+  registrations apart; the update and the views never call it.
+- Events, each sent by the directive that observed it: `pending-changed` (the `pending` input, its only writer),
+  `pointer-entered`, `pointer-left`, `pointer-pressed`, `pointer-released`, `focused`, `blurred`, `href-changed`
+  (read after every check of the view, so a bound `href` counts), `source-registered`, `source-unregistered`,
+  `destroyed`. An event that changes nothing is `ignored`. `BrnButtonOutsideEvent` is `never`.
+- The context of the update (`brn-button-context.ts`) is one explicit `availability`, `enabled`,
+  `focusable-disabled` or `disabled`, resolved from the `disabled` and `focusableWhenDisabled` inputs and the
+  active disabled sources, plus the active aria-disabled source, `none`, `announced` or `announced-and-styled`.
+  The directive reads which registered sources are active in a `computed` and hands the model only that result.
+  A press on a button that cannot be used is ignored, as ng-primitives' press interaction does.
+- One command, `announce`: pending changed while the button had focus. The runner asks `BrnButtonAnnouncer` to
+  announce the button by its id: the `id` input, else the id the element had when the directive was created,
+  else an id from `BrnIds`, always bound through the `[id]` host binding.
 
 `BrnButtonAnnouncer` (root) has its own model (`brn-button-announcer-model.ts`): `idle`, `registering` (with
 the ids asked for while a new live region is being registered), `ready`, `destroyed`; commands `create-region`,
@@ -46,17 +53,19 @@ press handling. The button uses `BrnPointerType`, `BrnIds`, `brnProgram` and `Br
 The API follows Base UI's `Button`, with ng-primitives' `pending` and disabled sources on top:
 
 - `disabled`, `focusableWhenDisabled`, `nativeButton`, `type` (default `button`), `tabindex`, `pending`.
-- The host is one of three kinds. A `button` is native: the native `disabled` attribute, `type`, `tabindex="0"`.
-  A non-native host (`nativeButton` false, or any element but `button` and `a`) gets `role="button"`, `tabindex`
-  (`-1` while disabled), `aria-disabled`, Enter on keydown and Space on keyup, both as a click carrying the
-  modifier keys. An `a` keeps its link semantics while `nativeButton` is left on (see the differences).
+- The host is one of four kinds, read from the tag, `nativeButton` and whether an `a` has an `href`. A `button` is native: the native `disabled`
+  attribute, `type`, `tabindex="0"`. An `a` with an `href` is a `link` and keeps its link semantics while
+  `nativeButton` is left on. Any other host is `custom`: `role="button"`, `tabindex` (`-1` while disabled),
+  `aria-disabled`, Enter on keydown and Space on keyup, both as a click carrying the modifier keys. An `a` with an
+  `href` and `nativeButton` false is a `custom-link`: the same, except that Enter is left to the link
+  (`ng-btn-14`). An `a` without an `href` is `custom`, as in Base UI.
 - Disabled: a native button gets `disabled`; every other host gets `aria-disabled="true"`. With
   `focusableWhenDisabled` the button keeps its tab stop and gets `aria-disabled="true"` instead. Every disabled
   button has `data-disabled=""`.
 - A button that is disabled, focusable when disabled or pending cancels click and auxclick in the capture phase
   (`preventDefault` and `stopImmediatePropagation`), so neither a listener on the element, nor its form, nor a link
-  sees them. It cancels Enter and Space the same way, cancels the default of every other key but Tab, and the
-  default of pointerdown.
+  sees them. It cancels Enter and Space the same way, cancels the default of every other key but Tab and the
+  composite navigation keys (arrows, Home, End), and the default of pointerdown.
 - `pending`: `data-pending`, `aria-disabled="true"`, focusable, blocked as above; the name is announced through an
   assertive live region when pending starts or ends while the button has focus.
 - `registerDisabledSource` and `registerAriaDisabledSource` let another directive on the element disable the
@@ -72,16 +81,26 @@ Differences, each with a test of what we do:
   stopping the event, which also hides it from every ancestor (outside-press detection of an open popover,
   shortcuts on the document). So we stop only what activates the button (click, auxclick, Enter, Space) and cancel
   the default of the rest: pointerdown still reaches listeners, its default is cancelled (so no compatibility
-  mousedown follows), and keys other than Enter, Space and Tab have their default cancelled (`ng-btn-11`). The
-  Base UI tests assert click, mousedown and the Enter and Space keydown.
+  mousedown follows), and keys other than Enter, Space, Tab, the arrows, Home and End have their default
+  cancelled (`ng-btn-11`). The Base UI tests assert click, mousedown and the Enter and Space keydown.
+- Base UI cancels the default of every key but Tab on a focusable disabled button; its composite root ignores
+  `defaultPrevented`. `composite-next` and `menu-next` treat a cancelled keydown as handled, so the arrows, Home
+  and End are left alone: navigation in a toolbar, button group or menu passes through a focusable disabled or
+  pending button (`ng-btn-16`). Base UI also leaves `tabindex` to the composite on a composite item; here both
+  `brnButton` and `brnCompositeItem` bind `tabindex`, which is open.
+- ng-primitives sets pending programmatically through its state; here the `pending` input is the only writer, set
+  from a template or with `ComponentRef.setInput` on a component that uses the button as a host directive
+  (`ngbtn-58`).
 - ng-primitives' soft disabled state is `disabled="soft"`; ours is Base UI's `disabled` with
   `focusableWhenDisabled`. ng-primitives writes `data-disabled="soft"` for it; Base UI and we write
   `data-disabled=""` (`ngbtn-15`). The ng-primitives titles keep their words; the tests say "focusable when
   disabled" where they say "soft disabled".
 - ng-primitives' focus-visible tests focus through the CDK `FocusMonitor`; ours focus with the keyboard.
-- An `a` with `nativeButton` left on stays a link: no `role`, no `type`, no `tabindex` until it is disabled
-  (`ng-btn-9`), as in 1.x. Base UI's `nativeButton` is always true by default and logs an error for an `a`; an `a`
-  that should be a button sets `[nativeButton]="false"`, as in Base UI's own link example (`btn-2`).
+- An `a` with an `href` and `nativeButton` left on stays a link: no `role`, no `type`, no `tabindex` until it is
+  disabled (`ng-btn-9`), as in 1.x. Base UI's `nativeButton` is always true by default and logs an error for an
+  `a`; an `a` that should be a button sets `[nativeButton]="false"`, as in Base UI's own link example (`btn-2`).
+- An `a` without an `href` is a custom button, as in Base UI: `role="button"` and `tabindex="0"`. 1.x left it
+  without a `tabindex`; the 1.x tests (`old-btn-1`, `old-btn-5`) assert the new value.
 - A native button always gets `tabindex="0"` (or the `tabindex` input), as Base UI's `useButton`; 1.x wrote
   `tabindex="-1"` on a disabled button.
 
@@ -90,7 +109,7 @@ Each note holds the layers a trace needs. Every test here is a **browser** test,
 Spec files: `base ui` is `libs/brain/button-next/src/lib/brn-button-base-ui.spec.ts`, `ng-primitives` is
 `brn-button-ng-primitives.spec.ts`, `sources` is `brn-button-sources.spec.ts`, `pending` is
 `brn-button-pending.spec.ts`, `announcer` is `brn-button-announcer.spec.ts`, `angular` is
-`brn-button-angular.spec.ts`, `server` is `brn-button.server.spec.ts`, `1.x` is `brn-button-1x.spec.ts`, all
+`brn-button-angular.spec.ts`, `hosts` is `brn-button-hosts.spec.ts`, `server` is `brn-button.server.spec.ts`, `1.x` is `brn-button-1x.spec.ts`, all
 beside the directive; `helm` is `libs/helm/button-next/src/lib/hlm-button.spec.ts`; `e2e` is
 `apps/ui-e2e/src/button-next/button-next.spec.ts`.
 
@@ -296,9 +315,9 @@ The helm button is our reusable component; it applies `BrnButton` as a host dire
 2. `ng-btn-2` **cancels clicks on a disabled anchor** (browser)
    1.x: "should not allow click when is disabled".
 3. `ng-btn-3` **leaves an enabled anchor without tabindex and lets clicks through** (browser)
-   1.x: "should render and have default tabindex=0 and not have disabled class"; "should allow click when not disabled".
+   1.x: "should render and have default tabindex=0 and not have disabled class"; "should allow click when not disabled". hosts: on an `a` with an `href`; the 1.x tests use an `a` without one, now a custom button.
 4. `ng-btn-4` **removes tabindex and data-disabled when the anchor is enabled again** (browser)
-   1.x: "should toggle disabled dynamically and update attributes/classes accordingly".
+   1.x: "should toggle disabled dynamically and update attributes/classes accordingly". hosts: on an `a` with an `href`, as `ng-btn-3`.
 
 ## Helm
 
@@ -323,6 +342,12 @@ The helm button is our reusable component; it applies `BrnButton` as a host dire
    angular: the same title.
 6. `ng-btn-13` **renders the button attributes in the server markup** (server)
    server: the same title.
+7. `ng-btn-14` **keeps link semantics while an anchor has an href, and makes it a button without one** (browser)
+   hosts: the same title. Base UI's `useButton` reads the `href` the same way.
+8. `ng-btn-15` **gives a button a generated id and keeps an id from a binding or an attribute** (browser)
+   hosts: the same title.
+9. `ng-btn-16` **lets arrow, Home and End navigation pass through a focusable disabled or pending button** (browser)
+   hosts: the same title, in a `composite-next` toolbar.
 
 ## Not applicable
 

@@ -17,6 +17,7 @@ export const Default: Story<HlmButton> = {
 		template: `
     <div class='flex flex-wrap items-center gap-3'>
     <button id='default' hlmBtn>Default</button>
+    <button id='destructive' hlmBtn variant='destructive'>Destructive</button>
     <button id='outline' hlmBtn variant='outline'>Outline</button>
     <button id='secondary' hlmBtn variant='secondary'>Secondary</button>
     <button id='ghost' hlmBtn variant='ghost'>Ghost</button>
