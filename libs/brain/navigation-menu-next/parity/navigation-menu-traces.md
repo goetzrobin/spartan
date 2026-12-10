@@ -180,8 +180,8 @@ Where we differ from both on purpose:
     parity: "moving to another trigger with the keyboard does not emit, opening it emits once".
 32. `nav-49` **treats a falsy item value (%s) as a valid open value** (browser; covered)
     parity: "treats a falsy item value (%s) as a valid open value".
-33. `nav-50` **should be controlled by value prop** (browser; covered)
-    features: "should be controlled by value prop". Base UI's test only checks that the `value` input opens and switches the menu. Where we still differ: a user press on a controlled root opens and closes the popup here, while Base UI only calls `onValueChange` (the engine takes controlled mode only from the popover's own `open` input).
+33. `nav-50` **should be controlled by value prop** (browser; missing feature)
+    Engine change. Base UI only calls `onValueChange` when the user presses, hovers or dismisses a controlled root; here those gestures still open and close the popup and then emit `valueChange`. The popover engine takes controlled mode only from its own `open` input, so a root with a `value` input needs the engine to treat it as controlled and to drive opens and trigger switches through that input. The `value` input itself opens and switches the menu (brain: "opens and switches with the value input while the pointer moves between triggers").
 34. `nav-51` **preserves popup size when controlled value closes externally** (browser; covered)
     size: "keeps the open size while the value input closes it".
 35. `nav-52` **preserves popup size when controlled value closes externally with keepMounted portal** (browser; covered)

@@ -127,7 +127,7 @@ describe('BrnNavigationMenu features', () => {
 			expect(host.values).toEqual(['products']);
 		});
 
-		it('should be controlled by value prop [nav-50]', async () => {
+		it('opens and switches with the value input while the pointer moves between triggers', async () => {
 			host.value.set('products');
 			await settle(fixture);
 			const pointer = (type: string, id: string): void => {
