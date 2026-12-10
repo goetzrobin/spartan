@@ -4,10 +4,10 @@ import type {
 	BrnFieldActive,
 	BrnFieldContext,
 	BrnFieldFormsFacts,
-	BrnFieldRegistered,
 	BrnFieldRegistration,
 	BrnFieldState,
 } from './brn-field-model';
+import { brnFieldEntryOf } from './brn-field-registrations';
 import { BRN_FIELD_NO_FLAGS } from './brn-field-validity';
 import {
 	brnFieldActiveValidity,
@@ -160,24 +160,6 @@ export function brnFieldHandleOf<Handle>(control: BrnFieldRegistration<Handle>):
 		}
 		case 'registered': {
 			return control.handle;
-		}
-	}
-}
-
-export function brnFieldEntryOf<Handle>(
-	state: BrnFieldState<Handle>,
-	source: string,
-): BrnFieldRegistered<Handle> | null {
-	switch (state.kind) {
-		case 'idle':
-		case 'debouncing':
-		case 'committing':
-		case 'validating': {
-			if (state.control.kind === 'registered' && state.control.source === source) return state.control;
-			return state.earlier.find(({ entry }) => entry.source === source)?.entry ?? null;
-		}
-		case 'destroyed': {
-			return null;
 		}
 	}
 }

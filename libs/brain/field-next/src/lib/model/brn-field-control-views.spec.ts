@@ -98,11 +98,11 @@ describe('the facts of the control a field registered', () => {
 	});
 
 	it('keep a disabled control out of the submitted values, and release its focus', () => {
-		const focused = after(idle, { type: 'control-focused', role: 'own' });
+		const focused = after(idle, { type: 'control-focused', source: SOURCE, role: 'own' });
 		expect(brnFieldExcluded(focused, context)).toBe(false);
 		const disabled = after(focused, { type: 'control-disabled-changed', source: SOURCE, disabled: true });
 		expect(brnFieldExcluded(disabled, context)).toBe(true);
-		expect(disabled).toMatchObject({ focused: false });
+		expect(disabled).toMatchObject({ focus: { kind: 'none' } });
 		expect(brnFieldExcluded({ ...idle, disabledByInput: true }, context)).toBe(true);
 		expect(brnFieldExcluded({ kind: 'destroyed' }, context)).toBe(false);
 	});
@@ -122,7 +122,7 @@ describe('the facts of the control a field registered', () => {
 				invalid: false,
 				handle: 'other',
 			},
-			{ type: 'control-focused', role: 'governed' },
+			{ type: 'control-focused', source: SOURCE, role: 'governed' },
 		);
 		expect(governed).toBe(idle);
 		expect(brnFieldExcluded(governed, context)).toBe(false);
@@ -340,12 +340,12 @@ describe('when a field reveals its errors', () => {
 
 describe('the focus a field reports', () => {
 	it('is cleared by every event that disables the field or unfocuses its control', () => {
-		const focused = after(idle, { type: 'control-focused', role: 'own' });
+		const focused = after(idle, { type: 'control-focused', source: SOURCE, role: 'own' });
 		expect(brnFieldFacts(focused, context).focused).toBe(true);
 		for (const disabling of [
 			{ type: 'fieldset-disabled-changed', disabled: true },
 			{ type: 'disabled-input-changed', disabled: true },
-			{ type: 'control-disabled-while-focused', role: 'own' },
+			{ type: 'control-disabled-while-focused', source: SOURCE, role: 'own' },
 		] as const) {
 			const cleared = after(focused, disabling);
 			expect(brnFieldFacts(cleared, context).focused).toBe(false);
@@ -353,7 +353,7 @@ describe('the focus a field reports', () => {
 		}
 		expect(
 			brnFieldControlView(
-				after(focused, { type: 'control-disabled-while-focused', role: 'governed' }),
+				after(focused, { type: 'control-disabled-while-focused', source: SOURCE, role: 'governed' }),
 				context,
 				SOURCE,
 				true,

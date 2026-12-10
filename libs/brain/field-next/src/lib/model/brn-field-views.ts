@@ -116,7 +116,7 @@ export function brnFieldSnapshotOf(state: Active, context: BrnFieldContext): Brn
 		touched: state.touchedInput ?? state.touched,
 		dirty: state.dirtyInput ?? state.dirty,
 		filled: state.filled,
-		focused: state.focused,
+		focused: state.focus.kind === 'focused',
 		submitted: brnFieldRevealed(state.reveal),
 		errors: brnFieldErrorsOf(raw).map((error) => error.key),
 	};
@@ -183,7 +183,7 @@ function activeFacts(state: Active, context: BrnFieldContext): BrnFieldFacts {
 		dirty: state.dirtyInput ?? state.dirty,
 		valid: brnFieldVerdictValid(state, context),
 		filled: state.filled,
-		focused: state.focused,
+		focused: state.focus.kind === 'focused',
 	};
 }
 

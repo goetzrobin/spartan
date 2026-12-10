@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import { vi } from 'vitest';
 import { BrnFieldImports } from '../index';
@@ -84,5 +84,55 @@ describe('a field validated on blur whose earlier control loses the focus', () =
 		await view.fixture.whenStable();
 		expect(view.fixture.componentInstance.check).not.toHaveBeenCalled();
 		expect(screen.getByTestId('field')).toHaveAttribute('data-touched');
+	});
+});
+
+@Component({
+	imports: [BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField data-testid="field">
+			<input
+				brnFieldControl
+				#from
+				data-testid="from"
+				[disabled]="lockFrom()"
+				(input)="lock.set(from.value.length > 3)"
+			/>
+			<input brnFieldControl data-testid="to" [disabled]="lock()" />
+		</div>
+	`,
+})
+class LockHost {
+	public readonly lock = signal(false);
+	public readonly lockFrom = signal(false);
+}
+
+describe('a field whose focused control is an earlier one', () => {
+	it('stays focused when typing in it disables the current control', async () => {
+		const view = await render(LockHost, { autoDetectChanges: true });
+		await view.fixture.whenStable();
+		const from = screen.getByTestId<HTMLInputElement>('from');
+		from.focus();
+		fireEvent.focus(from);
+		await view.fixture.whenStable();
+		expect(screen.getByTestId('field')).toHaveAttribute('data-focused');
+		fireEvent.input(from, { target: { value: 'abcd' } });
+		await view.fixture.whenStable();
+		expect(screen.getByTestId<HTMLInputElement>('to').disabled).toBe(true);
+		expect(screen.getByTestId('field')).toHaveAttribute('data-focused');
+	});
+
+	it('loses the focus when that earlier control is disabled', async () => {
+		const view = await render(LockHost, { autoDetectChanges: true });
+		await view.fixture.whenStable();
+		const from = screen.getByTestId<HTMLInputElement>('from');
+		from.focus();
+		fireEvent.focus(from);
+		await view.fixture.whenStable();
+		view.fixture.componentInstance.lockFrom.set(true);
+		await view.fixture.whenStable();
+		expect(from.disabled).toBe(true);
+		expect(screen.getByTestId('field')).not.toHaveAttribute('data-focused');
 	});
 });

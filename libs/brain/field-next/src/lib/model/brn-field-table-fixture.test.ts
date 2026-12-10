@@ -141,9 +141,16 @@ export const starts = {
 		earlier: [EARLIER],
 		source: { ...formsSource, by: OTHER_SOURCE },
 	},
+	'idle/focused-early': { ...idle, focus: { kind: 'focused', source: UNKNOWN_SOURCE } },
+	'idle/stacked/earlier-focused': { ...idle, earlier: [EARLIER], focus: { kind: 'focused', source: OTHER_SOURCE } },
+	'idle/forms/stacked/earlier-focused': {
+		...forms,
+		earlier: [EARLIER],
+		focus: { kind: 'focused', source: OTHER_SOURCE },
+	},
 	'idle/stacked/disabled': {
 		...idle,
-		focused: true,
+		focus: { kind: 'focused', source: SOURCE },
 		earlier: [{ ...EARLIER, entry: { ...EARLIER.entry, disabled: true } }],
 	},
 	'idle/forms': forms,
@@ -281,10 +288,17 @@ export const columns = {
 	'control-invalid-changed': { type: 'control-invalid-changed', source: SOURCE, invalid: true },
 	'control-invalid-changed/other': { type: 'control-invalid-changed', source: OTHER_SOURCE, invalid: true },
 	'control-invalid-changed/other-cleared': { type: 'control-invalid-changed', source: OTHER_SOURCE, invalid: false },
-	'control-focused': { type: 'control-focused', role: 'own' },
-	'control-focused/governed': { type: 'control-focused', role: 'governed' },
-	'control-disabled-while-focused': { type: 'control-disabled-while-focused', role: 'own' },
-	'control-disabled-while-focused/governed': { type: 'control-disabled-while-focused', role: 'governed' },
+	'control-focused': { type: 'control-focused', source: SOURCE, role: 'own' },
+	'control-focused/other': { type: 'control-focused', source: OTHER_SOURCE, role: 'own' },
+	'control-focused/unknown': { type: 'control-focused', source: UNKNOWN_SOURCE, role: 'own' },
+	'control-focused/governed': { type: 'control-focused', source: SOURCE, role: 'governed' },
+	'control-disabled-while-focused': { type: 'control-disabled-while-focused', source: SOURCE, role: 'own' },
+	'control-disabled-while-focused/other': { type: 'control-disabled-while-focused', source: OTHER_SOURCE, role: 'own' },
+	'control-disabled-while-focused/governed': {
+		type: 'control-disabled-while-focused',
+		source: SOURCE,
+		role: 'governed',
+	},
 	'control-blurred': { type: 'control-blurred', source: SOURCE, role: 'own', value: 'b' },
 	'control-blurred/other': { type: 'control-blurred', source: OTHER_SOURCE, role: 'own', value: 'b' },
 	'control-blurred/unknown': { type: 'control-blurred', source: UNKNOWN_SOURCE, role: 'own', value: 'b' },
@@ -477,6 +491,10 @@ export const columns = {
 
 export type ColumnName = keyof typeof columns;
 
+function earlierFocused(state: TestLive): boolean {
+	return state.focus.kind === 'focused' && state.focus.source !== SOURCE;
+}
+
 function featureOf(state: TestLive): string | null {
 	switch (state.kind) {
 		case 'debouncing':
@@ -489,14 +507,20 @@ function featureOf(state: TestLive): string | null {
 		}
 		case 'idle': {
 			if (state.source.kind === 'forms') {
-				if (state.earlier.length > 0) return state.source.by === SOURCE ? 'forms/stacked' : 'forms/stacked/nested';
+				if (state.earlier.length > 0) {
+					if (state.source.by !== SOURCE) return 'forms/stacked/nested';
+					return earlierFocused(state) ? 'forms/stacked/earlier-focused' : 'forms/stacked';
+				}
 				if (state.source.by !== SOURCE) return state.control.kind === 'registered' ? 'forms/nested' : 'forms/other';
 				if (!state.source.tracksSubmit) return 'forms/untracked';
 				if (state.reveal.kind === 'revealed') return 'forms/revealed';
 				return state.source.touched ? 'forms/touched' : 'forms';
 			}
-			if (state.earlier.length > 0)
-				return state.earlier.some(({ entry }) => entry.disabled) ? 'stacked/disabled' : 'stacked';
+			if (state.earlier.length > 0) {
+				if (state.earlier.some(({ entry }) => entry.disabled)) return 'stacked/disabled';
+				return earlierFocused(state) ? 'stacked/earlier-focused' : 'stacked';
+			}
+			if (state.focus.kind === 'focused' && state.focus.source === UNKNOWN_SOURCE) return 'focused-early';
 			if (state.custom.kind === 'installed') return 'custom';
 			if (state.validity.kind === 'invalid') return 'invalid';
 			if (state.blur.kind === 'settling') return 'settling';

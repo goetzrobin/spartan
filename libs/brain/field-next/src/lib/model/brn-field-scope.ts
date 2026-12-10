@@ -1,5 +1,6 @@
 import type { BrnFieldContext, BrnFieldState } from './brn-field-model';
-import { brnFieldControlOf, brnFieldEntryOf } from './brn-field-reads';
+import { brnFieldControlOf } from './brn-field-reads';
+import { brnFieldEntryOf } from './brn-field-registrations';
 import { BRN_FIELD_NO_FACTS, type BrnFieldFacts, brnFieldDisabledOf, brnFieldFacts } from './brn-field-views';
 
 type State = BrnFieldState<unknown>;

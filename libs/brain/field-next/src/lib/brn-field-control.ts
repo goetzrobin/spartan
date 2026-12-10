@@ -227,7 +227,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	}
 
 	protected _focused(): void {
-		this._binding.send({ type: 'control-focused', role: ROLE });
+		this._binding.send({ type: 'control-focused', source: this._source, role: ROLE });
 	}
 
 	protected _blurred(): void {

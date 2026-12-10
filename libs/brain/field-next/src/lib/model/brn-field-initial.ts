@@ -1,3 +1,4 @@
+import { BRN_FIELD_UNFOCUSED } from './brn-field-basics';
 import type { BrnFieldState } from './brn-field-model';
 
 export function brnInitialFieldState<Handle>(): BrnFieldState<Handle> {
@@ -17,7 +18,7 @@ export function brnInitialFieldState<Handle>(): BrnFieldState<Handle> {
 		touched: false,
 		dirty: false,
 		filled: false,
-		focused: false,
+		focus: BRN_FIELD_UNFOCUSED,
 		reveal: { kind: 'hidden' },
 		required: 'suppressed',
 		source: { kind: 'native' },

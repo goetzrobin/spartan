@@ -1,4 +1,4 @@
-import type { BrnFieldLive, BrnFieldRegistered, BrnFieldStacked } from './brn-field-model';
+import type { BrnFieldLive, BrnFieldRegistered, BrnFieldStacked, BrnFieldState } from './brn-field-model';
 
 type Registered<Handle> = BrnFieldRegistered<Handle>;
 type Stacked<Handle> = BrnFieldStacked<Handle>;
@@ -33,11 +33,30 @@ export function brnFieldEarlierObserved<Handle>(
 	};
 }
 
+export function brnFieldEntryOf<Handle>(
+	state: BrnFieldState<Handle>,
+	source: string,
+): BrnFieldRegistered<Handle> | null {
+	switch (state.kind) {
+		case 'idle':
+		case 'debouncing':
+		case 'committing':
+		case 'validating': {
+			if (state.control.kind === 'registered' && state.control.source === source) return state.control;
+			return brnFieldEarlierOf(state, source)?.entry ?? null;
+		}
+		case 'destroyed': {
+			return null;
+		}
+	}
+}
+
 export type BrnFieldSourceRole = 'current' | 'earlier' | 'unknown';
 
 export function brnFieldSourceRole<Handle>(state: BrnFieldLive<Handle>, source: string): BrnFieldSourceRole {
-	if (state.control.kind === 'registered' && state.control.source === source) return 'current';
-	return brnFieldEarlierOf(state, source) === null ? 'unknown' : 'earlier';
+	const entry = brnFieldEntryOf(state, source);
+	if (entry === null) return 'unknown';
+	return entry === state.control ? 'current' : 'earlier';
 }
 
 export function brnFieldEarlierWithout<Handle>(

@@ -1,3 +1,4 @@
+import { brnFieldUnfocusedIf } from './brn-field-basics';
 import { brnFieldInterrupted, brnFieldTimerCanceled } from './brn-field-commit';
 import type {
 	BrnFieldCommand,
@@ -65,7 +66,7 @@ function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsF
 					touched: facts.touched,
 					dirty: facts.dirty,
 					filled: facts.filled,
-					focused: state.focused && facts.status !== DISABLED,
+					focus: brnFieldUnfocusedIf(state.focus, facts.status === DISABLED),
 					source: { kind: 'forms', by, ...facts },
 				},
 				commands,
@@ -80,7 +81,7 @@ function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsF
 					touched: facts.touched,
 					dirty: facts.dirty,
 					filled: facts.filled,
-					focused: state.focused && facts.status !== DISABLED,
+					focus: brnFieldUnfocusedIf(state.focus, facts.status === DISABLED),
 					validity: { kind: 'unchecked' },
 					source: { kind: 'forms', by, ...facts },
 				},

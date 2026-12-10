@@ -1,3 +1,4 @@
+import { brnFieldUnfocusedIf } from './brn-field-basics';
 import type { BrnFieldEvent, BrnFieldLive, BrnFieldRequired } from './brn-field-model';
 
 function brnFieldRequiredBy(dirty: boolean | null, required: BrnFieldRequired): BrnFieldRequired {
@@ -35,7 +36,7 @@ export function brnFieldSettingsAfter<Handle>(state: Live<Handle>, event: Settin
 		}
 		case 'disabled-input-changed': {
 			if (state.disabledByInput === event.disabled) return null;
-			return { ...state, disabledByInput: event.disabled, focused: state.focused && !event.disabled };
+			return { ...state, disabledByInput: event.disabled, focus: brnFieldUnfocusedIf(state.focus, event.disabled) };
 		}
 		case 'invalid-input-changed': {
 			return state.invalidInput === event.invalid ? null : { ...state, invalidInput: event.invalid };
@@ -58,7 +59,7 @@ export function brnFieldSettingsAfter<Handle>(state: Live<Handle>, event: Settin
 		}
 		case 'fieldset-disabled-changed': {
 			if (state.fieldsetDisabled === event.disabled) return null;
-			return { ...state, fieldsetDisabled: event.disabled, focused: state.focused && !event.disabled };
+			return { ...state, fieldsetDisabled: event.disabled, focus: brnFieldUnfocusedIf(state.focus, event.disabled) };
 		}
 		case 'form-errors-changed': {
 			return sameErrors(state.formErrors, event.errors) ? null : { ...state, formErrors: event.errors };

@@ -2,6 +2,7 @@ import type { BrnMs } from '@spartan-ng/brain/core';
 import type {
 	BrnFieldControlRole,
 	BrnFieldDecision,
+	BrnFieldFocus,
 	BrnFieldFormsBound,
 	BrnFieldFormsFacts,
 	BrnFieldIssue,
@@ -17,6 +18,7 @@ import type {
 export type {
 	BrnFieldControlRole,
 	BrnFieldDecision,
+	BrnFieldFocus,
 	BrnFieldFormsBound,
 	BrnFieldFormsFacts,
 	BrnFieldFormsStatus,
@@ -104,7 +106,7 @@ export interface BrnFieldActive<Handle> {
 	readonly touched: boolean;
 	readonly dirty: boolean;
 	readonly filled: boolean;
-	readonly focused: boolean;
+	readonly focus: BrnFieldFocus;
 	readonly reveal: BrnFieldReveal;
 	readonly required: BrnFieldRequired;
 	readonly source: BrnFieldSource;
@@ -168,7 +170,7 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'fieldset-disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'form-errors-changed'; readonly errors: readonly string[] }
 	| { readonly type: 'form-trigger-changed'; readonly trigger: BrnFieldTrigger | null }
-	| { readonly type: 'control-disabled-while-focused'; readonly role: BrnFieldControlRole }
+	| { readonly type: 'control-disabled-while-focused'; readonly source: string; readonly role: BrnFieldControlRole }
 	| {
 			readonly type: 'control-registered';
 			readonly source: string;
@@ -185,7 +187,7 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'control-renamed'; readonly source: string; readonly name: string | null }
 	| { readonly type: 'control-disabled-changed'; readonly source: string; readonly disabled: boolean }
 	| { readonly type: 'control-invalid-changed'; readonly source: string; readonly invalid: boolean }
-	| { readonly type: 'control-focused'; readonly role: BrnFieldControlRole }
+	| { readonly type: 'control-focused'; readonly source: string; readonly role: BrnFieldControlRole }
 	| (BrnFieldSourcedValue & { readonly type: 'control-blurred'; readonly role: BrnFieldControlRole })
 	| { readonly type: 'render-passed'; readonly value: unknown }
 	| (BrnFieldSourcedValue & { readonly type: 'control-value-observed'; readonly filled: boolean })

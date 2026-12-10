@@ -1,5 +1,5 @@
 import type { BrnFieldContext, BrnFieldState } from './brn-field-model';
-import { brnFieldControlOf } from './brn-field-reads';
+import { brnFieldEntryOf } from './brn-field-registrations';
 import { brnFieldDisabledFor, brnFieldFactsFor } from './brn-field-scope';
 import { type BrnFieldFacts, brnFieldInvalidShown } from './brn-field-views';
 
@@ -12,17 +12,7 @@ export interface BrnFieldControlView {
 
 function forcedInvalid(state: State, source: string): boolean {
 	if (state.kind !== 'destroyed' && state.forced.includes(source)) return true;
-	if (state.kind !== 'destroyed' && state.earlier.some(({ entry }) => entry.source === source && entry.invalid))
-		return true;
-	const control = brnFieldControlOf(state);
-	switch (control.kind) {
-		case 'none': {
-			return false;
-		}
-		case 'registered': {
-			return control.source === source && control.invalid;
-		}
-	}
+	return brnFieldEntryOf(state, source)?.invalid ?? false;
 }
 
 export function brnFieldControlView(

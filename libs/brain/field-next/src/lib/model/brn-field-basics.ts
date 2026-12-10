@@ -4,6 +4,17 @@ export type BrnFieldNativeValidation = 'validated' | 'ignored';
 export type BrnFieldReadPhase = 'revalidate' | 'resolved' | 'commit';
 export type BrnFieldFormsStatus = 'valid' | 'invalid' | 'pending' | 'disabled';
 export type BrnFieldControlRole = 'own' | 'governed';
+export type BrnFieldFocus = { readonly kind: 'none' } | { readonly kind: 'focused'; readonly source: string };
+
+export const BRN_FIELD_UNFOCUSED: BrnFieldFocus = { kind: 'none' };
+
+export function brnFieldUnfocusedBy(focus: BrnFieldFocus, source: string): BrnFieldFocus {
+	return focus.kind === 'focused' && focus.source === source ? BRN_FIELD_UNFOCUSED : focus;
+}
+
+export function brnFieldUnfocusedIf(focus: BrnFieldFocus, cleared: boolean): BrnFieldFocus {
+	return cleared ? BRN_FIELD_UNFOCUSED : focus;
+}
 
 export interface BrnFieldValidityFlags {
 	readonly badInput: boolean;

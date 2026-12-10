@@ -53,7 +53,7 @@ function activeOf<Handle>(state: Live<Handle>): BrnFieldActive<Handle> {
 		touched: state.touched,
 		dirty: state.dirty,
 		filled: state.filled,
-		focused: state.focused,
+		focus: state.focus,
 		reveal: state.reveal,
 		required: state.required,
 		source: state.source,

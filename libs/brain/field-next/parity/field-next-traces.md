@@ -59,13 +59,25 @@ Each has a test of what we do.
   goes back to untouched, pristine and unchecked and takes the reset value as its baseline.
 - **A legend works without a fieldset** (`fst-6`): see its note.
 - **A control outside the field yields to the nearer one.** When a field binding has its own `NgControl` and
-  an outer one also reaches it, the outer one wins only while it sits inside the same field (`ngfld-113`: a
-  value accessor bound in the field's own template). When the outer one sits outside the field, the binding's
-  own, nearer control wins, Angular's nearest-provider rule and the 1.x behaviour: a field inside
-  `<app-address formControlName="address">` that binds `formControlName="street"` shows street's errors.
-  Consequence: an outer `brnFieldBinding` whose value accessor renders its own field around an inner control
-  with its own `ngModel` does not show the outer control's errors in that inner field.
-  `brn-field-forms-nearest.spec.ts` covers it.
+  an outer one also reaches it, `brnFieldOuterControl` and `brnFieldBindingClaim` (`brn-field-claim.ts`, and
+  the claim table "the NgControl and forms owner a field binding claims" in `brn-field-control-views.spec.ts`)
+  decide by where the outer one sits:
+  - an outer plain `NgControl` in the same field, claimed by no binding, wins over the binding's own
+    (`ngfld-113`: a value accessor bound in the field's own template);
+  - an outer `brnFieldBinding` in the same field that claims that `NgControl` loses to the inner binding's own
+    control; the outer binding keeps it only when the inner binding has none;
+  - an outer control outside the field, or claimed in another field, loses to the binding's own, nearer
+    control: Angular's nearest-provider rule and the 1.x behaviour. A field inside
+    `<app-address formControlName="address">` that binds `formControlName="street"` shows street's errors.
+    Consequence: an outer `brnFieldBinding` whose value accessor renders its own field around an inner
+    control with its own `ngModel` does not show the outer control's errors in that inner field.
+
+  `brn-field-forms-nearest.spec.ts` covers the DOM cases.
+
+- **Two controls in one field follow two rules.** The label's `for` targets the FIRST registered control
+  (`ngfld-114`, the labelable model), while the value, the validity, the focus target and the submit block
+  follow the LATEST registered control (the field model's current registration). The two rules are kept as
+  they are; a field meant for one value has one control.
 - **A new forms source starts unrevealed.** When a registration displaces the binding that held the forms
   source, or the source passes from one forms binding to another, a reveal the old holder had (a submit, a
   `validate()` call) is dropped: the new source shows its errors only once its own trigger fires. The
