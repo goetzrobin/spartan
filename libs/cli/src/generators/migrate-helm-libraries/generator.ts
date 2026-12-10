@@ -38,7 +38,7 @@ function loadRemoveGenerator(): RemoveGenerator {
 		}
 	}
 	throw new Error(
-		`Could not locate the @nx/workspace remove generator (looked in: ${candidates.join(', ')}). Please report this with your nx version.`,
+		`Could not locate the @nx/workspace remove generator (looked in: ${candidates.join(', ')}). The helm libraries cannot be removed without it. Fix: install \`@nx/workspace\` at your nx version, or report this with the output of \`nx report\`.`,
 	);
 }
 
@@ -162,7 +162,11 @@ async function removeExistingLibraries(
 		const tsconfigPath = tsconfigPaths[importPath];
 
 		if (!tsconfigPath || !importPath) {
-			throw new Error(`Could not find tsconfig path for library ${library}`);
+			throw new Error(
+				`Could not find the tsconfig path for library ${library}. ` +
+					'The migration finds a helm library by its path alias. ' +
+					`Fix: add the \`${importPath}\` path to \`compilerOptions.paths\` of your tsconfig.`,
+			);
 		}
 
 		// if there is more than one path then we assume we should use the first one
@@ -181,7 +185,11 @@ async function removeExistingLibraries(
 			}
 
 			if (!projectName) {
-				throw new Error(`Could not find the project name for library: ${library} in project root path ${projectRoot}`);
+				throw new Error(
+					`Could not find the project name for library ${library} in ${projectRoot}. ` +
+						'The Nx remove generator needs the name from its project.json. ' +
+						`Fix: give \`${projectRoot}/project.json\` a \`name\`.`,
+				);
 			}
 
 			const removeGenerator = loadRemoveGenerator();

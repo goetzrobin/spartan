@@ -24,7 +24,7 @@ export const sonnerHealthcheck: Healthcheck = {
 
 			if (contents.includes('ngx-sonner')) {
 				failure(
-					`The Sonner package (ngx-sonner) is deprecated. Please use the @spartan-ng/brain/sonner package instead.`,
+					`${file}: the Sonner package (ngx-sonner) is deprecated. Its code moved to the @spartan-ng/brain/sonner package. Fix: import from \`@spartan-ng/brain/sonner\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

@@ -30,7 +30,7 @@ export const helmDialogHealthcheck: Healthcheck = {
 				contents.includes('brnSheetTrigger')
 			) {
 				failure(
-					`Please use the new helm directives for alert-dialog, dialog, popover or sheet.`,
+					`${file}: an alert-dialog, dialog, popover or sheet uses its old brain directives. The new helm directives replace them. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

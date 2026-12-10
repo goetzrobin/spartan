@@ -26,7 +26,7 @@ export const brainToggleGroup2Healthcheck: Healthcheck = {
 
 			if (contents.includes("'@spartan-ng/brain/toggle-group'") || contents.includes('brn-toggle-group')) {
 				failure(
-					`The <brn-toggle-group> component is deprecated. Please use the <hlm-toggle-group> instead.`,
+					`${file}: the <brn-toggle-group> component is deprecated. It was replaced by <hlm-toggle-group>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

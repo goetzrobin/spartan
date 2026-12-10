@@ -26,7 +26,11 @@ export const brainToggleHealthcheck: Healthcheck = {
 				contents.includes("import { BrnToggle } from '@spartan-ng/brain/toggle';") ||
 				contents.includes('brnToggle')
 			) {
-				failure(`The brnToggle directive can be replace with hlmToggle instead.`, HealthcheckSeverity.Error, true);
+				failure(
+					`${file}: the brnToggle directive is used directly. The helm hlmToggle replaces it. Fix: use \`hlmToggle\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					HealthcheckSeverity.Error,
+					true,
+				);
 			}
 		});
 	},
