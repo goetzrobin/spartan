@@ -8,7 +8,7 @@ const options = [
 		home: ['/libs/brain/core/src/'],
 		formerHomes: ['/libs/brain/popover-next/src/lib/brn-popover-time-executor$'],
 	},
-] as const;
+];
 
 const tabs = '/repo/libs/brain/tabs-next/src/lib/brn-tabs.ts';
 const core = '/repo/libs/brain/core/src/time/brn-time-executor.ts';

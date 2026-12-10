@@ -16,6 +16,9 @@
 
 import { ESLintUtils, type TSESTree } from '@typescript-eslint/utils';
 
+/** A `key: value` member of an object literal (not a spread) whose key is a plain name. */
+type NamedProperty = Exclude<TSESTree.ObjectLiteralElement, TSESTree.SpreadElement> & { key: TSESTree.Identifier };
+
 // NOTE: The rule will be available in ESLint configs as "@nx/workspace-avoid-component-styles"
 export const RULE_NAME = 'avoid-component-styles';
 
@@ -56,13 +59,13 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 
 				// Find forbidden properties
 				const forbiddenProps = configArg.properties.filter(
-					(prop): prop is TSESTree.Property =>
+					(prop): prop is NamedProperty =>
 						prop.type === 'Property' && prop.key.type === 'Identifier' && FORBIDDEN_PROPERTIES.includes(prop.key.name),
 				);
 
 				// Report each forbidden property
 				forbiddenProps.forEach((prop) => {
-					const propertyName = (prop.key as TSESTree.Identifier).name;
+					const propertyName = prop.key.name;
 
 					context.report({
 						node: prop,

@@ -11,6 +11,9 @@
 import type { TSESTree } from '@typescript-eslint/utils';
 import { ESLintUtils } from '@typescript-eslint/utils';
 
+/** A `key: value` member of an object literal (not a spread) whose key is a plain name. */
+type NamedProperty = Exclude<TSESTree.ObjectLiteralElement, TSESTree.SpreadElement> & { key: TSESTree.Identifier };
+
 export const RULE_NAME = 'component-directive-key-order';
 
 // Custom enforced order (applies to both @Component and @Directive)
@@ -52,7 +55,7 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 			// Match calls to @Component({...}) or @Directive({...})
 			'CallExpression[callee.name=/^(Component|Directive)$/] > ObjectExpression'(node: TSESTree.ObjectExpression) {
 				const properties = node.properties.filter(
-					(p): p is TSESTree.Property => p.type === 'Property' && p.key.type === 'Identifier',
+					(p): p is NamedProperty => p.type === 'Property' && p.key.type === 'Identifier',
 				);
 
 				if (properties.length <= 1) return;
