@@ -126,7 +126,7 @@ describe('HlmRadioGroup', () => {
 				<label><hlm-radio value="a" id="a" class="custom-item" />A</label>
 				<label><hlm-radio value="b" />B</label>
 			</hlm-radio-group>`,
-			{ imports: [HlmRadioGroupImports], ...zoneless },
+			{ imports: [...HlmRadioGroupImports], ...zoneless },
 		);
 		const group = screen.getByRole('radiogroup');
 		const [a, b] = screen.getAllByRole('radio') as [HTMLElement, HTMLElement];

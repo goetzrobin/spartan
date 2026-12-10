@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { BRN_COMPOSITE_ROOT, BrnCompositeItem } from '@spartan-ng/brain/composite-next';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { BrnTabs, BrnTabsImports } from '../index';
 import { keyDown, list, tab } from './brn-tabs-ng-primitives-testing.test';
 import { click, focus, get, mount, panels, press, settle } from './brn-tabs-testing.test';
@@ -181,17 +182,17 @@ describe('tabs-next: ng-primitives tabs-host-directive.test.ts (BrnTabs composed
 		expect(panels()).toHaveLength(1);
 
 		expect(panels()[0]).toHaveAttribute('aria-labelledby', tab('one').id);
-		expect(tab('one')).toHaveAttribute('aria-controls', panels()[0].id);
+		expect(tab('one')).toHaveAttribute('aria-controls', itemAt(panels(), 0, 'panels()').id);
 		expect(panels()[0]).not.toHaveAttribute('hidden');
-		expect(panels()[0].textContent).toContain('Panel one');
+		expect(itemAt(panels(), 0, 'panels()').textContent).toContain('Panel one');
 
 		await click(fixture, tab('three'));
 
 		expect(panels()).toHaveLength(1);
 		expect(panels()[0]).toHaveAttribute('aria-labelledby', tab('three').id);
-		expect(tab('three')).toHaveAttribute('aria-controls', panels()[0].id);
+		expect(tab('three')).toHaveAttribute('aria-controls', itemAt(panels(), 0, 'panels()').id);
 		expect(tab('one')).not.toHaveAttribute('aria-controls');
 		expect(panels()[0]).not.toHaveAttribute('hidden');
-		expect(panels()[0].textContent).toContain('Panel three');
+		expect(itemAt(panels(), 0, 'panels()').textContent).toContain('Panel three');
 	});
 });

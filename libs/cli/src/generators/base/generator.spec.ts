@@ -87,6 +87,7 @@ describe('hlmBaseGenerator', () => {
 			buildable: true,
 			generateAs: 'library' as const,
 			importAlias: '@spartan-ng/helm',
+			style: 'vega' as const,
 		};
 
 		await hlmBaseGenerator(tree, options);
@@ -244,6 +245,7 @@ describe('hlmBaseGenerator', () => {
 			buildable: false,
 			generateAs: 'entrypoint' as const,
 			importAlias: '@spartan-ng/helm',
+			style: 'vega' as const,
 		};
 
 		await hlmBaseGenerator(tree, options);
@@ -270,6 +272,7 @@ describe('hlmBaseGenerator', () => {
 			buildable: true,
 			generateAs: 'entrypoint' as const,
 			importAlias: '@spartan-ng/helm',
+			style: 'vega' as const,
 		};
 
 		await libraryGenerator(tree, {
@@ -300,6 +303,7 @@ describe('hlmBaseGenerator', () => {
 			buildable: false,
 			generateAs: 'entrypoint' as const,
 			importAlias: '@spartan-ng/helm',
+			style: 'vega' as const,
 		};
 
 		await hlmBaseGenerator(tree, options);
@@ -322,6 +326,7 @@ describe('hlmBaseGenerator', () => {
 			buildable: false,
 			generateAs: 'library' as const,
 			importAlias: '@spartan-ng/helm',
+			style: 'vega' as const,
 			angularCli: true,
 		});
 
@@ -345,6 +350,7 @@ describe('hlmBaseGenerator', () => {
 			buildable: false,
 			generateAs: 'library' as const,
 			importAlias: '@spartan-ng/helm',
+			style: 'vega' as const,
 			angularCli: true,
 		});
 
@@ -360,6 +366,7 @@ describe('hlmBaseGenerator', () => {
 			buildable: false,
 			generateAs: 'library' as const,
 			importAlias: '@spartan-ng/helm',
+			style: 'vega' as const,
 			angularCli: true,
 		};
 
@@ -378,6 +385,7 @@ describe('hlmBaseGenerator', () => {
 			buildable: false,
 			generateAs: 'library' as const,
 			importAlias: '@spartan-ng/helm',
+			style: 'vega' as const,
 			angularCli: true,
 		});
 
@@ -392,6 +400,7 @@ describe('hlmBaseGenerator', () => {
 			buildable: false,
 			generateAs: 'entrypoint' as const,
 			importAlias: '@spartan-ng/helm',
+			style: 'vega' as const,
 		};
 
 		await hlmBaseGenerator(tree, options);
@@ -474,6 +483,7 @@ describe('hlmBaseGenerator', () => {
 				buildable: true,
 				generateAs: 'entrypoint' as const,
 				importAlias,
+				style: 'vega',
 			});
 		}
 

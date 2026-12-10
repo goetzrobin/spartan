@@ -7,7 +7,7 @@ import { BrnSwitchImports } from '../index';
 describe('BrnSwitch, ng-primitives switch-forms: template-driven forms', () => {
 	it('reflects the initial [(ngModel)] value [ngsw-5]', async () => {
 		const view = await render(`<brn-switch [(ngModel)]="value" />`, {
-			imports: [BrnSwitchImports, FormsModule],
+			imports: [...BrnSwitchImports, FormsModule],
 			componentProperties: { value: true },
 		});
 		await view.fixture.whenStable();
@@ -20,7 +20,7 @@ describe('BrnSwitch, ng-primitives switch-forms: template-driven forms', () => {
 		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		try {
 			const view = await render(`<brn-switch [(ngModel)]="value" (ngModelChange)="ngModelChange($event)" />`, {
-				imports: [BrnSwitchImports, FormsModule],
+				imports: [...BrnSwitchImports, FormsModule],
 				componentProperties: { value: false, ngModelChange },
 			});
 			await view.fixture.whenStable();
@@ -46,7 +46,7 @@ describe('BrnSwitch, ng-primitives switch-forms: template-driven forms', () => {
 });
 
 describe('BrnSwitch, ng-primitives switch-forms: reactive forms', () => {
-	const imports = [BrnSwitchImports, ReactiveFormsModule];
+	const imports = [...BrnSwitchImports, ReactiveFormsModule];
 
 	it('reflects the initial form control value [ngsw-7]', async () => {
 		const formControl = new FormControl(true);

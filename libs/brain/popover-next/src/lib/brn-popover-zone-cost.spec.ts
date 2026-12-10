@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, NgZone, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { BrnPopoverImports } from '../index';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 import { brnAimZone } from './model/brn-popover-aim';
@@ -89,7 +90,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover page-wide cost (%s)', (_mode,
 
 describe('BrnPopover page-wide cost in a zone.js app', () => {
 	beforeEach(() => {
-		TestBed.configureTestingModule({ providers: brnChangeDetectionModes[0][1] });
+		TestBed.configureTestingModule({ providers: itemAt(brnChangeDetectionModes, 0, 'brnChangeDetectionModes')[1] });
 	});
 
 	it('pointer moves over the page do not run change detection while the pointer crosses to a hover popup [ng-2]', async () => {

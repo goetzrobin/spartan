@@ -13,7 +13,7 @@ import {
 } from './brn-popover-inputs';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 import type { BrnFloatOptions } from './positioning/brn-float';
-import { brnResolveOffset } from './positioning/brn-float';
+import { brnFloatOptions, brnResolveOffset } from './positioning/brn-float';
 import { BRN_POPOVER_DEFAULTS } from './settings/brn-popover-settings';
 
 const brnFloatPadding = (options: BrnFloatOptions): BrnFloatOptions['collisionPadding'] => options.collisionPadding;
@@ -55,7 +55,9 @@ describe('BrnPopover input checks', () => {
 
 	it('measures collision padding in branded pixels', () => {
 		const padding: BrnPx = BRN_POPOVER_DEFAULTS.collisionPadding;
-		const options: BrnPx = brnFloatPadding({ ...BRN_POPOVER_DEFAULTS, collisionPadding: brnPx(7) });
+		const options: BrnPx = brnFloatPadding(
+			brnFloatOptions({ ...BRN_POPOVER_DEFAULTS, collisionPadding: brnPx(7) }, false),
+		);
 		expect([padding, options]).toEqual([brnPx(5), brnPx(7)]);
 	});
 });

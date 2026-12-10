@@ -6,7 +6,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnSwitchImports } from '../index';
 
-const imports = [BrnFieldImports, BrnSwitchImports];
+const imports = [...BrnFieldImports, ...BrnSwitchImports];
 
 const DISABLERS = {
 	field: (inner: string) => `<div brnField [disabled]="off()" data-testid="field">${inner}</div>`,

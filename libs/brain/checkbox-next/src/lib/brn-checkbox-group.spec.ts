@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { type BrnCheckbox, BrnCheckboxImports } from '../index';
 
-const imports = [BrnCheckboxImports];
+const imports = [...BrnCheckboxImports];
 
 type Details = BrnFormControlChangeDetails<readonly string[]>;
 
@@ -424,7 +424,7 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 					<brn-checkbox value="fuji" data-testid="fuji" />
 					<brn-checkbox value="gala" data-testid="gala" />
 				</div></div>`,
-				{ imports: [BrnFieldImports, BrnCheckboxImports] },
+				{ imports: [...BrnFieldImports, ...BrnCheckboxImports] },
 			);
 			const ids = Array.from(screen.getByRole('group').querySelectorAll('[id]'), (element) => element.id);
 			expect(ids).toHaveLength(6);
@@ -435,7 +435,7 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 		it('keeps ids unique without allValues in a shared field [cbg-31]', async () => {
 			await render(
 				`<div brnField><div brnCheckboxGroup><brn-checkbox value="fuji" /><brn-checkbox value="gala" /></div></div>`,
-				{ imports: [BrnFieldImports, BrnCheckboxImports] },
+				{ imports: [...BrnFieldImports, ...BrnCheckboxImports] },
 			);
 			const ids = Array.from(screen.getByRole('group').querySelectorAll('[id]'), (element) => element.id);
 			expect(ids).toHaveLength(4);
@@ -449,7 +449,7 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 					<label><brn-checkbox value="fuji" data-testid="fuji" />Fuji</label>
 					<label><brn-checkbox value="gala" data-testid="gala" />Gala</label>
 				</div></div>`,
-				{ imports: [BrnFieldImports, BrnCheckboxImports] },
+				{ imports: [...BrnFieldImports, ...BrnCheckboxImports] },
 			);
 			['All', 'Fuji', 'Gala'].forEach((name, index) => {
 				const labelId = box(['parent', 'fuji', 'gala'][index] ?? '').getAttribute('aria-labelledby') ?? '';
@@ -502,7 +502,7 @@ describe('BrnCheckboxGroup, Base UI CheckboxGroup', () => {
 						<label><brn-checkbox value="fuji-apple" aria-describedby="checkbox-description" />Fuji</label>
 					</div>
 				</div>`,
-				{ imports: [BrnFieldImports, BrnCheckboxImports] },
+				{ imports: [...BrnFieldImports, ...BrnCheckboxImports] },
 			);
 			expect(screen.getByRole('checkbox')).toHaveAttribute(
 				'aria-describedby',

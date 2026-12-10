@@ -1,5 +1,6 @@
 import { Directive, inject, input, type OnInit, signal, TemplateRef, ViewContainerRef } from '@angular/core';
 import { type BrnFieldFormValues, BrnFieldImports, type BrnFormSubmitDetails } from '@spartan-ng/brain/field-next';
+import { itemAt, itemsOf } from '@spartan-ng/brain/testing';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnCheckboxImports } from '../index';
@@ -18,7 +19,7 @@ class TestPortal implements OnInit {
 	}
 }
 
-const imports = [BrnFieldImports, BrnCheckboxImports, TestPortal];
+const imports = [...BrnFieldImports, ...BrnCheckboxImports, TestPortal];
 
 function box(testId: string): HTMLElement {
 	return within(screen.getByTestId(testId)).getByRole('checkbox');
@@ -79,12 +80,12 @@ describe('BrnCheckboxGroup in the field parts, Base UI CheckboxGroup', () => {
 			expect(error).not.toHaveAttribute('hidden');
 			expect(error).toHaveTextContent('required');
 
-			await user.click(checkboxes[1]);
+			await user.click(itemAt(checkboxes, 1, 'checkboxes'));
 			await user.click(screen.getByText('submit'));
 			expect(error).not.toHaveAttribute('hidden');
 			expect(error).toHaveTextContent('required');
 
-			await user.click(checkboxes[0]);
+			await user.click(itemAt(checkboxes, 0, 'checkboxes'));
 			await user.click(screen.getByText('submit'));
 			await waitFor(() => expect(error).toHaveAttribute('hidden'));
 		});
@@ -284,7 +285,7 @@ describe('BrnCheckboxGroup in the field parts, Base UI CheckboxGroup', () => {
 			);
 
 			const checkboxes = boxes();
-			const [checkbox1, checkbox2, checkbox3] = checkboxes;
+			const [checkbox1, checkbox2, checkbox3] = itemsOf(checkboxes, 3, 'checkboxes');
 			for (const checkbox of checkboxes) expect(checkbox).not.toHaveAttribute('aria-invalid');
 
 			await user.click(checkbox2);
@@ -316,7 +317,7 @@ describe('BrnCheckboxGroup in the field parts, Base UI CheckboxGroup', () => {
 			);
 
 			const checkboxes = boxes();
-			const [checkbox1, checkbox2, checkbox3] = checkboxes;
+			const [checkbox1, checkbox2, checkbox3] = itemsOf(checkboxes, 3, 'checkboxes');
 
 			for (const checkbox of checkboxes) expect(checkbox).not.toHaveAttribute('aria-invalid');
 
@@ -412,7 +413,7 @@ describe('BrnCheckboxGroup in the field parts, Base UI CheckboxGroup', () => {
 			);
 
 			const checkboxes = boxes();
-			const [checkbox1, , checkbox3] = checkboxes;
+			const [checkbox1, , checkbox3] = itemsOf(checkboxes, 3, 'checkboxes');
 
 			for (const checkbox of checkboxes) expect(checkbox).not.toHaveAttribute('aria-invalid');
 
@@ -504,8 +505,8 @@ describe('BrnCheckboxGroup in the field parts, Base UI CheckboxGroup', () => {
 			expect(checkboxes).toHaveLength(2);
 
 			checkboxes.forEach((checkbox, index) => {
-				const label = labels[index];
-				const description = descriptions[index];
+				const label = itemAt(labels, index, 'labels');
+				const description = itemAt(descriptions, index, 'descriptions');
 
 				expect(label.getAttribute('for')).not.toBe(null);
 				expect(label.getAttribute('for')).toBe(checkbox.getAttribute('id'));

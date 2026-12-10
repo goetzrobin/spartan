@@ -218,7 +218,10 @@ describe('BrnTooltipViewport', () => {
 		fixture.componentInstance.side.set(side);
 		fixture.componentInstance.dir.set(dir);
 		await until(fixture, () => positioner()?.getAttribute('data-side') === side);
-		await until(fixture, () => (find('popup')?.style.position ?? '') === (expected.position ?? ''));
+		await until(
+			fixture,
+			() => (find('popup')?.style.position ?? '') === ('position' in expected ? expected.position : ''),
+		);
 		const popup = find('popup') as HTMLElement;
 		expect({
 			position: popup.style.position,

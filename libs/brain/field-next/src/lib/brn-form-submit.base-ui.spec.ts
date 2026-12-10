@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnFieldImports, type BrnFormSubmitDetails } from '../index';
 
-const imports = [BrnFieldImports];
+const imports = [...BrnFieldImports];
 
 describe('BrnForm, Base UI Form: prop: onFormSubmit', () => {
 	it('runs when the form is submitted, with the values of two text fields', async () => {

@@ -61,6 +61,13 @@ jobs:
         run: pnpm nx format:check --base=$NX_BASE --head=$NX_HEAD
       - name: lint
         run: pnpm nx affected -t lint --parallel=3
+      # vitest strips types without checking them, so only this step catches type errors in specs.
+      - name: typecheck
+        run: |
+          pnpm nx affected -t typecheck --parallel=3 || {
+            echo '::error::Type-check failed (`pnpm nx affected -t typecheck`). The change has type errors in its specs or sources. Fix: run `pnpm typecheck` locally and fix the listed errors.'
+            exit 1
+          }
 
   ratchet:
     needs: [commitlint, format-and-lint]

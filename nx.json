@@ -49,6 +49,10 @@
 		"@nx/vitest:test": {
 			"inputs": ["default", "^production"],
 			"cache": true
+		},
+		"typecheck": {
+			"inputs": ["default", "^default", "{workspaceRoot}/tsconfig.base.json"],
+			"cache": true
 		}
 	},
 	"namedInputs": {

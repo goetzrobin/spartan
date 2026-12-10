@@ -1,5 +1,6 @@
 import { Directive, inject, input, type OnInit, signal, TemplateRef, ViewContainerRef } from '@angular/core';
 import { type BrnFieldFormValues, BrnFieldImports, type BrnFormSubmitDetails } from '@spartan-ng/brain/field-next';
+import { itemAt, itemsOf } from '@spartan-ng/brain/testing';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnCheckboxImports } from '../index';
@@ -18,7 +19,7 @@ class TestPortal implements OnInit {
 	}
 }
 
-const imports = [BrnFieldImports, BrnCheckboxImports, TestPortal];
+const imports = [...BrnFieldImports, ...BrnCheckboxImports, TestPortal];
 
 type Errors = Record<string, string>;
 
@@ -70,7 +71,7 @@ describe('BrnCheckboxGroup in a brnForm, Base UI CheckboxGroup: Form', () => {
 		fireEvent.click(screen.getByRole('button'));
 		await fixture.whenStable();
 		expect(validateSpy.mock.calls.length).toBe(1);
-		expect(validateSpy.mock.calls[0][0]).toEqual(['fuji-apple', 'gala-apple']);
+		expect(itemAt(validateSpy.mock.calls, 0, 'validateSpy.mock.calls')[0]).toEqual(['fuji-apple', 'gala-apple']);
 	});
 
 	it('focuses the first checkbox when the field receives an error from Form [cbg-50]', async () => {
@@ -433,7 +434,7 @@ describe('BrnCheckboxGroup in a brnForm, Base UI CheckboxGroup: Form', () => {
 		expect(error).not.toHaveAttribute('hidden');
 		expect(error.id).not.toBe('');
 
-		const [checkbox1] = screen.getAllByRole('checkbox');
+		const [checkbox1] = itemsOf(screen.getAllByRole('checkbox'), 1, 'screen.getAllByRole("checkbox")');
 		const describedBy = (checkbox1.getAttribute('aria-describedby') ?? '').split(' ');
 		expect(describedBy).toContain(error.id);
 		expect(screen.getByText('Description').id).not.toBe('');

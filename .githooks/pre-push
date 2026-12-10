@@ -1,4 +1,8 @@
 #!/bin/sh
 
 pnpm nx affected -t lint --parallel
+pnpm nx affected -t typecheck --parallel || {
+	echo 'Spec type-check failed (`pnpm nx affected -t typecheck`). Pushing would land type errors CI rejects. Fix: run `pnpm typecheck` and fix the listed errors.' >&2
+	exit 1
+}
 pnpm nx format:check

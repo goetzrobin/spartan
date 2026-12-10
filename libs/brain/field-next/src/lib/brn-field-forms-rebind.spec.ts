@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnField, BrnFieldImports } from '../index';
@@ -97,7 +98,7 @@ async function revealed<Host>(view: View<Host>): Promise<HTMLElement> {
 		.injector.get(BrnField)
 		.validateNow();
 	await view.fixture.whenStable();
-	const input = screen.getAllByRole('textbox')[0];
+	const input = itemAt(screen.getAllByRole('textbox'), 0, "screen.getAllByRole('textbox')");
 	expect(input).toHaveAttribute('aria-invalid', 'true');
 	return input;
 }

@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
+import { itemsOf } from '@spartan-ng/brain/testing';
 import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnCheckboxImports } from '../index';
 
-const imports = [BrnFieldImports, BrnCheckboxImports];
+const imports = [...BrnFieldImports, ...BrnCheckboxImports];
 
 const DISABLERS = {
 	field: (inner: string) => `<div brnField [disabled]="off()" data-testid="field">${inner}</div>`,
@@ -102,7 +103,11 @@ describe('BrnCheckbox in the field parts, Base UI CheckboxRoot', () => {
 		it('should receive name prop from Field.Root [cb-62]', async () => {
 			await render(`<div brnField name="field-checkbox"><brn-checkbox /></div>`, { imports });
 
-			const [, input] = screen.getAllByRole<HTMLInputElement>('checkbox', { hidden: true });
+			const [, input] = itemsOf(
+				screen.getAllByRole<HTMLInputElement>('checkbox', { hidden: true }),
+				2,
+				'screen.getAllByRole<HTMLInputElement>("checkbox", { hidden: true })',
+			);
 			expect(input.tagName).toBe('INPUT');
 			expect(input).toHaveAttribute('name', 'field-checkbox');
 		});

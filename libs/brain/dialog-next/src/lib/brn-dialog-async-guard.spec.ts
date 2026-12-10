@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialogImports } from '../index';
 import { backdrops, find, get, settle } from './brn-dialog-testing';
@@ -43,7 +44,7 @@ describe('BrnDialog with a close guard that answers later', () => {
 		await settle(fixture);
 		await userEvent.click(get('trigger'));
 		await settle(fixture);
-		await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 5 } });
 		await settle(fixture);
 		expect(fixture.componentInstance.asked).toEqual(['outside-press']);
 		expect(get('content').hasAttribute('data-open')).toBe(true);

@@ -2,6 +2,7 @@ import type { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import type { HealthcheckFailureFn } from '../healthchecks';
 import { HealthcheckSeverity } from '../healthchecks';
+import { fixable } from './fixable.test';
 import { inputOtpHealthcheck } from './hlm-input-otp';
 
 describe('input-otp healthcheck', () => {
@@ -154,7 +155,7 @@ describe('input-otp healthcheck', () => {
 		await detect();
 		expect(failures.length).toBeGreaterThan(0);
 
-		await inputOtpHealthcheck.fix(tree, { importAlias: '@spartan-ng/helm' });
+		await fixable(inputOtpHealthcheck).fix(tree, { importAlias: '@spartan-ng/helm' });
 
 		failures = [];
 		await detect();

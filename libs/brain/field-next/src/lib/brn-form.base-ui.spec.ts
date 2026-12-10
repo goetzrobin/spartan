@@ -13,7 +13,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/ang
 import userEvent from '@testing-library/user-event';
 import { type BrnFieldFormValues, BrnFieldImports } from '../index';
 
-const imports = [BrnFieldImports, BrnSwitchImports, BrnCheckboxImports];
+const imports = [...BrnFieldImports, ...BrnSwitchImports, ...BrnCheckboxImports];
 
 function preventingSpy() {
 	return vi.fn((event: Event) => {

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnDialogImports } from '@spartan-ng/brain/dialog-next';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnSheetImports, createBrnSheetHandle } from '../index';
 
@@ -268,7 +269,7 @@ describe('BrnSheet', () => {
 	it('closes on a press on the backdrop [sheet-17]', async () => {
 		await press(fixture, 'trigger');
 		expect(backdrops()).toHaveLength(1);
-		await userEvent.click(backdrops()[0], { position: { x: 5, y: 400 } });
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 400 } });
 		await settle(fixture);
 		expect(find('content')).toBeNull();
 		expect(host.reasons).toEqual(['trigger-press', 'outside-press']);
@@ -277,7 +278,7 @@ describe('BrnSheet', () => {
 	it('stays open on a press outside with disablePointerDismissal [sheet-18]', async () => {
 		host.disablePointerDismissal.set(true);
 		await press(fixture, 'trigger');
-		await userEvent.click(backdrops()[0], { position: { x: 5, y: 400 } });
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 400 } });
 		await settle(fixture);
 		expect(find('content')).not.toBeNull();
 		expect(host.reasons).toEqual(['trigger-press']);

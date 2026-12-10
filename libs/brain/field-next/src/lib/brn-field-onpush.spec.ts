@@ -40,7 +40,7 @@ class QuietInput {
 	public readonly control = input.required<FormControl<string | null>>();
 }
 
-const imports = [BrnFieldImports, BrnSwitchImports, QuietError, QuietSwitch, QuietInput];
+const imports = [...BrnFieldImports, ...BrnSwitchImports, QuietError, QuietSwitch, QuietInput];
 
 describe('field parts inside an OnPush child whose own inputs do not change', () => {
 	it('shows the new message of a field that stays invalid while it is typed into', async () => {

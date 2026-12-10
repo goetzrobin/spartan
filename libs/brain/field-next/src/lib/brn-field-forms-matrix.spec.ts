@@ -31,8 +31,10 @@ interface Deferred {
 }
 
 function deferred(): Deferred {
-	const { promise, resolve } = Promise.withResolvers<boolean>();
-	return { promise, resolve };
+	// The executor runs synchronously, so `settle` is the promise's resolver by the time it is returned.
+	let settle: (taken: boolean) => void = () => undefined;
+	const promise = new Promise<boolean>((resolve) => (settle = resolve));
+	return { promise, resolve: settle };
 }
 
 interface Row {
@@ -304,12 +306,12 @@ interface Style<Host> {
 	row(fixture: ComponentFixture<Host>): Row;
 }
 
-const styles: readonly Style<never>[] = [
+const styles: readonly Style<unknown>[] = [
 	{ name: 'no forms library', host: NativeHost, forms: false, requiredKey: false, row: nativeRow },
 	{ name: 'reactive forms', host: ReactiveHost, forms: true, requiredKey: true, row: reactiveRow },
 	{ name: 'template-driven forms', host: TemplateHost, forms: true, requiredKey: true, row: templateRow },
 	{ name: 'signal forms', host: SignalHost, forms: true, requiredKey: true, row: signalRow },
-] as readonly Style<never>[];
+];
 
 describe.each(styles)('field with $name', (style) => {
 	async function setup() {

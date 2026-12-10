@@ -1,9 +1,10 @@
 import { signal } from '@angular/core';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { render, screen } from '@testing-library/angular';
 import { BrnCheckboxImports } from '../index';
 
-const imports = [BrnFieldImports, BrnCheckboxImports];
+const imports = [...BrnFieldImports, ...BrnCheckboxImports];
 
 async function focusedInGroup(template: string) {
 	const off = signal(false);
@@ -14,7 +15,7 @@ async function focusedInGroup(template: string) {
 		</div>`,
 		{ imports, componentProperties: { off, value } },
 	);
-	const box = screen.getAllByRole('checkbox')[0];
+	const box = itemAt(screen.getAllByRole('checkbox'), 0, 'screen.getAllByRole("checkbox")');
 	box.focus();
 	await fixture.whenStable();
 	expect(screen.getByTestId('field')).toHaveAttribute('data-focused', '');
@@ -51,7 +52,7 @@ describe('a field whose focused checkbox in a group becomes disabled, where no b
 			</div>`,
 			{ imports, componentProperties: { off } },
 		);
-		screen.getAllByRole('checkbox')[0].focus();
+		itemAt(screen.getAllByRole('checkbox'), 0, 'screen.getAllByRole("checkbox")').focus();
 		await fixture.whenStable();
 		off.set(true);
 		await fixture.whenStable();

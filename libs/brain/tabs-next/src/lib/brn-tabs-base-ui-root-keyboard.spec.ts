@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { type BrnTextDirection, provideBrnTextDirection } from '@spartan-ng/brain/core';
+import { itemAt, itemsOf } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnTabsImports } from '../index';
 import { focus, get, mount, panels, press, selected, settle, tabIndexes, tabs } from './brn-tabs-testing.test';
@@ -145,7 +146,7 @@ const LTR = { orientation: 'horizontal', provided: null, dir: null } as const;
 
 function expectOneHandledKey(host: Controlled): void {
 	expect(host.keys).toHaveLength(1);
-	expect(host.keys[0].defaultPrevented).toBe(true);
+	expect(itemAt(host.keys, 0, 'host.keys').defaultPrevented).toBe(true);
 }
 
 describe('Base UI <Tabs.Root /> prop: orientation', () => {
@@ -190,7 +191,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 		describe(`previous key (${previousItemKey})`, () => {
 			it('with activateOnFocus = false moves focus to the last tab without activating it if focus is on the first tab [tab-100]', async () => {
 				const { fixture, host } = await render(list, { value: 0, activateOnFocus: false });
-				const [firstTab, , lastTab] = tabs();
+				const [firstTab, , lastTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, firstTab);
 
 				await press(fixture, previousItemKey);
@@ -202,7 +203,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 			it('with activateOnFocus = false moves focus to the previous tab without activating it [tab-101]', async () => {
 				const { fixture, host } = await render(list, { value: 1, activateOnFocus: false });
-				const [firstTab, secondTab] = tabs();
+				const [firstTab, secondTab] = itemsOf(tabs(), 2, 'tabs()');
 				await focus(fixture, secondTab);
 
 				await press(fixture, previousItemKey);
@@ -214,7 +215,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 			it('with activateOnFocus = false moves focus to a disabled tab without activating it [tab-102]', async () => {
 				const { fixture, host } = await render(list, { value: 2, activateOnFocus: false, disabled: 1 });
-				const [, disabledTab, lastTab] = tabs();
+				const [, disabledTab, lastTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, lastTab);
 
 				await press(fixture, previousItemKey);
@@ -227,7 +228,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 			it('with activateOnFocus = true moves focus to the last tab while activating it if focus is on the first tab [tab-103]', async () => {
 				const { fixture, host } = await render(list, { value: 0, activateOnFocus: true });
-				const [firstTab, , lastTab] = tabs();
+				const [firstTab, , lastTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, firstTab);
 
 				await press(fixture, previousItemKey);
@@ -239,7 +240,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 			it('with activateOnFocus = true moves focus to the previous tab while activating it [tab-104]', async () => {
 				const { fixture, host } = await render(list, { value: 1, activateOnFocus: true });
-				const [firstTab, secondTab] = tabs();
+				const [firstTab, secondTab] = itemsOf(tabs(), 2, 'tabs()');
 				await focus(fixture, secondTab);
 
 				await press(fixture, previousItemKey);
@@ -251,7 +252,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 			it('with the default list moves focus to a disabled tab without activating it [tab-105]', async () => {
 				const { fixture, host } = await render(list, { value: 2, disabled: 1 });
-				const [, disabledTab, lastTab] = tabs();
+				const [, disabledTab, lastTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, lastTab);
 
 				await press(fixture, previousItemKey);
@@ -266,7 +267,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 		describe(`next key (${nextItemKey})`, () => {
 			it('with activateOnFocus = false moves focus to the first tab without activating it if focus is on the last tab [tab-106]', async () => {
 				const { fixture, host } = await render(list, { value: 2, activateOnFocus: false });
-				const [firstTab, , lastTab] = tabs();
+				const [firstTab, , lastTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, lastTab);
 
 				await press(fixture, nextItemKey);
@@ -278,7 +279,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 			it('with activateOnFocus = false moves focus to the next tab without activating it [tab-107]', async () => {
 				const { fixture, host } = await render(list, { value: 1, activateOnFocus: false });
-				const [, secondTab, lastTab] = tabs();
+				const [, secondTab, lastTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, secondTab);
 
 				await press(fixture, nextItemKey);
@@ -290,7 +291,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 			it('with activateOnFocus = false moves focus to a disabled tab without activating it [tab-108]', async () => {
 				const { fixture, host } = await render(list, { value: 0, activateOnFocus: false, disabled: 1 });
-				const [firstTab, disabledTab, thirdTab] = tabs();
+				const [firstTab, disabledTab, thirdTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, firstTab);
 
 				await press(fixture, nextItemKey);
@@ -305,7 +306,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 			it('with activateOnFocus = true moves focus to the first tab while activating it if focus is on the last tab [tab-109]', async () => {
 				const { fixture, host } = await render(list, { value: 2, activateOnFocus: true });
-				const [firstTab, , lastTab] = tabs();
+				const [firstTab, , lastTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, lastTab);
 
 				await press(fixture, nextItemKey);
@@ -317,7 +318,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 			it('with activateOnFocus = true moves focus to the next tab while activating it [tab-110]', async () => {
 				const { fixture, host } = await render(list, { value: 1, activateOnFocus: true });
-				const [, secondTab, lastTab] = tabs();
+				const [, secondTab, lastTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, secondTab);
 
 				await press(fixture, nextItemKey);
@@ -329,7 +330,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 			it('with the default list moves focus to a disabled tab without activating it [tab-111]', async () => {
 				const { fixture, host } = await render(list, { value: 0, disabled: 1 });
-				const [firstTab, disabledTab, thirdTab] = tabs();
+				const [firstTab, disabledTab, thirdTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, firstTab);
 
 				await press(fixture, nextItemKey);
@@ -361,14 +362,14 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 						expect(firstTab).toHaveFocus();
 						expect(host.changes).toHaveLength(0);
 						expect(host.keys).toHaveLength(2);
-						expect(host.keys[1].key).toBe(nextItemKey);
+						expect(itemAt(host.keys, 1, 'host.keys').key).toBe(nextItemKey);
 
 						await userEvent.keyboard(`{${modifierKey}>}{${previousItemKey}}`);
 						await settle(fixture);
 						expect(firstTab).toHaveFocus();
 						expect(host.changes).toHaveLength(0);
 						expect(host.keys).toHaveLength(4);
-						expect(host.keys[3].key).toBe(previousItemKey);
+						expect(itemAt(host.keys, 3, 'host.keys').key).toBe(previousItemKey);
 						expect(tabIndexes()).toEqual(['0', '-1', '-1']);
 					} finally {
 						await userEvent.keyboard(`{/${modifierKey}}`);
@@ -381,7 +382,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 	describe('regardless of orientation', () => {
 		it('Home with activateOnFocus = false moves focus to the first tab without activating it [tab-113]', async () => {
 			const { fixture, host } = await render(LTR, { value: 2, activateOnFocus: false });
-			const [firstTab, , lastTab] = tabs();
+			const [firstTab, , lastTab] = itemsOf(tabs(), 3, 'tabs()');
 			await focus(fixture, lastTab);
 
 			await press(fixture, 'Home');
@@ -393,7 +394,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 		it('Home with activateOnFocus = true moves focus to the first tab while activating it [tab-114]', async () => {
 			const { fixture, host } = await render(LTR, { value: 2, activateOnFocus: true });
-			const [firstTab, , lastTab] = tabs();
+			const [firstTab, , lastTab] = itemsOf(tabs(), 3, 'tabs()');
 			await focus(fixture, lastTab);
 
 			await press(fixture, 'Home');
@@ -407,7 +408,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 			'Home with activateOnFocus = %s moves focus to a disabled tab without activating it [tab-115]',
 			async (activateOnFocus) => {
 				const { fixture, host } = await render(LTR, { value: 2, activateOnFocus, disabled: 0 });
-				const [disabledTab, , lastTab] = tabs();
+				const [disabledTab, , lastTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, lastTab);
 
 				await press(fixture, 'Home');
@@ -420,7 +421,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 		it('End with activateOnFocus = false moves focus to the last tab without activating it [tab-116]', async () => {
 			const { fixture, host } = await render(LTR, { value: 0, activateOnFocus: false });
-			const [firstTab, , lastTab] = tabs();
+			const [firstTab, , lastTab] = itemsOf(tabs(), 3, 'tabs()');
 			await focus(fixture, firstTab);
 
 			await press(fixture, 'End');
@@ -432,7 +433,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 
 		it('End with activateOnFocus = true moves focus to the last tab while activating it [tab-117]', async () => {
 			const { fixture, host } = await render(LTR, { value: 0, activateOnFocus: true });
-			const [firstTab, , lastTab] = tabs();
+			const [firstTab, , lastTab] = itemsOf(tabs(), 3, 'tabs()');
 			await focus(fixture, firstTab);
 
 			await press(fixture, 'End');
@@ -446,7 +447,7 @@ describe('Base UI <Tabs.Root /> keyboard navigation when focus is on a tab', () 
 			'End with activateOnFocus = %s moves focus to a disabled tab without activating it [tab-118]',
 			async (activateOnFocus) => {
 				const { fixture, host } = await render(LTR, { value: 0, activateOnFocus, disabled: 2 });
-				const [firstTab, , disabledTab] = tabs();
+				const [firstTab, , disabledTab] = itemsOf(tabs(), 3, 'tabs()');
 				await focus(fixture, firstTab);
 
 				await press(fixture, 'End');

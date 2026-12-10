@@ -70,7 +70,7 @@ describe('HlmInputOtp', () => {
 					<hlm-input-otp-slot index="5" />
 				</hlm-input-otp-group>
 			</hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 
 		const input = result.container.querySelector('input[data-slot="input-otp"]') as HTMLInputElement;
@@ -104,7 +104,7 @@ describe('HlmInputOtp', () => {
 			`<hlm-input-otp length="6" inputClass="custom-class">
 				<hlm-input-otp-slot index="0" />
 			</hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 
 		const input = container.querySelector('input[data-slot="input-otp"]') as HTMLInputElement;
@@ -128,7 +128,7 @@ describe('HlmInputOtp', () => {
 					<hlm-input-otp-slot index="5" />
 				</hlm-input-otp-group>
 			</hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 
 		const input = container.querySelector('input[data-slot="input-otp"]') as HTMLInputElement;
@@ -151,7 +151,7 @@ describe('HlmInputOtp', () => {
 					<hlm-input-otp-slot index="2" />
 				</hlm-input-otp-group>
 			</hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 
 		const input = container.querySelector('input[data-slot="input-otp"]') as HTMLInputElement;
@@ -198,7 +198,7 @@ describe('HlmInputOtp', () => {
 	it('applies forceInvalid to the input and slots [ng-otp-4]', async () => {
 		const { container } = await render(
 			`<hlm-input-otp length="6" forceInvalid><hlm-input-otp-slot index="0" /></hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 		expect(container.querySelector('input')).toHaveAttribute('aria-invalid', 'true');
 		expect(container.querySelector('brn-input-otp-slot')).toHaveAttribute('data-matches-spartan-invalid', 'true');
@@ -208,7 +208,7 @@ describe('HlmInputOtp', () => {
 		const { container } = await render(
 			`<hlm-input-otp length="6" aria-invalid="true" />
 			<hlm-input-otp length="6" forceInvalid aria-invalid="false" />`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 		const [invalid, valid] = container.querySelectorAll('input');
 		expect(invalid).toHaveAttribute('aria-invalid', 'true');
@@ -220,7 +220,7 @@ describe('HlmInputOtp', () => {
 
 	it('forwards aria-describedby to the input without a Field [otp-94]', async () => {
 		const { container } = await render(`<hlm-input-otp length="6" aria-describedby="otp-hint" />`, {
-			imports: [HlmInputOtpImports],
+			imports: [...HlmInputOtpImports],
 		});
 
 		expect(container.querySelector('input')).toHaveAttribute('aria-describedby', 'otp-hint');
@@ -229,7 +229,7 @@ describe('HlmInputOtp', () => {
 	it('keeps slot level forceInvalid working [ng-otp-4]', async () => {
 		const { container } = await render(
 			`<hlm-input-otp length="6"><hlm-input-otp-slot index="0" forceInvalid /></hlm-input-otp>`,
-			{ imports: [HlmInputOtpImports] },
+			{ imports: [...HlmInputOtpImports] },
 		);
 
 		expect(container.querySelector('brn-input-otp-slot')).toHaveAttribute('data-matches-spartan-invalid', 'true');

@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/angular';
 import { BrnRadioGroupImports } from '../index';
 
-export const imports = [BrnRadioGroupImports];
+export const imports = [...BrnRadioGroupImports];
 
 export function group(): HTMLElement {
 	return screen.getByRole('radiogroup');

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
 import { find, focused, get, settle } from './brn-navigation-menu-testing';
@@ -132,7 +133,7 @@ describe('BrnNavigationMenu', () => {
 		await press('{Escape}');
 		document.removeEventListener('keydown', record);
 		expect(seen.length).toBe(1);
-		return seen[0].defaultPrevented;
+		return itemAt(seen, 0, 'seen').defaultPrevented;
 	}
 
 	describe('semantics', () => {

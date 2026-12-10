@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, ViewEncapsulation } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { HlmNumberedPagination } from './hlm-numbered-pagination';
@@ -186,7 +187,7 @@ describe('HlmNumberedPagination (1.x tests)', () => {
 
 		const labels = [...container.querySelectorAll<HTMLLabelElement>('label[for]')];
 		expect(labels).toHaveLength(2);
-		expect(labels[0].htmlFor).not.toBe(labels[1].htmlFor);
+		expect(itemAt(labels, 0, 'labels').htmlFor).not.toBe(itemAt(labels, 1, 'labels').htmlFor);
 		expect(screen.getAllByRole('combobox', { name: 'Items per page' })).toHaveLength(2);
 	});
 

@@ -103,6 +103,13 @@
 				"commands": ["npx nx generate @spartan-ng/tools:generate-hlm-component-preview"],
 				"parallel": false
 			}
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"commands": ["tsc -p apps/app/tsconfig.spec.json --noEmit"],
+				"parallel": false
+			}
 		}
 	}
 }

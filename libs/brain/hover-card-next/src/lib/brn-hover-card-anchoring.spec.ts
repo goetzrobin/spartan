@@ -64,7 +64,7 @@ describe('BrnHoverCardViewport anchoring', () => {
 		fixture.componentInstance.dir.set(dir);
 		const positioner = () => card()?.parentElement ?? null;
 		await until(fixture, () => positioner()?.getAttribute('data-side') === side);
-		await until(fixture, () => (card()?.style.position ?? '') === (expected.position ?? ''));
+		await until(fixture, () => (card()?.style.position ?? '') === ('position' in expected ? expected.position : ''));
 		const element = card() as HTMLElement;
 		expect({
 			position: element.style.position,
