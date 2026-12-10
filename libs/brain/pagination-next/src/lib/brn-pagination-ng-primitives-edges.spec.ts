@@ -16,7 +16,7 @@ const allImports = [
 	BrnPaginationNext,
 	BrnPaginationPrevious,
 ];
-describe('BrnPagination edges (ng-primitives pagination-primitive.test.ts)', () => {
+describe('BrnPagination (ng-primitives pagination-primitive.test.ts)', () => {
 	describe('first / last / next / previous', () => {
 		it('should navigate to the first page when the first button is clicked [ngpag-25]', async () => {
 			const { getByRole, getByTestId, fixture } = await render(

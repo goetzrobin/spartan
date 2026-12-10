@@ -17,7 +17,7 @@ const allImports = [
 	BrnPaginationNext,
 	BrnPaginationPrevious,
 ];
-describe('BrnPagination disabled and bounds (ng-primitives pagination-primitive.test.ts)', () => {
+describe('BrnPagination (ng-primitives pagination-primitive.test.ts)', () => {
 	describe('disabled pagination', () => {
 		it('should disable every control when the pagination is disabled [ngpag-34]', async () => {
 			const { getByTestId, fixture } = await render(

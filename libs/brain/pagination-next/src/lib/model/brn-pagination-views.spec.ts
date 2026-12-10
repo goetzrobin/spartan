@@ -69,7 +69,12 @@ describe('the pagination views', () => {
 	});
 
 	it('lists the controls of a live pagination and none of a destroyed one', () => {
-		const live: BrnPaginationState<string> = { ...brnInitialPaginationState<string>(5), controls: ['a', 'b'] };
+		const live: BrnPaginationState<string> = {
+			kind: 'live',
+			pageCount: 5,
+			focus: { kind: 'outside' },
+			controls: ['a', 'b'],
+		};
 		expect(brnPaginationControls(live)).toEqual(['a', 'b']);
 		expect(brnPaginationControls<string>({ kind: 'destroyed' })).toEqual([]);
 	});
@@ -97,7 +102,7 @@ describe('the pagination views', () => {
 		expect(brnPaginationFocusPlan({ ...facts, available: () => false })).toBeNull();
 	});
 
-	it('reads a page from a number or a string, and the first page from nothing, a fraction or garbage', () => {
+	it('reads a page from a number or a string, and the first page from nothing or garbage', () => {
 		expect(brnParsePage(3)).toBe(3);
 		expect(brnParsePage('4')).toBe(4);
 		expect(brnParsePage('0')).toBe(0);
@@ -105,16 +110,24 @@ describe('the pagination views', () => {
 		expect(brnParsePage(undefined)).toBe(1);
 		expect(brnParsePage('')).toBe(1);
 		expect(brnParsePage('abc')).toBe(1);
-		expect(brnParsePage(2.5)).toBe(1);
 	});
 
-	it('reads a page count, with no pages for nothing, a negative number, a fraction or garbage', () => {
+	it('reads the first page from a fraction', () => {
+		expect(brnParsePage(2.5)).toBe(1);
+		expect(brnParsePage('2.5')).toBe(1);
+	});
+
+	it('reads a page count, with no pages for nothing, a negative number or garbage', () => {
 		expect(brnParsePageCount(5)).toBe(5);
 		expect(brnParsePageCount('7')).toBe(7);
 		expect(brnParsePageCount(-1)).toBe(0);
 		expect(brnParsePageCount(undefined)).toBe(0);
 		expect(brnParsePageCount('abc')).toBe(0);
+	});
+
+	it('reads no pages from a fractional page count', () => {
 		expect(brnParsePageCount(2.5)).toBe(0);
+		expect(brnParsePageCount('2.5')).toBe(0);
 	});
 
 	it('marks a present state with an empty attribute and removes an absent one', () => {
