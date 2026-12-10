@@ -50,7 +50,7 @@ describe('the value a blurred control settles on', () => {
 	it('is read again once the render passed, and validated when it moved off the blurred value', () => {
 		const blurred = nextBrnFieldState(
 			starts['idle/onBlur'],
-			{ type: 'control-blurred', role: 'own', value: 'a' },
+			{ type: 'control-blurred', source: SOURCE, role: 'own', value: 'a' },
 			context,
 		);
 		expect(blurred.state).toMatchObject({ blur: { kind: 'settling', value: 'a' } });
@@ -63,7 +63,11 @@ describe('the value a blurred control settles on', () => {
 	});
 
 	it('waits for no render when the field does not validate on blur', () => {
-		const blurred = nextBrnFieldState(idle, { type: 'control-blurred', role: 'own', value: 'a' }, context);
+		const blurred = nextBrnFieldState(
+			idle,
+			{ type: 'control-blurred', source: SOURCE, role: 'own', value: 'a' },
+			context,
+		);
 		expect(blurred.commands).toEqual([]);
 		expect(blurred.state).toMatchObject({ blur: { kind: 'none' } });
 	});
@@ -361,12 +365,16 @@ describe('the focus a field reports', () => {
 describe('the debounce of a field', () => {
 	it('falls back to the configured one when its own input is unset again', () => {
 		const set = after(starts['idle/onChange'], { type: 'debounce-input-changed', debounce: brnMs(50) });
-		const typed = nextBrnFieldState(set, { type: 'control-value-changed', value: 'a', filled: true }, context);
+		const typed = nextBrnFieldState(
+			set,
+			{ type: 'control-value-changed', source: SOURCE, value: 'a', filled: true },
+			context,
+		);
 		expect(typed.commands).toContainEqual({ type: 'start-timer', duration: 50 });
 		const unset = after(set, { type: 'debounce-input-changed', debounce: null });
 		const configured = nextBrnFieldState(
 			unset,
-			{ type: 'control-value-changed', value: 'a', filled: true },
+			{ type: 'control-value-changed', source: SOURCE, value: 'a', filled: true },
 			{ ...context, debounce: brnMs(20) },
 		);
 		expect(configured.commands).toContainEqual({ type: 'start-timer', duration: 20 });

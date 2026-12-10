@@ -154,6 +154,8 @@ export interface BrnFieldContext {
 	readonly debounce: BrnMs;
 }
 
+export type BrnFieldSourcedValue = { readonly source: string; readonly value: unknown };
+
 export type BrnFieldEvent<Handle> =
 	| { readonly type: 'name-input-changed'; readonly name: string | null }
 	| { readonly type: 'disabled-input-changed'; readonly disabled: boolean }
@@ -184,17 +186,12 @@ export type BrnFieldEvent<Handle> =
 	| { readonly type: 'control-disabled-changed'; readonly source: string; readonly disabled: boolean }
 	| { readonly type: 'control-invalid-changed'; readonly source: string; readonly invalid: boolean }
 	| { readonly type: 'control-focused'; readonly role: BrnFieldControlRole }
-	| { readonly type: 'control-blurred'; readonly role: BrnFieldControlRole; readonly value: unknown }
+	| (BrnFieldSourcedValue & { readonly type: 'control-blurred'; readonly role: BrnFieldControlRole })
 	| { readonly type: 'render-passed'; readonly value: unknown }
-	| {
-			readonly type: 'control-value-observed';
-			readonly source: string;
-			readonly value: unknown;
-			readonly filled: boolean;
-	  }
-	| { readonly type: 'control-value-dismissed'; readonly value: unknown }
-	| { readonly type: 'control-value-changed'; readonly value: unknown; readonly filled: boolean }
-	| { readonly type: 'control-committed'; readonly value: unknown; readonly deferred: boolean }
+	| (BrnFieldSourcedValue & { readonly type: 'control-value-observed'; readonly filled: boolean })
+	| (BrnFieldSourcedValue & { readonly type: 'control-value-dismissed' })
+	| (BrnFieldSourcedValue & { readonly type: 'control-value-changed'; readonly filled: boolean })
+	| (BrnFieldSourcedValue & { readonly type: 'control-committed'; readonly deferred: boolean })
 	| { readonly type: 'forms-observed'; readonly source: string; readonly facts: BrnFieldFormsFacts }
 	| { readonly type: 'forms-released'; readonly source: string }
 	| { readonly type: 'form-submitted'; readonly value: unknown }

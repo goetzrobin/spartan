@@ -9,7 +9,12 @@ import type {
 	BrnFieldStacked,
 	BrnFieldStep,
 } from './brn-field-model';
-import { brnFieldEarlierChanged, brnFieldEarlierOf, brnFieldEarlierWithout } from './brn-field-registrations';
+import {
+	brnFieldEarlierChanged,
+	brnFieldEarlierOf,
+	brnFieldEarlierWithout,
+	brnFieldSourceRole,
+} from './brn-field-registrations';
 import { brnFieldValuesEqual } from './brn-field-validity';
 import { brnFieldValidatesOnBlur } from './brn-field-views';
 
@@ -232,7 +237,11 @@ export function brnFieldControlStep<Handle>(
 			return moved({ ...state, focused: false });
 		}
 		case 'control-blurred': {
-			return event.role === 'governed' ? stay(state) : blurred(state, event.value, context);
+			const role = brnFieldSourceRole(state, event.source);
+			if (event.role === 'governed' || role === 'unknown') return stay(state);
+			if (role === 'current') return blurred(state, event.value, context);
+			const touched = state.source.kind === 'native' || state.touched;
+			return touched === state.touched && !state.focused ? stay(state) : moved({ ...state, touched, focused: false });
 		}
 		case 'render-passed': {
 			return renderPassed(state, event.value, context);

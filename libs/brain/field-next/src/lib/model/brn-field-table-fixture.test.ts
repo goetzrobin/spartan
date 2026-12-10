@@ -19,6 +19,7 @@ export type TestEvent = BrnFieldEvent<string>;
 export const HANDLE = 'input';
 export const SOURCE = 'control-1';
 export const OTHER_SOURCE = 'control-2';
+export const UNKNOWN_SOURCE = 'control-3';
 export const DEBOUNCE = brnMs(300);
 const NO_DEBOUNCE = brnMs(0);
 const STALE_ID = 99;
@@ -274,6 +275,7 @@ export const columns = {
 	'control-unregistered/other': { type: 'control-unregistered', source: OTHER_SOURCE },
 	'control-renamed': { type: 'control-renamed', source: SOURCE, name: 'mail' },
 	'control-renamed/other': { type: 'control-renamed', source: OTHER_SOURCE, name: 'mail' },
+	'control-renamed/other/same': { type: 'control-renamed', source: OTHER_SOURCE, name: 'backup' },
 	'control-disabled-changed': { type: 'control-disabled-changed', source: SOURCE, disabled: true },
 	'control-disabled-changed/other': { type: 'control-disabled-changed', source: OTHER_SOURCE, disabled: true },
 	'control-invalid-changed': { type: 'control-invalid-changed', source: SOURCE, invalid: true },
@@ -283,8 +285,10 @@ export const columns = {
 	'control-focused/governed': { type: 'control-focused', role: 'governed' },
 	'control-disabled-while-focused': { type: 'control-disabled-while-focused', role: 'own' },
 	'control-disabled-while-focused/governed': { type: 'control-disabled-while-focused', role: 'governed' },
-	'control-blurred': { type: 'control-blurred', role: 'own', value: 'b' },
-	'control-blurred/governed': { type: 'control-blurred', role: 'governed', value: 'b' },
+	'control-blurred': { type: 'control-blurred', source: SOURCE, role: 'own', value: 'b' },
+	'control-blurred/other': { type: 'control-blurred', source: OTHER_SOURCE, role: 'own', value: 'b' },
+	'control-blurred/unknown': { type: 'control-blurred', source: UNKNOWN_SOURCE, role: 'own', value: 'b' },
+	'control-blurred/governed': { type: 'control-blurred', source: SOURCE, role: 'governed', value: 'b' },
 	'render-passed': { type: 'render-passed', value: 'b' },
 	'render-passed/same': { type: 'render-passed', value: 'b ' },
 	'control-value-observed': { type: 'control-value-observed', source: SOURCE, value: 'b', filled: true },
@@ -295,11 +299,29 @@ export const columns = {
 		value: 'b',
 		filled: true,
 	},
-	'control-value-dismissed': { type: 'control-value-dismissed', value: 'b' },
-	'control-value-changed': { type: 'control-value-changed', value: 'b', filled: true },
-	'control-value-changed/emptied': { type: 'control-value-changed', value: '', filled: false },
-	'control-committed': { type: 'control-committed', value: 'b', deferred: false },
-	'control-committed/deferred': { type: 'control-committed', value: 'b', deferred: true },
+	'control-value-observed/other/same': {
+		type: 'control-value-observed',
+		source: OTHER_SOURCE,
+		value: 'kept',
+		filled: true,
+	},
+	'control-value-dismissed': { type: 'control-value-dismissed', source: SOURCE, value: 'b' },
+	'control-value-dismissed/other': { type: 'control-value-dismissed', source: OTHER_SOURCE, value: 'b' },
+	'control-value-dismissed/unknown': { type: 'control-value-dismissed', source: UNKNOWN_SOURCE, value: 'b' },
+	'control-value-changed': { type: 'control-value-changed', source: SOURCE, value: 'b', filled: true },
+	'control-value-changed/emptied': { type: 'control-value-changed', source: SOURCE, value: '', filled: false },
+	'control-value-changed/other': { type: 'control-value-changed', source: OTHER_SOURCE, value: 'b', filled: true },
+	'control-value-changed/other/emptied': {
+		type: 'control-value-changed',
+		source: OTHER_SOURCE,
+		value: '',
+		filled: false,
+	},
+	'control-value-changed/unknown': { type: 'control-value-changed', source: UNKNOWN_SOURCE, value: 'b', filled: true },
+	'control-committed': { type: 'control-committed', source: SOURCE, value: 'b', deferred: false },
+	'control-committed/deferred': { type: 'control-committed', source: SOURCE, value: 'b', deferred: true },
+	'control-committed/other': { type: 'control-committed', source: OTHER_SOURCE, value: 'b', deferred: false },
+	'control-committed/unknown': { type: 'control-committed', source: UNKNOWN_SOURCE, value: 'b', deferred: false },
 	'forms-observed': {
 		type: 'forms-observed',
 		source: SOURCE,

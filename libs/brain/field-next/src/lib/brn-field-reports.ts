@@ -6,8 +6,8 @@ import type { BrnFieldFormsFacts, BrnFieldResult, BrnFieldTrigger } from './mode
 
 export interface BrnFieldReports {
 	controlValueObserved(source: string, value: unknown, filled: boolean): void;
-	controlValueDismissed(value: unknown): void;
-	controlCommitted(value: unknown, deferred: boolean): void;
+	controlValueDismissed(source: string, value: unknown): void;
+	controlCommitted(source: string, value: unknown, deferred: boolean): void;
 	formsObserved(source: string, facts: BrnFieldFormsFacts): void;
 	formsReleased(source: string): void;
 	formSubmitObserved(source: string): void;
@@ -44,11 +44,11 @@ export function brnFieldReports(
 		controlValueObserved: (source, value, filled) => {
 			program.send({ type: 'control-value-observed', source, value, filled });
 		},
-		controlValueDismissed: (value) => {
-			program.send({ type: 'control-value-dismissed', value });
+		controlValueDismissed: (source, value) => {
+			program.send({ type: 'control-value-dismissed', source, value });
 		},
-		controlCommitted: (value, deferred) => {
-			program.send({ type: 'control-committed', value, deferred });
+		controlCommitted: (source, value, deferred) => {
+			program.send({ type: 'control-committed', source, value, deferred });
 		},
 		formsObserved: (source, facts) => {
 			program.send({ type: 'forms-observed', source, facts });

@@ -22,7 +22,7 @@ import type {
 	BrnFieldStep,
 } from './brn-field-model';
 import { brnFieldNameOf } from './brn-field-reads';
-import { brnFieldEarlierObserved, brnFieldEarlierOf } from './brn-field-registrations';
+import { brnFieldEarlierObserved, brnFieldEarlierOf, brnFieldSourceRole } from './brn-field-registrations';
 import { brnFieldRevealedBy } from './brn-field-reveal';
 import { brnFieldSettingsAfter } from './brn-field-settings';
 import { brnFieldValuesEqual } from './brn-field-validity';
@@ -50,6 +50,19 @@ function after<Handle>(before: readonly Command<Handle>[], step: Step<Handle>): 
 function errorCleared<Handle>(state: Live<Handle>): readonly Command<Handle>[] {
 	const name = brnFieldNameOf(state);
 	return name === null ? [] : [{ type: 'clear-form-error', name }];
+}
+
+function earlierSeen<Handle>(
+	state: Live<Handle>,
+	source: string,
+	value: unknown,
+	filled: boolean | null,
+): Step<Handle> {
+	const stacked = brnFieldEarlierOf(state, source);
+	if (stacked === null) return stay(state);
+	const next = filled ?? stacked.filled;
+	if (brnFieldValuesEqual(stacked.seen, value) && stacked.filled === next) return stay(state);
+	return moved(brnFieldEarlierObserved(state, source, value, next));
 }
 
 function valueChanged<Handle>(
@@ -135,22 +148,23 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 			return brnFieldControlStep(state, event, context);
 		}
 		case 'control-value-observed': {
-			const stacked = brnFieldEarlierOf(state, event.source);
-			if (stacked !== null) {
-				if (brnFieldValuesEqual(stacked.seen, event.value) && stacked.filled === event.filled) return stay(state);
-				return moved(brnFieldEarlierObserved(state, event.source, event.value, event.filled));
-			}
-			if (state.control.kind === 'none' || state.control.source !== event.source) return stay(state);
+			if (brnFieldSourceRole(state, event.source) !== 'current')
+				return earlierSeen(state, event.source, event.value, event.filled);
 			if (brnFieldValuesEqual(state.seen, event.value)) return stay(state);
-			return valueChanged(state, { type: 'control-value-changed', value: event.value, filled: event.filled }, context);
+			return valueChanged(state, { ...event, type: 'control-value-changed' }, context);
 		}
 		case 'control-value-dismissed': {
+			if (brnFieldSourceRole(state, event.source) !== 'current')
+				return earlierSeen(state, event.source, event.value, null);
 			return brnFieldValuesEqual(state.seen, event.value) ? stay(state) : moved({ ...state, seen: event.value });
 		}
 		case 'control-value-changed': {
+			if (brnFieldSourceRole(state, event.source) !== 'current')
+				return earlierSeen(state, event.source, event.value, event.filled);
 			return valueChanged(state, event, context);
 		}
 		case 'control-committed': {
+			if (brnFieldSourceRole(state, event.source) !== 'current') return stay(state);
 			if (state.source.kind === 'forms') return stay(state);
 			if (!event.deferred) return brnFieldCommitted({ ...state, touched: true }, event.value, false, context);
 			return moved({ ...brnFieldInterrupted(state), kind: 'committing', touched: true }, [

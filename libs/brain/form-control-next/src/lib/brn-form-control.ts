@@ -74,6 +74,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	private readonly _injector = inject(Injector);
 	private readonly _browser = isPlatformBrowser(inject(PLATFORM_ID));
 	private readonly _binding = inject(BrnFieldBinding, { self: true });
+	private readonly _source = this._binding.source;
 	private readonly _labelable = this._binding.labelable;
 	private readonly _generatedId = inject(BrnIds).next(this._options.idPrefix);
 	private readonly _staticRequired = inject(BRN_REQUIRED_ATTRIBUTE, { optional: true }) !== null;
@@ -122,10 +123,11 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				fieldLabelId: () => untracked(this._binding.labelId),
 				governor: () => untracked(() => this._governor()),
 				fieldValueReported: (value) => {
-					this._binding.send({ type: 'control-value-changed', value, filled: this.filled(value) });
+					const filled = this.filled(value);
+					this._binding.send({ type: 'control-value-changed', source: this._source, value, filled });
 				},
 				fieldDisabledReported: (disabled) => {
-					this._binding.send({ type: 'control-disabled-changed', source: this._binding.source, disabled });
+					this._binding.send({ type: 'control-disabled-changed', source: this._source, disabled });
 				},
 				fieldUnfocused: () => {
 					this._binding.send({ type: 'control-disabled-while-focused', role: untracked(this._governance).kind });
@@ -162,7 +164,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._binding.unwatch(this._fieldWatcher);
 		this._program.send({ type: 'destroyed' });
-		this._binding.send({ type: 'control-unregistered', source: this._binding.source });
+		this._binding.send({ type: 'control-unregistered', source: this._source });
 		this._labelable?.send({ type: 'control-id-unregistered', source: this._generatedId });
 	});
 
@@ -207,7 +209,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 			if (!changes.id.firstChange) this._registerId();
 		}
 		if (changes.nameInput !== undefined && !changes.nameInput.firstChange) {
-			this._binding.send({ type: 'control-renamed', source: this._binding.source, name: this.nameInput() });
+			this._binding.send({ type: 'control-renamed', source: this._source, name: this.nameInput() });
 		}
 	}
 
@@ -233,7 +235,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		const value = untracked(this.value);
 		this._binding.send({
 			type: 'control-registered',
-			source: this._binding.source,
+			source: this._source,
 			formsBy: untracked(this._binding.formsOwner),
 			role: untracked(this._governance).kind,
 			name: this.nameInput(),
@@ -254,7 +256,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	}
 
 	public forceInvalidChanged(invalid: boolean): void {
-		this._binding.send({ type: 'control-invalid-changed', source: this._binding.source, invalid });
+		this._binding.send({ type: 'control-invalid-changed', source: this._source, invalid });
 	}
 
 	public focusLost(): void {
@@ -289,10 +291,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	protected _focusedOut(event: FocusEvent): void {
 		if (brnFocusStaysInside(this._element, event)) return;
 		this._program.send({ type: 'blurred' });
-		this._binding.send({
-			type: 'control-blurred',
-			role: untracked(this._governance).kind,
-			value: untracked(this.value),
-		});
+		const [role, value] = [untracked(this._governance).kind, untracked(this.value)];
+		this._binding.send({ type: 'control-blurred', source: this._source, role, value });
 	}
 }

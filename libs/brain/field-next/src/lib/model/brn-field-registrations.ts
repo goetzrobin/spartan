@@ -33,6 +33,13 @@ export function brnFieldEarlierObserved<Handle>(
 	};
 }
 
+export type BrnFieldSourceRole = 'current' | 'earlier' | 'unknown';
+
+export function brnFieldSourceRole<Handle>(state: BrnFieldLive<Handle>, source: string): BrnFieldSourceRole {
+	if (state.control.kind === 'registered' && state.control.source === source) return 'current';
+	return brnFieldEarlierOf(state, source) === null ? 'unknown' : 'earlier';
+}
+
 export function brnFieldEarlierWithout<Handle>(
 	state: BrnFieldLive<Handle>,
 	source: string,

@@ -165,7 +165,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	}
 
 	public filled(): boolean {
-		return this.value() !== EMPTY;
+		return isFilled(this.value());
 	}
 
 	private _registerId(): void {
@@ -211,11 +211,16 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 				return;
 			}
 			case 'report-change': {
-				this._binding.send({ type: 'control-value-changed', value: command.value, filled: command.value !== EMPTY });
+				this._binding.send({
+					type: 'control-value-changed',
+					source: this._source,
+					value: command.value,
+					filled: isFilled(command.value),
+				});
 				return;
 			}
 			case 'report-dismissed': {
-				this._reports.controlValueDismissed(command.value);
+				this._reports.controlValueDismissed(this._source, command.value);
 				return;
 			}
 		}
@@ -226,12 +231,16 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	}
 
 	protected _blurred(): void {
-		this._binding.send({ type: 'control-blurred', role: ROLE, value: this.value() });
+		this._binding.send({ type: 'control-blurred', source: this._source, role: ROLE, value: this.value() });
 	}
 
 	protected _entered(event: Event): void {
 		if (this._element.tagName !== INPUT_TAG || event.defaultPrevented) return;
 		const deferred = this._form !== null && this._element.form === this._form.element;
-		this._reports.controlCommitted(this.value(), deferred);
+		this._reports.controlCommitted(this._source, this.value(), deferred);
 	}
+}
+
+function isFilled(value: string): boolean {
+	return value !== EMPTY;
 }
