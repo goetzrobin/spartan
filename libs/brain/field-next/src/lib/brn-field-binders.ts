@@ -20,7 +20,7 @@ export interface BrnFieldBinders {
 	join(binder: BrnFieldFormsBinder): void;
 	leave(binder: BrnFieldFormsBinder): void;
 	bind(source: string, bound: BrnFieldFormsBound | null): void;
-	offer(): void;
+	offer(except: string): void;
 }
 
 export function brnFieldBinders(): BrnFieldBinders {
@@ -58,8 +58,8 @@ export function brnFieldBinders(): BrnFieldBinders {
 		bind: (source, bound) => {
 			program.send({ type: 'bind-requested', source, control: bound });
 		},
-		offer: () => {
-			program.send({ type: 'claims-offered' });
+		offer: (except) => {
+			program.send({ type: 'claims-offered', except });
 		},
 	};
 }

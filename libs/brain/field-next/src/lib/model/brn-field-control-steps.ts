@@ -1,5 +1,5 @@
 import { brnFieldCommitted, brnFieldInterrupted, brnFieldTimerCanceled } from './brn-field-commit';
-import { BRN_FIELD_OFFER_CLAIM, brnFieldFormsDisplaced } from './brn-field-forms';
+import { brnFieldFormsDisplaced, brnFieldOfferClaim } from './brn-field-forms';
 import type {
 	BrnFieldCommand,
 	BrnFieldContext,
@@ -99,7 +99,7 @@ function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle>
 	return moved({ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } }, [
 		...brnFieldTimerCanceled(state),
 		...unbound,
-		BRN_FIELD_OFFER_CLAIM,
+		brnFieldOfferClaim<Handle>(source),
 	]);
 }
 

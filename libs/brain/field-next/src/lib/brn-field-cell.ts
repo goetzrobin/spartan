@@ -228,7 +228,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				return;
 			}
 			case 'offer-forms-claim': {
-				binders.offer();
+				binders.offer(command.except);
 				return;
 			}
 		}

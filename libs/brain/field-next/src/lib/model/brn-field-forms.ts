@@ -111,7 +111,9 @@ export function brnFieldFormsDisplaced<Handle>(state: Live<Handle>, owner: strin
 	return state.source.kind === 'forms' && state.source.by !== owner ? state.source.by : null;
 }
 
-export const BRN_FIELD_OFFER_CLAIM = { type: 'offer-forms-claim' } as const;
+export function brnFieldOfferClaim<Handle>(except: string): BrnFieldCommand<Handle> {
+	return { type: 'offer-forms-claim', except };
+}
 
 export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent<Handle>): Step<Handle> {
 	switch (event.type) {
@@ -123,7 +125,10 @@ export function brnFieldFormsStep<Handle>(state: Live<Handle>, event: FormsEvent
 			if (state.source.kind === 'native' || state.source.by !== event.source) return stay(state);
 			return {
 				state: { ...state, ...BRN_FIELD_NATIVE_AGAIN },
-				commands: [bound(event.source, null), ...(state.control.kind === 'none' ? [BRN_FIELD_OFFER_CLAIM] : [])],
+				commands: [
+					bound(event.source, null),
+					...(state.control.kind === 'none' ? [brnFieldOfferClaim<Handle>(event.source)] : []),
+				],
 				result: ACCEPTED,
 			};
 		}

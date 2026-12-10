@@ -123,8 +123,9 @@ export const starts = {
 		...forms,
 		touched: true,
 		dirty: true,
+		filled: true,
 		control: { kind: 'none' },
-		source: { ...formsSource, by: OTHER_SOURCE, touched: true, dirty: true },
+		source: { ...formsSource, by: OTHER_SOURCE, touched: true, dirty: true, filled: true },
 	},
 	'idle/forms/touched': {
 		...forms,

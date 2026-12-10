@@ -25,7 +25,8 @@ const columns = {
 	'bind-requested': { type: 'bind-requested', source: 'a', control: 'control-1' },
 	'bind-requested/released': { type: 'bind-requested', source: 'a', control: null },
 	'bind-requested/other': { type: 'bind-requested', source: 'z', control: 'control-1' },
-	'claims-offered': { type: 'claims-offered' },
+	'claims-offered': { type: 'claims-offered', except: 'z' },
+	'claims-offered/except': { type: 'claims-offered', except: 'a' },
 	destroyed: { type: 'destroyed' },
 } as const satisfies Record<string, BrnFieldBindersEvent<Member, string>>;
 type ColumnName = keyof typeof columns;
@@ -57,6 +58,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'bind-requested/released': 'live | ignored | {} | []',
 		'bind-requested/other': 'live | ignored | {} | []',
 		'claims-offered': 'live | ignored | {} | []',
+		'claims-offered/except': 'live | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	'live/members': {
@@ -68,6 +70,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'bind-requested/released': 'live | accepted | {} | [{"type":"bind-member","member":{"source":"a"},"control":null}]',
 		'bind-requested/other': 'live | ignored | {} | []',
 		'claims-offered': 'live | accepted | {} | [{"type":"offer-claim","members":[{"source":"a"}]}]',
+		'claims-offered/except': 'live | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
 	},
 	destroyed: {
@@ -79,6 +82,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'bind-requested/released': 'destroyed | ignored | {} | []',
 		'bind-requested/other': 'destroyed | ignored | {} | []',
 		'claims-offered': 'destroyed | ignored | {} | []',
+		'claims-offered/except': 'destroyed | ignored | {} | []',
 		destroyed: 'destroyed | ignored | {} | []',
 	},
 };

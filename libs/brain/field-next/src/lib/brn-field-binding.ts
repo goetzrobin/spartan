@@ -56,8 +56,8 @@ export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 	private readonly _reports = this._port.reports;
 	protected readonly _teardown = inject(DestroyRef).onDestroy(() => {
 		this._listening.abort();
-		this._reports.formsReleased(this.source);
 		this._reports.formsBinderLeft(this._binder);
+		this._reports.formsReleased(this.source);
 	});
 	private readonly _item = inject(BRN_FIELD_ITEM, { optional: true });
 	private readonly _form = inject(BRN_FORM, { optional: true });

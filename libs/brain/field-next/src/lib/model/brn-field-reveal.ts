@@ -7,6 +7,7 @@ export const BRN_FIELD_NATIVE_AGAIN = {
 	reveal: BRN_FIELD_HIDDEN,
 	touched: false,
 	dirty: false,
+	filled: false,
 } as const;
 
 function rank(cause: BrnFieldRevealCause): number {

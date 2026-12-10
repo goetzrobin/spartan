@@ -11,7 +11,7 @@ export type BrnFieldBindersEvent<Member, Control> =
 	| { readonly type: 'member-joined'; readonly member: Member }
 	| { readonly type: 'member-left'; readonly member: Member }
 	| { readonly type: 'bind-requested'; readonly source: string; readonly control: Control | null }
-	| { readonly type: 'claims-offered' }
+	| { readonly type: 'claims-offered'; readonly except: string }
 	| { readonly type: 'destroyed' };
 
 export type BrnFieldBindersOutsideEvent = never;
@@ -62,8 +62,9 @@ function live<Member extends BrnFieldBinderSource, Control>(
 			return { state, commands, result: ACCEPTED };
 		}
 		case 'claims-offered': {
-			if (state.members.length === 0) return stay(state);
-			return { state, commands: [{ type: 'offer-claim', members: state.members }], result: ACCEPTED };
+			const members = state.members.filter((member) => member.source !== event.except);
+			if (members.length === 0) return stay(state);
+			return { state, commands: [{ type: 'offer-claim', members }], result: ACCEPTED };
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [], result: ACCEPTED };
