@@ -41,7 +41,7 @@ class Host {
 	imports: [BrnMenubarImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<button data-testid="outside">Outside</button>
+		<button data-testid="outside" style="margin: 200px 0 0 200px">Outside</button>
 		<div brnMenubar>
 			<div brnMenubarMenu [modal]="false" [open]="open()" (openChange)="open.set($event)" [keepMounted]="true">
 				<div brnMenuContent *brnMenuPortal data-testid="triggerless-menu" style="${MENU}">

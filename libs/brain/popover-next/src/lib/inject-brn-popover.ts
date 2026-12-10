@@ -13,7 +13,11 @@ function currentInjector(): Injector {
 	try {
 		return inject(Injector);
 	} catch {
-		throw new Error('injectBrnPopover() must be called in a field or constructor, or given { injector }.');
+		throw new Error(
+			'injectBrnPopover() must be called in a field or constructor, or given { injector }. ' +
+				'It needs an injection context to find the popover. ' +
+				'Fix: call it in a field initializer or the constructor, or pass `{ injector }`.',
+		);
 	}
 }
 
@@ -22,12 +26,14 @@ export function injectBrnPopover(options?: BrnPopoverOptions, config: InjectBrnP
 	return runInInjectionContext(injector, () => {
 		const popover = injectBrnPopoverParent('injectBrnPopover()');
 		if (options === undefined && config.overridable === undefined) return popover.api;
-		const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+		const element = inject<ElementRef<HTMLElement | Comment>>(ElementRef).nativeElement;
 		popover.addLayer(
 			{
 				options: options ?? {},
 				overridable: config.overridable === undefined ? 'all' : new Set(config.overridable),
-				name: config.name ?? `a directive on <${element.localName}>`,
+				name:
+					config.name ??
+					(element instanceof Element ? `a directive on <${element.localName}>` : 'a directive on <ng-container>'),
 			},
 			element,
 		);

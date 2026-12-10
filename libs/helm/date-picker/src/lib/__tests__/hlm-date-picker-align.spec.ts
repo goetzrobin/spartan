@@ -59,17 +59,17 @@ describe('HlmDatePicker popup alignment', () => {
 		return { trigger: trigger.getBoundingClientRect(), pane: pane.getBoundingClientRect() };
 	};
 
-	it('aligns the popup with the start of the trigger', async () => {
+	it('aligns the popup with the start of the trigger [ng-dp-15]', async () => {
 		const { trigger, pane } = await openAndMeasure(DatePickerAlignHost, { align: 'start' });
 		expect(Math.abs(pane.left - trigger.left)).toBeLessThanOrEqual(1);
 	});
 
-	it('aligns the popup with the end of the trigger', async () => {
+	it('aligns the popup with the end of the trigger [ng-dp-15]', async () => {
 		const { trigger, pane } = await openAndMeasure(DatePickerAlignHost, { align: 'end' });
 		expect(Math.abs(pane.right - trigger.right)).toBeLessThanOrEqual(1);
 	});
 
-	it('centers the popup on the trigger by default', async () => {
+	it('centers the popup on the trigger by default [ng-dp-15]', async () => {
 		const { trigger, pane } = await openAndMeasure(DatePickerDefaultAlignHost);
 		const triggerCenter = trigger.left + trigger.width / 2;
 		const paneCenter = pane.left + pane.width / 2;

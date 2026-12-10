@@ -52,7 +52,9 @@ test.describe('select', () => {
 			await gotoStory(page, 'select--default');
 		});
 
-		test('click on trigger should open and close it content', async ({ page }) => {
+		test('click on trigger should open and close it content [sel-447, sel-448, ngsel-55, ngsel-56, ngsel-105, nglb-1, nglb-19, nglb-20]', async ({
+			page,
+		}) => {
 			await verifySelectSetup(page);
 			await page.locator('[brnselecttrigger]').click();
 			await expect(page.locator('[brnselecttrigger]').first()).toHaveAttribute('aria-expanded', 'true');
@@ -60,7 +62,7 @@ test.describe('select', () => {
 			await expect(page.locator('[brnselecttrigger]').first()).toHaveAttribute('aria-expanded', 'false');
 		});
 
-		test('click outside should close the content', async ({ page }) => {
+		test('click outside should close the content [sel-502, ngsel-20, ngsel-31]', async ({ page }) => {
 			await verifySelectSetup(page);
 			await page.locator('[brnselecttrigger]').click();
 			await expect(page.locator('[brnselecttrigger]').first()).toHaveAttribute('aria-expanded', 'true');
@@ -68,7 +70,7 @@ test.describe('select', () => {
 			await expect(page.locator('[brnselecttrigger]').first()).toHaveAttribute('aria-expanded', 'false');
 		});
 
-		test('second click on trigger should close the content', async ({ page }) => {
+		test('second click on trigger should close the content [sel-504, ngsel-57]', async ({ page }) => {
 			await verifySelectSetup(page);
 			await page.locator('[brnselecttrigger]').click();
 			await expect(page.locator('[brnselecttrigger]').first()).toHaveAttribute('aria-expanded', 'true');
@@ -76,7 +78,9 @@ test.describe('select', () => {
 			await expect(page.locator('[brnselecttrigger]').first()).toHaveAttribute('aria-expanded', 'false');
 		});
 
-		test('should close after selecting an option in single mode', async ({ page }) => {
+		test('should close after selecting an option in single mode [sel-93, sel-337, ngsel-7, ngsel-8, ngsel-60, nglb-4, nglb-42, nglb-98]', async ({
+			page,
+		}) => {
 			await verifySelectSetup(page);
 			await page.locator('[brnselecttrigger]').click();
 
@@ -90,7 +94,9 @@ test.describe('select', () => {
 
 	test.describe('multiple', () => {
 		// Playwright rejects two tests with the same title in one file.
-		test('should stay open after selecting an option in multi mode', async ({ page }) => {
+		test('should stay open after selecting an option in multi mode [sel-315, ngsel-11, ngsel-74, nglb-6, nglb-47, nglb-100]', async ({
+			page,
+		}) => {
 			await gotoStory(page, 'select--multiple');
 			await verifySelectSetup(page);
 			await page.locator('[brnselecttrigger]').click();
@@ -109,7 +115,7 @@ test.describe('select', () => {
 			await expect(page.locator('[brnselecttrigger]').first()).toHaveAttribute('aria-expanded', 'false');
 		});
 
-		test('should stay open after selecting an option in multi mode (2)', async ({ page }) => {
+		test('should stay open after selecting an option in multi mode (2) [sel-336]', async ({ page }) => {
 			await gotoStory(page, 'select--multiple');
 			await verifySelectSetup(page);
 			await page.locator('[brnselecttrigger]').click();
@@ -128,7 +134,7 @@ test.describe('select', () => {
 			await expect(page.locator('[brnselecttrigger]').first()).toHaveAttribute('aria-expanded', 'false');
 		});
 
-		test('should toggle an item on keypress', async ({ page }) => {
+		test('should toggle an item on keypress [ngsel-101, selng-15]', async ({ page }) => {
 			await gotoStory(page, 'select--multiple');
 			await verifySelectSetup(page);
 			await page.locator('[brnselecttrigger]').click();
@@ -153,7 +159,7 @@ test.describe('select', () => {
 			await gotoStory(page, 'select--default', { args: 'disabled:true' });
 		});
 
-		test('should not open if disabled', async ({ page }) => {
+		test('should not open if disabled [sel-378, ngsel-9, ngsel-82]', async ({ page }) => {
 			await verifySelectSetup(page, { disabled: true });
 			await expect(page.locator('[brnselecttrigger]')).toBeDisabled();
 			await forceClick(page.locator('hlm-select-trigger'));
@@ -175,7 +181,7 @@ test.describe('select', () => {
 			await page.mouse.wheel(0, deltaY);
 		};
 
-		test('should be scrollable', async ({ page }) => {
+		test('should be scrollable [sel-85, sel-86, nglb-60, nglb-62, nglb-81, nglb-82, selng-20]', async ({ page }) => {
 			await verifySelectSetup(page, { groups: true });
 			await page.locator('[brnselecttrigger]').click();
 			await expect(page.locator('hlm-select-content')).not.toHaveCount(0);

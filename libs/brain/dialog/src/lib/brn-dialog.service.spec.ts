@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnPopover, BrnPopoverContent } from '@spartan-ng/brain/popover';
 import { BrnSelectImports } from '@spartan-ng/brain/select';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import { BrnDialogImports } from '../index';
 import { BrnDialogService } from './brn-dialog.service';
@@ -87,7 +88,7 @@ describe('BrnDialogService', () => {
 					</div>
 				</brn-dialog>
 			`,
-				{ imports: [BrnDialogImports, BrnSelectImports, BrnPopover, BrnPopoverContent] },
+				{ imports: [...BrnDialogImports, ...BrnSelectImports, BrnPopover, BrnPopoverContent] },
 			);
 
 			pointerClick(screen.getByRole('button', { name: 'Open lower dialog' }));
@@ -99,7 +100,7 @@ describe('BrnDialogService', () => {
 				expect(screen.getByRole('listbox')).toBeInTheDocument();
 			}
 
-			pointerClick(backdrops()[1]);
+			pointerClick(itemAt(backdrops(), 1, 'backdrops()'));
 
 			await waitFor(() => expect(topTitle).not.toBeInTheDocument());
 			expect(screen.queryByRole('listbox')).not.toBeInTheDocument();

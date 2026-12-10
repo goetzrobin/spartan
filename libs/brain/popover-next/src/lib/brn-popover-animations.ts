@@ -1,4 +1,5 @@
-import { DestroyRef, type Injector, type NgZone, afterNextRender } from '@angular/core';
+import { afterNextRender, DestroyRef, type Injector, type NgZone } from '@angular/core';
+import { type BrnTimeEnded, BrnTimeExecutor, type BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import type { BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 
 export interface BrnAnimationHost {
@@ -8,36 +9,13 @@ export interface BrnAnimationHost {
 	send(event: BrnPopoverEvent): void;
 }
 
-function afterOwnAnimations(host: BrnAnimationHost, finished: 'enter-finished' | 'exit-finished'): void {
-	const running = host.content()?.getAnimations() ?? [];
-	void Promise.all(running.map((animation) => animation.finished)).then(
-		() => {
-			host.zone.run(() => {
-				host.send({ type: finished });
-			});
-		},
-		() => {
-			afterOwnAnimations(host, finished);
-		},
-	);
-}
-
-function startEnter(host: BrnAnimationHost, destroyRef: DestroyRef): void {
-	requestAnimationFrame(() => {
-		if (destroyRef.destroyed) return;
-		host.zone.run(() => {
-			host.send({ type: 'enter-started' });
-		});
-		afterNextRender(
-			{
-				read: () => {
-					afterOwnAnimations(host, 'enter-finished');
-				},
-			},
-			{ injector: host.injector },
-		);
-	});
-}
+type BrnAnimationWait =
+	| { readonly type: 'after-frame'; readonly token: 'enter-painted' }
+	| {
+			readonly type: 'after-animations';
+			readonly element: HTMLElement | null;
+			readonly token: 'enter-finished' | 'exit-finished';
+	  };
 
 const fillModeBeforeExit = new WeakMap<HTMLElement, string>();
 
@@ -53,23 +31,81 @@ function releaseExitEndState(content: HTMLElement | null): void {
 	fillModeBeforeExit.delete(content);
 }
 
-export function brnWatchAnimations(host: BrnAnimationHost, before: BrnPopoverState, after: BrnPopoverState): void {
-	const opened = before.kind !== 'open' && after.kind === 'open';
-	const closing = before.kind === 'open' && after.kind === 'closing';
-	if (!opened && !closing) return;
-	const destroyRef = host.injector.get(DestroyRef);
-	afterNextRender(
-		{
-			write: () => {
-				if (closing) {
-					holdExitEndState(host.content());
-					afterOwnAnimations(host, 'exit-finished');
-				} else {
-					releaseExitEndState(host.content());
-					startEnter(host, destroyRef);
-				}
+export class BrnPopoverAnimations {
+	private readonly _destroyRef: DestroyRef;
+	private readonly _time: BrnTimeExecutor<BrnAnimationWait>;
+
+	constructor(private readonly _host: BrnAnimationHost) {
+		this._destroyRef = _host.injector.get(DestroyRef);
+		this._time = new BrnTimeExecutor<BrnAnimationWait>({
+			destroyRef: this._destroyRef,
+			zone: _host.zone,
+			finished: (ended) => {
+				this._finished(ended);
 			},
-		},
-		{ injector: host.injector },
-	);
+		});
+	}
+
+	public watch(before: BrnPopoverState, after: BrnPopoverState): void {
+		const opened = before.kind !== 'open' && after.kind === 'open';
+		const closing = before.kind === 'open' && after.kind === 'closing';
+		if ((!opened && !closing) || this._destroyRef.destroyed) return;
+		afterNextRender(
+			{
+				write: () => {
+					if (closing) {
+						holdExitEndState(this._host.content());
+						this._awaitOwnAnimations('exit-finished');
+					} else {
+						releaseExitEndState(this._host.content());
+						this._time.run({ type: 'after-frame', token: 'enter-painted' });
+					}
+				},
+			},
+			{ injector: this._host.injector },
+		);
+	}
+
+	private _awaitOwnAnimations(token: 'enter-finished' | 'exit-finished'): void {
+		this._time.run({ type: 'after-animations', element: this._host.content(), token });
+	}
+
+	private _framePainted(outcome: BrnTimeOutcomes['after-frame']): void {
+		switch (outcome) {
+			case 'completed':
+			case 'refused': {
+				this._host.send({ type: 'enter-started' });
+				afterNextRender(
+					{
+						read: () => {
+							this._awaitOwnAnimations('enter-finished');
+						},
+					},
+					{ injector: this._host.injector },
+				);
+				return;
+			}
+		}
+	}
+
+	private _finished(ended: BrnTimeEnded<BrnAnimationWait>): void {
+		switch (ended.command) {
+			case 'after-frame': {
+				this._framePainted(ended.outcome);
+				return;
+			}
+			case 'after-animations': {
+				switch (ended.outcome) {
+					case 'completed': {
+						this._host.send({ type: ended.token });
+						return;
+					}
+					case 'interrupted': {
+						this._awaitOwnAnimations(ended.token);
+						return;
+					}
+				}
+			}
+		}
+	}
 }

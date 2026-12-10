@@ -45,13 +45,12 @@ export function injectElementSize(
 			read: () => {
 				// Initial read
 				const rect = element.getBoundingClientRect();
-				size.set({
-					width: rect.width || element.offsetWidth,
-					height: rect.height || element.offsetHeight,
-				});
+				const initial = { width: rect.width || element.offsetWidth, height: rect.height || element.offsetHeight };
+				size.set(initial);
+				options.onResize?.(initial);
 
 				// Register element in shared observer
-				observerMap.set(element, { element, size });
+				observerMap.set(element, { element, size, onResize: options.onResize });
 				getSharedObserver().observe(element, { box: 'border-box' });
 
 				destroyRef.onDestroy(() => {
@@ -98,6 +97,7 @@ function getSharedObserver() {
 				}
 
 				entryData.size.set({ width, height });
+				entryData.onResize?.({ width, height });
 			}
 		});
 	}
@@ -113,6 +113,7 @@ interface ElementSizeOptions {
 	elementRef?: ElementRef<HTMLElement>;
 	/** Optional Injector to run the function in. Defaults to the current injection context. */
 	injector?: Injector;
+	onResize?: (size: { width: number; height: number }) => void;
 }
 
 /**
@@ -123,4 +124,5 @@ interface SizeEntry {
 	element: HTMLElement;
 	/** Writable signal storing the element's current width and height. */
 	size: WritableSignal<{ width: number; height: number } | undefined>;
+	onResize: ((size: { width: number; height: number }) => void) | undefined;
 }

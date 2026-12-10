@@ -29,7 +29,7 @@ export const datePickerMinMaxHealthcheck: Healthcheck = {
 
 			if (legacyMinMaxPattern.test(contents)) {
 				failure(
-					'DatePicker is using renamed min/max inputs. They have been renamed to minDate/maxDate.',
+					`${file}: the date picker sets the renamed min/max inputs. They have been renamed to minDate/maxDate. Fix: set \`minDate\` and \`maxDate\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

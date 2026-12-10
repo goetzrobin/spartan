@@ -1,4 +1,4 @@
-import { checkA11y, expect, gotoStory, test } from '../support';
+import { checkA11y, expect, gotoStory, recordSubmenuFrames, submenuFrames, test } from '../support';
 
 const a11yRules = {
 	rules: {
@@ -13,7 +13,7 @@ test.describe('dropdown-menu-next', () => {
 		await gotoStory(page, 'dropdown-menu-next--default');
 	});
 
-	test('opens on click below the start of the trigger, with the menu roles and no item highlighted', async ({
+	test('opens on click below the start of the trigger, with the menu roles and no item highlighted [old-menu-4]', async ({
 		page,
 	}) => {
 		const trigger = page.locator('#account');
@@ -38,7 +38,7 @@ test.describe('dropdown-menu-next', () => {
 		expect(Math.abs(box.y - (triggerBox.y + triggerBox.height) - 4)).toBeLessThanOrEqual(1);
 	});
 
-	test('opens with Enter on the first item and with ArrowUp on the last, and Escape returns focus to the trigger', async ({
+	test('opens with Enter on the first item and with ArrowUp on the last, and Escape returns focus to the trigger [old-menu-5]', async ({
 		page,
 	}) => {
 		const trigger = page.locator('#account');
@@ -174,7 +174,7 @@ test.describe('dropdown-menu-next items', () => {
 });
 
 test.describe('dropdown-menu-next submenus', () => {
-	test('a submenu opens on hover beside its trigger, stays open on the way to it and closes with the whole menu on an item click', async ({
+	test('a submenu opens on hover beside its trigger, stays open on the way to it and closes with the whole menu on an item click [old-menu-4, old-menu-7]', async ({
 		page,
 	}) => {
 		await gotoStory(page, 'dropdown-menu-next--submenu');
@@ -188,7 +188,7 @@ test.describe('dropdown-menu-next submenus', () => {
 		await expect(submenu).toBeVisible();
 		await expect(submenu).not.toHaveAttribute('data-starting-style');
 		await expect(invite).toHaveAttribute('aria-expanded', 'true');
-		await expect(submenu).toHaveAttribute('data-side', 'right');
+		await expect(submenu).toHaveAttribute('data-side', 'inline-end');
 		await checkA11y(page, undefined, a11yRules);
 
 		const item = await invite.boundingBox();
@@ -205,7 +205,37 @@ test.describe('dropdown-menu-next submenus', () => {
 		await expect(page.locator('#team-menu')).toHaveCount(0);
 	});
 
-	test('a sibling item closes the submenu when the pointer moves onto it', async ({ page }) => {
+	test('a submenu is beside its trigger on the right from the first frame it shows, opened by key or by hover', async ({
+		page,
+	}) => {
+		await gotoStory(page, 'dropdown-menu-next--submenu');
+		await page.locator('#team').focus();
+		await page.keyboard.press('Enter');
+		await expect(page.locator('#team-menu')).not.toHaveAttribute('data-starting-style');
+		await page.keyboard.press('ArrowDown');
+		await recordSubmenuFrames(page, '#invite-menu', '#invite');
+		await page.keyboard.press('ArrowRight');
+		const byKey = await submenuFrames(page);
+		expect(byKey.length).toBeGreaterThan(0);
+		for (const frame of byKey) {
+			expect(frame).toEqual({ side: 'inline-end', left: frame.triggerRight, triggerRight: frame.triggerRight });
+		}
+
+		await page.keyboard.press('Escape');
+		await page.keyboard.press('Escape');
+		await expect(page.locator('#team-menu')).toHaveCount(0);
+		await page.locator('#team').click();
+		await expect(page.locator('#team-menu')).not.toHaveAttribute('data-starting-style');
+		await recordSubmenuFrames(page, '#invite-menu', '#invite');
+		await page.locator('#invite').hover();
+		const byHover = await submenuFrames(page);
+		expect(byHover.length).toBeGreaterThan(0);
+		for (const frame of byHover) {
+			expect(frame).toEqual({ side: 'inline-end', left: frame.triggerRight, triggerRight: frame.triggerRight });
+		}
+	});
+
+	test('a sibling item closes the submenu when the pointer moves onto it [old-menu-8]', async ({ page }) => {
 		await gotoStory(page, 'dropdown-menu-next--submenu');
 		await page.locator('#team').click();
 		await page.locator('#invite').hover();
@@ -215,7 +245,27 @@ test.describe('dropdown-menu-next submenus', () => {
 		await expect(page.locator('#team-menu')).toBeVisible();
 	});
 
-	test('ArrowRight opens a submenu on its first item, ArrowLeft closes it, and Escape closes one level', async ({
+	test('a submenu opened with ArrowRight closes, and the menu stays open, when the pointer moves onto a sibling item [old-menu-9]', async ({
+		page,
+	}) => {
+		await gotoStory(page, 'dropdown-menu-next--submenu');
+		await page.locator('#team').focus();
+		await page.keyboard.press('Enter');
+		await expect(page.locator('#members')).toBeFocused();
+		await page.keyboard.press('ArrowDown');
+		await expect(page.locator('#invite')).toBeFocused();
+		await page.keyboard.press('ArrowRight');
+		await expect(page.locator('#email')).toBeFocused();
+		await expect(page.locator('#invite-menu')).not.toHaveAttribute('data-starting-style');
+
+		await page.locator('#new-team').hover();
+		await expect(page.locator('#invite-menu')).toHaveCount(0);
+		await expect(page.locator('#team-menu')).toBeVisible();
+		await expect(page.locator('#team')).toHaveAttribute('aria-expanded', 'true');
+		await expect(page.locator('#new-team')).toBeFocused();
+	});
+
+	test('ArrowRight opens a submenu on its first item, ArrowLeft closes it, and Escape closes one level [old-menu-5]', async ({
 		page,
 	}) => {
 		await gotoStory(page, 'dropdown-menu-next--nested-submenus');

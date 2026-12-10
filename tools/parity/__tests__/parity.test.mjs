@@ -3,19 +3,31 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { fenceProblems } from '../../fence/fence-message.mjs';
 import {
+	checkLegacy,
 	collectTags,
 	discoverComponents,
 	drift,
 	layerOf,
 	libraryOf,
+	load,
+	MESSAGES,
+	ParityError,
 	parseIdSources,
 	parseTraces,
+	readMigrations,
 	renderMap,
 	score,
 	scoreAll,
 	summarize,
 } from '../parity.mjs';
+
+/** The <what> sentence of each fence message, after checking that each is one. */
+function whats(messages) {
+	for (const message of messages) assert.deepEqual(fenceProblems(message), [], message);
+	return messages.map((message) => message.slice(0, message.indexOf('. ')));
+}
 
 const markdown = [
 	'## PopoverRoot.test.tsx',
@@ -75,7 +87,7 @@ describe('parity scoreboard', () => {
 
 	it('fails on a tag that names no trace, so tags cannot go stale', () => {
 		const tags = collectTags(['a.spec.ts'], () => "it('x [root-99]')");
-		assert.throws(() => score(parseTraces(markdown), tags), /Unknown trace ids in tests: root-99/);
+		assert.throws(() => score(parseTraces(markdown), tags), /the test tags root-99, which the inventory does not have/);
 	});
 
 	const hoverCard = [
@@ -159,6 +171,60 @@ describe('parity scoreboard', () => {
 		assert.throws(() => scoreAll(qualified), /tooltip:tt-1 points to menu:root-1, which does not exist/);
 	});
 
+	it('lists every broken pointer at once, each as a fence message', () => {
+		const broken = {
+			'hover-card': { traces: parseTraces('1. `pc-1` **x** (model; shared root-98)'), tags: [] },
+			tooltip: { traces: parseTraces('1. `tt-1` **x** (model; shared menu:root-1)'), tags: [] },
+		};
+		assert.throws(
+			() => scoreAll(broken),
+			(error) => {
+				assert.ok(error instanceof ParityError);
+				assert.deepEqual(whats(error.problems), [
+					'hover-card:pc-1 points to root-98, which no other inventory has',
+					'tooltip:tt-1 points to menu:root-1, which does not exist',
+				]);
+				return true;
+			},
+		);
+	});
+
+	it('loads every inventory before it fails, and names the problems of each', () => {
+		const root = mkdtempSync(path.join(tmpdir(), 'parity-'));
+		try {
+			for (const name of ['alpha', 'beta']) {
+				mkdirSync(path.join(root, `libs/brain/${name}/parity`), { recursive: true });
+				mkdirSync(path.join(root, `libs/brain/${name}/src`), { recursive: true });
+				writeFileSync(path.join(root, `libs/brain/${name}/parity/${name}-traces.md`), '1. `a-1` **x** (model)\n');
+				writeFileSync(path.join(root, `libs/brain/${name}/src/x.spec.ts`), "it('x [a-9]')");
+			}
+			assert.throws(
+				() => load(root),
+				(error) => {
+					assert.ok(error instanceof ParityError);
+					assert.equal(error.problems.length, 2);
+					assert.match(error.problems[0], /^alpha: libs\/brain\/alpha\/src\/x\.spec\.ts: the test tags a-9/);
+					assert.match(error.problems[1], /^beta: libs\/brain\/beta\/src\/x\.spec\.ts: the test tags a-9/);
+					whats(error.problems);
+					return true;
+				},
+			);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('prints its refusals as fence messages', () => {
+		for (const message of [
+			MESSAGES.baseline('popover', 'libs/brain/popover-next/parity/baseline.json', 5, 4),
+			MESSAGES.baseline('popover', 'libs/brain/popover-next/parity/baseline.json', 5, 6),
+			MESSAGES.staleMap(),
+			MESSAGES.unknownComponent('nope', ['popover', 'tooltip']),
+		]) {
+			assert.deepEqual(fenceProblems(message), [], message);
+		}
+	});
+
 	it('leaves two shared traces that point at each other open', () => {
 		const loop = {
 			a: { traces: parseTraces('1. `a-1` **x** (model; shared b-1)'), tags: [] },
@@ -181,18 +247,46 @@ describe('parity scoreboard', () => {
 		);
 		const results = scoreAll(inventories({ 'hover-card/a.spec.ts': "it('opens [pc-1]')" }, {}));
 		assert.deepEqual(summarize(results['hover-card'], prefixes).libraries, {
-			'Base UI': { done: 1, total: 5, open: 4, waits: 0 },
-			'ng-primitives': { done: 0, total: 2, open: 2, waits: 0 },
+			'Base UI': { done: 1, total: 5, open: 4, waits: 0, breaking: 0 },
+			'ng-primitives': { done: 0, total: 2, open: 2, waits: 0, breaking: 0 },
 		});
 		assert.deepEqual(summarize(results.popover).libraries, {
-			own: { done: 0, total: 2, open: 2, waits: 1 },
-			'ng-primitives': { done: 0, total: 1, open: 1, waits: 0 },
+			own: { done: 0, total: 2, open: 2, waits: 1, breaking: 0 },
+			'ng-primitives': { done: 0, total: 1, open: 1, waits: 0, breaking: 0 },
 		});
+	});
+
+	it('scores the third-party library shadcn uses in its own column', () => {
+		const prefixes = parseIdSources(
+			'- shadcn third-party lib react-resizable-panels 4.5.8: ids `rrp-<n>`, `rrp-api-<n>`.',
+		);
+		assert.deepEqual(prefixes, { rrp: 'shadcn third-party lib', 'rrp-api': 'shadcn third-party lib' });
+		const traces = parseTraces(
+			'1. `rrp-1` **drags** (browser)\n2. `rrp-api-1` **orientation** (browser)\n3. `rsz-1` **own** (browser)',
+		);
+		const results = scoreAll({ resizable: { traces, tags: [{ id: 'rrp-1', layer: 'browser', file: 'a.spec.ts' }] } });
+		const summary = summarize(results.resizable, prefixes);
+		assert.deepEqual(summary.libraries['shadcn third-party lib'], {
+			done: 1,
+			total: 2,
+			open: 1,
+			waits: 0,
+			breaking: 0,
+		});
+		const map = renderMap(
+			[
+				{ primitive: 'Resizable', state: 'rewrite', inventory: 'resizable', thirdParty: 'react-resizable-panels' },
+				{ primitive: 'Drawer', state: 'not started', thirdParty: 'vaul' },
+			],
+			{ resizable: summary },
+		);
+		assert.match(map, /\| react-resizable-panels: 1\/2 \(50%\), 1 open +\|/);
+		assert.match(map, /\| vaul +\|/);
 	});
 
 	it('reports notes that no longer match the tests', () => {
 		const results = scoreAll(inventories({ 'hover-card/a.spec.ts': "it('opens [pc-2, pc-3]')" }, {}));
-		assert.deepEqual(drift(results['hover-card']), [
+		assert.deepEqual(whats(drift(results['hover-card'])), [
 			'pc-1 says covered, but its tagged tests leave it open',
 			'pc-2 says gap, but a tagged test covers it',
 			'pc-3 says missing feature, but a tagged test covers it',
@@ -247,6 +341,8 @@ describe('parity scoreboard', () => {
 				{ step: 2, primitive: 'Tooltip', state: 'on the engine', inventory: 'tooltip' },
 				{ primitive: 'Drawer', state: 'not started', thirdParty: 'vaul' },
 				{ primitive: 'Menubar', state: 'not started', notApplicable: ['ng-primitives'] },
+				{ primitive: 'Toast', state: 'not started', inventory: 'popover', notApplicable: ['1.x', 'own'] },
+				{ primitive: 'Preview card', state: 'not started', inventory: 'hover-card', unbuilt: true },
 			],
 			{ popover: summarize(results.popover), 'hover-card': summarize(results['hover-card'], prefixes) },
 		);
@@ -266,6 +362,7 @@ describe('parity scoreboard', () => {
 			'State',
 			'Base UI',
 			'ng-primitives',
+			'1.x',
 			'shadcn third-party lib',
 			'Notes',
 		]);
@@ -276,13 +373,25 @@ describe('parity scoreboard', () => {
 				'done',
 				'none listed',
 				'0/1 (0%), 1 open',
+				'unknown',
 				'-',
 				'own traces: 0/2 (0%), 2 open; 1 wait for another rewrite',
 			],
-			['2', 'Hover card', 'on the engine', '1/5 (20%), 4 open', '0/2 (0%), 2 open', '-', 'thin'],
-			['2', 'Tooltip', 'on the engine', 'unknown', 'unknown', '-', 'no inventory yet'],
-			['-', 'Drawer', 'not started', 'unknown', 'unknown', 'vaul', '-'],
-			['-', 'Menubar', 'not started', 'unknown', 'not applicable', '-', '-'],
+			['2', 'Hover card', 'on the engine', '1/5 (20%), 4 open', '0/2 (0%), 2 open', 'unknown', '-', 'thin'],
+			['2', 'Tooltip', 'on the engine', 'unknown', 'unknown', 'unknown', '-', 'no inventory yet'],
+			['-', 'Drawer', 'not started', 'unknown', 'unknown', 'unknown', 'vaul', '-'],
+			['-', 'Menubar', 'not started', 'unknown', 'not applicable', 'unknown', '-', '-'],
+			[
+				'-',
+				'Toast',
+				'not started',
+				'none listed',
+				'0/1 (0%), 1 open',
+				'not applicable',
+				'-',
+				'1 wait for another rewrite',
+			],
+			['-', 'Preview card', 'not started', '0/5 (0%), 5 open', '0/2 (0%), 2 open', 'unknown', '-', '-'],
 		]);
 		const widths = new Set(
 			map
@@ -291,5 +400,85 @@ describe('parity scoreboard', () => {
 				.map((line) => line.length),
 		);
 		assert.equal(widths.size, 1);
+	});
+});
+
+describe('1.x traces', () => {
+	const legacy = [
+		'- 1.x tests of the popover, commit abc1234. Ids `old-pop-<n>`.',
+		'## 1.x',
+		'### libs/helm/popover/src/lib/hlm-popover.spec.ts',
+		'1. `old-pop-1` **closes on Escape** (browser)',
+		'2. `old-pop-2` **renders the hlm-popover element** (browser; breaking popover-1x:root-element)',
+		'3. `old-pop-3` **keeps the \\*star\\* title** (browser)',
+	].join('\n');
+
+	const setup = (spec) => {
+		const root = mkdtempSync(path.join(tmpdir(), 'parity-1x-'));
+		const migrations = path.join(root, 'libs/cli/src/generators/healthcheck/migrations');
+		mkdirSync(migrations, { recursive: true });
+		writeFileSync(path.join(migrations, 'popover-1x.json'), JSON.stringify({ rows: [{ id: 'root-element' }] }));
+		if (spec !== undefined) {
+			const file = path.join(root, 'libs/helm/popover/src/lib/hlm-popover.spec.ts');
+			mkdirSync(path.dirname(file), { recursive: true });
+			writeFileSync(file, spec);
+		}
+		return root;
+	};
+
+	it('counts a breaking change with a migration row as done and scores 1.x as its own library', () => {
+		const prefixes = parseIdSources(legacy);
+		assert.deepEqual(prefixes, { 'old-pop': '1.x' });
+		const results = score(parseTraces(legacy), [{ id: 'old-pop-1', file: 'x.spec.ts', layer: 'browser' }]);
+		assert.deepEqual(
+			results.map((result) => [result.id, result.result]),
+			[
+				['old-pop-1', 'done'],
+				['old-pop-2', 'done'],
+				['old-pop-3', 'open'],
+			],
+		);
+		assert.deepEqual(summarize(results, prefixes).libraries, {
+			'1.x': { done: 2, total: 3, open: 1, waits: 0, breaking: 1 },
+		});
+	});
+
+	it('fails when a 1.x spec file is deleted while one of its traces is open', () => {
+		const root = setup(undefined);
+		try {
+			const prefixes = parseIdSources(legacy);
+			const results = score(parseTraces(legacy), []);
+			assert.deepEqual(whats(checkLegacy(results, prefixes, readMigrations(root), root).errors), [
+				'libs/helm/popover/src/lib/hlm-popover.spec.ts was deleted, but its 1.x trace old-pop-1 is open',
+				'libs/helm/popover/src/lib/hlm-popover.spec.ts was deleted, but its 1.x trace old-pop-3 is open',
+			]);
+			const covered = score(parseTraces(legacy), [
+				{ id: 'old-pop-1', file: 'x.spec.ts', layer: 'browser' },
+				{ id: 'old-pop-3', file: 'x.spec.ts', layer: 'browser' },
+			]);
+			assert.deepEqual(checkLegacy(covered, prefixes, readMigrations(root), root).errors, []);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('fails on a breaking note without a migration row or outside 1.x, and warns on a renamed 1.x test', () => {
+		const root = setup("it('closes on Escape', () => {});\nit('keeps the *star* title', () => {});");
+		try {
+			const markdown =
+				legacy.replace('popover-1x:root-element', 'popover-1x:gone') +
+				'\n4. `ng-1` **own** (browser; breaking popover-1x:root-element)';
+			const prefixes = parseIdSources(markdown);
+			const { errors, warnings } = checkLegacy(score(parseTraces(markdown), []), prefixes, readMigrations(root), root);
+			assert.deepEqual(whats(errors), [
+				'old-pop-2 says breaking popover-1x:gone, which no migration row has',
+				'ng-1 says breaking, but it is not a 1.x trace',
+			]);
+			assert.deepEqual(whats(warnings), [
+				'old-pop-2: libs/helm/popover/src/lib/hlm-popover.spec.ts no longer has a test titled "renders the hlm-popover element"',
+			]);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
 	});
 });

@@ -28,7 +28,7 @@ test.describe('tabs--vertical', () => {
 			await gotoStory(page, 'tabs--vertical');
 		});
 
-		test('click interactions should render with first tab selected and change to second tab when second tab is clicked', async ({
+		test('click interactions should render with first tab selected and change to second tab when second tab is clicked [tab-97, ngtab-19, ngtab-45]', async ({
 			page,
 		}) => {
 			await verifyTabsSetup(page);
@@ -50,7 +50,7 @@ test.describe('tabs--vertical', () => {
 			await expect(page.getByRole('heading', { name: /account/i })).not.toHaveCount(0);
 		});
 
-		test('tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down', async ({
+		test('tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down [tab-104, tab-109, tab-110, tab-117, ngtab-38, ngtab-41, ng-tab-7]', async ({
 			page,
 		}) => {
 			await verifyTabsSetup(page);

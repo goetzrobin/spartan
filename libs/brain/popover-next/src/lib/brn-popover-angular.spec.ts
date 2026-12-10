@@ -171,7 +171,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover in Angular apps (%s)', (_mode
 		expect(again instanceof HTMLInputElement ? again.value : null).toBe('typed');
 	});
 
-	it('no output fires after destroy, even mid-close [ng-4]', async () => {
+	it('no output fires after destroy, even mid-close [ng-4, old-pop-21]', async () => {
 		const fixture = await create();
 		await press(fixture, 'trigger');
 		const before = fixture.componentInstance.completed.length;
@@ -197,6 +197,18 @@ describe.each(brnChangeDetectionModes)('BrnPopover in Angular apps (%s)', (_mode
 	`,
 })
 class TwoRootsHost {}
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover>
+			<button brnPopoverTrigger id="static-container">Open</button>
+			<div brnPopoverContent *brnPopoverPortal container="#host">Content</div>
+		</div>
+	`,
+})
+class StaticPortalAttributeHost {}
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -242,6 +254,25 @@ describe.each(brnChangeDetectionModes)('BrnPopover portal and lifecycle (%s)', (
 		await settle(fixture);
 		await press(fixture, 'two-roots');
 		expect(String(errors[0])).toContain('the *brnPopoverPortal template must have one top-level element');
+	});
+
+	it('a portal input written as a static attribute next to *brnPopoverPortal throws in dev mode [ng-8]', async () => {
+		const errors: unknown[] = [];
+		TestBed.configureTestingModule({
+			providers: [
+				...providers,
+				{ provide: ErrorHandler, useValue: { handleError: (error: unknown) => errors.push(error) } },
+			],
+			rethrowApplicationErrors: false,
+		});
+		const fixture = TestBed.createComponent(StaticPortalAttributeHost);
+		await settle(fixture);
+		await press(fixture, 'static-container');
+		expect(String(errors[0])).toContain(
+			'BrnPopover: container="#host" landed on the content, not on *brnPopoverPortal. ' +
+				'The portal reads its inputs only from its own microsyntax. ' +
+				'Fix: write `*brnPopoverPortal="let ctx; container: \'#host\'"`.',
+		);
 	});
 
 	it('defaultOpen with a Title that injects the popover renders without NG0200 [ng-5]', async () => {

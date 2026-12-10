@@ -46,7 +46,7 @@ test.describe('tabs--brnonly', () => {
 			await expect(page.locator('#brn-tabs-content-account')).not.toHaveCount(0);
 		});
 
-		test('tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down', async ({
+		test('tab and arrow interactions should render with first tab selected and change to second tab when second tab is focused with arrow right, return to first tab with arrow left and do nothing on arrow up or down [ng-tab-7]', async ({
 			page,
 		}) => {
 			await verifyTabsSetup(page);

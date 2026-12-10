@@ -1,3 +1,4 @@
+import type { Locator, Page } from '@playwright/test';
 import { checkA11y, expect, gotoStory, test } from '../support';
 
 const a11yRules = {
@@ -6,6 +7,100 @@ const a11yRules = {
 		'landmark-one-main': { enabled: false },
 	},
 };
+
+const MAX_TABS = 20;
+const NARROW_VIEWPORT = { width: 400, height: 800 };
+const NARROW_MAX_WIDTH = 320;
+const WIDE_MAX_WIDTH = 384;
+
+async function tabTo(page: Page, target: Locator): Promise<void> {
+	for (let presses = 0; presses < MAX_TABS; presses++) {
+		if (await target.evaluate((element) => element === document.activeElement)) return;
+		await page.keyboard.press('Tab');
+	}
+	await expect(target).toBeFocused();
+}
+
+test.describe('alert-dialog-next from the keyboard', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'alert-dialog-next--default');
+	});
+
+	for (const key of ['Enter', 'Space'] as const) {
+		test(`${key} on the trigger opens it, ${key} on Cancel closes it, Escape closes it too [old-adlg-3, old-adlg-4]`, async ({
+			page,
+		}) => {
+			const trigger = page.locator('#delete-account');
+			const dialog = page.getByRole('alertdialog', { name: 'Are you absolutely sure?' });
+			await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+			await tabTo(page, trigger);
+			await page.keyboard.press(key);
+			await expect(dialog).toBeVisible();
+			await expect(dialog).toHaveAttribute('aria-modal', 'true');
+			await expect(dialog).toHaveAttribute('tabindex', '-1');
+			await expect(page.locator('#cancel')).toBeFocused();
+			for (let presses = 0; presses < 4; presses++) {
+				await page.keyboard.press('Tab');
+				expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+			}
+
+			await tabTo(page, page.locator('#cancel'));
+			await page.keyboard.press(key);
+			await expect(dialog).toHaveCount(0);
+			await expect(trigger).toBeFocused();
+
+			await page.keyboard.press(key);
+			await expect(dialog).toBeVisible();
+			await expect(page.locator('#cancel')).toBeFocused();
+			await page.keyboard.press('Escape');
+			await expect(dialog).toHaveCount(0);
+			await expect(trigger).toBeFocused();
+		});
+	}
+
+	test('opens on a click, stays open on a press outside, and closes from Cancel [old-adlg-5]', async ({ page }) => {
+		const trigger = page.locator('#delete-account');
+		const dialog = page.getByRole('alertdialog');
+		await trigger.click();
+		await expect(dialog).toHaveCount(1);
+		await expect(dialog).toHaveAttribute('tabindex', '-1');
+		await expect(dialog).toHaveAttribute(
+			'aria-labelledby',
+			(await dialog.locator('[data-slot="alert-dialog-title"]').getAttribute('id')) ?? 'no title id',
+		);
+
+		await page.locator('#cancel').click();
+		await expect(dialog).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+
+		await trigger.click();
+		await page.mouse.click(10, 10);
+		await expect(dialog).toHaveCount(1);
+		await expect(trigger).not.toBeFocused();
+		await page.locator('#cancel').click();
+		await expect(dialog).toHaveCount(0);
+		await expect(trigger).toBeFocused();
+	});
+
+	test('takes the width its max-width allows, not its content width, on a narrow and a wide page [old-adlg-2]', async ({
+		page,
+	}) => {
+		const dialog = page.getByRole('alertdialog');
+		const widthWhenOpenedAt = async (size: { width: number; height: number }) => {
+			await page.setViewportSize(size);
+			await page.locator('#delete-account').click();
+			await expect.poll(() => dialog.evaluate((element) => element.getAnimations().length)).toBe(0);
+			const width = (await dialog.boundingBox())?.width;
+			await page.keyboard.press('Escape');
+			await expect(dialog).toHaveCount(0);
+			return width;
+		};
+		const viewport = page.viewportSize();
+		if (viewport === null) throw new Error('no viewport');
+		expect(await widthWhenOpenedAt(NARROW_VIEWPORT)).toBeCloseTo(NARROW_MAX_WIDTH, 0);
+		expect(await widthWhenOpenedAt(viewport)).toBeCloseTo(WIDE_MAX_WIDTH, 0);
+	});
+});
 
 test.describe('alert-dialog-next', () => {
 	test.beforeEach(async ({ page }) => {

@@ -1,0 +1,57 @@
+{
+	"component": "separator",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/separator",
+		"helm": "@spartan-ng/helm/separator"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/separator-next",
+		"helm": "@spartan-ng/helm/separator-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "decorative-default",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "decorative defaults to true: a separator has role=\"none\" unless decorative is set to false",
+			"to": "decorative defaults to false: a separator has role=\"separator\" unless decorative is set",
+			"by": "notice",
+			"note": "As in Base UI and ng-primitives, where a separator always has the separator role. Screen readers now announce every separator that does not set decorative. Add decorative to a separator that is only a visual line, or keep the 1.x default for the whole application with provideBrnSeparatorConfig({ decorative: true })."
+		},
+		{
+			"id": "aria-orientation-horizontal",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "aria-orientation is set only on a vertical separator that is not decorative",
+			"to": "aria-orientation is set on every separator that is not decorative, also aria-orientation=\"horizontal\"",
+			"by": "notice",
+			"note": "As in Base UI and ng-primitives. Horizontal is the ARIA default for a separator, so assistive technology reads the same; selectors or snapshots that expected no attribute on a horizontal separator need updating. A decorative separator still has no aria-orientation."
+		},
+		{
+			"id": "orientation-type",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "SeparatorOrientation",
+			"to": "BrnSeparatorOrientation",
+			"by": "script",
+			"note": "The exported type has the Brn prefix, like every other exported name of the library."
+		},
+		{
+			"id": "config-readonly",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnSeparatorConfig { orientation }",
+			"to": "BrnSeparatorConfig { readonly orientation; readonly decorative }",
+			"by": "notice",
+			"note": "The config also holds the default of decorative, and its fields are readonly. provideBrnSeparatorConfig still takes a partial config, so existing calls compile unchanged."
+		}
+	]
+}

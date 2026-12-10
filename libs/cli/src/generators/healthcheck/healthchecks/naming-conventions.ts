@@ -29,7 +29,7 @@ export const namingConventionHealthcheck: Healthcheck = {
 
 				if (startsWithPrefix && endsWithSuffix) {
 					failure(
-						`Found legacy naming pattern: ${name} in file ${file}. Consider renaming it to match the new conventions.`,
+						`${file}: ${name} uses the legacy naming pattern. Spartan classes no longer end in Directive or Component. Fix: rename it without the suffix, such as \`HlmButton\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 						HealthcheckSeverity.Warning,
 						true,
 					);

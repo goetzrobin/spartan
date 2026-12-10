@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, BrnPopoverViewport, BrnPopoverViewportContent } from '@spartan-ng/brain/popover-next';
 import { HlmPopoverImports } from '../index';
 import { provideHlmPopoverConfig } from './hlm-popover.token';
 
@@ -9,7 +8,7 @@ import { provideHlmPopoverConfig } from './hlm-popover.token';
 	imports: [HlmPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-popover id="plain">
+		<ng-container hlmPopover #plain="hlmPopover">
 			<button hlmPopoverTrigger data-testid="trigger">Open</button>
 			<hlm-popover-content *hlmPopoverPortal="let ctx" data-testid="content">
 				<hlm-popover-header>
@@ -18,16 +17,35 @@ import { provideHlmPopoverConfig } from './hlm-popover.token';
 				</hlm-popover-header>
 				<button hlmPopoverClose>Close</button>
 			</hlm-popover-content>
-		</hlm-popover>
-		<hlm-popover id="bound" sideOffset="12"></hlm-popover>
+		</ng-container>
+		<ng-container hlmPopover #bound="hlmPopover" sideOffset="12"></ng-container>
 	`,
 })
-class HelmHost {}
+class HelmHost {
+	public readonly plain = viewChild.required('plain', { read: BrnPopover });
+	public readonly bound = viewChild.required('bound', { read: BrnPopover });
+}
 
-function popover(id: string): BrnPopover {
-	return TestBed.createComponent(HelmHost)
-		.debugElement.query(By.css(`#${id}`))
-		.injector.get(BrnPopover);
+@Component({
+	imports: [HlmPopoverImports, BrnPopoverViewport, BrnPopoverViewportContent],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<ng-container hlmPopover defaultOpen>
+			<button hlmPopoverTrigger>Open</button>
+			<hlm-popover-content *hlmPopoverPortal>
+				<div brnPopoverViewport data-testid="viewport">
+					<span *brnPopoverViewportContent data-testid="viewport-content">Inside the viewport</span>
+				</div>
+			</hlm-popover-content>
+		</ng-container>
+	`,
+})
+class ViewportHost {}
+
+function popover(id: 'plain' | 'bound'): BrnPopover {
+	const fixture = TestBed.createComponent(HelmHost);
+	fixture.detectChanges();
+	return fixture.componentInstance[id]();
 }
 
 describe('HlmPopover (popover-next)', () => {
@@ -50,10 +68,21 @@ describe('HlmPopover (popover-next)', () => {
 		const title = content?.querySelector('[data-slot="popover-title"]');
 		const description = content?.querySelector('[data-slot="popover-description"]');
 		expect(content?.classList).toContain('spartan-popover-content');
+		expect(content?.classList).toContain('spartan-popover-content-logical');
 		expect(content?.getAttribute('data-slot')).toBe('popover-content');
 		expect(content?.getAttribute('aria-labelledby')).toBe(title?.id);
 		expect(content?.getAttribute('aria-describedby')).toBe(description?.id);
 		fixture.destroy();
 		expect(document.querySelector('[data-testid="content"]')).toBeNull();
+	});
+
+	it('hosts a brnPopoverViewport, with the popover instant rule', async () => {
+		const fixture = TestBed.createComponent(ViewportHost);
+		fixture.detectChanges();
+		await fixture.whenStable();
+		const viewport = document.querySelector<HTMLElement>('[data-testid="viewport"]');
+		expect(viewport?.querySelector('[data-testid="viewport-content"]')?.textContent).toBe('Inside the viewport');
+		expect(viewport?.hasAttribute('data-instant')).toBe(false);
+		fixture.destroy();
 	});
 });

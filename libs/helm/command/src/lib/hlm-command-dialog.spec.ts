@@ -42,7 +42,7 @@ describe('HlmCommandDialog', () => {
 		document.querySelectorAll('.cdk-overlay-container').forEach((el) => el.remove());
 	});
 
-	it('emits closed once the dialog has closed', async () => {
+	it('emits closed once the dialog has closed [cmd-16]', async () => {
 		const { closedSpy, setState } = await setup();
 
 		await setState('open');
@@ -73,7 +73,7 @@ describe('HlmCommandDialog', () => {
 
 		afterEach(() => style.remove());
 
-		it('emits closed only after the exit animation has finished', async () => {
+		it('emits closed only after the exit animation has finished [cmd-16]', async () => {
 			const { closedSpy, setState } = await setup();
 
 			await setState('open');

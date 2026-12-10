@@ -9,15 +9,19 @@ import {
 	inject,
 	signal,
 } from '@angular/core';
-import { autoUpdate, computePosition } from '@floating-ui/dom';
+import { type AutoUpdateOptions, autoUpdate, computePosition } from '@floating-ui/dom';
 import type { BrnPopoverSettingSignals } from './brn-popover-api';
+import type { BrnInlineReference } from './brn-popover-inline';
 import { type BrnAnchor, brnAnchorElement, brnAnchorGone } from './brn-popover-virtual-anchor';
 import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import type { BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
 import {
-	type BrnFloatOptions,
+	type BrnFloatMethod,
+	type BrnFloatSettings,
 	brnApplyFloat,
+	brnFloatIsRtl,
 	brnFloatMiddleware,
+	brnFloatOptions,
 	brnFloatPlacement,
 	brnFloatPlatform,
 } from './positioning/brn-float';
@@ -27,8 +31,10 @@ export type { BrnAnchor } from './brn-popover-virtual-anchor';
 
 export interface BrnPositioningParts {
 	readonly content: Signal<HTMLElement | null>;
+	readonly positioner: Signal<HTMLElement | null>;
 	readonly arrow: Signal<HTMLElement | null>;
 	readonly anchor?: Signal<BrnAnchor | null>;
+	readonly inline?: { readonly reference: Signal<BrnInlineReference | null> };
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 }
 
@@ -38,11 +44,21 @@ export interface BrnPopoverSurface {
 
 export const BRN_POPOVER_SURFACE = new InjectionToken<BrnPopoverSurface>('BrnPopoverSurface');
 
+export const BRN_POPOVER_ADAPTIVE_ORIGIN = new InjectionToken<boolean>('BrnPopoverAdaptiveOrigin');
+
 export const BRN_POPOVER_MODAL = new InjectionToken<boolean | 'trap-focus'>('BrnPopoverModal');
 
 export function brnModal(): boolean | 'trap-focus' {
 	const own = { optional: true, self: true } as const;
 	return inject(BRN_POPOVER_MODAL, own) ?? inject(BRN_POPOVER_SURFACE, own) !== null;
+}
+
+interface BrnFloatElements {
+	readonly positioner: HTMLElement;
+	readonly popup: HTMLElement | null;
+	readonly arrow: HTMLElement | null;
+	readonly method: BrnFloatMethod;
+	readonly inline: BrnInlineReference | null;
 }
 
 export class BrnPopoverPositioning {
@@ -60,6 +76,8 @@ export class BrnPopoverPositioning {
 		private readonly _parts: BrnPositioningParts,
 		private readonly _customAnchor: Signal<BrnAnchor | null | undefined>,
 		private readonly _state: Signal<BrnPopoverState>,
+		private readonly _trackingDisabled: Signal<boolean>,
+		private readonly _method: Signal<BrnFloatMethod>,
 	) {
 		this._browser = isPlatformBrowser(injector.get(PLATFORM_ID));
 		this._zone = injector.get(NgZone);
@@ -71,13 +89,25 @@ export class BrnPopoverPositioning {
 					const trigger = brnPopoverAnchorTrigger(this._state());
 					const own = this._customAnchor() ?? this._parts.anchor?.();
 					const anchor = started ? (own ?? this._parts.triggerElement(trigger)) : null;
-					const content = this._parts.content();
+					const positioner = this._parts.positioner();
+					const popup = this._parts.content();
 					if (surface) return;
-					if (started && anchor === null) content?.toggleAttribute('data-anchor-hidden', true);
+					if (started && anchor === null) positioner?.toggleAttribute('data-anchor-hidden', true);
 					const options = this._options();
+					const tracking = !this._trackingDisabled();
+					const follows: AutoUpdateOptions = {
+						ancestorScroll: tracking,
+						elementResize: tracking,
+						layoutShift: tracking,
+						animationFrame: this._settings.trackPosition(),
+					};
 					const arrowElement = this._parts.arrow();
-					if (!this._browser || anchor === null || content === null) return;
-					onCleanup(this._follow(anchor, content, options, arrowElement, trigger));
+					const method = this._method();
+					const inline = this._parts.inline?.reference() ?? null;
+					if (!this._browser || anchor === null || positioner === null) return;
+					onCleanup(
+						this._follow(anchor, { positioner, popup, arrow: arrowElement, method, inline }, options, trigger, follows),
+					);
 				},
 			},
 			{ injector },
@@ -94,7 +124,7 @@ export class BrnPopoverPositioning {
 		this._placement.set(null);
 	}
 
-	private _options(): BrnFloatOptions {
+	private _options(): BrnFloatSettings {
 		const settings = this._settings;
 		return {
 			side: settings.side(),
@@ -104,50 +134,75 @@ export class BrnPopoverPositioning {
 			collisionPadding: settings.collisionPadding(),
 			sideCollision: settings.sideCollision(),
 			alignCollision: settings.alignCollision(),
+			fallbackAxisSide: settings.fallbackAxisSide(),
+			arrowPadding: settings.arrowPadding(),
 		};
 	}
 
 	private _follow(
 		anchor: BrnAnchor,
-		content: HTMLElement,
-		options: BrnFloatOptions,
-		arrowElement: HTMLElement | null,
+		elements: BrnFloatElements,
+		settings: BrnFloatSettings,
 		trigger: BrnTriggerId | null,
+		follows: AutoUpdateOptions,
 	): () => void {
+		const { positioner, popup, arrow, method, inline } = elements;
 		let active = true;
 		const update = () => {
-			void computePosition(anchor, content, {
+			const reference = brnAnchorElement(anchor, positioner);
+			const rtl = brnFloatIsRtl(positioner, reference);
+			const options = brnFloatOptions(settings, rtl);
+			const placed = inline === null ? anchor : inline(anchor, trigger, options.side);
+			void computePosition(placed, positioner, {
 				strategy: 'fixed',
 				placement: brnFloatPlacement(options),
-				middleware: brnFloatMiddleware(options, arrowElement),
-				platform: brnFloatPlatform(brnAnchorElement(anchor, content)),
+				middleware: brnFloatMiddleware(options, arrow, method),
+				platform: brnFloatPlatform(reference),
 			}).then((result) => {
 				if (!active) return;
 				if (brnAnchorGone(anchor)) {
-					content.toggleAttribute('data-anchor-hidden', true);
+					positioner.toggleAttribute('data-anchor-hidden', true);
 					return;
 				}
-				const revealing = content.hasAttribute('data-anchor-hidden');
-				this._setPlacement(brnApplyFloat(content, result, arrowElement));
-				if (content.hasAttribute('data-anchor-hidden')) return;
-				if (revealing && this._shownFor !== undefined && this._shownFor !== trigger) replayEnterAnimation(content);
+				const revealing = positioner.hasAttribute('data-anchor-hidden');
+				this._setPlacement(brnApplyFloat(positioner, result, options.naming, arrow, popup, method));
+				if (positioner.hasAttribute('data-anchor-hidden')) return;
+				if (revealing && this._shownFor !== undefined && this._shownFor !== trigger) {
+					replayEnterAnimation(popup ?? positioner);
+				}
 				this._shownFor = trigger;
 			});
 		};
-		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, content, update));
+		const stop = this._zone.runOutsideAngular(() => autoUpdate(anchor, positioner, update, follows));
+		const stopDirection = this._zone.runOutsideAngular(() => brnOnDirectionChange(positioner.ownerDocument, update));
 		return () => {
 			active = false;
 			stop();
+			stopDirection();
 		};
 	}
 
 	private _setPlacement(placement: BrnPlacement): void {
 		const current = this._placement();
-		if (current?.side === placement.side && current.align === placement.align) return;
+		if (
+			current?.side === placement.side &&
+			current.physicalSide === placement.physicalSide &&
+			current.align === placement.align
+		) {
+			return;
+		}
 		this._zone.run(() => {
 			this._placement.set(placement);
 		});
 	}
+}
+
+function brnOnDirectionChange(document: Document, changed: () => void): () => void {
+	const observer = new MutationObserver(changed);
+	observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dir'], subtree: true });
+	return () => {
+		observer.disconnect();
+	};
 }
 
 function replayEnterAnimation(content: HTMLElement): void {

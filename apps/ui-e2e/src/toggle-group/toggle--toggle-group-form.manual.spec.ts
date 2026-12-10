@@ -38,7 +38,7 @@ test.describe('toggle-group--toggle-group-single', () => {
 			await expectOn(page, /sparta/i);
 		};
 
-		test('\n    1. should sparta selected by default.\n    2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.\n    3. click on sparta should not unselect sparta.\n    4. click on syracuse should unselect sparta and select syracuse\n    ', async ({
+		test('\n    1. should sparta selected by default.\n    2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.\n    3. click on sparta should not unselect sparta.\n    4. click on syracuse should unselect sparta and select syracuse\n     [tgg-22]', async ({
 			page,
 		}) => {
 			await verifyToggleGroupSetup(page);

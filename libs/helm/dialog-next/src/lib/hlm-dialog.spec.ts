@@ -7,7 +7,7 @@ import { HlmDialogImports } from '../index';
 	imports: [HlmDialogImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-dialog (openChange)="opens.push($event)">
+		<ng-container hlmDialog (openChange)="opens.push($event)">
 			<button hlmDialogTrigger data-testid="trigger">Edit profile</button>
 			<hlm-dialog-content *hlmDialogPortal data-testid="content" [showCloseButton]="closeButton">
 				<hlm-dialog-header>
@@ -16,7 +16,7 @@ import { HlmDialogImports } from '../index';
 				</hlm-dialog-header>
 				<input data-testid="name" />
 			</hlm-dialog-content>
-		</hlm-dialog>
+		</ng-container>
 	`,
 })
 class Host {
@@ -49,7 +49,7 @@ describe('HlmDialog', () => {
 		fixture.destroy();
 	});
 
-	it('opens a labelled modal dialog with a styled backdrop and its own close button [dlg-4, dlg-173, ngdlg-4, ngdlg-40, ngdlg-41, ngdlg-101]', async () => {
+	it('opens a labelled modal dialog with a styled backdrop and its own close button [dlg-4, dlg-173, ngdlg-4, ngdlg-40, ngdlg-41, ngdlg-101, old-dlg-15, old-dlg-16]', async () => {
 		fixture = TestBed.createComponent(Host);
 		await settle(fixture);
 		await userEvent.click(get('trigger'));
@@ -60,6 +60,9 @@ describe('HlmDialog', () => {
 		expect(content.getAttribute('role')).toBe('dialog');
 		expect(content.getAttribute('aria-modal')).toBe('true');
 		expect(content.getAttribute('aria-labelledby')).toBe(content.querySelector('h2')?.id);
+		const description = content.querySelector('[data-slot="dialog-description"]');
+		expect(description?.id).toBeTruthy();
+		expect(content.getAttribute('aria-describedby')).toBe(description?.id);
 		expect(content.className).toContain('spartan-dialog-content');
 		expect(document.querySelector('[data-brn-popover-backdrop]')?.className).toContain('spartan-dialog-overlay');
 		expect(fixture.componentInstance.opens).toEqual([true]);

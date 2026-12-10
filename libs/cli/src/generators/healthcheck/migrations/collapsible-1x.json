@@ -1,0 +1,87 @@
+{
+	"component": "collapsible",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/collapsible",
+		"helm": "@spartan-ng/helm/collapsible"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/collapsible-next",
+		"helm": "@spartan-ng/helm/collapsible-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "aria-controls-while-open",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "the trigger always has aria-controls with the content id",
+			"to": "the trigger has aria-controls only while the collapsible is open and a content is registered",
+			"by": "notice",
+			"note": "As Base UI's Collapsible.Trigger. A test or a selector that reads aria-controls on a closed collapsible finds nothing. The content keeps its id."
+		},
+		{
+			"id": "expanded-controlled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "expanded is a model: a press changes it, also under a one-way [expanded] binding",
+			"to": "a bound expanded is controlled: a press emits expandedChange and the collapsible changes only when the bound value does",
+			"by": "notice",
+			"note": "As Base UI's open prop. [(expanded)] works as before. For a collapsible that starts open and then manages itself, use defaultExpanded instead of [expanded]=\"true\". [expanded]=\"undefined\" is uncontrolled.",
+			"step": "Replace a one-way [expanded] binding that only sets the start value with defaultExpanded, or make it two-way."
+		},
+		{
+			"id": "expanded-signal",
+			"kind": "property",
+			"lib": "brain",
+			"from": "expanded()",
+			"to": "isExpanded()",
+			"by": "agent",
+			"note": "expanded() is now the bound input and is undefined when nothing is bound. isExpanded() is the current state. expanded.set() and expanded.update() are gone.",
+			"step": "Read isExpanded(). To change the state from code, bind expanded or call toggle()."
+		},
+		{
+			"id": "content-hidden",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "closed content is inert and has data-state=\"closed\"; the helm content adds data-[state=closed]:hidden",
+			"to": "closed content has the hidden attribute (hidden=\"until-found\" with hiddenUntilFound); it is not inert, and the helm content adds no hiding class",
+			"by": "notice",
+			"note": "As Base UI. data-state stays, and is closed while the panel animates out as well, so a rule like [data-state=closed]{display:none} cuts the exit animation: style [hidden] instead, or nothing (the browser hides [hidden] unless a display rule of yours overrides it)."
+		},
+		{
+			"id": "content-size-while-open",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "--brn-collapsible-content-height and --brn-collapsible-content-width are set always, open or closed",
+			"to": "they hold the measured size while open and are unset until the collapsible has been open once",
+			"by": "notice",
+			"note": "A hidden panel measures as 0, so it is not measured. To animate, use --collapsible-panel-height and --collapsible-panel-width with [data-starting-style] and [data-ending-style], as in Base UI."
+		},
+		{
+			"id": "state-type",
+			"kind": "export",
+			"lib": "brain",
+			"from": "BrnCollapsibleState",
+			"to": "BrnCollapsibleDataState",
+			"by": "script",
+			"note": "The 'open' | 'closed' type. BrnCollapsibleState is now the type of the model's state. The state() signal of the collapsible still returns 'open' or 'closed'."
+		},
+		{
+			"id": "content-id",
+			"kind": "property",
+			"lib": "brain",
+			"from": "contentId, a writable signal",
+			"to": "contentId, a read-only signal",
+			"by": "agent",
+			"note": "The content registers its id itself.",
+			"step": "Set the id on the content element instead of calling contentId.set()."
+		}
+	]
+}

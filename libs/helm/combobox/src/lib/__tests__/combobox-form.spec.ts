@@ -64,7 +64,7 @@ describe('Combobox hint/error wiring', () => {
 		fixture.detectChanges();
 	});
 
-	it('renders description/error ids on the input', () => {
+	it('renders description/error ids on the input [cbng-9]', () => {
 		const description = fixture.nativeElement.querySelector('[data-slot="field-description"]');
 		const error = fixture.nativeElement.querySelector('[data-slot="field-error"]');
 		const input = fixture.nativeElement.querySelector('input[type="text"]');
@@ -78,7 +78,7 @@ describe('Combobox hint/error wiring', () => {
 		// expect(describedBy.split(' ')).toContain(error!.id);
 	});
 
-	it('sets aria-invalid on the input when form is invalid and touched', () => {
+	it('sets aria-invalid on the input when form is invalid and touched [cbng-6]', () => {
 		const host = fixture.componentInstance as ComboboxFieldTest;
 
 		const control = host.form.get('framework')!;

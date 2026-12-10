@@ -38,14 +38,14 @@ class ClosesOnScroll {}
 					>
 						Save
 					</button>
-					<span brnTooltipContent *brnTooltipPortal class="tip" data-testid="content">
+					<div brnTooltipContent *brnTooltipPortal class="tip" data-testid="content">
 						Save the file
 						<span brnTooltipArrow data-testid="arrow" style="width: 8px; height: 8px"></span>
-					</span>
+					</div>
 				</span>
 				<span brnTestClosesOnScroll>
 					<button brnTooltipTrigger delay="0" data-testid="wrapped">Wrapped</button>
-					<span brnTooltipContent *brnTooltipPortal data-testid="wrapped-content">Wrapped</span>
+					<div brnTooltipContent *brnTooltipPortal data-testid="wrapped-content">Wrapped</div>
 				</span>
 			</div>
 		</div>
@@ -77,7 +77,7 @@ const ALIGNS = ['start', 'center', 'end'] as const;
 			@for (place of places; track place.id) {
 				<span brnTooltip defaultOpen [side]="place.side" [align]="place.align">
 					<button brnTooltipTrigger [attr.aria-label]="place.id" style="width: 30px; height: 30px"></button>
-					<span brnTooltipContent *brnTooltipPortal [attr.data-place]="place.id">Tip</span>
+					<div brnTooltipContent *brnTooltipPortal [attr.data-place]="place.id">Tip</div>
 				</span>
 			}
 		</div>
@@ -93,7 +93,7 @@ class PlacesHost {
 	template: `
 		<span brnTooltip defaultOpen side="bottom" [collisionPadding]="20">
 			<button brnTooltipTrigger style="position: fixed; top: 100px; left: 0; width: 20px" data-testid="edge">E</button>
-			<span brnTooltipContent *brnTooltipPortal data-testid="edge-content" style="width: 200px">Near the edge</span>
+			<div brnTooltipContent *brnTooltipPortal data-testid="edge-content" style="width: 200px">Near the edge</div>
 		</span>
 	`,
 })
@@ -112,10 +112,22 @@ class LoneTrigger {}
 	imports: [BrnTooltipImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<span brnTooltipContent>Alone</span>
+		<div brnTooltipContent>Alone</div>
 	`,
 })
 class LoneContent {}
+
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTooltip>
+			<button brnTooltipTrigger>Save</button>
+			<div brnTooltipContent>Outside the portal</div>
+		</div>
+	`,
+})
+class ContentWithoutPortal {}
 
 function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -187,6 +199,27 @@ describe('BrnTooltip parts and inputs', () => {
 		expect(arrow.hasAttribute('data-uncentered')).toBe(false);
 	});
 
+	it('opens at full opacity without starting an opacity transition from its own styles [tt-19]', async () => {
+		style.textContent = '.tip { transition: opacity 200ms !important; opacity: 1; }';
+		document.head.append(style);
+		const started: string[] = [];
+		const record = (event: TransitionEvent) => started.push(event.propertyName);
+		document.addEventListener('transitionrun', record, true);
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 20);
+		const content = get('content');
+		const running = content
+			.getAnimations()
+			.filter((animation) => (animation as CSSTransition).transitionProperty === 'opacity');
+		expect({ opacity: Number(getComputedStyle(content).opacity), running: running.length }).toEqual({
+			opacity: 1,
+			running: 0,
+		});
+		await wait(250);
+		document.removeEventListener('transitionrun', record, true);
+		expect(started.filter((name) => name === 'opacity')).toEqual([]);
+	});
+
 	it('does not open for a touch pointer [tt-5]', async () => {
 		pointer('pointerenter', get('trigger'), null, 'touch');
 		await settle(fixture, 30);
@@ -239,7 +272,14 @@ describe('BrnTooltip parts and inputs', () => {
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 20);
 		const trigger = get('trigger').getBoundingClientRect();
-		pointer('pointerleave', get('trigger'), document.body);
+		get('trigger').dispatchEvent(
+			new PointerEvent('pointerleave', {
+				pointerType: 'mouse',
+				relatedTarget: document.body,
+				clientX: trigger.left + trigger.width / 2,
+				clientY: trigger.top,
+			}),
+		);
 		moveTo(trigger.left + trigger.width / 2, trigger.top - 15);
 		await settle(fixture, 30);
 		expect(isOpen()).toBe(true);
@@ -287,7 +327,7 @@ describe('BrnTooltip parts and inputs', () => {
 		expect(get('trigger').hasAttribute('aria-describedby')).toBe(false);
 	});
 
-	it('opens again in the same element on a hover during its exit animation, then closes and opens as usual [ngtt-58, ngtt-59]', async () => {
+	it('opens again in the same element on a hover during its exit animation, then closes and opens as usual [ngtt-58, ngtt-59, old-tip-6]', async () => {
 		animate();
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 20);
@@ -304,6 +344,57 @@ describe('BrnTooltip parts and inputs', () => {
 		expect(find('content')).toBeNull();
 		pointer('pointerenter', get('trigger'));
 		await settle(fixture, 30);
+		expect(isOpen()).toBe(true);
+	});
+
+	it('still closes on a trigger leave after the pointer entered the tooltip during its exit [old-tip-1]', async () => {
+		animate();
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 20);
+		leave('trigger');
+		await settle(fixture, 30);
+		expect(get('content').hasAttribute('data-ending-style')).toBe(true);
+		pointer('pointerenter', get('content'));
+		await settle(fixture, 400);
+		expect(find('content')).toBeNull();
+
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 30);
+		expect(isOpen()).toBe(true);
+		leave('trigger');
+		await settle(fixture, 400);
+		expect(find('content')).toBeNull();
+	});
+
+	it('stays open past the old exit when it opens again during the exit and the pointer moves onto it [old-tip-2]', async () => {
+		animate();
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 20);
+		leave('trigger');
+		await settle(fixture, 30);
+		expect(get('content').hasAttribute('data-ending-style')).toBe(true);
+		pointer('pointerenter', get('trigger'));
+		await settle(fixture, 30);
+		expect(isOpen()).toBe(true);
+		pointer('pointerleave', get('trigger'), get('content'));
+		pointer('pointerenter', get('content'));
+		await settle(fixture, 600);
+		expect(isOpen()).toBe(true);
+		pointer('pointerleave', get('content'), get('after'));
+		await settle(fixture, 400);
+		expect(find('content')).toBeNull();
+	});
+
+	it('opens on keyboard focus, and not on focus moved by script after a mouse click [old-tip-3]', async () => {
+		await userEvent.click(get('before'));
+		get('trigger').focus();
+		expect(document.activeElement).toBe(get('trigger'));
+		await settle(fixture, 100);
+		expect(find('content')).toBeNull();
+		get('before').focus();
+		await userEvent.tab();
+		await settle(fixture, 20);
+		expect(document.activeElement).toBe(get('trigger'));
 		expect(isOpen()).toBe(true);
 	});
 
@@ -358,7 +449,7 @@ describe('BrnTooltip parts and inputs', () => {
 		expect(find('wrapped-content')).toBeNull();
 	});
 
-	it('keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from [tt-170, ngtt-51, ngtt-97]', async () => {
+	it('keeps the sideOffset gap, moves along by alignOffset and names the edge it grows from [tt-170, ngtt-51, ngtt-97, old-tip-17]', async () => {
 		host.sideOffset.set(12);
 		host.align.set('start');
 		host.alignOffset.set(10);
@@ -369,7 +460,7 @@ describe('BrnTooltip parts and inputs', () => {
 		const content = get('content').getBoundingClientRect();
 		expect(Math.round(trigger.top - content.bottom)).toBe(12);
 		expect(Math.round(content.left - trigger.left)).toBe(10);
-		expect(get('content').style.getPropertyValue('--transform-origin')).toMatch(/px .*px/);
+		expect(get('content').parentElement?.style.getPropertyValue('--transform-origin')).toMatch(/px .*px/);
 	});
 
 	it('reports the close when its api closes it while it is open [tt-127]', async () => {
@@ -418,6 +509,12 @@ describe('BrnTooltip parts without a tooltip', () => {
 	it('throws for content with no tooltip [tt-108]', () => {
 		expect(() => TestBed.createComponent(LoneContent)).toThrowError(
 			'BrnTooltip: brnTooltipContent must be placed inside an element with brnTooltip.',
+		);
+	});
+
+	it('throws for content outside its own portal [tt-191, tt-192]', () => {
+		expect(() => TestBed.createComponent(ContentWithoutPortal)).toThrowError(
+			'BrnTooltip: brnTooltipContent must be placed inside an element with *brnTooltipPortal.',
 		);
 	});
 });

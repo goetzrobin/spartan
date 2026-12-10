@@ -1,0 +1,139 @@
+import type { OutputEmitterRef } from '@angular/core';
+import { brnAssignLabelId, brnLabelOf, brnLabelRef, brnMarkLabel, brnUnmarkLabel } from './brn-form-control-dom';
+import type {
+	BrnFormControlChangeDetails,
+	BrnFormControlGovernor,
+	BrnFormControlProgramCommand,
+	BrnFormControlProgramEvent,
+} from './brn-form-control-token';
+import type { BrnFormControlSettle } from './model/brn-form-control-model';
+
+export interface BrnFormControlRunTarget<Value> {
+	readonly host: HTMLElement;
+	readonly document: Document;
+	readonly browser: boolean;
+	readonly valueChange: OutputEmitterRef<Value>;
+	readonly valueChangeDetails: OutputEmitterRef<BrnFormControlChangeDetails<Value>>;
+	readonly touched: OutputEmitterRef<void>;
+	controlId(): string;
+	fieldLabelId(): string | null;
+	governor(): BrnFormControlGovernor<Value> | null;
+	fieldValueReported(value: Value): void;
+	fieldDisabledReported(disabled: boolean): void;
+	fieldUnfocused(): void;
+	afterRender(callback: () => void): void;
+	send(event: BrnFormControlProgramEvent<Value>): void;
+}
+
+function brnGovernChange<Value>(
+	governor: BrnFormControlGovernor<Value> | null,
+	value: Value,
+	cause: Event | null,
+	settle: BrnFormControlSettle,
+): void {
+	if (governor === null) settle(false);
+	else governor.propose(value, cause, settle);
+}
+
+export function brnRunFormControlCommand<Value>(
+	command: BrnFormControlProgramCommand<Value>,
+	target: BrnFormControlRunTarget<Value>,
+): void {
+	switch (command.type) {
+		case 'announce-change': {
+			try {
+				target.valueChangeDetails.emit({
+					value: command.value,
+					event: command.cause,
+					reason: 'none',
+					cancel: () => {
+						target.send({ type: 'change-canceled', id: command.id });
+					},
+				});
+			} finally {
+				target.send({ type: 'change-announced', id: command.id });
+			}
+			return;
+		}
+		case 'emit-change': {
+			target.valueChange.emit(command.value);
+			return;
+		}
+		case 'govern-change': {
+			brnGovernChange(target.governor(), command.value, command.cause, (taken) => {
+				target.send({ type: 'change-governed', id: command.id, taken });
+			});
+			return;
+		}
+		case 'settle-proposal': {
+			command.settle(command.taken);
+			return;
+		}
+		case 'relay-value': {
+			target.governor()?.valueChanged(command.value);
+			return;
+		}
+		case 'relay-disabled': {
+			target.governor()?.disabledChanged(command.disabled);
+			return;
+		}
+		case 'await-field-render': {
+			target.afterRender(() => {
+				target.send({ type: 'field-render-passed' });
+			});
+			return;
+		}
+		case 'report-field-value': {
+			target.fieldValueReported(command.value);
+			return;
+		}
+		case 'report-field-disabled': {
+			target.fieldDisabledReported(command.disabled);
+			return;
+		}
+		case 'report-field-unfocused': {
+			target.fieldUnfocused();
+			return;
+		}
+		case 'report-change': {
+			command.listener(command.value);
+			return;
+		}
+		case 'emit-touched': {
+			target.touched.emit();
+			return;
+		}
+		case 'report-touched': {
+			command.listener();
+			return;
+		}
+		case 'await-render': {
+			target.afterRender(() => {
+				target.send({ type: 'rendered' });
+			});
+			return;
+		}
+		case 'resolve-label': {
+			if (!target.browser) return;
+			const label = brnLabelOf(target.host, target.document, target.controlId());
+			target.send({
+				type: 'label-resolved',
+				label: label === null ? null : brnLabelRef(label, target.controlId()),
+				fieldLabelId: target.fieldLabelId(),
+			});
+			return;
+		}
+		case 'assign-label-id': {
+			brnAssignLabelId(brnLabelOf(target.host, target.document, target.controlId()), command.id);
+			return;
+		}
+		case 'mark-label': {
+			brnMarkLabel(target.document, command.id, command.disabled);
+			return;
+		}
+		case 'unmark-label': {
+			brnUnmarkLabel(target.document, command.id, command.generated);
+			return;
+		}
+	}
+}

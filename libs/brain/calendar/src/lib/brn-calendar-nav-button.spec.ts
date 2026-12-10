@@ -64,7 +64,7 @@ describe('calendar previous/next month buttons', () => {
 		return fixture.componentInstance.calendar().focusedDate() as Date;
 	}
 
-	it('keeps next enabled when dateDisabled rejects only the same day number in the target month', async () => {
+	it('keeps next enabled when dateDisabled rejects only the same day number in the target month [ngdp-18, ng-dp-26]', async () => {
 		const fixture = await setup({
 			focus: new Date(2026, 8, 18),
 			dateDisabled: isWeekend,
@@ -84,7 +84,7 @@ describe('calendar previous/next month buttons', () => {
 		expect(isWeekend(date)).toBe(false);
 	});
 
-	it('keeps previous enabled when dateDisabled rejects only the same day number in the target month', async () => {
+	it('keeps previous enabled when dateDisabled rejects only the same day number in the target month [ngdp-29, ng-dp-26]', async () => {
 		const fixture = await setup({
 			focus: new Date(2026, 9, 5),
 			dateDisabled: isWeekend,
@@ -103,7 +103,7 @@ describe('calendar previous/next month buttons', () => {
 		expect(isWeekend(date)).toBe(false);
 	});
 
-	it('focuses the same day number when that day is enabled in the target month', async () => {
+	it('focuses the same day number when that day is enabled in the target month [ngdp-10, ng-dp-26]', async () => {
 		const fixture = await setup({
 			focus: new Date(2026, 8, 14),
 			dateDisabled: isWeekend,
@@ -118,7 +118,7 @@ describe('calendar previous/next month buttons', () => {
 		expect(date.getDate()).toBe(14);
 	});
 
-	it('disables next when max is the last day of the focused month', async () => {
+	it('disables next when max is the last day of the focused month [ngdp-14]', async () => {
 		const fixture = await setup({
 			focus: new Date(2026, 8, 18),
 			max: new Date(2026, 8, 30),
@@ -128,7 +128,7 @@ describe('calendar previous/next month buttons', () => {
 		expect(button(fixture, 'previous').disabled).toBe(false);
 	});
 
-	it('disables previous when min is the first day of the focused month', async () => {
+	it('disables previous when min is the first day of the focused month [ngdp-25]', async () => {
 		const fixture = await setup({
 			focus: new Date(2026, 8, 18),
 			min: new Date(2026, 8, 1),
@@ -138,7 +138,7 @@ describe('calendar previous/next month buttons', () => {
 		expect(button(fixture, 'next').disabled).toBe(false);
 	});
 
-	it('focuses the constrained day when max cuts the target month and that day is enabled', async () => {
+	it('focuses the constrained day when max cuts the target month and that day is enabled [ngdp-15, ng-dp-26]', async () => {
 		const fixture = await setup({
 			focus: new Date(2026, 8, 18),
 			max: new Date(2026, 9, 15),
@@ -156,7 +156,7 @@ describe('calendar previous/next month buttons', () => {
 		expect(date.getDate()).toBe(15);
 	});
 
-	it('disables next when dateDisabled rejects every day in the target month', async () => {
+	it('disables next when dateDisabled rejects every day in the target month [ng-dp-26]', async () => {
 		const fixture = await setup({
 			focus: new Date(2026, 8, 18),
 			dateDisabled: (date) => date.getMonth() === 9,

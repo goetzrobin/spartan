@@ -3,6 +3,7 @@
 Sources, each test listed once:
 
 - Base UI `packages/react/src/alert-dialog`, commit c89b313. Ids `adlg-<n>`. The three shared suites it runs again are one line each; their tests are listed once, under the dialog (`libs/brain/dialog-next/parity/dialog-traces.md`).
+- 1.x tests of the alert dialog, commit 2e76e127. Ids `old-adlg-<n>`.
 
 The alert dialog (`libs/brain/alert-dialog-next`) is the dialog with three differences: the content has the role `alertdialog`, a press outside never closes it or asks to, and it has no `modal` input, so it is always modal. Every part is a popover part applied through `hostDirectives`, as in the dialog. ng-primitives has no alert dialog of its own; its `ngpDialogRole` input is a dialog trace.
 
@@ -57,3 +58,28 @@ Each suite is one line here. Its tests are listed once, under the dialog.
 ## Not applicable
 
 1. `adlg-14` **type checks in AlertDialogRoot.spec.tsx** (react-only: TypeScript checks of payload types, and that a dialog handle is refused by an alert dialog; the file has no test)
+
+## 1.x
+
+<!-- prettier-ignore -->
+### libs/helm/alert-dialog/src/lib/__tests__/hlm-alert-dialog-nested.spec.ts
+
+1. `old-adlg-1` **closes only the nested content and keeps the parent content open** (browser; covered)
+   brn-alert-dialog.spec.ts: "counts nested dialogs of both kinds and marks them" closes the nested alert dialog and then needs the dialog under it.
+
+### libs/helm/alert-dialog/src/lib/hlm-alert-dialog-content.spec.ts
+
+1. `old-adlg-2` **sizes its width by the viewport (w-[calc(100vw-2rem)]), not w-full, which collapses in the overlay pane** (browser; covered)
+   alert-dialog-next.spec.ts: "takes the width its max-width allows, not its content width, on a narrow and a wide page".
+
+### apps/ui-e2e/src/alert-dialog/alert-dialog.manual.spec.ts
+
+1. `old-adlg-3` **tab and enter on trigger should open, enter on cancel should close, escape should not close** (browser; covered)
+   alert-dialog-next.spec.ts: "Enter on the trigger opens it, Enter on Cancel closes it, Escape closes it too". The 1.x title says Escape does not close; its test closes with Escape, as Base UI does.
+2. `old-adlg-4` **tab and space on trigger should open, tabs should wrap, space on cancel should close** (browser; covered)
+   alert-dialog-next.spec.ts: "Space on the trigger opens it, Space on Cancel closes it, Escape closes it too", which also presses Tab inside the open alert dialog.
+
+### apps/ui-e2e/src/alert-dialog/alert-dialog.spec.ts
+
+1. `old-adlg-5` **click on trigger should open, click on close should close, click outside should close** (browser; covered)
+   alert-dialog-next.spec.ts: "opens on a click, stays open on a press outside, and closes from Cancel". The 1.x title says a press outside closes; its test checks that it does not, as Base UI does.

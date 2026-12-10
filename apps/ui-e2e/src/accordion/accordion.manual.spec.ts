@@ -36,7 +36,7 @@ test.describe('accordion', () => {
 			await gotoStory(page, 'accordion--default');
 		});
 
-		test('buttons act as headers with proper ARIA attributes', async ({ page }) => {
+		test('buttons act as headers with proper ARIA attributes [acc-15, ngacc-36, ngacc-37]', async ({ page }) => {
 			const button = page.locator('hlm-accordion-trigger').first().locator('[brnAccordionTrigger]');
 
 			expect(await button.evaluate((element) => element.tagName)).toBe('BUTTON');
@@ -51,7 +51,7 @@ test.describe('accordion', () => {
 			await expect(page.locator(`#${controlsId}`)).not.toHaveCount(0);
 		});
 
-		test('header button is wrapped in semantic heading', async ({ page }) => {
+		test('header button is wrapped in semantic heading [ng-acc-8]', async ({ page }) => {
 			const heading = await page
 				.locator('[brnAccordionTrigger]')
 				.first()
@@ -66,7 +66,7 @@ test.describe('accordion', () => {
 			}
 		});
 
-		test('panel uses role="region" with aria-labelledby when open', async ({ page }) => {
+		test('panel uses role="region" with aria-labelledby when open [acc-15, ngacc-35, ngacc-52]', async ({ page }) => {
 			const firstItem = items(page).first();
 
 			await expect(page.locator('[role="region"]').first()).toHaveAttribute('data-state', 'closed');
@@ -90,7 +90,7 @@ test.describe('accordion', () => {
 			await verifyAccordionSetup(page);
 		});
 
-		test('starts closed and is vertical by default', async ({ page }) => {
+		test('starts closed and is vertical by default [acc-9, ngacc-1, ngacc-6, ngacc-8]', async ({ page }) => {
 			const [firstItem, secondItem, thirdItem] = firstThree(page);
 
 			await expect(page.locator('hlm-accordion')).toHaveAttribute('data-orientation', 'vertical');
@@ -99,7 +99,9 @@ test.describe('accordion', () => {
 			await verifyStateClosed(thirdItem);
 		});
 
-		test('only one open at a time (click)', async ({ page }) => {
+		test('only one open at a time (click) [acc-22, acc-41, acc-52, ngacc-2, ngacc-3, ngacc-4, ngacc-10, ngacc-13, ngacc-18, ngacc-19, ngacc-20, ngacc-54]', async ({
+			page,
+		}) => {
 			const [firstItem, secondItem, thirdItem] = firstThree(page);
 
 			await trigger(firstItem).click();
@@ -123,7 +125,7 @@ test.describe('accordion', () => {
 			await verifyStateOpen(thirdItem);
 		});
 
-		test('Space/Enter toggles like a button', async ({ page }) => {
+		test('Space/Enter toggles like a button [acc-30, ngacc-46, ngacc-47]', async ({ page }) => {
 			const [firstItem] = firstThree(page);
 
 			await trigger(firstItem).focus();
@@ -148,7 +150,7 @@ test.describe('accordion', () => {
 			await expect(items(page)).toHaveCount(3);
 		});
 
-		test('allows multiple items to remain open', async ({ page }) => {
+		test('allows multiple items to remain open [acc-40, ngacc-15, ngacc-16]', async ({ page }) => {
 			const [firstItem, secondItem, thirdItem] = firstThree(page);
 
 			await verifyStateClosed(firstItem);
@@ -183,7 +185,7 @@ test.describe('accordion', () => {
 			await verifyAccordionSetup(page);
 		});
 
-		test('ArrowDown/ArrowUp move focus between headers (vertical)', async ({ page }) => {
+		test('ArrowDown/ArrowUp move focus between headers (vertical) [ng-acc-5]', async ({ page }) => {
 			const [firstItem, secondItem, thirdItem] = firstThree(page);
 
 			await trigger(firstItem).focus();
@@ -201,7 +203,7 @@ test.describe('accordion', () => {
 			await expect(trigger(firstItem)).toBeFocused();
 		});
 
-		test('Home to first; End to last', async ({ page }) => {
+		test('Home to first; End to last [ng-acc-6]', async ({ page }) => {
 			const [firstItem, secondItem, thirdItem] = firstThree(page);
 
 			await trigger(secondItem).focus();
@@ -213,7 +215,7 @@ test.describe('accordion', () => {
 			await expect(trigger(thirdItem)).toBeFocused();
 		});
 
-		test('Tab/Shift+Tab include inner focusables in page order', async ({ page }) => {
+		test('Tab/Shift+Tab include inner focusables in page order [ng-acc-7]', async ({ page }) => {
 			const [firstItem, secondItem] = firstThree(page);
 
 			await trigger(firstItem).click();
@@ -232,7 +234,7 @@ test.describe('accordion', () => {
 			await gotoStory(page, 'accordion--with-form-inputs');
 		});
 
-		test('typing in an input does not toggle accordion', async ({ page }) => {
+		test('typing in an input does not toggle accordion [ng-acc-3]', async ({ page }) => {
 			const firstItem = items(page).first();
 			const input = firstItem.locator('input');
 
@@ -249,7 +251,7 @@ test.describe('accordion', () => {
 			await verifyStateOpen(firstItem);
 		});
 
-		test('textarea accepts newlines and accordion stays open', async ({ page }) => {
+		test('textarea accepts newlines and accordion stays open [ng-acc-3]', async ({ page }) => {
 			const firstItem = items(page).first();
 			const textarea = firstItem.locator('textarea');
 
@@ -265,7 +267,7 @@ test.describe('accordion', () => {
 			await verifyStateOpen(firstItem);
 		});
 
-		test('select changes with arrows and does not toggle', async ({ page }) => {
+		test('select changes with arrows and does not toggle [ng-acc-3]', async ({ page }) => {
 			const firstItem = items(page).first();
 
 			await trigger(firstItem).click();
@@ -277,7 +279,7 @@ test.describe('accordion', () => {
 			await verifyStateOpen(firstItem);
 		});
 
-		test('contenteditable text edits do not toggle', async ({ page }) => {
+		test('contenteditable text edits do not toggle [ng-acc-3]', async ({ page }) => {
 			const firstItem = items(page).first();
 			const editable = firstItem.locator('[contenteditable="true"]');
 
@@ -292,7 +294,7 @@ test.describe('accordion', () => {
 			await verifyStateOpen(firstItem);
 		});
 
-		test('modifier combos (Ctrl/Meta/Alt) do not toggle', async ({ page }) => {
+		test('modifier combos (Ctrl/Meta/Alt) do not toggle [ng-acc-3]', async ({ page }) => {
 			const firstItem = items(page).first();
 
 			await trigger(firstItem).click();
@@ -315,7 +317,7 @@ test.describe('accordion', () => {
 			await gotoStory(page, 'accordion--with-tapable');
 		});
 
-		test('button should not be focusable when panel is closed (inert)', async ({ page }) => {
+		test('button should not be focusable when panel is closed (inert) [ng-acc-4]', async ({ page }) => {
 			const firstItem = items(page).nth(0);
 			const secondItem = items(page).nth(1);
 
@@ -346,7 +348,7 @@ test.describe('accordion', () => {
 			await expect(items(page)).toHaveCount(3);
 		});
 
-		test('should have the first item open by default, toggle all 3 items by pressing on them, close third item on button click, open third item on button click, close third item on click on its own trigger', async ({
+		test('should have the first item open by default, toggle all 3 items by pressing on them, close third item on button click, open third item on button click, close third item on click on its own trigger [acc-24, ngacc-9]', async ({
 			page,
 		}) => {
 			const [firstItem, secondItem, thirdItem] = firstThree(page);
@@ -376,7 +378,7 @@ test.describe('accordion', () => {
 
 	test.describe('default accessibility', () => {
 		for (const story of ['default', 'multiple', 'with-form-inputs', 'with-tapable', 'button-state-sync']) {
-			test(`should have no accessibility violations in ${story} story`, async ({ page }) => {
+			test(`should have no accessibility violations in ${story} story [ng-acc-11]`, async ({ page }) => {
 				await gotoStory(page, `accordion--${story}`);
 				await checkA11y(page, STORY_ROOT, {
 					rules: {

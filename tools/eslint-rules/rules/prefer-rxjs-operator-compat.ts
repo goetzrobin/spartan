@@ -128,7 +128,8 @@ export const rule = ESLintUtils.RuleCreator(() => __filename)({
 		fixable: 'code',
 		schema: [],
 		messages: {
-			preferOperatorImport: 'RxJS operators should be imported from "rxjs/operators" instead of "rxjs".',
+			preferOperatorImport:
+				'An RxJS operator is imported from "rxjs". The libraries import operators from one path that also works with older RxJS versions. Fix: import it from `rxjs/operators`, or run `nx lint --fix`.',
 		},
 	},
 	defaultOptions: [],

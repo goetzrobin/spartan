@@ -1,34 +1,37 @@
-import { Directive, ElementRef, type OnDestroy, type Signal, computed, inject, input, signal } from '@angular/core';
+import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
 import {
 	BrnPopover,
 	BrnPopoverArrow,
+	BrnPopoverPopup,
 	BrnPopoverPortal,
 	brnPopoverInstant,
 	brnPopoverPresent,
+	injectBrnPopoverInstantRule,
+	injectBrnPopoverPositionerClass,
+	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
-import type { BrnHoverCardSize } from './model/brn-hover-card-viewport';
 
 function injectHoverCard(part: string): BrnPopover {
 	const popover = inject(BrnPopover, { optional: true });
-	if (popover === null) throw new Error(`BrnHoverCard: ${part} must be placed inside an element with brnHoverCard.`);
+	if (popover === null) {
+		throw new Error(
+			`BrnHoverCard: ${part} must be placed inside an element with brnHoverCard. ` +
+				'It reads its state from that element. ' +
+				`Fix: wrap ${part} in an element with \`brnHoverCard\`.`,
+		);
+	}
 	return popover;
 }
 
 @Directive({
 	selector: '[brnHoverCardContent]',
 	exportAs: 'brnHoverCardContent',
+	providers: [provideBrnPopoverFamily('brnHoverCard')],
+	hostDirectives: [BrnPopoverPopup],
 	host: {
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',
-		'[attr.data-open]': '_popover.isOpen() ? "" : null',
-		'[attr.data-closed]': '_popover.isOpen() ? null : ""',
-		'[attr.data-starting-style]': '_popover.startingStyle() ? "" : null',
-		'[attr.data-ending-style]': '_popover.endingStyle() ? "" : null',
 		'[attr.data-instant]': '_instant()',
-		'[style.--popup-width.px]': '_size()?.width ?? null',
-		'[style.--popup-height.px]': '_size()?.height ?? null',
-		'[style.--positioner-width.px]': '_size()?.width ?? null',
-		'[style.--positioner-height.px]': '_size()?.height ?? null',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
 		'(focusout)': 'onFocusOut($event)',
@@ -37,29 +40,18 @@ function injectHoverCard(part: string): BrnPopover {
 export class BrnHoverCardContent implements OnDestroy {
 	protected readonly _popover = injectHoverCard('brnHoverCardContent');
 	public readonly id = input<string | undefined>(undefined);
-	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state()));
+	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
+	private readonly _rule = injectBrnPopoverInstantRule();
+	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 	private readonly _unregister = this._popover.parts.registerContent(
 		inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
-		this.id,
+		{ id: this.id, instant: this._instant, positionerClass: this.positionerClass },
 	);
-
-	private readonly _measured = signal<Signal<BrnHoverCardSize | undefined> | null>(null);
-	protected readonly _size = computed(() => this._measured()?.() ?? null);
 
 	private _hovered = false;
 
 	ngOnDestroy(): void {
 		this._unregister();
-	}
-
-	public measure(size: Signal<BrnHoverCardSize | undefined>): () => void {
-		if (this._measured() !== null) {
-			throw new Error('BrnHoverCard: brnHoverCardContent holds one brnHoverCardViewport, found a second one.');
-		}
-		this._measured.set(size);
-		return () => {
-			this._measured.set(null);
-		};
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -91,6 +83,7 @@ export class BrnHoverCardContent implements OnDestroy {
 			inputs: [
 				'brnPopoverPortalContext: brnHoverCardPortalContext',
 				'brnPopoverPortalHandle: brnHoverCardPortalHandle',
+				'brnPopoverPortalContainer: brnHoverCardPortalContainer',
 			],
 		},
 	],

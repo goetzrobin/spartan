@@ -64,7 +64,7 @@ describe('BrnDialog title and description', () => {
 		expect(describedBy()).toBe(get('first-description').id);
 	});
 
-	it('swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it [dlg-5, ngdlg-8, ngdlg-9]', async () => {
+	it('swaps the title and description for new ones, then drops both attributes when none is left and no trigger opened it [dlg-5, ngdlg-8, ngdlg-9, old-dlg-2]', async () => {
 		fixture.componentInstance.first.set(false);
 		fixture.componentInstance.second.set(true);
 		await settle(fixture);
@@ -89,5 +89,65 @@ describe('BrnDialog title and description', () => {
 		expect(labelledBy()).toBe('my-title');
 		expect(get('second-description').id).toBe('my-description');
 		expect(describedBy()).toBe('my-description');
+	});
+});
+
+@Component({
+	imports: [BrnDialogImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<p id="external-description">Described elsewhere</p>
+		<div brnDialog defaultOpen>
+			<div
+				brnDialogContent
+				*brnDialogPortal
+				data-testid="content"
+				aria-describedby="external-description"
+				style="position: fixed; top: 100px; left: 100px"
+			>
+				<p brnDialogDescription>Some description</p>
+				<button brnDialogClose>Close</button>
+			</div>
+		</div>
+	`,
+})
+class GivenDescriptionHost {}
+
+@Component({
+	imports: [BrnDialogImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnDialog defaultOpen>
+			<div brnDialogContent *brnDialogPortal data-testid="content" [aria-describedby]="given()">
+				<p brnDialogDescription id="own-description">Some description</p>
+			</div>
+		</div>
+	`,
+})
+class BoundDescriptionHost {
+	public readonly given = signal<string | null>('first');
+}
+
+describe('BrnDialog with an aria-describedby of its own', () => {
+	it('keeps the aria-describedby written on the content over its description [old-dlg-3]', async () => {
+		const fixture = TestBed.createComponent(GivenDescriptionHost);
+		await settle(fixture);
+		expect(get('content').getAttribute('aria-describedby')).toBe('external-description');
+		fixture.destroy();
+	});
+
+	it('follows a bound aria-describedby, and falls back to its description when it is null', async () => {
+		const fixture = TestBed.createComponent(BoundDescriptionHost);
+		await settle(fixture);
+		expect(get('content').getAttribute('aria-describedby')).toBe('first');
+
+		fixture.componentInstance.given.set('second');
+		await settle(fixture);
+		expect(get('content').getAttribute('aria-describedby')).toBe('second');
+
+		fixture.componentInstance.given.set(null);
+		await settle(fixture);
+		expect(get('content').getAttribute('aria-describedby')).toBe('own-description');
+		fixture.destroy();
 	});
 });

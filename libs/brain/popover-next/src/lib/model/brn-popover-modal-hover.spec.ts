@@ -12,13 +12,21 @@ const modal: BrnPopoverContext = {
 	keepMounted: false,
 	scrollBehavior: 'reposition',
 	disabledTriggers: new Set(),
+	triggerPress: new Map(),
+	unlistedTriggerPress: 'toggles',
+	focusLeaveElsewhere: 'ends-hover',
+	ownerRemoved: 'keep',
+	announces: false,
 	finalFocus: 'trigger',
 	closeOnEscape: true,
 	closeOnOutsidePress: true,
+	closeOnFocusOut: true,
+	programPinReleasedBy: 'owner-leave',
+	popupPress: 'pins',
 	triggerRenamed: 'follow',
 };
 
-const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 100 };
+const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 100, via: 'hover', warm: false };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse' };
 
@@ -44,13 +52,13 @@ describe('BrnPopover model, modal and hover', () => {
 	it('a click open is modal: backdrop and scroll lock, with the input [backdrop-5]', () => {
 		const steps = run([press]);
 		expect(types(steps[0])).toContain('show-backdrop');
-		expect(steps[0]?.commands).toContainEqual({ type: 'lock-scroll', input: 'mouse' });
+		expect(steps[0]?.commands).toContainEqual({ type: 'lock-scroll', when: 'immediate' });
 	});
 
 	it('a hover open becomes modal once clicked [root-63]', () => {
 		const steps = run([enter, openTimer, press]);
 		expect(steps[2]?.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
-		expect(steps[2]?.commands).toContainEqual({ type: 'lock-scroll', input: 'mouse' });
+		expect(steps[2]?.commands).toContainEqual({ type: 'lock-scroll', when: 'immediate' });
 		expect(types(steps[2])).toContain('show-backdrop');
 	});
 

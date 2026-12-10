@@ -69,26 +69,54 @@ function assertChangesValid(changes: StringChange[]): void {
 	for (const change of changes) {
 		if (isStringInsertion(change)) {
 			if (!Number.isInteger(change.index)) {
-				throw new TypeError(`${change.index} must be an integer.`);
+				throw new TypeError(
+					`The index ${change.index} of a string change is not an integer. ` +
+						'A change must name a place in the text and what to put there. ' +
+						'Fix: pass an integer as `index`.',
+				);
 			}
 			if (change.index < 0) {
-				throw new Error(`${change.index} must be a positive integer.`);
+				throw new Error(
+					`The index ${change.index} of a string change is not a positive integer. ` +
+						'A change must name a place in the text and what to put there. ' +
+						'Fix: pass a positive integer as `index`.',
+				);
 			}
 			if (typeof change.text !== 'string') {
-				throw new Error(`${change.text} must be a string.`);
+				throw new Error(
+					`The text ${change.text} of a string change is not a string. ` +
+						'A change must name a place in the text and what to put there. ' +
+						'Fix: pass a string as `text`.',
+				);
 			}
 		} else {
 			if (!Number.isInteger(change.start)) {
-				throw new TypeError(`${change.start} must be an integer.`);
+				throw new TypeError(
+					`The start ${change.start} of a string change is not an integer. ` +
+						'A change must name a place in the text and what to put there. ' +
+						'Fix: pass an integer as `start`.',
+				);
 			}
 			if (change.start < 0) {
-				throw new Error(`${change.start} must be a positive integer.`);
+				throw new Error(
+					`The start ${change.start} of a string change is not a positive integer. ` +
+						'A change must name a place in the text and what to put there. ' +
+						'Fix: pass a positive integer as `start`.',
+				);
 			}
 			if (!Number.isInteger(change.length)) {
-				throw new TypeError(`${change.length} must be an integer.`);
+				throw new TypeError(
+					`The length ${change.length} of a string change is not an integer. ` +
+						'A change must name a place in the text and what to put there. ' +
+						'Fix: pass an integer as `length`.',
+				);
 			}
 			if (change.length < 0) {
-				throw new Error(`${change.length} must be a positive integer.`);
+				throw new Error(
+					`The length ${change.length} of a string change is not a positive integer. ` +
+						'A change must name a place in the text and what to put there. ' +
+						'Fix: pass a positive integer as `length`.',
+				);
 			}
 		}
 	}

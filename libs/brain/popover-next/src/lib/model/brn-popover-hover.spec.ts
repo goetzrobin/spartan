@@ -15,16 +15,24 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		keepMounted: false,
 		scrollBehavior: 'reposition',
 		disabledTriggers: new Set(),
+		triggerPress: new Map(),
+		unlistedTriggerPress: 'toggles',
+		focusLeaveElsewhere: 'ends-hover',
+		ownerRemoved: 'keep',
+		announces: false,
 		finalFocus: 'trigger',
 		closeOnEscape: true,
 		closeOnOutsidePress: true,
+		closeOnFocusOut: true,
+		programPinReleasedBy: 'owner-leave',
+		popupPress: 'pins',
 		triggerRenamed: 'follow',
 		...overrides,
 	};
 }
 
-const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300 };
-const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50 };
+const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
+const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' }, via: 'hover' };
 const openTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
 
@@ -45,7 +53,7 @@ describe('BrnPopover model, hover', () => {
 	it('starts the open timer on hover and opens when it runs out, without moving focus', () => {
 		const { state, steps } = run([enter, openTimer]);
 		expect(commandsOf(steps[0])).toEqual([{ type: 'start-timer', timer: 'hover-open', ms: 300, trigger: T1 }]);
-		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T1, input: 'hover' } });
+		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T1, gesture: { kind: 'hover', via: 'hover' } } });
 		expect(steps[1]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T1 });
 		expect(commandsOf(steps[1]).map((command) => command.type)).not.toContain('focus');
 	});
@@ -91,7 +99,7 @@ describe('BrnPopover model, hover', () => {
 		expect(steps[3]?.state.kind).toBe('closing');
 		expect(state).toMatchObject({
 			kind: 'open',
-			owner: { trigger: T1, input: 'hover' },
+			owner: { trigger: T1, gesture: { kind: 'hover', via: 'hover' } },
 			mode: { kind: 'hovering', phase: 'impatient' },
 		});
 		expect(steps[4]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T1 });
@@ -129,13 +137,17 @@ describe('BrnPopover model, hover', () => {
 });
 
 describe('BrnPopover model, hover between triggers', () => {
-	const enterSecond: BrnPopoverEvent = { type: 'hover-enter', trigger: T2, delay: 2000 };
+	const enterSecond: BrnPopoverEvent = { type: 'hover-enter', trigger: T2, delay: 2000, via: 'hover', warm: false };
 	const secondTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T2 };
 	const exit: BrnPopoverEvent = { type: 'exit-finished' };
 
 	it('moves a hover-opened popup to another hovered trigger at once, without its delay', () => {
 		const { state, steps } = run([enter, openTimer, enterSecond]);
-		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T2, input: 'hover' }, switchedFrom: T1 });
+		expect(state).toMatchObject({
+			kind: 'open',
+			owner: { trigger: T2, gesture: { kind: 'hover', via: 'hover' } },
+			switchedFrom: T1,
+		});
 		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T2 });
 		expect(commandsOf(steps[2])).toContainEqual({ type: 'start-positioning', anchor: T2 });
 		expect(commandsOf(steps[2])).not.toContainEqual(
@@ -167,7 +179,7 @@ describe('BrnPopover model, hover between triggers', () => {
 	it('reopens at once from another trigger hovered during a hover close', () => {
 		const { state, steps } = run([enter, openTimer, leave, closeTimer, enterSecond]);
 		expect(steps[3]?.state.kind).toBe('closing');
-		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T2, input: 'hover' } });
+		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T2, gesture: { kind: 'hover', via: 'hover' } } });
 		expect(commandsOf(steps[4])).toContainEqual({ type: 'start-positioning', anchor: T2 });
 	});
 
@@ -175,7 +187,7 @@ describe('BrnPopover model, hover between triggers', () => {
 		const { state, steps } = run([enter, openTimer, { type: 'escape-key' }, enterSecond, secondTimer]);
 		expect(steps[3]?.state).toMatchObject({ kind: 'closing', pendingOpen: { trigger: T2, via: 'hover' } });
 		expect(commandsOf(steps[3])).toEqual([{ type: 'start-timer', timer: 'hover-open', ms: 2000, trigger: T2 }]);
-		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T2, input: 'hover' } });
+		expect(state).toMatchObject({ kind: 'open', owner: { trigger: T2, gesture: { kind: 'hover', via: 'hover' } } });
 	});
 
 	it('that pending hover outlives the end of the close, and a leave or close() drops it', () => {
@@ -187,7 +199,7 @@ describe('BrnPopover model, hover between triggers', () => {
 	});
 
 	it('focus reaching a trigger during a close that is not a hover close opens nothing', () => {
-		const focus: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, focus: true };
+		const focus: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'focus', warm: false };
 		const { state, steps } = run([enter, openTimer, { type: 'escape-key' }, focus, openTimer]);
 		expect(commandsOf(steps[3])).toEqual([]);
 		expect(state.kind).toBe('closing');
@@ -208,8 +220,13 @@ describe('BrnPopover model, hover between triggers', () => {
 
 describe('BrnPopover model, hover on a popup that no hover opened', () => {
 	const opened: BrnPopoverEvent = { type: 'open-input', open: true };
-	const leaveTrigger: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'trigger' };
-	const leavePopup: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: 'popup' };
+	const leaveTrigger: BrnPopoverEvent = {
+		type: 'hover-leave',
+		closeDelay: 50,
+		from: { kind: 'trigger', trigger: T1 },
+		via: 'hover',
+	};
+	const leavePopup: BrnPopoverEvent = { type: 'hover-leave', closeDelay: 50, from: { kind: 'popup' }, via: 'hover' };
 
 	it('closes after the close delay when the pointer leaves its trigger', () => {
 		const ctx = context({ triggerId: T1 });
@@ -264,14 +281,22 @@ describe('BrnPopover model, hover on a popup that no hover opened', () => {
 });
 
 describe('BrnPopover model, opened by focus on a hover trigger', () => {
-	const focus: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, focus: true };
+	const focus: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'focus', warm: false };
 
-	it('reports trigger-focus for the open and for the close after a leave, and follows hover like a hover open', () => {
-		const { state, steps } = run([focus, openTimer, leave, closeTimer]);
+	const focusLeave: BrnPopoverEvent = {
+		type: 'hover-leave',
+		closeDelay: 50,
+		from: { kind: 'popup' },
+		via: 'focus',
+		to: { kind: 'elsewhere' },
+	};
+
+	it('reports trigger-focus for the open and for the close after focus leaves, and follows hover like a hover open', () => {
+		const { state, steps } = run([focus, openTimer, focusLeave, closeTimer]);
 		expect(steps[1]?.request).toEqual({ open: true, reason: 'trigger-focus', trigger: T1 });
 		expect(steps[1]?.state).toMatchObject({
 			kind: 'open',
-			owner: { input: 'focus' },
+			owner: { gesture: { kind: 'hover', via: 'focus' } },
 			mode: { kind: 'hovering', phase: 'impatient' },
 		});
 		expect(steps[1]?.commands.map((command) => command.type)).not.toContain('focus');
@@ -279,11 +304,22 @@ describe('BrnPopover model, opened by focus on a hover trigger', () => {
 		expect(state).toMatchObject({ kind: 'closing', reason: 'trigger-focus' });
 	});
 
+	it('reports trigger-hover for the close when the pointer leaves, whatever opened it', () => {
+		const { state, steps } = run([focus, openTimer, leave]);
+		expect(state).toMatchObject({ mode: { kind: 'hovering', phase: 'leaving', endReason: 'trigger-hover' } });
+		expect(nextBrnPopoverState(state, closeTimer, context()).request).toEqual({
+			open: false,
+			reason: 'trigger-hover',
+			trigger: T1,
+		});
+		expect(steps[2]?.commands).toContainEqual({ type: 'start-timer', timer: 'hover-close', ms: 50, trigger: null });
+	});
+
 	it('is instant "focus" while open and after that close, and a hover open is not instant', () => {
 		const opened = run([focus, openTimer]);
-		expect(brnPopoverInstant(opened.state)).toBe('focus');
-		expect(brnPopoverInstant(run([focus, openTimer, leave, closeTimer]).state)).toBe('focus');
-		expect(brnPopoverInstant(run([enter, openTimer]).state)).toBeNull();
+		expect(brnPopoverInstant(opened.state, 'hover-popup')).toBe('focus');
+		expect(brnPopoverInstant(run([focus, openTimer, focusLeave, closeTimer]).state, 'hover-popup')).toBe('focus');
+		expect(brnPopoverInstant(run([enter, openTimer]).state, 'hover-popup')).toBeNull();
 	});
 
 	it('a pointer hover that follows a focus that has not opened yet opens as a hover', () => {
@@ -291,13 +327,13 @@ describe('BrnPopover model, opened by focus on a hover trigger', () => {
 		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-hover', trigger: T1 });
 		expect(steps[0]?.state).toMatchObject({ kind: 'closed', pendingOpen: { trigger: T1, via: 'focus' } });
 		expect(steps[1]?.state).toMatchObject({ kind: 'closed', pendingOpen: { trigger: T1, via: 'hover' } });
-		expect(steps[2]?.state).toMatchObject({ kind: 'open', owner: { input: 'hover' } });
+		expect(steps[2]?.state).toMatchObject({ kind: 'open', owner: { gesture: { kind: 'hover', via: 'hover' } } });
 	});
 
 	it('moving to another trigger by focus reports trigger-focus', () => {
-		const second: BrnPopoverEvent = { type: 'hover-enter', trigger: T2, delay: 300, focus: true };
+		const second: BrnPopoverEvent = { type: 'hover-enter', trigger: T2, delay: 300, via: 'focus', warm: false };
 		const { state, steps } = run([enter, openTimer, second]);
 		expect(steps[2]?.request).toEqual({ open: true, reason: 'trigger-focus', trigger: T2 });
-		expect(brnPopoverInstant(state)).toBe('trigger-change');
+		expect(brnPopoverInstant(state, 'press-popup')).toBe('trigger-change');
 	});
 });

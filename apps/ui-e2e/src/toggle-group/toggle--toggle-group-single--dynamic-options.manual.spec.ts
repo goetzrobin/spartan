@@ -38,7 +38,7 @@ test.describe('toggle-group--toggle-group-dynamic-options', () => {
 			await expectOn(page, /sparta/i);
 		};
 
-		test('\n    1. should sparta selected by default.\n    2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.\n    3. click on sparta should not unselect sparta.\n    4. click on syracuse should unselect sparta and select syracuse\n    5. click on athens should unselect syracuse and select athens\n    6. click on set-to-syracuse button should unselect athens and select syracuse\n    7. click on syracuse should not unselect syracuse\n    8. click on add piraeus should dynamically add the city\n    9. click on piraeus should unselect syracuse and select piraeus\n    10. click on piraeus should not unselect piraeus\n    ', async ({
+		test('\n    1. should sparta selected by default.\n    2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.\n    3. click on sparta should not unselect sparta.\n    4. click on syracuse should unselect sparta and select syracuse\n    5. click on athens should unselect syracuse and select athens\n    6. click on set-to-syracuse button should unselect athens and select syracuse\n    7. click on syracuse should not unselect syracuse\n    8. click on add piraeus should dynamically add the city\n    9. click on piraeus should unselect syracuse and select piraeus\n    10. click on piraeus should not unselect piraeus\n     [ngtgg-29]', async ({
 			page,
 		}) => {
 			await verifyToggleGroupSetup(page);
@@ -74,7 +74,7 @@ test.describe('toggle-group--toggle-group-dynamic-options', () => {
 			await expect(selected(page)).toContainText(/piraeus/i);
 		});
 
-		test('\n    1. should sparta selected by default.\n    2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.\n    3. tab to and space on sparta should not unselect sparta.\n    4. tab to and enter on syracuse should unselect sparta and select syracuse\n    5. tab to and space on athens should unselect syracuse and select athens\n    6. tab to and enter on set-to-syracuse button should unselect athens and select syracuse\n    7. tab to and space on syracuse should not unselect syracuse\n    8. tab to and enter on add piraeus should dynamically add the city\n    9. tab to and space on piraeus should unselect syracuse and select piraeus\n    10. tab to and enter on piraeus should not unselect piraeus\n    ', async ({
+		test('\n    1. should sparta selected by default.\n    2. should have toggle-group with role=group and 3 buttons toggled off and sparta toggled on.\n    3. tab to and space on sparta should not unselect sparta.\n    4. tab to and enter on syracuse should unselect sparta and select syracuse\n    5. tab to and space on athens should unselect syracuse and select athens\n    6. tab to and enter on set-to-syracuse button should unselect athens and select syracuse\n    7. tab to and space on syracuse should not unselect syracuse\n    8. tab to and enter on add piraeus should dynamically add the city\n    9. tab to and space on piraeus should unselect syracuse and select piraeus\n    10. tab to and enter on piraeus should not unselect piraeus\n     [ng-tgg-3]', async ({
 			page,
 		}) => {
 			await verifyToggleGroupSetup(page);

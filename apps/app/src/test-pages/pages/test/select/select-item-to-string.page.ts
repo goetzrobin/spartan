@@ -10,8 +10,10 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { BrnSelectStoryArgs } from './select.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: select / select-item-to-string',
@@ -59,20 +61,27 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SelectSelectItemToStringTestPage {
-	protected disabled: any = false;
-	protected value: any = '';
-	protected placeholder: any = 'Select an option';
-	protected fruitGroup: any;
-	protected itemToString: any;
-	protected multiple: any;
+	public disabled: StoryArgs<BrnSelectStoryArgs>['disabled'] = false;
+	public value: StoryArgs<BrnSelectStoryArgs>['value'] = '';
+	public placeholder: StoryArgs<BrnSelectStoryArgs>['placeholder'] = 'Select an option';
+	private readonly _props = this._render(this);
+	protected readonly fruitGroup = this._props.fruitGroup;
+	protected readonly itemToString = this._props.itemToString;
+	protected readonly multiple = this._props.multiple;
 
-	constructor() {
-		applyTestArgs(this, ['disabled', 'value', 'placeholder']);
-		const args = this as any;
-		this.fruitGroup = new FormGroup({ fruit: new FormControl(args.value) });
-		this.itemToString = (value: string) => {
-			return value.toUpperCase();
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render(args: SelectSelectItemToStringTestPage) {
+		applyTestArgs<SelectSelectItemToStringTestPage>(args, {
+			disabled: booleanArg,
+			value: textArg,
+			placeholder: textArg,
+		});
+		return {
+			fruitGroup: new FormGroup({ fruit: new FormControl(args.value) }),
+			itemToString: (value: string) => {
+				return value.toUpperCase();
+			},
+			multiple: true,
 		};
-		this.multiple = true;
 	}
 }

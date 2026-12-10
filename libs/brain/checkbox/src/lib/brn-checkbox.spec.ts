@@ -198,12 +198,12 @@ describe('BrnCheckboxComponent', () => {
 	};
 
 	describe('with aria-label', () => {
-		it('unchecked by default', async () => {
+		it('unchecked by default [ngcb-1, cb-27, ngcb-15]', async () => {
 			await setup();
 			await validateCheckboxOff();
 		});
 
-		it('merges consumer and Field descriptions on the checkbox button', async () => {
+		it('merges consumer and Field descriptions on the checkbox button [cb-83]', async () => {
 			const view = await render(
 				`
 					<div brnField>
@@ -237,7 +237,7 @@ describe('BrnCheckboxComponent', () => {
 			expect(button.closest('brn-checkbox')).toHaveAttribute('id');
 		});
 
-		it('exposes required and invalid state on the checkbox button', async () => {
+		it('exposes required and invalid state on the checkbox button [cb-2, ngcb-49]', async () => {
 			const view = await render(BrnCheckboxSignalFormSpec);
 			view.fixture.componentInstance.form.checkbox().markAsTouched();
 			view.detectChanges();
@@ -251,13 +251,13 @@ describe('BrnCheckboxComponent', () => {
 			expect(hostElement).not.toHaveAttribute('aria-invalid');
 		});
 
-		it('preserves static required when the form field has no required validator', async () => {
+		it('preserves static required when the form field has no required validator [ngcb-25, ng-cb-3]', async () => {
 			await render(BrnCheckboxStaticRequiredSignalFormSpec);
 
 			expect(screen.getByRole('checkbox')).toHaveAttribute('aria-required', 'true');
 		});
 
-		it('mouse click on element toggles', async () => {
+		it('mouse click on element toggles [cb-10, cb-35, cb-69, ngcb-3]', async () => {
 			const { user, checkboxElement } = await setup();
 			await validateCheckboxOff();
 			await user.click(checkboxElement);
@@ -265,7 +265,7 @@ describe('BrnCheckboxComponent', () => {
 			await user.click(checkboxElement);
 			await validateCheckboxOff({ focus: true });
 		});
-		it('focus with tab and enter toggles', async () => {
+		it('focus with tab and enter toggles [ngcb-16]', async () => {
 			const { user } = await setup();
 			const options = { focus: true, focusVisible: true };
 			await validateCheckboxOff();
@@ -276,7 +276,7 @@ describe('BrnCheckboxComponent', () => {
 			await user.keyboard('[Enter]');
 			await validateCheckboxOn(options);
 		});
-		it('focus with tab and space toggles', async () => {
+		it('focus with tab and space toggles [cb-17, ngcb-2, ngcb-4]', async () => {
 			const { user } = await setup();
 			const options = { focus: true, focusVisible: true };
 			await validateCheckboxOff();
@@ -287,7 +287,7 @@ describe('BrnCheckboxComponent', () => {
 			await user.keyboard('[Space]');
 			await validateCheckboxOn(options);
 		});
-		it('does not emit touched after destruction while blur handling is deferred', async () => {
+		it('does not emit touched after destruction while blur handling is deferred [ng-cb-4]', async () => {
 			const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
 			try {
@@ -306,11 +306,11 @@ describe('BrnCheckboxComponent', () => {
 	});
 
 	describe('inside <label>', () => {
-		it('unchecked by default', async () => {
+		it('unchecked by default [ngcb-18]', async () => {
 			await setupInsideLabel();
 			await validateCheckboxOff();
 		});
-		it('mouse click on element toggles', async () => {
+		it('mouse click on element toggles [cb-37, ngcb-19]', async () => {
 			const { user, labelElement } = await setupInsideLabel();
 			await validateCheckboxOff();
 			await user.click(labelElement);
@@ -340,7 +340,7 @@ describe('BrnCheckboxComponent', () => {
 			await user.keyboard('[Space]');
 			await validateCheckboxOn(options);
 		});
-		it('disabled', async () => {
+		it('disabled [cb-70, ngcb-17, ngcb-23, ngcb-41]', async () => {
 			const { user } = await setupInsideLabelDisabled();
 			// await validateCheckboxOff({ focus: false, focusVisible: false, disabled: true });
 			const options = { focus: false, focusVisible: false, disabled: true };
@@ -356,11 +356,11 @@ describe('BrnCheckboxComponent', () => {
 	});
 
 	describe('outside <label> with aria-labelledby', () => {
-		it('unchecked by default', async () => {
+		it('unchecked by default [ng-cb-6]', async () => {
 			await setupOutsideLabelWithAriaLabelledBy();
 			await validateCheckboxOff();
 		});
-		it('mouse click on element toggles', async () => {
+		it('mouse click on element toggles [ngcb-21]', async () => {
 			const { user, labelElement } = await setupOutsideLabelWithAriaLabelledBy();
 			await validateCheckboxOff();
 			await user.click(labelElement);
@@ -379,7 +379,7 @@ describe('BrnCheckboxComponent', () => {
 			await user.keyboard('[Enter]');
 			await validateCheckboxOn(options);
 		});
-		it('focus with tab and space toggles', async () => {
+		it('focus with tab and space toggles [ngcb-28]', async () => {
 			const { user } = await setupOutsideLabelWithAriaLabelledBy();
 			const options = { focus: true, focusVisible: true };
 			await validateCheckboxOff();
@@ -393,11 +393,11 @@ describe('BrnCheckboxComponent', () => {
 	});
 
 	describe('outside <label> with for and id', () => {
-		it('unchecked by default', async () => {
+		it('unchecked by default [cb-39, ngcb-35]', async () => {
 			await setupOutsideLabelWithForAndId();
 			await validateCheckboxOff();
 		});
-		it('mouse click on element toggles', async () => {
+		it('mouse click on element toggles [cb-38]', async () => {
 			const { user, labelElement } = await setupOutsideLabelWithForAndId();
 			await validateCheckboxOff();
 			await user.click(labelElement);
@@ -429,7 +429,7 @@ describe('BrnCheckboxComponent', () => {
 			const label = await screen.findByTestId('label');
 			expect(label).toHaveAttribute('data-disabled', 'false');
 		});
-		it('sets data-disabled to the label toggles do not change anything', async () => {
+		it('sets data-disabled to the label toggles do not change anything [ngcb-5, ngcb-29, ng-cb-5]', async () => {
 			const { user } = await setupOutsideLabelWithForAndIdDisabled();
 			const options = { focus: false, focusVisible: false, disabled: true };
 			await validateCheckboxOff(options);

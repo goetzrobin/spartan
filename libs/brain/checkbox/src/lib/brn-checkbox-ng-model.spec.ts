@@ -39,7 +39,7 @@ describe('BrnCheckboxComponentNgModelIntegration', () => {
 		};
 	};
 
-	it('click should toggle value correctly', async () => {
+	it('click should toggle value correctly [ngcb-7]', async () => {
 		const { labelElement, user, container } = await setup();
 		expect(labelElement).toBeInTheDocument();
 		await user.click(labelElement);
@@ -47,7 +47,7 @@ describe('BrnCheckboxComponentNgModelIntegration', () => {
 		expect(container.fixture.componentInstance.airplaneMode()).toBe(true);
 	});
 
-	it('should set input as default correctly and click should toggle then', async () => {
+	it('should set input as default correctly and click should toggle then [ngcb-6]', async () => {
 		const { labelElement, user, container } = await setup(true);
 
 		await user.click(labelElement);
@@ -69,7 +69,7 @@ describe('BrnCheckboxComponentNgModelIntegration', () => {
 		expect(container.fixture.componentInstance.airplaneMode()).toBe(true);
 	});
 
-	it('should do nothing when disabled', async () => {
+	it('should do nothing when disabled [cb-20]', async () => {
 		const { labelElement, user, container } = await setup(false, true);
 
 		await user.click(labelElement);

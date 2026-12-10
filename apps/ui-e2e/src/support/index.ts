@@ -192,6 +192,15 @@ export async function checkA11y(page: Page, selector?: string, options: Record<s
 	expect(result.violations, `Accessibility violations in ${selector ?? 'the document'}:\n${summary}`).toHaveLength(0);
 }
 
+// A hover-opened navigation menu sets pointer-events: none on its list while the pointer aims at the
+// popup, as Base UI does, so Playwright's hover() waits for the next trigger to take pointer events
+// forever. A user moves the mouse there; the moves on the way end the aim and release the list.
+export async function moveMouseTo(page: Page, selector: string, steps = 8): Promise<void> {
+	const box = await page.locator(selector).boundingBox();
+	if (box === null) throw new Error(`${selector} has no box to move to`);
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps });
+}
+
 // Playwright's force click still clicks a point on screen, so it lands on whatever covers the element.
 export async function forceClick(locator: Locator): Promise<void> {
 	await locator.evaluate((element) => {
@@ -230,4 +239,115 @@ export async function caretToEnd(locator: Locator): Promise<void> {
 		selection?.removeAllRanges();
 		selection?.addRange(range);
 	});
+}
+
+export interface SubmenuFrame {
+	readonly side: string | null;
+	readonly left: number;
+	readonly triggerRight: number;
+}
+
+// Samples every frame as it was painted (after its animation-frame callbacks, where a zoneless app
+// renders), from the first frame a submenu shows until `ms` later, where it is
+// laid out (its positioner's box, which leaves out the popup's enter animation) against the right
+// edge of its trigger.
+export async function recordSubmenuFrames(page: Page, submenu: string, trigger: string, ms = 300): Promise<void> {
+	await page.evaluate(
+		({ submenu, trigger, ms }) => {
+			const frames: SubmenuFrame[] = [];
+			const record = { frames, done: false };
+			(window as unknown as { __submenuFrames: typeof record }).__submenuFrames = record;
+			let shownAt: number | null = null;
+			const sample = () => {
+				const element = document.querySelector<HTMLElement>(submenu);
+				const anchor = document.querySelector<HTMLElement>(trigger);
+				const positioner = element?.closest<HTMLElement>('[data-brn-popover-positioner]') ?? null;
+				if (
+					element !== null &&
+					positioner !== null &&
+					anchor !== null &&
+					!positioner.hasAttribute('data-anchor-hidden')
+				) {
+					shownAt ??= performance.now();
+					frames.push({
+						side: element.getAttribute('data-side'),
+						left: Math.round(positioner.getBoundingClientRect().left),
+						triggerRight: Math.round(anchor.getBoundingClientRect().right),
+					});
+				}
+				if (shownAt === null || performance.now() - shownAt < ms) afterPaint(sample);
+				else record.done = true;
+			};
+			const afterPaint = (read: () => void) => requestAnimationFrame(() => setTimeout(read));
+			afterPaint(sample);
+		},
+		{ submenu, trigger, ms },
+	);
+}
+
+export async function submenuFrames(page: Page): Promise<SubmenuFrame[]> {
+	type Record = { frames: SubmenuFrame[]; done: boolean };
+	await page.waitForFunction(() => (window as unknown as { __submenuFrames: Record }).__submenuFrames.done);
+	return page.evaluate(() => (window as unknown as { __submenuFrames: Record }).__submenuFrames.frames);
+}
+
+export const FRAME_MS = 1000 / 60;
+
+export interface AnimationStepper {
+	frame: number;
+	time: number;
+	held: boolean;
+	running: boolean;
+	readonly afterPaint: ((frame: number, time: number) => void)[];
+}
+
+declare global {
+	interface Window {
+		__stepper: AnimationStepper;
+	}
+}
+
+// Takes the clock of every Web Animation and CSS transition in the page: each animation is paused
+// when it first appears and moved on by exactly one 60 Hz frame per animation frame, and finished
+// when it reaches its end. A frame-by-frame test then sees the same frames however fast the machine
+// is. `held` stops the clock while a test acts between two frames; `running = false` hands every
+// animation back to the real clock. The listeners run after each frame is painted.
+export async function stepAnimationFrames(page: Page): Promise<void> {
+	await page.evaluate((frameMs) => {
+		const stepper: AnimationStepper = { frame: 0, time: 0, held: false, running: true, afterPaint: [] };
+		window.__stepper = stepper;
+		const clock = new Map<Animation, number>();
+		const tick = () => {
+			if (!stepper.running) {
+				for (const animation of clock.keys()) animation.play();
+				clock.clear();
+				return;
+			}
+			for (const animation of document.getAnimations()) {
+				if (clock.has(animation) || animation.playState === 'finished' || animation.playState === 'idle') continue;
+				animation.pause();
+				clock.set(animation, 0);
+			}
+			if (!stepper.held) {
+				stepper.frame += 1;
+				stepper.time += frameMs;
+				for (const [animation, time] of clock) {
+					const end = Number(animation.effect?.getComputedTiming().endTime ?? 0);
+					if (animation.playState === 'idle' || time + frameMs >= end) {
+						if (animation.playState !== 'idle') animation.finish();
+						clock.delete(animation);
+					} else {
+						clock.set(animation, time + frameMs);
+						animation.currentTime = time + frameMs;
+					}
+				}
+			}
+			const { frame, time } = stepper;
+			setTimeout(() => {
+				for (const listener of stepper.afterPaint) listener(frame, time);
+			});
+			requestAnimationFrame(tick);
+		};
+		requestAnimationFrame(tick);
+	}, FRAME_MS);
 }

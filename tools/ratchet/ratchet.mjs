@@ -8,7 +8,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compare, countLint, lower, missing } from './lib/compare.mjs';
 import { countDependencies, formatDependencyReport, PUBLISHED } from './lib/dependencies.mjs';
-import { countExplicitState, formatExplicitStateReport, startAtZero } from './lib/explicit-state.mjs';
+import {
+	componentOf,
+	countExplicitState,
+	EXPLICIT_STATE_FILES,
+	formatExplicitStateReport,
+	startAtZero,
+	STATELESS_FILE,
+} from './lib/explicit-state.mjs';
+import { describeEntry, MESSAGES } from './lib/messages.mjs';
 import { compareParts, extractApply, extractMarkedClasses, formatReport, mergeParts, STYLE } from './lib/parity.mjs';
 import { aggregateStructure, countStructure, isLibrarySource } from './lib/structure.mjs';
 import { countCompilerErrors, errorLines } from './lib/types.mjs';
@@ -35,6 +43,10 @@ const RULES = [
 	'@typescript-eslint/restrict-template-expressions',
 ];
 
+// Failures that stop a section from being counted. Every section still runs, and all of them are
+// reported together at the end.
+const failures = [];
+
 function libraryOf(filePath) {
 	const [libs, library] = path.relative(ROOT, filePath).split(path.sep);
 	return libs === 'libs' ? library : undefined;
@@ -58,8 +70,8 @@ async function lintCounts() {
 			.map((message) => `${path.relative(ROOT, result.filePath)}:${message.line}: ${message.message}`),
 	);
 	if (fatal.length > 0) {
-		console.error(`ratchet: ESLint could not parse ${fatal.length} file(s):\n  ${fatal.join('\n  ')}`);
-		process.exit(2);
+		failures.push(MESSAGES.unparsed('parse', fatal));
+		return null;
 	}
 	return countLint(results, RULES, LIBRARIES, libraryOf);
 }
@@ -68,7 +80,7 @@ let explicitStateResult;
 
 async function explicitStateCounts() {
 	const eslint = new ESLint({ cwd: ROOT, overrideConfigFile: EXPLICIT_STATE_CONFIG });
-	const results = await eslint.lintFiles(['libs/brain/*-next/src/**/*.ts']);
+	const results = await eslint.lintFiles(EXPLICIT_STATE_FILES);
 	const findings = results.flatMap((result) =>
 		result.messages.map((message) => ({
 			relativePath: path.relative(ROOT, result.filePath),
@@ -81,11 +93,15 @@ async function explicitStateCounts() {
 	const fatal = findings.filter((finding) => finding.fatal);
 	if (fatal.length > 0) {
 		const lines = fatal.map((finding) => `${finding.relativePath}:${finding.line}: ${finding.message}`);
-		console.error(`ratchet: ESLint could not check ${fatal.length} place(s):\n  ${lines.join('\n  ')}`);
-		process.exit(2);
+		failures.push(MESSAGES.unparsed('check', lines));
+		return null;
 	}
 	const files = results.map((result) => path.relative(ROOT, result.filePath));
-	const counts = countExplicitState(findings, files, EXPLICIT_STATE_RULES);
+	const components = [...new Set(files.map(componentOf).filter((component) => component !== undefined))];
+	const stateless = components.filter((component) =>
+		existsSync(path.join(ROOT, 'libs/brain', component, STATELESS_FILE)),
+	);
+	const counts = countExplicitState(findings, files, EXPLICIT_STATE_RULES, stateless);
 	explicitStateResult = { counts, findings };
 	return counts;
 }
@@ -113,13 +129,12 @@ function typeCounts() {
 		const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
 		if (result.error || (result.status !== 0 && errorLines(output).length === 0)) {
 			const reason = result.error?.message ?? `exit ${result.status ?? result.signal}`;
-			console.error(`ratchet: ngc for ${library} ended abnormally without error lines (${reason}):`);
-			console.error(output.trim().split('\n').slice(-20).join('\n'));
-			process.exit(2);
+			failures.push(MESSAGES.ngc(library, reason, output.trim().split('\n').slice(-20)));
+			continue;
 		}
 		counts.exactOptionalPropertyTypes[library] = countCompilerErrors(output, library);
 	}
-	return counts;
+	return Object.keys(counts.exactOptionalPropertyTypes).length === LIBRARIES.length ? counts : null;
 }
 
 let parityResult;
@@ -128,8 +143,8 @@ function parityCounts() {
 	const snapshot = JSON.parse(readFileSync(SHADCN, 'utf8'));
 	const allow = existsSync(ALLOW) ? JSON.parse(readFileSync(ALLOW, 'utf8')) : {};
 	if (snapshot.style !== STYLE) {
-		console.error(`ratchet: shadcn-classes.json is for style "${snapshot.style}", expected "${STYLE}"`);
-		process.exit(2);
+		failures.push(MESSAGES.style(snapshot.style, STYLE));
+		return null;
 	}
 	const helm = mergeParts(
 		extractApply(readFileSync(REGISTRY_CSS, 'utf8'), 'spartan-').parts,
@@ -173,17 +188,18 @@ function writeBaseline(baseline) {
 	writeFileSync(BASELINE, `${JSON.stringify(baseline, null, '\t')}\n`);
 }
 
-function describe(entry) {
-	return `${entry.section} ${entry.metric} [${entry.library}]: baseline ${entry.baseline}, current ${entry.current}`;
-}
-
 function selectSections(argv) {
 	const index = argv.indexOf('--only');
 	if (index === -1) return SECTIONS;
 	const name = argv[index + 1];
 	const section = SECTIONS.find((candidate) => candidate.name === name);
 	if (!section) {
-		console.error(`ratchet: unknown section "${name}"; known: ${SECTIONS.map((s) => s.name).join(', ')}`);
+		console.error(
+			MESSAGES.unknownSection(
+				name,
+				SECTIONS.map((s) => s.name),
+			),
+		);
 		process.exit(2);
 	}
 	return [section];
@@ -198,7 +214,8 @@ async function main() {
 	const current = {};
 	for (const section of sections) {
 		const sectionStarted = performance.now();
-		current[section.name] = await section.count();
+		const counts = await section.count();
+		if (counts !== null) current[section.name] = counts;
 		const sectionSeconds = ((performance.now() - sectionStarted) / 1000).toFixed(1);
 		if (!quiet) console.log(`ratchet: counted ${section.name} in ${sectionSeconds}s`);
 	}
@@ -206,13 +223,22 @@ async function main() {
 
 	if (quiet) {
 		console.log(JSON.stringify(current, null, '\t'));
+		if (failures.length > 0) {
+			for (const failure of failures) console.error(failure);
+			process.exit(2);
+		}
 		return;
 	}
 
 	if (args.has('--report')) {
 		for (const section of sections) {
-			if (section.report) console.log(section.report());
+			if (section.report && current[section.name] !== undefined) console.log(section.report());
 		}
+	}
+
+	if (failures.length > 0 && args.has('--update')) {
+		for (const failure of failures) console.error(failure);
+		process.exit(2);
 	}
 
 	const baseline = startAtZero(readBaseline(), current, 'explicitState');
@@ -221,12 +247,12 @@ async function main() {
 		const next = lower(baseline, current);
 		writeBaseline(next);
 		const { lowered } = compare(baseline, next);
-		for (const entry of lowered) console.log(`lowered ${describe(entry)}`);
+		for (const entry of lowered) console.log(`lowered ${describeEntry(entry)}`);
 		for (const entry of missing(baseline, current)) {
 			console.log(`added ${entry.section} ${entry.metric} [${entry.library}]: ${entry.current}`);
 		}
 		const { raised } = compare(next, current);
-		for (const entry of raised) console.log(`kept (count is above baseline) ${describe(entry)}`);
+		for (const entry of raised) console.log(`kept (count is above baseline) ${describeEntry(entry)}`);
 		console.log(`ratchet: baseline written to ${path.relative(ROOT, BASELINE)} (${seconds}s)`);
 		return;
 	}
@@ -235,21 +261,14 @@ async function main() {
 	const absent = missing(baseline, current);
 
 	for (const entry of lowered) {
-		console.log(`ratchet: ${describe(entry)} - the baseline can be lowered (pnpm ratchet --update)`);
+		console.log(`ratchet: ${describeEntry(entry)} - the baseline can be lowered (pnpm ratchet --update)`);
 	}
 
-	if (raised.length > 0 || absent.length > 0) {
-		for (const entry of raised) {
-			console.error(`ratchet: count went up for ${describe(entry)}`);
-		}
-		for (const entry of absent) {
-			console.error(
-				`ratchet: ${entry.section} ${entry.metric} [${entry.library}] is not in the baseline (current ${entry.current}); run pnpm ratchet --update`,
-			);
-		}
-		console.error('ratchet: failed. Fix the new findings; counts may only go down.');
-		process.exit(1);
-	}
+	if (raised.length > 0) console.error(MESSAGES.raised(raised));
+	if (absent.length > 0) console.error(MESSAGES.absent(absent));
+	for (const failure of failures) console.error(failure);
+	if (failures.length > 0) process.exit(2);
+	if (raised.length > 0 || absent.length > 0) process.exit(1);
 
 	console.log(`ratchet: ok, no count is above its baseline (${seconds}s)`);
 }

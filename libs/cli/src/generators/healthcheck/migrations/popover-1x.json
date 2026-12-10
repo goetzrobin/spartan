@@ -13,7 +13,8 @@
 	"by": {
 		"nothing": "Works unchanged.",
 		"script": "A mechanical rewrite; a codemod can do it.",
-		"agent": "Needs a decision or a rewrite; follow the step."
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
 	},
 	"rows": [
 		{
@@ -80,8 +81,8 @@
 			"from": "scrollStrategy",
 			"to": "scrollBehavior",
 			"by": "agent",
-			"note": "The values 'reposition' and 'close' carry over. A CDK ScrollStrategy object or null has no equivalent.",
-			"step": "For 'reposition' or 'close', rename the input to scrollBehavior. For a CDK strategy object or null, remove it and pick 'reposition' (the default) or 'close'. To block page scrolling, use [modal]=\"true\"."
+			"note": "The values 'reposition' and 'close' carry over. A CDK block strategy becomes 'block', which locks page scrolling while the popover is open. Other CDK ScrollStrategy objects and null have no equivalent.",
+			"step": "For 'reposition' or 'close', rename the input to scrollBehavior. For a CDK block strategy (scrollStrategies.block() or BlockScrollStrategy), use scrollBehavior=\"block\". For any other strategy object or null, remove it and pick 'reposition' (the default), 'block' or 'close'."
 		},
 		{
 			"id": "root-close-on-outside",
@@ -220,6 +221,16 @@
 			"by": "agent",
 			"note": "Removed.",
 			"step": "Brain: ref.isOpen() ? ref.api.close() : ref.api.open(). Helm: ref.popover.isOpen() ? ref.popover.close() : ref.popover.open()."
+		},
+		{
+			"id": "root-element",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlm-popover",
+			"to": "[hlmPopover]",
+			"by": "script",
+			"note": "The root is an attribute now; <hlm-popover> matches nothing. It renders no box of its own, so it goes on an ng-container. A root that needs a box (a class, a style, an attribute that is not an input, a DOM listener, a bare #ref, or several children laid out in place) goes on a span, which lays out like the old inline element.",
+			"step": "Check each root moved to a span: if the box does nothing, write <ng-container hlmPopover> instead."
 		},
 		{
 			"id": "trigger-selector",
@@ -406,6 +417,43 @@
 			"by": "nothing",
 			"note": "Same names. The lists now also hold the Close, Title, Description and Arrow parts.",
 			"aliases": ["HlmPopoverImports"]
+		},
+		{
+			"id": "behaviour-outside-press-nested",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an outside press closes only the innermost open popover",
+			"to": "an outside press closes every open popover it is outside of",
+			"by": "notice",
+			"note": "As in Base UI, where outside presses bubble up the nested popovers. A press inside the parent but outside the child still closes only the child."
+		},
+		{
+			"id": "behaviour-content-labelled",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the content has no aria-labelledby",
+			"to": "the content is labelled by its Title part, or by its trigger when it has no Title",
+			"by": "notice",
+			"note": "Title as in Base UI; the trigger fallback follows ng-primitives (ngp-1), so the dialog role always has an accessible name."
+		},
+		{
+			"id": "form-isolation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "content written inside a <form> joined that form: a named ngModel registered on it and formControlName resolved against it",
+			"to": "content never sees a form outside it; a <form> or [formGroup] inside the content still works",
+			"by": "agent",
+			"note": "Every overlay portal provides a null ControlContainer, as ng-primitives does, so the content is isolated from the forms around the place it is written. Rejoin explicitly with [formGroup] or *brnJoinForm.",
+			"step": "Only for a portal written inside a <form> in the same template. Reactive fields in the content (formControlName, formGroupName, formArrayName): wrap them in <ng-container [formGroup]=\"...\"> with the form's own [formGroup] expression. A named ngModel or ngModelGroup in the content: add #f=\"ngForm\" to the <form> if it has no reference, import BrnJoinForm from @spartan-ng/brain/popover-next and wrap the fields in <ng-container *brnJoinForm=\"f\">. Leave an unnamed ngModel and an ngModel inside a reactive form (both threw in 1.x), [formControl] and [formField] bindings, and a portal whose form is in a parent component (it never joined that form)."
+		},
+		{
+			"id": "escape-propagation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an Escape that closes the overlay goes on to listeners on window",
+			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
+			"by": "notice",
+			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
 		}
 	]
 }

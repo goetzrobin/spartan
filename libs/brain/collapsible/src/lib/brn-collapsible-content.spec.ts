@@ -76,12 +76,12 @@ class ClampedContentSpec {
 }
 
 describe('BrnCollapsibleContent dimensions', () => {
-	it('measures the natural content height', async () => {
+	it('measures the natural content height [ngcol-31]', async () => {
 		await render(DynamicContentSpec);
 		await waitFor(() => expect(contentHeight()).toBeGreaterThanOrEqual(200));
 	});
 
-	it('re-measures when content is added', async () => {
+	it('re-measures when content is added [ng-col-1]', async () => {
 		const { fixture } = await render(DynamicContentSpec);
 		await waitFor(() => expect(contentHeight()).toBeGreaterThanOrEqual(200));
 
@@ -91,13 +91,13 @@ describe('BrnCollapsibleContent dimensions', () => {
 		await waitFor(() => expect(contentHeight()).toBeGreaterThanOrEqual(300));
 	});
 
-	it('does not crash when the projected content starts with a text node', async () => {
+	it('does not crash when the projected content starts with a text node [ng-col-2]', async () => {
 		await render(LeadingTextNodeSpec);
 		// A measured height means measurement ran without throwing.
 		await waitFor(() => expect(contentHeight()).toBeGreaterThanOrEqual(200));
 	});
 
-	it('shrinks the measured height when content is removed while clamped', async () => {
+	it('shrinks the measured height when content is removed while clamped [ngcol-33]', async () => {
 		const { fixture } = await render(ClampedContentSpec);
 		await waitFor(() => expect(contentHeight()).toBeGreaterThanOrEqual(300));
 

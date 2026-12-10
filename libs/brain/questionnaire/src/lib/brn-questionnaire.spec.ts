@@ -6,10 +6,11 @@ import userEvent from '@testing-library/user-event';
 import { BrnQuestionnaireImports } from '../index';
 import { BrnQuestionnaireItem } from './brn-questionnaire-item';
 import { BrnQuestionnaireProgress } from './brn-questionnaire-progress';
+import type { BrnQuestionnaireItemDefinition } from './brn-questionnaire.types';
 import { getShortcutFromKey, getShortcutKeys, hasInputValue, isTextEntryTarget } from './brn-questionnaire.utils';
 
 describe('BrnQuestionnaire', () => {
-	const items = [
+	const items: readonly BrnQuestionnaireItemDefinition[] = [
 		{
 			name: 'color',
 			required: true,
@@ -25,12 +26,18 @@ describe('BrnQuestionnaire', () => {
 			required: true,
 			choices: [{ value: 'matte' }, { value: 'gloss' }],
 		},
-	] as const;
+	];
 
-	async function setup(template: string, componentProperties: Record<string, unknown> = {}) {
+	interface HostProperties {
+		readonly items: readonly BrnQuestionnaireItemDefinition[];
+		readonly forceInvalid?: boolean;
+	}
+
+	async function setup(template: string, componentProperties: Partial<HostProperties> = {}) {
+		const properties: HostProperties = { items, ...componentProperties };
 		const view = await render(template, {
 			imports: [...BrnQuestionnaireImports],
-			componentProperties: { items, ...componentProperties },
+			componentProperties: properties,
 		});
 		view.detectChanges();
 		return { user: userEvent.setup(), view };
@@ -381,7 +388,6 @@ describe('BrnQuestionnaire', () => {
 		expect(screen.getByTestId('item-color').getAttribute('aria-invalid')).toBe('true');
 
 		view.rerender({
-			imports: [...BrnQuestionnaireImports],
 			componentProperties: {
 				items: [{ name: 'color', required: true, choices: [{ value: 'red' }] }],
 				forceInvalid: false,

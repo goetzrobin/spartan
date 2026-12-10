@@ -1,6 +1,16 @@
 import { Injectable, type Injector, afterNextRender, inject, signal } from '@angular/core';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
-import { type BrnMenuMove, type BrnMenuOrientation, brnMenuNextIndex } from './model/brn-menu-navigation';
+import { type BrnTextDirection, brnMs } from '@spartan-ng/brain/core';
+import { BrnPopover, type BrnReleaseTiming } from '@spartan-ng/brain/popover-next';
+import { brnRevealInList } from './brn-menu-reveal';
+import {
+	type BrnMenuEdge,
+	type BrnMenuItemFocusability,
+	type BrnMenuMove,
+	type BrnMenuOrientation,
+	brnMenuEntryIndex,
+	brnMenuNextFocusable,
+	brnMenuReachable,
+} from './model/brn-menu-navigation';
 import {
 	type BrnPoint,
 	type BrnPolygonSide,
@@ -18,9 +28,11 @@ export interface BrnSubmenuControl {
 	pointerRested(): void;
 }
 
+export type { BrnMenuItemFocusability };
+
 export interface BrnMenuItemRef {
 	readonly element: HTMLElement;
-	disabled(): boolean;
+	focusability(): BrnMenuItemFocusability;
 	label(): string | null;
 	submenu(): BrnSubmenuControl | null;
 }
@@ -49,7 +61,7 @@ function inDocumentOrder(a: BrnMenuItemRef, b: BrnMenuItemRef): number {
 @Injectable()
 export class BrnMenuState {
 	public readonly popover = inject(BrnPopover);
-	public readonly direction = signal<'ltr' | 'rtl'>('ltr');
+	public readonly direction = signal<BrnTextDirection>('ltr');
 	public readonly highlighted = signal<BrnMenuItemRef | null>(null);
 	public readonly content = signal<HTMLElement | null>(null);
 	public parent: BrnMenuState | null = null;
@@ -120,8 +132,9 @@ export class BrnMenuState {
 
 	public setHighlighted(item: BrnMenuItemRef): void {
 		this.highlighted.set(item);
+		const keep = item.submenu()?.state ?? null;
 		for (const child of this._children) {
-			if (item.submenu()?.state !== child) child.closeFromParent();
+			if (child !== keep) child.parentReleased({ kind: 'after-delay', closeDelay: brnMs(child.closeDelay()) });
 		}
 	}
 
@@ -132,8 +145,8 @@ export class BrnMenuState {
 	public move(move: BrnMenuMove): void {
 		const items = this.items();
 		const current = this.highlighted();
-		const index = brnMenuNextIndex(
-			items.length,
+		const index = brnMenuNextFocusable(
+			items.map((item) => brnMenuReachable(item.focusability(), 'arrow')),
 			current === null ? -1 : items.indexOf(current),
 			move,
 			this.loopFocus(),
@@ -141,10 +154,27 @@ export class BrnMenuState {
 		items[index]?.element.focus();
 	}
 
+	public enter(edge: BrnMenuEdge): void {
+		const items = this.items();
+		const item =
+			items[
+				brnMenuEntryIndex(
+					items.map((entry) => brnMenuReachable(entry.focusability(), 'entry')),
+					edge,
+				)
+			];
+		if (item === undefined) {
+			this.focusContent();
+			return;
+		}
+		item.element.focus({ preventScroll: true });
+		brnRevealInList(this.content(), item.element);
+	}
+
 	public type(key: string): void {
 		const items = this.items();
 		const current = this.highlighted();
-		const labels = items.map((item) => (item.element.matches(':disabled') ? null : item.label()));
+		const labels = items.map((item) => (brnMenuReachable(item.focusability(), 'typeahead') ? item.label() : null));
 		const active = current === null ? -1 : items.indexOf(current);
 		const step = brnTypeahead(this._typeahead, key, performance.now(), labels, active);
 		this._typeahead = step.state;
@@ -159,7 +189,7 @@ export class BrnMenuState {
 		this.content()?.focus({ preventScroll: true });
 	}
 
-	public highlightOnOpen(highlight: 'first' | 'last' | null): void {
+	public highlightOnOpen(highlight: BrnMenuEdge | null): void {
 		this._pendingHighlight = highlight ?? 'none';
 	}
 
@@ -182,7 +212,7 @@ export class BrnMenuState {
 					this._pendingHighlight = null;
 					this._typeahead = BRN_TYPEAHEAD_IDLE;
 					if (pending === null || !this.popover.isOpen()) return;
-					if (pending !== 'none') this.move(pending);
+					if (pending !== 'none') this.enter(pending);
 					else if (this.highlighted() !== null) this.focusContent();
 				},
 			},
@@ -197,18 +227,12 @@ export class BrnMenuState {
 	}
 
 	public closeChildren(): void {
-		for (const child of this._children) child.closeFromParent(0);
+		for (const child of this._children) child.parentReleased({ kind: 'now' });
 	}
 
-	public closeFromParent(delay = this.closeDelay()): void {
+	public parentReleased(timing: BrnReleaseTiming): void {
 		this.closeChildren();
-		const state = this.popover.api.state();
-		const following = state.kind === 'open' && state.mode.kind === 'hovering';
-		if (state.kind !== 'open' || following) {
-			this.popover.send({ type: 'hover-leave', closeDelay: delay });
-			return;
-		}
-		this.popover.send({ type: 'focus-out' });
+		this.popover.send({ type: 'parent-released', timing });
 	}
 
 	public closeSelf(): void {

@@ -10,6 +10,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
+import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId, brnMilliseconds } from '@spartan-ng/brain/popover-next';
 import { BRN_MENU_ITEM_LIST, BrnMenuItem } from './brn-menu-item';
 import { type BrnMenuTriggerEntry, brnPointerInput, brnRegisterMenuTrigger } from './brn-menu-registration';
@@ -17,7 +18,13 @@ import { BrnMenuState } from './brn-menu-state';
 
 function parentMenu(): BrnMenuState {
 	const parent = inject(BrnMenuState).parent;
-	if (parent === null) throw new Error('BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu.');
+	if (parent === null) {
+		throw new Error(
+			'BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu. ' +
+				'It opens the submenu it is placed in. ' +
+				'Fix: wrap it in an element with `brnSubmenu`.',
+		);
+	}
 	return parent;
 }
 
@@ -25,7 +32,7 @@ function parentMenu(): BrnMenuState {
 	selector: '[brnSubmenuTrigger]',
 	exportAs: 'brnSubmenuTrigger',
 	providers: [{ provide: BRN_MENU_ITEM_LIST, useFactory: parentMenu }],
-	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'label'] }],
+	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'label', 'aria-describedby', 'aria-keyshortcuts'] }],
 	host: {
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'menu',
@@ -51,7 +58,7 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 	private readonly _generatedId = inject(BrnPopoverIds).next('submenu-trigger');
 	private readonly _registered = signal<BrnTriggerId | null>(null);
 	private _entry: BrnMenuTriggerEntry | null = null;
-	private _lastPointer: 'mouse' | 'touch' | 'pen' = 'mouse';
+	private _lastPointer: BrnPointerType = 'mouse';
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
 	protected readonly _open = computed(() => this._submenu.popover.isOpen());
@@ -95,7 +102,14 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 	protected onPointerLeave(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
 		if (!this._open()) {
-			this._submenu.popover.send({ type: 'hover-leave', closeDelay: 0 });
+			const trigger = this._registered();
+			if (trigger !== null)
+				this._submenu.popover.send({
+					type: 'hover-leave',
+					closeDelay: 0,
+					from: { kind: 'trigger', trigger },
+					via: 'hover',
+				});
 			return;
 		}
 		this._item.menu.startGrace({ x: event.clientX, y: event.clientY }, this._element, this._submenu);
@@ -110,7 +124,7 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 		}
 		if (this._open()) return;
 		if (this._lastPointer === 'mouse' && this.openOnHover()) {
-			this._submenu.popover.send({ type: 'hover-enter', trigger, delay: 0 });
+			this._submenu.popover.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover', warm: false });
 			return;
 		}
 		this._submenu.popover.send({ type: 'trigger-press', trigger, input: this._lastPointer });
@@ -119,7 +133,7 @@ export class BrnSubmenuTrigger implements OnInit, OnDestroy {
 	private _hover(): void {
 		const trigger = this._registered();
 		if (trigger === null || !this.openOnHover() || this._item.isDisabled()) return;
-		this._submenu.popover.send({ type: 'hover-enter', trigger, delay: this.delay() });
+		this._submenu.popover.send({ type: 'hover-enter', trigger, delay: this.delay(), via: 'hover', warm: false });
 	}
 
 	private _openWithKeyboard(highlight: 'first' | null): void {

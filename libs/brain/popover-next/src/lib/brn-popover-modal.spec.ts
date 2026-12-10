@@ -122,11 +122,14 @@ describe.each(brnChangeDetectionModes)('BrnPopover modal (%s)', (_mode, provider
 		expect(document.activeElement).toBe(get('trigger'));
 	});
 
-	it.each([false, 'trap-focus' as const])('renders no internal backdrop when modal is %s [root-62]', async (modal) => {
-		await open((host) => host.modal.set(modal));
-		expect(get('content')).toBeTruthy();
-		expect(backdrop()).toBeNull();
-	});
+	it.each([false, 'trap-focus' as const])(
+		'renders no internal backdrop when modal is %s [root-62, old-pop-15]',
+		async (modal) => {
+			await open((host) => host.modal.set(modal));
+			expect(get('content')).toBeTruthy();
+			expect(backdrop()).toBeNull();
+		},
+	);
 
 	it('restores the page when the popover is destroyed while open', async () => {
 		const fixture = await open();

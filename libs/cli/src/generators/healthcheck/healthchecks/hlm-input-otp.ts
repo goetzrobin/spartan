@@ -30,7 +30,9 @@ export const inputOtpHealthcheck: Healthcheck = {
 
 				if (hasContainerStyles(attrs)) {
 					failure(
-						'The containerStyles input was removed. Move custom container styles to the host or input before migrating input-otp.',
+						`${file}: the containerStyles input was removed. ` +
+							'The health check cannot tell where its styles belong. ' +
+							'Fix: move the `containerStyles` styles to the host or the input before migrating input-otp.',
 						HealthcheckSeverity.Error,
 						false,
 					);
@@ -39,7 +41,8 @@ export const inputOtpHealthcheck: Healthcheck = {
 
 				if (hasHelmAttribute(attrs)) {
 					failure(
-						'Legacy <brn-input-otp hlmInputOtp> usage found. Use <hlm-input-otp> instead.',
+						`${file}: legacy <brn-input-otp hlmInputOtp> usage found. <hlm-input-otp> replaces it. ` +
+							'Fix: use `<hlm-input-otp>`, or accept the fix that `nx g @spartan-ng/cli:healthcheck` offers.',
 						HealthcheckSeverity.Error,
 						true,
 					);
@@ -50,7 +53,9 @@ export const inputOtpHealthcheck: Healthcheck = {
 
 				if (inputAttrs.length > 0 || !hasInputOtpInputDirective(element.inner)) {
 					failure(
-						'Brain <brn-input-otp> usage is missing <input brnInputOtpInput /> or still has input-specific attributes on the root.',
+						`${file}: brain <brn-input-otp> usage is missing <input brnInputOtpInput /> or still has input-specific attributes on the root. ` +
+							'The input attributes now belong on the inner input. ' +
+							'Fix: add `<input brnInputOtpInput />` and move the input attributes to it, or accept the fix that `nx g @spartan-ng/cli:healthcheck` offers.',
 						HealthcheckSeverity.Error,
 						true,
 					);
@@ -60,7 +65,9 @@ export const inputOtpHealthcheck: Healthcheck = {
 			for (const tag of findOpeningTags(contents, 'hlm-input-otp')) {
 				if (hasContainerStyles(parseAttributes(tag.attrs))) {
 					failure(
-						'The containerStyles input was removed. Move custom container styles to the host or input before migrating input-otp.',
+						`${file}: the containerStyles input was removed. ` +
+							'The health check cannot tell where its styles belong. ' +
+							'Fix: move the `containerStyles` styles to the host or the input before migrating input-otp.',
 						HealthcheckSeverity.Error,
 						false,
 					);

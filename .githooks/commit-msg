@@ -44,16 +44,7 @@ esac
 if [ "$breaking" -eq 1 ] || [ "$releasing" -eq 1 ]; then
 	marker="'$type'"
 	[ "$breaking" -eq 1 ] && marker="$marker (breaking change)"
-	echo "✖ commit-msg: this commit touches no published lib"
-	echo "  (libs/brain|cli|helm|mcp|registry) but uses a release-triggering"
-	echo "  type/marker: $marker."
-	echo
-	echo "  semantic-release would publish a new brain/cli/mcp version from it."
-	echo "  Use a non-releasing type for docs-app/tooling-only changes, e.g.:"
-	echo "    docs, chore, style, test, ci, build"
-	echo
-	echo "  If this really should ship in a package, include the lib change in"
-	echo "  the same commit."
+	echo "commit-msg: the type $marker releases a package, but this commit touches no published lib. semantic-release would publish a new brain/cli/mcp version from it. Fix: use a non-releasing type such as \`docs\`, \`chore\`, \`style\`, \`test\`, \`ci\` or \`build\`, or put the \`libs/brain|cli|helm|mcp|registry\` change in this commit." >&2
 	exit 1
 fi
 

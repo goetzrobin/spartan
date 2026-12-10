@@ -71,9 +71,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class QuestionnaireDefaultTestPage {
-	protected items: any;
+	private readonly _props = this._render();
+	protected readonly items = this._props.items;
 
-	constructor() {
-		this.items = items;
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render() {
+		return { items };
 	}
 }

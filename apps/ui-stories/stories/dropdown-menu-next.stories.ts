@@ -12,10 +12,15 @@ export default defineStories<BrnMenu>({
 
 /** A button that opens a menu with a label, a shortcut, a disabled item and a destructive item. */
 export const Default: Story<BrnMenu> = {
+	notes: {
+		try: 'Press My account, then use the arrow keys, Home, End and typing. Try Enter on an item, a press outside and Tab.',
+		expect:
+			'The menu opens below the trigger with no item highlighted. The keys move through every item, the disabled API included, and wrap. An item or a press outside closes it; Escape returns focus to the trigger.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center gap-4 py-40'>
-      <hlm-dropdown-menu>
+      <ng-container hlmDropdownMenu>
         <button id='account' variant='outline' hlmDropdownMenuTrigger hlmBtn>My account</button>
         <hlm-dropdown-menu-content id='account-menu' class='w-56' *hlmDropdownMenuPortal>
           <hlm-dropdown-menu-group>
@@ -28,7 +33,7 @@ export const Default: Story<BrnMenu> = {
           <button id='api' hlmDropdownMenuItem disabled>API</button>
           <button id='logout' hlmDropdownMenuItem variant='destructive'>Log out</button>
         </hlm-dropdown-menu-content>
-      </hlm-dropdown-menu>
+      </ng-container>
       <button id='after' variant='ghost' hlmBtn>After</button>
     </div>
     `,
@@ -37,10 +42,14 @@ export const Default: Story<BrnMenu> = {
 
 /** Checkbox items keep the menu open and toggle. Radio items pick one value of their group. */
 export const CheckboxAndRadio: Story<BrnMenu> = {
+	notes: {
+		try: 'Press View, toggle Status bar and choose another panel position.',
+		expect: 'Checkbox and radio items change and the menu stays open. Activity bar is disabled.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dropdown-menu>
+      <ng-container hlmDropdownMenu>
         <button id='view' variant='outline' hlmDropdownMenuTrigger hlmBtn>View</button>
         <hlm-dropdown-menu-content id='view-menu' class='w-56' *hlmDropdownMenuPortal>
           <hlm-dropdown-menu-group>
@@ -57,7 +66,7 @@ export const CheckboxAndRadio: Story<BrnMenu> = {
             <button id='position-right' hlmDropdownMenuRadioItem value='right'>Right <hlm-dropdown-menu-radio-item-indicator /></button>
           </hlm-dropdown-menu-radio-group>
         </hlm-dropdown-menu-content>
-      </hlm-dropdown-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -75,17 +84,22 @@ const inviteSubmenu = `
 
 /** An item that opens a second menu beside it, on hover, on click or with the arrow key. */
 export const Submenu: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Team and rest the pointer on Invite users, move into the submenu, then click Email.',
+		expect:
+			'The submenu opens on hover beside its item, stays open on the way to it, and an item in it closes the whole menu.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dropdown-menu>
+      <ng-container hlmDropdownMenu>
         <button id='team' variant='outline' hlmDropdownMenuTrigger hlmBtn>Team</button>
         <hlm-dropdown-menu-content id='team-menu' class='w-56' *hlmDropdownMenuPortal>
           <button id='members' hlmDropdownMenuItem>Members</button>
           ${inviteSubmenu}
           <button id='new-team' hlmDropdownMenuItem>New team</button>
         </hlm-dropdown-menu-content>
-      </hlm-dropdown-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -93,10 +107,15 @@ export const Submenu: Story<BrnMenu> = {
 
 /** A submenu inside a submenu. */
 export const NestedSubmenus: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Team, then ArrowRight on each submenu item down to the third level, then ArrowLeft and Escape.',
+		expect:
+			'ArrowRight opens a submenu on its first item, ArrowLeft closes it, Escape closes one level. An item three levels deep closes every level.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dropdown-menu>
+      <ng-container hlmDropdownMenu>
         <button id='file' variant='outline' hlmDropdownMenuTrigger hlmBtn>File</button>
         <hlm-dropdown-menu-content id='file-menu' class='w-48' *hlmDropdownMenuPortal>
           <button id='new-file' hlmDropdownMenuItem>New file</button>
@@ -116,7 +135,7 @@ export const NestedSubmenus: Story<BrnMenu> = {
           </ng-container>
           <button id='print' hlmDropdownMenuItem>Print</button>
         </hlm-dropdown-menu-content>
-      </hlm-dropdown-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -124,10 +143,14 @@ export const NestedSubmenus: Story<BrnMenu> = {
 
 /** In a right-to-left page the submenu opens to the left and the arrow keys swap. */
 export const RightToLeft: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Team and open Invite users with ArrowLeft, then close it with ArrowRight.',
+		expect: 'In this right-to-left page the submenu opens to the left and the arrow keys swap.',
+	},
 	render: () => ({
 		template: `
     <div dir='rtl' class='flex justify-center py-40'>
-      <hlm-dropdown-menu>
+      <ng-container hlmDropdownMenu>
         <button id='rtl-trigger' variant='outline' hlmDropdownMenuTrigger hlmBtn>فريق</button>
         <hlm-dropdown-menu-content id='rtl-menu' class='w-56' *hlmDropdownMenuPortal>
           <button id='rtl-members' hlmDropdownMenuItem>الأعضاء</button>
@@ -139,7 +162,7 @@ export const RightToLeft: Story<BrnMenu> = {
             </hlm-dropdown-menu-sub-content>
           </ng-container>
         </hlm-dropdown-menu-content>
-      </hlm-dropdown-menu>
+      </ng-container>
     </div>
     `,
 	}),
@@ -147,28 +170,32 @@ export const RightToLeft: Story<BrnMenu> = {
 
 /** A menu opened from inside a modal dialog. Escape closes the menu first, then the dialog. */
 export const InDialog: Story<BrnMenu> = {
+	notes: {
+		try: 'Press Open dialog, open the menu inside it, then press Escape or choose an item.',
+		expect: 'Escape or an item closes only the menu; the dialog stays open.',
+	},
 	render: () => ({
 		template: `
     <div class='flex justify-center py-40'>
-      <hlm-dialog>
+      <ng-container hlmDialog>
         <button id='open-dialog' variant='outline' hlmDialogTrigger hlmBtn>Open dialog</button>
         <hlm-dialog-content id='dialog' class='sm:max-w-sm' *hlmDialogPortal>
           <hlm-dialog-header>
             <h3 hlmDialogTitle>Team</h3>
             <p hlmDialogDescription>Pick an action for this team.</p>
           </hlm-dialog-header>
-          <hlm-dropdown-menu>
+          <ng-container hlmDropdownMenu>
             <button id='dialog-trigger' variant='outline' hlmDropdownMenuTrigger hlmBtn>Actions</button>
             <hlm-dropdown-menu-content id='dialog-menu' class='w-48' *hlmDropdownMenuPortal>
               <button id='rename' hlmDropdownMenuItem>Rename</button>
               <button id='archive' hlmDropdownMenuItem>Archive</button>
             </hlm-dropdown-menu-content>
-          </hlm-dropdown-menu>
+          </ng-container>
           <hlm-dialog-footer>
             <button id='done' hlmDialogClose hlmBtn>Done</button>
           </hlm-dialog-footer>
         </hlm-dialog-content>
-      </hlm-dialog>
+      </ng-container>
     </div>
     `,
 	}),

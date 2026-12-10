@@ -1,0 +1,27 @@
+import { InjectionToken, type Provider, inject } from '@angular/core';
+import type { BrnInstantRule } from './model/brn-popover-model';
+
+export const BRN_POPOVER_INSTANT_RULE = new InjectionToken<BrnInstantRule>('BrnPopoverInstantRule');
+
+export function provideBrnPopoverInstantRule(rule: BrnInstantRule): Provider {
+	return { provide: BRN_POPOVER_INSTANT_RULE, useValue: rule };
+}
+
+export function injectBrnPopoverInstantRule(): BrnInstantRule {
+	const rule = inject(BRN_POPOVER_INSTANT_RULE, { optional: true });
+	if (rule === null) {
+		throw new Error(
+			'BrnPopover: no instant rule is provided. ' +
+				'The popover cannot tell when to open without its animation. ' +
+				'Fix: import `BrnPopoverRoot` or `BrnPopoverImports` where BrnPopover is used, ' +
+				'or provide one with `provideBrnPopoverInstantRule()`.',
+		);
+	}
+	return rule;
+}
+
+export const BRN_BARE_POPOVER_INSTANT_RULE: BrnInstantRule = 'press-popup';
+
+export function injectBrnPopoverContentInstantRule(): BrnInstantRule {
+	return inject(BRN_POPOVER_INSTANT_RULE, { optional: true }) ?? BRN_BARE_POPOVER_INSTANT_RULE;
+}

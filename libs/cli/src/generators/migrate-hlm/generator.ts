@@ -23,7 +23,11 @@ async function ensureHelmUtilsInstalled(tree: Tree, angularCli: boolean) {
 			: null;
 
 	if (!tsconfigPath) {
-		throw new Error('Could not find tsconfig.base.json or tsconfig.json to verify @spartan-ng/helm/utils.');
+		throw new Error(
+			'Could not find tsconfig.base.json or tsconfig.json. ' +
+				'The migration reads the path of @spartan-ng/helm/utils from it. ' +
+				'Fix: run the migration from the workspace root, where `tsconfig.base.json` or `tsconfig.json` is.',
+		);
 	}
 
 	// readJson tolerates JSONC (comments / trailing commas), which real tsconfig files often contain.

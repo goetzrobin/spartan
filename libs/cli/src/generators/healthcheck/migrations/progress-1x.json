@@ -1,0 +1,121 @@
+{
+	"component": "progress",
+	"from": {
+		"version": "1.x",
+		"brain": "@spartan-ng/brain/progress",
+		"helm": "@spartan-ng/helm/progress"
+	},
+	"to": {
+		"version": "2.0",
+		"brain": "@spartan-ng/brain/progress-next",
+		"helm": "@spartan-ng/helm/progress-next"
+	},
+	"by": {
+		"nothing": "Works unchanged.",
+		"script": "A mechanical rewrite; a codemod can do it.",
+		"agent": "Needs a decision or a rewrite; follow the step.",
+		"notice": "Compiles unchanged, but the behaviour changes on purpose to match Base UI. Read the note."
+	},
+	"rows": [
+		{
+			"id": "out-of-range-clamps",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "A value above max or below 0 throws \"Value must be 0 or greater and less or equal to max\"",
+			"to": "The value is clamped into min..max for aria-valuenow, data-value, the value text and the indicator; a value at or above max is complete",
+			"by": "notice",
+			"note": "As in Base UI. Code that relied on the error to catch a bad value has to check the value itself."
+		},
+		{
+			"id": "negative-max",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "A negative max throws",
+			"to": "max is not validated; the value is clamped with Math.max(min, Math.min(value, max)) and the indicator is never wider than the track or narrower than 0",
+			"by": "notice",
+			"note": "As in Base UI, which validates neither min nor max."
+		},
+		{
+			"id": "indeterminate-valuetext",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "While the value is null or undefined the progress has no aria-valuetext",
+			"to": "aria-valuetext is \"indeterminate progress\" while indeterminate",
+			"by": "notice",
+			"note": "As in Base UI. Set getAriaValueText (it is called with an empty string and the raw value) or write aria-valuetext on the element to say something else."
+		},
+		{
+			"id": "indeterminate-indicator-width",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "brn-progress-indicator is 100% wide while indeterminate",
+			"to": "brn-progress-indicator sets no width, inset or height while indeterminate",
+			"by": "notice",
+			"note": "As in Base UI. hlm-progress-indicator still spans the track: it gets the classes w-full and animate-indeterminate. With brain only, style [data-indeterminate] yourself."
+		},
+		{
+			"id": "non-finite-value",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "NaN and Infinity count as a value (data-state=\"loading\")",
+			"to": "A value that is not finite is indeterminate",
+			"by": "notice",
+			"note": "As in Base UI. A string that is not a number is coerced with Number() as before, and is now indeterminate."
+		},
+		{
+			"id": "default-valuetext-localized",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "The default aria-valuetext is Math.round(value / max * 100) followed by %",
+			"to": "The default aria-valuetext is the position within min..max formatted by Intl.NumberFormat as a percentage, in the locale input, else en-US on the server and the browser's locale in the browser",
+			"by": "notice",
+			"note": "As in Base UI. The same text in English; other locales get their own percent format. Pass getValueLabel to keep the 1.x text."
+		},
+		{
+			"id": "get-value-label",
+			"kind": "input",
+			"lib": "both",
+			"from": "getValueLabel",
+			"to": "getValueLabel",
+			"by": "nothing",
+			"note": "A (value, max) function works unchanged. It now gets min as a third argument and the clamped value, and it has no default: without it the formatted value is used. getAriaValueText(formattedValue, value) is the Base UI form and wins when both are set."
+		},
+		{
+			"id": "helm-track",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "hlm-progress > hlm-progress-indicator",
+			"to": "hlm-progress > hlm-progress-track > hlm-progress-indicator",
+			"by": "agent",
+			"note": "hlm-progress is no longer the track. It is the root that lays out a label, a value and the track, as shadcn's Progress on Base UI.",
+			"step": "Wrap each hlm-progress-indicator in an hlm-progress-track. Move classes that sized or coloured the bar (height, background, rounding) from hlm-progress to hlm-progress-track; keep width and margins on hlm-progress."
+		},
+		{
+			"id": "data-attributes",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "data-state, data-value, data-max",
+			"to": "data-state, data-value, data-max",
+			"by": "nothing",
+			"note": "Kept on the root and the indicator. Every part also has Base UI's data-indeterminate, data-progressing or data-complete. data-value is the clamped value."
+		},
+		{
+			"id": "aria-labelledby",
+			"kind": "attribute",
+			"lib": "both",
+			"from": "aria-labelledby written on the progress",
+			"to": "aria-labelledby written on the progress",
+			"by": "nothing",
+			"note": "Still wins. Without it, a brn-progress-label / hlm-progress-label inside the progress names it."
+		},
+		{
+			"id": "inject-brn-progress",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "injectBrnProgress(): BrnProgress",
+			"to": "injectBrnProgress(): BrnProgressRef",
+			"by": "notice",
+			"note": "Returns the interface the parts read (progressId, status, attributes, state, percentage, valueNow, max, formattedValue) and throws a descriptive error outside a progress. state, percentage and max keep their 1.x meaning; inject BrnProgress itself for the inputs."
+		}
+	]
+}
