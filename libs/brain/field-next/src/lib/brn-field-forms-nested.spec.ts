@@ -133,3 +133,70 @@ describe('a forms binding released by a plain control in a separate OnPush view'
 		expect(screen.getByTestId('field')).toHaveAttribute('data-invalid');
 	});
 });
+
+@Component({
+	selector: 'brn-test-bare-search',
+	imports: [BrnFieldImports],
+	providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => BareSearch), multi: true }],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<input brnFieldBinding />
+	`,
+})
+class BareSearch implements ControlValueAccessor {
+	public writeValue(): void {
+		return undefined;
+	}
+
+	public registerOnChange(): void {
+		return undefined;
+	}
+
+	public registerOnTouched(): void {
+		return undefined;
+	}
+}
+
+@Component({
+	selector: 'brn-test-bound-wrapper',
+	imports: [ReactiveFormsModule, BareSearch],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<brn-test-bare-search [formControl]="control" />
+	`,
+})
+class BoundWrapper {
+	public readonly control = new FormControl('', { validators: Validators.required });
+}
+
+@Component({
+	imports: [BrnFieldImports, BoundWrapper],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField validationMode="onBlur" data-testid="field">
+			<brn-test-bound-wrapper />
+			@if (shown()) {
+				<input brnFieldControl data-testid="plain" />
+			}
+		</div>
+	`,
+})
+class WrapperHost {
+	public readonly shown = signal(false);
+}
+
+describe('a forms binding in a separate OnPush view released by a plain control of its field', () => {
+	it('is offered the source again when the plain control leaves, and shows its error once touched', async () => {
+		const view = await render(WrapperHost, { autoDetectChanges: true });
+		const wrapper = view.fixture.debugElement.query((node) => node.providerTokens.includes(BoundWrapper))
+			.componentInstance as BoundWrapper;
+		view.fixture.componentInstance.shown.set(true);
+		await view.fixture.whenStable();
+		view.fixture.componentInstance.shown.set(false);
+		await view.fixture.whenStable();
+
+		wrapper.control.markAsTouched();
+		await view.fixture.whenStable();
+		expect(screen.getByTestId('field')).toHaveAttribute('data-invalid');
+	});
+});

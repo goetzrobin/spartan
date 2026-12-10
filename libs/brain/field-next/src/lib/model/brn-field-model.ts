@@ -276,7 +276,8 @@ export type BrnFieldCommand<Handle> =
 	| { readonly type: 'report-name'; readonly name: string | null }
 	| { readonly type: 'report-disabled'; readonly disabled: boolean }
 	| { readonly type: 'report-display' }
-	| { readonly type: 'bind-forms-events'; readonly source: string; readonly bound: BrnFieldFormsBound | null };
+	| { readonly type: 'bind-forms-events'; readonly source: string; readonly bound: BrnFieldFormsBound | null }
+	| { readonly type: 'offer-forms-claim' };
 
 export interface BrnFieldResult {
 	readonly decision: BrnFieldDecision;

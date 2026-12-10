@@ -11,15 +11,14 @@ export type BrnFieldBindersEvent<Member, Control> =
 	| { readonly type: 'member-joined'; readonly member: Member }
 	| { readonly type: 'member-left'; readonly member: Member }
 	| { readonly type: 'bind-requested'; readonly source: string; readonly control: Control | null }
+	| { readonly type: 'claims-offered' }
 	| { readonly type: 'destroyed' };
 
 export type BrnFieldBindersOutsideEvent = never;
 
-export type BrnFieldBindersCommand<Member, Control> = {
-	readonly type: 'bind-member';
-	readonly member: Member;
-	readonly control: Control | null;
-};
+export type BrnFieldBindersCommand<Member, Control> =
+	| { readonly type: 'bind-member'; readonly member: Member; readonly control: Control | null }
+	| { readonly type: 'offer-claim'; readonly members: readonly Member[] };
 
 export interface BrnFieldBindersResult {
 	readonly decision: BrnFieldBindersDecision;
@@ -61,6 +60,10 @@ function live<Member extends BrnFieldBinderSource, Control>(
 			if (bound.length === 0) return stay(state);
 			const commands = bound.map((member) => ({ type: 'bind-member' as const, member, control: event.control }));
 			return { state, commands, result: ACCEPTED };
+		}
+		case 'claims-offered': {
+			if (state.members.length === 0) return stay(state);
+			return { state, commands: [{ type: 'offer-claim', members: state.members }], result: ACCEPTED };
 		}
 		case 'destroyed': {
 			return { state: { kind: 'destroyed' }, commands: [], result: ACCEPTED };

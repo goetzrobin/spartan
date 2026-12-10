@@ -185,12 +185,9 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly fieldState = computed(() => brnFormControlFieldState(this._binding.forms(), this.invalid()));
 	public readonly labelId = this._views.labelId;
 	public readonly fieldDescribedBy = computed(() => this._binding.describedBy(null));
-
-	constructor() {
-		afterNextRender(() => {
-			this._program.send({ type: 'rendered' });
-		});
-	}
+	protected readonly _rendered = afterNextRender(() => {
+		this._program.send({ type: 'rendered' });
+	});
 
 	ngOnChanges(changes: SimpleChanges<BrnFormControl<Value>>): void {
 		if (changes.valueInput !== undefined) {
@@ -232,7 +229,8 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		return this._options.filled?.(value) ?? !this._options.equal(value, this._options.empty);
 	}
 
-	private _register(value: Value = untracked(this.value)): void {
+	private _register(): void {
+		const value = untracked(this.value);
 		this._binding.send({
 			type: 'control-registered',
 			source: this._binding.source,

@@ -1,4 +1,5 @@
 import { brnFieldCommitted, brnFieldInterrupted, brnFieldTimerCanceled } from './brn-field-commit';
+import { BRN_FIELD_OFFER_CLAIM, brnFieldFormsDisplaced } from './brn-field-forms';
 import type {
 	BrnFieldCommand,
 	BrnFieldContext,
@@ -62,7 +63,7 @@ function registered<Handle>(
 			};
 			const replaces = state.control.kind === 'registered' && state.control.source !== event.source;
 			const base = replaces ? brnFieldInterrupted(state) : state;
-			const held = state.source.kind === 'forms' && state.source.by !== event.formsBy ? state.source.by : null;
+			const held = brnFieldFormsDisplaced(state, event.formsBy);
 			const released = held === null ? {} : BRN_FIELD_NATIVE_AGAIN;
 			const unbound: readonly BrnFieldCommand<Handle>[] =
 				held === null ? [] : [{ type: 'bind-forms-events', source: held, bound: null }];
@@ -98,6 +99,7 @@ function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle>
 	return moved({ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } }, [
 		...brnFieldTimerCanceled(state),
 		...unbound,
+		BRN_FIELD_OFFER_CLAIM,
 	]);
 }
 

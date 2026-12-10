@@ -13,12 +13,14 @@ import type { BrnFieldFormsBound } from './model/brn-field-model';
 export interface BrnFieldFormsBinder {
 	readonly source: string;
 	bind(bound: BrnFieldFormsBound | null): void;
+	claim(): void;
 }
 
 export interface BrnFieldBinders {
 	join(binder: BrnFieldFormsBinder): void;
 	leave(binder: BrnFieldFormsBinder): void;
 	bind(source: string, bound: BrnFieldFormsBound | null): void;
+	offer(): void;
 }
 
 export function brnFieldBinders(): BrnFieldBinders {
@@ -31,7 +33,16 @@ export function brnFieldBinders(): BrnFieldBinders {
 		initial: brnFieldBindersInitial<BrnFieldFormsBinder>(),
 		update: nextBrnFieldBindersState,
 		run: (command) => {
-			command.member.bind(command.control);
+			switch (command.type) {
+				case 'bind-member': {
+					command.member.bind(command.control);
+					return;
+				}
+				case 'offer-claim': {
+					for (const member of command.members) member.claim();
+					return;
+				}
+			}
 		},
 	});
 	inject(DestroyRef).onDestroy(() => {
@@ -46,6 +57,9 @@ export function brnFieldBinders(): BrnFieldBinders {
 		},
 		bind: (source, bound) => {
 			program.send({ type: 'bind-requested', source, control: bound });
+		},
+		offer: () => {
+			program.send({ type: 'claims-offered' });
 		},
 	};
 }

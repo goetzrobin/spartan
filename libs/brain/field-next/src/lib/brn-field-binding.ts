@@ -76,6 +76,9 @@ export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 		bind: (bound) => {
 			this._bound.next(bound);
 		},
+		claim: () => {
+			this._claim();
+		},
 	};
 
 	public readonly source = this._binder.source;

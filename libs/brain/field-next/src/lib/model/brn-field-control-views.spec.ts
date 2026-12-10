@@ -1,6 +1,6 @@
 import { brnMs } from '@spartan-ng/brain/core';
 import { describe, expect, it } from 'vitest';
-import { brnFieldClaimedControl, brnFieldOuterControl } from './brn-field-claim';
+import { brnFieldClaimedControl, brnFieldFormsOwner, brnFieldOuterControl } from './brn-field-claim';
 import { brnFieldControlView, brnFieldExcluded } from './brn-field-control-views';
 import type { BrnFieldContext } from './brn-field-model';
 import { BRN_FIELD_HIDDEN, brnFieldFormsReveal, brnFieldRevealedBy } from './brn-field-reveal';
@@ -167,6 +167,29 @@ describe('the NgControl a field binding claims', () => {
 		expect(brnFieldOuterControl(outer, outer)).toEqual({ kind: 'claimed-by-outer-binding', control: outer });
 		expect(brnFieldOuterControl(outer, own)).toEqual({ kind: 'unclaimed', control: outer });
 	});
+});
+
+describe('the binding that owns the forms identity of a field binding', () => {
+	const SELF = 'self';
+	const PARENT = 'parent';
+	const cases = [
+		['its own control', 'own', null, null, SELF, 'own'],
+		['its own control under an unclaimed outer one', 'own', 'outer', PARENT, SELF, 'outer'],
+		['no parent binding', null, 'outer', null, SELF, 'outer'],
+		['no outer control', null, null, PARENT, SELF, null],
+		['an unclaimed outer control under a parent binding', null, 'outer', PARENT, SELF, 'outer'],
+		['an outer control the parent binding claimed', null, 'claimed', PARENT, PARENT, null],
+	] as const;
+
+	it.each(cases)(
+		'is decided for %s, and agrees with the control it claims',
+		(_name, own, inherited, parent, owner, claimed) => {
+			const outer = brnFieldOuterControl(inherited, parent === null ? null : 'claimed');
+			expect(brnFieldFormsOwner(own, outer, SELF, parent)).toBe(owner);
+			expect(brnFieldClaimedControl(own, outer)).toBe(claimed);
+			expect(owner !== SELF).toBe(claimed === null && outer.kind === 'claimed-by-outer-binding');
+		},
+	);
 });
 
 describe('when a field reveals its errors', () => {

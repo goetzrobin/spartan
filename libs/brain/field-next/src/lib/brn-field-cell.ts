@@ -227,6 +227,10 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				binders.bind(command.source, command.bound);
 				return;
 			}
+			case 'offer-forms-claim': {
+				binders.offer();
+				return;
+			}
 		}
 	};
 
