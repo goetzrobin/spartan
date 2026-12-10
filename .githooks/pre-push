@@ -1,8 +1,14 @@
 #!/bin/sh
 
-pnpm nx affected -t lint --parallel
+pnpm nx affected -t lint --parallel || {
+	echo 'Lint failed (`pnpm nx affected -t lint`). Pushing would land lint errors CI rejects. Fix: run `pnpm run lint` and fix the listed errors.' >&2
+	exit 1
+}
 pnpm nx affected -t typecheck --parallel || {
 	echo 'Spec type-check failed (`pnpm nx affected -t typecheck`). Pushing would land type errors CI rejects. Fix: run `pnpm typecheck` and fix the listed errors.' >&2
 	exit 1
 }
-pnpm nx format:check
+pnpm nx format:check || {
+	echo 'Format check failed (`pnpm nx format:check`). Pushing would land unformatted files CI rejects. Fix: run `pnpm nx format:write` and commit the result.' >&2
+	exit 1
+}
