@@ -275,6 +275,27 @@ describe('a field whose forms holder is displaced by a registration', () => {
 			context,
 		);
 		expect(step.state).toMatchObject({ source: { kind: 'native' }, reveal: { kind: 'hidden' } });
+		const handedOver = nextBrnFieldState(
+			step.state,
+			{
+				type: 'forms-observed',
+				source: OTHER,
+				facts: {
+					status: 'invalid',
+					touched: false,
+					dirty: false,
+					submitted: false,
+					filled: false,
+					matched: null,
+					tracksSubmit: true,
+					errors: [{ key: 'required', message: '' }],
+					control: { name: 'next' },
+					form: null,
+				},
+			},
+			context,
+		);
+		expect(handedOver.state).toMatchObject({ source: { kind: 'forms', by: OTHER }, reveal: { kind: 'hidden' } });
 	});
 });
 

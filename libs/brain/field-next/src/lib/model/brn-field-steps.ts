@@ -22,6 +22,7 @@ import type {
 	BrnFieldStep,
 } from './brn-field-model';
 import { brnFieldNameOf } from './brn-field-reads';
+import { brnFieldEarlierObserved, brnFieldEarlierOf } from './brn-field-registrations';
 import { brnFieldRevealedBy } from './brn-field-reveal';
 import { brnFieldSettingsAfter } from './brn-field-settings';
 import { brnFieldValuesEqual } from './brn-field-validity';
@@ -134,6 +135,11 @@ function live<Handle>(state: Live<Handle>, event: Event<Handle>, context: BrnFie
 			return brnFieldControlStep(state, event, context);
 		}
 		case 'control-value-observed': {
+			const stacked = brnFieldEarlierOf(state, event.source);
+			if (stacked !== null) {
+				if (brnFieldValuesEqual(stacked.seen, event.value) && stacked.filled === event.filled) return stay(state);
+				return moved(brnFieldEarlierObserved(state, event.source, event.value, event.filled));
+			}
 			if (state.control.kind === 'none' || state.control.source !== event.source) return stay(state);
 			if (brnFieldValuesEqual(state.seen, event.value)) return stay(state);
 			return valueChanged(state, { type: 'control-value-changed', value: event.value, filled: event.filled }, context);

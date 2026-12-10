@@ -4,6 +4,7 @@ import type {
 	BrnFieldActive,
 	BrnFieldContext,
 	BrnFieldFormsFacts,
+	BrnFieldRegistered,
 	BrnFieldRegistration,
 	BrnFieldState,
 } from './brn-field-model';
@@ -161,4 +162,27 @@ export function brnFieldHandleOf<Handle>(control: BrnFieldRegistration<Handle>):
 			return control.handle;
 		}
 	}
+}
+
+export function brnFieldEntryOf<Handle>(
+	state: BrnFieldState<Handle>,
+	source: string,
+): BrnFieldRegistered<Handle> | null {
+	switch (state.kind) {
+		case 'idle':
+		case 'debouncing':
+		case 'committing':
+		case 'validating': {
+			if (state.control.kind === 'registered' && state.control.source === source) return state.control;
+			return state.earlier.find(({ entry }) => entry.source === source)?.entry ?? null;
+		}
+		case 'destroyed': {
+			return null;
+		}
+	}
+}
+
+export function brnFieldControlNameOf(state: State, source: string): string | null {
+	if (state.kind === 'destroyed') return null;
+	return state.name ?? brnFieldEntryOf(state, source)?.name ?? null;
 }

@@ -12,7 +12,7 @@ export interface BrnFieldControlView {
 
 function forcedInvalid(state: State, source: string): boolean {
 	if (state.kind !== 'destroyed' && state.forced.includes(source)) return true;
-	if (state.kind !== 'destroyed' && state.earlier.some((entry) => entry.source === source && entry.invalid))
+	if (state.kind !== 'destroyed' && state.earlier.some(({ entry }) => entry.source === source && entry.invalid))
 		return true;
 	const control = brnFieldControlOf(state);
 	switch (control.kind) {

@@ -113,7 +113,7 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 
 	public readonly field = this._binding.field;
 	public readonly controlId = computed(() => this.id() ?? this._generatedId);
-	public readonly name = computed(() => this._fieldName() ?? this.nameInput());
+	public readonly name = computed(() => this._binding.controlName() ?? this.nameInput());
 	public readonly facts = computed(() => this._binding.control().facts);
 	public readonly disabled = computed(() => this.facts().disabled);
 	public readonly marks = computed(() => brnFieldMarks(this.facts()));
@@ -121,8 +121,6 @@ export class BrnFieldControl implements BrnFieldControlHandle, AfterViewInit, Do
 	public readonly ariaInvalid = computed(() => this.ariaInvalidInput() ?? this.invalid());
 	public readonly labelledBy = computed(() => this.ariaLabelledby() ?? this._binding.labelId());
 	public readonly describedBy = computed(() => this._binding.describedBy(this.ariaDescribedby()));
-
-	private readonly _fieldName = computed(() => (this._binding.inField ? this.field.name() : null));
 
 	ngOnChanges(changes: SimpleChanges<BrnFieldControl>): void {
 		if (changes.id !== undefined && !changes.id.firstChange) this._registerId();

@@ -38,3 +38,63 @@ describe('a field whose second native control comes and goes', () => {
 		expect(screen.getByTestId('field')).toHaveAttribute('data-invalid');
 	});
 });
+
+@Component({
+	imports: [BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField>
+			<input brnFieldControl disabled name="from" data-testid="from" />
+			<input brnFieldControl name="to" data-testid="to" />
+		</div>
+	`,
+})
+class RangeHost {}
+
+describe('a field with two native controls', () => {
+	it('keeps the disabled state and the name of each control its own', async () => {
+		const view = await render(RangeHost);
+		await view.fixture.whenStable();
+		const from = screen.getByTestId<HTMLInputElement>('from');
+		const to = screen.getByTestId<HTMLInputElement>('to');
+		expect(from.disabled).toBe(true);
+		expect(to.disabled).toBe(false);
+		expect(from).toHaveAttribute('name', 'from');
+		expect(to).toHaveAttribute('name', 'to');
+	});
+});
+
+@Component({
+	imports: [BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form brnForm [errors]="{ range: 'Taken' }">
+			<div brnField name="range">
+				<input brnFieldControl value="1" />
+				@if (second()) {
+					<input brnFieldControl value="2" />
+				}
+				<div brnFieldError data-testid="error"></div>
+			</div>
+		</form>
+	`,
+})
+class ErrorsHost {
+	public readonly second = signal(false);
+}
+
+describe('a field whose replacing control leaves while the form gives it an error', () => {
+	it('keeps the error, because the remaining control did not change', async () => {
+		const view = await render(ErrorsHost, { autoDetectChanges: true });
+		view.fixture.componentInstance.second.set(true);
+		await view.fixture.whenStable();
+		expect(screen.getByTestId('error')).toHaveTextContent('Taken');
+
+		view.fixture.componentInstance.second.set(false);
+		await view.fixture.whenStable();
+		fireEvent.focus(screen.getAllByRole('textbox')[0]);
+		await view.fixture.whenStable();
+		expect(screen.getByTestId('error')).not.toHaveAttribute('hidden');
+		expect(screen.getByTestId('error')).toHaveTextContent('Taken');
+	});
+});

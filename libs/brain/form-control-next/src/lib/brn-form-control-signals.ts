@@ -47,7 +47,7 @@ export function brnFormControlSignals<Value>(
 		focusVisible: computed(() => brnFormControlFocusVisible(state())),
 		valueGiven: computed(() => brnFormControlValueGiven(state(), options.empty)),
 		labelId: computed(() => brnFormControlLabelId(state()) ?? binding.labelId()),
-		fieldName: computed(() => (binding.inField ? binding.field.name() : null)),
+		fieldName: binding.controlName,
 	};
 }
 

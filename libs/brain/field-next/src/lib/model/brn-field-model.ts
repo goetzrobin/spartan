@@ -64,6 +64,12 @@ export type BrnFieldRegistration<Handle> =
 
 export type BrnFieldRegistered<Handle> = Extract<BrnFieldRegistration<Handle>, { readonly kind: 'registered' }>;
 
+export interface BrnFieldStacked<Handle> {
+	readonly entry: BrnFieldRegistered<Handle>;
+	readonly seen: unknown;
+	readonly filled: boolean;
+}
+
 export type BrnFieldCustomValidity =
 	| { readonly kind: 'none' }
 	| { readonly kind: 'installed'; readonly message: string; readonly displaced: string; readonly target: string };
@@ -107,7 +113,7 @@ export interface BrnFieldActive<Handle> {
 	readonly seen: unknown;
 	readonly initialValue: BrnFieldInitialValue;
 	readonly control: BrnFieldRegistration<Handle>;
-	readonly earlier: readonly BrnFieldRegistered<Handle>[];
+	readonly earlier: readonly BrnFieldStacked<Handle>[];
 	readonly forced: readonly string[];
 	readonly custom: BrnFieldCustomValidity;
 	readonly blur: BrnFieldBlur;

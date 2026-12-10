@@ -87,7 +87,7 @@ describe('who may claim the forms source of a field', () => {
 function listedOnce(state: TestState): boolean {
 	if (state.kind === 'destroyed') return true;
 	const sources = [
-		...state.earlier.map((entry) => entry.source),
+		...state.earlier.map(({ entry }) => entry.source),
 		...(state.control.kind === 'registered' ? [state.control.source] : []),
 	];
 	return (

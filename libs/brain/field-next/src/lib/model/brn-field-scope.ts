@@ -1,5 +1,5 @@
 import type { BrnFieldContext, BrnFieldState } from './brn-field-model';
-import { brnFieldControlOf } from './brn-field-reads';
+import { brnFieldControlOf, brnFieldEntryOf } from './brn-field-reads';
 import { BRN_FIELD_NO_FACTS, type BrnFieldFacts, brnFieldDisabledOf, brnFieldFacts } from './brn-field-views';
 
 type State = BrnFieldState<unknown>;
@@ -27,13 +27,14 @@ function fieldDisabled(state: State, context: BrnFieldContext): boolean {
 }
 
 function registeredDisabled(state: State, source: string | null): boolean {
+	if (source !== null) return brnFieldEntryOf(state, source)?.disabled ?? false;
 	const control = brnFieldControlOf(state);
 	switch (control.kind) {
 		case 'none': {
 			return false;
 		}
 		case 'registered': {
-			return control.disabled && (source === null || control.source === source);
+			return control.disabled;
 		}
 	}
 }

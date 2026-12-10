@@ -1,10 +1,11 @@
-import type { BrnFieldLive, BrnFieldRegistered } from './brn-field-model';
+import type { BrnFieldLive, BrnFieldRegistered, BrnFieldStacked } from './brn-field-model';
 
 type Registered<Handle> = BrnFieldRegistered<Handle>;
+type Stacked<Handle> = BrnFieldStacked<Handle>;
 type Change<Handle> = Partial<Pick<Registered<Handle>, 'name' | 'disabled' | 'invalid'>>;
 
-export function brnFieldEarlierOf<Handle>(state: BrnFieldLive<Handle>, source: string): Registered<Handle> | null {
-	return state.earlier.find((entry) => entry.source === source) ?? null;
+export function brnFieldEarlierOf<Handle>(state: BrnFieldLive<Handle>, source: string): Stacked<Handle> | null {
+	return state.earlier.find((stacked) => stacked.entry.source === source) ?? null;
 }
 
 export function brnFieldEarlierChanged<Handle>(
@@ -14,13 +15,27 @@ export function brnFieldEarlierChanged<Handle>(
 ): BrnFieldLive<Handle> {
 	return {
 		...state,
-		earlier: state.earlier.map((entry) => (entry.source === source ? { ...entry, ...change } : entry)),
+		earlier: state.earlier.map((stacked) =>
+			stacked.entry.source === source ? { ...stacked, entry: { ...stacked.entry, ...change } } : stacked,
+		),
+	};
+}
+
+export function brnFieldEarlierObserved<Handle>(
+	state: BrnFieldLive<Handle>,
+	source: string,
+	seen: unknown,
+	filled: boolean,
+): BrnFieldLive<Handle> {
+	return {
+		...state,
+		earlier: state.earlier.map((stacked) => (stacked.entry.source === source ? { ...stacked, seen, filled } : stacked)),
 	};
 }
 
 export function brnFieldEarlierWithout<Handle>(
 	state: BrnFieldLive<Handle>,
 	source: string,
-): readonly Registered<Handle>[] {
-	return state.earlier.filter((entry) => entry.source !== source);
+): readonly Stacked<Handle>[] {
+	return state.earlier.filter((stacked) => stacked.entry.source !== source);
 }

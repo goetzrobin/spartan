@@ -53,13 +53,17 @@ const SWAPPED_CONTROL = { name: 'swapped-control' } as const;
 const SWAPPED_FORM = { name: 'swapped-form' } as const;
 
 const EARLIER = {
-	kind: 'registered',
-	source: OTHER_SOURCE,
-	formsBy: OTHER_SOURCE,
-	name: 'backup',
-	handle: 'other-input',
-	disabled: false,
-	invalid: true,
+	entry: {
+		kind: 'registered',
+		source: OTHER_SOURCE,
+		formsBy: OTHER_SOURCE,
+		name: 'backup',
+		handle: 'other-input',
+		disabled: false,
+		invalid: true,
+	},
+	seen: 'kept',
+	filled: true,
 } as const;
 
 const INSTALLED = { kind: 'installed', message: 'Taken', displaced: 'external', target: '' } as const;
@@ -130,6 +134,17 @@ export const starts = {
 	'idle/forced': { ...idle, forced: [OTHER_SOURCE] },
 	'idle/stacked': { ...idle, earlier: [EARLIER] },
 	'idle/forms/stacked': { ...forms, earlier: [EARLIER] },
+	'idle/forms/stacked/nested': {
+		...forms,
+		control: { ...idle.control, formsBy: OTHER_SOURCE },
+		earlier: [EARLIER],
+		source: { ...formsSource, by: OTHER_SOURCE },
+	},
+	'idle/stacked/disabled': {
+		...idle,
+		focused: true,
+		earlier: [{ ...EARLIER, entry: { ...EARLIER.entry, disabled: true } }],
+	},
 	'idle/forms': forms,
 	'idle/forms/other': {
 		...forms,
@@ -452,13 +467,14 @@ function featureOf(state: TestLive): string | null {
 		}
 		case 'idle': {
 			if (state.source.kind === 'forms') {
-				if (state.earlier.length > 0) return 'forms/stacked';
+				if (state.earlier.length > 0) return state.source.by === SOURCE ? 'forms/stacked' : 'forms/stacked/nested';
 				if (state.source.by !== SOURCE) return state.control.kind === 'registered' ? 'forms/nested' : 'forms/other';
 				if (!state.source.tracksSubmit) return 'forms/untracked';
 				if (state.reveal.kind === 'revealed') return 'forms/revealed';
 				return state.source.touched ? 'forms/touched' : 'forms';
 			}
-			if (state.earlier.length > 0) return 'stacked';
+			if (state.earlier.length > 0)
+				return state.earlier.some(({ entry }) => entry.disabled) ? 'stacked/disabled' : 'stacked';
 			if (state.custom.kind === 'installed') return 'custom';
 			if (state.validity.kind === 'invalid') return 'invalid';
 			if (state.blur.kind === 'settling') return 'settling';

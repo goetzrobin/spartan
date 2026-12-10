@@ -32,7 +32,7 @@ import {
 import { type BrnFieldAbove, brnFieldBindingClaim, brnFieldOuterControl } from './model/brn-field-claim';
 import { brnFieldControlView } from './model/brn-field-control-views';
 import type { BrnFieldFormsBound, BrnFieldReportEvent } from './model/brn-field-model';
-import { brnFieldFormsClaimable, brnFieldFormsFactsOf } from './model/brn-field-reads';
+import { brnFieldControlNameOf, brnFieldFormsClaimable, brnFieldFormsFactsOf } from './model/brn-field-reads';
 import { brnFieldDisabledFor } from './model/brn-field-scope';
 import { brnLabelableDescribedBy } from './model/brn-labelable-model';
 
@@ -102,6 +102,9 @@ export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 	public readonly field: BrnFieldRef = this._port.field;
 	public readonly inField = this._port.inField;
 	public readonly forms = computed(() => brnFieldFormsFactsOf(this.field.state()));
+	public readonly controlName = computed(() =>
+		this.inField ? brnFieldControlNameOf(this.field.state(), this.source) : null,
+	);
 	public readonly formsStyle = computed(() => this._adapter()?.style ?? null);
 	public readonly itemDisabled = computed(() => this._item?.disabled() ?? false);
 	public readonly disabled = computed(() =>

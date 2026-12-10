@@ -66,6 +66,10 @@ Each has a test of what we do.
   Consequence: an outer `brnFieldBinding` whose value accessor renders its own field around an inner control
   with its own `ngModel` does not show the outer control's errors in that inner field.
   `brn-field-forms-nearest.spec.ts` covers it.
+- **A new forms source starts unrevealed.** When a registration displaces the binding that held the forms
+  source, or the source passes from one forms binding to another, a reveal the old holder had (a submit, a
+  `validate()` call) is dropped: the new source shows its errors only once its own trigger fires. The
+  displacement test in `brn-field-control-views.spec.ts` ("drops the reveal the holder had") pins both steps.
 
 # Base UI field tests
 
