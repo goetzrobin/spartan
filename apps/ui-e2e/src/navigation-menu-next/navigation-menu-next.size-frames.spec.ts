@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { type AnimationStepper, expect, FRAME_MS, gotoStory, moveMouseTo, stepAnimationFrames, test } from '../support';
+import { expect, FRAME_MS, gotoStory, moveMouseTo, stepAnimationFrames, test } from '../support';
 
 interface Frame {
 	readonly width: number;
@@ -9,6 +9,12 @@ interface Frame {
 	readonly listBottom: number;
 	readonly switched: boolean;
 	readonly at: number;
+}
+
+declare global {
+	interface Window {
+		__sizeFrames: { frames: Frame[]; done: boolean };
+	}
 }
 
 // The animations run on a stepped clock (`stepAnimationFrames`): every sample is exactly one 60 Hz
@@ -27,8 +33,8 @@ async function record(page: Page, settle: number, interruptAfter?: number): Prom
 		({ settle, interruptAfter }) => {
 			const frames: Frame[] = [];
 			const state = { frames, done: false };
-			(window as unknown as { __sizeFrames: typeof state }).__sizeFrames = state;
-			const stepper = (window as unknown as { __stepper: AnimationStepper }).__stepper;
+			window.__sizeFrames = state;
+			const stepper = window.__stepper;
 			let switchedAt: number | null = null;
 			let interrupted = false;
 			stepper.afterPaint.push((frame, time) => {
@@ -169,11 +175,11 @@ test.describe('navigation-menu-next popup size, frame by frame', () => {
 
 		await record(page, SETTLE_FRAMES + INTERRUPT_AFTER_FRAMES, INTERRUPT_AFTER_FRAMES);
 		await moveMouseTo(page, '#docs');
-		await page.waitForFunction(() => (window as unknown as { __stepper: AnimationStepper }).__stepper.held);
+		await page.waitForFunction(() => window.__stepper.held);
 		await moveMouseTo(page, '#products');
 		await expect(page.locator('#products')).toHaveAttribute('data-popup-open', '');
 		await page.evaluate(() => {
-			(window as unknown as { __stepper: AnimationStepper }).__stepper.held = false;
+			window.__stepper.held = false;
 		});
 		const all = await frames(page);
 		const after = all.slice(all.findIndex((frame) => frame.switched));

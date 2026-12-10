@@ -1,5 +1,11 @@
 import { checkA11y, expect, gotoStory, test } from '../support';
 
+declare global {
+	interface Window {
+		__fallback: { inserted: number | null; painted: number | null };
+	}
+}
+
 const HIDDEN = 'hidden';
 const VISIBLE = 'visible';
 
@@ -48,7 +54,7 @@ test.describe('avatar-next', () => {
 		// passes through between two Angular passes is never painted, so it does not count.
 		await page.addInitScript(() => {
 			const record: { inserted: number | null; painted: number | null } = { inserted: null, painted: null };
-			(window as unknown as { __fallback: typeof record }).__fallback = record;
+			window.__fallback = record;
 			new PerformanceObserver((list) => {
 				for (const entry of list.getEntries()) {
 					record.painted ??= (entry as PerformanceEntry & { renderTime: number }).renderTime;
@@ -68,8 +74,7 @@ test.describe('avatar-next', () => {
 
 		await expect(fallback).toHaveCSS('visibility', VISIBLE);
 		const record = await page.evaluate(async () => {
-			const read = () =>
-				(window as unknown as { __fallback: { inserted: number | null; painted: number | null } }).__fallback;
+			const read = () => window.__fallback;
 			while (read().painted === null) await new Promise((resolve) => requestAnimationFrame(resolve));
 			return read();
 		});

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { type AnimationStepper, expect, gotoStory, moveMouseTo, stepAnimationFrames, test } from '../support';
+import { expect, gotoStory, moveMouseTo, stepAnimationFrames, test } from '../support';
 
 const SETTLE_FRAMES = 36;
 
@@ -20,7 +20,7 @@ async function recordSwitchFrames(page: Page, settle: number): Promise<void> {
 		const frames: SwitchFrame[] = [];
 		const record = { frames, done: false };
 		(window as unknown as { __switchFrames: typeof record }).__switchFrames = record;
-		const stepper = (window as unknown as { __stepper: AnimationStepper }).__stepper;
+		const stepper = window.__stepper;
 		const content = (id: string): HTMLElement | null =>
 			document.getElementById(id)?.closest<HTMLElement>('[data-slot=navigation-menu-content]') ?? null;
 		let switchedAt: number | null = null;
@@ -140,7 +140,7 @@ async function recordCloseFrames(page: Page): Promise<void> {
 		const frames: CloseFrame[] = [];
 		const record = { frames, done: false };
 		(window as unknown as { __closeFrames: typeof record }).__closeFrames = record;
-		const stepper = (window as unknown as { __stepper: AnimationStepper }).__stepper;
+		const stepper = window.__stepper;
 		stepper.afterPaint.push(() => {
 			if (record.done) return;
 			const popup = document.getElementById('popup');

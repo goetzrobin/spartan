@@ -301,6 +301,12 @@ export interface AnimationStepper {
 	readonly afterPaint: ((frame: number, time: number) => void)[];
 }
 
+declare global {
+	interface Window {
+		__stepper: AnimationStepper;
+	}
+}
+
 // Takes the clock of every Web Animation and CSS transition in the page: each animation is paused
 // when it first appears and moved on by exactly one 60 Hz frame per animation frame, and finished
 // when it reaches its end. A frame-by-frame test then sees the same frames however fast the machine
@@ -309,7 +315,7 @@ export interface AnimationStepper {
 export async function stepAnimationFrames(page: Page): Promise<void> {
 	await page.evaluate((frameMs) => {
 		const stepper: AnimationStepper = { frame: 0, time: 0, held: false, running: true, afterPaint: [] };
-		(window as unknown as { __stepper: AnimationStepper }).__stepper = stepper;
+		window.__stepper = stepper;
 		const clock = new Map<Animation, number>();
 		const tick = () => {
 			if (!stepper.running) {
