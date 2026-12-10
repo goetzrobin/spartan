@@ -62,7 +62,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ItemHeaderTestPage {
-	protected models: any = [
+	protected readonly models = [
 		{
 			name: 'v0-1.5-sm',
 			description: 'Everyday tasks and UI generation.',

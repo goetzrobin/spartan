@@ -130,7 +130,7 @@ describe('the record of applied migrations in components.json', () => {
 
 			tree.write('libs/app/src/a.component.html', '<hlm-widget></hlm-widget>');
 			const visited: string[] = [];
-			const visit = visitRewriteFiles(tree, { primitive: 'widget', migration: later }, (file) => visited.push(file));
+			const visit = visitRewriteFiles(tree, { primitives: ['widget'], migration: later }, (file) => visited.push(file));
 			expect(visit).toBe('applied');
 			expect(visited).toEqual([]);
 			expect(readJson(tree, 'components.json').appliedMigrations).toBeUndefined();
@@ -168,7 +168,7 @@ describe('the record of applied migrations in components.json', () => {
 			expect(isRewriteSettled(tree, later)).toBe(false);
 			tree.write('libs/app/src/b.component.html', '<hlm-widget></hlm-widget>');
 			const visited: string[] = [];
-			const rewrite = { primitive: 'widget', migration: later };
+			const rewrite = { primitives: ['widget'], migration: later };
 			expect(visitRewriteFiles(tree, rewrite, (file) => visited.push(file))).toBe('visited');
 			expect(visited).toEqual(['libs/app/src/b.component.html']);
 			settleRewrite(tree, rewrite, 0);

@@ -26,7 +26,15 @@ export function runTyped(
 	const typed = new RuleTester({
 		languageOptions: {
 			parser: tseslint.parser as never,
-			parserOptions: { ecmaVersion: 'latest', sourceType: 'module', project: './tsconfig.json', tsconfigRootDir },
+			parserOptions: {
+				ecmaVersion: 'latest',
+				sourceType: 'module',
+				project: './tsconfig.json',
+				tsconfigRootDir,
+				// With CI=true typescript-eslint infers a single run and builds one program per tsconfig, so
+				// every later case on the same filename would be checked against the first case's code.
+				disallowAutomaticSingleRunInference: true,
+			},
 		},
 	});
 	typed.run(name, rule as never, tests);

@@ -79,6 +79,11 @@ export default defineConfig(({ mode }) => {
 			reportCompressedSize: false,
 			commonjsOptions: { transformMixedEsModules: true },
 			target: ['es2020'],
+			// The CSS target defaults to `target`. For es2020 browsers Lightning CSS rewrites logical
+			// properties (`inset-inline-end`, `margin-inline-start`, ...) as left/right rules chosen by
+			// `:lang()`, so an element under `dir="rtl"` in an English page keeps its left-to-right sides.
+			// These are the browsers Tailwind CSS 4 supports, which all have logical properties.
+			cssTarget: ['chrome111', 'edge111', 'firefox128', 'safari16.4'],
 		},
 		resolve: {
 			alias: [

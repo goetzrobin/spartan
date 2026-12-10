@@ -1,21 +1,20 @@
 import type { DestroyRef, NgZone } from '@angular/core';
 import type { BrnMs } from '../helpers/brn-units';
-import { type BrnTimeOutcome, type BrnTimeSurface, brnTimeStart } from './brn-time';
+import { type BrnTimeOutcome, type BrnTimeOutcomes, type BrnTimeSurface, brnTimeStart } from './brn-time';
 
 export type BrnTimeCommand<Token> =
 	| { readonly type: 'after-frame'; readonly token: Token }
 	| { readonly type: 'after-delay'; readonly delay: BrnMs; readonly token: Token }
 	| { readonly type: 'after-animations'; readonly element: HTMLElement | null; readonly token: Token };
 
-export type BrnTimeEnded<Command extends BrnTimeCommand<unknown>> = Command extends {
-	readonly type: 'after-animations';
-}
-	? { readonly command: 'after-animations'; readonly token: Command['token']; readonly outcome: BrnTimeOutcome }
-	: {
-			readonly command: Command['type'];
-			readonly token: Command['token'];
-			readonly outcome: Extract<BrnTimeOutcome, 'completed' | 'refused'>;
-		};
+export type BrnTimeEnded<Command extends BrnTimeCommand<unknown>> =
+	Command extends BrnTimeCommand<unknown>
+		? {
+				readonly command: Command['type'];
+				readonly token: Command['token'];
+				readonly outcome: BrnTimeOutcomes[Command['type']];
+			}
+		: never;
 
 export interface BrnTimeExecutorHost<Command extends BrnTimeCommand<unknown>> {
 	readonly destroyRef: DestroyRef;

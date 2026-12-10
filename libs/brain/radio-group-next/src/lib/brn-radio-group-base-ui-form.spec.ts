@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { By } from '@angular/platform-browser';
-import { BrnField, BrnFieldA11yService } from '@spartan-ng/brain/field';
+import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnRadioGroupImports } from '../index';
@@ -226,20 +225,16 @@ describe('BrnRadioGroup, Base UI RadioGroup: Field', () => {
 				<div brnRadioGroup aria-describedby="external-description">
 					<brn-radio value="fuji-apple" aria-describedby="radio-description" />
 				</div>
-				<p id="group-description">Group description</p>
-				<p id="group-error">Group error</p>
+				<p brnFieldDescription id="group-description">Group description</p>
+				<p brnFieldError [match]="shown" id="group-error">Group error</p>
 			</div>`,
-			{ imports: [BrnField, BrnRadioGroupImports] },
+			{ imports: [...BrnFieldImports, ...BrnRadioGroupImports], componentProperties: { shown: false } },
 		);
-		const a11y = view.fixture.debugElement.query(By.directive(BrnField)).injector.get(BrnFieldA11yService);
-		a11y.registerDescription('group-description');
-		view.detectChanges();
 		const radio = screen.getByRole('radio');
 		expect(radio).toHaveAttribute('aria-describedby', 'radio-description group-description');
 		expect(group()).toHaveAttribute('aria-describedby', 'external-description group-description');
 		expect(radio.closest('brn-radio')).not.toHaveAttribute('aria-describedby');
-		a11y.registerError('group-error');
-		view.detectChanges();
+		await view.rerender({ componentProperties: { shown: true } });
 		expect(radio).toHaveAttribute('aria-describedby', 'radio-description group-description group-error');
 		expect(group()).toHaveAttribute('aria-describedby', 'external-description group-description group-error');
 	});

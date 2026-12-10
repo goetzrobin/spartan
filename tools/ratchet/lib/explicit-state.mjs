@@ -1,7 +1,11 @@
 export const MISSING_MODEL = 'componentsWithoutModel';
 export const STATELESS_FILE = 'stateless.json';
 
+export const SHARED_BUCKET = 'core';
+export const EXPLICIT_STATE_FILES = ['libs/brain/*-next/src/**/*.ts', 'libs/brain/core/src/time/**/*.ts'];
+
 const COMPONENT = /^libs\/brain\/([^/]+-next)\/src\//;
+const SHARED = /^libs\/brain\/core\/src\/time\//;
 const MODEL_FILE = /^libs\/brain\/[^/]+-next\/src\/(?:.*\/)?model\/[^/]+\.ts$/;
 
 function posix(relativePath) {
@@ -9,7 +13,9 @@ function posix(relativePath) {
 }
 
 export function componentOf(relativePath) {
-	return COMPONENT.exec(posix(relativePath))?.[1];
+	const file = posix(relativePath);
+	if (SHARED.test(file)) return SHARED_BUCKET;
+	return COMPONENT.exec(file)?.[1];
 }
 
 function missingModel(component, counts, rules, withModel, stateless) {
@@ -22,17 +28,19 @@ function missingModel(component, counts, rules, withModel, stateless) {
 export function countExplicitState(findings, files, rules, stateless = []) {
 	const components = [...new Set(files.map(componentOf).filter((component) => component !== undefined))].sort();
 	const counts = {};
-	for (const metric of [...rules, MISSING_MODEL]) {
-		counts[metric] = {};
-		for (const component of components) counts[metric][component] = 0;
+	const modelled = components.filter((component) => component !== SHARED_BUCKET);
+	for (const rule of rules) {
+		counts[rule] = {};
+		for (const component of components) counts[rule][component] = 0;
 	}
+	counts[MISSING_MODEL] = {};
 	for (const { relativePath, ruleId } of findings) {
 		const component = componentOf(relativePath);
 		if (component === undefined || !rules.includes(ruleId)) continue;
 		counts[ruleId][component] += 1;
 	}
 	const withModel = new Set(files.filter((file) => MODEL_FILE.test(posix(file))).map(componentOf));
-	for (const component of components) {
+	for (const component of modelled) {
 		counts[MISSING_MODEL][component] = missingModel(component, counts, rules, withModel, stateless);
 	}
 	return counts;

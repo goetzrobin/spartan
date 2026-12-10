@@ -46,7 +46,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class QuestionnaireFreeformTestPage {
-	protected items: any = [
+	protected readonly items = [
 		{
 			name: 'approach',
 			required: true,

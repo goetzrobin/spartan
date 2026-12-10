@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialogImports, BrnDialogService, BrnDialogTitle } from '../index';
 import { backdrops, find, get, settle } from './brn-dialog-testing';
@@ -82,7 +83,7 @@ describe('BrnDialog stacked through the service', () => {
 		await settle();
 		expect(backdrops()).toHaveLength(2);
 
-		await userEvent.click(backdrops()[1], { position: { x: 5, y: 5 } });
+		await userEvent.click(itemAt(backdrops(), 1, 'backdrops()'), { position: { x: 5, y: 5 } });
 		await settle();
 
 		expect(above.open()).toBe(false);
@@ -115,7 +116,7 @@ describe('BrnDialog stacked through the service', () => {
 					expect(find('list')).not.toBeNull();
 				}
 
-				await userEvent.click(backdrops()[1], { position: { x: 5, y: 5 } });
+				await userEvent.click(itemAt(backdrops(), 1, 'backdrops()'), { position: { x: 5, y: 5 } });
 				await settle(fixture);
 
 				expect(find('top')).toBeNull();

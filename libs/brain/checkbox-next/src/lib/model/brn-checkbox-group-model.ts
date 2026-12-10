@@ -23,6 +23,7 @@ export type BrnCheckboxGroupState<Member, Cause> =
 			readonly pending: BrnCheckboxGroupPending<Cause>;
 			readonly proposals: number;
 			readonly members: readonly Member[];
+			readonly focused: Member | null;
 	  }
 	| { readonly kind: 'destroyed' };
 
@@ -54,6 +55,9 @@ export type BrnCheckboxGroupEvent<Member, Cause> =
 	| { readonly type: 'change-settled'; readonly id: number; readonly taken: boolean }
 	| { readonly type: 'display-changed' }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
+	| { readonly type: 'member-focused'; readonly member: Member }
+	| { readonly type: 'member-blurred'; readonly member: Member }
+	| { readonly type: 'member-disabled-changed'; readonly member: Member; readonly disabled: boolean }
 	| { readonly type: 'destroyed' };
 
 export type BrnCheckboxGroupToggle<Cause> = Extract<
@@ -73,7 +77,8 @@ export type BrnCheckboxGroupCommand<Member, Cause> =
 	  }
 	| { readonly type: 'refuse-member'; readonly settle: BrnFormControlSettle }
 	| { readonly type: 'notify-members'; readonly members: readonly Member[] }
-	| { readonly type: 'notify-members-disabled'; readonly members: readonly Member[]; readonly disabled: boolean };
+	| { readonly type: 'notify-members-disabled'; readonly members: readonly Member[]; readonly disabled: boolean }
+	| { readonly type: 'report-focus-lost' };
 
 export interface BrnCheckboxGroupStep<Member, Cause> {
 	readonly state: BrnCheckboxGroupState<Member, Cause>;
@@ -88,5 +93,6 @@ export function brnInitialCheckboxGroupState<Member, Cause>(): BrnCheckboxGroupS
 		pending: { kind: 'none' },
 		proposals: 0,
 		members: [],
+		focused: null,
 	};
 }

@@ -1,5 +1,6 @@
 import { inject, InjectionToken, type Signal } from '@angular/core';
 import type { BrnProgramOutcome } from '@spartan-ng/brain/core';
+import type { BrnFormControlMemberInput } from '@spartan-ng/brain/form-control-next';
 import type { BrnCheckboxGroupEvent } from './model/brn-checkbox-group-model';
 import type { BrnCheckboxGroupParent } from './model/brn-checkbox-group-views';
 import type { BrnCheckboxIndicatorState } from './model/brn-checkbox-indicator-model';
@@ -31,7 +32,9 @@ export const BRN_CHECKBOX = new InjectionToken<BrnCheckboxRef>('BrnCheckbox');
 export function injectBrnCheckbox(part: string): BrnCheckboxRef {
 	const root = inject(BRN_CHECKBOX, { optional: true });
 	if (root === null) {
-		throw new Error(`${part}: BrnCheckbox is missing. Checkbox parts must be placed within <brn-checkbox>.`);
+		throw new Error(
+			`${part}: BrnCheckbox is missing. Checkbox parts must be placed within <brn-checkbox>. Fix: wrap ${part} in \`<brn-checkbox>\`.`,
+		);
 	}
 	return root;
 }
@@ -45,6 +48,7 @@ export interface BrnCheckboxMemberRef {
 	readonly groupValue: Signal<string | null>;
 	readonly memberDisabled: Signal<boolean>;
 	readonly memberId: Signal<string>;
+	memberInput(): BrnFormControlMemberInput | null;
 	displayChanged(): void;
 	groupDisabledChanged(disabled: boolean): void;
 }

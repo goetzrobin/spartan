@@ -25,6 +25,7 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		closeOnOutsidePress: true,
 		closeOnFocusOut: true,
 		programPinReleasedBy: 'owner-leave',
+		popupPress: 'pins',
 		triggerRenamed: 'follow',
 		...overrides,
 	};

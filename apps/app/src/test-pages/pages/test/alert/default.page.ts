@@ -4,8 +4,9 @@ import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleAlert, lucideInfo } from '@ng-icons/lucide';
-import { HlmAlertImports } from '@spartan-ng/helm/alert';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import { HlmAlert, HlmAlertImports } from '@spartan-ng/helm/alert';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, nullable, oneOf, optional } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -32,9 +33,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class AlertDefaultTestPage {
-	protected variant: any = 'default';
+	public variant: StoryArgs<HlmAlert>['variant'] = 'default';
 
 	constructor() {
-		applyTestArgs(this, ['variant']);
+		applyTestArgs<AlertDefaultTestPage>(this, {
+			variant: optional(nullable(oneOf('default', 'destructive'))),
+		});
 	}
 }

@@ -8,8 +8,12 @@ import { brnOwnerListener } from './brn-form-control-owner';
 
 type State<Value> = BrnFormControlState<Value, unknown, unknown, unknown>;
 
-export function brnSettingsDisabled<Value>(settings: BrnFormControlSettings<Value, unknown, unknown>): boolean {
+export function brnSettingsOwnDisabled<Value>(settings: BrnFormControlSettings<Value, unknown, unknown>): boolean {
 	return settings.disabledByInput || settings.disabledByForm || settings.disabledByGovernor;
+}
+
+export function brnSettingsDisabled<Value>(settings: BrnFormControlSettings<Value, unknown, unknown>): boolean {
+	return brnSettingsOwnDisabled(settings) || settings.disabledByField;
 }
 
 export function brnFormControlValue<Value>(state: State<Value>, empty: Value): Value {
@@ -72,6 +76,18 @@ export function brnFormControlDisabled<Value>(state: State<Value>): boolean {
 		case 'configuring':
 		case 'ready': {
 			return brnSettingsDisabled(state);
+		}
+		case 'destroyed': {
+			return false;
+		}
+	}
+}
+
+export function brnFormControlOwnDisabled<Value>(state: State<Value>): boolean {
+	switch (state.kind) {
+		case 'configuring':
+		case 'ready': {
+			return brnSettingsOwnDisabled(state);
 		}
 		case 'destroyed': {
 			return false;

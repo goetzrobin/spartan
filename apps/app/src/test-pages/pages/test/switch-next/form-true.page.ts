@@ -5,7 +5,8 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch-next';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import {
 	SwitchNextControlledStory,
@@ -38,9 +39,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SwitchNextFormTrueTestPage {
-	protected switchValue: any = true;
+	public switchValue: StoryArgs<SwitchNextForm>['switchValue'] = true;
 
 	constructor() {
-		applyTestArgs(this, ['switchValue']);
+		applyTestArgs<SwitchNextFormTrueTestPage>(this, {
+			switchValue: booleanArg,
+		});
 	}
 }

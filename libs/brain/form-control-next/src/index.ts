@@ -1,5 +1,6 @@
 export * from './lib/brn-form-control';
-export { BRN_VISUALLY_HIDDEN_INPUT } from './lib/brn-form-control-dom';
+export { BRN_VISUALLY_HIDDEN_INPUT, brnFocusStaysInside } from './lib/brn-form-control-dom';
+export { brnFormControlMemberTarget } from './lib/brn-form-control-field';
 export * from './lib/brn-form-control-input';
 export * from './lib/brn-form-control-token';
 export * from './lib/model/brn-form-control-changes';

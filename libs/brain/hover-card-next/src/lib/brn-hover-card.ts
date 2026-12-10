@@ -32,4 +32,13 @@ export class BrnHoverCard {
 	private readonly _popover = inject(BrnPopover);
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
+
+	constructor() {
+		this._popover.parts.inline.enable();
+		this._popover.behavior.use({
+			ownerChanged: (change) => {
+				this._popover.parts.inline.ownerChanged(change);
+			},
+		});
+	}
 }

@@ -19,7 +19,7 @@ export const helmIconHealthcheck: Healthcheck = {
 
 			if (contents.includes('<hlm-icon')) {
 				failure(
-					`The <hlm-icon> component is deprecated. Please use the <ng-icon hlm> instead.`,
+					`${file}: the <hlm-icon> component is deprecated. It was replaced by <ng-icon hlm>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

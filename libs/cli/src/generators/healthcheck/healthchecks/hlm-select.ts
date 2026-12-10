@@ -20,7 +20,11 @@ export const selectHealthcheck: Healthcheck = {
 
 			// check if the legacy openedChange event is being used
 			if (/<(brn-select|hlm-select)[^>]*\(\s*openedChange\s*\)=/g.test(contents)) {
-				failure('Select is using the renamed openedChange event.', HealthcheckSeverity.Error, true);
+				failure(
+					`${file}: a select binds the renamed (openedChange) event. The event is now called (openChange). Fix: bind \`(openChange)\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					HealthcheckSeverity.Error,
+					true,
+				);
 			}
 
 			// check if the legacy focus classes are being used
@@ -30,7 +34,11 @@ export const selectHealthcheck: Healthcheck = {
 					classes: ['focus:bg-accent', 'focus:text-accent-foreground'],
 				})
 			) {
-				failure('Select option is using the legacy focus classes.', HealthcheckSeverity.Error, true);
+				failure(
+					`${file}: a select option uses the legacy focus classes. The option now styles its highlighted state itself. Fix: remove \`focus:bg-accent\` and \`focus:text-accent-foreground\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					HealthcheckSeverity.Error,
+					true,
+				);
 			}
 		});
 	},

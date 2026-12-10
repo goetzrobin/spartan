@@ -33,7 +33,11 @@ export class BrnJoinForm implements OnChanges {
 
 	ngOnChanges(changes: SimpleChanges<BrnJoinForm>): void {
 		if (changes.form?.firstChange !== true) {
-			throw new Error('brnJoinForm: the joined form cannot change. Destroy the content and create it again instead.');
+			throw new Error(
+				'brnJoinForm: the joined form cannot change. ' +
+					'The content joins the form once, when it is created. ' +
+					'Fix: destroy the content and create it again, for example with `@if`, to join another form.',
+			);
 		}
 		this._viewContainer.createEmbeddedView(this._template);
 	}

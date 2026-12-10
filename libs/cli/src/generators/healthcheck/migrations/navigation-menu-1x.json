@@ -47,6 +47,15 @@
 			"note": "As in Base UI, where the arrow keys only change which item is open and do not move focus into the content. Tab moves into the panel."
 		},
 		{
+			"id": "tab-out-keeps-open",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Tab past the last panel item moves to the next trigger and closes the menu",
+			"to": "Tab past the last panel item moves to the next trigger and the menu stays open until focus leaves it",
+			"by": "notice",
+			"note": "As in Base UI, where the menu closes on focus out of the whole menu, not on leaving the panel."
+		},
+		{
 			"id": "form-isolation",
 			"kind": "behaviour",
 			"lib": "both",
@@ -55,6 +64,15 @@
 			"by": "agent",
 			"note": "Every overlay portal provides a null ControlContainer, as ng-primitives does, so the content is isolated from the forms around the place it is written. Rejoin explicitly with [formGroup] or *brnJoinForm.",
 			"step": "Only for a portal written inside a <form> in the same template. Reactive fields in the content (formControlName, formGroupName, formArrayName): wrap them in <ng-container [formGroup]=\"...\"> with the form's own [formGroup] expression. A named ngModel or ngModelGroup in the content: add #f=\"ngForm\" to the <form> if it has no reference, import BrnJoinForm from @spartan-ng/brain/popover-next and wrap the fields in <ng-container *brnJoinForm=\"f\">. Leave an unnamed ngModel and an ngModel inside a reactive form (both threw in 1.x), [formControl] and [formField] bindings, and a portal whose form is in a parent component (it never joined that form)."
+		},
+		{
+			"id": "escape-propagation",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an Escape that closes the overlay goes on to listeners on window",
+			"to": "an Escape that asks an open overlay to close stops at the document, even when the close is cancelled",
+			"by": "notice",
+			"note": "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too."
 		}
 	]
 }

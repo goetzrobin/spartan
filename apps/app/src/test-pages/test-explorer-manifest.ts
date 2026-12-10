@@ -139,19 +139,17 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
-			id: 'button',
+			id: 'button-next',
 			title: 'Button',
-			source: 'apps/ui-stories/stories/button.stories.ts',
-			group: 'other',
+			source: 'apps/ui-stories/stories/button-next.stories.ts',
+			group: 'next',
 			docs: '/components/button',
 			parity: 'button',
 			stories: [
-				{ id: 'default', name: 'Default', args: ['variant', 'size'] },
-				{ id: 'destructive', name: 'Destructive', args: ['variant', 'size'] },
-				{ id: 'outline', name: 'Outline', args: ['variant', 'size'] },
-				{ id: 'secondary', name: 'Secondary', args: ['variant', 'size'] },
-				{ id: 'ghost', name: 'Ghost', args: ['variant', 'size'] },
-				{ id: 'link', name: 'Link', args: ['variant', 'size'] },
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'disabled', name: 'Disabled', args: [] },
+				{ id: 'non-native', name: 'Non Native', args: [] },
+				{ id: 'pending', name: 'Pending', args: [] },
 			],
 		},
 		{
@@ -176,7 +174,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: '/components/calendar',
 			parity: 'date-picker',
 			stories: [
-				{ id: 'default', name: 'Default', args: ['date', 'min', 'max'] },
+				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'range-multiple-months', name: 'Range Multiple Months', args: [] },
 			],
 		},
@@ -204,7 +202,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'sizes', name: 'Sizes', args: [] },
 				{ id: 'spacing', name: 'Spacing', args: [] },
 				{ id: 'orientation', name: 'Orientation', args: [] },
-				{ id: 'plugins', name: 'Plugins', args: ['plugins'] },
+				{ id: 'plugins', name: 'Plugins', args: [] },
 			],
 		},
 		{
@@ -331,15 +329,11 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: '/components/date-picker',
 			parity: 'date-picker',
 			stories: [
-				{ id: 'default', name: 'Default', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{ id: 'input', name: 'Input', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{
-					id: 'preselected-end-of-month',
-					name: 'Preselected End Of Month',
-					args: ['captionLayout', 'minDate', 'maxDate'],
-				},
-				{ id: 'preselected-with-min-date', name: 'Preselected With Min Date', args: ['captionLayout', 'maxDate'] },
-				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout', 'minDate', 'maxDate'] },
+				{ id: 'default', name: 'Default', args: ['captionLayout'] },
+				{ id: 'input', name: 'Input', args: ['captionLayout'] },
+				{ id: 'preselected-end-of-month', name: 'Preselected End Of Month', args: ['captionLayout'] },
+				{ id: 'preselected-with-min-date', name: 'Preselected With Min Date', args: ['captionLayout'] },
+				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout'] },
 			],
 		},
 		{
@@ -359,9 +353,9 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: null,
 			parity: null,
 			stories: [
-				{ id: 'default', name: 'Default', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{ id: 'input', name: 'Input', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout', 'minDate', 'maxDate'] },
+				{ id: 'default', name: 'Default', args: ['captionLayout'] },
+				{ id: 'input', name: 'Input', args: ['captionLayout'] },
+				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout'] },
 			],
 		},
 		{
@@ -372,9 +366,9 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: null,
 			parity: null,
 			stories: [
-				{ id: 'default', name: 'Default', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{ id: 'input', name: 'Input', args: ['captionLayout', 'minDate', 'maxDate'] },
-				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout', 'minDate', 'maxDate'] },
+				{ id: 'default', name: 'Default', args: ['captionLayout'] },
+				{ id: 'input', name: 'Input', args: ['captionLayout'] },
+				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: ['captionLayout'] },
 			],
 		},
 		{
@@ -425,19 +419,18 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
-			id: 'field',
+			id: 'field-next',
 			title: 'Field',
-			source: 'apps/ui-stories/stories/field.stories.ts',
-			group: 'other',
+			source: 'apps/ui-stories/stories/field-next.stories.ts',
+			group: 'next',
 			docs: '/components/field',
-			parity: 'field',
+			parity: 'field-next',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'with-input', name: 'With Input', args: [] },
 				{ id: 'with-checkbox', name: 'With Checkbox', args: [] },
 				{ id: 'with-switch', name: 'With Switch', args: [] },
 				{ id: 'with-radio', name: 'With Radio', args: [] },
-				{ id: 'with-select', name: 'With Select', args: [] },
 				{ id: 'with-textarea', name: 'With Textarea', args: [] },
 				{ id: 'with-error', name: 'With Error', args: [] },
 				{ id: 'field-group', name: 'Field Group', args: [] },
@@ -445,6 +438,11 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'horizontal-orientation', name: 'Horizontal Orientation', args: [] },
 				{ id: 'with-field-content', name: 'With Field Content', args: [] },
 				{ id: 'with-field-title', name: 'With Field Title', args: [] },
+				{ id: 'native-validation', name: 'Native Validation', args: ['validationMode'] },
+				{ id: 'reactive-form', name: 'Reactive Form', args: [] },
+				{ id: 'template-driven-form', name: 'Template Driven Form', args: [] },
+				{ id: 'signal-form', name: 'Signal Form', args: [] },
+				{ id: 'disabled-fieldset', name: 'Disabled Fieldset', args: [] },
 			],
 		},
 		{
@@ -466,12 +464,12 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
-			id: 'input',
+			id: 'input-next',
 			title: 'Input',
-			source: 'apps/ui-stories/stories/input.stories.ts',
-			group: 'other',
+			source: 'apps/ui-stories/stories/input-next.stories.ts',
+			group: 'next',
 			docs: '/components/input',
-			parity: 'input',
+			parity: 'input-next',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'file', name: 'File', args: [] },
@@ -533,16 +531,17 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [{ id: 'default', name: 'Default', args: [] }],
 		},
 		{
-			id: 'label',
+			id: 'label-next',
 			title: 'Label',
-			source: 'apps/ui-stories/stories/label.stories.ts',
-			group: 'other',
+			source: 'apps/ui-stories/stories/label-next.stories.ts',
+			group: 'next',
 			docs: '/components/label',
-			parity: 'label',
+			parity: null,
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'input-required', name: 'Input Required', args: [] },
 				{ id: 'custom-id', name: 'Custom Id', args: ['id'] },
+				{ id: 'for-attribute', name: 'For Attribute', args: [] },
 			],
 		},
 		{
@@ -599,8 +598,8 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: null,
 			parity: null,
 			stories: [
-				{ id: 'default', name: 'Default', args: ['minDate', 'maxDate'] },
-				{ id: 'input', name: 'Input', args: ['minDate', 'maxDate'] },
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'input', name: 'Input', args: [] },
 			],
 		},
 		{
@@ -771,7 +770,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{
 					id: 'reactive-form-control-with-for-and-initial-value-and-multiple',
 					name: 'Reactive Form Control With For And Initial Value And Multiple',
-					args: ['disabled', 'value', 'placeholder', 'initialFormValue', 'options'],
+					args: ['disabled', 'value', 'placeholder'],
 				},
 				{
 					id: 'reactive-form-control-with-validation',
@@ -863,7 +862,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'default',
 					name: 'Default',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -882,7 +880,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'range',
 					name: 'Range',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -901,7 +898,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'disabled',
 					name: 'Disabled',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -920,7 +916,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'min',
 					name: 'Min',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -939,7 +934,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'max',
 					name: 'Max',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -958,7 +952,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'min-max',
 					name: 'Min Max',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -977,7 +970,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'step',
 					name: 'Step',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -996,7 +988,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'min-steps-between-thumbs',
 					name: 'Min Steps Between Thumbs',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1015,7 +1006,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'inverted',
 					name: 'Inverted',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1034,7 +1024,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'vertical',
 					name: 'Vertical',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1053,7 +1042,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'ticks',
 					name: 'Ticks',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1072,7 +1060,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'tick-label-interval',
 					name: 'Tick Label Interval',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1091,7 +1078,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'draggable-range',
 					name: 'Draggable Range',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1110,7 +1096,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'draggable-range-only',
 					name: 'Draggable Range Only',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1129,7 +1114,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'template-driven-form',
 					name: 'Template Driven Form',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1148,7 +1132,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'reactive-form-control',
 					name: 'Reactive Form Control',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1167,7 +1150,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'reactive-form-control-with-initial-value',
 					name: 'Reactive Form Control With Initial Value',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1186,7 +1168,6 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 					id: 'validation',
 					name: 'Validation',
 					args: [
-						'value',
 						'disabled',
 						'min',
 						'max',
@@ -1389,6 +1370,22 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [{ id: 'default', name: 'Default', args: [] }],
 		},
 		{
+			id: 'button',
+			title: 'Button 1.x',
+			source: 'apps/ui-stories/stories/button.stories.ts',
+			group: 'legacy',
+			docs: '/components/button',
+			parity: null,
+			stories: [
+				{ id: 'default', name: 'Default', args: ['variant', 'size'] },
+				{ id: 'destructive', name: 'Destructive', args: ['variant', 'size'] },
+				{ id: 'outline', name: 'Outline', args: ['variant', 'size'] },
+				{ id: 'secondary', name: 'Secondary', args: ['variant', 'size'] },
+				{ id: 'ghost', name: 'Ghost', args: ['variant', 'size'] },
+				{ id: 'link', name: 'Link', args: ['variant', 'size'] },
+			],
+		},
+		{
 			id: 'checkbox',
 			title: 'Checkbox 1.x',
 			source: 'apps/ui-stories/stories/checkbox.stories.ts',
@@ -1453,6 +1450,29 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			],
 		},
 		{
+			id: 'field',
+			title: 'Field 1.x',
+			source: 'apps/ui-stories/stories/field.stories.ts',
+			group: 'legacy',
+			docs: '/components/field',
+			parity: 'field',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'with-input', name: 'With Input', args: [] },
+				{ id: 'with-checkbox', name: 'With Checkbox', args: [] },
+				{ id: 'with-switch', name: 'With Switch', args: [] },
+				{ id: 'with-radio', name: 'With Radio', args: [] },
+				{ id: 'with-select', name: 'With Select', args: [] },
+				{ id: 'with-textarea', name: 'With Textarea', args: [] },
+				{ id: 'with-error', name: 'With Error', args: [] },
+				{ id: 'field-group', name: 'Field Group', args: [] },
+				{ id: 'complex-form', name: 'Complex Form', args: [] },
+				{ id: 'horizontal-orientation', name: 'Horizontal Orientation', args: [] },
+				{ id: 'with-field-content', name: 'With Field Content', args: [] },
+				{ id: 'with-field-title', name: 'With Field Title', args: [] },
+			],
+		},
+		{
 			id: 'hover-card',
 			title: 'Hover Card 1.x',
 			source: 'apps/ui-stories/stories/hover-card.stories.ts',
@@ -1460,6 +1480,36 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			docs: '/components/hover-card',
 			parity: null,
 			stories: [{ id: 'default', name: 'Default', args: [] }],
+		},
+		{
+			id: 'input',
+			title: 'Input 1.x',
+			source: 'apps/ui-stories/stories/input.stories.ts',
+			group: 'legacy',
+			docs: '/components/input',
+			parity: 'input',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'file', name: 'File', args: [] },
+				{ id: 'disabled', name: 'Disabled', args: [] },
+				{ id: 'required', name: 'Required', args: [] },
+				{ id: 'error', name: 'Error', args: [] },
+				{ id: 'with-button', name: 'With Button', args: [] },
+				{ id: 'with-hint-and-error', name: 'With Hint And Error', args: [] },
+			],
+		},
+		{
+			id: 'label',
+			title: 'Label 1.x',
+			source: 'apps/ui-stories/stories/label.stories.ts',
+			group: 'legacy',
+			docs: '/components/label',
+			parity: 'label',
+			stories: [
+				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'input-required', name: 'Input Required', args: [] },
+				{ id: 'custom-id', name: 'Custom Id', args: ['id'] },
+			],
 		},
 		{
 			id: 'menubar',
@@ -1625,9 +1675,9 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'disabled', name: 'Disabled', args: [] },
 				{ id: 'toggle-group-single-nullable', name: 'Toggle Group Single Nullable', args: [] },
 				{ id: 'toggle-group-multiple-nullable', name: 'Toggle Group Multiple Nullable', args: [] },
-				{ id: 'toggle-group-single', name: 'Toggle Group Single', args: ['defaultValue'] },
+				{ id: 'toggle-group-single', name: 'Toggle Group Single', args: [] },
 				{ id: 'toggle-group-disabled', name: 'Toggle Group Disabled', args: [] },
-				{ id: 'toggle-group-multiple', name: 'Toggle Group Multiple', args: ['defaultValue'] },
+				{ id: 'toggle-group-multiple', name: 'Toggle Group Multiple', args: [] },
 				{ id: 'toggle-group-form', name: 'Toggle Group Form', args: [] },
 			],
 		},

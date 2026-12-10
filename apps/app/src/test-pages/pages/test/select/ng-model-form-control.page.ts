@@ -10,8 +10,10 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, textArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
+import { BrnSelectStoryArgs } from './select.cases';
 
 export const routeMeta: RouteMeta = {
 	title: 'Test: select / ng-model-form-control',
@@ -59,14 +61,19 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SelectNgModelFormControlTestPage {
-	protected disabled: any = false;
-	protected value: any = '';
-	protected placeholder: any = 'Select an option';
-	protected fruit: any;
+	public disabled: StoryArgs<BrnSelectStoryArgs>['disabled'] = false;
+	public value: StoryArgs<BrnSelectStoryArgs>['value'] = '';
+	public placeholder: StoryArgs<BrnSelectStoryArgs>['placeholder'] = 'Select an option';
+	private readonly _props = this._render(this);
+	protected fruit = this._props.fruit;
 
-	constructor() {
-		applyTestArgs(this, ['disabled', 'value', 'placeholder']);
-		const args = this as any;
-		this.fruit = signal(args.value);
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render(args: SelectNgModelFormControlTestPage) {
+		applyTestArgs<SelectNgModelFormControlTestPage>(args, {
+			disabled: booleanArg,
+			value: textArg,
+			placeholder: textArg,
+		});
+		return { fruit: signal(args.value) };
 	}
 }

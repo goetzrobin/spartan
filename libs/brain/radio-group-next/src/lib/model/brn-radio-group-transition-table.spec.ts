@@ -39,7 +39,7 @@ const table: Record<GroupRow, Record<GroupColumn, string>> = {
 	'resting/focused': {
 		'radio-added': 'resting | focused radio-a | radios radio-a,radio-b,radio-c | accepted | []',
 		'radio-added/known': 'resting | focused radio-a | radios radio-a,radio-b | ignored | []',
-		'radio-removed': 'resting | focused radio-a | radios radio-b | accepted | []',
+		'radio-removed': 'resting | focused none | radios radio-b | accepted | []',
 		'radio-removed/unknown': 'resting | focused radio-a | radios radio-a,radio-b | ignored | []',
 		'display-changed':
 			'resting | focused radio-a | radios radio-a,radio-b | accepted | [{"type":"notify-radios","radios":["radio-a","radio-b"]}]',
@@ -120,7 +120,7 @@ const table: Record<GroupRow, Record<GroupColumn, string>> = {
 	'navigating/focused': {
 		'radio-added': 'navigating | focused radio-a | radios radio-a,radio-b,radio-c | accepted | []',
 		'radio-added/known': 'navigating | focused radio-a | radios radio-a,radio-b | ignored | []',
-		'radio-removed': 'navigating | focused radio-a | radios radio-b | accepted | []',
+		'radio-removed': 'navigating | focused none | radios radio-b | accepted | []',
 		'radio-removed/unknown': 'navigating | focused radio-a | radios radio-a,radio-b | ignored | []',
 		'display-changed':
 			'navigating | focused radio-a | radios radio-a,radio-b | accepted | [{"type":"notify-radios","radios":["radio-a","radio-b"]}]',

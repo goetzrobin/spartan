@@ -124,7 +124,9 @@ export class BrnPopoverViewport implements AfterContentInit {
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _content = contentChild(BrnPopoverViewportContent);
 	private readonly _untemplated = brnPopoverFamilyMessage(
-		'BrnPopover: brnPopoverViewport needs its content in an <ng-template brnPopoverViewportContent>.',
+		'BrnPopover: brnPopoverViewport needs its content in an <ng-template brnPopoverViewportContent>. ' +
+			'The viewport renders its content again when it changes. ' +
+			'Fix: wrap the viewport content in `<ng-template brnPopoverViewportContent>`.',
 	);
 	private readonly _state = signal(initialBrnPopoverViewportState<BrnPopoverViewportNodes>());
 	private readonly _time = new BrnTimeExecutor<BrnViewportWait>({
@@ -153,7 +155,9 @@ export class BrnPopoverViewport implements AfterContentInit {
 		if (this._popover.parts.content() === null) {
 			throw new Error(
 				brnPopoverFamilyMessage(
-					'BrnPopover: brnPopoverViewport must be placed inside an element with brnPopoverContent.',
+					'BrnPopover: brnPopoverViewport must be placed inside an element with brnPopoverContent. ' +
+						'The viewport sizes the content it is placed in. ' +
+						'Fix: move `brnPopoverViewport` inside the element with `brnPopoverContent`.',
 				),
 			);
 		}

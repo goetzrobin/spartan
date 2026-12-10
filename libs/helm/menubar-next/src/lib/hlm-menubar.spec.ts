@@ -172,7 +172,7 @@ describe('HlmMenubar', () => {
 
 		const sub = get('sub-content');
 		expect(sub.getAttribute('data-slot')).toBe('menubar-sub-content');
-		expect(sub.getAttribute('data-side')).toBe('right');
+		expect(sub.getAttribute('data-side')).toBe('inline-end');
 		expect(sub.className).toContain('spartan-menubar-sub-content');
 		expect(sub.className).toContain('spartan-menubar-content-logical');
 		expect(get('sub-trigger').className).toContain('spartan-menubar-sub-trigger');

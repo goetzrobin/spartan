@@ -15,6 +15,7 @@ import {
 	BrnPopoverArrow,
 	BrnPopoverContent,
 	BrnPopoverPortal,
+	brnTabbables,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
@@ -42,6 +43,8 @@ export class BrnNavigationMenuPortal {}
 		'[attr.data-activation-direction]': '_menu.activationDirection()',
 		'[attr.data-instant]': '_menu.instant() ? "" : null',
 		'[style.transition]': '_menu.popover.startingStyle() ? "none" : null',
+		'[style.pointer-events]': '_menu.pointerLock.locked() ? "auto" : null',
+		'(pointerenter)': 'onPointerEnter($event)',
 	},
 })
 export class BrnNavigationMenuPopup {
@@ -55,6 +58,10 @@ export class BrnNavigationMenuPopup {
 	constructor() {
 		this._menu.send({ type: 'popup-mounted', open: this._menu.popover.api.state().kind === 'open' });
 	}
+
+	protected onPointerEnter(event: PointerEvent): void {
+		if (event.pointerType === 'mouse') this._menu.pointerLock.popupEntered();
+	}
 }
 
 @Component({
@@ -63,6 +70,7 @@ export class BrnNavigationMenuPopup {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: {
 		'[style.display]': '"block"',
+		'[style.pointer-events]': '_inline && _menu.pointerLock.locked() ? "auto" : null',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
@@ -79,14 +87,14 @@ export class BrnNavigationMenuPopup {
 export class BrnNavigationMenuViewport {
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: booleanAttribute });
 
-	private readonly _menu = brnNavigationMenuParent(
+	protected readonly _menu = brnNavigationMenuParent(
 		inject(BrnNavigationMenu, { optional: true }),
 		'brn-navigation-menu-viewport',
 		'brnNavigationMenu',
 	);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _popup = inject(BrnNavigationMenuPopup, { optional: true });
-	private readonly _inline = this._popup === null;
+	protected readonly _inline = this._popup === null;
 	private readonly _size = this._menu.popover.parts.size;
 	protected readonly _kept = computed(() =>
 		this._menu.registry.keptHost() === this ? this._menu.registry.items().filter((item) => item.keepMounted()) : [],
@@ -100,7 +108,10 @@ export class BrnNavigationMenuViewport {
 
 	constructor() {
 		inject(DestroyRef).onDestroy(this._menu.registry.registerViewport(this));
-		if (this._popup === null) return;
+		if (this._popup === null) {
+			inject(DestroyRef).onDestroy(this._menu.popover.parts.registerHoverArea(this._element));
+			return;
+		}
 		const menu = this._menu;
 		const destroyRef = inject(DestroyRef);
 		destroyRef.onDestroy(
@@ -143,16 +154,26 @@ export class BrnNavigationMenuViewport {
 	}
 
 	private _tab(event: KeyboardEvent): void {
-		if (!this._inline) return;
-		const target = this._menu.tabTarget(event.target, event.shiftKey);
+		const target = this._menu.tabTarget(this._tabFrom(event), event.shiftKey);
 		if (target === null) return;
 		event.preventDefault();
 		event.stopPropagation();
 		target.focus();
 	}
 
+	private _tabFrom(event: KeyboardEvent): EventTarget | null {
+		const last = this._menu.panelStops(this._menu.shown()).at(-1)?.element;
+		if (event.shiftKey || last === undefined || !(event.target instanceof Element)) return event.target;
+		const after = brnTabbables(this._element).filter(
+			(element) => last.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+		);
+		return after.at(-1) === event.target ? last : event.target;
+	}
+
 	protected onPointerEnter(event: PointerEvent): void {
-		if (this._inline && event.pointerType === 'mouse') this._menu.popover.hover.popupEntered();
+		if (!this._inline || event.pointerType !== 'mouse') return;
+		this._menu.popover.hover.popupEntered();
+		this._menu.pointerLock.popupEntered();
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {

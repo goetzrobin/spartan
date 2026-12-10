@@ -30,5 +30,5 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ProgressNextCustomRangeTestPage {
-	protected format: any = { style: 'currency', currency: 'USD' };
+	protected readonly format = { style: 'currency', currency: 'USD' } satisfies Intl.NumberFormatOptions;
 }

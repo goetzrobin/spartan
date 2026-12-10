@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
-import { expect, gotoStory, test } from '../support';
+import { expect, gotoStory, moveMouseTo, stepAnimationFrames, test } from '../support';
+
+const SETTLE_FRAMES = 36;
 
 interface SwitchFrame {
 	left: number;
@@ -9,15 +11,21 @@ interface SwitchFrame {
 	next: number | null;
 }
 
-function recordSwitchFrames(page: Page, ms: number): Promise<void> {
-	return page.evaluate((ms) => {
+// Runs the animations on a stepped clock (`stepAnimationFrames`), so every sample is exactly one
+// 60 Hz frame after the one before, and samples each frame after it is painted until `settle`
+// frames after the new content appeared.
+async function recordSwitchFrames(page: Page, settle: number): Promise<void> {
+	await stepAnimationFrames(page);
+	await page.evaluate((settle) => {
 		const frames: SwitchFrame[] = [];
 		const record = { frames, done: false };
 		(window as unknown as { __switchFrames: typeof record }).__switchFrames = record;
+		const stepper = window.__stepper;
 		const content = (id: string): HTMLElement | null =>
 			document.getElementById(id)?.closest<HTMLElement>('[data-slot=navigation-menu-content]') ?? null;
 		let switchedAt: number | null = null;
-		const sample = () => {
+		stepper.afterPaint.push((frame) => {
+			if (record.done) return;
 			const popup = document.getElementById('popup');
 			const old = content('analytics');
 			const next = content('guide');
@@ -31,13 +39,13 @@ function recordSwitchFrames(page: Page, ms: number): Promise<void> {
 					next: next === null ? null : Number(getComputedStyle(next).opacity),
 				});
 			}
-			if (next !== null) switchedAt ??= performance.now();
-			if (switchedAt === null || performance.now() - switchedAt < ms) afterPaint(sample);
-			else record.done = true;
-		};
-		const afterPaint = (read: () => void) => requestAnimationFrame(() => setTimeout(read));
-		afterPaint(sample);
-	}, ms);
+			if (next !== null) switchedAt ??= frame;
+			if (switchedAt !== null && frame - switchedAt >= settle) {
+				record.done = true;
+				stepper.running = false;
+			}
+		});
+	}, settle);
 }
 
 async function switchFrames(page: Page): Promise<SwitchFrame[]> {
@@ -55,7 +63,7 @@ interface Switch {
 
 async function switchProductsToDocs(page: Page): Promise<Switch> {
 	const popup = page.locator('#popup');
-	await page.locator('#products').hover();
+	await moveMouseTo(page, '#products');
 	await expect(page.locator('#analytics')).toBeVisible();
 	await expect(popup).not.toHaveAttribute('data-starting-style');
 	await expect(popup).toHaveCSS('opacity', '1');
@@ -63,8 +71,8 @@ async function switchProductsToDocs(page: Page): Promise<Switch> {
 	const from = (await popup.boundingBox())?.x ?? NaN;
 	const to = (await page.locator('#docs').boundingBox())?.x ?? NaN;
 
-	await recordSwitchFrames(page, 600);
-	await page.locator('#docs').hover();
+	await recordSwitchFrames(page, SETTLE_FRAMES);
+	await moveMouseTo(page, '#docs');
 	const frames = await switchFrames(page);
 	test.info().annotations.push({ type: 'frames', description: JSON.stringify(frames) });
 	const switched = frames.findIndex((frame) => frame.next !== null);
@@ -124,12 +132,17 @@ interface CloseFrame {
 	position: string | null;
 }
 
-function recordCloseFrames(page: Page): Promise<void> {
-	return page.evaluate(() => {
+// Samples each frame after it is painted, on the stepped clock of `stepAnimationFrames`, until the
+// popup is removed.
+async function recordCloseFrames(page: Page): Promise<void> {
+	await stepAnimationFrames(page);
+	await page.evaluate(() => {
 		const frames: CloseFrame[] = [];
 		const record = { frames, done: false };
 		(window as unknown as { __closeFrames: typeof record }).__closeFrames = record;
-		const sample = () => {
+		const stepper = window.__stepper;
+		stepper.afterPaint.push(() => {
+			if (record.done) return;
 			const popup = document.getElementById('popup');
 			const content =
 				document.getElementById('analytics')?.closest<HTMLElement>('[data-slot=navigation-menu-content]') ?? null;
@@ -139,11 +152,11 @@ function recordCloseFrames(page: Page): Promise<void> {
 				starting: content?.hasAttribute('data-starting-style') ?? false,
 				position: content === null ? null : getComputedStyle(content).position,
 			});
-			if (popup === null) record.done = true;
-			else afterPaint(sample);
-		};
-		const afterPaint = (read: () => void) => requestAnimationFrame(() => setTimeout(read));
-		afterPaint(sample);
+			if (popup === null) {
+				record.done = true;
+				stepper.running = false;
+			}
+		});
 	});
 }
 

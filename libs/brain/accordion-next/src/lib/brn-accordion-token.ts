@@ -85,9 +85,11 @@ export function provideBrnAccordionItem(item: Type<BrnAccordionItem>): ExistingP
 }
 
 export const BRN_ACCORDION_ROOT_MISSING =
-	'BrnAccordion is missing. Accordion parts must be placed within an element with brnAccordion.';
+	'BrnAccordion is missing. Accordion parts must be placed within an element with brnAccordion. ' +
+	'Fix: wrap the part in an element with `brnAccordion`.';
 export const BRN_ACCORDION_ITEM_MISSING =
-	'BrnAccordionItem is missing. Accordion parts must be placed within an element with brnAccordionItem.';
+	'BrnAccordionItem is missing. Accordion parts must be placed within an element with brnAccordionItem. ' +
+	'Fix: wrap the part in an element with `brnAccordionItem`.';
 
 export function injectBrnAccordion(): BrnAccordion {
 	const accordion = inject(BrnAccordionToken, { optional: true });

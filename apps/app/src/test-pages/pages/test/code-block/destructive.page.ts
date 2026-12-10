@@ -34,7 +34,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class CodeBlockDestructiveTestPage {
-	protected error: any = `TypeError: Cannot read properties of undefined (reading 'pipe')
+	protected readonly error = `TypeError: Cannot read properties of undefined (reading 'pipe')
     at MessageListComponent.ngOnInit (app/message-list.component.ts:18:22)
     at callHook (core.mjs:16305:18)`;
 }

@@ -159,7 +159,11 @@ export class BrnDialogViewport {
 
 	constructor() {
 		if (inject(BrnPopoverPortal, { optional: true }) === null) {
-			throw new Error('BrnDialog: brnDialogViewport must be inside the *brnDialogPortal template.');
+			throw new Error(
+				'BrnDialog: brnDialogViewport must be inside the *brnDialogPortal template. ' +
+					'The viewport lays out the content the portal renders. ' +
+					'Fix: move `brnDialogViewport` into the `*brnDialogPortal` template.',
+			);
 		}
 	}
 }

@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { NgZone, type Signal, inject } from '@angular/core';
 import { type BrnMs, brnMs } from '@spartan-ng/brain/core';
+import { type BrnAimPoint, brnAimZone } from './model/brn-popover-aim';
 import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
 import type {
 	BrnFocusDestination,
@@ -26,57 +27,13 @@ export interface BrnHoverHost {
 }
 
 export interface BrnHoverParts {
-	content(): HTMLElement | null;
+	hoverArea(): HTMLElement | null;
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	closeDelayOf(trigger: BrnTriggerId | null): number;
 	triggerAt(node: EventTarget | null): BrnTriggerId | null;
 }
 
 export type BrnLeaveWait = 'close-delay' | 'none';
-
-type Point = readonly [number, number];
-
-function corners(rect: DOMRect): Point[] {
-	return [
-		[rect.left, rect.top],
-		[rect.right, rect.top],
-		[rect.right, rect.bottom],
-		[rect.left, rect.bottom],
-	];
-}
-
-function cross(origin: Point, a: Point, b: Point): number {
-	return (a[0] - origin[0]) * (b[1] - origin[1]) - (a[1] - origin[1]) * (b[0] - origin[0]);
-}
-
-function hull(points: readonly Point[]): Point[] {
-	const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-	const half = (input: readonly Point[]): Point[] => {
-		const chain: Point[] = [];
-		for (const point of input) {
-			for (
-				let last = chain.length - 1;
-				last > 0 && cross(chain[last - 1] ?? point, chain[last] ?? point, point) <= 0;
-				last--
-			) {
-				chain.pop();
-			}
-			chain.push(point);
-		}
-		return chain.slice(0, -1);
-	};
-	return [...half(sorted), ...half(sorted.reverse())];
-}
-
-export function brnHoverCorridorHolds(x: number, y: number, trigger: DOMRect, popup: DOMRect, slack = 1): boolean {
-	const outline = hull([...corners(trigger), ...corners(popup)]);
-	const point: Point = [x, y];
-	return outline.every((from, index) => {
-		const to = outline[(index + 1) % outline.length] ?? from;
-		const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-		return length === 0 || cross(from, to, point) / length >= -slack;
-	});
-}
 
 function hasBox(element: HTMLElement): boolean {
 	const rect = element.getBoundingClientRect();
@@ -105,13 +62,18 @@ export class BrnHoverGlue {
 			this._leave(from, closeDelay);
 			return;
 		}
-		this._host.send({ type: 'hover-cross', closeDelay: brnMs(closeDelay), from });
+		this._host.send({
+			type: 'hover-cross',
+			closeDelay: brnMs(closeDelay),
+			from,
+			exit: { x: event.clientX, y: event.clientY },
+		});
 	}
 
 	public exit(command: BrnHoverExitCommand): void {
 		switch (command.type) {
 			case 'track-hover-exit': {
-				this.track(command.from, command.closeDelay);
+				this.track(command.from, command.closeDelay, command.exit);
 				return;
 			}
 			case 'stop-hover-exit-tracking': {
@@ -121,13 +83,13 @@ export class BrnHoverGlue {
 		}
 	}
 
-	public track(from: BrnHoverSource, closeDelay: BrnMs): void {
+	public track(from: BrnHoverSource, closeDelay: BrnMs, exit: BrnAimPoint): void {
 		const content = this._host.content();
 		if (content === null) {
 			this._leave(from, closeDelay);
 			return;
 		}
-		this._follow(from, content, this._corridorStart(from), closeDelay);
+		this._follow(from, content, this._corridorStart(from), closeDelay, exit);
 	}
 
 	public triggerMoved(trigger: BrnTriggerId, delay: number): void {
@@ -153,7 +115,12 @@ export class BrnHoverGlue {
 		if (to instanceof Node && trigger?.contains(to)) return;
 		const content = this._host.content();
 		if (to instanceof Node && content !== null && this._inside(content, to)) {
-			this._host.send({ type: 'hover-cross', closeDelay: brnMs(closeDelay), from: { kind: 'popup' } });
+			this._host.send({
+				type: 'hover-cross',
+				closeDelay: brnMs(closeDelay),
+				from: { kind: 'popup' },
+				exit: { x: event.clientX, y: event.clientY },
+			});
 			return;
 		}
 		this._leave({ kind: 'popup' }, closeDelay);
@@ -218,23 +185,38 @@ export class BrnHoverGlue {
 		this._host.send({ type: 'hover-leave', closeDelay, from, via: 'focus', to });
 	}
 
-	private _follow(from: BrnHoverSource, content: HTMLElement, trigger: HTMLElement | null, closeDelay: number): void {
+	private _follow(
+		from: BrnHoverSource,
+		content: HTMLElement,
+		trigger: HTMLElement | null,
+		closeDelay: number,
+		exit: BrnAimPoint,
+	): void {
 		this._stopBridge?.();
 		const document = this._host.document;
+		const aim = (point: BrnAimPoint, at: number | null) => {
+			if (trigger === null) {
+				gone();
+				return;
+			}
+			const zone = brnAimZone(trigger.getBoundingClientRect(), content.getBoundingClientRect(), exit, point);
+			const sample = at === null ? { kind: 'unseen' as const } : { kind: 'seen' as const, ...point, at };
+			switch (zone) {
+				case 'outside': {
+					gone();
+					return;
+				}
+				case 'trough':
+				case 'triangle': {
+					this._host.send({ type: 'hover-aim', zone, sample });
+					return;
+				}
+			}
+		};
 		const move = (event: PointerEvent) => {
 			const target = event.target;
 			if (target instanceof Node && (content.contains(target) || this._host.holds?.(target) === true)) return;
-			if (
-				trigger !== null &&
-				brnHoverCorridorHolds(
-					event.clientX,
-					event.clientY,
-					trigger.getBoundingClientRect(),
-					content.getBoundingClientRect(),
-				)
-			)
-				return;
-			gone();
+			aim({ x: event.clientX, y: event.clientY }, event.timeStamp);
 		};
 		const gone = () => {
 			this._host.zone.run(() => {
@@ -251,6 +233,7 @@ export class BrnHoverGlue {
 			document.documentElement.addEventListener('pointerleave', gone);
 		});
 		this._stopBridge = stop;
+		if (trigger !== null) aim(exit, null);
 	}
 }
 
@@ -263,14 +246,14 @@ export function injectBrnHoverGlue(
 	return new BrnHoverGlue({
 		document: inject(DOCUMENT),
 		zone: inject(NgZone),
-		content: () => parts.content(),
+		content: () => parts.hoverArea(),
 		triggerElement: (trigger) => parts.triggerElement(trigger),
 		activeTrigger: () => brnPopoverActiveTrigger(state()),
 		closeDelayOf: (trigger) => parts.closeDelayOf(trigger),
 		triggerAt: (node) => parts.triggerAt(node),
 		send,
 		holds: (node) => {
-			const content = parts.content();
+			const content = parts.hoverArea();
 			return content !== null && tree.within(content, node);
 		},
 	});

@@ -79,7 +79,7 @@
 		"primitive": "Navigation menu",
 		"state": "on the engine",
 		"inventory": "navigation-menu",
-		"notes": "No unmount action, no safe-polygon pointer lock. The popup size is the popover engine's size model; nav-110 and nav-111 (reopen during a close, close duration after a switch) are open."
+		"notes": "Open: a controlled root (nav-50) and the layout viewport boundary (nav-17) need popover engine changes; data-overlay and the container input (ngnav-43, ngnav-51, ngnav-52) are missing. The popup size is the popover engine's size model."
 	},
 	{
 		"step": 8,
@@ -225,19 +225,20 @@
 	},
 	{
 		"primitive": "Field",
-		"state": "existing tests only",
-		"inventory": "field",
-		"notes": "Base UI fieldset and form are scored here."
+		"state": "rewritten (field-next), unmerged",
+		"inventory": "field-next",
+		"notes": "Rewritten as field-next on the explicit-state model, with the fieldset and the form as parts of the same library; the 1.x field, forms and label are untouched. Base UI fieldset and form are scored here. The Base UI validation tests that the 1.x field left to Angular forms are applicable to the rewrite."
 	},
 	{
 		"primitive": "Input",
-		"state": "existing tests only",
-		"inventory": "input"
+		"state": "rewritten (input-next), unmerged",
+		"inventory": "input-next",
+		"notes": "Rewritten as input-next: BrnInput is the field control of field-next as a host directive, as Base UI's Input is Field.Control; the 1.x input is untouched. Seven ng-primitives hover and press traces are not applicable (Base UI's input has no such attributes)."
 	},
 	{
 		"primitive": "Button",
-		"state": "not started",
-		"notes": "Inventoried: Base UI Button and ng-primitives button. 1.x has no focusable disabled state, no aria-disabled and no non-native host; those are the main open traces.",
+		"state": "rewritten (button-next), unmerged",
+		"notes": "Rewritten as button-next on the explicit-state model; the 1.x button is untouched. Base UI's focusableWhenDisabled, nativeButton and type, ng-primitives' pending state, disabled sources, announcer and hover, press and focus-visible attributes. A blocked button stops only the events that activate it (click, Enter, Space); pointerdown still reaches listeners, a recorded difference from Base UI.",
 		"inventory": "button"
 	},
 	{

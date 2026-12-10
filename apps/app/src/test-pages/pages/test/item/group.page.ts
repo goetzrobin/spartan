@@ -66,7 +66,7 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class ItemGroupTestPage {
-	protected people: any = [
+	protected readonly people = [
 		{
 			username: 'spartan-ng',
 			avatar: 'https://github.com/spartan-ng.png',

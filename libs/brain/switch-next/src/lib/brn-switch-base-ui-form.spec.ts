@@ -1,10 +1,9 @@
-import { By } from '@angular/platform-browser';
-import { BrnField, BrnFieldA11yService } from '@spartan-ng/brain/field';
+import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnSwitchImports } from '../index';
 
-const imports = [BrnSwitchImports];
+const imports = [...BrnSwitchImports];
 
 type Submitted = FormDataEntryValue | null;
 
@@ -320,22 +319,17 @@ describe('BrnSwitch, Base UI SwitchRoot: Field', () => {
 			`<div brnField>
 				<brn-switch aria-label="switch" aria-describedby="consumer-hint field-hint" />
 				<p id="consumer-hint">Consumer hint</p>
-				<p id="field-hint">Field hint</p>
-				<p id="field-error">Field error</p>
+				<p brnFieldDescription id="field-hint">Field hint</p>
+				<p brnFieldError [match]="shown" id="field-error">Field error</p>
 			</div>`,
-			{ imports: [BrnField, BrnSwitchImports] },
+			{ imports: [...BrnFieldImports, ...BrnSwitchImports], componentProperties: { shown: true } },
 		);
-		const a11y = view.fixture.debugElement.query(By.directive(BrnField)).injector.get(BrnFieldA11yService);
-		a11y.registerDescription('field-hint');
-		a11y.registerError('field-error');
-		view.detectChanges();
 
 		const button = screen.getByRole('switch');
 		expect(button).toHaveAttribute('aria-describedby', 'consumer-hint field-hint field-error');
 		expect(button.closest('brn-switch')).not.toHaveAttribute('aria-describedby');
 
-		a11y.unregisterError('field-error');
-		view.detectChanges();
+		await view.rerender({ componentProperties: { shown: false } });
 		expect(button).toHaveAttribute('aria-describedby', 'consumer-hint field-hint');
 	});
 });

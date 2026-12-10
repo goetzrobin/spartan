@@ -64,13 +64,15 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class FieldWithErrorTestPage {
-	protected form: any;
+	private readonly _props = this._render();
+	protected readonly form = this._props.form;
 
-	constructor() {
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render() {
 		const form = new FormGroup({
 			email: new FormControl('', { validators: [Validators.required, Validators.email] }),
 			username: new FormControl('', { validators: [Validators.required, Validators.minLength(3)] }),
 		});
-		this.form = form;
+		return { form };
 	}
 }

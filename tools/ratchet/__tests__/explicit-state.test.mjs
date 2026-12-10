@@ -4,8 +4,10 @@ import { compare, lower, missing } from '../lib/compare.mjs';
 import {
 	componentOf,
 	countExplicitState,
+	EXPLICIT_STATE_FILES,
 	formatExplicitStateReport,
 	MISSING_MODEL,
+	SHARED_BUCKET,
 	startAtZero,
 } from '../lib/explicit-state.mjs';
 
@@ -26,6 +28,13 @@ describe('componentOf', () => {
 		assert.equal(componentOf('libs\\brain\\menu-next\\src\\lib\\model\\x.ts'), 'menu-next');
 	});
 
+	it('puts the shared time building blocks of core in their own core bucket', () => {
+		assert.equal(componentOf('libs/brain/core/src/time/brn-time-executor.ts'), SHARED_BUCKET);
+		assert.equal(componentOf('libs\\brain\\core\\src\\time\\brn-time.ts'), SHARED_BUCKET);
+		assert.equal(componentOf('libs/brain/core/src/helpers/brn-program.ts'), undefined);
+		assert.ok(EXPLICIT_STATE_FILES.includes('libs/brain/core/src/time/**/*.ts'));
+	});
+
 	it('ignores files outside a -next entry point', () => {
 		assert.equal(componentOf('libs/brain/tooltip/src/lib/brn-tooltip.ts'), undefined);
 		assert.equal(componentOf('libs/helm/tooltip-next/src/lib/hlm-tooltip.ts'), undefined);
@@ -44,6 +53,15 @@ describe('countExplicitState', () => {
 		const counts = countExplicitState(findings, files, rules);
 		assert.deepEqual(counts[fields], { 'popover-next': 0, 'tooltip-next': 2 });
 		assert.deepEqual(counts[timers], { 'popover-next': 1, 'tooltip-next': 1 });
+	});
+
+	it('counts the findings of the core bucket per rule, and never asks core for a model', () => {
+		const core = 'libs/brain/core/src/time/brn-time-executor.ts';
+		const findings = [{ relativePath: core, ruleId: fields, line: 32 }];
+		const counts = countExplicitState(findings, [...files, core], rules);
+		assert.deepEqual(counts[fields], { core: 1, 'popover-next': 0, 'tooltip-next': 0 });
+		assert.deepEqual(counts[timers], { core: 0, 'popover-next': 0, 'tooltip-next': 0 });
+		assert.deepEqual(counts[MISSING_MODEL], { 'popover-next': 0, 'tooltip-next': 1 });
 	});
 
 	it('marks a component that has no file in a model directory', () => {

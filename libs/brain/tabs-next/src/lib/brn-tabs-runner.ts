@@ -51,7 +51,9 @@ function ignored(): void {
 
 export const BRN_TABS_OWN_EVENT = 'brn-tabs';
 export const BRN_TABS_DEFAULT_VALUE_CHANGED =
-	'BrnTabs: the defaultValue of uncontrolled tabs changed after they were initialized. It is read once; bind [brnTabs] to control the selected tab.';
+	'BrnTabs: the defaultValue of uncontrolled tabs changed after they were initialized. ' +
+	'The default value is read once, when the tabs are created. ' +
+	'Fix: bind `[brnTabs]` to control the selected tab.';
 
 export function brnTabsTimeEnded(ended: BrnTimeEnded<BrnTabsTimeCommand>, target: BrnTabsRunTarget): void {
 	target.send(brnTabsWaitEndEvent(ended.token, ended.outcome));

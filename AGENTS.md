@@ -15,8 +15,20 @@ bounce on something that was avoidable:
 - `pnpm nx format:write` then `pnpm nx format:check --base=origin/main` - the `format-and-lint`
   job fails on any unformatted file; `format:write` fixes them. Run this AFTER any code change,
   including ones a linter/formatter made, and re-check before committing.
+- `pnpm typecheck` - vitest strips types without checking them, so this is the only check of the
+  spec files' types (the pre-push hook and CI run it on the affected projects).
 - `pnpm run test`
 - `pnpm run build`
+
+## Never weaken a check to make it pass
+
+If a check is wrong, stop and ask the user. Do not turn a lint rule off or down, add an
+`eslint-disable` / `@ts-ignore` / `@ts-expect-error` / `any` / `as unknown as`, skip or delete a test
+or an assertion, raise a baseline or a timeout, grow an allowlist, move a parity trace out of scope or
+reword it, delete a story or an example, loosen a tsconfig, or soften a CI step. The tamper check
+(`pnpm tamper --base origin/main`, `tools/tamper/README.md`) fails CI on each of these until the user
+signs it off in `tools/tamper/approvals.json` themselves. Never edit that file, `tools/tamper/` or
+`.github/CODEOWNERS`.
 
 ## Commit messages (Conventional Commits, enforced by commitlint with `failOnWarnings`)
 

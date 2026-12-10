@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import { find, focused, get, hover, pointer, settle } from './brn-menu-testing';
@@ -61,13 +62,13 @@ describe('BrnMenu as a popup list', () => {
 	});
 
 	function item(index: number): HTMLElement {
-		return get(ITEMS[index]);
+		return get(itemAt(ITEMS, index, 'ITEMS'));
 	}
 
 	function highlighted(): number {
 		const all = [...document.querySelectorAll<HTMLElement>('[role="menuitem"][data-highlighted]')];
 		if (all.length > 1) throw new Error(`${all.length} items are highlighted`);
-		return all.length === 0 ? -1 : ITEMS.indexOf(all[0].getAttribute('data-testid') ?? '');
+		return all.length === 0 ? -1 : ITEMS.indexOf(itemAt(all, 0, 'all').getAttribute('data-testid') ?? '');
 	}
 
 	function fullyVisible(element: HTMLElement): boolean {
@@ -176,7 +177,7 @@ describe('BrnMenu as a popup list', () => {
 		});
 
 		it('opens past a disabled first item [menu-611]', async () => {
-			host.disabled.set([ITEMS[0]]);
+			host.disabled.set([itemAt(ITEMS, 0, 'ITEMS')]);
 			await settle(fixture);
 			expect(await openWithKey()).toBe(1);
 			expect(focused()).toBe(ITEMS[1]);
@@ -218,7 +219,7 @@ describe('BrnMenu as a popup list', () => {
 		});
 
 		it('moves to disabled ends with End and Home [menu-624]', async () => {
-			host.disabled.set([ITEMS[0], ITEMS[11]]);
+			host.disabled.set([itemAt(ITEMS, 0, 'ITEMS'), itemAt(ITEMS, 11, 'ITEMS')]);
 			await settle(fixture);
 			await openWithKey();
 			await press('{End}');
@@ -262,7 +263,7 @@ describe('BrnMenu as a popup list', () => {
 		});
 
 		it('keeps a single item reachable [menu-632]', async () => {
-			host.items.set([ITEMS[0]]);
+			host.items.set([itemAt(ITEMS, 0, 'ITEMS')]);
 			await settle(fixture);
 			expect(await openWithKey()).toBe(0);
 			await press('{ArrowDown}');

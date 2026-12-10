@@ -5,7 +5,7 @@ import type { BrnCheckboxRoot } from '@spartan-ng/brain/checkbox-next';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCheckbox, HlmCheckboxImports } from '@spartan-ng/helm/checkbox-next';
-import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { defineStories, type Story } from '../src/story';
 
@@ -39,7 +39,7 @@ class CheckboxNextFormsStory {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form [formGroup]="form" class="space-y-3">
-			<div hlmField orientation="horizontal" class="items-start gap-2">
+			<div hlmField validationMode="onBlur" orientation="horizontal" class="items-start gap-2">
 				<hlm-checkbox id="field-terms" formControlName="agreement" />
 				<label hlmFieldLabel for="field-terms" class="font-normal">I agree to the terms and conditions.</label>
 				<hlm-field-error>You must accept the terms to continue.</hlm-field-error>

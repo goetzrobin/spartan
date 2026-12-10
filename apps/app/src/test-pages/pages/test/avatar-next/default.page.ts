@@ -2,8 +2,9 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar-next';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import { HlmAvatar, HlmAvatarImports } from '@spartan-ng/helm/avatar-next';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -24,12 +25,15 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class AvatarNextDefaultTestPage {
-	protected size: any = 'default';
-	protected args: any;
+	public size: StoryArgs<HlmAvatar>['size'] = 'default';
+	private readonly _props = this._render(this);
+	protected readonly args = this._props.args;
 
-	constructor() {
-		applyTestArgs(this, ['size']);
-		const args = this as any;
-		this.args = args;
+	/** The story's render function. It runs after the URL has set the args. */
+	private _render(args: AvatarNextDefaultTestPage) {
+		applyTestArgs<AvatarNextDefaultTestPage>(args, {
+			size: oneOf('default', 'sm', 'lg'),
+		});
+		return { args };
 	}
 }

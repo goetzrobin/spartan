@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnDialogImports } from '../index';
 import { backdrops, brnDialogChangeDetectionModes, find, get, settle } from './brn-dialog-testing';
@@ -66,7 +67,7 @@ describe.each(brnDialogChangeDetectionModes)('BrnDialog close confirmation (%s)'
 		await settle(fixture);
 		expect(document.activeElement).toBe(textarea);
 
-		await userEvent.click(backdrops()[0], { position: { x: 5, y: 5 } });
+		await userEvent.click(itemAt(backdrops(), 0, 'backdrops()'), { position: { x: 5, y: 5 } });
 		await settle(fixture);
 		const goBack = get('go-back');
 		expect(document.activeElement).toBe(goBack);

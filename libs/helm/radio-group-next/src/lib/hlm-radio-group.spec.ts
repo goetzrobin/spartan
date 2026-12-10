@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { HlmRadioGroupImports } from '../index';
@@ -30,7 +30,7 @@ class RadioGroupHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form [formGroup]="form">
-			<div hlmField>
+			<div hlmField validationMode="onBlur">
 				<label hlmFieldLabel for="plan">Plan *</label>
 				<hlm-radio-group id="plan" formControlName="plan" class="text-sm font-medium">
 					<hlm-radio value="monthly" aria-label="Monthly" />
@@ -126,7 +126,7 @@ describe('HlmRadioGroup', () => {
 				<label><hlm-radio value="a" id="a" class="custom-item" />A</label>
 				<label><hlm-radio value="b" />B</label>
 			</hlm-radio-group>`,
-			{ imports: [HlmRadioGroupImports], ...zoneless },
+			{ imports: [...HlmRadioGroupImports], ...zoneless },
 		);
 		const group = screen.getByRole('radiogroup');
 		const [a, b] = screen.getAllByRole('radio') as [HTMLElement, HTMLElement];

@@ -61,7 +61,11 @@ export function brnCompositeCellMap(
 	let start = 0;
 	for (const [index, size] of sizes.entries()) {
 		if (size.width > cols) {
-			throw new RangeError(`brnCompositeCellMap: item ${index} is ${size.width} columns wide in a grid of ${cols}`);
+			throw new RangeError(
+				`brnCompositeCellMap: item ${index} is ${size.width} columns wide in a grid of ${cols}. ` +
+					'An item wider than the grid has no row to fit in. ' +
+					`Fix: make its \`itemSizes\` width ${cols} or less, or raise \`cols\`.`,
+			);
 		}
 		if (dense) start = 0;
 		while (!fits(cellMap, cellsOf(start, size, cols), start, size, cols)) start += 1;

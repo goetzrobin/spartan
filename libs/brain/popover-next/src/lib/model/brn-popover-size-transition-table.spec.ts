@@ -578,7 +578,6 @@ describe('brnPopoverSize model', () => {
 	it('turns the end of an animation wait into the event for its run, by outcome', () => {
 		expect(brnPopoverSizeWaitEnded(3, 'completed')).toEqual({ type: 'animations-finished', run: 3 });
 		expect(brnPopoverSizeWaitEnded(4, 'interrupted')).toEqual({ type: 'animations-interrupted', run: 4 });
-		expect(brnPopoverSizeWaitEnded(5, 'refused')).toEqual({ type: 'animations-finished', run: 5 });
 	});
 
 	it('settles at once when no frame can be awaited: a refused frame wait is the frame-refused event', () => {

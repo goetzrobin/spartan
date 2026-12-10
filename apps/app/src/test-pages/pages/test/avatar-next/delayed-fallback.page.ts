@@ -2,8 +2,9 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar-next';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import { HlmAvatar, HlmAvatarImports } from '@spartan-ng/helm/avatar-next';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -23,9 +24,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class AvatarNextDelayedFallbackTestPage {
-	protected size: any = 'default';
+	public size: StoryArgs<HlmAvatar>['size'] = 'default';
 
 	constructor() {
-		applyTestArgs(this, ['size']);
+		applyTestArgs<AvatarNextDelayedFallbackTestPage>(this, {
+			size: oneOf('default', 'sm', 'lg'),
+		});
 	}
 }

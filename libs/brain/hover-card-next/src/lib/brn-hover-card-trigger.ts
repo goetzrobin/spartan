@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import {
 	type BrnHoverVia,
+	brnInlinePopup,
 	brnMilliseconds,
 	BrnPopover,
 	type BrnPopoverHandle,
@@ -77,7 +78,11 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 
 	ngOnChanges(changes: SimpleChanges<BrnHoverCardTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
-			throw new Error("BrnHoverCard: a trigger's handle cannot change once it is set.");
+			throw new Error(
+				"BrnHoverCard: a trigger's handle cannot change once it is set. " +
+					'The trigger stays registered with the hover card of its first handle. ' +
+					'Fix: set `handle` once, and render a new trigger for another handle.',
+			);
 		}
 		const registration = this._registration();
 		switch (registration.kind) {
@@ -106,7 +111,9 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const owner = this.handle() ?? this._parent?.owner();
 		if (owner === undefined) {
 			throw new Error(
-				'BrnHoverCard: brnHoverCardTrigger must be placed inside an element with brnHoverCard, or given a handle.',
+				'BrnHoverCard: brnHoverCardTrigger must be placed inside an element with brnHoverCard, or given a handle. ' +
+					'A trigger opens the hover card of its parent or of its handle. ' +
+					'Fix: wrap it in an element with `brnHoverCard`, or set its `handle`.',
 			);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
@@ -130,12 +137,15 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
-		if (event.pointerType === 'mouse') this._enter('hover');
+		if (event.pointerType !== 'mouse') return;
+		this._aim(event);
+		this._enter('hover');
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
 		const trigger = this._registered();
 		if (trigger === null || event.pointerType !== 'mouse') return;
+		this._aim(event);
 		this._popover()?.hover.triggerMoved(trigger, this.delay());
 	}
 
@@ -149,6 +159,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		const returned = this._keptFocus;
 		this._keptFocus = false;
 		if (returned || this._holds(event.relatedTarget)) return;
+		this._popover()?.parts.inline.triggerFocused();
 		if (event.target instanceof Element && event.target.matches(':focus-visible')) this._enter('focus');
 	}
 
@@ -161,6 +172,19 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		if (event.relatedTarget instanceof Node && content?.contains(event.relatedTarget)) return;
 		const trigger = this._registered();
 		if (trigger !== null) popover.hover.triggerBlurred(trigger, 'close-delay', event.relatedTarget);
+	}
+
+	private _aim(event: PointerEvent): void {
+		const trigger = this._registered();
+		const popover = this._popover();
+		if (trigger === null || popover === null) return;
+		popover.parts.inline.pointerOnTrigger(
+			trigger,
+			this._element,
+			event.clientX,
+			event.clientY,
+			brnInlinePopup(popover.api.state()),
+		);
 	}
 
 	private _holds(target: EventTarget | null): boolean {

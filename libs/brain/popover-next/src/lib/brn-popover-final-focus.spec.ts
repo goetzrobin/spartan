@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { itemAt } from '@spartan-ng/brain/testing';
 import { BrnPopover, BrnPopoverImports } from '../index';
 import type { BrnFinalFocus } from './brn-popover-api';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
@@ -110,7 +111,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus after close (%s)', (_mo
 		const before = document.createElement('button');
 		document.body.append(before);
 		before.focus();
-		fixture.debugElement.children[1].injector.get(BrnPopover).api.open();
+		itemAt(fixture.debugElement.children, 1, 'fixture.debugElement.children').injector.get(BrnPopover).api.open();
 		await settle(fixture);
 		expect(isOpen()).toBe(true);
 		before.remove();

@@ -1,0 +1,21 @@
+# Code owners of the checks and of what they read. With branch protection's "Require review from
+# Code Owners" on the default branch, a pull request that changes one of these paths cannot merge
+# without the owner's approving review, whoever opened it. See tools/tamper/README.md.
+#
+# The repo owner fills in their GitHub handle and removes the leading "# " of each rule below. Until
+# then GitHub reads no rule from this file.
+#
+# /tools/tamper/                 @<your-handle>
+# /tools/ratchet/                @<your-handle>
+# /tools/parity/                 @<your-handle>
+# /tools/eslint/                 @<your-handle>
+# /tools/eslint-rules/           @<your-handle>
+# /libs/brain/*/parity/          @<your-handle>
+# **/eslint.config.*             @<your-handle>
+# **/tsconfig*.json              @<your-handle>
+# **/vite.config.*               @<your-handle>
+# **/vitest.config.*             @<your-handle>
+# **/playwright.config.*         @<your-handle>
+# /.github/                      @<your-handle>
+# /AGENTS.md                     @<your-handle>
+# /CLAUDE.md                     @<your-handle>

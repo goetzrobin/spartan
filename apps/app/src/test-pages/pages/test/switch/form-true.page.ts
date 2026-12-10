@@ -6,7 +6,8 @@ import { FormsModule } from '@angular/forms';
 import { BrnSwitchImports } from '@spartan-ng/brain/switch';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { SwitchForm, SwitchHintErrorStory } from './switch.cases';
 
@@ -33,9 +34,11 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SwitchFormTrueTestPage {
-	protected switchValue: any = true;
+	public switchValue: StoryArgs<SwitchForm>['switchValue'] = true;
 
 	constructor() {
-		applyTestArgs(this, ['switchValue']);
+		applyTestArgs<SwitchFormTrueTestPage>(this, {
+			switchValue: booleanArg,
+		});
 	}
 }

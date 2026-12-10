@@ -1,18 +1,22 @@
 import { computed, DestroyRef, inject, Injectable, Injector, untracked } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
+import { brnFieldEligible } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
+	brnFormControlMemberTarget,
 	type BrnFormControlGovernor,
+	type BrnFormControlMemberInput,
+	type BrnFormControlMembers,
 	type BrnFormControlRef,
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_CHECKBOX_GROUP, type BrnCheckboxGroupMessage, type BrnCheckboxMemberRef } from './brn-checkbox-token';
 import {
+	brnInitialCheckboxGroupState,
 	type BrnCheckboxGroupCommand,
 	type BrnCheckboxGroupMemberFacts,
 	type BrnCheckboxGroupState,
-	brnInitialCheckboxGroupState,
 } from './model/brn-checkbox-group-model';
 import { nextBrnCheckboxGroupState } from './model/brn-checkbox-group-steps';
 import { brnCheckboxGroupMembers } from './model/brn-checkbox-group-views';
@@ -29,7 +33,7 @@ function factsOf(member: BrnCheckboxMemberRef): BrnCheckboxGroupMemberFacts {
 }
 
 @Injectable()
-export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly string[]> {
+export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly string[]>, BrnFormControlMembers {
 	private readonly _injector = inject(Injector);
 	private readonly _control = computed(
 		() => this._injector.get(BRN_FORM_CONTROL) as BrnFormControlRef<readonly string[]>,
@@ -65,6 +69,22 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 		this._program.send(event);
 	}
 
+	public memberInputs(): readonly BrnFormControlMemberInput[] {
+		return brnCheckboxGroupMembers(untracked(this.state)).flatMap((member) => member.memberInput() ?? []);
+	}
+
+	public formValue(form: HTMLFormElement): readonly string[] {
+		const submitted = brnCheckboxGroupMembers(untracked(this.state)).flatMap((member) => {
+			const [value, entry] = [untracked(member.groupValue), member.memberInput()];
+			return value !== null && entry !== null && brnFieldEligible(entry.input, form) ? [value] : [];
+		});
+		return untracked(() => this._control().value()).filter((value) => submitted.includes(value));
+	}
+
+	public focusTarget(form: HTMLFormElement | null): HTMLElement | null {
+		return brnFormControlMemberTarget(this.memberInputs(), form);
+	}
+
 	public propose(_value: readonly string[], _cause: Event | null, settle: BrnFormControlSettle): void {
 		settle(false);
 	}
@@ -96,6 +116,10 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 			}
 			case 'notify-members': {
 				for (const member of command.members) member.displayChanged();
+				return;
+			}
+			case 'report-focus-lost': {
+				untracked(this._control).focusLost();
 				return;
 			}
 		}

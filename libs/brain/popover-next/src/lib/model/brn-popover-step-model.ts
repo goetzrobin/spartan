@@ -4,6 +4,7 @@ import type {
 	BrnPopoverCommand,
 	BrnPopoverReason,
 	BrnPopoverState,
+	BrnPopupPress,
 	BrnProgramPinRelease,
 	BrnScrollBehavior,
 	BrnTriggerId,
@@ -35,6 +36,7 @@ export interface BrnPopoverContext {
 	closeOnOutsidePress: boolean;
 	closeOnFocusOut: boolean;
 	programPinReleasedBy: BrnProgramPinRelease;
+	popupPress: BrnPopupPress;
 }
 
 export type BrnPopoverStep =
@@ -55,7 +57,11 @@ export function isBrnTriggerId(value: string): value is BrnTriggerId {
 
 export function toBrnTriggerId(value: string): BrnTriggerId {
 	if (!isBrnTriggerId(value)) {
-		throw new Error(`BrnPopover: trigger id "${value}" must be non-empty and contain no whitespace.`);
+		throw new Error(
+			`BrnPopover: trigger id "${value}" must be non-empty and contain no whitespace. ` +
+				'The id names the trigger in `open(id)` and in DOM attributes. ' +
+				'Fix: give the trigger an `id` without spaces, such as `user-menu`.',
+		);
 	}
 	return value;
 }

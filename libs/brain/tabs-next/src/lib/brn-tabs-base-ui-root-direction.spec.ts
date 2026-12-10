@@ -9,6 +9,7 @@ import {
 	input,
 	signal,
 } from '@angular/core';
+import { itemsOf } from '@spartan-ng/brain/testing';
 import { userEvent } from 'vitest/browser';
 import { type BrnTabsChangeDetails, BrnTabsImports } from '../index';
 import { get, mount, selected, settle, tabs } from './brn-tabs-testing.test';
@@ -164,7 +165,7 @@ describe('Base UI <Tabs.Root /> activation direction', () => {
 		renders.length = 0;
 
 		const root = get('root');
-		const [tab1, tab2] = tabs();
+		const [tab1, tab2] = itemsOf(tabs(), 2, 'tabs()');
 
 		expect(root).toHaveAttribute('data-activation-direction', 'none');
 		await userEvent.click(tab2);
@@ -186,7 +187,7 @@ describe('Base UI <Tabs.Root /> activation direction', () => {
 		renders.length = 0;
 
 		const root = get('root');
-		const [tab1, tab2] = tabs();
+		const [tab1, tab2] = itemsOf(tabs(), 2, 'tabs()');
 		expect(tab2.getBoundingClientRect().top).toBeGreaterThan(tab1.getBoundingClientRect().top);
 
 		expect(root).toHaveAttribute('data-activation-direction', 'none');
@@ -289,7 +290,7 @@ describe('Base UI <Tabs.Root /> activation direction', () => {
 	it('should update `data-activation-direction` on programmatic change after a canceled click [tab-126]', async () => {
 		const fixture = await mount(Controlled, (host) => host.cancels.set(true));
 		const root = get('root');
-		const [, tab2] = tabs();
+		const [, tab2] = itemsOf(tabs(), 2, 'tabs()');
 
 		await userEvent.click(tab2);
 		await settle(fixture);
@@ -305,7 +306,7 @@ describe('Base UI <Tabs.Root /> activation direction', () => {
 	it('should update `data-activation-direction` on programmatic change after a controlled parent ignores click [tab-127]', async () => {
 		const fixture = await mount(Controlled);
 		const root = get('root');
-		const [, tab2] = tabs();
+		const [, tab2] = itemsOf(tabs(), 2, 'tabs()');
 
 		await userEvent.click(tab2);
 		await settle(fixture);

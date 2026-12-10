@@ -2,8 +2,10 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
+import { type BrnSeparator } from '@spartan-ng/brain/separator-next';
 import { HlmSeparator } from '@spartan-ng/helm/separator-next';
-import { applyTestArgs } from '../../../../app/shared/test/test-args';
+import type { StoryArgs } from '../../../../app/shared/test/story-args';
+import { applyTestArgs, booleanArg, oneOf } from '../../../../app/shared/test/test-args';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -27,10 +29,13 @@ export const routeMeta: RouteMeta = {
 	`,
 })
 export default class SeparatorNextSemanticTestPage {
-	protected orientation: any = 'horizontal';
-	protected decorative: any = false;
+	public orientation: StoryArgs<BrnSeparator>['orientation'] = 'horizontal';
+	public decorative: StoryArgs<BrnSeparator>['decorative'] = false;
 
 	constructor() {
-		applyTestArgs(this, ['orientation', 'decorative']);
+		applyTestArgs<SeparatorNextSemanticTestPage>(this, {
+			orientation: oneOf('horizontal', 'vertical'),
+			decorative: booleanArg,
+		});
 	}
 }

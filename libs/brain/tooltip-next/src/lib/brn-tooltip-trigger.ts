@@ -122,7 +122,11 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 
 	ngOnChanges(changes: SimpleChanges<BrnTooltipTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) {
-			throw new Error("BrnTooltip: a trigger's handle cannot change once it is set.");
+			throw new Error(
+				"BrnTooltip: a trigger's handle cannot change once it is set. " +
+					'The trigger stays registered with the tooltip of its first handle. ' +
+					'Fix: set `handle` once, and render a new trigger for another handle.',
+			);
 		}
 		const registration = this._registration();
 		switch (registration.kind) {
@@ -152,7 +156,9 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		const owner = this.handle() ?? this._parent?.owner();
 		if (owner === undefined) {
 			throw new Error(
-				'BrnTooltip: brnTooltipTrigger must be placed inside an element with brnTooltip, or given a handle.',
+				'BrnTooltip: brnTooltipTrigger must be placed inside an element with brnTooltip, or given a handle. ' +
+					'A trigger opens the tooltip of its parent or of its handle. ' +
+					'Fix: wrap it in an element with `brnTooltip`, or set its `handle`.',
 			);
 		}
 		const id = toBrnTriggerId(this.id() ?? this._generatedId);
