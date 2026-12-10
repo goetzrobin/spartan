@@ -60,18 +60,17 @@ function ancestorHas(selector: string): string[] {
 			if (pseudo.value !== ':has') return;
 			let node: selectorParser.Node = pseudo;
 			for (;;) {
-				const parent = node.parent;
+				const parent: selectorParser.Container | undefined = node.parent;
 				if (!parent) return;
 				const after = parent.nodes.slice(parent.nodes.indexOf(node) + 1);
 				if (after.some((n) => n.type === 'combinator' && (n.value.trim() === '>' || n.value.trim() === ''))) {
 					found.push(String(pseudo).replace(/\s+/g, ' ').replace('( ', '(').trim());
 					return;
 				}
-				const container = parent.parent;
-				if (!container || container.type === 'root' || (container.type === 'pseudo' && container.value === ':has')) {
-					return;
-				}
-				node = container;
+				const container: selectorParser.Container | undefined = parent.parent;
+				if (selectorParser.isSelector(container)) node = container;
+				else if (selectorParser.isPseudo(container) && container.value !== ':has') node = container;
+				else return;
 			}
 		});
 	}).processSync(selector);
