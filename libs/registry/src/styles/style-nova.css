@@ -275,15 +275,15 @@
 
 	/* MARK: Button Group */
 	.spartan-button-group {
-		@apply has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-lg;
+		@apply has-[>[data-slot=button-group]]:gap-2 [&>:has(select[aria-hidden=true]:last-child)~[data-slot=select-trigger]:last-of-type]:rounded-r-lg [&>[data-slot=select-trigger]:last-of-type:has(select[aria-hidden=true]:last-child)]:rounded-r-lg [&>[data-slot=select-trigger]:last-of-type:has(~*_select[aria-hidden=true]:last-child)]:rounded-r-lg [&>[data-slot=select-trigger]:last-of-type:has(~select[aria-hidden=true]:last-child)]:rounded-r-lg [&>[data-slot=select-trigger]:last-of-type:is(select[aria-hidden=true]:last-child)]:rounded-r-lg;
 	}
 
 	.spartan-button-group-orientation-horizontal {
-		@apply [&>[data-slot]:not(:has(~[data-slot]))]:rounded-e-lg;
+		@apply [&>:nth-last-child(1_of_[data-slot])]:rounded-e-lg;
 	}
 
 	.spartan-button-group-orientation-vertical {
-		@apply [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-lg;
+		@apply [&>:nth-last-child(1_of_[data-slot])]:rounded-b-lg;
 	}
 
 	.spartan-button-group-text {

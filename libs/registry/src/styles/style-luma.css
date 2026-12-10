@@ -143,15 +143,15 @@
 
 	/* MARK: Button Group */
 	.spartan-button-group {
-		@apply has-[>[data-variant=outline]]:[&>input]:border-border has-[>[data-variant=outline]]:[&>input:focus-visible]:border-ring has-[>[data-variant=outline]]:*:data-[slot=input-group]:border-border has-[>[data-variant=outline]]:[&>[data-slot=input-group]:has(:focus-visible)]:border-ring has-[>[data-variant=outline]]:*:data-[slot=select-trigger]:border-border has-[>[data-variant=outline]]:[&>[data-slot=select-trigger]:focus-visible]:border-ring has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-4xl;
+		@apply [&>[data-variant=outline]~input]:border-border [&>input[data-variant=outline]]:border-border [&>input:has(~[data-variant=outline])]:border-border [&>[data-variant=outline]~input:focus-visible]:border-ring [&>input[data-variant=outline]:focus-visible]:border-ring [&>input:focus-visible:has(~[data-variant=outline])]:border-ring [&>[data-variant=outline]~[data-slot=input-group]]:border-border [&>[data-slot=input-group][data-variant=outline]]:border-border [&>[data-slot=input-group]:has(~[data-variant=outline])]:border-border [&>[data-variant=outline]~[data-slot=input-group]:has(:focus-visible)]:border-ring [&>[data-slot=input-group][data-variant=outline]:has(:focus-visible)]:border-ring [&>[data-slot=input-group]:has(:focus-visible):has(~[data-variant=outline])]:border-ring [&>[data-variant=outline]~[data-slot=select-trigger]]:border-border [&>[data-slot=select-trigger][data-variant=outline]]:border-border [&>[data-slot=select-trigger]:has(~[data-variant=outline])]:border-border [&>[data-variant=outline]~[data-slot=select-trigger]:focus-visible]:border-ring [&>[data-slot=select-trigger][data-variant=outline]:focus-visible]:border-ring [&>[data-slot=select-trigger]:focus-visible:has(~[data-variant=outline])]:border-ring has-[>[data-slot=button-group]]:gap-2 [&>:has(select[aria-hidden=true]:last-child)~[data-slot=select-trigger]:last-of-type]:rounded-r-4xl [&>[data-slot=select-trigger]:last-of-type:has(select[aria-hidden=true]:last-child)]:rounded-r-4xl [&>[data-slot=select-trigger]:last-of-type:has(~*_select[aria-hidden=true]:last-child)]:rounded-r-4xl [&>[data-slot=select-trigger]:last-of-type:has(~select[aria-hidden=true]:last-child)]:rounded-r-4xl [&>[data-slot=select-trigger]:last-of-type:is(select[aria-hidden=true]:last-child)]:rounded-r-4xl;
 	}
 
 	.spartan-button-group-orientation-horizontal {
-		@apply [&>[data-slot]:not(:has(~[data-slot]))]:rounded-e-4xl;
+		@apply [&>:nth-last-child(1_of_[data-slot])]:rounded-e-4xl;
 	}
 
 	.spartan-button-group-orientation-vertical {
-		@apply [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-4xl;
+		@apply [&>:nth-last-child(1_of_[data-slot])]:rounded-b-4xl;
 	}
 
 	.spartan-button-group-text {

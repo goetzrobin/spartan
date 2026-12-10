@@ -244,7 +244,7 @@
 
 	/* MARK: Button Group */
 	.spartan-button-group {
-		@apply rounded-none has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-none;
+		@apply rounded-none has-[>[data-slot=button-group]]:gap-2 [&>:has(select[aria-hidden=true]:last-child)~[data-slot=select-trigger]:last-of-type]:rounded-none [&>[data-slot=select-trigger]:last-of-type:has(select[aria-hidden=true]:last-child)]:rounded-none [&>[data-slot=select-trigger]:last-of-type:has(~*_select[aria-hidden=true]:last-child)]:rounded-none [&>[data-slot=select-trigger]:last-of-type:has(~select[aria-hidden=true]:last-child)]:rounded-none [&>[data-slot=select-trigger]:last-of-type:is(select[aria-hidden=true]:last-child)]:rounded-none;
 	}
 
 	.spartan-button-group-text {
