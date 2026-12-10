@@ -62,6 +62,37 @@ describe('baselines', () => {
 	});
 });
 
+describe('parity inventories that move to another library', () => {
+	const inventory = (...ids) => ['## Root', ...ids.map((id, at) => `${at + 1}. \`${id}\` **trace ${id}**`)].join('\n');
+	const before = {
+		'libs/brain/avatar/parity/avatar-traces.md': inventory('av-1', 'av-2'),
+		'libs/brain/avatar/parity/baseline.json': json({ done: 2 }),
+	};
+
+	it('does not report a baseline that moved with its traces and kept its done count', () => {
+		const after = {
+			'libs/brain/avatar-next/parity/avatar-traces.md': inventory('av-1', 'av-2', 'av-3'),
+			'libs/brain/avatar-next/parity/baseline.json': json({ done: 3 }),
+		};
+		assert.deepEqual(prints(baselineFindings, before, after), []);
+	});
+
+	it('reports a moved baseline whose done count went down, and one whose traces went nowhere', () => {
+		const lower = {
+			'libs/brain/avatar-next/parity/avatar-traces.md': inventory('av-1', 'av-2'),
+			'libs/brain/avatar-next/parity/baseline.json': json({ done: 1 }),
+		};
+		assert.deepEqual(prints(baselineFindings, before, lower), [
+			'parity-baseline-lowered:done 2 -> 1 (moved to libs/brain/avatar-next/parity)',
+		]);
+		const partial = {
+			'libs/brain/avatar-next/parity/avatar-traces.md': inventory('av-1'),
+			'libs/brain/avatar-next/parity/baseline.json': json({ done: 9 }),
+		};
+		assert.deepEqual(prints(baselineFindings, before, partial), ['parity-baseline-lowered:done 2 -> 0']);
+	});
+});
+
 describe('parity inventories', () => {
 	const file = 'libs/brain/x/parity/x-traces.md';
 	const inventory = (...items) => ['## Root', ...items].join('\n');

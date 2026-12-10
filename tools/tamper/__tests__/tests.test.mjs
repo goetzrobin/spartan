@@ -60,6 +60,47 @@ describe('testFindings', () => {
 		assert.deepEqual(findings, []);
 	});
 
+	it('does not report a test whose title only gained or changed parity tags', () => {
+		const before = spec("it('changes page with the keyboard', () => { expect(x).toBe(1); });");
+		const after = spec(
+			"it('changes page with the keyboard [ngpag-3, ngpag-18] [old-pag-2]', () => { expect(x).toBe(1); });",
+		);
+		assert.deepEqual(run({ [SPEC]: before }, { [SPEC]: after }), []);
+	});
+
+	it('treats a test with a new title and the same body in the same file as renamed', () => {
+		const before = spec("it('old title', () => {\n  expect(x).toBe(1);\n});");
+		const renamed = spec("it('new title', () => { expect(x).toBe(1); });");
+		assert.deepEqual(run({ [SPEC]: before }, { [SPEC]: renamed }), []);
+		const changed = spec("it('new title', () => { expect(x).toBe(2); });");
+		assert.deepEqual(
+			run({ [SPEC]: before }, { [SPEC]: changed }).map((item) => `${item.kind}:${item.fingerprint}`),
+			['test-removed:x > old title'],
+		);
+		const regrouped = [
+			`describe.each(['a'])('x (%s)', () => {`,
+			"it('old title', () => { expect(y).toBe(2); });",
+			'});',
+		].join('\n');
+		assert.deepEqual(run({ [SPEC]: before }, { [SPEC]: regrouped }), []);
+		const elsewhere = { [SPEC]: spec(), 'libs/brain/x/src/y.spec.ts': renamed };
+		assert.deepEqual(
+			run({ [SPEC]: before, 'libs/brain/x/src/y.spec.ts': spec() }, elsewhere).map((item) => item.kind),
+			['test-removed'],
+		);
+	});
+
+	it('reports a tag added to a test that asserts nothing', () => {
+		const findings = run(
+			{ [SPEC]: spec("it('opens', () => { render(); });") },
+			{ [SPEC]: spec("it('opens [root-1]', () => { render(); });") },
+		);
+		assert.deepEqual(
+			findings.map((item) => item.kind),
+			['parity-test-no-assert'],
+		);
+	});
+
 	it('reports a test that claims a parity trace and cannot fail', () => {
 		const after = spec(
 			"it('opens [root-1]', () => { render(); });",
