@@ -178,6 +178,7 @@ describe('when a field reveals its errors', () => {
 		tracksSubmit: true,
 		errors: [],
 		control: {},
+		form: null,
 	} as const;
 
 	it('ranks a request over a submit over the submit of a forms library', () => {
@@ -253,6 +254,7 @@ describe('the forms source of a field with no registered control', () => {
 			tracksSubmit: true,
 			errors: [],
 			control: {},
+			form: null,
 		} as const;
 		const observed = after(unclaimed, { type: 'forms-observed', source: SOURCE, facts });
 		expect(after(observed, { type: 'forms-released', source: OTHER })).toMatchObject({ source: { kind: 'forms' } });

@@ -8,23 +8,24 @@ import {
 	type BrnFieldBindersState,
 	nextBrnFieldBindersState,
 } from './model/brn-field-binders-model';
+import type { BrnFieldFormsBound } from './model/brn-field-model';
 
 export interface BrnFieldFormsBinder {
 	readonly source: string;
-	bind(control: object | null): void;
+	bind(bound: BrnFieldFormsBound | null): void;
 }
 
 export interface BrnFieldBinders {
 	join(binder: BrnFieldFormsBinder): void;
 	leave(binder: BrnFieldFormsBinder): void;
-	bind(source: string, control: object | null): void;
+	bind(source: string, bound: BrnFieldFormsBound | null): void;
 }
 
 export function brnFieldBinders(): BrnFieldBinders {
 	const program = brnProgram<
 		BrnFieldBindersState<BrnFieldFormsBinder>,
-		BrnFieldBindersEvent<BrnFieldFormsBinder, object>,
-		BrnFieldBindersCommand<BrnFieldFormsBinder, object>,
+		BrnFieldBindersEvent<BrnFieldFormsBinder, BrnFieldFormsBound>,
+		BrnFieldBindersCommand<BrnFieldFormsBinder, BrnFieldFormsBound>,
 		BrnFieldBindersResult
 	>({
 		initial: brnFieldBindersInitial<BrnFieldFormsBinder>(),
@@ -43,8 +44,8 @@ export function brnFieldBinders(): BrnFieldBinders {
 		leave: (member) => {
 			program.send({ type: 'member-left', member });
 		},
-		bind: (source, control) => {
-			program.send({ type: 'bind-requested', source, control });
+		bind: (source, bound) => {
+			program.send({ type: 'bind-requested', source, control: bound });
 		},
 	};
 }

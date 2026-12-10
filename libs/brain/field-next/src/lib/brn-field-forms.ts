@@ -1,7 +1,6 @@
 import {
 	AbstractControl,
 	type ControlContainer,
-	FormControlDirective,
 	FormGroupDirective,
 	FormResetEvent,
 	type NgControl,
@@ -11,17 +10,22 @@ import {
 } from '@angular/forms';
 import { ErrorStateMatcher } from '@spartan-ng/brain/forms';
 import { merge, EMPTY as NO_EVENTS, Observable } from 'rxjs';
-import type { BrnFieldFormsFacts, BrnFieldFormsStatus, BrnFieldIssue } from './model/brn-field-model';
+import type {
+	BrnFieldFormsBound,
+	BrnFieldFormsFacts,
+	BrnFieldFormsStatus,
+	BrnFieldIssue,
+} from './model/brn-field-model';
 
 export type BrnFieldFormsStyle = 'reactive' | 'template' | 'signal';
 
 export interface BrnFieldFormsAdapter {
 	readonly style: BrnFieldFormsStyle;
 	observe(): BrnFieldFormsFacts | null;
-	events(control: object): Observable<unknown>;
+	events(bound: BrnFieldFormsBound): Observable<unknown>;
 	resets(event: unknown): boolean;
+	follows(bound: BrnFieldFormsBound): boolean;
 	readonly evented: boolean;
-	readonly rebinds: boolean;
 }
 
 interface Messaged {
@@ -79,15 +83,21 @@ function controlOf(ngControl: NgControl): AbstractControl | null {
 	return control ?? null;
 }
 
-function formEvents(control: object, container: ControlContainer | null): Observable<unknown> {
+function formOf(container: ControlContainer | null): AbstractControl | null {
+	const directive: unknown = container?.formDirective ?? null;
+	return directive instanceof NgForm || directive instanceof FormGroupDirective ? directive.form : null;
+}
+
+function formEvents(bound: BrnFieldFormsBound): Observable<unknown> {
+	const { control, form } = bound;
 	if (!(control instanceof AbstractControl)) return NO_EVENTS;
-	const form: AbstractControl | null =
-		container?.formDirective instanceof NgForm || container?.formDirective instanceof FormGroupDirective
-			? container.formDirective.form
-			: null;
 	const own: unknown = Reflect.get(control, EVENTS);
 	if (!(own instanceof Observable)) return NO_EVENTS;
-	return form === null || form === control ? own : merge(own, form.events);
+	return !(form instanceof AbstractControl) || form === control ? own : merge(own, form.events);
+}
+
+function follows(ngControl: NgControl, container: ControlContainer | null, bound: BrnFieldFormsBound): boolean {
+	return bound.control === controlOf(ngControl) && bound.form === formOf(container);
 }
 
 function ownReset(ngControl: NgControl, event: unknown): boolean {
@@ -120,6 +130,7 @@ function controlFacts(
 		tracksSubmit: true,
 		errors: errorsOf(control.errors, message),
 		control,
+		form: formOf(container),
 	};
 }
 
@@ -131,8 +142,8 @@ export function brnReactiveFormsAdapter(
 	return {
 		style: 'reactive',
 		evented: true,
-		rebinds: ngControl instanceof FormControlDirective,
-		events: (control) => formEvents(control, container),
+		events: formEvents,
+		follows: (bound) => follows(ngControl, container, bound),
 		resets: (event) => ownReset(ngControl, event),
 		observe: () => {
 			const control = controlOf(ngControl);
@@ -149,8 +160,8 @@ export function brnTemplateFormsAdapter(
 	return {
 		style: 'template',
 		evented: true,
-		rebinds: false,
-		events: (control) => formEvents(control, container),
+		events: formEvents,
+		follows: (bound) => follows(ngControl, container, bound),
 		resets: (event) => ownReset(ngControl, event),
 		observe: () => {
 			const control = controlOf(ngControl);
@@ -163,8 +174,8 @@ export function brnSignalFormsAdapter(ngControl: NgControl): BrnFieldFormsAdapte
 	return {
 		style: 'signal',
 		evented: false,
-		rebinds: false,
 		events: () => NO_EVENTS,
+		follows: () => true,
 		resets: () => false,
 		observe: () => {
 			const control = controlOf(ngControl);
@@ -179,6 +190,7 @@ export function brnSignalFormsAdapter(ngControl: NgControl): BrnFieldFormsAdapte
 				tracksSubmit: false,
 				errors: errorsOf(control.errors, signalMessage),
 				control,
+				form: null,
 			};
 		},
 	};

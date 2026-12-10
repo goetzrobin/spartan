@@ -37,8 +37,12 @@ function stay<Handle>(state: Live<Handle>): Step<Handle> {
 	return { state, commands: [], result: IGNORED };
 }
 
-function bound<Handle>(source: string, control: object | null): BrnFieldCommand<Handle> {
-	return { type: 'bind-forms-events', source, control };
+function bound<Handle>(source: string, facts: BrnFieldFormsFacts | null): BrnFieldCommand<Handle> {
+	return {
+		type: 'bind-forms-events',
+		source,
+		bound: facts === null ? null : { control: facts.control, form: facts.form },
+	};
 }
 
 function rebound<Handle>(
@@ -46,8 +50,8 @@ function rebound<Handle>(
 	by: string,
 	facts: BrnFieldFormsFacts,
 ): readonly BrnFieldCommand<Handle>[] {
-	if (was.by !== by) return [bound(was.by, null), bound(by, facts.control)];
-	return was.control === facts.control ? [] : [bound(by, facts.control)];
+	if (was.by !== by) return [bound(was.by, null), bound(by, facts)];
+	return was.control === facts.control && was.form === facts.form ? [] : [bound(by, facts)];
 }
 
 function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsFacts): Step<Handle> {
@@ -81,7 +85,7 @@ function observed<Handle>(state: Live<Handle>, by: string, facts: BrnFieldFormsF
 					validity: { kind: 'unchecked' },
 					source: { kind: 'forms', by, ...facts },
 				},
-				commands: [...brnFieldTimerCanceled(state), bound(by, facts.control)],
+				commands: [...brnFieldTimerCanceled(state), bound(by, facts)],
 				result: ACCEPTED,
 			};
 		}

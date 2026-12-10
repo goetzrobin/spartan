@@ -61,4 +61,10 @@ export interface BrnFieldFormsFacts {
 	readonly tracksSubmit: boolean;
 	readonly errors: readonly BrnFieldIssue[];
 	readonly control: object;
+	readonly form: object | null;
+}
+
+export interface BrnFieldFormsBound {
+	readonly control: object;
+	readonly form: object | null;
 }

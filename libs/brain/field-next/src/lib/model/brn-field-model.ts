@@ -2,6 +2,7 @@ import type { BrnMs } from '@spartan-ng/brain/core';
 import type {
 	BrnFieldControlRole,
 	BrnFieldDecision,
+	BrnFieldFormsBound,
 	BrnFieldFormsFacts,
 	BrnFieldIssue,
 	BrnFieldNative,
@@ -16,6 +17,7 @@ import type {
 export type {
 	BrnFieldControlRole,
 	BrnFieldDecision,
+	BrnFieldFormsBound,
 	BrnFieldFormsFacts,
 	BrnFieldFormsStatus,
 	BrnFieldIssue,
@@ -272,7 +274,7 @@ export type BrnFieldCommand<Handle> =
 	| { readonly type: 'report-name'; readonly name: string | null }
 	| { readonly type: 'report-disabled'; readonly disabled: boolean }
 	| { readonly type: 'report-display' }
-	| { readonly type: 'bind-forms-events'; readonly source: string; readonly control: object | null };
+	| { readonly type: 'bind-forms-events'; readonly source: string; readonly bound: BrnFieldFormsBound | null };
 
 export interface BrnFieldResult {
 	readonly decision: BrnFieldDecision;

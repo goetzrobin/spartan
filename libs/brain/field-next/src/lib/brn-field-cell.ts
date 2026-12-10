@@ -224,7 +224,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 				return;
 			}
 			case 'bind-forms-events': {
-				binders.bind(command.source, command.control);
+				binders.bind(command.source, command.bound);
 				return;
 			}
 		}

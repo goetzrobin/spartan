@@ -89,7 +89,7 @@ function unregistered<Handle>(state: Live<Handle>, source: string): Step<Handle>
 	const released =
 		state.source.kind === 'forms' ? { source: { kind: 'native' as const }, reveal: BRN_FIELD_HIDDEN } : {};
 	const unbound: readonly BrnFieldCommand<Handle>[] =
-		state.source.kind === 'forms' ? [{ type: 'bind-forms-events', source: state.source.by, control: null }] : [];
+		state.source.kind === 'forms' ? [{ type: 'bind-forms-events', source: state.source.by, bound: null }] : [];
 	return moved({ ...brnFieldInterrupted(state), ...released, control: { kind: 'none' } }, [
 		...brnFieldTimerCanceled(state),
 		...unbound,

@@ -1,4 +1,5 @@
 import {
+	type AfterContentChecked,
 	afterNextRender,
 	computed,
 	DestroyRef,
@@ -30,8 +31,8 @@ import {
 } from './brn-field-token';
 import { brnFieldClaimedControl, brnFieldOuterControl } from './model/brn-field-claim';
 import { brnFieldControlView } from './model/brn-field-control-views';
-import type { BrnFieldReportEvent } from './model/brn-field-model';
-import { brnFieldFormsFactsOf } from './model/brn-field-reads';
+import type { BrnFieldFormsBound, BrnFieldReportEvent } from './model/brn-field-model';
+import { brnFieldFormsFactsOf, brnFieldFormsSourceOf } from './model/brn-field-reads';
 import { brnFieldDisabledFor } from './model/brn-field-scope';
 import { brnLabelableDescribedBy } from './model/brn-labelable-model';
 
@@ -46,7 +47,7 @@ const SOURCE_PREFIX = 'brn-field-binding';
 	exportAs: 'brnFieldBinding',
 	providers: [BRN_FIELD_PORT_PROVIDER],
 })
-export class BrnFieldBinding implements DoCheck {
+export class BrnFieldBinding implements AfterContentChecked, DoCheck {
 	private readonly _injector = inject(Injector);
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _listening = new AbortController();
@@ -69,11 +70,11 @@ export class BrnFieldBinding implements DoCheck {
 		),
 	);
 
-	private readonly _bound = new Subject<object | null>();
+	private readonly _bound = new Subject<BrnFieldFormsBound | null>();
 	private readonly _binder: BrnFieldFormsBinder = {
 		source: inject(BrnIds).next(SOURCE_PREFIX),
-		bind: (control) => {
-			this._bound.next(control);
+		bind: (bound) => {
+			this._bound.next(bound);
 		},
 	};
 
@@ -102,7 +103,7 @@ export class BrnFieldBinding implements DoCheck {
 	constructor() {
 		this._bound
 			.pipe(
-				switchMap((control) => (control === null ? EMPTY : (untracked(this._adapter)?.events(control) ?? EMPTY))),
+				switchMap((bound) => (bound === null ? EMPTY : (untracked(this._adapter)?.events(bound) ?? EMPTY))),
 				takeUntilDestroyed(this._destroyRef),
 			)
 			.subscribe((event) => {
@@ -138,8 +139,14 @@ export class BrnFieldBinding implements DoCheck {
 	}
 
 	ngDoCheck(): void {
+		if (untracked(this._adapter)?.evented === false) this._observe();
+	}
+
+	ngAfterContentChecked(): void {
 		const adapter = untracked(this._adapter);
-		if (adapter !== null && (!adapter.evented || adapter.rebinds)) this._observe();
+		if (adapter?.evented !== true) return;
+		const source = brnFieldFormsSourceOf(untracked(this.field.state));
+		if (source === null || (source.by === this.source && !adapter.follows(source))) this._observe();
 	}
 
 	private _observe(): void {

@@ -84,6 +84,7 @@ const formsSource = {
 	tracksSubmit: true,
 	errors: [{ key: 'required', message: '' }],
 	control: FORM_CONTROL,
+	form: null,
 } as const;
 
 const forms: BrnFieldIdle<string> = { ...idle, modeInput: 'onBlur', source: formsSource };
@@ -109,6 +110,7 @@ export const starts = {
 	},
 	'idle/forced': { ...idle, forced: [OTHER_SOURCE] },
 	'idle/forms': forms,
+	'idle/forms/other': { ...forms, control: { kind: 'none' }, source: { ...formsSource, by: OTHER_SOURCE } },
 	'idle/forms/touched': {
 		...forms,
 		touched: true,
@@ -247,6 +249,7 @@ export const columns = {
 			tracksSubmit: true,
 			errors: [{ key: 'required', message: '' }],
 			control: FORM_CONTROL,
+			form: null,
 		},
 	},
 	'forms-observed/valid': {
@@ -262,6 +265,7 @@ export const columns = {
 			tracksSubmit: true,
 			errors: [],
 			control: FORM_CONTROL,
+			form: null,
 		},
 	},
 	'forms-observed/other': {
@@ -277,6 +281,7 @@ export const columns = {
 			tracksSubmit: true,
 			errors: [],
 			control: FORM_CONTROL,
+			form: null,
 		},
 	},
 	'forms-observed/pristine': {
@@ -292,6 +297,7 @@ export const columns = {
 			tracksSubmit: true,
 			errors: [{ key: 'required', message: '' }],
 			control: FORM_CONTROL,
+			form: null,
 		},
 	},
 	'forms-observed/swapped': {
@@ -307,6 +313,7 @@ export const columns = {
 			tracksSubmit: true,
 			errors: [{ key: 'required', message: '' }],
 			control: SWAPPED_CONTROL,
+			form: null,
 		},
 	},
 	'forms-released': { type: 'forms-released', source: SOURCE },
@@ -380,6 +387,7 @@ function featureOf(state: TestLive): string | null {
 		}
 		case 'idle': {
 			if (state.source.kind === 'forms') {
+				if (state.source.by !== SOURCE) return 'forms/other';
 				if (!state.source.tracksSubmit) return 'forms/untracked';
 				if (state.reveal.kind === 'revealed') return 'forms/revealed';
 				return state.source.touched ? 'forms/touched' : 'forms';
